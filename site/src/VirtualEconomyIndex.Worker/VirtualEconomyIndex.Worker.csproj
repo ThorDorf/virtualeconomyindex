@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../VirtualEconomyIndex.Domain/VirtualEconomyIndex.Domain.csproj" />
+    <ProjectReference Include="../VirtualEconomyIndex.Data/VirtualEconomyIndex.Data.csproj" />
+    <ProjectReference Include="../VirtualEconomyIndex.Ingestion/VirtualEconomyIndex.Ingestion.csproj" />
+    <ProjectReference Include="../VirtualEconomyIndex.Notifications/VirtualEconomyIndex.Notifications.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="VirtualEconomyIndex.Worker.Tests" />
+  </ItemGroup>
+
+</Project>

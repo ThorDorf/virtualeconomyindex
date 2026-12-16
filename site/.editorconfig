@@ -1,0 +1,37 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{cs,cshtml,razor}]
+indent_size = 4
+
+[*.{json,yml,yaml}]
+indent_size = 2
+
+[*.{csproj,props,targets,slnx}]
+indent_size = 2
+
+[*.cs]
+# File-scoped namespaces and using directives outside the namespace are required.
+csharp_style_namespace_declarations = file_scoped:error
+dotnet_diagnostic.IDE0161.severity = error
+csharp_using_directive_placement = outside_namespace:error
+dotnet_diagnostic.IDE0065.severity = error
+
+# Unnecessary using directives fail the build.
+dotnet_diagnostic.IDE0005.severity = error
+
+# SQL built from untrusted input and raw SQL with interpolation fail the build.
+dotnet_diagnostic.CA2100.severity = error
+dotnet_diagnostic.EF1002.severity = error
+dotnet_diagnostic.EF1003.severity = error
+
+[tests/**/*.cs]
+# Test method names use underscores.
+dotnet_diagnostic.CA1707.severity = none

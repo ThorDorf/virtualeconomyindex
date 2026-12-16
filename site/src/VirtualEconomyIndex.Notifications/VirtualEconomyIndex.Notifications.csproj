@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../VirtualEconomyIndex.Domain/VirtualEconomyIndex.Domain.csproj" />
+    <ProjectReference Include="../VirtualEconomyIndex.Data/VirtualEconomyIndex.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="VirtualEconomyIndex.Notifications.Tests" />
+  </ItemGroup>
+
+</Project>

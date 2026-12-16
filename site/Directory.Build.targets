@@ -1,0 +1,7 @@
+<Project>
+  <!-- Configuration fragments (Configuration/<ProjectShortName>.<FeatureName>.json) ship with every build and publish. -->
+  <ItemGroup>
+    <Content Update="Configuration/*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Configuration/*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

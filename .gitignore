@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+TestResults/
+site/.tools/
+.env
+*.env
+!*.env.example
+playwright-report/
