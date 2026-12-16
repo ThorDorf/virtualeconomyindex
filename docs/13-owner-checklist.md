@@ -10,7 +10,7 @@ Details for each owner step are in `docs/tasks/OWN-owner-actions.md`.
 
 ## Stage 0. Merge the plans (5 minutes)
 
-- [ ] Merge the planning pull request for the site (PR 2) in GitHub. Until it is on `main`, agents cannot see the tasks.
+- [ ] Merge the site planning pull request (PR 4, "Plan hosting on simply.com with FTP publish") in GitHub. Until it is on `main`, agents work from the old server plan.
 
 ## Stage 1. Prepare simply.com and GitHub (about 30 minutes)
 
