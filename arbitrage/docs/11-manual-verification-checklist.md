@@ -48,8 +48,9 @@ How to record a result: replace `[ ]` with `[x]`, add `Result (date): …` under
   *Safe value:* `Risk:MaximumOpenBuyOrderValueEuroCents` far below the balance, `Risk:MaximumSteamBalanceEuroCents = 30000`.
 - [ ] **V6. Rollback visibility.** Confirm from Steam's developer documentation or a real case that `IEconService/GetTradeHistory` reports a reversed protected trade with status 12, and that it requires an access token.
   *Safe value:* the inventory checker flags any unit that disappears, which also catches a rollback.
-- [ ] **V9. CSFloat seller fee rounding.** Sell one item at an odd price (for example 0.17 dollars) and record the exact proceeds. Is the 2% fee rounded up per item?
+- [x] **V9. CSFloat seller fee rounding.** Sell one item at an odd price (for example 0.17 dollars) and record the exact proceeds. Is the 2% fee rounded up per item?
   *Safe value:* `Fees:CsFloat:SellerFeeRounding = Up` (the pessimistic choice).
+  Result (2026-12-16): **rounded up, per item.** Answered from the account's existing sales instead of a new sale: in `me/transactions`, each `contract_sold` entry has `pending_offset` = price − fee and `details.fee_amount` = fee. All 1,556 sales from 2025-03-18 to 2026-09-04 match `fee = ceil(0.02 × price)`; 692 of them have prices where rounding up and rounding to nearest differ (for example 14 → 1, 24 → 1, 54 → 2, 159 → 4, 715 → 15, 910 → 19), and every one rounds up. Floor is also ruled out (494 → 10). Smallest fee seen is 1 cent (price 14). The account's rate is `me.user.fee = 0.02`. Keep `SellerFeeRounding = Up`; read the rate from `me.user.fee` rather than hard-coding 2%.
 - [ ] **V10. CSFloat payout timing.** Record how long sale proceeds stay pending, measured from the verified trade.
   *Safe value:* `Inventory:CsFloatPayoutDelayDays = 8`. Pending proceeds are never spent regardless.
 - [ ] **V13. Selling into a Steam buy order.** List one unit at the seller proceeds matching the highest bid. Does it fill at once, and are the proceeds what `steamSellerProceeds(bid)` predicts?
