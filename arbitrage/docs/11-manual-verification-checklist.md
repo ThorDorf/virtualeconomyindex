@@ -51,8 +51,13 @@ How to record a result: replace `[ ]` with `[x]`, add `Result (date): …` under
 - [x] **V9. CSFloat seller fee rounding.** Sell one item at an odd price (for example 0.17 dollars) and record the exact proceeds. Is the 2% fee rounded up per item?
   *Safe value:* `Fees:CsFloat:SellerFeeRounding = Up` (the pessimistic choice).
   Result (2026-12-16): **rounded up, per item.** Answered from the account's existing sales instead of a new sale: in `me/transactions`, each `contract_sold` entry has `pending_offset` = price − fee and `details.fee_amount` = fee. All 1,556 sales from 2025-03-18 to 2026-09-04 match `fee = ceil(0.02 × price)`; 692 of them have prices where rounding up and rounding to nearest differ (for example 14 → 1, 24 → 1, 54 → 2, 159 → 4, 715 → 15, 910 → 19), and every one rounds up. Floor is also ruled out (494 → 10). Smallest fee seen is 1 cent (price 14). The account's rate is `me.user.fee = 0.02`. Keep `SellerFeeRounding = Up`; read the rate from `me.user.fee` rather than hard-coding 2%.
-- [ ] **V10. CSFloat payout timing.** Record how long sale proceeds stay pending, measured from the verified trade.
+- [x] **V10. CSFloat payout timing.** Record how long sale proceeds stay pending, measured from the verified trade.
   *Safe value:* `Inventory:CsFloatPayoutDelayDays = 8`. Pending proceeds are never spent regardless.
+  Result (2026-12-16): measured from the account's `me/transactions` history (1,425 sales with both entries).
+  - Measured **from the verified trade**, proceeds are pending for **zero time**: the `trade_verified` entry itself moves the amount from pending to available (`balance_offset = +x`, `pending_offset = −x`, same entry, every case).
+  - Measured **from the sale** (`contract_sold` → `trade_verified`), since trade protection: minimum 168 h (7.0 days), median 188.6 h (7.9 days), 90th percentile 214 h (8.9 days), maximum 851 h (35 days, one case in January 2026). August 2026 alone (880 sales): median 178.7 h, 90th percentile 201.7 h, maximum 320 h. Before trade protection (March 2025) it was under a day.
+  - Verification follows Steam's protection window: on the 403 verified trades of August 2026, `verified_at` is 0 to 24 h (median 0.95 h) after `trade_protection_ends_at`, which is about 7 days after acceptance. `trade_verified.details.type` is `buyer_ping` (944), `delay` (459), `notary` (20) or `buyer_confirm` (2).
+  - Consequence: release proceeds on the `trade_verified` transaction (or `verified_at`), not on a timer. `CsFloatPayoutDelayDays` only matters for cash-flow forecasts; 8 days is near the median and 9 days covers 90%.
 - [ ] **V13. Selling into a Steam buy order.** List one unit at the seller proceeds matching the highest bid. Does it fill at once, and are the proceeds what `steamSellerProceeds(bid)` predicts?
   *Safe value:* the fill price checker flags any difference.
 
