@@ -85,6 +85,13 @@ How to record a result: replace `[ ]` with `[x]`, add `Result (date): …` under
 ## Policy and account questions
 
 - [ ] **V11. CSFloat reversal policy.** Read the current terms: when a counterparty reverses a protected trade, who bears the loss, and what happens to a purchase whose seller reverses.
+  Result (2026-12-16, partial: the terms don't answer the loss question directly). Read the Terms of Service (last updated 2026-05-12) and the Refund Policy (last updated 2025-02-11, which predates Steam's trade reversals).
+  - The reverser: anyone who reverses a sale or purchase on Steam after entering a CSFloat transaction is **permanently banned**, and their CSFloat balance **may be forfeited**.
+  - Seller proceeds: CSFloat **may hold** them until Steam's trade protection period ("around 8 days") ends. The account's ledger shows this is what happens: sale proceeds stay pending until `trade_verified` (see V10). So a seller who reverses never receives the money, which protects the buyer in practice.
+  - Neither document says that the **victim** of a reversal is compensated (refund to a buyer whose seller reverses, or payment to a seller whose buyer reverses). The Refund Policy only covers cancelling before delivery and states that delivered trades are final.
+  - Account evidence: the ledger has `contract_sale_refund` and `contract_purchase_refund` entries, but in the reasons seen ("buyer cancelled", "failed to be traded") there is no reversal case.
+  - Other platforms publish explicit rules (seller reverses → full buyer refund); CSFloat does not.
+  *Remaining:* ask CSFloat support in writing who bears the loss in both directions, and record the answer here. Until then, treat a counterparty reversal as a full loss of the item or the money for that unit.
 - [ ] **V12. CSFloat rules on automation.** Read the terms of service and API terms for selling and buying through the API.
 - [x] **V14. Effect of re-linking the Steam mobile authenticator** (open decision O6): length of any trade or Market hold.
   Result (2026-12-16), from the official Steam Guard Mobile Authenticator FAQ (help.steampowered.com, FAQ 7EFD-3CAE-64D3-1C31):
