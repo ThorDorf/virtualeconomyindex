@@ -1,5 +1,7 @@
 # 04 — Stack and hosting research for virtualeconomyindex.com
 
+> **Superseded on hosting (2026-12-16).** The owner decided that everything runs on the simply.com Standard Suite with FTP publish and no separate server. `docs/01-decisions.md` sections 0 and 3 are binding; the hosting recommendations below are kept as research only.
+
 Research date: 2026-12-16. Prices exclude VAT unless stated. Conversions assume 1 EUR = 7.46 DKK and 1 USD = about 0.90 EUR (assumption, not a quoted rate).
 
 **Verification legend.** **[V]** = read from the cited page during this session. **[U]** = from prior knowledge (up to mid-2026), not re-checked today because the shared web-fetch budget ran out part-way through. Every [U] number must be re-checked on the vendor page before money is committed. Cost estimates at traffic levels are my own arithmetic, not vendor quotes.

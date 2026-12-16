@@ -9,7 +9,7 @@ How many agents work on this repository at the same time without colliding. The 
 1. **One task, one branch, one pull request.** Branch name `task/<TASK-ID>-<short-name>` from the latest `main`. Nobody pushes to `main`.
 2. **A task edits only its owned paths**, plus its completion note `docs/tasks/done/<TASK-ID>.md`. Continuous integration fails a pull request that touches anything else (task FND builds that check).
 3. **A task starts only when everything it depends on is done.** Done means the completion note is on `main`.
-4. **Locks serialise the few shared files.** `schema` (Entity Framework Core migrations), `packages` (`Directory.Packages.props`), `infrastructure` (shared Compose and workflow files). At most one in-progress task per lock.
+4. **Locks serialise the few shared files.** `schema` (Entity Framework Core migrations), `packages` (`Directory.Packages.props`), `infrastructure` (the publish workflow and shared infrastructure files). At most one in-progress task per lock.
 5. **A task that needs something outside its paths stops and reports.** It does not improvise. The orchestrator or the owner adds or changes a task.
 
 ## 2. Why collisions do not happen
@@ -32,8 +32,8 @@ How many agents work on this repository at the same time without colliding. The 
 
 | Stage | What runs | Agents at once | Why |
 |---|---|---|---|
-| 1. Owner start | The four "before the first agent" actions in `13-owner-checklist.md` | the owner, under an hour | Server, database, DNS, secrets |
-| 2. Live in days | The critical path FND-001, FND-005, FND-009, FND-012, OPS-001, OPS-022, with the rest of FND and OPS beside it | 1 to 3 | A first page on the domain and deploy on every merge. Content tasks (CNT) run beside it because they touch no code. |
+| 1. Owner start | Stages 0 and 1 of `13-owner-checklist.md` | the owner, about 30 minutes | Planning pull request merged, simply.com checked, six GitHub secrets |
+| 2. Live in days | The critical path FND-001, FND-005, FND-009, FND-012, FND-006, FND-014, FND-016, OPS-001, OPS-010, OPS-021, OPS-022, with the rest of FND and OPS beside it | 1 to 3 | A first page on the domain and deploy on every merge. Content tasks (CNT) run beside it because they touch no code. |
 | 3. First fan-out | DAT schema chain (serial, `schema` lock); in parallel: DAT domain types and calculators, DES foundation, ING connector contract and the keyless connectors, CNT | 4 to 8 | Disjoint projects |
 | 4. Wide fan-out | DAT read models, DES components, SEO plumbing, TLS calculators, ING jobs | 8 to 12 | Hundreds of tasks with no mutual dependencies |
 | 5. Pages | WEB pages and TLS tool pages as their read models and components land | 8 to 12 | Each page waits only for its own parts |
@@ -49,7 +49,7 @@ One orchestrator (a senior model, or the owner) repeats this loop. The exact pro
 2. `python3 docs/tasks/tools/task_index.py ready --phase <current phase> --limit <N>` prints a batch of tasks whose dependencies are done, that hold no common lock and own no common path.
 3. Start one agent per task, each in its own git worktree on its own branch, with the model tier the task names.
 4. Each agent implements, runs the build and tests, writes its completion note, pushes and opens a draft pull request.
-5. Merge as soon as continuous integration is green (decision REPO-2). Only tasks marked `senior` get a review by a senior model first. A merge deploys to production within minutes; if it breaks something, revert it and fix forward.
+5. Merge as soon as continuous integration is green (decision REPO-2). Only tasks marked `senior` get a review by a senior model first. A merge publishes to production within minutes; if it breaks something, revert it and fix forward.
 6. Merge. Merge order within a batch does not matter, because the batch has no shared paths.
 7. Repeat. Owner actions that became ready are printed at the end of step 2.
 

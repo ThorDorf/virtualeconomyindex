@@ -37,6 +37,7 @@ The work has four parts:
 - **C7 No gambling money (POS-5).** No slot, link, module or email may carry a gambling, case-opening or skin-betting advertiser. Tasks that accept a partner or advertiser from configuration validate it against `Advertising:BlockedAdvertiserDomains`.
 - **C8 Billing values come from configuration.** Plan names, provider price identifiers, displayed prices and limits are read from `Billing:*` and `Plans:*`. Tests use invented values (for example a plan `Sample` at 1.23) to prove that nothing is hard-coded.
 - **C9 Verify and stop.** A step marked "Verify" is confirmed on the primary source and written in the completion note. If a step cannot be done as written, stop and report under "Follow-up needed"; do not redesign.
+- **C10 Commands and jobs on shared hosting.** Production on simply.com has no command line and keeps no process running (HOST-1, TECH-4). An `IHostCommand` of this file runs on a development machine; one that reads or changes production data (`report-affiliate-clicks`, `clear-billing-checkout-block`, `report-revenue`) works only if simply.com accepts remote connections to the production database: the first such task verifies this and records it, and if it does not, builds and tests the command anyway and reports that the owner needs another way to run it in production. Jobs run in bounded steps inside the scheduled `/jobs/run` calls and resume from their saved state (architecture section 4.1).
 
 ## Choices where documents disagree or are silent
 
@@ -1078,8 +1079,8 @@ The work has four parts:
 **Goal.** Every night each live subscription is compared with the provider and corrected through the synchroniser, so a lost webhook cannot leave a wrong entitlement for more than a day.
 
 **Steps.**
-1. `SubscriptionReconciliationJob.cs` (`IBackgroundJob`, name `SubscriptionReconciliationJob`, registered with `AddBackgroundJob` by the folder's module): pages through `subscriptions` rows not `Expired` in identifier order, `Billing:Reconciliation:PageSize` (100) at a time, and calls `SynchroniseAsync(identifier, null)` for each; a row whose fetch fails is left untouched and counted as failed. Each difference is logged at `Warning`. Returns `JobResult(checked, failed, "corrected n")`. Skipped with a summary while `Features:Billing` is false.
-2. Fragment `Web.SubscriptionReconciliation.json`: `Jobs:SubscriptionReconciliationJob:DailyAtUtc` `01:45`, `TimeoutSeconds` 1800, and `Billing:Reconciliation:PageSize`.
+1. `SubscriptionReconciliationJob.cs` (`IBackgroundJob`, name `SubscriptionReconciliationJob`, registered with `AddBackgroundJob` by the folder's module): pages through `subscriptions` rows not `Expired` in identifier order, `Billing:Reconciliation:PageSize` (100) at a time, and calls `SynchroniseAsync(identifier, null)` for each; a row whose fetch fails is left untouched and counted as failed. Each difference is logged at `Warning`. Returns `JobStepResult.Completed(checked, failed, "corrected n")` when the last page is done. Skipped with a summary while `Features:Billing` is false.
+2. Fragment `Web.SubscriptionReconciliation.json`: `Jobs:SubscriptionReconciliationJob:DailyAtUtc` `01:45` and `Billing:Reconciliation:PageSize`. The job runs in steps: it checks `context.DeadlineUtc` between pages, returns `JobStepResult.Continue(...)` with the last checked identifier in `SavedState`, and resumes from that saved state at the next `/jobs/run` call.
 3. Tests with the fake provider: drift corrected, fetch failure, paging, skip while switched off.
 
 **Acceptance.**

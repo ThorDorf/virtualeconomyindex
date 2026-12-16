@@ -6,8 +6,8 @@ Dates count from the day the first agent starts (day 1). The phase table in `01-
 
 | Milestone | Capability | Workstreams | The owner sees |
 |---|---|---|---|
-| Server, database and DNS ready | `owner:server-access`, `owner:database`, `owner:dns-records` | OWN (under one hour) | Checklist ticked |
-| A first page on the domain, deploy on every merge | `milestone:skeleton`, `milestone:production-live` | FND and OPS (critical path FND-001, 005, 009, 012, OPS-001, 022) | https://virtualeconomyindex.com answers within the first days |
+| simply.com suite and GitHub secrets ready | `owner:hosting-ready`, `owner:github-secrets` | OWN (about 30 minutes) | Stage 1 of the owner guide ticked |
+| A first page on the domain, publish on every merge | `milestone:skeleton`, `milestone:production-live` | FND and OPS (critical path FND-001, 005, 009, 012, 006, 014, 016, OPS-001, 010, 021, 022) | https://virtualeconomyindex.com answers within the first days |
 | Launch schema exists | `milestone:launch-schema` | DAT | The empty database gets its tables at application start |
 | Prices are being archived | `milestone:prices-flowing` | ING (keyless sources) | `/owner/status` shows observations arriving |
 | First item pages and the fee calculator | `page:cs2-item`, the fee calculator tool page | DES, WEB, TLS, SEO | Real pages on the domain |

@@ -640,7 +640,7 @@ Dispute prevention: 3-D Secure is applied by the provider; no card trials; the b
 - Insert the provider event identifier into `billing_webhook_events` first; a duplicate key means the event was already handled: answer status 200 and stop.
 - After validating an event, fetch the current subscription from the provider API and write that state, instead of trusting the event payload. This makes out-of-order delivery harmless. Ignore any state older than the stored provider updated time.
 - Process inside one database transaction; on failure answer status 500 so the provider retries.
-- A background job reconciles every non-expired subscription against the provider once per night and logs any difference as an error in the structured logs, where it also appears on `/owner/status` (decision HOST-7).
+- A background job reconciles every non-expired subscription against the provider once per night and logs any difference as an error, which is written to the `application_log` table and appears on `/owner/status` (decision HOST-7). It runs in steps inside the scheduled `/jobs/run` calls and resumes from its saved position (TECH-4).
 
 **Granting and revoking.** The webhook handler writes the `subscriptions` row and the user's `entitlements` row in one transaction (`docs/06-architecture.md` section 7); limits are then computed on read from that row and the plan mapping. The result is cached per user for 60 seconds and the cache entry is removed when a webhook changes that user's subscription.
 

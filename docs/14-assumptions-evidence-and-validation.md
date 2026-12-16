@@ -141,7 +141,7 @@ A caution: the model in review 09 was built before this table existed and used r
 | 1. Rank share | 29,000 to 136,000 | First the share of top-ten places held by sites with authority under 40 or younger than two years (VAL-E01, export 3); then the keyword volume of queries where a cohort page averages position 10 or better, divided by class volume (VAL-E02) | Gate A (optional, EVD-4); days 30 to 180 after cohort 1 |
 | 2. Class volumes | 36,000 to 142,000 | Exports 1 and 2 of VAL-E01, classified by landing-page pattern | Gate A (optional, EVD-4) |
 | 3. Click-through rate | 44,000 to 137,000 | The audit picks the column of the table above per class (VAL-E01); then Search Console click-through rate by position, page type and device (VAL-E02) | Gate A (optional, EVD-4); gate B |
-| 4. Total-to-organic multiple | 47,000 to 126,000 | Entrances (page views whose referrer is not the site itself) from the first-party page-view counter or the Caddy access logs, as the stand-in for visits (HOST-7), divided by Search Console clicks (VAL-E17) | Monthly; gate B |
+| 4. Total-to-organic multiple | 47,000 to 126,000 | Entrances (page views whose referrer is not the site itself) from the first-party page-view counter (or the IIS access logs of the host, if they are readable), as the stand-in for visits (HOST-7), divided by Search Console clicks (VAL-E17) | Monthly; gate B |
 | 5. Expansion add-on | 72,000 to 103,000 | Impressions and clicks per indexed pilot page against Counter-Strike 2 pages (VAL-E03) | Gate B |
 
 Language reach and the global multiplier are replaced at gate A if the owner runs it (country data in export 2; otherwise they stay model inputs until Search Console country data accumulates); the stall probability by the cohort 1 indexed share. The demand trend is tracked monthly from the Steam player average and the two published market values. The model and every re-run are kept in `docs/validation/traffic-model.md`.
@@ -258,7 +258,7 @@ Whole site, organic clicks in 28 days: day 90, pass at 1,000 with 20 referring d
 ### VAL-E13 Automated social posts: do daily chart posts bring visits? (tests ASM-29)
 
 - **Design.** One post a day for four weeks on Bluesky, a Telegram channel and one Discord server, posted by hand with tagged links so that no automation is built first. No paid platform.
-- **Metric.** Tagged arrivals per post within 7 days: first-party counts, checked against the referrers in the first-party page-view counter or the Caddy access logs (HOST-7).
+- **Metric.** Tagged arrivals per post within 7 days: first-party counts, checked against the first-party page-view counter or the referrers in the IIS access logs of the host, if they are readable (HOST-7).
 - **Sample and thresholds (review 10).** Pass: median 20 visits per post on one channel. Fail: under 5 on all. 28 posts per channel; visits per post are counts, so the median is used, and between the thresholds the test runs four more weeks once.
 - **Then.** Pass: the post generator is built for the passing channels. Fail: no automation. Cost: two tasks, five owner minutes a day.
 

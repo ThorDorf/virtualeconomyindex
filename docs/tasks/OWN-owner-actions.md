@@ -1,14 +1,14 @@
 # OWN: Owner actions
 
-Things only the owner can do: accounts, keys, money, legal choices. Rule MIN-1 of `docs/01-decisions.md`: nothing is set up before the feature that needs it is being built. Before launch there are four actions and they take under an hour (MIN-5). Everything else waits for its phase.
+Things only the owner can do: accounts, keys, money, legal choices. Rule MIN-1 of `docs/01-decisions.md`: nothing is set up before the feature that needs it is being built. Before the first agent starts there are two actions in the simply.com control panel and GitHub, about 30 minutes (MIN-5); two more follow when the site answers. `docs/13-owner-checklist.md` says when to do each one and when to start agents. Everything else waits for its phase.
 
 Each task gives the steps, the time, the cost and what to hand back to the agents. Wording of outside websites changes; follow the screen if it differs.
 
 | Task | Title | Phase | When | Provides |
 |---|---|---|---|---|
-| OWN-004 | Server and deploy access | 0 | Day 1 | owner:server-access |
-| OWN-036 | Site database at simply.com | 0 | Day 1 | owner:database |
-| OWN-005 | DNS records at simply.com | 0 | Day 1 | owner:dns-records |
+| OWN-004 | Check that the simply.com suite is ready | 0 | Day 1 | owner:hosting-ready |
+| OWN-036 | Put six values into GitHub | 0 | Day 1 | owner:github-secrets |
+| OWN-005 | Add the scheduled URL in simply.com | 0 | When the site answers | owner:job-schedule |
 | OWN-014 | Google Search Console | 0 | When the site answers | owner:search-console |
 | OWN-012 | Marketplace permission emails | 0 | Week 1, launch does not wait | owner:marketplace-permission-emails |
 | OWN-035 | Permission question for the second-vertical pilot | 1 | Week 2 | owner:pilot-source-permission |
@@ -32,82 +32,94 @@ Each task gives the steps, the time, the cost and what to hand back to the agent
 | OWN-032 | Permission messages for phase 4 economies | 4 | Start of phase 4 | none |
 | OWN-034 | Permission messages for phase 5 economies | 5 | Start of phase 5 | none |
 
-Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings beyond the secrets (OWN-001), new mailboxes (OWN-002; the simply.com mailboxes already exist), Cloudflare (OWN-003), moving DNS (old OWN-005), R2, Sentry, Grafana, Bing Webmaster Tools (OWN-006, 007, 008, 015), recurring routines beyond one weekly check (OWN-016, 027, 031), the simply.com renewal decision (OWN-033). Each is an upgrade, done only if a measured problem needs it.
+Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings beyond the secrets (OWN-001), new mailboxes (OWN-002; the simply.com mailboxes already exist), Cloudflare (OWN-003), moving DNS and a separate server (old OWN-004 and OWN-005 contents), R2, Sentry, Grafana, Bing Webmaster Tools (OWN-006, 007, 008, 015), recurring routines beyond one weekly check (OWN-016, 027, 031), the simply.com renewal decision (OWN-033). Each is an upgrade, done only if a measured problem needs it.
 
-## Before launch (under one hour)
+## Before the first agent starts (about 30 minutes, only simply.com and GitHub)
 
-### OWN-004 Server and deploy access
+You need no server, no SSH and no command line. Everything runs on the simply.com Standard Suite you already bought, and the agents publish to it by FTP, the same way you publish from Visual Studio today, only automatically on every merge.
+
+### OWN-004 Check that the simply.com suite is ready
 
 - Phase: 0
 - Size: S
 - Model: owner
-- Provides: owner:server-access
+- Provides: owner:hosting-ready
 - Depends on: none
 - Locks: none
 - Owned paths: none
-- Read first: `docs/01-decisions.md` HOST-1 and HOST-5; `docs/tasks/OPS-operations.md` introduction
+- Read first: `docs/01-decisions.md` HOST-1 to HOST-3
 
-**Goal.** The deploy pipeline can reach the server. Time: 15 minutes if the arbitrage server exists, 30 if not. Cost: 0, or about 5 to 10 euro a month for a new server.
+**Goal.** The suite can run the site, has HTTPS, and the leaked passwords are changed. Time: 15 minutes. Cost: nothing extra.
 
 **Steps.**
-1. Use the Linux server the CS Arbitrage plan uses. If it does not exist yet, order the smallest plan with 2 virtual cores and 4 GB memory from a European provider, with Ubuntu 24.04 LTS, and add your SSH key during the order. Verify the price on the order page.
-2. Install Docker if it is missing: `curl -fsSL https://get.docker.com | sh`.
-3. Create a deploy key pair on your computer: `ssh-keygen -t ed25519 -f deploy_key -N ""`. Append `deploy_key.pub` to `~/.ssh/authorized_keys` of the server user you will deploy as (root or a user with password-less sudo).
-4. In GitHub, repository Settings, Secrets and variables, Actions, add: `DEPLOY_HOST` (server address), `DEPLOY_USER` (that user), `DEPLOY_SSH_KEY` (the content of `deploy_key`), `OWNER_KEY` (any long random string; it opens `/owner/status`). Delete the local `deploy_key` afterwards.
+1. Log in at simply.com and open the control panel for `virtualeconomyindex.com`.
+2. Check the hosting type. It must say **ASP** (Windows, .NET). If it says PHP, write to simply.com support: "Please switch my Standard Suite for virtualeconomyindex.com to ASP (.NET) hosting." Wait for their answer before you go on; the site cannot run on PHP hosting.
+3. Turn on HTTPS: find SSL or Let's Encrypt for the domain and switch it on for both `virtualeconomyindex.com` and `www.virtualeconomyindex.com`.
+4. Change two passwords, because the old ones were in the repository history on 2026-12-16: the FTP password and the MySQL password. simply.com has one MySQL user for all databases in the suite, so the arbitrage application uses the same new password.
+5. Write these down in your password manager, not in a chat: the FTP host, FTP user name and FTP password (control panel, Administration, Login details), and the MySQL user name and new password. The database itself already exists: `virtualeconomyindex_com_db` on `mysql46.unoeuro.com`. Do not create tables; the site does that itself.
 
 **Acceptance.**
-- [ ] The four secrets exist in GitHub.
-- [ ] `ssh -i deploy_key <user>@<host> docker --version` worked before you deleted the key.
+- [ ] The suite is ASP, HTTPS is on, both passwords are new.
 
-**Out of scope.** Cloudflare, firewalls beyond the provider default, monitoring (upgrades, MIN-6).
+**Out of scope.** DNS: the domain already points at the suite, so there is nothing to change.
 
-### OWN-036 Site database at simply.com
+### OWN-036 Put six values into GitHub
 
 - Phase: 0
 - Size: S
 - Model: owner
-- Provides: owner:database
+- Provides: owner:github-secrets
 - Depends on: OWN-004
 - Locks: none
 - Owned paths: none
-- Read first: `docs/01-decisions.md` TECH-3 and HOST-8
+- Read first: `docs/tasks/OPS-operations.md` "Fixed names"
 
-**Goal.** An empty MySQL database for the site exists and the server can reach it. Time: 10 minutes. Cost: 0 (part of the simply.com plan).
+**Goal.** The publish workflow can upload to the suite and the site can open its database. Time: 10 minutes. Cost: 0.
 
 **Steps.**
-1. The database already exists: `virtualeconomyindex_com_db` on host `mysql46.unoeuro.com` (simply.com). Change its password in the control panel first, because the old one was committed to the repository history on 2026-12-16. Do not reuse the arbitrage database or user.
-2. Allow remote access from the server's address, if the panel has such a setting. Note the host name the panel shows.
-3. From the server, test: `docker run --rm mysql:8.4 mysql -h <host> -u <user> -p<password> -e "select version();"`.
-4. Add the GitHub secret `DATABASE_CONNECTION_STRING`: `Server=<host>;Database=<name>;User ID=<user>;Password=<password>;SslMode=Required;AllowLoadLocalInfile=true`.
-5. If step 3 fails because remote access is not allowed, write "fallback" in the completion note; the site then uses a MySQL container on the server (TECH-3) and OPS-001 handles it.
+1. Open https://github.com/ThorDorf/virtualeconomyindex/settings/secrets/actions (repository, Settings, Secrets and variables, Actions).
+2. Press "New repository secret" once for each line, with exactly this name:
+
+| Name | Value |
+|---|---|
+| `FTP_HOST` | the FTP host from simply.com Login details |
+| `FTP_USER` | the FTP user name |
+| `FTP_PASSWORD` | the new FTP password |
+| `DATABASE_USER` | the MySQL user name |
+| `DATABASE_PASSWORD` | the new MySQL password |
+| `OWNER_KEY` | a new long password you make up: at least 30 letters and digits, no symbols (it goes into a web address). Save it in your password manager. It opens your private pages `/owner/status` and `/owner/hosting-probe`, and it is the key in the scheduled URL of OWN-005 |
+
+3. Do not paste any of these into a chat, an issue or a pull request. Agents never need to see them.
 
 **Acceptance.**
-- [ ] The secret exists, or the completion note says "fallback".
-- [ ] The completion note records the database size limit shown in the panel.
+- [ ] The six secrets are listed on that GitHub page.
 
-**Out of scope.** Creating tables (the application's migrations do that).
+**Out of scope.** Names starting with `ARBITRAGE_`; those belong to the arbitrage plan.
 
-### OWN-005 DNS records at simply.com
+## When the site answers (week 1)
+
+### OWN-005 Add the scheduled URL in simply.com
 
 - Phase: 0
 - Size: S
 - Model: owner
-- Provides: owner:dns-records
-- Depends on: OWN-004
+- Provides: owner:job-schedule
+- Depends on: milestone:production-live, contract:JobScheduler
 - Locks: none
 - Owned paths: none
-- Read first: `docs/01-decisions.md` HOST-3 and HOST-4
+- Read first: `docs/01-decisions.md` TECH-4
 
-**Goal.** The domain points at the server. Time: 5 minutes, then up to a few hours for the change to spread. Cost: 0.
+**Goal.** The site does its background work (fetching prices, daily index, sitemap) every 5 minutes. Shared hosting cannot keep a program running by itself, so simply.com's cron opens one web address every 5 minutes and the site does a short piece of work each time. Time: 5 minutes. Cost: 0.
 
 **Steps.**
-1. simply.com control panel, DNS for virtualeconomyindex.com: set an A record for `@` and an A record for `www` to the server's IPv4 address. Remove any default records that point the same names at simply.com's web space. Leave mail records untouched.
-2. Wait until `nslookup virtualeconomyindex.com` returns the server's address.
+1. Control panel, Website, Cron jobs (the URL kind). Add: `https://virtualeconomyindex.com/jobs/run?key=<your OWNER_KEY>`, every 5 minutes. If 5 minutes is not offered, pick the shortest interval it allows and note it.
+2. Open the same address in your browser once. You should see a few lines of plain text listing jobs. If you see "Not found", the key is wrong.
+3. Tell the agent (or write in the go-live pull request) which interval you chose.
 
 **Acceptance.**
-- [ ] Both names resolve to the server.
+- [ ] `/owner/status` shows a "last scheduled call" less than 10 minutes old.
 
-**Out of scope.** The arbitrage subdomain (its own plan). Moving name servers (not done, HOST-3).
+**Out of scope.** Anything else in the control panel.
 
 ### OWN-014 Google Search Console
 
@@ -115,7 +127,7 @@ Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings be
 - Size: S
 - Model: owner
 - Provides: owner:search-console
-- Depends on: OWN-005
+- Depends on: milestone:production-live
 - Locks: none
 - Owned paths: none
 - Read first: `docs/03-search-engine-optimisation-playbook.md` section 10.1
@@ -123,8 +135,8 @@ Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings be
 **Goal.** Google knows the site and reports how it is indexed. This is the only outside account needed at launch. Time: 15 minutes. Cost: 0.
 
 **Steps.**
-1. At search.google.com/search-console add a Domain property for `virtualeconomyindex.com`. Add the TXT record it shows in the simply.com DNS panel and press Verify.
-2. Once the site answers and `https://virtualeconomyindex.com/sitemap.xml` exists, submit it under Sitemaps.
+1. At https://search.google.com/search-console add a "Domain" property for `virtualeconomyindex.com`. Google shows a TXT record. In the simply.com control panel, DNS for the domain, add that TXT record, then press Verify in Google (it can take up to an hour).
+2. When an agent tells you `https://virtualeconomyindex.com/sitemap.xml` exists, submit it under Sitemaps.
 3. Add your Google account as owner only; no other users.
 
 **Acceptance.**
@@ -239,10 +251,10 @@ Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings be
 
 **Goal.** The CSFloat connector can run. Time: 5 minutes. Cost: 0.
 
-**Steps.** Sign in to csfloat.com with Steam, open the profile's developer tab, create a key, and put it on the server as `Connectors__CsFloat__ApiKey` in the `.env` file (or ask an agent to add it through the setup script). Send template 7.1 to CSFloat the same week (OWN-012).
+**Steps.** Sign in to csfloat.com with Steam, open the profile's developer tab, create a key, and add it as a GitHub secret named `CONNECTORS__CSFLOAT__APIKEY` (same page as OWN-036; it reaches the site at the next publish). Send template 7.1 to CSFloat the same week (OWN-012).
 
 **Acceptance.**
-- [ ] The key is in the server environment file.
+- [ ] The secret is on the GitHub secrets page.
 
 **Out of scope.** The connector.
 
@@ -259,10 +271,10 @@ Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings be
 
 **Goal.** The DMarket connector can run. Time: 10 minutes. Cost: 0.
 
-**Steps.** Create a key pair in the DMarket account settings and store `Connectors__DMarket__PublicKey` and `Connectors__DMarket__SecretKey` in the server `.env` file. Send template 7.1 to DMarket the same week.
+**Steps.** Create a key pair in the DMarket account settings and add GitHub secrets `CONNECTORS__DMARKET__PUBLICKEY` and `CONNECTORS__DMARKET__SECRETKEY` (same page as OWN-036). Send template 7.1 to DMarket the same week.
 
 **Acceptance.**
-- [ ] Both values are in the server environment file.
+- [ ] Both secrets are on the GitHub secrets page.
 
 **Out of scope.** The connector.
 
@@ -279,7 +291,7 @@ Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings be
 
 **Goal.** The site can send sign-in links and alerts. Time: 20 minutes. Cost: 0 on the free tier (verify the limit).
 
-**Steps.** Create a Resend account, add the domain, add the DNS records it shows at simply.com, wait for verification, create an API key and store it as `Email__ApiKey` in the server `.env` file.
+**Steps.** Create a Resend account, add the domain, add the DNS records it shows at simply.com, wait for verification, create an API key and add it as a GitHub secret named `EMAIL__APIKEY` (same page as OWN-036).
 
 **Acceptance.**
 - [ ] The domain is verified and the key is stored.
@@ -299,7 +311,7 @@ Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings be
 
 **Goal.** Steam sign-in and inventory import can run. Time: 5 minutes. Cost: 0.
 
-**Steps.** At steamcommunity.com/dev/apikey register the domain `virtualeconomyindex.com` and store the key as `Steam__WebApiKey` in the server `.env` file.
+**Steps.** At steamcommunity.com/dev/apikey register the domain `virtualeconomyindex.com` and add it as a GitHub secret named `STEAM__WEBAPIKEY` (same page as OWN-036).
 
 **Acceptance.**
 - [ ] The key is stored.
@@ -319,7 +331,7 @@ Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings be
 
 **Goal.** The Telegram alert channel and bot can run. Time: 5 minutes. Cost: 0.
 
-**Steps.** In Telegram, talk to @BotFather, create the bot, and store the token as `Telegram__BotToken` in the server `.env` file.
+**Steps.** In Telegram, talk to @BotFather, create the bot, and add it as a GitHub secret named `TELEGRAM__BOTTOKEN` (same page as OWN-036).
 
 **Acceptance.**
 - [ ] The token is stored.
@@ -339,7 +351,7 @@ Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings be
 
 **Goal.** The Discord bot and alert channel can run. Time: 10 minutes. Cost: 0.
 
-**Steps.** At discord.com/developers create an application with a bot; store `Discord__ApplicationIdentifier`, `Discord__PublicKey` and `Discord__BotToken` in the server `.env` file.
+**Steps.** At discord.com/developers create an application with a bot; add GitHub secrets `DISCORD__APPLICATIONIDENTIFIER`, `DISCORD__PUBLICKEY` and `DISCORD__BOTTOKEN` (same page as OWN-036).
 
 **Acceptance.**
 - [ ] The values are stored.
@@ -359,7 +371,7 @@ Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings be
 
 **Goal.** Automated posts have somewhere to go. Time: 20 minutes. Cost: 0, unless X charges for posting through its programming interface (verify).
 
-**Steps.** Create accounts named after the site on Bluesky and X, and a Telegram channel. Create the posting credentials each platform requires and store them in the server `.env` file under the names in `docs/06-architecture.md` section 8 (`Distribution:*`).
+**Steps.** Create accounts named after the site on Bluesky and X, and a Telegram channel. Create the posting credentials each platform requires and add them as GitHub secrets (same page as OWN-036), named like the configuration keys in upper case with `__` for `:`, as listed in `docs/06-architecture.md` section 8 (`Distribution:*`).
 
 **Acceptance.**
 - [ ] Each account exists and its credentials are stored.
@@ -381,7 +393,7 @@ Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings be
 
 **Goal.** Google sign-in can run. Time: 15 minutes. Cost: 0.
 
-**Steps.** In Google Cloud console create an OAuth client of type web application with the redirect address `https://virtualeconomyindex.com/signin-google`; store `Authentication__Google__ClientId` and `Authentication__Google__ClientSecret` in the server `.env` file.
+**Steps.** In Google Cloud console create an OAuth client of type web application with the redirect address `https://virtualeconomyindex.com/signin-google`; add GitHub secrets `AUTHENTICATION__GOOGLE__CLIENTID` and `AUTHENTICATION__GOOGLE__CLIENTSECRET` (same page as OWN-036).
 
 **Acceptance.**
 - [ ] The values are stored.
@@ -441,7 +453,7 @@ Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings be
 
 **Goal.** Subscriptions can be sold. Time: 30 minutes plus the provider's review. Cost: per-transaction fees only.
 
-**Steps.** Open a Polar account (Paddle if Polar refuses), complete the business verification, create the products and prices of `docs/01-decisions.md` MON-2, and store the sandbox and live keys as `Billing__*` in the server `.env` file.
+**Steps.** Open a Polar account (Paddle if Polar refuses), complete the business verification, create the products and prices of `docs/01-decisions.md` MON-2, and add the sandbox and live keys as GitHub secrets named `BILLING__…` as listed in `docs/06-architecture.md` section 8 (same page as OWN-036).
 
 **Acceptance.**
 - [ ] Sandbox and live keys are stored.
@@ -544,7 +556,7 @@ Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings be
 **Goal.** The "ask first" sources of phase 4 have been asked, and any developer accounts exist. Time: 1 hour. Cost: 0, later about 100 euro per language for a native-speaker review.
 
 **Steps.**
-1. Send template 7.2 to the RuneScape wiki price maintainers (unless OWN-035 already did), and create a Battle.net developer client for the WoW Token; store `Connectors__BlizzardGameData__ApiKey` and `ApiSecret` in the server `.env` file.
+1. Send template 7.2 to the RuneScape wiki price maintainers (unless OWN-035 already did), and create a Battle.net developer client for the WoW Token; add GitHub secrets `CONNECTORS__BLIZZARDGAMEDATA__APIKEY` and `APISECRET` (same page as OWN-036).
 2. For each language of phase 4, find one native-speaking reviewer, paid per job.
 3. Record the results in the completion note.
 

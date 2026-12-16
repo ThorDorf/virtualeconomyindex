@@ -69,7 +69,7 @@ A capability is a named thing other tasks wait for. Use these prefixes and the e
 | `feature:` | A user-facing feature that is not one page, for example `feature:watchlist`, `feature:alerts-email` | `docs/02-product-specification.md` |
 | `seo:` | A piece of search plumbing, for example `seo:sitemaps`, `seo:structured-data-item` | `docs/03-search-engine-optimisation-playbook.md` |
 | `content:` | A batch of editorial files, for example `content:glossary-batch-1` | `docs/02-product-specification.md` section 7 |
-| `operations:` | An operational capability, for example `operations:deploy-script`, `operations:backups` | `docs/06-architecture.md` section 9 |
+| `operations:` | An operational capability, for example `operations:deploy-script`, `operations:hosting-probe` | `docs/06-architecture.md` section 9 |
 | `owner:` | An action only the owner can do (list below) | This file |
 
 Fixed milestones:
@@ -80,14 +80,14 @@ Fixed milestones:
 | `milestone:launch-schema` | Every table of `docs/07-data-model.md` exists through migrations, with seed data | Last schema task in DAT |
 | `milestone:design-foundation` | Tokens, CSS pipeline, layout, header, footer, style guide page | DES |
 | `milestone:prices-flowing` | Catalogue imported and at least three connectors writing observations, rollups running | ING |
-| `milestone:production-live` | The site answers on the domain and every merge to `main` deploys (there is no staging: decision MIN-3) | OPS (OPS-022) |
+| `milestone:production-live` | The site answers on the domain and every merge to `main` publishes to simply.com (there is no staging: decision MIN-3) | OPS (OPS-022) |
 | `milestone:phase-1-live` | All phase 1 page types live and cohort 1 released | SEO |
 | `milestone:accounts` | Sign-in works and the account area exists | ACC |
 | `milestone:billing` | A visitor can subscribe and entitlements are enforced | MON |
 
 Fixed owner actions (the OWN file has one task for each, with exact steps):
 
-`owner:server-access`, `owner:database`, `owner:dns-records`, `owner:search-console`, `owner:marketplace-permission-emails`, `owner:pilot-source-permission`, `owner:keyword-research`, `owner:csfloat-api-key`, `owner:dmarket-api-key`, `owner:email-provider`, `owner:steam-web-api-key`, `owner:telegram-bot-token`, `owner:discord-application`, `owner:social-accounts`, `owner:google-sign-in-credentials`, `owner:business-registration`, `owner:legal-review`, `owner:payment-provider-account`, `owner:consent-platform`, `owner:adsense-application`, `owner:browser-extension-store-accounts`.
+`owner:hosting-ready`, `owner:github-secrets`, `owner:job-schedule`, `owner:search-console`, `owner:marketplace-permission-emails`, `owner:pilot-source-permission`, `owner:keyword-research`, `owner:csfloat-api-key`, `owner:dmarket-api-key`, `owner:email-provider`, `owner:steam-web-api-key`, `owner:telegram-bot-token`, `owner:discord-application`, `owner:social-accounts`, `owner:google-sign-in-credentials`, `owner:business-registration`, `owner:legal-review`, `owner:payment-provider-account`, `owner:consent-platform`, `owner:adsense-application`, `owner:browser-extension-store-accounts`.
 
 Anything else (Cloudflare, Sentry, Grafana, object storage, Bing Webmaster Tools, staging) is an upgrade under decision MIN-6 and has no owner action until a task for that upgrade exists.
 
