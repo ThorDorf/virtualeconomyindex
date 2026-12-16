@@ -75,7 +75,7 @@ Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings be
 **Goal.** An empty MySQL database for the site exists and the server can reach it. Time: 10 minutes. Cost: 0 (part of the simply.com plan).
 
 **Steps.**
-1. In the simply.com control panel, create a new MySQL database named like `virtualeconomyindex` with its own user and a long password. Do not reuse the arbitrage database or user.
+1. The database already exists: `virtualeconomyindex_com_db` on host `mysql46.unoeuro.com` (simply.com). Change its password in the control panel first, because the old one was committed to the repository history on 2026-12-16. Do not reuse the arbitrage database or user.
 2. Allow remote access from the server's address, if the panel has such a setting. Note the host name the panel shows.
 3. From the server, test: `docker run --rm mysql:8.4 mysql -h <host> -u <user> -p<password> -e "select version();"`.
 4. Add the GitHub secret `DATABASE_CONNECTION_STRING`: `Server=<host>;Database=<name>;User ID=<user>;Password=<password>;SslMode=Required;AllowLoadLocalInfile=true`.
