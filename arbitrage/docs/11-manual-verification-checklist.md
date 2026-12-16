@@ -45,6 +45,7 @@ How to record a result: replace `[ ]` with `[x]`, add `Result (date): …` under
 
 - [ ] **V2. Hold on Steam Market purchases.** Buy one cheap case on the Market. Record: when it becomes tradable, when it becomes marketable, whether it can be listed on the Market during the hold, whether CSFloat can list it during the hold.
   *Safe value:* `Inventory:SteamMarketPurchaseHoldDays = 7`, and units unlock only when Steam reports them marketable and tradable.
+  Partial note (2026-12-16, no purchase made): every case description in the inventory and in Market history carries `market_tradable_restriction: 7` and `market_marketable_restriction: 7`. Steam declares a 7-day restriction on both trading and marketing for these items, which supports the safe value. Still open: the actual unlock times after a purchase, whether the item can be listed during the hold, and whether CSFloat can list it. CSFloat's `me/inventory` reports `tradable` 0/1 per asset, and an own CSFloat listing was seen with `item.tradable: 0` (see V8).
 - [ ] **V3. Buy order confirmation.** Place one small buy order. Does it need a mobile confirmation? Does the fill need one?
   *Safe value:* a submitted order stays `AwaitingConfirmation` until it appears in own listings, and only then becomes `Open`.
 - [ ] **V4. CSFloat verification of an automated trade offer.** Sell one case on CSFloat and send the Steam offer without the browser extension running (for example from the Steam mobile application). Does CSFloat verify the sale and pay out?
