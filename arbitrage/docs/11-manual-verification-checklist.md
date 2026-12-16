@@ -86,7 +86,13 @@ How to record a result: replace `[ ]` with `[x]`, add `Result (date): …` under
 
 - [ ] **V11. CSFloat reversal policy.** Read the current terms: when a counterparty reverses a protected trade, who bears the loss, and what happens to a purchase whose seller reverses.
 - [ ] **V12. CSFloat rules on automation.** Read the terms of service and API terms for selling and buying through the API.
-- [ ] **V14. Effect of re-linking the Steam mobile authenticator** (open decision O6): length of any trade or Market hold.
+- [x] **V14. Effect of re-linking the Steam mobile authenticator** (open decision O6): length of any trade or Market hold.
+  Result (2026-12-16), from the official Steam Guard Mobile Authenticator FAQ (help.steampowered.com, FAQ 7EFD-3CAE-64D3-1C31):
+  - **Moving** the authenticator to a new device (Move Authenticator, or by SMS code) places a **2-day trade and Market restriction** on the account.
+  - **Removing** it blocks trading and the Market for **15 days**.
+  - **Adding** a new authenticator: trades and Market listings created before it is added, or in its first 7 days, are **held for 15 days**; from day 8 there is no hold. Adding one does not shorten existing holds.
+  - Only one authenticator per account. Logging in from a new device is not restricted once the authenticator has been on the account for 7 days.
+  - Consequence for O6: if the worker needs its own copy of the authenticator secrets, extracting them from the existing phone (no re-link) causes no hold. A move costs 2 days without trading or Market. Removing and re-adding costs 15 days with no Market or trading, then 7 more days of 15-day holds. Plan any re-link for a quiet period, with `Mode = Observe`.
 - [ ] **V15. Buy order request details.** Does `createbuyorder` still require billing fields? If so they are stored as encrypted credentials, never in code.
 - [ ] **V16. Steam Subscriber Agreement wording on automation.** Read the current text. The brief already accepts account risk; record the wording so the risk is explicit.
 - [x] **V17. Per-item publisher fee.** On three case listing pages, record the publisher fee rate the page reports. Confirm it is 0.10 for cases.
