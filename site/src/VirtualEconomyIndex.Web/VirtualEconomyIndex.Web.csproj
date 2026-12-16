@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Markdig" />
+    <PackageReference Include="YamlDotNet" />
+    <PackageReference Include="HtmlSanitizer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../VirtualEconomyIndex.Domain/VirtualEconomyIndex.Domain.csproj" />
+    <ProjectReference Include="../VirtualEconomyIndex.Data/VirtualEconomyIndex.Data.csproj" />
+    <ProjectReference Include="../VirtualEconomyIndex.Api/VirtualEconomyIndex.Api.csproj" />
+    <ProjectReference Include="../VirtualEconomyIndex.Worker/VirtualEconomyIndex.Worker.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="VirtualEconomyIndex.Web.Tests" />
+  </ItemGroup>
+
+</Project>

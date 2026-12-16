@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VirtualEconomyIndex.Domain/VirtualEconomyIndex.Domain.csproj" />
+    <Project Path="src/VirtualEconomyIndex.Data/VirtualEconomyIndex.Data.csproj" />
+    <Project Path="src/VirtualEconomyIndex.Ingestion/VirtualEconomyIndex.Ingestion.csproj" />
+    <Project Path="src/VirtualEconomyIndex.Notifications/VirtualEconomyIndex.Notifications.csproj" />
+    <Project Path="src/VirtualEconomyIndex.Worker/VirtualEconomyIndex.Worker.csproj" />
+    <Project Path="src/VirtualEconomyIndex.Api/VirtualEconomyIndex.Api.csproj" />
+    <Project Path="src/VirtualEconomyIndex.Web/VirtualEconomyIndex.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VirtualEconomyIndex.Domain.Tests/VirtualEconomyIndex.Domain.Tests.csproj" />
+    <Project Path="tests/VirtualEconomyIndex.Data.Tests/VirtualEconomyIndex.Data.Tests.csproj" />
+    <Project Path="tests/VirtualEconomyIndex.Ingestion.Tests/VirtualEconomyIndex.Ingestion.Tests.csproj" />
+    <Project Path="tests/VirtualEconomyIndex.Notifications.Tests/VirtualEconomyIndex.Notifications.Tests.csproj" />
+    <Project Path="tests/VirtualEconomyIndex.Worker.Tests/VirtualEconomyIndex.Worker.Tests.csproj" />
+    <Project Path="tests/VirtualEconomyIndex.Api.Tests/VirtualEconomyIndex.Api.Tests.csproj" />
+    <Project Path="tests/VirtualEconomyIndex.Web.Tests/VirtualEconomyIndex.Web.Tests.csproj" />
+    <Project Path="tests/VirtualEconomyIndex.EndToEnd/VirtualEconomyIndex.EndToEnd.csproj" />
+  </Folder>
+</Solution>
