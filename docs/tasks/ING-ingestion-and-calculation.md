@@ -18,7 +18,7 @@ This workstream makes prices flow. It builds the connector contract, one connect
 
 Not owned:
 
-- `site/src/VirtualEconomyIndex.Worker/Scheduling/` and `Program.cs` (FND). The scheduler, the MySQL job lock and "job run logging" (the `job_runs` row per run) are built there (FND-006, FND-016, FND-017); this workstream only reads `job_runs` (ING-027, ING-048) and prunes it (ING-026).
+- `site/src/VirtualEconomyIndex.Worker/Scheduling/` (FND). `VirtualEconomyIndex.Worker` is a class library whose jobs run as hosted services inside the web process (TECH-4); it has no `Program.cs`. The scheduler, the MySQL job lock and "job run logging" (the `job_runs` row per run) are built there (FND-006, FND-016); this workstream only reads `job_runs` (ING-048) and prunes it (ING-026).
 - `site/src/VirtualEconomyIndex.Worker/Distribution/` (GRO).
 - Workstream ACC: `AlertEvaluationJob`, `NotificationDispatchJob`, `InventoryImportJob`, `PortfolioInventoryRefreshJob`, `PortfolioValuationJob`, `InactiveAccountDeletionJob`.
 - Workstream MON: `SubscriptionReconciliationJob`.
@@ -31,9 +31,9 @@ Not owned:
 | `milestone:skeleton` | FND-025 | Stands for the contracts `IBackgroundJob`, `IBackgroundJobSource`, `AddBackgroundJob`, `IFeatureModule`, `IHostCommand`, `IJobRunRecorder`, the scheduler, `VirtualEconomyIndexDbContext` and the singleton `MySqlDataSource` |
 | `contract:DatabaseFixture` | DAT-035 | Integration tests; it needs the whole launch schema, so a task that lists it needs no `milestone:launch-schema` |
 | `table:catalogue`, `table:marketplaces-and-prices`, `table:indexes-movers-capitalisation`, `table:urls-indexation-search-content`, `table:accounts-and-retention-features`, `table:money-api-operations` | DAT-010 to DAT-013 | Named after the sections of data model section 2. The operations tables `job_runs`, `connector_health` and `cache_invalidation_events` are created by the migration `LaunchSiteOperations` (DAT-012), so tasks that need only those depend on `table:urls-indexation-search-content` |
-| `contract:IPriceObservationWriter`, `contract:IMarketplaceListingSummaryWriter`, `contract:IHourlyRollupWriter`, `contract:IDailyRollupWriter`, `contract:IPartitionMaintenance`, `contract:ISlugAllocator`, `contract:SlugGenerator`, `contract:VariantDimensions`, `contract:IndexState`, `contract:ISearchDocumentBuilder`, `contract:ICachedQuery`, `contract:IMarketplaceFeeScheduleProvider` | DAT | Writers and helpers; used with the signatures they have in the Data and Domain projects (rules 4 and 10) |
+| `contract:IPriceObservationWriter`, `contract:IMarketplaceListingSummaryWriter`, `contract:IHourlyRollupWriter`, `contract:IDailyRollupWriter`, `contract:IRetentionDeleter`, `contract:ISlugAllocator`, `contract:SlugGenerator`, `contract:VariantDimensions`, `contract:IndexState`, `contract:ISearchDocumentBuilder`, `contract:ICachedQuery`, `contract:IMarketplaceFeeScheduleProvider` | DAT | Writers and helpers; used with the signatures they have in the Data and Domain projects (rules 4 and 10) |
 | `calculator:ReferencePrice`, `calculator:Spread`, `calculator:PriceChange`, `calculator:LiquidityScore`, `calculator:MarketCapitalisation`, `calculator:ExteriorDistribution`, `calculator:CaseExpectedValue`, `calculator:IndexWeighting`, `calculator:IndexValue` | DAT-015 to DAT-023 | Every formula (rule 10) |
-| `owner:dmarket-api-key`, `owner:csfloat-api-key`, `owner:search-console` | OWN | Credentials needed to record a fixture. `Cloudflare__ApiToken` and `IndexNow__Key` are needed only at run time, so ING-043 and ING-044 do not wait for an owner action |
+| `owner:dmarket-api-key`, `owner:csfloat-api-key`, `owner:search-console` | OWN | Credentials needed to record a fixture. `IndexNow__Key` is needed only at run time, so ING-043 does not wait for an owner action |
 
 No task in this file needs a `read-model:` capability: jobs write the tables that read models read.
 
@@ -66,13 +66,13 @@ No task in this file needs a `read-model:` capability: jobs write the tables tha
 | ING-005 | ByMykel catalogue source client | 0 | `connector:ByMykelCatalogue` |
 | ING-006 | Skinport connector | 0 | `connector:Skinport` |
 | ING-007 | White.market connector | 0 | `connector:WhiteMarket` |
-| ING-008 | Waxpeer connector | 0 | `connector:Waxpeer` |
-| ING-009 | BitSkins connector | 0 | `connector:BitSkins` |
-| ING-010 | Market.CSGO connector | 0 | `connector:MarketCsgo` |
-| ING-011 | European Central Bank exchange-rate client | 0 | `connector:EuropeanCentralBank` |
-| ING-012 | DMarket connector | 1 | `connector:DMarket` |
-| ING-013 | CSFloat connector | 1 | `connector:CsFloat` |
-| ING-014 | Steam Community Market connector | 1 | `connector:SteamCommunityMarket` |
+| ING-008 | Waxpeer connector | 1 | `connector:Waxpeer` |
+| ING-009 | BitSkins connector | 1 | `connector:BitSkins` |
+| ING-010 | Market.CSGO connector | 1 | `connector:MarketCsgo` |
+| ING-011 | European Central Bank exchange-rate client | 1 | `connector:EuropeanCentralBank` |
+| ING-012 | DMarket connector | 2 | `connector:DMarket` |
+| ING-013 | CSFloat connector | 2 | `connector:CsFloat` |
+| ING-014 | Steam Community Market connector | 0 | `connector:SteamCommunityMarket` |
 | ING-015 | Marketplace and index configuration sync job | 0 | `job:MarketplaceConfigurationSyncJob` |
 | ING-016 | Variant matcher and unmatched-name report | 0 | `contract:IVariantMatcher` |
 | ING-017 | Change detection and observation writer | 0 | `contract:IObservationChangeWriter` |
@@ -80,12 +80,10 @@ No task in this file needs a `read-model:` capability: jobs write the tables tha
 | ING-019 | Connector polling job source and kill switch | 0 | `job:ConnectorPollingJob` |
 | ING-020 | Catalogue import job: rarities, categories, items, variants, slugs | 0 | `job:CatalogueImportJob` |
 | ING-021 | Catalogue import job: containers, contents, odds, collections | 0 | `job:CatalogueImportJob-containers` |
-| ING-022 | Exchange-rate import jobs | 0 | `job:ExchangeRateImportJob`, `job:ExchangeRateSecondImportJob` |
-| ING-023 | Partition maintenance job | 0 | `job:PartitionMaintenanceJob` |
+| ING-022 | Exchange-rate import jobs | 1 | `job:ExchangeRateImportJob`, `job:ExchangeRateSecondImportJob` |
 | ING-024 | Hourly rollup job | 0 | `job:HourlyRollupJob` |
 | ING-025 | Daily rollup job | 0 | `job:DailyRollupJob` |
 | ING-026 | Data retention job | 0 | `job:DataRetentionJob`, `contract:IRetentionRule` |
-| ING-027 | Backup supervision job | 0 | `job:BackupSupervisionJob` |
 | ING-028 | Launch connector switch-on and pipeline proof | 0 | `milestone:prices-flowing` |
 | ING-029 | Cache invalidation event writer | 0 | `contract:ICacheInvalidationEventWriter` |
 | ING-030 | Reference price job: price, range, counts | 1 | `job:ReferencePriceJob` |
@@ -102,7 +100,6 @@ No task in this file needs a `read-model:` capability: jobs write the tables tha
 | ING-041 | Demand score job | 1 | `job:DemandScoreJob` |
 | ING-042 | Sitemap assignment job | 1 | `job:SitemapAssignmentJob` |
 | ING-043 | IndexNow submission job | 1 | `job:IndexNowSubmissionJob` |
-| ING-044 | Cache invalidation job (Cloudflare purge) | 1 | `job:CacheInvalidationJob` |
 | ING-045 | Search document refresh job | 1 | `job:SearchDocumentRefreshJob` |
 | ING-046 | Content metadata import job | 1 | `job:ContentMetadataImportJob` |
 | ING-047 | Backfill and replay tool for rollups and index values | 1 | `contract:RollupReplayCommand` |
@@ -126,7 +123,7 @@ Every task lists this section under "Read first". The rules are numbered so a ta
 
 1. **Configuration keys follow `docs/06-architecture.md` section 8.** A source is configured under `Connectors:<ConnectorName>` and `Marketplaces:<ConnectorName>`. The scheme `Ingestion:Sources:<SourceName>` written in `docs/08-data-sources-and-compliance.md` section 1.2 is not used; map its keys as: `BaseUrl` to `BaseAddress`, `PollingInterval` to `PollingIntervalSeconds`, `RequestsPerWindow` and `WindowLength` to `RateLimit:TokensPerPeriod` and `RateLimit:PeriodSeconds`, `TermsReadOn` to `TermsReviewedOnDate`.
 2. **Configuration fragments.** A fragment is one JSON file in the project's `Configuration/` folder, named `Ingestion.<Name>.json` or `Worker.<Name>.json`. The project files created by the skeleton copy `Configuration/*.json` to the output folder. If the file is not copied, stop and report; do not edit the project file. Never edit `appsettings.json`. Secrets (`ApiKey`, `ApiSecret`, tokens) are never written into a fragment; they arrive as environment variables such as `Connectors__CsFloat__ApiKey`.
-3. **Job shape.** A job lives in `site/src/VirtualEconomyIndex.Worker/Jobs/<JobName>/` and contains: `<JobName>.cs` (implements `IBackgroundJob`; `Name` returns the class name), `<JobName>Options.cs` when the job has settings (bound with `ValidateDataAnnotations().ValidateOnStart()`), `<JobName>ServiceCollectionExtensions.cs` with `public static IServiceCollection Add<JobName>(this IServiceCollection services, IConfiguration configuration)` that calls `services.AddBackgroundJob<<JobName>>()`, and `<JobName>Module.cs` (an `IFeatureModule` that calls the extension method). The fragment `Configuration/Worker.<JobName>.json` holds the section `Jobs:<JobName>` with `Enabled` (true), exactly one of `IntervalSeconds` or `DailyAtUtc` (`HH:mm`), and, when they differ from the defaults 600 and 10, `TimeoutSeconds` and `StartupDelaySeconds`. First run (FND-006): an interval job runs once after `StartupDelaySeconds` and then on its interval; a `DailyAtUtc` job runs at its time, and also after the startup delay only when `RunAtStartup` is true. `DaysOfWeek` and `DayOfMonth` (architecture section 4.1) are written into the fragment where a task says so; because the schedule reader of FND-006 does not read them, such a job must also be correct when it runs every day, in the way its task states. A job with no `Jobs:<JobName>` section stops the worker at start. If the scheduler in `Scheduling/` behaves differently from this rule, stop and report.
+3. **Job shape.** A job lives in `site/src/VirtualEconomyIndex.Worker/Jobs/<JobName>/` and contains: `<JobName>.cs` (implements `IBackgroundJob`; `Name` returns the class name), `<JobName>Options.cs` when the job has settings (bound with `ValidateDataAnnotations().ValidateOnStart()`), `<JobName>ServiceCollectionExtensions.cs` with `public static IServiceCollection Add<JobName>(this IServiceCollection services, IConfiguration configuration)` that calls `services.AddBackgroundJob<<JobName>>()`, and `<JobName>Module.cs` (an `IFeatureModule` that calls the extension method). The fragment `Configuration/Worker.<JobName>.json` holds the section `Jobs:<JobName>` with `Enabled` (true), exactly one of `IntervalSeconds` or `DailyAtUtc` (`HH:mm`), and, when they differ from the defaults 600 and 10, `TimeoutSeconds` and `StartupDelaySeconds`. First run (FND-006): an interval job runs once after `StartupDelaySeconds` and then on its interval; a `DailyAtUtc` job runs at its time, and also after the startup delay only when `RunAtStartup` is true. `DaysOfWeek` and `DayOfMonth` (architecture section 4.1) are written into the fragment where a task says so; because the schedule reader of FND-006 does not read them, such a job must also be correct when it runs every day, in the way its task states. A job with no `Jobs:<JobName>` section stops the application at start. If the scheduler in `Scheduling/` behaves differently from this rule, stop and report.
 4. **Database access.** `VirtualEconomyIndex.Ingestion` never touches the database. Worker jobs use `VirtualEconomyIndexDbContext` for small reads and writes, and raw SQL through `MySqlConnector` (a connection from the singleton `MySqlDataSource` the skeleton registers, FND-009) for set-based statements and `MySqlBulkCopy`. If `VirtualEconomyIndex.Data/Writers/` already has a writer or connection factory for the same purpose, call it instead and say so in the completion note. No task in this file adds a migration; if a column or table seems to be missing, stop and report.
 5. **Time.** Inject `TimeProvider`; never call `DateTime.UtcNow`. Tests use `FakeTimeProvider`. All times are Coordinated Universal Time.
 6. **Idempotency.** Running a job twice with the same input leaves the same rows (architecture section 4.1). Every write is an upsert, a replace inside one transaction, or an insert that ignores duplicate keys.
@@ -392,7 +389,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 ### ING-008 Waxpeer connector
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: connector:Waxpeer
@@ -427,7 +424,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 ### ING-009 BitSkins connector
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: connector:BitSkins
@@ -461,7 +458,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 ### ING-010 Market.CSGO connector
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: connector:MarketCsgo
@@ -496,7 +493,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 ### ING-011 European Central Bank exchange-rate client
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: connector:EuropeanCentralBank
@@ -530,7 +527,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 ### ING-012 DMarket connector
 
-- Phase: 1
+- Phase: 2
 - Size: L
 - Model: senior
 - Provides: connector:DMarket
@@ -570,7 +567,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 ### ING-013 CSFloat connector
 
-- Phase: 1
+- Phase: 2
 - Size: M
 - Model: standard
 - Provides: connector:CsFloat
@@ -605,7 +602,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 ### ING-014 Steam Community Market connector
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: connector:SteamCommunityMarket
@@ -841,7 +838,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 ### ING-022 Exchange-rate import jobs
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: standard
 - Provides: job:ExchangeRateImportJob, job:ExchangeRateSecondImportJob
@@ -865,32 +862,6 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - [ ] Rule 9 commands pass.
 
 **Out of scope.** Converting prices (ING-017, and the client script of the currency selector). Roubles (no rate exists).
-
-### ING-023 Partition maintenance job
-
-- Phase: 0
-- Size: S
-- Model: fast
-- Provides: job:PartitionMaintenanceJob
-- Depends on: milestone:skeleton, contract:IPartitionMaintenance, contract:DatabaseFixture, table:marketplaces-and-prices
-- Locks: none
-- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/PartitionMaintenanceJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.PartitionMaintenanceJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/PartitionMaintenanceJob/`
-- Read first: `docs/06-architecture.md` sections 4.2 (row `PartitionMaintenanceJob`) and 8 (`Partitioning:*`, `Retention:*`); `docs/07-data-model.md` section 3; `docs/01-decisions.md` DATA-2, TECH-3; this file, "Rules for every task in this file"
-
-**Goal.** Partitions for the four partitioned tables are created ahead of time and expired ones dropped every night, by calling the maintenance service of the data platform.
-
-**Steps.**
-1. Rule 3 files. Fragment: `Jobs:PartitionMaintenanceJob` with `DailyAtUtc` `03:00`, `RunAtStartup` true, `TimeoutSeconds` 900. The keys `Partitioning:*` and `Retention:*` are read by `IPartitionMaintenance`; do not define them again if the Data project's fragment has them.
-2. The job calls `IPartitionMaintenance` once (creation, then drops, in the order of data model section 3). It contains no `ALTER TABLE` text of its own.
-3. After the call, read `information_schema.partitions` and `information_schema.tables`: log created and dropped partition names and the size in bytes of each of the four tables; log at `Critical` and return `FailedCount` 1 when a table has fewer than 2 partitions later than today besides `partition_future`, or when `partition_future` holds rows.
-4. Rule 13 tests, plus: with `FakeTimeProvider` moved 40 days ahead the job creates the missing partitions and drops raw partitions older than 14 days; a row inserted into `partition_future` gives the `Critical` log.
-
-**Acceptance.**
-- [ ] A second run on the same day creates and drops nothing.
-- [ ] `price_rollups_daily` never loses a partition (test).
-- [ ] Rule 9 commands pass.
-
-**Out of scope.** The `ALTER TABLE` statements (DAT-029). Row deletes (ING-026).
 
 ### ING-024 Hourly rollup job
 
@@ -950,17 +921,17 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - Size: M
 - Model: standard
 - Provides: job:DataRetentionJob, contract:IRetentionRule
-- Depends on: milestone:skeleton, contract:DatabaseFixture, table:indexes-movers-capitalisation, table:urls-indexation-search-content, table:accounts-and-retention-features, table:money-api-operations
+- Depends on: milestone:skeleton, contract:IRetentionDeleter, contract:DatabaseFixture, table:marketplaces-and-prices, table:indexes-movers-capitalisation, table:urls-indexation-search-content, table:accounts-and-retention-features, table:money-api-operations
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/DataRetentionJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DataRetentionJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/DataRetentionJob/`
-- Read first: `docs/06-architecture.md` sections 4.2 (row `DataRetentionJob`) and 8 (`Retention:*`); `docs/07-data-model.md` sections 2.3 (`index_values`, `market_capitalisation_snapshots`), 2.5 (`alert_events`, `notification_outbox`, `notification_throttle_counters`, `inventory_imports`, `newsletter_subscriptions`) and 2.6; `docs/08-data-sources-and-compliance.md` section 8.1; this file, "Rules for every task in this file"
+- Read first: `docs/06-architecture.md` sections 4.2 (row `DataRetentionJob` and "Removed jobs") and 8 (`Retention:*`); `docs/07-data-model.md` sections 3 (retention), 2.3 (`index_values`, `market_capitalisation_snapshots`), 2.5 (`alert_events`, `notification_outbox`, `notification_throttle_counters`, `inventory_imports`, `newsletter_subscriptions`) and 2.6; `docs/08-data-sources-and-compliance.md` section 8.1; this file, "Rules for every task in this file"
 
-**Goal.** Rows past their retention period are deleted nightly in small batches, one rule class per table, so other workstreams can add a rule without editing this job.
+**Goal.** Rows past their retention period, including the raw and hourly price tables of DATA-2, are deleted nightly in small batches, one rule class per table, so other workstreams can add a rule without editing this job. There is no table partitioning (TECH-3); this job is the whole retention mechanism.
 
 **Steps.**
-1. Rule 3 files. Fragment: `Jobs:DataRetentionJob` with `DailyAtUtc` `03:30`, `TimeoutSeconds` 1800; section `Retention` with every key and default of architecture section 8 except `RawObservationDays` (partition drops, ING-023), plus `BatchSize` 10000 and `CacheInvalidationEventDays` 1.
+1. Rule 3 files. Fragment: `Jobs:DataRetentionJob` with `DailyAtUtc` `03:30`, `TimeoutSeconds` 1800; section `Retention` with every key and default of architecture section 8 (including `RawObservationDays` 14, `HourlyRollupDays` 90 and `DeleteBatchSize` 10000), plus `CacheInvalidationEventDays` 1.
 2. `IRetentionRule.cs`: `string TableName { get; }` and `Task<int> DeleteBatchAsync(DateTime nowUtc, int batchSize, CancellationToken cancellationToken)` (one `DELETE … LIMIT @batchSize`; returns rows deleted). The job runs every registered rule in a loop until it returns 0, and logs the total per table. A failing rule is logged and counted in `FailedCount`; the others still run.
-3. Rules, one class each in `Rules/`: `job_runs` by `started_at_utc` (`JobRunDays`); `cache_invalidation_events` by `created_at_utc`; `index_values` with `granularity = 'Hourly'` and `market_capitalisation_snapshots` with `is_daily_close = 0`, both by `HourlyRollupDays`; `alert_events` by `trigger_bucket_utc` (`AlertEventDays`); `affiliate_clicks` by `clicked_at_utc`; `notification_outbox` rows in `Sent`, `Failed` or `Cancelled` by `created_at_utc`; `billing_webhook_events` processed rows by `created_at_utc`; `account_deletions` by `deleted_at_utc`; `notification_throttle_counters` and `export_usage_counters` by `usage_date`; `inventory_imports` where `expires_at_utc` is past; `newsletter_subscriptions` exactly as data model section 2.5 and data sources section 8.1 state for unconfirmed and long-unsubscribed rows (`NewsletterConsentProofDays`).
+3. Rules, one class each in `Rules/`: `price_observations` by `observed_at_utc` (`RawObservationDays`), `price_rollups_hourly` and `reference_price_hourly` by their hour bucket (`HourlyRollupDays`), each calling `IRetentionDeleter` (DAT-029) and writing no SQL of its own; `job_runs` by `started_at_utc` (`JobRunDays`); `cache_invalidation_events` by `created_at_utc`; `index_values` with `granularity = 'Hourly'` and `market_capitalisation_snapshots` with `is_daily_close = 0`, both by `HourlyRollupDays`; `alert_events` by `trigger_bucket_utc` (`AlertEventDays`); `affiliate_clicks` by `clicked_at_utc`; `notification_outbox` rows in `Sent`, `Failed` or `Cancelled` by `created_at_utc`; `billing_webhook_events` processed rows by `created_at_utc`; `account_deletions` by `deleted_at_utc`; `notification_throttle_counters` and `export_usage_counters` by `usage_date`; `inventory_imports` where `expires_at_utc` is past; `newsletter_subscriptions` exactly as data model section 2.5 and data sources section 8.1 state for unconfirmed and long-unsubscribed rows (`NewsletterConsentProofDays`).
 4. Tests: one integration test per rule (an old row goes, a young row stays); batches of 2 delete 5 rows in three calls; a throwing rule does not stop the next; daily index values and daily capitalisation closes are never deleted.
 
 **Acceptance.**
@@ -968,32 +939,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - [ ] Every period is read from `Retention:*`.
 - [ ] Rule 9 commands pass.
 
-**Out of scope.** Partition drops (ING-023). Deleting users (workstream ACC).
-
-### ING-027 Backup supervision job
-
-- Phase: 0
-- Size: S
-- Model: fast
-- Provides: job:BackupSupervisionJob
-- Depends on: milestone:skeleton, contract:DatabaseFixture, table:money-api-operations
-- Locks: none
-- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/BackupSupervisionJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.BackupSupervisionJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/BackupSupervisionJob/`
-- Read first: `docs/06-architecture.md` sections 4.2 (row `BackupSupervisionJob` and the sentence below the table), 9.6 and 9.7; `docs/07-data-model.md` section 2.6 (`job_runs`); `docs/01-decisions.md` HOST-6; this file, "Rules for every task in this file"
-
-**Goal.** A missed nightly backup is noticed within the hour: the job reads the `job_runs` row the backup container writes and raises a `Critical` log when the newest success is too old.
-
-**Steps.**
-1. Rule 3 files. Fragment: `Jobs:BackupSupervisionJob` with `IntervalSeconds` 3600, `StartupDelaySeconds` 300; `BackupSupervision` with `JobName` `DatabaseBackup`, `MaximumAgeHours` 26 and `Enabled` false (true only in the production environment file, because development and staging have no backup container).
-2. Run: when `BackupSupervision:Enabled` is false return `JobResult(0, 0, "disabled")`. Read the newest `job_runs` row with `job_name = JobName` and `status = 'Succeeded'`. When none exists or `finished_at_utc` is older than `MaximumAgeHours`, log at `Critical` "Newest successful backup is <n> hours old" and return `FailedCount` 1 without throwing. Otherwise log the age and the row's summary at `Information`.
-3. The job is read-only. Tests: fresh backup; 27-hour-old backup; no row; newest row `Failed` with an older success inside the limit; disabled.
-
-**Acceptance.**
-- [ ] The job contains no write statement.
-- [ ] A 27-hour-old newest success gives one `Critical` log entry (test with a list logger).
-- [ ] Rule 9 commands pass.
-
-**Out of scope.** The dump and its `job_runs` row (OPS-017). Restore tests (OPS).
+**Out of scope.** The batched delete statements of the price tables (DAT-029). Deleting users (workstream ACC).
 
 ### ING-028 Launch connector switch-on and pipeline proof
 
@@ -1001,7 +947,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - Size: M
 - Model: senior
 - Provides: milestone:prices-flowing
-- Depends on: ING-006, ING-007, ING-008, ING-009, ING-010, ING-015, ING-019, ING-021, ING-022, ING-023, ING-024, ING-025, ING-026, ING-027
+- Depends on: ING-006, ING-007, ING-014, ING-015, ING-019, ING-021, ING-024, ING-025, ING-026
 - Locks: none
 - Owned paths: `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/PipelineProof/`, `site/src/VirtualEconomyIndex.Worker/Jobs/README.md`
 - Read first: `docs/06-architecture.md` sections 4.2, 5.2 and 9.1; `docs/08-data-sources-and-compliance.md` sections 1.2 and 1.3; `docs/01-decisions.md` DATA-1, DATA-4; `docs/tasks/README.md` (milestone table); this file, "Rules for every task in this file"
@@ -1009,18 +955,18 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 **Goal.** One integration test proves the whole phase 0 pipeline from catalogue to daily rollup with three connectors, and a short operator checklist says how to switch the real connectors on. This task provides `milestone:prices-flowing`.
 
 **Steps.**
-1. `PricesFlowingTests.cs` (integration, `DatabaseFixture` reset to reference data only, `FakeTimeProvider`): register three fake connectors `ProofAlpha`, `ProofBeta`, `ProofGamma` with complete in-memory configuration sections, a fake catalogue source with 5 skins and 12 variants, and a fake exchange-rate source. Run in this order through the real job classes: `MarketplaceConfigurationSyncJob`, `CatalogueImportJob`, `ExchangeRateImportJob`, `PartitionMaintenanceJob`, the three polling jobs, the three polling jobs again 10 minutes later with one price changed and one item gone, `HourlyRollupJob`, `DailyRollupJob`.
-2. Assert: 3 `marketplaces` rows; 12 variants with slugs; after the first polls 36 observations and 36 summaries; after the second polls exactly 6 more observations (3 changes, 3 delistings); 3 `connector_health` rows with `consecutive_failure_count` 0; hourly and daily rollup rows for every series; one unmatched name counted; a euro price stored in dollars.
-3. `Jobs/README.md`, at most 60 lines: the phase 0 jobs and their order at first start; how an operator switches a connector on (`Connectors__<Name>__Enabled=true` in the environment file, then `docker compose up -d worker`) and off; the three SQL statements that show health (`connector_health`, newest `job_runs` per job, fresh summaries per marketplace); the rule that `SteamCommunityMarket` stays off until the owner has re-read the Steam Subscriber Agreement (DATA-4).
-4. In the completion note list, per phase 0 connector task, whether its connector was built (ING-009 may end "connector not built") and whether its fixture is a live response. The milestone needs at least three built connectors.
+1. `PricesFlowingTests.cs` (integration, `DatabaseFixture` reset to reference data only, `FakeTimeProvider`): register three fake connectors `ProofAlpha`, `ProofBeta`, `ProofGamma` with complete in-memory configuration sections, and a fake catalogue source with 5 skins and 12 variants. Run in this order through the real job classes: `MarketplaceConfigurationSyncJob`, `CatalogueImportJob`, the three polling jobs, the three polling jobs again 10 minutes later with one price changed and one item gone, `HourlyRollupJob`, `DailyRollupJob`, `DataRetentionJob`.
+2. Assert: 3 `marketplaces` rows; 12 variants with slugs; after the first polls 36 observations and 36 summaries; after the second polls exactly 6 more observations (3 changes, 3 delistings); 3 `connector_health` rows with `consecutive_failure_count` 0; hourly and daily rollup rows for every series; one unmatched name counted; `DataRetentionJob` deletes nothing younger than 14 days.
+3. `Jobs/README.md`, at most 60 lines: the phase 0 jobs and their order at first start; how an operator switches a connector on (`Connectors__<Name>__Enabled=true` in the environment file, then `docker compose up -d site`) and off; the three SQL statements that show health (`connector_health`, newest `job_runs` per job, fresh summaries per marketplace); the rule that `SteamCommunityMarket` stays off until the owner has re-read the Steam Subscriber Agreement (DATA-4).
+4. In the completion note list, per phase 0 connector task (ING-006, ING-007, ING-014), whether its connector was built and whether its fixture is a live response.
 
 **Acceptance.**
 - [ ] `PricesFlowingTests` passes without any network access.
-- [ ] At least three of ING-006 to ING-010 ended with a built connector (completion note).
+- [ ] ING-006, ING-007 and ING-014 ended with a built connector (completion note).
 - [ ] `Jobs/README.md` names the kill switch key for every launch connector.
 - [ ] Rule 9 commands pass.
 
-**Out of scope.** Switching connectors on in staging or production: that is an operator action after `milestone:staging-live`, recorded under "Follow-up needed"; it is not part of acceptance (README rule 6). Reference prices and everything after them (phase 1).
+**Out of scope.** Switching connectors on in production: that is an operator action after `milestone:production-live`, recorded under "Follow-up needed"; it is not part of acceptance (README rule 6). Reference prices and everything after them (phase 1). The phase 1 connectors ING-008 to ING-010 and exchange rates (ING-022).
 
 ### ING-029 Cache invalidation event writer
 
@@ -1033,7 +979,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Shared/CacheInvalidation/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Shared/CacheInvalidation/`
 - Read first: `docs/06-architecture.md` sections 3.3 (tags column) and 3.4; `docs/07-data-model.md` section 2.6 (`cache_invalidation_events`); `docs/tasks/DAT-data-platform.md`, "Read-model conventions" (caching); this file, "Rules for every task in this file"
 
-**Goal.** Every worker job signals a change through one small writer, so the web and API hosts evict the right cache tags (FND-026) and structural changes reach the Cloudflare edge (ING-044).
+**Goal.** Every job signals a change through one small writer, so the in-process listener evicts the right cache tags (FND-026). `purgesEdge` is stored only for the content delivery network upgrade (architecture sections 3.4 and 13).
 
 **Steps.**
 1. `ICacheInvalidationEventWriter.cs`: `Task WriteAsync(IReadOnlyCollection<string> tags, bool purgesEdge, CancellationToken cancellationToken)`.
@@ -1047,11 +993,11 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - [ ] No literal tag text exists in the folder.
 - [ ] Rule 9 commands pass.
 
-**Out of scope.** Reading events (FND-026). The Cloudflare purge (ING-044). Deleting old events (ING-026).
+**Out of scope.** Reading events (FND-026). Deleting old events (ING-026).
 
 ### ING-030 Reference price job: price, range, counts
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: senior
 - Provides: job:ReferencePriceJob
@@ -1080,7 +1026,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 ### ING-031 Reference price job: change percentages and liquidity score
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: job:ReferencePriceJob-changes
@@ -1108,7 +1054,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 ### ING-032 Movers job
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: standard
 - Provides: job:MoversJob
@@ -1162,7 +1108,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 ### ING-034 Container valuation job (case expected value)
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: job:ContainerValuationJob
@@ -1189,7 +1135,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 ### ING-035 Index calculation job (hourly)
 
-- Phase: 1
+- Phase: 0
 - Size: L
 - Model: senior
 - Provides: job:IndexCalculationJob, contract:IIndexSelectionRule, contract:IIndexDirectValueProvider, contract:IIndexCalculationRunner
@@ -1216,7 +1162,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 ### ING-036 Index daily close job and rebalance
 
-- Phase: 1
+- Phase: 0
 - Size: L
 - Model: senior
 - Provides: job:IndexDailyCloseJob
@@ -1324,7 +1270,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 ### ING-040 Index-state evaluation job: page rows, data-quality rules, states
 
-- Phase: 1
+- Phase: 0
 - Size: L
 - Model: senior
 - Provides: job:IndexStateEvaluationJob, contract:IPageDataQualityRule
@@ -1382,7 +1328,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 ### ING-042 Sitemap assignment job
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: job:SitemapAssignmentJob
@@ -1433,34 +1379,6 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - [ ] Rule 9 commands pass.
 
 **Out of scope.** Serving the key file and manual submissions (workstream SEO). Redirect events (the redirect's two pages reach this job through `content_changed_at_utc` set by the rename task).
-
-### ING-044 Cache invalidation job (Cloudflare purge)
-
-- Phase: 1
-- Size: M
-- Model: standard
-- Provides: job:CacheInvalidationJob
-- Depends on: ING-029, contract:DatabaseFixture, table:urls-indexation-search-content
-- Locks: none
-- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/CacheInvalidationJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.CacheInvalidationJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/CacheInvalidationJob/`
-- Read first: `docs/06-architecture.md` sections 3.3, 3.4, 3.5, 4.2 (row `CacheInvalidationJob`), 8 (`Cloudflare:*`) and 9.5; `docs/07-data-model.md` section 2.6 (`cache_invalidation_events`); this file, "Rules for every task in this file"
-
-**Goal.** Structural changes leave the Cloudflare edge within about a minute: events flagged for the edge are sent to the purge interface in batches and marked when accepted.
-
-**Steps.**
-1. Verify first, on Cloudflare's own documentation: whether purge by cache tag is available on the free plan, the request shape of `POST /client/v4/zones/{zone}/purge_cache`, the batch limit and the rate limit. Record the result in the completion note and set `Cloudflare:PurgeMode` accordingly.
-2. Rule 3 files. Fragment: `Jobs:CacheInvalidationJob` with `IntervalSeconds` 30, `StartupDelaySeconds` 30, `TimeoutSeconds` 60; `Cloudflare` with `PurgeMode` (`Tags` or `Urls`), `BatchSize` 30, `AbandonAfterMinutes` 60, `BaseAddress` `https://api.cloudflare.com/`, `PublicBaseUrl` `https://virtualeconomyindex.com`, and `TagUrls` (for `Urls` mode: a list of paths per broad tag, for example the home tag to `/`). `ZoneIdentifier` and `ApiToken` arrive as environment variables.
-3. Run: when the zone or token is empty return "disabled". Read events with `purges_edge = 1`, `edge_purged_at_utc` null and age below `AbandonAfterMinutes`; collapse to distinct tags. `Tags` mode: send the tags in batches of `BatchSize`. `Urls` mode: resolve an entity tag to the `url_path` values of that entity's `page_index_states` rows (an item tag also covers its variant pages) and a broad tag through `TagUrls`; send absolute URLs in batches; a tag that resolves to nothing is logged and treated as done.
-4. After a successful batch set `edge_purged_at_utc` = now on every event of its tags. A failed batch leaves its events for the next run. Events older than `AbandonAfterMinutes` are counted and logged once at `Warning` (in the run in which they cross the limit) and never sent.
-5. Named `HttpClient` `Cloudflare` with bearer token, 10-second timeout. The token is never logged.
-6. Rule 13 tests with a stub handler: 65 tags make 3 requests; a failing second batch marks only the first; an old event is not sent; price events (`purges_edge` 0) are never read; `Urls` mode resolves an item tag to its pages.
-
-**Acceptance.**
-- [ ] The Verify result and the chosen `PurgeMode` are in the completion note.
-- [ ] No event is marked before its request succeeded (test).
-- [ ] Rule 9 commands pass.
-
-**Out of scope.** The "purge everything" call after a deploy (OPS). Origin cache eviction (FND-026).
 
 ### ING-045 Search document refresh job
 
@@ -1526,7 +1444,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - Depends on: ING-024, ING-025, ING-036, contract:DatabaseFixture
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/RollupReplay/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/RollupReplay/`
-- Read first: `docs/06-architecture.md` sections 4.1 and 9.1 (host commands); `docs/07-data-model.md` section 3; `docs/tasks/FND-foundation.md` task FND-011 (the `IHostCommand` contract); `docs/01-decisions.md` DATA-1, DATA-2, PROD-3; this file, "Rules for every task in this file"
+- Read first: `docs/06-architecture.md` sections 4.1 and 9.1 (host commands); `docs/07-data-model.md` section 3; `docs/tasks/FND-foundation.md` task FND-009 (the `IHostCommand` contract); `docs/01-decisions.md` DATA-1, DATA-2, PROD-3; this file, "Rules for every task in this file"
 
 **Goal.** An operator can rebuild rollups and missing index closes for a date range with one command, after an outage or a restore, using the same code the jobs use.
 
@@ -1573,7 +1491,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - [ ] Every threshold is a `DataQuality:*` or existing architecture key.
 - [ ] Rule 9 commands pass.
 
-**Out of scope.** Sending alerts (Sentry, Grafana and Uptime Kuma, workstream OPS). Repairing data (ING-047). Switching a connector off automatically (an operator decision, DATA-4).
+**Out of scope.** Sending alerts (an upgrade, MIN-6; the owner reads `/owner/status/`). Repairing data (ING-047). Switching a connector off automatically (an operator decision, DATA-4).
 
 ### ING-049 Search Console inspection job
 
@@ -1718,7 +1636,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - [ ] The completion note lists the Verify results per crawler.
 - [ ] Rule 9 commands pass.
 
-**Out of scope.** Writing the log files (Caddy configuration, workstream OPS). Copying logs to R2 (the backup container). Blocking crawlers.
+**Out of scope.** Writing the log files (Caddy configuration, workstream OPS). Blocking crawlers.
 
 ### ING-054 Indexation weekly check job
 

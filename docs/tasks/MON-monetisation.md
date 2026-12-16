@@ -6,8 +6,8 @@ This file holds every task of workstream MON: advertising slots and networks, th
 
 The work has four parts:
 
-1. Advertising: `MON-001` to `MON-003` (phase 0, everything switched off), `MON-011`, `MON-012`, `MON-016` to `MON-019`, `MON-021`, later `MON-041` and `MON-042`.
-2. Affiliates: `MON-004` to `MON-010`. Click logging is live from the first release.
+1. Advertising: `MON-001` to `MON-003` (phases 2 and 3, everything switched off; templates reserve slots through `DES-024` from the first release, MON-4), `MON-011`, `MON-012`, `MON-016` to `MON-019`, `MON-021`, later `MON-041` and `MON-042`.
+2. Affiliates: `MON-004` to `MON-010`. The link builder and disclosure (`MON-004`, `MON-006`, `MON-007`) ship with the first item pages because the comparison table links through them; every programme stays switched off until the owner joins one (phase 3).
 3. Consent: `MON-013` to `MON-015`, `MON-020`, `MON-021`. Nothing from a third party loads before consent.
 4. Billing: `MON-022` to `MON-040`, later `MON-043`. **Every billing task depends on `feature:validation-pricing-passed`** (the pricing experiment of workstream VAL; decisions MON-2, EVD-3 and gate C). Prices and the split of features between tiers are hypotheses until then, so no billing task writes a price, a limit or a plan's feature list into code or a resource file.
 
@@ -50,24 +50,24 @@ The work has four parts:
 | Consent Mode defaults | Plan section 4.2 asks for an inline head script; architecture section 3.8 allows exactly one inline script | The defaults are set by the first-party module `consent.js`, the only code allowed to create a Google script element (`MON-013`) |
 | Disclosure sentence | Plan section 5.3 says "sorted from lowest to highest" | Kept; the order is by total buyer price (PROD-1) |
 | `page_type` of a click | Architecture section 7 gives `/go/` three query parameters and no page type | Derived from the same-origin `Referer` path (`MON-005`) |
-| Reconciliation and email jobs | Architecture section 4.2 puts `SubscriptionReconciliationJob` in the worker, but the worker may not reference the Web project where `IBillingProvider` lives (section 2.1) | The worker job calls an internal endpoint of the web application at `http://web:8080`, protected by a shared secret, as `LinkGraphJob` already does (`MON-036`). `BillingEmailJob` (`MON-037`) is an addition to section 4.2 on the same pattern |
+| Reconciliation and email jobs | Architecture section 4.2 puts `SubscriptionReconciliationJob` in the worker, but the worker may not reference the Web project where `IBillingProvider` lives (section 2.1) | Jobs run inside the web process (TECH-4) and Web references Worker, so both job classes live in their Web feature folder, implement `IBackgroundJob` and call the billing services directly; no internal endpoint, no shared secret (`MON-036`). `BillingEmailJob` (`MON-037`) is an addition to section 4.2 |
 | Dispute flag, pause end date | The data model has no column for either | The flag is the Identity user claim `billing-checkout-blocked` (`MON-032`); the pause end date stays at the provider (`MON-038`) |
 | Paused portfolios | Plan section 6.2 pauses alerts and portfolios on downgrade; `portfolios` has no pause column | Alerts are paused in the database (`MON-029`); portfolio pages compute "paused" from creation order and `MaximumPortfolios` (workstream ACC) |
 | `IEntitlementService` | Architecture section 7 defines it in `Features/Accounts/`; the plan (section 10.1) gives phase 0 "the free mapping only" | `MON-025` replaces the registered implementation with one that reads subscription grants, and adds cache eviction |
 | Pricing page | The Razor page `/pricing/` belongs to workstream WEB | `MON-031` supplies its model; the page task should depend on `feature:pricing-plans`, not on `milestone:billing` |
-| Third-party hosts in the content security policy | `FND-013` appends `Security:ContentSecurityPolicy:Additional*Sources` when `Advertising:Enabled` is true; several fragments write the same arrays | Each task uses its own index range in its fragment: consent 0 to 9, Google Analytics 10 to 19, AdSense 20 to 39, NitroPay 40 to 59, later networks 60 to 99 |
+| Third-party hosts in the content security policy | `FND-014` appends `Security:ContentSecurityPolicy:Additional*Sources` when `Advertising:Enabled` is true; several fragments write the same arrays | Each task uses its own index range in its fragment: consent 0 to 9, Google Analytics 10 to 19, AdSense 20 to 39, NitroPay 40 to 59, later networks 60 to 99 |
 
 ## Task table
 
 | Identifier | Title | Phase | Provides |
 |---|---|---|---|
-| MON-001 | Advertising options and configuration fragment | 0 | `contract:AdvertisingOptions` |
-| MON-002 | Per-page-type slot policy | 0 | `feature:advertising-slot-switch` |
-| MON-003 | ads.txt endpoint | 0 | `feature:ads-txt` |
-| MON-004 | Affiliate options and destination builder | 1 | `contract:IAffiliateDestinationBuilder` |
+| MON-001 | Advertising options and configuration fragment | 2 | `contract:AdvertisingOptions` |
+| MON-002 | Per-page-type slot policy | 2 | `feature:advertising-slot-switch` |
+| MON-003 | ads.txt endpoint | 3 | `feature:ads-txt` |
+| MON-004 | Affiliate options and destination builder | 0 | `contract:IAffiliateDestinationBuilder` |
 | MON-005 | Outbound redirect `/go/{marketplace}/` with click logging | 1 | `feature:affiliate-redirect` |
-| MON-006 | Outbound link builder and link labelling | 1 | `contract:IOutboundMarketplaceLinkBuilder` |
-| MON-007 | Affiliate disclosure and paying-marketplace list | 1 | `feature:affiliate-disclosure` |
+| MON-006 | Outbound link builder and link labelling | 0 | `contract:IOutboundMarketplaceLinkBuilder` |
+| MON-007 | Affiliate disclosure and paying-marketplace list | 0 | `feature:affiliate-disclosure` |
 | MON-008 | Comparison order neutrality guard | 1 | none |
 | MON-009 | Affiliate click report | 2 | `feature:affiliate-click-report` |
 | MON-010 | Featured-marketplace module | 2 | `feature:featured-marketplace` |
@@ -109,7 +109,7 @@ The work has four parts:
 
 ### MON-001 Advertising options and configuration fragment
 
-- Phase: 0
+- Phase: 2
 - Size: S
 - Model: standard
 - Provides: contract:AdvertisingOptions
@@ -135,7 +135,7 @@ The work has four parts:
 
 ### MON-002 Per-page-type slot policy
 
-- Phase: 0
+- Phase: 2
 - Size: M
 - Model: standard
 - Provides: feature:advertising-slot-switch
@@ -164,7 +164,7 @@ The work has four parts:
 
 ### MON-003 ads.txt endpoint
 
-- Phase: 0
+- Phase: 3
 - Size: S
 - Model: fast
 - Provides: feature:ads-txt
@@ -173,7 +173,7 @@ The work has four parts:
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Advertising/AdsTxt/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.AdvertisingAdsTxt.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Advertising/AdsTxt/`
 - Read first: `docs/05-monetisation-plan.md` section 3.4 (paragraph "ads.txt"); `docs/06-architecture.md` section 2.3 (`IEndpointModule`)
 
-**Goal.** `/ads.txt` exists from the first release in placeholder mode and can be switched to a network's lines or redirect by configuration.
+**Goal.** `/ads.txt` exists in placeholder mode and can be switched to a network's lines or redirect by configuration.
 
 **Steps.**
 1. `AdsTxtOptions.cs` bound from `Advertising:AdsTxt`: `Mode` (`Placeholder`, `Inline`, `Redirect`; default `Placeholder`), `Lines`, `RedirectUrl`. Validation: `Inline` needs at least one line; `Redirect` needs an absolute `https` URL.
@@ -189,11 +189,11 @@ The work has four parts:
 
 ### MON-004 Affiliate options and destination builder
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: contract:IAffiliateDestinationBuilder
-- Depends on: MON-001, table:marketplaces-and-prices, job:MarketplaceConfigurationSyncJob
+- Depends on: table:marketplaces-and-prices, job:MarketplaceConfigurationSyncJob
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Affiliates/Destinations/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.AffiliateDestinations.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Affiliates/Destinations/`
 - Read first: `docs/05-monetisation-plan.md` sections 5.1 and 5.2 (rules 2 and 8); `docs/06-architecture.md` section 8 (`Marketplaces:<Name>:*`); `docs/07-data-model.md` section 2.2 (`marketplaces`, `marketplace_listing_summaries`); decisions MON-5, POS-5
@@ -204,7 +204,7 @@ The work has four parts:
 1. `AffiliateMarketplaceOptions.cs` bound per entry of `Marketplaces`: `Slug`, `WebsiteUrl`, `AffiliateEnabled` (false), `AffiliateUrlTemplate`, and the addition `AffiliateAllowedHosts` (list; default the host of `WebsiteUrl`). Template placeholders: `{listingUrl}`, `{encodedListingUrl}`, `{websiteUrl}`. The fragment holds no marketplace values (they are in the connector fragments); it documents the placeholders in a `_comment` key only.
 2. `IAffiliateDestinationBuilder.cs`: `Task<AffiliateDestination?> BuildAsync(string marketplaceSlug, int? variantIdentifier, CancellationToken cancellationToken)` returning `AffiliateDestination(short MarketplaceIdentifier, Uri Url, bool IsAffiliateLink)`; `null` for an unknown or not displayed marketplace.
 3. Implementation: the base is the variant's `listing_url` when present, otherwise `WebsiteUrl`. With `AffiliateEnabled` and a template, apply the template; otherwise return the base and `IsAffiliateLink` false. Reject (return `null`, log a warning) any result that is not `https` or whose host is not in `AffiliateAllowedHosts`.
-4. Startup validation (C7): fail when `AffiliateEnabled` is true for a marketplace whose host is in `Advertising:BlockedAdvertiserDomains`.
+4. Startup validation (C7): fail when `AffiliateEnabled` is true for a marketplace whose host is in `Advertising:BlockedAdvertiserDomains`, read directly from configuration (an empty list when absent, because the advertising options of `MON-001` arrive only in a later phase).
 5. Tests: each placeholder, encoding, host rejection, disabled programme, unknown slug, the validation.
 
 **Acceptance.**
@@ -230,7 +230,7 @@ The work has four parts:
 **Steps.**
 1. `AffiliateRedirectEndpointModule.cs` maps `GET /go/{marketplaceSlug}/` with optional query `item`, `variant`, `placement` (enumeration `AffiliatePlacement` with the six values of rule 1; anything else is stored as `Unknown`). Resolve the variant from the item and variant slugs; unknown marketplace, item or variant returns 404.
 2. Response: 302 to `IAffiliateDestinationBuilder`'s URL with `Cache-Control: no-store` and `X-Robots-Tag: noindex, nofollow`. No cookie is read or set. Use the rate limiting policy `Pages`.
-3. `AffiliateClickWriter.cs` inserts one `affiliate_clicks` row: time, marketplace, variant, `placement`, `is_affiliate_link`, `country_code` from `CF-IPCountry` (null when absent or `XX`), `device_class` from client hints or the user agent, `page_type` from the same-origin `Referer` path through `RefererPageTypeMapper.cs` (`Item`, `Variant`, `Container`, `Collection`, `Marketplace`, `MarketplaceComparison`, `Tool`, otherwise `Unknown`), `address_hash` = SHA-256 of the client address plus a random salt held in memory and replaced at 00:00 Coordinated Universal Time. The salt, the address and the user agent are never stored or logged.
+3. `AffiliateClickWriter.cs` inserts one `affiliate_clicks` row: time, marketplace, variant, `placement`, `is_affiliate_link`, `country_code` null (no content delivery network supplies a country at launch, HOST-2; the `CF-IPCountry` header returns with the upgrade of architecture section 13), `device_class` from client hints or the user agent, `page_type` from the same-origin `Referer` path through `RefererPageTypeMapper.cs` (`Item`, `Variant`, `Container`, `Collection`, `Marketplace`, `MarketplaceComparison`, `Tool`, otherwise `Unknown`), `address_hash` = SHA-256 of the client address plus a random salt held in memory and replaced at 00:00 Coordinated Universal Time. The salt, the address and the user agent are never stored or logged.
 4. Requests whose user agent contains a token of `Affiliates:CrawlerUserAgentTokens` (fragment default: `bot`, `crawler`, `spider`, `preview`, `monitor`) are redirected but not logged. A failed insert is logged and never blocks the redirect.
 5. Integration tests: row content, 404 cases, headers, crawler skip, no `Set-Cookie`, redirect still works when the insert throws.
 
@@ -243,7 +243,7 @@ The work has four parts:
 
 ### MON-006 Outbound link builder and link labelling
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: standard
 - Provides: contract:IOutboundMarketplaceLinkBuilder
@@ -269,7 +269,7 @@ The work has four parts:
 
 ### MON-007 Affiliate disclosure and paying-marketplace list
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: fast
 - Provides: feature:affiliate-disclosure
@@ -546,7 +546,7 @@ The work has four parts:
 **Steps.**
 1. `FallbackNoticePromotionProvider.cs` wraps `ConfiguredHousePromotionProvider` of `MON-012` (injected as the concrete type) and replaces the `IHousePromotionProvider` registration: when `networkActive` is true it returns the notice of plan section 3.5 word for word (resource keys `Heading`, `Text`, action "See Plus" to `/pricing/`, `PromotionKey` `PlusNotice`). While `Features:Billing` is false it returns the `Methodology` promotion instead, because Plus cannot be bought yet.
 2. `advertising-events.js` (budget 1024 bytes): when the loader reveals a fallback, send one beacon `POST /data/advertising-events` with `{ slot, event: "Unfilled" }`; on a click on the notice link send `event: "UpgradeClick"`. No cookie, no identifier.
-3. `AdvertisingEventsEndpointModule.cs`: accepts the two events, validates slot and event names against the enumerations, increments counters exposed as OpenTelemetry metrics (`advertising.slot.unfilled`, `advertising.notice.upgrade_click`, tagged with slot), answers 204. Rate limiting policy `Pages`.
+3. `AdvertisingEventsEndpointModule.cs`: accepts the two events, validates slot and event names against the enumerations, increments in-process `System.Diagnostics.Metrics` counters (`advertising.slot.unfilled`, `advertising.notice.upgrade_click`, tagged with slot) and writes one log line per event (no exporter at launch, MIN-6), answers 204. Rate limiting policy `Pages`.
 4. Tests: provider branches, endpoint validation, metric increments.
 
 **Acceptance.**
@@ -581,7 +581,7 @@ The work has four parts:
 - [ ] `PROCEDURE.md` names every category of plan section 1.3.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
-**Out of scope.** Applying the list in a console (owner, OWN-029 and OWN-031). Automatic synchronisation with a network interface.
+**Out of scope.** Applying the list in a console (owner, OWN-029). Automatic synchronisation with a network interface.
 
 ### MON-019 Google AdSense adapter
 
@@ -635,7 +635,7 @@ The work has four parts:
 - [ ] The script contains no measurement identifier (it comes from the `data-` attribute).
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
-**Out of scope.** Creating the property (owner). Event tracking beyond page views. Cloudflare Web Analytics, which stays on without consent because it sets no cookie.
+**Out of scope.** Creating the property (owner). Event tracking beyond page views. The first-party page-view counter (HOST-7), which needs no consent because it sets no cookie.
 
 ### MON-021 Consent gate and placement compliance tests
 
@@ -651,7 +651,7 @@ The work has four parts:
 **Goal.** An automated proof, run before the owner switches advertising on, that nothing loads before consent and that no page breaks a placement rule. Advertising is not enabled in production until this task is done.
 
 **Steps.**
-1. `ConsentGateTests.cs`: start the site with advertising, AdSense, Google Analytics and the consent platform enabled and all third-party hosts stubbed. For one page of every page type of plan section 3.3: before a choice, the only third-party requests are to the consent platform and Cloudflare Web Analytics; after "Do not consent", none to an advertising or analytics host; after "Accept all", both load. On `/account/`, `/pricing/` and `/legal/privacy/` no third-party script loads except the consent platform.
+1. `ConsentGateTests.cs`: start the site with advertising, AdSense, Google Analytics and the consent platform enabled and all third-party hosts stubbed. For one page of every page type of plan section 3.3: before a choice, the only third-party requests are to the consent platform; after "Do not consent", none to an advertising or analytics host; after "Accept all", both load. On `/account/`, `/pricing/` and `/legal/privacy/` no third-party script loads except the consent platform.
 2. `PlacementComplianceTests.cs`: for the same pages at widths 375 and 1280: no `.advertising-slot` inside `table`, `.price-chart`, `.calculator` or between the `h1` and the headline value; none above `.calculator` at 375; at most three in-page slots plus the anchor on mobile and four on desktop; total slot height at most 30 percent of `main` height on mobile; the anchor at most 30 percent of the viewport.
 3. `SubscriberTests.cs`: with the cookie `advertising-free=1`, no slot is painted, no network request is made, and the HTML bytes equal those of a visitor without the cookie.
 4. `LayoutShiftTests.cs`: cumulative layout shift below 0.1 with stubbed creatives arriving after 2 seconds.
@@ -799,7 +799,7 @@ The work has four parts:
 
 **Steps.**
 1. `ISubscriptionSynchroniser.cs`: `Task<SubscriptionSynchronisationResult> SynchroniseAsync(string providerSubscriptionIdentifier, BillingEventType? trigger, …)`; result `(bool Changed, SubscriptionStatus? Previous, SubscriptionStatus? Current, long? UserIdentifier, string? Difference)`.
-2. Implementation: fetch the snapshot with `IBillingProvider.GetSubscriptionAsync` (not found: result unchanged with a difference text); open a transaction; lock the `subscriptions` row by `(provider_name, provider_subscription_identifier)` with `FOR UPDATE`, or prepare a new row; ignore a snapshot whose `UpdatedAtUtc` is not newer than `updated_at_utc`, unless the trigger is `OrderRefunded` or `DisputeOpened`; map the price identifier to a plan through `IPlanCatalogue` (unknown: throw, so the caller answers 500); evaluate the state machine (a disallowed transition is logged as a warning, sent to Sentry and not written); write the row; grant or revoke through `EntitlementGrantWriter` with `GetEntitlementEnd`; call every registered `ISubscriptionChangeHandler` inside the transaction; commit; evict the cache.
+2. Implementation: fetch the snapshot with `IBillingProvider.GetSubscriptionAsync` (not found: result unchanged with a difference text); open a transaction; lock the `subscriptions` row by `(provider_name, provider_subscription_identifier)` with `FOR UPDATE`, or prepare a new row; ignore a snapshot whose `UpdatedAtUtc` is not newer than `updated_at_utc`, unless the trigger is `OrderRefunded` or `DisputeOpened`; map the price identifier to a plan through `IPlanCatalogue` (unknown: throw, so the caller answers 500); evaluate the state machine (a disallowed transition is logged as a warning and not written); write the row; grant or revoke through `EntitlementGrantWriter` with `GetEntitlementEnd`; call every registered `ISubscriptionChangeHandler` inside the transaction; commit; evict the cache.
 3. `ISubscriptionChangeHandler.cs`: `Task HandleAsync(SubscriptionChange change, …)` with `SubscriptionChange(long SubscriptionIdentifier, long? UserIdentifier, SubscriptionStatus? Previous, SubscriptionStatus Current, string? PreviousPlanName, string PlanName, BillingPeriod Period, BillingEventType? Trigger, DateTime? CurrentPeriodEndsAtUtc)`. Later tasks add handlers without editing this folder.
 4. A snapshot without a user identifier (account deleted) writes the subscription row with a null user and no entitlement.
 5. Integration tests with the fake provider: first purchase, stale snapshot ignored, duplicate call is a no-operation, every transition of the table, handler exception rolls everything back, unknown price identifier.
@@ -966,7 +966,7 @@ The work has four parts:
 **Goal.** A refund ends access at once, a dispute also blocks a new checkout until the owner clears it, and a subscriber can see how to ask for a refund. Refunds themselves are issued by the owner in the provider's dashboard.
 
 **Steps.**
-1. `RefundAndDisputeChangeHandler.cs` (`ISubscriptionChangeHandler`): on trigger `DisputeOpened` add the Identity user claim `billing-checkout-blocked` with value `Dispute` through `UserManager`, and log at `Warning` with the subscription identifier (Sentry). On `OrderRefunded` only log at `Information`; the state machine already forces `Expired` and the entitlement is revoked.
+1. `RefundAndDisputeChangeHandler.cs` (`ISubscriptionChangeHandler`): on trigger `DisputeOpened` add the Identity user claim `billing-checkout-blocked` with value `Dispute` through `UserManager`, and log at `Warning` with the subscription identifier. On `OrderRefunded` only log at `Information`; the state machine already forces `Expired` and the entitlement is revoked.
 2. `ClearCheckoutBlockCommand.cs` (`IHostCommand` named `clear-billing-checkout-block`, argument `--user <identifier>`): removes the claim and logs who was cleared.
 3. `RefundEligibility.cs`: `bool CanRequest(Subscription subscription, DateTime nowUtc)`: true while the current paid period started at most `Billing:RefundWindowDays` ago (the period start is `current_period_ends_at_utc` minus one month or one year, because `subscriptions` has no creation column) and the status is `Active` or `Cancelled`. Whether it is the customer's first refund is the owner's decision in the provider dashboard. Used by `MON-033`.
 4. `RefundRequestTagHelper.cs` (`<refund-request />`): when eligible, the sentence of plan section 6.1 and a `mailto:` link to the support address of `Email:ReplyToAddress` with the subscription identifier in the subject.
@@ -1072,24 +1072,22 @@ The work has four parts:
 - Provides: job:SubscriptionReconciliationJob
 - Depends on: MON-028, contract:IBackgroundJob
 - Locks: none
-- Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/Reconciliation/`, `site/src/VirtualEconomyIndex.Worker/Jobs/Billing/SubscriptionReconciliation/`, `site/src/VirtualEconomyIndex.Worker/Jobs/Billing/Shared/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.SubscriptionReconciliation.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/Reconciliation/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/Billing/SubscriptionReconciliation/`
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/Reconciliation/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.SubscriptionReconciliation.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/Reconciliation/`
 - Read first: `docs/06-architecture.md` sections 2.1, 4.1 and 4.2 (row `SubscriptionReconciliationJob`); `docs/05-monetisation-plan.md` section 7.2 ("Idempotency and ordering", last point); `docs/tasks/MON-monetisation.md` sections "Conventions" and "Choices where documents disagree or are silent" (row "Reconciliation and email jobs")
 
 **Goal.** Every night each live subscription is compared with the provider and corrected through the synchroniser, so a lost webhook cannot leave a wrong entitlement for more than a day.
 
 **Steps.**
-1. Web side, `InternalBillingEndpointFilter.cs`: an endpoint filter that answers 404 unless the header `X-Internal-Billing-Key` equals `Billing:InternalKey` (secret, constant-time comparison) and the request carries no `CF-Connecting-IP` header (so it cannot arrive through Cloudflare). An empty key disables the endpoints.
-2. `ReconciliationEndpointModule.cs`: `POST /internal/billing/reconcile?afterIdentifier={n}&limit={m}` (limit at most 100): for each `subscriptions` row not `Expired`, in identifier order, call `SynchroniseAsync(identifier, null)`; a row whose fetch fails is left untouched and counted as failed. Response: `{ checkedCount, correctedCount, failedCount, lastIdentifier, hasMore, differences: [{ subscriptionIdentifier, text }] }`. Each difference is logged at `Warning` and sent to Sentry. 404 while `Features:Billing` is false.
-3. Worker side, `Shared/InternalBillingClient.cs`: a named `HttpClient` with base address `Billing:InternalBaseAddress` (default `http://web:8080`) that adds the key header.
-4. `SubscriptionReconciliationJob.cs` (`IBackgroundJob`, name `SubscriptionReconciliationJob`): pages through the endpoint until `hasMore` is false and returns `JobResult(checked, failed, "corrected n")`. Skipped with a summary while `Features:Billing` is false. Fragment: `Jobs:SubscriptionReconciliationJob:DailyAtUtc` `01:45`, `TimeoutSeconds` 1800.
-5. Tests: filter (missing key, wrong key, Cloudflare header); endpoint with the fake provider (drift corrected, fetch failure, paging); job against a stub handler (paging, skip, failure result).
+1. `SubscriptionReconciliationJob.cs` (`IBackgroundJob`, name `SubscriptionReconciliationJob`, registered with `AddBackgroundJob` by the folder's module): pages through `subscriptions` rows not `Expired` in identifier order, `Billing:Reconciliation:PageSize` (100) at a time, and calls `SynchroniseAsync(identifier, null)` for each; a row whose fetch fails is left untouched and counted as failed. Each difference is logged at `Warning`. Returns `JobResult(checked, failed, "corrected n")`. Skipped with a summary while `Features:Billing` is false.
+2. Fragment `Web.SubscriptionReconciliation.json`: `Jobs:SubscriptionReconciliationJob:DailyAtUtc` `01:45`, `TimeoutSeconds` 1800, and `Billing:Reconciliation:PageSize`.
+3. Tests with the fake provider: drift corrected, fetch failure, paging, skip while switched off.
 
 **Acceptance.**
 - [ ] A subscription changed at the provider without a webhook is corrected by one run, and a second run corrects nothing.
 - [ ] The worker project gains no reference to the Web project.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
-**Out of scope.** Blocking `/internal/` at the proxy (workstream OPS; report it under "Follow-up needed"). Webhook replay.
+**Out of scope.** Webhook replay.
 
 ### MON-037 Renewal reminder and win-back emails
 
@@ -1099,16 +1097,16 @@ The work has four parts:
 - Provides: job:BillingEmailJob
 - Depends on: MON-035, MON-036
 - Locks: none
-- Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/LifecycleEmails/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.BillingLifecycleEmails.json`, `site/src/VirtualEconomyIndex.Worker/Jobs/Billing/BillingEmails/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.BillingEmails.json`, `site/src/VirtualEconomyIndex.Notifications/Templates/BillingRenewalReminder/`, `site/src/VirtualEconomyIndex.Notifications/Templates/BillingWinBack/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/LifecycleEmails/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/Billing/BillingEmails/`, `site/tests/VirtualEconomyIndex.Notifications.Tests/Templates/BillingRenewalReminder/`, `site/tests/VirtualEconomyIndex.Notifications.Tests/Templates/BillingWinBack/`
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/LifecycleEmails/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.BillingLifecycleEmails.json`, `site/src/VirtualEconomyIndex.Notifications/Templates/BillingRenewalReminder/`, `site/src/VirtualEconomyIndex.Notifications/Templates/BillingWinBack/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/LifecycleEmails/`, `site/tests/VirtualEconomyIndex.Notifications.Tests/Templates/BillingRenewalReminder/`, `site/tests/VirtualEconomyIndex.Notifications.Tests/Templates/BillingWinBack/`
 - Read first: `docs/05-monetisation-plan.md` section 6.6 ("Renewal reminder", "Win-back"); `docs/07-data-model.md` section 2.5 (`users.marketing_consent_at_utc`, `notification_outbox`); `docs/06-architecture.md` section 7 (paragraph "Email")
 
 **Goal.** Yearly subscribers are told seven days before they are charged, and former subscribers who accepted marketing email get at most two win-back emails.
 
 **Steps.**
-1. `LifecycleEmailPlanner.cs` (Web side), run by `POST /internal/billing/lifecycle-emails` behind the filter of `MON-036`. It inserts outbox rows and returns counts.
+1. `LifecycleEmailPlanner.cs`: inserts outbox rows and returns counts.
 2. Renewal reminder: subscriptions in `Active`, yearly, not cancelling, whose period ends in `Billing:LifecycleEmails:RenewalReminderDays` (7) days: template `BillingRenewalReminder` with the amount (`IPlanCatalogue`), the renewal date and a link to `/account/billing/cancel/`; transactional sender; key `billing-renewal-reminder:{subscriptionIdentifier}:{periodEndDate}`.
 3. Win-back: subscriptions in `Expired` whose period ended `FirstWinBackDays` (30) or `SecondWinBackDays` (90) days ago, whose user has `marketing_consent_at_utc` set, has no newer subscription, and was not ended by refund or dispute: template `BillingWinBack` with variant `First` (what was added since, from `Billing:LifecycleEmails:WhatIsNewResourceKeys`) or `Second` (the coupon code `Billing:LifecycleEmails:WinBackCouponCode`; skipped while that is empty); marketing sender `Email:MarketingFromAddress` with the `List-Unsubscribe` headers; keys `billing-win-back:{subscriptionIdentifier}:first` and `:second`. Nothing after the second.
-4. `BillingEmailJob.cs` in the worker: calls the endpoint once a day (`Jobs:BillingEmailJob:DailyAtUtc` `08:00`); skipped while `Features:Billing` is false.
+4. `BillingEmailJob.cs` in the same folder (`IBackgroundJob`, registered with `AddBackgroundJob`): calls the planner once a day (`Jobs:BillingEmailJob:DailyAtUtc` `08:00` in `Web.BillingLifecycleEmails.json`); skipped while `Features:Billing` is false.
 5. Tests with a fake clock: each window boundary, consent missing, refund exclusion, duplicate run inserts nothing, empty coupon; template rendering.
 
 **Acceptance.**
@@ -1177,7 +1175,7 @@ The work has four parts:
 - Size: M
 - Model: senior
 - Provides: milestone:billing
-- Depends on: MON-027, MON-029, MON-031, MON-032, MON-033, MON-034, MON-035, MON-036, MON-037, MON-038, milestone:staging-live, contract:SiteFixture, owner:payment-provider-account, owner:business-registration, owner:legal-review
+- Depends on: MON-027, MON-029, MON-031, MON-032, MON-033, MON-034, MON-035, MON-036, MON-037, MON-038, milestone:production-live, contract:SiteFixture, owner:payment-provider-account, owner:business-registration, owner:legal-review
 - Locks: none
 - Owned paths: `site/tests/VirtualEconomyIndex.EndToEnd/Billing/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/EndToEnd/`
 - Read first: `docs/05-monetisation-plan.md` section 7.2 ("Testing") and 10.1 (row "3 Money and reach"); `docs/tasks/README.md` (milestone table); decisions MON-2, MON-3, EVD-3
@@ -1187,12 +1185,12 @@ The work has four parts:
 **Steps.**
 1. `SubscriptionLifecycleTests.cs` (integration, fake provider, invented plan and limits): sign in; post the checkout form; deliver the webhook; `IEntitlementService` returns the paid limits and `ShowAdvertising` false; create alerts up to the paid limit; payment fails and the grace period passes; entitlements are `Free` and the newest alerts are paused; a new checkout restores them.
 2. `TestingMatrixTests.cs`: one named test per item of plan section 7.2 "Testing" (duplicate delivery, out-of-order delivery, invalid signature, every state transition, refund, dispute, downgrade pausing of alerts), each delegating to the scenario helpers; the class fails to compile the list if an item is missing (a theory over an enumeration of the items).
-3. `SandboxCheckoutTests.cs` (Playwright, `EndToEnd`, runs only when the environment variable `BILLING_SANDBOX_END_TO_END` is `1`): on staging, sign in with the staging test account, choose a plan on `/account/billing/`, complete the provider's sandbox checkout with its test card, and wait on the thanks page until the plan is active; then open the portal.
-4. Run step 3 once against staging and record the run in the completion note, together with every "Verify" answer of plan section 7.1 that earlier tasks recorded, and the configured (tested) prices.
+3. `SandboxCheckoutTests.cs` (Playwright, `EndToEnd`, runs only when the environment variable `BILLING_SANDBOX_END_TO_END` is `1`): against a local run of the site configured with the provider's sandbox keys (there is no staging, MIN-3), sign in with a test account, choose a plan on `/account/billing/`, complete the provider's sandbox checkout with its test card, and wait on the thanks page until the plan is active; then open the portal.
+4. Run step 3 once and record the run in the completion note, together with every "Verify" answer of plan section 7.1 that earlier tasks recorded, and the configured (tested) prices.
 5. Confirm by a test that with default configuration `/account/billing/`, the checkout endpoint and the webhook answer 404.
 
 **Acceptance.**
-- [ ] The sandbox checkout on staging ended with an active plan granted by the webhook, not by the return URL.
+- [ ] The sandbox checkout ended with an active plan granted by the webhook, not by the return URL.
 - [ ] All items of the plan's testing list have a passing test.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
@@ -1269,7 +1267,7 @@ The work has four parts:
 1. Verify in Paddle's documentation the same points as `MON-027` step 1, and record them.
 2. `PaddleBillingProvider.cs` (`Name` `Paddle`), verifier, event map, status map, invoice provider and pause provider, mirroring the structure of `Providers/Polar/` file for file.
 3. Recorded sandbox fixtures for every call and event, with secrets and personal data removed.
-4. The same test list as `MON-027` step 7, plus one run of `MON-040` step 3 with `Billing:Provider` `Paddle` on staging.
+4. The same test list as `MON-027` step 7, plus one run of `MON-040` step 3 with `Billing:Provider` `Paddle` against the sandbox.
 5. Migration note in the completion note: existing Polar subscribers stay on Polar until their period ends; `subscriptions.provider_name` already separates the two, but only one provider can be selected for new checkouts, so the note states how long both webhook secrets must stay configured. If two selected providers are needed at once, stop and report: `BillingProviderSelector` then needs a follow-up task.
 
 **Acceptance.**

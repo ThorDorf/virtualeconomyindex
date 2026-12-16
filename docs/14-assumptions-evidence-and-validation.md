@@ -138,19 +138,19 @@ A caution: the model in review 09 was built before this table existed and used r
 
 | Input | Effect | Replaced by | When |
 |---|---|---|---|
-| 1. Rank share | 29,000 to 136,000 | First the share of top-ten places held by sites with authority under 40 or younger than two years (VAL-E01, export 3); then the keyword volume of queries where a cohort page averages position 10 or better, divided by class volume (VAL-E02) | Gate A; days 30 to 180 after cohort 1 |
-| 2. Class volumes | 36,000 to 142,000 | Exports 1 and 2 of VAL-E01, classified by landing-page pattern | Gate A |
-| 3. Click-through rate | 44,000 to 137,000 | The audit picks the column of the table above per class (VAL-E01); then Search Console click-through rate by position, page type and device (VAL-E02) | Gate A; gate B |
-| 4. Total-to-organic multiple | 47,000 to 126,000 | Cloudflare Web Analytics visits divided by Search Console plus Bing clicks (VAL-E17) | Monthly; gate B |
+| 1. Rank share | 29,000 to 136,000 | First the share of top-ten places held by sites with authority under 40 or younger than two years (VAL-E01, export 3); then the keyword volume of queries where a cohort page averages position 10 or better, divided by class volume (VAL-E02) | Gate A (optional, EVD-4); days 30 to 180 after cohort 1 |
+| 2. Class volumes | 36,000 to 142,000 | Exports 1 and 2 of VAL-E01, classified by landing-page pattern | Gate A (optional, EVD-4) |
+| 3. Click-through rate | 44,000 to 137,000 | The audit picks the column of the table above per class (VAL-E01); then Search Console click-through rate by position, page type and device (VAL-E02) | Gate A (optional, EVD-4); gate B |
+| 4. Total-to-organic multiple | 47,000 to 126,000 | Entrances (page views whose referrer is not the site itself) from the first-party page-view counter or the Caddy access logs, as the stand-in for visits (HOST-7), divided by Search Console clicks (VAL-E17) | Monthly; gate B |
 | 5. Expansion add-on | 72,000 to 103,000 | Impressions and clicks per indexed pilot page against Counter-Strike 2 pages (VAL-E03) | Gate B |
 
-Language reach and the global multiplier are replaced at gate A (country data in export 2); the stall probability by the cohort 1 indexed share. The demand trend is tracked monthly from the Steam player average and the two published market values. The model and every re-run are kept in `docs/validation/traffic-model.md`.
+Language reach and the global multiplier are replaced at gate A if the owner runs it (country data in export 2; otherwise they stay model inputs until Search Console country data accumulates); the stall probability by the cohort 1 indexed share. The demand trend is tracked monthly from the Steam player average and the two published market values. The model and every re-run are kept in `docs/validation/traffic-model.md`.
 
 ## 5. The experiments
 
 **Rules shared by all experiments.**
 
-- **Counting.** Public pages are cached and identical for every visitor (HOST-2), so a small script reports events (experiment, arm, event name) to an uncached endpoint that adds one to a daily counter. No cookie, browser storage, address or identifier is kept. The arm is drawn at random per page view. An "exposure" is a page view in which the element was rendered, so rates are per page view, slightly stricter than per visitor. Cloudflare Web Analytics page views are the cross-check.
+- **Counting.** Public pages are cached and identical for every visitor (HOST-2), so a small script reports events (experiment, arm, event name) to an uncached endpoint that adds one to a daily counter. No cookie, browser storage, address or identifier is kept. The arm is drawn at random per page view. An "exposure" is a page view in which the element was rendered, so rates are per page view, slightly stricter than per visitor. The first-party page-view counter (HOST-7) is the cross-check; no third-party analytics is used.
 - **Honest demand tests.** Every "notify me" form says that the feature does not exist yet and that the address is used for one message when it opens. Addresses are deleted after that message, or after 12 months.
 - **Sample size.** To tell a pass threshold p1 from a fail threshold p0 with about 80 percent power at 5 percent significance: n = 7.85 × (p1(1 − p1) + p0(1 − p0)) ÷ (p1 − p0)². This two-proportion approximation is conservative for a single measured rate. Example: 2 percent against 0.7 percent gives 7.85 × (0.0196 + 0.00695) ÷ 0.000169 = 1,233. Every sample below is computed this way from the two thresholds beside it.
 - **Decision at full sample.** At or above p1: pass. At or below p0: fail. Between: inconclusive; build only the cheapest version or run once more.
@@ -159,6 +159,7 @@ Language reach and the global multiplier are replaced at gate A (country data in
 
 ### VAL-E01 Keyword export, audit and model re-run (gate A): how large is each query class, and can a new domain reach page one? (tests ASM-06, ASM-09, ASM-13 to ASM-15)
 
+- **Optional (EVD-4).** Run only if the owner chooses; it is not needed before launch and nothing waits for it. Without it, cohorts are ordered by the proxy demand score of the search playbook (section 2.4).
 - **Design.** One month of a keyword tool. Exports (sizes in review 09, section 7): (1) organic keywords with volume, position and landing page for csgoskins.gg, stash.clash.gg, csgodatabase.com, pricempire.com, tradeupspy.com, steamanalyst.com, csfloat.com and cs.money; (2) volume and difficulty for about 4,700 seeded terms: 2,125 item names bare and with "price", 46 containers with three modifiers, 60 tool terms, 150 marketplace terms, 100 glossary terms and 13 head terms, plus four more countries for the top 500; (3) top-ten results with authority and domain age for 500 sampled terms; (4) result-page features for those 500; (5) referring domains and (6) channel mix of the neutral sites; (7) keywords of incumbents in other verticals; (8) five-year trends for ten head terms. Audit: 200 item queries, checked for an overview and for a non-marketplace site with authority 40 or less at positions 3 to 10.
 - **Metric.** Class volumes (export rows classified by landing-page pattern); share of top-ten places held by sites with authority under 40 or younger than two years; audit share. Source: the CSV exports.
 - **Sample and thresholds (reviews 08 and 09).** Pass: item-class volume at least 0.8 million, young or low-authority share at least 2 percent, audit share at least 40 percent. Fail: volume under 0.8 million, share under 2 percent, or audit under 20 percent. Telling 40 from 20 percent needs 79 queries; 200 allows two demand strata.
@@ -167,7 +168,7 @@ Language reach and the global multiplier are replaced at gate A (country data in
 ### VAL-E02 Cohort 1 indexation and ranking (gate B): do released pages get indexed, shown and clicked? (tests ASM-01 to ASM-04, ASM-06 to ASM-08)
 
 - **Design.** The 300 pages of cohort 1 and the hand-written cohort 0, read at days 30, 60, 90 and 180 after release, by page type and device.
-- **Metrics.** Indexed share: indexed ÷ submitted pages (`indexation_checks`, `page_index_states`). Shown share: indexed pages with at least 10 impressions in the last 28 days. Ranking share: indexed pages averaging position 10 or better, with at least 10 impressions in 28 days, for a query containing the page's own name. Click-through rate at positions 1 to 5, non-branded, once the page type has 5,000 impressions. The last three come from the Search Console bulk export; crawl health from `crawler_hits_daily`.
+- **Metrics.** Indexed share: indexed ÷ submitted pages (`indexation_checks`, `page_index_states`). Shown share: indexed pages with at least 10 impressions in the last 28 days. Ranking share: indexed pages averaging position 10 or better, with at least 10 impressions in 28 days, for a query containing the page's own name. Click-through rate at positions 1 to 5, non-branded, once the page type has 5,000 impressions. The last three come from the Search Console Performance report, read in the interface or its export with a URL filter per page type and a device filter (the BigQuery bulk export is an optional upgrade, not used at launch, HOST-7); crawl health from `crawler_hits_daily`.
 - **Sample.** 70 against 40 percent indexed needs 39 pages. 20 against 8 percent ranking needs 127 indexed item pages; 165 item pages give that if 77 percent are indexed. Cases and collections (60 pages, 76 needed) and lists (60 pages, 280 needed) are short: a result between their thresholds is inconclusive and is re-read at day 180. Smaller page types are judged by counts.
 
 | Page type (pages) | Indexed share, pass / fail | Shown share | Ranking share | Click-through rate |
@@ -200,7 +201,7 @@ Whole site, organic clicks in 28 days: day 90, pass at 1,000 with 20 referring d
 ### VAL-E05 Tools and links: does a tool earn more links than an article of equal effort? (tests ASM-10)
 
 - **Design.** The trade-up calculator and one data article get the same outreach list in the same week.
-- **Metric.** New referring domains to each URL after 90 days: Search Console Links report and Bing Webmaster Tools.
+- **Metric.** New referring domains to each URL after 90 days: Search Console Links report (and Bing Webmaster Tools only if it has been added, HOST-7).
 - **Sample and thresholds (review 08).** Pass: 10 domains and three times the article. Fail: under 5. One pair is a single comparison, not statistics; it can only rule out the extremes.
 - **Then.** Pass: further tools come before further articles. Fail: link targets are cut. Cost: two tasks, three owner hours.
 
@@ -257,21 +258,21 @@ Whole site, organic clicks in 28 days: day 90, pass at 1,000 with 20 referring d
 ### VAL-E13 Automated social posts: do daily chart posts bring visits? (tests ASM-29)
 
 - **Design.** One post a day for four weeks on Bluesky, a Telegram channel and one Discord server, posted by hand with tagged links so that no automation is built first. No paid platform.
-- **Metric.** Tagged arrivals per post within 7 days: first-party counts, checked against Cloudflare Web Analytics referrers.
+- **Metric.** Tagged arrivals per post within 7 days: first-party counts, checked against the referrers in the first-party page-view counter or the Caddy access logs (HOST-7).
 - **Sample and thresholds (review 10).** Pass: median 20 visits per post on one channel. Fail: under 5 on all. 28 posts per channel; visits per post are counts, so the median is used, and between the thresholds the test runs four more weeks once.
 - **Then.** Pass: the post generator is built for the passing channels. Fail: no automation. Cost: two tasks, five owner minutes a day.
 
 ### VAL-E14 German-language test: do German pages add visits? (tests ASM-12)
 
 - **Design.** The 50 English pages with the most clicks are published in German under `/de/`. Review 08 proposed 300 pages; 50 limits the cost.
-- **Metric.** German clicks ÷ the English counterparts' clicks over 90 days; indexed share of both sets. Search Console bulk export, `page_index_states`.
+- **Metric.** German clicks ÷ the English counterparts' clicks over 90 days; indexed share of both sets. Search Console Performance report filtered to `/de/` and to the English counterparts (interface or export), `page_index_states`.
 - **Sample and thresholds (review 08).** Pass: 15 percent of English clicks, 60 percent indexed, English indexed share down at most 5 points. Fail: under 5 percent. 39 pages tell 60 percent indexed from 30 percent. The click ratio counts only if the English pages had 200 clicks in the period; otherwise "not passed".
 - **Then.** Pass: German is translated in full and a second language tested. Fail: no translation. Cost: two tasks.
 
 ### VAL-E15 Advertising revenue: what does a session earn? (tests ASM-32)
 
 - **Design.** The first advertising network on one page type (list pages), behind the consent platform, for 30 days.
-- **Metric.** Net revenue ÷ sessions on those pages × 1,000: network report and Cloudflare Web Analytics. Guard: Core Web Vitals stay "Good".
+- **Metric.** Net revenue ÷ sessions on those pages × 1,000: network report, with page views from the first-party page-view counter (HOST-7) as the denominator when the network reports no session count. Guard: Core Web Vitals stay "Good".
 - **Sample and thresholds.** Pass: 2 dollars per thousand sessions. Fail: under 1 dollar (review 10; the monetisation model's low case). 30 days and 20,000 sessions: revenue is not a proportion, and 30 days covers the monthly cycle of advertiser budgets. At the base case this traffic exists only around month 12.
 - **Then.** Pass: advertising on all permitted templates. Fail: slots stay empty until the second network's traffic threshold. Cost: two tasks, two owner hours.
 
@@ -280,7 +281,7 @@ Whole site, organic clicks in 28 days: day 90, pass at 1,000 with 20 referring d
 | Id | Tests | Metric and source | Pass / fail | Read at |
 |---|---|---|---|---|
 | VAL-E16 | Affiliate income (ASM-33, ASM-34) | Share of outbound clicks (`affiliate_clicks`) credited as new users, and revenue per thousand sessions, from programme reports; 60 days, 2,000 clicks | 5% and 1 dollar / under 2% or under 0.25 dollars | Gate C |
-| VAL-E17 | The multiple (ASM-19, ASM-20) | Total visits ÷ search clicks; share of weekly visits that are signed in or arrive tagged from our own messages; 8 weeks | 25% returning / under 12% | Gate B |
+| VAL-E17 | The multiple (ASM-19, ASM-20) | Total visits (entrances from the first-party page-view counter, as in section 4) ÷ Search Console clicks; share of weekly visits that are signed in or arrive tagged from our own messages; 8 weeks | 25% returning / under 12% | Gate B |
 | VAL-E18 | Gradual release (ASM-05) | Cohort 3 split at random: half released at once, half at 500 a week; indexed share 28 days after release | Gradual arm 10 points higher: keep the waiting rules / otherwise drop them | Cohort 3 |
 
 Review 08 also proposed releasing half of the item pages without the comparison and history modules. That test is not run, because those pages would fail SEO-1.
@@ -290,6 +291,8 @@ Review 08 also proposed releasing half of the item pages without the comparison 
 The owner decides at every gate. A gate changes the plan only through a pull request that edits `docs/01-decisions.md`.
 
 ### Gate A: end of phase 0 (EVD-4)
+
+Optional: held only if the owner buys the keyword export (VAL-E01). Nothing waits for it; without it, phase 1 proceeds unchanged.
 
 Inputs: the read-out of VAL-E01 and the re-run model. Recorded in `docs/validation/gate-a.md`.
 
@@ -345,7 +348,7 @@ Inputs: each read-out of VAL-E04 to VAL-E16 as it completes. Recorded in `docs/v
 | Outcome | Chance |
 |---|---|
 | 3,000 organic visits a month by month 9 | 25 to 45% |
-| 20,000 total visits a month at month 12 | about 50% (it is the model's median, and the median may fall at gate A) |
+| 20,000 total visits a month at month 12 | about 50% (it is the model's median, and the median may fall at the optional gate A) |
 | Under 5,400 total visits a month at month 12 | about 10% |
 | 100,000 organic visits a month by month 18 | 2 to 6% |
 | The site covers its hosting costs | 90 to 97% |
@@ -355,7 +358,7 @@ Inputs: each read-out of VAL-E04 to VAL-E16 as it completes. Recorded in `docs/v
 
 | Gate | Money | Owner time (estimate) | What is built by then |
 |---|---|---|---|
-| A, week 2 | About 25 euro of hosting and 140 dollars for the keyword tool | 15 to 25 hours of account set-up plus one day for the export | The skeleton, price archiving, a few static pages |
+| Launch, week 1; A (optional) after it | About 25 euro of hosting; 140 dollars for the keyword tool only if the owner runs gate A | Under one hour before launch (MIN-5, `docs/13-owner-checklist.md`), plus one day for the export if gate A is run | The live site, price archiving from the keyless sources, the fee calculator and a first set of item pages |
 | B, first read, about month 5 | About 125 euro of hosting in total | 1 to 2 hours a week | Counter-Strike 2 core pages, 300 released pages, 300 to 500 pilot pages, the demand tests |
 | B, second read, about month 8 | About 200 euro in total | The same rhythm | Only the features whose tests passed |
 | C, each test | Nothing extra | 0 to 3 hours per test | One or two small tasks per test; nothing over ten tasks before a pass |
@@ -364,6 +367,6 @@ The cost of the coding agents is not estimated here.
 
 **The three cheapest ways to raise the odds.**
 
-1. **Buy the data before building on it.** The keyword export and the 200-query audit cost about 140 dollars and one day, and they replace the two most sensitive inputs of the model. Choose cohort 1 from measured volumes and from queries where small sites already rank.
+1. **Buy the data early, if the owner chooses (optional gate A, EVD-4).** The keyword export and the 200-query audit cost about 140 dollars and one day, and they replace the two most sensitive inputs of the model. Cohort 1 can then be chosen from measured volumes and from queries where small sites already rank; building does not wait for it.
 2. **Put the first link effort into one tool.** The trade-up calculator's incumbent has authority 32; a tool that wins its head term could alone add 10,000 to 30,000 visits a month. Young domains that rank have about 40 times the links of those that do not, so a few hours of honest outreach a month is worth more than more pages.
 3. **Run the second-vertical pilot early and let gate B choose.** Card demand is many times larger than Counter-Strike 2 demand, and 300 to 500 pages on existing templates is the cheapest hedge against a shrinking launch market.

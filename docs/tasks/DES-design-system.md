@@ -68,21 +68,21 @@ These choices go beyond the design document, or settle a difference between docu
 | DES-023 | Footer with disclaimer slot | 0 | none |
 | DES-024 | Advertising slot container | 0 | component:AdvertisingSlot |
 | DES-025 | Foundation style guide pages and baselines | 0 | milestone:design-foundation |
-| DES-026 | RelativeTime | 1 | component:RelativeTime |
-| DES-027 | FreshnessBadge | 1 | component:FreshnessBadge |
-| DES-028 | PriceDisplay | 1 | component:PriceDisplay |
-| DES-029 | StatisticTile | 1 | component:StatisticTile |
-| DES-030 | RarityBadge | 1 | component:RarityBadge |
-| DES-031 | Badge | 1 | component:Badge |
-| DES-032 | EmptyState | 1 | component:EmptyState |
-| DES-033 | Skeleton | 1 | component:Skeleton |
+| DES-026 | RelativeTime | 0 | component:RelativeTime |
+| DES-027 | FreshnessBadge | 0 | component:FreshnessBadge |
+| DES-028 | PriceDisplay | 0 | component:PriceDisplay |
+| DES-029 | StatisticTile | 0 | component:StatisticTile |
+| DES-030 | RarityBadge | 0 | component:RarityBadge |
+| DES-031 | Badge | 0 | component:Badge |
+| DES-032 | EmptyState | 0 | component:EmptyState |
+| DES-033 | Skeleton | 0 | component:Skeleton |
 | DES-034 | Notice | 1 | component:Notice |
-| DES-035 | Callout | 1 | component:Callout |
+| DES-035 | Callout | 0 | component:Callout |
 | DES-036 | Tooltip | 1 | component:Tooltip |
 | DES-037 | Tabs | 1 | component:Tabs |
-| DES-038 | Pagination | 1 | component:Pagination |
-| DES-039 | DataTable | 1 | component:DataTable |
-| DES-040 | ItemImage | 1 | component:ItemImage |
+| DES-038 | Pagination | 0 | component:Pagination |
+| DES-039 | DataTable | 0 | component:DataTable |
+| DES-040 | ItemImage | 0 | component:ItemImage |
 | DES-041 | ItemCard | 1 | component:ItemCard |
 | DES-042 | ItemGrid | 1 | component:ItemGrid |
 | DES-043 | MoversList | 1 | component:MoversList |
@@ -94,14 +94,14 @@ These choices go beyond the design document, or settle a difference between docu
 | DES-049 | PriceChart comparison series and legend | 1 | none |
 | DES-050 | IndexChart | 1 | component:IndexChart |
 | DES-051 | Interactive chart upgrade | 1 | none |
-| DES-052 | VariantSelector | 1 | component:VariantSelector |
-| DES-053 | MarketplaceComparisonTable | 1 | component:MarketplaceComparisonTable |
+| DES-052 | VariantSelector | 0 | component:VariantSelector |
+| DES-053 | MarketplaceComparisonTable | 0 | component:MarketplaceComparisonTable |
 | DES-054 | Search suggestions script | 1 | none |
 | DES-055 | SearchResults | 1 | component:SearchResults |
-| DES-056 | FormField | 1 | component:FormField |
-| DES-057 | Select | 1 | component:Select |
+| DES-056 | FormField | 0 | component:FormField |
+| DES-057 | Select | 0 | component:Select |
 | DES-058 | Checkbox | 1 | component:Checkbox |
-| DES-059 | CalculatorLayout | 1 | component:CalculatorLayout |
+| DES-059 | CalculatorLayout | 0 | component:CalculatorLayout |
 | DES-060 | AuthorBox | 1 | component:AuthorBox |
 | DES-061 | ArticleLayout | 1 | component:ArticleLayout |
 | DES-062 | GlossaryTermLayout | 1 | component:GlossaryTermLayout |
@@ -112,12 +112,12 @@ These choices go beyond the design document, or settle a difference between docu
 | DES-067 | SignInDialog | 2 | component:SignInDialog |
 | DES-068 | WatchButton | 2 | component:WatchButton |
 | DES-069 | AlertForm | 2 | component:AlertForm |
-| DES-070 | ConsentBanner container | 1 | component:ConsentBannerContainer |
+| DES-070 | ConsentBanner container | 2 | component:ConsentBannerContainer |
 | DES-071 | Error pages | 1 | component:ErrorPages |
 | DES-072 | Share card layout | 1 | component:ShareCard |
 | DES-073 | Accessibility audit | 1 | none |
 | DES-074 | Performance budget check | 1 | none |
-| DES-075 | Search head tag in the layout | 0 | none |
+| DES-075 | Search head tag in the layout | 1 | none |
 
 ## Component task conventions
 
@@ -460,7 +460,7 @@ Cases required when they apply to the component (design document section 10.1): 
 **Goal.** `/style-guide/` lists every component example found by file path and `/style-guide/{kebab-name}/` renders one, with a fixed clock, so component tasks add an example file and edit nothing shared.
 
 **Steps.**
-1. `Components/StyleGuide/StyleGuideOptions.cs` (`bool Enabled`, section `StyleGuide`), `Configuration/Web.StyleGuide.json` (`{ "StyleGuide": { "Enabled": false } }`), `StyleGuideServiceCollectionExtensions.cs` (`AddStyleGuide`) and `StyleGuideModule.cs`. Development and staging switch it on with the environment variable `StyleGuide__Enabled=true`; note this in the completion note for workstream OPS.
+1. `Components/StyleGuide/StyleGuideOptions.cs` (`bool Enabled`, section `StyleGuide`), `Configuration/Web.StyleGuide.json` (`{ "StyleGuide": { "Enabled": false } }`), `StyleGuideServiceCollectionExtensions.cs` (`AddStyleGuide`) and `StyleGuideModule.cs`. Local development switches it on with the environment variable `StyleGuide__Enabled=true`; note this in the completion note for workstream OPS.
 2. `Components/StyleGuide/IStyleGuideExampleCatalogue.cs` and `StyleGuideExampleCatalogue.cs` (singleton): reads `ViewsFeature` from `ApplicationPartManager`, keeps every view whose path matches `/Pages/StyleGuide/Examples/_{Name}.cshtml`, and returns `StyleGuideExample(string Name, string KebabName, string ViewPath)` sorted by name. `KebabName` inserts a hyphen before each capital letter after the first and lowercases (`PriceDisplay` gives `price-display`).
 3. `Components/StyleGuide/StyleGuidePageFilter.cs` (an `IAsyncPageFilter` applied to the three pages below by attribute `[StyleGuidePage]`): returns `NotFound()` when `StyleGuideOptions.Enabled` is false; sets `HttpContext.Items[DisplayClock.FixedUtcNowItemKey]` to `2026-12-16T14:05:00Z`; sets `ViewData["RobotsDirective"] = "noindex, nofollow"` and `ViewData["HideAdvertising"] = true`.
 4. Pages: `Pages/StyleGuide/Index.cshtml` (`@page "/style-guide/"`, a list of links to every example plus "Tokens" and "Layout"), `Pages/StyleGuide/Component.cshtml` (`@page "/style-guide/{kebabName}/"`; 404 for an unknown name; renders `<h1>` with the name and then the example partial inside `<div class="style-guide" data-style-guide-component="{kebabName}">`). Create the empty folders `Pages/StyleGuide/Examples/` and `Pages/StyleGuide/Fixtures/` with a `README.md` each stating convention C5 of `docs/tasks/DES-design-system.md` in five lines.
@@ -889,7 +889,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-026 RelativeTime
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: fast
 - Provides: component:RelativeTime
@@ -915,7 +915,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-027 FreshnessBadge
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: fast
 - Provides: component:FreshnessBadge
@@ -941,7 +941,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-028 PriceDisplay
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: fast
 - Provides: component:PriceDisplay
@@ -969,7 +969,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-029 StatisticTile
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: fast
 - Provides: component:StatisticTile
@@ -994,7 +994,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-030 RarityBadge
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: fast
 - Provides: component:RarityBadge
@@ -1020,7 +1020,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-031 Badge
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: fast
 - Provides: component:Badge
@@ -1046,7 +1046,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-032 EmptyState
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: fast
 - Provides: component:EmptyState
@@ -1072,7 +1072,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-033 Skeleton
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: fast
 - Provides: component:Skeleton
@@ -1124,7 +1124,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-035 Callout
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: fast
 - Provides: component:Callout
@@ -1204,7 +1204,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-038 Pagination
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: fast
 - Provides: component:Pagination
@@ -1230,7 +1230,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-039 DataTable
 
-- Phase: 1
+- Phase: 0
 - Size: L
 - Model: standard
 - Provides: component:DataTable
@@ -1259,7 +1259,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-040 ItemImage
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: component:ItemImage
@@ -1579,7 +1579,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-052 VariantSelector
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: component:VariantSelector
@@ -1605,7 +1605,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-053 MarketplaceComparisonTable
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: component:MarketplaceComparisonTable
@@ -1687,7 +1687,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-056 FormField
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: component:FormField
@@ -1715,7 +1715,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-057 Select
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: fast
 - Provides: component:Select
@@ -1767,7 +1767,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-059 CalculatorLayout
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: component:CalculatorLayout
@@ -2061,7 +2061,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-070 ConsentBanner container
 
-- Phase: 1
+- Phase: 2
 - Size: S
 - Model: fast
 - Provides: component:ConsentBannerContainer
@@ -2145,7 +2145,7 @@ Cases required when they apply to the component (design document section 10.1): 
 - Size: L
 - Model: senior
 - Provides: none
-- Depends on: DES-028, DES-026, DES-027, DES-029, DES-030, DES-031, DES-032, DES-033, DES-034, DES-035, DES-036, DES-037, DES-038, DES-039, DES-040, DES-041, DES-042, DES-043, DES-045, DES-046, DES-048, DES-049, DES-050, DES-051, DES-052, DES-053, DES-054, DES-055, DES-056, DES-057, DES-058, DES-059, DES-061, DES-060, DES-062, DES-070, DES-071
+- Depends on: DES-028, DES-026, DES-027, DES-029, DES-030, DES-031, DES-032, DES-033, DES-034, DES-035, DES-036, DES-037, DES-038, DES-039, DES-040, DES-041, DES-042, DES-043, DES-045, DES-046, DES-048, DES-049, DES-050, DES-051, DES-052, DES-053, DES-054, DES-055, DES-056, DES-057, DES-058, DES-059, DES-061, DES-060, DES-062, DES-071
 - Locks: none
 - Owned paths: `site/tests/VirtualEconomyIndex.EndToEnd/Accessibility/`, `docs/tasks/done/DES-073-findings.md`
 - Read first: `docs/09-interface-design-system.md` sections 8 (every row), 4.0, 2.2 and 10; decision TECH-8
@@ -2194,7 +2194,7 @@ Cases required when they apply to the component (design document section 10.1): 
 
 ### DES-075 Search head tag in the layout
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: standard
 - Provides: none

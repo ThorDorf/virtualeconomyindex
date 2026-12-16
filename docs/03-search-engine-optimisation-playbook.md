@@ -51,7 +51,7 @@ Classes 1 to 4 are the traffic plan (SEO-7): the evidence supports the order (55
 | 9 | 0.8% | 0.55% | 0.3% |
 | 10 | 0.5% | 0.4% | 0.25% |
 
-Thirteen head terms have no demand figure, including "cs2 skins prices", "cs2 case prices", "cs2 float checker" and "steam inventory value". Section 10.4 buys that data once, at gate A (EVD-4).
+Thirteen head terms have no demand figure, including "cs2 skins prices", "cs2 case prices", "cs2 float checker" and "steam inventory value". Section 10.4 can buy that data once, at the optional checkpoint A (EVD-4); until then the demand score of section 2.4 stands in.
 
 ### 1.2 What is deliberately not targeted
 
@@ -105,7 +105,7 @@ What the gate is for, as SEO-2 now reads. The gate has two halves with different
 
 - **The data-quality rule is the part that matters.** Google states that site-level quality decides how much of a site it indexes (grade A). Estimated chance that the quality rule raises the indexed share by 10 percentage points or more: 65 to 85 percent.
 - **Gradual release has no proven search benefit.** Google has said twice that there is no reason to delay good content and that trickling pages often causes more problems than it solves; no controlled test shows that drip release raises the indexed share (estimated chance that timing alone does: 15 to 35 percent). The 70 percent threshold, the 14-day minimum and the cohort sizes are practitioner heuristics (Verify), not findings.
-- **Cohorts are kept as the measuring instrument.** One sitemap file set per cohort makes indexed share, impressions, position and click-through readable per batch, which is what gate A and gate B of the decisions file need (EVD-4, EVD-5), and a bad template damages one batch instead of the whole catalogue. The timing half is tested by splitting cohort 3 at random between immediate and gradual release (VAL-E18 in the validation document); if timing shows no benefit, every page that passes the quality rule is released and only the per-batch measurement is kept.
+- **Cohorts are kept as the measuring instrument.** One sitemap file set per cohort makes indexed share, impressions, position and click-through readable per batch, which is what gate B and the optional checkpoint A of the decisions file need (EVD-5, EVD-4), and a bad template damages one batch instead of the whole catalogue. The timing half is tested by splitting cohort 3 at random between immediate and gradual release (VAL-E18 in the validation document); if timing shows no benefit, every page that passes the quality rule is released and only the per-batch measurement is kept.
 
 Passing the weekly check of section 2.5 allows the next cohort to open. It does not decide scaling: whether to scale Counter-Strike 2, scale the second vertical, or stop and rethink is decided at gate B, 90 days and again 180 days after the first cohort is released, against the thresholds in `docs/14-assumptions-evidence-and-validation.md`.
 
@@ -146,7 +146,7 @@ Cohort sizes are the number of pages added, per SEO-2. "Doubling" means each coh
 | Cohort | Pages added | Cumulative | Earliest opening |
 |---|---|---|---|
 | 0 | About 60 hand-written pages | not counted | Phase 0 to 1 |
-| 1 | 300 | 300 | End of phase 1 (week 8) |
+| 1 | 300 | 300 | Phase 1 (weeks 2 to 6), on the weekly schedule of SEO-2 |
 | 2 | 1,500 | 1,800 | When cohort 1 passes the weekly check |
 | 3 | 5,000 | 6,800 | When cohort 2 passes |
 | 4 | 10,000 | 16,800 | When cohort 3 passes |
@@ -158,7 +158,7 @@ The second-vertical pilot (POS-6) releases 300 to 500 pages before the end of ph
 
 ### 2.4 Order of entry
 
-Until keyword data is bought (section 10.4, gate A at the end of phase 0), items are ranked by a demand score computed daily by the worker. The weights are heuristics: **Verify**, configuration.
+Until keyword data is bought (section 10.4, the optional checkpoint A of EVD-4; it may never be bought), items are ranked by a demand score computed daily by the worker. The weights are heuristics: **Verify**, configuration.
 
 `demand score = 0.40 × percentile of 30-day trading volume in units + 0.25 × percentile of listing count across all marketplaces + 0.20 × percentile of median price + 0.15 × recency (1 if released in the last 90 days, else 0)`
 
@@ -310,7 +310,7 @@ Every image has explicit `width` and `height`. Alt text patterns:
 - A URL with `sort`, filter, `window`, `range` or tracking parameters has its canonical set to the bare URL (URL-4). A URL whose only parameter is `page` with a value of 2 or more is self-canonical. `?page=1` redirects with 301 to the bare URL.
 - Variant pages are self-canonical, never canonical to the parent. While `NoIndex` they carry `noindex, follow` (URL-2).
 - A `noindex` page keeps a self-canonical. Never combine `noindex` with a canonical that points elsewhere.
-- `/account/` and `/search/` send `noindex, nofollow`. The staging host sends `X-Robots-Tag: noindex, nofollow` on every response (HOST-4).
+- `/account/` and `/search/` send `noindex, nofollow`. There is no staging host (MIN-3).
 - Never use `nosnippet`, `max-snippet` or `noarchive`. Pages must be snippet-eligible to appear in artificial intelligence features.
 
 ### 3.7 Open Graph and social cards
@@ -364,6 +364,8 @@ User-agent: *
 Disallow: /account/
 Disallow: /search/
 Disallow: /go/
+Disallow: /api/
+Disallow: /embed/
 Disallow: /*?
 Allow: /*?page=
 Disallow: /*?page=*&
@@ -379,6 +381,8 @@ User-agent: Claude-User
 Disallow: /account/
 Disallow: /search/
 Disallow: /go/
+Disallow: /api/
+Disallow: /embed/
 Disallow: /*?
 Allow: /*?page=
 Disallow: /*?page=*&
@@ -393,6 +397,8 @@ User-agent: Applebot-Extended
 Disallow: /account/
 Disallow: /search/
 Disallow: /go/
+Disallow: /api/
+Disallow: /embed/
 Disallow: /*?
 Allow: /*?page=
 Disallow: /*?page=*&
@@ -407,8 +413,7 @@ Notes:
 - `/go/` (outbound redirects) is disallowed for every crawler (section 5 of the decisions file). `/share/` is not disallowed, so that its `noindex` can be read.
 - Confirm each crawler's current user-agent token on its vendor's documentation before launch (Verify).
 - CSS, script and image paths are never disallowed.
-- `api.virtualeconomyindex.com` serves its own file that disallows everything except `/docs/`. Embeddable widget URLs live on that host under `/embed/` and are covered by the same rule.
-- `staging.virtualeconomyindex.com` serves `User-agent: *` and `Disallow: /`.
+- The data interface lives under `/api/` and embeddable widgets under `/embed/` on the main domain (HOST-4); both are disallowed for every crawler. If the human-readable API documentation is served under `/api/`, its path gets an `Allow` line in each group. There is no `api` or `staging` subdomain.
 - Crawlers are rate-limited at the origin by verified user agent so that none can exhaust the server; the limiter answers 429 with `Retry-After`.
 
 ### 4.6 Sitemap index
@@ -419,7 +424,7 @@ Notes:
 - Included: only `Indexable` pages that return 200 and are self-canonical. Excluded: `NoIndex`, `Hidden`, variant pages not yet released, URLs with parameters, redirects.
 - Each `<url>` has `<loc>` and `<lastmod>` only. `priority` and `changefreq` are not emitted.
 - Sitemap sections register through an interface (REPO-3, `ISitemapSectionProvider` in `docs/06-architecture.md` section 2.3). The worker assigns each page to its file (`SitemapAssignmentJob`); the web application streams each file from that assignment with the `Sitemap` cache policy (3600 seconds).
-- The index is referenced in robots.txt and submitted once in Search Console and Bing Webmaster Tools. Each cohort file is also submitted individually in Search Console so that the Page indexing report can be filtered by it.
+- The index is referenced in robots.txt and submitted once in Search Console (Bing Webmaster Tools is an optional later addition, HOST-7; Bing already learns of URLs through IndexNow). Each cohort file is also submitted individually in Search Console so that the Page indexing report can be filtered by it.
 
 ### 4.7 The lastmod rule
 
@@ -433,13 +438,13 @@ One value per page, `content modified time`, drives the visible "Daily data upda
 4. A response of 200 or 202 clears the batch. A 429 response is retried with backoff. A 403 or 422 response raises an alert, because it means the key file is wrong.
 5. Google does not take part in IndexNow. Google's Indexing API must not be used: it is restricted to job postings and livestreams.
 
-### 4.9 HTTP caching and the Cloudflare cache rule
+### 4.9 HTTP caching and the output cache
 
 Every HTML response carries a strong `ETag` and `Last-Modified` and honours conditional requests with 304. The exact durations are heuristics: Verify and tune.
 
-The durations are owned by `docs/06-architecture.md` section 3.3 (policies `Home`, `GameHub`, `ItemList`, `ItemPage`, `Marketplace`, `Index`, `Tool`, `Editorial`, `Sitemap`); the table repeats its edge values.
+The durations are owned by `docs/06-architecture.md` section 3.3 (policies `Home`, `GameHub`, `ItemList`, `ItemPage`, `Marketplace`, `Index`, `Tool`, `Editorial`, `Sitemap`); the table repeats its shared-cache values, which the in-process output cache uses as its lifetimes (HOST-2).
 
-| Response | Edge lifetime (`s-maxage`, seconds) |
+| Response | Shared-cache lifetime (`s-maxage`, seconds) |
 |---|---|
 | Home | 60 |
 | Game hub | 120 |
@@ -448,12 +453,12 @@ The durations are owned by `docs/06-architecture.md` section 3.3 (policies `Home
 | Index | 300 |
 | Marketplace, comparison | 600 |
 | Tool page | 300 |
-| Article, glossary, methodology, statistics, release, legal, about | 3600; a release page that changes is purged at the edge when its content is imported |
+| Article, glossary, methodology, statistics, release, legal, about | 3600; a release page that changes is evicted from the output cache when its content is imported |
 | `/account/`, `/search/`, `/go/`, any response that sets a cookie | `private, no-store` |
 | Fingerprinted assets | `public, max-age=31536000, immutable` |
 | Sitemaps, robots.txt | `public, max-age=3600` |
 
-Cloudflare cache rule (HOST-2, `docs/06-architecture.md` section 3.5): mark as eligible for cache every `GET` or `HEAD` request to the public host where the path does not start with `/account/`, `/search/`, `/health/`, `/go/` or `/webhooks/`; respect the origin's `Cache-Control`; the cache key ignores cookies. Public HTML is byte-identical for every visitor, signed in or not: the session cookie is scoped to `/account` and personal elements load by script, so nobody bypasses the cache on public pages. Theme and currency are applied on the client.
+Output cache (HOST-2): there is no content delivery network at launch; ASP.NET Core output caching in the one process caches every `GET` or `HEAD` response for a public path that does not start with `/account/`, `/search/`, `/health`, `/owner/`, `/go/` or `/webhooks/`, with the lifetimes above, and the cache key ignores cookies. Public HTML is byte-identical for every visitor, signed in or not: the session cookie is scoped to `/account` and personal elements load by script, so nobody bypasses the cache on public pages. Theme and currency are applied on the client. This keeps a later Cloudflare cache rule a configuration change (MIN-6), not part of the launch.
 
 ### 4.10 Core Web Vitals
 
@@ -652,7 +657,7 @@ Google's product snippet policy restricts content related to firearms and weapon
       "distribution": {
         "@type": "DataDownload",
         "encodingFormat": "text/csv",
-        "contentUrl": "https://api.virtualeconomyindex.com/v1/indexes/cs2-100/history.csv"
+        "contentUrl": "https://virtualeconomyindex.com/api/v1/indexes/cs2-100/history.csv"
       }
     }
   ]
@@ -875,10 +880,10 @@ Do:
 
 1. Put the answer in the first 100 words as plain text with a number and a date, for example "As of 14 March 2027 the cross-market price of the AK-47 | Redline is $11.42." (Verify: heuristic.)
 2. Keep all content in server-rendered HTML.
-3. Allow retrieval crawlers (SEO-6) and get indexed in Bing, which feeds Copilot and is a source for ChatGPT search.
+3. Allow retrieval crawlers (SEO-6) and get indexed in Bing, which feeds Copilot and is a source for ChatGPT search; IndexNow (section 4.8) covers this without a Bing account.
 4. Publish methodology and statistics pages; they are what gets cited.
 5. Give every index a "Cite this index" block with a ready sentence and URL.
-6. Track citations in the Search Console and Bing Webmaster Tools reports for artificial intelligence features (Verify that both exist as described) and crawler hits in the logs.
+6. Track citations in the Search Console report for artificial intelligence features (Verify that it exists as described; the Bing Webmaster Tools report is added only if Bing Webmaster Tools is set up later, HOST-7) and crawler hits in the logs.
 
 Do not:
 
@@ -916,7 +921,7 @@ Targets for referring domains (estimates; for reference tradeupspy.com has about
 | Month 12 | 80 |
 | Month 18 | 160 |
 
-Measure with the Search Console Links report and, in the month of the keyword purchase, the tool's backlink export.
+Measure with the Search Console Links report and, if the optional keyword purchase is made (section 10.4), the tool's backlink export in that month.
 
 ---
 
@@ -924,15 +929,17 @@ Measure with the Search Console Links report and, in the month of the keyword pu
 
 ### 10.1 Day-one setup
 
+Measurement at launch uses Google Search Console alone plus data the site collects itself (HOST-7, MIN-5). Every procedure in this section works with the Search Console interface and its export.
+
 | Tool | Setup | Note |
 |---|---|---|
-| Google Search Console | Domain property verified by DNS; sitemap index submitted | HOST-7 |
-| Search Console bulk export to BigQuery | Enabled the same day | It is not backfilled. Tables `searchdata_site_impression` and `searchdata_url_impression` (Verify names). |
-| Bing Webmaster Tools | Import the site from Search Console; confirm the IndexNow key | HOST-7 |
-| Cloudflare Web Analytics | Beacon on every public page | No cookies (HOST-7) |
-| Server log analysis | Caddy access logs in JSON, shipped nightly to object storage; a worker job classifies crawler hits by verified user agent (reverse DNS or published address ranges), status and response time into a daily table | Covers Googlebot, Bingbot and every crawler named in robots.txt |
+| Google Search Console | Domain property verified by DNS; sitemap index submitted | HOST-7; the only outside account at launch |
+| First-party page-view counter | The server adds one to a counter per path and day in the database; no cookie, no third-party script | HOST-7; the source of total visits |
+| Server log analysis | Caddy access logs in JSON on the server's disk (rotated); a background job in the web process classifies crawler hits by verified user agent (reverse DNS or published address ranges), status and response time into a daily table | Covers Googlebot, Bingbot and every crawler named in robots.txt |
 | Chrome User Experience Report and PageSpeed Insights API | Weekly pull for one URL per template | Free |
 | Update annotations | A table of Google update dates maintained by hand | Used on every chart |
+
+Not set up at launch; optional upgrades when a measured need appears (MIN-6, HOST-7): the Search Console bulk export to BigQuery (it is not backfilled, so it only adds data from the day it is switched on; until then the interface keeps 16 months), Bing Webmaster Tools (imported from Search Console; Bing already receives URLs through IndexNow), and any third-party analytics script.
 
 Google Analytics is not installed until advertising arrives (HOST-7).
 
@@ -946,15 +953,15 @@ Google Analytics is not installed until advertising arrives (HOST-7).
 | Googlebot requests per day; share with status 200, 304, 404, 5xx | Logs | 5xx and 429 below 0.5 percent; unexplained 404 below 2 percent |
 | Median origin response time to Googlebot | Logs | Below 200 milliseconds |
 | Share of indexable URLs crawled in the last 30 days | Logs | 80 percent or more (Verify) |
-| Non-brand clicks and impressions | BigQuery export | Rising on a four-week average |
-| Pages with at least one click | BigQuery export | Rising |
-| Queries in positions 1 to 3, 4 to 10, 11 to 20 | BigQuery export | Rising |
+| Non-brand clicks and impressions | Search Console Performance report with a query filter that excludes the brand terms (interface or its export) | Rising on a four-week average |
+| Pages with at least one click | Search Console Performance report, Pages tab (export; the interface lists at most 1,000 rows, so read it per page type with a URL filter) | Rising |
+| Queries in positions 1 to 3, 4 to 10, 11 to 20 | Search Console Performance report, Queries tab (export) | Rising |
 | Brand impressions | Search Console branded filter (Verify) | Rising |
-| Click-through rate at positions 1 to 5 by template and by device (desktop, mobile) | BigQuery export | A template below half the site median gets a title and description review. Compared with the table in section 1.1; feeds gate B |
+| Click-through rate at positions 1 to 5 by template and by device (desktop, mobile) | Search Console Performance report filtered by the template's URL pattern and by device (export) | A template below half the site median gets a title and description review. Compared with the table in section 1.1; feeds gate B |
 | Core Web Vitals pass rate by template | Search Console, Chrome User Experience Report | 100 percent of templates "Good" |
 | Referring domains | Search Console Links | Against section 9 |
-| Citations and crawler hits from assistants | Search Console, Bing, logs | Recorded; no threshold in year one |
-| Returning-visitor share; tool completions | Cloudflare Web Analytics, own events | Recorded; owned by the retention plan |
+| Citations and crawler hits from assistants | Search Console, logs | Recorded; no threshold in year one |
+| Returning-visitor share; tool completions | First-party page-view counter and own events (HOST-7) | Recorded; owned by the retention plan |
 | Orphan and broken-link counts | Nightly job (section 6.6) | Zero |
 
 ### 10.3 Monthly review checklist
@@ -972,7 +979,7 @@ Google Analytics is not installed until advertising arrives (HOST-7).
 
 ### 10.4 One-time keyword research purchase
 
-This purchase is gate A (EVD-4): the owner buys one month of Ahrefs or Semrush (about 130 to 140 United States dollars: Verify the price) at the end of phase 0, before cohort 1 is chosen, and the traffic model is re-run with the result. The outcome is a confirmed or changed order of page types and of verticals. Budget one day. The full export list is in `docs/research/09-evidence-demand-and-traffic-model.md` section 7 and the validation document; it includes the items below:
+This purchase is the optional checkpoint A (EVD-4): if the owner chooses to make it, they buy one month of Ahrefs or Semrush (about 130 to 140 United States dollars: Verify the price) once the site is live, and the traffic model is re-run with the result. It is not needed before launch and blocks nothing; without it, cohorts are ordered by the demand score of section 2.4. The outcome is a confirmed or changed order of page types and of verticals. Budget one day. The full export list is in `docs/research/09-evidence-demand-and-traffic-model.md` section 7 and the validation document; it includes the items below:
 
 1. Volume, difficulty and current ranking URLs for the 13 head terms the research could not obtain (research report section 6.3).
 2. All ranking keywords of pricempire.com, csgoskins.gg, csfloat.com, cs.money, skinport.com, tradeupspy.com and csgodatabase.com, with volume and position.
@@ -993,19 +1000,25 @@ How the export changes the plan: it is loaded into a keyword table keyed by item
 
 ### 11.1 Launch checklist
 
-- [ ] Production host answers on HTTPS; `www` and HTTP redirect with one 301.
+Phase 0, "Live" (week 1). This is all that launch needs; the owner's part is under one hour (MIN-5, `docs/13-owner-checklist.md`):
+
+- [ ] The domain answers over TLS (Caddy, automatic certificates); `www` and HTTP redirect with one 301.
 - [ ] Trailing-slash and lowercase normalisation tested; one hop only.
-- [ ] Redirect table exists and is consulted before a 404 is returned.
-- [ ] `robots.txt` matches section 4.5 on the public host; the API and staging hosts serve their own files.
-- [ ] Staging sends `X-Robots-Tag: noindex, nofollow` and requires HTTP basic authentication.
+- [ ] `robots.txt` matches section 4.5.
 - [ ] `/sitemap.xml` lists only existing files; every listed URL returns 200, is `Indexable` and is self-canonical.
+- [ ] Search Console domain property verified; sitemap submitted.
+- [ ] First pages published: home (static version), the Steam Market fee calculator, a first set of Counter-Strike 2 item pages under their index state (SEO-2), about, contact, legal pages and the methodology hub.
+- [ ] Unknown URL returns 404 with status 404.
+- [ ] No public response sets a cookie.
+
+Phase 1, before cohort 1 opens (none of these delays phase 0):
+
+- [ ] Redirect table exists and is consulted before a 404 is returned.
 - [ ] IndexNow key file is reachable; a test submission returns 200 or 202.
-- [ ] Search Console domain property verified; sitemap submitted; BigQuery bulk export enabled.
-- [ ] Bing Webmaster Tools verified; sitemap submitted.
-- [ ] Cloudflare Web Analytics beacon present; log shipping and the crawler table working.
-- [ ] Cloudflare cache rule active; a second request to a public page shows a cache hit with or without a session; no public response sets a cookie; `/account/` is never cached.
+- [ ] The first-party page-view counter and the crawler table are filling.
+- [ ] Output cache active: a second request to a public page is served from the output cache with or without a session.
 - [ ] Conditional requests return 304.
-- [ ] Unknown URL returns 404 with status 404; maintenance mode returns 503 with `Retry-After`.
+- [ ] Maintenance mode returns 503 with `Retry-After`.
 - [ ] `Organization` and `WebSite` blocks on the home page validate.
 - [ ] Every template passes its definition of done (11.2) and the Rich Results Test.
 - [ ] Script and CSS budgets enforced in the build; laboratory largest contentful paint under 1.8 seconds on each template.
@@ -1014,6 +1027,8 @@ How the export changes the plan: it is loaded into a keyword table keyed by item
 - [ ] Cohort 1 membership list generated, reviewed by the owner and stored.
 - [ ] The 10-case `Product` test batch is selected and recorded.
 - [ ] Indexation log file created with its first row.
+
+Not part of launch (MIN-1, MIN-6): Cloudflare, a staging host, an `api` subdomain, Bing Webmaster Tools, the BigQuery export and third-party analytics.
 
 ### 11.2 Definition of done per page type
 
@@ -1086,4 +1101,4 @@ Articles, glossary, methodology and release pages:
 - [ ] `Article` (or `DefinedTerm`) markup with `datePublished`, `dateModified`, `author`.
 - [ ] At least one first-hand chart or table (articles); definition in the first sentence (glossary); formula and worked example (methodology).
 - [ ] At least 5 links to item or hub pages (articles); author page exists.
-- [ ] Release pages: `NewsArticle` is not used; `Editorial` cache policy with an edge purge on every content change; updates at 24 hours and 7 days scheduled.
+- [ ] Release pages: `NewsArticle` is not used; `Editorial` cache policy with an output-cache eviction on every content change; updates at 24 hours and 7 days scheduled.

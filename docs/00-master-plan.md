@@ -48,10 +48,10 @@ Thresholds and sample sizes are in `14-assumptions-evidence-and-validation.md` s
 
 | Phase | Window | Outcome |
 |---|---|---|
-| 0 Foundation and measurement | weeks 1 to 2 | Repository skeleton, staging and production, price archiving running, first static pages live, keyword export, checkpoint A |
-| 1 Counter-Strike 2 core | weeks 3 to 8 | Item, case, collection, marketplace, index, movers and tool pages; catalogue released in weekly cohorts; second-vertical pilot released |
-| 2 Retention and distribution | weeks 9 to 16 | Accounts, watchlists, alerts on all channels, inventory tracking, newsletter, automated social posts, bots, press kit, statistics pages |
-| 3 Money and reach | months 5 to 6 | Subscriptions, public data interface with a free attributed tier, embeddable widgets, browser extension, advertising network |
+| 0 Live | weeks 1 to 2 | A first page on the domain within days and deploy on every merge; then price archiving from the keyless sources, the first item pages and the fee calculator; sitemap in Search Console |
+| 1 Counter-Strike 2 core | weeks 2 to 6 | Item, case, collection, marketplace, index, movers and tool pages; catalogue released in weekly cohorts; second-vertical pilot released |
+| 2 Retention and distribution | weeks 7 to 14 | Accounts, watchlists, alerts on all channels, inventory tracking, newsletter, automated social posts, bots, press kit, statistics pages |
+| 3 Money and reach | months 4 to 6 | Subscriptions, public data interface with a free attributed tier, embeddable widgets, browser extension, advertising network |
 | 4 More economies | months 7 to 9 | Further economies, currency board, composite index, first translated languages |
 | 5 Scale | months 10 to 18 | Remaining economies, trading cards at full scale, annual report |
 
@@ -59,7 +59,7 @@ The dated roadmap with exit conditions is `10-roadmap.md`.
 
 ## 6. Technology in one paragraph
 
-C# on .NET 10, ASP.NET Core Razor Pages rendered on the server, MySQL 8.4 with Entity Framework Core, one background worker, Tailwind CSS, plain script modules, no JavaScript framework. One Linux server with Docker Compose and Caddy behind Cloudflare's free plan; simply.com keeps the domain and mailboxes. Expected running cost is 10 to 25 euro a month until traffic justifies more. All of it is fixed in `01-decisions.md` and detailed in `06-architecture.md`.
+Minimal by the owner's instruction (decisions section 0): one ASP.NET Core application on .NET 10 that serves the pages, the `/api/` endpoints and runs the background jobs; one MySQL database at simply.com; one small Linux server shared with the arbitrage application, with Docker Compose and Caddy for TLS; DNS stays at simply.com; every merge to `main` deploys in minutes and a revert undoes it. No Cloudflare, staging, container registry or monitoring services until a measured problem calls for one; the upgrade paths are written down in `06-architecture.md` section 13. Running cost: the shared server plus the simply.com plan you already have.
 
 ## 7. The documents
 
@@ -79,15 +79,14 @@ C# on .NET 10, ASP.NET Core Razor Pages rendered on the server, MySQL 8.4 with E
 | `12-agent-runbook.md` | How to start the work: exact prompts and commands |
 | `13-owner-checklist.md` | Everything only the owner can do, in order, with cost |
 | `14-assumptions-evidence-and-validation.md` | What is known, what is guessed, and the experiment that tests each guess |
-| `tasks/` | 752 tasks in 16 workstreams, each executable by a fast model without design decisions |
+| `tasks/` | 708 tasks in 16 workstreams, each executable by a fast model without design decisions |
 | `research/` | The ten research and evidence reports behind all of the above, with sources |
 
 ## 8. What the owner must decide or do first
 
-1. Done on 2026-12-16: the owner read the evidence and chose to build everything as planned (section 3).
-2. Confirm or change the decisions in `01-decisions.md`. The ones most worth a second look: a separate server instead of the simply.com web space (HOST-1, HOST-3), MySQL in a container on that server for the site's price history (TECH-3), the Steam Community Market grey area (DATA-4), and the tier split and prices (MON-1, MON-2).
-3. Work through "Before any agent starts" in `13-owner-checklist.md`.
-4. Start agents with `12-agent-runbook.md`.
+1. Done on 2026-12-16: the owner read the evidence and chose to build everything as planned (section 3), with minimal infrastructure.
+2. The four actions under "Before the first agent starts" in `13-owner-checklist.md` (under one hour).
+3. Start agents with `12-agent-runbook.md`.
 
 ## 9. Known weaknesses of this plan
 

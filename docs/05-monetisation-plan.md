@@ -148,15 +148,15 @@ The rows for 250,000 sessions and above in the revenue table describe a site tha
 
 | Item | Cost per month | Status |
 |---|---|---|
-| Server (decision HOST-1) | 10 to 25 euro; plan on 24 | Verify when ordering |
+| Server (decision HOST-1, shared with the CS Arbitrage application) | 5 to 10 euro if the site has to create it; the totals below keep the earlier 24 euro as a conservative upper bound | Verify when ordering |
 | simply.com domain and mailboxes | about 0.70 euro in year one, about 17.40 euro from year two | Verify |
-| Cloudflare, GitHub, Sentry, Grafana Cloud, Uptime Kuma | 0 on free tiers | Verify limits yearly |
-| Consent management platform | 0 (section 4) | Verify |
-| Transactional email | 0 up to 3,000 emails per month, then about 20 dollars | Verify |
+| GitHub (repository and Actions) | 0 on the free tier. Cloudflare, error tracking and uptime monitoring are not used at launch; they are upgrades switched on only for a measured problem (decisions MIN-6, HOST-7) | Verify limits yearly |
+| Consent management platform | 0 (section 4); only from phase 3, together with advertising, not needed before launch | Verify |
+| Transactional email | 0 up to 3,000 emails per month, then about 20 dollars; only from phase 2, when email sign-in ships (decisions TECH-11, PROD-9) | Verify |
 | Merchant of record fee | about 12 percent of a monthly Plus payment, about 7 percent of a yearly Plus payment (section 7) | Verify |
 | Advertising network share | already deducted; all advertising figures are net | |
 | Accountant (optional, owner decision) | 0 to 100 euro | Estimate |
-| Keyword tool for gate A (decision EVD-4) | one payment of about 140 dollars, not monthly | Verify the price |
+| Keyword tool for the optional checkpoint A (decision EVD-4) | one payment of about 140 dollars, not monthly, only if the owner chooses to buy it | Verify the price |
 | **Fixed total** | **about 25 euro in year one; about 60 euro (69 dollars) from year two with paid email** | |
 
 ### 2.4 Break-even
@@ -166,7 +166,7 @@ Subscriber revenue in the model is already net of payment fees and value added t
 - Fixed costs of 69 dollars per month are covered by 11 Plus subscribers at the base net of 6.50 dollars each. At the revised base conversion (0.15 percent of unique visitors) 11 subscribers need about 18,000 monthly sessions.
 - With every line switched on, break-even on 69 dollars is about 12,000 monthly sessions in the revised base case (about 6 dollars per thousand sessions) and about 35,000 in the low case (about 2 dollars). The earlier figures of 5,000 and 23,000 rested on the withdrawn base case. Advertising does not switch on below 15,000 sessions, so with every line counted break-even sits at about 15,000 sessions rather than 12,000.
 - Timing under EVD-1 (estimate): on the median traffic path the base case covers fixed costs at about month 10 to 12 and the low case at about month 15; on the 10th percentile path the base case covers them at about month 18 to 20 and the low case not within 24 months; on the 90th percentile path the base case covers them in phase 3.
-- No line except click logging is live before Phase 3 (months 6 to 8), and on the median path costs are not covered before about month 10. The owner therefore carries about 25 euro per month for ten to twelve months (about 250 to 300 euro) plus the keyword tool, not the five months and 125 euro stated earlier. On the 10th percentile path the carry runs past month 18 (about 650 euro by then, at 60 euro per month from year two).
+- No line except click logging is live before Phase 3 (months 4 to 6), and on the median path costs are not covered before about month 10. The owner therefore carries about 25 euro per month for ten to twelve months (about 250 to 300 euro) plus the optional keyword tool, not the five months and 125 euro stated earlier. On the 10th percentile path the carry runs past month 18 (about 650 euro by then, at 60 euro per month from year two).
 - The owner's time is not costed. For scale, income of about 4,000 euro per month needs about 550,000 monthly sessions in the revised base case and about 1,500,000 in the low case. Neither is inside the forecast: the 90th percentile at month 24 is 193,000 sessions. At month 24 the revised base case gives about 470 dollars a month on the median path and about 1,400 on the 90th percentile path (section 2.2). The plan does not produce a salary within two years unless traffic or revenue per session ends far above the evidence.
 
 ---
@@ -252,7 +252,7 @@ Advertising is switched by configuration only; no template changes are needed to
 
 Each network is one class implementing `IAdvertisingNetwork` (head script, slot markup, consent hook), registered by the feature folder (decision REPO-3). Split-test assignment is by a first-party session value, not a cookie that outlives the session.
 
-**Per tier.** Public HTML is byte-identical for every visitor and is cached at the edge (decision HOST-2); the session cookie is scoped to `/account` and is never sent with public page requests, so the server cannot vary slot markup by tier. Instead `account-state.js` reads `showAdvertising` from `/account/state.json` (`docs/06-architecture.md` section 3.6): for a visitor with `AdvertisingFree` (Plus, Pro and all metered plans) it removes the slot containers and never loads the advertising script.
+**Per tier.** Public HTML is byte-identical for every visitor and is cached by the in-process output cache (decision HOST-2); the session cookie is scoped to `/account` and is never sent with public page requests, so the server cannot vary slot markup by tier. Instead `account-state.js` reads `showAdvertising` from `/account/state.json` (`docs/06-architecture.md` section 3.6): for a visitor with `AdvertisingFree` (Plus, Pro and all metered plans) it removes the slot containers and never loads the advertising script.
 
 **ads.txt.** `/ads.txt` is served by the Advertising feature. In `Placeholder` mode it returns the standard record meaning "no authorised sellers" (`placeholder.example.com, placeholder, DIRECT, placeholder`; Verify against the current ads.txt specification) plus `OWNERDOMAIN=virtualeconomyindex.com`. In `Inline` mode it returns the configured lines (AdSense supplies one line). In `Redirect` mode it answers with status 301 to the network's hosted file, as NitroPay and Playwire sites do (Verified on comparable sites). Response is plain text, cached for one hour.
 
@@ -268,7 +268,7 @@ If the advertising script is blocked, the notice simply remains visible. It is o
 
 | Measure | Source | Rule |
 |---|---|---|
-| Revenue per thousand sessions by country, device and page type | Network report joined to Cloudflare Web Analytics sessions, monthly | The switch rule in section 3.1 uses this figure. |
+| Revenue per thousand sessions by country, device and page type | Network report joined to the first-party page-view counter (decision HOST-7), monthly. The counter records page views, not sessions, so until a session figure exists the measure is read per thousand page views | The switch rule in section 3.1 uses this figure. |
 | Core Web Vitals before and after each change | Search Console Core Web Vitals report, plus a 14-day before and after comparison from real-user data | If the share of "good" URLs falls by more than 10 percentage points, or cumulative layout shift exceeds 0.1, revert the change within one week. |
 | Viewability per slot | Network report | Remove a slot below 40 percent for a month. |
 | Sessions with blocked advertising, and upgrade clicks from slot notices | First-party events, no cookies | Informs the Plus prompt wording. |
@@ -283,7 +283,7 @@ If the advertising script is blocked, the notice simply remains visible. It is o
 
 **Fallback: CookieYes** on its free or lowest paid tier (Verify certification, page-view cap and price). Use the fallback if any of points (c) or (d) fails, or when a later network requires its own platform. NitroPay may bundle a consent platform (Verify); if it does, switch to it at step 2.
 
-The site wraps the platform behind `Consent:Provider` (`None`, `GooglePrivacyAndMessaging`, `CookieYes`, `NetworkProvided`) so the swap is configuration. While `Advertising:Network` is `None` and Google Analytics is off, `Consent:Provider` is `None` and no banner is shown, because the site then sets only strictly necessary cookies and uses cookie-free Cloudflare Web Analytics (decision HOST-7).
+The site wraps the platform behind `Consent:Provider` (`None`, `GooglePrivacyAndMessaging`, `CookieYes`, `NetworkProvided`) so the swap is configuration. While `Advertising:Network` is `None` and Google Analytics is off, `Consent:Provider` is `None` and no banner is shown, because the site then sets only strictly necessary cookies and counts page views on the server with its own first-party page-view counter, which uses no cookies and no third-party script (decision HOST-7). The consent platform is not needed before launch; it arrives in phase 3 with advertising.
 
 ### 4.2 Consent Mode version 2 signal mapping
 
@@ -303,7 +303,7 @@ An inline script in the page head sets the defaults before any Google tag loads.
 
 | Moment | Loads |
 |---|---|
-| Always, before consent | First-party HTML, CSS and script; Cloudflare Web Analytics (no cookies); the consent platform script; the Consent Mode default stub; strictly necessary first-party cookies |
+| Always, before consent | First-party HTML, CSS and script; the first-party page-view counter (on the server, no cookies); the consent platform script; the Consent Mode default stub; strictly necessary first-party cookies |
 | Only after consent for advertising | The advertising network script and its slots |
 | Only after consent for statistics | Google Analytics |
 | After refusal in a regulated region | No advertising script and no Google Analytics while `Advertising:ServeWithoutConsent` is `false`. The slot notice of section 3.5 shows instead. The owner may set it to `true` to serve Google "limited ads" after confirming with the consent rules of the Danish Cookie Order (Verify) |
@@ -330,7 +330,7 @@ Names of first-party cookies are set by the foundation and account tasks; if the
 | Anti-forgery cookie (name set by the accounts task; no abbreviation, decision TECH-14) | Site | Form protection | Necessary | Session |
 | `display-currency` | Site | Display currency (decision URL-3) | Necessary (set at the visitor's request) | 12 months |
 | `theme`, `change-palette` | Site | Dark or light theme; blue and orange change colours | Necessary (set at the visitor's request) | 12 months |
-| `__cf_bm` | Cloudflare | Bot protection, only if enabled | Necessary | 30 minutes |
+| `__cf_bm` | Cloudflare | Bot protection, only if Cloudflare is added later as an upgrade (decision MIN-6); not set at launch | Necessary | 30 minutes |
 | `FCCDCF`, `FCNEC` | Google consent platform | Stores the consent choice (Verify names) | Necessary | 13 months |
 | `__gads`, `__gpi`, `__eoi` | Google advertising on our domain | Advertising delivery and frequency capping (Verify names) | Advertising | 13 months |
 | `IDE`, `test_cookie` | doubleclick.net | Advertising | Advertising | 13 months |
@@ -608,7 +608,7 @@ Dispute prevention: 3-D Secure is applied by the provider; no card trials; the b
 4. The thanks page says "Payment received - your plan activates within a minute" and polls the subscription state for up to 60 seconds. **The return URL never grants anything; only a verified webhook does.**
 5. A user with an existing paid subscription is sent to the customer portal to change plan, never to a second checkout.
 
-**Webhook endpoint:** `POST /webhooks/billing/{providerName}` on the web application, excluded from anti-forgery and from the Cloudflare cache, accepting only requests whose signature validates against `Billing:WebhookSecret` (environment variable) and whose timestamp is within 5 minutes.
+**Webhook endpoint:** `POST /webhooks/billing/{providerName}` on the web application, excluded from anti-forgery and from the output cache, accepting only requests whose signature validates against `Billing:WebhookSecret` (environment variable) and whose timestamp is within 5 minutes.
 
 **Events to handle** (internal names; map the provider's event names in the implementation task and Verify them in its documentation):
 
@@ -640,7 +640,7 @@ Dispute prevention: 3-D Secure is applied by the provider; no card trials; the b
 - Insert the provider event identifier into `billing_webhook_events` first; a duplicate key means the event was already handled: answer status 200 and stop.
 - After validating an event, fetch the current subscription from the provider API and write that state, instead of trusting the event payload. This makes out-of-order delivery harmless. Ignore any state older than the stored provider updated time.
 - Process inside one database transaction; on failure answer status 500 so the provider retries.
-- A worker job reconciles every non-expired subscription against the provider once per night and logs any difference to Sentry.
+- A background job reconciles every non-expired subscription against the provider once per night and logs any difference as an error in the structured logs, where it also appears on `/owner/status` (decision HOST-7).
 
 **Granting and revoking.** The webhook handler writes the `subscriptions` row and the user's `entitlements` row in one transaction (`docs/06-architecture.md` section 7); limits are then computed on read from that row and the plan mapping. The result is cached per user for 60 seconds and the cache entry is removed when a webhook changes that user's subscription.
 
@@ -648,7 +648,7 @@ Dispute prevention: 3-D Secure is applied by the provider; no card trials; the b
 
 **Receipts.** The provider emails the tax receipt as seller of record. The site sends one short welcome email and lists links to provider invoices on `/account/billing/`.
 
-**Testing.** All development and staging use the provider's sandbox with separate keys (`Billing:Environment` = `Sandbox` or `Production`). Automated tests replay recorded sandbox webhook payloads against the endpoint and cover: duplicate delivery, out-of-order delivery, invalid signature, every transition in the state machine, refund, dispute, and downgrade pausing of alerts. One Playwright test completes a sandbox checkout with the provider's test card on staging.
+**Testing.** All development uses the provider's sandbox with separate keys (`Billing:Environment` = `Sandbox` or `Production`). Automated tests replay recorded sandbox webhook payloads against the endpoint and cover: duplicate delivery, out-of-order delivery, invalid signature, every transition in the state machine, refund, dispute, and downgrade pausing of alerts. There is no staging environment (decision MIN-3): one Playwright test completes a sandbox checkout with the provider's test card against a local development run, and production billing stays behind `Features:Billing` = `false` until that test and a manual sandbox check have passed.
 
 ### 7.3 Rule for moving to a direct payment processor
 
@@ -702,7 +702,7 @@ Decision DATA-5 governs everything here: only our own derived data is sold (inde
 
 | Phase | Switched on | Measurable trigger |
 |---|---|---|
-| 0 Foundation and measurement | `_AdvertisingSlot` partial present in the base templates, every slot disabled and taking no space (decision MON-7). `/ads.txt` in `Placeholder` mode. Entitlement service with the free mapping only. Billing and affiliate tables in the launch schema | Skeleton deployed |
+| 0 Foundation and measurement | `_AdvertisingSlot` partial present in the base templates, every slot disabled and taking no space (decision MON-7). `/ads.txt` in `Placeholder` mode. Entitlement service with the free mapping only. Billing and affiliate tables in the launch schema. No consent platform, advertising network, payment provider or affiliate account is needed in this phase (decisions MIN-1, MIN-5) | Skeleton deployed |
 | 1 Pilot: Counter-Strike 2 core and a second-vertical pilot | Pricing experiment on the test version of `/pricing/` (section 6.3). `/go/{marketplace}/` with click logging on every outbound link. Disclosure text and `/legal/affiliate-disclosure/`. Affiliate parameters for each programme joined. Privacy, cookie and terms pages | First marketplace comparison table live |
 | 2 Build what the tests support | Free-tier limits enforced (50 alerts, one watchlist of 200 entries, 3 portfolios, 90 days). Founding-partner offers sent. Upgrade prompts hidden behind `Features:Billing` = `false` | Accounts live |
 | 3 Money and reach | Merchant of record integration, checkout on `/pricing/`, Plus and Pro at the tested prices, only if the pricing experiment passed. Consent platform, then AdSense, then Google Analytics, when the advertising trigger is met. Free attributed API and Pro API | Subscriptions: pricing experiment reported and decision MON-2 updated, 500 registered accounts and provider acceptance in writing. Advertising: cohorts 1 and 2 at least 70 percent indexed and 15,000 monthly sessions (about month 10 on the median path of EVD-1, so usually after this phase) |
@@ -711,13 +711,15 @@ Decision DATA-5 governs everything here: only our own derived data is sold (inde
 
 ### 10.2 Owner actions, in order
 
+None of these is needed before launch (decision MIN-5); the owner's launch steps are in `docs/13-owner-checklist.md`. Each step is done in the phase named, when the feature that needs it is being built (decision MIN-1).
+
 1. Decide the company form and register in the Central Business Register (before Phase 3; needed for steps 5 and 9).
-2. Open a business bank account.
-3. Send the outreach email of section 5.4 to GamerPay, Skinport, SkinBaron and CSFloat (Phase 0 to 1; decision DATA-6).
+2. Open a business bank account (with step 1, before Phase 3).
+3. Send the outreach email of section 5.4 to GamerPay, Skinport, SkinBaron and CSFloat (first week; decision DATA-6; launch does not wait for replies).
 4. Join the public affiliate programmes of DMarket and Tradeit.gg and record their terms (Phase 1).
-5. Apply to Polar; describe the business accurately (price data for game items, no trading, no gambling); obtain written acceptance. If refused, apply to Paddle (start of Phase 2; approval can be slow). No billing task starts before the pricing experiment has reported (decision MON-2).
+5. Apply to Polar; describe the business accurately (price data for game items, no trading, no gambling); obtain written acceptance. If refused, apply to Paddle (start of Phase 3, when billing is built, decision MIN-1; approval can be slow, so billing stays behind its switch until acceptance). No billing task starts before the pricing experiment has reported (decision MON-2).
 6. Verify Polar's fee page, two-currency pricing, pause support, payout to Denmark and dispute fee; record the answers in `docs/01-decisions.md` under MON-3.
-7. Approve the privacy, cookie, terms and "How we make money" pages; optionally buy one lawyer's review of them, the gambling position and the minors rules.
+7. Approve the privacy, cookie, terms and "How we make money" pages; optionally buy one lawyer's review of them, the gambling position and the minors rules (not needed before launch; before Phase 3 money features at the latest).
 8. Speak to an accountant about value added tax registration, reverse charge and the merchant of record contract.
 9. Apply to Google AdSense when the Phase 3 trigger is met; in the same session block the categories of section 1.3 and configure Privacy and messaging with an equal "Do not consent" button.
 10. Create the Google Analytics property only after step 9 is live.

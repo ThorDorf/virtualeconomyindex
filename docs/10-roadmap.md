@@ -2,25 +2,24 @@
 
 Dates count from the day the first agent starts (day 1). The phase table in `01-decisions.md` section 10 is binding; this document adds milestones, the gates and what the owner sees. Windows assume agents run in parallel as described in `11-parallel-work-plan.md` and the owner spends about five hours a week. They are estimates.
 
-## Phase 0: Foundation and measurement (weeks 1 to 2)
+## Phase 0: Live (weeks 1 to 2)
 
 | Milestone | Capability | Workstreams | The owner sees |
 |---|---|---|---|
-| Accounts and server exist | `owner:` actions of "Before any agent starts" | OWN | Checklist ticked |
-| Skeleton builds and tests pass | `milestone:skeleton` | FND (26 tasks, strictly in order, one senior agent) | A green build on `main` |
-| Launch schema exists | `milestone:launch-schema` | DAT | Empty MySQL database gets all tables by migration |
-| Prices are being archived | `milestone:prices-flowing` | ING | Job run log shows observations arriving |
-| Staging and production answer | `milestone:staging-live`, `milestone:production-live` | OPS | The domain shows a first page over TLS |
-| Design foundation | `milestone:design-foundation` | DES | The style guide page on staging |
-| Checkpoint A | VAL | Owner, VAL | A written result under `docs/validation/` |
+| Server, database and DNS ready | `owner:server-access`, `owner:database`, `owner:dns-records` | OWN (under one hour) | Checklist ticked |
+| A first page on the domain, deploy on every merge | `milestone:skeleton`, `milestone:production-live` | FND and OPS (critical path FND-001, 005, 009, 012, OPS-001, 022) | https://virtualeconomyindex.com answers within the first days |
+| Launch schema exists | `milestone:launch-schema` | DAT | The empty database gets its tables at application start |
+| Prices are being archived | `milestone:prices-flowing` | ING (keyless sources) | `/owner/status` shows observations arriving |
+| First item pages and the fee calculator | `page:cs2-item`, the fee calculator tool page | DES, WEB, TLS, SEO | Real pages on the domain |
+| Sitemap submitted | `seo:sitemaps` | SEO, OWN-014 | Search Console shows the sitemap |
 
-Exit: all of the above. Price archiving must start as early as possible in this phase, even before any page exists (decision DATA-1).
+Price archiving starts as early as possible, even before most pages exist (decision DATA-1). About 160 tasks carry phase 0; most are small and run in parallel.
 
-## Phase 1: Counter-Strike 2 core (weeks 3 to 8)
+## Phase 1: Counter-Strike 2 core (weeks 2 to 6)
 
 | Milestone | Workstreams |
 |---|---|
-| All Counter-Strike 2 page types render on staging from real data | DAT (read models), DES (components), WEB, SEO, TLS |
+| All Counter-Strike 2 page types live from real data (unfinished ones hidden by configuration switches) | DAT (read models), DES (components), WEB, SEO, TLS |
 | Hand-written pages: methodology, glossary batches, first articles, legal pages reviewed | CNT, OWN |
 | First cohort released to the index, further cohorts opening weekly; sitemaps submitted | SEO, ING (`IndexStateEvaluationJob`) |
 | Second-vertical pilot of 300 to 500 pages released in its own cohort | EXP-041 to EXP-046 |
@@ -28,7 +27,7 @@ Exit: all of the above. Price archiving must start as early as possible in this 
 
 Exit: `milestone:phase-1-live` and `feature:second-vertical-pilot`. The 90-day clock for checkpoint B starts on the release day.
 
-## Phase 2: Retention and distribution (weeks 9 to 16)
+## Phase 2: Retention and distribution (weeks 7 to 14)
 
 Sign-in (email, Steam, Google), watchlist, alerts on email, Telegram, Discord and web push, inventory tracking with the shareable value card, weekly personal email, newsletter, automated social posting, Discord and Telegram bots, press kit, statistics pages, further content, the free read-only data interface endpoints. By the owner's decision of 2026-12-16 none of these waits for a demand test (decision EVD-3); the tests run beside them as measurement.
 
@@ -36,7 +35,7 @@ Checkpoint B falls about week 20 to 21 (90 days after the first release).
 
 Exit: `milestone:accounts`.
 
-## Phase 3: Money and reach (months 5 to 6)
+## Phase 3: Money and reach (months 4 to 6)
 
 Consent platform, then the advertising network once traffic passes the threshold in the monetisation plan. Subscriptions through the merchant of record at the prices in decision MON-2 unless the owner changes them after reading the pricing measurement. Public data interface commercial tiers, embeddable widgets, open dataset, browser extension.
 

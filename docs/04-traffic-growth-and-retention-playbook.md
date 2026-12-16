@@ -442,7 +442,7 @@ Code in `extension/`. Manifest V3. The extension must not copy the incumbents, s
 | 1.2 | 4 | Total inventory value on the Steam inventory page and one-press sync to the site's tracker. |
 | 2.0 | 4 to 5 | Market pages of further Steam Community Market games (Rust, Dota 2, Team Fortress 2), only for games the site covers after gate B. |
 
-Permissions: host access to `steamcommunity.com/market/*`, `steamcommunity.com/id/*/inventory*`, `steamcommunity.com/profiles/*/inventory*` and `api.virtualeconomyindex.com`; the `storage` permission. Nothing else. The extension never reads Steam cookies or session data, never buys, sells, lists or accepts trades, loads no remote code, carries no advertising and no affiliate links. The source code is public so that traders, who fear inventory theft, can inspect it.
+Permissions: host access to `steamcommunity.com/market/*`, `steamcommunity.com/id/*/inventory*`, `steamcommunity.com/profiles/*/inventory*` and `virtualeconomyindex.com/api/*` (the data interface lives under `/api/` on the main domain, HOST-4); the `storage` permission. Nothing else. The extension never reads Steam cookies or session data, never buys, sells, lists or accepts trades, loads no remote code, carries no advertising and no affiliate links. The source code is public so that traders, who fear inventory theft, can inspect it.
 
 Store listing: Chrome Web Store, Firefox Add-ons, Microsoft Edge Add-ons. Name: "Virtual Economy Index: prices and index for Steam Market". Short description: "See cross-market prices, price history and index data on Steam Market and inventory pages." The listing states the single purpose, links the privacy policy and says "Not affiliated with Valve".
 
@@ -454,13 +454,13 @@ Owner: 2 hours a week in the launch month, then 30 minutes. Target (estimates, i
 
 Phase 3 (phase table: public API with a free attributed tier, embeddable widgets). These exist to earn links from developers, wikis, students and researchers. Under PROD-6 index values, daily closes (including the daily-close CSV), embeds and the monthly open dataset are free to quote and embed with attribution under Creative Commons Attribution 4.0; what is sold is depth and convenience.
 
-**Free API tier.** Keyed, rate limited (limits set in `docs/05-monetisation-plan.md` section 8), on `api.virtualeconomyindex.com` (HOST-4). Attribution rule in the terms: any public use shows "Data: Virtual Economy Index" as a followed link to `https://virtualeconomyindex.com/` or the specific page. Keys used publicly without attribution get one warning email, then suspension. Commercial use requires Pro (MON-2). University addresses get an extended free tier on request through the "For researchers" section of `/press/`, which also gives a citation string.
+**Free API tier.** Keyed, rate limited (limits set in `docs/05-monetisation-plan.md` section 8), under `/api/` on the main domain, `https://virtualeconomyindex.com/api/` (HOST-4; there is no `api` subdomain). Attribution rule in the terms: any public use shows "Data: Virtual Economy Index" as a followed link to `https://virtualeconomyindex.com/` or the specific page. Keys used publicly without attribution get one warning email, then suspension. Commercial use requires Pro (MON-2). University addresses get an extended free tier on request through the "For researchers" section of `/press/`, which also gives a citation string.
 
 **Embeddable widgets.** Three widgets: index chart, item price chart, index ticker. A "Get this chart" button on every index and item page shows the snippet:
 
 ```html
 <div class="virtual-economy-index-embed">
-  <iframe src="https://api.virtualeconomyindex.com/embed/v1/indexes/cs2-100/chart?theme=dark&range=90-days"
+  <iframe src="https://virtualeconomyindex.com/embed/v1/indexes/cs2-100/chart?theme=dark&range=90-days"
           width="100%" height="320" loading="lazy" style="border:0"
           title="VEI CS2 100 index chart"></iframe>
   <p>Data: <a href="https://virtualeconomyindex.com/indexes/cs2-100/">Virtual Economy Index</a></p>
@@ -585,11 +585,11 @@ Advertising text never mentions case opening, winning or profit, because adverti
 
 ## 14. Twelve-month calendar
 
-Owner hours are for growth work only, not for reviewing code. The phase column follows the phase table in section 10 of the decisions file (phase 0: weeks 1 to 2; phase 1: weeks 3 to 8; phase 2: weeks 9 to 20; phase 3: months 6 to 8; phase 4: months 9 to 12; phase 5: months 13 to 24). Conditional items appear in the first month in which they may be built; a failed demand test removes them.
+Owner hours are for growth work only, not for reviewing code. The phase column follows the phase table in section 10 of the decisions file (phase 0 "Live": week 1; phase 1: weeks 2 to 6; phase 2: weeks 7 to 14; phase 3: months 4 to 6; phase 4: months 7 to 9; phase 5: months 10 to 18). The month rows below were laid out against an earlier, slower phase table; where a row's month and the decisions file's phase for a feature differ, the decisions file wins and the feature is built in its phase. Conditional items appear in the first month in which they may be built; a failed demand test removes them.
 
 | Month | Phase | Actions that start, by channel | Owner hours per week |
 |---|---|---|---|
-| 1 | 0 to 1 | Indexes: closes calculated privately from the first day of data. Measurement: keyword export bought and the traffic model re-run (gate A). Pilot: Scryfall guidelines read and the wiki question sent (`docs/08-data-sources-and-compliance.md` section 4). Community: founder Reddit account starts commenting; names reserved on X, Bluesky, Telegram, Discord, Steam, YouTube and the extension stores. Partnerships: DATA-6 emails with the marketplace template. | 4 |
+| 1 | 0 to 1 | Indexes: closes calculated privately from the first day of data. Measurement: Search Console verified and the first-party page-view counter running (HOST-7); the keyword export and model re-run are optional (checkpoint A, EVD-4) and not needed before launch. Pilot: Scryfall guidelines read and the wiki question sent (`docs/08-data-sources-and-compliance.md` section 4). Community: founder Reddit account starts commenting. Accounts on X, Bluesky, Telegram, Discord, Steam, YouTube and the extension stores are created only in the phase whose feature uses them (MIN-1), not before launch. Partnerships: DATA-6 emails with the marketplace template. | 4 |
 | 2 | 1 | Indexes: index pages, methodology pages and movers pages live. Release: cohort 1 (300 pages) and the second-vertical pilot (300 to 500 pages). Demand tests start: alert "notify me" form with channel tick boxes, inventory value by pasted profile, extension "notify me" button, pricing page with "Notify me" buttons. Press: journalist list built. Community: Reddit comments continue. | 5 |
 | 3 | 2 | Retention: email sign-in, watchlists; alerts by email if the alert test passed. Tests: newsletter sign-up box; four weeks of daily chart posts by hand on the free channels (Bluesky, Telegram channel, one Discord server). Press: press page and kit; rapid-response rehearsal with a past event. Events: update monitor live. | 6 |
 | 4 | 2 | Only what passed its demand test: alert channels beyond email, inventory tracking beyond the basic import and the value card, weekly email and welcome series, post generator and bots. Unconditional: statistics pages; two Steam guides; first weekly Reddit recap; journalist request alerts on. | 8 |
@@ -640,7 +640,7 @@ Deliberately not done:
 
 ## 16. Weekly growth dashboard
 
-Built in phase 2 as a private page under `/account/` for the owner, refreshed every Monday at 06:00, with a 12-week trend per indicator. Cloudflare Web Analytics (HOST-7) uses no cookies and cannot report returning visitors, so that indicator is defined from first-party server data.
+Built in phase 2 as a private page under `/account/` for the owner, refreshed every Monday at 06:00, with a 12-week trend per indicator. The first-party page-view counter (HOST-7) uses no cookies and cannot report returning visitors, so that indicator is defined from first-party server data.
 
 | Indicator | Exact definition | Month 6 (estimate) | Month 12 (estimate) |
 |---|---|---|---|
@@ -649,11 +649,11 @@ Built in phase 2 as a private page under `/account/` for the owner, refreshed ev
 | Inventories tracked | Accounts or public profiles with a value calculated in the past 7 days | 370 | 1,500 |
 | Extension installs | Weekly active users summed across the three stores' dashboards (conditional; not live before phase 3) | 0 | 1,250 |
 | Newsletter subscribers and clicks | Confirmed subscribers; unique clicks divided by delivered for the latest weekly report (conditional) | 100; 3% | 450; 3% |
-| Referring domains | Domains linking to the site according to Search Console and Bing Webmaster Tools, excluding our own properties | 25 | 80 |
+| Referring domains | Domains linking to the site according to the Search Console Links report (and Bing Webmaster Tools if it is added later, HOST-7), excluding our own properties | 25 | 80 |
 | Index citations | Cumulative articles, papers or videos above 10,000 views that name an index, logged by hand from news alerts | 0 planned; 1 as a stretch | 0 planned; 5 as a stretch |
 | Bot installs | Discord servers with the bot installed; Telegram bot users active in 30 days (conditional) | 20; 90 | 60; 375 |
 | Live embeds | Distinct host domains requesting an embed in the week (embeds start in phase 3) | 0 | 6 |
-| Total visits | Cloudflare Web Analytics visits in the past 28 days | 7,000 (1,800 to 19,900) | 20,200 (5,400 to 51,800) |
+| Total visits | Page views in the past 28 days from the first-party page-view counter (HOST-7); page views, not visits, so it overstates visits by the pages-per-visit ratio | 7,000 (1,800 to 19,900) | 20,200 (5,400 to 51,800) |
 
 How the targets were set: total visits are the EVD-1 median with the 10th and 90th percentile in brackets. Referring domains, newsletter and citations follow sections 9, 4.2 and 3.9. The remaining counts are the earlier targets scaled by the ratio of the EVD-1 median to the earlier base forecast (0.47 at month 6, 0.25 at month 12); the returning-visitor figures use the range proposed in the product-and-revenue review (fail under 12 percent, pass at 25 percent). All are estimates, and all are replaced by the thresholds and measurements of `docs/14-assumptions-evidence-and-validation.md` as they arrive. An indicator for a conditional feature that was not built is left out.
 

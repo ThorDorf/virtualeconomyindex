@@ -158,7 +158,7 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 - Depends on: milestone:skeleton, DES-001
 - Locks: packages
 - Owned paths: `site/Directory.Packages.props`, `site/src/VirtualEconomyIndex.Web/VirtualEconomyIndex.Web.csproj`, `site/src/VirtualEconomyIndex.Notifications/VirtualEconomyIndex.Notifications.csproj`
-- Read first: `docs/06-architecture.md` sections 2.1, 2.4 and 7 (Identity, flows table); `docs/tasks/FND-foundation.md` task FND-002 (step 7); `docs/tasks/ACC-accounts-and-retention.md` section "Conventions for every ACC task"
+- Read first: `docs/06-architecture.md` sections 2.1, 2.4 and 7 (Identity, flows table); `docs/tasks/FND-foundation.md` task FND-009 (step 5, Identity stores); `docs/tasks/ACC-accounts-and-retention.md` section "Conventions for every ACC task"
 
 **Goal.** The packages every later ACC task needs exist in central package management, so no other ACC task before ACC-050 holds the `packages` lock.
 
@@ -1027,7 +1027,7 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 - Size: M
 - Model: standard
 - Provides: feature:newsletter-sign-up-form, contract:INewsletterSignUpService
-- Depends on: ACC-003, table:growth-and-distribution, component:Checkbox, owner:legal-review
+- Depends on: ACC-003, table:growth-and-distribution, component:Checkbox
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Accounts/Newsletter/`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Newsletter/`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Settings/Newsletter/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Account/Newsletter/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Account/Settings/Newsletter/`, `site/src/VirtualEconomyIndex.Web/Resources/Features/Accounts/Newsletter/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.AccountsNewsletter.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Accounts/Newsletter/`
 - Read first: `docs/07-data-model.md` section 2.5 (table `newsletter_subscriptions`); `docs/tasks/GRO-growth-and-distribution.md` sections "Schema requested from DAT" (row `newsletter_subscriptions`: the derived unsubscribe token) and "Capabilities requested from other workstreams", and task GRO-026; `docs/06-architecture.md` section 7 (Newsletter); `docs/02-product-specification.md` section 6.5; `docs/08-data-sources-and-compliance.md` section 8.1 (row "Email address for the newsletter"); `docs/tasks/ACC-accounts-and-retention.md` section "Conventions for every ACC task"
@@ -1398,7 +1398,7 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 - [ ] Public HTML is identical for a signed-in and an anonymous visitor on all five page types.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
-**Out of scope.** Switching the flags on in staging and production (workstream OPS, by configuration). Billing (`milestone:billing`).
+**Out of scope.** Switching the flags on in production (the owner, by configuration). Billing (`milestone:billing`).
 
 ### ACC-047 Channel link tokens and redeemer
 

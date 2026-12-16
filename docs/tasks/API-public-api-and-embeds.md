@@ -2,23 +2,23 @@
 
 ## Purpose
 
-This workstream builds everything served by `api.virtualeconomyindex.com` (decision HOST-4): the versioned JSON API, API keys and their limits, the free index CSV download, the paid bulk export, webhook registration for Pro, the OpenAPI document, the documentation and status pages, the embeddable widgets and the monthly open dataset. The specification is `docs/06-architecture.md` section 6 (called "architecture section 6" below), `docs/05-monetisation-plan.md` section 8 and `docs/04-traffic-growth-and-retention-playbook.md` section 9 (called "playbook section 9"). Binding decisions: HOST-4, DATA-5, PROD-6, PROD-8, MON-2.
+This workstream builds everything served under `/api/` and `/embed/` on `virtualeconomyindex.com` (decision HOST-4; there is no `api` subdomain): the versioned JSON API, API keys and their limits, the free index CSV download, the paid bulk export, webhook registration for Pro, the OpenAPI document, the documentation and status pages, the embeddable widgets and the monthly open dataset. The specification is `docs/06-architecture.md` section 6 (called "architecture section 6" below), `docs/05-monetisation-plan.md` section 8 and `docs/04-traffic-growth-and-retention-playbook.md` section 9 (called "playbook section 9"). Binding decisions: HOST-4, DATA-5, PROD-6, PROD-8, MON-2.
 
-The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) was written once by FND-015 and is never edited here. Everything in this file arrives as modules that the host discovers (decision REPO-3).
+There is no API host. `VirtualEconomyIndex.Api` is a class library; the one web host of FND-012 discovers its `IEndpointModule` and `IFeatureModule` classes and maps them in the same process (MIN-2, decision REPO-3). Nothing in this file edits `Program.cs` or `appsettings*.json`.
 
 ## Owned paths
 
-- `site/src/VirtualEconomyIndex.Api/` except the FND-015 files named above. Folders follow architecture section 2.2: `Shared/<FeatureName>/`, `Endpoints/<ResourceName>/`, `Embeds/<EmbedName>/`, `Documentation/`, `Exports/<ExportName>/`, `Resources/`, `Configuration/Api.<FeatureName>.json`.
+- `site/src/VirtualEconomyIndex.Api/`. Folders follow architecture section 2.2: `Shared/<FeatureName>/`, `Endpoints/<ResourceName>/`, `Embeds/<EmbedName>/`, `Documentation/`, `Exports/<ExportName>/`, `Resources/`, `Configuration/Api.<FeatureName>.json`.
 - `site/src/VirtualEconomyIndex.Api/VirtualEconomyIndex.Api.csproj` (API-001 and API-024 only).
-- `site/tests/VirtualEconomyIndex.Api.Tests/`, in the folder that mirrors the source folder, except `Hosting/` (FND-015).
+- `site/tests/VirtualEconomyIndex.Api.Tests/`, in the folder that mirrors the source folder.
 - `site/Directory.Packages.props` in API-024 only, under the `packages` lock.
 
 ## Conventions for every API task
 
 1. **Module files.** A feature folder contains `<FeatureName>ServiceCollectionExtensions.cs` (one method `Add<FeatureName>`), `<FeatureName>Module.cs` (`IFeatureModule`) and, when it maps routes, `<FeatureName>Endpoints.cs` (`IEndpointModule`), as in architecture section 2.3. One public type per file. No abbreviated identifiers (TECH-14); `vei_` is the allowed exception (PROD-8).
-2. **Route groups.** Routes are mapped only through `ApiRouteGroups` (API-001): `TryMapVersionOneGroup` (`/v1`), `TryMapEmbedGroup` (`/embed/v1`) and `MapInternalGroup` (`/internal/v1`). Never call `MapGet` on the root builder for these prefixes. Every `/v1` route sets `WithName`, `WithSummary`, `WithDescription` and `Produces<ApiResponse<T>>()`.
-3. **Envelope.** Every `/v1` JSON response is built with `ApiResults` (API-002). Errors are `application/problem+json` through `ApiProblems`. No handler writes JSON by hand.
-4. **Example.** Every `/v1` route registers one `ApiExampleDescriptor` (API-002) whose JSON is an embedded file `Examples/<OperationName>.json` in the task's folder.
+2. **Route groups.** Routes are mapped only through `ApiRouteGroups` (API-001): `TryMapVersionOneGroup` (`/api/v1`) and `TryMapEmbedGroup` (`/embed/v1`). Never call `MapGet` on the root builder for these prefixes. Every `/api/v1` route sets `WithName`, `WithSummary`, `WithDescription` and `Produces<ApiResponse<T>>()`.
+3. **Envelope.** Every `/api/v1` JSON response is built with `ApiResults` (API-002). Errors are `application/problem+json` through `ApiProblems`. No handler writes JSON by hand.
+4. **Example.** Every `/api/v1` route registers one `ApiExampleDescriptor` (API-002) whose JSON is an embedded file `Examples/<OperationName>.json` in the task's folder.
 5. **Data.** Handlers call the read models of `docs/07-data-model.md` section 7 through their `I<Name>Query` interface with the inputs listed there. If an interface lacks an input or a field a step names, stop and report (rule 9). A response never contains one marketplace's raw feed (DATA-5); per-marketplace prices appear only in API-011.
 6. **Configuration.** Every limit, duration and switch is a key in the task's fragment `Configuration/Api.<FeatureName>.json` (TECH-13), bound with `ValidateDataAnnotations().ValidateOnStart()`. Never edit `appsettings.json`. Secrets come from environment variables.
 7. **Tests.** xUnit. Endpoint tests start the host with `ApiTestHost` (API-001) and replace query interfaces with in-memory fakes kept in the task's test folder; they need no database. A task that says "integration" uses `contract:DatabaseFixture` and `[Trait("Category", "Integration")]`. Time comes from `TimeProvider`.
@@ -32,13 +32,13 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 |---|---|---|
 | Entitlements in the Api project | Architecture section 7 puts `IEntitlementService` in `Web/Features/Accounts/`; section 2.1 forbids Api from referencing Web | Api reads `read-model:EntitlementsQuery` (Data) directly (API-022). `contract:IEntitlementService` is not used |
 | Read-model capability names | Data model section 7 lists `ItemPage`; `docs/tasks/DAT-data-platform.md` provides `read-model:ItemPageQuery` | The provider's spelling with the `Query` suffix |
-| Key management for the account area | Architecture section 6: keys are created under `/account/api-keys/` (Web), but key logic belongs to Api and Web may not reference Api | Internal HTTP routes `/internal/v1/…` on the Api host, called over the Docker network with a shared secret (API-020) |
-| Where limits are enforced | FND-015 `Program.cs` runs `UseRateLimiter` before `UseAuthentication`, so the middleware cannot see the key | Key authentication and limits are endpoint filters attached through `IApiGroupConvention` (API-001, API-006, API-008) |
+| Key management for the account area | Architecture section 6: keys are created under `/account/api-keys/` (Web) in the same process | Web references Api (FND choices), so the account page calls `IApiKeyManagementService` of API-020 directly; no internal routes, no shared secret |
+| Where limits are enforced | The `Program.cs` of FND-012 runs `UseRateLimiter` before `UseAuthentication`, so the middleware cannot see the key | Key authentication and limits are endpoint filters attached through `IApiGroupConvention` (API-001, API-006, API-008) |
 | Visible key prefix | Architecture section 6 says 8 characters; `api_keys.key_prefix` is `CHAR(12)` | `vei_` plus the first 8 random characters (12 characters) |
 | Widget set | Architecture section 6: item card, index chart, index badge. Playbook section 9: index chart, item chart, index ticker. Search playbook section 9: price chart, price badge, index ticker | Four widgets: price badge (the item card route), item chart, index chart (with the index badge), movers |
 | Routes not in architecture section 6 | Search, extension status, item chart embed, movers embed, webhooks, status page | Paths are fixed in API-015, API-019, API-032, API-034, API-026, API-029 |
 | Index constituents | Monetisation plan section 8 lists "index constituents and weights" under Business; the public index page and the keyless extension show them | Current constituents and weights are served to every tier (API-013) |
-| Open dataset job | Playbook section 9 schedules it monthly; architecture section 4.2 has no such job, and Api may not reference the Worker | A host command in the Api project (API-023); the monthly run is requested from OPS |
+| Open dataset job | Playbook section 9 schedules it monthly; architecture section 4.2 has no such job, and Api may not reference the Worker | A host command in the Api project (API-023), run in the `site` container; the monthly run is requested from OPS |
 | Open dataset columns | Playbook section 9 names a "volume estimate"; no table holds sales volume | `listed_quantity` is published instead |
 | Webhook signing secret | `notification_channels` has no secret column | The secret is derived from a master secret and the channel identifier (API-026) |
 | Bulk export limit | `export_usage_counters.bulk_export_count` exists; no document gives a limit | `Api:BulkExport:MaximumExportsPerDay`, default 20 (API-025) |
@@ -52,9 +52,9 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 | Capability | Workstream | What this file needs |
 |---|---|---|
 | `read-model:EntitlementsQuery` | DAT | Data model section 7 row `Entitlements`; not yet in the DAT task table |
-| `page:account-api-keys` | ACC | `/account/api-keys/` calls the routes of API-020 with a named `HttpClient` (`Api:InternalAccess:BaseAddress`, default `http://api:8080`, header `X-Internal-Secret`) and shows a new key once |
+| `page:account-api-keys` | ACC | `/account/api-keys/` calls `IApiKeyManagementService` of API-020 in process and shows a new key once |
 | `feature:alerts-webhook-channel` | ACC | The `Webhook` sender in `VirtualEconomyIndex.Notifications` signs deliveries exactly as API-026 step 3 |
-| `operations:open-dataset-schedule` | OPS | Runs `--export-open-dataset` in the api container on day 1 of each month at 02:00 Coordinated Universal Time with a mounted output folder; sets `Api__InternalAccess__SharedSecret` and `Api__Webhooks__SigningMasterSecret`; Caddy answers 404 for `/internal/*` on the public host |
+| `operations:open-dataset-schedule` | OPS | Runs `--export-open-dataset` in the `site` container on day 1 of each month at 02:00 Coordinated Universal Time with a mounted output folder; sets `Api__Webhooks__SigningMasterSecret` |
 | "Get this chart" button | WEB | Builds the snippet of playbook section 9 with the embed paths of API-031 to API-034 |
 
 ## Task list
@@ -80,7 +80,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 | API-017 | Endpoint group: movers | 3 | `feature:api-movers` |
 | API-018 | Endpoint group: currencies | 3 | `feature:api-currencies` |
 | API-019 | Browser extension status endpoint | 3 | `feature:api-extension-status` |
-| API-020 | Key management endpoints for the account area | 3 | `feature:api-key-management` |
+| API-020 | Key management service for the account area | 3 | `feature:api-key-management` |
 | API-021 | Owner key commands and attribution enforcement procedure | 3 | `feature:api-owner-key-commands` |
 | API-022 | Commercial tier rules | 3 | `feature:api-commercial-tiers` |
 | API-023 | Open dataset: daily aggregate reader and CSV export command | 3 | `contract:IDailyAggregateReader`, `feature:open-dataset-export` |
@@ -88,7 +88,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 | API-025 | Bulk export CSV endpoint | 3 | `feature:api-bulk-export` |
 | API-026 | Webhook registration for Pro | 3 | `feature:api-webhooks` |
 | API-027 | OpenAPI document | 3 | `feature:api-openapi-document` |
-| API-028 | Documentation page and `robots.txt` | 3 | `page:api-documentation` |
+| API-028 | Documentation page | 3 | `page:api-documentation` |
 | API-029 | Status and changelog page | 3 | `page:api-status` |
 | API-030 | Embed frame, line chart and attribution link rule | 3 | `contract:EmbedFrame` |
 | API-031 | Widget: price badge | 3 | `feature:embed-price-badge` |
@@ -113,8 +113,8 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 **Goal.** Later tasks add routes, filters and limits without touching the host or each other.
 
 **Steps.**
-1. `Shared/Composition/IApiGroupConvention.cs`: `ApiSurface Surface { get; }`, `int Order { get; }`, `void Apply(RouteGroupBuilder group)`. Enumeration `ApiSurface`: `VersionOne`, `Embed`, `Internal`.
-2. `Shared/Composition/ApiRouteGroups.cs`: `bool TryMapVersionOneGroup(this IEndpointRouteBuilder endpoints, string tagName, out RouteGroupBuilder group)` (prefix `/v1`; false and nothing mapped when `Features:PublicApi` is false), `TryMapEmbedGroup` (prefix `/embed/v1`, switch `Features:Embeds`, excluded from the OpenAPI document), `MapInternalGroup` (prefix `/internal/v1`, excluded, `DisableCors()`). Each resolves every `IApiGroupConvention` of its surface from `endpoints.ServiceProvider` and applies them in `Order`, then ordinal type name.
+1. `Shared/Composition/IApiGroupConvention.cs`: `ApiSurface Surface { get; }`, `int Order { get; }`, `void Apply(RouteGroupBuilder group)`. Enumeration `ApiSurface`: `VersionOne`, `Embed`.
+2. `Shared/Composition/ApiRouteGroups.cs`: `bool TryMapVersionOneGroup(this IEndpointRouteBuilder endpoints, string tagName, out RouteGroupBuilder group)` (prefix `/api/v1`; false and nothing mapped when `Features:PublicApi` is false), `TryMapEmbedGroup` (prefix `/embed/v1`, switch `Features:Embeds`, excluded from the OpenAPI document). Each resolves every `IApiGroupConvention` of its surface from `endpoints.ServiceProvider` and applies them in `Order`, then ordinal type name.
 3. `Shared/Tiers/ApiTierOptions.cs`: `RequestsPerMinute`, `RequestsPerDay`, `HistoryDays`, `HourlyHistoryDays` (nullable integers; null means unlimited) and `MaximumKeys`. `ApiTierCatalogue` binds `Api:Tiers` and `Api:KeylessRequestsPerHour`; `Get(tierName)` throws for an unknown tier. `ApiTierNames`: `Free`, `Pro`, `Metered49`, `Metered199`, `Metered499`, `Internal`.
 4. `Api.Tiers.json`: the values of architecture section 6 and section 8 (`Internal`: all null, `MaximumKeys` 10; keyless 30). `Api.Features.json`: `Features:PublicApi` and `Features:Embeds` false.
 5. Project file: reference `Markdig` (version already central; else stop); copy `Documentation/**/*.md` to the output; embed `**/Examples/*.json` and `Embeds/**/*.css`. The module calls `AddLocalization()` and `AddMemoryCache()`.
@@ -144,7 +144,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 1. Records `ApiResponse<T>(T Data, ApiResponseMeta Meta)` and `ApiResponseMeta(DateTime GeneratedAtUtc, string CurrencyCode, string Attribution, int? Page, int? PageSize, int? TotalCount)`; null paging fields are omitted from the JSON. `CurrencyCode` is always `USD`; `Attribution` comes from `Api:Envelope:AttributionText` (default `Data: virtualeconomyindex.com`).
 2. `ApiResults`: `Ok<T>(T data)` and `Page<T>(IReadOnlyList<T> items, ApiPageRequest request, int totalCount)`; both take the time from `TimeProvider`.
 3. `ApiPageRequest` with `TryParse(HttpContext, out ApiPageRequest request, out IResult problem)`: `page` default 1, minimum 1; `pageSize` default 100, maximum `Api:Envelope:MaximumPageSize` (500). An invalid value is a 400 problem, not a silent default.
-4. `ApiProblems`: `NotFound(detail)`, `BadRequest(detail)`, `Unauthorized(detail)`, `Forbidden(typeSlug, detail)`, `TooManyRequests(detail, retryAfterSeconds)`, `Unprocessable(typeSlug, detail)`. Each returns RFC 9457 problem details with `type` (`https://api.virtualeconomyindex.com/docs/#problem-<slug>`), `title`, `status`, `detail`, `traceId`. `TooManyRequests` sets `Retry-After`.
+4. `ApiProblems`: `NotFound(detail)`, `BadRequest(detail)`, `Unauthorized(detail)`, `Forbidden(typeSlug, detail)`, `TooManyRequests(detail, retryAfterSeconds)`, `Unprocessable(typeSlug, detail)`. Each returns RFC 9457 problem details with `type` (`https://virtualeconomyindex.com/api/docs/#problem-<slug>`), `title`, `status`, `detail`, `traceId`. `TooManyRequests` sets `Retry-After`.
 5. `ApiPriceResponse(decimal Amount, string CurrencyCode, string? MarketplaceSlug, string? MarketplaceName, DateTime ObservedAtUtc)` with a static `From(PriceReadModel)`; every price in every response uses it.
 6. `ApiExampleDescriptor(string OperationName, string ExampleJson)` and `AddApiExample(this IServiceCollection, string operationName, Type typeInAssemblyFolder)`, which reads the embedded `Examples/<OperationName>.json`.
 
@@ -167,11 +167,11 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 - Owned paths: `site/src/VirtualEconomyIndex.Api/Shared/ResponseHeaders/`, `site/src/VirtualEconomyIndex.Api/Configuration/Api.ResponseHeaders.json`, `site/tests/VirtualEconomyIndex.Api.Tests/Shared/ResponseHeaders/`
 - Read first: `docs/06-architecture.md` sections 3.3 (last paragraph), 3.5, 3.8 (security headers) and 6 ("Caching"); `docs/01-decisions.md` HOST-2
 
-**Goal.** Every response of the Api host carries the correct cache, cross-origin and security headers without any handler setting them.
+**Goal.** Every response under `/api/` and `/embed/` carries the correct cache, cross-origin and security headers without any handler setting them.
 
 **Steps.**
 1. `VersionOneCacheHeadersConvention` (`VersionOne`, `Order` 300): an endpoint filter that sets `Cache-Control` when the handler left it unset: `private, max-age=60` when the request has an `Authorization` header, otherwise `public, max-age=60`; always `Vary: Authorization, Origin`.
-2. `ApiResponseHeadersStartupFilter` (`IStartupFilter`, registered by the module) adds, in `Response.OnStarting`: `X-Content-Type-Options: nosniff`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `Referrer-Policy: strict-origin-when-cross-origin`; `X-Robots-Tag: noindex` unless the path is exactly `/docs/`; `Cache-Control: no-store` on status 401, 403, 429 and 5xx; `public, max-age=60` on a 404 without the header; `public, max-age=3600` on `/openapi/`; `private, no-store` on `/internal/`. It removes any `Set-Cookie` header.
+2. `ApiResponseHeadersStartupFilter` (`IStartupFilter`, registered by the module) adds, in `Response.OnStarting` and only for paths under `/api/` and `/embed/`: `X-Content-Type-Options: nosniff`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `Referrer-Policy: strict-origin-when-cross-origin`; `X-Robots-Tag: noindex` unless the path is exactly `/api/docs/`; `Cache-Control: no-store` on status 401, 403, 429 and 5xx; `public, max-age=60` on a 404 without the header; `public, max-age=3600` on `/api/openapi/`. It removes any `Set-Cookie` header.
 3. Cross-origin: `services.Configure<CorsOptions>` adds the default policy: any origin, methods `GET`, `HEAD`, `OPTIONS`, request headers `Authorization` and `X-Client`, exposed headers `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`, `Retry-After`, no credentials, preflight maximum age `Api:ResponseHeaders:PreflightMaximumAgeSeconds` (86400). A second named policy `ApiWrite` adds `POST`, `DELETE` and the header `Content-Type` (used by API-026).
 4. Static helper `ApiCacheControl` with constants for the header values above and `SetPublic(HttpContext, int sharedMaximumAgeSeconds)` for the CSV and embed tasks.
 
@@ -249,7 +249,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 - Owned paths: `site/src/VirtualEconomyIndex.Api/Shared/Authentication/`, `site/src/VirtualEconomyIndex.Api/Configuration/Api.Authentication.json`, `site/tests/VirtualEconomyIndex.Api.Tests/Shared/Authentication/`
 - Read first: `docs/06-architecture.md` section 6 ("Authentication"); this file, "Choices made" (row "Where limits are enforced")
 
-**Goal.** Every `/v1` request has a resolved caller: a key with its tier, or a keyless visitor.
+**Goal.** Every `/api/v1` request has a resolved caller: a key with its tier, or a keyless visitor.
 
 **Steps.**
 1. `ApiCaller(long? ApiKeyIdentifier, long? UserIdentifier, string TierName, bool IsKeyless)` and `HttpContext.GetApiCaller()` (throws when the filter did not run).
@@ -276,20 +276,20 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 - Depends on: API-001
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Api/Shared/ClientAddress/`, `site/tests/VirtualEconomyIndex.Api.Tests/Shared/ClientAddress/`
-- Read first: `docs/06-architecture.md` section 3.8 (first sentence) and section 9.3; `docs/tasks/FND-foundation.md` task FND-015 step 4
+- Read first: `docs/06-architecture.md` section 3.8 (first sentence) and section 9.3; `docs/tasks/FND-foundation.md` task FND-012 step 2
 
 **Goal.** One place decides which address a keyless request counts against, so nobody can pick their own address with a header.
 
 **Steps.**
-1. `IApiClientAddressResolver.Resolve(HttpContext)` returns a string. When the connection's remote address lies inside one of the networks of `ForwardedHeaders:KnownNetworks` (the same key the host uses) and the header `CF-Connecting-IP` parses as an address, return that address; otherwise return the remote address.
+1. `IApiClientAddressResolver.Resolve(HttpContext)` returns a string: `HttpContext.Connection.RemoteIpAddress`, which the forwarded headers middleware of the web host (FND-012) has already set from Caddy's `X-Forwarded-For` for connections from `ForwardedHeaders:KnownNetworks`. No other header is read (no content delivery network, HOST-2).
 2. Normalise: an IPv4-mapped IPv6 address becomes IPv4; an IPv6 address is cut to its `/64` prefix (one visitor owns a whole prefix); a missing remote address returns `unknown`.
 3. Register as a singleton through the module.
 
 **Acceptance.**
-- [ ] Tests: header trusted from a known network; header ignored from any other network; malformed header ignored; two IPv6 addresses of one `/64` give the same value; IPv4-mapped form equals the IPv4 form.
+- [ ] Tests: the remote address is returned; a `CF-Connecting-IP` header is ignored; two IPv6 addresses of one `/64` give the same value; IPv4-mapped form equals the IPv4 form.
 - [ ] Standard checks pass.
 
-**Out of scope.** Any limiter (API-008). The Web project's resolver (FND-014) is not referenced, because Api may not reference Web.
+**Out of scope.** Any limiter (API-008).
 
 ### API-008 Per-tier rate limiting
 
@@ -360,9 +360,9 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 **Goal.** The catalogue with reference prices is readable through the API with or without a key.
 
 **Steps.**
-1. `GET /v1/games` (operation `ListGames`): `IGameListQuery`; fields `slug`, `name`, `itemCount`.
-2. `GET /v1/games/{gameSlug}/items?page=&pageSize=&category=` (`ListItems`): `IItemListQuery` with the category path from `category` (empty for the whole game), no filter, the default sort, and the page of `ApiPageRequest`. Fields per item: `slug`, `name`, `rarity`, `referencePrice` (`ApiPriceResponse`, null when none), `sevenDayChangePercent`, `marketplaceCount`. Returned with `ApiResults.Page`.
-3. `GET /v1/games/{gameSlug}/items/{itemSlug}` (`GetItem`): `IItemPageQuery`. Fields: `slug`, `name`, `path` (the site path of the item page), `indexMemberships` (index slugs), and `variants`: `slug`, `name`, `referencePrice`, `lowestPrice` (`ApiPriceResponse`), `spreadPercent`, `changes`.
+1. `GET /api/v1/games` (operation `ListGames`): `IGameListQuery`; fields `slug`, `name`, `itemCount`.
+2. `GET /api/v1/games/{gameSlug}/items?page=&pageSize=&category=` (`ListItems`): `IItemListQuery` with the category path from `category` (empty for the whole game), no filter, the default sort, and the page of `ApiPageRequest`. Fields per item: `slug`, `name`, `rarity`, `referencePrice` (`ApiPriceResponse`, null when none), `sevenDayChangePercent`, `marketplaceCount`. Returned with `ApiResults.Page`.
+3. `GET /api/v1/games/{gameSlug}/items/{itemSlug}` (`GetItem`): `IItemPageQuery`. Fields: `slug`, `name`, `path` (the site path of the item page), `indexMemberships` (index slugs), and `variants`: `slug`, `name`, `referencePrice`, `lowestPrice` (`ApiPriceResponse`), `spreadPercent`, `changes`.
 4. A null read model, an unknown game, or an item whose index state is `Hidden` is `ApiProblems.NotFound`. A retired item with a last known price is served (URL-5).
 5. Register the three examples (convention 4).
 
@@ -388,7 +388,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 **Goal.** The current price of one variant per marketplace, limited to marketplaces that allow redistribution.
 
 **Steps.**
-1. `GET /v1/games/{gameSlug}/items/{itemSlug}/variants/{variantSlug}/prices` (`GetVariantPrices`): `IVariantPageQuery`; null is 404.
+1. `GET /api/v1/games/{gameSlug}/items/{itemSlug}/variants/{variantSlug}/prices` (`GetVariantPrices`): `IVariantPageQuery`; null is 404.
 2. `RedistributableMarketplaceProvider`: reads the slugs of marketplaces with `allows_api_redistribution = 1` through `context.Set<Marketplace>()`, cached for `Api:Prices:MarketplaceCacheSeconds` (300).
 3. Response: `referencePrice` (`ApiPriceResponse`), `marketplaceCount` (all marketplaces in the reference price), and `marketplaces`: only rows whose marketplace is redistributable, in the read model's order (total buyer price ascending, PROD-1). Per row: `marketplaceSlug`, `marketplaceName`, `listedAsk`, `buyerFeeAmount`, `totalBuyerPrice`, `quantity`, `observedAtUtc`.
 4. Rows the read model marks as expired (older than 72 hours, PROD-5) are left out. The listing address and affiliate fields are never returned.
@@ -416,7 +416,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 **Goal.** Reference price history of a variant, with the range limited by the caller's tier.
 
 **Steps.**
-1. `GET /v1/games/{gameSlug}/items/{itemSlug}/variants/{variantSlug}/history?interval=&from=&to=` (`GetVariantHistory`). `interval` is `daily` (default) or `hourly`; `from` and `to` are dates `yyyy-MM-dd`. Any other value is a 400 problem.
+1. `GET /api/v1/games/{gameSlug}/items/{itemSlug}/variants/{variantSlug}/history?interval=&from=&to=` (`GetVariantHistory`). `interval` is `daily` (default) or `hourly`; `from` and `to` are dates `yyyy-MM-dd`. Any other value is a 400 problem.
 2. Resolve the variant identifier with `IVariantPageQuery` (null is 404).
 3. Call `IApiAccessPolicy.ResolveItemHistoryWindow`; return its problem when it gives one.
 4. Call `IPriceHistoryQuery` with the variant identifier, no marketplace identifier (reference price only, DATA-5), the window and the granularity.
@@ -445,10 +445,10 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 **Goal.** Index values, daily closes and constituents are free to read with attribution.
 
 **Steps.**
-1. `GET /v1/indexes` (`ListIndexes`): `slug`, `name`, `gameSlug`, `currentValue`, `currentValueAtUtc`, `previousCloseValue`, `changePercent`, `status`.
-2. `GET /v1/indexes/{indexSlug}` (`GetIndex`): the same plus `baseValue`, `baseDate`, statistics of the read model and `methodologyPath`.
-3. `GET /v1/indexes/{indexSlug}/values?from=&to=&interval=` (`GetIndexValues`): `interval` `daily` (default) or `hourly`; window from `IApiAccessPolicy.ResolveIndexValuesWindow`. Daily points: `date`, `value`, `open`, `high`, `low`, `constituentCount`, `isFinal`. Hourly points: `time`, `value`.
-4. `GET /v1/indexes/{indexSlug}/constituents` (`GetIndexConstituents`): current constituents: `position`, `gameSlug`, `itemSlug`, `variantSlug`, `name`, `weightPercent`, `referencePrice`.
+1. `GET /api/v1/indexes` (`ListIndexes`): `slug`, `name`, `gameSlug`, `currentValue`, `currentValueAtUtc`, `previousCloseValue`, `changePercent`, `status`.
+2. `GET /api/v1/indexes/{indexSlug}` (`GetIndex`): the same plus `baseValue`, `baseDate`, statistics of the read model and `methodologyPath`.
+3. `GET /api/v1/indexes/{indexSlug}/values?from=&to=&interval=` (`GetIndexValues`): `interval` `daily` (default) or `hourly`; window from `IApiAccessPolicy.ResolveIndexValuesWindow`. Daily points: `date`, `value`, `open`, `high`, `low`, `constituentCount`, `isFinal`. Hourly points: `time`, `value`.
+4. `GET /api/v1/indexes/{indexSlug}/constituents` (`GetIndexConstituents`): current constituents: `position`, `gameSlug`, `itemSlug`, `variantSlug`, `name`, `weightPercent`, `referencePrice`.
 5. An unknown index or one with status `Draft` is 404; a `Retired` index is served.
 6. All four routes carry `OpenLicenceAttribute` (API-009 step 5). Values have two decimals (PROD-3).
 
@@ -471,10 +471,10 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 - Owned paths: `site/src/VirtualEconomyIndex.Api/Endpoints/IndexHistoryCsv/`, `site/tests/VirtualEconomyIndex.Api.Tests/Endpoints/IndexHistoryCsv/`
 - Read first: `docs/06-architecture.md` section 6 ("Index CSV download (PROD-6)"); `docs/01-decisions.md` PROD-6
 
-**Goal.** `GET /v1/indexes/{indexSlug}/history.csv` serves every final daily close, free and without a key, exactly as architecture section 6 specifies.
+**Goal.** `GET /api/v1/indexes/{indexSlug}/history.csv` serves every final daily close, free and without a key, exactly as architecture section 6 specifies.
 
 **Steps.**
-1. Map the route in the `/v1` group (operation `DownloadIndexHistoryCsv`), without the JSON envelope.
+1. Map the route in the `/api/v1` group (operation `DownloadIndexHistoryCsv`), without the JSON envelope.
 2. Unknown or `Draft` index: 404. `Retired`: served.
 3. Read daily values from the base date to today with `IIndexValuesQuery`; keep rows with `is_final = 1`; write the header row and rows of the cited paragraph, oldest first, invariant culture, two decimals, dates `yyyy-MM-dd`, line ending `\n`.
 4. Set the five headers of the cited paragraph (`Content-Type`, `Content-Disposition`, `Link`, `Cache-Control: public, s-maxage=3600`, `X-Robots-Tag: noindex`).
@@ -502,7 +502,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 **Goal.** A caller can find an item, variant or index by name; the browser extension uses it to match a Steam market hash name.
 
 **Steps.**
-1. `GET /v1/search?query=&gameSlug=&limit=` (`Search`). `query` is required, trimmed, 2 to `Api:Search:MaximumQueryLength` (100) characters; `limit` defaults to `Api:Search:DefaultLimit` (10), maximum `Api:Search:MaximumLimit` (50); `gameSlug` is optional. Invalid input is a 400 problem.
+1. `GET /api/v1/search?query=&gameSlug=&limit=` (`Search`). `query` is required, trimmed, 2 to `Api:Search:MaximumQueryLength` (100) characters; `limit` defaults to `Api:Search:DefaultLimit` (10), maximum `Api:Search:MaximumLimit` (50); `gameSlug` is optional. Invalid input is a 400 problem.
 2. Call `ISearchQuery` with the text, game slug and limit.
 3. Response `results`, in the read model's order: `type` (document type), `name`, `gameSlug`, `slug`, `variantSlug` (null unless a variant), `path` (site path), `referencePrice` (when the read model carries one). Scores are not returned.
 4. An empty result is 200 with an empty list, never 404.
@@ -523,12 +523,12 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 - Depends on: API-002, API-003, API-008, read-model:MarketplaceListQuery
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Api/Endpoints/Marketplaces/`, `site/tests/VirtualEconomyIndex.Api.Tests/Endpoints/Marketplaces/`
-- Read first: `docs/06-architecture.md` section 6 (route `/v1/marketplaces`) and section 8 (`Marketplaces:<Name>:Fees:*`); `docs/07-data-model.md` section 7 (row `MarketplaceList`); `docs/01-decisions.md` MON-5
+- Read first: `docs/06-architecture.md` section 6 (route `/api/v1/marketplaces`) and section 8 (`Marketplaces:<Name>:Fees:*`); `docs/07-data-model.md` section 7 (row `MarketplaceList`); `docs/01-decisions.md` MON-5
 
 **Goal.** The list of displayed marketplaces and their fees.
 
 **Steps.**
-1. `GET /v1/marketplaces` (`ListMarketplaces`): `IMarketplaceListQuery`.
+1. `GET /api/v1/marketplaces` (`ListMarketplaces`): `IMarketplaceListQuery`.
 2. Fields per marketplace: `slug`, `name`, `websiteUrl`, `marketplaceType`, `fees` (`sellerFeePercent`, `buyerFeePercent`, `depositFeePercent`, `withdrawalFeePercent`, `verifiedOnDate`, `sourceUrl`), `itemCoverageCount`, `cheapestSharePercent`.
 3. Order by `name`, ordinal, ignoring case. Affiliate status and affiliate addresses are never returned and never affect order (MON-5).
 4. Register the example.
@@ -554,7 +554,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 **Goal.** The movers snapshot of a game for one window and direction.
 
 **Steps.**
-1. `GET /v1/games/{gameSlug}/movers?window=&direction=` (`ListMovers`). `window` must be one of `Movers:Windows` (default the first, `24-hours`); `direction` is `gainers` (default) or `losers`. Other values are a 400 problem naming the allowed values.
+1. `GET /api/v1/games/{gameSlug}/movers?window=&direction=` (`ListMovers`). `window` must be one of `Movers:Windows` (default the first, `24-hours`); `direction` is `gainers` (default) or `losers`. Other values are a 400 problem naming the allowed values.
 2. Call `IMoversQuery`; null (unknown game) is 404.
 3. Response: `window`, `direction`, `snapshotAtUtc`, and `rows`: `rank`, `itemSlug`, `variantSlug`, `name`, `referencePrice`, `previousPrice`, `changePercent`.
 4. Register the example.
@@ -574,12 +574,12 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 - Depends on: API-002, API-003, API-008, read-model:ExchangeRatesQuery
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Api/Endpoints/Currencies/`, `site/tests/VirtualEconomyIndex.Api.Tests/Endpoints/Currencies/`
-- Read first: `docs/06-architecture.md` section 6 (route `/v1/exchange-rates`); `docs/07-data-model.md` section 7 (row `ExchangeRates`); `docs/01-decisions.md` DATA-7, URL-3
+- Read first: `docs/06-architecture.md` section 6 (route `/api/v1/exchange-rates`); `docs/07-data-model.md` section 7 (row `ExchangeRates`); `docs/01-decisions.md` DATA-7, URL-3
 
 **Goal.** Callers can convert the United States dollar prices of the API with the same rates the site uses.
 
 **Steps.**
-1. `GET /v1/exchange-rates` (`ListExchangeRates`): `IExchangeRatesQuery`.
+1. `GET /api/v1/exchange-rates` (`ListExchangeRates`): `IExchangeRatesQuery`.
 2. Response: `baseCurrencyCode` (`USD`), `source` (`European Central Bank daily reference rates`), and `rates`: `currencyCode`, `rate` (units of that currency for one dollar), `rateDate`.
 3. Order by `currencyCode`. When the read model is empty return 200 with an empty list.
 4. Register the example.
@@ -604,7 +604,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 **Goal.** The owner can switch the browser extension off, or force an update, by changing configuration.
 
 **Steps.**
-1. Map `GET /extension/v1/status` directly on the root builder (the one exception to convention 2), excluded from the OpenAPI document, mapped whatever `Features:PublicApi` says.
+1. Map `GET /api/extension/v1/status` directly on the root builder (the one exception to convention 2), excluded from the OpenAPI document, mapped whatever `Features:PublicApi` says.
 2. Body, without the envelope: `{ "isEnabled": <Api:ExtensionStatus:IsEnabled, default true>, "minimumVersion": "<Api:ExtensionStatus:MinimumVersion, default 1.0.0>" }`. Read through `IOptionsMonitor` so an environment change with a restart, or a changed file, takes effect.
 3. `MinimumVersion` is validated at start as three dot-separated integers.
 4. Header `Cache-Control: public, max-age=300`. No key, no rate limit filter, no cookies.
@@ -617,7 +617,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 
 **Out of scope.** The extension itself (workstream GRO).
 
-### API-020 Key management endpoints for the account area
+### API-020 Key management service for the account area
 
 - Phase: 3
 - Size: M
@@ -625,27 +625,20 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 - Provides: feature:api-key-management
 - Depends on: API-002, API-004, API-005, milestone:accounts
 - Locks: none
-- Owned paths: `site/src/VirtualEconomyIndex.Api/Endpoints/KeyManagement/`, `site/src/VirtualEconomyIndex.Api/Shared/InternalAccess/`, `site/src/VirtualEconomyIndex.Api/Configuration/Api.InternalAccess.json`, `site/tests/VirtualEconomyIndex.Api.Tests/Endpoints/KeyManagement/`, `site/tests/VirtualEconomyIndex.Api.Tests/Shared/InternalAccess/`
-- Read first: `docs/06-architecture.md` section 6 ("Authentication", `MaximumKeys`) and section 9.3; this file, "Choices made" (row "Key management for the account area")
+- Owned paths: `site/src/VirtualEconomyIndex.Api/Shared/KeyManagement/`, `site/tests/VirtualEconomyIndex.Api.Tests/Shared/KeyManagement/`
+- Read first: `docs/06-architecture.md` section 6 ("Authentication", `MaximumKeys`, the paragraph "Removed"); this file, "Choices made" (row "Key management for the account area")
 
-**Goal.** The `/account/api-keys/` page of workstream ACC can list, create and revoke a user's keys by calling the Api host over the internal network.
+**Goal.** The `/account/api-keys/` page of workstream ACC lists, creates and revokes a user's keys by calling one service in the same process (MIN-2). There are no internal routes.
 
 **Steps.**
-1. `Shared/InternalAccess/InternalAccessConvention` (`Internal`, `Order` 100): a filter that answers a bare 404 unless (a) `Api:InternalAccess:SharedSecret` has at least 32 characters, (b) the header `X-Internal-Secret` equals it (`CryptographicOperations.FixedTimeEquals`), and (c) the request `Host` is in `Api:InternalAccess:AllowedHosts` (default `api:8080`, `staging-api:8080`, `localhost:5081`).
-2. Routes in the internal group:
-   - `GET /internal/v1/users/{userIdentifier}/api-keys`: `identifier`, `name`, `keyPrefix`, `tierName`, `lastUsedOn`, `revokedAtUtc`, `requestsToday`, `requestsPerDay`, and `maximumKeys` for the user's tier.
-   - `POST` on the same path, body `{ "name": "…" }`: tier from `IApiTierResolver` with stored tier `Free`; 201 with the list fields plus `key` (the plain key, this once); `ApiKeyLimitReachedException` becomes a 409 problem `key-limit-reached`; an invalid name a 400.
-   - `DELETE /internal/v1/users/{userIdentifier}/api-keys/{apiKeyIdentifier}`: 204, or 404 when it is not that user's key.
-   - `GET …/api-keys/{apiKeyIdentifier}/usage?days=` (default 30, maximum 90): `usageDate`, `requestCount`, `rejectedCount` per day.
-3. Responses use the envelope and `Cache-Control: private, no-store`.
+1. `IApiKeyManagementService` (public, registered scoped by the module): `ListAsync(userIdentifier)` returning `identifier`, `name`, `keyPrefix`, `tierName`, `lastUsedOn`, `revokedAtUtc`, `requestsToday`, `requestsPerDay` and `maximumKeys` for the user's tier; `CreateAsync(userIdentifier, name)` (tier from `IApiTierResolver` with stored tier `Free`; returns the list fields plus the plain key, this once; throws `ApiKeyLimitReachedException` at the limit and `ArgumentException` for an invalid name); `RevokeAsync(userIdentifier, apiKeyIdentifier)` (false when it is not that user's key); `GetUsageAsync(userIdentifier, apiKeyIdentifier, days)` (default 30, maximum 90; `usageDate`, `requestCount`, `rejectedCount` per day).
+2. The service checks that the key belongs to the user on every call; it never returns the hash.
 
 **Acceptance.**
-- [ ] Tests: a missing or wrong secret, an empty configured secret, and host `api.virtualeconomyindex.com` each answer 404 with an empty body.
-- [ ] Integration tests: create returns a key that authenticates on a `/v1` probe route; the list never contains the plain key or the hash; a second `Free` key is 409; after `DELETE` the key is refused within the cache time.
-- [ ] The internal routes are absent from `/openapi/v1.json`.
+- [ ] Integration tests: a created key authenticates on a `/api/v1` probe route; the list never contains the plain key or the hash; a second `Free` key throws `ApiKeyLimitReachedException`; after revoking, the key is refused within the cache time; another user's key cannot be revoked.
 - [ ] Standard checks pass.
 
-**Out of scope.** The account page and its `HttpClient` (workstream ACC). Blocking `/internal/` in Caddy (workstream OPS).
+**Out of scope.** The account page (workstream ACC).
 
 ### API-021 Owner key commands and attribution enforcement procedure
 
@@ -656,7 +649,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 - Depends on: API-004, contract:IHostCommand, milestone:accounts
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Api/Shared/KeyCommands/`, `site/tests/VirtualEconomyIndex.Api.Tests/Shared/KeyCommands/`
-- Read first: `docs/04-traffic-growth-and-retention-playbook.md` section 9 ("Free API tier"); `docs/06-architecture.md` section 6 ("Arbitrage export (REPO-1)"); `docs/tasks/FND-foundation.md` task FND-011 step 1 (`IHostCommand`)
+- Read first: `docs/04-traffic-growth-and-retention-playbook.md` section 9 ("Free API tier"); `docs/06-architecture.md` section 6 ("Arbitrage export (REPO-1)"); `docs/tasks/FND-foundation.md` task FND-009 step 4 (`IHostCommand`)
 
 **Goal.** The owner can issue the internal key for the arbitrage application and suspend a key that is used publicly without attribution.
 
@@ -769,7 +762,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 **Goal.** Pro and metered customers download one year of daily aggregates per game as CSV.
 
 **Steps.**
-1. `GET /v1/games/{gameSlug}/exports/daily-aggregates.csv?year=` (`DownloadDailyAggregates`), with `RequiresApiKeyAttribute`. `year` is required, from 2026 to the current year; otherwise 400. Unknown game: 404.
+1. `GET /api/v1/games/{gameSlug}/exports/daily-aggregates.csv?year=` (`DownloadDailyAggregates`), with `RequiresApiKeyAttribute`. `year` is required, from 2026 to the current year; otherwise 400. Unknown game: 404.
 2. `IApiCommercialAccess`: without `CanBulkExport` return `ApiProblems.Forbidden("bulk-export-requires-commercial-plan", …)`.
 3. Before streaming, in one statement, insert or increment today's `export_usage_counters.bulk_export_count` for the user; when the count before the increment is already `Api:BulkExport:MaximumExportsPerDay` (20), do not increment and return 429 with `Retry-After` to the next 00:00 Coordinated Universal Time.
 4. Stream `IDailyAggregateReader` rows for the year through `DailyAggregateCsvWriter` (all seven columns) straight to the response body; never buffer the file in memory.
@@ -798,7 +791,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 **Goal.** A Pro or metered customer registers an HTTPS address that receives alert events; the address is proven reachable and safe before it is stored as verified.
 
 **Steps.**
-1. Routes, all with `RequiresApiKeyAttribute` and the `ApiWrite` cross-origin policy, refused with `ApiProblems.Forbidden("webhooks-require-commercial-plan", …)` without `CanUseWebhooks`: `GET /v1/webhooks`, `POST /v1/webhooks` (body `{ "url": "https://…" }`), `DELETE /v1/webhooks/{webhookIdentifier}`. They read and write `notification_channels` rows of type `Webhook` belonging to the key's user.
+1. Routes, all with `RequiresApiKeyAttribute` and the `ApiWrite` cross-origin policy, refused with `ApiProblems.Forbidden("webhooks-require-commercial-plan", …)` without `CanUseWebhooks`: `GET /api/v1/webhooks`, `POST /api/v1/webhooks` (body `{ "url": "https://…" }`), `DELETE /api/v1/webhooks/{webhookIdentifier}`. They read and write `notification_channels` rows of type `Webhook` belonging to the key's user.
 2. `WebhookAddressValidator`: scheme `https`, no user information, port 443 or absent, at most 1,000 characters; every resolved address must be public (reject loopback, private, link-local, carrier-grade, multicast and unique-local ranges). The named `HttpClient` has no automatic redirects, a 5-second timeout and a `ConnectCallback` that connects only to the address that was validated.
 3. Signing: secret = Base64 URL of HMAC-SHA256(`Api:Webhooks:SigningMasterSecret`, `webhook:<identifier>`); each delivery carries `X-VirtualEconomyIndex-Signature: t=<unix seconds>,v1=<hexadecimal HMAC-SHA256 of "<t>.<body>" with the secret>`. `WebhookSigner` implements both.
 4. `POST`: at most `Api:Webhooks:MaximumEndpointsPerUser` (5), else 409. Insert the row unverified, send a signed `{ "type": "webhook.verification", "webhookIdentifier": …, "sentAtUtc": … }`; a 2xx answer sets `is_verified` and `verified_at_utc` and returns 201 with `identifier`, `url`, `signingSecret` (this once); anything else deletes the row and returns `ApiProblems.Unprocessable("webhook-verification-failed", …)`.
@@ -821,26 +814,26 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 - Depends on: API-010, API-011, API-012, API-013, API-014, API-015, API-016, API-017, API-018
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Api/Documentation/OpenApi/`, `site/tests/VirtualEconomyIndex.Api.Tests/Documentation/OpenApi/`
-- Read first: `docs/06-architecture.md` section 6 (route `/openapi/v1.json`, "Authentication", "Rate limits", "Envelope"); `docs/tasks/FND-foundation.md` task FND-015 steps 1 and 3
+- Read first: `docs/06-architecture.md` section 6 (route `/api/openapi/v1.json`, "Authentication", "Rate limits", "Envelope"); `docs/tasks/FND-foundation.md` task FND-005 (`IEndpointModule`)
 
-**Goal.** `/openapi/v1.json`, which the host already serves, describes every public route completely enough to generate the documentation page and a client.
+**Goal.** `/api/openapi/v1.json` is served by this module (the web host of FND-012 registers no OpenAPI document) and describes every public route completely enough to generate the documentation page and a client.
 
 **Steps.**
-1. Configure the document `v1` with `services.Configure<OpenApiOptions>("v1", …)`; do not call `AddOpenApi` again.
-2. Document transformer: title `Virtual Economy Index API`, version `v1`, description with the attribution requirement, licence Creative Commons Attribution 4.0 for index data, terms address `<Api:Documentation:SiteBaseAddress>/legal/terms/`, one server `https://api.virtualeconomyindex.com`, security scheme `bearer` (HTTP bearer, format `vei_` key), tags sorted by name.
+1. The module calls `services.AddOpenApi("v1")` and an `IEndpointModule` maps it with `MapOpenApi("/api/openapi/{documentName}.json")`, only when `Features:PublicApi` is true.
+2. Document transformer: title `Virtual Economy Index API`, version `v1`, description with the attribution requirement, licence Creative Commons Attribution 4.0 for index data, terms address `<Api:Documentation:SiteBaseAddress>/legal/terms/`, one server `https://virtualeconomyindex.com`, security scheme `bearer` (HTTP bearer, format `vei_` key), tags sorted by name.
 3. Operation transformer: adds the optional bearer requirement (required on routes with `RequiresApiKeyAttribute`); responses 400, 401, 404 and 429 as `application/problem+json`; the response headers `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`; and the example from the `ApiExampleDescriptor` with the same operation name.
 4. Schema transformer: names without the `Response` suffix; `decimal` as `number`; dates as `string` with format `date` or `date-time`.
 5. Test helper `OpenApiDocumentReader` that loads the document from the test host.
 
 **Acceptance.**
-- [ ] Test: every route under `/v1` in the endpoint data source appears in the document; no path starts with `/internal`, `/embed`, `/extension`, `/docs` or `/health`.
+- [ ] Test: every route under `/api/v1` in the endpoint data source appears in the document; no path starts with `/embed`, `/api/extension`, `/api/docs` or `/health`.
 - [ ] Test: every operation has `operationId`, `summary`, a 200 response with an example that deserialises into the declared schema, and the three rate limit headers.
 - [ ] Test: an operation without a registered example fails the test with the operation name in the message.
 - [ ] Standard checks pass.
 
 **Out of scope.** The HTML page (API-028). An interactive console (a later `packages` task, architecture section 6).
 
-### API-028 Documentation page and `robots.txt`
+### API-028 Documentation page
 
 - Phase: 3
 - Size: L
@@ -849,19 +842,19 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 - Depends on: API-027
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Api/Documentation/Page/`, `site/src/VirtualEconomyIndex.Api/Documentation/Sections/`, `site/src/VirtualEconomyIndex.Api/Resources/Documentation/Page/`, `site/src/VirtualEconomyIndex.Api/Configuration/Api.Documentation.json`, `site/tests/VirtualEconomyIndex.Api.Tests/Documentation/Page/`
-- Read first: `docs/06-architecture.md` section 6 ("API documentation", route `/robots.txt`); `docs/03-search-engine-optimisation-playbook.md` section 4.5 (note on the API host); `docs/05-monetisation-plan.md` sections 6.4 and 8; `docs/04-traffic-growth-and-retention-playbook.md` section 9; `docs/01-decisions.md` PROD-7, POS-5
+- Read first: `docs/06-architecture.md` section 6 ("API documentation", row "no separate `robots.txt`"); `docs/05-monetisation-plan.md` sections 6.4 and 8; `docs/04-traffic-growth-and-retention-playbook.md` section 9; `docs/01-decisions.md` PROD-7, POS-5
 
-**Goal.** `GET /docs/` is the one indexable page of the API host: complete without JavaScript, generated from the OpenAPI document around hand-written sections.
+**Goal.** `GET /api/docs/` is the one indexable page under `/api/`: complete without JavaScript, generated from the OpenAPI document around hand-written sections.
 
 **Steps.**
 1. `Sections/`: `getting-a-key.md`, `authentication.md`, `limits.md`, `attribution.md`, `commercial-use.md`, `embeds.md`, `index-csv-download.md`, `changelog.md`, each starting with one `##` heading. `limits.md` contains the token `{{tier-table}}`, replaced by a table built from `ApiTierCatalogue`. `commercial-use.md` holds the only upgrade link, to `<site>/pricing/`. `embeds.md` shows the snippet of playbook section 9 for each widget. `changelog.md` starts with one dated entry for version 1. Numbers in the text come only from the cited sections.
 2. `DocumentationPageBuilder`: at first request builds the page once (Verify that `IOpenApiDocumentProvider` of `Microsoft.AspNetCore.OpenApi` 10 returns the document in process; if not, stop and report): sections in the order above rendered with Markdig (raw HTML disabled), then one block per operation grouped by tag: method, path, parameters table, response schema as a property table, example, problem types.
-3. Page shell (public class `DocumentationPageShell`, reused by API-029): `lang="en"`, title, meta description, `<link rel="canonical" href="https://api.virtualeconomyindex.com/docs/">`, `<meta name="robots" content="index, follow">`, the style sheet `<Api:Documentation:SiteBaseAddress>/styles/site.css` (default `https://virtualeconomyindex.com`), a table of contents with fragment links, no script, no cookies.
-4. Routes on the root builder: `GET /docs/` (`Cache-Control: public, s-maxage=3600`), `GET /docs` (301 to `/docs/`), `GET /robots.txt` (`User-agent: *`, `Allow: /docs/`, `Disallow: /`; cached 3600).
+3. Page shell (public class `DocumentationPageShell`, reused by API-029): `lang="en"`, title, meta description, `<link rel="canonical" href="https://virtualeconomyindex.com/api/docs/">`, `<meta name="robots" content="index, follow">`, the style sheet `<Api:Documentation:SiteBaseAddress>/styles/site.css` (default `https://virtualeconomyindex.com`), a table of contents with fragment links, no script, no cookies.
+4. Routes on the root builder: `GET /api/docs/` (`Cache-Control: public, s-maxage=3600`), `GET /api/docs` (301 to `/api/docs/`). No `robots.txt` here: the site's `robots.txt` (workstream SEO) disallows `/api/` except `/api/docs/`.
 
 **Acceptance.**
 - [ ] Test: the page contains each section heading once, every operation of the document, the tier numbers of `Api.Tiers.json`, exactly one link to `/pricing/`, no `<script`, and no `Set-Cookie`.
-- [ ] Test: headers and canonical as specified; `/docs` redirects with 301; `robots.txt` equals step 4.
+- [ ] Test: headers and canonical as specified; `/api/docs` redirects with 301.
 - [ ] The owner approves the section text by merging (PROD-7).
 - [ ] Standard checks pass.
 
@@ -883,8 +876,8 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 **Steps.**
 1. `ApiStatusReader`: three statements through the context, result cached `Api:Status:CacheSeconds` (60): newest `reference_prices.calculated_at_utc`; newest final daily close date per `Live` index; newest `exchange_rates` rate date.
 2. State per row: `Operational`, or `Delayed` when older than `Api:Status:ReferencePriceDelayedAfterMinutes` (30), `IndexCloseDelayedAfterHours` (30, counted from 00:00 of the expected close) or `ExchangeRateDelayedAfterDays` (4).
-3. `GET /v1/status` (`GetStatus`, envelope, with an example): `version` (`v1`), `data` rows (`name`, `state`, `lastUpdatedAtUtc`), and `versions` from `Api:Status:Versions` (`name`, `state` `Current` or `Deprecated`, `sunsetDate`; architecture section 6: `/v1/` stays 12 months after `/v2/` appears). It needs no key and is counted like any other route.
-4. `GET /docs/status/` on the root builder: an HTML page in the shell of API-028 (reuse `DocumentationPageShell`; do not edit it) with the status table, the versions table and the rendered `Documentation/Sections/changelog.md` (read only). `<meta name="robots" content="noindex, follow">`, `Cache-Control: public, max-age=60`.
+3. `GET /api/v1/status` (`GetStatus`, envelope, with an example): `version` (`v1`), `data` rows (`name`, `state`, `lastUpdatedAtUtc`), and `versions` from `Api:Status:Versions` (`name`, `state` `Current` or `Deprecated`, `sunsetDate`; architecture section 6: `/api/v1/` stays 12 months after `/v2/` appears). It needs no key and is counted like any other route.
+4. `GET /api/docs/status/` on the root builder: an HTML page in the shell of API-028 (reuse `DocumentationPageShell`; do not edit it) with the status table, the versions table and the rendered `Documentation/Sections/changelog.md` (read only). `<meta name="robots" content="noindex, follow">`, `Cache-Control: public, max-age=60`.
 5. A database failure renders state `Unknown` for every row with status 200; it never returns 500.
 
 **Acceptance.**
@@ -892,7 +885,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 - [ ] Test: the page contains the first changelog entry and no `<script`; with a failing reader the page still renders.
 - [ ] Standard checks pass.
 
-**Out of scope.** Uptime monitoring and incident history (workstream OPS, Uptime Kuma). Editing the changelog text (each later API change adds its own entry in the task that makes it).
+**Out of scope.** Uptime monitoring and incident history (an upgrade, MIN-6). Editing the changelog text (each later API change adds its own entry in the task that makes it).
 
 ### API-030 Embed frame, line chart and attribution link rule
 
@@ -921,7 +914,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 - [ ] Chart tests: 90 points give one path inside the view box; one point gives "No data"; output is identical under culture `da-DK`.
 - [ ] Standard checks pass.
 
-**Out of scope.** The widgets (API-031 to API-034). The "Get this chart" button and outer snippet on site pages (workstream WEB). The Cloudflare cache rule for `/embed/*` (workstream OPS).
+**Out of scope.** The widgets (API-031 to API-034). The "Get this chart" button and outer snippet on site pages (workstream WEB).
 
 ### API-031 Widget: price badge
 
@@ -1045,10 +1038,10 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 **Goal.** A breaking change to version 1 fails the build, and the rules that hold for every route are tested in one place against real sample data.
 
 **Steps.**
-1. `OpenApiSnapshotTests`: compares `/openapi/v1.json` with the committed `openapi-v1.snapshot.json`. A path, operation, parameter, response status or response property present in the snapshot and missing or retyped in the live document fails; additions pass. Running with the environment variable `UPDATE_API_SNAPSHOT=1` rewrites the snapshot. A removal is allowed only together with a new `/v2/` path (architecture section 6, first paragraph).
+1. `OpenApiSnapshotTests`: compares `/api/openapi/v1.json` with the committed `openapi-v1.snapshot.json`. A path, operation, parameter, response status or response property present in the snapshot and missing or retyped in the live document fails; additions pass. Running with the environment variable `UPDATE_API_SNAPSHOT=1` rewrites the snapshot. A removal is allowed only together with a new `/v2/` path (architecture section 6, first paragraph).
 2. `RouteTableTests`: every route of the table in architecture section 6 exists in the endpoint data source, with its method.
 3. `EnvelopeContractTests` (integration, sample data): every keyless `GET` operation of the document is called with sample slugs; each answers 200 with `data`, `meta.generatedAtUtc` ending in `Z`, `meta.currencyCode` `USD` and `meta.attribution`; property names are camelCase; every price object has `observedAtUtc` (DATA-3).
-4. `HeaderContractTests`: keyed JSON is `private, max-age=60`; embeds carry their three headers; the index CSV carries its five; no route on the host sets `Set-Cookie` (HOST-2); only `/docs/` lacks `X-Robots-Tag: noindex`.
+4. `HeaderContractTests`: keyed JSON is `private, max-age=60`; embeds carry their three headers; the index CSV carries its five; no route on the host sets `Set-Cookie` (HOST-2); only `/api/docs/` lacks `X-Robots-Tag: noindex`.
 5. `RedistributionContractTests`: no marketplace slug whose sample row has `allows_api_redistribution = 0` appears in any response body except the marketplace list (DATA-5).
 6. `ErrorContractTests`: 400, 401, 403, 404 and 429 are `application/problem+json` with `type`, `title`, `status`, `detail`, `traceId`.
 

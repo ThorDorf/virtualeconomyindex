@@ -6,6 +6,8 @@ Date: 2026-12-16. Status: planning document. It agrees with `docs/01-decisions.m
 
 **Revision note (2026-12-16).** This document was revised after the evidence review (`docs/research/08-evidence-search.md`, `docs/research/09-evidence-demand-and-traffic-model.md`, `docs/research/10-evidence-product-and-revenue.md`; decisions EVD-1 to EVD-7). The assumption register and the validation experiments are in `docs/14-assumptions-evidence-and-validation.md`. Any figure marked "estimate" is a planning assumption, not a measurement. The main change here is in section 4: two expansion sources (Scryfall and the Old School RuneScape wiki) are now needed for the second-vertical pilot in phase 1 (POS-6), so what must be verified and asked about them comes first.
 
+**Revision note (minimal first, 2026-12-16).** Decisions MIN-1 to MIN-6 apply: each source now carries its phase (section 2), permission emails go out in week 1 without holding up launch (DATA-6), and services that are not used at launch (Cloudflare, R2, Sentry, Grafana Cloud, staging) are removed from the processor list and the checklist.
+
 This is not legal advice. It records what one developer in Denmark can reasonably do, what remains uncertain, and what to ask a lawyer or an authority (section 11.2).
 
 **Readers.** Coding models implement one connector per task from section 2 without making design decisions. The owner uses sections 5 to 12 to send permission emails, publish the legal pages and accept the remaining risks knowingly.
@@ -29,16 +31,17 @@ Verification today stopped early. The web-fetch budget shared by all agents ran 
 | DATA-3 | Every stored observation carries the source identifier and the observation time in Coordinated Universal Time. Every displayed number shows its marketplace and its age. A connector that cannot supply both is not built. |
 | DATA-4 | Only official or documented public endpoints, within their published limits, with a descriptive User-Agent header. No scraping of sites that have no API. No logged-in Steam endpoints. No Buff163 or YouPin scraping. Every connector has a kill switch in configuration. Steam Community Market prices are low-rate, public-endpoint only, and the first thing switched off on a complaint. |
 | DATA-5 | The paid tier sells only our own derived data: indexes, history of our aggregates, spreads, liquidity scores, alerts and exports of those. No export or API response may be a copy of one third party's raw feed. |
-| DATA-6 | Before launch the owner emails every marketplace for written permission to display prices and for affiliate terms. The templates are in section 7. |
-| DATA-7 | Exchange rates come from the European Central Bank daily reference rates. |
+| DATA-6 | In the first week the owner emails each marketplace for permission to display prices and for affiliate terms (templates in section 7). Launch does not wait for replies; a complaint or a refusal switches that connector off the same day (DATA-4). |
+| DATA-7 | Exchange rates come from the European Central Bank daily reference rates, needed only once the currency selector ships; until then prices are stored and shown in United States dollars. |
 | DATA-1 | Ingestion archives from the first day, before pages exist. Archiving does not wait for permission replies; public display follows the class rules below. |
+| MIN-4 | Launch sources need no account and no key. Phase 0: the ByMykel catalogue, Skinport, White.market and the Steam Community Market at a low request rate. Phase 1: Waxpeer, BitSkins and Market.CSGO, each only if its price list is confirmed keyless. Phase 2: CSFloat and DMarket, which need keys, one at a time once the owner has created the key. No connector is built before its phase (MIN-1). |
 
 ### 1.2 Rules every connector obeys
 
-1. **User-Agent.** Every request sends `User-Agent: VirtualEconomyIndexBot/1.0 (+https://virtualeconomyindex.com/methodology/data-sources/; data@virtualeconomyindex.com)`. The value lives in `Ingestion:UserAgent`. The owner creates the mailbox `data@virtualeconomyindex.com` before ingestion starts.
+1. **User-Agent.** Every request sends `User-Agent: VirtualEconomyIndexBot/1.0 (+https://virtualeconomyindex.com/methodology/data-sources/; data@virtualeconomyindex.com)`. The value lives in `Ingestion:UserAgent`. The owner creates the mailbox `data@virtualeconomyindex.com` at simply.com (HOST-3) before ingestion starts, or points the address at an existing mailbox.
 2. **One server address.** All requests leave from the production server. No proxies, no address rotation, no retries designed to get around a block.
 3. **Rate limits.** Each source has a `System.Threading.RateLimiting` limiter built from configuration (TECH-4, TECH-13). Our interval is always slower than the documented limit. On HTTP 429 or 403 the connector stops for the time in `Retry-After`, or for 15 minutes when the header is absent, and doubles the pause on each repeat up to 6 hours.
-4. **Configuration.** Each source has one section, `Connectors:<ConnectorName>` (key names are fixed in `docs/06-architecture.md` section 8), with at least: `Enabled` (kill switch for requests), `DisplayEnabled` (kill switch for showing the source's data on pages, in the public API and in exports), `BaseAddress`, `PollingIntervalSeconds`, `RateLimit:TokenLimit`, `RateLimit:TokensPerPeriod`, `RateLimit:PeriodSeconds`, `AttributionText`, `TermsUrl`, `TermsReviewedOnDate`. Both switches take effect within one minute and need no deployment.
+4. **Configuration.** Each source has one section, `Connectors:<ConnectorName>` (key names are fixed in `docs/06-architecture.md` section 8), with at least: `Enabled` (kill switch for requests), `DisplayEnabled` (kill switch for showing the source's data on pages, in the public API and in exports), `BaseAddress`, `PollingIntervalSeconds`, `RateLimit:TokenLimit`, `RateLimit:TokensPerPeriod`, `RateLimit:PeriodSeconds`, `AttributionText`, `TermsUrl`, `TermsReviewedOnDate`. Switching one off is a one-line change: an environment variable on the server followed by a restart of the `site` container, or a merged configuration change, which deploys within minutes (MIN-3; `docs/06-architecture.md` section 5.2).
 5. **No personal data from sources.** Connectors store prices and quantities only. Seller names, Steam identifiers, avatars and trade links that appear in a response are discarded before storage and removed from fixtures.
 6. **Fixtures.** The first step of every connector task is to record one real response and commit it under `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/<ConnectorName>/Fixtures/`, named `<endpoint>-<yyyy-MM-dd>.json`. Bulk responses are cut to the first 200 items plus any edge cases found (null price, zero quantity, unusual characters in a name). API keys, cookies and personal data are removed. Parser tests run against the fixture, never against the network.
 7. **Terms record.** The pull request states the URL of the terms and documentation relied on and the date they were read. The same values go into `TermsUrl` and `TermsReviewedOnDate`.
@@ -48,11 +51,28 @@ Verification today stopped early. The web-fetch budget shared by all agents ran 
 | Class | Definition | Rule |
 |---|---|---|
 | 1. Permitted | Official, documented, free endpoint with no known bar on advertising-supported display. | Use within limits. Attribute and link to the source. Display from launch. |
-| 2. Conditional | Documented endpoint that needs a key, a signed request, attribution or a quick permission request, or whose display terms have not been read. | Archive from day one. The owner sends the permission email (section 7.1) before launch. Display at launch is allowed once the email has been sent and the terms page has been read and contains no prohibition. A refusal or complaint sets `DisplayEnabled` to false within 24 hours. |
+| 2. Conditional | Documented endpoint that needs a key, a signed request, attribution or a quick permission request, or whose display terms have not been read. | Archive from the day its connector runs. The owner sends the permission email (section 7.1) in the first week, or when the connector's phase starts (DATA-6). Display does not wait for a reply: it is allowed once the terms page has been read and contains no prohibition. A refusal or complaint sets `DisplayEnabled` to false the same day. |
 | 3. Grey | Undocumented or tolerated endpoint, or content owned by a publisher with no licence for third-party sites. | Lowest practical request rate. Behind its own kill switch. Never the only source for a page. Never in a paid product in raw form. Switched off first on any complaint, with no argument. |
 | 4. Prohibited | Needs a login we are not entitled to automate, has no API, or its terms forbid our use. | Never built. Listed in section 3 so that nobody proposes it again without a contract. |
 
 ## 2. Launch source register for Counter-Strike 2
+
+**Phases (MIN-4).** Each subsection below states its phase. A source is built in its phase, not before (MIN-1).
+
+| Source | Section | Phase | Why |
+|---|---|---|---|
+| ByMykel CSGO-API catalogue | 2.1 | 0 | No key; the catalogue every page needs |
+| Skinport | 2.3 | 0 | No key |
+| White.market | 2.9 | 0 | No key |
+| Steam Community Market | 2.10 | 0, at a low request rate | No key; grey area, first switched off on a complaint (DATA-4) |
+| Waxpeer | 2.6 | 1, if its price list is confirmed keyless | Key believed optional |
+| BitSkins | 2.7 | 1, if confirmed keyless | Key believed not needed for the price list |
+| Market.CSGO | 2.8 | 1, if confirmed keyless | Key believed not needed for the price files |
+| CSFloat | 2.4 | 2 | Needs a key the owner creates |
+| DMarket | 2.5 | 2 | Needs a key pair the owner creates |
+| European Central Bank exchange rates | 2.11 | when the currency selector ships (DATA-7) | Not needed while everything is in dollars |
+
+A phase 1 source whose price list turns out to need a key moves to phase 2.
 
 ### 2.0 The normalised observation
 
@@ -76,10 +96,11 @@ Conversion to United States dollars (URL-3) happens after storage, using the exc
 
 | Aspect | Detail |
 |---|---|
+| Phase | 0 (MIN-4). |
 | Provides | The item catalogue: names, market hash names, rarity, collections, containers and their contents, wear ranges, image references. No prices. |
 | Endpoints | `https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/<file>`. Files: `all.json`, `skins.json`, `skins_not_grouped.json`, `stickers.json`, `sticker_slabs.json`, `keychains.json`, `collections.json`, `crates.json`, `keys.json`, `collectibles.json`, `agents.json`, `patches.json`, `graffiti.json`, `music_kits.json`, `base_weapons.json`, `highlights.json`, `pets.json`, `inventory.json`. |
 | Authentication and headers | None. Send our User-Agent. |
-| Limits and our interval | No published limit; it is a file on GitHub. We fetch the files once every 6 hours and compare a content hash. We do not call it per page view. A copy of the last good import is kept on the server's `catalogue-data` volume so the site never depends on GitHub being reachable. |
+| Limits and our interval | No published limit; it is a file on GitHub. We fetch the files once every 6 hours and compare a content hash. We do not call it per page view. A copy of the last good import is kept on the `catalogue-data` volume of the `site` container so the site never depends on GitHub being reachable. |
 | Field mapping | `skins_not_grouped.json` has one record per variant with `market_hash_name` (this becomes our variant key; it can be null on some collectibles, and those records are catalogue-only). `skins.json` has one record per skin (this becomes the canonical item of URL-2). `crates.json` and `collections.json` give membership for case and collection pages. Exact field names: confirm against the fixture. |
 | Pitfalls | The hosted set ships only `en` and `zh-CN`; other languages must be generated with the repository's scripts. Field names have changed between versions, so pin a commit hash in `Connectors:ByMykelCatalogue:PinnedCommit` for tests and follow `main` only in the scheduled import, which must fail safely (keep the previous catalogue) when the shape changes. Never delete an item because it vanished from a file (URL-5). |
 | Terms | The repository carries an MIT licence label. That licence covers the maintainer's code and compilation. Names, descriptions and images remain the property of Valve. Keep the licence notice on the data sources page and credit the project. |
@@ -108,6 +129,7 @@ Longer-term source (not a launch task): our own parser of the game files `items_
 
 | Aspect | Detail |
 |---|---|
+| Phase | 0 (MIN-4). |
 | Provides | Lowest ask, quantity, and minimum, maximum, mean and median listing price for every item in one call. Aggregated sales statistics through a second endpoint. No bids. No time series. |
 | Endpoints | `GET https://api.skinport.com/v1/items?app_id=730&currency=USD&tradable=false`. Second endpoint `GET https://api.skinport.com/v1/sales/history?app_id=730&currency=USD` (path and shape: Verify). |
 | Authentication | None. |
@@ -126,6 +148,7 @@ Longer-term source (not a launch task): our own parser of the game files `items_
 
 | Aspect | Detail |
 |---|---|
+| Phase | 2 (MIN-4): needs a key, created by the owner when this connector task starts. |
 | Provides | Individual active listings with price and float value. No documented bulk price list, no documented bids, no documented history. |
 | Endpoint | "Get all listings": `GET https://csfloat.com/api/v1/listings` (the documentation page was read today but the tool stripped the URL, so the exact path is Verify). Query parameters confirmed today: `page` (default 0), `limit` (default 50, maximum 50), `sort_by` (default `best_deal`; includes `lowest_price`), `category` (0 any, 1 normal, 2 StatTrak, 3 Souvenir), `market_hash_name`, `type` (`buy_now` or `auction`), `min_price` and `max_price` in cents, and others. |
 | Authentication | API key created on the CSFloat profile under the "developer" tab, sent as `Authorization: <key>` with no prefix. The documentation says endpoints that need a key state so; the listings endpoint does not state it. Always send the key anyway (Verify whether anonymous calls still work). The key is the secret `Connectors__CsFloat__ApiKey`. The owner creates the account and key. |
@@ -143,6 +166,7 @@ Longer-term source (not a launch task): our own parser of the game files `items_
 
 | Aspect | Detail |
 |---|---|
+| Phase | 2 (MIN-4): needs a key pair, created by the owner when this connector task starts. |
 | Provides | Best ask and best bid ("target") with counts per title, and last sales per title for up to 12 months. Also covers Dota 2, Rust and Team Fortress 2, which makes this connector reusable if those games are added (the expansion order is decided at gate B, POS-6). |
 | Endpoints | Base `https://api.dmarket.com`. Best prices: DMarket's blog announces `/marketplace-api/v1/market-depth` as the replacement for `/price-aggregator/v1/aggregated-prices`, working "in the same way"; method, parameters and response fields were not shown: Verify in the Swagger file. Last sales: `GET /trade-aggregator/v1/last-sales?gameId=a8db&title=<market hash name>&limit=20` (limit 1 to 20). Game identifier `a8db` for Counter-Strike 2: Verify. |
 | Authentication | Key pair created in DMarket account settings. Every request carries `X-Api-Key` (public key, lowercase hexadecimal), `X-Sign-Date` (Unix seconds, not older than 2 minutes) and `X-Request-Sign` (`dmar ed25519 ` followed by the hexadecimal Ed25519 signature of method + path with query + body + timestamp). Secrets: `Connectors__DMarket__ApiKey` (public key), `Connectors__DMarket__ApiSecret`. The server clock must be synchronised. Use a key with no trading or withdrawal permission if DMarket offers scoped keys (Verify); the account holds no balance and no items. |
@@ -160,6 +184,7 @@ Longer-term source (not a launch task): our own parser of the game files `items_
 
 | Aspect | Detail |
 |---|---|
+| Phase | 1 (MIN-4), only if the price list is confirmed to work without a key; otherwise 2. |
 | Provides | A bulk price list: lowest ask and listed count per item. Bids and history: not used. |
 | Endpoint | `GET https://api.waxpeer.com/v1/prices`, believed to take `?game=csgo` (parameter: Verify). |
 | Authentication | Believed optional for this endpoint: Verify. If a key is needed the secret is `Connectors__Waxpeer__ApiKey`. |
@@ -175,6 +200,7 @@ Longer-term source (not a launch task): our own parser of the game files `items_
 
 | Aspect | Detail |
 |---|---|
+| Phase | 1 (MIN-4), only if the price list is confirmed to work without a key; otherwise 2. |
 | Provides | A bulk summary of items on sale: minimum, average and maximum price and quantity per item. |
 | Endpoint | Believed `GET https://api.bitskins.com/market/insell/730`. |
 | Authentication | Believed none for this endpoint; other endpoints use an `x-apikey` header. Secret name if needed: `Connectors__BitSkins__ApiKey`. |
@@ -190,6 +216,7 @@ Longer-term source (not a launch task): our own parser of the game files `items_
 
 | Aspect | Detail |
 |---|---|
+| Phase | 1 (MIN-4), only if the price files are confirmed to work without a key; otherwise 2. |
 | Provides | Bulk price list files: lowest ask and volume per item; a second file adds best buy order and average price per class and instance. |
 | Endpoints | Believed `GET https://market.csgo.com/api/v2/prices/USD.json` and `GET https://market.csgo.com/api/v2/prices/class_instance/USD.json`. |
 | Authentication | Believed none for the price files. |
@@ -206,6 +233,7 @@ Longer-term source (not a launch task): our own parser of the game files `items_
 
 | Aspect | Detail |
 |---|---|
+| Phase | 0 (MIN-4). |
 | Provides | A public price export: lowest price, count and a link per item. No bids, no history. |
 | Endpoint | `GET https://api.white.market/export/v1/prices/730.json`. A JSON Lines variant per application also exists. |
 | Authentication | The documentation shows plain requests without credentials and does not mention authentication. |
@@ -221,6 +249,7 @@ Longer-term source (not a launch task): our own parser of the game files `items_
 
 | Aspect | Detail |
 |---|---|
+| Phase | 0 (MIN-4), at the low request rate below; enabled from phase 0 and the first connector switched off on a complaint. |
 | Provides | The Steam price column that visitors expect: lowest ask and listed quantity for every item. No bids and no history through the endpoints we permit. |
 | Endpoint used | `GET https://steamcommunity.com/market/search/render/?appid=730&norender=1&start=<offset>&count=100&sort_column=name&sort_dir=asc&currency=1`. Undocumented. |
 | Endpoints not used | `priceoverview` (one item per call, formatted strings), `itemordershistogram` (needs an identifier scraped from each listing page), `pricehistory` (needs a logged-in session: prohibited by DATA-4), and any inventory call made by a crawler. |
@@ -241,6 +270,7 @@ Longer-term source (not a launch task): our own parser of the game files `items_
 
 | Aspect | Detail |
 |---|---|
+| Phase | When the currency selector ships (DATA-7); not built before. Until then prices are stored and shown in United States dollars. |
 | Provides | Daily euro reference rates for about 30 currencies, including United States dollars, Danish kroner and Chinese yuan. The Russian rouble is not included; the last rate was published on 1 March 2022. |
 | Endpoints | `https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml` (latest), `eurofxref-hist-90d.xml` (last 90 days), `eurofxref-hist.xml` (full history) in the same folder. |
 | Authentication and limits | None. Updated at around 16:00 Central European Time on every working day except TARGET closing days. We fetch at 16:30 and 18:30 Central European Time, and the 90-day file once at first start to seed the table. |
@@ -406,18 +436,18 @@ Our realistic exposure: a marketplace asks us to stop, or Valve blocks our addre
 
 | Mitigation | How it is implemented |
 |---|---|
-| Permission emails | Section 7.1, sent to every launch marketplace before launch (DATA-6). Replies are saved as PDF files in the owner's records, and `TermsReviewedOnDate` is updated and `marketplaces.permission_status` is set to `Granted` or `Refused` (`docs/07-data-model.md` section 2.2). |
+| Permission emails | Section 7.1, sent to each phase 0 marketplace in the first week and to each later marketplace when its connector phase starts (DATA-6). Launch and display do not wait for replies. Replies are saved as PDF files in the owner's records, and `TermsReviewedOnDate` is updated and `marketplaces.permission_status` is set to `Granted` or `Refused` (`docs/07-data-model.md` section 2.2). |
 | Documented endpoints only, within limits | Section 1.2. |
 | Attribution | Source name beside every number (DATA-3) and on the data sources page (section 10.6). |
 | Link to the source | Every marketplace row links to that item on that marketplace. We send traffic to them, which undercuts any "harm to investment" argument. |
-| Removal on request | Section 7.3: `DisplayEnabled` off within 24 hours of a credible request, before any discussion. |
+| Removal on request | Section 7.3: `DisplayEnabled` off the same day as a credible request or refusal, before any discussion (DATA-6). |
 | Only derived data sold | DATA-5. Paid exports contain our indexes and our aggregates, never one source's rows. |
 | Minimal copy | We store price, quantity and time only. |
 | Our own right | Our normalised archive and our indexes are a database we invested in. The terms of use (section 10.2) forbid automated extraction and license the free API with attribution. |
 
 ## 7. Email templates
 
-The owner sends these from `partnerships@virtualeconomyindex.com` (create the mailbox first). Text in square brackets is filled in. Keep every reply.
+The owner sends these from `partnerships@virtualeconomyindex.com` (a simply.com mailbox or alias; create it first). Text in square brackets is filled in. Keep every reply. Timing (DATA-6): template 7.1 goes to Skinport and White.market in week 1 (Steam is not asked; section 2.10), to Waxpeer, BitSkins and Market.CSGO when phase 1 starts, and to CSFloat and DMarket when phase 2 starts. Nothing waits for the answer.
 
 ### 7.1 To a marketplace: display permission and affiliate terms
 
@@ -467,7 +497,7 @@ The owner sends these from `partnerships@virtualeconomyindex.com` (create the ma
 
 ### 7.3 Response to a removal request
 
-Process: (1) acknowledge the same day; (2) set `DisplayEnabled` to false for that source (and `Enabled` to false if they ask us to stop collecting) within 24 hours, before any discussion; (3) record the request in the removal log; (4) only then ask what would make listing acceptable.
+Process: (1) acknowledge the same day; (2) set `DisplayEnabled` to false for that source (and `Enabled` to false if they ask us to stop collecting) the same day (DATA-6), before any discussion; (3) record the request in the removal log; (4) only then ask what would make listing acceptable.
 
 > Subject: Re: [their subject]: your data has been removed
 >
@@ -505,7 +535,7 @@ The controller is the owner (as a sole trader or a company; the legal pages stat
 | Consent record: choice, time, banner version | Prove consent | Legal obligation and legitimate interest | Life of the consent plus 2 years |
 | Advertising and analytics cookies | Advertising, Google Analytics | Consent only (section 8.6) | As set by the consent platform |
 
-Rules for implementers: collect nothing else; no date of birth, no real name, no postal address (the merchant of record holds billing data). Payment card data never touches our servers. Backups (HOST-6) keep deleted data for up to 12 months; the privacy policy says so, and a restore must re-apply deletions from a deletion log that holds only identifiers.
+Rules for implementers: collect nothing else; no date of birth, no real name, no postal address (the merchant of record holds billing data). Payment card data never touches our servers. Backups (HOST-6) are kept 14 days on the server, so deleted data survives in them for up to 14 days; the privacy policy says so, and a restore must re-apply deletions from a deletion log that holds only identifiers.
 
 ### 8.2 Young visitors
 
@@ -525,15 +555,14 @@ A profile, inventory or portfolio is private by default. It becomes public only 
 
 ### 8.5 Processors and other recipients
 
-Each needs a data processing agreement (most are accepted online) and a transfer basis when outside the European Economic Area (the European Union–United States Data Privacy Framework or standard contractual clauses: Verify per provider).
+Each needs a data processing agreement (most are accepted online) and a transfer basis when outside the European Economic Area (the European Union–United States Data Privacy Framework or standard contractual clauses: Verify per provider). A recipient is added here only when the service is actually switched on (MIN-1): Cloudflare, an error-tracking service such as Sentry, an uptime monitor or off-server backup storage are upgrades (`docs/06-architecture.md` section 13) and get a row, with their scrubbing rules, in the pull request that switches them on.
 
 | Recipient | Role | Data |
 |---|---|---|
-| Server hosting provider (owner's choice, European Union, HOST-1) | Processor | Everything |
-| Cloudflare (network, firewall, Web Analytics, R2 backups; HOST-2, HOST-6) | Processor | IP addresses, encrypted backups |
-| simply.com (mailboxes) | Processor | Email correspondence |
-| Transactional email provider (not yet chosen; the task that builds the email sender names it and updates this row) | Processor | Email addresses, message content |
-| Sentry and Grafana Cloud (HOST-7) | Processors | Error reports and telemetry; scrub email addresses, Steam identifiers and IP addresses before sending |
+| Server hosting provider (owner's choice, European Union, HOST-1) | Processor | Everything on the server, including logs with IP addresses and the nightly database dumps (HOST-6) |
+| simply.com (database, DNS, mailboxes; TECH-3, HOST-3, HOST-8) | Processor | The site's database, including account data once accounts exist; email correspondence |
+| Google Search Console (HOST-7) | Independent controller | No visitor data from us; Google's own search data about the site |
+| Transactional email provider (phase 2, PROD-9; the task that builds the email sender names it and updates this row) | Processor | Email addresses, message content |
 | Merchant of record (named in `docs/05-monetisation-plan.md`, MON-3) | Independent controller for the sale | Billing data, which we never hold |
 | Valve (Steam sign-in; item images loaded from its network) | Independent controller | The visitor's IP address reaches Valve's image hosts on every page with item images |
 | Google (sign-in, later AdSense and Analytics) | Independent or joint controller | Per consent |
@@ -542,7 +571,7 @@ Each needs a data processing agreement (most are accepted online) and a transfer
 ### 8.6 Cookie and consent duties
 
 - The Danish Cookie Order (the national implementation of the ePrivacy rules; supervised by the Agency for Digital Government: Verify) requires prior opt-in consent before storing or reading anything on a device that is not strictly necessary. Refusing must be as easy as accepting, nothing is pre-ticked, and consent can be withdrawn at any time from a footer link.
-- Strictly necessary, no consent needed: the session cookie, the anti-forgery cookie, the currency cookie (URL-3), the theme preference and the consent record itself. Cloudflare Web Analytics sets no cookie.
+- Strictly necessary, no consent needed: the session cookie, the anti-forgery cookie, the currency cookie (URL-3), the theme preference and the consent record itself. The first-party page-view counter sets no cookie and stores no address (HOST-7).
 - Consent needed: Google Analytics, every advertising tag, and any embedded third-party player.
 - Until advertising starts there is no banner, because nothing needs consent. MON-6 then applies: a consent management platform certified by Google with Consent Mode version 2, default denied, is live before the first advertising or analytics tag loads. The choice of platform and its configuration are in `docs/05-monetisation-plan.md`. Verify the Transparency and Consent Framework version Google requires on the day of the AdSense application.
 
@@ -621,7 +650,7 @@ The URL scheme in the decisions file provides `/legal/{privacy|terms|cookies|aff
 | 10.4 Affiliate disclosure `/legal/affiliate-disclosure/` | How the site earns money (advertising, labelled affiliate links, subscriptions, data products); the list of marketplaces with which a paid relationship exists, kept current; the promise that order is by price and never bought (MON-5); the gambling exclusion (POS-5); how sponsored content is labelled; editorial independence and author holdings. |
 | 10.5 Accessibility statement `/legal/accessibility/` | The target standard (Web Content Accessibility Guidelines 2.2 level AA); what was tested and when; known gaps (the interactive chart, with the server-drawn chart and data table as the alternative); how to report a problem and the response time; the legal position in section 9.4. |
 | 10.6 Data sources and attribution `/methodology/data-sources/` | A table generated from configuration: source, what we take, how often, attribution text, link, date the terms were read; the User-Agent string and what our crawler does and does not do; credits (ByMykel CSGO-API under its MIT licence, European Central Bank, TradingView Lightweight Charts per TECH-7); the trademark notice; then the removal section below. |
-| 10.7 Removal requests (section of 10.6, form on `/contact/`) | Who can ask (a source, a rights holder, a person whose data appears); the address `data@virtualeconomyindex.com`; what to include; our commitment: acknowledgement within one working day, display off within 24 hours for a credible request from the source; how personal-data requests are routed to the privacy process. |
+| 10.7 Removal requests (section of 10.6, form on `/contact/`) | Who can ask (a source, a rights holder, a person whose data appears); the address `data@virtualeconomyindex.com`; what to include; our commitment: acknowledgement within one working day, display off the same day for a credible request from the source (DATA-6); how personal-data requests are routed to the privacy process. |
 
 ## 11. Risks and open questions
 
@@ -633,11 +662,11 @@ The owner of every risk is the site owner; "who acts" names who makes the change
 |---|---|---|---|---|---|---|
 | 1 | Valve objects to the Steam Community Market crawl or blocks our address | Medium | Medium: the Steam column is lost | Low rate, kill switch, no page depends on it | Owner flips the switch | Any message from Valve; three days of continuous HTTP 429 or 403 |
 | 2 | Valve objects to item images | Low | Medium | Hot-link only; `Images:Mode` to `Placeholder` | Owner | Any request from Valve |
-| 3 | A marketplace refuses or withdraws permission | Medium | Low per source | Templates 7.1 and 7.3; many sources | Owner | Refusal or complaint: display off within 24 hours |
+| 3 | A marketplace refuses or withdraws permission | Medium | Low per source | Templates 7.1 and 7.3; many sources | Owner | Refusal or complaint: display off the same day (DATA-6) |
 | 4 | A marketplace claims breach of terms or database right | Low | Medium to high | Section 6.2 in full; written permissions on file | Owner, then lawyer | Any letter mentioning legal action |
-| 5 | An undocumented or changed endpoint breaks a connector, or wrong units produce wrong prices | High | Medium: trust | Fixtures, unit pinning tests, a plausibility check that rejects a price more than ten times or less than one tenth of the cross-market median, staleness shown on the page | Coding task, monitored by alerts | A source with no successful poll for 3 intervals; rejection rate above 5 percent |
+| 5 | An undocumented or changed endpoint breaks a connector, or wrong units produce wrong prices | High | Medium: trust | Fixtures, unit pinning tests, a plausibility check that rejects a price more than ten times or less than one tenth of the cross-market median, staleness shown on the page | Coding task; the owner sees it on `/owner/status/` (HOST-7) | A source with no successful poll for 3 intervals; rejection rate above 5 percent |
 | 6 | Gambling advertising slips in through an advertising network or user content | Medium | High: criminal exposure, loss of the network | Category blocks, monthly review, link filter | Owner | Any sighting: block the same day and record it |
-| 7 | Personal-data breach or mishandled rights request | Low | High | Data minimisation, scrubbed telemetry, self-service export and delete, encrypted backups | Owner | Breach: the 72-hour clock starts |
+| 7 | Personal-data breach or mishandled rights request | Low | High | Data minimisation, no third-party telemetry, logs without email addresses or tokens, self-service export and delete, backups readable only by root on the server | Owner | Breach: the 72-hour clock starts |
 | 8 | Advertising loads before consent | Medium | High: fines, loss of AdSense | MON-6; an end-to-end test asserting that no third-party request occurs before consent | Coding task and owner | Test failure blocks the release |
 | 9 | Hidden-advertising complaint about affiliate links | Low | Medium | Label at the link; disclosure page; neutral ordering | Coding task | Any unlabelled affiliate link found in review |
 | 10 | The paid tier breaches a publisher's data terms (expansion games) | Medium | Medium | Section 4 rule: those pages stay free until the terms are read | Owner | Before each expansion game's paid feature, and before the pilot for its source |
@@ -663,9 +692,9 @@ The owner of every risk is the site owner; "who acts" names who makes the change
 
 **Data sources**
 - [ ] Mailboxes `data@`, `partnerships@` and `privacy@virtualeconomyindex.com` exist and are read.
-- [ ] Permission email 7.1 sent to Skinport, CSFloat, DMarket, Waxpeer, BitSkins, Market.CSGO and White.market; send dates and replies recorded.
-- [ ] Each launch connector has a committed fixture, a unit-pinning test, `TermsUrl` and `TermsReviewedOnDate` filled, and no remaining "Verify" in its subsection of this document.
-- [ ] Each kill switch (`Enabled` and `DisplayEnabled`) has been tested on staging: pages still render with the source off.
+- [ ] Permission email 7.1 sent to Skinport and White.market in week 1 (launch does not wait for replies, DATA-6); to Waxpeer, BitSkins and Market.CSGO when phase 1 starts; to CSFloat and DMarket when phase 2 starts; send dates and replies recorded.
+- [ ] Each phase 0 connector (and later each connector when its phase starts) has a committed fixture, a unit-pinning test, `TermsUrl` and `TermsReviewedOnDate` filled, and no remaining "Verify" in its subsection of this document.
+- [ ] Each kill switch (`Enabled` and `DisplayEnabled`) has been tested locally with the sample data and by an integration test: pages still render with the source off.
 - [ ] The Steam column can be switched off without breaking any page, index or calculator.
 - [ ] Steam Subscriber Agreement and Steam Web API Terms of Use re-read; date recorded (DATA-4).
 - [ ] No connector stores seller or buyer data; fixtures contain none.
@@ -684,7 +713,7 @@ The owner of every risk is the site owner; "who acts" names who makes the change
 - [ ] The controller's legal name, address and registration number appear on the legal and contact pages.
 
 **Privacy**
-- [ ] Data processing agreements accepted with the hosting provider, Cloudflare, the email provider, Sentry and Grafana Cloud; telemetry scrubbing verified.
+- [ ] Data processing agreements accepted with the server hosting provider and simply.com; later, with each processor of section 8.5 when its service is switched on (email provider in phase 2).
 - [ ] Account export and deletion work end to end; the deletion log is re-applied after a test restore.
 - [ ] Public profile switch is off by default and separate from sign-up; the newsletter box is unticked and confirmed by a second email.
 - [ ] No cookie other than the strictly necessary ones is set before consent (automated test).

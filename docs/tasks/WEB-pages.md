@@ -6,7 +6,7 @@ This file holds every task of workstream WEB: the public Razor Pages of `docs/02
 
 A page task wires existing parts together: a read model from workstream DAT, components from workstream DES and search plumbing from workstream SEO. A page task writes no SQL, no CSS, no client script and no pattern string for a title.
 
-Order of work: `WEB-001` to `WEB-007` are the content pipeline and shared page support (mostly serial). `WEB-008` to `WEB-012` are the Phase 0 pages. Everything from `WEB-013` on runs in parallel once its dependencies are done; a large page is cut into a shell task and section tasks with disjoint folders (convention W11).
+Order of work: `WEB-001` to `WEB-007` are the content pipeline and shared page support (mostly serial). `WEB-008` to `WEB-012` are the first static pages (phase 1); the phase 0 pages are `WEB-020` (item page) and `WEB-058` (owner status). Everything from `WEB-013` on runs in parallel once its dependencies are done; a large page is cut into a shell task and section tasks with disjoint folders (convention W11).
 
 ## Owned paths
 
@@ -14,10 +14,10 @@ All paths are under `site/src/VirtualEconomyIndex.Web/` unless they start with `
 
 | Path | Use |
 |---|---|
-| `Pages/<Area>/<Folder>/` | Razor pages, page models, section classes and partials. `<Area>` is a folder of `docs/06-architecture.md` section 3.1 (`Home`, `Games`, `ItemLists`, `Items`, `Containers`, `Collections`, `Movers`, `Updates`, `Marketplaces`, `Indexes`, `Statistics`, `Learn`, `Glossary`, `Methodology`, `Company`, `Legal`, `AllItems`, `Search`); `<Folder>` is one task's part of the area |
+| `Pages/<Area>/<Folder>/` | Razor pages, page models, section classes and partials. `<Area>` is a folder of `docs/06-architecture.md` section 3.1 (`Home`, `Games`, `ItemLists`, `Items`, `Containers`, `Collections`, `Movers`, `Updates`, `Marketplaces`, `Indexes`, `Statistics`, `Learn`, `Glossary`, `Methodology`, `Company`, `Legal`, `AllItems`, `Search`, and `Owner` for `Owner/Status/` only, `WEB-058`); `<Folder>` is one task's part of the area |
 | `Pages/Support/`, `Pages/EditorialSupport/`, `Pages/EditorialBlocks/<Folder>/`, `Pages/PageActions/<Folder>/` | Shared page support (`WEB-007`), shared editorial partials (`WEB-004`), the partials of block short codes (`WEB-047`, `WEB-048`) and hosted sections that serve several page types (`WEB-055`, `WEB-056`) |
 | `Features/Content/<Folder>/` | Content pipeline (`WEB-001` to `WEB-004`) and short code resolvers (`WEB-046` to `WEB-049`) |
-| `Features/Images/`, `Features/PublicData/<Folder>/`, `Features/VisitMeasurement/` | Image address contract, JSON endpoints, visit beacon |
+| `Features/Images/`, `Features/PublicData/<Folder>/`, `Features/VisitMeasurement/`, `Features/Analytics/` | Image address contract, JSON endpoints, visit beacon, first-party page-view counter (`WEB-057`) |
 | `Resources/Pages/<Area>/<Folder>/`, `Resources/Features/<Folder>/` | Interface text, one `.resx` per page, section or resolver at the mirrored path |
 | `Configuration/Web.<Name>.json` | One configuration fragment per task that needs one, named in the task |
 | `site/tests/VirtualEconomyIndex.Web.Tests/Pages/<Area>/<Folder>/`, `.../Features/<Folder>/` | Unit and integration tests |
@@ -146,18 +146,18 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 
 | Identifier | Title | Phase | Provides |
 |---|---|---|---|
-| WEB-001 | Content front matter model, parser and validator | 0 | `feature:content-front-matter` |
-| WEB-002 | Markdown renderer | 0 | `feature:content-markdown` |
-| WEB-003 | Short code engine | 0 | `feature:content-short-codes` |
-| WEB-004 | Content documents and the editorial page base | 0 | `feature:content-documents` |
-| WEB-005 | Content validation tests | 0 | `feature:content-validation` |
+| WEB-001 | Content front matter model, parser and validator | 1 | `feature:content-front-matter` |
+| WEB-002 | Markdown renderer | 1 | `feature:content-markdown` |
+| WEB-003 | Short code engine | 1 | `feature:content-short-codes` |
+| WEB-004 | Content documents and the editorial page base | 1 | `feature:content-documents` |
+| WEB-005 | Content validation tests | 1 | `feature:content-validation` |
 | WEB-006 | Item image address provider | 0 | `contract:IItemImageUrlProvider` |
 | WEB-007 | Shared page support: page types, section host, test helpers | 0 | `contract:IPageSection`, `contract:WebPageTypes` |
-| WEB-008 | Home page shell (static version) | 0 | `page:home` |
-| WEB-009 | Legal pages | 0 | `page:legal` |
-| WEB-010 | About and contact pages | 0 | `page:about`, `page:contact` |
-| WEB-011 | Author pages | 0 | `page:author` |
-| WEB-012 | Methodology hub and metric pages | 0 | `page:methodology-hub`, `page:methodology` |
+| WEB-008 | Home page shell (static version) | 1 | `page:home` |
+| WEB-009 | Legal pages | 1 | `page:legal` |
+| WEB-010 | About and contact pages | 1 | `page:about`, `page:contact` |
+| WEB-011 | Author pages | 1 | `page:author` |
+| WEB-012 | Methodology hub and metric pages | 1 | `page:methodology-hub`, `page:methodology` |
 | WEB-013 | Exchange rates endpoint for the currency selector | 1 | `feature:exchange-rates-endpoint` |
 | WEB-014 | Chart series endpoint for the interactive chart | 1 | `feature:chart-series-endpoint` |
 | WEB-015 | Home page: statistics bar, index chart, movers and index cards | 1 | `feature:home-market-overview` |
@@ -165,7 +165,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 | WEB-017 | Game hub shell: tiles, index chart, category cards, introduction | 1 | `page:cs2-game-hub` |
 | WEB-018 | Game hub sections: movers, top items, cases, releases, tools, guides | 1 | `feature:game-hub-sections` |
 | WEB-019 | Item list pages by category and by weapon | 1 | `page:cs2-item-list` |
-| WEB-020 | Item page shell: header, headline, variant selector, marketplace comparison | 1 | `page:cs2-item` |
+| WEB-020 | Item page shell: header, headline, variant selector, marketplace comparison | 0 | `page:cs2-item` |
 | WEB-021 | Item page: price history and statistic tiles | 1 | `feature:item-page-price-history` |
 | WEB-022 | Item page: wear range, contained in, index membership, tools | 1 | `feature:item-page-provenance` |
 | WEB-023 | Item page: related items, data summary, methodology links | 1 | `feature:item-page-related` |
@@ -202,12 +202,14 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 | WEB-054 | Pricing page: plans section | 3 | `feature:pricing-page-plans` |
 | WEB-055 | Watch and alert links and the featured marketplace on item, case and index pages | 2 | `feature:page-account-actions` |
 | WEB-056 | "Get this chart" embed snippet on item and index pages | 3 | `feature:embed-snippet` |
+| WEB-057 | First-party page-view counter | 1 | `feature:page-view-counter` |
+| WEB-058 | Owner status page | 0 | `page:owner-status` |
 
 ## Tasks
 
 ### WEB-001 Content front matter model, parser and validator
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: feature:content-front-matter
@@ -234,7 +236,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 
 ### WEB-002 Markdown renderer
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: standard
 - Provides: feature:content-markdown
@@ -261,7 +263,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 
 ### WEB-003 Short code engine
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: senior
 - Provides: feature:content-short-codes
@@ -289,7 +291,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 
 ### WEB-004 Content documents and the editorial page base
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: senior
 - Provides: feature:content-documents
@@ -316,7 +318,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 
 ### WEB-005 Content validation tests
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: feature:content-validation
@@ -398,7 +400,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 
 ### WEB-008 Home page shell (static version)
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: page:home
@@ -407,7 +409,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Home/Shell/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Home/Shell/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Home/Shell/`, `site/tests/VirtualEconomyIndex.EndToEnd/Home/Shell/`
 - Read first: `docs/02-product-specification.md` section 3.1; `docs/03-search-engine-optimisation-playbook.md` sections 3.2 (row Home), 5.7 and 6.2 (row Home); `docs/06-architecture.md` sections 3.1 and 3.3; `docs/09-interface-design-system.md` section 11.2; `docs/tasks/WEB-pages.md` section "Conventions for every WEB task"
 
-**Goal.** The home page exists in its Phase 0 form (specification 3.1: sections 2, 5, 7 and 8) and hosts the Phase 1 sections that later tasks add without editing it.
+**Goal.** The home page exists in its first form (specification 3.1: sections 2, 5, 7 and 8) and hosts the Phase 1 sections that later tasks add without editing it.
 
 **Steps.**
 1. `Home.cshtml` with `@page "/"` and `HomeModel`, page type `Home`, policy `Home`. Context record `HomePageContext(IReadOnlyList<GameSummary> Games)` built from `IGameListQuery`.
@@ -426,7 +428,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 
 ### WEB-009 Legal pages
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: page:legal
@@ -454,7 +456,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 
 ### WEB-010 About and contact pages
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: page:about, page:contact
@@ -481,7 +483,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 
 ### WEB-011 Author pages
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: page:author
@@ -508,7 +510,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 
 ### WEB-012 Methodology hub and metric pages
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: page:methodology-hub, page:methodology
@@ -733,7 +735,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 
 ### WEB-020 Item page shell: header, headline, variant selector, marketplace comparison
 
-- Phase: 1
+- Phase: 0
 - Size: L
 - Model: senior
 - Provides: page:cs2-item
@@ -1648,7 +1650,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 - [ ] With `VisitMeasurement:Enabled` false no page loads the script.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
-**Out of scope.** The table and the writer (workstream DAT). Cloudflare totals and the share calculation (workstream GRO). Any analytics tag (workstream MON, behind consent).
+**Out of scope.** The table and the writer (workstream DAT). The page-view counter (WEB-057) and the share calculation (workstream GRO). Any analytics tag (workstream MON, behind consent).
 
 ### WEB-053 Pricing page shell
 
@@ -1747,7 +1749,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 **Goal.** Every item, variant and index page offers the copyable embed snippet of the growth playbook, with the attribution link outside the iframe.
 
 **Steps.**
-1. `EmbedSnippetOptions.cs` bound from `Pages:EmbedSnippet` in `Configuration/Web.EmbedSnippet.json`: `EmbedOrigin` (default `https://api.virtualeconomyindex.com`) and `SiteOrigin` (default `https://virtualeconomyindex.com`).
+1. `EmbedSnippetOptions.cs` bound from `Pages:EmbedSnippet` in `Configuration/Web.EmbedSnippet.json`: `EmbedOrigin` (default `https://virtualeconomyindex.com`: embeds are served under `/embed/v1` on the main domain) and `SiteOrigin` (default `https://virtualeconomyindex.com`).
 2. `EmbedSnippetBuilder.cs`: `string BuildForIndex(string indexSlug, string indexName)` and `string BuildForItem(string gameSlug, string itemSlug, string? variantSlug, string itemName)` return the snippet of the playbook word for word in structure: the wrapping `div`, the `iframe` with `src` `{EmbedOrigin}/embed/v1/indexes/{indexSlug}/chart?theme=dark&range=90-days` or `{EmbedOrigin}/embed/v1/items/{gameSlug}/{itemSlug}/chart?variant={variantSlug}&theme=dark&range=90-days`, `width`, `height`, `loading`, `style`, a `title` naming the chart, and the paragraph `Data: <a href="{canonical page}">Virtual Economy Index</a>` without `nofollow`. Names and slugs are HTML-encoded.
 3. `ItemEmbedSection : IPageSection<ItemPageContext>` (order 650) and `IndexEmbedSection : IPageSection<IndexPageContext>` (order 700): a `<details>` element whose summary is styled as a Secondary `component:Button` "Get this chart"; inside, a `component:Callout` with the snippet in `<pre><code>` (encoded, so it is shown and not executed) and one sentence from the `.resx` stating the Creative Commons Attribution 4.0 terms (PROD-6). No script is needed. Each section returns `null` while `Features:PublicApi` is false.
 4. `EmbedSnippetModule.cs` registers the options, the builder and the two sections.
@@ -1760,3 +1762,58 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
 **Out of scope.** The embed routes and their headers (`API-032`, `API-033`). The index badge snippet (workstream API documents it).
+
+### WEB-057 First-party page-view counter
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: feature:page-view-counter
+- Depends on: milestone:skeleton, seo:middleware-pipeline, contract:IVisitCounterWriter
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Analytics/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.Analytics.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Analytics/`
+- Read first: `docs/06-architecture.md` sections 1 (paragraph on the page view with an output-cache hit), 8 (`Analytics:PageViewCounter:*`) and 9.7 ("Page-view counter"); `docs/07-data-model.md` section 2.8 (`visit_counters`); decisions HOST-2 and HOST-7; `docs/tasks/SEO-search-plumbing.md` rule S3; `docs/tasks/WEB-pages.md` section "Conventions for every WEB task" (W1 and W14)
+
+**Goal.** Every public HTML page view, cache hits included, is counted per day under the key `AllPageViews`, with no cookie, no address, no identifier and no third-party script (HOST-7). This is the site's own traffic measurement beside Search Console.
+
+**Steps.**
+1. `PageViewCounterOptions.cs` bound from `Analytics:PageViewCounter`: `Enabled` (true), `FlushIntervalSeconds` (60), and `ExcludedPathPrefixes` (`/account/`, `/owner/`, `/api/`, `/embed/`, `/health`, `/style-guide/`), in `Configuration/Web.Analytics.json`.
+2. `PageViewCounterMiddleware.cs`: after `next` returns, counts a `GET` whose status is 200 and whose response content type starts with `text/html`, unless the path starts with an excluded prefix or the user agent contains a token of `CrawlerLogs:Crawlers:*:UserAgentToken`. The count is added to an in-memory total per Coordinated Universal Time day (`PageViewCounterStore`, a singleton with `Interlocked` updates). It reads no cookie and stores nothing about the request.
+3. `PageViewCounterMiddlewareRegistration.cs`: an `ISeoMiddlewareRegistration` with `Order` 45, so it runs before the output cache and cache hits are counted (architecture section 1).
+4. `PageViewCounterFlushService.cs` (`BackgroundService`, `PeriodicTimer` on `TimeProvider`): every `FlushIntervalSeconds`, and once at shutdown, takes the totals and calls `IVisitCounterWriter.AddAsync(day, "AllPageViews", count)` (DAT-086); a failed flush is logged at `Warning` and the counts are kept for the next flush.
+5. Module registering options, store, middleware registration and the flush service only when `Enabled` is true.
+6. Tests: a public 200 HTML response counts once; a 404, a JSON response, an excluded path and a crawler user agent do not count; a response served from the output cache counts; the flush calls the writer with the total and resets it; a throwing writer keeps the total; no `Set-Cookie` is added.
+
+**Acceptance.**
+- [ ] With the site running locally, ten requests to `/` followed by one flush interval add 10 to `visit_counters` for today and `AllPageViews`.
+- [ ] `Enabled` false registers nothing.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Showing the counts (`WEB-058`). The visit beacon and returning-visitor sources (`WEB-052`, workstream GRO). Any analytics tag (workstream MON, behind consent).
+
+### WEB-058 Owner status page
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: page:owner-status
+- Depends on: milestone:design-foundation, contract:RateLimitingPolicyNames, contract:DatabaseFixture, table:urls-indexation-search-content, table:marketplaces-and-prices
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Owner/Status/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Owner/Status/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.OwnerStatus.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Owner/Status/`, `site/tests/VirtualEconomyIndex.EndToEnd/Owner/Status/`
+- Read first: `docs/06-architecture.md` sections 3.1 (row `Owner/Status/`), 3.3 (row "none"), 3.8 (`SignIn` limiter), 8 (`Owner:*`) and 9.7; `docs/07-data-model.md` sections 2.2 (`marketplace_listing_summaries`), 2.6 (`job_runs` and `connector_health`) and 2.8 (`visit_counters`); decisions HOST-7 and MIN-2; `docs/tasks/WEB-pages.md` section "Conventions for every WEB task" (W1 and W12 and W14)
+
+**Goal.** The owner sees in one page, without JavaScript and without an account, whether the site is healthy: the last run of every job, connector health, the latest errors and the page-view counts (HOST-7). Nothing pages the owner; this page is the monitoring at launch.
+
+**Steps.**
+1. `OwnerStatusOptions.cs` bound from `Owner`: `Key` (secret from the environment variable `Owner__Key`, never in a file), `BackupDirectory` (default `/backups`), and the thresholds of architecture section 9.7 (`JobWarningConsecutiveFailures` 2, `JobErrorConsecutiveFailures` 3, `ConnectorWarningIntervals` 3, `ConnectorErrorIntervals` 12, `FreshShareWarningPercent` 80, `FreshShareErrorPercent` 50, `BackupErrorAgeHours` 26, `DatabaseSizeLimitBytes`, `DatabaseSizeWarningPercent` 70, `DatabaseSizeErrorPercent` 85) in `Configuration/Web.OwnerStatus.json`.
+2. `Pages/Owner/Status/Index.cshtml` with `@page "/owner/status/"`. With no `Owner:Key` configured the page returns 404. Without a valid `owner-key` cookie it shows one password field; the POST compares the value with `Owner:Key` in constant time, counts against the `SignIn` limiter, and on a match sets the cookie `owner-key` (`HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/owner`, 30 days, an HMAC of the key, not the key) and redirects back with 303. Every response is `noindex, nofollow` and `private, no-store`; anti-forgery applies to the POST.
+3. `OwnerStatusReader.cs` in the same folder reads the sections of architecture section 9.7 with parameterised SQL through `MySqlDataSource`: newest `job_runs` row per job with its consecutive failures; `connector_health`; the share of fresh summaries per marketplace; the latest 20 rows with `error_text`; page views per day for 14 days from `visit_counters` key `AllPageViews`, shown only when that table exists; database size per table from `information_schema.tables`; the newest file in `Owner:BackupDirectory` (age and size; "not mounted" when the folder is absent). Data model section 7 has no read model for this operational page, so this reader is the one exception to convention W2; it holds at most 8 statements.
+4. The view renders one table per section with the warning and error states of section 9.7 as text labels; every time is shown in Coordinated Universal Time.
+5. Tests: no key configured gives 404; a wrong key gives the form again and counts against the limiter; a right key sets the cookie and shows the tables; a forged cookie is refused; headers are `private, no-store` and `noindex, nofollow`. Integration test with the sample data: each section shows its rows and a job with three failures is labelled as an error. One smoke test (TECH-8) logs in with a test key with JavaScript off.
+
+**Acceptance.**
+- [ ] `curl -sI https://virtualeconomyindex.com/owner/status/` (after deploy) answers 200 with `Cache-Control: private, no-store` and no indexable robots value; the completion note shows the page with the first job runs (a screenshot without the key).
+- [ ] No secret appears in a committed file or in a log line.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Alerting and uptime monitoring (upgrades, MIN-6). The `robots.txt` line for `/owner/` (SEO-010). Mounting the backup folder into the container (workstream OPS; report under "Follow-up needed" if `/backups` is not mounted). The owner's indexation dashboard (`SEO-037`, phase 2).
