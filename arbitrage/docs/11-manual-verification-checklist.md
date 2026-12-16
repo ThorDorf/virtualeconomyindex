@@ -73,8 +73,9 @@ How to record a result: replace `[ ]` with `[x]`, add `Result (date): …` under
 - [ ] **V14. Effect of re-linking the Steam mobile authenticator** (open decision O6): length of any trade or Market hold.
 - [ ] **V15. Buy order request details.** Does `createbuyorder` still require billing fields? If so they are stored as encrypted credentials, never in code.
 - [ ] **V16. Steam Subscriber Agreement wording on automation.** Read the current text. The brief already accepts account risk; record the wording so the risk is explicit.
-- [ ] **V17. Per-item publisher fee.** On three case listing pages, record the publisher fee rate the page reports. Confirm it is 0.10 for cases.
+- [x] **V17. Per-item publisher fee.** On three case listing pages, record the publisher fee rate the page reports. Confirm it is 0.10 for cases.
   *Safe value:* the fee schedule checker compares the wallet's fee constants with configuration on every reconciliation.
+  Result (2026-12-16): **0.10 for cases, confirmed.** The rebuilt listing pages no longer report a fee (no fee field in the page), so it was checked three other ways. (1) The wallet block on the inventory page (`g_rgWalletInfo`) gives `wallet_publisher_fee_percent_default = 0.10`, `wallet_fee_percent = 0.05`, `wallet_fee_minimum = 1`, `wallet_fee_base = 0`. (2) None of the account's 43 inventory descriptions, cases included, carries a per-item `market_fee` override, so the default applies. (3) Every purchase in the last 50 Market history events matches `fee = max(1, floor(0.05 × p)) + max(1, floor(0.10 × p))`, where `p` is the seller proceeds, on three cases: Revolution Case (31 + 4), Fever Case (70 + 10) and Winter Offensive Weapon Case (1190 + 178); no mismatches in 11 purchases. If a description ever carries `market_fee`, it overrides 0.10 for that item.
 
 ## Still unverified from the brief
 
