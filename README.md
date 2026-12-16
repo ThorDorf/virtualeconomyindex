@@ -13,3 +13,4 @@ Nothing is built yet. This repository currently holds the plan.
 | [docs/tasks/index.md](docs/tasks/index.md) | All 708 tasks |
 
 Layout: `docs/` plans, `site/` the public site, `content/` editorial Markdown, `infrastructure/` deployment, `extension/` browser extension, `arbitrage/` the separate CS Arbitrage application with its own plan in `arbitrage/docs/`.
+
