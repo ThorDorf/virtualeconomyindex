@@ -1,0 +1,234 @@
+# Binding decisions
+
+Date: 2026-12-16. Status: proposed by the planning thread, to be confirmed by the owner in the pull request.
+
+Every other document and every task in this repository must agree with this file. When a document disagrees with this file, this file wins and the document is corrected. A decision is changed only by editing this file in its own pull request.
+
+Each decision has an identifier so tasks can cite it. "Verify" marks a fact that research could not confirm on a primary source; the task that first depends on it must confirm it.
+
+## 1. Positioning
+
+| Id | Decision |
+|---|---|
+| POS-1 | virtualeconomyindex.com is the neutral index of virtual economies: prices, price history, marketplace comparison and named indexes for virtual items and game currencies, across marketplaces and across games. The structural model is CoinGecko, applied to game items. |
+| POS-2 | The site sells nothing and owns no marketplace. Neutrality is the intended difference from the marketplaces that dominate Counter-Strike 2 search results today; whether visitors value it is untested (grade D) and is measured by an experiment. |
+| POS-3 | A family of named, documented indexes with a daily close at 00:00 Coordinated Universal Time (first: "VEI CS2 100", "VEI CS2 Case Index", "CS2 listed market capitalisation", which is based on listed supply because no permitted source gives total supply). The reference price of an item is the median of the lowest asks across marketplaces with a current price. Single-game indexes already exist elsewhere (Pricempire, CSMarketCap), so ours must differ by open methodology, free data under an open licence (PROD-6) and, later, the cross-game composite, which nobody publishes. Evidence that an index earns press citations is weak (estimated 30 to 50 percent chance of one citation in 18 months), so indexes are built because they are cheap once prices exist, not as the growth plan. |
+| POS-4 | Search is the main source of visits for a neutral data site: comparable neutral databases get 50 to 85 percent of visits from search (csgoskins.gg about 62 percent), and total visits are 1.2 to 2 times organic visits. Only products with strong daily-use features reach 2.5 to 4 times. Retention features are therefore built in the order the validation experiments justify (section 10), not all at once. |
+| POS-5 | No money from gambling, case-opening or skin-betting sites: no advertising, no affiliate links, no sponsored content. Promoting unlicensed gambling is a criminal risk in Denmark and endangers advertising networks, payment processors and search trust. |
+| POS-6 | Launch vertical is Counter-Strike 2, because the owner knows it and data access is best. It is a small, shrinking and contested market (reachable demand about 4 million searches a month, players down about 23 percent in a year, market value down about 41 percent), so the site must not depend on it. A second vertical is piloted before the end of phase 1 with 300 to 500 pages: trading cards (Magic through Scryfall, subject to its terms), with Old School RuneScape as the fallback. The expansion order after the pilot follows this default unless the owner changes it after checkpoint B: trading cards, Old School RuneScape and RuneScape 3, game currencies, other Steam Community Market games, then the rest. |
+
+## 2. Technology
+
+| Id | Decision |
+|---|---|
+| TECH-1 | Language and runtime: C# on .NET 10 (long-term support, supported until November 2028). Target framework `net10.0`. Nullable reference types enabled, warnings as errors. |
+| TECH-2 | Public site: ASP.NET Core Razor Pages, rendered on the server. Every page is complete and usable without JavaScript. No single-page-application framework. No Blazor. |
+| TECH-3 | Database: MySQL 8.4 (long-term support release; pin the version in the container image), starting from an empty database. The owner stated that the project starts from an empty MySQL database, and the CS Arbitrage plan uses the same engine, so the whole repository needs one database skill set. The site has its own database (`virtualeconomyindex`) and its own database user; it shares no tables with the arbitrage application. Entity Framework Core 10 with Oracle's `MySql.EntityFrameworkCore` provider (version 10.x supports Entity Framework Core 10; Pomelo's latest stable release on 2026-12-16 was 9.0.0 and supports only Entity Framework Core 9; re-verify in the first foundation task). Price time series live in InnoDB tables with `RANGE` partitions (daily partitions for raw observations so that 14-day retention is a partition drop, monthly partitions for rollups), written in bulk with `MySqlBulkCopy` from the MySqlConnector driver, and rolled up by the worker (section 6). All times are stored in Coordinated Universal Time. Character set `utf8mb4`, collation `utf8mb4_0900_ai_ci`. |
+| TECH-4 | Background work: one .NET Worker Service host (`VirtualEconomyIndex.Worker`) using `BackgroundService` with `PeriodicTimer`, `System.Threading.RateLimiting` for per-source limits and `Microsoft.Extensions.Http.Resilience` for retries. No Hangfire, no Quartz. |
+| TECH-5 | Styling: Tailwind CSS 4 built with the Tailwind standalone command-line binary (no Node.js in the build). Design tokens are CSS custom properties. Dark theme is the default; a light theme is supported. |
+| TECH-6 | Client script: plain ECMAScript modules, one small file per feature, no bundler, no framework. Budget: at most 100 KB compressed first-party script and 30 KB compressed CSS per page. |
+| TECH-7 | Charts: sparklines and the default chart are SVG drawn on the server. The interactive chart is TradingView Lightweight Charts (Apache 2.0, attribution kept), vendored into the repository and loaded only when the chart nears the viewport. |
+| TECH-8 | Tests: xUnit for unit and integration tests, Testcontainers for MySQL, Microsoft Playwright for .NET for end-to-end tests. Every task ends with `dotnet build` and `dotnet test` passing. |
+| TECH-9 | Local orchestration: Docker Compose (`infrastructure/compose.development.yaml`) starts MySQL. Aspire is not used. |
+| TECH-10 | Site search: a MySQL `FULLTEXT` index with the `ngram` parser on a search-document table, plus prefix matching on names. A dedicated search engine (Meilisearch) is an upgrade path only. |
+| TECH-11 | Authentication: ASP.NET Core Identity with cookie sessions. Sign-in methods in order of delivery: Steam OpenID, email magic link, Google. Passwords are not offered. |
+| TECH-12 | All interface text goes through `IStringLocalizer` resource files from the first page, so languages can be added without touching templates. English is the only language for the first six months. |
+| TECH-13 | Configuration: every fee, rate limit, threshold, polling interval and feature flag lives in configuration (`appsettings.json` plus environment variables), never in code. Secrets come from environment variables only and are never committed. |
+| TECH-14 | Naming: no abbreviated identifiers in code, file names, database objects or prose. Write `marketplaceIdentifier`, not `mktId`. Standard technical acronyms (URL, HTML, CSS, API, JSON, SQL, HTTP, DNS, TLS, SVG) are allowed. In prose, write a term in full the first time it appears in a document. |
+
+## 3. Hosting and domains
+
+| Id | Decision |
+|---|---|
+| HOST-1 | One Linux virtual private server in the European Union running Docker Compose: Caddy (reverse proxy, automatic TLS), the web container, the public API container, the worker container, MySQL, and the arbitrage container. Minimum size 4 virtual cores, 8 GB memory, 160 GB NVMe storage. Provider is the owner's choice (see the owner checklist); budget 10 to 25 euro per month. Verify current availability and price when ordering. |
+| HOST-2 | Cloudflare free plan sits in front: DNS, content delivery network, a cache rule for HTML, basic firewall, Web Analytics. The origin accepts traffic only from Cloudflare address ranges. Public HTML is byte-identical for every visitor so it can be cached at the edge: the session cookie is scoped to `/account`, personal elements (watch state, sign-in state) load by script from uncached endpoints, and theme and currency are applied on the client (an inline head script prevents a flash; no stored choice means the dark theme and United States dollars). |
+| HOST-3 | simply.com keeps the domain registration and the mailboxes. Name servers move to Cloudflare. Verify that simply.com allows external name servers; if not, keep DNS at simply.com and point records at Cloudflare by the partial (CNAME) method or at the server directly. The simply.com web space is not used for the application: it cannot run a long-lived worker, and its shared MySQL databases are too small and too far from the application for price history (verify the size limit per database). The production database is the MySQL container on the server. |
+| HOST-4 | Hostnames: `virtualeconomyindex.com` is the public site; `www` redirects to it with status 301; `api.virtualeconomyindex.com` is the public data API; `arbitrage.virtualeconomyindex.com` is the private CS Arbitrage application (planned by a separate thread); `staging.virtualeconomyindex.com` is the staging site, behind HTTP basic authentication and `noindex`. |
+| HOST-5 | Delivery: GitHub Actions with path filters build container images, push them to the GitHub Container Registry and deploy over SSH with `docker compose pull && docker compose up -d`. Merges to `main` deploy to staging automatically; production deploys on a version tag. |
+| HOST-6 | Backups: nightly `mysqldump --single-transaction` to Cloudflare R2, 30 daily and 12 monthly copies kept, restore tested monthly. |
+| HOST-7 | Monitoring: Uptime Kuma on the server, Sentry free tier for exceptions, OpenTelemetry to Grafana Cloud free tier. Analytics: Cloudflare Web Analytics (no cookies) from day one; Google Search Console with BigQuery bulk export from day one; Bing Webmaster Tools. Google Analytics is added only together with advertising, behind consent. |
+| HOST-8 | Two databases, by design. The CS Arbitrage application uses a simply.com MySQL 8.4 database reached remotely (the owner's decision of 2026-12-16 in the arbitrage plan; that data set is small). The public site uses its own MySQL 8.4 container on the server (TECH-3), because its price history grows to about 40 GB and is read on every page view, which a shared hosting database reached over the internet cannot serve. Same engine and version, separate instances, separate users, no shared tables. If the owner later wants a single instance, the arbitrage database can move into the server's container as a second database; the site's cannot move to simply.com. |
+
+## 4. Repository layout and ownership
+
+```
+/README.md                     owner-facing entry point
+/CLAUDE.md                     rules every coding agent must follow
+/docs/                         all planning documents (this folder)
+/docs/tasks/                   task backlog, one file per workstream
+/docs/tasks/done/              one completion note per finished task
+/docs/research/                research reports behind the plans
+/site/                         public site solution (this plan)
+  VirtualEconomyIndex.slnx
+  Directory.Build.props, Directory.Packages.props, .editorconfig
+  src/VirtualEconomyIndex.Domain/         entities, value objects, fee and index mathematics; no dependencies
+  src/VirtualEconomyIndex.Data/           Entity Framework Core context, migrations, queries
+  src/VirtualEconomyIndex.Ingestion/      one folder per data source connector
+  src/VirtualEconomyIndex.Worker/         background service host
+  src/VirtualEconomyIndex.Web/            Razor Pages site
+  src/VirtualEconomyIndex.Api/            public data API (Minimal APIs)
+  src/VirtualEconomyIndex.Notifications/  email, Telegram, Discord, web push senders
+  tests/<Project>.Tests/                  one test project per source project
+  tests/VirtualEconomyIndex.EndToEnd/     Playwright tests
+/content/                      editorial Markdown: articles, glossary, methodology, marketplace profiles
+/infrastructure/               Docker Compose files, Caddyfile, deploy and backup scripts
+/extension/                    browser extension (later phase)
+/arbitrage/                    CS Arbitrage application; owned by its own plan; nothing in this plan edits it
+/.github/workflows/            one workflow file per deployable unit
+```
+
+| Id | Decision |
+|---|---|
+| REPO-1 | The top-level folder `arbitrage/` belongs to the CS Arbitrage plan. Tasks in this plan never read or edit it. The only contact points are `infrastructure/` (one Caddy site block and one Compose service for the arbitrage container, added by the arbitrage plan) and an optional read-only price export described in the architecture document. |
+| REPO-2 | Default branch is `main`. One task is one branch named `task/<task-id>-<short-name>` and one pull request. Nobody pushes to `main` directly. |
+| REPO-3 | Features register themselves. Each feature folder exposes one `IServiceCollection` extension method that the host discovers by assembly scanning, so parallel tasks never edit `Program.cs`. Razor Pages are discovered by file path. Navigation entries, sitemap sections and background jobs are discovered through interfaces, not through a central list. |
+| REPO-4 | Database schema changes are serialised. A task that adds an Entity Framework Core migration is marked `schema: yes`, and only one such task may be in progress at a time. The full launch schema is created in the foundation wave so later feature tasks rarely need a migration. |
+| REPO-5 | Central package management (`Directory.Packages.props`). A task that needs a new package is marked `packages: yes` and is serialised the same way as schema tasks. |
+
+## 5. URL scheme
+
+Lowercase, hyphenated, trailing slash, no file extensions, no query parameters on indexable pages.
+
+```
+/                                              home, all economies
+/cs2/                                          game hub
+/cs2/{category}/                               item list, for example /cs2/rifles/
+/cs2/{category}/{weapon}/                      item list, for example /cs2/rifles/ak-47/
+/cs2/items/{item}/                             item page (canonical), for example /cs2/items/ak-47-redline/
+/cs2/items/{item}/{variant}/                   variant page, for example /cs2/items/ak-47-redline/stattrak-field-tested/
+/cs2/cases/  /cs2/cases/{case}/                container list and detail with expected value
+/cs2/collections/  /cs2/collections/{collection}/
+/cs2/stickers/  /cs2/agents/  /cs2/charms/ ...  further item classes on the same templates
+/cs2/movers/gainers/  /cs2/movers/losers/
+/cs2/updates/                                  list of game updates and releases
+/cs2/updates/{slug}/                           release pages for new cases, collections and game updates
+/cs2/tools/{tool}/                             calculators
+/marketplaces/  /marketplaces/{marketplace}/  /marketplaces/{a}-vs-{b}/   (alphabetical order is canonical)
+/indexes/  /indexes/{index}/
+/currencies/  /currencies/{currency}/          game currencies in real money (later phase)
+/statistics/{topic}/                           citation-ready statistics pages
+/learn/  /learn/{slug}/                        articles
+/glossary/  /glossary/{term}/
+/methodology/  /methodology/{metric}/
+/pricing/  /about/  /press/  /contact/  /authors/{name}/
+/legal/{privacy|terms|cookies|affiliate-disclosure|accessibility}/
+/cs2/all-items/                                HTML sitemap of released item pages
+/methodology/data-sources/                     sources and attribution
+/profiles/{name}/                              opt-in public profile (later phase)
+/share/{token}/                                public inventory value card, noindex
+/go/{marketplace}/                             outbound affiliate redirect with click logging, disallowed in robots.txt
+/style-guide/                                  component reference, development and staging only, noindex
+/sitemaps/...                                  XML sitemap files
+/account/...  /account/sign-in/                noindex
+/search/                                       noindex
+```
+
+| Id | Decision |
+|---|---|
+| URL-1 | Game slug for Counter-Strike 2 is `cs2`, because that is what people search for. New games reuse every template under `/{game}/`. |
+| URL-2 | One canonical item page per skin lists every variant (exterior, StatTrak, Souvenir). Variant pages exist at their own path from the start but are `noindex, follow` and absent from sitemaps until released by the indexation gate (SEO-2). |
+| URL-3 | Prices in HTML and structured data are in United States dollars. The currency selector converts on the client from a cookie and never changes the URL. |
+| URL-4 | Sorting, filtering and paging use query parameters; such URLs canonicalise to the bare URL (page numbers self-canonicalise). Filter combinations with no results return status 404. |
+| URL-5 | A URL never changes once released. Slugs are stored in the database with a redirect table for renamed items. Items that disappear keep their page with the last known price and history. |
+| URL-6 | Languages added later use a path prefix (`/de/`, `/pl/`, `/pt-br/`, `/tr/`, `/ru/`) with `hreflang`; English stays at the root. |
+
+## 6. Data
+
+| Id | Decision |
+|---|---|
+| DATA-1 | Archive prices from the first day ingestion runs, before any page exists. Price history cannot be backfilled, and history is what both the paid tier and the indexes are made of. |
+| DATA-2 | Storage policy: write an observation only when the price or quantity changed; keep raw observations 14 days, hourly rollups 90 days, daily rollups forever. Expected size in MySQL without compression: about 12 GB at launch scale (8 launch marketplaces) and 40 to 45 GB at 100,000 items on 15 marketplaces after one year (estimate from the architecture document). |
+| DATA-3 | Every displayed number carries its source marketplace and the time it was observed. Every derived metric has a methodology page. |
+| DATA-4 | Source policy: use only official or documented public endpoints within their published limits, with a descriptive User-Agent. No scraping of sites without an API, no logged-in Steam endpoints, no Buff163 or YouPin scraping. Each connector has a kill switch in configuration. Steam Community Market prices are used through public endpoints at a low request rate and are the first thing to switch off on a complaint; the Steam Subscriber Agreement makes this a grey area (verify and re-read the terms before launch). |
+| DATA-5 | The paid tier sells our own derived data: indexes, history, spreads, liquidity scores, alerts and exports. It never resells a third party's raw feed. |
+| DATA-6 | Before launch the owner emails each marketplace for written permission to display prices and for affiliate terms. Templates are in section 7 of the data sources and compliance document. |
+| DATA-7 | Exchange rates come from the European Central Bank daily reference rates. |
+
+## 7. Search engine optimisation
+
+| Id | Decision |
+|---|---|
+| SEO-1 | Every programmatic page must show something a visitor cannot get from one marketplace: cross-market comparison, history, spread, liquidity, index membership, or a calculation. Pages that only restate one source's price are not released to the index. |
+| SEO-2 | Indexation gate. Every programmatic page has an index state: `Hidden` (404), `NoIndex` (served, `noindex, follow`, not in sitemaps) or `Indexable`. A page becomes `Indexable` only when (a) it passes the data-quality rule for its type and (b) its release cohort is open. Cohort sizes are pages added: 300, then 1,500, then 5,000, then 10,000, then 20,000 (cumulative 300, 1,800, 6,800, 16,800, 36,800). Hand-written pages (articles, glossary, methodology, tools, hubs) are an ungated cohort 0. Release-day pages for a new case or collection skip the queue, up to 60 pages per release; by the owner's decision of 2026-12-16 the full catalogue is released without waiting: every page that passes its data-quality rule becomes `Indexable` as soon as its cohort is opened, and cohorts are opened on a fixed weekly schedule (`Cohorts:RequireIndexationThreshold` is `false` by default; set it to `true` to wait for 70 percent of the previous cohort to be indexed). Google states that gradual release has no search benefit in itself, so the data-quality rule is the part that matters; the cohort mechanism is kept because it is the measuring instrument for the checkpoints and limits the damage of a bad template. Realistic year-one total: 20,000 to 50,000 indexable pages. |
+| SEO-3 | The site goes live with a small set of excellent pages as early as possible so the domain starts ageing and measurement starts. Evidence-based expectation: 25 to 45 percent chance of 3,000 organic visits a month by month 9. Artificial intelligence overviews now appear on roughly 80 percent of non-branded queries, and click-through at positions 3 to 8 is about 1 to 3 percent; every traffic estimate uses the click-through table in the evidence document. |
+| SEO-4 | Structured data: `BreadcrumbList`, `Organization`, `WebSite`, `Article`, and `Product` with `AggregateOffer` on variant pages only (one product per page; Google does not allow one `AggregateOffer` across variants, so the multi-variant item page carries no `Product` markup); `ItemList`, `DefinedTerm`, `Dataset` and `ProfilePage` where the search playbook specifies them. Test `Product` on cases with a small batch first, because Google's restricted list for product snippets names gambling-related products and weapons, and a price rich result is a bonus that no forecast may depend on. No `FAQPage` markup (rich result retired in May 2026). |
+| SEO-5 | Sitemaps: at most 10,000 URLs per file, one file set per page type and cohort, accurate `lastmod`. IndexNow pings for Bing and others on publish and significant change. |
+| SEO-6 | Retrieval crawlers and training crawlers of artificial intelligence assistants are allowed in `robots.txt`. No `llms.txt` work. |
+| SEO-7 | Page classes that stay click-heavy under artificial intelligence answers get priority: live prices, tools and calculators, indexes, release pages. Pure informational articles support them and earn links; they are not the traffic plan. |
+
+## 8. Product tiers and money
+
+| Id | Decision |
+|---|---|
+| MON-1 | Free tier: all current prices, all tools, all indexes, 90 days of history, 50 alerts on every channel, one watchlist of 200 entries, three portfolios, advertising shown. A competitor gives alerts and portfolios away without limit, so these are acquisition features, not paid features. |
+| MON-2 | Plus: 5.99 euro or 6.99 United States dollars per month, 49 euro or 59 dollars per year: no advertising, full history, 500 alerts, unlimited portfolios, CSV export. Pro: 24 euro or 29 dollars per month, 228 euro or 279 dollars per year: everything in Plus, 5,000 alerts, commercial API access, webhooks, bulk export. Metered API plans above Pro at 49, 199 and 499 euro (59, 229 and 579 dollars), with hard limits and no overage billing at launch. No free trial; 14-day refund. All prices and the split of features between tiers are hypotheses: comparable data access sells for 120 to 240 dollars a month elsewhere, so Pro may be underpriced and Plus may be too weak. The pricing experiment measures this in parallel; billing is built in phase 3 at the prices above unless the owner changes this row first. Plan and price identifiers live in configuration so they can change without code. |
+| MON-3 | Payments go through a merchant of record so that the provider handles value added tax. Provider: Polar, with Paddle as the fallback (terms to verify before integration; see the monetisation plan). |
+| MON-4 | Advertising slots are reserved in every template from the first release with fixed heights, but stay empty until traffic justifies a network. Order: no advertising until the first cohorts are indexed, then Google AdSense, then NitroPay at 100,000 monthly page views, then a split test against Playwire and Venatus. No advertising on account, pricing, legal or checkout pages, inside tables, or above a calculator on mobile. |
+| MON-5 | Affiliate links to marketplaces are labelled at the link and never change the ordering of a comparison table. Ordering is by price unless the visitor sorts otherwise. |
+| MON-6 | A consent management platform certified by Google, with Consent Mode version 2, is in place before any advertising or Google Analytics tag loads. Choice: Google Privacy and messaging, with CookieYes as the fallback. |
+| MON-7 | An advertising slot is rendered by the server only when it is enabled in configuration for that page type. A disabled slot takes no space. Because public HTML is identical for every visitor (HOST-2), subscribers are handled on the client without a layout shift: sign-in sets a readable marker cookie `advertising-free=1` for Plus and Pro accounts, and the inline head script turns it into an attribute on the root element that hides every slot with CSS before first paint. An enabled slot always reserves its fixed height and shows a house promotion when no network fills it, so layout never shifts. |
+
+## 9. Product rules that several documents share
+
+| Id | Decision |
+|---|---|
+| PROD-1 | The marketplace comparison table is ordered by total buyer price (lowest ask plus that marketplace's buyer fee from configuration), ascending. It shows both the listed ask and the total. Affiliate status never affects order (MON-5). |
+| PROD-2 | Steam Community Market prices count in the reference price whenever the Steam connector is enabled for display. |
+| PROD-3 | Reference prices are recalculated every 5 minutes. Index values are calculated hourly and closed daily at 00:00 Coordinated Universal Time, to two decimals, base 1,000. |
+| PROD-4 | Two separate outlier rules: at ingestion an observation more than 10 times away from the last reference price is rejected and logged; in the reference price calculation an ask more than 2 times away from the median is excluded. |
+| PROD-5 | An item or variant page needs at least 3 marketplaces with a current price and at least 30 days of history to be eligible for the index. "Current" means observed within 6 hours; a price older than 72 hours is expired and not shown as a price. |
+| PROD-6 | Index values, daily closes and a monthly open dataset of daily aggregates are free to quote and embed with attribution (Creative Commons Attribution 4.0). What is sold is depth and convenience: full intraday history, bulk export, commercial API volume, webhooks and custom reports (DATA-5). |
+| PROD-7 | Text drafted by a model is reviewed against the content checklist by a senior model in a separate task, and the owner approves each batch by merging its pull request. Legal pages additionally need the owner's legal review. |
+| PROD-8 | Query-string range values are written in full (`7-days`, `30-days`, `24-hours`). The label "UTC" and the API key prefix `vei_` are allowed exceptions to TECH-14. API limits are counted per day. |
+| PROD-9 | Transactional email (magic links, alerts) is sent through Resend, with Amazon Simple Email Service as the fallback (verify free-tier limits before integration). |
+| PROD-10 | Upgrade prompt placements are defined only in section 6.4 of the monetisation plan. |
+
+## 10. Phases
+
+| Phase | Name | Target window | Exit condition |
+|---|---|---|---|
+| 0 | Foundation and measurement | weeks 1 to 2 | Skeleton deployed to staging and production; ingestion archiving Counter-Strike 2 prices; a small set of static pages live and submitted to Search Console; keyword export bought and the traffic model re-run (checkpoint A) |
+| 1 | Counter-Strike 2 core | weeks 3 to 8 | Item, case, collection, list, marketplace, index, movers, tool, article and glossary pages live; first cohort released and further cohorts opening weekly; second-vertical pilot of 300 to 500 pages released; measurements running |
+| 2 | Retention and distribution | weeks 9 to 16 | Accounts, watchlists, alerts on all channels, inventory tracking with the value card, newsletter, weekly email, automated social posts, Discord and Telegram bots, press kit, statistics pages |
+| 3 | Money and reach | months 5 to 6 | Subscriptions, public API with free attributed tier, embeddable widgets, browser extension, advertising network live |
+| 4 | More economies | months 7 to 9 | Further economies in the order of POS-6, currency board, composite index, first translated languages |
+| 5 | Scale | months 10 to 18 | Remaining economies, trading cards at full scale, annual report, Russian |
+
+## 11. Evidence, forecast and validation gates
+
+The first forecast in this plan was a guess. An evidence review (documents `docs/research/08` to `10`, summarised in `docs/14-assumptions-evidence-and-validation.md`) replaced it. These decisions follow from it.
+
+| Id | Decision |
+|---|---|
+| EVD-1 | Planning forecast, monthly visits, as 10th percentile / median / 90th percentile of a bottom-up model: month 6: 1,800 / 7,000 / 19,900; month 12: 5,400 / 20,200 / 51,800; month 18: 12,700 / 46,600 / 112,900; month 24: 20,800 / 77,600 / 193,000. The model rests on only 16 measured keyword volumes and on judgement for ranking share, so its first inputs are replaced with measured data at gate A. No document may state a higher expectation without citing new evidence. |
+| EVD-2 | Every assumption the plan depends on is listed in the assumption register with an evidence grade (A official or measured, B large study, C case studies or vendor data, D judgement), a probability range and, for grades C and D, the cheapest experiment that would settle it with a numeric pass or fail threshold. |
+| EVD-3 | Owner decision of 2026-12-16: build everything as planned. No feature waits for an experiment. Alert channels, inventory tracking, the browser extension, bots, automated social posting, the paid tiers, translation and the full Counter-Strike 2 catalogue are built in their phases regardless of test results. The experiments still run, as measurement only: they tell the owner what is working and where to put effort next. Wherever another document says a feature is "conditional on its demand test", read it as "built in its phase; the test is informational". |
+| EVD-4 | Gate A (end of phase 0): the owner buys one month of a keyword tool, exports the terms listed in the evidence document, and the model is re-run. Outcome: confirmed or changed order of page types and of verticals. |
+| EVD-5 | Checkpoint B (90 days after the first release, and again at 180 days): measured indexation share, share of indexed pages with impressions, median position and click-through by page type and by vertical, compared with the thresholds in the validation document. It is a review, not a stop: the owner uses it to choose which vertical gets the next effort. |
+| EVD-6 | Checkpoint C (rolling): each retention and revenue feature has a demand measurement with a threshold in the validation document. The result is recorded in the register and does not block the feature (EVD-3). |
+| EVD-7 | Workstream VAL owns the experiments, the measurement queries and the register. Its tasks run before or alongside the features they test. |
+
+## 12. Workstreams
+
+Each task belongs to one workstream. A workstream owns paths; a task may edit only its own files inside those paths.
+
+| Code | Workstream | Owns |
+|---|---|---|
+| FND | Foundation | `site/` skeleton files, `.github/`, `CLAUDE.md`, build configuration |
+| DAT | Data platform | `site/src/VirtualEconomyIndex.Domain/`, `site/src/VirtualEconomyIndex.Data/` |
+| ING | Ingestion and calculation | `site/src/VirtualEconomyIndex.Ingestion/`, `site/src/VirtualEconomyIndex.Worker/` |
+| DES | Design system | `site/src/VirtualEconomyIndex.Web/Styles/`, `.../Pages/Shared/`, `.../Components/`, `.../wwwroot/` |
+| WEB | Pages | `site/src/VirtualEconomyIndex.Web/Pages/<area>/`, one area per task |
+| TLS | Tools (calculators) | `site/src/VirtualEconomyIndex.Web/Pages/Tools/`, `site/src/VirtualEconomyIndex.Domain/Calculators/` |
+| SEO | Search engine optimisation plumbing | `site/src/VirtualEconomyIndex.Web/Seo/` |
+| ACC | Accounts and retention | `site/src/VirtualEconomyIndex.Web/Pages/Account/`, `site/src/VirtualEconomyIndex.Web/Features/Accounts/`, `site/src/VirtualEconomyIndex.Notifications/` |
+| MON | Monetisation | `site/src/VirtualEconomyIndex.Web/Features/Advertising/`, `.../Features/Consent/`, `.../Features/Billing/`, `.../Features/Affiliates/` |
+| API | Public API and embeds | `site/src/VirtualEconomyIndex.Api/` |
+| CNT | Content | `content/` |
+| GRO | Growth and distribution | `site/src/VirtualEconomyIndex.Worker/Distribution/`, `extension/`, `content/press/` |
+| OPS | Operations | `infrastructure/`, `.github/workflows/` |
+| EXP | Expansion to new economies | new connector and content folders per game |
+| VAL | Validation experiments and the assumption register | `docs/14-assumptions-evidence-and-validation.md`, `docs/validation/`, `site/src/VirtualEconomyIndex.Web/Features/Validation/` |
+| OWN | Owner actions | nothing in the repository; things only the owner can do |
+
+Task identifiers are `<code>-<three digits>`, for example `ING-014`. The task format is in `docs/tasks/README.md`. The rules for running tasks in parallel are in `docs/11-parallel-work-plan.md`.

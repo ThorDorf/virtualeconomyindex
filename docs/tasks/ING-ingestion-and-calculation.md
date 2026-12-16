@@ -1,0 +1,1865 @@
+# ING - Ingestion and calculation
+
+Date: 2026-12-16. Workstream code: `ING`. This file agrees with `docs/01-decisions.md`; where a specification document disagrees with the decisions file, the decisions file wins.
+
+## Purpose
+
+This workstream makes prices flow. It builds the connector contract, one connector per launch data source, the pipeline that matches observations to the catalogue and stores them on change, and every background job that turns stored observations into rollups, reference prices, movers, market capitalisation, case expected value, index values and index states. It also builds the worker side of the indexation gate (SEO-2): demand score, cohort release, the link graph, crawler log analysis, the weekly check and pruning. It ends phase 0 with `milestone:prices-flowing` (DATA-1: archive from the first day).
+
+## Owned paths
+
+| Path | Notes |
+|---|---|
+| `site/src/VirtualEconomyIndex.Ingestion/` | All of it. `Shared/`, `Connectors/<ConnectorName>/`, `Catalogue/CounterStrike2/`, `ExchangeRates/`, `SearchConsole/`, `GameUpdates/`, `Configuration/Ingestion.<Name>.json` |
+| `site/src/VirtualEconomyIndex.Worker/Jobs/` | One folder per job (the jobs of other workstreams listed below excepted) |
+| `site/src/VirtualEconomyIndex.Worker/Shared/` | Small helpers used by several jobs |
+| `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.<Name>.json` | One fragment per job or feature |
+| `site/tests/VirtualEconomyIndex.Ingestion.Tests/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Shared/` | Tests |
+
+Not owned:
+
+- `site/src/VirtualEconomyIndex.Worker/Scheduling/` and `Program.cs` (FND). The scheduler, the MySQL job lock and "job run logging" (the `job_runs` row per run) are built there (FND-006, FND-016, FND-017); this workstream only reads `job_runs` (ING-027, ING-048) and prunes it (ING-026).
+- `site/src/VirtualEconomyIndex.Worker/Distribution/` (GRO).
+- Workstream ACC: `AlertEvaluationJob`, `NotificationDispatchJob`, `InventoryImportJob`, `PortfolioInventoryRefreshJob`, `PortfolioValuationJob`, `InactiveAccountDeletionJob`.
+- Workstream MON: `SubscriptionReconciliationJob`.
+- Everything in `VirtualEconomyIndex.Domain` and `VirtualEconomyIndex.Data` (DAT).
+
+## Capabilities this file waits for
+
+| Capability | From | Used for |
+|---|---|---|
+| `milestone:skeleton` | FND-025 | Stands for the contracts `IBackgroundJob`, `IBackgroundJobSource`, `AddBackgroundJob`, `IFeatureModule`, `IHostCommand`, `IJobRunRecorder`, the scheduler, `VirtualEconomyIndexDbContext` and the singleton `MySqlDataSource` |
+| `contract:DatabaseFixture` | DAT-035 | Integration tests; it needs the whole launch schema, so a task that lists it needs no `milestone:launch-schema` |
+| `table:catalogue`, `table:marketplaces-and-prices`, `table:indexes-movers-capitalisation`, `table:urls-indexation-search-content`, `table:accounts-and-retention-features`, `table:money-api-operations` | DAT-010 to DAT-013 | Named after the sections of data model section 2. The operations tables `job_runs`, `connector_health` and `cache_invalidation_events` are created by the migration `LaunchSiteOperations` (DAT-012), so tasks that need only those depend on `table:urls-indexation-search-content` |
+| `contract:IPriceObservationWriter`, `contract:IMarketplaceListingSummaryWriter`, `contract:IHourlyRollupWriter`, `contract:IDailyRollupWriter`, `contract:IPartitionMaintenance`, `contract:ISlugAllocator`, `contract:SlugGenerator`, `contract:VariantDimensions`, `contract:IndexState`, `contract:ISearchDocumentBuilder`, `contract:ICachedQuery`, `contract:IMarketplaceFeeScheduleProvider` | DAT | Writers and helpers; used with the signatures they have in the Data and Domain projects (rules 4 and 10) |
+| `calculator:ReferencePrice`, `calculator:Spread`, `calculator:PriceChange`, `calculator:LiquidityScore`, `calculator:MarketCapitalisation`, `calculator:ExteriorDistribution`, `calculator:CaseExpectedValue`, `calculator:IndexWeighting`, `calculator:IndexValue` | DAT-015 to DAT-023 | Every formula (rule 10) |
+| `owner:dmarket-api-key`, `owner:csfloat-api-key`, `owner:search-console` | OWN | Credentials needed to record a fixture. `Cloudflare__ApiToken` and `IndexNow__Key` are needed only at run time, so ING-043 and ING-044 do not wait for an owner action |
+
+No task in this file needs a `read-model:` capability: jobs write the tables that read models read.
+
+## Choices made where the specification is silent or disagrees
+
+| Topic | Documents | Choice used in this file |
+|---|---|---|
+| Steam in the reference price | Earlier drafts excluded Steam; PROD-2 includes it whenever it is displayed | `IncludeInReferencePrice` is true in the Steam fragment; `ReferencePriceJob` requires `includes_in_reference_price` and `is_displayed` (ING-014, ING-030) |
+| Reference price interval | Product specification section 4 says hourly; PROD-3 says every 5 minutes | PROD-3 (ING-030) |
+| Outlier rules | Product specification section 4 adds a "hold a 50 percent move" rule; PROD-4 names two rules only | The two rules of PROD-4 (ING-017, ING-030) |
+| Index slugs | Product specification section 3.14 says `cs2-100`, `cs2-case-index`, `cs2-market-capitalisation`; the sample data of the data platform file uses the same slugs. "VEI CS2 100" is the display name only | Product specification (ING-037 to ING-039) |
+| Weekly and monthly jobs | Architecture section 4.1 defines `DaysOfWeek` and `DayOfMonth`; FND-006 as written reads neither | The keys are written in the fragments, and the two jobs that use them are safe on any day (ING-054, ING-055) |
+| Event mode cadence | Architecture section 4.2 wants the index every 900 seconds during event mode; the scheduler has one interval per job | `GameUpdateMonitorJob` calls the index calculation service while a window is open (ING-057) |
+| Grace period before `NoIndex` | Data model section 2.4 makes a failing page `NoIndex` at once; product specification section 2.3 and the pruning rule give 14 days | A released page keeps `Indexable` for fewer than `Pruning:FailedDataQualityDays` failing days (ING-040) |
+| First cohort | No document says what opens cohort 1 | `IndexationGate:OpenFirstCohort` (ING-050) |
+| Demand score formula | Rule 10 puts formulas in the Domain project; no `calculator:DemandScore` exists | A pure static class inside the job folder (ING-041) |
+| Trading volume | No table stores sales history | Today's `sales_count_last_24_hours`, with `observation_count` as proxy (ING-031, ING-041) |
+| Replay tool | Not in architecture section 4.2 | A host command `--replay`, not a scheduled job (ING-047) |
+| Data-quality monitor | Architecture section 9.7 lists the signals but no job | `DataQualityMonitorJob`, a name introduced here (ING-048) |
+| Pipeline folder | Architecture section 5.2 says `Worker/Jobs/ConnectorPolling/` | `Worker/Jobs/ConnectorPollingJob/`, as every job folder is named after its class |
+
+## Task list
+
+| Task | Title | Phase | Provides |
+|---|---|---|---|
+| ING-001 | Package references for ingestion and worker | 0 | none |
+| ING-002 | Connector contract types and options | 0 | `contract:IMarketplaceConnector`, `contract:MarketplaceObservation` |
+| ING-003 | Connector HTTP pipeline: User-Agent, rate limiter, resilience, pause | 0 | `contract:AddMarketplaceConnector`, `contract:AddConnectorHttpClient` |
+| ING-004 | Recorded-response handler and connector test harness | 0 | `contract:RecordedResponseHandler` |
+| ING-005 | ByMykel catalogue source client | 0 | `connector:ByMykelCatalogue` |
+| ING-006 | Skinport connector | 0 | `connector:Skinport` |
+| ING-007 | White.market connector | 0 | `connector:WhiteMarket` |
+| ING-008 | Waxpeer connector | 0 | `connector:Waxpeer` |
+| ING-009 | BitSkins connector | 0 | `connector:BitSkins` |
+| ING-010 | Market.CSGO connector | 0 | `connector:MarketCsgo` |
+| ING-011 | European Central Bank exchange-rate client | 0 | `connector:EuropeanCentralBank` |
+| ING-012 | DMarket connector | 1 | `connector:DMarket` |
+| ING-013 | CSFloat connector | 1 | `connector:CsFloat` |
+| ING-014 | Steam Community Market connector | 1 | `connector:SteamCommunityMarket` |
+| ING-015 | Marketplace and index configuration sync job | 0 | `job:MarketplaceConfigurationSyncJob` |
+| ING-016 | Variant matcher and unmatched-name report | 0 | `contract:IVariantMatcher` |
+| ING-017 | Change detection and observation writer | 0 | `contract:IObservationChangeWriter` |
+| ING-018 | Connector health recorder | 0 | `contract:IConnectorHealthRecorder` |
+| ING-019 | Connector polling job source and kill switch | 0 | `job:ConnectorPollingJob` |
+| ING-020 | Catalogue import job: rarities, categories, items, variants, slugs | 0 | `job:CatalogueImportJob` |
+| ING-021 | Catalogue import job: containers, contents, odds, collections | 0 | `job:CatalogueImportJob-containers` |
+| ING-022 | Exchange-rate import jobs | 0 | `job:ExchangeRateImportJob`, `job:ExchangeRateSecondImportJob` |
+| ING-023 | Partition maintenance job | 0 | `job:PartitionMaintenanceJob` |
+| ING-024 | Hourly rollup job | 0 | `job:HourlyRollupJob` |
+| ING-025 | Daily rollup job | 0 | `job:DailyRollupJob` |
+| ING-026 | Data retention job | 0 | `job:DataRetentionJob`, `contract:IRetentionRule` |
+| ING-027 | Backup supervision job | 0 | `job:BackupSupervisionJob` |
+| ING-028 | Launch connector switch-on and pipeline proof | 0 | `milestone:prices-flowing` |
+| ING-029 | Cache invalidation event writer | 0 | `contract:ICacheInvalidationEventWriter` |
+| ING-030 | Reference price job: price, range, counts | 1 | `job:ReferencePriceJob` |
+| ING-031 | Reference price job: change percentages and liquidity score | 1 | `job:ReferencePriceJob-changes` |
+| ING-032 | Movers job | 1 | `job:MoversJob` |
+| ING-033 | Market capitalisation job | 1 | `job:MarketCapitalisationJob` |
+| ING-034 | Container valuation job (case expected value) | 1 | `job:ContainerValuationJob` |
+| ING-035 | Index calculation job (hourly) | 1 | `job:IndexCalculationJob`, `contract:IIndexSelectionRule`, `contract:IIndexDirectValueProvider`, `contract:IIndexCalculationRunner` |
+| ING-036 | Index daily close job and rebalance | 1 | `job:IndexDailyCloseJob` |
+| ING-037 | Index definition: VEI CS2 100 | 1 | `feature:index-vei-cs2-100` |
+| ING-038 | Index definition: VEI CS2 Case Index | 1 | `feature:index-vei-cs2-case-index` |
+| ING-039 | Index definition: CS2 listed market capitalisation | 1 | `feature:index-cs2-listed-market-capitalisation` |
+| ING-040 | Index-state evaluation job: page rows, data-quality rules, states | 1 | `job:IndexStateEvaluationJob`, `contract:IPageDataQualityRule` |
+| ING-041 | Demand score job | 1 | `job:DemandScoreJob` |
+| ING-042 | Sitemap assignment job | 1 | `job:SitemapAssignmentJob` |
+| ING-043 | IndexNow submission job | 1 | `job:IndexNowSubmissionJob` |
+| ING-044 | Cache invalidation job (Cloudflare purge) | 1 | `job:CacheInvalidationJob` |
+| ING-045 | Search document refresh job | 1 | `job:SearchDocumentRefreshJob` |
+| ING-046 | Content metadata import job | 1 | `job:ContentMetadataImportJob` |
+| ING-047 | Backfill and replay tool for rollups and index values | 1 | `contract:RollupReplayCommand` |
+| ING-048 | Data-quality monitor job | 1 | `job:DataQualityMonitorJob` |
+| ING-049 | Search Console inspection job | 2 | `job:SearchConsoleInspectionJob` |
+| ING-050 | Cohort release: fill, release-day exception, opening | 1 | `seo:cohort-release` |
+| ING-051 | Google Search Console client | 2 | `connector:GoogleSearchConsole` |
+| ING-052 | Link graph job | 1 | `job:LinkGraphJob` |
+| ING-053 | Crawler log analysis job | 1 | `job:CrawlerLogAnalysisJob` |
+| ING-054 | Indexation weekly check job | 2 | `job:IndexationWeeklyCheckJob` |
+| ING-055 | Page pruning job | 2 | `job:PagePruningJob` |
+| ING-056 | Steam news feed client | 1 | `connector:SteamNewsFeed` |
+| ING-057 | Game update monitor job | 1 | `job:GameUpdateMonitorJob` |
+| ING-058 | Index-state rules: marketplace profile and comparison pages | 1 | none |
+
+What can run at the same time: the connector and source-client tasks ING-005 to ING-014, ING-051 and ING-056 (each owns only its own folder, test folder and fragment); the pipeline parts ING-016, ING-017 and ING-018; and every job task whose dependencies are done, because each job owns its own folder under `Worker/Jobs/`, its test folder and its fragment. Four jobs are built by two or three tasks in separate folders, in sequence: `CatalogueImportJob` (ING-020, ING-021), `ReferencePriceJob` (ING-030, ING-031), `IndexStateEvaluationJob` (ING-040, ING-050, ING-058) and the index definitions that plug into ING-035 (ING-037 to ING-039).
+
+## Rules for every task in this file
+
+Every task lists this section under "Read first". The rules are numbered so a task can cite them.
+
+1. **Configuration keys follow `docs/06-architecture.md` section 8.** A source is configured under `Connectors:<ConnectorName>` and `Marketplaces:<ConnectorName>`. The scheme `Ingestion:Sources:<SourceName>` written in `docs/08-data-sources-and-compliance.md` section 1.2 is not used; map its keys as: `BaseUrl` to `BaseAddress`, `PollingInterval` to `PollingIntervalSeconds`, `RequestsPerWindow` and `WindowLength` to `RateLimit:TokensPerPeriod` and `RateLimit:PeriodSeconds`, `TermsReadOn` to `TermsReviewedOnDate`.
+2. **Configuration fragments.** A fragment is one JSON file in the project's `Configuration/` folder, named `Ingestion.<Name>.json` or `Worker.<Name>.json`. The project files created by the skeleton copy `Configuration/*.json` to the output folder. If the file is not copied, stop and report; do not edit the project file. Never edit `appsettings.json`. Secrets (`ApiKey`, `ApiSecret`, tokens) are never written into a fragment; they arrive as environment variables such as `Connectors__CsFloat__ApiKey`.
+3. **Job shape.** A job lives in `site/src/VirtualEconomyIndex.Worker/Jobs/<JobName>/` and contains: `<JobName>.cs` (implements `IBackgroundJob`; `Name` returns the class name), `<JobName>Options.cs` when the job has settings (bound with `ValidateDataAnnotations().ValidateOnStart()`), `<JobName>ServiceCollectionExtensions.cs` with `public static IServiceCollection Add<JobName>(this IServiceCollection services, IConfiguration configuration)` that calls `services.AddBackgroundJob<<JobName>>()`, and `<JobName>Module.cs` (an `IFeatureModule` that calls the extension method). The fragment `Configuration/Worker.<JobName>.json` holds the section `Jobs:<JobName>` with `Enabled` (true), exactly one of `IntervalSeconds` or `DailyAtUtc` (`HH:mm`), and, when they differ from the defaults 600 and 10, `TimeoutSeconds` and `StartupDelaySeconds`. First run (FND-006): an interval job runs once after `StartupDelaySeconds` and then on its interval; a `DailyAtUtc` job runs at its time, and also after the startup delay only when `RunAtStartup` is true. `DaysOfWeek` and `DayOfMonth` (architecture section 4.1) are written into the fragment where a task says so; because the schedule reader of FND-006 does not read them, such a job must also be correct when it runs every day, in the way its task states. A job with no `Jobs:<JobName>` section stops the worker at start. If the scheduler in `Scheduling/` behaves differently from this rule, stop and report.
+4. **Database access.** `VirtualEconomyIndex.Ingestion` never touches the database. Worker jobs use `VirtualEconomyIndexDbContext` for small reads and writes, and raw SQL through `MySqlConnector` (a connection from the singleton `MySqlDataSource` the skeleton registers, FND-009) for set-based statements and `MySqlBulkCopy`. If `VirtualEconomyIndex.Data/Writers/` already has a writer or connection factory for the same purpose, call it instead and say so in the completion note. No task in this file adds a migration; if a column or table seems to be missing, stop and report.
+5. **Time.** Inject `TimeProvider`; never call `DateTime.UtcNow`. Tests use `FakeTimeProvider`. All times are Coordinated Universal Time.
+6. **Idempotency.** Running a job twice with the same input leaves the same rows (architecture section 4.1). Every write is an upsert, a replace inside one transaction, or an insert that ignores duplicate keys.
+7. **Logging.** Use `ILogger<T>` with message templates. Log the counts the task names. Never log keys, tokens, email addresses or seller data.
+8. **Tests.** Unit tests need no database and no network. Integration tests carry `[Trait("Category", "Integration")]` and use `DatabaseFixture` with the sample data set anchored at 2027-01-01 12:00 (architecture section 12, data model section 5). No test calls a real marketplace or any other real host. If the Worker test project cannot see `DatabaseFixture`, stop and report; do not edit a project file.
+9. **Commands before the pull request.** `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"`.
+10. **Calculators.** Formulas live in `VirtualEconomyIndex.Domain` (DAT workstream) and arrive as `calculator:` capabilities. A job calls the calculator; it never re-implements a formula. If the calculator class is missing or its inputs cannot express what the task needs, stop and report.
+11. **Thresholds.** Every number in a task is the default value of the configuration key named beside it (TECH-13). No threshold is a constant in code.
+12. **Documents.** Tasks do not edit `docs/01` to `docs/09`. A corrected fact goes into the connector's `README.md` and into the completion note `docs/tasks/done/<TASK-ID>.md`, which every task adds.
+13. **Job task checklist.** Every job task: (a) creates the rule 3 files and its fragment with the schedule the task states; (b) has unit tests for each branch its steps name and at least one integration test that runs the job twice on `DatabaseFixture` and asserts the second run changes no row (rule 6); (c) returns a `JobResult` whose summary carries the counts the architecture row says the job must log; (d) throws on a failure, so the runner records `Failed` and the next scheduled run retries, unless the task says otherwise; (e) changes nothing outside its own job folder, test folder and fragment. "Rule 13 tests" in a task means (b).
+
+## Connector procedure
+
+Every connector task (ING-005 to ING-014) follows these steps in this order; the two later source clients (ING-051, ING-056) follow the steps their task names. The task itself gives the endpoint, headers, limits, mapping, unit pitfalls and the "Verify" items.
+
+- **C1 Verify first.** Open the official documentation and the terms page named in the task. For each "Verify" item, confirm or correct the fact. A corrected path, parameter, field name or unit is expected: use the documented value and record it. **Stop and report without merging a connector** when the documentation shows any of: the endpoint needs a logged-in session or cookie; the terms forbid automated access or public display of prices; the endpoint does not exist and no documented replacement returns a lowest price per item; a fact the task marks as already verified is contradicted. If the documentation host cannot be reached from the agent's environment, write "not verified: no network access" for each item and continue with the values in the task.
+- **C2 README.** Create `Connectors/<ConnectorName>/README.md` with: documentation URL, terms URL, date read, one line per "Verify" item with its result, the price unit and the price basis.
+- **C3 Fixture.** Record one real response per endpoint into `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/<ConnectorName>/Fixtures/<endpoint-name>-<yyyy-MM-dd>.json`, cut to at most 50 items plus the edge cases the task names. Remove keys, cookies, seller names, Steam identifiers, avatars and trade links. If the host cannot be reached, build the fixture by hand from the documentation's example response, name it `<endpoint-name>-documentation-example.json`, and write "fixture is not a live response" under "Follow-up needed" in the completion note.
+- **C4 Configuration fragment.** Create `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.<ConnectorName>.json` with this shape and the values the task gives. `Enabled` is always `false` in the fragment.
+
+```json
+{
+  "Connectors": { "<ConnectorName>": {
+    "Enabled": false, "DisplayEnabled": true, "BaseAddress": "", "PollingIntervalSeconds": 0,
+    "RateLimit": { "TokenLimit": 0, "TokensPerPeriod": 0, "PeriodSeconds": 0 },
+    "MaximumItemsPerCycle": 2000, "IncludeInReferencePrice": true, "PriceBasis": "BuyerPays",
+    "AttributionText": "", "TermsUrl": "", "TermsReviewedOnDate": "" } },
+  "Marketplaces": { "<ConnectorName>": {
+    "Name": "", "Slug": "", "WebsiteUrl": "", "MarketplaceType": "", "QuoteCurrencyCode": "USD",
+    "Fees": { "FeeModel": "Percentage", "SellerFeePercent": null, "BuyerFeePercent": null, "DepositFeePercent": null, "WithdrawalFeePercent": null, "MinimumFeeAmount": null, "VerifiedOnDate": "", "SourceUrl": "" },
+    "AffiliateUrlTemplate": "", "AffiliateEnabled": false } },
+  "Jobs": { "ConnectorPollingJob:<ConnectorName>": { "Enabled": true, "IntervalSeconds": 0, "TimeoutSeconds": 600, "StartupDelaySeconds": 30 } }
+}
+```
+
+  The key under `Jobs` is the nested section `Jobs:ConnectorPollingJob:<ConnectorName>`; write it as nested objects (`"ConnectorPollingJob": { "<ConnectorName>": { ... } }`). Fee values stay `null` and `VerifiedOnDate` stays empty unless the implementer read the marketplace's own fee page; then fill the values, `SourceUrl` and the date.
+- **C5 Classes** in `site/src/VirtualEconomyIndex.Ingestion/Connectors/<ConnectorName>/`: `<ConnectorName>Connector.cs` (implements `IMarketplaceConnector` and `INamedConnector`; takes `IHttpClientFactory`, `IOptionsMonitor<ConnectorOptions>`, `TimeProvider`, `ILogger`; creates its client with `CreateClient(ConnectorName)`), `<ConnectorName>ResponseParser.cs` (static, pure: stream in, observations and a skipped-row count out), one record per response element, `<ConnectorName>ServiceCollectionExtensions.cs` with `Add<ConnectorName>Connector` calling `services.AddMarketplaceConnector<<ConnectorName>Connector>(configuration)`, and `<ConnectorName>ConnectorModule.cs`.
+- **C6 Rules.** No database access. No `Thread.Sleep`. No currency conversion. `ObservedAtUtc` is the time the response was received, from `TimeProvider`. Parse numbers with the invariant culture. Read large arrays as a stream (`JsonSerializer.DeserializeAsyncEnumerable`). A malformed row is skipped and counted, never thrown. Emit at most one observation per market hash name: when a source returns several rows for one name, keep the lowest non-null price and sum the quantities. Discard every personal field before the record leaves the parser.
+- **C7 Tests** in `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/<ConnectorName>/`, class `<ConnectorName>ConnectorTests`, using `ConnectorTestHarness` (ING-004): normal response; empty response; malformed row (skipped and counted); HTTP 429 (exactly one request is sent and `ConnectorPausedException` is thrown); a row in a currency other than dollars (the `CurrencyCode` is passed through unchanged and the price is not converted); one test that pins the price unit with a named item and its expected dollar price; one test that loads the fragment and asserts `Enabled` is false and every key of C4 is present.
+- **C8 Completion note.** List every "Verify" item with its result under "Verified facts".
+
+## Tasks
+
+### ING-001 Package references for ingestion and worker
+
+- Phase: 0
+- Size: S
+- Model: fast
+- Provides: none
+- Depends on: milestone:skeleton
+- Locks: packages
+- Owned paths: `site/Directory.Packages.props`, `site/src/VirtualEconomyIndex.Ingestion/VirtualEconomyIndex.Ingestion.csproj`, `site/src/VirtualEconomyIndex.Worker/VirtualEconomyIndex.Worker.csproj`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/VirtualEconomyIndex.Ingestion.Tests.csproj`, `site/tests/VirtualEconomyIndex.Worker.Tests/VirtualEconomyIndex.Worker.Tests.csproj`
+- Read first: `docs/01-decisions.md` TECH-4, TECH-8, REPO-5; `docs/06-architecture.md` sections 2.1 and 5.1; this file, "Rules for every task in this file"
+
+**Goal.** Every package the ING tasks need is declared once, so no later ING task needs the `packages` lock and connector tasks can run in parallel.
+
+**Steps.**
+1. In `site/Directory.Packages.props` add a `PackageVersion` entry, with the newest stable version that targets `net10.0`, for each of these that is not already present: `Microsoft.Extensions.Http.Resilience`, `System.Threading.RateLimiting`, `NSec.Cryptography` (Ed25519 signing for DMarket), `YamlDotNet` (front matter, ING-046), `AngleSharp` (anchors of rendered pages, ING-052), `Microsoft.Extensions.TimeProvider.Testing`.
+2. In `VirtualEconomyIndex.Ingestion.csproj` add `PackageReference` items (no version) for `Microsoft.Extensions.Http.Resilience`, `System.Threading.RateLimiting` and `NSec.Cryptography`. In `VirtualEconomyIndex.Worker.csproj` add them for `YamlDotNet` and `AngleSharp`.
+3. In both test project files add `PackageReference` for `Microsoft.Extensions.TimeProvider.Testing` when absent.
+4. In the Ingestion test project file add, when absent, an item that copies `Connectors/**/Fixtures/**`, `Catalogue/**/Fixtures/**`, `ExchangeRates/Fixtures/**`, `SearchConsole/Fixtures/**` and `GameUpdates/Fixtures/**` to the output folder (`<None Update="..." CopyToOutputDirectory="PreserveNewest" />`).
+5. Do not change any existing version.
+
+**Acceptance.**
+- [ ] `dotnet restore site/VirtualEconomyIndex.slnx` succeeds with no version conflict warning.
+- [ ] The six packages appear exactly once each in `site/Directory.Packages.props`.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Any code. Packages for other workstreams.
+
+### ING-002 Connector contract types and options
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: contract:IMarketplaceConnector, contract:MarketplaceObservation
+- Depends on: ING-001
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Shared/Contract/`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Shared/Contract/`
+- Read first: `docs/06-architecture.md` sections 5.1 and 8; `docs/08-data-sources-and-compliance.md` sections 1.2 and 2.0; this file, "Rules for every task in this file"
+
+**Goal.** The interface every connector implements, the normalised observation record and the options class bound from `Connectors:<ConnectorName>` exist, so connector and pipeline tasks can start.
+
+**Steps.**
+1. In `Shared/Contract/` (namespace `VirtualEconomyIndex.Ingestion.Shared`) create one file per type, copied exactly from architecture section 5.1: `IMarketplaceConnector.cs`, `ConnectorCapabilities.cs`, `ConnectorFetchContext.cs`, `MarketplaceObservation.cs`.
+2. Create `INamedConnector.cs`: `public interface INamedConnector { static abstract string StaticConnectorName { get; } }`. Every connector implements it and returns the same value from `ConnectorName`.
+3. Create `PriceBasis.cs`: enumeration with `BuyerPays` and `BeforeBuyerFee` (data sources section 2.0).
+4. Create `ConnectorOptions.cs` with properties `Enabled` (bool, default false), `DisplayEnabled` (bool, default true), `BaseAddress` (string, `[Required]`, `[Url]`), `PollingIntervalSeconds` (int, `[Range(1, 604800)]`), `RateLimit` (`ConnectorRateLimitOptions`), `MaximumItemsPerCycle` (int, default 2000), `IncludeInReferencePrice` (bool, default true), `PriceBasis` (default `BuyerPays`), `AttributionText`, `TermsUrl`, `TermsReviewedOnDate` (strings), `ApiKey` and `ApiSecret` (nullable strings), `Backoff` (`ConnectorBackoffOptions`).
+5. Create `ConnectorRateLimitOptions.cs`: `TokenLimit`, `TokensPerPeriod`, `PeriodSeconds`, all int with `[Range(1, int.MaxValue)]`.
+6. Create `ConnectorBackoffOptions.cs`: `InitialPauseSeconds` (default 900), `MaximumPauseSeconds` (default 21600) (data sources section 1.2 rule 3).
+7. Create `ConnectorPausedException.cs`: `public sealed class ConnectorPausedException(string connectorName, DateTime resumeAtUtc, int? statusCode) : Exception` with the three values as properties.
+8. Create `MarketplaceObservationValidator.cs`: static method `bool IsValid(MarketplaceObservation observation, out string reason)`. Invalid when: `MarketHashName` is empty or longer than 255 characters; `CurrencyCode` is not 3 to 10 upper-case letters; `LowestPrice`, `MedianPrice` or `HighestBuyOrderPrice` is negative or above 10,000,000; `Quantity` or `SalesCountLast24Hours` is negative; `ObservedAtUtc.Kind` is not `Utc`.
+9. Tests `ConnectorOptionsTests` (binding from an in-memory configuration with every key; defaults; validation failure on an empty `BaseAddress`) and `MarketplaceObservationValidatorTests` (one test per rule).
+
+**Acceptance.**
+- [ ] The four records and the interface match architecture section 5.1 member for member.
+- [ ] `ConnectorOptions` binds every `Connectors:<Name>:*` key of architecture section 8.
+- [ ] No file in `Shared/Contract/` references Entity Framework Core or `MySqlConnector`.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The HTTP client registration (ING-003). The "variant qualifier" and "source time" fields of data sources section 2.0 are not added: the record of architecture section 5.1 is the contract, and finish phases are not separate variants at launch (data model section 2.1).
+
+### ING-003 Connector HTTP pipeline: User-Agent, rate limiter, resilience, pause
+
+- Phase: 0
+- Size: M
+- Model: senior
+- Provides: contract:AddMarketplaceConnector, contract:AddConnectorHttpClient
+- Depends on: ING-002
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Shared/Http/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Shared.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Shared/Http/`
+- Read first: `docs/06-architecture.md` sections 5.1 and 8; `docs/08-data-sources-and-compliance.md` section 1.2; `docs/01-decisions.md` TECH-4, DATA-4; this file, "Rules for every task in this file"
+
+**Goal.** One registration method gives every connector a named `HttpClient` with the descriptive User-Agent, a per-source token bucket, bounded retries and a pause on HTTP 429 or 403, all from configuration.
+
+**Steps.**
+1. Create `Configuration/Ingestion.Shared.json`: `{ "Ingestion": { "UserAgent": "VirtualEconomyIndexBot/1.0 (+https://virtualeconomyindex.com/methodology/data-sources/; data@virtualeconomyindex.com)" } }`.
+2. Create `Shared/Http/IngestionOptions.cs` with `UserAgent` (`[Required]`), bound from section `Ingestion`.
+3. Create `Shared/Http/MarketplaceConnectorServiceCollectionExtensions.cs` with `public static IServiceCollection AddMarketplaceConnector<TConnector>(this IServiceCollection services, IConfiguration configuration) where TConnector : class, IMarketplaceConnector, INamedConnector`. It: binds named options `ConnectorOptions` (name = `TConnector.StaticConnectorName`) from `Connectors:<name>` with validation on start; registers `TConnector` as a singleton and as `IMarketplaceConnector`; registers `TimeProvider.System` with `TryAddSingleton`; adds the named `HttpClient` (name = connector name) with `BaseAddress` from options, header `User-Agent` from `Ingestion:UserAgent`, a primary `SocketsHttpHandler` with `AutomaticDecompression = DecompressionMethods.All` (this sends `Accept-Encoding: gzip, deflate, br`), and the handlers of steps 4 to 6 in the order pause, resilience, rate limit (outermost first). The client part is its own public method in the same file, `IHttpClientBuilder AddConnectorHttpClient(this IServiceCollection services, IConfiguration configuration, string connectorName)`: it binds the named `ConnectorOptions` and builds the named client with exactly this handler chain. `AddMarketplaceConnector` calls it; source clients that are not marketplaces (ING-005, ING-011, ING-051, ING-056) call it directly.
+4. `Shared/Http/RateLimitingHandler.cs`: a `DelegatingHandler` holding one `TokenBucketRateLimiter` per connector built from `RateLimit:TokenLimit`, `TokensPerPeriod`, `PeriodSeconds` (`QueueLimit` 1000, `AutoReplenishment` true). It awaits `AcquireAsync(1)` before every attempt, so retries also consume tokens.
+5. Resilience handler (`AddResilienceHandler`): at most 3 retries with exponential backoff and jitter starting at 2 seconds, `Retry-After` honoured, attempt timeout 30 seconds, total timeout 120 seconds, circuit breaker opening for 300 seconds at 50 percent failures over 60 seconds with at least 5 calls. Retry only on HTTP 408, 500, 502, 503, 504 and on `HttpRequestException`. Never retry 429 or 403.
+6. `Shared/Http/ConnectorPauseHandler.cs` and `ConnectorPauseRegistry.cs` (singleton, in memory): when a response is 429 or 403, set the connector's pause until now plus `Retry-After`, or plus `Backoff:InitialPauseSeconds` when the header is absent; double the pause on each consecutive 429 or 403, capped at `Backoff:MaximumPauseSeconds`; reset the doubling after a successful response. Throw `ConnectorPausedException`. While a pause is active the handler throws the same exception without sending a request. `ConnectorPauseRegistry` is public and exposes `bool IsPaused(string connectorName, out DateTime resumeAtUtc)` (read by ING-018).
+7. Tests with a stub inner handler and `FakeTimeProvider`: `UserAgentIsSentOnEveryRequest`; `BrotliResponseIsDecompressed`; `RateLimiterDelaysTheSecondRequest`; `ServerErrorIsRetriedAtMostThreeTimes`; `TooManyRequestsIsNotRetriedAndPauses`; `PauseHonoursRetryAfter`; `PauseDoublesUpToTheMaximum`; `RequestDuringPauseSendsNothing`; `SuccessResetsThePause`.
+
+**Acceptance.**
+- [ ] A connector registered with `AddMarketplaceConnector` sends the configured User-Agent (test).
+- [ ] After a 429 the stub handler has received exactly one request (test).
+- [ ] No value among the limits, delays or the User-Agent is a literal outside the options classes and the fragment.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Persisting the pause across a worker restart (accepted: one extra request after a restart). Proxies and address rotation are forbidden (data sources section 1.2 rule 2).
+
+### ING-004 Recorded-response handler and connector test harness
+
+- Phase: 0
+- Size: S
+- Model: standard
+- Provides: contract:RecordedResponseHandler
+- Depends on: ING-003
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Shared/Testing/`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Shared/Testing/`
+- Read first: `docs/06-architecture.md` sections 5.3 and 12; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** Connector tests replay recorded files instead of using the network, through one small harness every connector task uses the same way.
+
+**Steps.**
+1. `Shared/Testing/RecordedResponseHandler.cs`: an `HttpMessageHandler` with `Map(HttpMethod method, string pathAndQueryPrefix, string fixtureFilePath, HttpStatusCode statusCode = OK, string contentType = "application/json")`, `MapStatus(HttpMethod method, string pathAndQueryPrefix, HttpStatusCode statusCode, TimeSpan? retryAfter = null)`, and the property `IReadOnlyList<HttpRequestMessage> ReceivedRequests`. The longest matching prefix wins. An unmapped request throws `InvalidOperationException` naming the URL, so a test can never reach the network.
+2. In the test project, `Shared/Testing/ConnectorTestHarness.cs`: `static ConnectorTestHarness<TConnector> Create<TConnector>(Action<IServiceCollection, IConfiguration> register, IDictionary<string, string?> configurationOverrides)`. It builds a service collection from the connector's own fragment file (read from the output folder `Configuration/`) plus overrides, replaces the primary handler of the named client with a `RecordedResponseHandler`, sets every rate limit to 1,000 tokens per second, and registers a `FakeTimeProvider` fixed at 2027-01-01 12:00:00. It exposes `Connector`, `Handler`, `TimeProvider`, and `Task<List<MarketplaceObservation>> FetchAllAsync(ConnectorFetchContext? context = null)` with a default context of game slug `cs2` and source game key `730`.
+3. `Shared/Testing/FixturePath.cs` in the test project: `static string For(string connectorName, string fileName)` returning the path under the output folder.
+4. Tests `RecordedResponseHandlerTests`: mapped file is returned; longest prefix wins; unmapped request throws; `MapStatus` returns the status and the `Retry-After` header.
+
+**Acceptance.**
+- [ ] `ConnectorTestHarness` compiles against a dummy connector defined inside the test file and returns the observations of a three-row fixture.
+- [ ] An unmapped URL fails the test with the URL in the message.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Any real connector.
+
+### ING-005 ByMykel catalogue source client
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: connector:ByMykelCatalogue
+- Depends on: ING-003, ING-004
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Catalogue/CounterStrike2/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.ByMykelCatalogue.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Catalogue/CounterStrike2/`
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1.2 and 2.1; `docs/06-architecture.md` section 5.4 (last paragraph); `docs/07-data-model.md` sections 2.1 and 5; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** A client downloads the Counter-Strike 2 catalogue files, validates them, keeps the last good copy on disk and returns one typed snapshot, so `CatalogueImportJob` never depends on GitHub being reachable.
+
+**Source facts.** Endpoint `GET https://raw.githubusercontent.com/ByMykel/CSGO-API/<GitReference>/public/api/en/<file>`. No authentication; our User-Agent. No published limit. Files used: `skins.json` (one record per skin: the canonical item), `skins_not_grouped.json` (one record per variant with `market_hash_name`; null on some records, which stay catalogue-only), `crates.json`, `collections.json`, `stickers.json`, `agents.json`, `keychains.json`, `keys.json`, `patches.json`, `music_kits.json`, `graffiti.json`. Risk class 3.
+
+**Verify.** (a) the file paths and the branch name `main`; (b) the exact field names in each file (identifier, name, rarity, weapon, category, wear range `min_float` and `max_float`, `stattrak`, `souvenir`, `image`, `market_hash_name`, crate `contains` and `contains_rare`, collection membership); (c) the licence text in the repository's `LICENSE` file; (d) whether `image` is a full URL or an icon hash.
+
+**Steps.**
+1. Follow C1 to C3 of the connector procedure. Fixtures: 50-record cuts of `skins.json`, `skins_not_grouped.json`, `crates.json`, `collections.json`, and 10 records of each other file, chosen so that every variant in the `skins_not_grouped.json` cut belongs to a skin in the `skins.json` cut and at least one crate lists skins in the cut.
+2. Fragment `Ingestion.ByMykelCatalogue.json`: `Connectors:ByMykelCatalogue` with `Enabled: false`, `BaseAddress: "https://raw.githubusercontent.com/ByMykel/CSGO-API/"`, `GitReference: "main"`, `PinnedCommit: "<the commit hash the fixtures were taken from>"`, `PollingIntervalSeconds: 86400`, `RateLimit` 1 token, 1 per 2 seconds, `LastGoodCopyDirectory: "/app/catalogue-data/cs2"`, `MaximumShrinkPercent: 2`, `AttributionText: "Catalogue data: ByMykel CSGO-API (MIT licence). Item names and images are property of Valve Corporation."`, `TermsUrl`, `TermsReviewedOnDate`. No `Marketplaces` section and no `Jobs` section (the job fragment belongs to ING-020).
+3. `ByMykelCatalogueOptions.cs` (extends the keys above), `ByMykelCatalogueClient.cs` implementing `ICounterStrike2CatalogueSource` with `Task<CounterStrike2CatalogueSnapshot> GetSnapshotAsync(CancellationToken)`; register it through `ByMykelCatalogueServiceCollectionExtensions.AddByMykelCatalogue` and `ByMykelCatalogueModule`. Build the named `HttpClient` with `AddConnectorHttpClient` (ING-003), so it has the same User-Agent, rate limiter, resilience and pause handlers as a marketplace connector.
+4. Records in the same folder, one per file: `CatalogueSkin`, `CatalogueVariant`, `CatalogueContainer` (with content source keys and a flag for rare special items), `CatalogueCollection`, `CatalogueSimpleItem` (stickers, agents, charms, keys, patches, music kits, graffiti, with an `ItemClassKey` from the list in data model section 2.1), and `CounterStrike2CatalogueSnapshot` holding the lists, `ContentHash` (SHA-256 over all file bytes in file-name order) and `RetrievedAtUtc`.
+5. Behaviour: when `Enabled` is false return the last good copy from disk (or throw `CatalogueUnavailableException` when none exists). Otherwise download each file, parse, validate (every skin has a source key and a name; every variant references a known skin; no duplicate `market_hash_name`). If validation fails or any download fails, log an error and return the last good copy. After a valid download, write the raw files atomically (temporary file, then move) to `LastGoodCopyDirectory`.
+6. Create `ContainerRarityOdds.json` in the same folder (copied to output) with the tier probabilities of product specification section 4.1 as `{ "version": 1, "sourceUrl": "", "verifiedOnDate": "", "odds": { "MilSpec": 0.7992, "Restricted": 0.1598, "Classified": 0.0320, "Covert": 0.0064, "RareSpecial": 0.0026 }, "statTrakProbability": 0.10 }` and `ContainerRarityOddsFile.cs` that loads it. Fill `sourceUrl` and `verifiedOnDate` only if the published odds were read on an official page.
+7. Tests `ByMykelCatalogueClientTests`: parses the fixtures; a variant with null `market_hash_name` is kept with a null name; download failure returns the last good copy; malformed file returns the last good copy and does not overwrite it; disabled returns the copy without a request; the content hash is stable for equal input.
+
+**Acceptance.**
+- [ ] `GetSnapshotAsync` returns skins, variants, containers with contents and collections from the fixtures.
+- [ ] No request is sent when `Connectors:ByMykelCatalogue:Enabled` is false (test).
+- [ ] The last good copy is never replaced by an invalid download (test).
+- [ ] `README.md` records the "Verify" results and the licence check.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Writing to the database (ING-020, ING-021). The job schedule (ING-020). Item images are hot-linked, never downloaded (data sources section 2.2). Other languages. A parser of the game files.
+
+### ING-006 Skinport connector
+
+- Phase: 0
+- Size: M
+- Model: fast
+- Provides: connector:Skinport
+- Depends on: ING-003, ING-004
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/Skinport/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Skinport.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/Skinport/`
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1.2, 2.0 and 2.3; `docs/06-architecture.md` sections 5.1, 5.3 and 5.4; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** Skinport's bulk item list becomes one observation per market hash name every 5 minutes.
+
+**Source facts.** Endpoint `GET https://api.skinport.com/v1/items?app_id=730&currency=USD&tradable=false` (verified 2026-12-16 at https://docs.skinport.com/items). No authentication. `Accept-Encoding: br` is mandatory (HTTP 406 without it); the shared handler already decompresses Brotli. Documented limit: 8 requests per 5 minutes, responses cached 5 minutes. Our interval: 300 seconds. Risk class 2. `ConnectorCapabilities(ReturnsCompleteSnapshot: true, RequiresItemList: false)`.
+
+**Field mapping.** JSON array. `market_hash_name` to `MarketHashName`; `min_price` to `LowestPrice` (null when `quantity` is 0); `quantity` to `Quantity`; `currency` to `CurrencyCode`; `median_price` to `MedianPrice`; `item_page` to `ListingUrl`; `HighestBuyOrderPrice`, `SalesCountLast24Hours`, `ExternalItemIdentifier`, `NextResumeCursor` null. `version` (Doppler phase) is not a variant: rows that share a `market_hash_name` are merged by rule C6. `suggested_price`, `max_price`, `mean_price`, `updated_at` are not emitted.
+
+**Unit pitfalls.** Prices are decimal major units (dollars) in the requested currency; never divide. `min_price` may be null. Price basis `BuyerPays`.
+
+**Verify.** (a) Skinport adds no buyer fee on top of `min_price`; (b) the site terms of use contain no bar on display; (c) `updated_at` unit (seconds), for the README only; (d) the request without `tradable=false` versus with it returns the same item set.
+
+**Steps.**
+1. Follow C1 to C3. Fixture `items-<date>.json`: 50 items including one with `quantity` 0 and null `min_price`, and two rows sharing one `market_hash_name` with different `version`.
+2. C4 fragment values: `BaseAddress: "https://api.skinport.com/"`, `PollingIntervalSeconds: 300`, `RateLimit` `TokenLimit: 1`, `TokensPerPeriod: 1`, `PeriodSeconds: 150` (2 requests per 5 minutes at most), `PriceBasis: "BuyerPays"`, `AttributionText: "Prices from Skinport"`, `TermsUrl: "https://docs.skinport.com/items"`; `Marketplaces:Skinport` `Name: "Skinport"`, `Slug: "skinport"`, `WebsiteUrl: "https://skinport.com/"`, `MarketplaceType: "PeerToPeer"`; `Jobs:ConnectorPollingJob:Skinport:IntervalSeconds: 300`.
+3. C5 classes: `SkinportConnector`, `SkinportResponseParser`, `SkinportItem`, `SkinportServiceCollectionExtensions`, `SkinportConnectorModule`. The connector sends the one request above with `SourceGameKey` as `app_id`.
+4. C7 tests, plus `RowsWithTheSameNameAreMergedToTheLowestPrice` and `ZeroQuantityGivesNullPrice`.
+
+**Acceptance.**
+- [ ] The fixture yields one observation per distinct `market_hash_name`.
+- [ ] The unit test pins one named item to its dollar price from the fixture.
+- [ ] The request path and query in `ReceivedRequests` equal the endpoint above.
+- [ ] `README.md` and the completion note list the four "Verify" results.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The `/v1/sales/history` endpoint (path and shape unverified; propose a follow-up task in the completion note). Fees in pages (TLS, WEB).
+
+### ING-007 White.market connector
+
+- Phase: 0
+- Size: M
+- Model: fast
+- Provides: connector:WhiteMarket
+- Depends on: ING-003, ING-004
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/WhiteMarket/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.WhiteMarket.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/WhiteMarket/`
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1.2, 2.0 and 2.9; `docs/06-architecture.md` sections 5.1, 5.3 and 5.4; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** White.market's public price export becomes one observation per market hash name every 15 minutes.
+
+**Source facts.** Endpoint `GET https://api.white.market/export/v1/prices/730.json` (endpoint and field names verified 2026-12-16 at https://api.white.market/docs_partner/rest/prices.html). No authentication. No stated limit. Our interval: 900 seconds. Risk class 2. `ConnectorCapabilities(ReturnsCompleteSnapshot: true, RequiresItemList: false)`.
+
+**Field mapping.** Per item: `market_hash_name` to `MarketHashName`; `price` to `LowestPrice`; `market_product_count` to `Quantity`; `market_product_link` to `ListingUrl`; `CurrencyCode` is `USD`; other fields null.
+
+**Unit pitfalls.** The documentation says "price value in USD" but not whether `price` is a JSON string or number, nor states major units. Accept both a string and a number in the parser; settle major units from the fixture by comparing one well-known item with the public site.
+
+**Verify.** (a) `price` type and unit; (b) the top-level shape (array or object with a list); (c) update frequency, if stated; (d) no display prohibition in the partner documentation or site terms.
+
+**Steps.**
+1. Follow C1 to C3. Fixture `prices-730-<date>.json`, 50 items, including a name with a non-ASCII character (for example `★` or `龍王`).
+2. C4 values: `BaseAddress: "https://api.white.market/"`, `PollingIntervalSeconds: 900`, `RateLimit` 1, 1, 300, `AttributionText: "Prices from White.market"`, `TermsUrl: "https://api.white.market/docs_partner/rest/prices.html"`; `Marketplaces:WhiteMarket` `Name: "White.market"`, `Slug: "white-market"`, `WebsiteUrl: "https://white.market/"`, `MarketplaceType: "PeerToPeer"`; `Jobs:ConnectorPollingJob:WhiteMarket:IntervalSeconds: 900`.
+3. C5 classes: `WhiteMarketConnector`, `WhiteMarketResponseParser`, `WhiteMarketPriceRow`, `WhiteMarketServiceCollectionExtensions`, `WhiteMarketConnectorModule`. The path uses `SourceGameKey` (`export/v1/prices/{SourceGameKey}.json`).
+4. C7 tests, plus `PriceAsStringAndAsNumberBothParse` and `NonAsciiNameIsKeptExactly`.
+
+**Acceptance.**
+- [ ] The fixture yields observations with dollar prices pinned by a unit test.
+- [ ] `README.md` and the completion note list the four "Verify" results.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The JSON Lines variant. Affiliate links (MON).
+
+### ING-008 Waxpeer connector
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: connector:Waxpeer
+- Depends on: ING-003, ING-004
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/Waxpeer/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Waxpeer.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/Waxpeer/`
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1.2, 2.0 and 2.6; `docs/06-architecture.md` sections 5.1, 5.3 and 5.4; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** Waxpeer's bulk price list becomes one observation per market hash name every 10 minutes, with the price unit settled and pinned by a test.
+
+**Source facts (mostly unverified).** Endpoint `GET https://api.waxpeer.com/v1/prices`, believed to take `?game=csgo`. Only the endpoint's existence was verified (2026-12-16, https://docs.waxpeer.com/). Authentication believed optional. No documented limit. Our interval: 600 seconds. Risk class 2. `ConnectorCapabilities(ReturnsCompleteSnapshot: true, RequiresItemList: false)`.
+
+**Field mapping (believed).** `{ "success": true, "count": n, "items": [ { "name", "min", "max", "avg", "count", "steam_price" } ] }`. `name` to `MarketHashName`; `min` to `LowestPrice`; `count` to `Quantity`; `CurrencyCode` `USD`; other fields null. **Never read or store `steam_price`** (it is Waxpeer's copy of Steam data).
+
+**Unit pitfalls.** Conflict to resolve: earlier knowledge says integers in thousandths of a dollar (1000 = 1 dollar); the documentation front page shows `min_price: 12.40` in dollars. Settle from the fixture by comparing one well-known item with the public site. The divisor is the configuration key `Connectors:Waxpeer:PriceDivisor` (1000 or 1).
+
+**Verify.** First step, before any code: (a) path and the `game` parameter; (b) whether a key is required; (c) every field name; (d) the price unit; (e) a published rate limit; (f) no display prohibition in the terms. If the endpoint needs an account key, set `Depends on` aside, stop and report: no `owner:` action exists for a Waxpeer key.
+
+**Steps.**
+1. Follow C1 to C3. Fixture `prices-<date>.json`, 50 items, with `steam_price` values replaced by 0, including one item with `count` 0.
+2. C4 values: `BaseAddress: "https://api.waxpeer.com/"`, `PollingIntervalSeconds: 600`, `RateLimit` 1, 1, 300, `PriceDivisor: <settled value>`, `AttributionText: "Prices from Waxpeer"`, `TermsUrl: "https://docs.waxpeer.com/"`; `Marketplaces:Waxpeer` `Name: "Waxpeer"`, `Slug: "waxpeer"`, `WebsiteUrl: "https://waxpeer.com/"`, `MarketplaceType: "PeerToPeer"`; `Jobs:ConnectorPollingJob:Waxpeer:IntervalSeconds: 600`.
+3. C5 classes: `WaxpeerConnector`, `WaxpeerOptions` (adds `PriceDivisor`, `[Range(1, 100000)]`, bound from the same section), `WaxpeerResponseParser`, `WaxpeerPriceRow`, `WaxpeerServiceCollectionExtensions`, `WaxpeerConnectorModule`. A response with `success` false yields nothing and throws `HttpRequestException` so the poll counts as failed.
+4. C7 tests, plus `SteamPriceIsNeverRead` (the row record has no such property), `SuccessFalseFailsThePoll`, `ZeroCountGivesNullPrice`.
+
+**Acceptance.**
+- [ ] A unit test pins one named item to its dollar price using the settled divisor.
+- [ ] No type in the folder has a member for `steam_price`.
+- [ ] `README.md` and the completion note list the six "Verify" results.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Bids and history. Any authenticated endpoint.
+
+### ING-009 BitSkins connector
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: connector:BitSkins
+- Depends on: ING-003, ING-004
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/BitSkins/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.BitSkins.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/BitSkins/`
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1.2, 2.0 and 2.7; `docs/06-architecture.md` sections 5.1, 5.3 and 5.4; `docs/01-decisions.md` DATA-4; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** BitSkins' bulk "in sell" summary becomes one observation per market hash name every 10 minutes, if and only if the endpoint is officially documented and public.
+
+**Source facts (all unverified).** Endpoint believed `GET https://api.bitskins.com/market/insell/730`. Authentication believed none. No limit found. Our interval: 600 seconds. Risk class 2. `ConnectorCapabilities(ReturnsCompleteSnapshot: true, RequiresItemList: false)`.
+
+**Field mapping (believed).** `{ "list": [ { "skin_id", "name", "price_min", "price_max", "price_avg", "quantity" } ] }`. `name` to `MarketHashName`; `skin_id` to `ExternalItemIdentifier` (as a string); `price_min` to `LowestPrice`; `quantity` to `Quantity`; `CurrencyCode` `USD`; other fields null.
+
+**Unit pitfalls.** Prices are believed to be integers in thousandths of a dollar (1000 = 1 dollar). Settle from the fixture; the divisor is `Connectors:BitSkins:PriceDivisor`.
+
+**Verify.** First step, before any code: read the official documentation at `https://bitskins.com/docs/api`. (a) the endpoint is documented there and needs no session; (b) path and method; (c) field names; (d) price unit; (e) rate limit; (f) terms. **If the endpoint is undocumented or needs a logged-in session, the connector is not built (DATA-4): add only `Connectors/BitSkins/README.md` explaining what was found, write the completion note with "Deviations: connector not built", and stop.**
+
+**Steps.**
+1. Follow C1 to C3. Fixture `insell-730-<date>.json`, 50 items.
+2. C4 values: `BaseAddress: "https://api.bitskins.com/"`, `PollingIntervalSeconds: 600`, `RateLimit` 1, 1, 300, `PriceDivisor: <settled value>`, `AttributionText: "Prices from BitSkins"`, `TermsUrl: "https://bitskins.com/docs/api"`; `Marketplaces:BitSkins` `Name: "BitSkins"`, `Slug: "bitskins"`, `WebsiteUrl: "https://bitskins.com/"`, `MarketplaceType: "PeerToPeer"`; `Jobs:ConnectorPollingJob:BitSkins:IntervalSeconds: 600`.
+3. C5 classes: `BitSkinsConnector`, `BitSkinsOptions` (adds `PriceDivisor`), `BitSkinsResponseParser`, `BitSkinsSummaryRow`, `BitSkinsServiceCollectionExtensions`, `BitSkinsConnectorModule`.
+4. C7 tests, plus `ExternalItemIdentifierIsTheSkinIdentifier`.
+
+**Acceptance.**
+- [ ] Either the connector exists with a unit test pinning one item's dollar price, or only the README exists and the completion note says "connector not built" with the reason.
+- [ ] `README.md` and the completion note list the six "Verify" results.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Any endpoint that needs the `x-apikey` header.
+
+### ING-010 Market.CSGO connector
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: connector:MarketCsgo
+- Depends on: ING-003, ING-004
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/MarketCsgo/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.MarketCsgo.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/MarketCsgo/`
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1.2, 2.0 and 2.8; `docs/06-architecture.md` sections 5.1, 5.3 and 5.4; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** Market.CSGO's bulk price file becomes one observation per market hash name every 10 minutes. The marketplace is archived and displayed without any affiliate link until the owner has checked sanctions exposure.
+
+**Source facts (all unverified).** Endpoint believed `GET https://market.csgo.com/api/v2/prices/USD.json`; second file `GET https://market.csgo.com/api/v2/prices/class_instance/USD.json` (not used in this task). Authentication believed none. Limit believed about 5 requests per second with a key. Our interval: 600 seconds. Risk class 2 with a sanctions note. `ConnectorCapabilities(ReturnsCompleteSnapshot: true, RequiresItemList: false)`.
+
+**Field mapping (believed).** `{ "success": true, "time": <unix>, "currency": "USD", "items": [ { "market_hash_name", "volume", "price" } ] }`. `market_hash_name` to `MarketHashName`; `price` to `LowestPrice`; `volume` to `Quantity`; top-level `currency` to `CurrencyCode`; other fields null.
+
+**Unit pitfalls.** `price` is believed to be a decimal string in major units; parse with the invariant culture and accept a number too. `volume` may be a string. Whether `volume` means listed units or units sold is unverified: if the documentation says it is sales, map it to `SalesCountLast24Hours` only when the period is 24 hours, otherwise leave both `Quantity` and `SalesCountLast24Hours` null.
+
+**Verify.** First step, before any code (the documentation page needs JavaScript; terms are at `https://market.csgo.com/en/static/terms`): (a) path; (b) no key needed; (c) field names and types; (d) meaning of `volume`; (e) price unit; (f) rate limit; (g) no display prohibition.
+
+**Steps.**
+1. Follow C1 to C3. Fixture `prices-usd-<date>.json`, 50 items.
+2. C4 values: `BaseAddress: "https://market.csgo.com/"`, `PollingIntervalSeconds: 600`, `RateLimit` 1, 1, 300, `AttributionText: "Prices from Market.CSGO"`, `TermsUrl: "https://market.csgo.com/en/static/terms"`; `Marketplaces:MarketCsgo` `Name: "Market.CSGO"`, `Slug: "market-csgo"`, `WebsiteUrl: "https://market.csgo.com/"`, `MarketplaceType: "PeerToPeer"`, `AffiliateEnabled: false`, `AffiliateUrlTemplate: ""`; `Jobs:ConnectorPollingJob:MarketCsgo:IntervalSeconds: 600`.
+3. C5 classes: `MarketCsgoConnector`, `MarketCsgoResponseParser`, `MarketCsgoPriceRow`, `MarketCsgoServiceCollectionExtensions`, `MarketCsgoConnectorModule`. `success` false fails the poll with `HttpRequestException`.
+4. C7 tests, plus `PriceStringWithDecimalPointParsesUnderAnyCulture` (run the parser with the current culture set to `da-DK`) and `AffiliateIsDisabledInTheFragment`.
+
+**Acceptance.**
+- [ ] A unit test pins one named item to its dollar price.
+- [ ] The fragment has `AffiliateEnabled: false`, and the README states: "No affiliate agreement or payment until the owner has checked European Union sanctions exposure (data sources section 2.8)."
+- [ ] `README.md` and the completion note list the seven "Verify" results.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The `class_instance` file and buy orders (follow-up task if the first file lacks bids). Rouble prices: only the dollar file is read.
+
+### ING-011 European Central Bank exchange-rate client
+
+- Phase: 0
+- Size: S
+- Model: fast
+- Provides: connector:EuropeanCentralBank
+- Depends on: ING-003, ING-004
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/ExchangeRates/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.EuropeanCentralBank.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/ExchangeRates/`
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1.2 and 2.11; `docs/06-architecture.md` section 5.4; `docs/01-decisions.md` DATA-7; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** A client returns the European Central Bank daily euro reference rates as typed records, for the two jobs that fill `exchange_rates` at 15:30 and 17:30 Coordinated Universal Time (ING-022).
+
+**Source facts.** `GET https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml` (latest) and `eurofxref-hist-90d.xml` (last 90 days) in the same folder (verified 2026-12-16). No authentication, no limit. Published around 16:00 Central European Time on working days. Risk class 1.
+
+**Field mapping.** XML: `<Cube time="yyyy-MM-dd">` contains `<Cube currency="USD" rate="1.0000"/>`. Each rate is units of that currency per one euro. The euro itself is not in the file: the client adds `EUR` with rate 1 for every date.
+
+**Unit pitfalls.** Rates are per euro, not per dollar; this client does not convert (the job does). No rate on weekends and holidays. The rouble is absent. Parse `rate` with the invariant culture.
+
+**Verify.** (a) both URLs answer with the shape above; (b) the reuse wording on the bank's "Disclaimer & Copyright" page allows use with the source named.
+
+**Steps.**
+1. Follow C1 to C3 (the fixtures are XML: `eurofxref-daily-<date>.xml` complete, and `eurofxref-hist-90d-<date>.xml` cut to 5 dates).
+2. Fragment `Ingestion.EuropeanCentralBank.json`: `Connectors:EuropeanCentralBank` with `Enabled: false`, `BaseAddress: "https://www.ecb.europa.eu/stats/eurofxref/"`, `PollingIntervalSeconds: 3600`, `RateLimit` 1, 1, 60, `AttributionText: "Exchange rates: European Central Bank euro foreign exchange reference rates."`, `TermsUrl`, `TermsReviewedOnDate`. No `Marketplaces` and no `Jobs` section.
+3. Classes: `IExchangeRateSource` with `Task<IReadOnlyList<EuroReferenceRate>> GetLatestAsync(CancellationToken)` and `GetLast90DaysAsync(CancellationToken)`; `EuroReferenceRate(DateOnly RateDate, string CurrencyCode, decimal UnitsPerEuro)`; `EuropeanCentralBankClient`; `EuropeanCentralBankResponseParser` (static, uses `XmlReader`, DTD processing prohibited); `EuropeanCentralBankServiceCollectionExtensions.AddEuropeanCentralBank`; `EuropeanCentralBankModule`. Build the named client with `AddConnectorHttpClient` (ING-003), as in ING-005 step 3.
+4. Tests: daily file parses to about 30 currencies plus `EUR`; 90-day file parses 5 dates; malformed rate row is skipped and counted; HTTP 429 pauses; an XML document with a DTD is rejected.
+
+**Acceptance.**
+- [ ] The parser returns `USD` with the rate in the fixture and `EUR` with rate 1.
+- [ ] `README.md` and the completion note list the two "Verify" results.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Writing `exchange_rates` and dividing by the dollar rate (ING-022). The full-history file.
+
+### ING-012 DMarket connector
+
+- Phase: 1
+- Size: L
+- Model: senior
+- Provides: connector:DMarket
+- Depends on: ING-003, ING-004, owner:dmarket-api-key
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/DMarket/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.DMarket.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/DMarket/`
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1.2, 2.0 and 2.5; `docs/06-architecture.md` sections 5.1, 5.3, 5.4 and 9.5; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** DMarket's best ask and best bid per title arrive through signed requests, one full pass every 30 minutes.
+
+**Source facts.** Base `https://api.dmarket.com` (verified 2026-12-16 at https://docs.dmarket.com/v1/swagger.html). Best prices: `/marketplace-api/v1/market-depth` is announced as the replacement of `/price-aggregator/v1/aggregated-prices`; method, parameters, batch size and response fields are unverified. Game identifier `a8db` for Counter-Strike 2 is unverified. Limit: not published. Our limiter: 1 request per second; one full pass every 1800 seconds. Risk class 2. `ConnectorCapabilities(ReturnsCompleteSnapshot: false, RequiresItemList: true)` if the endpoint takes a list of titles; if the Swagger file shows the endpoint pages through all titles without a list, use `(true, false)` and record it.
+
+**Headers (verified).** `X-Api-Key`: public key, lowercase hexadecimal. `X-Sign-Date`: Unix seconds, at most 2 minutes old. `X-Request-Sign`: the text `dmar ed25519 ` followed by the hexadecimal Ed25519 signature of the string method + path with query + body + timestamp. Secrets: `Connectors__DMarket__ApiKey` (public key) and `Connectors__DMarket__ApiSecret` (secret key); never in the fragment, fixtures or logs.
+
+**Field mapping (expected; take names from the fixture).** title to `MarketHashName`; best offer price to `LowestPrice`; offer count to `Quantity`; best order price to `HighestBuyOrderPrice`; `CurrencyCode` `USD`.
+
+**Unit pitfalls.** DMarket returns prices as strings, in cents on some endpoints and in dollars on others. Decide for this endpoint from the fixture by comparing one item with the public site; store the divisor in `Connectors:DMarket:PriceDivisor` and pin it with a unit test. The server clock must be synchronised or signatures fail.
+
+**Verify.** First step, before any code, in the official Swagger file: (a) the market-depth path, method, parameters and batch size; (b) response field names; (c) game identifier `a8db`; (d) price unit; (e) rate-limit numbers in the linked help article; (f) whether scoped (read-only) keys exist; (g) whether the buyer pays a fee on top (price basis); (h) terms on display. If the endpoint only works with a key that also permits trading and no read-only scope exists, continue but write that in the completion note for the owner.
+
+**Steps.**
+1. Follow C1 to C3. Fixture `market-depth-<date>.json`. If no key is available to the agent, build the fixture from the Swagger example (C3) and say so.
+2. C4 values: `BaseAddress: "https://api.dmarket.com/"`, `PollingIntervalSeconds: 1800`, `RateLimit` 1, 1, 1, `MaximumItemsPerCycle: 40000`, `PriceDivisor: <settled>`, `BatchSize: <from Swagger>`, `GameIdentifier: "a8db"`, `AttributionText: "Prices from DMarket"`, `TermsUrl: "https://docs.dmarket.com/v1/swagger.html"`; `Marketplaces:DMarket` `Name: "DMarket"`, `Slug: "dmarket"`, `WebsiteUrl: "https://dmarket.com/"`, `MarketplaceType: "PeerToPeer"`; `Jobs:ConnectorPollingJob:DMarket` `IntervalSeconds: 1800`, `TimeoutSeconds: 1700`.
+3. `DMarketRequestSigner.cs`: `string Sign(string method, string pathAndQuery, string body, long unixSeconds, string secretKeyHexadecimal)` using `NSec.Cryptography` Ed25519; returns `dmar ed25519 <hexadecimal signature>`. If the secret is 64 bytes (seed plus public key), use the first 32 bytes as the seed.
+4. `DMarketSigningHandler.cs`: a `DelegatingHandler` added by `DMarketServiceCollectionExtensions` to the named client; sets the three headers on every request with the time from `TimeProvider`. When `ApiKey` or `ApiSecret` is missing, `FetchAsync` throws `InvalidOperationException("DMarket credentials are not configured")` before any request.
+5. C5 classes: `DMarketConnector`, `DMarketOptions` (adds `PriceDivisor`, `BatchSize`, `GameIdentifier`), `DMarketResponseParser`, `DMarketDepthRow`, `DMarketServiceCollectionExtensions`, `DMarketConnectorModule`. The connector sends `context.RequestedMarketHashNames` in batches of `BatchSize`, one request per batch.
+6. C7 tests, plus: `SignatureMatchesKnownVector` (generate a key pair in the test from a fixed 32-byte seed, sign a fixed request at a fixed timestamp, verify the signature with the public key and compare with the hexadecimal string stored in the test); `EveryRequestCarriesTheThreeHeaders`; `SignDateIsCurrentTime`; `MissingCredentialsSendNothing`; `TitlesAreSentInBatches`; `SecretNeverAppearsInLogs` (capture the logger output).
+
+**Acceptance.**
+- [ ] The signing test passes with a fixed seed and timestamp.
+- [ ] A unit test pins one named item to its dollar price.
+- [ ] No secret value appears in the fragment, the fixtures or the README.
+- [ ] `README.md` and the completion note list the eight "Verify" results.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The last-sales endpoint (not polled at launch). Any trading, balance or withdrawal call. Other games (EXP).
+
+### ING-013 CSFloat connector
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: connector:CsFloat
+- Depends on: ING-003, ING-004, owner:csfloat-api-key
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/CsFloat/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.CsFloat.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/CsFloat/`
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1.2, 2.0 and 2.4; `docs/06-architecture.md` sections 5.1, 5.3 and 5.4; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** CSFloat's lowest "buy now" listing price is fetched for the item list the pipeline supplies, one request per item, within a slow limiter.
+
+**Source facts.** Endpoint `GET https://csfloat.com/api/v1/listings` (the exact path is unverified; parameters verified 2026-12-16 at https://docs.csfloat.com/). Request per item: `?market_hash_name=<name>&sort_by=lowest_price&type=buy_now&limit=1`. Authentication: header `Authorization: <key>` with no prefix; always send it. Secret `Connectors__CsFloat__ApiKey`. No published limit; HTTP 429 when exceeded. Our limiter: 1 request per 3 seconds; one cycle of at most 2,000 items every 7200 seconds (2,000 requests at 3 seconds take 100 minutes). Risk class 2. `ConnectorCapabilities(ReturnsCompleteSnapshot: false, RequiresItemList: true)`.
+
+**Field mapping.** Listing fields `id`, `created_at`, `type`, `price`, `state`, `seller`, `item`. `item.market_hash_name` to `MarketHashName` (if the result list is empty, emit an observation for the requested name with `LowestPrice` null and `Quantity` 0); `price` of the first result to `LowestPrice`; `Quantity` null (the endpoint gives no total); `CurrencyCode` `USD`; `ListingUrl` null. **The `seller` object is personal data: the response records have no `seller` member and fixtures have it removed.**
+
+**Unit pitfalls.** `price` is an integer in United States cents (example `260000`); divide by 100. Confirm in the fixture.
+
+**Verify.** First step: (a) the exact base URL and path; (b) whether anonymous calls work (send the key regardless); (c) names of rate-limit response headers, and honour a "remaining" of 0 by ending the cycle early; (d) whether a total-count header or field exists (then map it to `Quantity`); (e) price in cents; (f) price basis `BuyerPays`; (g) site terms on display. The first result must be checked to have the requested `market_hash_name`; a different name is treated as an empty result.
+
+**Steps.**
+1. Follow C1 to C3. Fixtures: `listings-one-result-<date>.json` and `listings-empty-<date>.json`, both without `seller`.
+2. C4 values: `BaseAddress: "https://csfloat.com/"`, `PollingIntervalSeconds: 7200`, `RateLimit` 1, 1, 3, `MaximumItemsPerCycle: 2000`, `AttributionText: "Prices from CSFloat"`, `TermsUrl: "https://docs.csfloat.com/"`; `Marketplaces:CsFloat` `Name: "CSFloat"`, `Slug: "csfloat"`, `WebsiteUrl: "https://csfloat.com/"`, `MarketplaceType: "PeerToPeer"`; `Jobs:ConnectorPollingJob:CsFloat` `IntervalSeconds: 7200`, `TimeoutSeconds: 7000`.
+3. C5 classes: `CsFloatConnector`, `CsFloatResponseParser`, `CsFloatListing`, `CsFloatListingItem`, `CsFloatServiceCollectionExtensions`, `CsFloatConnectorModule`. The connector iterates `context.RequestedMarketHashNames` starting after `context.ResumeCursor` (the cursor is the last completed market hash name), URL-encodes each name, yields one observation per request, and sets `NextResumeCursor` to that name; after the last name the cursor is null. Missing `ApiKey` throws before any request.
+4. C7 tests, plus: `AuthorizationHeaderHasNoPrefix`; `EmptyResultGivesNullPriceAndZeroQuantity`; `CentsAreDividedByOneHundred`; `ResumeCursorSkipsCompletedNames`; `NameWithPipeAndSpacesIsUrlEncoded`; `ResultWithAnotherNameIsTreatedAsEmpty`.
+
+**Acceptance.**
+- [ ] No type or fixture in the two folders contains the word `seller` except the README sentence saying it is discarded.
+- [ ] A unit test pins `260000` to `2600.00` dollars.
+- [ ] `README.md` and the completion note list the seven "Verify" results.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The 48-hour tier for the remaining items (follow-up after permission is asked). Float values and auctions. A bulk endpoint, should CSFloat grant one (new task).
+
+### ING-014 Steam Community Market connector
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: connector:SteamCommunityMarket
+- Depends on: ING-003, ING-004
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/SteamCommunityMarket/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.SteamCommunityMarket.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/SteamCommunityMarket/`
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1.2, 1.3, 2.0, 2.10 and 3; `docs/06-architecture.md` sections 5.1, 5.3 and 5.4; `docs/01-decisions.md` DATA-4, PROD-2; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** The Steam price column is fed by a slow, anonymous crawl of the public search endpoint. The connector is disabled by default and is the first source switched off on a complaint. When it is enabled for display its prices count as one marketplace in the reference price (PROD-2), and no page, index or calculator may depend on it.
+
+**Source facts (endpoint unverified, undocumented).** `GET https://steamcommunity.com/market/search/render/?appid=730&norender=1&start=<offset>&count=100&sort_column=name&sort_dir=asc&currency=1`. No authentication: **never send a cookie, never use a Steam account, never use the Steam Web API key here.** No published limit. Our limiter: 1 request every 15 seconds; one full pass (about 250 to 350 pages) every 21600 seconds. Risk class 3. `ConnectorCapabilities(ReturnsCompleteSnapshot: false, RequiresItemList: false)`.
+
+**Endpoints that must not be used.** `priceoverview`, `itemordershistogram`, `pricehistory`, any inventory call, any logged-in endpoint (data sources section 3).
+
+**Field mapping (believed).** `{ "success", "start", "pagesize", "total_count", "results": [ { "hash_name", "sell_listings", "sell_price", "sell_price_text", "asset_description" } ] }`. `hash_name` to `MarketHashName`; `sell_price` to `LowestPrice`; `sell_listings` to `Quantity` (price null when listings are 0); `CurrencyCode` `USD`; other fields null. Never parse `sell_price_text`.
+
+**Unit pitfalls.** `sell_price` is believed to be an integer in cents of the requested currency, and `currency=1` to be United States dollars; divide by 100. The price includes Steam's fees (price basis `BuyerPays`).
+
+**Verify.** By reading one response only, never by probing limits: (a) the response shape; (b) cents; (c) `currency=1` is dollars; (d) `total_count` is stable between pages. The Steam Subscriber Agreement is a known grey area (DATA-4); do not stop for it, but keep `Enabled: false`.
+
+**Steps.**
+1. Follow C1 to C3. Fixtures: `search-render-page-<date>.json` (50 results), `search-render-last-page-<date>.json` (fewer results than `count`, `start` plus results equal to `total_count`), `search-render-short-page-<date>.json` (fewer than 100 results before the total).
+2. C4 values: `Enabled: false`, `BaseAddress: "https://steamcommunity.com/"`, `PollingIntervalSeconds: 21600` (pass interval), `RateLimit` 1, 1, 15, `IncludeInReferencePrice: true` (PROD-2), `PageSize: 100`, `ResumeAfterTooManyRequestsSeconds: 1800`, `Backoff:InitialPauseSeconds: 1800`, `AttributionText: "Steam Community Market prices. Not affiliated with Valve Corporation."`, `TermsUrl: "https://store.steampowered.com/agreement"`; `Marketplaces:SteamCommunityMarket` `Name: "Steam Community Market"`, `Slug: "steam-community-market"`, `WebsiteUrl: "https://steamcommunity.com/market/"`, `MarketplaceType: "CommunityMarket"`, `Fees:FeeModel: "SteamExact"`, `Fees:SellerFeePercent: 15`; `Jobs:ConnectorPollingJob:SteamCommunityMarket` `IntervalSeconds: 1800`, `TimeoutSeconds: 1700`.
+3. C5 classes: `SteamCommunityMarketConnector`, `SteamCommunityMarketOptions` (adds `PageSize`, `ResumeAfterTooManyRequestsSeconds`), `SteamCommunityMarketResponseParser`, `SteamCommunityMarketSearchResult`, `SteamCommunityMarketServiceCollectionExtensions`, `SteamCommunityMarketConnectorModule`.
+4. Pass logic. The resume cursor is the text `<offset>|<pass start time in ISO 8601>`. With a null cursor, start a pass at offset 0. With a cursor whose offset is below the total, continue from that offset. When a pass finishes, the cursor becomes `done|<pass start time>`; while the pass start time is less than `PollingIntervalSeconds` old, `FetchAsync` yields nothing and sends nothing. Every yielded observation carries the cursor for the next page. A page with fewer than `PageSize` results before `total_count` is requested once more and then accepted. On HTTP 429 the enumeration ends (the shared handler pauses for 1800 seconds) and the next run resumes from the same offset. `success` false ends the run the same way.
+5. C7 tests, plus: `NoCookieHeaderIsEverSent`; `PassResumesFromTheCursorOffset`; `FinishedPassYieldsNothingUntilTheIntervalHasPassed`; `ShortPageIsRetriedOnceThenAccepted`; `TooManyRequestsEndsTheRunAndKeepsTheOffset`; `CentsAreDividedByOneHundred`; `FragmentHasEnabledFalseAndIncludeInReferencePriceTrue`.
+
+**Acceptance.**
+- [ ] The fragment has `Enabled: false`, `DisplayEnabled: true` and `IncludeInReferencePrice: true`; the README states that setting `DisplayEnabled` to false removes Steam from pages and from the reference price.
+- [ ] No request in any test carries a `Cookie` header.
+- [ ] The folder contains no reference to `priceoverview`, `itemordershistogram` or `pricehistory` outside the README's "not used" list.
+- [ ] `README.md` and the completion note list the four "Verify" results.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Enabling the connector (an owner decision after re-reading the Steam Subscriber Agreement). Steam Web API features (ACC). Inventory reads.
+
+### ING-015 Marketplace and index configuration sync job
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: job:MarketplaceConfigurationSyncJob
+- Depends on: milestone:skeleton, ING-002, ING-029, contract:DatabaseFixture, table:marketplaces-and-prices, table:indexes-movers-capitalisation
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/MarketplaceConfigurationSyncJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.MarketplaceConfigurationSyncJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/MarketplaceConfigurationSyncJob/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `MarketplaceConfigurationSyncJob`) and 8; `docs/07-data-model.md` sections 2.2 (`marketplaces`, `currencies`) and 2.3 (`indexes`); `docs/01-decisions.md` PROD-2; this file, "Rules for every task in this file"
+
+**Goal.** The `marketplaces` and `indexes` rows always mirror configuration, so a connector fragment or an index definition is enough to create its row and a kill switch reaches the database without a deployment.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:MarketplaceConfigurationSyncJob` with `IntervalSeconds` 60, `StartupDelaySeconds` 0, `TimeoutSeconds` 60 (architecture says "at start"; the 60-second repeat makes both switches of data sources section 1.2 rule 4 take effect within one minute).
+2. For every `Marketplaces:<Name>` section: upsert `marketplaces` by `connector_name`. From configuration on every run: `slug`, `name`, `website_url`, `marketplace_type`, `quote_currency_identifier` (looked up by `QuoteCurrencyCode`), `is_enabled` (`Connectors:<Name>:Enabled`), `is_displayed` (`DisplayEnabled`), `includes_in_reference_price` (`IncludeInReferencePrice`). On insert only: `allows_api_redistribution` 0, `permission_status` `NotAsked`, `sort_order` = highest existing plus 1. Rows without a configuration section are left untouched.
+3. For every `Indexes:Definitions:<IndexSlug>`: upsert `indexes` by `configuration_key` (`slug` = the key, `name`, `game_identifier`, `base_value`, `base_date`). On insert only: `divisor` 1, `status` `Draft`. A definition with an empty `BaseDateUtc` is skipped and logged, except when `Weighting` is `DirectValue`: that one is inserted with `base_date` = today, `base_value` 0, `status` `Live`. Never overwrite `divisor`, `status`, `current_value` or `previous_close_value`.
+4. When `is_displayed` of a row changed, write the tag of that marketplace with `purgesEdge` true through `ICacheInvalidationEventWriter`.
+5. Configuration errors (a `Marketplaces` section without its `Connectors` section, unknown currency or game, duplicate slug, unknown `MarketplaceType`): log at `Critical` naming the key and call `IHostApplicationLifetime.StopApplication()`; write nothing.
+6. Rule 13 tests, plus: insert, update of a switch, untouched owner columns (`permission_status`, `sort_order`), skipped definition without base date, `DirectValue` definition, each configuration error stops the host.
+
+**Acceptance.**
+- [ ] With the sample fragments of four connectors the job creates four rows; a second run changes no row.
+- [ ] Setting `Connectors:Skinport:DisplayEnabled` to false updates `is_displayed` and writes one edge-purging event.
+- [ ] `permission_status` set by hand survives a run.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Fees (read from configuration by `contract:IMarketplaceFeeScheduleProvider`, never stored). Index constituents (ING-036). Removing a marketplace row.
+
+### ING-016 Variant matcher and unmatched-name report
+
+- Phase: 0
+- Size: S
+- Model: standard
+- Provides: contract:IVariantMatcher
+- Depends on: milestone:skeleton, ING-002, contract:DatabaseFixture, table:catalogue
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/ConnectorPollingJob/Matching/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/ConnectorPollingJob/Matching/`
+- Read first: `docs/06-architecture.md` section 5.2 (step 3); `docs/07-data-model.md` section 2.1 (`item_variants`, `marketplace_variant_mappings`); `docs/08-data-sources-and-compliance.md` section 2.0; this file, "Rules for every task in this file"
+
+**Goal.** Observations are matched to catalogue variants by exact market hash name, then by the marketplace's own identifier; names that match nothing are counted and reported, never created.
+
+**Steps.**
+1. `IVariantMatcher.cs`: `Task<VariantMatchIndex> LoadAsync(short gameIdentifier, short marketplaceIdentifier, CancellationToken cancellationToken)`.
+2. `VariantMatchIndex.cs`: built from two queries (all `item_variants` of the game with a non-null `market_hash_name`; all `marketplace_variant_mappings` of the marketplace). `bool TryMatch(string marketHashName, string? externalItemIdentifier, out int variantIdentifier)`: dictionary lookup with `StringComparer.Ordinal` on the name exactly as received (no trimming, no case folding), then on the external identifier.
+3. `UnmatchedNameReport.cs`: `Add(string marketHashName)`, `int Count` (distinct names), `IReadOnlyList<string> Sample` (the first `ConnectorPolling:UnmatchedNamesLogged`, default 20, in arrival order). `void Log(ILogger logger, string connectorName)` writes one `Warning` line with the count and the sample when the count is above zero.
+4. `VariantMatcher.cs` (scoped), `VariantMatchingServiceCollectionExtensions.cs` (`AddVariantMatching`), `VariantMatchingModule.cs`. The option `UnmatchedNamesLogged` is bound here from section `ConnectorPolling`; its default lives in the options class (the fragment is ING-019).
+5. Tests: exact match; different case does not match; a name with `★` and `™` matches byte for byte; mapping match by external identifier; unmatched names counted once per distinct name; the sample stops at 20; integration test against the sample data set (`AK-47 | Redline (Field-Tested)` matches).
+
+**Acceptance.**
+- [ ] `LoadAsync` runs exactly two SQL statements (test).
+- [ ] No code path inserts into `items`, `item_variants` or `marketplace_variant_mappings`.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Filling `marketplace_variant_mappings` (a data task per source that needs it). Fuzzy matching (never).
+
+### ING-017 Change detection and observation writer
+
+- Phase: 0
+- Size: L
+- Model: senior
+- Provides: contract:IObservationChangeWriter
+- Depends on: milestone:skeleton, ING-002, contract:IPriceObservationWriter, contract:IMarketplaceListingSummaryWriter, contract:DatabaseFixture, table:marketplaces-and-prices
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/ConnectorPollingJob/Writing/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/ConnectorPollingJob/Writing/`
+- Read first: `docs/06-architecture.md` sections 2.4 and 5.2 (steps 2 and 4 to 7); `docs/07-data-model.md` sections 2.2 (`marketplace_listing_summaries`, `price_observations`, `reference_prices`, `exchange_rates`) and 3 ("Write rule"); `docs/01-decisions.md` DATA-2, PROD-4; this file, "Rules for every task in this file"
+
+**Goal.** One service turns the matched observations of one poll into dollar prices, rejects outliers, writes only what changed and marks delistings, so storage follows DATA-2 and a repeated poll is harmless.
+
+**Steps.**
+1. `MatchedObservation.cs`: `record MatchedObservation(int VariantIdentifier, MarketplaceObservation Observation)`. `PollBatch.cs`: `record PollBatch(short MarketplaceIdentifier, string ConnectorName, IReadOnlyList<MatchedObservation> Observations, bool IsCompleteSnapshot, DateTime PollStartedAtUtc)`. `PollWriteResult.cs`: `record PollWriteResult(int Seen, int Changed, int Rejected, int Unconvertible, int Delisted)`.
+2. `IObservationChangeWriter.cs`: `Task<PollWriteResult> WriteAsync(PollBatch batch, CancellationToken cancellationToken)`; implementation `ObservationChangeWriter.cs` (scoped), registration `AddObservationChangeWriter`, `ObservationChangeWriterModule.cs`.
+3. Order of work: (a) load the marketplace's summaries into a dictionary by variant; (b) load the newest `exchange_rates` row per currency and the `reference_prices.price` of the variants in the batch; (c) convert: a price whose `CurrencyCode` is not `USD` is divided by `units_per_united_states_dollar`; no rate means the row is dropped and counted as `Unconvertible`; (d) outlier rule of PROD-4: with a non-null reference price, reject a price above reference × `Ingestion:OutlierRejectionFactor` (10) or below reference ÷ that factor; a rejected row is not written, its summary keeps every previous value including `last_seen_at_utc`, and the first 20 are logged with connector, market hash name, price and reference price; (e) a row is changed when the variant has no summary or price or quantity differs; (f) changed rows go to `IPriceObservationWriter` (duplicates ignored) with `observed_at_utc` cut to whole seconds; every accepted row goes to `IMarketplaceListingSummaryWriter` (all columns for changed rows, `last_seen_at_utc` only for unchanged rows); (g) when `IsCompleteSnapshot` is true, each summary with a non-null price or a quantity above 0 that is absent from the batch gets one observation `price NULL, quantity 0` at `PollStartedAtUtc` and its summary is set to that state.
+4. Prices are rounded to 4 decimals before comparison. The option `OutlierRejectionFactor` (`[Range(1.01, 1000)]`) is bound from section `Ingestion`.
+5. Unit tests for the pure part (`ObservationChangeDetector`, static: inputs summaries, rates, reference prices, batch; output rows to write): one test per lettered rule, including "no reference price accepts every price" and "exactly 10 times is accepted". Integration tests: first poll writes all; identical second poll writes no observation and moves `last_seen_at_utc`; changed quantity writes one row; delisting row; euro price converted; duplicate key ignored.
+
+**Acceptance.**
+- [ ] An identical second poll adds zero rows to `price_observations` (integration test).
+- [ ] A price 11 times the reference price is rejected and counted; the summary row is unchanged (test).
+- [ ] No SQL text for the two tables exists in this folder when the DAT writers cover the operation (rule 4).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Matching (ING-016). `connector_health` (ING-018). The reference price rule with factor 2 (ING-030).
+
+### ING-018 Connector health recorder
+
+- Phase: 0
+- Size: S
+- Model: standard
+- Provides: contract:IConnectorHealthRecorder
+- Depends on: milestone:skeleton, ING-003, contract:DatabaseFixture, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/ConnectorPollingJob/Health/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/ConnectorPollingJob/Health/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `ConnectorPollingJob`), 5.2 (step 8) and 9.7; `docs/07-data-model.md` section 2.6 (`connector_health`); this file, "Rules for every task in this file"
+
+**Goal.** Every poll, successful or not, leaves one current row per connector in `connector_health`, which monitoring (ING-048) and the resume logic of slow connectors read.
+
+**Steps.**
+1. `ConnectorPollOutcome.cs`: `record ConnectorPollOutcome(string ConnectorName, DateTime AttemptedAtUtc, bool Succeeded, int? StatusCode, string? Error, int FetchedCount, int MatchedCount, int UnmatchedCount, int ChangedCount, int RejectedCount, string? ResumeCursor)`.
+2. `IConnectorHealthRecorder.cs`: `Task RecordAsync(ConnectorPollOutcome outcome, CancellationToken cancellationToken)` and `Task<string?> GetResumeCursorAsync(string connectorName, CancellationToken cancellationToken)`.
+3. `ConnectorHealthRecorder.cs`: one `INSERT … ON DUPLICATE KEY UPDATE` by `connector_name`. Success: sets `last_attempt_at_utc`, `last_success_at_utc`, the five counts, `consecutive_failure_count` 0, `last_error` null. Failure: sets `last_attempt_at_utc`, `last_status_code`, `last_error` (cut to 500 characters, with any query string removed from URLs), `consecutive_failure_count` plus 1; the counts and `last_success_at_utc` keep their values. Both set `resume_cursor` to the outcome's value when it is not null, and `circuit_state` to `Paused` when `ConnectorPauseRegistry.IsPaused(connectorName, …)` is true, otherwise `Closed`.
+4. Registration `AddConnectorHealthRecorder`, `ConnectorHealthRecorderModule.cs`.
+5. Tests (integration): first success inserts; failure after success keeps `last_success_at_utc` and counts; three failures give `consecutive_failure_count` 3; success resets it; a key in a URL of the error text is not stored; cursor round trip; `Paused` state.
+
+**Acceptance.**
+- [ ] The SQL names exactly the columns of data model section 2.6.
+- [ ] `last_error` never contains the text after `?` of a URL (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Alert thresholds (ING-048). Persisting the pause itself (accepted in ING-003).
+
+### ING-019 Connector polling job source and kill switch
+
+- Phase: 0
+- Size: M
+- Model: senior
+- Provides: job:ConnectorPollingJob
+- Depends on: ING-016, ING-017, ING-018, contract:DatabaseFixture, table:catalogue, table:marketplaces-and-prices
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/ConnectorPollingJob/Polling/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.ConnectorPollingJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/ConnectorPollingJob/Polling/`
+- Read first: `docs/06-architecture.md` sections 2.3 (background job), 4.1, 4.2 (row `ConnectorPollingJob`), 5.1 and 5.2; `docs/08-data-sources-and-compliance.md` section 1.2; `docs/01-decisions.md` DATA-4; this file, "Rules for every task in this file"
+
+**Goal.** One background job per registered connector, named `ConnectorPollingJob:<ConnectorName>`, runs the pipeline of architecture section 5.2 end to end.
+
+**Steps.**
+1. `ConnectorPollingJobSource.cs` implements `IBackgroundJobSource`: `CreateJobs()` returns one `ConnectorPollingJob` per `IMarketplaceConnector` service. Register with `AddBackgroundJobSource<ConnectorPollingJobSource>()` in `ConnectorPollingJobServiceCollectionExtensions.cs` and `ConnectorPollingJobModule.cs`. The schedule sections already exist in the connector fragments (connector procedure C4).
+2. Fragment: `ConnectorPolling` with `DefaultGameSlug` `cs2` and `UnmatchedNamesLogged` 20. Options class `ConnectorPollingOptions`.
+3. `ConnectorPollingJob.cs`, `Name` = `ConnectorPollingJob:<ConnectorName>`. Each run: (a) read `ConnectorOptions` with `IOptionsMonitor`; when `Enabled` is false return `JobResult(0, 0, "disabled")` and send, write and record nothing (kill switch); (b) load the game and the `marketplaces` row by `connector_name`; a missing row is an error naming `MarketplaceConfigurationSyncJob`; (c) build `ConnectorFetchContext`: `RequestedMarketHashNames` is empty unless `Capabilities.RequiresItemList`, then the `MaximumItemsPerCycle` variants with the highest `reference_prices.listed_value` (variants without a reference price last, by identifier); `ResumeCursor` from `IConnectorHealthRecorder`; (d) enumerate `FetchAsync`, drop observations that fail `MarketplaceObservationValidator`, match the rest (ING-016); (e) call `IObservationChangeWriter` with `IsCompleteSnapshot` = capability and the enumeration ended without exception; (f) record the outcome (ING-018) with the last non-null `NextResumeCursor`; (g) log fetched, matched, unmatched, changed, rejected and the HTTP status.
+4. Failure rule: when the enumeration throws, a connector with `ReturnsCompleteSnapshot` true writes nothing; a connector without it writes the observations received before the failure and stores the cursor. In both cases the outcome is recorded as failed and the exception is rethrown so the runner records `Failed`. `ConnectorPausedException` is recorded with its status code and returned as `JobResult(0, 1, "paused until <time>")` without rethrowing.
+5. Tests with fake connectors defined in the test folder: disabled sends nothing and writes no health row; complete snapshot happy path; failed complete snapshot writes no observation; partial run of a cursor connector writes its rows and the cursor; the item list is ordered by listed value and cut to `MaximumItemsPerCycle`; an invalid observation is dropped; missing marketplace row fails with the job name in the message; two registered connectors give two jobs with distinct names.
+
+**Acceptance.**
+- [ ] `CreateJobs()` returns one job per connector, and every name has a `Jobs:ConnectorPollingJob:<ConnectorName>` section in the shipped fragments (test that loads all fragments).
+- [ ] With `Enabled` false the fake connector's `FetchAsync` is never called.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The 48-hour tier of CSFloat. Switching real connectors on (ING-028).
+
+### ING-020 Catalogue import job: rarities, categories, items, variants, slugs
+
+- Phase: 0
+- Size: L
+- Model: senior
+- Provides: job:CatalogueImportJob
+- Depends on: milestone:skeleton, connector:ByMykelCatalogue, ING-029, contract:ISlugAllocator, contract:SlugGenerator, contract:VariantDimensions, contract:DatabaseFixture, table:catalogue
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/CatalogueImportJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.CatalogueImportJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/CatalogueImportJob/`
+- Read first: `docs/06-architecture.md` section 4.2 (row `CatalogueImportJob`); `docs/07-data-model.md` sections 2.1, 4 and 5; `docs/08-data-sources-and-compliance.md` section 2.1; `docs/01-decisions.md` URL-2, URL-5; this file, "Rules for every task in this file"
+
+**Goal.** The Counter-Strike 2 catalogue (rarities, categories, items, variants and their slugs) is created and kept current from the catalogue source, without ever deleting a row or changing a slug.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:CatalogueImportJob` with `IntervalSeconds` 21600, `StartupDelaySeconds` 20, `TimeoutSeconds` 1800; `CatalogueImport:GameSlug` `cs2`. The first run after start covers "at start when `items` is empty".
+2. `ICatalogueImportStep.cs`: `int Order { get; }` and `Task<CatalogueImportCounts> ExecuteAsync(CounterStrike2CatalogueSnapshot snapshot, CatalogueImportContext context, CancellationToken cancellationToken)`; `CatalogueImportCounts(string TableName, int Added, int Changed, int Unchanged)`; `CatalogueImportContext(short GameIdentifier, bool WasCatalogueEmptyAtStart, DateTime NowUtc)`. The job gets the snapshot from `ICounterStrike2CatalogueSource`, then runs every registered step in `Order`, each in its own transaction, and logs the counts per table.
+3. Shrink guard before any step: when the snapshot has more than `Connectors:ByMykelCatalogue:MaximumShrinkPercent` (2) percent fewer skins than `items` rows of the classes `WeaponSkin`, `Knife` and `Gloves`, throw `CatalogueShrinkException`; nothing is written.
+4. Step 100 `RarityImportStep`: upsert `rarities` by `(game_identifier, rarity_key)`.
+5. Step 200 `CategoryImportStep`: top-level categories from the source's weapon category, second level per weapon (`rifles`, `rifles/ak-47`); one top-level category per simple class (`stickers`, `agents`, `charms`, `patches`, `music-kits`, `graffiti`, `keys`). Slugs through `SlugGenerator`. Containers get no category. A top-level slug on the reserved list of data model section 4 is an error.
+6. Step 300 `ItemImportStep`: upsert `items` by `(game_identifier, source_key)`. Insert: slug from `ISlugAllocator` in the same transaction, class (`Knife` and `Gloves` by category, `Container` for crates, else by the source), category, rarity, name, description, `image_source_url`, `released_on`, `status` `Active`, attributes. Update: only columns whose value differs, never `slug` or `source_key`. Items missing from the snapshot are not touched.
+7. Step 400 `VariantImportStep`: upsert `item_variants` by `(game_identifier, market_hash_name)`, or by `(item_identifier, slug)` when the name is null. Label = optional `StatTrak` or `Souvenir` followed by the exterior name; slug = `SlugGenerator` of the label; an item with one variant gets slug `standard`. `sort_order`: normal, StatTrak, Souvenir, each from Factory New to Battle-Scarred. Attributes through the DAT-003 records. Set `items.default_variant_identifier` when null (normal Field-Tested, else the lowest `sort_order`) and refresh `item_categories.item_count`.
+8. When any step added a row, write the catalogue tag of the game with `purgesEdge` true.
+9. Tests with a fake source and source keys prefixed `test-`: first import creates everything; second import reports only `Unchanged`; a renamed item keeps its slug; a vanished item stays; a 3 percent shrink aborts; a variant with a null market hash name is stored; two items with the same name get `-2` on the second slug.
+
+**Acceptance.**
+- [ ] No `DELETE` statement and no slug update exists in the folder.
+- [ ] A second run with the same snapshot changes no row (rule 13).
+- [ ] The shrink guard leaves the tables untouched (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Containers, collections and release detection (ING-021). `page_index_states` rows (ING-040). Images (hot-linked, data sources section 2.2). Deliberate renames (a data task using `ISlugAllocator`).
+
+### ING-021 Catalogue import job: containers, contents, odds, collections
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: job:CatalogueImportJob-containers
+- Depends on: ING-020, contract:ISlugAllocator, contract:DatabaseFixture, table:catalogue, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/CatalogueImportJobContainers/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/CatalogueImportJobContainers/`
+- Read first: `docs/06-architecture.md` section 4.2 (row `CatalogueImportJob`); `docs/07-data-model.md` sections 2.1 (`containers` to `collection_items`), 2.4 (`game_updates`, `game_update_entities`) and 5; `docs/02-product-specification.md` section 4.1; this file, "Rules for every task in this file"
+
+**Goal.** Cases, capsules, their contents and odds, and collections are imported by three further steps of `CatalogueImportJob`, and a newly appeared case or collection is recorded as a game update for the release-day procedure.
+
+**Steps.**
+1. Step 500 `ContainerImportStep` (`ICatalogueImportStep`): upsert `containers` by `item_identifier` (`container_type` from the source type: `Case`, `Capsule`, `Package`, `Terminal`; `key_item_identifier` when the source names the key). Insert missing `container_contents` rows (`rarity_identifier` from the item, `is_special_item` from the source's rare list). For containers of type `Case`, upsert `container_rarity_odds` from `ContainerRarityOddsFile` (ING-005) with its `sourceUrl`.
+2. Step 600 `CollectionImportStep`: upsert `collections` by `(game_identifier, source_key)` with a slug from `ISlugAllocator` on insert; insert missing `collection_items`.
+3. Step 700 `ReleaseDetectionStep`: only when `WasCatalogueEmptyAtStart` is false. For each container or collection inserted in this run: upsert `game_updates` by `(game_identifier, 'CatalogueImport', source_key)` with `update_type` `ContainerRelease` or `CollectionRelease`, `title` = the name, a slug from `ISlugAllocator` (scope `game:<identifier>:update`), `published_at_utc` and `detected_at_utc` = now, `status` `Detected`; insert `game_update_entities` for the entity and each of its items.
+4. Register the three steps in `CatalogueContainerImportServiceCollectionExtensions.cs` and `CatalogueContainerImportModule.cs`. Nothing in `Jobs/CatalogueImportJob/` is edited.
+5. Tests: contents and odds of one case; odds sum to 1 within 0.0001; the first import of an empty catalogue creates no `game_updates` row; a case added in a later import creates one row and its entity rows; a second run adds nothing.
+
+**Acceptance.**
+- [ ] Odds values are read from the file, not written in code.
+- [ ] Release detection is keyed so that a rerun creates no second `game_updates` row (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Expected value (ING-034). Drafting the release page (GRO, CNT). Admitting release-day pages to a cohort (ING-050).
+
+### ING-022 Exchange-rate import jobs
+
+- Phase: 0
+- Size: S
+- Model: standard
+- Provides: job:ExchangeRateImportJob, job:ExchangeRateSecondImportJob
+- Depends on: milestone:skeleton, connector:EuropeanCentralBank, contract:DatabaseFixture, table:marketplaces-and-prices
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/ExchangeRateImportJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.ExchangeRateImportJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/ExchangeRateImportJob/`
+- Read first: `docs/06-architecture.md` section 4.2 (rows `ExchangeRateImportJob`, `ExchangeRateSecondImportJob`); `docs/07-data-model.md` section 2.2 (`currencies`, `exchange_rates`); `docs/08-data-sources-and-compliance.md` section 2.11; `docs/01-decisions.md` DATA-7; this file, "Rules for every task in this file"
+
+**Goal.** `exchange_rates` holds one dollar-based rate per currency and day from the European Central Bank file, fetched at 15:30 and again at 17:30 Coordinated Universal Time.
+
+**Steps.**
+1. `ExchangeRateImportJob.cs` (not sealed; `Name` is virtual and returns `ExchangeRateImportJob`) and `ExchangeRateSecondImportJob.cs` (a subclass that only overrides `Name`), both registered with `AddBackgroundJob`. Other rule 3 files once.
+2. Fragment: `Jobs:ExchangeRateImportJob` with `DailyAtUtc` `15:30`, `RunAtStartup` true; `Jobs:ExchangeRateSecondImportJob` with `DailyAtUtc` `17:30`; `ExchangeRates:MaximumAgeDays` 4.
+3. Run: when `Connectors:EuropeanCentralBank:Enabled` is false return `JobResult(0, 0, "disabled")`. When `exchange_rates` is empty call `GetLast90DaysAsync`, otherwise `GetLatestAsync`. For each date: `units_per_united_states_dollar` = `UnitsPerEuro(currency) ÷ UnitsPerEuro(USD)`; the dollar is 1; skip a date without a dollar rate and currencies absent from `currencies`. Upsert by `(currency_identifier, rate_date)` with `source_name` `EuropeanCentralBank` and `imported_at_utc`.
+4. After writing, when the newest `rate_date` is older than `MaximumAgeDays`, throw so the run is `Failed` (the stored rates stay in use). Log the rate date and whether any row changed.
+5. Tests: euro and krone values computed from a fixture-like list; empty table loads 90 days; second run is a no-operation; disabled sends nothing; a 5-day-old newest rate fails after writing; both job names resolve.
+
+**Acceptance.**
+- [ ] The value for `EUR` equals 1 ÷ the dollar rate of the same date (test).
+- [ ] Both `Jobs:` sections exist and each sets exactly one schedule key.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Converting prices (ING-017, and the client script of the currency selector). Roubles (no rate exists).
+
+### ING-023 Partition maintenance job
+
+- Phase: 0
+- Size: S
+- Model: fast
+- Provides: job:PartitionMaintenanceJob
+- Depends on: milestone:skeleton, contract:IPartitionMaintenance, contract:DatabaseFixture, table:marketplaces-and-prices
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/PartitionMaintenanceJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.PartitionMaintenanceJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/PartitionMaintenanceJob/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `PartitionMaintenanceJob`) and 8 (`Partitioning:*`, `Retention:*`); `docs/07-data-model.md` section 3; `docs/01-decisions.md` DATA-2, TECH-3; this file, "Rules for every task in this file"
+
+**Goal.** Partitions for the four partitioned tables are created ahead of time and expired ones dropped every night, by calling the maintenance service of the data platform.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:PartitionMaintenanceJob` with `DailyAtUtc` `03:00`, `RunAtStartup` true, `TimeoutSeconds` 900. The keys `Partitioning:*` and `Retention:*` are read by `IPartitionMaintenance`; do not define them again if the Data project's fragment has them.
+2. The job calls `IPartitionMaintenance` once (creation, then drops, in the order of data model section 3). It contains no `ALTER TABLE` text of its own.
+3. After the call, read `information_schema.partitions` and `information_schema.tables`: log created and dropped partition names and the size in bytes of each of the four tables; log at `Critical` and return `FailedCount` 1 when a table has fewer than 2 partitions later than today besides `partition_future`, or when `partition_future` holds rows.
+4. Rule 13 tests, plus: with `FakeTimeProvider` moved 40 days ahead the job creates the missing partitions and drops raw partitions older than 14 days; a row inserted into `partition_future` gives the `Critical` log.
+
+**Acceptance.**
+- [ ] A second run on the same day creates and drops nothing.
+- [ ] `price_rollups_daily` never loses a partition (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The `ALTER TABLE` statements (DAT-029). Row deletes (ING-026).
+
+### ING-024 Hourly rollup job
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: job:HourlyRollupJob
+- Depends on: milestone:skeleton, contract:IHourlyRollupWriter, contract:DatabaseFixture, table:marketplaces-and-prices
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/HourlyRollupJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.HourlyRollupJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/HourlyRollupJob/`
+- Read first: `docs/06-architecture.md` section 4.2 (row `HourlyRollupJob`); `docs/07-data-model.md` sections 2.2 (`price_rollups_hourly`, `reference_prices`, `reference_price_hourly`) and 3 ("Hourly rollup"); this file, "Rules for every task in this file"
+
+**Goal.** Raw observations become hourly rows every 10 minutes, and the hour's reference price is archived, so history survives the 14-day raw retention.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:HourlyRollupJob` with `IntervalSeconds` 600, `StartupDelaySeconds` 60.
+2. `HourlyRollupRecomputer.cs` (public, scoped): `Task<int> RecomputeAsync(DateTime fromHourUtc, DateTime toHourUtc, CancellationToken cancellationToken)` calls `IHourlyRollupWriter` for every hour bucket in the range. The job calls it from `PreviousSuccessStartedAtUtc` minus 1 hour (floored to the hour; on the first run from now minus `Retention:RawObservationDays`) to the current hour.
+3. `reference_price_hourly`: for the current hour bucket only, upsert one row per variant whose `reference_prices.price_changed_at_utc` lies in the bucket (`price`, `marketplace_count`, `total_quantity`). If `IHourlyRollupWriter` already does this, call it and write no SQL here. Past buckets of this table cannot be rebuilt and are never touched.
+4. Log buckets and rows. Rule 13 tests, plus: open, high, low, close and count of one series against hand-computed values; an hour whose last observation is a delisting has a null close; an hour without observations has no row; a late observation in the previous hour is picked up by the next run; the reference price row appears only when the price changed in the hour.
+
+**Acceptance.**
+- [ ] Running the job twice over the sample data leaves `price_rollups_hourly` identical (checksum in the test).
+- [ ] `HourlyRollupRecomputer` is public and usable without the job (used by ING-047).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The rollup SQL (DAT-027). Daily rows (ING-025).
+
+### ING-025 Daily rollup job
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: job:DailyRollupJob
+- Depends on: ING-024, contract:IDailyRollupWriter, contract:DatabaseFixture, table:marketplaces-and-prices
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/DailyRollupJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DailyRollupJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/DailyRollupJob/`
+- Read first: `docs/06-architecture.md` section 4.2 (row `DailyRollupJob`); `docs/07-data-model.md` sections 2.2 (`price_rollups_daily`, `reference_price_hourly`, `reference_price_daily`) and 3 ("Daily rollup"); `docs/01-decisions.md` PROD-3; this file, "Rules for every task in this file"
+
+**Goal.** Hourly rows become daily rows every hour for the current and previous day, and `reference_price_daily` gets one row per priced variant per day, which every chart, index and gate reads.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:DailyRollupJob` with `IntervalSeconds` 3600, `StartupDelaySeconds` 120.
+2. `DailyRollupRecomputer.cs` (public, scoped): `Task<int> RecomputeAsync(DateOnly fromDate, DateOnly toDate, CancellationToken cancellationToken)`. Per date: call `IDailyRollupWriter`, then upsert `reference_price_daily` as in step 3. The job calls it for yesterday and today.
+3. `reference_price_daily` for date D, per variant, by upsert on `(variant_identifier, price_date)`: `close_price` = the last `reference_price_hourly.price` with a bucket inside D, else the close of D minus 1 (carried forward; no row when the variant never had a price); `open_price` = the close of D minus 1, else the first hourly price of D; `high_price` and `low_price` = extremes of the hourly prices of D and the open; `marketplace_count` and `total_quantity` from the last hourly row of D, else carried forward; `listed_value` = `reference_prices.listed_value` when D is today, otherwise the stored value is kept (on insert: carried forward). If `IDailyRollupWriter` already writes this table, call it instead.
+4. Rule 13 tests, plus: daily open, high, low, close against hand-computed values; a day without change carries the close forward; a variant without any price has no row; yesterday is recomputed after a late hourly row; `listed_value` of yesterday is not overwritten.
+
+**Acceptance.**
+- [ ] After a run every variant with a reference price has a row for today and yesterday.
+- [ ] `DailyRollupRecomputer` is public (used by ING-036 and ING-047).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The sitemap `lastmod` value (ING-042). Index closes (ING-036).
+
+### ING-026 Data retention job
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: job:DataRetentionJob, contract:IRetentionRule
+- Depends on: milestone:skeleton, contract:DatabaseFixture, table:indexes-movers-capitalisation, table:urls-indexation-search-content, table:accounts-and-retention-features, table:money-api-operations
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/DataRetentionJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DataRetentionJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/DataRetentionJob/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `DataRetentionJob`) and 8 (`Retention:*`); `docs/07-data-model.md` sections 2.3 (`index_values`, `market_capitalisation_snapshots`), 2.5 (`alert_events`, `notification_outbox`, `notification_throttle_counters`, `inventory_imports`, `newsletter_subscriptions`) and 2.6; `docs/08-data-sources-and-compliance.md` section 8.1; this file, "Rules for every task in this file"
+
+**Goal.** Rows past their retention period are deleted nightly in small batches, one rule class per table, so other workstreams can add a rule without editing this job.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:DataRetentionJob` with `DailyAtUtc` `03:30`, `TimeoutSeconds` 1800; section `Retention` with every key and default of architecture section 8 except `RawObservationDays` (partition drops, ING-023), plus `BatchSize` 10000 and `CacheInvalidationEventDays` 1.
+2. `IRetentionRule.cs`: `string TableName { get; }` and `Task<int> DeleteBatchAsync(DateTime nowUtc, int batchSize, CancellationToken cancellationToken)` (one `DELETE … LIMIT @batchSize`; returns rows deleted). The job runs every registered rule in a loop until it returns 0, and logs the total per table. A failing rule is logged and counted in `FailedCount`; the others still run.
+3. Rules, one class each in `Rules/`: `job_runs` by `started_at_utc` (`JobRunDays`); `cache_invalidation_events` by `created_at_utc`; `index_values` with `granularity = 'Hourly'` and `market_capitalisation_snapshots` with `is_daily_close = 0`, both by `HourlyRollupDays`; `alert_events` by `trigger_bucket_utc` (`AlertEventDays`); `affiliate_clicks` by `clicked_at_utc`; `notification_outbox` rows in `Sent`, `Failed` or `Cancelled` by `created_at_utc`; `billing_webhook_events` processed rows by `created_at_utc`; `account_deletions` by `deleted_at_utc`; `notification_throttle_counters` and `export_usage_counters` by `usage_date`; `inventory_imports` where `expires_at_utc` is past; `newsletter_subscriptions` exactly as data model section 2.5 and data sources section 8.1 state for unconfirmed and long-unsubscribed rows (`NewsletterConsentProofDays`).
+4. Tests: one integration test per rule (an old row goes, a young row stays); batches of 2 delete 5 rows in three calls; a throwing rule does not stop the next; daily index values and daily capitalisation closes are never deleted.
+
+**Acceptance.**
+- [ ] No rule deletes from `price_rollups_daily`, `reference_price_daily`, `index_values` daily rows or `link_graph_reports`.
+- [ ] Every period is read from `Retention:*`.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Partition drops (ING-023). Deleting users (workstream ACC).
+
+### ING-027 Backup supervision job
+
+- Phase: 0
+- Size: S
+- Model: fast
+- Provides: job:BackupSupervisionJob
+- Depends on: milestone:skeleton, contract:DatabaseFixture, table:money-api-operations
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/BackupSupervisionJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.BackupSupervisionJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/BackupSupervisionJob/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `BackupSupervisionJob` and the sentence below the table), 9.6 and 9.7; `docs/07-data-model.md` section 2.6 (`job_runs`); `docs/01-decisions.md` HOST-6; this file, "Rules for every task in this file"
+
+**Goal.** A missed nightly backup is noticed within the hour: the job reads the `job_runs` row the backup container writes and raises a `Critical` log when the newest success is too old.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:BackupSupervisionJob` with `IntervalSeconds` 3600, `StartupDelaySeconds` 300; `BackupSupervision` with `JobName` `DatabaseBackup`, `MaximumAgeHours` 26 and `Enabled` false (true only in the production environment file, because development and staging have no backup container).
+2. Run: when `BackupSupervision:Enabled` is false return `JobResult(0, 0, "disabled")`. Read the newest `job_runs` row with `job_name = JobName` and `status = 'Succeeded'`. When none exists or `finished_at_utc` is older than `MaximumAgeHours`, log at `Critical` "Newest successful backup is <n> hours old" and return `FailedCount` 1 without throwing. Otherwise log the age and the row's summary at `Information`.
+3. The job is read-only. Tests: fresh backup; 27-hour-old backup; no row; newest row `Failed` with an older success inside the limit; disabled.
+
+**Acceptance.**
+- [ ] The job contains no write statement.
+- [ ] A 27-hour-old newest success gives one `Critical` log entry (test with a list logger).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The dump and its `job_runs` row (OPS-017). Restore tests (OPS).
+
+### ING-028 Launch connector switch-on and pipeline proof
+
+- Phase: 0
+- Size: M
+- Model: senior
+- Provides: milestone:prices-flowing
+- Depends on: ING-006, ING-007, ING-008, ING-009, ING-010, ING-015, ING-019, ING-021, ING-022, ING-023, ING-024, ING-025, ING-026, ING-027
+- Locks: none
+- Owned paths: `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/PipelineProof/`, `site/src/VirtualEconomyIndex.Worker/Jobs/README.md`
+- Read first: `docs/06-architecture.md` sections 4.2, 5.2 and 9.1; `docs/08-data-sources-and-compliance.md` sections 1.2 and 1.3; `docs/01-decisions.md` DATA-1, DATA-4; `docs/tasks/README.md` (milestone table); this file, "Rules for every task in this file"
+
+**Goal.** One integration test proves the whole phase 0 pipeline from catalogue to daily rollup with three connectors, and a short operator checklist says how to switch the real connectors on. This task provides `milestone:prices-flowing`.
+
+**Steps.**
+1. `PricesFlowingTests.cs` (integration, `DatabaseFixture` reset to reference data only, `FakeTimeProvider`): register three fake connectors `ProofAlpha`, `ProofBeta`, `ProofGamma` with complete in-memory configuration sections, a fake catalogue source with 5 skins and 12 variants, and a fake exchange-rate source. Run in this order through the real job classes: `MarketplaceConfigurationSyncJob`, `CatalogueImportJob`, `ExchangeRateImportJob`, `PartitionMaintenanceJob`, the three polling jobs, the three polling jobs again 10 minutes later with one price changed and one item gone, `HourlyRollupJob`, `DailyRollupJob`.
+2. Assert: 3 `marketplaces` rows; 12 variants with slugs; after the first polls 36 observations and 36 summaries; after the second polls exactly 6 more observations (3 changes, 3 delistings); 3 `connector_health` rows with `consecutive_failure_count` 0; hourly and daily rollup rows for every series; one unmatched name counted; a euro price stored in dollars.
+3. `Jobs/README.md`, at most 60 lines: the phase 0 jobs and their order at first start; how an operator switches a connector on (`Connectors__<Name>__Enabled=true` in the environment file, then `docker compose up -d worker`) and off; the three SQL statements that show health (`connector_health`, newest `job_runs` per job, fresh summaries per marketplace); the rule that `SteamCommunityMarket` stays off until the owner has re-read the Steam Subscriber Agreement (DATA-4).
+4. In the completion note list, per phase 0 connector task, whether its connector was built (ING-009 may end "connector not built") and whether its fixture is a live response. The milestone needs at least three built connectors.
+
+**Acceptance.**
+- [ ] `PricesFlowingTests` passes without any network access.
+- [ ] At least three of ING-006 to ING-010 ended with a built connector (completion note).
+- [ ] `Jobs/README.md` names the kill switch key for every launch connector.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Switching connectors on in staging or production: that is an operator action after `milestone:staging-live`, recorded under "Follow-up needed"; it is not part of acceptance (README rule 6). Reference prices and everything after them (phase 1).
+
+### ING-029 Cache invalidation event writer
+
+- Phase: 0
+- Size: S
+- Model: fast
+- Provides: contract:ICacheInvalidationEventWriter
+- Depends on: milestone:skeleton, contract:ICachedQuery, contract:DatabaseFixture, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Shared/CacheInvalidation/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Shared/CacheInvalidation/`
+- Read first: `docs/06-architecture.md` sections 3.3 (tags column) and 3.4; `docs/07-data-model.md` section 2.6 (`cache_invalidation_events`); `docs/tasks/DAT-data-platform.md`, "Read-model conventions" (caching); this file, "Rules for every task in this file"
+
+**Goal.** Every worker job signals a change through one small writer, so the web and API hosts evict the right cache tags (FND-026) and structural changes reach the Cloudflare edge (ING-044).
+
+**Steps.**
+1. `ICacheInvalidationEventWriter.cs`: `Task WriteAsync(IReadOnlyCollection<string> tags, bool purgesEdge, CancellationToken cancellationToken)`.
+2. `CacheInvalidationEventWriter.cs` (scoped): removes duplicate tags, rejects an empty tag or one longer than 100 characters with `ArgumentException`, and inserts all rows in one multi-row `INSERT` into `cache_invalidation_events` (`tag`, `purges_edge`, `created_at_utc`). An empty collection writes nothing.
+3. Tag texts are built only with the `CacheTags` helper of the Data project (DAT-036), which matches the tags of architecture section 3.3. This folder defines no tag string. If `CacheTags` lacks a tag a task needs, stop and report.
+4. `CacheInvalidationEventWriterServiceCollectionExtensions.cs` (`AddCacheInvalidationEventWriter`) and `CacheInvalidationEventWriterModule.cs`.
+5. Tests: three tags give three rows; duplicates collapse; `purgesEdge` is stored; empty input writes nothing; a 101-character tag throws.
+
+**Acceptance.**
+- [ ] One call is one SQL statement (test).
+- [ ] No literal tag text exists in the folder.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Reading events (FND-026). The Cloudflare purge (ING-044). Deleting old events (ING-026).
+
+### ING-030 Reference price job: price, range, counts
+
+- Phase: 1
+- Size: M
+- Model: senior
+- Provides: job:ReferencePriceJob
+- Depends on: milestone:prices-flowing, ING-029, calculator:ReferencePrice, calculator:Spread, contract:DatabaseFixture, table:marketplaces-and-prices
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/ReferencePriceJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.ReferencePriceJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/ReferencePriceJob/`
+- Read first: `docs/06-architecture.md` sections 3.4, 4.2 (row `ReferencePriceJob`) and 8 (`ReferencePrice:*`, `Freshness:*`, `Caching:MaximumItemTagsPerRun`); `docs/07-data-model.md` section 2.2 (`reference_prices`); `docs/02-product-specification.md` sections 2.3 and 4; `docs/01-decisions.md` PROD-2, PROD-3, PROD-4, PROD-5; this file, "Rules for every task in this file"
+
+**Goal.** Every 5 minutes each variant gets its neutral reference price: the median of current lowest asks after the factor-2 outlier rule, with range, counts, spread and listed value.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:ReferencePriceJob` with `IntervalSeconds` 300, `StartupDelaySeconds` 90; `ReferencePrice` with `MaximumAgeMinutes` 360, `MinimumMarketplaces` 1, `OutlierFactor` 2.0, `FullRecalculationMinutes` 30.
+2. Variants to recompute: those with a summary whose `last_changed_at_utc` or `last_seen_at_utc` is at or after `PreviousSuccessStartedAtUtc` minus 60 seconds. Every `FullRecalculationMinutes`, and on the first run, all variants with a summary (this is what notices a price going stale).
+3. Eligible ask: marketplace with `includes_in_reference_price = 1` and `is_displayed = 1` (PROD-2: Steam counts whenever it is displayed); `lowest_price` not null; `quantity` null or at least 1; `last_seen_at_utc` within `MaximumAgeMinutes`.
+4. Call `calculator:ReferencePrice` with the eligible asks, `OutlierFactor` and `MinimumMarketplaces`. Upsert `reference_prices`: `price`, `lowest_price`, `highest_price`, `lowest_marketplace_identifier`, `marketplace_count` (asks used), `total_quantity`, `listed_value` (sum of ask × quantity over the asks used), `spread_percent` from `calculator:Spread` with the highest `highest_buy_order_price` of the eligible rows, `calculated_at_utc`; `price_changed_at_utc` only when `price` differs. With no eligible ask: `price` null and counts 0; the row stays. The three change columns and `liquidity_score` are not written here.
+5. `IReferencePriceStep.cs`: `int Order { get; }`, `Task ExecuteAsync(IReadOnlyCollection<int> recomputedVariantIdentifiers, bool isFullRun, CancellationToken cancellationToken)`; the job runs registered steps after its own write (ING-031 adds one).
+6. Invalidation: when the price of at most `Caching:MaximumItemTagsPerRun` (500) items changed, one item tag per item; otherwise one prices tag per game; `purgesEdge` false.
+7. Rule 13 tests, plus: the pinned sample variant gives 31.20 from 3 marketplaces; a stale summary is ignored; a hidden marketplace is ignored; Steam counts when displayed and not when `DisplayEnabled` is false; an ask 2.5 times the median is excluded and not counted; no asks gives a null price; more than 500 changed items gives one tag per game.
+
+**Acceptance.**
+- [ ] The median, the outlier rule and the spread formula appear only as calculator calls (rule 10).
+- [ ] An unchanged summary set produces no `price_changed_at_utc` change and no event (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Change percentages and liquidity (ING-031). The "hold a 50 percent move" rule of product specification section 4: it is not in PROD-4; if `calculator:ReferencePrice` implements it, pass what it needs, otherwise note it as follow-up.
+
+### ING-031 Reference price job: change percentages and liquidity score
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: job:ReferencePriceJob-changes
+- Depends on: ING-030, ING-025, calculator:PriceChange, calculator:LiquidityScore, contract:DatabaseFixture, table:marketplaces-and-prices
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/ReferencePriceJobChanges/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.ReferencePriceJobChanges.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/ReferencePriceJobChanges/`
+- Read first: `docs/07-data-model.md` section 2.2 (`reference_prices`, `reference_price_hourly`, `reference_price_daily`, `marketplace_listing_summaries`); `docs/02-product-specification.md` section 4 (rows "24 hour change", "7 day and 30 day change", "Volume", "Liquidity score"); this file, "Rules for every task in this file"
+
+**Goal.** `reference_prices` carries the 24-hour, 7-day and 30-day change and the liquidity score, written by one further step of `ReferencePriceJob`.
+
+**Steps.**
+1. `ReferencePriceChangeStep.cs` implements `IReferencePriceStep` (Order 100); `ReferencePriceChangesServiceCollectionExtensions.cs`, `ReferencePriceChangesModule.cs`. Fragment: `ReferencePrice:ChangeRefreshMinutes` 60.
+2. Variants handled: the recomputed ones on every run; all priced variants when the run is a full run or the last full change refresh is older than `ChangeRefreshMinutes` (changes move with time even when prices do not).
+3. `change_percent_24_hours`: against the newest `reference_price_hourly.price` at or before now minus 24 hours. `change_percent_7_days`, `change_percent_30_days`: against `reference_price_daily.close_price` of today minus 7 and minus 30 days. Through `calculator:PriceChange`; null when the earlier value is missing; no interpolation.
+4. `liquidity_score` through `calculator:LiquidityScore` with: volume = the sum of `sales_count_last_24_hours` over eligible summaries, or "unavailable" when no marketplace reports it (the calculator then moves the weight); listings = `total_quantity`; eligible marketplaces = `marketplace_count`; spread = `spread_percent`. No 7-day volume history is stored, so today's 24-hour figure stands in for the 7-day average; say so in the completion note.
+5. Set-based reads (one statement per input table for the whole batch), one bulk update.
+6. Tests: each change against hand-computed values from the sample data; missing history gives null; a variant without a price gets null changes and a null score; statement count does not grow with the batch size.
+
+**Acceptance.**
+- [ ] Nothing in `Jobs/ReferencePriceJob/` is edited.
+- [ ] No formula for change or liquidity exists outside calculator calls.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** All-time high and low (read models). Movers (ING-032).
+
+### ING-032 Movers job
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: job:MoversJob
+- Depends on: ING-031, contract:DatabaseFixture, table:indexes-movers-capitalisation
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/MoversJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.MoversJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/MoversJob/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `MoversJob`) and 8 (`Movers:*`); `docs/07-data-model.md` section 2.3 (`movers_snapshots`); `docs/02-product-specification.md` section 3.9; this file, "Rules for every task in this file"
+
+**Goal.** The top gainers and losers per game and window are recalculated hourly and replace the previous snapshot atomically.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:MoversJob` with `IntervalSeconds` 3600, `StartupDelaySeconds` 180; `Movers` with `Windows` `24-hours`, `7-days`, `30-days`; `ListSize` 50; `MinimumPrice` 1.00; `MinimumMarketplaces` 3; `MinimumLiquidityScore` 40.
+2. Eligible variant: `price` at least `MinimumPrice`, `marketplace_count` at least `MinimumMarketplaces`, `liquidity_score` at least `MinimumLiquidityScore`, the window's change column not null.
+3. Per game, window and direction: `Gainers` are the `ListSize` highest positive changes, `Losers` the `ListSize` lowest negative changes; ties by variant identifier. `previous_price` = `price ÷ (1 + change ÷ 100)` rounded to 4 decimals; `position` from 1.
+4. In one transaction per `(game, window, direction)`: delete its rows, insert the new ones with one `calculated_at_utc`. Any failure rolls back, so the previous snapshot stays.
+5. Rule 13 tests, plus: filters each exclude one prepared variant; a zero change is in neither list; fewer than 50 eligible rows gives a shorter list; a forced failure in the insert leaves the old snapshot.
+
+**Acceptance.**
+- [ ] `window_key` values are exactly `24-hours`, `7-days`, `30-days`.
+- [ ] After a failed run the previous rows are still present (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The page gate "at least 20 eligible rows" (ING-040). Social posts (GRO).
+
+### ING-033 Market capitalisation job
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: job:MarketCapitalisationJob
+- Depends on: ING-030, ING-025, calculator:MarketCapitalisation, contract:DatabaseFixture, table:indexes-movers-capitalisation
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/MarketCapitalisationJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.MarketCapitalisationJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/MarketCapitalisationJob/`
+- Read first: `docs/06-architecture.md` section 4.2 (row `MarketCapitalisationJob`); `docs/07-data-model.md` sections 2.2 (`reference_prices`, `reference_price_daily`) and 2.3 (`market_capitalisation_snapshots`); `docs/02-product-specification.md` section 4 (both market capitalisation rows); `docs/01-decisions.md` POS-3; this file, "Rules for every task in this file"
+
+**Goal.** Listed market capitalisation per game, item class and category is stored hourly, and once a day as the daily close.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:MarketCapitalisationJob` with `IntervalSeconds` 3600, `StartupDelaySeconds` 240; `MarketCapitalisation` with `SupplyMedianDays` 7 and `MinimumMarketplaces` 2.
+2. Per variant with a reference price from at least `MinimumMarketplaces` marketplaces: listed supply = the median of `total_quantity` over the last `SupplyMedianDays` daily rows (today included); value through `calculator:MarketCapitalisation`.
+3. Hourly row: `snapshot_at_utc` = start of the current hour, `is_daily_close` 0, one row per scope: `Game`, each `ItemClass`, each `Category` row (a category includes its children). `estimated_capitalisation` = sum of price × `estimated_supply` over variants that have one, null when none has. `variant_count` and `priced_variant_count` per scope. Upsert by the primary key.
+4. Daily close: on the first run after 00:00, also upsert the row with `snapshot_at_utc` = 00:00 of today and `is_daily_close` 1, computed from yesterday's `reference_price_daily.close_price` and supply median up to yesterday (call `DailyRollupRecomputer` for yesterday first). An existing daily close row is not overwritten.
+5. Rule 13 tests, plus: one scope against a hand-computed sum; a variant with one marketplace is excluded from the game total; the 00:00 row is written once and survives later runs.
+
+**Acceptance.**
+- [ ] The daily close row for a date is identical after any number of reruns.
+- [ ] The interface label "listed" rule is respected: no total supply is invented (`estimated_capitalisation` null in the sample data).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The index built on this value (ING-039). Supply sources (none permitted yet).
+
+### ING-034 Container valuation job (case expected value)
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: job:ContainerValuationJob
+- Depends on: ING-030, ING-025, ING-021, calculator:ExteriorDistribution, calculator:CaseExpectedValue, contract:DatabaseFixture, table:catalogue
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/ContainerValuationJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.ContainerValuationJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/ContainerValuationJob/`
+- Read first: `docs/06-architecture.md` section 4.2 (row `ContainerValuationJob`); `docs/07-data-model.md` section 2.1 (`containers` to `container_valuation_daily`); `docs/02-product-specification.md` section 4.1; this file, "Rules for every task in this file"
+
+**Goal.** Each case gets today's expected value, opening cost and return ratio every 15 minutes, from reference prices and the stored odds.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:ContainerValuationJob` with `IntervalSeconds` 900, `StartupDelaySeconds` 150; `ContainerValuation` with `MaximumCloseAgeDays` 7, `MinimumPricedSharePercent` 90, `DefaultKeyPrice` 2.49.
+2. Per container with contents and odds: price of each content variant = its reference price, else its newest `reference_price_daily.close_price` at most `MaximumCloseAgeDays` old, else unpriced. Exterior probabilities from `calculator:ExteriorDistribution` with the item's wear range; expected value, redistribution of unpriced variants and `priced_content_share` from `calculator:CaseExpectedValue` with `container_rarity_odds`, `drop_probability` and the StatTrak chance of the container's attributes.
+3. `opening_cost` = the container's reference price plus the key price: the key item's reference price when `key_item_identifier` is set and priced, else `DefaultKeyPrice`, and 0 when the container's attributes say it needs no key. `return_ratio` as section 4.1 defines.
+4. Upsert `container_valuation_daily` by `(container_identifier, valuation_date)` for today. A container below `MinimumPricedSharePercent`, without a reference price of its own, or of a type without odds is skipped: no row is written for today and it is counted in "skipped for missing prices".
+5. Rule 13 tests, plus: the sample case against a hand-computed value; a 7-day-old close is used and an 8-day-old one is not; under 90 percent priced writes no row; a keyless container has cost equal to its price.
+
+**Acceptance.**
+- [ ] No probability and no key price is a literal in code.
+- [ ] Log line contains containers valued and skipped.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** "Chance of profit" (the calculator page, TLS). Sealed terminals with other mechanics (shown without expected value).
+
+### ING-035 Index calculation job (hourly)
+
+- Phase: 1
+- Size: L
+- Model: senior
+- Provides: job:IndexCalculationJob, contract:IIndexSelectionRule, contract:IIndexDirectValueProvider, contract:IIndexCalculationRunner
+- Depends on: ING-030, ING-015, ING-029, calculator:IndexValue, contract:DatabaseFixture, table:indexes-movers-capitalisation
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/IndexCalculationJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexCalculationJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/IndexCalculationJob/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `IndexCalculationJob`) and 8 (`Indexes:*`); `docs/07-data-model.md` section 2.3 (`indexes`, `index_constituents`, `index_values`); `docs/02-product-specification.md` section 4.2; `docs/01-decisions.md` POS-3, PROD-3; this file, "Rules for every task in this file"
+
+**Goal.** Every live index gets an indicative value each hour, rounded to two decimals, and the contracts that index definitions implement exist.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:IndexCalculationJob` with `IntervalSeconds` 3600, `StartupDelaySeconds` 300; `Indexes` with `MinimumCoveragePercent` 90, `DecimalPlaces` 2, `MaximumCarryForwardDays` 7.
+2. Contracts in `Contracts/`: `IndexDefinitionOptions` (bound from `Indexes:Definitions:<IndexSlug>` with the keys of architecture section 8); `IIndexSelectionRule` (`string SelectionRuleName { get; }`, `Task<IReadOnlyList<IndexCandidate>> SelectAsync(IndexDefinitionOptions definition, short indexIdentifier, DateOnly asOfDate, CancellationToken cancellationToken)`, with `IndexCandidate(int VariantIdentifier, decimal WeightingValue)`); `IIndexDirectValueProvider` (`string SelectionRuleName { get; }`, `Task<decimal?> GetValueAsync(short indexIdentifier, DateTime asOfUtc, CancellationToken cancellationToken)`) for definitions with `Weighting` `DirectValue`.
+3. `IIndexCalculationRunner` and `IndexCalculationRunner` (public, scoped): `Task<IndexCalculationSummary> CalculateAsync(DateTime asOfUtc, CancellationToken cancellationToken)`; the job only calls it. Per `indexes` row with `status` `Live`: current constituents (`effective_to_date` null); price of each = reference price, else the newest daily close at most `MaximumCarryForwardDays` old; coverage = share of weight with a reference price; value through `calculator:IndexValue` with `units` and `divisor`. A `DirectValue` index takes its value from the provider and has coverage 100.
+4. When coverage is below `MinimumCoveragePercent` the value is not published: nothing is written and a `Warning` is logged. Otherwise upsert `index_values` (`granularity` `Hourly`, `period_start_utc` = start of the hour, `value` rounded, `coverage_percent`, `constituent_count`, `is_final` 0) and set `indexes.current_value` and `current_value_at_utc`; write the index tag with `purgesEdge` false. An index without constituents and without a provider is skipped.
+5. Rule 13 tests, plus: a three-constituent index against a hand-computed value; two runs in one hour leave one row; coverage 85 percent writes nothing; a constituent with a 3-day-old close is carried; rounding to two decimals; a `DirectValue` index with a fake provider.
+
+**Acceptance.**
+- [ ] The chain-linking formula appears only as a calculator call.
+- [ ] `IIndexCalculationRunner` is public (ING-057 calls it during event mode).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Daily closes and rebalancing (ING-036). The definitions (ING-037 to ING-039). The 900-second cadence of event mode (ING-057).
+
+### ING-036 Index daily close job and rebalance
+
+- Phase: 1
+- Size: L
+- Model: senior
+- Provides: job:IndexDailyCloseJob
+- Depends on: ING-035, ING-025, calculator:IndexValue, calculator:IndexWeighting, contract:DatabaseFixture, table:indexes-movers-capitalisation
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/IndexDailyCloseJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexDailyCloseJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/IndexDailyCloseJob/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `IndexDailyCloseJob`) and 8 (`Indexes:*`, `Distribution:QualityGate:*`); `docs/07-data-model.md` section 2.3; `docs/02-product-specification.md` section 4.2; `docs/04-traffic-growth-and-retention-playbook.md` section 3.1; `docs/01-decisions.md` POS-3, PROD-3; this file, "Rules for every task in this file"
+
+**Goal.** At 00:10 each index gets the close of the day that ended at 00:00, final when the quality gate passes, and on the rebalance day its constituents are replaced without a jump in value.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:IndexDailyCloseJob` with `DailyAtUtc` `00:10`, `TimeoutSeconds` 1200; `Distribution:QualityGate` with `MinimumPricedConstituentPercent` 90, `MinimumLiveMarketplaces` 3, `MaximumAbsoluteDailyChangePercent` 8 (omit the section if the GRO fragment already defines it).
+2. `IndexDailyCloseCalculator.cs` (public, scoped): `Task<IndexCloseResult> CloseDayAsync(short indexIdentifier, DateOnly day, CancellationToken cancellationToken)`. It calls `DailyRollupRecomputer` for `day`, takes each constituent's `reference_price_daily.close_price` of `day` (the last valid price before 00:00), computes the value through `calculator:IndexValue`, and upserts the `Daily` row with `period_start_utc` = 00:00 of `day`, `open_value`, `high_value`, `low_value` from that day's hourly rows and the close, coverage and count. The job calls it for yesterday for every `Live` index.
+3. Quality gate: `is_final` 1 when priced constituents, marketplaces with a summary seen within `Freshness:StaleAfterMinutes`, and the absolute change against the previous final close all meet the three keys; otherwise 0 (provisional; approval is a GRO task). A row that is already final is never changed. On a final close set `indexes.previous_close_value` and write the index tag with `purgesEdge` true.
+4. Constituent without a reference price for more than `Indexes:MaximumCarryForwardDays`: set its `effective_to_date` to `day` and scale the remaining `units` through the calculator so the close is unchanged.
+5. Rebalance, when the day after `day` has day-of-month `RebalanceDayOfMonth` and no constituent row with that `effective_from_date` exists: candidates from the definition's `IIndexSelectionRule`, weights from `calculator:IndexWeighting`, old rows closed with `effective_to_date` = `day`, new rows inserted with `units` and the index `divisor` set so that the value at the prices of `day` equals the close of `day`. First constitution: the same, when the index has no constituents and `day` plus 1 is on or after its `base_date`; the value is exactly `base_value` and `status` becomes `Live`.
+6. Failure is logged at `Critical`; the operator reruns with `--run-job IndexDailyCloseJob`. Log close, change and gate result per index.
+7. Rule 13 tests, plus: close against a hand-computed value; gate fails on a 9 percent move and the row is provisional; a final row survives a rerun with different prices; rebalance continuity to two decimals; rebalance rerun inserts nothing; removal after 8 days without a price keeps the value.
+
+**Acceptance.**
+- [ ] No final close is ever updated (test).
+- [ ] Value before and after a rebalance at the same prices is equal to two decimals (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Approving a provisional close and posting (GRO). Dated corrections of a final close (a manual data task).
+
+### ING-037 Index definition: VEI CS2 100
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: feature:index-vei-cs2-100
+- Depends on: ING-035, ING-031, contract:VariantDimensions, contract:DatabaseFixture, table:catalogue, table:marketplaces-and-prices
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/IndexDefinitions/VeiCs2100/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexVeiCs2100.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/IndexDefinitions/VeiCs2100/`
+- Read first: `docs/02-product-specification.md` sections 3.14 and 4.2 (row "VEI CS2 100"); `docs/06-architecture.md` section 8 (`Indexes:Definitions:*`); `docs/07-data-model.md` sections 2.1 and 2.2 (`reference_price_daily`); `docs/01-decisions.md` POS-3, PROD-2; this file, "Rules for every task in this file"
+
+**Goal.** The definition and selection rule of the headline index exist: 100 liquid weapon skins, knives and gloves, weighted by listed market capitalisation with a 5 percent cap.
+
+**Steps.**
+1. Fragment: `Indexes:Definitions:cs2-100` with `Name` `VEI CS2 100`, `GameSlug` `cs2`, `SelectionRule` `VeiCs2100`, `ConstituentCount` 100, `Weighting` `CapitalisationWeightedCapped`, `RebalanceDayOfMonth` 1, `BaseValue` 1000, `BaseDateUtc` empty (the owner sets it once the full set has 14 days of history), and `Rule` with `MinimumMarketplaces` 3, `WindowDays` 30, `MinimumEligibleDays` 25, `FirstRebalanceWindowDays` 16, `FirstRebalanceMinimumEligibleDays` 14, `MinimumPrice` 5.00, `MinimumLiquidityScore` 50, `MaximumWeightPercent` 5.
+2. `VeiCs2100SelectionRule.cs` implements `IIndexSelectionRule`. Candidates: variants of items in classes `WeaponSkin`, `Knife`, `Gloves`, not Souvenir; `reference_price_daily.marketplace_count` at least `MinimumMarketplaces` on at least `MinimumEligibleDays` of the last `WindowDays` days (the first-rebalance pair while the index has no constituents); reference price at least `MinimumPrice`; `liquidity_score` at least `MinimumLiquidityScore`. `WeightingValue` = the median over the window of `close_price × total_quantity`. Keep one variant per item (highest value), then the top `ConstituentCount`.
+3. Because Steam must never be required (PROD-2 and data sources section 2.10), the rule reads only `marketplace_count` and never names a marketplace.
+4. `VeiCs2100ServiceCollectionExtensions.cs`, `VeiCs2100Module.cs`. The cap is applied by `calculator:IndexWeighting` from `MaximumWeightPercent`.
+5. Tests on prepared rows: each filter removes one candidate; one variant per item; ordering; fewer than 100 candidates returns them all; the first-rebalance thresholds apply only without constituents.
+
+**Acceptance.**
+- [ ] The fragment's slug is `cs2-100` (product specification section 3.14).
+- [ ] No threshold is a literal in the rule class.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Calculation (ING-035, ING-036). The methodology page (CNT).
+
+### ING-038 Index definition: VEI CS2 Case Index
+
+- Phase: 1
+- Size: S
+- Model: fast
+- Provides: feature:index-vei-cs2-case-index
+- Depends on: ING-035, ING-021, contract:DatabaseFixture, table:catalogue, table:marketplaces-and-prices
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/IndexDefinitions/VeiCs2CaseIndex/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexVeiCs2CaseIndex.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/IndexDefinitions/VeiCs2CaseIndex/`
+- Read first: `docs/02-product-specification.md` sections 3.14 and 4.2 (row "VEI CS2 Case Index"); `docs/06-architecture.md` section 8 (`Indexes:Definitions:*`); `docs/07-data-model.md` section 2.1 (`containers`); this file, "Rules for every task in this file"
+
+**Goal.** The definition and selection rule of the equal-weight index of weapon cases exist.
+
+**Steps.**
+1. Fragment: `Indexes:Definitions:cs2-case-index` with `Name` `VEI CS2 Case Index`, `GameSlug` `cs2`, `SelectionRule` `VeiCs2CaseIndex`, `ConstituentCount` 0 (no limit), `Weighting` `Equal`, `RebalanceDayOfMonth` 1, `BaseValue` 1000, `BaseDateUtc` empty, and `Rule` with `MinimumMarketplaces` 3, `MinimumHistoryDays` 14.
+2. `VeiCs2CaseIndexSelectionRule.cs`: the default variant of every container with `container_type` `Case` whose `reference_price_daily` has `marketplace_count` at least `MinimumMarketplaces` on the as-of date and a row for each of the last `MinimumHistoryDays` days. `WeightingValue` 1 for all. Capsules, packages and terminals are excluded by type.
+3. `VeiCs2CaseIndexServiceCollectionExtensions.cs`, `VeiCs2CaseIndexModule.cs`.
+4. Tests: a capsule is excluded; a case with 13 days of history is excluded; a case with 2 marketplaces is excluded; all weights equal.
+
+**Acceptance.**
+- [ ] The fragment's slug is `cs2-case-index`.
+- [ ] A new case enters only through the next rebalance (no code path adds a constituent between rebalances).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Calculation (ING-035, ING-036).
+
+### ING-039 Index definition: CS2 listed market capitalisation
+
+- Phase: 1
+- Size: S
+- Model: fast
+- Provides: feature:index-cs2-listed-market-capitalisation
+- Depends on: ING-035, ING-033, contract:DatabaseFixture, table:indexes-movers-capitalisation
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/IndexDefinitions/Cs2ListedMarketCapitalisation/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexCs2ListedMarketCapitalisation.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/IndexDefinitions/Cs2ListedMarketCapitalisation/`
+- Read first: `docs/02-product-specification.md` sections 3.14 and 4.2 (row "CS2 listed market capitalisation"); `docs/07-data-model.md` section 2.3 (`market_capitalisation_snapshots`); `docs/01-decisions.md` POS-3; this file, "Rules for every task in this file"
+
+**Goal.** The third launch index reports the game's listed market capitalisation in dollars, not rebased, through the same index tables.
+
+**Steps.**
+1. Fragment: `Indexes:Definitions:cs2-market-capitalisation` with `Name` `CS2 listed market capitalisation`, `GameSlug` `cs2`, `SelectionRule` `Cs2ListedMarketCapitalisation`, `Weighting` `DirectValue`, `ConstituentCount` 0, `RebalanceDayOfMonth` 1, `BaseValue` 0, `BaseDateUtc` empty.
+2. `Cs2ListedMarketCapitalisationValueProvider.cs` implements `IIndexDirectValueProvider`: returns `listed_value` of the newest `market_capitalisation_snapshots` row with `scope_type` `Game` for the index's game at or before `asOfUtc` and at most 2 hours old; for an `asOfUtc` at 00:00 it returns the row with `is_daily_close` 1 of that time. Null when no such row exists (the index value is then not published).
+3. `Cs2ListedMarketCapitalisationServiceCollectionExtensions.cs`, `Cs2ListedMarketCapitalisationModule.cs`.
+4. Tests: newest hourly row is returned; a 3-hour-old row gives null; the 00:00 call returns the daily close row.
+
+**Acceptance.**
+- [ ] The fragment's slug is `cs2-market-capitalisation` and `Weighting` is `DirectValue`.
+- [ ] The provider contains no capitalisation formula.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The capitalisation itself (ING-033). If ING-036 as merged cannot close a `DirectValue` index from the provider, stop and report.
+
+### ING-040 Index-state evaluation job: page rows, data-quality rules, states
+
+- Phase: 1
+- Size: L
+- Model: senior
+- Provides: job:IndexStateEvaluationJob, contract:IPageDataQualityRule
+- Depends on: ING-031, ING-032, ING-034, ING-036, ING-029, contract:IndexState, contract:DatabaseFixture, table:catalogue, table:marketplaces-and-prices, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/IndexStateEvaluationJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexStateEvaluationJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/IndexStateEvaluationJob/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `IndexStateEvaluationJob`) and 8 (`IndexationGate:*`, `Freshness:*`); `docs/07-data-model.md` section 2.4 (`page_index_states` and the "State rule" paragraph, `release_cohorts`); `docs/02-product-specification.md` sections 2.3, 2.7 and the "Gate" line of 3.3 to 3.9 and 3.14; `docs/03-search-engine-optimisation-playbook.md` sections 2.1 and 2.2; `docs/01-decisions.md` section 5, SEO-1, SEO-2, PROD-5, URL-2; this file, "Rules for every task in this file"
+
+**Goal.** Every programmatic page has a `page_index_states` row whose data-quality result and state are recomputed daily as a pure function of data, rules and cohort state.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:IndexStateEvaluationJob` with `DailyAtUtc` `05:00`, `TimeoutSeconds` 1800; `IndexationGate` with `Paused` false, `Rules` (`Item`, `Variant`, `Container`: `MinimumMarketplaces` 3, `MinimumHistoryDays` 30; `Variant:MinimumLiquidityScore` 25; `Container:MinimumPricedContentPercent` 90; `ItemList:MinimumItemsCategory` 10, `MinimumItemsWeapon` 5; `Collection:MinimumPassingItemPercent` 70; `Index:MinimumDailyCloses` 30; `Movers:MinimumRows` 20), `MaximumHistoryGapDays` 2, `ReleaseHistoryExceptionDays` 30.
+2. `IIndexStateEvaluationStep.cs` (`int Order { get; }`, `Task<int> ExecuteAsync(DateTime nowUtc, CancellationToken cancellationToken)`); the job runs registered steps in order. Own steps: 100 page rows, 200 data quality, 900 states.
+3. Step 100: insert the missing row for every item, variant, container, collection, category (`ItemList`), index and the two movers pages per game, with `url_path` built from decisions section 5 and the stored slugs, `state` `Hidden`, `release_priority` 0, `content_changed_at_utc` = now. Existing rows keep their path.
+4. Step 200: `IPageDataQualityRule.cs` (`string PageType { get; }`, `Task<IReadOnlyList<PageDataQualityResult>> EvaluateAsync(DateTime nowUtc, CancellationToken cancellationToken)`, set-based, with `PageDataQualityResult(int EntityIdentifier, bool Passes, string? Reason)`). One rule class per page type in `Rules/`, implementing the "Gate" line of its product specification entry with the thresholds of step 1. Shared definitions: a current marketplace is a displayed one whose summary has a price and `last_seen_at_utc` within `Freshness:StaleAfterMinutes`; N days of history means a `reference_price_daily` row on at least N of the most recent N plus `MaximumHistoryGapDays` days; for a page with `game_update_identifier` set whose update was published at most `ReleaseHistoryExceptionDays` ago, history means every day since publication. Write `passes_data_quality`, `data_quality_reason` (cut to 200) and `data_quality_failed_since_date` (today when a pass turns into a fail, null on a pass).
+5. Step 900, per row: `Hidden` when the entity never had a price (no `reference_price_daily` row; for hubs: no priced child) and the row was never released; `NoIndex` when `pruned_at_utc` is set; `Indexable` when `cohort_identifier` refers to a cohort that is `Open` or `Closed`, `inbound_link_count` is at least `LinkGraph:MinimumInboundLinks`, and the page passes, or fails for fewer than `Pruning:FailedDataQualityDays` (14) consecutive days after having been `Indexable` (product specification section 2.3); otherwise `NoIndex`. A released page never becomes `Hidden`. Steps 200 and 900 cover every page type that has a registered `IPageDataQualityRule` (ING-058 adds two); rows of other page types (`Content`, `Tool`, `Static`, `Update`, `Statistics`) are never touched.
+6. On a state change set `content_changed_at_utc` = now and write the page's entity tag with `purgesEdge` true. Log counts per state and page type.
+7. Rule 13 tests, plus: one passing and one failing sample entity per rule (`ak-47-redline` passes, `sticker-crown-foil` fails with a reason, `charm-lil-ava` is `Hidden`); history with 2 gaps passes and with 3 fails; a released page failing for 5 days stays `Indexable`, for 14 days becomes `NoIndex`; a pruned page stays `NoIndex`; a page with 4 inbound links is not made `Indexable`.
+
+**Acceptance.**
+- [ ] No row with a non-null `cohort_identifier` ever gets `state` `Hidden` (test).
+- [ ] Every threshold comes from `IndexationGate:*`, `Freshness:*`, `LinkGraph:*` or `Pruning:*`.
+- [ ] The job never writes `cohort_identifier`, `released_at_utc` or `release_cohorts`.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Cohort fill and opening (ING-050). Marketplace profile and comparison rules (ING-058). Statistics pages (phase 2, human review). Pruning (ING-055).
+
+### ING-041 Demand score job
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: job:DemandScoreJob
+- Depends on: ING-040, ING-025, contract:DatabaseFixture, table:catalogue, table:marketplaces-and-prices, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/DemandScoreJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DemandScoreJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/DemandScoreJob/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `DemandScoreJob`) and 8 (`DemandScore:*`); `docs/07-data-model.md` section 2.4 (`page_index_states`: `release_priority`, `demand_score`); `docs/03-search-engine-optimisation-playbook.md` section 2.4; this file, "Rules for every task in this file"
+
+**Goal.** Every item, variant and container page gets a demand score between 0 and 1 each night, and every gated page a release priority, so cohorts fill in the order of the search playbook.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:DemandScoreJob` with `DailyAtUtc` `04:45`, `TimeoutSeconds` 900; `DemandScore` with `Weights` (`TradingVolume` 0.40, `ListingCount` 0.25, `MedianPrice` 0.20, `Recency` 0.15), `VolumeWindowDays` 30, `RecencyDays` 90, and `EntryTiers` (`ItemList` 9, `Container` 8, `Collection` 7, `Index` 6, `Movers` 6, `Marketplace` 5, `MarketplaceComparison` 4, `Item` 3, `Variant` 1).
+2. `DemandScoreFormula.cs` (static, pure; no calculator for it exists in the Domain project): `decimal Calculate(decimal volumePercentile, decimal listingPercentile, decimal pricePercentile, bool isRecent, DemandScoreWeights weights)` and `IReadOnlyDictionary<int, decimal> PercentileRanks(IReadOnlyDictionary<int, decimal> values)` (rank ÷ count, ties share the higher rank, empty input gives an empty result).
+3. Inputs per variant, one set-based statement each: trading volume = the sum of `sales_count_last_24_hours` over its summaries; when no marketplace reports sales for any variant of the game, the sum of `price_rollups_daily.observation_count` over `VolumeWindowDays` is the proxy (log which was used); listing count = the sum of summary `quantity`; median price = the median `reference_price_daily.close_price` over `VolumeWindowDays`; recency = `items.released_on` within `RecencyDays`. An item's inputs are the sums over its variants and the median price of its default variant; a container's are those of its own item. Percentiles are taken within the game and page type.
+4. Write `demand_score` (6 decimals) and `demand_score_calculated_at_utc` for `Item`, `Variant` and `Container` rows; `release_priority` = tier × 1,000,000 + round(`demand_score` × 1,000,000) for every row whose page type has a tier (score 0 when the type has none). One bulk update; other columns untouched.
+5. Log pages scored, pages without volume data, and the score at the 50th and 90th percentile. On failure the previous scores stay.
+6. Rule 13 tests, plus: the formula against the playbook's weights; percentile ties; recency boundary at 90 days; a container outranks every item through its tier; the proxy is used when no sales count exists.
+
+**Acceptance.**
+- [ ] Weights and tiers are read from configuration; the four weights are validated to sum to 1.
+- [ ] Same data, same scores on a second run.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Search Console impressions as an input (after gate A, a new task). Filling cohorts (ING-050).
+
+### ING-042 Sitemap assignment job
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: job:SitemapAssignmentJob
+- Depends on: ING-040, ING-025, ING-029, contract:DatabaseFixture, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/SitemapAssignmentJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.SitemapAssignmentJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/SitemapAssignmentJob/`
+- Read first: `docs/06-architecture.md` sections 2.3 (sitemap section), 4.2 (row `SitemapAssignmentJob`) and 8 (`Sitemaps:*`); `docs/07-data-model.md` section 2.4 (`page_index_states`, `content_pages`); `docs/03-search-engine-optimisation-playbook.md` sections 4.6 and 4.7; `docs/01-decisions.md` SEO-5; this file, "Rules for every task in this file"
+
+**Goal.** Every `Indexable` page has a permanent sitemap file name, and the one "content modified" value of price pages moves at most once a day and only when a displayed daily value changed.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:SitemapAssignmentJob` with `DailyAtUtc` `05:30`; `Sitemaps` with `MaximumUrlsPerFile` 10000 and `Sections` mapping page type to section name: `Item` `{game}-items`, `Variant` `{game}-variants`, `Container` `{game}-cases`, `Collection` `{game}-collections`, `ItemList` `{game}-lists`, `Movers` `{game}-movers`, `Marketplace` and `MarketplaceComparison` `marketplaces`, `Index` `indexes`, `Statistics` `statistics`, `Update` `{game}-updates`, `Tool` `{game}-tools`, `Static` `static`; `Content` by `content_pages.content_type`: `Article` `learn`, `GlossaryTerm` `glossary`, `Methodology` `methodology`, others `static`.
+2. For each `Indexable` row with a null `sitemap_file_name`, in order of `identifier`: gated pages (non-null `cohort_identifier`) get `{section}-cohort-{nn}-{part}`, ungated pages `{section}-{part}` (`nn` = two-digit cohort number, `part` from 1). Fill the highest existing part of that name up to `MaximumUrlsPerFile`, then start the next part. The stored value has no path and no `.xml`. An assigned name is never changed or cleared, whatever the page's later state.
+3. `content_changed_at_utc` for `Item`, `Variant` and `Container` rows: set to 00:00 of today when yesterday's `reference_price_daily.close_price` or `marketplace_count` of the page's entity (the default variant for an item) differs from the day before, and the stored value is older than today. No other page type is touched here.
+4. When any name was assigned, write the sitemap tag with `purgesEdge` true.
+5. Rule 13 tests, plus: 10,001 pages of one section and cohort give parts 1 and 2; a page that became `NoIndex` keeps its name; cohort 0 naming; an unchanged close leaves `content_changed_at_utc`; a changed close sets it once however often the job runs that day.
+
+**Acceptance.**
+- [ ] No statement sets `sitemap_file_name` on a row where it is not null.
+- [ ] File names match the pattern of search playbook section 4.6.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Streaming the XML (`ProgrammaticPagesSitemapProvider`, workstream SEO). Submitting files to Search Console (owner).
+
+### ING-043 IndexNow submission job
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: job:IndexNowSubmissionJob
+- Depends on: ING-042, contract:DatabaseFixture, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/IndexNowSubmissionJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexNowSubmissionJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/IndexNowSubmissionJob/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `IndexNowSubmissionJob`), 8 (`IndexNow:*`) and 9.5; `docs/07-data-model.md` section 2.4 (`page_index_states`); `docs/03-search-engine-optimisation-playbook.md` section 4.8; `docs/01-decisions.md` SEO-5; this file, "Rules for every task in this file"
+
+**Goal.** Changed pages are announced to IndexNow every 15 minutes, at most once per page per day, and marked only after the service accepted them.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:IndexNowSubmissionJob` with `IntervalSeconds` 900, `StartupDelaySeconds` 600; `IndexNow` with `Enabled` false, `Endpoint` `https://api.indexnow.org/indexnow`, `Host` `virtualeconomyindex.com`, `MaximumUrlsPerRequest` 10000. The key arrives as `IndexNow__Key` and is never in the fragment.
+2. Run: when `Enabled` is false or the key is empty return `JobResult(0, 0, "disabled")`. Select rows with `content_changed_at_utc` later than `index_now_submitted_at_utc` (or never submitted), not submitted since 00:00 today, and either `state` `Indexable`, or `state` `NoIndex` with a non-null `released_at_utc` (a page that returned to `NoIndex`). Oldest change first, at most `MaximumUrlsPerRequest`.
+3. One `POST` with JSON `host`, `key`, `keyLocation` (`https://<Host>/<key>.txt`) and `urlList` (absolute URLs), through a named `HttpClient` `IndexNow` with a 30-second timeout and no retry handler.
+4. Status 200 or 202: set `index_now_submitted_at_utc` = now for the batch. Status 429: write nothing, return `FailedCount` 1 (the next tick retries). Status 403 or 422: log at `Error` "IndexNow rejected the key file" and throw. Other statuses: throw. The key is never logged.
+5. Rule 13 tests with a stub handler: body shape; 202 marks; 429 marks nothing; 403 fails with the message; a page submitted today is not sent again after a second change; disabled sends nothing.
+
+**Acceptance.**
+- [ ] No row is marked unless the response was 200 or 202 (test).
+- [ ] The request never goes to a Google endpoint (playbook section 4.8 rule 5).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Serving the key file and manual submissions (workstream SEO). Redirect events (the redirect's two pages reach this job through `content_changed_at_utc` set by the rename task).
+
+### ING-044 Cache invalidation job (Cloudflare purge)
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: job:CacheInvalidationJob
+- Depends on: ING-029, contract:DatabaseFixture, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/CacheInvalidationJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.CacheInvalidationJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/CacheInvalidationJob/`
+- Read first: `docs/06-architecture.md` sections 3.3, 3.4, 3.5, 4.2 (row `CacheInvalidationJob`), 8 (`Cloudflare:*`) and 9.5; `docs/07-data-model.md` section 2.6 (`cache_invalidation_events`); this file, "Rules for every task in this file"
+
+**Goal.** Structural changes leave the Cloudflare edge within about a minute: events flagged for the edge are sent to the purge interface in batches and marked when accepted.
+
+**Steps.**
+1. Verify first, on Cloudflare's own documentation: whether purge by cache tag is available on the free plan, the request shape of `POST /client/v4/zones/{zone}/purge_cache`, the batch limit and the rate limit. Record the result in the completion note and set `Cloudflare:PurgeMode` accordingly.
+2. Rule 3 files. Fragment: `Jobs:CacheInvalidationJob` with `IntervalSeconds` 30, `StartupDelaySeconds` 30, `TimeoutSeconds` 60; `Cloudflare` with `PurgeMode` (`Tags` or `Urls`), `BatchSize` 30, `AbandonAfterMinutes` 60, `BaseAddress` `https://api.cloudflare.com/`, `PublicBaseUrl` `https://virtualeconomyindex.com`, and `TagUrls` (for `Urls` mode: a list of paths per broad tag, for example the home tag to `/`). `ZoneIdentifier` and `ApiToken` arrive as environment variables.
+3. Run: when the zone or token is empty return "disabled". Read events with `purges_edge = 1`, `edge_purged_at_utc` null and age below `AbandonAfterMinutes`; collapse to distinct tags. `Tags` mode: send the tags in batches of `BatchSize`. `Urls` mode: resolve an entity tag to the `url_path` values of that entity's `page_index_states` rows (an item tag also covers its variant pages) and a broad tag through `TagUrls`; send absolute URLs in batches; a tag that resolves to nothing is logged and treated as done.
+4. After a successful batch set `edge_purged_at_utc` = now on every event of its tags. A failed batch leaves its events for the next run. Events older than `AbandonAfterMinutes` are counted and logged once at `Warning` (in the run in which they cross the limit) and never sent.
+5. Named `HttpClient` `Cloudflare` with bearer token, 10-second timeout. The token is never logged.
+6. Rule 13 tests with a stub handler: 65 tags make 3 requests; a failing second batch marks only the first; an old event is not sent; price events (`purges_edge` 0) are never read; `Urls` mode resolves an item tag to its pages.
+
+**Acceptance.**
+- [ ] The Verify result and the chosen `PurgeMode` are in the completion note.
+- [ ] No event is marked before its request succeeded (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The "purge everything" call after a deploy (OPS). Origin cache eviction (FND-026).
+
+### ING-045 Search document refresh job
+
+- Phase: 1
+- Size: S
+- Model: fast
+- Provides: job:SearchDocumentRefreshJob
+- Depends on: milestone:skeleton, ING-020, contract:ISearchDocumentBuilder, contract:DatabaseFixture, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/SearchDocumentRefreshJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.SearchDocumentRefreshJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/SearchDocumentRefreshJob/`
+- Read first: `docs/06-architecture.md` section 4.2 (row `SearchDocumentRefreshJob`); `docs/07-data-model.md` section 2.4 (`search_documents`); `docs/01-decisions.md` TECH-10; this file, "Rules for every task in this file"
+
+**Goal.** The site search table is rebuilt from the catalogue and content every night by calling the document builder of the data platform.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:SearchDocumentRefreshJob` with `DailyAtUtc` `04:30`, `RunAtStartup` true, `TimeoutSeconds` 900.
+2. The job calls `ISearchDocumentBuilder` (DAT-031) once and returns its counts. If the builder only returns documents, the job upserts them by `(document_type, entity_identifier)` in batches of 1,000 and changes only rows whose `title`, `search_text`, `url_path`, `image_file_name` or `popularity_score` differ. It contains no rule for what a document's text is.
+3. Documents whose entity no longer exists are left in place (items are never deleted, URL-5). On failure the previous table stays.
+4. Rule 13 tests, plus: the sample catalogue yields a document for `ak-47-redline`; a renamed item's title is updated; an unchanged run updates zero rows.
+
+**Acceptance.**
+- [ ] The folder contains no text-building logic (rule 10 applied to the builder).
+- [ ] A second run updates zero rows.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The search query (DAT-059). Ranking by popularity inputs (DAT-031).
+
+### ING-046 Content metadata import job
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: job:ContentMetadataImportJob
+- Depends on: milestone:skeleton, ING-001, ING-029, contract:DatabaseFixture, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/ContentMetadataImportJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.ContentMetadataImportJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/ContentMetadataImportJob/`
+- Read first: `docs/06-architecture.md` section 4.2 (row `ContentMetadataImportJob`); `docs/07-data-model.md` section 2.4 (`content_pages`, `page_index_states`, `game_updates`); `docs/02-product-specification.md` sections 2.7 and 9.1; `docs/01-decisions.md` section 5, PROD-7; this file, "Rules for every task in this file"
+
+**Goal.** The front matter of every Markdown file under the content folder is mirrored into `content_pages`, and each published page gets its `page_index_states` row, so editorial pages need no database work by hand.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:ContentMetadataImportJob` with `IntervalSeconds` 3600, `StartupDelaySeconds` 5; `Content:Directory` `/app/content`.
+2. Read every `**/*.md` under the directory; parse the YAML front matter with `YamlDotNet` into `ContentFrontMatter` (fields of product specification section 9.1). `content_hash` = SHA-256 of the file bytes; a file whose stored hash is equal is counted "unchanged" and skipped.
+3. Mapping: folder `authors/` gives `Author` and `/authors/{slug}/`; folder `legal/` gives `Legal` and `/legal/{slug}/`; otherwise by `type`: `article` and `guide` to `Article` and `/learn/{slug}/`; `glossary` to `GlossaryTerm` and `/glossary/{slug}/`; `methodology` to `Methodology` and `/methodology/{slug}/`; `marketplace` to `MarketplaceProfile` and `/marketplaces/{slug}/` (with `related_entity_type` `Marketplace`); `update` to `Update` and `/{game}/updates/{slug}/`; `statistics` to `Statistics` and `/statistics/{slug}/`. Files of type `tool` hold text for tool pages and are counted "skipped".
+4. Upsert `content_pages` by `source_path` (`is_draft` from `status`, `published_on`, `updated_on`, `author_slug`, game). A file with missing required fields, an unknown type, or a `url_path` already used by another file is counted "invalid", logged with its path, and its previous row is kept. Rows of vanished files are kept and logged.
+5. For every published row except `MarketplaceProfile`: upsert `page_index_states` by `url_path` with `page_type` `Update`, `Statistics` or `Content`, `state` `Indexable`, null cohort, `passes_data_quality` 1, and `content_changed_at_utc` = now when the hash changed. A draft gets `state` `Hidden`. For an `Update` whose slug equals a `game_updates.slug`, set `content_page_identifier` and `status` `Published`.
+6. When anything changed write the content tag with `purgesEdge` true. Log files read, changed, invalid.
+7. Rule 13 tests on a temporary directory: one file per type; unchanged hash skips; a draft is `Hidden`; invalid front matter keeps the old row; a duplicate path is invalid; the update link.
+
+**Acceptance.**
+- [ ] The body of a file is never stored.
+- [ ] A second run over unchanged files writes nothing.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Rendering Markdown (workstream WEB). Validating `related-*` slugs (the content build of CNT). Tool and static page rows (their own workstreams).
+
+### ING-047 Backfill and replay tool for rollups and index values
+
+- Phase: 1
+- Size: M
+- Model: senior
+- Provides: contract:RollupReplayCommand
+- Depends on: ING-024, ING-025, ING-036, contract:DatabaseFixture
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/RollupReplay/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/RollupReplay/`
+- Read first: `docs/06-architecture.md` sections 4.1 and 9.1 (host commands); `docs/07-data-model.md` section 3; `docs/tasks/FND-foundation.md` task FND-011 (the `IHostCommand` contract); `docs/01-decisions.md` DATA-1, DATA-2, PROD-3; this file, "Rules for every task in this file"
+
+**Goal.** An operator can rebuild rollups and missing index closes for a date range with one command, after an outage or a restore, using the same code the jobs use.
+
+**Steps.**
+1. `RollupReplayHostCommand.cs` implements `IHostCommand` with `Name` `replay`. Usage: `--replay <target> <from yyyy-MM-dd> <to yyyy-MM-dd>`; targets `hourly-rollups`, `daily-rollups`, `index-closes`, `all` (in that order). Register it as scoped in `RollupReplayServiceCollectionExtensions.cs` and `RollupReplayModule.cs`. It is a command, not a scheduled job, so it has no `Jobs:` section.
+2. `hourly-rollups`: `HourlyRollupRecomputer.RecomputeAsync` one day at a time; dates older than `Retention:RawObservationDays` are refused with a message, because their raw rows are gone. `daily-rollups`: `DailyRollupRecomputer.RecomputeAsync` one day at a time, oldest first (so carried-forward closes are right). `index-closes`: `IndexDailyCloseCalculator.CloseDayAsync` for every `Live` index and day, oldest first; final closes are left as they are (ING-036 rule), so only missing or provisional days change.
+3. Print one line per day with rows written. Exit code 0 on success, 1 on a failed day (the days before it stay written; rerunning is safe), 3 on wrong arguments or a range longer than `Replay:MaximumDays` (400, default in the options class).
+4. Tests (integration): delete the hourly and daily rows of two sample days and replay them; the tables equal their state before the delete (checksum); a provisional close is recomputed and a final one is not; a date outside raw retention is refused; wrong arguments give 3; replaying twice gives the same rows.
+
+**Acceptance.**
+- [ ] The folder contains no rollup or index SQL of its own; it only calls the three public services.
+- [ ] Replaying a range twice leaves identical rows (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Rebuilding `reference_price_hourly` (not reconstructible, ING-024). Replaying raw observations (DATA-1: they cannot be fetched again).
+
+### ING-048 Data-quality monitor job
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: job:DataQualityMonitorJob
+- Depends on: ING-019, ING-030, contract:DatabaseFixture, table:marketplaces-and-prices, table:urls-indexation-search-content, table:money-api-operations
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/DataQualityMonitorJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DataQualityMonitorJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/DataQualityMonitorJob/`
+- Read first: `docs/06-architecture.md` sections 5.2 (step 5), 8 (`Freshness:*`, `ReferencePrice:OutlierFactor`, `Ingestion:OutlierRejectionFactor`) and 9.7; `docs/07-data-model.md` sections 2.2 and 2.6 (`connector_health`, `job_runs`); `docs/01-decisions.md` PROD-4, PROD-5, DATA-3; this file, "Rules for every task in this file"
+
+**Goal.** Stale connectors, thinning price coverage and unusual outlier counts are noticed within minutes, as log entries and metrics that the monitoring of architecture section 9.7 alerts on.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:DataQualityMonitorJob` with `IntervalSeconds` 300, `StartupDelaySeconds` 600; `DataQuality` with `ConnectorWarningIntervals` 3, `ConnectorCriticalIntervals` 12, `FreshSummariesWarningPercent` 80, `FreshSummariesCriticalPercent` 50, `MaximumRejectedPercent` 5, `MaximumExcludedAskPercent` 10, `MaximumUnmatchedPercent` 20, `JobFailureWarningCount` 2, `JobFailureCriticalCount` 3.
+2. `IDataQualityCheck.cs` (`string CheckName { get; }`, `Task<IReadOnlyList<DataQualityFinding>> RunAsync(DateTime nowUtc, CancellationToken cancellationToken)`, with `DataQualityFinding(string CheckName, string Subject, LogLevel Severity, string Message, decimal MeasuredValue)`). One class per check in `Checks/`:
+   - `StaleConnectorCheck`: per connector with `Enabled` true, time since `last_success_at_utc` (or since worker start when null) in units of its `PollingIntervalSeconds`, against the two interval keys.
+   - `FreshSummariesCheck`: per displayed marketplace and overall, the share of summaries with `last_seen_at_utc` within `Freshness:StaleAfterMinutes`.
+   - `IngestionOutlierCheck` (first rule of PROD-4): `last_rejected_count ÷ last_fetched_count` above `MaximumRejectedPercent`.
+   - `ReferenceOutlierCheck` (second rule of PROD-4): among variants with 3 or more current asks, the share whose `reference_prices.marketplace_count` is lower than its current ask count, above `MaximumExcludedAskPercent`.
+   - `UnmatchedNamesCheck`: `last_unmatched_count ÷ last_fetched_count` above `MaximumUnmatchedPercent`.
+   - `JobFailureCheck`: jobs whose newest 2 or 3 `job_runs` rows are all `Failed`.
+3. The job runs all checks, logs each finding at its severity with the fields `checkName` and `subject`, records the gauges `virtualeconomyindex.connector.intervals_since_success` and `virtualeconomyindex.summaries.fresh_share` on `Telemetry.Meter`, and returns `ProcessedCount` = checks run, `FailedCount` = critical findings. It never throws for a finding and writes nothing to the database.
+4. Tests: each check with one value on each side of each threshold; a disabled connector is never reported; a check that throws is logged and the others still run.
+
+**Acceptance.**
+- [ ] The job has no `INSERT`, `UPDATE` or `DELETE`.
+- [ ] Every threshold is a `DataQuality:*` or existing architecture key.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Sending alerts (Sentry, Grafana and Uptime Kuma, workstream OPS). Repairing data (ING-047). Switching a connector off automatically (an operator decision, DATA-4).
+
+### ING-049 Search Console inspection job
+
+- Phase: 2
+- Size: M
+- Model: standard
+- Provides: job:SearchConsoleInspectionJob
+- Depends on: ING-051, ING-050, contract:DatabaseFixture, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/SearchConsoleInspectionJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.SearchConsoleInspectionJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/SearchConsoleInspectionJob/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `SearchConsoleInspectionJob`) and 8 (`SearchConsole:*`, `IndexationGate:SpotCheckPageCount`); `docs/07-data-model.md` section 2.4 (`page_index_states`: the `search_engine_*` columns, `release_cohorts`); `docs/03-search-engine-optimisation-playbook.md` section 2.5; `docs/01-decisions.md` SEO-2; this file, "Rules for every task in this file"
+
+**Goal.** Each day the pages checked longest ago are inspected through the URL Inspection interface, so every released page carries Google's coverage state and each cohort its indexed share.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:SearchConsoleInspectionJob` with `DailyAtUtc` `06:00`, `TimeoutSeconds` 3600; `SearchConsole:PublicBaseUrl` `https://virtualeconomyindex.com`.
+2. Run: when `SearchConsole:ServiceAccountJson` is empty return "disabled". Budget = `SearchConsole:DailyInspectionLimit` (2000) minus `IndexationGate:SpotCheckPageCount` (200, kept for ING-054). Select released pages (`released_at_utc` not null) without `pruned_at_utc`, never-checked first, then oldest `search_engine_checked_at_utc`, up to the budget.
+3. Per page call `ISearchConsoleClient.InspectUrlAsync`; write `search_engine_coverage_state`, `search_engine_is_indexed`, `search_engine_checked_at_utc`, and `search_engine_first_indexed_at_utc` the first time the page is reported indexed. Each page is its own small update, so a stopped run keeps its progress.
+4. A quota or rate response (`ConnectorPausedException`) ends the run normally with what was written. Any other error on one page is counted in `FailedCount` and the run continues; more than 20 consecutive errors abort.
+5. After the loop, per cohort that is `Open` or `Closed`: `page_count` is not touched; `indexed_page_count` and `indexed_share` = indexed ÷ released, both without pruned pages; `share_checked_at_utc` = now. Log inspected and the share per cohort.
+6. Rule 13 tests with a fake client: ordering; the budget; first-indexed time is set once; a pause keeps earlier writes; share arithmetic excludes pruned pages; disabled calls nothing.
+
+**Acceptance.**
+- [ ] The fake client receives at most budget calls.
+- [ ] `search_engine_first_indexed_at_utc` is never overwritten (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The weekly decision (ING-054). Opening a cohort (ING-050). The Page indexing report (no interface exists).
+
+### ING-050 Cohort release: fill, release-day exception, opening
+
+- Phase: 1
+- Size: L
+- Model: senior
+- Provides: seo:cohort-release
+- Depends on: ING-040, ING-041, ING-052, ING-021, contract:DatabaseFixture, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/IndexStateEvaluationJobCohortRelease/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexStateCohortRelease.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/IndexStateEvaluationJobCohortRelease/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `IndexStateEvaluationJob`) and 8 (`IndexationGate:*`, `LinkGraph:MinimumInboundLinks`); `docs/07-data-model.md` section 2.4 (`release_cohorts`, `page_index_states`, `indexation_checks`, `game_updates`, `game_update_entities`); `docs/03-search-engine-optimisation-playbook.md` sections 2.3, 2.4 and 6.6; `docs/01-decisions.md` SEO-2; this file, "Rules for every task in this file"
+
+**Goal.** One further step of `IndexStateEvaluationJob` decides which pages enter the open cohort, admits release-day pages, and opens the next cohort when the weekly check allows it. Cohort membership, once given, never changes.
+
+**Steps.**
+1. `CohortReleaseStep.cs` implements `IIndexStateEvaluationStep` with Order 300 (after data quality, before states); `CohortReleaseServiceCollectionExtensions.cs`, `CohortReleaseModule.cs`. Fragment: `IndexationGate` with `OpenFirstCohort` false, `MaximumReleaseDayPages` 60, `ReleaseDayWindowDays` 30, `FirstVariantCohort` 4, `VariantMinimumMedianPrice` 500, and `CohortQuotas:1` (`Container` 40, `Collection` 20, `Marketplace` 8). `IndexationGate:Paused` true makes the whole step a no-operation.
+2. Opening. No cohort was ever opened: open cohort 1 (`status` `Open`, `opened_at_utc`) only when `OpenFirstCohort` is true (the owner's release decision at the end of phase 1). Otherwise: when the newest `indexation_checks` row of the open cohort (and of every closed one) has `decision` `OpenNextCohort` and a `check_date` after the open cohort's `opened_at_utc`, set the open cohort to `Closed` and the next `Planned` one to `Open`. The step never reads Search Console itself.
+3. Release-day exception. For each `game_updates` row published within `ReleaseDayWindowDays`: its pages (the `Update` page, and the item, container and collection pages of its `game_update_entities`) that have no cohort get `game_update_identifier`, `cohort_identifier` = the open cohort and `released_at_utc` = now, highest `release_priority` first, until `MaximumReleaseDayPages` pages carry that update. They do not count in `page_count`.
+4. Fill. While the open cohort's `page_count` is below `size_limit`: candidates have no cohort, `passes_data_quality` 1, no `pruned_at_utc`, `inbound_link_count` at least `LinkGraph:MinimumInboundLinks`; a `Variant` page is a candidate only from cohort `FirstVariantCohort` on and when its item's class is `Knife` or `Gloves` or its median 30-day close is above `VariantMinimumMedianPrice`; a page type with a quota for this cohort stops at the quota. Order: `release_priority` descending, `identifier` ascending. Set `cohort_identifier` and `released_at_utc`, and increase `page_count`, in one transaction per batch of 500.
+5. Log cohort fill, pages admitted per type, release-day pages per update, and any opening.
+6. Tests: fill stops at `size_limit`; the order follows priority; the cohort 1 quotas; a page with 4 inbound links waits; a variant is refused before cohort 4; release-day pages stop at 60 and do not count; opening needs `OpenNextCohort` on a check newer than the opening; `Paused` changes nothing; a second run on the same data changes nothing; no statement ever changes a non-null `cohort_identifier`.
+
+**Acceptance.**
+- [ ] No `UPDATE` in the folder can change a non-null `cohort_identifier` (the `WHERE` clause requires null).
+- [ ] With `OpenFirstCohort` false and no open cohort, no page is released.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The state value itself (step 900 of ING-040 turns membership into `Indexable`). Re-entry of pruned pages and manual cohort changes (`seo:cohort-administration`, workstream SEO). The variant test on Search Console impressions (needs query data; a later task).
+
+### ING-051 Google Search Console client
+
+- Phase: 2
+- Size: M
+- Model: standard
+- Provides: connector:GoogleSearchConsole
+- Depends on: ING-003, ING-004, owner:search-console
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/SearchConsole/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.GoogleSearchConsole.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/SearchConsole/`
+- Read first: `docs/06-architecture.md` sections 4.2 (rows `SearchConsoleInspectionJob`, `IndexationWeeklyCheckJob`), 8 (`SearchConsole:*`) and 9.5; `docs/03-search-engine-optimisation-playbook.md` section 2.5; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** One client gives the worker two Search Console readings, URL inspection and page performance, authenticated with the owner's service account and tested only against recorded responses.
+
+**Steps.**
+1. Follow C1 to C3 and C8 of the connector procedure. Verify on Google's own documentation: (a) the inspection endpoint `POST https://searchconsole.googleapis.com/v1/urlInspection/index:inspect` with body `inspectionUrl`, `siteUrl`, and the fields `inspectionResult.indexStatusResult.coverageState`, `verdict`, `lastCrawlTime`; (b) the performance endpoint `POST https://www.googleapis.com/webmasters/v3/sites/{siteUrl}/searchAnalytics/query` with `startDate`, `endDate`, `dimensions` `["page"]`, `rowLimit`, `startRow`; (c) the daily and per-minute inspection quota (believed 2,000 and 600); (d) the scope `https://www.googleapis.com/auth/webmasters.readonly`; (e) the service-account token exchange at `https://oauth2.googleapis.com/token`. Fixtures: one indexed inspection, one "crawled, not indexed" inspection, one performance page of 5 rows, one token response with the token replaced by `test-token`.
+2. Fragment: `Connectors:GoogleSearchConsole` with `Enabled` false, `BaseAddress` `https://searchconsole.googleapis.com/`, `RateLimit` 5 tokens, 5 per 1 second, `TermsUrl`, `TermsReviewedOnDate`; `SearchConsole` with `SiteUrl` `sc-domain:virtualeconomyindex.com`, `DailyInspectionLimit` 2000, `PerformanceRowLimit` 25000. The service account arrives as `SearchConsole__ServiceAccountJson`.
+3. `ISearchConsoleClient.cs`: `Task<UrlInspectionResult> InspectUrlAsync(string absoluteUrl, CancellationToken cancellationToken)` and `IAsyncEnumerable<PagePerformanceRow> QueryPagePerformanceAsync(DateOnly fromDate, DateOnly toDate, CancellationToken cancellationToken)` (pages through `startRow`); records `UrlInspectionResult(string CoverageState, string Verdict, bool IsIndexed, DateTime? LastCrawlTimeUtc)` (`IsIndexed` = verdict `PASS`) and `PagePerformanceRow(string Path, int Impressions, int Clicks)`.
+4. `GoogleServiceAccountTokenProvider.cs`: builds the signed assertion with `System.Security.Cryptography.RSA` (RS256) from the service account's private key, exchanges it, and caches the token until 5 minutes before expiry. No Google client package is added.
+5. `GoogleSearchConsoleClient.cs`, `GoogleSearchConsoleServiceCollectionExtensions.cs` (`AddGoogleSearchConsole`, using `AddConnectorHttpClient` of ING-003 with the name `GoogleSearchConsole`), `GoogleSearchConsoleModule.cs`. HTTP 429 and 403 pause through the shared handler.
+6. Tests from fixtures: both inspection results; paging of performance rows; the token is requested once for two calls and again after expiry (`FakeTimeProvider`); the assertion verifies with the test key's public half; 429 throws `ConnectorPausedException`; the private key and token never appear in logs.
+
+**Acceptance.**
+- [ ] No test or fixture contains a real key, token or site other than the placeholder.
+- [ ] `README.md` and the completion note list the five "Verify" results.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Writing to the database (ING-049, ING-054). The BigQuery bulk export of HOST-7 (workstream VAL). Sitemap submission.
+
+### ING-052 Link graph job
+
+- Phase: 1
+- Size: L
+- Model: senior
+- Provides: job:LinkGraphJob
+- Depends on: ING-001, ING-040, contract:DatabaseFixture, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/LinkGraphJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.LinkGraphJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/LinkGraphJob/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `LinkGraphJob`), 8 (`LinkGraph:*`) and 9.7; `docs/07-data-model.md` section 2.4 (`internal_links`, `link_graph_reports`, `page_index_states`: `inbound_link_count`, `click_depth`, `links_checked_at_utc`; `url_redirects`); `docs/03-search-engine-optimisation-playbook.md` sections 4.6 and 6.6; this file, "Rules for every task in this file"
+
+**Goal.** Each night the worker crawls our own rendered pages, stores the internal link graph, gives every page its inbound link count and click depth, and writes the orphan report that the indexation gate depends on.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:LinkGraphJob` with `DailyAtUtc` `01:30`, `TimeoutSeconds` 7200; `LinkGraph` with `BaseAddress` `http://web:8080`, `PublicHost` `virtualeconomyindex.com`, `RequestsPerSecond` 10, `MinimumInboundLinks` 5, `MaximumClickDepth` 3, `MaximumFailedRequestPercent` 1.
+2. Crawl set: every `page_index_states` row in `Indexable` or `NoIndex`, plus every URL of `/sitemap.xml` and its child files. Requests go to `BaseAddress` with the `Host` header set to `PublicHost` and the User-Agent `VirtualEconomyIndexLinkGraph/1.0`, through a named `HttpClient` `LinkGraph` behind a token bucket of `RequestsPerSecond`. Redirects are not followed.
+3. `AnchorExtractor.cs` (static, `AngleSharp`): every `a[href]` that is relative or on `PublicHost`; drop the fragment and query string, add the trailing slash; skip `mailto:`, `/go/`, `/account/` and `/search/`. Count repeats per target.
+4. Target status: a `page_index_states` row in `Indexable` or `NoIndex` is `Available`, in `Hidden` is `Hidden`; a path in `url_redirects` is `Redirect`; any other path is requested once: 200 is `Available`, otherwise `NotFound`.
+5. When more than `MaximumFailedRequestPercent` of the crawl-set requests fail (network error or status 5xx), stop: keep the previous graph, write no report, throw.
+6. Otherwise, in one transaction: replace `internal_links`; per page set `inbound_link_count` (distinct `Indexable` source pages linking to it), `click_depth` (breadth-first from `/`, null when unreachable) and `links_checked_at_utc`; upsert `link_graph_reports` by `report_date` with the eight counts of data model section 2.4 computed for `Indexable` pages against `MinimumInboundLinks` and `MaximumClickDepth`, and `passes_check`.
+7. Log pages crawled, links found and each count; `Warning` when any count is above zero.
+8. Tests with a stub handler serving a 7-page site and a sitemap: counts and depths against a hand-drawn graph; links from `NoIndex` pages do not count as inbound; a link to a hidden page, a redirect and a missing page each raise their count; an unlinked sitemap URL; 2 percent failures keep the old graph; anchor normalisation cases; a rerun on the same day replaces the report row.
+
+**Acceptance.**
+- [ ] `internal_links` is never left half-written (one transaction; test with a forced failure).
+- [ ] The job sends no request to any host other than `BaseAddress`.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Fixing orphans (link modules, workstreams WEB and SEO). The crawl test of the SEO workstream. External link checking.
+
+### ING-053 Crawler log analysis job
+
+- Phase: 1
+- Size: L
+- Model: senior
+- Provides: job:CrawlerLogAnalysisJob
+- Depends on: milestone:skeleton, contract:DatabaseFixture, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/CrawlerLogAnalysisJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.CrawlerLogAnalysisJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/CrawlerLogAnalysisJob/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `CrawlerLogAnalysisJob`), 8 (`CrawlerLogs:*`), 9.7 ("Access logs for crawler analysis") and 11; `docs/07-data-model.md` section 2.4 (`crawler_hits_daily`, `page_index_states.last_crawled_at_utc`); `docs/03-search-engine-optimisation-playbook.md` sections 2.5 and 4.5; this file, "Rules for every task in this file"
+
+**Goal.** Yesterday's access log becomes daily crawler statistics per crawler, page type and status code, with crawlers verified and without storing any address or user agent.
+
+**Steps.**
+1. Verify first: the field names of Caddy's JSON access log (believed `ts`, `request.host`, `request.uri`, `request.remote_ip`, `request.headers.User-Agent`, `status`, `duration` in seconds, `size`) and each crawler vendor's published verification method. Record the results in the completion note.
+2. Rule 3 files. Fragment: `Jobs:CrawlerLogAnalysisJob` with `DailyAtUtc` `01:00`, `TimeoutSeconds` 3600; `CrawlerLogs` with `Directory` `/var/log/caddy`, `FileNamePattern` `access-{0:yyyy-MM-dd}.log`, `ReprocessDays` 2, `PublicHost` `virtualeconomyindex.com`, and one `Crawlers:<CrawlerName>` entry per crawler named in `robots.txt` (search playbook section 4.5) with `UserAgentToken`, `VerificationMethod`, `HostNameSuffixes`, `AddressRangesUrl`; at least `Googlebot` (`ReverseDns`; `.googlebot.com`, `.google.com`) and `Bingbot` (`ReverseDns`; `.search.msn.com`).
+3. `AccessLogLineParser.cs` (static, streaming; a malformed line is skipped and counted). Only lines of `PublicHost` are used. A line belongs to the first crawler whose `UserAgentToken` occurs in the user agent; other lines are ignored.
+4. `ICrawlerVerifier.cs` with `ReverseDnsCrawlerVerifier` (reverse lookup, suffix match, forward confirmation; through an `IDnsResolver` so tests need no network), `AddressRangeCrawlerVerifier` (ranges downloaded once per run through a named `HttpClient`) and none. Results are cached per address for the run. A failed verification puts the hit under `crawler_name` `Unverified`.
+5. Page type: exact match of the path without query string on `page_index_states.url_path`, else `Other`. Aggregate per `(hit_date, crawler_name, page_type, status_code)`: `request_count`, median and 95th-percentile response milliseconds, `response_bytes`.
+6. For each of the last `ReprocessDays` days whose file exists: delete and insert that `hit_date` in one transaction. Set `last_crawled_at_utc` to the newest verified `Googlebot` request per page, only when later than the stored value. A missing file is skipped with a `Warning`.
+7. Log lines read, lines skipped, hits per crawler, unverified hits, and Googlebot's share of 5xx and 429. Never log or store an address or a user agent string.
+8. Tests on small log files in a temporary directory with a fake resolver: verified and spoofed Googlebot; percentile arithmetic; rerun gives identical rows; malformed line skipped; a missing day; API-host lines ignored; `last_crawled_at_utc` never moves backwards.
+
+**Acceptance.**
+- [ ] No column, log message or test output contains a client address.
+- [ ] A rerun for the same day leaves `crawler_hits_daily` identical.
+- [ ] The completion note lists the Verify results per crawler.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Writing the log files (Caddy configuration, workstream OPS). Copying logs to R2 (the backup container). Blocking crawlers.
+
+### ING-054 Indexation weekly check job
+
+- Phase: 2
+- Size: L
+- Model: senior
+- Provides: job:IndexationWeeklyCheckJob
+- Depends on: ING-049, ING-051, ING-052, ING-053, contract:DatabaseFixture, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/IndexationWeeklyCheckJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexationWeeklyCheckJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/IndexationWeeklyCheckJob/`
+- Read first: `docs/06-architecture.md` sections 4.1, 4.2 (row `IndexationWeeklyCheckJob`) and 8 (`IndexationGate:*`, `SearchConsole:*`); `docs/07-data-model.md` section 2.4 (`indexation_checks`, `release_cohorts`, `page_index_states`, `crawler_hits_daily`, `link_graph_reports`); `docs/03-search-engine-optimisation-playbook.md` sections 2.5 and 2.6; `docs/01-decisions.md` SEO-2; this file, "Rules for every task in this file"
+
+**Goal.** Every Monday one `indexation_checks` row per released cohort records the measurements of the weekly check and its decision, which is the only thing that lets the next cohort open.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:IndexationWeeklyCheckJob` with `DailyAtUtc` `07:00`, `DaysOfWeek` `Monday`, `TimeoutSeconds` 3600; `IndexationGate` with `RequiredIndexedPercent` 70, `MinimumCohortAgeDays` 14, `MaximumCrawledNotIndexedPercent` 20, `StallIndexedPercent` 40, `StallCrawledNotIndexedPercent` 30, `StallMinimumAgeDays` 28, `SpotCheckPageCount` 200, `SpotCheckTolerancePercent` 10, `MaximumCrawlerErrorPercent` 0.5, `MaximumMedianCrawlerResponseMilliseconds` 200.
+2. `check_date` = the Monday of the current week. The job is safe on any day (rule 3): everything below is an upsert for that date, and the two calls to Search Console (steps 4 and 5) are made only while the week's rows have a null `spot_check_page_count`.
+3. Per cohort that is `Open` or `Closed`, from `page_index_states` without pruned pages: submitted, indexed, "crawled, not indexed" and "discovered, not indexed" counts by `search_engine_coverage_state`, the two shares, `cohort_age_days`.
+4. Spot check: `SpotCheckPageCount` random released pages across cohorts through `ISearchConsoleClient.InspectUrlAsync`; update their `search_engine_*` columns; store both spot-check counts per cohort.
+5. Performance import: `QueryPagePerformanceAsync` for the last 90 and the last 180 days; write `search_impressions_last_90_days`, `search_impressions_last_180_days`, `search_clicks_last_180_days` (0 for released pages absent from the result) and `search_performance_imported_at_utc`.
+6. From `crawler_hits_daily` (verified `Googlebot`, last 7 days): `crawler_error_share` and `median_crawler_response_milliseconds`. `passes_link_graph_check` = the newest `link_graph_reports.passes_check`. Update `release_cohorts.indexed_share`.
+7. Decision through `IndexationDecisionRule.cs` (static, pure): `OpenNextCohort` when every threshold of search playbook section 2.5 is met, the "discovered" share is not above the previous week's, the spot-check share agrees with the indexed share within `SpotCheckTolerancePercent`, and `passes_core_web_vitals` and `passes_search_engine_update_check` are both 1; `Stall` by the two conditions of section 2.6; otherwise `Hold`. `passes_all_checks` accordingly.
+8. Upsert by `(cohort_identifier, check_date)` with `source_name` `UrlInspection`. Never change a row whose `source_name` is `ManualEntry`, and never write `passes_core_web_vitals`, `passes_search_engine_update_check` or `note`; the decision is recomputed from their current values, so the owner enters them and reruns the job with `--run-job`.
+9. On failure: `Warning`, no row for the week. Log measurements and decision per cohort. The job never opens a cohort.
+10. Tests: the decision rule on each side of every threshold; null hand-entered columns give `Hold`; a `ManualEntry` row is untouched; a rerun in the same week spends no further client calls; pruned pages are left out of both sides.
+
+**Acceptance.**
+- [ ] No statement in the folder updates `release_cohorts.status` or `cohort_identifier`.
+- [ ] A second run in the same week makes zero client calls (test with a counting fake).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Opening the cohort (ING-050). Entering Core Web Vitals and update status (owner, by hand or through `seo:cohort-administration`). The log file `docs/tasks/done/indexation-log.md` of the playbook (the table replaces it).
+
+### ING-055 Page pruning job
+
+- Phase: 2
+- Size: M
+- Model: standard
+- Provides: job:PagePruningJob
+- Depends on: ING-040, ING-054, ING-029, contract:DatabaseFixture, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/PagePruningJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.PagePruningJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/PagePruningJob/`
+- Read first: `docs/06-architecture.md` sections 4.1, 4.2 (row `PagePruningJob`) and 8 (`Pruning:*`); `docs/07-data-model.md` section 2.4 (`page_index_states`, including the "State rule" paragraph); `docs/03-search-engine-optimisation-playbook.md` section 2.7; `docs/01-decisions.md` URL-5, SEO-2; this file, "Rules for every task in this file"
+
+**Goal.** Once a month, released pages that keep failing their data-quality rule or earn no search traffic return to `NoIndex`, with a hard limit that stops a faulty rule from pruning the site.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:PagePruningJob` with `DailyAtUtc` `04:30`, `DayOfMonth` 1; `Pruning` with `FailedDataQualityDays` 14, `NotIndexedDays` 90, `LowTrafficDays` 180, `LowTrafficMaximumImpressions` 10, `MaximumPagesPerRun` 500, `RunOnAnyDay` false.
+2. Day guard (rule 3): when today's day of month differs from `Jobs:PagePruningJob:DayOfMonth` and `RunOnAnyDay` is false, return `JobResult(0, 0, "not scheduled today")`.
+3. Candidates: `state` `Indexable`, non-null `cohort_identifier`, null `pruned_at_utc`. `PruningRule.cs` (static, pure) returns the first matching reason: `FailedDataQuality` when `data_quality_failed_since_date` is at least `FailedDataQualityDays` old; `NotIndexedWithoutImpressions` when `released_at_utc` is at least `NotIndexedDays` old, `search_engine_is_indexed` is 0 and `search_impressions_last_90_days` is 0; `IndexedWithoutClicks` when `search_engine_first_indexed_at_utc` is at least `LowTrafficDays` old, `search_clicks_last_180_days` is 0 and `search_impressions_last_180_days` is below `LowTrafficMaximumImpressions`. A null input never matches. Page types `ItemList`, `Collection`, `Index` and `Marketplace` are exempt from the second and third reason.
+4. When more than `MaximumPagesPerRun` pages qualify: log at `Critical` with the count per reason, prune nothing, return `FailedCount` = the count.
+5. Otherwise, in one transaction: set `pruned_at_utc` = now, `prune_reason`, `state` `NoIndex`, `content_changed_at_utc` = now; write one entity tag per page with `purgesEdge` true. The page keeps its URL, its cohort and its sitemap file name. Log pages pruned per reason.
+6. Rule 13 tests, plus: one page per reason; a hub is exempt from the traffic reasons but not from the first; null impressions do not prune; 501 qualifying pages prune nothing; an already pruned page is skipped; the day guard.
+
+**Acceptance.**
+- [ ] No pruned row changes `url_path`, `cohort_identifier` or `sitemap_file_name`.
+- [ ] Every threshold is a `Pruning:*` key.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Re-entry of a pruned page (`seo:cohort-administration`). Removing pages (never, URL-5).
+
+### ING-056 Steam news feed client
+
+- Phase: 1
+- Size: S
+- Model: fast
+- Provides: connector:SteamNewsFeed
+- Depends on: ING-003, ING-004
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/GameUpdates/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.SteamNewsFeed.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/GameUpdates/`
+- Read first: `docs/06-architecture.md` sections 4.2 (row `GameUpdateMonitorJob`) and 8 (`GameUpdates:Sources:*`); `docs/08-data-sources-and-compliance.md` sections 1.2, 1.3, 2.10 (the Steam Web API paragraph) and 3; `docs/01-decisions.md` DATA-4; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** A small client returns the newest official news posts of a game from Steam's public news feed, so the update monitor can detect a game update within minutes.
+
+**Steps.**
+1. Follow C1 to C3 and C8. Verify on Valve's documentation of the Steam Web API: (a) that `GET https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=730&count=20&maxlength=1&format=json` is documented and needs no key; (b) the fields `appnews.newsitems[]` with `gid`, `title`, `url`, `date` (Unix seconds), `feedname`, `feedlabel`; (c) which `feedname` values mark official posts (believed `steam_community_announcements`); (d) the terms of use on automated polling. If the endpoint needs a key or a session, stop and report (connector procedure C1). Never send the Steam Web API key or a cookie.
+2. Fragment: `Connectors:SteamNewsFeed` with `Enabled` false, `BaseAddress` `https://api.steampowered.com/`, `PollingIntervalSeconds` 300, `RateLimit` 1 token, 1 per 60 seconds, `AttributionText`, `TermsUrl`, `TermsReviewedOnDate`; `GameUpdates:Sources:cs2` with `NewsFeedUrl` (the path and query above), `OfficialFeedNames` (the verified list). No `Marketplaces` and no `Jobs` section.
+3. Classes: `IGameNewsFeedSource` (`Task<IReadOnlyList<GameNewsPost>> GetLatestAsync(string gameSlug, CancellationToken cancellationToken)`), `GameNewsPost(string SourceKey, string Title, string Url, DateTime PublishedAtUtc, string FeedName)`, `SteamNewsFeedClient`, `SteamNewsFeedResponseParser` (static, pure), `SteamNewsFeedServiceCollectionExtensions` (`AddSteamNewsFeed`, using `AddConnectorHttpClient`), `SteamNewsFeedModule`. Only posts whose `feedname` is in `OfficialFeedNames` are returned; a game without a configured source returns an empty list; `Enabled` false returns an empty list without a request.
+4. Tests from the fixture: official posts only; Unix time to Coordinated Universal Time; malformed item skipped; HTTP 429 pauses; disabled sends nothing; no `Cookie` and no `key` parameter in any request.
+
+**Acceptance.**
+- [ ] No request carries a key, a cookie or an `Authorization` header (test).
+- [ ] `README.md` and the completion note list the four "Verify" results.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Writing `game_updates` (ING-057). Patch-note text (never stored; only title and link). Other games' feeds (EXP).
+
+### ING-057 Game update monitor job
+
+- Phase: 1
+- Size: M
+- Model: senior
+- Provides: job:GameUpdateMonitorJob
+- Depends on: ING-056, ING-035, contract:ISlugAllocator, contract:DatabaseFixture, table:urls-indexation-search-content, table:indexes-movers-capitalisation, table:accounts-and-retention-features
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/GameUpdateMonitorJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.GameUpdateMonitorJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/GameUpdateMonitorJob/`
+- Read first: `docs/06-architecture.md` sections 4.2 (rows `GameUpdateMonitorJob`, `IndexCalculationJob`) and 8 (`GameUpdates:*`); `docs/07-data-model.md` sections 2.4 (`game_updates`), 2.3 (`index_values`) and 2.5 (`notification_outbox`); `docs/04-traffic-growth-and-retention-playbook.md` section 3.5; this file, "Rules for every task in this file"
+
+**Goal.** A new official game update, or a sharp index move, is recorded within 5 minutes, starts event mode, speeds up the indicative index and tells the owner once.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:GameUpdateMonitorJob` with `IntervalSeconds` 300, `StartupDelaySeconds` 120; `GameUpdates` with `HeadlineIndexSlug` `cs2-100`, `ConsecutiveFailureErrorCount` 12, `EventMode` (`IndexMovePercent` 4, `WindowHours` 6, `DurationHours` 24, `IndexIntervalSeconds` 900) and `OwnerNotification` (`ChannelType` `Telegram`, `TemplateName` `OwnerGameUpdate`; the recipient is read from `Distribution:ControlBot:OwnerChatIdentifier`).
+2. New posts: for each post of `IGameNewsFeedSource`, insert `game_updates` by `(game_identifier, 'SteamNewsFeed', SourceKey)` when absent: `update_type` `GameUpdate`, `title`, `source_url`, a slug from `ISlugAllocator`, `published_at_utc`, `detected_at_utc` = now, `status` `Detected`, `index_value_before` = the headline index's `current_value`, `event_mode_started_at_utc` = now. On the very first run (no `SteamNewsFeed` row for the game) posts are stored without event mode and without notification.
+3. Index move: compare the newest hourly `index_values` row of each `Live` index with the newest row at least `WindowHours` old. When the absolute change exceeds `IndexMovePercent` and no `game_updates` row has an open event mode, insert one row with `update_type` `Other`, `source_name` `Manual`, `source_key` `index-move:<index slug>:<yyyy-MM-dd>`, `status` `Ignored`, and event mode started. One per index and day.
+4. End: set `event_mode_ended_at_utc` = start plus `DurationHours` on rows whose window has passed.
+5. While any row has an open event mode and the headline index's `current_value_at_utc` is older than `IndexIntervalSeconds`, call `IIndexCalculationRunner.CalculateAsync` (the hourly job keeps its own schedule; its upsert makes the extra calls harmless).
+6. Owner notification: one `notification_outbox` row per inserted update or index move, `INSERT IGNORE` on `deduplication_key` `game-update:<identifier>`, `status` `Pending`, payload with title, link, index slug and change. Skipped when the recipient is empty.
+7. A failed feed request fails the run (retry next tick); after `ConsecutiveFailureErrorCount` failed runs in a row (from `job_runs`) log at `Error`. Log posts seen, new updates, event mode changes.
+8. Rule 13 tests with a fake feed and a fake runner: a new post creates one row, one outbox row and event mode; the same post again creates nothing; first run stores quietly; a 5 percent move starts event mode once per day; the runner is called only inside an open window and only when the value is old; the window closes after 24 hours.
+
+**Acceptance.**
+- [ ] A repeated run with the same feed inserts nothing and notifies nobody.
+- [ ] The job never edits `Jobs:IndexCalculationJob:*`.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Drafting the release page, chart posts and the press note (`job:EventResponseJob`, GRO). The message template `OwnerGameUpdate` and its sending (`NotificationDispatchJob`, workstream ACC). Scheduled events entered by hand.
+
+### ING-058 Index-state rules: marketplace profile and comparison pages
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: none
+- Depends on: ING-040, ING-046, ING-036, contract:IMarketplaceFeeScheduleProvider, contract:DatabaseFixture, table:marketplaces-and-prices, table:urls-indexation-search-content
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/IndexStateEvaluationJobMarketplaceRules/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexStateMarketplaceRules.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/IndexStateEvaluationJobMarketplaceRules/`
+- Read first: `docs/02-product-specification.md` sections 3.12 and 3.13 ("Gate" lines); `docs/03-search-engine-optimisation-playbook.md` sections 2.2 and 7.3; `docs/07-data-model.md` section 2.4 (`page_index_states`, `content_pages`); `docs/06-architecture.md` section 8 (`Marketplaces:*:Fees:*`); `docs/01-decisions.md` section 5, MON-5; this file, "Rules for every task in this file"
+
+**Goal.** Marketplace profile pages and the chosen comparison pages get their `page_index_states` rows and data-quality results through two more rule classes of `IndexStateEvaluationJob`.
+
+**Steps.**
+1. Fragment: `IndexationGate:Rules` with `Marketplace` (`MinimumPricedItems` 500, `MaximumFeeAgeDays` 90, `MinimumReviewWords` 400) and `MarketplaceComparison` (`MinimumSharedItems` 500, `MinimumSharedIndexConstituents` 50, `MinimumHistoryDays` 14); `IndexationGate:ComparisonPairs`, an empty list of `<a>-vs-<b>` slugs in alphabetical order (the 10 pairs are chosen by content task, search playbook section 7.3); `Content:Directory` is read, not defined.
+2. `MarketplacePageRowsStep.cs` (`IIndexStateEvaluationStep`, Order 150): insert the missing row for every displayed marketplace (`/marketplaces/{slug}/`, page type `Marketplace`) and every configured pair whose two slugs exist (`/marketplaces/{a}-vs-{b}/`, page type `MarketplaceComparison`, `entity_identifier` = the first marketplace); a pair not in alphabetical order is a configuration error.
+3. `MarketplacePageRule.cs` (`IPageDataQualityRule`): at least `MinimumPricedItems` items with a current price on the marketplace; `Fees:VerifiedOnDate` set and at most `MaximumFeeAgeDays` old; a published `MarketplaceProfile` content page whose Markdown body has at least `MinimumReviewWords` words.
+4. `MarketplaceComparisonPageRule.cs`: both profile pages are `Indexable`; at least `MinimumSharedItems` items with a current price on both; at least `MinimumSharedIndexConstituents` current index constituents priced on both; both have `price_rollups_daily` rows on at least `MinimumHistoryDays` days.
+5. States need no code here: step 900 of ING-040 covers every page type with a registered rule. Registration through `MarketplaceRulesServiceCollectionExtensions.cs` and `MarketplaceRulesModule.cs`; nothing in `Jobs/IndexStateEvaluationJob/` is edited.
+6. Tests: each condition of both rules on each side of its threshold; a marketplace with `DisplayEnabled` false gets no new row; an unordered pair is rejected; affiliate status is never read (MON-5).
+
+**Acceptance.**
+- [ ] No rule reads `AffiliateEnabled` or `AffiliateUrlTemplate`.
+- [ ] Every threshold is an `IndexationGate:Rules:*` key.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The pages themselves (workstream WEB). Choosing the pairs and writing the reviews (CNT). Cohort entry (ING-050).
