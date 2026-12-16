@@ -1,5 +1,7 @@
 # 14. Assumptions, evidence and validation
 
+> **Owner decision, 2026-12-16: build everything as planned.** Features this document calls conditional on a demand test or a gate are built in their phase regardless; the tests and gates run as measurement only (decision EVD-3 in `01-decisions.md`, which wins over this document).
+
 Date: 2026-12-16. Owner: workstream VAL (decision EVD-7). This is the single place where the owner sees what is known, what is guessed, and how each guess gets tested. It summarises the three evidence reviews (`docs/research/08-evidence-search.md`, `09-evidence-demand-and-traffic-model.md`, `10-evidence-product-and-revenue.md`; called review 08, 09 and 10 below) and turns them into experiments with numeric thresholds. Where this document and `docs/01-decisions.md` disagree, the decisions file wins.
 
 ## 1. How to read this document

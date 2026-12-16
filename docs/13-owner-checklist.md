@@ -1,5 +1,7 @@
 # Owner checklist
 
+> **Owner decision, 2026-12-16: build everything as planned.** Features this document calls conditional on a demand test or a gate are built in their phase regardless; the tests and gates run as measurement only (decision EVD-3 in `01-decisions.md`, which wins over this document).
+
 Everything only the owner (one developer in Denmark) can do, in the order to do it. Each line is one task of `docs/tasks/OWN-owner-actions.md`; open that file for the exact steps. Secrets never pass through an agent: they go into GitHub Actions secrets or the environment files on the server. Every euro and dollar figure below is an estimate from late 2026.
 
 Line format: identifier, action. Time; cost. Unblocks.

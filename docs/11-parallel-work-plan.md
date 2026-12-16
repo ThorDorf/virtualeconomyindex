@@ -1,5 +1,7 @@
 # Parallel work plan
 
+> **Owner decision, 2026-12-16: build everything as planned.** Features this document calls conditional on a demand test or a gate are built in their phase regardless; the tests and gates run as measurement only (decision EVD-3 in `01-decisions.md`, which wins over this document).
+
 How many agents work on this repository at the same time without colliding. The mechanism is simple: every task declares the paths it owns and what it waits for, a script computes which tasks may run together, and each task is one branch and one pull request.
 
 ## 1. The five rules

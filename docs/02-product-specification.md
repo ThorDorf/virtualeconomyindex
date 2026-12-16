@@ -1,5 +1,7 @@
 # Product specification
 
+> **Owner decision, 2026-12-16: build everything as planned.** Features this document calls conditional on a demand test or a gate are built in their phase regardless; the tests and gates run as measurement only (decision EVD-3 in `01-decisions.md`, which wins over this document).
+
 Date: 2026-12-16. Status: proposed. This document agrees with `docs/01-decisions.md`; identifiers such as SEO-2 refer to that file, and that file wins on any conflict. Visual styling and component internals are in `docs/09-interface-design-system.md`; this document names components in plain words (for example "marketplace comparison table") and fixes what they contain.
 
 Every page type, tool and feature carries a phase tag (0 to 5) from section 10 of the decisions file. "Verify" marks a fact that research did not confirm; the first task that depends on it confirms it and uses the stated fallback until then.

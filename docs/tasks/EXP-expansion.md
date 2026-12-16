@@ -794,7 +794,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 - Size: L
 - Model: fast
 - Provides: content:language-pt-br
-- Depends on: EXP-021, OWN-032, content:quality-review, feature:validation-german-passed
+- Depends on: EXP-021, OWN-032, content:quality-review
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Resources/**/*.pt-BR.resx`, `site/src/VirtualEconomyIndex.Notifications/Resources/**/*.pt-BR.resx`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.Localisation.PortugueseBrazil.json`, `content/pt-br/`
 - Read first: `docs/04-traffic-growth-and-retention-playbook.md` section 12; `docs/03-search-engine-optimisation-playbook.md` section 4.12; `docs/expansion/how-to-add-a-game.md`
@@ -820,7 +820,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 - Size: L
 - Model: fast
 - Provides: content:language-de
-- Depends on: EXP-022, OWN-032, feature:validation-german-passed
+- Depends on: EXP-022, OWN-032
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Resources/**/*.de.resx`, `site/src/VirtualEconomyIndex.Notifications/Resources/**/*.de.resx`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.Localisation.German.json`, `content/de/`
 - Read first: `docs/04-traffic-growth-and-retention-playbook.md` section 12; `docs/03-search-engine-optimisation-playbook.md` section 4.12; the completion note of EXP-022
@@ -845,7 +845,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 - Size: L
 - Model: fast
 - Provides: content:language-pl
-- Depends on: EXP-023, OWN-032, feature:validation-german-passed
+- Depends on: EXP-023, OWN-032
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Resources/**/*.pl.resx`, `site/src/VirtualEconomyIndex.Notifications/Resources/**/*.pl.resx`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.Localisation.Polish.json`, `content/pl/`
 - Read first: `docs/04-traffic-growth-and-retention-playbook.md` section 12; `docs/03-search-engine-optimisation-playbook.md` section 4.12; the completion note of EXP-022
@@ -870,7 +870,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 - Size: L
 - Model: fast
 - Provides: content:language-tr
-- Depends on: EXP-024, OWN-032, feature:validation-german-passed
+- Depends on: EXP-024, OWN-032
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Resources/**/*.tr.resx`, `site/src/VirtualEconomyIndex.Notifications/Resources/**/*.tr.resx`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.Localisation.Turkish.json`, `content/tr/`
 - Read first: `docs/04-traffic-growth-and-retention-playbook.md` section 12; `docs/03-search-engine-optimisation-playbook.md` section 4.12; the completion note of EXP-022
@@ -1265,7 +1265,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 - Size: L
 - Model: fast
 - Provides: content:language-ru
-- Depends on: EXP-025, OWN-034, owner:legal-review, feature:validation-german-passed
+- Depends on: EXP-025, OWN-034, owner:legal-review
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Resources/**/*.ru.resx`, `site/src/VirtualEconomyIndex.Notifications/Resources/**/*.ru.resx`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.Localisation.Russian.json`, `content/ru/`
 - Read first: `docs/04-traffic-growth-and-retention-playbook.md` section 12; `docs/03-search-engine-optimisation-playbook.md` section 4.12; `docs/tasks/done/OWN-034.md`; the completion note of EXP-022

@@ -1,5 +1,7 @@
 # 03 - Search engine optimisation playbook
 
+> **Owner decision, 2026-12-16: build everything as planned.** Features this document calls conditional on a demand test or a gate are built in their phase regardless; the tests and gates run as measurement only (decision EVD-3 in `01-decisions.md`, which wins over this document).
+
 Date: 2026-12-16. Binding source: `docs/01-decisions.md`. Research behind this document: `docs/research/02-seo.md` and `docs/research/01-competitors.md`.
 
 **Revision note (2026-12-16).** This document was revised after the evidence review (`docs/research/08-evidence-search.md`, `docs/research/09-evidence-demand-and-traffic-model.md`, `docs/research/10-evidence-product-and-revenue.md`; decisions EVD-1 to EVD-7). The assumption register and the validation experiments are in `docs/14-assumptions-evidence-and-validation.md`. Any figure marked "estimate" is a planning assumption, not a measurement. This playbook describes how pages are released and measured; whether and what to scale is decided by the validation gates in section 11 of the decisions file (gate A in EVD-4, gate B in EVD-5), not by this playbook alone.

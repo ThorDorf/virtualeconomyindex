@@ -1,5 +1,7 @@
 # VAL: Validation experiments and the assumption register
 
+> **Owner decision, 2026-12-16: build everything as planned.** Features this document calls conditional on a demand test or a gate are built in their phase regardless; the tests and gates run as measurement only (decision EVD-3 in `01-decisions.md`, which wins over this document).
+
 ## Purpose
 
 This workstream owns the experiments, the measurement queries and the assumption register of `docs/14-assumptions-evidence-and-validation.md` (called "the validation document" below), as decided in EVD-2 to EVD-7 of `docs/01-decisions.md`. It builds two small pieces of the site (a first-party event counter and a labelled "notify me" form), sets up each experiment, reads each one out against its numeric thresholds, and prepares the three gate reviews that only the owner can decide. Where the validation document disagrees with the decisions file, the decisions file wins.

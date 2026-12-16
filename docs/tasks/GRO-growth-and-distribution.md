@@ -243,7 +243,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: senior
 - Provides: contract:IDistributionChannelAdapter, job:DistributionDispatchJob
-- Depends on: GRO-002, feature:validation-social-posts-passed
+- Depends on: GRO-002
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/Dispatch/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/Dispatch/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionDispatch.json`
 - Read first: playbook section 5.1 (paragraphs "Rate rules" and "Kill switch"); `docs/06-architecture.md` sections 2.3 and 4.1; this file, section "Conventions for every GRO task"
@@ -304,7 +304,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: S
 - Model: fast
 - Provides: feature:distribution-channel-telegram
-- Depends on: GRO-004, owner:telegram-bot-token, feature:validation-social-posts-passed
+- Depends on: GRO-004, owner:telegram-bot-token
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/Channels/Telegram/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/Channels/Telegram/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionChannelTelegram.json`
 - Read first: playbook sections 5.1 and 5.3; this file, section "Conventions for every GRO task"
@@ -330,7 +330,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: S
 - Model: fast
 - Provides: feature:distribution-channel-discord
-- Depends on: GRO-004, owner:discord-application, feature:validation-social-posts-passed
+- Depends on: GRO-004, owner:discord-application
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/Channels/Discord/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/Channels/Discord/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionChannelDiscord.json`
 - Read first: playbook sections 5.1 and 6.3; this file, section "Conventions for every GRO task"
@@ -356,7 +356,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: feature:distribution-channel-bluesky
-- Depends on: GRO-004, owner:social-accounts, feature:validation-social-posts-passed
+- Depends on: GRO-004, owner:social-accounts
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/Channels/Bluesky/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/Channels/Bluesky/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionChannelBluesky.json`
 - Read first: playbook section 5.1; this file, section "Conventions for every GRO task"
@@ -383,7 +383,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: feature:distribution-channel-x
-- Depends on: GRO-004, GRO-005, owner:social-accounts, feature:validation-social-posts-passed
+- Depends on: GRO-004, GRO-005, owner:social-accounts
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/Channels/X/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/Channels/X/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionChannelX.json`
 - Read first: playbook section 5.1 (paragraph "Links"); this file, section "Conventions for every GRO task"
@@ -410,7 +410,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: job:DailyIndexClosePostJob
-- Depends on: GRO-002, GRO-003, job:IndexDailyCloseJob, job:MarketCapitalisationJob, read-model:IndexListQuery, read-model:IndexValuesQuery, read-model:MarketCapitalisationQuery, feature:validation-social-posts-passed
+- Depends on: GRO-002, GRO-003, job:IndexDailyCloseJob, job:MarketCapitalisationJob, read-model:IndexListQuery, read-model:IndexValuesQuery, read-model:MarketCapitalisationQuery
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/PostTypes/DailyIndexClose/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/PostTypes/DailyIndexClose/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionDailyIndexClose.json`
 - Read first: playbook sections 3.1 and 5.1 (table row "Daily index close", example output); `docs/07-data-model.md` sections 2.3 and 7; this file, section "Conventions for every GRO task"
@@ -437,7 +437,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: S
 - Model: fast
 - Provides: job:TopMoversPostJob
-- Depends on: GRO-002, GRO-003, job:MoversJob, read-model:MoversQuery, feature:validation-social-posts-passed
+- Depends on: GRO-002, GRO-003, job:MoversJob, read-model:MoversQuery
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/PostTypes/TopMovers/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/PostTypes/TopMovers/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionTopMovers.json`
 - Read first: playbook section 5.1 (table row "Top movers"); `docs/06-architecture.md` section 8 (keys `Movers:*`); this file, section "Conventions for every GRO task"
@@ -463,7 +463,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: S
 - Model: standard
 - Provides: job:NewReleasePagePostJob
-- Depends on: GRO-002, job:ContentMetadataImportJob, job:IndexStateEvaluationJob, read-model:UpdatePageQuery, feature:validation-social-posts-passed
+- Depends on: GRO-002, job:ContentMetadataImportJob, job:IndexStateEvaluationJob, read-model:UpdatePageQuery
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/PostTypes/NewReleasePage/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/PostTypes/NewReleasePage/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionNewReleasePage.json`
 - Read first: playbook section 5.1 (table row "New release page"); `docs/02-product-specification.md` section 3.10; `docs/07-data-model.md` section 2.4 (`content_pages`, `page_index_states`); this file, section "Conventions for every GRO task"
@@ -490,7 +490,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: job:AllTimeHighOrLowPostJob
-- Depends on: GRO-002, job:ReferencePriceJob, job:DailyRollupJob, feature:validation-social-posts-passed
+- Depends on: GRO-002, job:ReferencePriceJob, job:DailyRollupJob
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/PostTypes/AllTimeHighOrLow/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/PostTypes/AllTimeHighOrLow/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionAllTimeHighOrLow.json`
 - Read first: playbook section 5.1 (table row "New all-time high or low"); `docs/07-data-model.md` section 2.2 (`reference_prices`, `reference_price_daily`); decision PROD-5; this file, section "Conventions for every GRO task"
@@ -518,7 +518,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: S
 - Model: standard
 - Provides: job:WeeklyRecapPostJob
-- Depends on: GRO-002, GRO-003, read-model:IndexListQuery, read-model:IndexValuesQuery, read-model:MoversQuery, feature:validation-social-posts-passed
+- Depends on: GRO-002, GRO-003, read-model:IndexListQuery, read-model:IndexValuesQuery, read-model:MoversQuery
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/PostTypes/WeeklyRecap/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/PostTypes/WeeklyRecap/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionWeeklyRecap.json`
 - Read first: playbook section 5.1 (table row "Weekly recap", chart paragraph); this file, section "Conventions for every GRO task"
@@ -545,7 +545,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: senior
 - Provides: feature:discord-bot, contract:IDiscordSlashCommand
-- Depends on: GRO-001, GRO-002, owner:discord-application, feature:validation-social-posts-passed
+- Depends on: GRO-001, GRO-002, owner:discord-application
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/DiscordBot/Hosting/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/DiscordBot/Hosting/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionDiscordBot.json`
 - Read first: playbook section 5.2; this file, section "Conventions for every GRO task"
@@ -573,7 +573,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: S
 - Model: standard
 - Provides: feature:discord-bot-command-price
-- Depends on: GRO-015, GRO-003, read-model:SearchQuery, read-model:ItemPageQuery, read-model:MarketplaceComparisonQuery, read-model:PriceHistoryQuery, feature:validation-social-posts-passed
+- Depends on: GRO-015, GRO-003, read-model:SearchQuery, read-model:ItemPageQuery, read-model:MarketplaceComparisonQuery, read-model:PriceHistoryQuery
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/DiscordBot/PriceCommand/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/DiscordBot/PriceCommand/`
 - Read first: playbook section 5.2 (table row `/price`, embed rules); `docs/07-data-model.md` section 7; decisions PROD-1 and DATA-3; this file, section "Conventions for every GRO task"
@@ -599,7 +599,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: S
 - Model: fast
 - Provides: feature:discord-bot-command-index
-- Depends on: GRO-015, GRO-003, read-model:IndexListQuery, read-model:IndexValuesQuery, feature:validation-social-posts-passed
+- Depends on: GRO-015, GRO-003, read-model:IndexListQuery, read-model:IndexValuesQuery
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/DiscordBot/IndexCommand/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/DiscordBot/IndexCommand/`
 - Read first: playbook section 5.2 (table row `/index`); this file, section "Conventions for every GRO task"
@@ -623,7 +623,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: S
 - Model: fast
 - Provides: feature:discord-bot-command-movers
-- Depends on: GRO-015, read-model:MoversQuery, feature:validation-social-posts-passed
+- Depends on: GRO-015, read-model:MoversQuery
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/DiscordBot/MoversCommand/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/DiscordBot/MoversCommand/`
 - Read first: playbook section 5.2 (table row `/movers`); this file, section "Conventions for every GRO task"
@@ -647,7 +647,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: feature:discord-bot-command-inventory
-- Depends on: GRO-015, feature:steam-inventory-fetch, contract:IInventoryFetchRequestService, feature:validation-social-posts-passed
+- Depends on: GRO-015, feature:steam-inventory-fetch, contract:IInventoryFetchRequestService
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/DiscordBot/InventoryCommand/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/DiscordBot/InventoryCommand/`
 - Read first: playbook sections 4 (loop 2, excluded column) and 5.2 (table row `/inventory`); `docs/02-product-specification.md` section 5.5; decision DATA-4; this file, section "Conventions for every GRO task"
@@ -672,7 +672,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: feature:discord-bot-command-alert
-- Depends on: GRO-015, milestone:accounts, contract:IChannelLinkTokenRedeemer, read-model:SearchQuery, read-model:ItemPageQuery, job:AlertEvaluationJob, feature:validation-social-posts-passed, feature:validation-alert-channels-passed
+- Depends on: GRO-015, milestone:accounts, contract:IChannelLinkTokenRedeemer, read-model:SearchQuery, read-model:ItemPageQuery, job:AlertEvaluationJob
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/DiscordBot/AlertCommand/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/DiscordBot/AlertCommand/`
 - Read first: playbook sections 4 (loop 1) and 5.2 (table row `/alert`); `docs/07-data-model.md` section 2.5 (`alerts`, `notification_channels`, `entitlements`); `docs/06-architecture.md` section 8 (keys `Plans:*`); this file, sections "Conventions for every GRO task" and "Capabilities requested from other workstreams"
@@ -699,7 +699,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: feature:discord-bot-subscriptions, job:DiscordSubscriptionDeliveryJob
-- Depends on: GRO-015, GRO-007, feature:validation-social-posts-passed
+- Depends on: GRO-015, GRO-007
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/DiscordBot/Subscriptions/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/DiscordBot/Subscriptions/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionDiscordBotSubscriptions.json`
 - Read first: playbook section 5.2 (table rows `/subscribe`, `/unsubscribe`, `/help`; platform rules); this file, sections "Conventions for every GRO task" and "Schema requested from DAT"
@@ -724,7 +724,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: S
 - Model: fast
 - Provides: content:discord-bot-page
-- Depends on: GRO-016, GRO-017, GRO-018, GRO-019, GRO-020, GRO-021, content:style-guide, owner:discord-application, feature:validation-social-posts-passed
+- Depends on: GRO-016, GRO-017, GRO-018, GRO-019, GRO-020, GRO-021, content:style-guide, owner:discord-application
 - Locks: none
 - Owned paths: `content/press/discord-bot.md`, `content/press/_listings/`
 - Read first: playbook section 5.2; `docs/08-data-sources-and-compliance.md` section 5; `content/README.md`; this file, section "Conventions for every GRO task" (items 8 and 12)
@@ -748,7 +748,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: feature:telegram-bot, contract:ITelegramBotCommand
-- Depends on: GRO-002, owner:telegram-bot-token, contract:IChannelLinkTokenRedeemer, read-model:SearchQuery, read-model:ItemPageQuery, read-model:IndexListQuery, feature:validation-social-posts-passed
+- Depends on: GRO-002, owner:telegram-bot-token, contract:IChannelLinkTokenRedeemer, read-model:SearchQuery, read-model:ItemPageQuery, read-model:IndexListQuery
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/TelegramBot/Hosting/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/TelegramBot/Hosting/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionTelegramBot.json`
 - Read first: playbook section 5.3; `docs/02-product-specification.md` section 6.3 (bullet "Channels"); this file, sections "Conventions for every GRO task" and "Capabilities requested from other workstreams"
@@ -774,7 +774,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: feature:telegram-bot-watches, job:TelegramWatchEvaluationJob
-- Depends on: GRO-023, milestone:accounts, job:ReferencePriceJob, job:AlertEvaluationJob, feature:validation-social-posts-passed, feature:validation-alert-channels-passed
+- Depends on: GRO-023, milestone:accounts, job:ReferencePriceJob, job:AlertEvaluationJob
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/TelegramBot/Watches/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/TelegramBot/Watches/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionTelegramBotWatches.json`
 - Read first: playbook sections 4 (loop 1, excluded column) and 5.3; `docs/02-product-specification.md` section 6.3 (bullet "Wording"); `docs/07-data-model.md` section 2.5 (`alerts`); this file, section "Schema requested from DAT"
@@ -800,7 +800,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: contract:INewsletterProvider
-- Depends on: GRO-002, owner:email-provider, feature:validation-weekly-email-passed
+- Depends on: GRO-002, owner:email-provider
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/Newsletter/Provider/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/Newsletter/Provider/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionNewsletter.json`
 - Read first: playbook section 4.2 (rules paragraph); decision PROD-9; `docs/08-data-sources-and-compliance.md` sections 8.1 and 9.1; `docs/05-monetisation-plan.md` section 9 (row "Financial-advice disclaimer"); this file, section "Conventions for every GRO task"
@@ -827,7 +827,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: feature:newsletter-double-opt-in, job:NewsletterConfirmationJob
-- Depends on: GRO-025, feature:newsletter-sign-up-form, owner:legal-review, feature:validation-weekly-email-passed
+- Depends on: GRO-025, feature:newsletter-sign-up-form, owner:legal-review
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/Newsletter/Confirmation/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/Newsletter/Confirmation/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionNewsletterConfirmation.json`
 - Read first: playbook sections 4.1 (first sign-in, step 4) and 4.2 (rules paragraph); `docs/08-data-sources-and-compliance.md` section 8.1 (row "Email address for the newsletter"); this file, sections "Schema requested from DAT" and "Capabilities requested from other workstreams"
@@ -856,7 +856,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: L
 - Model: senior
 - Provides: feature:newsletter-weekly-report, job:WeeklyMarketReportJob
-- Depends on: GRO-003, GRO-005, GRO-026, GRO-032, milestone:accounts, read-model:IndexListQuery, read-model:IndexValuesQuery, read-model:MoversQuery, read-model:MarketCapitalisationQuery, feature:validation-weekly-email-passed, contract:IWeeklyPersonalSummaryBuilder
+- Depends on: GRO-003, GRO-005, GRO-026, GRO-032, milestone:accounts, read-model:IndexListQuery, read-model:IndexValuesQuery, read-model:MoversQuery, read-model:MarketCapitalisationQuery, contract:IWeeklyPersonalSummaryBuilder
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/Newsletter/WeeklyReport/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/Newsletter/WeeklyReport/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionNewsletterWeeklyReport.json`
 - Read first: playbook section 4.2 (weekly market report, targets); `docs/02-product-specification.md` section 6.5; `docs/07-data-model.md` sections 2.4 and 2.5; this file, section "Schema requested from DAT"
@@ -965,7 +965,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: job:EventResponseJob
-- Depends on: GRO-003, GRO-005, GRO-010, GRO-030, job:IndexCalculationJob, read-model:IndexValuesQuery, read-model:MoversQuery, read-model:MarketCapitalisationQuery, feature:validation-social-posts-passed
+- Depends on: GRO-003, GRO-005, GRO-010, GRO-030, job:IndexCalculationJob, read-model:IndexValuesQuery, read-model:MoversQuery, read-model:MarketCapitalisationQuery
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/EventResponse/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/EventResponse/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionEventResponse.json`
 - Read first: playbook section 3.5; this file, section "Conventions for every GRO task"
@@ -1119,7 +1119,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: S
 - Model: standard
 - Provides: feature:browser-extension-scaffold
-- Depends on: feature:validation-extension-passed
+- Depends on: none
 - Locks: none
 - Owned paths: `extension/manifest.json`, `extension/README.md`, `extension/LICENSE`, `extension/build.sh`, `extension/icons/`, `extension/tests/manifest.test.mjs`, `extension/.gitignore`
 - Read first: playbook section 8; `docs/08-data-sources-and-compliance.md` section 5.1; `docs/09-interface-design-system.md` section 1.3; this file, section "Conventions for every GRO task" (items 8 and 11)
@@ -1145,7 +1145,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: feature:browser-extension-api-client
-- Depends on: GRO-037, feature:api-search, feature:api-items, feature:api-history, feature:api-indexes, feature:api-extension-status, feature:validation-extension-passed
+- Depends on: GRO-037, feature:api-search, feature:api-items, feature:api-history, feature:api-indexes, feature:api-extension-status
 - Locks: none
 - Owned paths: `extension/manifest.json`, `extension/background/`, `extension/popup/`, `extension/shared/`, `extension/tests/background/`
 - Read first: playbook section 8; `docs/06-architecture.md` section 6; decision DATA-3; this file, sections "Conventions for every GRO task" and "Capabilities requested from other workstreams"
@@ -1174,7 +1174,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: feature:browser-extension-market-overlay
-- Depends on: GRO-038, feature:validation-extension-passed
+- Depends on: GRO-038
 - Locks: none
 - Owned paths: `extension/manifest.json`, `extension/content/selectors.js`, `extension/content/overlay.js`, `extension/content/overlay.css`, `extension/content/market-listing.js`, `extension/tests/content/market-listing.test.mjs`, `extension/tests/fixtures/market-listing.html`, `extension/tests/manual-checklist.md`
 - Read first: playbook section 8 (release 1.0, permissions, policy risks); decision DATA-4; this file, section "Conventions for every GRO task"
@@ -1201,7 +1201,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: S
 - Model: standard
 - Provides: feature:browser-extension-inventory-overlay
-- Depends on: GRO-039, feature:validation-extension-passed
+- Depends on: GRO-039
 - Locks: none
 - Owned paths: `extension/manifest.json`, `extension/content/selectors.js`, `extension/content/inventory.js`, `extension/tests/content/inventory.test.mjs`, `extension/tests/fixtures/inventory.html`
 - Read first: playbook section 8; playbook section 4 (loop 2, excluded column); this file, section "Conventions for every GRO task"
@@ -1227,7 +1227,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: S
 - Model: fast
 - Provides: content:extension-store-listing
-- Depends on: GRO-040, content:legal-pages-published, feature:validation-extension-passed
+- Depends on: GRO-040, content:legal-pages-published
 - Locks: none
 - Owned paths: `extension/store/listing.md`, `extension/store/data-use-answers.md`, `extension/store/images/`, `extension/store/screenshots/README.md`
 - Read first: playbook section 8 (store listing, policy risks); `docs/08-data-sources-and-compliance.md` sections 5.1 and 5.2; `docs/tasks/OWN-owner-actions.md` task OWN-028
@@ -1252,7 +1252,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: S
 - Model: standard
 - Provides: feature:browser-extension-1-0
-- Depends on: GRO-041, owner:browser-extension-store-accounts, feature:api-extension-status, milestone:production-live, feature:validation-extension-passed
+- Depends on: GRO-041, owner:browser-extension-store-accounts, feature:api-extension-status, milestone:production-live
 - Locks: none
 - Owned paths: `extension/CHANGELOG.md`, `extension/store/release-1.0.0.md`
 - Read first: playbook section 8; `docs/tasks/OWN-owner-actions.md` task OWN-028; `extension/tests/manual-checklist.md`
@@ -1278,7 +1278,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: S
 - Model: standard
 - Provides: feature:browser-extension-1-1
-- Depends on: GRO-042, feature:alerts-email, feature:watchlist, feature:validation-extension-passed
+- Depends on: GRO-042, feature:alerts-email, feature:watchlist
 - Locks: none
 - Owned paths: `extension/manifest.json`, `extension/content/overlay.js`, `extension/content/overlay.css`, `extension/tests/content/actions.test.mjs`, `extension/CHANGELOG.md`, `extension/store/release-1.1.0.md`
 - Read first: playbook section 8 (release 1.1); this file, section "Conventions for every GRO task"
@@ -1303,7 +1303,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: S
 - Model: fast
 - Provides: feature:browser-extension-selector-check
-- Depends on: GRO-040, feature:validation-extension-passed
+- Depends on: GRO-040
 - Locks: none
 - Owned paths: `extension/tools/`, `extension/tests/tools/`
 - Read first: playbook section 8 (policy risks); decision DATA-4; this file, section "Conventions for every GRO task"
@@ -1529,7 +1529,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: L
 - Model: standard
 - Provides: feature:browser-extension-1-2
-- Depends on: GRO-043, GRO-044, milestone:accounts, feature:steam-inventory-fetch, feature:api-prices, feature:validation-extension-passed, feature:validation-inventory-tracking-passed
+- Depends on: GRO-043, GRO-044, milestone:accounts, feature:steam-inventory-fetch, feature:api-prices
 - Locks: none
 - Owned paths: `extension/manifest.json`, `extension/content/inventory-total.js`, `extension/content/selectors.js`, `extension/background/`, `extension/tests/`, `extension/CHANGELOG.md`, `extension/store/release-1.2.0.md`
 - Read first: playbook sections 8 (release 1.2) and 4 (loop 2); decision DATA-4; `docs/02-product-specification.md` sections 5.5 and 6.4
@@ -1554,7 +1554,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: L
 - Model: standard
 - Provides: feature:browser-extension-2-0
-- Depends on: GRO-053, feature:api-items, feature:api-search, feature:validation-extension-passed
+- Depends on: GRO-053, feature:api-items, feature:api-search
 - Locks: none
 - Owned paths: `extension/manifest.json`, `extension/content/`, `extension/background/`, `extension/tests/`, `extension/CHANGELOG.md`, `extension/store/release-2.0.0.md`, `extension/store/listing.md`
 - Read first: playbook section 8 (release 2.0, "double down"); decisions POS-6 and URL-1
@@ -1579,7 +1579,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: L
 - Model: standard
 - Provides: feature:stream-overlay
-- Depends on: GRO-036, milestone:accounts, job:PortfolioValuationJob, component:ShareCard, feature:validation-inventory-tracking-passed
+- Depends on: GRO-036, milestone:accounts, job:PortfolioValuationJob, component:ShareCard
 - Locks: none
 - Owned paths: `extension/stream-overlay/`
 - Read first: playbook section 7.2 (bullet "On-stream inventory value overlay"); `docs/02-product-specification.md` section 6.4 (value card); decision POS-5; playbook section 4 (loop 7, excluded column)
@@ -1605,7 +1605,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: L
 - Model: standard
 - Provides: feature:newsletter-sponsorship-slot
-- Depends on: GRO-027, owner:legal-review, feature:validation-weekly-email-passed, feature:newsletter-re-engagement
+- Depends on: GRO-027, owner:legal-review, feature:newsletter-re-engagement
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/Newsletter/Sponsorship/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/Newsletter/Sponsorship/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionNewsletterSponsorship.json`
 - Read first: `docs/05-monetisation-plan.md` sections 5.2, 8 (bullet "Newsletter sponsorship") and 9; decisions POS-5 and MON-5
@@ -1629,7 +1629,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: L
 - Model: senior
 - Provides: job:WeeklyRecapVideoJob
-- Depends on: GRO-005, GRO-014, owner:social-accounts, feature:validation-social-posts-passed
+- Depends on: GRO-005, GRO-014, owner:social-accounts
 - Locks: packages
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/Video/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/Video/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionVideo.json`, `site/Directory.Packages.props`, `site/src/VirtualEconomyIndex.Worker/VirtualEconomyIndex.Worker.csproj`
 - Read first: playbook section 7.1; decision POS-5; this file, section "Conventions for every GRO task"
@@ -1654,7 +1654,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: L
 - Model: standard
 - Provides: feature:distribution-localisation
-- Depends on: GRO-006, GRO-010, GRO-011, GRO-012, GRO-013, GRO-014, seo:hreflang, feature:validation-social-posts-passed, feature:validation-german-passed
+- Depends on: GRO-006, GRO-010, GRO-011, GRO-012, GRO-013, GRO-014, seo:hreflang
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/Localisation/`, `site/src/VirtualEconomyIndex.Worker/Distribution/PostTypes/`, `site/src/VirtualEconomyIndex.Worker/Distribution/Channels/Telegram/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/Localisation/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionLocalisation.json`
 - Read first: playbook sections 12 and 5.3; decisions URL-6 and TECH-12; `docs/tasks/OWN-owner-actions.md` task OWN-032
@@ -1680,7 +1680,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: L
 - Model: standard
 - Provides: feature:distribution-localisation-bots-and-email
-- Depends on: GRO-058, GRO-016, GRO-017, GRO-018, GRO-019, GRO-020, GRO-021, GRO-024, GRO-027, owner:legal-review, feature:validation-german-passed
+- Depends on: GRO-058, GRO-016, GRO-017, GRO-018, GRO-019, GRO-020, GRO-021, GRO-024, GRO-027, owner:legal-review
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/Localisation/`, `site/src/VirtualEconomyIndex.Worker/Distribution/DiscordBot/`, `site/src/VirtualEconomyIndex.Worker/Distribution/TelegramBot/`, `site/src/VirtualEconomyIndex.Worker/Distribution/Newsletter/WeeklyReport/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionLocalisation.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/Localisation/`
 - Read first: playbook section 12 (order of translation, Russian row); playbook section 5.3; `docs/tasks/OWN-owner-actions.md` task OWN-034

@@ -1,5 +1,7 @@
 # 04 - Traffic, growth and retention playbook
 
+> **Owner decision, 2026-12-16: build everything as planned.** Features this document calls conditional on a demand test or a gate are built in their phase regardless; the tests and gates run as measurement only (decision EVD-3 in `01-decisions.md`, which wins over this document).
+
 Date: 2026-12-16. Status: plan. Binding source: `docs/01-decisions.md`. Where this document and the decisions file disagree, the decisions file wins.
 
 **Revision note (2026-12-16).** This document was revised after the evidence review (`docs/research/08-evidence-search.md`, `docs/research/09-evidence-demand-and-traffic-model.md`, `docs/research/10-evidence-product-and-revenue.md`; decisions EVD-1 to EVD-7). The assumption register and the validation experiments are in `docs/14-assumptions-evidence-and-validation.md`. Any figure marked "estimate" is a planning assumption, not a measurement. A channel or feature marked "conditional" keeps its specification here but is built only after its demand test has passed (EVD-3; gate C in EVD-6); its phase is the earliest phase in which it may be built.

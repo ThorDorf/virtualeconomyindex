@@ -1274,7 +1274,7 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 - Size: M
 - Model: standard
 - Provides: job:PortfolioInventoryRefreshJob, feature:inventory-tracking
-- Depends on: ACC-039, ACC-040, feature:validation-inventory-tracking-passed
+- Depends on: ACC-039, ACC-040
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/Portfolios/PortfolioInventoryRefreshJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.PortfolioInventoryRefreshJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/Portfolios/PortfolioInventoryRefreshJob/`, `site/src/VirtualEconomyIndex.Web/Features/Accounts/PortfolioInventoryLink/`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Portfolios/_PortfolioInventoryLink.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Portfolios/Refresh.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Portfolios/Refresh.cshtml.cs`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Account/Portfolios/Refresh.resx`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Accounts/PortfolioInventoryLink/`
 - Read first: `docs/02-product-specification.md` section 6.4 (Model, States); `docs/06-architecture.md` section 4.2 (row `PortfolioInventoryRefreshJob`) and section 8 (`Inventory:*`); `docs/07-data-model.md` section 2.5 (`portfolios`); decision EVD-3; `docs/tasks/ACC-accounts-and-retention.md` section "Conventions for every ACC task"
@@ -1300,7 +1300,7 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 - Size: L
 - Model: senior
 - Provides: page:share-value-card, feature:value-card
-- Depends on: ACC-039, feature:validation-inventory-tracking-passed, read-model:SharedPortfolioCardQuery, contract:ISvgRasteriser, component:ShareCard
+- Depends on: ACC-039, read-model:SharedPortfolioCardQuery, contract:ISvgRasteriser, component:ShareCard
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Accounts/ValueCards/`, `site/src/VirtualEconomyIndex.Web/Pages/Share/`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Portfolios/Card.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Portfolios/Card.cshtml.cs`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Portfolios/_PortfolioValueCard.cshtml`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Share/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Account/Portfolios/Card.resx`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Accounts/ValueCards/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Share/`
 - Read first: `docs/02-product-specification.md` section 6.4 (Value card); `docs/06-architecture.md` sections 3.9 and 7 (Inventory value and value card); `docs/09-interface-design-system.md` section 4.11; `docs/07-data-model.md` sections 2.5 (`portfolios`) and 7 (`SharedPortfolioCard`); `docs/08-data-sources-and-compliance.md` section 8.3; decision EVD-3; `docs/tasks/ACC-accounts-and-retention.md` section "Conventions for every ACC task"
@@ -1328,7 +1328,7 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 - Size: M
 - Model: standard
 - Provides: job:PortfolioValuationJob
-- Depends on: ACC-039, feature:validation-inventory-tracking-passed, job:DailyRollupJob, read-model:PortfolioQuery, component:PriceChart, ACC-003
+- Depends on: ACC-039, job:DailyRollupJob, read-model:PortfolioQuery, component:PriceChart, ACC-003
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/Portfolios/PortfolioValuationJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.PortfolioValuationJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/Portfolios/PortfolioValuationJob/`, `site/src/VirtualEconomyIndex.Web/Features/Accounts/PortfolioValueHistory/`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Portfolios/_PortfolioValueHistory.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Shared/_PortfolioValueHistory.cshtml`, `site/src/VirtualEconomyIndex.Web/Resources/Features/Accounts/PortfolioValueHistory/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Accounts/PortfolioValueHistory/`
 - Read first: `docs/06-architecture.md` section 4.2 (row `PortfolioValuationJob`); `docs/02-product-specification.md` section 6.4 (Valuation, Page sections); `docs/07-data-model.md` section 2.5 (`portfolio_valuation_daily`); decisions EVD-3, MON-1; `docs/tasks/ACC-accounts-and-retention.md` section "Conventions for every ACC task"
@@ -1354,7 +1354,7 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 - Size: M
 - Model: standard
 - Provides: feature:portfolio-manual-holdings
-- Depends on: ACC-039, feature:validation-inventory-tracking-passed, read-model:SearchQuery
+- Depends on: ACC-039, read-model:SearchQuery
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Accounts/PortfolioHoldings/`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Portfolios/Holding.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Portfolios/Holding.cshtml.cs`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Portfolios/_PortfolioHoldingEditor.cshtml`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Account/Portfolios/Holding.resx`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Accounts/PortfolioHoldings/`
 - Read first: `docs/02-product-specification.md` section 6.4 (Stories, Model, Page sections, Limits); `docs/07-data-model.md` section 2.5 (`portfolio_holdings`); decision EVD-3; `docs/tasks/ACC-accounts-and-retention.md` section "Conventions for every ACC task"
@@ -1406,7 +1406,7 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 - Size: M
 - Model: standard
 - Provides: contract:IChannelLinkTokenRedeemer
-- Depends on: ACC-019, ACC-029, feature:validation-alert-channels-passed
+- Depends on: ACC-019, ACC-029
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Notifications/Shared/ChannelLinking/`, `site/src/VirtualEconomyIndex.Worker/Jobs/Notifications/ChannelLinking/`, `site/src/VirtualEconomyIndex.Web/Features/Accounts/ChannelLinking/`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Settings/Channels/Index.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Settings/Channels/Index.cshtml.cs`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Account/Settings/Channels/Index.resx`, `site/tests/VirtualEconomyIndex.Notifications.Tests/Shared/ChannelLinking/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/Notifications/ChannelLinking/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Accounts/ChannelLinking/`
 - Read first: `docs/tasks/GRO-growth-and-distribution.md` section "Capabilities requested from other workstreams" (row `contract:IChannelLinkTokenRedeemer`); `docs/02-product-specification.md` section 6.3 (Channels); `docs/07-data-model.md` section 2.5 (`notification_channels`); decision EVD-3; `docs/tasks/ACC-accounts-and-retention.md` section "Conventions for every ACC task"
@@ -1433,7 +1433,7 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 - Size: M
 - Model: standard
 - Provides: feature:alerts-telegram
-- Depends on: ACC-028, ACC-047, feature:validation-alert-channels-passed, owner:telegram-bot-token
+- Depends on: ACC-028, ACC-047, owner:telegram-bot-token
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Notifications/Channels/Telegram/`, `site/src/VirtualEconomyIndex.Notifications/Configuration/Notifications.Telegram.json`, `site/tests/VirtualEconomyIndex.Notifications.Tests/Channels/Telegram/`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Settings/Channels/_ChannelTelegram.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Settings/Channels/Telegram.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Settings/Channels/Telegram.cshtml.cs`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Account/Settings/Channels/Telegram.resx`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Account/Settings/Channels/Telegram/`
 - Read first: `docs/02-product-specification.md` section 6.3 (Channels, Wording); `docs/04-traffic-growth-and-retention-playbook.md` sections 4.1 (First alert) and 5.3; `docs/08-data-sources-and-compliance.md` section 8.5 (row "Telegram and Discord"); decision EVD-3; `docs/tasks/ACC-accounts-and-retention.md` section "Conventions for every ACC task"
@@ -1459,7 +1459,7 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 - Size: M
 - Model: standard
 - Provides: feature:alerts-discord
-- Depends on: ACC-028, ACC-047, feature:validation-alert-channels-passed, owner:discord-application
+- Depends on: ACC-028, ACC-047, owner:discord-application
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Notifications/Channels/Discord/`, `site/src/VirtualEconomyIndex.Notifications/Configuration/Notifications.Discord.json`, `site/tests/VirtualEconomyIndex.Notifications.Tests/Channels/Discord/`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Settings/Channels/_ChannelDiscord.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Settings/Channels/Discord.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Settings/Channels/Discord.cshtml.cs`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Account/Settings/Channels/Discord.resx`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Account/Settings/Channels/Discord/`
 - Read first: `docs/02-product-specification.md` section 6.3 (Channels, Wording); `docs/tasks/GRO-growth-and-distribution.md` section "Capabilities requested from other workstreams" (row `contract:IChannelLinkTokenRedeemer`, last sentence); `docs/08-data-sources-and-compliance.md` section 8.5; decision EVD-3; `docs/tasks/ACC-accounts-and-retention.md` section "Conventions for every ACC task"
@@ -1485,7 +1485,7 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 - Size: L
 - Model: senior
 - Provides: feature:alerts-web-push
-- Depends on: ACC-028, ACC-047, feature:validation-alert-channels-passed
+- Depends on: ACC-028, ACC-047
 - Locks: packages
 - Owned paths: `site/Directory.Packages.props`, `site/src/VirtualEconomyIndex.Notifications/VirtualEconomyIndex.Notifications.csproj`, `site/src/VirtualEconomyIndex.Notifications/Channels/WebPush/`, `site/src/VirtualEconomyIndex.Notifications/Configuration/Notifications.WebPush.json`, `site/tests/VirtualEconomyIndex.Notifications.Tests/Channels/WebPush/`, `site/src/VirtualEconomyIndex.Web/Features/Accounts/WebPush/`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/account-push.js`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Settings/Channels/_ChannelWebPush.cshtml`, `site/src/VirtualEconomyIndex.Web/Resources/Features/Accounts/WebPush/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Accounts/WebPush/`, `site/tests/VirtualEconomyIndex.EndToEnd/Account/WebPushTests.cs`
 - Read first: `docs/02-product-specification.md` section 6.3 (Channels, Wording); `docs/04-traffic-growth-and-retention-playbook.md` sections 4.1 (First alert) and 5.4; `docs/08-data-sources-and-compliance.md` section 8.1 (row "Alert channels"); `docs/06-architecture.md` section 3.8 (content security policy); decisions TECH-2, TECH-6, EVD-3; `docs/tasks/ACC-accounts-and-retention.md` section "Conventions for every ACC task"
@@ -1513,7 +1513,7 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 - Size: M
 - Model: standard
 - Provides: contract:IWeeklyPersonalSummaryBuilder, feature:weekly-personal-summary
-- Depends on: ACC-044, feature:validation-weekly-email-passed, read-model:WatchlistQuery
+- Depends on: ACC-044, read-model:WatchlistQuery
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/Accounts/WeeklyPersonalSummary/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/Accounts/WeeklyPersonalSummary/`
 - Read first: `docs/02-product-specification.md` section 6.5 (Weekly email); `docs/04-traffic-growth-and-retention-playbook.md` sections 4 (loop 6) and 4.2 (weekly market report, item 6); `docs/tasks/GRO-growth-and-distribution.md` task GRO-027; decision EVD-3; `docs/tasks/ACC-accounts-and-retention.md` section "Conventions for every ACC task"
@@ -1539,7 +1539,7 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 - Size: M
 - Model: standard
 - Provides: job:WelcomeSeriesJob, feature:welcome-email-series
-- Depends on: ACC-007, ACC-008, ACC-033, feature:validation-weekly-email-passed, feature:newsletter-double-opt-in
+- Depends on: ACC-007, ACC-008, ACC-033, feature:newsletter-double-opt-in
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/Accounts/WelcomeSeriesJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.WelcomeSeriesJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/Accounts/WelcomeSeriesJob/`, `site/src/VirtualEconomyIndex.Notifications/Templates/WelcomeSeries/`, `site/tests/VirtualEconomyIndex.Notifications.Tests/Templates/WelcomeSeries/`
 - Read first: `docs/04-traffic-growth-and-retention-playbook.md` section 4.2 (rules and the welcome series table); `docs/06-architecture.md` section 7 (Email); `docs/08-data-sources-and-compliance.md` sections 8.1 and 9.1; decision EVD-3; `docs/tasks/ACC-accounts-and-retention.md` section "Conventions for every ACC task"
@@ -1565,7 +1565,7 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 - Size: S
 - Model: standard
 - Provides: job:NewsletterReEngagementJob, feature:newsletter-re-engagement
-- Depends on: ACC-052, ACC-051, feature:validation-weekly-email-passed
+- Depends on: ACC-052, ACC-051
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/Accounts/NewsletterReEngagementJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.NewsletterReEngagementJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/Accounts/NewsletterReEngagementJob/`, `site/src/VirtualEconomyIndex.Notifications/Templates/ReEngagement/`, `site/tests/VirtualEconomyIndex.Notifications.Tests/Templates/ReEngagement/`
 - Read first: `docs/04-traffic-growth-and-retention-playbook.md` section 4.2 (paragraph "Re-engagement"); `docs/07-data-model.md` section 2.5 (`newsletter_subscriptions`: `last_clicked_at_utc`, `re_engagement_email_count`); decision EVD-3; `docs/tasks/ACC-accounts-and-retention.md` section "Conventions for every ACC task"

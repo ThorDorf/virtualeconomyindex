@@ -1,5 +1,7 @@
 # Agent runbook
 
+> **Owner decision, 2026-12-16: build everything as planned.** Features this document calls conditional on a demand test or a gate are built in their phase regardless; the tests and gates run as measurement only (decision EVD-3 in `01-decisions.md`, which wins over this document).
+
 How to start the work. Three ways, from least to most hands-on. All three follow `11-parallel-work-plan.md`.
 
 ## 0. Before the first agent

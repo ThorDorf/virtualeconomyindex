@@ -9,6 +9,7 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | Wave | Task | Title | Phase | Size | Model | Locks | Depends on (tasks) |
 |---|---|---|---|---|---|---|---|
 | 1 | [CNT-001](CNT-content.md) | Content style guide and front matter templates | 0 | M | standard | none | none |
+| 1 | [GRO-037](GRO-growth-and-distribution.md) | Extension 1.0: manifest, icons, build script | 3 | S | standard | none | none |
 | 1 | [OWN-001](OWN-owner-actions.md) | GitHub repository settings | 0 | S | owner | none | none |
 | 1 | [OWN-002](OWN-owner-actions.md) | Mailboxes at simply.com | 0 | S | owner | none | none |
 | 1 | [OWN-017](OWN-owner-actions.md) | Business registration and accountant questions | 1 | M | owner | none | none |
@@ -147,6 +148,7 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 27 | [EXP-041](EXP-expansion.md) | Pilot: Scryfall terms record and permission question | 1 | S | senior | none | FND-025 |
 | 27 | [ING-001](ING-ingestion-and-calculation.md) | Package references for ingestion and worker | 0 | S | fast | packages | FND-025 |
 | 27 | [MON-001](MON-monetisation.md) | Advertising options and configuration fragment | 0 | S | standard | none | FND-025 |
+| 27 | [MON-022](MON-monetisation.md) | Billing options and plan catalogue | 3 | M | standard | none | FND-025 |
 | 27 | [OPS-001](OPS-operations.md) | Container images for Web, Api and Worker | 0 | M | standard | none | FND-025 |
 | 27 | [OPS-002](OPS-operations.md) | Caddy image and Caddyfile | 0 | M | standard | none | FND-025 |
 | 27 | [OPS-003](OPS-operations.md) | Production MySQL configuration and database initialisation | 0 | S | standard | none | FND-025 |
@@ -178,6 +180,7 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 28 | [ING-002](ING-ingestion-and-calculation.md) | Connector contract types and options | 0 | M | standard | none | ING-001 |
 | 28 | [MON-003](MON-monetisation.md) | ads.txt endpoint | 0 | S | fast | none | MON-001 |
 | 28 | [MON-018](MON-monetisation.md) | Blocked advertiser category procedure | 3 | S | fast | none | FND-011, MON-001 |
+| 28 | [MON-023](MON-monetisation.md) | `IBillingProvider` contract and fake provider | 3 | M | senior | none | MON-022 |
 | 28 | [OPS-004](OPS-operations.md) | Production Compose file | 0 | M | senior | infrastructure | OPS-001, OPS-002, OPS-003 |
 | 28 | [OPS-014](OPS-operations.md) | Cloudflare configuration procedure | 0 | M | senior | none | OPS-002, OWN-003 |
 | 28 | [OWN-035](OWN-owner-actions.md) | Permission questions for the second-vertical pilot | 1 | S | owner | none | EXP-041, OWN-002 |
@@ -192,6 +195,9 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 29 | [DES-003](DES-design-system.md) | Base styles | 0 | M | standard | none | DES-002 |
 | 29 | [GRO-003](GRO-growth-and-distribution.md) | Chart image renderer | 2 | M | standard | none | GRO-001 |
 | 29 | [ING-003](ING-ingestion-and-calculation.md) | Connector HTTP pipeline: User-Agent, rate limiter, resilience, pause | 0 | M | senior | none | ING-002 |
+| 29 | [MON-024](MON-monetisation.md) | Subscription state machine | 3 | M | senior | none | MON-023 |
+| 29 | [MON-027](MON-monetisation.md) | Polar provider with sandbox fixtures | 3 | L | senior | none | MON-023, OWN-022 |
+| 29 | [MON-043](MON-monetisation.md) | Paddle fallback provider | 4 | L | senior | none | MON-023, OWN-022 |
 | 29 | [OPS-005](OPS-operations.md) | Staging Compose file | 0 | S | standard | infrastructure | OPS-004 |
 | 29 | [SEO-002](SEO-search-plumbing.md) | Document head tag helper: title, description, canonical, robots meta | 0 | M | standard | none | SEO-001 |
 | 29 | [SEO-005](SEO-search-plumbing.md) | URL normalisation middleware | 0 | M | standard | none | SEO-001 |
@@ -354,7 +360,11 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 38 | [DAT-042](DAT-data-platform.md) | Read model `VariantPage` | 1 | M | standard | none | DAT-014, DAT-035, DAT-036, DAT-043 |
 | 38 | [DAT-071](DAT-data-platform.md) | Read model `AccountState` | 2 | S | standard | none | DAT-014, DAT-035, DAT-036, DAT-072 |
 | 38 | [DES-022](DES-design-system.md) | Mobile navigation drawer | 0 | M | standard | none | DES-021 |
+| 38 | [GRO-004](GRO-growth-and-distribution.md) | Dispatch job, channel adapter contract and kill switch | 2 | M | senior | none | GRO-002 |
 | 38 | [GRO-005](GRO-growth-and-distribution.md) | Approval gate and owner control bot | 2 | M | standard | none | GRO-002, OWN-011 |
+| 38 | [GRO-014](GRO-growth-and-distribution.md) | Post type: weekly recap | 2 | S | standard | none | DAT-049, DAT-053, DAT-055, GRO-002, GRO-003 |
+| 38 | [GRO-015](GRO-growth-and-distribution.md) | Discord bot: gateway host, command contract, embeds, limits | 2 | M | senior | none | GRO-001, GRO-002, OWN-026 |
+| 38 | [GRO-025](GRO-growth-and-distribution.md) | Newsletter provider integration | 2 | M | standard | none | GRO-002, OWN-023 |
 | 38 | [GRO-032](GRO-growth-and-distribution.md) | Event calendar data file, reader and procedure | 2 | S | fast | none | CNT-001, GRO-002 |
 | 38 | [ING-015](ING-ingestion-and-calculation.md) | Marketplace and index configuration sync job | 0 | M | standard | none | DAT-011, DAT-035, FND-025, ING-002, ING-029 |
 | 38 | [ING-019](ING-ingestion-and-calculation.md) | Connector polling job source and kill switch | 0 | M | senior | none | DAT-010, DAT-011, DAT-035, ING-016, ING-017, ING-018 |
@@ -377,6 +387,14 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 39 | [API-009](API-public-api-and-embeds.md) | Free attributed tier rules | 2 | M | standard | none | API-006 |
 | 39 | [DES-025](DES-design-system.md) | Foundation style guide pages and baselines | 0 | M | standard | none | DES-020, DES-021, DES-022, DES-023, DES-024 |
 | 39 | [EXP-042](EXP-expansion.md) | Pilot: Scryfall bulk-data connector | 1 | M | standard | none | EXP-041, ING-002, ING-003, ING-004, ING-019 |
+| 39 | [GRO-006](GRO-growth-and-distribution.md) | Channel adapter: Telegram channel | 2 | S | fast | none | GRO-004, OWN-011 |
+| 39 | [GRO-007](GRO-growth-and-distribution.md) | Channel adapter: Discord webhook | 2 | S | fast | none | GRO-004, OWN-026 |
+| 39 | [GRO-008](GRO-growth-and-distribution.md) | Channel adapter: Bluesky | 2 | M | standard | none | GRO-004, OWN-013 |
+| 39 | [GRO-009](GRO-growth-and-distribution.md) | Channel adapter: X, with manual queue mode | 2 | M | standard | none | GRO-004, GRO-005, OWN-013 |
+| 39 | [GRO-016](GRO-growth-and-distribution.md) | Discord bot command `/price` | 2 | S | standard | none | DAT-041, DAT-043, DAT-044, DAT-065, GRO-003, GRO-015 |
+| 39 | [GRO-017](GRO-growth-and-distribution.md) | Discord bot command `/index` | 2 | S | fast | none | DAT-053, DAT-055, GRO-003, GRO-015 |
+| 39 | [GRO-018](GRO-growth-and-distribution.md) | Discord bot command `/movers` | 2 | S | fast | none | DAT-049, GRO-015 |
+| 39 | [GRO-057](GRO-growth-and-distribution.md) | Weekly recap video generator (coarse) | 4 | L | senior | packages | GRO-005, GRO-014, OWN-013 |
 | 39 | [ING-021](ING-ingestion-and-calculation.md) | Catalogue import job: containers, contents, odds, collections | 0 | M | standard | none | DAT-010, DAT-012, DAT-030, DAT-035, ING-020 |
 | 39 | [ING-045](ING-ingestion-and-calculation.md) | Search document refresh job | 1 | S | fast | none | DAT-012, DAT-031, DAT-035, FND-025, ING-020 |
 | 39 | [MON-004](MON-monetisation.md) | Affiliate options and destination builder | 1 | M | standard | none | DAT-011, ING-015, MON-001 |
@@ -418,6 +436,7 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 40 | [DES-071](DES-design-system.md) | Error pages | 1 | M | standard | none | DES-012, DES-019, DES-025 |
 | 40 | [DES-075](DES-design-system.md) | Search head tag in the layout | 0 | S | standard | none | DES-025, SEO-002 |
 | 40 | [EXP-043](EXP-expansion.md) | Pilot: Magic card selection and catalogue import | 1 | M | standard | none | DAT-002, DAT-010, DAT-030, DAT-035, EXP-042 |
+| 40 | [GRO-021](GRO-growth-and-distribution.md) | Discord bot commands `/subscribe`, `/unsubscribe`, `/help` and subscription delivery | 2 | M | standard | none | GRO-007, GRO-015 |
 | 40 | [ING-028](ING-ingestion-and-calculation.md) | Launch connector switch-on and pipeline proof | 0 | M | senior | none | ING-006, ING-007, ING-008, ING-009, ING-010, ING-015, ING-019, ING-021, ING-022, ING-023, ING-024, ING-025, ING-026, ING-027 |
 | 40 | [MON-005](MON-monetisation.md) | Outbound redirect `/go/{marketplace}/` with click logging | 1 | M | senior | none | DAT-013, MON-004 |
 | 40 | [MON-006](MON-monetisation.md) | Outbound link builder and link labelling | 1 | S | standard | none | MON-004 |
@@ -444,6 +463,7 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 41 | [DES-072](DES-design-system.md) | Share card layout | 1 | M | standard | none | DES-004, DES-007, DES-044 |
 | 41 | [GRO-034](GRO-growth-and-distribution.md) | First-party returning-visitor measurement | 2 | M | standard | none | GRO-002, OWN-003, WEB-052 |
 | 41 | [GRO-036](GRO-growth-and-distribution.md) | Creator data programme materials | 3 | S | fast | none | API-013, GRO-028, GRO-033 |
+| 41 | [GRO-038](GRO-growth-and-distribution.md) | Extension 1.0: API client, cache, remote disable flag, toolbar pop-up | 3 | M | standard | none | API-010, API-012, API-013, API-015, API-019, GRO-037 |
 | 41 | [ING-030](ING-ingestion-and-calculation.md) | Reference price job: price, range, counts | 1 | M | senior | none | DAT-011, DAT-015, DAT-016, DAT-035, ING-028, ING-029 |
 | 41 | [MON-007](MON-monetisation.md) | Affiliate disclosure and paying-marketplace list | 1 | S | fast | none | MON-006 |
 | 41 | [MON-008](MON-monetisation.md) | Comparison order neutrality guard | 1 | S | fast | none | DAT-043, MON-006 |
@@ -481,6 +501,8 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 42 | [DES-048](DES-design-system.md) | PriceChart | 1 | L | standard | none | DES-032, DES-039, DES-047 |
 | 42 | [DES-061](DES-design-system.md) | ArticleLayout | 1 | M | standard | none | DES-020, DES-035, DES-039, DES-060 |
 | 42 | [DES-064](DES-design-system.md) | PricingTable | 3 | M | standard | none | DES-012, DES-031, DES-037, DES-039 |
+| 42 | [GRO-013](GRO-growth-and-distribution.md) | Post type: all-time highs and lows | 2 | M | standard | none | GRO-002, ING-025, ING-030 |
+| 42 | [GRO-039](GRO-growth-and-distribution.md) | Extension 1.0: Steam Market item page content script | 3 | M | standard | none | GRO-038 |
 | 42 | [ING-031](ING-ingestion-and-calculation.md) | Reference price job: change percentages and liquidity score | 1 | M | standard | none | DAT-011, DAT-017, DAT-018, DAT-035, ING-025, ING-030 |
 | 42 | [ING-033](ING-ingestion-and-calculation.md) | Market capitalisation job | 1 | M | standard | none | DAT-011, DAT-019, DAT-035, ING-025, ING-030 |
 | 42 | [ING-034](ING-ingestion-and-calculation.md) | Container valuation job (case expected value) | 1 | M | standard | none | DAT-010, DAT-020, DAT-021, DAT-035, ING-021, ING-025, ING-030 |
@@ -514,6 +536,9 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 43 | [DES-055](DES-design-system.md) | SearchResults | 1 | M | standard | none | DES-028, DES-032, DES-037, DES-038, DES-039, DES-040 |
 | 43 | [DES-065](DES-design-system.md) | PortfolioTable | 2 | M | standard | none | DES-012, DES-028, DES-032, DES-039, DES-063 |
 | 43 | [DES-069](DES-design-system.md) | AlertForm | 2 | M | standard | none | DES-028, DES-040, DES-056, DES-057, DES-058, DES-063 |
+| 43 | [GRO-019](GRO-growth-and-distribution.md) | Discord bot command `/inventory` | 2 | M | standard | none | ACC-036, ACC-037, GRO-015 |
+| 43 | [GRO-026](GRO-growth-and-distribution.md) | Newsletter sign-up hook with double opt-in | 2 | M | standard | none | ACC-033, GRO-025, OWN-018 |
+| 43 | [GRO-040](GRO-growth-and-distribution.md) | Extension 1.0: Steam inventory page content script | 3 | S | standard | none | GRO-039 |
 | 43 | [ING-032](ING-ingestion-and-calculation.md) | Movers job | 1 | S | standard | none | DAT-011, DAT-035, ING-031 |
 | 43 | [ING-036](ING-ingestion-and-calculation.md) | Index daily close job and rebalance | 1 | L | senior | none | DAT-011, DAT-022, DAT-023, DAT-035, ING-025, ING-035 |
 | 43 | [ING-037](ING-ingestion-and-calculation.md) | Index definition: VEI CS2 100 | 1 | M | standard | none | DAT-003, DAT-010, DAT-011, DAT-035, ING-031, ING-035 |
@@ -521,6 +546,7 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 43 | [ING-039](ING-ingestion-and-calculation.md) | Index definition: CS2 listed market capitalisation | 1 | S | fast | none | DAT-011, DAT-035, ING-033, ING-035 |
 | 43 | [ING-057](ING-ingestion-and-calculation.md) | Game update monitor job | 1 | M | senior | none | DAT-011, DAT-012, DAT-013, DAT-030, DAT-035, ING-035, ING-056 |
 | 43 | [MON-017](MON-monetisation.md) | Ad-block notice and slot events | 3 | S | standard | none | MON-012, MON-016 |
+| 43 | [MON-031](MON-monetisation.md) | Pricing page wiring | 3 | M | standard | none | DES-064, MON-022 |
 | 43 | [TLS-013](TLS-tools.md) | Float ranges page, item lookup | 1 | S | standard | none | DAT-041, DES-028, TLS-008, TLS-012 |
 | 43 | [TLS-014](TLS-tools.md) | Case expected value calculator page | 1 | M | standard | none | DAT-021, DAT-045, DAT-046, DES-012, DES-028, DES-029, DES-035, DES-039, DES-056, DES-057, DES-059, TLS-004, TLS-012 |
 | 43 | [TLS-016](TLS-tools.md) | Inventory value page | 2 | L | standard | none | ACC-036, ACC-037, DES-012, DES-028, DES-029, DES-032, DES-035, DES-039, DES-056, DES-059, TLS-004, TLS-015 |
@@ -540,9 +566,15 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 44 | [ACC-026](ACC-accounts-and-retention.md) | Alert evaluator: index move | 2 | S | standard | none | ACC-022, ING-036 |
 | 44 | [ACC-039](ACC-accounts-and-retention.md) | Portfolio pages | 2 | M | standard | none | ACC-038, DAT-075, DES-029, DES-032, DES-039, DES-065, TLS-015 |
 | 44 | [ACC-041](ACC-accounts-and-retention.md) | Privacy controls | 2 | M | standard | none | ACC-029, ACC-030, ACC-031, ACC-038 |
+| 44 | [ACC-047](ACC-accounts-and-retention.md) | Channel link tokens and redeemer | 2 | M | standard | none | ACC-019, ACC-029 |
+| 44 | [ACC-052](ACC-accounts-and-retention.md) | Welcome email series | 2 | M | standard | none | ACC-007, ACC-008, ACC-033, GRO-026 |
 | 44 | [DES-042](DES-design-system.md) | ItemGrid | 1 | S | fast | none | DES-041 |
 | 44 | [DES-051](DES-design-system.md) | Interactive chart upgrade | 1 | L | senior | none | DES-012, DES-013, DES-049 |
+| 44 | [GRO-010](GRO-growth-and-distribution.md) | Post type: daily index close | 2 | M | standard | none | DAT-053, DAT-055, DAT-056, GRO-002, GRO-003, ING-033, ING-036 |
+| 44 | [GRO-011](GRO-growth-and-distribution.md) | Post type: top movers | 2 | S | fast | none | DAT-049, GRO-002, GRO-003, ING-032 |
 | 44 | [GRO-029](GRO-growth-and-distribution.md) | Press kit chart downloads | 2 | S | fast | none | DAT-053, DAT-055, GRO-002, GRO-003, ING-036 |
+| 44 | [GRO-041](GRO-growth-and-distribution.md) | Extension 1.0: store listing assets | 3 | S | fast | none | CNT-009, GRO-040 |
+| 44 | [GRO-044](GRO-growth-and-distribution.md) | Extension selector check tool | 3 | S | fast | none | GRO-040 |
 | 44 | [ING-040](ING-ingestion-and-calculation.md) | Index-state evaluation job: page rows, data-quality rules, states | 1 | L | senior | none | DAT-007, DAT-010, DAT-011, DAT-012, DAT-035, ING-029, ING-031, ING-032, ING-034, ING-036 |
 | 44 | [ING-047](ING-ingestion-and-calculation.md) | Backfill and replay tool for rollups and index values | 1 | M | senior | none | DAT-035, ING-024, ING-025, ING-036 |
 | 44 | [VAL-003](VAL-validation.md) | Gate A review | 0 | S | owner | none | VAL-002 |
@@ -558,17 +590,24 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 44 | [WEB-043](WEB-pages.md) | Search results page | 1 | M | standard | none | DAT-065, DES-019, DES-024, DES-025, DES-055, FND-014, WEB-007 |
 | 44 | [WEB-047](WEB-pages.md) | Short codes: chart blocks | 1 | M | standard | none | DAT-041, DAT-044, DAT-046, DAT-054, DAT-055, DAT-056, DES-025, DES-048, DES-050, WEB-003, WEB-014 |
 | 44 | [WEB-048](WEB-pages.md) | Short codes: table blocks from list read models | 1 | L | standard | none | DAT-041, DAT-043, DAT-045, DAT-049, DAT-050, DAT-054, DES-025, DES-028, DES-039, DES-053, MON-006, MON-007, WEB-003 |
+| 44 | [WEB-054](WEB-pages.md) | Pricing page: plans section | 3 | S | standard | none | DES-025, DES-037, DES-064, MON-031, WEB-007, WEB-053 |
 | 45 | [ACC-028](ACC-accounts-and-retention.md) | Alert notification templates | 2 | L | standard | none | ACC-007, ACC-008, ACC-021, ACC-023, ACC-024, ACC-025, ACC-026, ACC-027 |
 | 45 | [ACC-034](ACC-accounts-and-retention.md) | Account dashboard | 2 | M | standard | none | ACC-018, ACC-021, DAT-049, DAT-073, DAT-075, DAT-076, DES-029, DES-035, DES-043 |
 | 45 | [ACC-040](ACC-accounts-and-retention.md) | Portfolio import from an inventory result | 2 | M | standard | none | ACC-012, ACC-033, ACC-037, ACC-039 |
+| 45 | [ACC-043](ACC-accounts-and-retention.md) | Shareable value card and `/share/{token}/` | 2 | L | senior | none | ACC-039, DAT-078, DAT-083, DES-072 |
+| 45 | [ACC-044](ACC-accounts-and-retention.md) | Portfolio valuation job and value history | 2 | M | standard | none | ACC-003, ACC-039, DAT-075, DES-048, ING-025 |
+| 45 | [ACC-045](ACC-accounts-and-retention.md) | Manual holdings with profit and loss | 2 | M | standard | none | ACC-039, DAT-065 |
 | 45 | [DES-073](DES-design-system.md) | Accessibility audit | 1 | L | senior | none | DES-026, DES-027, DES-028, DES-029, DES-030, DES-031, DES-032, DES-033, DES-034, DES-035, DES-036, DES-037, DES-038, DES-039, DES-040, DES-041, DES-042, DES-043, DES-045, DES-046, DES-048, DES-049, DES-050, DES-051, DES-052, DES-053, DES-054, DES-055, DES-056, DES-057, DES-058, DES-059, DES-060, DES-061, DES-062, DES-070, DES-071 |
 | 45 | [DES-074](DES-design-system.md) | Performance budget check | 1 | M | senior | none | DES-051, DES-054, DES-059, DES-071 |
 | 45 | [EXP-044](EXP-expansion.md) | Pilot: game row, pilot cohort and game configuration under `/mtg/` | 1 | M | senior | schema | DAT-014, EXP-043, SEO-004, WEB-017, WEB-019, WEB-020 |
+| 45 | [GRO-012](GRO-growth-and-distribution.md) | Post type: new release page | 2 | S | standard | none | DAT-060, GRO-002, ING-040, ING-046 |
+| 45 | [GRO-023](GRO-growth-and-distribution.md) | Telegram bot: update loop, `/start`, `/link`, `/help`, `/price`, `/index` | 2 | M | standard | none | ACC-047, DAT-041, DAT-053, DAT-065, GRO-002, OWN-011 |
+| 45 | [GRO-031](GRO-growth-and-distribution.md) | Event response: chart post and press note draft | 2 | M | standard | none | DAT-049, DAT-055, DAT-056, GRO-003, GRO-005, GRO-010, GRO-030, ING-035 |
+| 45 | [GRO-042](GRO-growth-and-distribution.md) | Extension 1.0: release package and store submission | 3 | S | standard | none | API-019, GRO-041, OPS-022, OWN-028 |
 | 45 | [ING-041](ING-ingestion-and-calculation.md) | Demand score job | 1 | M | standard | none | DAT-010, DAT-011, DAT-012, DAT-035, ING-025, ING-040 |
 | 45 | [ING-042](ING-ingestion-and-calculation.md) | Sitemap assignment job | 1 | M | standard | none | DAT-012, DAT-035, ING-025, ING-029, ING-040 |
 | 45 | [ING-052](ING-ingestion-and-calculation.md) | Link graph job | 1 | L | senior | none | DAT-012, DAT-035, ING-001, ING-040 |
 | 45 | [ING-058](ING-ingestion-and-calculation.md) | Index-state rules: marketplace profile and comparison pages | 1 | M | standard | none | DAT-011, DAT-012, DAT-024, DAT-035, ING-036, ING-040, ING-046 |
-| 45 | [MON-022](MON-monetisation.md) | Billing options and plan catalogue | 3 | M | standard | none | FND-025, VAL-024 |
 | 45 | [OPS-023](OPS-operations.md) | Load test against staging | 1 | M | standard | none | OPS-015, OPS-016, WEB-020 |
 | 45 | [VAL-010](VAL-validation.md) | VAL-E06 and VAL-E07 set-up: alert form with channel choice | 1 | S | standard | none | VAL-005, WEB-020 |
 | 45 | [VAL-011](VAL-validation.md) | VAL-E08, VAL-E09 and VAL-E10 set-up: inventory tracking, extension and weekly email forms | 1 | M | standard | none | TLS-005, TLS-016, VAL-005, WEB-020, WEB-032, WEB-040 |
@@ -584,11 +623,16 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 45 | [WEB-029](WEB-pages.md) | Case page: price chart, tiles, value chart, facts, related cases | 1 | M | standard | none | DAT-044, DES-025, DES-029, DES-041, DES-042, DES-048, SEO-028, SEO-029, WEB-007, WEB-014, WEB-027 |
 | 45 | [WEB-049](WEB-pages.md) | Short codes: ranking table blocks | 2 | M | standard | none | DAT-040, DAT-056, DAT-060, WEB-048 |
 | 45 | [WEB-050](WEB-pages.md) | Statistics page | 2 | M | standard | none | DAT-057, DES-020, DES-024, DES-025, DES-029, DES-035, DES-060, FND-007, SEO-020, SEO-025, WEB-004, WEB-007, WEB-047, WEB-048 |
+| 46 | [ACC-042](ACC-accounts-and-retention.md) | Linked Steam inventory with daily re-import | 2 | M | standard | none | ACC-039, ACC-040 |
 | 46 | [ACC-046](ACC-accounts-and-retention.md) | Accounts milestone verification | 2 | S | senior | none | ACC-011, ACC-012, ACC-014, ACC-016, ACC-018, ACC-021, ACC-028, ACC-029, ACC-030, ACC-031, ACC-032, ACC-034, ACC-041 |
+| 46 | [ACC-048](ACC-accounts-and-retention.md) | Telegram alert channel | 2 | M | standard | none | ACC-028, ACC-047, OWN-011 |
+| 46 | [ACC-049](ACC-accounts-and-retention.md) | Discord alert channel | 2 | M | standard | none | ACC-028, ACC-047, OWN-026 |
+| 46 | [ACC-050](ACC-accounts-and-retention.md) | Web push alert channel | 2 | L | senior | packages | ACC-028, ACC-047 |
+| 46 | [ACC-051](ACC-accounts-and-retention.md) | Weekly personal summary for the weekly email | 2 | M | standard | none | ACC-044, DAT-073 |
+| 46 | [ACC-054](ACC-accounts-and-retention.md) | Public profiles and leaderboards (coarse) | 5 | L | senior | none | ACC-043, ACC-044, OWN-018 |
+| 46 | [GRO-043](GRO-growth-and-distribution.md) | Extension 1.1: "Add alert" and "Add to watchlist" buttons | 3 | S | standard | none | ACC-018, ACC-028, GRO-042 |
 | 46 | [ING-043](ING-ingestion-and-calculation.md) | IndexNow submission job | 1 | S | standard | none | DAT-012, DAT-035, ING-042 |
 | 46 | [ING-050](ING-ingestion-and-calculation.md) | Cohort release: fill, release-day exception, opening | 1 | L | senior | none | DAT-012, DAT-035, ING-021, ING-040, ING-041, ING-052 |
-| 46 | [MON-023](MON-monetisation.md) | `IBillingProvider` contract and fake provider | 3 | M | senior | none | MON-022, VAL-024 |
-| 46 | [MON-031](MON-monetisation.md) | Pricing page wiring | 3 | M | standard | none | DES-064, MON-022, VAL-024 |
 | 46 | [SEO-013](SEO-search-plumbing.md) | Programmatic pages sitemap section | 1 | S | fast | none | DAT-067, DAT-068, ING-042, SEO-011, SEO-012 |
 | 46 | [VAL-020](VAL-validation.md) | VAL-E06 and VAL-E07 read-out | 2 | S | standard | none | VAL-006, VAL-010 |
 | 46 | [VAL-021](VAL-validation.md) | VAL-E08 read-out | 2 | S | standard | none | VAL-006, VAL-011 |
@@ -599,71 +643,42 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 46 | [WEB-025](WEB-pages.md) | Sticker, agent and charm class pages | 1 | S | standard | none | DAT-040, DES-025, DES-057, WEB-007, WEB-019, WEB-020, WEB-022 |
 | 46 | [WEB-055](WEB-pages.md) | Watch and alert links and the featured marketplace on item, case and index pages | 2 | M | standard | none | ACC-018, ACC-021, DES-012, DES-025, DES-068, MON-010, WEB-007, WEB-020, WEB-024, WEB-027, WEB-040 |
 | 46 | [WEB-056](WEB-pages.md) | "Get this chart" embed snippet on item and index pages | 3 | S | standard | none | API-032, API-033, DES-012, DES-025, DES-035, WEB-007, WEB-020, WEB-024, WEB-040 |
-| 47 | [ACC-042](ACC-accounts-and-retention.md) | Linked Steam inventory with daily re-import | 2 | M | standard | none | ACC-039, ACC-040, VAL-021 |
-| 47 | [ACC-043](ACC-accounts-and-retention.md) | Shareable value card and `/share/{token}/` | 2 | L | senior | none | ACC-039, DAT-078, DAT-083, DES-072, VAL-021 |
-| 47 | [ACC-044](ACC-accounts-and-retention.md) | Portfolio valuation job and value history | 2 | M | standard | none | ACC-003, ACC-039, DAT-075, DES-048, ING-025, VAL-021 |
-| 47 | [ACC-045](ACC-accounts-and-retention.md) | Manual holdings with profit and loss | 2 | M | standard | none | ACC-039, DAT-065, VAL-021 |
-| 47 | [ACC-047](ACC-accounts-and-retention.md) | Channel link tokens and redeemer | 2 | M | standard | none | ACC-019, ACC-029, VAL-020 |
+| 47 | [ACC-053](ACC-accounts-and-retention.md) | Re-engagement emails | 2 | S | standard | none | ACC-051, ACC-052 |
+| 47 | [ACC-055](ACC-accounts-and-retention.md) | Prediction game, streaks and badges (coarse) | 5 | L | senior | none | ACC-054, OWN-018 |
 | 47 | [API-020](API-public-api-and-embeds.md) | Key management endpoints for the account area | 3 | M | senior | none | ACC-046, API-002, API-004, API-005 |
 | 47 | [API-021](API-public-api-and-embeds.md) | Owner key commands and attribution enforcement procedure | 3 | S | standard | none | ACC-046, API-004, FND-011 |
 | 47 | [EXP-045](EXP-expansion.md) | Pilot: eligibility rule for games with one price source | 1 | M | senior | none | DAT-012, DAT-035, ING-040, ING-050 |
-| 47 | [GRO-004](GRO-growth-and-distribution.md) | Dispatch job, channel adapter contract and kill switch | 2 | M | senior | none | GRO-002, VAL-026 |
-| 47 | [GRO-010](GRO-growth-and-distribution.md) | Post type: daily index close | 2 | M | standard | none | DAT-053, DAT-055, DAT-056, GRO-002, GRO-003, ING-033, ING-036, VAL-026 |
-| 47 | [GRO-011](GRO-growth-and-distribution.md) | Post type: top movers | 2 | S | fast | none | DAT-049, GRO-002, GRO-003, ING-032, VAL-026 |
-| 47 | [GRO-012](GRO-growth-and-distribution.md) | Post type: new release page | 2 | S | standard | none | DAT-060, GRO-002, ING-040, ING-046, VAL-026 |
-| 47 | [GRO-013](GRO-growth-and-distribution.md) | Post type: all-time highs and lows | 2 | M | standard | none | GRO-002, ING-025, ING-030, VAL-026 |
-| 47 | [GRO-014](GRO-growth-and-distribution.md) | Post type: weekly recap | 2 | S | standard | none | DAT-049, DAT-053, DAT-055, GRO-002, GRO-003, VAL-026 |
-| 47 | [GRO-015](GRO-growth-and-distribution.md) | Discord bot: gateway host, command contract, embeds, limits | 2 | M | senior | none | GRO-001, GRO-002, OWN-026, VAL-026 |
-| 47 | [GRO-025](GRO-growth-and-distribution.md) | Newsletter provider integration | 2 | M | standard | none | GRO-002, OWN-023, VAL-023 |
+| 47 | [GRO-020](GRO-growth-and-distribution.md) | Discord bot command `/alert` | 2 | M | standard | none | ACC-022, ACC-046, ACC-047, DAT-041, DAT-065, GRO-015 |
+| 47 | [GRO-024](GRO-growth-and-distribution.md) | Telegram bot: `/watch`, `/list`, `/remove` and watch evaluation | 2 | M | standard | none | ACC-022, ACC-046, GRO-023, ING-030 |
+| 47 | [GRO-027](GRO-growth-and-distribution.md) | Weekly market report generator | 2 | L | senior | none | ACC-046, ACC-051, DAT-049, DAT-053, DAT-055, DAT-056, GRO-003, GRO-005, GRO-026, GRO-032 |
 | 47 | [GRO-035](GRO-growth-and-distribution.md) | Weekly growth dashboard report | 2 | M | standard | none | ACC-046, DAT-012, DAT-013, DAT-085, GRO-005, GRO-034 |
-| 47 | [GRO-037](GRO-growth-and-distribution.md) | Extension 1.0: manifest, icons, build script | 3 | S | standard | none | VAL-022 |
+| 47 | [GRO-053](GRO-growth-and-distribution.md) | Extension 1.2: inventory total and one-press sync (coarse) | 4 | L | standard | none | ACC-037, ACC-046, API-011, GRO-043, GRO-044 |
+| 47 | [GRO-055](GRO-growth-and-distribution.md) | On-stream inventory value overlay (coarse) | 4 | L | standard | none | ACC-044, ACC-046, DES-072, GRO-036 |
 | 47 | [ING-049](ING-ingestion-and-calculation.md) | Search Console inspection job | 2 | M | standard | none | DAT-012, DAT-035, ING-050, ING-051 |
-| 47 | [MON-024](MON-monetisation.md) | Subscription state machine | 3 | M | senior | none | MON-023, VAL-024 |
-| 47 | [MON-027](MON-monetisation.md) | Polar provider with sandbox fixtures | 3 | L | senior | none | MON-023, OWN-022, VAL-024 |
-| 47 | [MON-043](MON-monetisation.md) | Paddle fallback provider | 4 | L | senior | none | MON-023, OWN-022, VAL-024 |
+| 47 | [MON-025](MON-monetisation.md) | Entitlement service, grant and revoke | 3 | M | senior | none | ACC-004, ACC-046, DAT-013, MON-022, MON-024 |
 | 47 | [OWN-027](OWN-owner-actions.md) | Recurring: weekly growth dashboard | 2 | S | owner | none | ACC-046 |
 | 47 | [SEO-030](SEO-search-plumbing.md) | Language registry and hreflang sitemap annotations | 4 | M | standard | none | SEO-011, SEO-013 |
 | 47 | [SEO-031](SEO-search-plumbing.md) | Automated crawl test against the definition of done | 1 | L | senior | none | DAT-035, DAT-066, SEO-002, SEO-003, SEO-005, SEO-007, SEO-009, SEO-013, SEO-015, SEO-017, SEO-024, SEO-025 |
 | 47 | [SEO-034](SEO-search-plumbing.md) | Launch checklist command | 1 | M | standard | none | FND-011, SEO-005, SEO-006, SEO-009, SEO-010, SEO-013, SEO-014, SEO-016 |
 | 47 | [VAL-007](VAL-validation.md) | VAL-E02 set-up: search measurement queries by page type | 1 | M | standard | none | OWN-014, SEO-013 |
 | 47 | [VAL-027](VAL-validation.md) | Gate C review (rolling) | 2 | S | owner | none | VAL-020 |
-| 47 | [WEB-054](WEB-pages.md) | Pricing page: plans section | 3 | S | standard | none | DES-025, DES-037, DES-064, MON-031, WEB-007, WEB-053 |
-| 48 | [ACC-048](ACC-accounts-and-retention.md) | Telegram alert channel | 2 | M | standard | none | ACC-028, ACC-047, OWN-011, VAL-020 |
-| 48 | [ACC-049](ACC-accounts-and-retention.md) | Discord alert channel | 2 | M | standard | none | ACC-028, ACC-047, OWN-026, VAL-020 |
-| 48 | [ACC-050](ACC-accounts-and-retention.md) | Web push alert channel | 2 | L | senior | packages | ACC-028, ACC-047, VAL-020 |
-| 48 | [ACC-051](ACC-accounts-and-retention.md) | Weekly personal summary for the weekly email | 2 | M | standard | none | ACC-044, DAT-073, VAL-023 |
-| 48 | [ACC-054](ACC-accounts-and-retention.md) | Public profiles and leaderboards (coarse) | 5 | L | senior | none | ACC-043, ACC-044, OWN-018 |
-| 48 | [GRO-006](GRO-growth-and-distribution.md) | Channel adapter: Telegram channel | 2 | S | fast | none | GRO-004, OWN-011, VAL-026 |
-| 48 | [GRO-007](GRO-growth-and-distribution.md) | Channel adapter: Discord webhook | 2 | S | fast | none | GRO-004, OWN-026, VAL-026 |
-| 48 | [GRO-008](GRO-growth-and-distribution.md) | Channel adapter: Bluesky | 2 | M | standard | none | GRO-004, OWN-013, VAL-026 |
-| 48 | [GRO-009](GRO-growth-and-distribution.md) | Channel adapter: X, with manual queue mode | 2 | M | standard | none | GRO-004, GRO-005, OWN-013, VAL-026 |
-| 48 | [GRO-016](GRO-growth-and-distribution.md) | Discord bot command `/price` | 2 | S | standard | none | DAT-041, DAT-043, DAT-044, DAT-065, GRO-003, GRO-015, VAL-026 |
-| 48 | [GRO-017](GRO-growth-and-distribution.md) | Discord bot command `/index` | 2 | S | fast | none | DAT-053, DAT-055, GRO-003, GRO-015, VAL-026 |
-| 48 | [GRO-018](GRO-growth-and-distribution.md) | Discord bot command `/movers` | 2 | S | fast | none | DAT-049, GRO-015, VAL-026 |
-| 48 | [GRO-019](GRO-growth-and-distribution.md) | Discord bot command `/inventory` | 2 | M | standard | none | ACC-036, ACC-037, GRO-015, VAL-026 |
-| 48 | [GRO-020](GRO-growth-and-distribution.md) | Discord bot command `/alert` | 2 | M | standard | none | ACC-022, ACC-046, ACC-047, DAT-041, DAT-065, GRO-015, VAL-020, VAL-026 |
-| 48 | [GRO-023](GRO-growth-and-distribution.md) | Telegram bot: update loop, `/start`, `/link`, `/help`, `/price`, `/index` | 2 | M | standard | none | ACC-047, DAT-041, DAT-053, DAT-065, GRO-002, OWN-011, VAL-026 |
-| 48 | [GRO-026](GRO-growth-and-distribution.md) | Newsletter sign-up hook with double opt-in | 2 | M | standard | none | ACC-033, GRO-025, OWN-018, VAL-023 |
-| 48 | [GRO-031](GRO-growth-and-distribution.md) | Event response: chart post and press note draft | 2 | M | standard | none | DAT-049, DAT-055, DAT-056, GRO-003, GRO-005, GRO-010, GRO-030, ING-035, VAL-026 |
-| 48 | [GRO-038](GRO-growth-and-distribution.md) | Extension 1.0: API client, cache, remote disable flag, toolbar pop-up | 3 | M | standard | none | API-010, API-012, API-013, API-015, API-019, GRO-037, VAL-022 |
-| 48 | [GRO-055](GRO-growth-and-distribution.md) | On-stream inventory value overlay (coarse) | 4 | L | standard | none | ACC-044, ACC-046, DES-072, GRO-036, VAL-021 |
-| 48 | [GRO-057](GRO-growth-and-distribution.md) | Weekly recap video generator (coarse) | 4 | L | senior | packages | GRO-005, GRO-014, OWN-013, VAL-026 |
+| 48 | [GRO-022](GRO-growth-and-distribution.md) | Discord bot installation page and directory listing texts | 2 | S | fast | none | CNT-001, GRO-016, GRO-017, GRO-018, GRO-019, GRO-020, GRO-021, OWN-026 |
+| 48 | [GRO-054](GRO-growth-and-distribution.md) | Extension 2.0: Rust, Dota 2 and Team Fortress 2 market pages (coarse) | 4 | L | standard | none | API-010, API-015, GRO-053 |
+| 48 | [GRO-056](GRO-growth-and-distribution.md) | Newsletter sponsorship slot (coarse) | 4 | L | standard | none | ACC-053, GRO-027, OWN-018 |
+| 48 | [GRO-058](GRO-growth-and-distribution.md) | Localisation preparation: post templates and language channels (coarse) | 4 | L | standard | none | GRO-006, GRO-010, GRO-011, GRO-012, GRO-013, GRO-014, SEO-030 |
 | 48 | [ING-054](ING-ingestion-and-calculation.md) | Indexation weekly check job | 2 | L | senior | none | DAT-012, DAT-035, ING-049, ING-051, ING-052, ING-053 |
-| 48 | [MON-025](MON-monetisation.md) | Entitlement service, grant and revoke | 3 | M | senior | none | ACC-004, ACC-046, DAT-013, MON-022, MON-024, VAL-024 |
+| 48 | [MON-026](MON-monetisation.md) | Subscription synchroniser | 3 | M | senior | none | MON-025 |
+| 48 | [MON-034](MON-monetisation.md) | Upgrade prompt service | 3 | M | standard | none | DES-063, MON-025 |
 | 48 | [SEO-035](SEO-search-plumbing.md) | Release cohort 1 and close phase 1 | 1 | M | senior | none | CNT-002, CNT-025, ING-028, ING-040, ING-041, ING-042, ING-043, ING-050, ING-052, ING-053, OPS-022, OWN-014, OWN-015, SEO-018, SEO-027, SEO-028, SEO-029, SEO-031, SEO-032, SEO-033, SEO-034, SEO-036, TLS-005, WEB-008, WEB-012, WEB-017, WEB-019, WEB-020, WEB-024, WEB-027, WEB-031, WEB-032, WEB-036, WEB-040, WEB-041, WEB-042, WEB-045 |
-| 49 | [ACC-052](ACC-accounts-and-retention.md) | Welcome email series | 2 | M | standard | none | ACC-007, ACC-008, ACC-033, GRO-026, VAL-023 |
-| 49 | [ACC-055](ACC-accounts-and-retention.md) | Prediction game, streaks and badges (coarse) | 5 | L | senior | none | ACC-054, OWN-018 |
 | 49 | [EXP-001](EXP-expansion.md) | Guide: how to add a game | 4 | M | senior | none | ING-028, SEO-035 |
 | 49 | [EXP-021](EXP-expansion.md) | Localisation foundation: language prefixes, hreflang and language cohorts | 4 | L | senior | none | SEO-002, SEO-005, SEO-008, SEO-013, SEO-035 |
 | 49 | [EXP-046](EXP-expansion.md) | Pilot: release in its own cohort and sitemap file | 1 | M | senior | schema | EXP-044, EXP-045, ING-030, ING-042, ING-052, OWN-035, SEO-013, SEO-032, SEO-035 |
-| 49 | [GRO-021](GRO-growth-and-distribution.md) | Discord bot commands `/subscribe`, `/unsubscribe`, `/help` and subscription delivery | 2 | M | standard | none | GRO-007, GRO-015, VAL-026 |
-| 49 | [GRO-024](GRO-growth-and-distribution.md) | Telegram bot: `/watch`, `/list`, `/remove` and watch evaluation | 2 | M | standard | none | ACC-022, ACC-046, GRO-023, ING-030, VAL-020, VAL-026 |
-| 49 | [GRO-027](GRO-growth-and-distribution.md) | Weekly market report generator | 2 | L | senior | none | ACC-046, ACC-051, DAT-049, DAT-053, DAT-055, DAT-056, GRO-003, GRO-005, GRO-026, GRO-032, VAL-023 |
-| 49 | [GRO-039](GRO-growth-and-distribution.md) | Extension 1.0: Steam Market item page content script | 3 | M | standard | none | GRO-038, VAL-022 |
 | 49 | [GRO-045](GRO-growth-and-distribution.md) | Study pipeline and study 1: what a game update does to prices (coarse) | 3 | L | senior | none | DAT-055, GRO-002, GRO-003, GRO-032, ING-046, SEO-035 |
+| 49 | [GRO-059](GRO-growth-and-distribution.md) | Localisation: bots, newsletter and Russian channel (coarse) | 5 | L | standard | none | GRO-016, GRO-017, GRO-018, GRO-019, GRO-020, GRO-021, GRO-024, GRO-027, GRO-058, OWN-018 |
 | 49 | [ING-055](ING-ingestion-and-calculation.md) | Page pruning job | 2 | M | standard | none | DAT-012, DAT-035, ING-029, ING-040, ING-054 |
-| 49 | [MON-026](MON-monetisation.md) | Subscription synchroniser | 3 | M | senior | none | MON-025, VAL-024 |
-| 49 | [MON-034](MON-monetisation.md) | Upgrade prompt service | 3 | M | standard | none | DES-063, MON-025, VAL-024 |
+| 49 | [MON-028](MON-monetisation.md) | Billing webhook receiver | 3 | M | senior | none | MON-026 |
+| 49 | [MON-029](MON-monetisation.md) | Downgrade limit enforcement | 3 | S | standard | none | ACC-046, DAT-013, MON-026 |
+| 49 | [MON-035](MON-monetisation.md) | Receipts and billing emails | 3 | M | standard | none | ACC-008, ACC-046, MON-026 |
 | 49 | [OWN-021](OWN-owner-actions.md) | Recurring: weekly indexation check | 1 | S | owner | none | OWN-014, SEO-035 |
 | 49 | [OWN-029](OWN-owner-actions.md) | Google AdSense application | 3 | M | owner | none | OWN-017, OWN-018, SEO-035 |
 | 49 | [SEO-037](SEO-search-plumbing.md) | Indexation dashboard page for the owner | 2 | M | standard | none | ACC-046, DAT-081, DAT-082, DES-012, DES-029, DES-031, DES-038, DES-039, DES-056, ING-052, ING-053, ING-054, SEO-033 |
@@ -671,18 +686,16 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 49 | [TLS-020](TLS-tools.md) | Game currency converter (coarse) | 4 | L | standard | none | SEO-035, TLS-004 |
 | 49 | [VAL-009](VAL-validation.md) | VAL-E04 and VAL-E05 set-up: rich result batch and the tool-against-article pair | 1 | S | standard | none | SEO-017, SEO-018, SEO-035, TLS-018 |
 | 49 | [VAL-016](VAL-validation.md) | VAL-E02 read-out at days 90 and 180 | 2 | M | standard | none | SEO-035, VAL-007 |
-| 50 | [ACC-053](ACC-accounts-and-retention.md) | Re-engagement emails | 2 | S | standard | none | ACC-051, ACC-052, VAL-023 |
 | 50 | [EXP-002](EXP-expansion.md) | Steam Community Market games: source verification and permission check | 4 | S | standard | none | EXP-001, ING-006, ING-012, ING-014, OWN-032 |
 | 50 | [EXP-008](EXP-expansion.md) | RuneScape wiki prices: source verification and permission | 4 | S | standard | none | EXP-001, OWN-032 |
 | 50 | [EXP-013](EXP-expansion.md) | Game-currency board: source verification | 4 | S | standard | none | EXP-001, OWN-032 |
+| 50 | [EXP-022](EXP-expansion.md) | Language wave: Brazilian Portuguese | 4 | L | fast | none | CNT-066, EXP-021, OWN-032 |
 | 50 | [EXP-028](EXP-expansion.md) | Guild Wars 2: source verification and connector | 5 | L | standard | none | EXP-001, ING-002, ING-003, ING-004, OWN-034 |
 | 50 | [EXP-030](EXP-expansion.md) | Final Fantasy XIV: source verification, permission and Universalis connector | 5 | L | standard | none | EXP-001, ING-002, ING-003, ING-004, OWN-034 |
 | 50 | [EXP-032](EXP-expansion.md) | Path of Exile: source verification, permission and connector | 5 | L | standard | none | EXP-001, ING-002, ING-003, ING-004, OWN-034 |
 | 50 | [EXP-034](EXP-expansion.md) | Warframe: source verification, permission and connector | 5 | L | standard | none | EXP-001, ING-002, ING-003, ING-004, OWN-034 |
 | 50 | [EXP-036](EXP-expansion.md) | Magic: The Gathering: source verification and Scryfall connector | 5 | L | standard | none | EXP-001, EXP-042, EXP-046, ING-002, ING-003, ING-004, OWN-034 |
 | 50 | [EXP-038](EXP-expansion.md) | Pokémon cards: source verification, permission and connector | 5 | L | standard | none | EXP-001, ING-002, ING-003, ING-004, OWN-034 |
-| 50 | [GRO-022](GRO-growth-and-distribution.md) | Discord bot installation page and directory listing texts | 2 | S | fast | none | CNT-001, GRO-016, GRO-017, GRO-018, GRO-019, GRO-020, GRO-021, OWN-026, VAL-026 |
-| 50 | [GRO-040](GRO-growth-and-distribution.md) | Extension 1.0: Steam inventory page content script | 3 | S | standard | none | GRO-039, VAL-022 |
 | 50 | [GRO-046](GRO-growth-and-distribution.md) | Study 2: the real expected return of every case (coarse) | 3 | L | standard | none | DAT-021, GRO-045, ING-034 |
 | 50 | [GRO-047](GRO-growth-and-distribution.md) | Study 3: buying every case in its release week (coarse) | 4 | L | standard | none | GRO-045, ING-025 |
 | 50 | [GRO-048](GRO-growth-and-distribution.md) | Study 4: yearly cost of Steam Community Market fees (coarse) | 4 | L | senior | none | GRO-045, ING-014, TLS-002 |
@@ -690,9 +703,9 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 50 | [GRO-050](GRO-growth-and-distribution.md) | Study 6: Major sticker capsule price paths (coarse) | 5 | L | standard | none | GRO-032, GRO-045, ING-025 |
 | 50 | [GRO-051](GRO-growth-and-distribution.md) | Study 7: how liquid is a knife (coarse) | 5 | L | senior | none | DAT-018, GRO-045, ING-031 |
 | 50 | [GRO-052](GRO-growth-and-distribution.md) | Study 8: game currencies as exchange rates (coarse) | 4 | L | standard | none | GRO-045, ING-022 |
-| 50 | [MON-028](MON-monetisation.md) | Billing webhook receiver | 3 | M | senior | none | MON-026, VAL-024 |
-| 50 | [MON-029](MON-monetisation.md) | Downgrade limit enforcement | 3 | S | standard | none | ACC-046, DAT-013, MON-026, VAL-024 |
-| 50 | [MON-035](MON-monetisation.md) | Receipts and billing emails | 3 | M | standard | none | ACC-008, ACC-046, MON-026, VAL-024 |
+| 50 | [MON-030](MON-monetisation.md) | Checkout flow | 3 | M | senior | none | ACC-046, FND-014, MON-028 |
+| 50 | [MON-036](MON-monetisation.md) | Subscription reconciliation job | 3 | M | senior | none | FND-006, MON-028 |
+| 50 | [MON-039](MON-monetisation.md) | Revenue reporting | 3 | M | standard | none | FND-011, MON-009, MON-028 |
 | 50 | [OWN-030](OWN-owner-actions.md) | Consent management platform | 3 | S | owner | none | OWN-029 |
 | 50 | [OWN-031](OWN-owner-actions.md) | Recurring: monthly compliance and money routine | 3 | S | owner | none | OWN-029 |
 | 50 | [VAL-008](VAL-validation.md) | VAL-E03 set-up: second-vertical pilot comparison | 1 | S | fast | none | EXP-046, VAL-007 |
@@ -701,59 +714,46 @@ Totals: 752 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 86, DES 75, EXP 46
 | 51 | [EXP-009](EXP-expansion.md) | RuneScape wiki connector and catalogue source | 4 | L | standard | none | EXP-008, ING-002, ING-003, ING-004 |
 | 51 | [EXP-014](EXP-expansion.md) | Blizzard Game Data connector | 4 | M | standard | none | EXP-013, ING-002, ING-003, ING-004 |
 | 51 | [EXP-015](EXP-expansion.md) | EVE Swagger Interface connector | 4 | L | standard | none | EXP-013, ING-002, ING-003, ING-004 |
-| 51 | [GRO-041](GRO-growth-and-distribution.md) | Extension 1.0: store listing assets | 3 | S | fast | none | CNT-009, GRO-040, VAL-022 |
-| 51 | [GRO-044](GRO-growth-and-distribution.md) | Extension selector check tool | 3 | S | fast | none | GRO-040, VAL-022 |
-| 51 | [GRO-056](GRO-growth-and-distribution.md) | Newsletter sponsorship slot (coarse) | 4 | L | standard | none | ACC-053, GRO-027, OWN-018, VAL-023 |
+| 51 | [EXP-023](EXP-expansion.md) | Language wave: German | 4 | L | fast | none | EXP-022, OWN-032 |
 | 51 | [MON-014](MON-monetisation.md) | Google Privacy and messaging integration | 3 | M | standard | none | MON-013, OWN-029, OWN-030 |
-| 51 | [MON-030](MON-monetisation.md) | Checkout flow | 3 | M | senior | none | ACC-046, FND-014, MON-028, VAL-024 |
-| 51 | [MON-036](MON-monetisation.md) | Subscription reconciliation job | 3 | M | senior | none | FND-006, MON-028, VAL-024 |
-| 51 | [MON-039](MON-monetisation.md) | Revenue reporting | 3 | M | standard | none | FND-011, MON-009, MON-028, VAL-024 |
+| 51 | [MON-032](MON-monetisation.md) | Refund and dispute handling | 3 | S | standard | none | FND-011, MON-030 |
+| 51 | [MON-037](MON-monetisation.md) | Renewal reminder and win-back emails | 3 | M | standard | none | MON-035, MON-036 |
 | 51 | [VAL-017](VAL-validation.md) | VAL-E03 read-out | 2 | S | standard | none | VAL-008, VAL-016 |
 | 51 | [VAL-028](VAL-validation.md) | VAL-E15 set-up: advertising revenue measurement | 3 | S | standard | none | MON-002, OWN-029, OWN-030, VAL-004 |
 | 52 | [EXP-004](EXP-expansion.md) | Rust, Dota 2 and Team Fortress 2: game rows, catalogue and hub configuration | 4 | L | standard | schema | DAT-014, EXP-003, SEO-004 |
 | 52 | [EXP-010](EXP-expansion.md) | Old School RuneScape and RuneScape 3: game rows, catalogue, hub configuration and index definitions | 4 | L | senior | schema | DAT-014, EXP-009, SEO-004 |
 | 52 | [EXP-016](EXP-expansion.md) | Game currencies: reference rows and real-money price configuration | 4 | M | senior | schema | DAT-014, EXP-009, EXP-014, EXP-015, ING-011 |
-| 52 | [GRO-042](GRO-growth-and-distribution.md) | Extension 1.0: release package and store submission | 3 | S | standard | none | API-019, GRO-041, OPS-022, OWN-028, VAL-022 |
+| 52 | [EXP-024](EXP-expansion.md) | Language wave: Polish | 4 | L | fast | none | EXP-023, OWN-032 |
 | 52 | [MON-015](MON-monetisation.md) | CookieYes and network-provided consent fallback | 3 | M | standard | none | MON-014 |
 | 52 | [MON-019](MON-monetisation.md) | Google AdSense adapter | 3 | M | standard | none | MON-003, MON-014, MON-016, MON-017, MON-018, OWN-029 |
 | 52 | [MON-020](MON-monetisation.md) | Google Analytics behind consent | 3 | S | standard | none | MON-013, MON-014, OWN-029 |
-| 52 | [MON-032](MON-monetisation.md) | Refund and dispute handling | 3 | S | standard | none | FND-011, MON-030, VAL-024 |
-| 52 | [MON-037](MON-monetisation.md) | Renewal reminder and win-back emails | 3 | M | standard | none | MON-035, MON-036, VAL-024 |
+| 52 | [MON-033](MON-monetisation.md) | Account billing page and customer portal link | 3 | M | standard | none | DES-012, DES-034, MON-030, MON-031, MON-032 |
 | 52 | [VAL-018](VAL-validation.md) | Gate B review | 2 | S | owner | none | VAL-016, VAL-017 |
 | 52 | [VAL-029](VAL-validation.md) | VAL-E15 and VAL-E16 read-out | 3 | S | standard | none | VAL-028 |
 | 53 | [EXP-005](EXP-expansion.md) | Rust, Dota 2 and Team Fortress 2: index definitions | 4 | M | senior | none | CNT-020, EXP-004 |
 | 53 | [EXP-011](EXP-expansion.md) | Old School RuneScape and RuneScape 3: content batches | 4 | L | fast | none | CNT-001, CNT-066, EXP-010 |
 | 53 | [EXP-017](EXP-expansion.md) | Currency board pages and game currency converter | 4 | L | standard | none | DES-025, EXP-016, SEO-002, SEO-013, SEO-015 |
-| 53 | [GRO-043](GRO-growth-and-distribution.md) | Extension 1.1: "Add alert" and "Add to watchlist" buttons | 3 | S | standard | none | ACC-018, ACC-028, GRO-042, VAL-022 |
+| 53 | [EXP-025](EXP-expansion.md) | Language wave: Turkish | 4 | L | fast | none | EXP-024, OWN-032 |
 | 53 | [MON-021](MON-monetisation.md) | Consent gate and placement compliance tests | 3 | M | senior | none | FND-020, MON-019, MON-020, SEO-035 |
-| 53 | [MON-033](MON-monetisation.md) | Account billing page and customer portal link | 3 | M | standard | none | DES-012, DES-034, MON-030, MON-031, MON-032, VAL-024 |
+| 53 | [MON-038](MON-monetisation.md) | Cancel flow and pause | 3 | M | standard | none | MON-027, MON-033 |
 | 53 | [VAL-030](VAL-validation.md) | VAL-E14 set-up: German test of 50 pages | 4 | M | standard | none | EXP-021, VAL-007, VAL-018 |
 | 54 | [EXP-006](EXP-expansion.md) | Rust, Dota 2 and Team Fortress 2: content batches | 4 | L | fast | none | CNT-001, CNT-066, EXP-004, EXP-005 |
 | 54 | [EXP-018](EXP-expansion.md) | Cross-game composite index definition | 4 | M | senior | none | EXP-005, EXP-010, EXP-016 |
-| 54 | [GRO-053](GRO-growth-and-distribution.md) | Extension 1.2: inventory total and one-press sync (coarse) | 4 | L | standard | none | ACC-037, ACC-046, API-011, GRO-043, GRO-044, VAL-021, VAL-022 |
-| 54 | [MON-038](MON-monetisation.md) | Cancel flow and pause | 3 | M | standard | none | MON-027, MON-033, VAL-024 |
+| 54 | [EXP-040](EXP-expansion.md) | Language wave: Russian | 5 | L | fast | none | EXP-025, OWN-018, OWN-034 |
+| 54 | [MON-040](MON-monetisation.md) | Billing end-to-end verification | 3 | M | senior | none | FND-020, MON-027, MON-029, MON-031, MON-032, MON-033, MON-034, MON-035, MON-036, MON-037, MON-038, OPS-015, OWN-017, OWN-018, OWN-022 |
 | 54 | [MON-041](MON-monetisation.md) | NitroPay adapter | 4 | L | standard | none | MON-019, MON-021 |
 | 54 | [VAL-031](VAL-validation.md) | VAL-E14 read-out | 4 | S | standard | none | VAL-030 |
+| 55 | [API-022](API-public-api-and-embeds.md) | Commercial tier rules | 3 | M | senior | none | API-006, API-008, API-009, DAT-072, MON-040 |
 | 55 | [EXP-007](EXP-expansion.md) | Rust, Dota 2 and Team Fortress 2: staged release | 4 | M | standard | schema | EXP-004, EXP-005, EXP-006, SEO-003, SEO-013 |
 | 55 | [EXP-019](EXP-expansion.md) | Currency board and composite index: content batch | 4 | M | fast | none | CNT-001, CNT-066, EXP-017, EXP-018 |
-| 55 | [EXP-022](EXP-expansion.md) | Language wave: Brazilian Portuguese | 4 | L | fast | none | CNT-066, EXP-021, OWN-032, VAL-031 |
-| 55 | [GRO-054](GRO-growth-and-distribution.md) | Extension 2.0: Rust, Dota 2 and Team Fortress 2 market pages (coarse) | 4 | L | standard | none | API-010, API-015, GRO-053, VAL-022 |
-| 55 | [GRO-058](GRO-growth-and-distribution.md) | Localisation preparation: post templates and language channels (coarse) | 4 | L | standard | none | GRO-006, GRO-010, GRO-011, GRO-012, GRO-013, GRO-014, SEO-030, VAL-026, VAL-031 |
-| 55 | [MON-040](MON-monetisation.md) | Billing end-to-end verification | 3 | M | senior | none | FND-020, MON-027, MON-029, MON-031, MON-032, MON-033, MON-034, MON-035, MON-036, MON-037, MON-038, OPS-015, OWN-017, OWN-018, OWN-022, VAL-024 |
 | 55 | [MON-042](MON-monetisation.md) | Network split test: Playwire and Venatus | 5 | L | senior | none | MON-041 |
-| 56 | [API-022](API-public-api-and-embeds.md) | Commercial tier rules | 3 | M | senior | none | API-006, API-008, API-009, DAT-072, MON-040, VAL-024 |
+| 56 | [API-025](API-public-api-and-embeds.md) | Bulk export CSV endpoint | 3 | M | standard | none | API-008, API-022, API-023, DAT-013, MON-040 |
+| 56 | [API-026](API-public-api-and-embeds.md) | Webhook registration for Pro | 3 | L | senior | none | API-003, API-008, API-022, DAT-013, MON-040 |
 | 56 | [EXP-012](EXP-expansion.md) | Old School RuneScape and RuneScape 3: release | 4 | M | standard | schema | EXP-007, EXP-010, EXP-011, SEO-013 |
-| 56 | [EXP-023](EXP-expansion.md) | Language wave: German | 4 | L | fast | none | EXP-022, OWN-032, VAL-031 |
-| 56 | [GRO-059](GRO-growth-and-distribution.md) | Localisation: bots, newsletter and Russian channel (coarse) | 5 | L | standard | none | GRO-016, GRO-017, GRO-018, GRO-019, GRO-020, GRO-021, GRO-024, GRO-027, GRO-058, OWN-018, VAL-031 |
-| 57 | [API-025](API-public-api-and-embeds.md) | Bulk export CSV endpoint | 3 | M | standard | none | API-008, API-022, API-023, DAT-013, MON-040, VAL-024 |
-| 57 | [API-026](API-public-api-and-embeds.md) | Webhook registration for Pro | 3 | L | senior | none | API-003, API-008, API-022, DAT-013, MON-040, VAL-024 |
+| 57 | [API-035](API-public-api-and-embeds.md) | Contract tests | 3 | M | senior | none | API-019, API-020, API-025, API-026, API-027, API-028, API-029, API-031, API-032, API-033, API-034, DAT-035 |
 | 57 | [EXP-020](EXP-expansion.md) | Currency board and composite index: release | 4 | S | standard | none | EXP-012, EXP-017, EXP-018, EXP-019 |
-| 57 | [EXP-024](EXP-expansion.md) | Language wave: Polish | 4 | L | fast | none | EXP-023, OWN-032, VAL-031 |
-| 58 | [API-035](API-public-api-and-embeds.md) | Contract tests | 3 | M | senior | none | API-019, API-020, API-025, API-026, API-027, API-028, API-029, API-031, API-032, API-033, API-034, DAT-035 |
-| 58 | [EXP-025](EXP-expansion.md) | Language wave: Turkish | 4 | L | fast | none | EXP-024, OWN-032, VAL-031 |
 | 58 | [EXP-026](EXP-expansion.md) | EVE Online: source verification, game row, catalogue, hub configuration and index definition | 5 | L | standard | schema | DAT-014, EXP-015, EXP-020, OWN-034 |
 | 59 | [EXP-027](EXP-expansion.md) | EVE Online: content batch and release | 5 | L | standard | schema | CNT-001, CNT-066, EXP-026, SEO-013 |
-| 59 | [EXP-040](EXP-expansion.md) | Language wave: Russian | 5 | L | fast | none | EXP-025, OWN-018, OWN-034, VAL-031 |
 | 60 | [EXP-029](EXP-expansion.md) | Guild Wars 2: game row, catalogue, hub, index, content and release | 5 | L | standard | schema | CNT-066, DAT-014, EXP-027, EXP-028 |
 | 61 | [EXP-031](EXP-expansion.md) | Final Fantasy XIV: game row, catalogue, hub, index, content and release | 5 | L | standard | schema | CNT-066, DAT-014, EXP-029, EXP-030 |
 | 62 | [EXP-033](EXP-expansion.md) | Path of Exile: game row, catalogue, hub, index, content and release | 5 | L | standard | schema | CNT-066, DAT-014, EXP-031, EXP-032 |

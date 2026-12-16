@@ -1,5 +1,7 @@
 # 08 - Data sources and compliance
 
+> **Owner decision, 2026-12-16: build everything as planned.** Features this document calls conditional on a demand test or a gate are built in their phase regardless; the tests and gates run as measurement only (decision EVD-3 in `01-decisions.md`, which wins over this document).
+
 Date: 2026-12-16. Status: planning document. It agrees with `docs/01-decisions.md`; where the two differ, the decisions file wins and this document is corrected.
 
 **Revision note (2026-12-16).** This document was revised after the evidence review (`docs/research/08-evidence-search.md`, `docs/research/09-evidence-demand-and-traffic-model.md`, `docs/research/10-evidence-product-and-revenue.md`; decisions EVD-1 to EVD-7). The assumption register and the validation experiments are in `docs/14-assumptions-evidence-and-validation.md`. Any figure marked "estimate" is a planning assumption, not a measurement. The main change here is in section 4: two expansion sources (Scryfall and the Old School RuneScape wiki) are now needed for the second-vertical pilot in phase 1 (POS-6), so what must be verified and asked about them comes first.

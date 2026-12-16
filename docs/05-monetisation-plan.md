@@ -1,5 +1,7 @@
 # 05 - Monetisation plan
 
+> **Owner decision, 2026-12-16: build everything as planned.** Features this document calls conditional on a demand test or a gate are built in their phase regardless; the tests and gates run as measurement only (decision EVD-3 in `01-decisions.md`, which wins over this document).
+
 Date: 2026-12-16. Binding source: `docs/01-decisions.md`. Research behind this plan: `docs/research/05-monetization.md`, `docs/research/03-data-and-legal.md` Part B, `docs/research/04-stack-and-hosting.md` section 7.
 
 **Revision note (2026-12-16).** This document was revised after the evidence review (`docs/research/08-evidence-search.md`, `docs/research/09-evidence-demand-and-traffic-model.md`, `docs/research/10-evidence-product-and-revenue.md`; decisions EVD-1 to EVD-7). The assumption register and the validation experiments are in `docs/14-assumptions-evidence-and-validation.md`. Any figure marked "estimate" is a planning assumption, not a measurement. The revenue table of section 2.2 is conditional on traffic; section 2.2 states the months at which each traffic level is plausible under EVD-1, and all prices and tier contents are hypotheses to be tested before billing is built (MON-2).

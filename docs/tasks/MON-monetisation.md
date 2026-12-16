@@ -669,7 +669,7 @@ The work has four parts:
 - Size: M
 - Model: standard
 - Provides: contract:IPlanCatalogue
-- Depends on: feature:validation-pricing-passed, milestone:skeleton
+- Depends on: milestone:skeleton
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/Plans/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.Billing.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/Plans/`
 - Read first: decisions section 8 (MON-1 to MON-3) and EVD-3; `docs/06-architecture.md` section 8 (`Billing:*`, `Plans:*`, `Features:Billing`); `docs/05-monetisation-plan.md` sections 6.1 and 8; the result of the pricing experiment recorded under decision MON-2; `docs/tasks/MON-monetisation.md` sections "Conventions" and "Choices where documents disagree or are silent"
@@ -696,7 +696,7 @@ The work has four parts:
 - Size: M
 - Model: senior
 - Provides: contract:IBillingProvider
-- Depends on: feature:validation-pricing-passed, MON-022
+- Depends on: MON-022
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/Provider/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/Provider/`
 - Read first: `docs/06-architecture.md` section 7 (paragraph "Billing webhook"); `docs/05-monetisation-plan.md` sections 7.1 (last paragraph) and 7.2 (checkout flow, events to handle); decision MON-3
@@ -725,7 +725,7 @@ The work has four parts:
 - Size: M
 - Model: senior
 - Provides: contract:SubscriptionStateMachine
-- Depends on: feature:validation-pricing-passed, MON-023
+- Depends on: MON-023
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/StateMachine/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/StateMachine/`
 - Read first: `docs/05-monetisation-plan.md` section 7.2 (tables "Events to handle" and "State machine", "Idempotency and ordering"); `docs/07-data-model.md` section 2.6 (`subscriptions`); decision MON-2 (no trial)
@@ -763,7 +763,7 @@ The work has four parts:
 - Size: M
 - Model: senior
 - Provides: feature:entitlement-grants
-- Depends on: feature:validation-pricing-passed, MON-022, MON-024, contract:IEntitlementService, milestone:accounts, table:money-api-operations
+- Depends on: MON-022, MON-024, contract:IEntitlementService, milestone:accounts, table:money-api-operations
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/Entitlements/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/Entitlements/`
 - Read first: `docs/06-architecture.md` section 7 (paragraph "Entitlements") and 8 (`Plans:*`, `Api:Tiers:*`); `docs/07-data-model.md` sections 2.6 (`entitlements`, `export_usage_counters`) and 7 (`Entitlements`); `docs/05-monetisation-plan.md` section 6.2 (the four rules under the table); decisions MON-1, MON-2
@@ -790,7 +790,7 @@ The work has four parts:
 - Size: M
 - Model: senior
 - Provides: contract:ISubscriptionSynchroniser
-- Depends on: feature:validation-pricing-passed, MON-025
+- Depends on: MON-025
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/Synchronisation/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/Synchronisation/`
 - Read first: `docs/05-monetisation-plan.md` section 7.2 ("Idempotency and ordering", "Granting and revoking"); `docs/06-architecture.md` section 7 (paragraph "Billing webhook") and 4.2 (row `SubscriptionReconciliationJob`); `docs/07-data-model.md` section 2.6 (`subscriptions`)
@@ -817,7 +817,7 @@ The work has four parts:
 - Size: L
 - Model: senior
 - Provides: feature:billing-provider-polar
-- Depends on: feature:validation-pricing-passed, MON-023, owner:payment-provider-account
+- Depends on: MON-023, owner:payment-provider-account
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/Providers/Polar/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.BillingPolar.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/Providers/Polar/`
 - Read first: `docs/05-monetisation-plan.md` sections 7.1 (table, every Verify row) and 7.2; decision MON-3; `docs/tasks/OWN-owner-actions.md` task OWN-022 and its recorded answers under decision MON-3
@@ -846,7 +846,7 @@ The work has four parts:
 - Size: M
 - Model: senior
 - Provides: feature:billing-webhook
-- Depends on: feature:validation-pricing-passed, MON-026
+- Depends on: MON-026
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/Webhook/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/Webhook/`
 - Read first: `docs/05-monetisation-plan.md` section 7.2 ("Webhook endpoint", "Idempotency and ordering", "Testing"); `docs/06-architecture.md` section 7 (paragraph "Billing webhook"); `docs/07-data-model.md` section 2.6 (`billing_webhook_events`)
@@ -875,7 +875,7 @@ The work has four parts:
 - Size: S
 - Model: standard
 - Provides: feature:downgrade-limit-enforcement
-- Depends on: feature:validation-pricing-passed, MON-026, milestone:accounts, table:accounts-and-retention-features
+- Depends on: MON-026, milestone:accounts, table:accounts-and-retention-features
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/DowngradeLimits/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/DowngradeLimits/`
 - Read first: `docs/05-monetisation-plan.md` section 6.2 (rule "On downgrade nothing is deleted"); `docs/07-data-model.md` section 2.5 (`alerts`: `state`, `pause_reason`); decisions MON-1, MON-2
@@ -902,7 +902,7 @@ The work has four parts:
 - Size: M
 - Model: senior
 - Provides: feature:billing-checkout
-- Depends on: feature:validation-pricing-passed, MON-028, milestone:accounts, contract:RateLimitingPolicyNames
+- Depends on: MON-028, milestone:accounts, contract:RateLimitingPolicyNames
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/Checkout/`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Billing/Thanks.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Billing/Thanks.cshtml.cs`, `site/src/VirtualEconomyIndex.Web/Resources/Features/Billing/Checkout/`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/billing-thanks.js`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/Checkout/`
 - Read first: `docs/05-monetisation-plan.md` sections 7.2 ("Checkout flow") and 9 (rows "Minors", "Right of withdrawal"); `docs/06-architecture.md` sections 3.6 and 3.8; decisions MON-2, MON-3
@@ -930,7 +930,7 @@ The work has four parts:
 - Size: M
 - Model: standard
 - Provides: feature:pricing-plans
-- Depends on: feature:validation-pricing-passed, MON-022, component:PricingTable
+- Depends on: MON-022, component:PricingTable
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/Pricing/`, `site/src/VirtualEconomyIndex.Web/Resources/Features/Billing/Pricing/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/Pricing/`
 - Read first: `docs/05-monetisation-plan.md` sections 6.1, 6.3 and 8 (plan table); task `DES-064` in `docs/tasks/DES-design-system.md`; decisions MON-1, MON-2, PROD-6, SEO-4, HOST-2
@@ -958,7 +958,7 @@ The work has four parts:
 - Size: S
 - Model: standard
 - Provides: feature:billing-refunds
-- Depends on: feature:validation-pricing-passed, MON-030, contract:IHostCommand
+- Depends on: MON-030, contract:IHostCommand
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/Refunds/`, `site/src/VirtualEconomyIndex.Web/Resources/Features/Billing/Refunds/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/Refunds/`
 - Read first: `docs/05-monetisation-plan.md` sections 6.1 ("Refund"), 7.1 ("Dispute prevention"), 7.2 (events `OrderRefunded`, `DisputeOpened`) and 9 (row "Right of withdrawal"); decision MON-2 (14-day refund)
@@ -985,7 +985,7 @@ The work has four parts:
 - Size: M
 - Model: standard
 - Provides: page:account-billing, feature:billing-portal
-- Depends on: feature:validation-pricing-passed, MON-030, MON-031, MON-032, component:Button, component:Notice
+- Depends on: MON-030, MON-031, MON-032, component:Button, component:Notice
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/Portal/`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Billing/Index.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Billing/Index.cshtml.cs`, `site/src/VirtualEconomyIndex.Web/Resources/Features/Billing/Portal/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/Portal/`
 - Read first: `docs/05-monetisation-plan.md` sections 7.2 ("Customer portal", "Receipts") and 6.4 (row "Account page"); `docs/02-product-specification.md` section 3 (row `/account/billing/`); `docs/06-architecture.md` section 7
@@ -1014,7 +1014,7 @@ The work has four parts:
 - Size: M
 - Model: standard
 - Provides: feature:upgrade-prompts
-- Depends on: feature:validation-pricing-passed, MON-025, component:UpgradePrompt
+- Depends on: MON-025, component:UpgradePrompt
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/UpgradePrompts/`, `site/src/VirtualEconomyIndex.Web/Resources/Features/Billing/UpgradePrompts/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/UpgradePrompts/`
 - Read first: `docs/05-monetisation-plan.md` section 6.4 (the table and the "Never" sentence); decisions PROD-10, MON-1, MON-2, HOST-2; task `DES-063`; `docs/tasks/MON-monetisation.md` sections "Conventions" and "Choices where documents disagree or are silent" (first row of "Choices")
@@ -1042,7 +1042,7 @@ The work has four parts:
 - Size: M
 - Model: standard
 - Provides: feature:billing-emails
-- Depends on: feature:validation-pricing-passed, MON-026, job:NotificationDispatchJob, milestone:accounts
+- Depends on: MON-026, job:NotificationDispatchJob, milestone:accounts
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/Emails/`, `site/src/VirtualEconomyIndex.Notifications/Templates/BillingWelcome/`, `site/src/VirtualEconomyIndex.Notifications/Templates/BillingPaymentFailed/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/Emails/`, `site/tests/VirtualEconomyIndex.Notifications.Tests/Templates/BillingWelcome/`, `site/tests/VirtualEconomyIndex.Notifications.Tests/Templates/BillingPaymentFailed/`
 - Read first: `docs/05-monetisation-plan.md` sections 7.2 ("Receipts"; event `PaymentFailed`) and 6.6 ("Failed payments"); `docs/06-architecture.md` section 7 (paragraphs "Notification outbox" and "Email"); `docs/07-data-model.md` section 2.5 (`notification_outbox`); decision PROD-9
@@ -1070,7 +1070,7 @@ The work has four parts:
 - Size: M
 - Model: senior
 - Provides: job:SubscriptionReconciliationJob
-- Depends on: feature:validation-pricing-passed, MON-028, contract:IBackgroundJob
+- Depends on: MON-028, contract:IBackgroundJob
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/Reconciliation/`, `site/src/VirtualEconomyIndex.Worker/Jobs/Billing/SubscriptionReconciliation/`, `site/src/VirtualEconomyIndex.Worker/Jobs/Billing/Shared/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.SubscriptionReconciliation.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/Reconciliation/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/Billing/SubscriptionReconciliation/`
 - Read first: `docs/06-architecture.md` sections 2.1, 4.1 and 4.2 (row `SubscriptionReconciliationJob`); `docs/05-monetisation-plan.md` section 7.2 ("Idempotency and ordering", last point); `docs/tasks/MON-monetisation.md` sections "Conventions" and "Choices where documents disagree or are silent" (row "Reconciliation and email jobs")
@@ -1097,7 +1097,7 @@ The work has four parts:
 - Size: M
 - Model: standard
 - Provides: job:BillingEmailJob
-- Depends on: feature:validation-pricing-passed, MON-035, MON-036
+- Depends on: MON-035, MON-036
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/LifecycleEmails/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.BillingLifecycleEmails.json`, `site/src/VirtualEconomyIndex.Worker/Jobs/Billing/BillingEmails/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.BillingEmails.json`, `site/src/VirtualEconomyIndex.Notifications/Templates/BillingRenewalReminder/`, `site/src/VirtualEconomyIndex.Notifications/Templates/BillingWinBack/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/LifecycleEmails/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/Billing/BillingEmails/`, `site/tests/VirtualEconomyIndex.Notifications.Tests/Templates/BillingRenewalReminder/`, `site/tests/VirtualEconomyIndex.Notifications.Tests/Templates/BillingWinBack/`
 - Read first: `docs/05-monetisation-plan.md` section 6.6 ("Renewal reminder", "Win-back"); `docs/07-data-model.md` section 2.5 (`users.marketing_consent_at_utc`, `notification_outbox`); `docs/06-architecture.md` section 7 (paragraph "Email")
@@ -1124,7 +1124,7 @@ The work has four parts:
 - Size: M
 - Model: standard
 - Provides: feature:billing-cancel-flow
-- Depends on: feature:validation-pricing-passed, MON-033, MON-027
+- Depends on: MON-033, MON-027
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/CancelFlow/`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Billing/Cancel.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Account/Billing/Cancel.cshtml.cs`, `site/src/VirtualEconomyIndex.Web/Resources/Features/Billing/CancelFlow/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.BillingCancelFlow.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/CancelFlow/`
 - Read first: `docs/05-monetisation-plan.md` sections 6.6 ("Cancel flow") and 7.1 (row "Pause, customer portal, sandbox"); `docs/tasks/MON-monetisation.md` sections "Conventions" and "Choices where documents disagree or are silent" (row "Dispute flag, pause end date")
@@ -1151,7 +1151,7 @@ The work has four parts:
 - Size: M
 - Model: standard
 - Provides: feature:revenue-report
-- Depends on: feature:validation-pricing-passed, MON-009, MON-028, contract:IHostCommand
+- Depends on: MON-009, MON-028, contract:IHostCommand
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/RevenueReport/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/RevenueReport/`
 - Read first: `docs/05-monetisation-plan.md` sections 2.1, 2.2, 3.6 and 6.5; `docs/07-data-model.md` section 2.6 (`subscriptions`, `affiliate_clicks`)
@@ -1177,7 +1177,7 @@ The work has four parts:
 - Size: M
 - Model: senior
 - Provides: milestone:billing
-- Depends on: feature:validation-pricing-passed, MON-027, MON-029, MON-031, MON-032, MON-033, MON-034, MON-035, MON-036, MON-037, MON-038, milestone:staging-live, contract:SiteFixture, owner:payment-provider-account, owner:business-registration, owner:legal-review
+- Depends on: MON-027, MON-029, MON-031, MON-032, MON-033, MON-034, MON-035, MON-036, MON-037, MON-038, milestone:staging-live, contract:SiteFixture, owner:payment-provider-account, owner:business-registration, owner:legal-review
 - Locks: none
 - Owned paths: `site/tests/VirtualEconomyIndex.EndToEnd/Billing/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/EndToEnd/`
 - Read first: `docs/05-monetisation-plan.md` section 7.2 ("Testing") and 10.1 (row "3 Money and reach"); `docs/tasks/README.md` (milestone table); decisions MON-2, MON-3, EVD-3
@@ -1258,7 +1258,7 @@ The work has four parts:
 - Size: L
 - Model: senior
 - Provides: feature:billing-provider-paddle
-- Depends on: feature:validation-pricing-passed, MON-023, owner:payment-provider-account
+- Depends on: MON-023, owner:payment-provider-account
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Billing/Providers/Paddle/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.BillingPaddle.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Billing/Providers/Paddle/`
 - Read first: `docs/05-monetisation-plan.md` sections 7.1 (column "Paddle (fallback)"; the switch rule under the table) and 7.2; decision MON-3

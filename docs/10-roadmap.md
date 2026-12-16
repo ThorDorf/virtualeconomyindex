@@ -12,52 +12,52 @@ Dates count from the day the first agent starts (day 1). The phase table in `01-
 | Prices are being archived | `milestone:prices-flowing` | ING | Job run log shows observations arriving |
 | Staging and production answer | `milestone:staging-live`, `milestone:production-live` | OPS | The domain shows a first page over TLS |
 | Design foundation | `milestone:design-foundation` | DES | The style guide page on staging |
-| Gate A | VAL | Owner, VAL | A written decision under `docs/validation/` |
+| Checkpoint A | VAL | Owner, VAL | A written result under `docs/validation/` |
 
 Exit: all of the above. Price archiving must start as early as possible in this phase, even before any page exists (decision DATA-1).
 
-## Phase 1: Pilot (weeks 3 to 8)
+## Phase 1: Counter-Strike 2 core (weeks 3 to 8)
 
 | Milestone | Workstreams |
 |---|---|
 | All Counter-Strike 2 page types render on staging from real data | DAT (read models), DES (components), WEB, SEO, TLS |
 | Hand-written pages: methodology, glossary batches, first articles, legal pages reviewed | CNT, OWN |
-| First 300 pages released to the index; sitemaps submitted | SEO, ING (`IndexStateEvaluationJob`) |
+| First cohort released to the index, further cohorts opening weekly; sitemaps submitted | SEO, ING (`IndexStateEvaluationJob`) |
 | Second-vertical pilot of 300 to 500 pages released in its own cohort | EXP-041 to EXP-046 |
 | Demand tests live: alerts, alert channels, inventory tracking, extension, newsletter, pricing, neutrality message | VAL |
 
-Exit: `milestone:phase-1-live` and `feature:second-vertical-pilot`. The 90-day clock for gate B starts on the release day.
+Exit: `milestone:phase-1-live` and `feature:second-vertical-pilot`. The 90-day clock for checkpoint B starts on the release day.
 
-## Phase 2: Build what the tests support (weeks 9 to 20)
+## Phase 2: Retention and distribution (weeks 9 to 16)
 
-Unconditional: email sign-in, watchlist, email alerts, basic inventory import, statistics pages, newsletter sign-up, further content, the free read-only data interface endpoints.
+Sign-in (email, Steam, Google), watchlist, alerts on email, Telegram, Discord and web push, inventory tracking with the shareable value card, weekly personal email, newsletter, automated social posting, Discord and Telegram bots, press kit, statistics pages, further content, the free read-only data interface endpoints. By the owner's decision of 2026-12-16 none of these waits for a demand test (decision EVD-3); the tests run beside them as measurement.
 
-Conditional on a passed demand test (decision EVD-3): Telegram, Discord and web push alert channels; full inventory tracking with the shareable value card; weekly personal email; automated social posting; bots.
+Checkpoint B falls about week 20 to 21 (90 days after the first release).
 
-Gate B falls in this phase (about week 20 to 21). Its outcome sets phases 4 and 5: scale Counter-Strike 2, scale the pilot vertical, or stop and rethink.
+Exit: `milestone:accounts`.
 
-Exit: `milestone:accounts`, gate B decision recorded.
+## Phase 3: Money and reach (months 5 to 6)
 
-## Phase 3: Money and reach (months 6 to 8)
-
-Advertising network once traffic passes the threshold in the monetisation plan; consent platform first. Subscriptions at the prices the pricing test supports (`feature:validation-pricing-passed`), through the merchant of record. Public data interface commercial tiers, embeddable widgets, open dataset. Browser extension only if its demand test passed.
+Consent platform, then the advertising network once traffic passes the threshold in the monetisation plan. Subscriptions through the merchant of record at the prices in decision MON-2 unless the owner changes them after reading the pricing measurement. Public data interface commercial tiers, embeddable widgets, open dataset, browser extension.
 
 Exit: `milestone:billing`, first revenue.
 
-## Phase 4: Scale the winning vertical (months 9 to 12)
+## Phase 4: More economies (months 7 to 9)
 
-Full catalogue and content for the vertical chosen at gate B. Further economies in the order the measurements support (default order in decision POS-6). A first translated language only if the German test passed. Gate B is read again at 180 days.
+Further economies in the default order of decision POS-6 unless the owner changes it after checkpoint B; the game-currency board; the cross-game composite index; first translated languages. Checkpoint B is read again at 180 days.
 
-## Phase 5: Breadth (months 13 to 24)
+## Phase 5: Scale (months 10 to 18)
 
-Remaining economies, the game-currency board, the cross-game composite index, the annual report, later-phase community features.
+Remaining economies, trading cards at full scale, the annual report, Russian, later-phase community features.
 
 ## Expected traffic along the way
 
-From decision EVD-1, monthly visits as 10th percentile / median / 90th percentile: month 6: 1,800 / 7,000 / 19,900; month 12: 5,400 / 20,200 / 51,800; month 18: 12,700 / 46,600 / 112,900; month 24: 20,800 / 77,600 / 193,000. These numbers are replaced by the re-run model at gate A and by measurements at gate B.
+From decision EVD-1, monthly visits as 10th percentile / median / 90th percentile: month 6: 1,800 / 7,000 / 19,900; month 12: 5,400 / 20,200 / 51,800; month 18: 12,700 / 46,600 / 112,900; month 24: 20,800 / 77,600 / 193,000. These numbers are replaced by the re-run model at checkpoint A and by measurements at checkpoint B.
 
-## Stop rules
+## Review points
 
-- Gate B fails for both verticals at day 180 (under 40 percent indexed, or under 1,000 organic clicks in 28 days): stop adding pages; the owner decides between a different vertical, a narrower tool-only site, or ending the project. Price archiving keeps running because it is nearly free.
-- A demand test fails: the feature is not built; its tasks stay in the backlog marked blocked.
-- A marketplace or rights holder objects: switch off that connector with its kill switch the same day (decision DATA-4).
+The owner chose to build without go or stop gates, so these are prompts to review, not automatic stops.
+
+- Checkpoint B at day 180 shows under 40 percent of pages indexed, or under 1,000 organic clicks in 28 days, for both verticals: the plan is far below even its pessimistic case. Review whether to keep adding pages. Price archiving is nearly free and keeps running either way.
+- A demand measurement shows almost no interest in a feature: finish what is in progress, and put the next effort elsewhere.
+- A marketplace or rights holder objects: switch off that connector with its kill switch the same day (decision DATA-4). This one is not optional.

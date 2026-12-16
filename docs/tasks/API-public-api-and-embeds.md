@@ -679,7 +679,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 - Size: M
 - Model: senior
 - Provides: feature:api-commercial-tiers
-- Depends on: API-006, API-008, API-009, read-model:EntitlementsQuery, milestone:billing, feature:validation-pricing-passed
+- Depends on: API-006, API-008, API-009, read-model:EntitlementsQuery, milestone:billing
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Api/Shared/CommercialTiers/`, `site/src/VirtualEconomyIndex.Api/Configuration/Api.CommercialTiers.json`, `site/tests/VirtualEconomyIndex.Api.Tests/Shared/CommercialTiers/`
 - Read first: `docs/05-monetisation-plan.md` sections 6.2 and 8; `docs/06-architecture.md` section 7 ("Entitlements") and section 8 (`Plans:*`, `Api:Tiers:*`); `docs/07-data-model.md` section 2.6 (`entitlements`); `docs/01-decisions.md` MON-2, DATA-5
@@ -761,7 +761,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 - Size: M
 - Model: standard
 - Provides: feature:api-bulk-export
-- Depends on: API-008, API-022, API-023, table:money-api-operations, milestone:billing, feature:validation-pricing-passed
+- Depends on: API-008, API-022, API-023, table:money-api-operations, milestone:billing
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Api/Endpoints/BulkExport/`, `site/src/VirtualEconomyIndex.Api/Configuration/Api.BulkExport.json`, `site/tests/VirtualEconomyIndex.Api.Tests/Endpoints/BulkExport/`
 - Read first: `docs/06-architecture.md` section 6 (route `…/exports/daily-aggregates.csv`); `docs/05-monetisation-plan.md` sections 6.2 (row `BulkExport`) and 8; `docs/07-data-model.md` section 2.6 (`export_usage_counters`); `docs/01-decisions.md` DATA-5, MON-2
@@ -790,7 +790,7 @@ The host itself (`Program.cs`, `appsettings*.json`, `Properties/`, `Hosting/`) w
 - Size: L
 - Model: senior
 - Provides: feature:api-webhooks
-- Depends on: API-003, API-008, API-022, table:accounts-and-retention-features, milestone:billing, feature:validation-pricing-passed
+- Depends on: API-003, API-008, API-022, table:accounts-and-retention-features, milestone:billing
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Api/Endpoints/Webhooks/`, `site/src/VirtualEconomyIndex.Api/Configuration/Api.Webhooks.json`, `site/tests/VirtualEconomyIndex.Api.Tests/Endpoints/Webhooks/`
 - Read first: `docs/05-monetisation-plan.md` section 6.2 (row `Webhooks`); `docs/02-product-specification.md` section 6.3 (alert channels); `docs/06-architecture.md` section 11 (rows on server-side request forgery and notification targets); `docs/07-data-model.md` section 2.5 (`notification_channels`); this file, "Choices made" (row "Webhook signing secret")
