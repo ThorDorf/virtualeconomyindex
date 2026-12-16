@@ -6,8 +6,10 @@ virtualeconomyindex_com_db
 
 Hostname
 mysql46.unoeuro.com
+
 Username
 virtualeconomyindex_com
+
 Password
 xRpbxgx6y56xAEm6ww25 
 
