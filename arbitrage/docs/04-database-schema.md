@@ -167,7 +167,7 @@ A confirmed execution reported by a venue. Invariant 3.
 | `Currency`, `UnitPriceMinorUnits` | Price actually executed |
 | `FeeMinorUnits` | Fee paid by this account (Steam seller fees, CSFloat seller fee; 0 for buys) |
 | `NetAmountMinorUnits` | Signed. Negative for buys |
-| `UnitedStatesDollarsPerEuro` | The latest stored `ExchangeRateObservation` at fill time. The worker does not leave `Observe` while that table is empty, so a value always exists |
+| `UnitedStatesDollarsPerEuro` | The latest stored `ExchangeRateObservation` at fill time. The application does not leave `Observe` while that table is empty, so a value always exists |
 | `SteamEuroValue` | Configured value at fill time |
 | `LockUntilUtc` | Nullable. Steam purchase: purchase time plus hold days. CSFloat purchase: null until the item arrives, then set by `InventoryChecker` (the only update ever made to a fill). CSFloat sale: when proceeds become available. Steam sale: null |
 | `ProfitUnitedStatesDollarCents` | Signed, per [03-domain-and-pricing-math.md](03-domain-and-pricing-math.md) |
@@ -209,11 +209,27 @@ Kinds are listed in [06-trading-engine.md](06-trading-engine.md).
 
 ### AdministratorCommand
 
-Work the web application asks the worker to do. `Id`, `Kind` (`AcceptConfirmation`, `DenyConfirmation`, `CancelVenueOrder`, `RemoveListing`, `ReconcileNow`), `Payload` (JSON), `RequestedUtc`, `RequestedBy`, `State` (`Pending`, `Completed`, `Failed`), `CompletedUtc` null, `Result` null.
+Work the administrator pages ask the scheduled work to do (pages never call a venue themselves). `Id`, `Kind` (`AcceptConfirmation`, `DenyConfirmation`, `CancelVenueOrder`, `RemoveListing`, `ReconcileNow`, `SeedInventory`, `ResynchronizeInventory`), `Payload` (JSON), `RequestedUtc`, `RequestedBy`, `State` (`Pending`, `Completed`, `Failed`), `CompletedUtc` null, `Result` null.
 
-### WorkerHeartbeat
+### ScheduledJob
 
-`ServiceName` text primary key, `LastCompletedUtc`, `LastOutcome`. Not audited.
+`Kind` text primary key (`AdministratorCommands`, `Reconciliation`, `TradingCycle`, `SessionMaintenance`), `LastStartedUtc`, `LastCompletedUtc`, `LastOutcome`, `LastDurationMilliseconds`. Not audited. `/health` reads it.
+
+### EngineCycle
+
+One trading cycle in progress or finished. `Id`, `StartedUtc`, `CompletedUtc` null, `CurrentStep` (`Collect`, `Reconcile`, `KillSwitch`, `Plan`, `Execute`, `MaintainBuyOrders`, `MaintainListings`, `Summary`, `Done`, `Abandoned`), `PriceFeedRunId`, `StepCursor` text null (the next case or paired trade to handle), `LastProgressUtc`. A cycle with no progress for 3 × `Schedule:PriceFeedIntervalSeconds` is set `Abandoned` and a new one starts.
+
+### VenueRateState
+
+`Venue` primary key (`SteamListingPage`, `SteamOther`, `CsFloat`), `NextAllowedUtc`, `BlockedUntilUtc` null, `LastStatusCode`. Updated by the rate limiting handler so spacing and back-off survive between ticks and application restarts.
+
+### Administrator
+
+`Id`, `UserName`, `PasswordHash` (ASP.NET Core `PasswordHasher`), `ProtectedOneTimePasswordSecret` (Data Protection), `CreatedUtc`, `LastLoginUtc`. At most one row. Created only by the setup page.
+
+### LogEntry
+
+`Id`, `OccurredUtc`, `Level` (`Warning`, `Error`, `Critical`), `Category`, `Message`, `Exception` null. Messages pass through the same redaction as HTTP logs. Rows older than `Logging:RetentionDays` are deleted by the reconciliation job (the one exception to "nothing is deleted").
 
 The current kill switch state is the latest row. Engaged means the executor places nothing and inbound order maintenance cancels all open Steam buy orders.
 
@@ -233,7 +249,7 @@ The current kill switch state is the latest row. Engaged means the executor plac
 
 ### DataProtectionKey
 
-Not used. The key ring is on a file volume so that a database copy alone cannot decrypt credentials.
+Not used. The key ring is in `App_Data/keys` in the application folder, so that a database copy alone cannot decrypt credentials.
 
 ## Migration list
 
@@ -244,4 +260,4 @@ Not used. The key ring is on a file volume so that a database copy alone cannot 
 | `InventoryLedger` | `InventoryUnit`, `InventoryUnitEvent` |
 | `OrdersAndFills` | `PairedTrade`, `VenueOrder`, `VenueOrderListing`, `Fill`, `SteamTradeOffer`, `SteamTradeOfferUnit` |
 | `BalancesAndReconciliation` | `BalanceSnapshot`, `ReconciliationRun`, `ReconciliationDiscrepancy`, `KillSwitchEvent` |
-| `SettingsAndAudit` | `RuntimeSetting`, `VenueCredential`, `AuditLogEntry`, `AdministratorCommand`, `WorkerHeartbeat` |
+| `SettingsAndAudit` | `RuntimeSetting`, `VenueCredential`, `AuditLogEntry`, `AdministratorCommand`, `ScheduledJob`, `EngineCycle`, `VenueRateState`, `Administrator`, `LogEntry` |

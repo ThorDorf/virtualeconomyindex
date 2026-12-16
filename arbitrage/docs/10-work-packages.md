@@ -11,43 +11,42 @@ Build order for the arbitrage area. One package is one pull request. Read [READM
 5. Open a pull request titled `Arbitrage <package id>: <title>`. Copy the acceptance criteria as a checklist and tick each with one line of evidence.
 6. Never weaken or delete an existing test to make a package pass. If an earlier decision looks wrong, stop and report.
 
+**The owner decides when to start each package.** [00-owner-guide.md](00-owner-guide.md) says, stage by stage, which packages to hand to agents and what the owner must have done first.
+
 Complexity guides which model to use: **Low** and **Medium** suit fast, inexpensive models. **High** needs a stronger model or a human review of the pull request, because a mistake costs money or locks an account. Packages marked **Owner** need the account owner.
 
 ## Dependency overview
 
 ```
 A1 → A2 → A3 → A4 → A5
+A3 → I1                                              (hello page on the subdomain; owner deploys it)
 A2 → B1 → B2 → B3 → B4 → B5 → B6 → B7 → B8
 A2 → C1 → C2 → C3 → C4 → C5 → C6                    (C3 also needs B8)
 C5 → D1 → D2                                         (public reads)
 D1 → D3 → D4 → D5 → D9                               (Steam account: session, Steam Guard, account reads and writes, trades)
 D1 → D6 → D7                                         (CSFloat)
 D1 → D8                                              (exchange rate, alerts)
-C2, C6, D2, D6 → E1 → E2
+C5 → H1 → H2 → H3 → H4 → H5 → H6                     (H4 also needs D8; H6 also needs D4)
+C2, C6, D2, D6 → E1 → E2 → I2                        (E2 also needs H1)
 E2, C4, D5, D6, D8 → F1 → F2 → F3 → F4 → F5 → F6 → F7 → F8     (F8 also needs B7, D9)
 F8 → G0 → G2 → G1 → G3 → G4 → G5                     (G1 also needs D7; G5 also needs D9)
-C5 → H1 → H2 → H3 → H4 → H5 → H6                     (H4 also needs D8; H6 also needs D4)
-A3, E2 → I1 → I2 → I3 → I4 → I5
+G5 → I3
 L2–L6 after go-live
 ```
 
-Groups B and C can run in parallel until C3, which needs B8. Group H can run in parallel with D to G once C5 is merged. Group I can start once E2 exists. Within a group, keep the order. Group 0 is the owner's and runs alongside everything.
+Groups B and C can run in parallel until C3, which needs B8. Group H can run in parallel with D once C5 is merged. Within a group, keep the order.
 
 ---
 
-## Group 0: prerequisites (Owner)
+## Group 0: owner tasks
 
-### 0.1 Rotate exposed secrets
-Do the checklist in [07-security-and-secrets.md](07-security-and-secrets.md) "Step 0". **Done when** every box is ticked.
+These are the owner's, not an agent's. They are explained step by step, in the order they are needed, in [00-owner-guide.md](00-owner-guide.md). Summary:
 
-### 0.2 Decide open decisions O1 to O6
-See [01-scope-and-decisions.md](01-scope-and-decisions.md). O1 and O2 are decided (server plus simply.com MySQL). O3 to O6 remain. Development and tests always use a MySQL container.
-
-### 0.3 Start the manual verification checklist
-[11-manual-verification-checklist.md](11-manual-verification-checklist.md). V1 blocks D5, V7 blocks the refresh-token half of D3, V8 blocks D6, V19 blocks I2. The rest only block the switches named beside them.
-
-### 0.4 Order the server, create the DNS record, create the empty MySQL database at simply.com
-Per [08-hosting-and-deployment.md](08-hosting-and-deployment.md). Needed before I3.
+- Rotate the leaked legacy secrets ([07-security-and-secrets.md](07-security-and-secrets.md) "Step 0").
+- Create the subdomain and an empty MySQL database at simply.com; add seven GitHub secrets.
+- Deploy with the GitHub button when a stage says so; set up the simply.com scheduler.
+- Open decisions O3 to O6 in [01-scope-and-decisions.md](01-scope-and-decisions.md).
+- The manual checks in [11-manual-verification-checklist.md](11-manual-verification-checklist.md). V1 blocks D5, V7 blocks the refresh-token half of D3, V8 blocks D6. The rest only block the switches named beside them.
 
 ---
 
@@ -55,14 +54,14 @@ Per [08-hosting-and-deployment.md](08-hosting-and-deployment.md). Needed before 
 
 ### A1 Solution skeleton — Low
 **Depends on:** nothing.
-**Create:** `arbitrage/Arbitrage.slnx`, `global.json` (software development kit `10.0.x`, `rollForward: latestFeature`), the five projects under `source/` and four under `tests/` exactly as named in [02-target-architecture.md](02-target-architecture.md), `.gitignore` (standard .NET plus `.env`, `*.user`, `secrets*.json`), `.dockerignore`, `CONTRIBUTING.md`.
+**Create:** `arbitrage/Arbitrage.slnx`, `global.json` (software development kit `10.0.x`, `rollForward: latestFeature`), the four projects under `source/` and four under `tests/` exactly as named in [02-target-architecture.md](02-target-architecture.md), `.gitignore` (standard .NET plus `.env`, `*.user`, `secrets*.json`), `.dockerignore`, `CONTRIBUTING.md`.
 **Steps:**
 1. `dotnet new sln --name Arbitrage` (creates `.slnx`).
-2. `dotnet new classlib` for Domain, Application, Infrastructure; `dotnet new worker` for Worker; `dotnet new webapp` (Razor Pages) for Web; `dotnet new xunit3` for each test project (install the xUnit version 3 templates if missing).
+2. `dotnet new classlib` for Domain, Application, Infrastructure; `dotnet new webapp` (Razor Pages) for Web; `dotnet new xunit3` for each test project (install the xUnit version 3 templates if missing).
 3. Add project references exactly per the dependency list. Add each test project's reference to its target.
-4. Delete template sample files (`Class1.cs`, sample pages except `Index` and `Error`, sample `Worker.cs` body).
+4. Delete template sample files (`Class1.cs`, sample pages except `Index` and `Error`).
 5. One placeholder test per test project asserting `true`.
-6. `CONTRIBUTING.md`: prerequisites, the five commands to build, test, start the database, run the worker, run the web application.
+6. `CONTRIBUTING.md`: prerequisites, the four commands to build, test, start the development database, run the application.
 **Acceptance:** `dotnet build` and `dotnet test` succeed from `arbitrage/`. No project references a project it must not. No file exists outside `arbitrage/`.
 
 ### A2 Shared build settings — Low
@@ -178,7 +177,7 @@ Specification: [04-database-schema.md](04-database-schema.md). All in `Arbitrage
 **Acceptance:** recording the same fill twice stores one row; the generated column `OpenSteamBuyOrderCaseId` rejects a second open live Steam buy order for a case and allows one again after the first is closed; `VenueOrderListing` round-trip; non-null constraint tests for the invariant 3 columns.
 
 ### C5 Settings, credentials, audit — High
-**Depends on:** C4. **Create:** migration `SettingsAndAudit` (including `AdministratorCommand` and `WorkerHeartbeat`, with `IAdministratorCommandRepository` and `IWorkerHeartbeatRepository`); `IVenueWriteGate` and its implementation (throws unless mode is `Live`; when the kill switch is engaged allows only buy order cancellation); `IRuntimeSettingsReader` and `IRuntimeSettingsWriter` (validates through the options validators, writes audit); `Security/VenueCredentialProtector` using `IDataProtectionProvider` with purpose `Arbitrage.VenueCredentials.v1`; `IVenueCredentialStore` (`Set`, `Get`, `GetMetadata`); Data Protection configured with `PersistKeysToFileSystem(HostingOptions.DataProtectionKeyDirectory)` and application name `Arbitrage` in both hosts; all options classes of [02-target-architecture.md](02-target-architecture.md) with data annotations and `ValidateOnStart`.
+**Depends on:** C4. **Create:** migration `SettingsAndAudit` (including `AdministratorCommand`, `ScheduledJob`, `EngineCycle`, `VenueRateState`, `Administrator` and `LogEntry`, with `IAdministratorCommandRepository`, `IScheduledJobRepository`, `IEngineCycleRepository`, `IVenueRateStateRepository`, `IAdministratorRepository`, and a database logger provider for warnings and above); `IVenueWriteGate` and its implementation (throws unless mode is `Live`; when the kill switch is engaged allows only buy order cancellation); `IRuntimeSettingsReader` and `IRuntimeSettingsWriter` (validates through the options validators, writes audit); `Security/VenueCredentialProtector` using `IDataProtectionProvider` with purpose `Arbitrage.VenueCredentials.v1`; `IVenueCredentialStore` (`Set`, `Get`, `GetMetadata`); Data Protection configured with `PersistKeysToFileSystem(HostingOptions.DataProtectionKeyDirectory)` and application name `Arbitrage` in both hosts; all options classes of [02-target-architecture.md](02-target-architecture.md) with data annotations and `ValidateOnStart`.
 **Acceptance:** stored bytes do not contain the plain text; a second service provider with a different key directory fails to decrypt; an invalid setting value is rejected and not audited as changed; start-up fails with a clear message when `MinimumCycleMargin` is negative; the write gate test covers each mode and the kill switch.
 
 ### C6 Single-run lock — Medium
@@ -192,15 +191,15 @@ Specification: [04-database-schema.md](04-database-schema.md). All in `Arbitrage
 Specification: [05-venue-integrations.md](05-venue-integrations.md). Requires verification items V1, V7, V8 from the owner, who also supplies scrubbed sample responses when a model cannot reach the venues. Every parser is developed against fixtures.
 
 ### D1 HTTP foundation — Medium
-**Depends on:** C5. **Create:** `Http/VenueRateLimitingHandler` (one permit per configured interval, FIFO queue, `BlockUntil(time)` for 429 back-off), `Http/RedactingLoggingHandler`, `Http/VenueResult<T>`, `Http/MoneyTextParser` (euro and dollar formats to cents), typed client registrations with read-only retry policy (maximum 2, exponential), no retry for POST, PATCH, DELETE.
-**Acceptance:** limiter spacing test with a fake `TimeProvider`; 429 triggers the block and a `VenueResult` failure `RateLimited`; redaction test proves a cookie value never reaches the log sink; parser theory with `0,25€`, `€0.25`, `1.234,56€`, `$1,234.56`, `--`, empty.
+**Depends on:** C5. **Create:** `Http/VenueRateLimitingHandler` (one permit per configured interval, FIFO queue, `BlockUntil(time)` for 429 back-off; next-allowed and blocked-until times are read from and written to `VenueRateState`, so they survive between ticks and restarts), `Http/RedactingLoggingHandler`, `Http/VenueResult<T>`, `Http/MoneyTextParser` (euro and dollar formats to cents), typed client registrations with read-only retry policy (maximum 2, exponential), no retry for POST, PATCH, DELETE.
+**Acceptance:** limiter spacing test with a fake `TimeProvider`; a new service provider (simulated restart) still honours a stored back-off; 429 triggers the block and a `VenueResult` failure `RateLimited`; redaction test proves a cookie value never reaches the log sink; parser theory with `0,25€`, `€0.25`, `1.234,56€`, `$1,234.56`, `--`, empty.
 
 ### D2 Steam public read client — Medium
 **Depends on:** D1. No login needed. **Create:** `ISteamMarketClient.GetOrderBook` and `GetPriceOverview`; `Steam/ListingPageParser` (embedded order book; euro check `eCurrency == 3`, else failure).
 **Acceptance:** fixture tests: a listing page with bids and asks gives the exact levels in euro cents; a page in the wrong currency fails; a page without the embedded block fails with reason `OrderBookNotFound`; `priceoverview` fixture parsed.
 
 ### D3 Steam session provider — High
-**Depends on:** D1. The pasted-cookie half needs nothing else. The refresh-token half needs V7. **Create:** `ISteamSessionProvider` (`GetSession()` returns cookies and session identifier, `Renew()`), `PastedCookieSteamSessionProvider`, `RefreshTokenSteamSessionProvider` (SteamKit2 authentication), selection by `Venues:Steam:SessionSource`, `MaintainSessionsUseCase`, and `SessionMaintenanceService` added to the worker when E2 exists (if E2 is not merged yet, E2 adds it).
+**Depends on:** D1. The pasted-cookie half needs nothing else. The refresh-token half needs V7. **Create:** `ISteamSessionProvider` (`GetSession()` returns cookies and session identifier, `Renew()`), `PastedCookieSteamSessionProvider`, `RefreshTokenSteamSessionProvider` (SteamKit2 authentication), selection by `Venues:Steam:SessionSource`, `MaintainSessionsUseCase`, registered as the session maintenance job of `RunScheduledWorkUseCase` when E2 exists (if E2 is not merged yet, E2 registers it).
 **Acceptance:** unit tests with a faked authentication interface: token renewal persists the new refresh token before use; expiry warning at `Alerts:RefreshTokenExpiryWarningDays`; an invalid session yields `VenueResult` failure `SessionInvalid` and never a silent retry loop. A manual test by the owner against the real account is recorded in the pull request.
 
 ### D4 Steam Guard codes and confirmations — High
@@ -229,17 +228,17 @@ Specification: [05-venue-integrations.md](05-venue-integrations.md). Requires ve
 
 ---
 
-## Group E: price feed in the worker
+## Group E: price feed and the tick endpoint
 
 ### E1 Collect prices use case — Medium
-**Depends on:** C2, C6, D2, D6. **Create:** `CollectPricesUseCase` per "Collecting prices" in [06-trading-engine.md](06-trading-engine.md). It only collects. It does not call the decision engine.
-**Acceptance (with fake clients):** one failing case does not stop the others (bug A1); a 429 from Steam stops Steam requests but CSFloat continues; oldest-first ordering; a second concurrent invocation returns `Skipped` (bug T8); abandoned `Running` rows are closed.
+**Depends on:** C2, C6, D2, D6. **Create:** `CollectPricesUseCase` per "Collecting prices" in [06-trading-engine.md](06-trading-engine.md). One call handles one case (one step). It only collects. It does not call the decision engine.
+**Acceptance (with fake clients):** one failing case does not stop the others (bug A1); a 429 from Steam stops Steam requests but CSFloat continues; trading cases first, then oldest-first; abandoned `Running` rows are closed.
 
-### E2 Worker host — Medium
-**Depends on:** E1. **Create:** `Program.cs` with the generic host; `PriceFeedService` as a thin `PeriodicTimer` loop whose tick is an ordered list of steps, containing only step 1 (collect) for now; heartbeat writing; the `migrate` command-line verb; graceful shutdown. Later packages append their step to the tick or add their hosted service: F1 adds `ReconciliationService` and tick steps 2 to 4, G0 adds step 5, G1 step 6, G3 step 7, G4 step 8, F7 step 9.
-**Acceptance:** host starts against the development database with fake venues and writes snapshots; cancelling during a pass ends within the shutdown timeout and leaves the run `Abandoned` or `CompletedWithErrors`, never `Running` forever after restart; no HTTP endpoint is exposed (bug S7).
+### E2 Tick endpoint and scheduled work — High
+**Depends on:** E1, H1. **Create:** `GET /internal/tick` per "Scheduled work" in [02-target-architecture.md](02-target-architecture.md); `RunScheduledWorkUseCase` with the job table and the slice deadline; `EngineCycle` stepping with only the Collect step for now; `ScheduledJob` updates; the development-only timer. Later packages add their step or job: F1 adds the administrator command and reconciliation jobs and cycle steps 2 and 3, G0 step 4, G1 step 5, G3 step 6, G4 step 7, F7 step 8, D3 the session maintenance job.
+**Acceptance:** a wrong or missing key gives 404 and does no work, and the key never appears in a log (bug S7); pending migrations give 503; two simultaneous ticks: the second answers `busy` at once (bug T8); with a fake clock and a 12-second Steam spacing, a 50-second budget handles at most 4 Steam cases and stops starting steps when less than `StepReserveSeconds` remain; 7 trading cases are completed across consecutive ticks and the cycle resumes where it stopped; a cycle with no progress for 3 intervals is abandoned and a new one starts; the timer is registered only in `Development`.
 
-**Milestone: deploy in `Observe` mode (needs I1 to I3).** Real prices are collected in production from here on.
+**Milestone: Observe mode in production.** Needs E2, H1 to H5 (setup page and credentials page) and I2 merged and deployed, and the scheduler set up by the owner (owner guide stage 6). Real prices are collected in production from here on.
 
 ---
 
@@ -249,23 +248,23 @@ Specification: [06-trading-engine.md](06-trading-engine.md) "Reconciler". Each c
 
 | Package | Title | Complexity | Depends on | Acceptance highlights |
 |---|---|---|---|---|
-| F1 | `CaptureBalancesUseCase`, `BalanceChecker`, `ReconcileUseCase` shell running checkers in order, `ReconciliationService`, `ProcessAdministratorCommandsUseCase`, tick steps 2 to 4 | Medium | E2, C5, D5, D6, D8 | Snapshot in native currencies; failed read writes no snapshot and reports failure; mismatch above tolerance raises the discrepancy; a tick whose reconciliation fails plans nothing |
+| F1 | `CaptureBalancesUseCase`, `BalanceChecker`, `ReconcileUseCase` shell running checkers in order, the reconciliation and administrator command jobs, `ProcessAdministratorCommandsUseCase`, cycle steps 2 and 3 | Medium | E2, C5, D5, D6, D8 | Snapshot in native currencies; failed read writes no snapshot and reports failure; mismatch above tolerance raises the discrepancy; a tick whose reconciliation fails plans nothing |
 | F2 | `SteamBuyOrderChecker`, port `IInboundFillHandler` with a no-operation implementation (replaced in G4) | High | F1 | A rise in filled quantity creates exactly one fill, one inbound `PairedTrade` and the `Expected` units, and is idempotent across repeated runs; an unknown order is adopted as `Information` outside `Live` and cancelled with a `Warning` in `Live`; a placed, unfilled order creates no fill (bug T3) |
 | F3 | `SteamListingChecker` | High | F2 | Sold listing becomes a fill with fee split and proceeds; removed listing returns the unit to `Unlocked`; unconfirmed listing is retried once (bug T4) |
 | F4 | `CsFloatPurchaseChecker`, `CsFloatSaleChecker` (calls a no-operation `DeliverCsFloatSalesUseCase` port until G5) | High | F3 | `OutcomeUnknown` purchase resolved both ways without a duplicate fill; undelivered purchase past deadline flagged; verified sale writes the fill and completes the paired trade; unknown listing adopted or flagged by mode |
 | F5 | `InventoryChecker` and lock release | High | F4 | Binding of new assets to `Expected` units and setting the purchase fill's lock-until; unlock requires date **and** Steam marketable and tradable flags; only `Locked`, `Unlocked`, `Reserved`, `ListedOnCsFloat` units can become `Missing`; an `Expected` or `ListedOnSteam` unit absent for many readings stays as it is; count-off-target check |
-| F6 | `SeedInventoryUseCase` and the `seed-inventory` verb with `--resynchronize` | Medium | F5 | Creates units from a Steam inventory fixture with correct states; running twice creates nothing new; `--resynchronize` closes units no longer present and adds new ones, and refuses to run in `Live` |
-| F7 | Run summary (tick step 9), daily digest, alert routing | Low | F6 | Digest content test; no email when nothing happened (bug A9) |
+| F6 | `SeedInventoryUseCase`, run through the `SeedInventory` and `ResynchronizeInventory` administrator commands (buttons on the Inventory page) | Medium | F5, H3 | Creates units from a Steam inventory fixture with correct states; running twice creates nothing new; resynchronize closes units no longer present and adds new ones, and refuses to run in `Live` |
+| F7 | Run summary (cycle step 8), daily digest, alert routing | Low | F6 | Digest content test; no email when nothing happened (bug A9) |
 | F8 | `TradeRollbackChecker`, `FeeScheduleChecker`, `FillPriceChecker`, `EvaluateKillSwitchUseCase` | High | F7, B7, D9 | Rollback engages the kill switch; each automatic trigger tested, including that buy fills of incomplete paired trades do not count as loss; never engages in `Observe`; engaged switch persists across restart; release requires an administrator action record |
 
-**Milestone:** with F8 deployed in `Observe` and `seed-inventory` run once, the system runs 3 days with zero `Critical` discrepancies and with every `Information` discrepancy explained by legacy activity, before group G is switched to `DryRun`.
+**Milestone:** with F8 deployed in `Observe` and the inventory seeded once, the system runs 3 days with zero `Critical` discrepancies and with every `Information` discrepancy explained by legacy activity, before group G is switched to `DryRun`.
 
 ---
 
 ## Group G: decisions and execution
 
 ### G0 Plan trades use case — High
-**Depends on:** F8. **Create:** `PlanTradesUseCase` exactly per the eight steps of "Outbound planning"; append tick step 5.
+**Depends on:** F8. **Create:** `PlanTradesUseCase` exactly per the eight steps of "Outbound planning"; append cycle step 4.
 **Acceptance:** each guard returns an empty plan with its reason; stale books ignored (bug T5); Steam balance throttle test at, below, above the maximum; plan is deterministic for identical input; no venue port is injected into this class (architecture test 9); every paired trade carries `MinimumSellerProceedsEuroCents`.
 
 ### G2 Dry-run recording and comparison report — Medium
@@ -273,15 +272,15 @@ Specification: [06-trading-engine.md](06-trading-engine.md) "Reconciler". Each c
 **Acceptance:** in `DryRun` no write method of any venue port is called (fakes assert zero calls) across a full simulated pass.
 
 ### G1 Outbound execution — High
-**Depends on:** G2, D7. **Create:** `ExecuteOutboundTradeUseCase` per its six steps; append tick step 6.
+**Depends on:** G2, D7. **Create:** `ExecuteOutboundTradeUseCase` per its six steps; append cycle step 5, one planned trade per step.
 **Acceptance:** happy path ends with fills only for the CSFloat side and `ListedOnSteam` units; CSFloat failure releases units; timeout leaves `OutcomeUnknown` and sells nothing (bug T6); fewer units than planned reduces the trade (bug T9); listings above the maximum are not bought (bug T2); the Steam book is re-read before listing and each unit is priced from its own bid level; a bid below the floor lists at `MinimumSellerProceedsEuroCents`; the Steam request carries seller proceeds (bug T10); in `Live` mode with the kill switch engaged nothing is submitted.
 
 ### G3 Inbound buy order maintenance — High
-**Depends on:** G1. **Create:** `MaintainInboundBuyOrdersUseCase`; append tick step 7.
+**Depends on:** G1. **Create:** `MaintainInboundBuyOrdersUseCase`; append cycle step 6, one case per step.
 **Acceptance:** never two open orders per case; an unchanged market leaves the existing order untouched across 5 consecutive ticks (the case's own order is excluded from its budget); a submitted order is `AwaitingConfirmation` until seen in own listings; `DryRun` produces `Simulated` orders and no venue call; cancel when price exceeds the maximum; quantity never exceeds unlocked unreserved units; total open value never exceeds the budget or the configured maximum; kill switch cancels all; placing creates no fill and reserves no unit (bug T3).
 
 ### G4 List filled inbound units — High
-**Depends on:** G3. **Create:** `ListFilledInboundUnitsUseCase` (replaces the no-operation `IInboundFillHandler`), `MaintainSellListingsUseCase` for both venues; append tick step 8.
+**Depends on:** G3. **Create:** `ListFilledInboundUnitsUseCase` (replaces the no-operation `IInboundFillHandler`), `MaintainSellListingsUseCase` for both venues; append cycle step 7.
 **Acceptance:** a fill of 3 gives exactly 3 listings; floor price respected in re-pricing on both venues; stale listing warning; a shortfall of unlocked units raises the `Critical` discrepancy; units are `ListedOnCsFloat` with reservation (bug T7).
 
 ### G5 Deliver CSFloat sales — High
@@ -298,24 +297,24 @@ Can start as soon as C5 is merged. Pages read through query services in Applicat
 
 | Package | Title | Complexity | Depends on | Acceptance highlights |
 |---|---|---|---|---|
-| H1 | Host, cookie login with password and one-time code, `hash-password` command, global authorization, login rate limit, security headers, `/Health` | High | C5 | Unauthenticated request to any page redirects to `/Login`; wrong code rejected; attempts beyond `Administrator:LoginAttemptLimit` in the window get 429; headers present; no registration route exists (bug S4) |
-| H2 | Overview page | Low | H1 | Shows mode, kill switch, balances, heartbeats, discrepancy counts from seeded data |
+| H1 | Host; `/Setup` (applies migrations to an empty database, asks for the setup code, creates the one administrator with password and authenticator QR code, then disables itself); "Apply database update" button for pending migrations; cookie login with password and one-time code; global authorization; login and setup rate limit; security headers | High | C5 | On an empty database `/Setup` creates all tables and the administrator; a wrong setup code is rejected; once an administrator exists `/Setup` answers 404; unauthenticated request to any page redirects to `/Login`; wrong code rejected; attempts beyond `Administrator:LoginAttemptLimit` in the window get 429; headers present; no registration route exists (bug S4) |
+| H2 | Overview page, Logs page | Low | H1 | Shows mode, kill switch, balances, last run of each scheduled job, discrepancy counts, and "database update needed" when migrations are pending |
 | H3 | Cases, Inventory, Orders, Fills, Opportunities pages (read, plus case editing) | Medium | H2 | Case edit is POST with anti-forgery and audit; role offers only `None`, `Outbound`, `Inbound`; pagination; money rendered from cents with the right currency symbol (bug A8) |
 | H4 | Settings page, mode switch, kill switch engage and release | High | H3, D8 | GET never changes state (test issues GET to every handler and asserts no audit row and no change) (bug S3); invalid values rejected; every change audited and alerted |
 | H5 | Credentials page | High | H4 | Values never rendered (response body scan for the stored secret); only metadata shown (bugs S2, S6) |
-| H6 | Reconciliation page with acknowledge; pending Steam confirmations section whose accept and deny buttons insert `AdministratorCommand` rows; "reconcile now" button; link checker test over all pages; `robots.txt` | Medium | H5, D4 | Every internal link resolves (bug A10); a command row is created and the page shows its result after the worker processes it |
+| H6 | Reconciliation page with acknowledge; pending Steam confirmations section whose accept and deny buttons insert `AdministratorCommand` rows; "reconcile now" button; link checker test over all pages; `robots.txt` | Medium | H5, D4 | Every internal link resolves (bug A10); a command row is created and the page shows its result after the next tick processes it |
 
 ---
 
-## Group I: deployment
+## Group I: deployment to simply.com
+
+Specification: [08-hosting-and-deployment.md](08-hosting-and-deployment.md).
 
 | Package | Title | Complexity | Depends on | Acceptance highlights |
 |---|---|---|---|---|
-| I1 | `Dockerfile.worker`, `Dockerfile.web`, image build step in continuous integration | Low | A3, E2 | Images build; containers run as non-root; worker image has no listening port |
-| I2 | `compose.yaml` (no database service), `Caddyfile`, `environment.example`, production validation that refuses an unencrypted database connection, server setup guide `docs/runbook-server-setup.md` | Medium | I1, V19 | `docker compose config` validates; stack starts locally with example values in `Observe`; no secret in any committed file |
-| I3 | `arbitrage-deploy.yml` with environment approval and rollback | Medium | I2, 0.4 | A deployment to the server succeeds; a deliberately failing health check rolls back |
-| I4 | Backup container, heartbeat alerting, uptime check instructions | Medium | I3 | A backup file appears, decrypts with the offline key, restores into an empty database |
-| I5 | Restore rehearsal and go-live runbook `docs/runbook-go-live.md` (the cutover steps of [08-hosting-and-deployment.md](08-hosting-and-deployment.md) as a checklist) | Owner + Low | I4 | Rehearsal done and noted with date |
+| I1 | `arbitrage-deploy.yml` (manual button, FTPS upload with `app_offline.htm`, never touching `App_Data/`), `deployment/web.config.template` (out of process), generation of `appsettings.Production.json` from secrets, a hello page at `/` until H1 replaces it, `/health`, and `/internal/diagnostics` | Medium | A3 | Workflow passes `actionlint`; a dry-run mode lists the files it would upload; the owner runs it once and the subdomain shows the hello page; diagnostics shows runtime 10, 32-bit, out of process, outbound HTTPS results; no secret in any committed file |
+| I2 | Production checks: start-up refuses an unencrypted database connection or a missing tick key; `/health` reports tick freshness; uptime monitor and scheduler instructions in `docs/runbook-simply.md` | Low | E2 | `/health` answers 503 when the last completed tick is older than three intervals; start-up validation tests |
+| I3 | Go-live runbook `docs/runbook-go-live.md`: stage 9 of the owner guide as a detailed checklist | Owner + Low | G5 | Reviewed by the owner |
 
 ---
 

@@ -12,6 +12,7 @@ It profits from the price gap on Counter-Strike 2 cases between CSFloat (cheap, 
 
 | Document | Content |
 |---|---|
+| [00-owner-guide.md](00-owner-guide.md) | **For the owner.** Every step you do yourself, in order, and exactly when to start agents on which work packages |
 | [01-scope-and-decisions.md](01-scope-and-decisions.md) | Goals, non-goals, every decision with its reason, open decisions for the owner |
 | [02-target-architecture.md](02-target-architecture.md) | Folder layout, projects, dependencies, processes, coding rules |
 | [03-domain-and-pricing-math.md](03-domain-and-pricing-math.md) | Money types, exact Steam fee, rates, sizing, test vectors |
@@ -19,7 +20,7 @@ It profits from the price gap on Counter-Strike 2 cases between CSFloat (cheap, 
 | [05-venue-integrations.md](05-venue-integrations.md) | Steam and CSFloat endpoints, sessions, rate limits, facts that must be verified by hand |
 | [06-trading-engine.md](06-trading-engine.md) | Price feed, decision engine, executor, reconciler, risk limits |
 | [07-security-and-secrets.md](07-security-and-secrets.md) | Secret rotation, secret storage, administrator access, hardening |
-| [08-hosting-and-deployment.md](08-hosting-and-deployment.md) | Server, containers, subdomain, continuous integration, releases, backups |
+| [08-hosting-and-deployment.md](08-hosting-and-deployment.md) | simply.com hosting, how the trading loop runs there, deployment by FTPS, backups |
 | [09-legacy-mapping-and-bug-register.md](09-legacy-mapping-and-bug-register.md) | Old component to new component, every known bug and where it is fixed |
 | [10-work-packages.md](10-work-packages.md) | The step-by-step build order. Start here when implementing |
 | [11-manual-verification-checklist.md](11-manual-verification-checklist.md) | Venue facts only a human with the real accounts can confirm |

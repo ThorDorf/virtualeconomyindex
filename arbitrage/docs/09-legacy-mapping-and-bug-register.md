@@ -6,7 +6,7 @@ Legacy names come from the code base explanation of legacy pull request 25. The 
 
 | Legacy | New | What changes |
 |---|---|---|
-| `ApiController.Index` (public URL with token, starts a run) | `PriceFeedService` timer in the worker | No public trigger. Single-run lock |
+| `ApiController.Index` (public URL with token, starts a whole run) | `/internal/tick` with a secret key, advancing `RunScheduledWorkUseCase` | Bounded slices that resume, single-run lock, cannot change settings |
 | `PriceFetcher.FetchAndInsertCasePrices` | `CollectPricesUseCase`, `CaptureBalancesUseCase` | Collect all cases first, decide afterwards. A failed case does not stop the run. No history recomputation |
 | `SteamApi.GetSteamMarketPrice` | `SteamMarketClient.GetOrderBook` | Euro, listing page parser, bounded retries, shared rate limiter |
 | `SteamApi.GetSteamInventory` | `SteamAccountClient.GetInventory` | Paging without duplicates, unknown assets not sellable |
@@ -25,7 +25,7 @@ Legacy names come from the code base explanation of legacy pull request 25. The 
 | `baselineInventory` (unused) | `Case.InventoryTargetCount` | Actually enforced |
 | `executor`, `requiredMargin` tables | `RuntimeSetting`, `KillSwitchEvent` | Audited, validated |
 | `sessionKey`, `steamLoginSecure`, `steamSessionId`, `SDASetup` | `VenueCredential` | Encrypted, never displayed |
-| `mainLog`, `requestLog` | Structured container logs, `AuditLogEntry` | No venue response bodies with credentials in the database |
+| `mainLog`, `requestLog` | Redacted `LogEntry` rows with retention, `AuditLogEntry` | No venue response bodies with credentials in the database |
 | `ExchangeRateService` (Frankfurter) | `FrankfurterExchangeRateProvider` | Reporting only |
 | `EmailService` | `SmtpAlertSender` | Digest, correct subjects |
 | `SettingsController` (GET changes state) | Settings and Credentials pages | POST with anti-forgery |
@@ -35,7 +35,7 @@ Legacy names come from the code base explanation of legacy pull request 25. The 
 | `SimulationService`, `SimulatorController` | Not ported in the first release | |
 | `AccountController` register, `HomeController`, `CasesController` public pages, `SitemapController` | Dropped | Public content belongs to the main site |
 | `AdminOnlyAttribute` | Global authorization policy | |
-| FTP publish profile | Container deployment | |
+| FTP publish profile from Visual Studio | GitHub Actions FTPS deployment, out-of-process `web.config`, settings from GitHub secrets | |
 
 ## Bug register
 
@@ -52,7 +52,7 @@ Every known defect of the legacy application, the design element that removes it
 | T5 | Earlier cases re-evaluated with stale prices and mutated quantities | Decide once after collection, maximum price age, immutable order books | Test: book older than the limit is ignored | C2, G0 |
 | T6 | Exception in the batch loop skips the database insert of executions already sent | Order row saved before submission, updated after | Test: client throws after submit; row exists as `OutcomeUnknown` | G1 |
 | T7 | Steam to CSFloat modelled as selling into the CSFloat bid but executed as a listing at the bid price; unit not reserved | Listing style explicit; unit state `ListedOnCsFloat` with reservation | Ledger test | G4 |
-| T8 | No guard against overlapping runs | `ISingleRunLock` with a MySQL named lock (`GET_LOCK`) | Integration test with two workers | C6 |
+| T8 | No guard against overlapping runs | `ISingleRunLock` with a MySQL named lock (`GET_LOCK`) | Integration test with two simultaneous ticks | C6, E2 |
 | T9 | Missing other-venue inventory item used without null check | Reservation returns zero units; trade cancelled cleanly | Test | G1 |
 | T10 | Steam listing sends `round(bid × 0.87)`: 87 instead of 88 at a 100-cent bid | `SellerProceedsForBuyerPrice` | Fee vectors | B2 |
 | T11 | Steam prices read in US dollars, orders placed in euro at the central bank rate | Euro end to end (decision D11) | Architecture test: `ReportingConverter` is referenced only from types in a `Reporting` namespace | A5, B1, D2 |
@@ -86,7 +86,7 @@ Every known defect of the legacy application, the design element that removes it
 | S4 | Open registration | No registration | H1 |
 | S5 | Steam Guard file stored beside its own key | Data Protection with the key ring outside the database | C5 |
 | S6 | Full venue responses in `requestLog`; settings page displays stored session values | Redacting log handler; write-only credentials page | D1, H5 |
-| S7 | Run trigger reachable from the internet | Internal timer | E2 |
+| S7 | Run trigger reachable from the internet, starting an unbounded run | Key compared in constant time, 404 on a wrong key, bounded slice, lock, no settings changes possible | E2 |
 
 ### Missing capabilities (brief "known gaps")
 

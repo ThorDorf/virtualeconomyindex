@@ -1,6 +1,6 @@
 # 06. Trading engine
 
-How the worker turns prices into reconciled fills. Each section names the use case class from [02-target-architecture.md](02-target-architecture.md). Option keys are defined in the options table of that document. Bug numbers (T1, A1, …) refer to [09-legacy-mapping-and-bug-register.md](09-legacy-mapping-and-bug-register.md).
+How the scheduled work turns prices into reconciled fills. Each section names the use case class from [02-target-architecture.md](02-target-architecture.md). Option keys are defined in the options table of that document. Bug numbers (T1, A1, …) refer to [09-legacy-mapping-and-bug-register.md](09-legacy-mapping-and-bug-register.md).
 
 ## Rule zero: venue writes need `Live`
 
@@ -33,36 +33,36 @@ Rules:
 
 1. The engine never plans a sale without a matching purchase, and never a purchase without a matching sale.
 2. `InventoryChecker` raises `InventoryCountOffTarget` (`Warning`) when `effectiveCount ≠ target`, stating the difference. Correcting a surplus or deficit is a manual administrator decision in the first release.
-3. Bootstrap: the owner buys the initial inventory by hand. `seed-inventory` records it. The administrator then sets each `InventoryTargetCount` to the seeded count. A case with target 0 is never traded.
+3. Bootstrap: the owner buys the initial inventory by hand. the Seed inventory button records it. The administrator then sets each `InventoryTargetCount` to the seeded count. A case with target 0 is never traded.
 4. `Case.Role` is `None`, `Outbound` or `Inbound`. A case has one role, so outbound sells and inbound buy orders never compete for the same units.
 
-## One price feed tick
+## One trading cycle
 
-`PriceFeedService` runs this sequence every `Schedule:PriceFeedIntervalSeconds`. Each numbered step is one use case call. This is the only place trading decisions are triggered.
+A cycle is a sequence of steps stored in the `EngineCycle` row, advanced by ticks ([02-target-architecture.md](02-target-architecture.md) "Scheduled work"). A tick runs as many steps as fit in its time budget; the next tick continues. One cycle is open at a time.
 
-1. `CollectPricesUseCase` (all enabled cases).
-2. `ReconcileUseCase`. It starts with `CaptureBalancesUseCase`. If the reconciliation lock is held by the scheduled reconciliation loop, wait up to `Schedule:ReconciliationWaitSeconds`; if still held, end the tick without planning.
-3. If reconciliation failed or the balance capture failed: end the tick. The engine never plans on unreconciled state.
-4. `EvaluateKillSwitchUseCase`.
-5. `PlanTradesUseCase` (outbound plan).
-6. `ExecuteOutboundTradeUseCase` for each planned trade (does nothing unless `Live`).
-7. `MaintainInboundBuyOrdersUseCase`.
-8. `MaintainSellListingsUseCase` (re-pricing of own unsold listings on both venues).
-9. Write the run summary.
+1. **Collect** (`CollectPricesUseCase`), one case per step: trading cases first, then the other enabled cases while the cycle is younger than `Schedule:PriceFeedIntervalSeconds`.
+2. **Reconcile** (`ReconcileUseCase`, starting with `CaptureBalancesUseCase`), unless a reconciliation completed within the last `Schedule:ReconciliationIntervalSeconds`. If it fails, the cycle ends here: the engine never plans on unreconciled state.
+3. `EvaluateKillSwitchUseCase`.
+4. `PlanTradesUseCase` (outbound plan).
+5. `ExecuteOutboundTradeUseCase`, one planned trade per step (does nothing unless `Live`). Before each, if the plan is older than `Trading:MaximumPriceAgeSeconds`, the remaining planned trades are cancelled.
+6. `MaintainInboundBuyOrdersUseCase`, one case per step.
+7. `MaintainSellListingsUseCase` (re-pricing of own unsold listings on both venues).
+8. Write the run summary and close the cycle.
 
-`ReconciliationService` separately runs steps 2 and 4 every `Schedule:ReconciliationIntervalSeconds`, plus `ProcessAdministratorCommandsUseCase`. `SessionMaintenanceService` renews sessions. There are three hosted services.
+Reconciliation and administrator commands also run as their own jobs between cycles. All jobs share one lock, so nothing runs concurrently.
 
 ## Collecting prices (`CollectPricesUseCase`)
 
-1. Take the single-run lock `PriceFeed`. If it is held, log and skip this tick (bug T8).
-2. Insert `PriceFeedRun` with outcome `Running`. Mark any older `Running` row as `Abandoned`.
+Runs inside the `Engine` lock held by the tick (bug T8), one case per step.
+
+1. At the first step of a cycle: insert `PriceFeedRun` with outcome `Running` and mark any older `Running` row as `Abandoned`.
 3. Read the CSFloat price list once.
-4. For each enabled case, in order of last collection time (oldest first, so a rate-limited run does not starve the same cases every time):
+4. For the next case without a book in this run: trading cases first, then other enabled cases in order of last collection time (oldest first, so a rate-limited run does not starve the same cases every time). If the venue's stored next-allowed time is in the future, end the step and let the tick decide whether time remains to wait:
    1. CSFloat ask book, then CSFloat bid book.
    2. Steam order book in euro.
    3. Save both `OrderBookSnapshot` rows and their levels in one transaction.
    4. On failure of a case: record it, continue with the next case (bug A1). On HTTP 429 from a venue: stop requesting that venue for this run.
-5. Complete the run row with counts.
+5. When every trading case has a book, or the cycle's collection window has passed: complete the run row with counts.
 
 No derived statistics are recomputed over the whole history (bug A7).
 
@@ -80,7 +80,7 @@ Input: fresh order books, the balance snapshot just captured, open orders, ledge
 4. **Candidates.** A level is a candidate when `outboundRate × Trading:SteamEuroValue > 1 + Trading:MinimumCycleMargin`. The configured `SteamEuroValue` is the single reference inbound rate for outbound decisions.
 5. **Steam balance throttle.** `projectedSteamBalance = steamWalletBalance + seller proceeds of all open own Steam sell listings + seller proceeds of trades already granted in this plan`. A candidate is sized so that `projectedSteamBalance + its proceeds ≤ Risk:MaximumSteamBalanceEuroCents`. (Replaces the legacy hardcoded 0.091 ratio and 0.14 margin base.)
 6. **Sizing.** One `CapitalBudget`. Walk candidates in descending `outboundRate`; size each with `OpportunitySizer`. The budget shrinks with every grant (bug T1).
-7. **Risk check.** `RiskEvaluator` per planned trade. Rejections are logged with the reason.
+7. **Risk check.** `RiskEvaluator` per planned trade. Rejections are logged with the reason. The planner needs a book for every trading case; a trading case whose book could not be read in this cycle is simply left out of the plan.
 8. **Persist.** Each `PairedTrade` stores `MinimumSellerProceedsEuroCents`: the smallest Steam seller proceeds per unit with `proceeds / averageCsFloatBuyPrice × SteamEuroValue > 1 + MinimumCycleMargin`. In `DryRun` trades are saved with `Mode = DryRun` and go no further.
 
 ## Outbound execution (`ExecuteOutboundTradeUseCase`)
@@ -168,7 +168,7 @@ Checkers run in this order. Each compares one venue source of truth with the dat
 
 Other kinds raised by use cases: `UnhedgedPurchase`, `InboundFillWithoutSellableUnit`, `StaleListing`.
 
-First start: `seed-inventory` (work package F6) reads the Steam inventory and creates units with `AcquisitionSource = InitialSeed`. While the legacy application still trades, the ledger drifts and the checker adopts the differences as `Information`. At cutover `seed-inventory --resynchronize` rebuilds the ledger from Steam before `Live` is enabled.
+First start: the **Seed inventory** button on the Inventory page (work package F6) reads the Steam inventory and creates units with `AcquisitionSource = InitialSeed`. While the legacy application still trades, the ledger drifts and the checker adopts the differences as `Information`. At cutover the **Resynchronize inventory** button rebuilds the ledger from Steam before `Live` is enabled.
 
 ## Risk limits and kill switch (`EvaluateKillSwitchUseCase`)
 
@@ -191,8 +191,8 @@ The manual switch is a POST with anti-forgery validation and an audit entry (bug
 
 ## Administrator commands (`ProcessAdministratorCommandsUseCase`)
 
-The web application never calls a venue. Actions that need one (accept or deny a pending mobile confirmation, cancel an order, remove a listing, run reconciliation now) are rows in `AdministratorCommand`. The worker executes pending commands at the start of each reconciliation pass, through the same write gate, and stores the result.
+The web application never calls a venue. Actions that need one (accept or deny a pending mobile confirmation, cancel an order, remove a listing, run reconciliation now) are rows in `AdministratorCommand`. The tick executes pending commands first, before any other job, through the same write gate, and stores the result.
 
 ## Run summary
 
-After each tick the worker stores, and the Overview page shows: cases collected and failed, best outbound rate, trades planned, orders placed, fills recorded since the last tick, open discrepancies, balances. One daily email digest contains the same. A per-tick email is sent only when something was executed or failed (bug A9).
+After each cycle the application stores, and the Overview page shows: cases collected and failed, best outbound rate, trades planned, orders placed, fills recorded since the last tick, open discrepancies, balances. One daily email digest contains the same. A per-cycle email is sent only when something was executed or failed (bug A9).

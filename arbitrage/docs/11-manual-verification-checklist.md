@@ -80,14 +80,19 @@ How to record a result: replace `[ ]` with `[x]`, add `Result (date): …` under
 
 - [ ] **V18. Where a listed item lives.** While a case is listed on the Steam Market and not yet sold, does it still appear in the inventory response? Same question for an item in an unaccepted outgoing trade offer.
   *Safe value:* units in `ListedOnSteam` and `InTrade` are never marked missing because they are absent.
-- [ ] **V19. Remote access to the simply.com MySQL database** (blocks deployment, work package I2). From a machine outside simply.com: can it connect, is TLS available and can the certificate be verified, is there an address allow-list, what are the connection, query and size limits, how many users per database, and what is the backup retention? Measure the round-trip time of `SELECT 1` from the server's region.
-  *Fallback if it fails:* a MySQL 8.4 container beside the worker.
+- [ ] **V19. The simply.com MySQL database.** Confirm with the diagnostics page (work package I1): the connection works over TLS, the MySQL version, and `max_user_connections`. Ask simply.com support about backup frequency and retention, and size limits.
   Result (2026-12-16, partial: simply.com's public FAQ only; no connection made, since that needs the database password). From "MySQL database administration" (simply.com/en/support/faq/mysql/, read 2026-12-16):
   - Every MySQL server is reachable from outside on port **3306**. A **TLS connection is possible**. The server name is in the welcome e-mail or the control panel.
   - **No IP allow-list:** the FAQ says restricting by IP is neither possible nor needed. So the database is open to the internet and protected only by its password; use a long random password and `SslMode=VerifyFull` if the certificate allows it.
   - **One user for all databases:** extra databases use the same user as the others, and you cannot create more users. The worker and the site therefore share one credential with full rights. There is no least-privilege user.
   - Not stated: MySQL version, size, connection and query limits, backup frequency and retention.
-  *Remaining:* from the server, connect with TLS and check the certificate chain and host name, run `SELECT VERSION()`, `SHOW VARIABLES LIKE 'max_connections'`, `SHOW VARIABLES LIKE 'max_user_connections'` and `SHOW VARIABLES LIKE 'wait_timeout'`, time `SELECT 1`, and ask simply.com support about backup retention and size limits.
+  - Consequence (hosting decided 2026-12-16: everything on the Standard Suite): the application and the database are on the same plan, so the internet exposure of port 3306 is not used by this design, but it exists. The shared user means the site and the arbitrage application share one credential; see [07-security-and-secrets.md](07-security-and-secrets.md).
+  *Remaining:* open the diagnostics page once I1 is deployed and the database exists; ask support about backups and limits.
+- [ ] **V20. simply.com scheduler.** In the Control Panel (Website, Cronjobs), record the shortest interval offered and whether a call that takes 50 seconds completes (the diagnostics page lists the last tick durations).
+  *Fallback:* a free external scheduler calling every 1 to 5 minutes, with `Schedule:SliceBudgetSeconds = 25`.
+- [ ] **V21. .NET 10 on the Standard Suite.** The hello page of I1 answers, and diagnostics reports runtime 10, 32-bit, out of process, with the public site still working beside it.
+- [ ] **V22. Outbound requests from simply.com.** Diagnostics shows `steamcommunity.com`, `csfloat.com` and `api.frankfurter.dev` answering (any status below 500, and not 429 on the first request). A shared hosting address may already be rate limited by Steam because of other customers.
+  *Fallback:* none on this hosting; report to the owner before group E.
 
 ## Policy and account questions
 

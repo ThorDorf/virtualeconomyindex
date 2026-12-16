@@ -47,7 +47,7 @@ Target design, decision D16:
 1. The administrator enters account name, password, Steam Guard shared secret, identity secret and device identifier once on the Credentials page. They are stored encrypted (`VenueCredential`).
 2. `SteamSessionProvider` logs in through Steam's authentication service as platform type mobile application, answering the Steam Guard challenge with a generated time-based code, and receives a refresh token. Library: **SteamKit2** (stable 3.5.0, October 2026, targets .NET 8 and .NET 10, actively maintained) for the authentication calls only.
 3. The refresh token mints access tokens. The web cookie is `steamLoginSecure = {SteamIdentifier}%7C%7C{accessToken}` (third party, V7) plus a self-generated `sessionid` cookie that is echoed in POST forms.
-4. `SessionMaintenanceService` renews the access token before it expires and alerts 14 days before the refresh token expires. Renewing a refresh token invalidates the old one at once, so the new token is saved in the same transaction before first use.
+4. The session maintenance job renews the access token before it expires and alerts 14 days before the refresh token expires. Renewing a refresh token invalidates the old one at once, so the new token is saved in the same transaction before first use.
 5. Fallback if V7 fails: a Credentials page field to paste `steamLoginSecure`, stored encrypted, never displayed back, with an expiry warning. Same port interface, different implementation, chosen by `Venues:Steam:SessionSource` (`RefreshToken`, `PastedCookie`).
 
 No cookie, tracking identifier, Steam identifier, billing name or address is a constant in code (all were in the legacy source). Billing details, if `createbuyorder` still requires them, are `VenueCredential` entries.
