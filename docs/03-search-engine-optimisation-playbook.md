@@ -935,7 +935,7 @@ Measurement at launch uses Google Search Console alone plus data the site collec
 |---|---|---|
 | Google Search Console | Domain property verified by DNS; sitemap index submitted | HOST-7; the only outside account at launch |
 | First-party page-view counter | The server adds one to a counter per path and day in the database; no cookie, no third-party script | HOST-7; the source of total visits |
-| Server log analysis | Caddy access logs in JSON on the server's disk (rotated); a background job in the web process classifies crawler hits by verified user agent (reverse DNS or published address ranges), status and response time into a daily table | Covers Googlebot, Bingbot and every crawler named in robots.txt |
+| Server log analysis | The IIS access logs (W3C format) that simply.com keeps for the suite, if the application can read them (verified by the task that builds `CrawlerLogAnalysisJob`); a background job, run in steps by the scheduled `/jobs/run` calls, classifies crawler hits by verified user agent (reverse DNS or published address ranges), status and response time into a daily table | Covers Googlebot, Bingbot and every crawler named in robots.txt |
 | Chrome User Experience Report and PageSpeed Insights API | Weekly pull for one URL per template | Free |
 | Update annotations | A table of Google update dates maintained by hand | Used on every chart |
 
@@ -1002,7 +1002,7 @@ How the export changes the plan: it is loaded into a keyword table keyed by item
 
 Phase 0, "Live" (week 1). This is all that launch needs; the owner's part is under one hour (MIN-5, `docs/13-owner-checklist.md`):
 
-- [ ] The domain answers over TLS (Caddy, automatic certificates); `www` and HTTP redirect with one 301.
+- [ ] The domain answers over TLS (IIS on simply.com with the control panel's Let's Encrypt certificate, HOST-2); `www` and HTTP redirect with one 301 (rewrite rules in `web.config`, HOST-4).
 - [ ] Trailing-slash and lowercase normalisation tested; one hop only.
 - [ ] `robots.txt` matches section 4.5.
 - [ ] `/sitemap.xml` lists only existing files; every listed URL returns 200, is `Indexable` and is self-canonical.

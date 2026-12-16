@@ -201,7 +201,7 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 - Size: M
 - Model: standard
 - Provides: component:ValidationSlot, feature:validation-demand-test-form
-- Depends on: VAL-004, milestone:design-foundation, component:FormField
+- Depends on: VAL-004, milestone:design-foundation, component:FormField, contract:IRetentionRule
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Validation/DemandTest/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Validation/DemandTest/`
 - Read first: `docs/14-assumptions-evidence-and-validation.md` section 5, "Rules shared by all experiments"; `docs/09-interface-design-system.md` section 4 (forms); this file, "Conventions"
@@ -212,7 +212,7 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 1. `ValidationSlotViewComponent` (`<vc:validation-slot name="..." />`): renders the experiments listed under `Validation:Slots:<name>` that are enabled and inside their dates, each wrapped for `validation.js`; otherwise renders nothing. Without script nothing is shown, except an arm marked `IsDefault` in configuration, which is rendered as ordinary HTML.
 2. `DemandTestForm` partial: a "Not built yet" label, a title and one sentence from the experiment's resources, an email field, optional tick boxes from `Validation:Experiments:<key>:Choices`, a hidden honeypot field, the button "Notify me", and this fixed sentence: "This feature is not built yet. Leave your email address and we will send you one message when it opens. We use the address for nothing else and delete it after that message, or after 12 months."
 3. `POST /validation/sign-ups/`: validate the address, drop honeypot hits silently, insert into `validation_sign_ups` with `delete_after_utc` 12 months ahead (a duplicate is ignored), count the event `sign-up`, answer 204.
-4. `ValidationRetentionService` (`BackgroundService`, daily): delete rows past `delete_after_utc`.
+4. `ValidationSignUpRetentionRule`, an `IRetentionRule` (ING-026) registered by this folder's module: deletes rows of `validation_sign_ups` past `delete_after_utc` in batches. `DataRetentionJob` runs it daily inside the scheduled `/jobs/run` calls (TECH-4); there is no `BackgroundService` or timer.
 5. Tests: rendering on and off, fixed sentence present, duplicate, honeypot, retention.
 
 **Acceptance.**
@@ -743,7 +743,7 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 
 **Steps.**
 1. Read out 7 days after the 28th post.
-2. For each post: arrivals counted within 7 days of its date. For each channel: number of posts made, median, quartiles and total arrivals; compare the totals with the `Referer` values of the Caddy access log for the period and note any gap above 25 percent.
+2. For each post: arrivals counted within 7 days of its date. For each channel: number of posts made, median, quartiles and total arrivals; compare the totals with the `Referer` values of the IIS access log for the period, if simply.com makes it readable (ING-053), and note any gap above 25 percent; if no access log is readable, write that the cross-check was not possible.
 3. Decision per channel: pass at a median of 20 arrivals per post; fail under 5. If every channel is between the thresholds, state "extend four weeks" once; after the extension, between counts as `not passed`.
 4. Write the note and list the channels that passed. The capability is provided only if at least one channel passed, and only those channels may be automated.
 

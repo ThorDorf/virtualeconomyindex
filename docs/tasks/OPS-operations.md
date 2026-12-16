@@ -2,11 +2,13 @@
 
 ## Purpose
 
-This workstream puts the one application of workstream FND on the one server of decision HOST-1 and keeps it running, with the minimum of section 0 of the decisions file (MIN-1 to MIN-6): Docker Compose with Caddy in front of one `site` container, the database at simply.com (TECH-3, HOST-8), one deploy workflow that runs on every merge to `main` (HOST-5), logs on standard output and a `/health` endpoint (HOST-7), and a nightly local `mysqldump` (HOST-6).
+This workstream puts the one application of workstream FND on the owner's simply.com Standard Suite (decision HOST-1) and keeps it publishing, with the minimum of section 0 of the decisions file (MIN-1 to MIN-6). There is no server of our own, no Docker in production, no SSH and no Caddy.
 
-There is no Cloudflare, no staging, no container registry, no Sentry, no Grafana, no OpenTelemetry exporter, no uptime monitor, no off-server backup and no load test. Each of these is an upgrade written down in the architecture document and switched on only when a measured problem appears (MIN-6); a later task adds it then.
+How it works, in one paragraph: on every merge to `main`, a GitHub Actions workflow builds the site for Windows (`win-x86`, self-contained), puts the secrets into the published `web.config` as environment variables, and uploads the files to the suite by FTP over TLS. It uploads `app_offline.htm` first so IIS lets go of the old files, and deletes it last. Then it calls `/health`; if the site does not answer, the run fails and GitHub emails the owner. This is the same thing the owner does today with "Publish" in Visual Studio, done automatically.
 
-**Fast path.** OPS-007 (server setup script) and OPS-010 (deploy script and workflow) need only the repository skeleton of FND-001 and run while workstream FND builds the application. OPS-001 (image, Compose file, Caddyfile) waits for the web host of FND-012. OPS-022 deploys for the first time and provides `milestone:production-live`. OPS-017 adds the nightly backup right after.
+There is no Cloudflare, no staging, no Sentry, no uptime monitor and no off-site backup. Each is an upgrade in `docs/06-architecture.md` section 13, switched on only when a measured problem appears (MIN-6).
+
+**Fast path.** OPS-001 (publish settings) and OPS-010 (publish workflow) need only the repository skeleton of FND-001 and run while workstream FND builds the application. OPS-021 (hosting probe page) needs the web host of FND-012. OPS-022 publishes for the first time and provides `milestone:production-live`.
 
 Task numbers are kept from the first version of this file, so they have gaps; follow the `Depends on` fields.
 
@@ -14,187 +16,145 @@ Task numbers are kept from the first version of this file, so they have gaps; fo
 
 - `infrastructure/` except the local-development paths of workstream FND (`infrastructure/compose.development.yaml`, `infrastructure/development.env.example`, `infrastructure/mysql/development/`)
 - `.github/workflows/deploy.yml`
-- `.dockerignore` at the repository root
+- `site/src/VirtualEconomyIndex.Web/Features/HostingProbe/` and its tests (OPS-021 only)
 
-Reserved for the CS Arbitrage plan (decision REPO-1) and never filled by this plan: the file `infrastructure/caddy/sites/arbitrage.caddy` and an `arbitrage` service in `infrastructure/compose.production.yaml`. This plan leaves clearly marked places for them.
+Reserved for the CS Arbitrage plan (decision REPO-1) and never touched by this plan: `.github/workflows/arbitrage-*.yml`, the subdomain folder on the suite, and every GitHub secret whose name starts with `ARBITRAGE_`.
 
 ## Fixed names used by every OPS task
 
 | Thing | Value |
 |---|---|
-| Server folder | `/opt/virtualeconomyindex/` (owner `root`) |
-| Repository clone on the server | `/opt/virtualeconomyindex/repository/` (updated only by `deploy.sh`) |
-| Secret environment file | `/opt/virtualeconomyindex/.env`, owner `root`, mode `600`; keys `ConnectionStrings__VirtualEconomyIndex` and `Owner__Key`; later features add keys by hand or through the setup run |
-| Backups | `/opt/virtualeconomyindex/backups/`, owner `root`, mode `700` |
-| Deploy lock file | `/opt/virtualeconomyindex/deploy.lock` |
-| Compose file and project | `infrastructure/compose.production.yaml`, project name `virtualeconomyindex` |
-| Compose services | `caddy`, `site`; `mysql` only under the profile `database-container` (fallback of TECH-3) |
-| Docker network | `virtualeconomyindex` (named, so the arbitrage container can join it) |
-| Container port of `site` | `8080`, not published; only Caddy publishes 80 and 443 |
-| GitHub secrets | `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DATABASE_CONNECTION_STRING`, `OWNER_KEY` (set by the owner in `owner:server-access` and `owner:database`) |
-| Server user | `DEPLOY_USER` is `root` or a user with password-less `sudo`; the scripts re-run themselves with `sudo -n` when not root, because the secret file is root-only |
+| Host | simply.com Standard Suite, ASP variant (Windows, IIS 10), one application pool; the site runs in process, the arbitrage application out of process (HOST-1) |
+| Site folder on the suite | the folder FTP opens for `virtualeconomyindex.com` (OPS-022 records the exact path; verify it in the FTP listing, usually `/public_html/` or the domain's own folder) |
+| Folders never deleted by a publish | `App_Data/` (data protection keys and other files the application writes, architecture section 9.2) and the arbitrage subdomain folder |
+| Publish command | `dotnet publish site/src/VirtualEconomyIndex.Web -c Release -r win-x86 --self-contained true -o publish/` |
+| GitHub secrets (set by the owner in OWN-036) | `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, `DATABASE_USER`, `DATABASE_PASSWORD`, `OWNER_KEY` |
+| Values that are not secret (in `infrastructure/publish/production.environment`) | database host `mysql46.unoeuro.com`, database name `virtualeconomyindex_com_db`, `ASPNETCORE_ENVIRONMENT=Production` |
+| Environment variables written into `web.config` | `ASPNETCORE_ENVIRONMENT`, `ConnectionStrings__VirtualEconomyIndex` (built from host, name, user and password), `Owner__Key`, every line of `production.environment`, and every GitHub secret whose name contains a double underscore, for example `CONNECTORS__CSFLOAT__APIKEY` (.NET configuration keys ignore case, so the upper-case secret name works as `Connectors:CsFloat:ApiKey`). This is how every later key reaches the site: the owner adds a secret, the next publish delivers it |
+| Scheduled call (set by the owner in OWN-005) | `https://virtualeconomyindex.com/jobs/run?key=<OWNER_KEY>` every 5 minutes, simply.com control panel, URL cron |
 
 ## Conventions for every OPS task
 
-1. **Shell scripts** start with `#!/usr/bin/env bash` and `set -euo pipefail`, accept `--help`, print what they do, never print a secret, and pass `shellcheck` with no warning.
-2. **Script tests** are bash files `infrastructure/tests/test-<script>.sh` that put fake `docker`, `git`, `sudo` and `crontab` commands first on `PATH`, use a temporary folder instead of `/opt/virtualeconomyindex/` (environment variable `VIRTUALECONOMYINDEX_HOME`), compare the recorded commands with the expected list, and exit non-zero on a difference. The pull request workflow of FND-023 runs `shellcheck` and every `infrastructure/tests/test-*.sh`.
-3. **Images** are pinned by version tag and digest (`name:tag@sha256:…`); never `latest`.
-4. **Secrets** never appear in the repository, in workflow logs or in a completion note. An agent never asks the owner to paste a secret into a chat.
-5. **Server access.** An agent has no shell on the server. It acts through the workflow `deploy.yml` (`gh workflow run deploy.yml`, `gh run view --log`). Evidence in a completion note is a workflow run link or output without secrets.
+1. **Scripts** are Python 3 standard library only (the GitHub runner has it) or plain bash with `set -euo pipefail`. They print what they do and never print a secret.
+2. **Script tests** live in `infrastructure/tests/` and run with `python3 -m unittest` or as `test-*.sh`; the pull request workflow of FND-023 runs them.
+3. **Actions** are pinned to commit hashes.
+4. **Secrets** never appear in the repository, in workflow logs or in a completion note. An agent never asks the owner to paste a secret into a chat; the owner types secrets only into GitHub.
+5. **Access.** An agent has no access to the suite. It acts through the workflow (`gh workflow run deploy.yml`, `gh run view --log`) and through public URLs. Evidence in a completion note is a workflow run link or output without secrets.
 6. **Verify items** are checked on the primary source and recorded under "Verified facts" in the completion note. **Stop rule:** when a step cannot be done as written, change nothing outside the owned paths and report under "Follow-up needed".
 
 ## Task list
 
 | Task | Title | Phase | Provides |
 |---|---|---|---|
-| OPS-001 | Site image, Compose file and Caddyfile | 0 | `operations:production-compose` |
-| OPS-007 | Server setup script | 0 | `operations:server-bootstrap` |
-| OPS-010 | Deploy script and deploy workflow | 0 | `operations:deploy-script` |
-| OPS-017 | Nightly database backup and restore script | 0 | `operations:backups`, `operations:restore-drill` |
-| OPS-022 | First deployment and go-live | 0 | `milestone:production-live` |
+| OPS-001 | Publish settings and `web.config` completion script | 0 | `operations:publish-configuration` |
+| OPS-010 | Publish workflow | 0 | `operations:deploy-script` |
+| OPS-021 | Hosting probe page | 0 | `operations:hosting-probe` |
+| OPS-022 | First publish and go-live | 0 | `milestone:production-live` |
 
 ## Tasks
 
-### OPS-001 Site image, Compose file and Caddyfile
-
-- Phase: 0
-- Size: M
-- Model: standard
-- Provides: operations:production-compose
-- Depends on: contract:HealthEndpoints
-- Locks: none
-- Owned paths: `.dockerignore`, `infrastructure/site.Dockerfile`, `infrastructure/compose.production.yaml`, `infrastructure/caddy/`, `infrastructure/tests/test-compose.sh`
-- Read first: `docs/01-decisions.md` section 0, TECH-3, HOST-1 to HOST-5, HOST-8 and REPO-1; `docs/06-architecture.md` section 9; this file, "Fixed names" and "Conventions"
-
-**Goal.** `docker compose -f infrastructure/compose.production.yaml up -d --build` builds the application on the server and serves it over HTTPS through Caddy, with certificates issued automatically.
-
-**Steps.**
-1. `.dockerignore`: `.git`, `**/bin`, `**/obj`, `**/TestResults`, `site/.tools`, `site/tests`, `arbitrage`, `docs`, `extension`, `*.env`, `.env`.
-2. `infrastructure/site.Dockerfile` (build context: repository root). Stage `build` from `mcr.microsoft.com/dotnet/sdk:10.0` pinned: copy `site/global.json`, `nuget.config`, `Directory.*` files, `site/build/` and the project files and lock files of every source project; `dotnet restore site/src/VirtualEconomyIndex.Web --locked-mode`; copy `site/src/`; `dotnet publish site/src/VirtualEconomyIndex.Web -c Release --no-restore -o /app/publish /p:UseAppHost=false` (runs the Tailwind target; no Node.js). Stage `runtime` from `mcr.microsoft.com/dotnet/aspnet:10.0` pinned: install `curl` only; copy the publish output and `content/` to `/app/content/`; `ARG SOURCE_COMMIT=unknown`, `ENV SOURCE_COMMIT=$SOURCE_COMMIT ASPNETCORE_HTTP_PORTS=8080`; `USER $APP_UID`; `HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=4 CMD curl --fail --silent http://localhost:8080/health || exit 1`; `ENTRYPOINT ["dotnet", "VirtualEconomyIndex.Web.dll"]`.
-3. `infrastructure/compose.production.yaml`, project `virtualeconomyindex`, network `virtualeconomyindex`:
-   - `site`: built from the Dockerfile with build argument `SOURCE_COMMIT`; `env_file` `${SITE_ENVIRONMENT_FILE:-/opt/virtualeconomyindex/.env}`; `ASPNETCORE_ENVIRONMENT=Production`; `DataProtection__KeysDirectory=/data/data-protection-keys` on the volume `site-data:/data`; `restart: unless-stopped`; memory limit 768 MB; no published port.
-   - `caddy`: official `caddy:2.<minor>` image pinned; ports 80 and 443 (TCP) and 443 (UDP); `./caddy:/etc/caddy:ro`; volumes `caddy-data`, `caddy-config`; `restart: unless-stopped`.
-   - `mysql` under profile `database-container`: `mysql:8.4.<patch>` pinned; volume `mysql-data`; command flags `--local-infile=1 --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci --default-time-zone=+00:00 --ngram-token-size=2 --skip-log-bin`; passwords `MYSQL_ROOT_PASSWORD` and `MYSQL_PASSWORD` from the same environment file. Not started unless the owner switches to the fallback.
-   - Every service: `logging` driver `json-file`, `max-size` 20m, `max-file` 5.
-   - A comment block where the CS Arbitrage plan adds its `arbitrage` service (REPO-1).
-4. `infrastructure/caddy/Caddyfile`: site `{$SITE_HOST:virtualeconomyindex.com}` with `encode zstd gzip`, `reverse_proxy site:8080` and a JSON `log` to standard output; `www.{$SITE_HOST:virtualeconomyindex.com}` with `redir https://virtualeconomyindex.com{uri} 301` (HOST-4); last line `import sites/*.caddy` under a comment reserving `sites/arbitrage.caddy` for the arbitrage plan. `infrastructure/caddy/sites/README.md` states that rule. Verify that an `import` glob with no match is accepted; otherwise add `sites/empty.caddy` with one comment line.
-5. `infrastructure/tests/test-compose.sh`: `docker compose config --quiet` with `SITE_ENVIRONMENT_FILE` pointing at a temporary file, and `caddy validate` in the pinned Caddy image.
-6. By hand: with `SITE_HOST=localhost`, `SITE_ENVIRONMENT_FILE` pointing at a temporary file that holds the local connection string with host `host.docker.internal`, and an uncommitted override file in a temporary folder that adds `extra_hosts: ["host.docker.internal:host-gateway"]` to `site`, run `up -d --build` against the database of FND-009; `curl -k https://localhost/health` answers 200 and `/` shows the placeholder. Record image size and health status.
-
-**Acceptance.**
-- [ ] `bash infrastructure/tests/test-compose.sh` exits 0.
-- [ ] `docker run --rm --entrypoint id <built image>` prints a user that is not root.
-- [ ] The values of step 6 are in the completion note.
-
-**Out of scope.** Deploying (OPS-010, OPS-022). The arbitrage service and site block (CS Arbitrage plan). Backups (OPS-017).
-
-### OPS-007 Server setup script
+### OPS-001 Publish settings and `web.config` completion script
 
 - Phase: 0
 - Size: S
 - Model: standard
-- Provides: operations:server-bootstrap
+- Provides: operations:publish-configuration
 - Depends on: FND-001
 - Locks: none
-- Owned paths: `infrastructure/setup-server.sh`, `infrastructure/tests/test-setup-server.sh`
-- Read first: `docs/01-decisions.md` section 0, HOST-1, HOST-3, HOST-5 and HOST-8; this file, "Fixed names" and "Conventions"
+- Owned paths: `infrastructure/publish/`, `infrastructure/tests/test_complete_web_config.py`
+- Read first: `docs/01-decisions.md` section 0, TECH-3, TECH-13, HOST-1 to HOST-5, HOST-8 and REPO-1; `docs/06-architecture.md` sections 9.2 to 9.5; this file, "Fixed names" and "Conventions"
 
-**Goal.** One idempotent script prepares the shared server for the site and writes the secret file, so the owner never logs in to set it up. The deploy workflow runs it automatically the first time (OPS-010).
+**Goal.** One script turns the `web.config` that `dotnet publish` writes into the one the suite needs: secrets as environment variables, the `www` redirect, and in-process hosting.
 
 **Steps.**
-1. `infrastructure/setup-server.sh <setup environment file>`. When not root, re-run with `sudo -n`. The setup file (mode 600, deleted by the script when done) may hold `DATABASE_CONNECTION_STRING`, `OWNER_KEY`, `REPOSITORY_URL`, and `REPOSITORY_TOKEN` (the workflow's short-lived token).
-2. Check that `docker` and `docker compose` exist; otherwise exit 1 with "Docker with the Compose plugin is required (owner:server-access)". Install nothing.
-3. Create `/opt/virtualeconomyindex/` (755) and `backups/` (700).
-4. When `repository/.git` is absent, clone `REPOSITORY_URL` branch `main` into `repository/`, passing the token in an `http.extraHeader` for that one command so it is never stored in `.git/config`.
-5. Write or update `/opt/virtualeconomyindex/.env` (root, 600): set `ConnectionStrings__VirtualEconomyIndex` and `Owner__Key` from the setup file when given, keep every other line, write atomically.
-6. Print a summary without secrets: Docker and Compose versions; whether ports 80 and 443 are already in use and by which container or process; the free disk space; and a database check run with the pinned `mysql:8.4` client image on the network `host`: server version, `@@local_infile`, `@@character_set_server`, the median of 20 round trips of `SELECT 1` in milliseconds, or the connection error text.
-7. `infrastructure/tests/test-setup-server.sh`: fake commands; cases for first run (clone, secret file mode 600, other lines kept), second run (no clone, file updated in place), missing Docker (exit 1), and no secret value in the output.
+1. `infrastructure/publish/production.environment`: one `NAME=value` per line for the values that are not secret (see "Fixed names"). A comment line on top says secrets never go in this file.
+2. `infrastructure/publish/complete_web_config.py <path to web.config>`: reads the environment variables `DATABASE_USER`, `DATABASE_PASSWORD`, `OWNER_KEY`, the lines of `production.environment`, and the JSON object in the environment variable `ALL_SECRETS` (the workflow passes `toJSON(secrets)`), from which it takes every name containing `__`; builds `ConnectionStrings__VirtualEconomyIndex` as `Server=<host>;Database=<name>;User ID=<user>;Password=<password>;SslMode=Preferred;CharSet=utf8mb4`; inside `<aspNetCore>` sets `hostingModel="inprocess"` and writes one `<environmentVariable name="…" value="…" />` per variable under `<environmentVariables>` (replacing any with the same name); adds under `<system.webServer>` a `<rewrite>` rule that redirects host `www.virtualeconomyindex.com` to `https://virtualeconomyindex.com{R:1}` with status 301 (HOST-4). Uses `xml.etree.ElementTree`, writes atomically, prints the names it set and never the values. Exits 1 with a clear message naming any missing variable.
+3. `infrastructure/publish/app_offline.htm`: a short HTML page, "Updating, back in a minute", under 1 KB, no script.
+4. `infrastructure/publish/README.md` (at most 40 lines): what each file is for, and how the owner publishes by hand from Visual Studio if GitHub Actions is down (Publish, FTP or Web Deploy with the login details from the simply.com control panel, Deployment Mode "Self-contained", Target Runtime `win-x86`; then add the environment variables by editing `web.config` on the suite, or run the script locally first).
+5. `infrastructure/tests/test_complete_web_config.py`: a sample `web.config` as `dotnet publish` writes it; after the script: the variables exist with the right values, `hostingModel` is `inprocess`, the rewrite rule exists once after running twice, a secret `CONNECTORS__EXAMPLE__APIKEY` in `ALL_SECRETS` becomes an environment variable while `FTP_PASSWORD` does not, a missing `OWNER_KEY` exits 1, and no secret value appears in standard output.
 
 **Acceptance.**
-- [ ] `shellcheck` reports nothing and the test exits 0.
-- [ ] The script contains no host name, address or secret.
+- [ ] `python3 -m unittest infrastructure/tests/test_complete_web_config.py` passes.
+- [ ] No host name of the FTP server, password or key is in any file.
 
-**Out of scope.** Installing Docker or hardening the server (the server is shared and set up by the owner, `owner:server-access`). Running the script (OPS-010 and OPS-022).
+**Out of scope.** The workflow (OPS-010). Publishing for real (OPS-022).
 
-### OPS-010 Deploy script and deploy workflow
+### OPS-010 Publish workflow
 
 - Phase: 0
 - Size: M
 - Model: senior
 - Provides: operations:deploy-script
-- Depends on: FND-001
+- Depends on: OPS-001
 - Locks: infrastructure
-- Owned paths: `infrastructure/deploy.sh`, `infrastructure/tests/test-deploy.sh`, `.github/workflows/deploy.yml`
-- Read first: `docs/01-decisions.md` section 0, HOST-5, HOST-6, REPO-2 and REPO-4; `docs/06-architecture.md` section 9; this file, "Fixed names" and "Conventions"
+- Owned paths: `.github/workflows/deploy.yml`
+- Read first: `docs/01-decisions.md` section 0, HOST-5, REPO-2 and REPO-4; `docs/06-architecture.md` section 9.4; this file, "Fixed names" and "Conventions"
 
-**Goal.** Every push to `main` is live within minutes: the workflow connects over SSH and runs one script that updates the clone, rebuilds the `site` container and waits for `/health`. A bad deploy is fixed by reverting the commit (MIN-3).
+**Goal.** Every merge to `main` is live on the suite within about 10 minutes, without anyone opening Visual Studio. A bad publish is fixed by reverting the commit, which publishes again (MIN-3).
 
 **Steps.**
-1. `infrastructure/deploy.sh --commit <sha> [--token-from-stdin]`. When not root, re-run with `sudo -n`. Take `flock` on the deploy lock (wait at most 600 seconds). In `repository/`: fetch `main` (with the token from standard input in an `http.extraHeader`, never stored), `git reset --hard <sha>`, and re-run the new `deploy.sh` once if it changed. Then:
-   1. When `infrastructure/compose.production.yaml` does not exist yet, print "Nothing to deploy yet" and exit 0.
-   2. Install every file of `infrastructure/cron.d/` into `/etc/cron.d/` (mode 644) and remove `/etc/cron.d/virtualeconomyindex-*` files that no longer exist in the folder.
-   3. `SOURCE_COMMIT=<sha> docker compose -f infrastructure/compose.production.yaml up -d --build site`, then `up -d caddy`; when the Caddyfile changed in this deploy, `docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile`.
-   4. Poll the health status of the `site` container every 3 seconds for up to `DEPLOY_HEALTH_TIMEOUT_SECONDS` (default 180; migrations run at start). On time-out print the last 100 log lines of `site` and exit 1.
-   5. `docker image prune --force`. Print one summary line: commit, seconds taken, result, and the name and age of the newest file in `backups/` when one exists.
-2. A comment at the top: rollback is `git revert` on `main`, which deploys again; migrations are never reverted, so they must be expand-only (REPO-4).
-3. `.github/workflows/deploy.yml`: on `push` to `main` and `workflow_dispatch` with a boolean input `run_setup`; `concurrency: deploy` without cancelling; `permissions: contents: read`; one job, `ubuntu-24.04`, 20 minutes; the secret `DEPLOY_HOST` is exposed as a job environment variable and every step after checkout has `if: env.DEPLOY_HOST != ''`, so the workflow passes untouched before the owner has set the secrets. Steps: checkout; write `DEPLOY_SSH_KEY` to a mode 600 file; SSH with `BatchMode=yes` and `StrictHostKeyChecking=accept-new`; when `run_setup` is true or `/opt/virtualeconomyindex/repository/.git` is missing on the server, copy `infrastructure/setup-server.sh` and a mode 600 setup file (`DATABASE_CONNECTION_STRING`, `OWNER_KEY`, `REPOSITORY_URL` of this repository, `REPOSITORY_TOKEN` = `github.token`) to a fresh temporary folder on the server and run it; then pipe `github.token` into `/opt/virtualeconomyindex/repository/infrastructure/deploy.sh --commit ${{ github.sha }} --token-from-stdin`. Actions pinned to commit hashes.
-4. `infrastructure/tests/test-deploy.sh`: fake `git`, `docker`, `flock`, `sudo`; cases: healthy deploy (fetch, reset, cron install, `up --build site`, `up caddy`, exit 0); never healthy (logs printed, exit 1); no Compose file (exit 0, nothing started); Caddyfile changed (reload); the token never appears in output or arguments.
+1. Triggers: `push` to `main` and `workflow_dispatch`. `concurrency: deploy` without cancelling. `permissions: contents: read`. One job on `ubuntu-24.04`, 25 minutes.
+2. The secret `FTP_HOST` is exposed as a job environment variable, and every step after checkout has `if: env.FTP_HOST != ''`, so the workflow passes untouched before the owner has set the secrets (OWN-036).
+3. Steps: checkout; set up .NET from `site/global.json`; when `site/src/VirtualEconomyIndex.Web` does not exist yet, print "Nothing to publish yet" and stop with success; run the publish command of "Fixed names"; copy `content/` into `publish/content/`; run `complete_web_config.py publish/web.config` with `DATABASE_USER`, `DATABASE_PASSWORD` and `OWNER_KEY` from secrets and `ALL_SECRETS: ${{ toJSON(secrets) }}` (only in that one step's environment).
+4. Upload with `lftp` (installed with `apt-get`) over explicit FTP over TLS (`set ftp:ssl-force true; set ssl:verify-certificate true`), credentials passed through environment variables, never on the command line: (a) `put infrastructure/publish/app_offline.htm` into the site folder; (b) wait 5 seconds; (c) `mirror --reverse --only-newer --parallel=4 --exclude-glob App_Data/ publish/ <site folder>` (never `--delete` at launch: stale files are harmless, a deleted `App_Data/` is not); (d) `rm app_offline.htm`. If (c) fails, retry it once; the step that removes `app_offline.htm` runs `if: always()` so a failed upload never leaves the site offline. Verify that the simply.com FTP server accepts explicit TLS; if it does not, stop and report (plain FTP would send the password unencrypted).
+5. Health check: call `https://virtualeconomyindex.com/health` every 10 seconds for up to 2 minutes (the first request starts the application and runs migrations); fail the run with the last response body if it never answers 200. A failed run makes GitHub email the owner.
+6. Print one summary line: commit, seconds taken, number of files uploaded, health result.
+7. A comment at the top: rollback is `git revert` on `main`; migrations are never reverted, so they must be expand-only (REPO-4).
 
 **Acceptance.**
-- [ ] `shellcheck` reports nothing and the test exits 0.
-- [ ] `actionlint` (or the GitHub workflow editor) reports no error for `deploy.yml`; the run on the merge of this task is skipped or succeeds.
-- [ ] No secret, host name or address is written in either file.
+- [ ] `actionlint` reports no error for `deploy.yml`.
+- [ ] The run on the merge of this task is skipped cleanly (no secrets yet) or succeeds.
+- [ ] No secret, host name or password is written in the file.
 
-**Out of scope.** The image and Compose file (OPS-001). The first real deployment (OPS-022). Backups (OPS-017).
+**Out of scope.** The first real publish (OPS-022).
 
-### OPS-017 Nightly database backup and restore script
+### OPS-021 Hosting probe page
 
 - Phase: 0
 - Size: S
 - Model: standard
-- Provides: operations:backups, operations:restore-drill
-- Depends on: milestone:production-live
+- Provides: operations:hosting-probe
+- Depends on: FND-005, FND-012
 - Locks: none
-- Owned paths: `infrastructure/backup-database.sh`, `infrastructure/restore-database.sh`, `infrastructure/cron.d/`, `infrastructure/tests/test-backup-database.sh`
-- Read first: `docs/01-decisions.md` HOST-6, TECH-3, MIN-6 and DATA-1; this file, "Fixed names" and "Conventions"
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Features/HostingProbe/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/HostingProbe/`
+- Read first: `docs/01-decisions.md` TECH-3, TECH-4, HOST-1 and HOST-7; `docs/06-architecture.md` sections 2.3 (feature modules), 4.1 and 9; this file, "Conventions"
 
-**Goal.** Every night a compressed `mysqldump` of the site's database lands in `/opt/virtualeconomyindex/backups/` and the 14 newest are kept (HOST-6). Price history cannot be backfilled (DATA-1), so this goes live right after the first deployment.
+**Goal.** One protected page answers the questions about the shared hosting that research could not, so the first publish proves them instead of guessing.
 
 **Steps.**
-1. `infrastructure/backup-database.sh` (root): read `ConnectionStrings__VirtualEconomyIndex` from `/opt/virtualeconomyindex/.env`; parse `Server`, `Port`, `Database`, `User ID` (or `Uid`, `User`), `Password` (or `Pwd`); write them to a mode 600 client option file in a temporary folder (removed on exit), so the password is never on a command line; run the pinned `mysql:8.4` image on the network `virtualeconomyindex` with `mysqldump --defaults-extra-file=… --single-transaction --quick --routines --no-tablespaces --set-gtid-purged=OFF <database>`, piped through `gzip` to `backups/virtualeconomyindex-<yyyy-MM-ddTHHmm>Z.sql.gz.partial`, renamed when complete; delete all but the 14 newest; print one line with file name, size and seconds. A failure leaves no `.partial` file and exits 1.
-2. `infrastructure/cron.d/virtualeconomyindex-backup`: `CRON_TZ=UTC`, `30 2 * * * root /opt/virtualeconomyindex/repository/infrastructure/backup-database.sh >> /var/log/virtualeconomyindex-backup.log 2>&1`. `deploy.sh` installs it (OPS-010).
-3. `infrastructure/restore-database.sh <backup file> <target database>`: same option-file handling; refuses the production database name unless `--overwrite-production` is given; creates the target when absent; loads the dump.
-4. `infrastructure/tests/test-backup-database.sh`: fake `docker`; the 15th oldest file is deleted; the password appears in no argument; a failed dump leaves no file; restore refuses the production name.
-5. Restore drill against the local database of FND-009: dump, restore into `virtualeconomyindex_restore_test`, compare table counts, drop it. Record the result.
+1. A self-registering feature module (no edit to `Program.cs`) that maps `GET /owner/hosting-probe?key=<Owner:Key>` (constant-time key comparison as in architecture section 4.1; wrong or missing key gives 404). Not cached, `noindex`, plain text.
+2. It prints, one line each: process bitness and runtime version; hosting model (in process or not); working set in MB; the writable check of `App_Data/` (create and delete a file); MySQL `SELECT VERSION(), @@local_infile, @@max_connections, @@max_user_connections, @@max_allowed_packet, @@time_zone`; the size of the site's database from `information_schema.tables`; the median of 20 `SELECT 1` round trips in milliseconds; whether a multi-row `INSERT ... ON DUPLICATE KEY UPDATE` of 1,000 rows into a temporary table succeeds and how long it takes; outbound HTTPS to `https://api.github.com/zen` and `https://steamcommunity.com/` (status code and milliseconds, or the error text); the client address the application sees for this request.
+3. Tests: wrong key gives 404; right key gives 200 and contains every line label; the database lines show an error text instead of failing when the database is closed.
 
 **Acceptance.**
-- [ ] `shellcheck` reports nothing and the test exits 0.
-- [ ] The deploy summary line in a run of `deploy.yml` on the day after merge shows a backup younger than 26 hours (link in the completion note).
-- [ ] The restore drill result is in the completion note.
+- [ ] Rule 9 commands pass.
 
-**Out of scope.** Copying backups off the server (an upgrade, MIN-6). Supervising backup age in the application.
+**Out of scope.** The owner status page (WEB-058). Acting on the results (OPS-022 reports them).
 
-### OPS-022 First deployment and go-live
+### OPS-022 First publish and go-live
 
 - Phase: 0
 - Size: S
 - Model: standard
 - Provides: milestone:production-live
-- Depends on: OPS-001, OPS-007, OPS-010, owner:server-access, owner:database, owner:dns-records
+- Depends on: OPS-010, OPS-021, FND-016, owner:hosting-ready, owner:github-secrets
 - Locks: none
 - Owned paths: `infrastructure/README.md`
-- Read first: `docs/01-decisions.md` section 0, section 3 and TECH-3; this file in full
+- Read first: `docs/01-decisions.md` section 0, section 3 and TECH-3, TECH-4; this file in full; `docs/13-owner-checklist.md` stage 2
 
-**Goal.** https://virtualeconomyindex.com is served from the server, `www` redirects, and every merge to `main` deploys.
+**Goal.** https://virtualeconomyindex.com is served from the suite, `www` redirects, every merge to `main` publishes, and the hosting facts are measured.
 
 **Steps.**
-1. Run `gh workflow run deploy.yml -f run_setup=true` and read the log. From the setup summary record: Docker version, port use, and the database check. **Stop and report** when: ports 80 or 443 are already used by another container (then the site block must go into the CS Arbitrage plan's Caddy, REPO-1; the owner decides); the database cannot be reached from the server; or `@@local_infile` is `0` (bulk writes need it, TECH-3). In each case name the TECH-3 fallback (the `mysql` container) in "Follow-up needed"; do not switch on your own.
-2. When the deploy step succeeds, check from outside: `curl -sI https://virtualeconomyindex.com/health` is 200; `curl -sI https://www.virtualeconomyindex.com/` is 301 to the apex; the certificate is from a public authority; `/` shows the placeholder.
-3. Merge a one-line change to `infrastructure/README.md` and confirm the push to `main` deployed it within 10 minutes (run link and duration).
-4. `infrastructure/README.md` (at most 60 lines): server folders and files from "Fixed names"; how a deploy happens and how to roll back (`git revert`); how to read logs (`docker compose -f infrastructure/compose.production.yaml logs --tail 200 site`); how to run one job (`docker compose … exec site dotnet VirtualEconomyIndex.Web.dll --run-job <Name>`); how to change a secret (edit `.env` as root, then `up -d site`); how to switch to the `mysql` container fallback; the upgrade paths of MIN-6 with the signal for each.
+1. Run `gh workflow run deploy.yml` and read the log. Record the site folder path and upload time.
+2. Check from outside: `curl -sI https://virtualeconomyindex.com/health` is 200; `curl -sI https://www.virtualeconomyindex.com/` is 301 to the apex; the certificate is from a public authority; `/` shows the placeholder.
+3. Open `/owner/hosting-probe` with the key. You do not have the key: ask the owner in the pull request to open `https://virtualeconomyindex.com/owner/hosting-probe?key=<the owner key>` and paste the output there (it contains no secret). Record every line under "Verified facts".
+4. Call `/jobs/run` the same way (ask the owner, or wait for OWN-005) and record its summary.
+5. **Stop and report** under "Follow-up needed", naming the upgrade path of `docs/06-architecture.md` section 13 that would fix it, when: the process is not running in process or is not 32-bit as expected; the database cannot be reached; outbound HTTPS fails (then no source can be polled); `App_Data/` is not writable; or the 1,000-row upsert takes longer than 5 seconds. Do not switch anything on your own.
+6. Merge a one-line change to `infrastructure/README.md` and confirm the merge published it within 15 minutes (run link and duration).
+7. `infrastructure/README.md` (at most 60 lines), written for the owner in plain words: what happens on a merge; how to roll back (revert the commit in GitHub); how to publish by hand from Visual Studio; where errors show (`/owner/status`, and GitHub's email when a publish fails); how to change a secret (GitHub, Settings, Secrets and variables, Actions, then re-run the publish workflow); how to run one job by hand (`/jobs/run?key=…&job=<Name>`); the upgrade paths of MIN-6 with the signal for each.
 
 **Acceptance.**
-- [ ] The three checks of step 2 and the run of step 3 are in the completion note.
-- [ ] Verified facts: database server version, `local_infile`, median round trip, and the database size limit of the simply.com plan if FND-001 left it open.
+- [ ] The checks of step 2 and the run of step 6 are in the completion note.
+- [ ] Verified facts: every line of the hosting probe, and the shortest interval the simply.com URL cron allows if the owner has set it up.
 
-**Out of scope.** Search Console (workstream SEO with `owner:search-console`). Real pages (workstreams DES and WEB).
+**Out of scope.** Search Console (OWN-014 and workstream SEO). Real pages (workstreams DES and WEB).

@@ -7,56 +7,57 @@ Conventions used here:
 - "Verify" marks a fact not confirmed on a primary source. The first task that depends on it confirms it and records the result in its completion note.
 - All times are Coordinated Universal Time (suffix `Utc` in identifiers). All intervals are seconds unless stated.
 - Names imposed by a third party (`Id` on ASP.NET Core Identity classes, the environment variable names of section 9.5) are exempt from TECH-14. Everything we name ourselves is written in full.
-- Minimal first (MIN-1 to MIN-6). This document describes what runs at launch. Anything heavier (a content delivery network, a separate database server, staging, error tracking, uptime monitoring, off-server backups, a separate worker process) is in section 13 with the measured problem that switches it on. Nothing in section 13 is built before its trigger.
+- Minimal first (MIN-1 to MIN-6). This document describes what runs at launch. Anything heavier (a content delivery network, a separate database server, staging, error tracking, uptime monitoring, external backups, a separate server for background work) is in section 13 with the measured problem that switches it on. Nothing in section 13 is built before its trigger.
 
 ## 1. System overview
 
 ```
-        Visitors, crawlers, API clients
-                     |
-                     |  DNS at simply.com: A records @ and www -> the server (HOST-3)
-                     v
+        Visitors, crawlers, API clients          simply.com URL cron, every 5 minutes
+                     |                                     |  GET /jobs/run?key=<Owner:Key>
+                     |  DNS at simply.com (HOST-3)         |
+                     v                                     v
 +--------------------------------------------------------------------------------+
-| One small Linux server, Docker Compose, infrastructure/compose.yaml (HOST-1)   |
+| simply.com Standard Suite, ASP variant: Windows, IIS 10, shared, 1 GB (HOST-1) |
 |                                                                                |
-|  caddy  (ports 80/443, automatic TLS, access log)                              |
+|  IIS (HTTPS with the control panel's Let's Encrypt certificate, logs)          |
+|    |  ASP.NET Core Module, out-of-process hosting                              |
+|    +--> VirtualEconomyIndex.Web, self-contained win-x86, one process:          |
+|    |      Razor Pages                                                          |
+|    |      /api/v1/... and /embed/... (Api class library)                       |
+|    |      /jobs/run: bounded job steps (Worker class library, TECH-4)          |
+|    |      in-process output cache                                              |
 |    |                                                                           |
-|    +--> site       VirtualEconomyIndex.Web, port 8080, one process:            |
-|    |                 Razor Pages                                               |
-|    |                 /api/v1/... and /embed/... (Api class library)            |
-|    |                 hosted background jobs (Worker class library, TECH-4)     |
-|    |                 in-process output cache                                   |
-|    |                                                                           |
-|    +--> arbitrage  owned by the CS Arbitrage plan (REPO-1)                     |
+|    +--> arbitrage.virtualeconomyindex.com, owned by the CS Arbitrage plan      |
 |                                                                                |
-|  cron: nightly mysqldump to the server's disk, 14 copies (HOST-6)              |
+|  simply.com backups of web space and databases (HOST-6)                        |
 +-------+------------------------------------+-----------------------------------+
-        | MySQL protocol                     | outbound HTTPS
+        | MySQL protocol, inside simply.com  | outbound HTTPS
         v                                    v
   MySQL 8.4 at simply.com              Marketplace APIs, ByMykel catalogue files,
-  database virtualeconomyindex         Google Search Console, IndexNow; later:
-  (TECH-3, HOST-8; fallback: a         European Central Bank, email provider,
-  mysql service in the same            Telegram, Discord, payment provider
-  Compose file)
+  virtualeconomyindex_com_db on        Google Search Console, IndexNow; later:
+  mysql46.unoeuro.com                  European Central Bank, email provider,
+  (TECH-3, HOST-8)                     Telegram, Discord, payment provider
+
+  GitHub Actions --FTP over TLS--> web space (HOST-5)
 ```
 
-There is one application process. Pages, API endpoints and jobs share the process and the database; they never call each other over HTTP. The one exception is `LinkGraphJob` (section 4.2), which reads rendered public pages over the loopback address the way a crawler would. Only jobs call marketplaces. Only page handlers under `/account/` and `/owner/` handle accounts and owner access. Exactly one `site` container runs at a time, so every job runs in one instance only (section 4.1).
+There is one application process. Pages, API endpoints and jobs share the process and the database; they never call each other over HTTP. The one exception is `LinkGraphJob` (section 4.2), which reads rendered public pages through the public address the way a crawler would. Only jobs call marketplaces. Only page handlers under `/account/` and `/owner/` handle accounts and owner access. Jobs do not run on timers: they run in bounded steps when the simply.com URL cron calls `/jobs/run`, and a MySQL lock makes sure only one call runs jobs at a time (section 4.1). IIS may stop the process when it is idle and recycles it when it chooses; nothing in the design depends on the process staying alive between requests.
 
-**Page view, output-cache hit.** Browser → Caddy → `site`. Middleware order: forwarded headers, trailing-slash and lowercase redirect, redirect table lookup, rate limiter, security headers, page-view counter (section 9.7), output cache. The stored response is returned (budget 20 ms). The database is not contacted.
+**Page view, output-cache hit.** Browser → IIS → the application, in process. Middleware order: forwarded headers, trailing-slash and lowercase redirect, redirect table lookup, rate limiter, security headers, page-view counter (section 9.7), output cache. The stored response is returned (budget 20 ms). The database is not contacted.
 
 **Page view, output-cache miss.** As above, then routing and the page. The page model calls one or more read-model queries (each cached in memory), renders, and the response is stored in the output cache with its tags and returned with normal `Cache-Control` and `ETag` headers (section 3.3), which browsers use and a future content delivery network would use (section 13).
 
 **Marketplace to rendered page.**
 
-1. `ConnectorPollingJob` calls the marketplace through the connector's rate-limited `HttpClient`.
+1. At a `/jobs/run` call, `ConnectorPollingJob` calls the marketplace through the connector's rate-limited `HttpClient`.
 2. The connector yields `MarketplaceObservation` records.
 3. The pipeline matches each record to an `item_variants` row by market hash name, converts the price to United States dollars when needed, rejects an observation more than 10 times away from the last reference price (PROD-4), and compares with `marketplace_listing_summaries`.
-4. Changed rows are bulk-inserted into `price_observations` with `MySqlBulkCopy`; summaries are upserted (DATA-2).
+4. Changed rows are written to `price_observations` with multi-row `INSERT` statements of at most 1,000 rows, duplicates ignored; summaries are upserted the same way (TECH-3, DATA-2).
 5. `ReferencePriceJob` recomputes `reference_prices` for changed variants and writes `cache_invalidation_events`.
 6. `HourlyRollupJob` and `DailyRollupJob` build the history tables; index (hourly, PROD-3), movers and capitalisation jobs read reference prices.
-7. `CacheInvalidationListener` reads `cache_invalidation_events` every 15 seconds and evicts matching tags from the in-process output cache. The next request re-renders.
+7. At the end of every job step the job runner hands new `cache_invalidation_events` to the cache invalidation step handler, which evicts matching tags from the in-process output cache (section 3.4). The next request re-renders.
 
-Worst-case delay from marketplace change to visitor: polling interval + 300 (reference price) + 15 (eviction) + the browser's `max-age` (at most 60 on price pages).
+Worst-case delay from marketplace change to visitor: the polling interval, rounded up to the next `/jobs/run` call (`Jobs:CallIntervalSeconds`, 300), plus the reference price interval (300), plus one call if the budget of the first call was used up, plus the browser's `max-age` (at most 60 on price pages). In practice prices refresh every 5 to 15 minutes (TECH-4).
 
 ## 2. Solution structure
 
@@ -70,7 +71,7 @@ All projects are under `site/src/`. A reference not in this table is forbidden; 
 | `VirtualEconomyIndex.Data` | `VirtualEconomyIndexDbContext`, entity configurations, migrations, read-model queries, bulk writers, the migrator, the composition contracts of section 2.3 | Domain |
 | `VirtualEconomyIndex.Ingestion` | Marketplace connectors, catalogue and exchange-rate source clients. Fetch and normalise only; never touches the database context | Domain, Data (composition contracts only) |
 | `VirtualEconomyIndex.Notifications` | Senders for email, Telegram, Discord and web push; message templates | Domain, Data (composition contracts only) |
-| `VirtualEconomyIndex.Worker` | Class library, no `Program.cs`: the job scheduler (a hosted service) and all jobs. Loaded by Web through module scanning (TECH-4) | Domain, Data, Ingestion, Notifications |
+| `VirtualEconomyIndex.Worker` | Class library, no `Program.cs`: the schedule reader, the step-based job runner, the `/jobs/run` endpoint and all jobs. Loaded by Web through module scanning (TECH-4) | Domain, Data, Ingestion, Notifications |
 | `VirtualEconomyIndex.Api` | Class library, no `Program.cs`: public data endpoints under `/api/` and embeds under `/embed/`, mapped by Web through `IEndpointModule` (HOST-4) | Domain, Data |
 | `VirtualEconomyIndex.Web` | The one deployable application and the only `Program.cs`: Razor Pages, accounts, owner pages, billing webhook; hosts the Api endpoints and the Worker jobs | Domain, Data, Api, Worker. The references to Api and Worker exist only so their assemblies ship with Web and are found by module scanning (section 2.3); Web code never names an Api or Worker type |
 | `tests/<Project>.Tests` | Tests for one project | that project and what it references |
@@ -83,10 +84,10 @@ One feature is one folder. A task creates or edits files only inside its own fea
 | Project | Folders |
 |---|---|
 | Domain | `Catalogue/`, `Pricing/`, `Fees/`, `Indexes/`, `Slugs/`, `Accounts/`, `Calculators/<CalculatorName>/` |
-| Data | `Composition/`, `Context/`, `Configurations/<Area>/` (one `IEntityTypeConfiguration` class per entity), `Migrations/`, `Queries/<Area>/` (one query interface, one implementation and its read-model records per file set), `Writers/`, `Seeding/`, `Imaging/` (the rasteriser of section 3.9) |
+| Data | `Composition/` (including `Composition/Jobs/`, the step-completed hook of section 4.1), `Context/`, `Configurations/<Area>/` (one `IEntityTypeConfiguration` class per entity), `Migrations/`, `Queries/<Area>/` (one query interface, one implementation and its read-model records per file set), `Writers/`, `Seeding/`, `Imaging/` (the rasteriser of section 3.9) |
 | Ingestion | `Shared/` (HTTP client helper, rate limiter handler, recorded-response handler), `Connectors/<ConnectorName>/`, `Catalogue/<GameName>/`, `ExchangeRates/` |
 | Notifications | `Shared/`, `Channels/<ChannelName>/`, `Templates/<TemplateName>/` |
-| Worker | `Scheduling/` (scheduler, job runner), `Jobs/<JobName>/`, `Distribution/` (GRO workstream) |
+| Worker | `Scheduling/` (schedule reader, job runner, `/jobs/run` endpoint), `Jobs/<JobName>/`, `Distribution/` (GRO workstream) |
 | Web | `Pages/<Area>/`, `Pages/Shared/`, `Components/`, `Features/<FeatureName>/`, `Seo/`, `Styles/`, `Resources/`, `wwwroot/` |
 | Api | `Shared/` (envelope, key authentication, rate limiting), `Endpoints/<ResourceName>/`, `Embeds/<EmbedName>/`, `Documentation/` (the `/docs/` page of section 6) |
 | every project | `Configuration/<ProjectShortName>.<FeatureName>.json` (section 8) |
@@ -124,16 +125,34 @@ public static IEndpointRouteBuilder MapVirtualEconomyIndexEndpoints(this IEndpoi
 
 `AddVirtualEconomyIndexModules` (a) loads every assembly named `VirtualEconomyIndex.*` listed in `DependencyContext.Default.RuntimeLibraries` (package `Microsoft.Extensions.DependencyModel`; `Assembly.GetReferencedAssemblies` is not used because the compiler drops unused references), (b) adds every `Configuration/*.json` file from `AppContext.BaseDirectory` in ordinal file-name order, then `appsettings.json`, `appsettings.<Environment>.json`, then environment variables, (c) instantiates every non-abstract `IFeatureModule` with a public parameterless constructor, in ordinal order of full type name, and calls `Register`. Modules must not depend on registration order. `VirtualEconomyIndex.Web/Program.cs` is the only `Program.cs`. It is written once in the foundation wave and calls only these two methods plus the middleware of section 1; the Api endpoints and the Worker jobs are registered by their own modules, found by the same scan because Web references both projects.
 
-**Background job** — `VirtualEconomyIndex.Worker/Scheduling/IBackgroundJob.cs`.
+**Background job** — `VirtualEconomyIndex.Worker/Scheduling/IBackgroundJob.cs`. A job does one bounded step per call and says whether its run is complete (TECH-4).
 
 ```csharp
 public interface IBackgroundJob
 {
     string Name { get; }   // configuration section Jobs:<Name>
-    Task<JobResult> ExecuteAsync(JobContext context, CancellationToken cancellationToken);
+    Task<JobStepResult> RunStepAsync(JobStepContext context, CancellationToken cancellationToken);
 }
-public sealed record JobContext(long JobRunIdentifier, DateTime StartedAtUtc, DateTime? PreviousSuccessStartedAtUtc);
-public sealed record JobResult(int ProcessedCount, int FailedCount, string Summary);
+
+public sealed record JobStepContext(
+    long JobRunIdentifier,                  // the job_runs row of this step
+    DateTime StepStartedAtUtc,
+    DateTime DeadlineUtc,                   // finish the step before this time
+    DateTime RunStartedAtUtc,               // start of the first step of the current run
+    DateTime? PreviousSuccessStartedAtUtc,  // start of the first step of the last completed run
+    string? SavedState);                    // what the previous step returned; null at the start of a run
+
+public sealed record JobStepResult(
+    bool IsComplete,          // true: the run is finished; false: call again with SavedState
+    string? SavedState,       // opaque text, usually JSON, at most 4,000 characters
+    int ProcessedCount,
+    int FailedCount,
+    int? RemainingCount,      // the job's own estimate of the backlog, shown on /owner/status/
+    string Summary)
+{
+    public static JobStepResult Completed(int processedCount, int failedCount, string summary);
+    public static JobStepResult Continue(string savedState, int processedCount, int failedCount, int? remainingCount, string summary);
+}
 
 public interface IBackgroundJobSource   // for jobs created from data, for example one per connector
 {
@@ -141,7 +160,7 @@ public interface IBackgroundJobSource   // for jobs created from data, for examp
 }
 ```
 
-A job class is registered by its feature module with `services.AddBackgroundJob<TJob>()` (scoped). The scheduler (`Worker/Scheduling/`) is a `BackgroundService` that the Worker module registers only when `Jobs:Enabled` is true (TECH-4). It resolves all `IBackgroundJob` and `IBackgroundJobSource` services, and starts one `PeriodicTimer` loop per job inside the web process. The schedule is read from `Jobs:<Name>` (section 8); a job with no configuration section stops the application at start with a clear error.
+A job class is registered by its feature module with `services.AddBackgroundJob<TJob>()` (scoped). Nothing runs on a timer: the job runner (`Worker/Scheduling/`) runs due jobs only when `/jobs/run` is called, or once when the host command `--run-job <Name>` is used (section 4.1). The schedule is read from `Jobs:<Name>` (section 8); a job with no configuration section stops the application at start with a clear error. A job that finishes its work in one step simply returns `JobStepResult.Completed(...)`; a job with more work than fits in `DeadlineUtc` stores where it stopped in `SavedState` and returns `JobStepResult.Continue(...)`.
 
 **Sitemap section** — `VirtualEconomyIndex.Web/Seo/Sitemaps/ISitemapSectionProvider.cs`.
 
@@ -179,9 +198,11 @@ Finding, checked on nuget.org on 2026-12-16: `Pomelo.EntityFrameworkCore.MySql` 
 
 Consequences:
 
-- Oracle's provider uses the `MySql.Data` driver. Bulk writes still use `MySqlBulkCopy` from **`MySqlConnector`** (TECH-3). Both drivers are in the process: Entity Framework Core through `MySql.Data`; everything in `Data/Writers/` and raw-SQL jobs through `MySqlConnector`. Both read `ConnectionStrings:VirtualEconomyIndex`; use only connection-string keys both drivers accept. `MySqlBulkCopy` needs `AllowLoadLocalInfile=true` and the server setting `local_infile=ON`.
-- The production database is a MySQL database at simply.com reached over the network (TECH-3, HOST-8). Verify in the first foundation task, from the server: that remote access is allowed, the MySQL version (8.4 expected), that `local_infile` is on, that the connection can use TLS, the round-trip time of a simple query, and the size limit of the plan. If remote access, `local_infile` or the round-trip time (budget: 95th percentile under 20 ms) fails, the site uses the container fallback of TECH-3 (section 9.2) and records why in the completion note. Server-level settings (buffer pool, `ngram_token_size`, time zone) cannot be changed on the shared database; the application therefore sets the session time zone to `+00:00` on every connection and relies on the default `ngram_token_size` of 2.
-- The first foundation task verifies, against a MySQL 8.4 container: (a) migrations apply, including the migration lock introduced in Entity Framework Core 9; (b) ASP.NET Core Identity stores work with `long` keys; (c) the `snake_case` naming convention of the data model works; (d) `MySqlBulkCopy` ignores duplicate keys (`ConflictOption.Ignore`); (e) both drivers accept the one connection string. If (a) to (c) fail, the fallback is `Microting.EntityFrameworkCore.MySql` 10.x, a maintained fork of Pomelo on `MySqlConnector` (one driver only); that switch is a change to TECH-3.
+- Oracle's provider uses the `MySql.Data` driver. Raw-SQL writers and jobs use **`MySqlConnector`** (`MySqlDataSource`). Both drivers are in the process: Entity Framework Core through `MySql.Data`; everything in `Data/Writers/` and raw-SQL jobs through `MySqlConnector`. Both read `ConnectionStrings:VirtualEconomyIndex`; use only connection-string keys both drivers accept.
+- **Bulk writes** (TECH-3) are multi-row `INSERT ... ON DUPLICATE KEY UPDATE` statements (or `INSERT IGNORE` where duplicates are simply ignored) of at most `Data:BulkInsertRowsPerStatement` (1,000) rows, with parameters, one statement per batch, each batch its own short transaction. Shared hosting usually disables `LOAD DATA LOCAL INFILE`, which `MySqlBulkCopy` needs; `MySqlBulkCopy` may be used only if the check below shows `local_infile` is on, and it is never required.
+- The production database is `virtualeconomyindex_com_db` on `mysql46.unoeuro.com`, reached from the same hosting, so no remote access is needed (TECH-3, HOST-8). Verify after the first publish, from the host (the database facts row of `/owner/status/`, section 9.7): the MySQL version (8.4 expected), `@@local_infile`, `@@max_connections` and `@@max_user_connections`, whether the connection can use TLS, the round-trip time of a simple query, and the size limit of the plan. Server-level settings (buffer pool, `ngram_token_size`, time zone) cannot be changed on the shared database; the application therefore sets the session time zone to `+00:00` on every connection and relies on the default `ngram_token_size` of 2. Named locks (`GET_LOCK`) are server-wide on a shared server, so every lock name starts with the database name.
+- For local development and tests the database is MySQL 8.4 in Docker (TECH-9). Developers reach the production database only through the simply.com control panel's tools, if at all; continuous integration never does.
+- The first foundation task verifies, against a MySQL 8.4 container: (a) migrations apply, including the migration lock introduced in Entity Framework Core 9; (b) ASP.NET Core Identity stores work with `long` keys; (c) the `snake_case` naming convention of the data model works; (d) a multi-row `INSERT ... ON DUPLICATE KEY UPDATE` of 1,000 rows updates existing keys and inserts new ones, and `INSERT IGNORE` skips duplicate keys (optional: `MySqlBulkCopy` with `ConflictOption.Ignore`, recorded but not required); (e) both drivers accept the one connection string. If (a) to (c) fail, the fallback is `Microting.EntityFrameworkCore.MySql` 10.x, a maintained fork of Pomelo on `MySqlConnector` (one driver only); that switch is a change to TECH-3.
 
 ## 3. Web application
 
@@ -229,7 +250,7 @@ Each page type has one query interface in `Data/Queries/<Area>/` returning one r
 
 ### 3.3 Output caching
 
-Policies are named constants in `Seo/OutputCachePolicyNames.cs`, configured from `Caching:Policies:<Name>`, and applied with `[OutputCache(PolicyName = …)]`. The output cache is in-memory, size limit 256 MB, maximum body 1 MB.
+Policies are named constants in `Seo/OutputCachePolicyNames.cs`, configured from `Caching:Policies:<Name>`, and applied with `[OutputCache(PolicyName = …)]`. The output cache is in-memory, size limit `Caching:OutputCacheSizeLimitMegabytes` (64, because the suite has 1 GB of memory shared with the CS Arbitrage application, HOST-1), maximum body 1 MB.
 
 | Policy | Pages | Output-cache duration | `Cache-Control` | Tags |
 |---|---|---|---|---|
@@ -243,17 +264,17 @@ Policies are named constants in `Seo/OutputCachePolicyNames.cs`, configured from
 | `Editorial` | learn, glossary, methodology, statistics, company, legal, updates | 3600 | `…s-maxage=3600` | `content` |
 | `Sitemap` | sitemaps, `robots.txt` | 3600 | `…s-maxage=3600` | `sitemap` |
 | `ShareCard` | `/images/share-cards/…` (section 3.9) | 86400 | `public, max-age=86400, s-maxage=86400` | `item:{itemIdentifier}` or `index:{indexIdentifier}`; never evicted by price changes |
-| none | `/account/`, `/owner/`, `/search/`, `/health`, `/go/`, `/share/` | not cached | `private, no-store` | |
+| none | `/account/`, `/owner/`, `/search/`, `/health`, `/jobs/run`, `/go/`, `/share/` | not cached | `private, no-store` | |
 
 A 404 is sent with `public, s-maxage=60`; a 5xx with `no-store`. Responses carry `ETag` (hash of body) and answer conditional requests with 304. Maintenance returns 503 with `Retry-After`.
 
-The output cache in the process is the only server cache at launch (HOST-2). The `Cache-Control` values above are still sent exactly as listed: `max-age` lets browsers reuse a page, and `s-maxage` and `stale-while-revalidate` cost nothing today and make the content delivery network of section 13 a configuration change. Because the output cache lives in the process, it is empty after every deploy; the first request per page re-renders.
+The output cache in the process is the only server cache at launch (HOST-2). The `Cache-Control` values above are still sent exactly as listed: `max-age` lets browsers reuse a page, and `s-maxage` and `stale-while-revalidate` cost nothing today and make the content delivery network of section 13 a configuration change. Because the output cache lives in the process, it is empty after every publish, every recycle and every idle stop of the application; the first request per page re-renders.
 
 ### 3.4 Invalidation
 
 - Producers (jobs) insert rows into `cache_invalidation_events` (`tag`, `purges_edge`).
 - `ReferencePriceJob` writes one `item:{itemIdentifier}` row per changed item when at most `Caching:MaximumItemTagsPerRun` (500) items changed, otherwise one `prices:{gameIdentifier}` row.
-- `CacheInvalidationListener` (hosted service in the web process): every 15 seconds it reads events with an identifier above the last seen one and calls `IOutputCacheStore.EvictByTagAsync` and `HybridCache.RemoveByTagAsync`. The table is kept, rather than evicting directly, so that producers stay independent of the cache and the same events can drive an edge purge later.
+- `CacheInvalidationListener` (`Data/Composition/CacheInvalidation/`) is not a hosted service and has no timer. Jobs and pages share one process (MIN-2), so it implements the job runner's step-completed hook (`IJobStepCompletedHandler`, section 4.1): at the end of every job step, and at the end of every `/jobs/run` call, it reads events with an identifier above the last one it saw and calls `IOutputCacheStore.EvictByTagAsync` and `HybridCache.RemoveByTagAsync` once per distinct tag. The last seen identifier is kept in memory; after a start or a recycle it begins at the newest identifier, because the caches are empty then anyway. The table is kept, rather than evicting directly, so that producers stay independent of the cache and the same events can drive an edge purge later.
 - Structural events (new item or case released, index daily close, index-state change, content import, marketplace display switch) still set `purges_edge = 1`. Nothing reads that column at launch; it exists for the edge purge of the content delivery network upgrade (section 13). Removed: `CacheInvalidationJob` and the purge on deploy, which existed only for Cloudflare.
 
 ### 3.5 Cache headers without a content delivery network
@@ -282,13 +303,13 @@ The cookie grants nothing: it only hides advertising, and the server never reads
 
 ### 3.8 Rate limiting, security, health
 
-Client address comes from `X-Forwarded-For` as set by Caddy, through `ForwardedHeadersMiddleware` with Caddy's container network as the only known proxy; the header is ignored on any other connection.
+IIS receives the request and hands it to the application inside the same process (in-process hosting, HOST-1), so `HttpContext.Connection.RemoteIpAddress` and `Request.IsHttps` come from IIS directly. `ForwardedHeadersMiddleware` stays registered as a safeguard and trusts `X-Forwarded-For` and `X-Forwarded-Proto` only from the loopback address (`127.0.0.1` and `::1`) with a forward limit of 1, so `HttpContext.Connection.RemoteIpAddress` is the visitor's address and `Request.IsHttps` is true for HTTPS requests. Verify on the first publish that the address seen is the visitor's own and not a simply.com front server; if simply.com puts another proxy in front of IIS, its address range is added to `ForwardedHeaders:KnownNetworks` and the completion note says so.
 
 | Limiter (`RateLimiting:<Name>`) | Scope | Default |
 |---|---|---|
 | `Pages` | per address, all page requests | 120 per minute |
 | `Search` | per address | 30 per minute |
-| `SignIn` | per address, sign-in starts and owner-key attempts on `/owner/status/` | 10 per 15 minutes |
+| `SignIn` | per address, sign-in starts, owner-key attempts on `/owner/status/`, and every call of `/jobs/run` (section 4.1) | 10 per 15 minutes |
 | `MagicLink` | per email address | 3 per hour |
 | `AccountWrite` | per user, POST under `/account/` | 60 per minute |
 | `InventoryLookup` | per address, profiles submitted to the inventory value tool | 5 per hour |
@@ -310,13 +331,13 @@ Additional sources for advertising and consent come from `Security:ContentSecuri
 
 Anti-forgery: every POST under `/account/` validates the anti-forgery token (form field, or header `RequestVerificationToken` taken from `state.json`). `/webhooks/…` is exempt and validates a provider signature instead.
 
-Health (HOST-7): `GET /health` answers 200 with `Healthy` when the process is up, the database answers within 2 seconds and migrations are applied, otherwise 503. It is exempt from the trailing-slash rule (like `/robots.txt` and `/sitemap.xml`), is not rate limited, and is used by the Compose health check and by `deploy.sh` (section 9.4).
+Health (HOST-7): `GET /health` answers 200 with `Healthy` when the process is up, the database answers within 2 seconds and migrations are applied, otherwise 503. It is exempt from the trailing-slash rule (like `/robots.txt` and `/sitemap.xml`), is not rate limited, and is called by the publish workflow after every upload (section 9.4).
 
 ### 3.9 Share cards and the rasteriser
 
 The share card is a PNG of 1200 by 630 pixels, always in the dark theme, with the layout of `docs/09-interface-design-system.md` section 4.11. It is the `og:image` of item, case and index pages and the image of the public inventory value card.
 
-**Rasteriser.** The server builds the card as an SVG document from the template in `Web/Components/ShareCard/` and turns it into a PNG with **`Svg.Skia`** (MIT licence), which draws SVG with **`SkiaSharp`**; the native library for the Linux containers comes from the package `SkiaSharp.NativeAssets.Linux.NoDependencies`, so the container image needs no extra system libraries. Verify, in the task that adds the packages (`packages: yes`): the package versions that run on `net10.0` in the `mcr.microsoft.com/dotnet/aspnet:10.0` image; that the card's text renders with the bundled fonts (weight 600, tabular figures); and render time and memory against the budget below. No headless browser is used, and no system fonts: the two font files of the design system are loaded from `ShareCards:FontDirectory` into a private font collection at start.
+**Rasteriser.** The server builds the card as an SVG document from the template in `Web/Components/ShareCard/` and turns it into a PNG with **`Svg.Skia`** (MIT licence), which draws SVG with **`SkiaSharp`**; the Windows native library (`win-x86`) ships in the `SkiaSharp` package itself, and `SkiaSharp.NativeAssets.Linux.NoDependencies` provides the Linux library that tests in continuous integration need. Verify, in the task that adds the packages (`packages: yes`): the package versions that run on `net10.0` in a self-contained `win-x86` publish on the simply.com host (32-bit process); that the card's text renders with the bundled fonts (weight 600, tabular figures); and render time and memory against the budget below. No headless browser is used, and no system fonts: the two font files of the design system are loaded from `ShareCards:FontDirectory` into a private font collection at start.
 
 The contract lives in `VirtualEconomyIndex.Data/Imaging/` because pages (Web) and jobs (Worker) both draw images and Data is the one project both reference that may carry packages:
 
@@ -327,7 +348,7 @@ public interface ISvgRasteriser
 }
 ```
 
-The distribution jobs use the same service for the chart images of automated posts (1200 by 675, and 1080 by 1920 for the weekly recap; growth playbook section 5.1) and write them to the `generated-images` volume of the `site` container, which the site serves under `/images/posts/`.
+The distribution jobs use the same service for the chart images of automated posts (1200 by 675, and 1080 by 1920 for the weekly recap; growth playbook section 5.1) and write them to the folder `Storage:GeneratedImagesDirectory` in the web space (section 9.2), which the site serves under `/images/posts/`.
 
 | Route | Returns |
 |---|---|
@@ -344,19 +365,83 @@ Rules: the three public card routes use the output-cache policy `ShareCard` (864
 
 ### 4.1 Job runner rules
 
-- Jobs are hosted services inside the web process (TECH-4). There is no separate worker process, container or image. `Jobs:Enabled` (bool; `true` in production, `false` in `appsettings.Development.json`) is the master switch: when false the scheduler is not registered and no job runs, while `--run-job <Name>` (section 9.1) still runs one job once. `Jobs:<Name>:Enabled` switches one job.
-- One instance only. Production runs exactly one `site` container (HOST-1), so each job runs in one place. The MySQL lock below still guards the seconds of overlap while a deploy replaces the container.
-- Schedule per job from `Jobs:<Name>`: `Enabled`, `IntervalSeconds` or `DailyAtUtc` (`HH:mm`), `TimeoutSeconds`, `StartupDelaySeconds`. A job with `DailyAtUtc` may also set `DaysOfWeek` (list of day names; weekly jobs) or `DayOfMonth` (1 to 28; monthly jobs); without them it runs every day. A run never overlaps itself: the next tick waits.
-- Before each run the runner takes the MySQL lock `GET_LOCK('job:<Name>', 0)`; if it is held the run is skipped.
-- The runner inserts a `job_runs` row at start and updates it at the end with status, counts, summary and error text. Exceptions are caught and logged, the error text is kept in `job_runs` for `/owner/status/` (section 9.7), and the loop continues. A failing job never stops the web process.
-- Every job logs at start (name, run identifier), at end (duration, processed, failed) and the job-specific counts below. After 3 consecutive failures the runner logs at `Critical`.
-- Every job is idempotent: running it twice with the same input leaves the same rows.
+Shared IIS hosting cannot keep a process running: IIS stops an idle application and recycles it at times it chooses (TECH-4). Jobs therefore never run on timers. Each job does a bounded step when the simply.com URL cron calls `/jobs/run`, and saves where it stopped. There is no `BackgroundService`, no `PeriodicTimer`, no Hangfire and no Quartz, and no separate worker process.
+
+**Parts** (all in `Worker/Scheduling/` unless named otherwise):
+
+| Part | What it does |
+|---|---|
+| `IBackgroundJob` (section 2.3) | One bounded step: `RunStepAsync(JobStepContext, CancellationToken)` returns `JobStepResult` |
+| `JobScheduleReader` | Reads `Jobs:<Name>` and decides whether a job is due |
+| `JobRunner` | Runs due jobs step by step inside one call until the budget is used |
+| `JobRunEndpoint` | Maps `GET /jobs/run` (an `IEndpointModule` of the Worker project) |
+| `IJobRunRecorder` | Writes one `job_runs` row per step |
+| `IJobStateStore` | Reads and writes the `job_state` row of each job |
+| `IJobStepCompletedHandler` (`Data/Composition/Jobs/`) | A hook every module may implement; the runner calls each one after every step. The cache invalidation listener is one (section 3.4) |
+| `RunJobHostCommand` | `--run-job <Name>` for local use (section 9.1) |
+
+**Tables.** `job_runs` (one row per step: job name, start, end, status `Running`, `Succeeded`, `Failed` or `Skipped`, counts, summary, error text; data model section 2.6) and `job_state` (one row per job name, the progress that survives a recycle):
+
+| Column of `job_state` | Type | Meaning |
+|---|---|---|
+| `job_name` | `VARCHAR(100)`, primary key | `Jobs:<Name>`; the reserved name `JobRunEndpoint` holds the last call of `/jobs/run` |
+| `saved_state` | `TEXT` null | The `SavedState` of the last successful step; null when no run is in progress |
+| `has_pending_work` | `TINYINT(1)` | 1 when the last successful step returned `IsComplete = false` |
+| `current_run_started_at_utc` | `DATETIME(6)` null | Start of the first step of the unfinished run |
+| `last_completed_run_started_at_utc`, `last_completed_at_utc` | `DATETIME(6)` null | The last run that completed: when its first step started and when its last step ended |
+| `last_step_started_at_utc`, `last_step_finished_at_utc` | `DATETIME(6)` null | The last step, whatever its result |
+| `remaining_count` | `INT` null | The backlog the job reported in its last step |
+| `consecutive_failure_count` | `INT` | Reset to 0 by a successful step |
+| `last_summary` | `VARCHAR(1000)` null | Summary of the last step, or of the last call for `JobRunEndpoint` |
+| `created_at_utc`, `updated_at_utc` | `DATETIME(6)` | When the runner first saw the job; last change |
+
+The job runner reads and writes both tables with parameterised SQL through `MySqlDataSource`; they have no entity class in the runner. The migration that creates them belongs to workstream DAT; `job_state` is not yet in `docs/07-data-model.md` and is added there with the columns above.
+
+**One call of `GET /jobs/run?key=<Owner:Key>`.** The simply.com URL cron makes a plain GET request every `Jobs:CallIntervalSeconds` (300; verify the shortest interval the control panel allows and set this key to it).
+
+1. **Key.** The `key` query parameter is compared with `Owner:Key` in constant time (`CryptographicOperations.FixedTimeEquals` on the SHA-256 hashes of both values). With no key configured, or a wrong key, the answer is 404. The endpoint carries the `SignIn` rate limit policy (section 3.8; 10 calls in 15 minutes per address), which leaves room for the URL cron's 3 calls and stops key guessing; it is exempt from the `Pages` limiter. The response is `text/plain`, `Cache-Control: no-store`, `X-Robots-Tag: noindex`; `/jobs/run` is disallowed in `robots.txt`, never output-cached and not counted by the page-view counter. The key travels in the query string because the URL cron cannot send headers, so it appears in the IIS logs of the suite, which only the owner can read; this is accepted.
+2. **Switch.** When `Jobs:Enabled` is false the answer is 503 with the text `jobs are switched off`, and nothing runs.
+3. **Lock.** The runner opens one dedicated connection and takes `GET_LOCK('<database>:jobs:run', 0)` on it. If another call holds the lock, the answer is 200 with the text `another call is running` and nothing runs. MySQL releases a named lock when its connection closes, so a recycle or a crash in the middle of a call frees the lock without help.
+4. **Abandoned steps.** Every `job_runs` row still in `Running` that started more than `Jobs:StepBudgetSeconds` plus `Jobs:AbandonedStepGraceSeconds` (120) ago is set to `Failed` with the error text `abandoned: the process stopped during the step`, and that job's `consecutive_failure_count` goes up by one. Only the lock holder does this, so it never touches a step that is still running.
+5. **Due jobs.** A job is due when `Jobs:<Name>:Enabled` is true and one of these holds:
+   - `has_pending_work` is 1 (an unfinished run continues);
+   - an interval job (`IntervalSeconds`) has no completed run, or `last_completed_run_started_at_utc` plus the interval is at or before now; missed intervals are never replayed, and an interval shorter than the call interval means "at every call";
+   - a daily job (`DailyAtUtc`, with `DaysOfWeek` or `DayOfMonth` when set) has a scheduled time at or before now that is later than its `last_completed_run_started_at_utc` (or, when it has never completed, later than `job_state.created_at_utc`, so a new daily job waits for its first time; `RunAtStartup` true makes a job that has never completed due at once).
+
+   A failed step leaves `saved_state` unchanged, so the job is due again at the next call; it is not retried in the same call. Due jobs are ordered by the time they became due, oldest first, then by name.
+6. **Steps until the budget is used.** The call budget is `Jobs:StepBudgetSeconds` (45). While a due job remains and at least `Jobs:MinimumStepSeconds` (10) of the budget is left, the runner: inserts a `Running` row into `job_runs`; resolves the job in a new dependency-injection scope; sets `DeadlineUtc` to the earlier of the end of the budget and now plus `Jobs:<Name>:TimeoutSeconds`; calls `RunStepAsync` with a token that is cancelled 5 seconds after `DeadlineUtc` or when the application stops; then records the result:
+   - success: the `job_runs` row becomes `Succeeded` with the counts and summary; `job_state` gets the new `saved_state`, `has_pending_work`, `remaining_count` and step times, and, when `IsComplete` is true, the completed-run times, with `saved_state` cleared. A job that returned `IsComplete = false` goes to the back of the queue, so a long backfill uses spare budget without starving other jobs;
+   - exception or cancellation: the row becomes `Failed` with the error text; `job_state.consecutive_failure_count` goes up by one; `saved_state` stays as it was. The runner logs `Error`, and `Critical` from the third failure in a row. A failing job never stops the call or the process.
+
+   After every step, successful or not, and once more at the end of every call even when no step ran (so events written by page handlers or by `--run-job` in another process are picked up too), the runner calls every registered `IJobStepCompletedHandler`; a handler failure is logged at `Warning` and ignored.
+7. **Answer.** The runner writes the `JobRunEndpoint` row of `job_state` (time of the call, duration, summary), releases the lock and answers 200 with one line per step (`<JobName> <status> processed=<n> failed=<n> remaining=<n> milliseconds=<n>`) and a last line with the budget used and the number of jobs still due.
+
+`GET /jobs/run?key=<Owner:Key>&job=<Name>` runs only the named job, due or not, under the same lock and budget. It is the owner's way to rerun a job in production, for example a failed daily close (section 4.2), from a browser.
+
+**Budget and timeouts.** 45 seconds stays below the request timeout of the ASP.NET Core Module (`requestTimeout`, 2 minutes by default) and, presumably, below the URL cron's own timeout (verify). If the cron gives up waiting first, the call still finishes its steps in the process. The budget is configuration, so it follows what the host allows.
+
+**Recycles and idle stops.** IIS may stop the process at any moment, including in the middle of a step. Then: the step's work is lost or half written; the lock is freed with its connection; the `job_runs` row is marked abandoned at the next call (step 4); `job_state` still holds the state from before the step, so the next call repeats the step. Two rules make this safe:
+
+- **Every write is idempotent.** Rows are written with natural keys and `INSERT ... ON DUPLICATE KEY UPDATE` or `INSERT IGNORE`, deletes are by key or age, and a step that is repeated with the same saved state leaves the same rows. A job's state is saved by the runner only after the step returns, so a step must never depend on the runner having saved anything it did not return.
+- **Outside effects are claimed in the database.** A job that sends something (notifications, IndexNow, distribution posts) claims the row first and marks it sent right after the send, each in its own short transaction. A crash between the send and the mark can cause one duplicate send; this is accepted, and receivers that support it get a deduplication key.
+
+**Chunked backfills.** Work that does not fit in one step (a first catalogue import, a history backfill, the retention delete, the link graph crawl, the sitemap assignment) is cut into batches. The job walks its rows in key order, keeps the last processed key (or page number, or file position) in `SavedState`, checks `DeadlineUtc` between batches, and returns `Continue` when time is short. A batch must finish in a few seconds: no single statement may approach `Database:CommandTimeoutSeconds`, and inserts are at most 1,000 rows (TECH-3). A job whose result must appear all at once (for example the link graph) writes its partial results under the run's identifier during the run and makes them visible in its final step in one short transaction. Memory is small too: the suite has 1 GB shared with the CS Arbitrage application, so a step streams rows instead of loading whole tables.
+
+**Other rules.**
+
+- `Jobs:Enabled` (bool; `true` in production, `false` in `appsettings.Development.json`) is the master switch of `/jobs/run`; `--run-job <Name>` works whatever its value. `Jobs:<Name>:Enabled` switches one job.
+- Schedule per job from `Jobs:<Name>`: `Enabled`, `IntervalSeconds` or `DailyAtUtc` (`HH:mm`), `TimeoutSeconds` (the longest one step may take; default 600, always cut to the call budget), `RunAtStartup`. A job with `DailyAtUtc` may also set `DaysOfWeek` (list of day names; weekly jobs) or `DayOfMonth` (1 to 28; monthly jobs); without them it runs every day. `StartupDelaySeconds` is still accepted because existing fragments carry it, and is ignored: there is no long-running process whose start a job could wait for.
+- A job runs in one place only: one call at a time holds the `jobs:run` lock, and `--run-job` takes the same lock.
+- Every step logs at start (name, run identifier) and at end (duration, processed, failed, remaining), plus the job-specific counts of section 4.2. Warnings and errors reach the `application_log` table (section 9.7).
+- The rate at which work happens is the call interval: prices refresh every 5 to 15 minutes, and a job whose interval is shorter than 300 seconds runs once per call (TECH-4).
 
 ### 4.2 Jobs
 
+Every schedule below is the earliest time a job becomes due; it runs at the first `/jobs/run` call after that, in as many steps as it needs (section 4.1). "Retry next tick" means "the step is repeated at the next call".
+
 | Job (`Jobs:<Name>`) | Default schedule | Reads → writes | Idempotency rule | On failure; must log |
 |---|---|---|---|---|
-| `CatalogueImportJob` | 21600 (every 6 hours, data sources document section 2.1); also at start when `items` is empty | catalogue source files → `items`, `item_variants`, `containers`, `collections`, `rarities`, `slugs` | Upsert by `(game, source_key)`; never deletes; never changes a slug | Keep previous catalogue; abort if the source has over 2 percent fewer entries. Logs added, changed, unchanged |
+| `CatalogueImportJob` | 21600 (every 6 hours, data sources document section 2.1); also at the first call when `items` is empty (a first import is cut into steps, section 4.1) | catalogue source files → `items`, `item_variants`, `containers`, `collections`, `rarities`, `slugs` | Upsert by `(game, source_key)`; never deletes; never changes a slug | Keep previous catalogue; abort if the source has over 2 percent fewer entries. Logs added, changed, unchanged |
 | `ConnectorPollingJob:<ConnectorName>` | `Connectors:<ConnectorName>:PollingIntervalSeconds` | connector → `price_observations`, `marketplace_listing_summaries`, `connector_health` | Write on change; primary key `(variant, marketplace, observed_at_utc)` with duplicates ignored | Nothing written for a failed poll; health row updated. Logs fetched, matched, unmatched, changed, HTTP status counts |
 | `ExchangeRateImportJob` | daily 15:30 (16:30 Central European Time, after the bank publishes; data sources document section 2.11); at first start with an empty table it loads the 90-day file. `Enabled: false` until the currency selector ships (DATA-7); prices are stored and shown in dollars until then | European Central Bank daily file → `exchange_rates` (DATA-7) | Upsert by `(currency, rate_date)` | Keep last rates; error when newest rate is older than 4 days. Logs rate date |
 | `ExchangeRateSecondImportJob` | daily 17:30 (18:30 Central European Time; the second fetch of data sources document section 2.11, for days when the bank publishes late); switched on together with `ExchangeRateImportJob` | same file → `exchange_rates`; the same class as `ExchangeRateImportJob`, registered a second time under this name | Upsert by `(currency, rate_date)`; a no-operation when the first fetch already stored the day's rates | Same. Logs rate date and whether anything changed |
@@ -365,7 +450,7 @@ Rules: the three public card routes use the output-cache policy `ShareCard` (864
 | `ReferencePriceJob` | 300 | `marketplace_listing_summaries` changed since last success → `reference_prices`, `cache_invalidation_events` | Deterministic from summaries; upsert by variant | Retry next tick. Logs variants recomputed, changed |
 | `ContainerValuationJob` | 900 | `reference_prices`, container contents → `container_valuation_daily` | Upsert by `(container, date)` | Retry. Logs containers valued, skipped for missing prices |
 | `IndexCalculationJob` | 3600 (hourly, PROD-3; `GameUpdates:EventMode:IndexIntervalSeconds`, 900, while an event mode window is open) | `reference_prices`, `index_constituents` → `index_values` (granularity `Hourly`, the indicative value), `indexes.current_value`, both rounded to two decimals | Upsert by `(index, granularity, period_start_utc)` with hourly buckets; a run inside the same hour overwrites that hour's row | Retry; value is not published when under 90 percent of weight has a fresh price. Logs value, coverage |
-| `IndexDailyCloseJob` | daily 00:10 | as above → `index_values` (daily; the close of the day that ended at 00:00, from the last valid price of each constituent before 00:00, to two decimals; PROD-3), rebalances `index_constituents` on `RebalanceDayOfMonth`. The close is stored with `is_final = 1` when the quality gate `Distribution:QualityGate:*` passes, otherwise as provisional until the owner approves | Upsert by date; rebalance keyed by effective date | `Critical`; rerun manually. Logs close, change, gate result |
+| `IndexDailyCloseJob` | daily 00:10 (at the first call after 00:10) | as above → `index_values` (daily; the close of the day that ended at 00:00, from the last valid price of each constituent before 00:00, to two decimals; PROD-3), rebalances `index_constituents` on `RebalanceDayOfMonth`. The close is stored with `is_final = 1` when the quality gate `Distribution:QualityGate:*` passes, otherwise as provisional until the owner approves | Upsert by date; rebalance keyed by effective date | `Critical`; the owner reruns it with `/jobs/run?key=…&job=IndexDailyCloseJob` (section 4.1). Logs close, change, gate result |
 | `MoversJob` | 3600 (product specification section 3.9) | `reference_prices`, `reference_price_daily` → `movers_snapshots` | Replace the snapshot per `(game, window, direction)` in one transaction | Keep previous snapshot |
 | `MarketCapitalisationJob` | 3600; the first run after 00:00 also writes the daily close | `reference_prices`, summaries → `market_capitalisation_snapshots` | Upsert by `(scope, snapshot_at_utc)` | Retry |
 | `IndexStateEvaluationJob` | daily 05:00 | catalogue, summaries, history → `page_index_states` (including `data_quality_failed_since_date`), `release_cohorts`. Fills an open cohort in `release_priority` order (from `DemandScoreJob`), admits release-day pages of a `game_updates` row up to `IndexationGate:MaximumReleaseDayPages`, leaves a page `NoIndex` while its `inbound_link_count` is below `LinkGraph:MinimumInboundLinks` or `pruned_at_utc` is set, and opens the next cohort only when the newest `indexation_checks` rows say `OpenNextCohort` | State is a pure function of data, rules and cohort state; a released page is never reverted to `Hidden` | Keep states. Logs counts per state and type, cohort fill |
@@ -373,27 +458,27 @@ Rules: the three public card routes use the output-cache policy `ShareCard` (864
 | `SitemapAssignmentJob` | daily 05:30 | `page_index_states` → `sitemap_file_name`, `content_changed_at_utc` | A page keeps its file once assigned; a file holds at most 10,000 (SEO-5) | Keep assignment |
 | `IndexNowSubmissionJob` | 900 | pages with `content_changed_at_utc` after `index_now_submitted_at_utc`, at most once per page per day → IndexNow | Marks submitted only after HTTP 200 or 202 | Retry next tick. Logs submitted count |
 | `SearchDocumentRefreshJob` | daily 04:30 | catalogue, content → `search_documents` | Upsert by `(document_type, entity_identifier)` | Keep previous |
-| `ContentMetadataImportJob` | at start, then 3600 | `/app/content/**/*.md` front matter → `content_pages` | Upsert by path; hash comparison | Keep previous. Logs files read, changed, invalid |
+| `ContentMetadataImportJob` | at the first call, then 3600 | `Content:Directory` (the published `content/` folder in the web space) `**/*.md` front matter → `content_pages` | Upsert by path; hash comparison | Keep previous. Logs files read, changed, invalid |
 | `AlertEvaluationJob` | 300 | `alerts`, `reference_prices`, summaries → `alert_events`, `notification_outbox` | Unique `(alert, trigger_bucket_utc)`; outbox deduplication key | Retry. Logs alerts evaluated, triggered |
-| `NotificationDispatchJob` | 15 | `notification_outbox` → senders | Claims rows with `SELECT … FOR UPDATE SKIP LOCKED`; a row is sent at most once per attempt | Backoff 60, 300, 1800, 7200 seconds; `Failed` after 5 attempts |
+| `NotificationDispatchJob` | 15, so in practice every call (section 4.1) | `notification_outbox` → senders | Claims rows with `SELECT … FOR UPDATE SKIP LOCKED`; a row is sent at most once per attempt | Backoff 60, 300, 1800, 7200 seconds; `Failed` after 5 attempts |
 | `PortfolioValuationJob` | daily 00:30 | `portfolio_holdings`, `reference_price_daily` → `portfolio_valuation_daily` | Upsert by `(portfolio, date)` | Retry next day covers gaps of up to 7 days |
-| `MarketplaceConfigurationSyncJob` | at start | `Connectors:*`, `Marketplaces:*` → `marketplaces` rows (created when absent; switches updated); `Indexes:Definitions` → `indexes` rows | Upsert by `connector_name` and `configuration_key` | Stop the application at start (configuration error) |
-| `DataRetentionJob` | daily 03:30 | deletes expired rows per `Retention:*`: the price tables of DATA-2 (`price_observations` older than `Retention:RawObservationDays`, 14; `price_rollups_hourly` and `reference_price_hourly` older than `Retention:HourlyRollupDays`, 90; data model section 3), and expired `job_runs`, `alert_events`, `affiliate_clicks`, `notification_outbox`, `billing_webhook_events`, `cache_invalidation_events`, `inventory_imports`, unconfirmed and long-unsubscribed `newsletter_subscriptions`, old `account_deletions`, `notification_throttle_counters` and `export_usage_counters` | Deletes by age through the time index, in batches of `Retention:DeleteBatchSize` (10,000) rows, each batch its own short transaction | Retry next day; a run stopped half-way leaves only fewer old rows. Logs rows deleted per table |
+| `MarketplaceConfigurationSyncJob` | at the first call, then 60 (every call) | `Connectors:*`, `Marketplaces:*` → `marketplaces` rows (created when absent; switches updated); `Indexes:Definitions` → `indexes` rows | Upsert by `connector_name` and `configuration_key` | Configuration errors stop the application at start through options validation; a failed step is retried at the next call |
+| `DataRetentionJob` | daily 03:30 | deletes expired rows per `Retention:*`: the price tables of DATA-2 (`price_observations` older than `Retention:RawObservationDays`, 14; `price_rollups_hourly` and `reference_price_hourly` older than `Retention:HourlyRollupDays`, 90; data model section 3), and expired `job_runs`, `alert_events`, `affiliate_clicks`, `notification_outbox`, `billing_webhook_events`, `cache_invalidation_events`, `inventory_imports`, unconfirmed and long-unsubscribed `newsletter_subscriptions`, old `account_deletions`, `notification_throttle_counters` and `export_usage_counters`, and `application_log` rows older than `Retention:ApplicationLogDays` (14, HOST-7) | Deletes by age through the time index, in batches of `Retention:DeleteBatchSize` (10,000) rows, each batch its own short transaction; stops at the step deadline and continues at the next call with the current table in its saved state | Retry next day; a run stopped half-way leaves only fewer old rows. Logs rows deleted per table |
 | `DemandScoreJob` | daily 04:45 (before `IndexStateEvaluationJob`) | `price_rollups_daily`, `marketplace_listing_summaries`, `reference_price_daily`, `items.released_on` → `page_index_states.demand_score`, `demand_score_calculated_at_utc`, `release_priority` | Pure function of the data and `DemandScore:Weights:*`; upsert by page | Keep previous scores. Logs pages scored, pages without volume data, the score at the 50th and 90th percentile |
-| `LinkGraphJob` | daily 01:30 | requests every `Indexable` and `NoIndex` page of `page_index_states` and every sitemap URL from `LinkGraph:BaseAddress` (default `http://localhost:8080`, the process's own address; at most `LinkGraph:RequestsPerSecond`), parses the anchors → `internal_links` (replaced), `page_index_states.inbound_link_count`, `click_depth`, `links_checked_at_utc`, one `link_graph_reports` row | Replaces the graph in one transaction; upsert of the report by `report_date` | Keep the previous graph and write no report when more than 1 percent of requests fail. Logs pages crawled, links found, each orphan-report count; `Warning` when any count is not zero |
-| `CrawlerLogAnalysisJob` | daily 01:00 | the previous day's Caddy access log file in `CrawlerLogs:Directory` (section 9.7) → `crawler_hits_daily`, `page_index_states.last_crawled_at_utc`. A crawler is verified by reverse DNS or by its published address ranges (`CrawlerLogs:Crawlers:<CrawlerName>`); the results of verification are cached per address for the run | Recomputes whole days: delete and insert by `hit_date` in one transaction; reruns for the last `CrawlerLogs:ReprocessDays` (2) days | Skip the day and retry next run while the file exists. Logs lines read, lines skipped, hits per crawler, unverified hits, share of 5xx and 429 for Googlebot |
+| `LinkGraphJob` | daily 01:30 | requests every `Indexable` and `NoIndex` page of `page_index_states` and every sitemap URL from `LinkGraph:BaseAddress` (default `https://virtualeconomyindex.com`, the public address, because the application's own Kestrel listener accepts only requests forwarded by the ASP.NET Core Module; at most `LinkGraph:RequestsPerSecond`), parses the anchors → `internal_links` (replaced), `page_index_states.inbound_link_count`, `click_depth`, `links_checked_at_utc`, one `link_graph_reports` row. The crawl takes many steps: the position in the page list is the saved state and the links found are kept under the run's identifier | The final step replaces the graph in one transaction; upsert of the report by `report_date` | Keep the previous graph and write no report when more than 1 percent of requests fail. Logs pages crawled, links found, each orphan-report count; `Warning` when any count is not zero |
+| `CrawlerLogAnalysisJob` | daily 01:00 | the previous day's IIS access log file (W3C format) in `CrawlerLogs:Directory` (section 9.7; verify that simply.com gives the suite its raw IIS log files, their folder, fields and retention; while it does not, the job stays switched off) → `crawler_hits_daily`, `page_index_states.last_crawled_at_utc`. A crawler is verified by reverse DNS or by its published address ranges (`CrawlerLogs:Crawlers:<CrawlerName>`); the results of verification are cached per address for the run | Recomputes whole days: delete and insert by `hit_date` in one transaction at the end of the day's file (the read position is the saved state); reruns for the last `CrawlerLogs:ReprocessDays` (2) days | Skip the day and retry next run while the file exists. Logs lines read, lines skipped, hits per crawler, unverified hits, share of 5xx and 429 for Googlebot |
 | `IndexationWeeklyCheckJob` | daily 07:00 with `DaysOfWeek` Monday (after `SearchConsoleInspectionJob`) | `page_index_states.search_engine_*`, a spot check of `IndexationGate:SpotCheckPageCount` (200) pages through the URL Inspection API, page impressions and clicks from the Search Console Search Analytics API, `crawler_hits_daily`, `link_graph_reports` → one `indexation_checks` row per open or closed cohort, `page_index_states.search_impressions_*`, `search_clicks_last_180_days`, `release_cohorts.indexed_share`. Verify that both interfaces and their quotas cover this; the Page indexing report itself has no interface, so its two "not indexed" shares are derived from inspection results and can be corrected by hand (`source_name = ManualEntry`) | Upsert by `(cohort, check_date)`; never overwrites a `ManualEntry` row or a hand-entered column | Skip the week; `Warning`. Logs the measurements and the decision per cohort. The job never opens a cohort itself: `IndexStateEvaluationJob` opens the next cohort when the newest row says `OpenNextCohort` and `IndexationGate:Paused` is false |
 | `PagePruningJob` | daily 04:30 with `DayOfMonth` 1 | `page_index_states` (`data_quality_failed_since_date`, `released_at_utc`, `search_engine_*`, `search_impressions_*`, `search_clicks_last_180_days`) → `pruned_at_utc`, `prune_reason`, `state = NoIndex`, `content_changed_at_utc`; one `cache_invalidation_events` row per page with `purges_edge = 1` (the sitemap and IndexNow jobs then pick the page up) | The three rules of the search playbook section 2.7 with thresholds from `Pruning:*`; a page already pruned is skipped; hubs (`ItemList`, `Collection`, `Index`, `Marketplace`) are exempt from the two traffic rules | Prune nothing. Stops without pruning and logs `Critical` when more than `Pruning:MaximumPagesPerRun` (500) pages qualify. Logs pages pruned per reason |
 | `GameUpdateMonitorJob` | 300 | the public Steam news feed of each game in `GameUpdates:Sources:<GameSlug>:NewsFeedUrl` (through a rate-limited client of the Ingestion project) and the newest hourly `index_values` → `game_updates` (new official posts), event mode start and end, one `notification_outbox` row to the owner per new update or index move | Upsert by `(game, source_name, source_key)`; event mode starts once per update, or once per index move above `GameUpdates:EventMode:IndexMovePercent` (4) within `WindowHours` (6), and ends after `DurationHours` (24) | Retry next tick; error after 12 consecutive failures. Logs posts seen, new updates, event mode changes |
 | `SubscriptionReconciliationJob` | daily 01:45 | every `subscriptions` row not `Expired` → `IBillingProvider.GetSubscriptionAsync` → `subscriptions`, `entitlements` (monetisation plan section 7.2). Skipped while `Features:Billing` is false | Writes the provider's state only when it is newer than `updated_at_utc`; the same transaction as the webhook handler uses | Retry next day; rows that could not be fetched are left untouched. Each difference found is logged at `Warning`. Logs checked, corrected, failed |
 | `InactiveAccountDeletionJob` | daily 04:00 | `users.last_signed_in_at_utc` older than `Accounts:InactiveAfterMonths` (24) minus `Accounts:InactivityWarningDays` (30) and no active subscription → warning email through `notification_outbox`, `users.inactivity_warning_sent_at_utc`; 30 days after the warning without a sign-in → the same deletion as `/account/delete/`, with an `account_deletions` row of reason `Inactivity` (data sources document section 8.1) | Outbox deduplication key `inactivity-warning:<user>:<date of the warning>`; deletion is one transaction per user; a sign-in clears the warning | Retry next day. Never deletes a user without a sent warning that is at least 30 days old. Logs warned, deleted, skipped for subscription |
-| `InventoryImportJob` | 5 | `inventory_imports` rows in `Queued` → the public Steam inventory endpoint (Ingestion project; `Inventory:*` limits; DATA-4: no logged-in endpoints) → the row's result and status; for a linked portfolio also `portfolio_holdings`. Skipped while `Features:InventoryValue` is false | Claims rows with `SELECT … FOR UPDATE SKIP LOCKED`; a finished row is never fetched again | Status `SourceUnavailable` after 3 attempts; the previous good import stays in use. Logs fetched, private, failed |
+| `InventoryImportJob` | 5, so in practice every call (section 4.1) | `inventory_imports` rows in `Queued` → the public Steam inventory endpoint (Ingestion project; `Inventory:*` limits; DATA-4: no logged-in endpoints) → the row's result and status; for a linked portfolio also `portfolio_holdings`. Skipped while `Features:InventoryValue` is false | Claims rows with `SELECT … FOR UPDATE SKIP LOCKED`; a finished row is never fetched again | Status `SourceUnavailable` after 3 attempts; the previous good import stays in use. Logs fetched, private, failed |
 | `PortfolioInventoryRefreshJob` | daily 03:00 | `portfolios` with a `steam_identifier` → one `Queued` `inventory_imports` row each | At most one queued row per portfolio per day | Retry next day |
 
 Removed jobs:
 
 - `PartitionMaintenanceJob`: there is no table partitioning at launch (TECH-3). Retention of the price tables is a nightly batched delete in `DataRetentionJob`. Upgrade: section 13.
-- `BackupSupervisionJob`: backups are a cron line on the server (HOST-6, section 9.6), and `/owner/status/` shows the age of the newest dump file.
+- `BackupSupervisionJob`: backups are made by simply.com (HOST-6, section 9.6); the application has nothing to supervise.
 - `CacheInvalidationJob`: it only purged Cloudflare (section 3.4). Upgrade: section 13.
 
 The jobs that write `distribution_posts` and send them (post generator and one sender per channel), the weekly email and the daily digest are named in the growth playbook section 5 and live in `Worker/Distribution/`; each is an `IBackgroundJob` with its own `Jobs:<Name>` section and obeys the rules of section 4.1. Before every send they check `Distribution:Enabled`, the channel and post-type switches, and the `operational_flags` row `DistributionPaused`.
@@ -427,12 +512,12 @@ A connector is registered in its module with `services.AddMarketplaceConnector<T
 
 ### 5.2 Pipeline (`Worker/Jobs/ConnectorPolling/`)
 
-1. Skip when `Connectors:<ConnectorName>:Enabled` is false (the kill switch, read with `IOptionsMonitor` at every run). Operator action: set `Connectors__<ConnectorName>__Enabled=false` in the server's environment file and run `docker compose up -d site` (a few seconds of restart), or merge the same change to the connector's configuration file, which deploys.
+1. Skip when `Connectors:<ConnectorName>:Enabled` is false (the kill switch, read with `IOptionsMonitor` at every step). Operator action: merge `Enabled: false` to the connector's configuration file, which publishes within minutes (section 9.4). In an emergency the owner can instead set the environment variable `Connectors__<ConnectorName>__Enabled` to `false` in the `web.config` of the suite through the simply.com file manager; IIS restarts the application when `web.config` changes, and the next publish overwrites the file, so the same change must also be merged.
 2. Load the marketplace's summaries into a dictionary keyed by variant.
 3. For each observation: match `MarketHashName` exactly (ordinal) to `item_variants.market_hash_name` within the game, then through `marketplace_variant_mappings`. Unmatched names are counted and the first 20 are logged; they are never auto-created.
 4. Convert to United States dollars with the latest `exchange_rates` row when `CurrencyCode` is not `USD`.
 5. Ingestion outlier rule (PROD-4): an observation whose price is more than `Ingestion:OutlierRejectionFactor` (10) times above, or less than one tenth of, the variant's last reference price is rejected: it is not written, the summary keeps its previous price, the count goes to `connector_health.last_rejected_count`, and the first 20 are logged with marketplace, market hash name, price and reference price. A variant with no reference price yet accepts every price. This rule is separate from the reference price rule (`ReferencePrice:OutlierFactor`).
-6. A row is "changed" when price or quantity differs from the summary. Changed rows go to `price_observations` by `MySqlBulkCopy` (duplicates ignored); all seen rows get `last_seen_at_utc`.
+6. A row is "changed" when price or quantity differs from the summary. Changed rows go to `price_observations` with multi-row `INSERT IGNORE` statements of at most 1,000 rows (duplicates ignored, TECH-3); summaries and `last_seen_at_utc` of all seen rows are written with multi-row `INSERT ... ON DUPLICATE KEY UPDATE`. A connector whose full poll does not fit in one step keeps its `ResumeCursor` in the job's saved state (section 4.1).
 7. When `ReturnsCompleteSnapshot` is true and the enumeration ended without error, variants in the summary but absent from the poll get one observation with `price = NULL, quantity = 0`.
 8. Update `connector_health`.
 
@@ -465,7 +550,7 @@ The phase of each source follows MIN-4: phase 0 sources need no account and no k
 | `DMarket` | 2 (key pair) | aggregated-prices endpoint, batched by title | key pair, signed requests | per endpoint group | 1800 | Verify |
 | `EuropeanCentralBank` (not a marketplace) | when the currency selector ships (DATA-7) | `ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml` | none | none | daily 15:30 | Verify URL |
 
-Catalogue source (phase 0): the ByMykel CSGO-API JSON files fetched every 6 hours from a configured Git reference, validated, with the last good copy kept on the `catalogue-data` volume. Verify file paths and licence.
+Catalogue source (phase 0): the ByMykel CSGO-API JSON files fetched every 6 hours from a configured Git reference, validated, with the last good copy kept in the folder `Storage:CatalogueDataDirectory` in the web space (section 9.2). Verify file paths and licence.
 
 ## 6. Public API
 
@@ -524,11 +609,11 @@ Errors use `application/problem+json` (RFC 9457) with `type`, `title`, `status`,
 
 A plan may hold at most `Api:Tiers:<TierName>:MaximumKeys` active keys (Free 1, Pro 1, metered plans 2, 5 and 20; monetisation plan section 8). API limits are counted per day (PROD-8).
 
-**Arbitrage export (REPO-1).** The arbitrage application may call this API over the internal Docker network (`http://site:8080/api/v1/…`) with a key of the internal tier `Internal` (no limits). It gets no access to the site's database.
+**Arbitrage export (REPO-1).** The arbitrage application may call this API at its public address (`https://virtualeconomyindex.com/api/v1/…`) with a key of the internal tier `Internal` (no limits). It gets no access to the site's database (HOST-8).
 
 ## 7. Accounts, notifications and billing
 
-**Identity (TECH-11).** ASP.NET Core Identity with `IdentityUser<long>` subclass `ApplicationUser`, stored through the main context in tables `users`, `user_external_logins`, `user_tokens`, `user_claims`, `roles`, `user_roles`, `role_claims`. No password hash is ever set. Data protection keys persist on the `data-protection-keys` volume so sessions survive deploys.
+**Identity (TECH-11).** ASP.NET Core Identity with `IdentityUser<long>` subclass `ApplicationUser`, stored through the main context in tables `users`, `user_external_logins`, `user_tokens`, `user_claims`, `roles`, `user_roles`, `role_claims`. No password hash is ever set. Data protection keys persist in the folder `DataProtection:KeysDirectory` in the web space, outside the published files, so sessions survive publishes and recycles (section 9.2).
 
 | Flow | Steps |
 |---|---|
@@ -574,8 +659,9 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `ConnectionStrings:VirtualEconomyIndex` | string | none (secret) | MySQL connection; must include `AllowLoadLocalInfile=true`. In production it comes from the secret `DATABASE_CONNECTION_STRING`, which `compose.yaml` passes to the container as `ConnectionStrings__VirtualEconomyIndex` (section 9.5) |
+| `ConnectionStrings:VirtualEconomyIndex` | string | none (secret) | MySQL connection. In production the publish workflow builds it from the GitHub secrets `DATABASE_USER` and `DATABASE_PASSWORD` (server `mysql46.unoeuro.com`, database `virtualeconomyindex_com_db`) and writes it into the published `web.config` as the environment variable `ConnectionStrings__VirtualEconomyIndex` (section 9.5) |
 | `Database:CommandTimeoutSeconds` | int | 30 | Default command timeout |
+| `Data:BulkInsertRowsPerStatement` | int | 1000 | Rows per multi-row `INSERT` statement (TECH-3, section 2.4) |
 | `Ingestion:UserAgent` | string | see 5.1 | Sent on every outbound request |
 | `Connectors:<Name>:Enabled` | bool | false | Kill switch for polling (DATA-4) |
 | `Connectors:<Name>:DisplayEnabled` | bool | true | Show this marketplace on pages and in the API |
@@ -590,15 +676,23 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `Marketplaces:<Name>:Fees:FeeModel` (`Percentage` or `SteamExact`), `SellerFeePercent`, `BuyerFeePercent`, `DepositFeePercent`, `WithdrawalFeePercent`, `MinimumFeeAmount` | string, decimal | Verify per marketplace (Steam seller fee 15) | Fee mathematics inputs |
 | `Marketplaces:<Name>:Fees:VerifiedOnDate`, `SourceUrl` | string | none | Shown beside fees |
 | `Marketplaces:<Name>:AffiliateUrlTemplate`, `AffiliateEnabled` | string, bool | empty, false | Outbound link (MON-5) |
-| `Jobs:Enabled` | bool | true; false in `appsettings.Development.json` | Master switch: registers the job scheduler in the web process (TECH-4, section 4.1) |
+| `Jobs:Enabled` | bool | true; false in `appsettings.Development.json` | Master switch of `/jobs/run` (TECH-4, section 4.1) |
+| `Jobs:StepBudgetSeconds` | int | 45 | Time one `/jobs/run` call may spend on steps (TECH-4) |
+| `Jobs:MinimumStepSeconds` | int | 10 | No new step starts with less budget left |
+| `Jobs:AbandonedStepGraceSeconds` | int | 120 | A `Running` step older than the budget plus this is marked abandoned |
+| `Jobs:RateLimitPolicyName` | string | `SignIn` | Rate limit policy on `/jobs/run` (section 4.1) |
+| `Jobs:CallIntervalSeconds` | int | 300 | The interval set in the simply.com URL cron; `/owner/status/` flags a missing call after 3 intervals |
 | `Jobs:<Name>:Enabled` | bool | true | Job switch |
 | `Jobs:<Name>:IntervalSeconds` / `DailyAtUtc` | int / `HH:mm` | per 4.2 | Schedule; exactly one is set |
 | `Jobs:<Name>:DaysOfWeek` / `DayOfMonth` | list / int | none | Optional with `DailyAtUtc`: weekly or monthly jobs (section 4.1) |
-| `Jobs:<Name>:TimeoutSeconds`, `StartupDelaySeconds` | int | 600, 10 | Run limits |
+| `Jobs:<Name>:TimeoutSeconds` | int | 600 | Longest one step may take; always cut to the call budget (section 4.1) |
+| `Jobs:<Name>:RunAtStartup` | bool | false | A job that has never completed is due at once instead of at its first scheduled time |
+| `Jobs:<Name>:StartupDelaySeconds` | int | none | Accepted and ignored (section 4.1) |
 | `Retention:RawObservationDays` | int | 14 | DATA-2 |
 | `Retention:HourlyRollupDays` | int | 90 | DATA-2 |
 | `Retention:JobRunDays`, `AlertEventDays`, `AffiliateClickDays`, `NotificationOutboxDays`, `WebhookEventDays` | int | 30, 365, 730, 30, 90 | `DataRetentionJob` |
 | `Retention:AccountDeletionLogDays`, `NewsletterConsentProofDays`, `ThrottleCounterDays`, `ExportUsageCounterDays` | int | 400, 730, 30, 730 | `DataRetentionJob`; the deletion log must outlive the oldest backup (HOST-6) |
+| `Retention:ApplicationLogDays` | int | 14 | `application_log` rows (HOST-7) |
 | `Retention:DeleteBatchSize` | int | 10000 | Rows per delete statement in `DataRetentionJob` (section 4.2) |
 | `ReferencePrice:MaximumAgeMinutes` | int | 360 | Summary older than this is stale and ignored (product specification section 2.3; equals `Freshness:StaleAfterMinutes`) |
 | `Freshness:AgeingAfterMinutes`, `Freshness:StaleAfterMinutes`, `Freshness:ExpiredAfterMinutes` | int | 15, 360, 4320 | Display states of a price: ageing dot, "Stale" label, row not shown (product specification section 2.3; design system section 4.0) |
@@ -620,9 +714,9 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `IndexationGate:MaximumCrawlerErrorPercent`, `MaximumMedianCrawlerResponseMilliseconds` | decimal, int | 0.5, 200 | Weekly check, from `crawler_hits_daily` |
 | `DemandScore:Weights:TradingVolume`, `ListingCount`, `MedianPrice`, `Recency` | decimal | 0.40, 0.25, 0.20, 0.15 | Demand score (search playbook section 2.4); Verify |
 | `DemandScore:VolumeWindowDays`, `RecencyDays` | int | 30, 90 | Same |
-| `LinkGraph:BaseAddress`, `RequestsPerSecond` | string, int | `http://localhost:8080`, 10 | Where `LinkGraphJob` reads rendered pages |
+| `LinkGraph:BaseAddress`, `RequestsPerSecond` | string, int | `https://virtualeconomyindex.com`, 10 | Where `LinkGraphJob` reads rendered pages |
 | `LinkGraph:MinimumInboundLinks`, `MaximumClickDepth` | int | 5, 3 | Orphan report thresholds (search playbook section 6.6) |
-| `CrawlerLogs:Directory`, `ReprocessDays` | string, int | `/var/log/caddy`, 2 | Access log files read by `CrawlerLogAnalysisJob` |
+| `CrawlerLogs:Directory`, `ReprocessDays` | string, int | none (verify the folder of the suite's IIS logs), 2 | IIS access log files read by `CrawlerLogAnalysisJob` |
 | `CrawlerLogs:Crawlers:<CrawlerName>:UserAgentToken`, `VerificationMethod` (`ReverseDns`, `AddressRanges`, `None`), `HostNameSuffixes`, `AddressRangesUrl` | string, list | one entry per crawler named in `robots.txt`; Verify each vendor's method | Crawler classification and verification |
 | `Pruning:FailedDataQualityDays`, `NotIndexedDays`, `LowTrafficDays`, `LowTrafficMaximumImpressions`, `MaximumPagesPerRun` | int | 14, 90, 180, 10, 500 | `PagePruningJob` (search playbook section 2.7) |
 | `SearchConsole:SiteUrl`, `SearchConsole:ServiceAccountJson`, `SearchConsole:DailyInspectionLimit` | string, secret, int | `sc-domain:virtualeconomyindex.com`, none, 2000 | Search Console interfaces; Verify the quota |
@@ -632,6 +726,7 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `IndexNow:Enabled`, `IndexNow:Key` | bool, string | false, secret | IndexNow |
 | `Caching:Policies:<Name>:DurationSeconds`, `SharedMaximumAgeSeconds` | int | per 3.3 | Cache durations |
 | `Caching:MaximumItemTagsPerRun` | int | 500 | See 3.4 |
+| `Caching:OutputCacheSizeLimitMegabytes` | int | 64 | Size limit of the in-process output cache (section 3.3) |
 | `RateLimiting:<Name>:PermitLimit`, `WindowSeconds` | int | per 3.8 | Site limits |
 | `Api:Tiers:<TierName>:RequestsPerMinute`, `RequestsPerDay`, `HistoryDays` | int | per 6 | API tiers; limits are counted per day (PROD-8) |
 | `Api:Tiers:<TierName>:HourlyHistoryDays`, `MaximumKeys` | int | Free 0, 1; Pro 90, 1; metered 90 with 2, 5, 20 keys | Monetisation plan section 8 |
@@ -673,138 +768,148 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `Notifications:Channels:<ChannelName>:Enabled` and credentials | bool, secret | false | Senders |
 | `Authentication:Steam:ApplicationKey`, `Authentication:Google:ClientId`, `ClientSecret` | string | secret | Sign-in |
 | `Security:ImageSources`, `Security:ContentSecurityPolicy:Additional*Sources` | list | Steam image hosts | Content security policy |
-| `Owner:Key` | string | none (secret; from `OWNER_KEY`) | The key that opens `/owner/status/` (HOST-7, section 9.7). With no key configured the page returns 404 |
-| `Owner:BackupDirectory` | string | `/backups` | Read-only mount of the server's dump folder; `/owner/status/` shows the newest file's age and size (section 9.6) |
+| `Owner:Key` | string | none (secret; from `OWNER_KEY`; `development-only` in `appsettings.Development.json`) | The key that opens `/owner/status/` (HOST-7, section 9.7) and authorises `/jobs/run` (section 4.1). With no key configured both return 404 |
+| `Storage:GeneratedImagesDirectory`, `Storage:CatalogueDataDirectory` | string | `App_Data/generated-images`, `App_Data/catalogue-data` (relative to the content root) | Folders the application writes in the web space (section 9.2) |
+| `DataProtection:KeysDirectory` | string | `App_Data/data-protection-keys` | Data protection keys, kept across publishes (section 9.2) |
+| `Logging:Database:MinimumLevel`, `Logging:Database:QueueCapacity` | string, int | `Warning`, 1000 | The `application_log` logger provider (section 9.7) |
+| `Content:Directory` | string | `content` (relative to the content root) | Markdown files read by `ContentMetadataImportJob` |
 | `Analytics:PageViewCounter:Enabled` | bool | true | The first-party page-view counter (HOST-7, section 9.7) |
 | `Analytics:PageViewCounter:FlushIntervalSeconds` | int | 60 | How often counted views are added to `visit_counters` |
 
 ## 9. Environments and delivery
 
-There are two places the site runs: a developer's machine and production (MIN-3). There is no staging environment; unfinished features are hidden behind `Features:*` and `Jobs:*` switches, and a bad deploy is fixed by reverting the commit. Staging is an upgrade (section 13).
+There are two places the site runs: a developer's machine and production on the simply.com suite (MIN-3). There is no staging environment; unfinished features are hidden behind `Features:*` and `Jobs:*` switches, and a bad publish is fixed by reverting the commit. Staging is an upgrade (section 13).
 
 ### 9.1 Local development
 
 ```bash
-docker compose -f infrastructure/compose.development.yaml up -d mysql      # MySQL 8.4 on localhost:3307
+docker compose -f infrastructure/compose.development.yaml up -d mysql      # MySQL 8.4 on localhost:3307 (TECH-9)
 dotnet run --project site/src/VirtualEconomyIndex.Web -- --seed-sample-data   # applies migrations, loads the sample data, exits
-dotnet run --project site/src/VirtualEconomyIndex.Web                      # http://localhost:5080: pages, /api/, /embed/; jobs off
-dotnet run --project site/src/VirtualEconomyIndex.Web -- --run-job ReferencePriceJob   # one run of one job, then exit
+dotnet run --project site/src/VirtualEconomyIndex.Web                      # http://localhost:5080: pages, /api/, /embed/; /jobs/run switched off
+dotnet run --project site/src/VirtualEconomyIndex.Web -- --run-job ReferencePriceJob   # one run of one job, step after step until complete, then exit
+Jobs__Enabled=true dotnet run --project site/src/VirtualEconomyIndex.Web   # then, in a second terminal:
+curl "http://localhost:5080/jobs/run?key=development-only"               # one call of the job runner, exactly as the URL cron makes it
 ```
 
-`appsettings.Development.json` holds the local connection string (`Server=localhost;Port=3307;Database=virtualeconomyindex;User ID=virtualeconomyindex;Password=development-only;AllowLoadLocalInfile=true`), `Jobs:Enabled: false`, every connector disabled and `StyleGuide:Enabled: true`. Set `Jobs__Enabled=true` to run the scheduler locally. The application applies pending migrations at start (`DatabaseMigrator.RunAsync` from Data, under `GET_LOCK('virtualeconomyindex-migrations', 120)`), in every environment (HOST-5). `--migrate` applies migrations and exits; `--seed-sample-data` and `--run-job <Name>` are flags of the same Web host. The Web project build runs the Tailwind standalone binary (TECH-5).
+`appsettings.Development.json` holds the local connection string (`Server=localhost;Port=3307;Database=virtualeconomyindex;User ID=virtualeconomyindex;Password=development-only`), `Jobs:Enabled: false`, `Owner:Key: development-only`, every connector disabled and `StyleGuide:Enabled: true`. Logs go to the console in Development. The application applies pending migrations at start (`DatabaseMigrator.RunAsync` from Data, under `GET_LOCK('<database>:migrations', 120)`), in every environment (HOST-5). `--migrate` applies migrations and exits; `--seed-sample-data` and `--run-job <Name>` are flags of the same Web host. `--run-job` takes the same lock as `/jobs/run`, ignores the schedule and `Jobs:Enabled`, and exits 0 (completed), 1 (failed), 2 (skipped because the lock is held) or 3 (unknown name). The Web project build runs the Tailwind standalone binary (TECH-5).
 
-### 9.2 Compose files
+Docker is used only here and in continuous integration (Testcontainers), never in production (TECH-9).
 
-| File | Services |
+### 9.2 Hosting at simply.com (HOST-1)
+
+| Item | At launch |
 |---|---|
-| `infrastructure/compose.development.yaml` | `mysql` (TECH-9) |
-| `infrastructure/compose.yaml` | production: `caddy` and `site`; a marked block where the arbitrage plan adds its `arbitrage` service (REPO-1); and `mysql` under the Compose profile `local-database`, which is not started unless the container fallback of TECH-3 is in use |
+| Host | simply.com Standard Suite, ASP variant: Windows Server, IIS 10, 2 cores, 1 GB memory shared by every site of the suite, 20 GB web space, one application pool |
+| Application | `VirtualEconomyIndex.Web`, published self-contained for `win-x86` with the default in-process hosting model (`<AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>`, written explicitly; the arbitrage application is the suite's out-of-process one, HOST-1): the site runs inside the IIS worker process of the suite's one application pool; the CS Arbitrage application runs out of process beside it |
+| Site root | the suite's web space for `virtualeconomyindex.com` (verify the folder name in the control panel); `www` is redirected by a rewrite rule in `web.config` (HOST-4) |
+| `web.config` | generated by the publish, then completed by the publish workflow: `hostingModel="inprocess"`, the `www` rewrite rule, and the environment variables `ASPNETCORE_ENVIRONMENT=Production`, `ConnectionStrings__VirtualEconomyIndex`, `Owner__Key` (section 9.5). IIS never serves `web.config` |
+| Database | `virtualeconomyindex_com_db` on `mysql46.unoeuro.com` (TECH-3, HOST-8) |
+| HTTPS | the control panel's Let's Encrypt certificate; IIS terminates TLS (HOST-2) |
+| Scheduled call | the control panel's URL cron: `https://virtualeconomyindex.com/jobs/run?key=<Owner:Key>` every 5 minutes (section 4.1) |
+| Process life | IIS starts the process at the first request, stops it after its idle timeout and recycles it when it chooses; the URL cron's call every 5 minutes usually keeps it warm. Nothing may depend on the process staying alive (section 4.1) |
 
-`site` is built on the server from `infrastructure/site.Dockerfile` (build context: the repository root; a .NET SDK stage that also runs the Tailwind binary, then the `mcr.microsoft.com/dotnet/aspnet:10.0` runtime image with the published Web output and the `content/` folder). There is no container registry (HOST-5). Environment of `site`: `ConnectionStrings__VirtualEconomyIndex: ${DATABASE_CONNECTION_STRING}`, `Owner__Key: ${OWNER_KEY}`, `ASPNETCORE_ENVIRONMENT: Production`, read from `infrastructure/.env` on the server (section 9.5). Health check: `GET http://localhost:8080/health` every 30 seconds. `restart: unless-stopped`.
+**Folders the application writes.** Publishing replaces the application's files, so data the application writes lives under `App_Data/` in the site root, which the publish workflow never deletes and IIS never serves: `App_Data/data-protection-keys/` (`DataProtection:KeysDirectory`, so sign-in cookies survive publishes and recycles), `App_Data/catalogue-data/` (`Storage:CatalogueDataDirectory`, the last good catalogue copy) and `App_Data/generated-images/` (`Storage:GeneratedImagesDirectory`, served under `/images/posts/`). Verify that the application pool's identity can write there.
 
-Volumes: `caddy-data` (certificates), `caddy-logs` (written by `caddy`, read-only in `site` for `CrawlerLogAnalysisJob`), `generated-images` and `catalogue-data` (in `site`), `data-protection-keys` (in `site`, so sessions survive deploys), and the server folder `/var/backups/virtualeconomyindex` mounted read-only in `site` at `Owner:BackupDirectory`. Docker log rotation: 5 files of 50 MB per container. Memory limits on the shared 4 GB server (HOST-1): `site` 1.5 GB, `caddy` 128 MB, the rest for the arbitrage container and the operating system.
+**Memory.** The whole suite has 1 GB. The site keeps its in-process caches small (output cache 64 MB, section 3.3), jobs stream rows instead of loading tables (section 4.1), and share-card renders are limited to 2 at a time (section 3.9). `/owner/status/` shows the process's working set.
 
-Container fallback of TECH-3 only: the `mysql` service (image `mysql:8.4.<patch>` pinned, listening only on the Compose network, volume `mysql-data`) with `infrastructure/mysql/virtualeconomyindex.cnf`: `innodb_buffer_pool_size=1G`; `local_infile=ON`; `default-time-zone='+00:00'`; `character-set-server=utf8mb4`; `collation-server=utf8mb4_0900_ai_ci`; `skip-log-bin`; `ngram_token_size=2`. Switching to it is: start the profile, restore the newest dump into it (section 9.6), change `DATABASE_CONNECTION_STRING`, `docker compose up -d site`. Only the site's database moves (HOST-8).
+### 9.3 IIS configuration
 
-### 9.3 Caddyfile layout
+Nothing of our own sits in front of the application; IIS and the control panel cover what a reverse proxy would:
 
-`infrastructure/caddy/Caddyfile` (stock `caddy:2` image; certificates by the default HTTP challenge, so DNS stays at simply.com, HOST-3):
+| Need | Where |
+|---|---|
+| TLS certificate | simply.com control panel (Let's Encrypt) |
+| `www` → apex, status 301 | rewrite rule in `web.config` (HOST-4) |
+| Compression | IIS dynamic and static compression where the suite enables it, otherwise ASP.NET Core response compression for text types; verify on the first publish which is active, and never both |
+| Client address | IIS gives it directly to the in-process application (`HttpContext.Connection.RemoteIpAddress`); forwarded headers are not trusted (section 3.8) |
+| Access logs | the suite's IIS logs, read by `CrawlerLogAnalysisJob` if simply.com gives access to them (section 4.2) |
 
-```
-virtualeconomyindex.com {
-    encode zstd gzip
-    log {
-        output stdout
-        format json
-    }
-    log access_file {
-        output file /var/log/caddy/access.log {
-            roll_interval 24h
-            roll_keep 30
-        }
-        format json
-    }
-    reverse_proxy site:8080
-}
-www.virtualeconomyindex.com {
-    redir https://virtualeconomyindex.com{uri} 301
-}
-import sites/*.caddy    # reserved: the arbitrage plan adds sites/arbitrage.caddy
-```
+`/api/` and `/embed/` need no configuration of their own: they are routes of the one application (HOST-4). The CS Arbitrage application runs on its own subdomain of the same suite and is configured by its own plan (REPO-1).
 
-`/api/` and `/embed/` need no block of their own: they are routes of `site` (HOST-4). Verify the exact names of the log-rolling options in the Caddy documentation. This plan creates `infrastructure/caddy/sites/` with a `.gitkeep` only. If the arbitrage plan already runs Caddy on the shared server, the site's two blocks go into that Caddyfile instead (REPO-1).
-
-### 9.4 GitHub Actions and deployment (HOST-5)
+### 9.4 GitHub Actions and publishing (HOST-5)
 
 | Workflow | Trigger | Steps |
 |---|---|---|
-| `.github/workflows/build-and-test.yml` | every pull request and every push to `main` (always runs, so it can be the required check) | restore, `dotnet build -warnaserror`, unit and integration tests, the Playwright smoke tests (section 12), `gitleaks` |
-| `.github/workflows/deploy.yml` | push to `main`, after `build-and-test.yml` succeeds on that commit | `concurrency: deploy`; connects with `DEPLOY_SSH_KEY` to `DEPLOY_USER@DEPLOY_HOST` and runs `/opt/virtualeconomyindex/infrastructure/deploy.sh` |
+| `.github/workflows/build-and-test.yml` | every pull request and every push to `main` (always runs, so it can be the required check) | restore, `dotnet build -warnaserror`, unit and integration tests (Testcontainers MySQL on the runner's Docker), the Playwright smoke tests (section 12) |
+| `.github/workflows/deploy.yml` | push to `main` and manual start (`workflow_dispatch`) | `concurrency: deploy`; the publish below |
 
-`infrastructure/deploy.sh`, on the server:
+The publish:
 
-```bash
-# 1. cd /opt/virtualeconomyindex && git fetch origin main && git reset --hard origin/main
-# 2. docker compose -f infrastructure/compose.yaml up -d --build site       (migrations run at application start)
-# 3. docker compose -f infrastructure/compose.yaml exec caddy caddy reload --config /etc/caddy/Caddyfile
-# 4. poll http://localhost:8080/health inside the container for 90 seconds; on failure print the last 100 log lines and exit 1
-```
+1. `dotnet publish site/src/VirtualEconomyIndex.Web -c Release -r win-x86 --self-contained` (the Tailwind build runs as part of it), and copy the repository's `content/` folder into the output.
+2. Complete `web.config` in the output: the `www` rewrite rule and the environment variables of section 9.5, taken from GitHub secrets. The secrets never appear in the log.
+3. Upload `app_offline.htm` to the site root by FTP over TLS. IIS then stops the application, so its files are no longer locked, and shows that page to visitors for the few seconds of the upload.
+4. Upload the changed files. Never touch `App_Data/` (section 9.2).
+5. Delete `app_offline.htm`. The next request starts the application, which applies pending migrations at start.
+6. Call `GET https://virtualeconomyindex.com/health` until it answers 200, for at most two minutes. If it does not, the workflow fails and GitHub emails the owner.
 
-A failed deploy turns the workflow red. The fix is to revert the commit on `main`, which deploys the previous code the same way. The restart takes a few seconds, during which Caddy answers 502; this is accepted at launch.
+A failed publish turns the workflow red. The fix is to revert the commit on `main`, which publishes the previous code the same way. While `app_offline.htm` is present the site answers 503 with that page; this short gap is accepted at launch. The FTP host, user and password are GitHub secrets (section 9.5). If GitHub Actions is down, the owner can publish the same way by hand from Visual Studio (FTP or Web Deploy, self-contained, `win-x86`).
 
-**Migrations at start.** Migrations are expand-only: add tables, nullable columns and indexes; never rename or drop something the previous commit reads. Removal happens in a later pull request. Therefore a revert never needs a migration reverted, and migrations are never reverted.
-
-`infrastructure/setup-server.sh` (run once by the operations task, idempotent): installs Docker and Git, clones the repository to `/opt/virtualeconomyindex`, creates `infrastructure/.env` with mode 600 and empty values for the owner to fill, opens ports 22, 80 and 443 in the firewall, adds the deploy user's public key, creates `/var/backups/virtualeconomyindex`, and installs the backup cron line of section 9.6.
+**Migrations at start.** Migrations are expand-only: add tables, nullable columns and indexes; never rename or drop something the previous commit reads. Removal happens in a later pull request. Therefore a revert never needs a migration reverted, and migrations are never reverted. A migration must finish well within the ASP.NET Core Module's start-up time limit (`startupTimeLimit`, 120 seconds by default); a long data change belongs in a chunked job (section 4.1), not in a migration.
 
 ### 9.5 Secrets (names only)
 
-At launch (MIN-5):
+At launch (MIN-5), all six are GitHub repository secrets; nothing secret is committed or kept anywhere else:
 
-| Name | Where | Purpose |
-|---|---|---|
-| `DATABASE_CONNECTION_STRING` | `infrastructure/.env` on the server | The simply.com MySQL database (TECH-3), passed to `site` as `ConnectionStrings__VirtualEconomyIndex` and read by the backup script |
-| `OWNER_KEY` | `infrastructure/.env` on the server | Passed to `site` as `Owner__Key` (section 9.7) |
-| `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` | GitHub repository secrets | `deploy.yml` |
+| Name | Purpose |
+|---|---|
+| `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD` | The FTP over TLS upload of `deploy.yml` |
+| `DATABASE_USER`, `DATABASE_PASSWORD` | Combined by `deploy.yml` with the server and database name into `ConnectionStrings__VirtualEconomyIndex` in the published `web.config` (TECH-3) |
+| `OWNER_KEY` | Written as `Owner__Key` into the published `web.config`; opens `/owner/status/` and authorises `/jobs/run` (sections 4.1 and 9.7). The same value goes into the URL of the simply.com URL cron |
 
-Added in the phase whose feature needs them (MIN-1), each as a line in `infrastructure/.env` and a matching `environment` entry of `site` in `compose.yaml`: `Connectors__<Name>__ApiKey` and `Connectors__DMarket__ApiSecret` (phase 2 sources), `SearchConsole__ServiceAccountJson` (when `SearchConsoleInspectionJob` is switched on), `IndexNow__Key`, `Email__Resend__ApiKey` (or `Email__AmazonSimpleEmailService__…`), `Newsletter__UnsubscribeTokenSecret`, `Authentication__Steam__ApplicationKey`, `Authentication__Google__ClientId`, `Authentication__Google__ClientSecret`, `Notifications__Channels__<ChannelName>__…`, `Distribution__Channels__<ChannelName>__…`, `Distribution__ControlBot__OwnerChatIdentifier`, `Billing__<ProviderName>__…`, `Billing__WebhookSecret`. Removed: every Cloudflare, R2, Sentry, OpenTelemetry, staging and backup-encryption secret.
+Added in the phase whose feature needs them (MIN-1), each as a GitHub secret that `deploy.yml` writes into `web.config` as an environment variable. Rule: every GitHub secret whose name contains a double underscore is written; the name is the configuration key in upper case (GitHub stores secret names in upper case, and .NET configuration keys ignore case), so `Connectors__CsFloat__ApiKey` is stored as the secret `CONNECTORS__CSFLOAT__APIKEY`. Adding a key therefore needs no change to the workflow (OPS-001). The keys: `Connectors__<Name>__ApiKey` and `Connectors__DMarket__ApiSecret` (phase 2 sources), `SearchConsole__ServiceAccountJson` (when `SearchConsoleInspectionJob` is switched on), `IndexNow__Key`, `Email__Resend__ApiKey` (or `Email__AmazonSimpleEmailService__…`), `Newsletter__UnsubscribeTokenSecret`, `Authentication__Steam__ApplicationKey`, `Authentication__Google__ClientId`, `Authentication__Google__ClientSecret`, `Notifications__Channels__<ChannelName>__…`, `Distribution__Channels__<ChannelName>__…`, `Distribution__ControlBot__OwnerChatIdentifier`, `Billing__<ProviderName>__…`, `Billing__WebhookSecret`. Removed: every Cloudflare, R2, Sentry, OpenTelemetry, staging, SSH and backup-encryption secret.
 
 ### 9.6 Backups and restore (HOST-6)
 
-A cron line installed by `setup-server.sh` runs `infrastructure/backup-database.sh` daily at 02:30 Coordinated Universal Time: `mysqldump --single-transaction --quick --no-tablespaces` of the site's database (run from a `mysql:8.4` container, credentials from `DATABASE_CONNECTION_STRING`), compressed with `gzip` to `/var/backups/virtualeconomyindex/virtualeconomyindex-<yyyy-MM-dd>.sql.gz`. The script keeps the 14 newest files and deletes older ones, and exits non-zero on any failure, which cron writes to the server's mail log. `/owner/status/` shows the age and size of the newest file; older than 26 hours is shown as an error. At launch volume (DATA-2) a dump is well under 1 GB compressed. Copying dumps off the server is an upgrade (section 13).
+simply.com backs up the suite's web space and databases. Verify, in the first operations task, how often and for how long, and how a restore is requested (control panel or support), and write the answer into this section. Price history is the asset; the code is in GitHub. There is no backup script, no cron line and no dump folder of our own at launch. A weekly export of the price history to GitHub or another store is an upgrade (section 13).
 
-Restore (`infrastructure/restore-database.sh <dump file> <target database>`): load the dump, start `site` against it (migrations run at start), then delete again every user listed in the `account_deletions` table of the database being replaced, when it is still readable (identifiers only; data sources document section 8.1). The operations task that writes the scripts restores one dump into a scratch database once and records the result in its completion note.
+Restore: restore the database from simply.com's backup into a new database of the suite (the suite has 5), point `ConnectionStrings__VirtualEconomyIndex` at it with a publish, let migrations run at start, then delete again every user listed in the `account_deletions` table of the database being replaced, when it is still readable (identifiers only; data sources document section 8.1). The operations task that verifies the backups restores one copy into a scratch database once, if simply.com allows it, and records the result in its completion note.
 
 ### 9.7 Monitoring and logs (HOST-7)
 
 At launch there are three things to look at, and no outside service:
 
-- **Logs.** JSON lines on standard output (`AddJsonConsole`, timestamps in Coordinated Universal Time) with fields `timestamp`, `level`, `category`, `message`, `traceId`, `jobName`, `jobRunIdentifier`, `connectorName`; read with `docker compose logs site`. Logs never contain email addresses, tokens, keys or full client addresses.
-- **`/health`** (section 3.8), used by the Compose health check and by `deploy.sh`.
+- **Logs.** There is no console to read on shared hosting. In Production, `Warning` and above (`Logging:Database:MinimumLevel`) are written to the `application_log` table by a small logger provider (`ApplicationLogLoggerProvider`, `Data/Composition/Hosting/`): each entry goes into a bounded in-memory queue (`Logging:Database:QueueCapacity`, 1,000; when full, the oldest entries are dropped and counted) and is written with a short parameterised `INSERT` outside the request that logged it; the queue is flushed when the application stops. The provider never logs its own failures to itself, and a failure to write (for example before the table exists) is swallowed and counted, never thrown. In Development the console is used instead. If the application cannot even start, the owner switches on the ASP.NET Core Module's `stdoutLogEnabled` in `web.config` for the diagnosis and off again afterwards. Rows are kept `Retention:ApplicationLogDays` (14) and deleted by `DataRetentionJob`. Logs never contain email addresses, tokens, keys or full client addresses.
+
+  | Column of `application_log` | Type |
+  |---|---|
+  | `identifier` | `BIGINT`, auto-increment primary key |
+  | `logged_at_utc` | `DATETIME(6)`, indexed |
+  | `level` | `VARCHAR(16)` (`Warning`, `Error`, `Critical`) |
+  | `category` | `VARCHAR(200)` |
+  | `message` | `TEXT` |
+  | `exception_text` | `TEXT` null |
+  | `trace_identifier`, `job_name`, `connector_name` | `VARCHAR(100)` null |
+  | `job_run_identifier` | `BIGINT` null |
+
+  The migration belongs to workstream DAT; the table is not yet in `docs/07-data-model.md` and is added there with these columns.
+- **`/health`** (section 3.8), called by the publish workflow after every upload.
 - **`/owner/status/`** (`Web/Pages/Owner/Status/`). Without a valid owner cookie it shows one password field; a POST compares the value with `Owner:Key` in constant time, and on a match sets the cookie `owner-key` (`HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/owner`, 30 days, holding an HMAC of the key, not the key) and redirects back. A wrong key counts against the `SignIn` limiter. The page is `noindex`, `private, no-store`, and shows, without JavaScript:
 
 | Section of the page | Source | Shown as a warning | Shown as an error |
 |---|---|---|---|
-| Last run of every job: start, duration, status, counts, summary | `job_runs` | 2 consecutive failures | 3 consecutive failures, or no run for 3 intervals |
+| Last `/jobs/run` call: time, duration, summary | `job_state` row `JobRunEndpoint` | no call for 2 call intervals (`Jobs:CallIntervalSeconds`) | no call for 3 call intervals |
+| Every job: last step (start, duration, status, counts, summary), last completed run, pending work and backlog (`remaining_count`) | `job_runs`, `job_state` | 2 consecutive failures, or pending work for more than 1 hour | 3 consecutive failures, or not completed for 3 intervals |
 | Connector health per connector | `connector_health` | no success for 3 intervals | no success for 12 intervals |
 | Share of fresh summaries (seen within 6 hours) | `marketplace_listing_summaries` | under 80 percent | under 50 percent |
-| Latest 20 errors | `job_runs.error_text` | — | — |
-| Newest backup file: age, size | `Owner:BackupDirectory` | — | older than 26 hours |
+| Latest 20 warnings and errors | `application_log`, `job_runs.error_text` | — | — |
 | Page views per day, last 14 days | `visit_counters` key `AllPageViews` | — | — |
 | Database size per table | `information_schema.tables` | 70 percent of the plan's limit | 85 percent |
+| Database facts: version, `@@local_infile`, connection limits, round-trip time of `SELECT 1` (section 2.4) | the database | — | — |
+| Process: start time, working set | the process | working set over 400 MB | over 600 MB |
 | Orphan report counts, Googlebot 5xx and 429 share (once those jobs run) | `link_graph_reports`, `crawler_hits_daily` | any orphan; 0.5 percent | 2 percent |
 
-The owner looks at the page; nothing pages the owner at launch. Uptime monitoring and alerting are upgrades (section 13).
+The owner looks at the page; nothing pages the owner at launch, except that a failed publish emails the owner through GitHub. Uptime monitoring and alerting are upgrades (section 13).
 
-**Page-view counter.** `PageViewCounterMiddleware` (`Web/Features/Analytics/`), switched by `Analytics:PageViewCounter:Enabled`, counts every GET that returns HTML with status 200 on a public page, before the output cache so cache hits count too. Requests whose user agent contains a token of `CrawlerLogs:Crawlers:*:UserAgentToken` are not counted. Counts are held in memory per day and added every `Analytics:PageViewCounter:FlushIntervalSeconds` (60) to `visit_counters` under the source key `AllPageViews` through `IVisitCounterWriter`. No cookie, no address, no identifier, no third-party script. Google Search Console is the only outside measurement at launch.
+**Page-view counter.** `PageViewCounterMiddleware` (`Web/Features/Analytics/`), switched by `Analytics:PageViewCounter:Enabled`, counts every GET that returns HTML with status 200 on a public page, before the output cache so cache hits count too. Requests whose user agent contains a token of `CrawlerLogs:Crawlers:*:UserAgentToken` are not counted. Counts are held in memory per day and added every `Analytics:PageViewCounter:FlushIntervalSeconds` (60), and when the application stops, to `visit_counters` under the source key `AllPageViews` through `IVisitCounterWriter`; counts held at the moment of a crash or forced recycle are lost, which is accepted. No cookie, no address, no identifier, no third-party script. Google Search Console is the only outside measurement at launch.
 
-**Access logs for crawler analysis.** Besides standard output, Caddy writes the access log as JSON to `/var/log/caddy/access.log` on the `caddy-logs` volume, rolled daily with 30 files kept (section 9.3), which is the retention of client addresses in section 11. `CrawlerLogAnalysisJob` reads the previous day's file.
+**Access logs for crawler analysis.** IIS writes the access logs of the suite. Whether, where and for how long simply.com keeps them, and whether the suite can read them, is verified by the task that builds `CrawlerLogAnalysisJob`; their retention is the retention of client addresses in section 11. `CrawlerLogAnalysisJob` reads the previous day's file.
 
 ## 10. Performance and capacity
 
 | Budget | Value |
 |---|---|
 | Output-cache hit, at the server | at most 20 ms |
-| Output-cache miss, 95th percentile, with the remote database | item page 500 ms; list page 800 ms |
+| Output-cache miss, 95th percentile | item page 500 ms; list page 800 ms |
 | SQL statements per uncached page | at most 8 |
 | HTML, compressed | at most 60 KB |
 | CSS / first-party script, compressed (TECH-6) | 30 KB / 100 KB (30 KB on every page plus the lazy chart) |
@@ -812,23 +917,23 @@ The owner looks at the page; nothing pages the owner at launch. Uptime monitorin
 
 Load, assuming peak = 10 × average and crawler traffic equal to human traffic:
 
-| Page views per month | Average per second | Requests per second at peak | Server |
+| Page views per month | Average per second | Requests per second at peak | Hosting |
 |---|---|---|---|
-| up to 100 thousand | 0.04 | under 1 | the shared 2 cores, 4 GB (HOST-1) |
-| 1 million | 0.4 | 4 to 8 | 4 cores, 8 GB; consider the content delivery network of section 13 |
-| 10 million | 4 | 40 to 80 | content delivery network in front, database on its own server (section 13) |
+| up to 100 thousand | 0.04 | under 1 | the simply.com suite: shared 2 cores, 1 GB (HOST-1) |
+| 1 million | 0.4 | 4 to 8 | the suite with Cloudflare in front (section 13); measure memory and response times |
+| 10 million | 4 | 40 to 80 | content delivery network in front, a server of our own and the database on its own server (section 13) |
 
-**Why a remote database is acceptable at launch.** Most page views are output-cache hits and never touch the database. A miss runs at most 8 statements, each a primary-key read of `reference_prices`, `marketplace_listing_summaries` or rollups, and each read model is also cached in memory (section 3.2). With a round trip under 20 ms (section 2.4) a miss stays inside the budget above. The jobs are batch work, where a few milliseconds per statement do not matter.
+**Why the shared database is acceptable at launch.** Most page views are output-cache hits and never touch the database. A miss runs at most 8 statements, each a primary-key read of `reference_prices`, `marketplace_listing_summaries` or rollups, and each read model is also cached in memory (section 3.2). The database is inside simply.com, close to the web server; its round-trip time is measured after the first publish (section 2.4). The jobs are batch work in bounded steps, where a few milliseconds per statement do not matter.
 
-**Trigger to move the database** to the container fallback of TECH-3, or to a larger database (section 13): any one of, measured for a week: the miss budget above is exceeded at the 95th percentile; `HourlyRollupJob` or `ReferencePriceJob` no longer finishes within its interval; the database reaches 70 percent of the plan's size limit; or the catalogue grows towards the full scale of DATA-2 (about 40 GB).
+**Why steps are acceptable at launch.** At the launch catalogue size (DATA-2) one call of 45 seconds every 5 minutes is about 9 minutes of work an hour. The jobs of section 4.2 need far less than that on a normal hour; the first catalogue import and backfills take several calls, which is accepted (TECH-4). `/owner/status/` shows when that stops being true (pending work for more than an hour, jobs not completed for 3 intervals).
 
-## 11. Security and privacy
+**Trigger to move the database** to a larger database (section 13): any one of, measured for a week: the miss budget above is exceeded at the 95th percentile; the database reaches 70 percent of the plan's size limit; or the catalogue grows towards the full scale of DATA-2 (about 40 GB). **Trigger to move background work** to a small server of its own (section 13): jobs no longer fit in the steps, that is `ReferencePriceJob` or `HourlyRollupJob` have pending work at most calls for a week, or the budget is used up at most calls.
 
 ## 11. Security and privacy
 
 | Threat | Mitigation |
 |---|---|
-| Direct attack on the server | Firewall admits only 80, 443 and SSH; SSH by key only, no password sign-in; the database is reached with the site's own user and TLS where simply.com offers it (section 2.4); with the container fallback MySQL is not published. An attack that the rate limits cannot absorb is the trigger for Cloudflare (section 13) |
+| Direct attack on the host | The host, its firewall and its patches are simply.com's (shared hosting); there is no SSH and no server of our own. Publishing is FTP over TLS with credentials held only in GitHub secrets. The database is reached with the site's own user, from inside simply.com, with TLS where simply.com offers it (section 2.4). `/jobs/run` and `/owner/status/` need `Owner:Key` and answer 404 without it. An attack that the rate limits cannot absorb is the trigger for Cloudflare (section 13) |
 | SQL injection | Entity Framework Core or parameterised SQL only; an analyser forbids string-built SQL |
 | Cross-site scripting | Razor encoding; no `Html.Raw` except sanitised Markdown; strict content security policy |
 | Cross-site request forgery | Anti-forgery on every POST; `SameSite=Lax` |
@@ -836,9 +941,9 @@ Load, assuming peak = 10 × average and crawler traffic equal to human traffic:
 | Cache poisoning or personal data in cache | No cookies or `Set-Cookie` on public routes; cache key ignores unknown query parameters only where canonical; test in section 12 |
 | Abuse and scraping | Rate limits of section 3.8, API keys; Cloudflare's firewall is an upgrade (section 13) |
 | Server-side request forgery | Outbound hosts come from configuration only; user-supplied webhook URLs must be HTTPS, resolve to public addresses, and are called with a 5-second timeout and no redirects |
-| Leaked secrets | Environment files readable by root only; `gitleaks` in continuous integration; keys stored hashed |
+| Leaked secrets | Secrets live only in GitHub secrets and in the published `web.config`, which IIS never serves; `gitleaks` in continuous integration; keys stored hashed. The owner key also appears in the URL cron's address and in the suite's IIS logs, which only the owner can read; it is changed if either leaks |
 | Malicious webhook | Signature check, idempotency table |
-| Supply chain | Central package versions, lock files, Dependabot weekly for NuGet, Docker and Actions; base images pinned by version |
+| Supply chain | Central package versions, lock files, Dependabot weekly for NuGet and Actions; actions pinned to commit hashes; the self-contained publish carries its own .NET runtime, so a runtime security update arrives with the next publish after the SDK version in `global.json` is raised |
 
 Personal data:
 
@@ -848,7 +953,7 @@ Personal data:
 | Notification targets (chat identifiers, push subscriptions, webhook URLs) | `notification_channels` | until removed or account deletion |
 | Watchlists, alerts, portfolios | their tables | until account deletion |
 | Subscription and provider customer identifier | `subscriptions` | kept with the user reference removed after deletion, for bookkeeping |
-| Client address | Caddy logs only; `affiliate_clicks` and `inventory_imports` store a daily-salted hash; `affiliate_clicks` also stores a country code and a device class, never the address or the user agent | logs 30 days; clicks 24 months (data sources document section 8.1) |
+| Client address | the suite's IIS logs only (kept as long as simply.com keeps them; verify); `affiliate_clicks` and `inventory_imports` store a daily-salted hash; `affiliate_clicks` also stores a country code and a device class, never the address or the user agent | logs as long as simply.com keeps them; clicks 24 months (data sources document section 8.1) |
 | Inventory contents | `inventory_imports`, `portfolio_holdings` | anonymous results 24 hours; otherwise until the inventory is disconnected or the account deleted |
 | Public value card | `portfolios.share_token`, `share_card_snapshot` | until revoked or account deletion; the page then answers 404 at once |
 | Newsletter address and proof of consent | `newsletter_subscriptions` | until unsubscribed, then 2 years as proof |
@@ -862,7 +967,7 @@ Personal data:
 | Level | What | Where |
 |---|---|---|
 | Unit (xUnit) | Fee and index mathematics, slug generation, calculators, reference-price rule, change detection, connector parsing from fixtures, rate-limit handler, page model logic with fake queries, options validation, architecture rules | `tests/<Project>.Tests`, no database, no network |
-| Integration (xUnit + Testcontainers, `mysql:8.4`) | Migrations apply to an empty database; every query against seeded data; bulk writer and write-on-change; rollup jobs and the batched retention delete of `DataRetentionJob`; `/health` and the owner-key check of `/owner/status/`; `WebApplicationFactory` tests per page: status code, canonical, robots, no `Set-Cookie`, cache headers, required content; API envelope and limits | trait `Category=Integration` |
+| Integration (xUnit + Testcontainers, `mysql:8.4`) | Migrations apply to an empty database; every query against seeded data; bulk writer and write-on-change; rollup jobs and the batched retention delete of `DataRetentionJob`; `/health`, the owner-key check of `/owner/status/` and of `/jobs/run`; the job runner's due rules, budget, lock and abandoned-step handling; `WebApplicationFactory` tests per page: status code, canonical, robots, no `Set-Cookie`, cache headers, required content; API envelope and limits | trait `Category=Integration` |
 | End-to-end smoke (Playwright) | A short smoke suite, not a full end-to-end suite (TECH-8): at launch the home page, one item page and one tool, each loaded with JavaScript on and off, checking status, title, one price with its source and no console error. A page task adds one smoke test for its page; a feature with a browser flow (sign-in, alerts, currency selector) adds one test for that flow in its own task | `tests/VirtualEconomyIndex.EndToEnd`, trait `Category=EndToEnd`, run against `dotnet run` of Web with the sample data |
 
 Fixtures: `DatabaseFixture` starts one MySQL container per test assembly, applies migrations once and loads the sample data set (data model section 5); `ResetAsync` truncates non-reference tables between test classes. Time is injected with `TimeProvider`; tests use `FakeTimeProvider`. Connector fixtures are described in section 5.3.
@@ -879,16 +984,15 @@ Continuous integration budget for a pull request: 10 minutes in total (build 2, 
 
 ## 13. Upgrade paths, switched on only by a measured problem (MIN-6)
 
-None of these is set up before its trigger is measured and written down in the pull request that switches it on (MIN-1). Each is a task of its own when needed. Names that were removed from this document come back with their upgrade.
+None of these is set up before its signal is measured and written down in the pull request that switches it on (MIN-1). Each is a task of its own when needed. Names that were removed from this document come back with their upgrade.
 
-| Upgrade | Trigger | Steps |
+| Upgrade | Signal that switches it on | Steps |
 |---|---|---|
-| Cloudflare in front (free plan) | An attack or abusive traffic the rate limits cannot absorb; or the output cache can no longer keep the 95th percentile inside the budget of section 10; or traffic towards 1 million page views a month | Move the domain's name servers to Cloudflare (or proxy the existing records). Add one cache rule: GET or HEAD, path not under `/account/`, `/owner/`, `/search/`, `/health`, `/go/`, `/share/`, `/webhooks/`, `/api/` → cache, respect origin headers, ignore cookies. Bring back `Cloudflare:ZoneIdentifier`, `Cloudflare:ApiToken`, `CacheInvalidationJob` (sends tags with `purges_edge = 1`, batches of 30) and a purge on deploy. Read the client address from `CF-Connecting-IP` and `country_code` from `CF-IPCountry`; restrict ports 80 and 443 to Cloudflare's ranges. Verify tag purge on the free plan |
-| Database container or bigger database | The trigger of section 10 | First the container fallback of TECH-3 (section 9.2); then a larger server, then MySQL on a second server on a private network. Restore the newest dump, change `DATABASE_CONNECTION_STRING`, restart `site` |
-| Table partitioning | `DataRetentionJob` takes longer than 30 minutes, or its deletes slow page queries, or the price tables pass about 20 GB | Partition `price_observations` by day and the rollup tables by month (`PARTITION BY RANGE COLUMNS`), drop foreign keys on them, bring back `PartitionMaintenanceJob` and `Partitioning:DaysCreatedAhead`, `Partitioning:MonthsCreatedAhead`; retention becomes a partition drop. Needs the database container or a dedicated server (data model section 3) |
-| Staging | A second developer, or two bad deploys in a month that a pull-request check could not have caught | A second Compose project with its own database, every connector disabled, behind basic authentication at a `staging` host name with `noindex`; `deploy.yml` deploys it first |
-| Sentry (error tracking) | Errors happen that the owner finds only by reading logs, more than once a week | Add the package (`packages: yes`), `Sentry:Dsn` from a secret, scrub email addresses, Steam identifiers and addresses; add Sentry to the processors list (data sources document section 8.5) |
-| Uptime monitoring | An outage the owner learned about from a visitor, or paid subscribers exist | An external checker of `/health`, the home page and one item page every 60 seconds, alerting by email |
-| Off-server backups | Paid subscribers exist, or the price archive is older than 3 months, or the server provider has an incident | Copy each nightly dump, encrypted, to object storage in the European Union; keep 30 daily and 12 monthly copies; add the provider to the processors list |
-| Separate worker process | Jobs measurably slow page responses (95th percentile of misses doubles while jobs run), or a second `site` instance is needed | Add a second Compose service from the same image with `Jobs:Enabled=true`, and set `Jobs:Enabled=false` on `site`; no code change, because jobs already take a MySQL lock per run |
-
+| Cloudflare in front (free plan) | An attack or abusive traffic the rate limits cannot absorb; or the output cache can no longer keep the 95th percentile inside the budget of section 10; or traffic towards 1 million page views a month; or recycles of the 1 GB suite make cold pages common | Move the domain's name servers to Cloudflare (or proxy the existing records at simply.com). Add one cache rule: GET or HEAD, path not under `/account/`, `/owner/`, `/search/`, `/health`, `/jobs/`, `/go/`, `/share/`, `/webhooks/`, `/api/` → cache, respect origin headers, ignore cookies. Bring back `Cloudflare:ZoneIdentifier`, `Cloudflare:ApiToken`, `CacheInvalidationJob` (sends tags with `purges_edge = 1`, batches of 30) and a purge after each publish. Read the client address from `CF-Connecting-IP` (trusted only from Cloudflare's published ranges) and `country_code` from `CF-IPCountry`. Verify tag purge on the free plan and that the URL cron still reaches `/jobs/run` |
+| A small separate server for background work | Jobs no longer fit in the steps: for a week, `ReferencePriceJob` or `HourlyRollupJob` has pending work at most calls, or the call budget is used up at most calls, or a job needs a process that stays alive (for example a long-polling bot) | One small Linux server running the same application with `Jobs:Enabled=true` and a loop or timer that calls the job runner directly (the step interface stays; steps just come back to back), against the same database; set `Jobs:Enabled=false` on the suite and remove the URL cron. No job code changes, because jobs are already bounded steps with saved state and a lock. Bring back the deployment for that server (Docker Compose or a service unit) as its own task |
+| Larger database | The trigger of section 10 | First a larger simply.com database plan if one exists; then MySQL on a server of our own. Export, import, change the database secrets, publish. Table partitioning needs a database of our own (next row) |
+| Table partitioning | `DataRetentionJob` needs more than 30 minutes of steps a day, or its deletes slow page queries, or the price tables pass about 20 GB | Partition `price_observations` by day and the rollup tables by month (`PARTITION BY RANGE COLUMNS`), drop foreign keys on them, bring back `PartitionMaintenanceJob` and `Partitioning:DaysCreatedAhead`, `Partitioning:MonthsCreatedAhead`; retention becomes a partition drop. Needs a database server of our own (data model section 3) |
+| Staging | A second developer, or two bad publishes in a month that a pull-request check could not have caught | A second site in the suite (or a subdomain) with its own database, every connector disabled, behind basic authentication at a `staging` host name with `noindex`; `deploy.yml` publishes there first and checks `/health` before publishing to production |
+| Error tracking (Sentry) | Errors happen that the owner finds only by reading `application_log` on `/owner/status/`, more than once a week; or the logger provider drops entries | Add the package (`packages: yes`), `Sentry:Dsn` from a secret, scrub email addresses, Steam identifiers and addresses; add Sentry to the processors list (data sources document section 8.5). `application_log` stays as the fallback |
+| Uptime monitoring | An outage the owner learned about from a visitor, a URL cron that stopped without anyone noticing, or paid subscribers exist | An external checker of `/health`, the home page and one item page every 60 seconds, alerting by email; optionally a heartbeat check that the newest `/jobs/run` call is recent |
+| External backups | Paid subscribers exist, or the price archive is older than 3 months, or simply.com has an incident, or its backup retention (section 9.6) turns out too short | A weekly chunked export job that writes the price history and the daily closes, compressed, to a private GitHub repository or object storage in the European Union; keep 12 weekly and 12 monthly copies; add the provider to the processors list |

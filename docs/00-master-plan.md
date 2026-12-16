@@ -48,7 +48,7 @@ Thresholds and sample sizes are in `14-assumptions-evidence-and-validation.md` s
 
 | Phase | Window | Outcome |
 |---|---|---|
-| 0 Live | weeks 1 to 2 | A first page on the domain within days and deploy on every merge; then price archiving from the keyless sources, the first item pages and the fee calculator; sitemap in Search Console |
+| 0 Live | weeks 1 to 2 | A first page on the domain within days and publish on every merge; then price archiving from the keyless sources, the first item pages and the fee calculator; sitemap in Search Console |
 | 1 Counter-Strike 2 core | weeks 2 to 6 | Item, case, collection, marketplace, index, movers and tool pages; catalogue released in weekly cohorts; second-vertical pilot released |
 | 2 Retention and distribution | weeks 7 to 14 | Accounts, watchlists, alerts on all channels, inventory tracking, newsletter, automated social posts, bots, press kit, statistics pages |
 | 3 Money and reach | months 4 to 6 | Subscriptions, public data interface with a free attributed tier, embeddable widgets, browser extension, advertising network |
@@ -59,7 +59,7 @@ The dated roadmap with exit conditions is `10-roadmap.md`.
 
 ## 6. Technology in one paragraph
 
-Minimal by the owner's instruction (decisions section 0): one ASP.NET Core application on .NET 10 that serves the pages, the `/api/` endpoints and runs the background jobs; one MySQL database at simply.com; one small Linux server shared with the arbitrage application, with Docker Compose and Caddy for TLS; DNS stays at simply.com; every merge to `main` deploys in minutes and a revert undoes it. No Cloudflare, staging, container registry or monitoring services until a measured problem calls for one; the upgrade paths are written down in `06-architecture.md` section 13. Running cost: the shared server plus the simply.com plan you already have.
+Minimal by the owner's instruction (decisions section 0): everything runs on the owner's simply.com Standard Suite (ASP variant, Windows and IIS), next to the CS Arbitrage application. One ASP.NET Core application on .NET 10 serves the pages and the `/api/` endpoints; one MySQL database in the same suite. Every merge to `main` is published by a GitHub Actions workflow over FTP, the automatic version of "Publish" in Visual Studio, and a revert undoes it. Shared hosting cannot keep a background program running, so simply.com's URL cron calls `/jobs/run` every 5 minutes and the site does its background work in short steps (prices are 5 to 15 minutes fresh). No server of our own, Docker, SSH, Cloudflare, staging or monitoring services until a measured problem calls for one; the upgrade paths are written down in `06-architecture.md` section 13. Running cost: only the simply.com plan you already have.
 
 ## 7. The documents
 
@@ -85,8 +85,7 @@ Minimal by the owner's instruction (decisions section 0): one ASP.NET Core appli
 ## 8. What the owner must decide or do first
 
 1. Done on 2026-12-16: the owner read the evidence and chose to build everything as planned (section 3), with minimal infrastructure.
-2. The four actions under "Before the first agent starts" in `13-owner-checklist.md` (under one hour).
-3. Start agents with `12-agent-runbook.md`.
+2. Follow `13-owner-checklist.md`: it goes stage by stage and says when to paste which prompt to start agents. Before the first publish: two steps in the simply.com control panel and GitHub, about 30 minutes.
 
 ## 9. Known weaknesses of this plan
 

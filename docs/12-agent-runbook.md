@@ -7,7 +7,7 @@ How to start the work. Three ways, from least to most hands-on. All three follow
 ## 0. Before the first agent
 
 1. Merge the planning pull request so `docs/` is on `main`.
-2. Do the four actions under "Before the first agent starts" in `13-owner-checklist.md` (under one hour).
+2. Follow `13-owner-checklist.md`. It says, stage by stage, what the owner does and when to paste which prompt to start agents. Stage 1 (simply.com and GitHub secrets, about 30 minutes) can happen while the first agents work; only the first publish (OPS-022) waits for it.
 3. Decide the model for each tier. Suggested: `fast` = Claude Haiku 5.5 (`claude-haiku-5-5`), `standard` = Claude Sonnet 5.5 (`claude-sonnet-5-5`), `senior` = Claude Opus 5.5 (`claude-opus-5-5`). Reviews always use the senior tier.
 
 Useful commands, from the repository root:
@@ -27,7 +27,7 @@ Paste this into the project chat. It runs one batch and reports back; repeat it 
 
 ## 2. One task by hand
 
-Use this for the critical path (FND-001, FND-005, FND-009, FND-012, OPS-001, OPS-022, one at a time, senior tier) and whenever you want to watch a task closely. Paste into a Claude Code session opened on the repository:
+Use this for the critical path (FND-001, FND-005, FND-009, FND-012, FND-006, FND-014, FND-016, OPS-001, OPS-010, OPS-021, OPS-022, one at a time, senior tier) and whenever you want to watch a task closely. Paste into a Claude Code session opened on the repository:
 
 > Read CLAUDE.md, docs/01-decisions.md and docs/tasks/README.md. Then execute task **FND-001** from docs/tasks/FND-foundation.md exactly as written: read its "Read first" sections, work on branch `task/FND-001-<short-name>` from the latest main, edit only its owned paths, run its acceptance checks, write docs/tasks/done/FND-001.md, push, and open a draft pull request titled "FND-001 <title>". If anything in the task is impossible, contradictory or needs a file outside its owned paths, stop and tell me instead of improvising.
 
@@ -58,7 +58,7 @@ An orchestrating agent (senior tier) follows these steps for each batch.
 2. Run `python3 docs/tasks/tools/task_index.py ready --phase <phase> --limit <N>`. The output is the batch. Do not add tasks to it by hand: the script has already excluded tasks that share a lock or a path.
 3. For each task in the batch, start one subagent in an isolated worktree with the prompt of section 2 and the model of the task's tier. Start them in one message so they run concurrently.
 4. When a subagent returns, check that continuous integration is green and the completion note exists. For tasks marked `senior`, a senior model also reviews the pull request against the acceptance list. Request fixes from the same subagent, at most twice; after that, mark the task as needing the owner.
-5. Merge passing pull requests (squash). Each merge deploys; if production breaks, revert the merge first and fix after. Then `git pull` and run the check script again.
+5. Merge passing pull requests (squash). Each merge publishes to simply.com by FTP (HOST-5); if production breaks, revert the merge first and fix after. Then `git pull` and run the check script again.
 6. Report: merged tasks, failed tasks with the reason, owner actions now ready, and the next batch.
 
 Rules for the orchestrator: never resolve a merge conflict by hand (see the parallel work plan, section 5); never skip or disable a test to get a green build; never start a task whose dependencies are not on `main`; never edit `arbitrage/`; never merge a task that deviates from `01-decisions.md` without the owner.
@@ -67,12 +67,13 @@ Rules for the orchestrator: never resolve a merge conflict by hand (see the para
 
 | When | Who | What |
 |---|---|---|
-| Day 1 | Owner | OWN-004, OWN-036, OWN-005 (under an hour); merge the planning pull request |
-| Days 1 to 2 | One senior agent | The critical path FND-001, FND-005, FND-009, FND-012, then OPS-001 and OPS-022: the domain answers and every merge deploys |
+| Day 1 | Owner | Stage 0 and stage 1 of `13-owner-checklist.md`: merge the planning pull request; simply.com checks and six GitHub secrets (about 30 minutes) |
+| Days 1 to 2 | One senior agent | The critical path FND-001, FND-005, FND-009, FND-012, FND-006, FND-014, FND-016, OPS-001, OPS-010, OPS-021 |
 | Days 1 to 5 | Fast and standard agents | CNT-001, then content batches; they touch only `content/` |
+| Day 2 or 3 | Senior agent and owner | OPS-022: first publish; the owner opens the hosting probe page and pastes its output into the pull request (stage 2) |
 | Days 2 to 5 | Orchestrator, 4 to 8 agents | Rest of FND, DAT schema chain, DES foundation, ING contract and keyless connectors |
+| When the site answers | Owner | Stage 3: OWN-005 scheduled URL, OWN-014 Search Console, OWN-012 two emails |
 | Days 5 to 14 | Orchestrator, 8 to 12 agents | Read models, components, jobs, first item pages, fee calculator, sitemap |
-| When the site answers | Owner | OWN-014 Search Console, OWN-012 two emails |
 
 ## 6. When something goes wrong
 

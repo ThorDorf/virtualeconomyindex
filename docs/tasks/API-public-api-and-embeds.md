@@ -38,7 +38,7 @@ There is no API host. `VirtualEconomyIndex.Api` is a class library; the one web 
 | Widget set | Architecture section 6: item card, index chart, index badge. Playbook section 9: index chart, item chart, index ticker. Search playbook section 9: price chart, price badge, index ticker | Four widgets: price badge (the item card route), item chart, index chart (with the index badge), movers |
 | Routes not in architecture section 6 | Search, extension status, item chart embed, movers embed, webhooks, status page | Paths are fixed in API-015, API-019, API-032, API-034, API-026, API-029 |
 | Index constituents | Monetisation plan section 8 lists "index constituents and weights" under Business; the public index page and the keyless extension show them | Current constituents and weights are served to every tier (API-013) |
-| Open dataset job | Playbook section 9 schedules it monthly; architecture section 4.2 has no such job, and Api may not reference the Worker | A host command in the Api project (API-023), run in the `site` container; the monthly run is requested from OPS |
+| Open dataset job | Playbook section 9 schedules it monthly; architecture section 4.2 has no such job, and Api may not reference the Worker | A host command in the Api project (API-023). Production on simply.com has no command line (HOST-1), so the command runs on a development machine; how it reaches the production data each month (a remote database connection, if simply.com accepts one, or another way) is requested from OPS |
 | Open dataset columns | Playbook section 9 names a "volume estimate"; no table holds sales volume | `listed_quantity` is published instead |
 | Webhook signing secret | `notification_channels` has no secret column | The secret is derived from a master secret and the channel identifier (API-026) |
 | Bulk export limit | `export_usage_counters.bulk_export_count` exists; no document gives a limit | `Api:BulkExport:MaximumExportsPerDay`, default 20 (API-025) |
@@ -54,7 +54,7 @@ There is no API host. `VirtualEconomyIndex.Api` is a class library; the one web 
 | `read-model:EntitlementsQuery` | DAT | Data model section 7 row `Entitlements`; not yet in the DAT task table |
 | `page:account-api-keys` | ACC | `/account/api-keys/` calls `IApiKeyManagementService` of API-020 in process and shows a new key once |
 | `feature:alerts-webhook-channel` | ACC | The `Webhook` sender in `VirtualEconomyIndex.Notifications` signs deliveries exactly as API-026 step 3 |
-| `operations:open-dataset-schedule` | OPS | Runs `--export-open-dataset` in the `site` container on day 1 of each month at 02:00 Coordinated Universal Time with a mounted output folder; sets `Api__Webhooks__SigningMasterSecret` |
+| `operations:open-dataset-schedule` | OPS | A monthly way, after day 1 of each month, to run `--export-open-dataset` against the production data from a machine with a command line (there is no container or shell on simply.com, HOST-1); and `Api__Webhooks__SigningMasterSecret` as a GitHub secret that the publish workflow writes into `web.config` (HOST-5) |
 | "Get this chart" button | WEB | Builds the snippet of playbook section 9 with the embed paths of API-031 to API-034 |
 
 ## Task list
@@ -221,12 +221,12 @@ There is no API host. `VirtualEconomyIndex.Api` is a class library; the one web 
 - Owned paths: `site/src/VirtualEconomyIndex.Api/Shared/Usage/`, `site/src/VirtualEconomyIndex.Api/Configuration/Api.Usage.json`, `site/tests/VirtualEconomyIndex.Api.Tests/Shared/Usage/`
 - Read first: `docs/06-architecture.md` section 6 ("Rate limits", paragraph after the table); `docs/07-data-model.md` section 2.6 (`api_usage_counters`, `api_keys.last_used_on`); `docs/01-decisions.md` PROD-8
 
-**Goal.** Requests per key per day are counted in memory and written to `api_usage_counters` every 60 seconds, and the day's total can be read without a database call per request.
+**Goal.** Requests per key per day are counted in memory and written to `api_usage_counters` at most every 60 seconds, and the day's total can be read without a database call per request. There is no timer: shared IIS hosting gives no process that keeps running (TECH-4), so the write is triggered by requests.
 
 **Steps.**
 1. `IApiUsageRecorder`: `void RecordAccepted(long apiKeyIdentifier)`, `void RecordRejected(long apiKeyIdentifier)`, `ValueTask<long> GetAcceptedTodayAsync(long apiKeyIdentifier, CancellationToken)`. A day is a calendar day in Coordinated Universal Time from `TimeProvider`.
 2. `ApiUsageRecorder` (singleton): a concurrent dictionary keyed by `(apiKeyIdentifier, usageDate)` holding the stored count (loaded once per key per day with one query), the pending accepted count and the pending rejected count. `GetAcceptedTodayAsync` returns stored plus pending.
-3. `ApiUsageFlushService` (`BackgroundService`, registered by the module): every `Api:Usage:FlushIntervalSeconds` (60) and once on shutdown, takes the pending counts and writes them through a scoped context with the statement of architecture section 6, extended with `rejected_count = rejected_count + VALUES(rejected_count)`. After a successful write the pending counts move to the stored count; after a failure they stay pending and the error is logged.
+3. `ApiUsageFlusher` (singleton, registered by the module; not a `BackgroundService` and no timer): the first recorded request after `Api:Usage:FlushIntervalSeconds` (60) have passed since the last flush starts one flush without awaiting it in the request (a flag lets only one flush run at a time), and `IHostApplicationLifetime.ApplicationStopping` starts a last flush when IIS stops or recycles the application. A flush takes the pending counts and writes them through a scoped context with the statement of architecture section 6, extended with `rejected_count = rejected_count + VALUES(rejected_count)`. After a successful write the pending counts move to the stored count; after a failure they stay pending and the error is logged.
 4. In the same flush, set `api_keys.last_used_on` to today for every key seen, in one statement, only where the stored value differs.
 5. Entries of earlier days are removed after they were flushed.
 
@@ -281,7 +281,7 @@ There is no API host. `VirtualEconomyIndex.Api` is a class library; the one web 
 **Goal.** One place decides which address a keyless request counts against, so nobody can pick their own address with a header.
 
 **Steps.**
-1. `IApiClientAddressResolver.Resolve(HttpContext)` returns a string: `HttpContext.Connection.RemoteIpAddress`, which the forwarded headers middleware of the web host (FND-012) has already set from Caddy's `X-Forwarded-For` for connections from `ForwardedHeaders:KnownNetworks`. No other header is read (no content delivery network, HOST-2).
+1. `IApiClientAddressResolver.Resolve(HttpContext)` returns a string: `HttpContext.Connection.RemoteIpAddress`, which the forwarded headers middleware of the web host (FND-012) has already set from the `X-Forwarded-For` header that the ASP.NET Core Module of IIS adds, trusted only from the loopback address (architecture section 3.8). No other header is read (no content delivery network, HOST-2).
 2. Normalise: an IPv4-mapped IPv6 address becomes IPv4; an IPv6 address is cut to its `/64` prefix (one visitor owns a whole prefix); a missing remote address returns `unknown`.
 3. Register as a singleton through the module.
 
@@ -651,7 +651,7 @@ There is no API host. `VirtualEconomyIndex.Api` is a class library; the one web 
 - Owned paths: `site/src/VirtualEconomyIndex.Api/Shared/KeyCommands/`, `site/tests/VirtualEconomyIndex.Api.Tests/Shared/KeyCommands/`
 - Read first: `docs/04-traffic-growth-and-retention-playbook.md` section 9 ("Free API tier"); `docs/06-architecture.md` section 6 ("Arbitrage export (REPO-1)"); `docs/tasks/FND-foundation.md` task FND-009 step 4 (`IHostCommand`)
 
-**Goal.** The owner can issue the internal key for the arbitrage application and suspend a key that is used publicly without attribution.
+**Goal.** The owner can issue the internal key for the arbitrage application and suspend a key that is used publicly without attribution. Production on simply.com has no command line (HOST-1): the commands run on a development machine with the production connection string, which works only if simply.com accepts remote connections to the production database. Verify that first and record it; if it does not, build and test the commands anyway and report that the owner needs another way to run them in production (a decision for the architecture document).
 
 **Steps.**
 1. `CreateInternalApiKeyHostCommand` (`Name` `create-internal-api-key`): arguments user identifier and key name; creates a key with tier `Internal` through `IApiKeyStore`; prints the plain key once to standard output; exit code 0, or 1 with a message for a missing user or the key limit.
