@@ -34,8 +34,8 @@ How to record a result: replace `[ ]` with `[x]`, add `Result (date): …` under
 
 - [ ] **V18. Where a listed item lives.** While a case is listed on the Steam Market and not yet sold, does it still appear in the inventory response? Same question for an item in an unaccepted outgoing trade offer.
   *Safe value:* units in `ListedOnSteam` and `InTrade` are never marked missing because they are absent.
-- [ ] **V19. Remote access to a simply.com MySQL database** (only if open decision O2 selects it). Can a server outside simply.com connect, is the connection encrypted, and what are the connection and query limits?
-  *Safe value:* MySQL runs in a container beside the worker.
+- [ ] **V19. Remote access to the simply.com MySQL database** (blocks deployment, work package I2). From a machine outside simply.com: can it connect, is TLS available and can the certificate be verified, is there an address allow-list, what are the connection, query and size limits, how many users per database, and what is the backup retention? Measure the round-trip time of `SELECT 1` from the server's region.
+  *Fallback if it fails:* a MySQL 8.4 container beside the worker.
 
 ## Policy and account questions
 

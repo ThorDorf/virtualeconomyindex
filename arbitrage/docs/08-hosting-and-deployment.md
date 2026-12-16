@@ -1,6 +1,6 @@
 # 08. Hosting and deployment
 
-Depends on open decisions O1 (host) and O2 (where MySQL runs). Written for the recommended options. Prices from web research on 2026-12-16, excluding value added tax.
+Reflects the owner's decisions of 2026-12-16: a separate Linux server for the application, and the simply.com MySQL database. Prices from web research on 2026-12-16, excluding value added tax.
 
 ## Why not simply.com shared hosting
 
@@ -21,8 +21,8 @@ One virtual server, recommended Hetzner Cloud `CX23` (2 virtual processors, 4 GB
 ```
 Internet ──443──> caddy ──> web:8080
                             worker   (no inbound port)
-                            mysql:3306 (Docker network only)
-volumes: mysql-data, data-protection-keys, caddy-data
+                            both ──TLS 3306──> MySQL 8.4 at simply.com
+volumes: data-protection-keys, caddy-data
 ```
 
 ### deployment/compose.yaml (to be written in work package I2)
@@ -33,9 +33,8 @@ volumes: mysql-data, data-protection-keys, caddy-data
 | `web` | `ghcr.io/thordorf/virtualeconomyindex-arbitrage-web:<tag>` | Environment from `.env`. Mounts the key volume. Health check `GET /Health` |
 | `worker` | `ghcr.io/thordorf/virtualeconomyindex-arbitrage-worker:<tag>` | Same environment and key volume. `stop_grace_period: 90s` |
 | `migrate` | Same image as worker, command `migrate` | Runs the Entity Framework Core migration bundle once and exits. `web` and `worker` depend on its successful completion |
-| `mysql` | `mysql:8.4` | Volume `mysql-data`. Passwords from `.env`. Not published to the host. Started with `--character-set-server=utf8mb4` and `--default-time-zone=+00:00`. Omitted when O2 selects the simply.com database |
 
-All services: `restart: unless-stopped` (except `migrate`), memory limits (web 512 MB, worker 768 MB, mysql 1 GB), log rotation (`max-size: 20m`, `max-file: 5`).
+All services: `restart: unless-stopped` (except `migrate`), memory limits (web 512 MB, worker 768 MB), log rotation (`max-size: 20m`, `max-file: 5`).
 
 ### Container images
 
@@ -45,12 +44,29 @@ Multi-stage Dockerfiles: build with `mcr.microsoft.com/dotnet/sdk:10.0`, run on 
 
 The site plan (root `docs/`) proposes the same kind of server for the public site. One server can carry both, with these boundaries:
 
-- One MySQL container may serve both, with two databases and two users. The arbitrage user has rights only on the arbitrage database, and the site user has none on it.
+- The simply.com plan includes several MySQL databases. The arbitrage area uses one of its own, with its own user. The site's database user has no rights on it.
 - One Caddy instance may serve both host names. The arbitrage host name gets its own site block that proxies only to `web`.
 - The site plan owns the root `infrastructure/` folder. If the shared layout is chosen, the arbitrage services and site block are added there by the site's work, copying from `arbitrage/deployment/`, and `arbitrage/deployment/compose.yaml` remains the stand-alone variant.
 - The key volume, the `.env` values and the container images of the arbitrage area are never mounted into or readable by site containers.
 
 Trade-off: a shared server is cheaper, but a traffic spike or compromise of the public site then touches the machine that holds trading credentials. Recommended: separate servers once real money is traded at scale; shared is acceptable while limits are small.
+
+## Remote database
+
+The database is a MySQL 8.4 database created by the owner in the simply.com control panel, empty. The worker and the administrator pages connect to it over the internet. This is cheaper than running a database, and simply.com backs it up, but it brings requirements that the code must meet:
+
+1. **Encryption.** The connection string sets `SslMode=Required` (or `VerifyFull` if simply.com's certificate allows it, V19). The application refuses to start in production with `SslMode=None` (options validation).
+2. **Access control.** If simply.com offers an address allow-list for remote MySQL access, only the server's address is allowed (V19). The database user is used by nothing else.
+3. **Latency and round trips.** Every query crosses the internet. Repositories load and save in batches: one query per use case step, never one per row. Order book levels are inserted with bulk inserts. A test in group C counts queries for saving one price feed pass of 40 cases and fails above a fixed budget.
+4. **Faults.** Read queries use the provider's retrying execution strategy. A transaction that fails is never replayed blindly: the use case step fails, the tick ends, and the next tick starts from reconciled state. Because orders are saved before submission, a lost connection never loses an order.
+5. **Locks.** The single-run lock (`GET_LOCK`) lives on one dedicated connection. If that connection drops, MySQL releases the lock. The holder checks the connection before every venue write and aborts the tick if it is gone, so two workers can never both write.
+6. **Limits.** Connection limit, query limit and storage size of the simply.com database are unverified (V19). The connection pool maximum is `Database:MaximumPoolSize`, default 10 for the worker and 5 for the web application. The order book retention job (L3) keeps the database small.
+7. **Time zone and character set.** The application sets the session time zone to UTC and uses `utf8mb4` on every connection, and does not depend on server defaults.
+8. **Migrations** run from the `migrate` container against the remote database, with a user that has rights to change tables. If simply.com gives only one user per database, the same user is used.
+
+Local development and the test suite always use a MySQL 8.4 container, so no developer or model needs the production credentials.
+
+Fallback: if V19 fails, add a `mysql:8.4` service to `compose.yaml` and point the connection string at it. Nothing else changes.
 
 ## Subdomain
 
@@ -86,8 +102,6 @@ Steps:
 
 The `.env` file on the server is created by the owner by hand once and is never written by the workflow.
 
-If O2 selects the simply.com database, the connection string in `.env` points there, the `mysql` service and the backup container's source change accordingly, and verification item V19 must be ticked first.
-
 Stopping the worker mid-run is safe by design: orders are persisted before submission and the reconciler resolves anything left `Planned` or `OutcomeUnknown` (see [02-target-architecture.md](02-target-architecture.md)).
 
 ## Database migrations
@@ -98,7 +112,7 @@ Stopping the worker mid-run is safe by design: orders are persisted before submi
 
 ## Backups
 
-- Nightly `mysqldump --single-transaction` by a small scheduled container, compressed, encrypted with `age` to a public key whose private key the owner keeps offline, uploaded to object storage (any S3-compatible bucket). Keep 14 daily and 6 monthly.
+- simply.com's own backups are the first line (retention unverified, V19). In addition: nightly `mysqldump --single-transaction` against the remote database by a small scheduled container, compressed, encrypted with `age` to a public key whose private key the owner keeps offline, uploaded to object storage (any S3-compatible bucket). Keep 14 daily and 6 monthly.
 - The Data Protection key volume is backed up separately, once after creation and after each key rotation (every 90 days by default), to a different location from the database backups.
 - Restore is rehearsed once before going live (work package I5): new server, restore both, start in `Observe` mode, confirm credentials decrypt.
 

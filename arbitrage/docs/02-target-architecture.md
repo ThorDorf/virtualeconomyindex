@@ -189,6 +189,8 @@ Runtime settings that the administrator changes without a restart (marked "runti
 | | `RefreshTokenExpiryWarningDays` | 14 | static |
 | `AdministratorOptions` (`Administrator`) | `UserName`, `PasswordHash`, `OneTimePasswordSecret` | none, required | static, secret |
 | | `LoginAttemptLimit`, `LoginAttemptWindowMinutes`, `SessionHours` | 5, 15, 12 | static |
+| `DatabaseOptions` (`Database`) | `MaximumPoolSize` | 10 (worker), 5 (web) | static |
+| | `RequireEncryptedConnection` (production must be true) | true | static |
 | `HostingOptions` (`Hosting`) | `PublicHostName` | `arbitrage.virtualeconomyindex.com` | static |
 | | `DataProtectionKeyDirectory` | `/var/lib/arbitrage/keys` | static |
 

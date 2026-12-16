@@ -41,12 +41,12 @@ Groups B and C can run in parallel until C3, which needs B8. Group H can run in 
 Do the checklist in [07-security-and-secrets.md](07-security-and-secrets.md) "Step 0". **Done when** every box is ticked.
 
 ### 0.2 Decide open decisions O1 to O6
-See [01-scope-and-decisions.md](01-scope-and-decisions.md). O1 and O2 must be decided before I2. Nothing earlier depends on them: development and tests always use a MySQL container.
+See [01-scope-and-decisions.md](01-scope-and-decisions.md). O1 and O2 are decided (server plus simply.com MySQL). O3 to O6 remain. Development and tests always use a MySQL container.
 
 ### 0.3 Start the manual verification checklist
-[11-manual-verification-checklist.md](11-manual-verification-checklist.md). V1 blocks D5, V7 blocks the refresh-token half of D3, V8 blocks D6. The rest only block the switches named beside them.
+[11-manual-verification-checklist.md](11-manual-verification-checklist.md). V1 blocks D5, V7 blocks the refresh-token half of D3, V8 blocks D6, V19 blocks I2. The rest only block the switches named beside them.
 
-### 0.4 Order the server and create the DNS record
+### 0.4 Order the server, create the DNS record, create the empty MySQL database at simply.com
 Per [08-hosting-and-deployment.md](08-hosting-and-deployment.md). Needed before I3.
 
 ---
@@ -166,7 +166,7 @@ Specification: [04-database-schema.md](04-database-schema.md). All in `Arbitrage
 
 ### C2 Price feed tables — Low
 **Depends on:** C1. **Create:** entities, configurations, migration `PriceFeed`, `IPriceFeedRepository` (port in Application) and implementation: `StartRun`, `SaveSnapshots`, `CompleteRun`, `GetLatestFreshBooks(maximumAge, now)`.
-**Acceptance:** round-trip test preserving level order and currency; freshness filter test; unique constraint test.
+**Acceptance:** round-trip test preserving level order and currency; freshness filter test; unique constraint test; saving a pass of 40 cases with 2 books of 50 levels each issues at most 10 database commands (counted with a command interceptor), because production queries cross the internet.
 
 ### C3 Inventory ledger tables and reservation — High
 **Depends on:** C2, B8. **Create:** `InventoryUnitEntity`, `InventoryUnitEventEntity`, migration `InventoryLedger`, port `IInventoryLedger` with `ReserveUnlockedUnits(caseId, quantity, pairedTradeId)` returning `ReservedInventoryUnit` values, `Transition(unitId, toState, reason, …)`, `CreateExpectedUnits`, `BindAsset`, `GetCountsByState(caseId)`, `ReleaseReservation`; generated column `OpenSteamAssetIdentifier` with its unique index.
@@ -183,7 +183,7 @@ Specification: [04-database-schema.md](04-database-schema.md). All in `Arbitrage
 
 ### C6 Single-run lock — Medium
 **Depends on:** C5. **Create:** port `ISingleRunLock.TryAcquire(name)` returning an async-disposable handle or null; `MySqlSingleRunLock` using `SELECT GET_LOCK(@name, 0)` on a dedicated connection held for the handle's life, released with `RELEASE_LOCK` on dispose. Lock names are prefixed `arbitrage:`.
-**Acceptance:** two contexts, same name: second returns null until the first disposes. Connection loss releases the lock (kill the connection in the test).
+**Acceptance:** two contexts, same name: second returns null until the first disposes. Connection loss releases the lock (kill the connection in the test), and the handle's `IsStillHeld()` then returns false; `IVenueWriteGate` checks it before every write.
 
 ---
 
@@ -312,7 +312,7 @@ Can start as soon as C5 is merged. Pages read through query services in Applicat
 | Package | Title | Complexity | Depends on | Acceptance highlights |
 |---|---|---|---|---|
 | I1 | `Dockerfile.worker`, `Dockerfile.web`, image build step in continuous integration | Low | A3, E2 | Images build; containers run as non-root; worker image has no listening port |
-| I2 | `compose.yaml`, `Caddyfile`, `environment.example`, server setup guide `docs/runbook-server-setup.md` | Medium | I1, decision O1 | `docker compose config` validates; stack starts locally with example values in `Observe`; no secret in any committed file |
+| I2 | `compose.yaml` (no database service), `Caddyfile`, `environment.example`, production validation that refuses an unencrypted database connection, server setup guide `docs/runbook-server-setup.md` | Medium | I1, V19 | `docker compose config` validates; stack starts locally with example values in `Observe`; no secret in any committed file |
 | I3 | `arbitrage-deploy.yml` with environment approval and rollback | Medium | I2, 0.4 | A deployment to the server succeeds; a deliberately failing health check rolls back |
 | I4 | Backup container, heartbeat alerting, uptime check instructions | Medium | I3 | A backup file appears, decrypts with the offline key, restores into an empty database |
 | I5 | Restore rehearsal and go-live runbook `docs/runbook-go-live.md` (the cutover steps of [08-hosting-and-deployment.md](08-hosting-and-deployment.md) as a checklist) | Owner + Low | I4 | Rehearsal done and noted with date |
