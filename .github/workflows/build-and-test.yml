@@ -1,0 +1,160 @@
+# Builds and tests every pull request (decisions HOST-5, TECH-8) and fails a pull request that
+# changes a file outside its task's owned paths (decisions REPO-2, REPO-4, REPO-5).
+# The check to mark as required is "build-and-test-result".
+name: build-and-test
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-and-test-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  SOLUTION: site/VirtualEconomyIndex.slnx
+
+jobs:
+  owned-paths:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out with history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Unit tests of the owned-path check
+        run: python3 -m unittest discover -s .github/scripts/tests -v
+      - name: Owned-path check
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+          BASE_BRANCH: ${{ github.base_ref }}
+        run: python3 .github/scripts/check_owned_paths.py --branch "$HEAD_BRANCH" --base "origin/$BASE_BRANCH"
+
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: "true"
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: site/global.json
+          cache: true
+          cache-dependency-path: site/**/packages.lock.json
+      - name: Restore (locked)
+        run: dotnet restore "$SOLUTION" --locked-mode
+      - name: Format
+        run: dotnet format "$SOLUTION" --verify-no-changes --no-restore
+      - name: Build
+        run: dotnet build "$SOLUTION" -warnaserror --no-restore
+      - name: Unit tests
+        run: dotnet test "$SOLUTION" --no-build --filter "Category!=Integration&Category!=EndToEnd"
+      - name: Integration tests (Testcontainers on the runner's Docker)
+        run: dotnet test "$SOLUTION" --no-build --filter "Category=Integration"
+      - name: Shell scripts
+        run: |
+          shopt -s nullglob globstar
+          scripts=(infrastructure/**/*.sh .github/**/*.sh)
+          if [ ${#scripts[@]} -eq 0 ]; then
+            echo "No shell scripts."
+            exit 0
+          fi
+          shellcheck "${scripts[@]}"
+          for test_script in infrastructure/tests/test-*.sh; do
+            echo "Running $test_script"
+            bash "$test_script"
+          done
+
+  end-to-end-detection:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      present: ${{ steps.detect.outputs.present }}
+      playwright-version: ${{ steps.detect.outputs.playwright-version }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Look for end-to-end tests and the Playwright version
+        id: detect
+        run: |
+          if grep -rqF --include='*.cs' 'Trait("Category", "EndToEnd")' site/tests/VirtualEconomyIndex.EndToEnd/; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+          playwright_version=$(sed -n 's/.*<PackageVersion Include="Microsoft.Playwright" Version="\([^"]*\)".*/\1/p' site/Directory.Packages.props)
+          if [ -z "$playwright_version" ]; then
+            echo "Microsoft.Playwright is missing from site/Directory.Packages.props" >&2
+            exit 1
+          fi
+          echo "playwright-version=$playwright_version" >> "$GITHUB_OUTPUT"
+
+  end-to-end:
+    needs: end-to-end-detection
+    if: needs.end-to-end-detection.outputs.present == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright/dotnet:v${{ needs.end-to-end-detection.outputs.playwright-version }}-noble
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: virtualeconomyindex
+          MYSQL_USER: virtualeconomyindex
+          MYSQL_PASSWORD: development-only
+          MYSQL_ROOT_PASSWORD: development-only
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      CI: "true"
+      ConnectionStrings__VirtualEconomyIndex: Server=mysql;Port=3306;Database=virtualeconomyindex;User ID=virtualeconomyindex;Password=development-only;
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: site/global.json
+      - name: Build (restore is locked because CI is true)
+        run: dotnet build "$SOLUTION"
+      - name: End-to-end tests (the application migrates at start)
+        run: dotnet test site/tests/VirtualEconomyIndex.EndToEnd --no-build --filter "Category=EndToEnd"
+
+  build-and-test-result:
+    needs: [owned-paths, build-and-test, end-to-end-detection, end-to-end]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Every job succeeded or was skipped by its condition
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          python3 - <<'PYTHON'
+          import json, os, sys
+          failed = [name for name, job in json.loads(os.environ["RESULTS"]).items() if job["result"] not in ("success", "skipped")]
+          if failed:
+              print("Failed or cancelled: " + ", ".join(failed))
+              sys.exit(1)
+          print("All jobs succeeded or were skipped.")
+          PYTHON
