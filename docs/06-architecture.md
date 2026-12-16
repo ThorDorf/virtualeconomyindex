@@ -39,7 +39,7 @@ Conventions used here:
   email / Telegram / Discord, payment provider, Google Search Console, IndexNow
 ```
 
-Only `worker` calls marketplaces. Only `web` handles accounts. `web`, `api` and `worker` share one database and no other state; they never call each other over HTTP.
+Only `worker` calls marketplaces. Only `web` handles accounts. `web`, `api` and `worker` share one database and no other state; they never call each other over HTTP. The one exception is `LinkGraphJob` (section 4.2), which reads rendered public pages from `web` the way a crawler would.
 
 **Page view, cache hit.** Browser → Cloudflare. The cache rule (section 3.5) finds a fresh copy and answers. The origin is not contacted.
 
@@ -49,10 +49,10 @@ Only `worker` calls marketplaces. Only `web` handles accounts. `web`, `api` and 
 
 1. `ConnectorPollingJob` calls the marketplace through the connector's rate-limited `HttpClient`.
 2. The connector yields `MarketplaceObservation` records.
-3. The pipeline matches each record to an `item_variants` row by market hash name, converts the price to United States dollars, and compares with `marketplace_listing_summaries`.
+3. The pipeline matches each record to an `item_variants` row by market hash name, converts the price to United States dollars, rejects an observation more than 10 times away from the last reference price (PROD-4), and compares with `marketplace_listing_summaries`.
 4. Changed rows are bulk-inserted into `price_observations` with `MySqlBulkCopy`; summaries are upserted (DATA-2).
 5. `ReferencePriceJob` recomputes `reference_prices` for changed variants and writes `cache_invalidation_events`.
-6. `HourlyRollupJob` and `DailyRollupJob` build the history tables; index, movers and capitalisation jobs read reference prices.
+6. `HourlyRollupJob` and `DailyRollupJob` build the history tables; index (hourly, PROD-3), movers and capitalisation jobs read reference prices.
 7. `web` polls `cache_invalidation_events` every 15 seconds and evicts matching tags. The next request re-renders. Cloudflare serves the new HTML after its time to live expires (at most 300 seconds on price pages).
 
 Worst-case delay from marketplace change to visitor: polling interval + 300 (reference price) + 15 (eviction) + 300 (edge).
@@ -82,12 +82,12 @@ One feature is one folder. A task creates or edits files only inside its own fea
 | Project | Folders |
 |---|---|
 | Domain | `Catalogue/`, `Pricing/`, `Fees/`, `Indexes/`, `Slugs/`, `Accounts/`, `Calculators/<CalculatorName>/` |
-| Data | `Composition/`, `Context/`, `Configurations/<Area>/` (one `IEntityTypeConfiguration` class per entity), `Migrations/`, `Queries/<Area>/` (one query interface, one implementation and its read-model records per file set), `Writers/`, `Seeding/` |
+| Data | `Composition/`, `Context/`, `Configurations/<Area>/` (one `IEntityTypeConfiguration` class per entity), `Migrations/`, `Queries/<Area>/` (one query interface, one implementation and its read-model records per file set), `Writers/`, `Seeding/`, `Imaging/` (the rasteriser of section 3.9) |
 | Ingestion | `Shared/` (HTTP client helper, rate limiter handler, recorded-response handler), `Connectors/<ConnectorName>/`, `Catalogue/<GameName>/`, `ExchangeRates/` |
 | Notifications | `Shared/`, `Channels/<ChannelName>/`, `Templates/<TemplateName>/` |
 | Worker | `Scheduling/` (scheduler, job runner), `Jobs/<JobName>/`, `Distribution/` (GRO workstream) |
 | Web | `Pages/<Area>/`, `Pages/Shared/`, `Components/`, `Features/<FeatureName>/`, `Seo/`, `Styles/`, `Resources/`, `wwwroot/` |
-| Api | `Shared/` (envelope, key authentication, rate limiting), `Endpoints/<ResourceName>/`, `Embeds/<EmbedName>/` |
+| Api | `Shared/` (envelope, key authentication, rate limiting), `Endpoints/<ResourceName>/`, `Embeds/<EmbedName>/`, `Documentation/` (the `/docs/` page of section 6) |
 | every project | `Configuration/<ProjectShortName>.<FeatureName>.json` (section 8) |
 
 File names equal the type name. One public type per file.
@@ -203,12 +203,16 @@ Every page declares its route explicitly with `@page "<template>"`. Folders mirr
 | `Company/` | `/pricing/`, `/about/`, `/press/`, `/contact/`, `/authors/{authorSlug}/` |
 | `Legal/` | `/legal/{documentSlug}/` |
 | `Account/` | `/account/…` |
+| `Owner/Indexation/` | `/account/owner/indexation/`, `/account/owner/indexation/{cohortNumber:int}/{checkDate}/` (the owner's indexation dashboard; role `Owner`; the folder is outside `Account/` because workstream SEO owns it, and the URL stays under `/account/` because the session cookie is scoped there, HOST-2) |
+| `AllItems/` | `/{gameSlug:game}/all-items/` (HTML sitemap, 500 links per page; read model `AllItemsPage`) |
+| `Share/` | `/share/{shareToken}/` (public value card page, `noindex, nofollow`; section 3.9) |
+| `StyleGuide/` | `/style-guide/`, `/style-guide/{componentName}/`; mapped only when `StyleGuide:Enabled` is true, otherwise 404 (design system section 10.1) |
 | `Search/` | `/search/` |
 | `Errors/` | `/errors/{statusCode}/` |
 
 Rules:
 
-1. `{gameSlug:game}` is a route constraint (`Seo/GameSlugRouteConstraint.cs`) that accepts only slugs in `games` (cached 600 seconds). Literal segments outrank parameters, so `/cs2/cases/` never reaches the category page. Category slugs may not equal a reserved word (`items`, `cases`, `collections`, `movers`, `updates`, `tools`).
+1. `{gameSlug:game}` is a route constraint (`Seo/GameSlugRouteConstraint.cs`) that accepts only slugs in `games` (cached 600 seconds). Literal segments outrank parameters, so `/cs2/cases/` never reaches the category page. Category slugs may not equal a reserved word (`items`, `cases`, `collections`, `movers`, `updates`, `tools`, `all-items`).
 2. `RouteOptions.LowercaseUrls = true`, `AppendTrailingSlash = true`. `CanonicalPathMiddleware` answers 301 for a path with upper-case letters or without the trailing slash. `RedirectMiddleware` answers 301 from `url_redirects` (cached 300 seconds) (URL-5).
 3. A public page model inherits `PublicPageModel` (`Seo/PublicPageModel.cs`), which exposes `PageMetadata Metadata` (title, description, canonical path, robots directive, breadcrumb, structured-data objects, cache tags). The layout renders the head from it.
 4. A page model receives only query interfaces from `Data/Queries` and `IStringLocalizer<T>`. It never receives the database context. `OnGetAsync` returns `NotFound()` when the read model is `null` or its index state is `Hidden` (SEO-2); for `NoIndex` it sets `robots` to `noindex, follow`.
@@ -235,7 +239,8 @@ Policies are named constants in `Seo/OutputCachePolicyNames.cs`, configured from
 | `Tool` | calculators, varies by query | 300 | `…s-maxage=300` | `prices:{gameIdentifier}` |
 | `Editorial` | learn, glossary, methodology, statistics, company, legal, updates | 3600 | `…s-maxage=3600` | `content` |
 | `Sitemap` | sitemaps, `robots.txt` | 3600 | `…s-maxage=3600` | `sitemap` |
-| none | `/account/`, `/search/`, `/health/`, `/go/` | not cached | `private, no-store` | |
+| `ShareCard` | `/images/share-cards/…` (section 3.9) | 86400 | `public, max-age=86400, s-maxage=86400` | `item:{itemIdentifier}` or `index:{indexIdentifier}`; never evicted by price changes |
+| none | `/account/`, `/search/`, `/health/`, `/go/`, `/share/` | not cached | `private, no-store` | |
 
 A 404 is sent with `public, s-maxage=60`; a 5xx with `no-store`. Responses carry `ETag` (hash of body) and answer conditional requests with 304. Maintenance returns 503 with `Retry-After`.
 
@@ -249,11 +254,19 @@ A 404 is sent with `public, s-maxage=60`; a 5xx with `no-store`. Responses carry
 
 ### 3.5 Cloudflare rule and headers
 
-One cache rule: host `virtualeconomyindex.com`, method GET or HEAD, path does not start with `/account/`, `/search/`, `/health/`, `/go/` or `/webhooks/` → eligible for cache, edge time to live "respect origin", cache key ignores cookies. A second rule does the same for `api.virtualeconomyindex.com/embed/*`. Public responses never contain `Set-Cookie`; an integration test asserts this for every public route. Verify how Cloudflare treats `stale-while-revalidate` on the free plan.
+One cache rule: host `virtualeconomyindex.com`, method GET or HEAD, path does not start with `/account/`, `/search/`, `/health/`, `/go/`, `/share/` or `/webhooks/` → eligible for cache, edge time to live "respect origin", cache key ignores cookies. A second rule does the same for `api.virtualeconomyindex.com/embed/*`. Public responses never contain `Set-Cookie`; an integration test asserts this for every public route. Verify how Cloudflare treats `stale-while-revalidate` on the free plan.
 
 ### 3.6 Signed-in state on cached pages
 
-Public HTML is identical for every visitor. The session cookie is `__Secure-virtualeconomyindex-session` with `Path=/account`, `HttpOnly`, `Secure`, `SameSite=Lax`, so it is never sent with public page requests. `wwwroot/scripts/account-state.js` calls `GET /account/state.json` (`private, no-store`) which returns `{ isSignedIn, displayName, planName, showAdvertising, watchedVariantIdentifiers, antiForgeryToken }`. The script swaps the header sign-in link, marks watched items, and, when `showAdvertising` is false (Plus, Pro), removes the advertising slot containers and prevents the advertising script from loading. The server renders a slot only when it is enabled in configuration for the page type; a disabled slot takes no space and an enabled slot reserves its fixed height and shows a house promotion when no network fills it (MON-7). Entitlement-gated data (history beyond 90 days, CSV export) is served only from `/account/data/…` endpoints that check entitlements on the server (MON-1, MON-2).
+Public HTML is identical for every visitor. The session cookie is `__Secure-virtualeconomyindex-session` with `Path=/account`, `HttpOnly`, `Secure`, `SameSite=Lax`, so it is never sent with public page requests. `wwwroot/scripts/account-state.js` calls `GET /account/state.json` (`private, no-store`) which returns `{ isSignedIn, displayName, planName, showAdvertising, watchedItemIdentifiers, watchedVariantIdentifiers, watchedIndexIdentifiers, antiForgeryToken }`. The script swaps the header sign-in link and marks watched items, variants and indexes.
+
+**Advertising for subscribers (MON-7).** The server renders a slot only when it is enabled in configuration for the page type; a disabled slot takes no space, and an enabled slot always reserves its fixed height and shows a house promotion when no network fills it. Subscribers are handled on the client without a layout shift:
+
+1. At sign-in, and on every `/account/state.json` response (so a plan change reaches the browser within one page view), the server sets the readable marker cookie `advertising-free=1` (name from `Advertising:MarkerCookieName`; `Path=/`, `Secure`, `SameSite=Lax`, not `HttpOnly`, 30 days) when the entitlement `ShowAdvertising` is false (Plus, Pro and the metered plans), and deletes it otherwise and at sign-out. Both responses are `private, no-store`; public responses still never carry `Set-Cookie`.
+2. The inline head script (the same script that applies the theme, design system section 9.5; the only inline script) reads the cookie and sets the attribute `data-advertising-free` on the root element before first paint.
+3. One CSS rule, `:root[data-advertising-free] .advertising-slot { display: none }`, hides every slot, so nothing is reserved and nothing shifts. The advertising loader script checks the same attribute and never loads the network script.
+
+The cookie grants nothing: it only hides advertising, and the server never reads it. A visitor who sets it by hand sees no advertising, which is accepted. Entitlement-gated data (history beyond 90 days, CSV export) is served only from `/account/data/…` endpoints that check entitlements on the server (MON-1, MON-2).
 
 ### 3.7 Currency, localisation, errors
 
@@ -272,13 +285,16 @@ Client address comes from `CF-Connecting-IP`, trusted only when the connection a
 | `SignIn` | per address, sign-in starts | 10 per 15 minutes |
 | `MagicLink` | per email address | 3 per hour |
 | `AccountWrite` | per user, POST under `/account/` | 60 per minute |
+| `InventoryLookup` | per address, profiles submitted to the inventory value tool | 5 per hour |
+| `NewsletterSignUp` | per address | 5 per hour |
+| `ShareCard` | per address, share-card images not served from cache | 30 per minute |
 
 Rejections return 429 with `Retry-After`.
 
-Security headers on every response: `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: geolocation=(), camera=(), microphone=()`, and this content security policy (no inline script or style, no nonces because HTML is cached):
+Security headers on every response: `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: geolocation=(), camera=(), microphone=()`, and this content security policy (no inline style; no nonces because HTML is cached; the one inline head script of section 3.6 is static, so it is allowed by its SHA-256 hash, which the build computes and writes into the policy):
 
 ```
-default-src 'self'; script-src 'self' https://static.cloudflareinsights.com;
+default-src 'self'; script-src 'self' 'sha256-<hash of the inline head script>' https://static.cloudflareinsights.com;
 style-src 'self'; img-src 'self' data: <Security:ImageSources>; font-src 'self';
 connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none';
 base-uri 'self'; form-action 'self'
@@ -290,11 +306,39 @@ Anti-forgery: every POST under `/account/` validates the anti-forgery token (for
 
 Health: `GET /health/live` (process up, no dependencies) and `GET /health/ready` (database reachable, migrations applied) on `web` and `api`. The worker writes `/tmp/worker-heartbeat` every 30 seconds for the container health check.
 
+### 3.9 Share cards and the rasteriser
+
+The share card is a PNG of 1200 by 630 pixels, always in the dark theme, with the layout of `docs/09-interface-design-system.md` section 4.11. It is the `og:image` of item, case and index pages and the image of the public inventory value card.
+
+**Rasteriser.** The server builds the card as an SVG document from the template in `Web/Components/ShareCard/` and turns it into a PNG with **`Svg.Skia`** (MIT licence), which draws SVG with **`SkiaSharp`**; the native library for the Linux containers comes from the package `SkiaSharp.NativeAssets.Linux.NoDependencies`, so the container image needs no extra system libraries. Verify, in the task that adds the packages (`packages: yes`): the package versions that run on `net10.0` in the `mcr.microsoft.com/dotnet/aspnet:10.0` image; that the card's text renders with the bundled fonts (weight 600, tabular figures); and render time and memory against the budget below. No headless browser is used, and no system fonts: the two font files of the design system are loaded from `ShareCards:FontDirectory` into a private font collection at start.
+
+The contract lives in `VirtualEconomyIndex.Data/Imaging/` because `web` and `worker` both draw images and Data is the one project both reference that may carry packages:
+
+```csharp
+public interface ISvgRasteriser
+{
+    Task<byte[]> RenderPngAsync(string svgDocument, int widthPixels, int heightPixels, CancellationToken cancellationToken);
+}
+```
+
+The worker's distribution jobs use the same service for the chart images of automated posts (1200 by 675, and 1080 by 1920 for the weekly recap; growth playbook section 5.1) and write them to the `generated-images` volume, which `web` serves read-only under `/images/posts/`.
+
+| Route (all on `web`) | Returns |
+|---|---|
+| `GET /images/share-cards/{gameSlug}/items/{itemSlug}.png` | card of an item (reference price of the default variant) |
+| `GET /images/share-cards/{gameSlug}/cases/{containerSlug}.png` | card of a case |
+| `GET /images/share-cards/indexes/{indexSlug}.png` | card of an index, value with two decimals |
+| `GET /share/{shareToken}/card.png` | inventory value card from `portfolios.share_card_snapshot`; 404 when `is_share_enabled` is 0; `no-store` |
+
+Rules: the three public card routes use the output-cache policy `ShareCard` (86400 seconds, the "cached for 24 hours" of the search playbook section 3.7) and are cached at the edge; a card is rendered at most once a day per page and is not evicted by price changes. They return 404 for a `Hidden` page. At most `ShareCards:MaximumConcurrentRenders` (2) renders run at once; further requests wait up to 5 seconds and then receive the static card. Budget per render: 150 ms and 40 MB. Cards carry no item art (data sources document section 2.2). While `Features:ShareCards` is false, `PageMetadata` points `og:image` at the static `/images/social-default.png` and the card routes return 404.
+
+`/share/{shareToken}/` is a Razor Page with the card image, the figures as text and a "Value your own inventory" button. It is `noindex, nofollow`, never cached, and returns 404 the moment the owner revokes the card or deletes the account.
+
 ## 4. Worker
 
 ### 4.1 Job runner rules
 
-- Schedule per job from `Jobs:<Name>`: `Enabled`, `IntervalSeconds` or `DailyAtUtc` (`HH:mm`), `TimeoutSeconds`, `StartupDelaySeconds`. A run never overlaps itself: the next tick waits.
+- Schedule per job from `Jobs:<Name>`: `Enabled`, `IntervalSeconds` or `DailyAtUtc` (`HH:mm`), `TimeoutSeconds`, `StartupDelaySeconds`. A job with `DailyAtUtc` may also set `DaysOfWeek` (list of day names; weekly jobs) or `DayOfMonth` (1 to 28; monthly jobs); without them it runs every day. A run never overlaps itself: the next tick waits.
 - Before each run the runner takes the MySQL lock `GET_LOCK('job:<Name>', 0)`; if it is held the run is skipped.
 - The runner inserts a `job_runs` row at start and updates it at the end with status, counts, summary and error text. Exceptions are caught, logged, sent to Sentry, and the loop continues.
 - Every job logs at start (name, run identifier), at end (duration, processed, failed) and the job-specific counts below. After 3 consecutive failures the runner logs at `Critical`.
@@ -306,17 +350,18 @@ Health: `GET /health/live` (process up, no dependencies) and `GET /health/ready`
 |---|---|---|---|---|
 | `CatalogueImportJob` | 21600 (every 6 hours, data sources document section 2.1); also at start when `items` is empty | catalogue source files → `items`, `item_variants`, `containers`, `collections`, `rarities`, `slugs` | Upsert by `(game, source_key)`; never deletes; never changes a slug | Keep previous catalogue; abort if the source has over 2 percent fewer entries. Logs added, changed, unchanged |
 | `ConnectorPollingJob:<ConnectorName>` | `Connectors:<ConnectorName>:PollingIntervalSeconds` | connector → `price_observations`, `marketplace_listing_summaries`, `connector_health` | Write on change; primary key `(variant, marketplace, observed_at_utc)` with duplicates ignored | Nothing written for a failed poll; health row updated. Logs fetched, matched, unmatched, changed, HTTP status counts |
-| `ExchangeRateImportJob` | daily 15:30 (16:30 Central European Time, after the bank publishes; data sources document section 2.11) | European Central Bank daily file → `exchange_rates` (DATA-7) | Upsert by `(currency, rate_date)` | Keep last rates; error when newest rate is older than 4 days. Logs rate date |
+| `ExchangeRateImportJob` | daily 15:30 (16:30 Central European Time, after the bank publishes; data sources document section 2.11); at first start with an empty table it loads the 90-day file | European Central Bank daily file → `exchange_rates` (DATA-7) | Upsert by `(currency, rate_date)` | Keep last rates; error when newest rate is older than 4 days. Logs rate date |
+| `ExchangeRateSecondImportJob` | daily 17:30 (18:30 Central European Time; the second fetch of data sources document section 2.11, for days when the bank publishes late) | same file → `exchange_rates`; the same class as `ExchangeRateImportJob`, registered a second time under this name | Upsert by `(currency, rate_date)`; a no-operation when the first fetch already stored the day's rates | Same. Logs rate date and whether anything changed |
 | `HourlyRollupJob` | 600 | `price_observations` → `price_rollups_hourly`, `reference_price_hourly` | Recompute every hour bucket from the previous success minus 1 hour; `INSERT … ON DUPLICATE KEY UPDATE` | Retry next tick. Logs buckets, rows |
 | `DailyRollupJob` | 3600 | hourly rollups → `price_rollups_daily`, `reference_price_daily` | Recompute the current and previous day | Same |
 | `PartitionMaintenanceJob` | daily 03:00 | `information_schema.partitions` → partitions | Create when absent, drop when expired: daily partitions for `price_observations`, monthly partitions for rollups (data model section 3) | `Critical` when fewer than 2 future partitions exist. Logs created, dropped, table sizes |
 | `ReferencePriceJob` | 300 | `marketplace_listing_summaries` changed since last success → `reference_prices`, `cache_invalidation_events` | Deterministic from summaries; upsert by variant | Retry next tick. Logs variants recomputed, changed |
 | `ContainerValuationJob` | 900 | `reference_prices`, container contents → `container_valuation_daily` | Upsert by `(container, date)` | Retry. Logs containers valued, skipped for missing prices |
-| `IndexCalculationJob` | 300 | `reference_prices`, `index_constituents` → `index_values` (intraday), `indexes.current_value` | Upsert by `(index, granularity, period_start_utc)` with 5-minute buckets | Retry; value is not published when under 90 percent of weight has a fresh price. Logs value, coverage |
-| `IndexDailyCloseJob` | daily 00:10 | as above → `index_values` (daily), rebalances `index_constituents` on `RebalanceDayOfMonth` | Upsert by date; rebalance keyed by effective date | `Critical`; rerun manually. Logs close, change |
+| `IndexCalculationJob` | 3600 (hourly, PROD-3; `GameUpdates:EventMode:IndexIntervalSeconds`, 900, while an event mode window is open) | `reference_prices`, `index_constituents` → `index_values` (granularity `Hourly`, the indicative value), `indexes.current_value`, both rounded to two decimals | Upsert by `(index, granularity, period_start_utc)` with hourly buckets; a run inside the same hour overwrites that hour's row | Retry; value is not published when under 90 percent of weight has a fresh price. Logs value, coverage |
+| `IndexDailyCloseJob` | daily 00:10 | as above → `index_values` (daily; the close of the day that ended at 00:00, from the last valid price of each constituent before 00:00, to two decimals; PROD-3), rebalances `index_constituents` on `RebalanceDayOfMonth`. The close is stored with `is_final = 1` when the quality gate `Distribution:QualityGate:*` passes, otherwise as provisional until the owner approves | Upsert by date; rebalance keyed by effective date | `Critical`; rerun manually. Logs close, change, gate result |
 | `MoversJob` | 3600 (product specification section 3.9) | `reference_prices`, `reference_price_daily` → `movers_snapshots` | Replace the snapshot per `(game, window, direction)` in one transaction | Keep previous snapshot |
 | `MarketCapitalisationJob` | 3600; the first run after 00:00 also writes the daily close | `reference_prices`, summaries → `market_capitalisation_snapshots` | Upsert by `(scope, snapshot_at_utc)` | Retry |
-| `IndexStateEvaluationJob` | daily 05:00 | catalogue, summaries, history → `page_index_states`, `release_cohorts` | State is a pure function of data, rules and cohort state; a released page is never reverted to `Hidden` | Keep states. Logs counts per state and type, cohort fill |
+| `IndexStateEvaluationJob` | daily 05:00 | catalogue, summaries, history → `page_index_states` (including `data_quality_failed_since_date`), `release_cohorts`. Fills an open cohort in `release_priority` order (from `DemandScoreJob`), admits release-day pages of a `game_updates` row up to `IndexationGate:MaximumReleaseDayPages`, leaves a page `NoIndex` while its `inbound_link_count` is below `LinkGraph:MinimumInboundLinks` or `pruned_at_utc` is set, and opens the next cohort only when the newest `indexation_checks` rows say `OpenNextCohort` | State is a pure function of data, rules and cohort state; a released page is never reverted to `Hidden` | Keep states. Logs counts per state and type, cohort fill |
 | `SearchConsoleInspectionJob` | daily 06:00 | Search Console URL Inspection API → `page_index_states.search_engine_*`, `release_cohorts.indexed_share` | Upsert by page | Skip the day. Verify quota (believed 2,000 per day). Logs inspected, indexed share |
 | `SitemapAssignmentJob` | daily 05:30 | `page_index_states` → `sitemap_file_name`, `content_changed_at_utc` | A page keeps its file once assigned; a file holds at most 10,000 (SEO-5) | Keep assignment |
 | `IndexNowSubmissionJob` | 900 | pages with `content_changed_at_utc` after `index_now_submitted_at_utc`, at most once per page per day → IndexNow | Marks submitted only after HTTP 200 or 202 | Retry next tick. Logs submitted count |
@@ -328,9 +373,21 @@ Health: `GET /health/live` (process up, no dependencies) and `GET /health/ready`
 | `CacheInvalidationJob` | 30 | `cache_invalidation_events` with `purges_edge = 1` → Cloudflare purge API | Sets `edge_purged_at_utc` after success | Retry; events older than 1 hour are abandoned and logged |
 | `MarketplaceConfigurationSyncJob` | at start | `Connectors:*`, `Marketplaces:*` → `marketplaces` rows (created when absent; switches updated); `Indexes:Definitions` → `indexes` rows | Upsert by `connector_name` and `configuration_key` | Stop the worker (configuration error) |
 | `BackupSupervisionJob` | 3600 | `job_runs` row written by the backup container | Read-only | `Critical` when the newest successful backup is older than 26 hours |
-| `DataRetentionJob` | daily 03:30 | deletes expired rows per `Retention:*` | Deletes by age in batches of 10,000 | Retry next day |
+| `DataRetentionJob` | daily 03:30 | deletes expired rows per `Retention:*`, including expired `inventory_imports`, unconfirmed and long-unsubscribed `newsletter_subscriptions`, old `account_deletions`, `notification_throttle_counters` and `export_usage_counters` | Deletes by age in batches of 10,000 | Retry next day |
+| `DemandScoreJob` | daily 04:45 (before `IndexStateEvaluationJob`) | `price_rollups_daily`, `marketplace_listing_summaries`, `reference_price_daily`, `items.released_on` → `page_index_states.demand_score`, `demand_score_calculated_at_utc`, `release_priority` | Pure function of the data and `DemandScore:Weights:*`; upsert by page | Keep previous scores. Logs pages scored, pages without volume data, the score at the 50th and 90th percentile |
+| `LinkGraphJob` | daily 01:30 | requests every `Indexable` and `NoIndex` page of `page_index_states` and every sitemap URL from `LinkGraph:BaseAddress` (default `http://web:8080`, at most `LinkGraph:RequestsPerSecond`), parses the anchors → `internal_links` (replaced), `page_index_states.inbound_link_count`, `click_depth`, `links_checked_at_utc`, one `link_graph_reports` row | Replaces the graph in one transaction; upsert of the report by `report_date` | Keep the previous graph and write no report when more than 1 percent of requests fail. Logs pages crawled, links found, each orphan-report count; `Warning` when any count is not zero |
+| `CrawlerLogAnalysisJob` | daily 01:00 | the previous day's Caddy access log file in `CrawlerLogs:Directory` (section 9.7) → `crawler_hits_daily`, `page_index_states.last_crawled_at_utc`. A crawler is verified by reverse DNS or by its published address ranges (`CrawlerLogs:Crawlers:<CrawlerName>`); the results of verification are cached per address for the run | Recomputes whole days: delete and insert by `hit_date` in one transaction; reruns for the last `CrawlerLogs:ReprocessDays` (2) days | Skip the day and retry next run while the file exists. Logs lines read, lines skipped, hits per crawler, unverified hits, share of 5xx and 429 for Googlebot |
+| `IndexationWeeklyCheckJob` | daily 07:00 with `DaysOfWeek` Monday (after `SearchConsoleInspectionJob`) | `page_index_states.search_engine_*`, a spot check of `IndexationGate:SpotCheckPageCount` (200) pages through the URL Inspection API, page impressions and clicks from the Search Console Search Analytics API, `crawler_hits_daily`, `link_graph_reports` → one `indexation_checks` row per open or closed cohort, `page_index_states.search_impressions_*`, `search_clicks_last_180_days`, `release_cohorts.indexed_share`. Verify that both interfaces and their quotas cover this; the Page indexing report itself has no interface, so its two "not indexed" shares are derived from inspection results and can be corrected by hand (`source_name = ManualEntry`) | Upsert by `(cohort, check_date)`; never overwrites a `ManualEntry` row or a hand-entered column | Skip the week; `Warning`. Logs the measurements and the decision per cohort. The job never opens a cohort itself: `IndexStateEvaluationJob` opens the next cohort when the newest row says `OpenNextCohort` and `IndexationGate:Paused` is false |
+| `PagePruningJob` | daily 04:30 with `DayOfMonth` 1 | `page_index_states` (`data_quality_failed_since_date`, `released_at_utc`, `search_engine_*`, `search_impressions_*`, `search_clicks_last_180_days`) → `pruned_at_utc`, `prune_reason`, `state = NoIndex`, `content_changed_at_utc`; one `cache_invalidation_events` row per page with `purges_edge = 1` (the sitemap and IndexNow jobs then pick the page up) | The three rules of the search playbook section 2.7 with thresholds from `Pruning:*`; a page already pruned is skipped; hubs (`ItemList`, `Collection`, `Index`, `Marketplace`) are exempt from the two traffic rules | Prune nothing. Stops without pruning and logs `Critical` when more than `Pruning:MaximumPagesPerRun` (500) pages qualify. Logs pages pruned per reason |
+| `GameUpdateMonitorJob` | 300 | the public Steam news feed of each game in `GameUpdates:Sources:<GameSlug>:NewsFeedUrl` (through a rate-limited client of the Ingestion project) and the newest hourly `index_values` → `game_updates` (new official posts), event mode start and end, one `notification_outbox` row to the owner per new update or index move | Upsert by `(game, source_name, source_key)`; event mode starts once per update, or once per index move above `GameUpdates:EventMode:IndexMovePercent` (4) within `WindowHours` (6), and ends after `DurationHours` (24) | Retry next tick; error after 12 consecutive failures. Logs posts seen, new updates, event mode changes |
+| `SubscriptionReconciliationJob` | daily 01:45 | every `subscriptions` row not `Expired` → `IBillingProvider.GetSubscriptionAsync` → `subscriptions`, `entitlements` (monetisation plan section 7.2). Skipped while `Features:Billing` is false | Writes the provider's state only when it is newer than `updated_at_utc`; the same transaction as the webhook handler uses | Retry next day; rows that could not be fetched are left untouched. Each difference found is logged at `Warning` and sent to Sentry. Logs checked, corrected, failed |
+| `InactiveAccountDeletionJob` | daily 04:00 | `users.last_signed_in_at_utc` older than `Accounts:InactiveAfterMonths` (24) minus `Accounts:InactivityWarningDays` (30) and no active subscription → warning email through `notification_outbox`, `users.inactivity_warning_sent_at_utc`; 30 days after the warning without a sign-in → the same deletion as `/account/delete/`, with an `account_deletions` row of reason `Inactivity` (data sources document section 8.1) | Outbox deduplication key `inactivity-warning:<user>:<date of the warning>`; deletion is one transaction per user; a sign-in clears the warning | Retry next day. Never deletes a user without a sent warning that is at least 30 days old. Logs warned, deleted, skipped for subscription |
+| `InventoryImportJob` | 5 | `inventory_imports` rows in `Queued` → the public Steam inventory endpoint (Ingestion project; `Inventory:*` limits; DATA-4: no logged-in endpoints) → the row's result and status; for a linked portfolio also `portfolio_holdings`. Skipped while `Features:InventoryValue` is false | Claims rows with `SELECT … FOR UPDATE SKIP LOCKED`; a finished row is never fetched again | Status `SourceUnavailable` after 3 attempts; the previous good import stays in use. Logs fetched, private, failed |
+| `PortfolioInventoryRefreshJob` | daily 03:00 | `portfolios` with a `steam_identifier` → one `Queued` `inventory_imports` row each | At most one queued row per portfolio per day | Retry next day |
 
 The dump itself is started by the `backup` container (section 9.6), not by the .NET worker, which has no database client binary and no Docker socket.
+
+The jobs that write `distribution_posts` and send them (post generator and one sender per channel), the weekly email and the daily digest are named in the growth playbook section 5 and live in `Worker/Distribution/`; each is an `IBackgroundJob` with its own `Jobs:<Name>` section and obeys the rules of section 4.1. Before every send they check `Distribution:Enabled`, the channel and post-type switches, and the `operational_flags` row `DistributionPaused`.
 
 ## 5. Connector contract
 
@@ -365,9 +422,10 @@ A connector is registered in its module with `services.AddMarketplaceConnector<T
 2. Load the marketplace's summaries into a dictionary keyed by variant.
 3. For each observation: match `MarketHashName` exactly (ordinal) to `item_variants.market_hash_name` within the game, then through `marketplace_variant_mappings`. Unmatched names are counted and the first 20 are logged; they are never auto-created.
 4. Convert to United States dollars with the latest `exchange_rates` row when `CurrencyCode` is not `USD`.
-5. A row is "changed" when price or quantity differs from the summary. Changed rows go to `price_observations` by `MySqlBulkCopy` (duplicates ignored); all seen rows get `last_seen_at_utc`.
-6. When `ReturnsCompleteSnapshot` is true and the enumeration ended without error, variants in the summary but absent from the poll get one observation with `price = NULL, quantity = 0`.
-7. Update `connector_health`.
+5. Ingestion outlier rule (PROD-4): an observation whose price is more than `Ingestion:OutlierRejectionFactor` (10) times above, or less than one tenth of, the variant's last reference price is rejected: it is not written, the summary keeps its previous price, the count goes to `connector_health.last_rejected_count`, and the first 20 are logged with marketplace, market hash name, price and reference price. A variant with no reference price yet accepts every price. This rule is separate from the reference price rule (`ReferencePrice:OutlierFactor`).
+6. A row is "changed" when price or quantity differs from the summary. Changed rows go to `price_observations` by `MySqlBulkCopy` (duplicates ignored); all seen rows get `last_seen_at_utc`.
+7. When `ReturnsCompleteSnapshot` is true and the enumeration ended without error, variants in the summary but absent from the poll get one observation with `price = NULL, quantity = 0`.
+8. Update `connector_health`.
 
 ### 5.3 Tests and checklist
 
@@ -393,7 +451,7 @@ Checklist for every connector task:
 | `WhiteMarket` | public price export per application | none | not applicable | 900 | Verify URL |
 | `DMarket` | aggregated-prices endpoint, batched by title | key pair, signed requests | per endpoint group | 1800 | Verify |
 | `CsFloat` | `GET csfloat.com/api/v1/listings?market_hash_name=…` | key in `Authorization` | in response headers | 1 request per 3 seconds; 7200 per cycle for the top 2,000 variants (`RequiresItemList`), the rest every 48 hours as budget allows | Verify; ask permission |
-| `SteamCommunityMarket` | `GET steamcommunity.com/market/search/render/?appid=730&norender=1&start=…&count=100` | none | unpublished; about 20 per minute observed | 1 request per 15 seconds, one pass every 21600; **disabled by default** | Grey area (DATA-4); counts as one marketplace in reference prices when displayed (product specification section 4), and no page, index or calculator may depend on it |
+| `SteamCommunityMarket` | `GET steamcommunity.com/market/search/render/?appid=730&norender=1&start=…&count=100` | none | unpublished; about 20 per minute observed | 1 request per 15 seconds, one pass every 21600; **disabled by default** | Grey area (DATA-4); counts as one marketplace in reference prices whenever it is enabled for display (PROD-2; product specification section 4), and no page, index or calculator may depend on it |
 | `EuropeanCentralBank` (not a marketplace) | `ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml` | none | none | daily 15:30 | Verify URL |
 
 Catalogue source: the ByMykel CSGO-API JSON files fetched every 6 hours from a configured Git reference, validated, with the last good copy kept on the `catalogue-data` volume. Verify file paths and licence.
@@ -411,13 +469,25 @@ Host `api.virtualeconomyindex.com`, project `VirtualEconomyIndex.Api`. The versi
 | `GET /v1/games/{gameSlug}/items/{itemSlug}/variants/{variantSlug}/history?interval=&from=&to=` (`interval` is `hourly` or `daily`) | reference price history; range limited by tier |
 | `GET /v1/games/{gameSlug}/movers?window=&direction=` | movers snapshot |
 | `GET /v1/indexes`, `/v1/indexes/{indexSlug}`, `/v1/indexes/{indexSlug}/values?from=&to=`, `/v1/indexes/{indexSlug}/constituents` | indexes |
+| `GET /v1/indexes/{indexSlug}/history.csv` | every final daily close of the index as CSV; no key needed (below) |
+| `GET /v1/games/{gameSlug}/exports/daily-aggregates.csv?year=` | bulk export: one row per variant per day (reference close, lowest ask, marketplace count, listed quantity); needs a key whose owner has `CanBulkExport` (Pro and metered plans); counted in `export_usage_counters.bulk_export_count`; derived data only (DATA-5) |
 | `GET /v1/marketplaces` | marketplaces and fees |
+| `GET /v1/search?query=&gameSlug=&limit=` | items, variants and indexes matching a name (`query` 2 to 100 characters; `limit` default 10, at most 50); an empty result is 200 with an empty list |
 | `GET /v1/exchange-rates` | latest rates |
 | `GET /openapi/v1.json` | OpenAPI document (`Microsoft.AspNetCore.OpenApi`), public, cached 3600 |
+| `GET /docs/` | API documentation page (below) |
+| `GET /robots.txt` | disallows everything except `/docs/` (search playbook section 4.5) |
+| `GET /v1/webhooks`, `POST /v1/webhooks` (body `{ "url": "https://…" }`), `DELETE /v1/webhooks/{webhookIdentifier}` | webhook addresses of the key's user (`notification_channels` rows of type `Webhook`); needs a key whose owner has `CanUseWebhooks` (Pro and metered plans); the address is verified with a signed request before it is stored as verified; at most `Api:Webhooks:MaximumEndpointsPerUser` (5) |
+| `GET /extension/v1/status` | `{ "isEnabled": true, "minimumVersion": "1.0.0" }` from `Api:ExtensionStatus:*`, without the envelope; no key; `Cache-Control: public, max-age=300`; the remote switch of the browser extension; not in the OpenAPI document |
+| `GET /internal/v1/users/{userIdentifier}/api-keys`, `POST` on the same path (body `{ "name": "…" }`), `DELETE /internal/v1/users/{userIdentifier}/api-keys/{apiKeyIdentifier}`, `GET /internal/v1/users/{userIdentifier}/api-keys/{apiKeyIdentifier}/usage?days=` | key management for the `/account/api-keys/` page: list, create (the plain key is returned once), revoke, and usage per day. Internal network only: a bare 404 unless the header `X-Internal-Secret` equals `Api:InternalAccess:SharedSecret` and the `Host` is in `Api:InternalAccess:AllowedHosts`; `Cache-Control: private, no-store`; not in the OpenAPI document |
 | `GET /embed/v1/items/{gameSlug}/{itemSlug}/card` | HTML card for an inline frame |
 | `GET /embed/v1/indexes/{indexSlug}/chart`, `/embed/v1/indexes/{indexSlug}/badge.svg` | HTML chart, SVG badge |
 
 **Authentication.** Header `Authorization: Bearer <key>`. A key is `vei_` + 40 random base-62 characters, shown once, stored as a SHA-256 hash with its first 8 characters as a visible prefix (`api_keys`). Keys are created under `/account/api-keys/`. Embeds need no key.
+
+**Index CSV download (PROD-6).** `GET /v1/indexes/{indexSlug}/history.csv` returns `text/csv; charset=utf-8` with the header row `date,value,open,high,low,constituent_count` and one row per final daily close since the base date, oldest first, values with two decimals. It needs no key and is free for every visitor, because index values and daily closes are free to quote with attribution; it is the `contentUrl` of the `Dataset` structured data on index pages and the target of the "daily closes" download link. Headers: `Content-Disposition: attachment; filename="<indexSlug>-daily-closes.csv"`, `Link: <https://creativecommons.org/licenses/by/4.0/>; rel="license"`, `Cache-Control: public, s-maxage=3600`, `X-Robots-Tag: noindex`. Requests without a key share the limit of 30 per hour per address. A retired index keeps its file; an unknown or `Draft` index returns 404. What is sold is depth: hourly index values and item history as CSV are served to signed-in Plus and Pro users from `GET /account/data/exports/index-values.csv?index=&granularity=`, `GET /account/data/exports/item-history.csv?variant=&granularity=` and `GET /account/data/exports/portfolio.csv?portfolio=` on `web`, each checked against `CanExportCsv` and `CsvExportsPerDay` and counted in `export_usage_counters`.
+
+**API documentation.** `GET /docs/` on the API host (`Api/Documentation/`) is one HTML page, complete without JavaScript, built at start from the OpenAPI document (every route with parameters, response schema and an example) around hand-written sections from `Api/Documentation/Sections/*.md`: getting a key, authentication, limits per tier, the attribution requirement, commercial use (the one upgrade link to `/pricing/` that monetisation plan section 6.4 allows here), embeds, the index CSV download and the changelog. It uses the site's compiled CSS, sets no cookies, is `index, follow` with a self canonical, and is sent with `Cache-Control: public, s-maxage=3600`. It is the only indexable path on the API host. No documentation package is added; if an interactive console is wanted later, that is a `packages: yes` task.
 
 **Rate limits** (`Api:Tiers:<TierName>`; the monetisation plan is authoritative for the numbers):
 
@@ -440,6 +510,8 @@ Errors use `application/problem+json` (RFC 9457) with `type`, `title`, `status`,
 
 **Caching.** Handlers read the same cached read models as the site. Keyed responses send `Cache-Control: private, max-age=60`. Embeds send `public, s-maxage=300`, `X-Robots-Tag: noindex`, `Content-Security-Policy: frame-ancestors *`, and contain a visible link back to the site.
 
+A plan may hold at most `Api:Tiers:<TierName>:MaximumKeys` active keys (Free 1, Pro 1, metered plans 2, 5 and 20; monetisation plan section 8). API limits are counted per day (PROD-8).
+
 **Arbitrage export (REPO-1).** The arbitrage application may call this API over the internal Docker network (`http://api:8080`) with a key of the internal tier `Internal` (no limits). It gets no database access.
 
 ## 7. Accounts, notifications and billing
@@ -454,7 +526,7 @@ Errors use `application/problem+json` (RFC 9457) with `type`, `title`, `status`,
 
 Session: cookie of section 3.6, 30 days sliding, security stamp revalidated every 30 minutes. `/account/` pages are `noindex`, never cached.
 
-**Entitlements.** `IEntitlementService.GetAsync(long userIdentifier)` (`Web/Features/Accounts/`) returns `Entitlements(PlanName, MaximumAlerts, MaximumPortfolios, HistoryDays, ShowAdvertising, CanExportCsv, ApiTierName)`, computed from the `entitlements` row and `Plans:<PlanName>` configuration, cached 60 seconds per user. Every limit is checked on the server at the write or read that it protects.
+**Entitlements.** `IEntitlementService.GetAsync(long userIdentifier)` (`Web/Features/Accounts/`) returns `Entitlements(PlanName, MaximumAlerts, MaximumPortfolios, HistoryDays, ShowAdvertising, CanExportCsv, ApiTierName, MaximumWatchlists, MaximumWatchlistEntries, CsvExportsPerDay, CanBulkExport, CanUseWebhooks, HourlyHistoryDays, MaximumNotificationsPerChannelPerDay, ApiRequestsPerDay)` (the last from `Api:Tiers:<ApiTierName>:RequestsPerDay`; `HistoryDays` null means full history), computed from the `entitlements` row and `Plans:<PlanName>` configuration, cached 60 seconds per user. Every limit is checked on the server at the write or read that it protects.
 
 **Notification outbox.** Any code that wants to notify inserts one `notification_outbox` row in the same transaction as its business change. `NotificationDispatchJob` claims due rows, resolves the template in `Notifications/Templates/`, and calls the channel's `INotificationSender`:
 
@@ -468,9 +540,19 @@ public interface INotificationSender
 
 Senders are discovered through dependency injection; each has a switch `Notifications:Channels:<ChannelName>:Enabled`.
 
-**Outbound marketplace links (MON-5).** Every link to a marketplace is `GET /go/{marketplaceSlug}/` with the query parameters `item`, `variant` and `placement` (section 5 of the decisions file; monetisation plan section 5.2) (`Web/Features/Affiliates/`), rendered with `rel="sponsored nofollow noopener"` and a visible label when `AffiliateEnabled` is true. The endpoint inserts an `affiliate_clicks` row, builds the target from `listing_url` or `AffiliateUrlTemplate`, and answers 302 with `no-store`. `/go/` is disallowed in `robots.txt`.
+**Email (PROD-9).** The `Email` channel sends through `IEmailTransport` (`Notifications/Channels/Email/`), with one implementation per provider, chosen by `Email:Provider`: `Resend` (the choice), `AmazonSimpleEmailService` (the fallback) and `Log` (development and tests: writes the message to the log and sends nothing). Both real transports use the provider's HTTPS interface through a named `HttpClient`; no provider package is required. Verify the free-tier limits of both before integration. Alert, magic-link and service email is transactional and uses `Email:FromAddress`; the newsletter and the daily digest use `Email:MarketingFromAddress`, go only to `newsletter_subscriptions` rows in `Confirmed`, and carry the `List-Unsubscribe` and `List-Unsubscribe-Post` headers.
 
-**Billing webhook.** `POST /webhooks/billing/{providerName}` (`Web/Features/Billing/`): verify the signature, insert the raw event into `billing_webhook_events` (unique provider event identifier; a duplicate returns 200), then apply it to `subscriptions` and `entitlements` in one transaction. The provider is hidden behind `IBillingProvider` (`CreateCheckoutUrlAsync`, `CreateCustomerPortalUrlAsync`, `ParseWebhookAsync`). The provider, products and prices are decided in `docs/05-monetisation-plan.md` (MON-3).
+**Alerts.** `AlertEvaluationJob` evaluates each enabled alert against its `price_basis` (the reference price, or the lowest ask across marketplaces or on one marketplace), writes one `alert_events` row and one outbox row per row of `alert_notification_channels`, and maintains the throttle state on `alerts` (`state`, `is_armed`, `cooldown_ends_at_utc`). A one-time alert moves to `Triggered` and stops. A repeating alert waits `cooldown_minutes` and fires again only after the value has moved back across the threshold by `Alerts:RearmPercent`. `NotificationDispatchJob` counts sent alert notifications in `notification_throttle_counters`; above the entitlement `MaximumNotificationsPerChannelPerDay` the rest of the day is merged into one summary message. It holds a message during the user's quiet hours by moving `next_attempt_at_utc` to their end, and after `Alerts:ChannelFailureLimit` consecutive failures it disables the channel, sets its alerts to `ChannelFailed` and sends one email.
+
+**Newsletter.** Sign-up inserts a `newsletter_subscriptions` row in `PendingConfirmation` and one outbox email. `GET /account/newsletter/confirm/?token=` shows a confirm button and its POST sets `Confirmed`; `GET` and `POST /account/newsletter/unsubscribe/?token=` set `Unsubscribed` (the POST is the one-click unsubscribe of the `List-Unsubscribe-Post` header and is exempt from anti-forgery, because the token is the proof). Neither page needs a session.
+
+**Inventory value and value card.** The tool page inserts an `inventory_imports` row and redirects to `?result={token}`; `InventoryImportJob` fills it. "Create value card" (signed in) writes `portfolios.share_card_snapshot`, issues a new `share_token` and sets `is_share_enabled`; "Revoke" clears the flag. Section 3.9 serves the card.
+
+**Owner pages.** A user in the Identity role `Owner` sees `/account/owner/` with the review pages for `distribution_posts` (approve, reject, manual queue), provisional index closes, and the weekly indexation dashboard at `/account/owner/indexation/` (page folder `Pages/Owner/Indexation/`; `indexation_checks`, `link_graph_reports`, `crawler_hits_daily`), where the hand-entered columns are filled in. They follow every rule of `/account/` pages.
+
+**Outbound marketplace links (MON-5).** Every link to a marketplace is `GET /go/{marketplaceSlug}/` with the query parameters `item`, `variant` and `placement` (section 5 of the decisions file; monetisation plan section 5.2) (`Web/Features/Affiliates/`), rendered with `rel="sponsored nofollow noopener"` and a visible label when `AffiliateEnabled` is true. The endpoint inserts an `affiliate_clicks` row (with `country_code` from the `CF-IPCountry` header and a `device_class` derived from the request; requests from known crawlers are not logged), builds the target from `listing_url` or `AffiliateUrlTemplate`, and answers 302 with `no-store`. `/go/` is disallowed in `robots.txt`.
+
+**Billing webhook.** `POST /webhooks/billing/{providerName}` (`Web/Features/Billing/`): verify the signature, insert the raw event into `billing_webhook_events` (unique provider event identifier; a duplicate returns 200), then apply it to `subscriptions` and `entitlements` in one transaction. The provider is hidden behind `IBillingProvider` (`CreateCheckoutUrlAsync`, `CreateCustomerPortalUrlAsync`, `ParseWebhookAsync`, `GetSubscriptionAsync`); the implementation is chosen by `Billing:Provider`. The handler accepts only a signature that validates against `Billing:WebhookSecret` with a timestamp within `Billing:WebhookToleranceSeconds`, then fetches the current subscription from the provider and writes that state. `SubscriptionReconciliationJob` (section 4.2) repeats that fetch for every live subscription each night. The provider, products and prices are decided in `docs/05-monetisation-plan.md` (MON-3).
 
 ## 8. Configuration reference
 
@@ -496,34 +578,85 @@ Configuration is JSON fragments, one per feature, named `Configuration/<ProjectS
 | `Marketplaces:<Name>:AffiliateUrlTemplate`, `AffiliateEnabled` | string, bool | empty, false | Outbound link (MON-5) |
 | `Jobs:<Name>:Enabled` | bool | true | Job switch |
 | `Jobs:<Name>:IntervalSeconds` / `DailyAtUtc` | int / `HH:mm` | per 4.2 | Schedule; exactly one is set |
+| `Jobs:<Name>:DaysOfWeek` / `DayOfMonth` | list / int | none | Optional with `DailyAtUtc`: weekly or monthly jobs (section 4.1) |
 | `Jobs:<Name>:TimeoutSeconds`, `StartupDelaySeconds` | int | 600, 10 | Run limits |
 | `Retention:RawObservationDays` | int | 14 | DATA-2 |
 | `Retention:HourlyRollupDays` | int | 90 | DATA-2 |
 | `Retention:JobRunDays`, `AlertEventDays`, `AffiliateClickDays`, `NotificationOutboxDays`, `WebhookEventDays` | int | 30, 365, 730, 30, 90 | `DataRetentionJob` |
+| `Retention:AccountDeletionLogDays`, `NewsletterConsentProofDays`, `ThrottleCounterDays`, `ExportUsageCounterDays` | int | 400, 730, 30, 730 | `DataRetentionJob`; the deletion log must outlive the oldest backup (HOST-6) |
 | `Partitioning:MonthsCreatedAhead` | int | 3 | Future monthly partitions kept ready (rollup tables) |
 | `Partitioning:DaysCreatedAhead` | int | 7 | Future daily partitions kept ready (`price_observations`, TECH-3) |
 | `ReferencePrice:MaximumAgeMinutes` | int | 360 | Summary older than this is stale and ignored (product specification section 2.3; equals `Freshness:StaleAfterMinutes`) |
 | `Freshness:AgeingAfterMinutes`, `Freshness:StaleAfterMinutes`, `Freshness:ExpiredAfterMinutes` | int | 15, 360, 4320 | Display states of a price: ageing dot, "Stale" label, row not shown (product specification section 2.3; design system section 4.0) |
-| `ReferencePrice:MinimumMarketplaces` | int | 1 | Sources needed |
-| `ReferencePrice:OutlierFactor` | decimal | 2.0 | With 3 or more sources, drop prices above factor × median or below median ÷ factor |
+| `ReferencePrice:MinimumMarketplaces` | int | 1 | Sources needed for a reference price to exist (a page needs 3 to be eligible for the index, PROD-5: `IndexationGate:Rules`) |
+| `ReferencePrice:OutlierFactor` | decimal | 2.0 | Reference price rule of PROD-4: with 3 or more sources, exclude an ask above factor × median or below median ÷ factor |
+| `Ingestion:OutlierRejectionFactor` | decimal | 10 | Ingestion rule of PROD-4: reject and log an observation more than this many times away from the last reference price (section 5.2) |
+| `Jobs:ReferencePriceJob:IntervalSeconds` | int | 300 | The reference price interval (PROD-3) |
+| `Jobs:IndexCalculationJob:IntervalSeconds` | int | 3600 | Hourly index values (PROD-3) |
 | `Indexes:Definitions:<IndexSlug>:Name`, `GameSlug`, `SelectionRule`, `ConstituentCount`, `Weighting`, `RebalanceDayOfMonth`, `BaseValue`, `BaseDateUtc` | mixed | per index; base 1000 | Index definitions (POS-3) |
 | `Indexes:MinimumCoveragePercent` | int | 90 | Below this the value is not published |
+| `Indexes:DecimalPlaces` | int | 2 | Rounding of index values and closes (PROD-3) |
 | `Movers:Windows`, `Movers:ListSize`, `Movers:MinimumPrice`, `Movers:MinimumMarketplaces` | list, int, decimal, int | `24-hours,7-days,30-days`; 50; 1.00; 3 | Movers filters (product specification section 3.9) |
 | `IndexationGate:Paused` | bool | false | Freeze releases |
 | `IndexationGate:CohortSizes` | list | 300, 1500, 5000, 10000, 20000 (pages added per cohort) | SEO-2 |
 | `IndexationGate:RequiredIndexedPercent`, `MinimumCohortAgeDays` | int | 70, 14 | Condition to open the next cohort |
-| `IndexationGate:Rules:<PageType>:MinimumMarketplaces`, `MinimumHistoryDays` | int | Item 3, 30; Variant 3, 30; Container 3, 30 | Data-quality rule (SEO-1; product specification section 3) |
+| `IndexationGate:Rules:<PageType>:MinimumMarketplaces`, `MinimumHistoryDays` | int | Item 3, 30; Variant 3, 30; Container 3, 30 | Data-quality rule (SEO-1, PROD-5; product specification section 3). Only marketplaces with a current price count (`Freshness:StaleAfterMinutes`) |
+| `IndexationGate:MaximumReleaseDayPages` | int | 60 | Release-day exception per game update (SEO-2) |
+| `IndexationGate:MaximumCrawledNotIndexedPercent`, `StallIndexedPercent`, `SpotCheckPageCount` | int | 20, 40, 200 | Weekly check (search playbook section 2.5); Verify |
+| `IndexationGate:MaximumCrawlerErrorPercent`, `MaximumMedianCrawlerResponseMilliseconds` | decimal, int | 0.5, 200 | Weekly check, from `crawler_hits_daily` |
+| `DemandScore:Weights:TradingVolume`, `ListingCount`, `MedianPrice`, `Recency` | decimal | 0.40, 0.25, 0.20, 0.15 | Demand score (search playbook section 2.4); Verify |
+| `DemandScore:VolumeWindowDays`, `RecencyDays` | int | 30, 90 | Same |
+| `LinkGraph:BaseAddress`, `RequestsPerSecond` | string, int | `http://web:8080`, 10 | Where `LinkGraphJob` reads rendered pages |
+| `LinkGraph:MinimumInboundLinks`, `MaximumClickDepth` | int | 5, 3 | Orphan report thresholds (search playbook section 6.6) |
+| `CrawlerLogs:Directory`, `ReprocessDays` | string, int | `/var/log/caddy`, 2 | Access log files read by `CrawlerLogAnalysisJob` |
+| `CrawlerLogs:Crawlers:<CrawlerName>:UserAgentToken`, `VerificationMethod` (`ReverseDns`, `AddressRanges`, `None`), `HostNameSuffixes`, `AddressRangesUrl` | string, list | one entry per crawler named in `robots.txt`; Verify each vendor's method | Crawler classification and verification |
+| `Pruning:FailedDataQualityDays`, `NotIndexedDays`, `LowTrafficDays`, `LowTrafficMaximumImpressions`, `MaximumPagesPerRun` | int | 14, 90, 180, 10, 500 | `PagePruningJob` (search playbook section 2.7) |
+| `SearchConsole:SiteUrl`, `SearchConsole:ServiceAccountJson`, `SearchConsole:DailyInspectionLimit` | string, secret, int | `sc-domain:virtualeconomyindex.com`, none, 2000 | Search Console interfaces; Verify the quota |
+| `GameUpdates:Sources:<GameSlug>:NewsFeedUrl`, `OfficialFeedNames` | string, list | Steam news feed for application 730; Verify the URL | `GameUpdateMonitorJob` |
+| `GameUpdates:EventMode:IndexMovePercent`, `WindowHours`, `DurationHours`, `IndexIntervalSeconds` | decimal, int | 4, 6, 24, 900 | Event mode (growth playbook section 3.5) |
 | `Sitemaps:MaximumUrlsPerFile` | int | 10000 | SEO-5 |
 | `IndexNow:Enabled`, `IndexNow:Key` | bool, string | false, secret | IndexNow |
 | `Caching:Policies:<Name>:DurationSeconds`, `SharedMaximumAgeSeconds` | int | per 3.3 | Cache durations |
 | `Caching:MaximumItemTagsPerRun` | int | 500 | See 3.4 |
 | `Cloudflare:ZoneIdentifier`, `Cloudflare:ApiToken` | string | secret | Purge API |
 | `RateLimiting:<Name>:PermitLimit`, `WindowSeconds` | int | per 3.8 | Site limits |
-| `Api:Tiers:<TierName>:RequestsPerMinute`, `RequestsPerDay`, `HistoryDays` | int | per 6 | API tiers |
-| `Plans:<PlanName>:MaximumAlerts`, `MaximumPortfolios`, `HistoryDays`, `ShowAdvertising`, `CanExportCsv`, `ApiTierName` | mixed | Free 5, 1, 90, true, false, Free; Plus 50, unlimited, all, false, true, Free; Pro 500, unlimited, all, false, true, Pro | MON-1, MON-2 |
+| `Api:Tiers:<TierName>:RequestsPerMinute`, `RequestsPerDay`, `HistoryDays` | int | per 6 | API tiers; limits are counted per day (PROD-8) |
+| `Api:Tiers:<TierName>:HourlyHistoryDays`, `MaximumKeys` | int | Free 0, 1; Pro 90, 1; metered 90 with 2, 5, 20 keys | Monetisation plan section 8 |
+| `Api:KeylessRequestsPerHour` | int | 30 | Per address, for requests without a key, including the index CSV download |
+| `Plans:<PlanName>:MaximumAlerts`, `MaximumPortfolios`, `HistoryDays`, `ShowAdvertising`, `CanExportCsv`, `ApiTierName` | mixed | Free 50, 3, 90, true, false, Free; Plus 500, unlimited, all, false, true, Free; Pro 5000, unlimited, all, false, true, Pro | MON-1, MON-2 |
+| `Plans:<PlanName>:MaximumWatchlists`, `MaximumWatchlistEntries` | int | Free 1, 200; Plus 10, 500; Pro 10, 500 | Watchlist limits; entries are counted per watchlist (MON-1; product specification section 6.2) |
+| `Plans:<PlanName>:CsvExportsPerDay`, `CanBulkExport`, `CanUseWebhooks`, `HourlyHistoryDays`, `MaximumNotificationsPerChannelPerDay` | mixed | Free 0, false, false, 0, 20; Plus 10, false, false, 90, 20; Pro 100, true, true, 90, 200 | MON-2; monetisation plan section 6.2. The metered plans `Metered49`, `Metered199`, `Metered499` take the Pro values with their own `ApiTierName` |
 | `Advertising:Enabled`, `Advertising:Network`, `Advertising:Slots:<SlotName>:Enabled` | bool, string, bool | false, `None`, false | MON-4, MON-7. Slot names: `Leaderboard`, `Rail`, `InContent`, `AfterContent`, `Anchor` (design system section 3.5) |
+| `Advertising:PageTypes:<PageType>:<SlotName>:Desktop`, `Mobile` | bool | monetisation plan section 3.3 | A slot is rendered only when enabled for the page type (MON-7) |
+| `Advertising:MarkerCookieName`, `Advertising:MarkerCookieDays` | string, int | `advertising-free`, 30 | The readable marker cookie for Plus and Pro (MON-7, section 3.6) |
+| `Advertising:Slots:<SlotName>:Sizes`, `ReservedHeight`, `Refresh`; `Advertising:Networks:<Network>:PublisherIdentifier`, `ScriptUrl`; `Advertising:SplitTest:*`; `Advertising:ServeWithoutConsent`; `Advertising:BlockedAdvertiserDomains`; `Advertising:AdsTxt:*` | mixed | monetisation plan section 3.4 | Defined there; listed here so the reference is complete |
 | `Consent:Enabled`, `Analytics:GoogleAnalyticsEnabled` | bool | false | MON-6, HOST-7 |
-| `Features:<FeatureName>` | bool | false until released | Flags: `Accounts`, `Alerts`, `Portfolios`, `InventoryValue`, `Billing`, `PublicApi`, `Embeds`, `CurrencySelector`, `InteractiveChart` |
+| `Consent:Provider` | string | `None` | `None`, `GooglePrivacyAndMessaging`, `CookieYes`, `NetworkProvided` (MON-6; monetisation plan section 4.1) |
+| `Consent:RegulatedRegions` | list | country codes of the European Economic Area, United Kingdom, Switzerland | Regions where every signal defaults to denied |
+| `Billing:Provider` | string | `Polar` | `Polar` or `Paddle`; selects the `IBillingProvider` implementation (MON-3) |
+| `Billing:Environment` | string | `Sandbox` | `Sandbox` or `Production` |
+| `Billing:WebhookSecret`, `Billing:<ProviderName>:AccessToken` | string | none (secret) | Webhook signature and provider interface |
+| `Billing:WebhookToleranceSeconds`, `Billing:PastDueGraceDays` | int | 300, 7 | Webhook timestamp window; entitlement grace after a failed payment |
+| `Billing:Plans:<PlanName>:<Interval>:<CurrencyCode>` | string | none | Provider price identifier; `Interval` is `Monthly` or `Yearly`, currency `EUR` or `USD` |
+| `Email:Provider` | string | `Log` (`Resend` in production) | `Resend`, `AmazonSimpleEmailService`, `Log` (PROD-9) |
+| `Email:FromAddress`, `FromName`, `ReplyToAddress`, `MarketingFromAddress` | string | `notifications@virtualeconomyindex.com`, `Virtual Economy Index`, `support@…`, `weekly@…` | Sender identities; the sending domain needs its sender-authentication DNS records (the provider lists them) |
+| `Email:Resend:ApiKey`; `Email:AmazonSimpleEmailService:Region`, `AccessKeyIdentifier`, `SecretAccessKey` | string | none (secret) | Credentials of the chosen provider |
+| `Newsletter:ConfirmationExpiryHours`, `ReEngagementAfterDays`, `AutomaticUnsubscribeAfterDays`, `ConsentTextVersion` | int, string | 72, 60, 90, `2027-01` | Double opt-in and re-engagement (growth playbook section 4.2) |
+| `Newsletter:UnsubscribeTokenSecret` | string | none (secret) | Key of the HMAC-SHA-256 that derives the unsubscribe token from `{normalized_email}:{list_name}`; only its SHA-256 is stored (`newsletter_subscriptions.unsubscribe_token_hash`) |
+| `Alerts:DefaultCooldownMinutes`, `RearmPercent`, `ChannelFailureLimit` | int, decimal, int | 1440, 2, 3 | Alert throttling (product specification section 6.3) |
+| `Inventory:CacheMinutes`, `ManualRefreshMinutes`, `AnonymousResultHours`, `MaximumHoldings` | int | 60, 60, 24, 5000 | Inventory imports (product specification sections 5.5, 6.4) |
+| `Accounts:InactiveAfterMonths`, `InactivityWarningDays` | int | 24, 30 | `InactiveAccountDeletionJob` |
+| `Distribution:Enabled` | bool | false | Master switch for automated posts (growth playbook section 5.1) |
+| `Distribution:Channels:<ChannelName>:Enabled`, `Mode` (`Automatic`, `ManualQueue`), credentials | bool, string, secret | false, `Automatic` | Channels `X`, `Bluesky`, `Telegram`, `Discord` |
+| `Distribution:PostTypes:<PostTypeName>:Enabled`, `RequiresApproval` | bool | false, false | Post types `DailyIndexClose`, `TopMovers`, `AllTimeExtreme`, `NewReleasePage`, `WeeklyRecap`, `EventChart` |
+| `Distribution:MaximumPostsPerChannelPerDay`, `MinimumMinutesBetweenPosts`, `MaximumDelayMinutes`, `MaximumAttempts` | int | 6, 60, 120, 3 | Rate rules |
+| `Distribution:QualityGate:MinimumPricedConstituentPercent`, `MinimumLiveMarketplaces`, `MaximumAbsoluteDailyChangePercent` | int | 90, 3, 8 | Gate for the daily close and its posts (growth playbook section 3.1) |
+| `Distribution:ControlBot:OwnerChatIdentifier` | string | none (secret) | The only chat allowed to send `/pause` and `/resume` |
+| `Images:Mode` | string | `SteamHotLink` | `SteamHotLink`, `SelfHosted`, `Placeholder`; the kill switch for item images (data sources document section 2.2) |
+| `Images:SteamBaseUrl`, `Images:Sizes` | string, list | Verify against one catalogue record | Host and size suffixes used by `IItemImageUrlProvider` |
+| `ShareCards:MaximumConcurrentRenders`, `ShareCards:FontDirectory` | int, string | 2, `fonts` | Rasteriser (section 3.9) |
+| `StyleGuide:Enabled` | bool | false; true in Development and Staging | Maps `/style-guide/` (design system section 10.1) |
+| `Features:<FeatureName>` | bool | false until released | Flags: `Accounts`, `Alerts`, `Portfolios`, `InventoryValue`, `Billing`, `PublicApi`, `Embeds`, `CurrencySelector`, `InteractiveChart`, `Watchlists`, `Newsletter`, `ShareCards`, `Distribution` |
 | `Notifications:Channels:<ChannelName>:Enabled` and credentials | bool, secret | false | Senders |
 | `Authentication:Steam:ApplicationKey`, `Authentication:Google:ClientId`, `ClientSecret` | string | secret | Sign-in |
 | `Security:ImageSources`, `Security:ContentSecurityPolicy:Additional*Sources` | list | Steam image hosts | Content security policy |
@@ -553,7 +686,7 @@ dotnet run --project site/src/VirtualEconomyIndex.Worker                   # job
 | `infrastructure/compose.production.yaml` | `caddy`, `web`, `api`, `worker`, `mysql`, `backup`, `uptime-kuma`; a marked placeholder where the arbitrage plan adds `arbitrage` |
 | `infrastructure/compose.staging.yaml` | `staging-web`, `staging-api`, `staging-worker` on the production network, using database `virtualeconomyindex_staging` on the same MySQL container |
 
-Image tags come from `WEB_IMAGE_TAG`, `API_IMAGE_TAG`, `WORKER_IMAGE_TAG` in the environment file. Staging runs with every connector disabled (so source limits are not consumed twice); `infrastructure/scripts/refresh-staging-database.sh` copies the catalogue and the last 7 days of rollups from production. MySQL listens only on the internal network. Memory limits: `web` 512 MB, `api` 256 MB, `worker` 768 MB, staging containers 256 MB each, `arbitrage` 1 GB reserved.
+Image tags come from `WEB_IMAGE_TAG`, `API_IMAGE_TAG`, `WORKER_IMAGE_TAG` in the environment file. Staging runs with every connector disabled (so source limits are not consumed twice); `infrastructure/scripts/refresh-staging-database.sh` copies the catalogue and the last 7 days of rollups from production. MySQL listens only on the internal network. Named volumes added for sections 3.9 and 4.2: `generated-images` (written by `worker`, read-only in `web`) and `caddy-logs` (written by `caddy`, read-only in `worker` and `backup`). Memory limits: `web` 512 MB, `api` 256 MB, `worker` 768 MB, staging containers 256 MB each, `arbitrage` 1 GB reserved.
 
 MySQL settings (`infrastructure/mysql/conf.d/virtualeconomyindex.cnf`): image `mysql:8.4.<patch>` pinned; `innodb_buffer_pool_size=3G`; `innodb_redo_log_capacity=1G`; `innodb_flush_log_at_trx_commit=2`; `innodb_flush_method=O_DIRECT`; `local_infile=ON`; `max_connections=150`; `default-time-zone='+00:00'`; `character-set-server=utf8mb4`; `collation-server=utf8mb4_0900_ai_ci`; `skip-log-bin`; `ngram_token_size=2`.
 
@@ -616,13 +749,13 @@ infrastructure/scripts/deploy.sh <environment> <service> <image-tag>
 
 ### 9.5 Secrets (names only)
 
-GitHub: `DEPLOY_SSH_PRIVATE_KEY`, `DEPLOY_HOST`, `DEPLOY_USER`. Server environment files: `ConnectionStrings__VirtualEconomyIndex`, `MYSQL_ROOT_PASSWORD`, `MYSQL_APPLICATION_PASSWORD`, `MYSQL_STAGING_PASSWORD`, `CLOUDFLARE_DNS_API_TOKEN`, `Cloudflare__ApiToken`, `Cloudflare__ZoneIdentifier`, `R2_ACCESS_KEY_IDENTIFIER`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`, `R2_BUCKET_NAME`, `BACKUP_ENCRYPTION_PASSPHRASE`, `STAGING_USER`, `STAGING_PASSWORD_HASH`, `ACME_EMAIL`, `Sentry__Dsn`, `OpenTelemetry__Endpoint`, `OpenTelemetry__Headers`, `Connectors__<Name>__ApiKey`, `Connectors__DMarket__ApiSecret`, `Authentication__Steam__ApplicationKey`, `Authentication__Google__ClientId`, `Authentication__Google__ClientSecret`, `IndexNow__Key`, `Notifications__Channels__<ChannelName>__…`, `Billing__<ProviderName>__…`, `SearchConsole__ServiceAccountJson`.
+GitHub: `DEPLOY_SSH_PRIVATE_KEY`, `DEPLOY_HOST`, `DEPLOY_USER`. Server environment files: `ConnectionStrings__VirtualEconomyIndex`, `MYSQL_ROOT_PASSWORD`, `MYSQL_APPLICATION_PASSWORD`, `MYSQL_STAGING_PASSWORD`, `CLOUDFLARE_DNS_API_TOKEN`, `Cloudflare__ApiToken`, `Cloudflare__ZoneIdentifier`, `R2_ACCESS_KEY_IDENTIFIER`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`, `R2_BUCKET_NAME`, `BACKUP_ENCRYPTION_PASSPHRASE`, `STAGING_USER`, `STAGING_PASSWORD_HASH`, `ACME_EMAIL`, `Sentry__Dsn`, `OpenTelemetry__Endpoint`, `OpenTelemetry__Headers`, `Connectors__<Name>__ApiKey`, `Connectors__DMarket__ApiSecret`, `Authentication__Steam__ApplicationKey`, `Authentication__Google__ClientId`, `Authentication__Google__ClientSecret`, `IndexNow__Key`, `Notifications__Channels__<ChannelName>__…`, `Billing__<ProviderName>__…`, `Billing__WebhookSecret`, `Email__Resend__ApiKey` (or `Email__AmazonSimpleEmailService__…`), `Distribution__Channels__<ChannelName>__…`, `Distribution__ControlBot__OwnerChatIdentifier`, `SearchConsole__ServiceAccountJson`.
 
 ### 9.6 Backups and restore (HOST-6)
 
 The `backup` container runs `infrastructure/scripts/backup-database.sh` daily at 02:30: `mysqldump --single-transaction --quick --routines --no-tablespaces virtualeconomyindex`, with `--ignore-table` for the data of `price_observations` (its structure is dumped separately with `--no-data`), piped through `zstd` and `age` encryption to `r2:<bucket>/daily/<date>.sql.zst.age`. The dump of the first day of each month is also copied to `monthly/`. The script deletes daily copies older than 30 days and monthly copies older than 12 months, then inserts a `job_runs` row named `DatabaseBackup` with the size. Expect to exceed the free 10 GB of R2 within months; budget a few dollars a month.
 
-Restore (`infrastructure/scripts/restore-database.sh <object> <target-database>`): download, decrypt, load into the target database, run `--migrate`, run `PartitionMaintenanceJob` once. The monthly restore test loads the newest dump into `virtualeconomyindex_restore_test`, compares row counts of `items`, `price_rollups_daily` and `users` with production (within 1 day of growth), drops the database, and records the result in `docs/tasks/done/`.
+Restore (`infrastructure/scripts/restore-database.sh <object> <target-database>`): download, decrypt, load into the target database, run `--migrate`, run `PartitionMaintenanceJob` once, then re-apply the deletion log: every user listed in the production `account_deletions` table (exported by the backup script to `deletion-log/<date>.csv`, identifiers only) is deleted from the restored data. The monthly restore test loads the newest dump into `virtualeconomyindex_restore_test`, compares row counts of `items`, `price_rollups_daily` and `users` with production (within 1 day of growth), drops the database, and records the result in `docs/tasks/done/`.
 
 ### 9.7 Monitoring and logs (HOST-7)
 
@@ -640,6 +773,12 @@ Restore (`infrastructure/scripts/restore-database.sh <object> <target-database>`
 | Notification outbox oldest pending | SQL metric | 5 minutes | 30 minutes |
 | MySQL connections | MySQL metric | 70 percent of maximum | 90 percent |
 | Newest backup age | `BackupSupervisionJob` | — | 26 hours |
+| Orphan report counts | `link_graph_reports` | any count above zero | — |
+| Googlebot 5xx and 429 share, 7 days | `crawler_hits_daily` | 0.5 percent | 2 percent |
+| Distribution posts `Failed` or `Held` longer than 2 hours | `distribution_posts` | 1 | 5 |
+| Subscription differences found at reconciliation | `SubscriptionReconciliationJob` | 1 | 5 |
+
+**Access logs for crawler analysis.** Besides standard output, Caddy writes the access log of the public site and the API as JSON to `/var/log/caddy/access-<date>.log` on the `caddy-logs` volume (a second `log` block with `output file` and daily rolling, 30 files kept; Verify the directive options in the Caddy documentation). `CrawlerLogAnalysisJob` reads the previous day's file; the `backup` container copies it to `r2:<bucket>/access-logs/` each night and R2 deletes copies after 30 days, the retention of client addresses in section 11.
 
 Alerts go to the owner by Telegram and email. Logs are JSON lines on standard output (`AddJsonConsole`, timestamps in Coordinated Universal Time) with fields `timestamp`, `level`, `category`, `message`, `traceId`, `jobName`, `jobRunIdentifier`, `connectorName`. Docker keeps 5 files of 50 MB per container. Logs never contain email addresses, tokens, keys or full client addresses.
 
@@ -691,10 +830,14 @@ Personal data:
 | Notification targets (chat identifiers, push subscriptions, webhook URLs) | `notification_channels` | until removed or account deletion |
 | Watchlists, alerts, portfolios | their tables | until account deletion |
 | Subscription and provider customer identifier | `subscriptions` | kept with the user reference removed after deletion, for bookkeeping |
-| Client address | Caddy logs only; `affiliate_clicks` stores a daily-salted hash | logs 30 days; clicks 24 months (data sources document section 8.1) |
+| Client address | Caddy logs only; `affiliate_clicks` and `inventory_imports` store a daily-salted hash; `affiliate_clicks` also stores a country code and a device class, never the address or the user agent | logs 30 days; clicks 24 months (data sources document section 8.1) |
+| Inventory contents | `inventory_imports`, `portfolio_holdings` | anonymous results 24 hours; otherwise until the inventory is disconnected or the account deleted |
+| Public value card | `portfolios.share_token`, `share_card_snapshot` | until revoked or account deletion; the page then answers 404 at once |
+| Newsletter address and proof of consent | `newsletter_subscriptions` | until unsubscribed, then 2 years as proof |
+| Deleted account identifiers | `account_deletions` | 400 days (identifiers only) |
 | API usage | `api_usage_counters` | 24 months |
 
-`/account/export/` returns one JSON file with every row that references the user. `/account/delete/` (confirmed by re-authentication) deletes the user and all dependent rows in one transaction, anonymises `subscriptions`, and enqueues a confirmation email. Cloudflare Web Analytics sets no cookie; no consent banner is needed until advertising or Google Analytics is enabled (MON-6).
+`/account/export/` returns one JSON file with every row that references the user. `/account/delete/` (confirmed by re-authentication) deletes the user and all dependent rows in one transaction, inserts an `account_deletions` row, anonymises `subscriptions`, and enqueues a confirmation email. Accounts unused for 24 months are deleted the same way by `InactiveAccountDeletionJob` after a warning email 30 days before. Cloudflare Web Analytics sets no cookie; no consent banner is needed until advertising or Google Analytics is enabled (MON-6).
 
 ## 12. Testing strategy
 

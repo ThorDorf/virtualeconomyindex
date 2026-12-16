@@ -2,11 +2,13 @@
 
 Date: 2026-12-16. Status: proposed. This document agrees with `docs/01-decisions.md`; identifiers such as SEO-2 refer to that file, and that file wins on any conflict. Visual styling and component internals are in `docs/09-interface-design-system.md`; this document names components in plain words (for example "marketplace comparison table") and fixes what they contain.
 
-Every page type, tool and feature carries a phase tag (0 to 5) from section 9 of the decisions file. "Verify" marks a fact that research did not confirm; the first task that depends on it confirms it and uses the stated fallback until then.
+Every page type, tool and feature carries a phase tag (0 to 5) from section 10 of the decisions file. "Verify" marks a fact that research did not confirm; the first task that depends on it confirms it and uses the stated fallback until then.
+
+**Revision note (2026-12-16).** This document was revised after the evidence review (`docs/research/08-evidence-search.md`, `docs/research/09-evidence-demand-and-traffic-model.md`, `docs/research/10-evidence-product-and-revenue.md`; decisions EVD-1 to EVD-7). The assumption register and the validation experiments are in `docs/14-assumptions-evidence-and-validation.md`. Any figure marked "estimate" is a planning assumption, not a measurement. A feature marked "conditional" keeps its full specification here but is built only after its demand test has passed (EVD-3, gate C in EVD-6).
 
 ## 1. Product summary
 
-virtualeconomyindex.com is the neutral index of virtual economies (POS-1). It sells no items and owns no marketplace (POS-2). The launch vertical is Counter-Strike 2 (POS-6).
+virtualeconomyindex.com is the neutral index of virtual economies (POS-1). It sells no items and owns no marketplace (POS-2). The launch vertical is Counter-Strike 2 (POS-6). Because that market is small, shrinking and contested, a second vertical is piloted with 300 to 500 pages before the end of Phase 1: trading cards (Magic through Scryfall, subject to its terms), with Old School RuneScape as the fallback. The order of expansion after the pilot is decided by measured results at gate B (EVD-5), not fixed here.
 
 ### 1.1 Personas
 
@@ -23,11 +25,11 @@ virtualeconomyindex.com is the neutral index of virtual economies (POS-1). It se
 | Pillar | Content | Phase |
 |---|---|---|
 | Price pages | Item, variant, case, collection, list, movers and release pages with cross-marketplace comparison and history (SEO-1) | 1 |
-| Indexes | "VEI CS2 100", "VEI CS2 Case Index", "CS2 listed market capitalisation" with a daily close (POS-3) | 1 |
+| Indexes | "VEI CS2 100", "VEI CS2 Case Index", "CS2 listed market capitalisation" with a daily close (POS-3). Pricempire and CSMarketCap already publish single-game indexes, so ours differ by open methodology and by free data under an open licence (PROD-6); they are built because they are cheap once prices exist, not as the growth plan | 1 |
 | Tools | Six calculators that work without JavaScript (TECH-2) | 0 to 2 |
-| Retention features | Accounts, watchlist, alerts, portfolio, weekly email, daily movers (POS-4) | 2 |
+| Retention features | Accounts, watchlist, alerts, portfolio, weekly email, daily movers (POS-4). Built in the order the demand tests justify; see the build order in section 6 | 2, conditional (EVD-3, gate C) |
 | Content | Articles, glossary, methodology, marketplace profiles, statistics pages | 0 to 2 |
-| Data products | Subscriptions, CSV export, public API, embeds (DATA-5) | 3 |
+| Data products | Subscriptions at tested prices (MON-2), CSV export of item history and portfolios, public API, embeds (DATA-5). Index daily closes as CSV and embeds are free with attribution (PROD-6) | 3 |
 
 ## 2. Rules shared by every page
 
@@ -85,6 +87,8 @@ Global header (logo, game switcher, navigation: Items, Cases, Marketplaces, Inde
 
 Programmatic pages follow SEO-2: `Hidden`, `NoIndex` or `Indexable`, and become `Indexable` only when they pass the data-quality rule in their catalogue entry and their cohort is open. "Days of history" means a daily reference close exists for at least that many of the most recent days, with at most 2 gaps. Hand-written pages (articles, glossary, methodology, tools, hubs, static pages) form the ungated cohort 0 and are indexable when their front matter says `status: published`. Release exception (SEO-2): the pages for a newly released case or collection and its items, up to 60 pages per release, skip the cohort queue, and for their first 30 days "days of history" is replaced by "all history since release" (`docs/03-search-engine-optimisation-playbook.md` section 2.4).
 
+**Single-exchange games (second-vertical pilot, POS-6).** The rule of PROD-5 that an item or variant page needs at least 3 marketplaces with a current price cannot apply to a game whose items trade on one official exchange (for example the Grand Exchange of Old School RuneScape). For those games the eligibility rule is: at least 30 days of history and a current price from the one official source. Every gate in section 3 that says "at least 3 marketplaces with a current price" is read this way for such a game; all other parts of each gate (image, known category, liquidity where defined) still apply, and SEO-1 is met by history, liquidity and index membership instead of cross-marketplace comparison. Two points are not settled by the decisions file and must be raised by the pilot task before any pilot page is released: whether trading-card pages built on Scryfall, one source that relays prices from more than one marketplace, fall under this rule or under PROD-5; and what "current" means for a source that publishes once a day, because the 6-hour limit of section 2.3 cannot be met by a daily file (`docs/08-data-sources-and-compliance.md` section 4).
+
 ## 3. Page type catalogue
 
 Each entry lists: purpose and target queries; sections top to bottom; title, meta description and H1 patterns; links out; primary call to action; data-quality rule; advertising slots; phase. Shared rules from section 2 apply and are not repeated. Where a title, meta description or H1 pattern below differs from `docs/03-search-engine-optimisation-playbook.md` section 3.2, the playbook wins.
@@ -113,11 +117,11 @@ Each entry lists: purpose and target queries; sections top to bottom; title, met
 ### 3.4 Item page `/cs2/items/{item}/` (Phase 1)
 
 - **Purpose:** "{item} price", "{item} price history". The main search entry page.
-- **Sections:** (1) H1, rarity badge, image; (2) headline: reference price of the default variant, 24 hour and 7 day badges, "updated {relative time}", low-confidence badge when applicable; (3) watchlist button and "Set alert" button (Phase 2; absent before); (4) variant selector: matrix of links, rows normal, StatTrak, Souvenir, columns five exteriors, each cell the variant's reference price; (5) marketplace comparison table for the default variant: marketplace, lowest ask, highest bid, listings, difference from reference price in percent, updated, "View" link; sorted by lowest ask ascending (MON-5); affiliate links labelled "Affiliate" at the link with `rel="sponsored nofollow noopener"`; (6) price chart: reference price, daily points, ranges 7 days, 30 days, 90 days (default), 1 year and All as links; 1 year and All are Plus (section 8.2); a collapsed data table of the same series; (7) statistic tiles: lowest ask, highest bid, spread (dollars and percent), 30 day high and low, all-time high and low with dates, 24 hour volume, listings, liquidity score with label, market capitalisation, marketplaces tracked; (8) float range bar with minimum, maximum and exteriors available; (9) "Found in": cases and collection with rarity tier and drop probability; (10) index membership: each index that holds a variant, with weight; (11) tool links prefilled with this item (fee calculator, profit calculator, trade-up calculator); (12) related items grid, 8 cards: 4 same weapon, 2 same collection, 2 same price band; (13) description, 80 to 200 words generated from data fields (weapon, finish, release, collection, range, price position), plus editorial text when present; (14) methodology links.
+- **Sections:** (1) H1, rarity badge, image; (2) headline: reference price of the default variant, 24 hour and 7 day badges, "updated {relative time}", low-confidence badge when applicable; (3) watchlist button and "Set alert" button (Phase 2; absent before); (4) variant selector: matrix of links, rows normal, StatTrak, Souvenir, columns five exteriors, each cell the variant's reference price; (5) marketplace comparison table for the default variant: marketplace, lowest ask as listed, total buyer price (lowest ask plus that marketplace's buyer fee from configuration), highest bid, listings, difference from reference price in percent, updated, "View" link; ordered by total buyer price ascending (PROD-1), and affiliate status never affects the order (MON-5); affiliate links labelled "Affiliate" at the link with `rel="sponsored nofollow noopener"`; (6) price chart: reference price, daily points, ranges 7 days, 30 days, 90 days (default), 1 year and All as links; 1 year and All are Plus (section 8.2); a collapsed data table of the same series; (7) statistic tiles: lowest ask, highest bid, spread (dollars and percent), 30 day high and low, all-time high and low with dates, 24 hour volume, listings, liquidity score with label, market capitalisation, marketplaces tracked; (8) float range bar with minimum, maximum and exteriors available; (9) "Found in": cases and collection with rarity tier and drop probability; (10) index membership: each index that holds a variant, with weight; (11) tool links prefilled with this item (fee calculator, profit calculator, trade-up calculator); (12) related items grid, 8 cards: 4 same weapon, 2 same collection, 2 same price band; (13) description, 80 to 200 words generated from data fields (weapon, finish, release, collection, range, price position), plus editorial text when present; (14) methodology links.
 - **Title:** `{Item} Price: {MarketplaceCount} Marketplaces Compared + History`. **Meta:** `{Item} from {LowestAsk} on {CheapestMarketplace}. Compare {MarketplaceCount} marketplaces, {VariantCount} variants, price history, spread and liquidity.` **H1:** `{Item} price`.
 - **Links out:** every variant, weapon list, category, collection, each containing case, up to 3 indexes, 3 tools, 8 related items, every marketplace profile in the table.
 - **Call to action:** `View on {CheapestMarketplace}`; second: watchlist.
-- **Structured data:** `Product` with `AggregateOffer` (`lowPrice`, `highPrice`, `offerCount`, `priceCurrency` USD) (SEO-4).
+- **Structured data:** `WebPage` and `BreadcrumbList` only. The item page lists several variants, and Google does not allow one `AggregateOffer` across variants, so this page carries no `Product` markup (SEO-4); `Product` is on variant pages only (section 3.5).
 - **Gate:** default variant has at least 3 marketplaces with a current price, at least 30 days of history, an image, and a known weapon and rarity.
 - **Advertising:** A1, A2, A3 between sections 6 and 7, A5.
 
@@ -127,6 +131,7 @@ Each entry lists: purpose and target queries; sections top to bottom; title, met
 - **Sections:** as the item page for this variant, with the variant selector marking the current cell, plus one section after the tiles: "Compared with other variants", a table of all variants with reference price, 30 day change, listings and liquidity score. Section 13 is two generated sentences only. Canonical is the variant's own URL.
 - **Title:** `{Item} ({Variant}) Price + History`. **Meta:** `{Item} {Variant} from {LowestAsk} on {CheapestMarketplace}. {MarketplaceCount} marketplaces, 30 day change {Change30Day}, liquidity {LiquidityLabel}.` **H1:** `{Item} ({Variant}) price`.
 - **Links out:** parent item, all sibling variants, then as item page. **Call to action:** as item page.
+- **Structured data:** `Product` with `AggregateOffer` (`lowPrice`, `highPrice`, `offerCount`, `priceCurrency` USD) describing this one variant across marketplaces, never a range across exteriors (SEO-4). It is emitted on a small test batch of released variant pages first (`docs/03-search-engine-optimisation-playbook.md` section 5.3), because Google's restricted list for product snippets names weapons and gambling-related products; a price rich result is a bonus that no forecast depends on.
 - **Gate:** parent item `Indexable`; at least 3 marketplaces with a current price; at least 30 days of history; liquidity score at least 25. **Advertising:** as item page.
 
 ### 3.6 Case list `/cs2/cases/` and case page `/cs2/cases/{case}/` (Phase 1)
@@ -136,7 +141,7 @@ Each entry lists: purpose and target queries; sections top to bottom; title, met
 - **Case page sections:** (1) to (7) as item page sections 1, 2, 3, 5, 6, 7 (no variant selector, no float bar); then (8) expected value panel: case price, key price, total cost, expected value, return on investment, chance of profit, calculated time; (9) contents table grouped by rarity tier: item (link), tier probability, per-item probability, price range across variants, probability-weighted value, contribution to expected value in dollars and percent; (10) chart of case price against expected value, 90 days; (11) factual text: release date, drop status, collection; (12) related: 4 similar cases; (13) methodology links. Pages are factual: no "open now" wording, no links to case-opening sites (POS-5).
 - **Title:** `{Case}: Price, Contents and Expected Value`. **Meta:** `{Case} costs {ReferencePrice}. Expected value {ExpectedValue} per opening including the key, return {ReturnOnInvestment}. Full contents with odds and prices.` **H1:** `{Case}: price, contents and expected value`. List title: `CS2 Case Prices and Expected Value: All {CaseCount} Cases`.
 - **Links out:** every content item, collection, case index, expected value tool prefilled, 4 similar cases. **Call to action:** `Open the expected value calculator`.
-- **Structured data:** `Product` on a test batch of 10 cases first (SEO-4); breadcrumb only for the rest until the test is read.
+- **Structured data:** `Product` on a test batch of 10 cases first (SEO-4); breadcrumb only for the rest until the test is read. Google's restricted list for product snippets names gambling-related products and weapons, so the markup may never show a price; no forecast depends on it.
 - **Gate:** at least 3 marketplaces with a current case price, 30 days of history, complete contents list, and at least 90 percent of content variants priced. **Advertising:** A1, A2, A3 after section 9.
 
 ### 3.7 Collection list and page `/cs2/collections/{collection}/` (Phase 1)
@@ -155,7 +160,7 @@ These reuse the item list and item page templates. Differences: no variant selec
 - **Purpose:** "cs2 skins rising", daily return visits.
 - **Sections:** (1) H1 and "as of" time; (2) window links 24 hours (default), 7 days, 30 days (`?window=7-days`, canonical to the bare URL); (3) filter form: minimum price, category; (4) table, top 50: rank, image, variant name, reference price, change in the window, price at window start, 24 hour volume, liquidity score, sparkline; (5) link to the opposite page; (6) one paragraph on the eligibility rule. Eligible variants: reference price at least 1.00 dollar, at least 3 marketplaces, liquidity score at least 40, not low confidence. Recalculated hourly.
 - **Title:** `CS2 Skin Price Gainers Today: Top 50 Rising Skins` (losers: `CS2 Skin Price Losers Today: Top 50 Falling Skins`). **Meta:** `The 50 Counter-Strike 2 skins that {rose|fell} most in the last 24 hours, filtered for real liquidity. Updated hourly.` **H1:** `Biggest Counter-Strike 2 price {gainers|losers}`.
-- **Links out:** 50 items, opposite page, indexes list. **Call to action:** open an item; from Phase 2 "Get daily movers". **Gate:** at least 20 eligible rows. **Advertising:** A1, A3 after the table.
+- **Links out:** 50 items, opposite page, indexes list. **Call to action:** open an item; from Phase 2 "Get daily movers" (conditional: only if the daily digest of section 6.5 is built). **Gate:** at least 20 eligible rows. **Advertising:** A1, A3 after the table.
 
 ### 3.10 Update or release page `/cs2/updates/{slug}/` (Phase 1)
 
@@ -188,7 +193,7 @@ These reuse the item list and item page templates. Differences: no variant selec
 
 - **Purpose:** "cs2 market cap", "cs2 skin index", "cs2 case index". Slugs: `cs2-100`, `cs2-case-index`, `cs2-market-capitalisation`.
 - **List sections:** H1; one row per index: name, value, 24 hour, 7 day, 30 day change, 90 day sparkline, one-sentence definition.
-- **Index page sections:** (1) H1, value, 24 hour change, last daily close with date; (2) index chart, ranges as on item pages; (3) tiles: 7 day, 30 day, 1 year change, all-time high and low with dates, constituents, base date, last rebalance; (4) constituents table: rank, variant, weight in percent, reference price, 24 hour change, contribution to the index 24 hour change in points (the market capitalisation page shows the top 100 contributors and value by category instead); (5) methodology summary, 100 words, with a link; (6) "Cite this" box with the value, date and a permanent link; (7) daily closes download as CSV (Plus) and embed code (Phase 3); (8) other indexes.
+- **Index page sections:** (1) H1, value, 24 hour change, last daily close with date; (2) index chart, ranges as on item pages; (3) tiles: 7 day, 30 day, 1 year change, all-time high and low with dates, constituents, base date, last rebalance; (4) constituents table: rank, variant, weight in percent, reference price, 24 hour change, contribution to the index 24 hour change in points (the market capitalisation page shows the top 100 contributors and value by category instead); (5) methodology summary, 100 words, with a link; (6) "Cite this" box with the value, date and a permanent link; (7) daily closes download as CSV, free with attribution under Creative Commons Attribution 4.0 (PROD-6), and embed code, also free with attribution (Phase 3); (8) other indexes.
 - **Title:** `{IndexName}: {Value} ({Change24Hour}) Today`. **Meta:** `{IndexName} tracks {OneLineDefinition}. Current value {Value}, 30 day change {Change30Day}. Daily close, constituents and methodology.` **H1:** `{IndexName}`.
 - **Links out:** every constituent shown, methodology page, other indexes, statistics pages. **Call to action:** `Cite this index`. **Gate:** at least 30 daily closes and a published methodology page. **Advertising:** A1, A2.
 
@@ -205,7 +210,7 @@ These reuse the item list and item page templates. Differences: no variant selec
 
 ### 3.17 Article `/learn/{slug}/`, hub `/learn/` (Phase 1)
 
-- **Sections:** H1, author, published and updated dates, reading time; key takeaways (3 bullets); table of contents; body with live data embeds; sources; author box; 3 related articles and 1 related tool. **Title:** front matter `title`. **Meta:** front matter `description`. **H1:** front matter `title`. **Links out:** 3 to 8 contextual links to data pages, at least 1 tool. **Call to action:** the related tool; from Phase 2 the newsletter form. **Structured data:** `Article`. **Advertising:** A1, A3 after every fifth paragraph (at most 3), A5.
+- **Sections:** H1, author, published and updated dates, reading time; key takeaways (3 bullets); table of contents; body with live data embeds; sources; author box; 3 related articles and 1 related tool. **Title:** front matter `title`. **Meta:** front matter `description`. **H1:** front matter `title`. **Links out:** 3 to 8 contextual links to data pages, at least 1 tool. **Call to action:** the related tool; from Phase 2 the newsletter form (conditional on the sign-up test, section 6.5). **Structured data:** `Article`. **Advertising:** A1, A3 after every fifth paragraph (at most 3), A5.
 
 ### 3.18 Glossary `/glossary/` and term `/glossary/{term}/` (Phase 1)
 
@@ -223,7 +228,7 @@ GET form with `q` (2 to 80 characters). **Sections:** query echo and result coun
 
 | Page | Phase | Sections | Title |
 |---|---|---|---|
-| Pricing `/pricing/` | 3 | H1; monthly and yearly switch as links; three tier columns with price and button; tier matrix (section 8.1); questions; refund and withdrawal terms. No advertising. | `Pricing: Free, Plus and Pro` |
+| Pricing `/pricing/` | 3 (a test version runs from Phase 1) | H1; monthly and yearly switch as links; three tier columns with price and button; tier matrix (section 8.1); questions; refund and withdrawal terms. No advertising. From Phase 1 a test version with "Notify me" buttons instead of checkout is the pricing experiment (MON-2, gate C); checkout is added in Phase 3 at the tested prices. | `Pricing: Free, Plus and Pro` |
 | About `/about/` | 0 | Mission and neutrality (POS-2); what we refuse (POS-5); data sources; operator details; authors; contact | `About Virtual Economy Index` |
 | Press `/press/` | 2 | Boilerplate; current index values with "cite this" text; chart downloads; logo files; coverage list; press contact with response time | `Press and Media Kit` |
 | Contact, authors, legal | 0 | As named in the URL scheme | `{PageName}` |
@@ -252,7 +257,7 @@ Each metric has a methodology page (DATA-3). All formulas are implemented once i
 |---|---|
 | Lowest ask | Minimum current lowest listing price across eligible marketplaces, without buyer fees. Carries its marketplace name. |
 | Highest bid | Maximum current buy order across marketplaces that publish buy orders. `—` when none. |
-| Reference price | Median of lowest asks across eligible marketplaces (even count: mean of the two middle values), rounded to cents. Steam counts as one marketplace. With 1 or 2 eligible marketplaces the result carries the low-confidence badge. With none, there is no reference price. Recalculated hourly; the daily close is the last value before 00:00. |
+| Reference price | Median of lowest asks across eligible marketplaces (even count: mean of the two middle values), rounded to cents. Steam counts as one marketplace. With 1 or 2 eligible marketplaces the result carries the low-confidence badge. With none, there is no reference price. Recalculated every 5 minutes (PROD-3); an hourly value is stored for history, and the daily close is the last value before 00:00. |
 | Spread | Lowest ask minus highest bid, in dollars; spread percent = spread ÷ lowest ask × 100. A negative spread is shown as is with the label "crossed market". |
 | 24 hour change | Reference price now ÷ hourly reference price 24 hours ago − 1. |
 | 7 day and 30 day change | Reference price now ÷ daily close 7 (or 30) days ago − 1. `—` when the earlier value is missing; no interpolation. |
@@ -328,6 +333,7 @@ All tools are free on every tier (MON-1), live under `/cs2/tools/`, keep their s
 - **Outputs:** total value, item count, priced and unpriced counts, top 10 items, value by category, 24 hour and 7 day change of the same holdings; table of all holdings: item, quantity, reference price, total, 7 day change. Buttons: "Track this daily" (creates a portfolio after sign-in) and "Create value card".
 - **States:** queued (page refreshes itself every 5 seconds with a meta refresh, so it works without JavaScript), done, private inventory (instructions to make it public), not found, Steam unavailable (retry later; show the cached result with its date if one exists).
 - **Worked example:** 2 × case at 0.90, 1 × skin at 31.20, 1 × sticker without a price: total 33.00 dollars, 4 items, 3 priced, 1 unpriced.
+- **Build order:** this tool without an account is the "basic import" and carries the demand test for inventory tracking (gate C; VAL-E08 in `docs/14-assumptions-evidence-and-validation.md`): completion rate and return within 7 days are measured against the thresholds there. "Track this daily" and "Create value card" belong to the portfolio (section 6.4) and are conditional on that test (EVD-3).
 - **Privacy:** results for a visitor who is not signed in are stored 24 hours and are reachable only through an unguessable result link; the query string holds only that token (`?result={token}`), never the profile. **Title:** `CS2 Inventory Value Calculator (Steam)`.
 
 ### 5.6 Trade-up contract calculator `/cs2/tools/trade-up-calculator/` (Phase 2)
@@ -345,9 +351,22 @@ All tools are free on every tier (MON-1), live under `/cs2/tools/`, keep their s
 | Screenshot and 3D inspect | Needs the coordinator and a render farm; link out instead |
 | Pattern lookup (Case Hardened, Fade, Doppler) | Needs a licensed or self-generated pattern data set; revisit in Phase 3 |
 | Sticker craft calculator | Low value without reading applied stickers; Phase 3 |
-| Game currency converter | Belongs to the currency board, Phase 4 |
+| Game currency converter | Belongs to the currency board, Phase 5 (phase table, section 10 of the decisions file) |
 
 ## 6. Accounts and retention features (Phase 2)
+
+**Build order (POS-4, EVD-3, gate C).** Search is the main source of visits for a neutral data site, and no evidence shows that any one retention feature causes return visits, so Phase 2 builds what the demand tests support, not everything in this section. The specifications below are kept in full; "conditional" means the feature is built only after its demand test has passed its threshold in `docs/14-assumptions-evidence-and-validation.md`, and a feature that fails is not built.
+
+| Feature | Status | Demand test (running by the end of Phase 1; experiment identifiers are those of the validation document) |
+|---|---|---|
+| Sign-in (6.1), watchlist (6.2) | Phase 2 | None needed; small |
+| Price alerts by email (6.3) | Conditional | VAL-E06: a labelled "notify me" form on item pages, shown to a random half of page views |
+| Alert channels beyond email: Telegram, Discord, web push, webhook (6.3) | Conditional, each channel separately | VAL-E07: tick boxes for each channel on the same form |
+| Inventory value by pasted profile, the basic import (5.5) | Phase 2 | It carries the test for inventory tracking |
+| Portfolio: daily tracking, value history, value card (6.4) | Conditional | VAL-E08: completion of the basic import and return within 7 days |
+| Weekly email and daily digest (6.5) | Conditional | VAL-E10: inline sign-up box on index and movers pages |
+| Browser extension, bots, automated social posting (`docs/04-traffic-growth-and-retention-playbook.md`) | Conditional; extension Phase 3 at the earliest | VAL-E09: "notify me" button for the extension; VAL-E13: four weeks of chart posts by hand |
+| Paid tiers (section 8) | Conditional; Phase 3 at tested prices | VAL-E11: pricing experiment (MON-2) |
 
 ### 6.1 Sign-in
 
@@ -357,7 +376,7 @@ Methods (TECH-11): Steam OpenID and email magic link in Phase 2, Google in Phase
 
 - **Stories:** "As Kasper I press Watch on an item page and see it on my watchlist with the change since I added it." "As Marta I see my watched items sorted by 24 hour change on my dashboard."
 - **States:** not watching, watching (`aria-pressed`), limit reached (inline message with the limit, and from Phase 3 an upgrade link).
-- **Limits:** Free: 1 watchlist, 50 entries. Plus and Pro: 10 named watchlists, 500 entries each. Entries are variants, cases or indexes.
+- **Limits:** Free: 1 watchlist, 200 entries (MON-1). Plus and Pro: 10 named watchlists, 500 entries each. Entries are variants, cases or indexes.
 
 ### 6.3 Price alerts
 
@@ -368,24 +387,28 @@ Methods (TECH-11): Steam OpenID and email magic link in Phase 2, Google in Phase
 | New all-time high / low | Target with at least 90 days of history | A daily close sets a new extreme |
 | Index move | Index; daily close change of 0.5 to 20 percent, or level above / below | Evaluated at the daily close |
 
-- **Channels:** email (verified address), Telegram (the visitor opens the bot with a one-time start token), Discord (the visitor pastes a webhook URL on `discord.com`; a test message must succeed), web push (needs JavaScript and browser permission; the one feature exempt from TECH-2). Pro adds a generic HTTPS webhook with a JSON body (MON-2).
-- **Evaluation:** after each hourly reference price calculation; lowest-ask alerts after each ingestion cycle, at most every 5 minutes.
+- **Channels:** alerts are built only if the alert demand test passes, and then by email first. Each other channel below is conditional on its own result in the channel test (EVD-3, gate C; section 6 build order). Email (verified address), Telegram (the visitor opens the bot with a one-time start token), Discord (the visitor pastes a webhook URL on `discord.com`; a test message must succeed), web push (needs JavaScript and browser permission; the one feature exempt from TECH-2). Pro adds a generic HTTPS webhook with a JSON body (MON-2).
+- **Evaluation:** after each reference price calculation, which runs every 5 minutes (PROD-3); lowest-ask alerts after each ingestion cycle, at most every 5 minutes.
 - **States:** active, triggered (one-time alerts stop here), cooling down, paused, channel failed.
 - **Throttling:** default is one-time. A repeating alert waits 24 hours after firing and re-arms only after the value has moved back across the threshold by 2 percent. At most 20 notifications per user per channel per day (Pro: 200); the rest are merged into one summary message. Optional quiet hours in the user's time zone hold messages until they end. Three consecutive delivery failures disable the channel and send one email.
-- **Limits (MON-1, MON-2):** Free 5 active alerts, Plus 50, Pro 500. Triggered one-time alerts do not count.
+- **Limits (MON-1, MON-2):** Free 50 active alerts on every channel that exists, Plus 500, Pro 5,000. Triggered one-time alerts do not count. A competitor gives alerts away without limit, so alerts are an acquisition feature, not a paid one.
 - **Wording:** Email subject: `AK-47 | Redline (Field-Tested) fell below $30.00`. Body: `Reference price is $29.84, down 3.1% in 24 hours. Lowest ask: $28.90 on {Marketplace}, observed 4 min ago. You set this alert on 16 Dec 2026.` followed by links "View item" and "Manage alerts". Telegram and Discord: `▼ AK-47 | Redline (FT) is $29.84, below your $30.00 alert. Lowest: $28.90 on {Marketplace}. {URL}`. Push title: `Kilowatt Case ▲ +12.4% in 24 hours`. Index: `VEI CS2 100 closed at 1,042.37 (▼ −2.6%). {URL}`. All-time low: `New all-time low: {Variant} closed at $4.12 (previous $4.20 on 3 Nov 2026).` Every message states the source and time (DATA-3) and never gives advice to buy or sell.
 
 ### 6.4 Portfolio
+
+Conditional (EVD-3, gate C): the basic import is the inventory value tool of section 5.5; the portfolio specified here (daily tracking, value history, value card) is built only if the inventory test on that tool passes, and otherwise the tool stays a one-off calculator. Evidence supports inventory tracking as a source of sign-ups more than of daily return visits.
 
 - **Stories:** "As Jonas I import my Steam inventory and see its value each morning with the change since yesterday." "As Marta I add holdings by hand with quantity and purchase price to see profit and loss."
 - **Model:** a portfolio has a name, an optional linked Steam identifier and holdings (variant, quantity, optional cost per unit, optional purchase date). Linked portfolios re-import daily at 03:00; manual refresh at most once per hour.
 - **Valuation:** a snapshot at every daily close: Σ quantity × reference close. Unpriced holdings are listed with "Not priced" and excluded from totals, with the count shown.
 - **Page sections:** value tile with 24 hour, 7 day, 30 day change; value chart (history limits of the tier); holdings table: item, quantity, cost, reference price, value, profit and loss, 7 day change, share of portfolio, totals row; allocation by category; CSV export (Plus); value card button.
 - **States:** empty (import or add), importing, private inventory, ready, import failed (last good data kept with its date).
-- **Limits:** Free 1 portfolio, Plus and Pro unlimited (MON-1, MON-2); 5,000 holdings per portfolio.
+- **Limits:** Free 3 portfolios, Plus and Pro unlimited (MON-1, MON-2); 5,000 holdings per portfolio.
 - **Value card:** an image (1200 × 630 PNG, drawn on the server) and a public page at `/share/{token}/` (`noindex, nofollow`; section 5 of the decisions file). Off by default; the owner switches it on per portfolio and can revoke it, which returns status 404 at once. The card shows total value, item count, most valuable item, 30 day change, the date and the site address. It shows no Steam name, avatar or identifier unless the owner ticks "Show my Steam name". The token is 22 random characters. The card is a snapshot and does not update.
 
 ### 6.5 Weekly email and daily movers
+
+Both emails are conditional on the newsletter sign-up test (gate C; `docs/14-assumptions-evidence-and-validation.md`). The newsletter is kept because it is generated from existing data, not because it is expected to bring many visits. Digest delivery by Telegram or Discord additionally needs those channels to have been built (section 6.3). The movers pages themselves are Phase 1 and unconditional.
 
 - **Weekly email** ("The VEI Weekly", Sunday 18:00 Central European Time): index values and change with one chart; 5 gainers and 5 losers; what changed (updates); one statistic of the week; for subscribers with an account: portfolio change, watchlist movers, alerts triggered. Double opt-in; one-click unsubscribe; a newsletter checkbox (unticked) on alert creation and the inventory result. Subject: `VEI Weekly: CS2 100 at 1,042 (▲ +1.8%), your inventory +$41.20`.
 - **Daily movers:** movers pages recalculate hourly; a fixed "Market today" snapshot is taken at the daily close. Opt-in daily digest at 07:00 Central European Time by email, Telegram or Discord with the top 5 gainers and losers and the user's own watchlist movers above 5 percent. It does not count against alert limits. Wording: `Market today: CS2 100 1,042.37 (▲ +0.4%). Top gainer {Variant} ▲ +18.2%. On your watchlist: {Variant} ▼ −6.1%.`
@@ -395,16 +418,17 @@ Methods (TECH-11): Steam OpenID and email magic link in Phase 2, Google in Phase
 | Feature | Phase |
 |---|---|
 | Steam fee calculator, float range table, home (static), about, legal, methodology hub | 0 |
-| Item, variant, list, case, collection, class pages, movers, updates, marketplaces, comparisons, indexes, search, articles, glossary, profit and case calculators | 1 |
-| Accounts, watchlist, alerts, portfolio, value card, weekly email, daily digest, inventory value, trade-up calculator, statistics pages, press | 2 |
-| Pricing, subscriptions, CSV export, API, webhooks, embeds, Google sign-in, advertising, browser extension | 3 |
-| Other games, currency pages, composite index, translations | 4 and 5 |
+| Item, variant, list, case, collection, class pages, movers, updates, marketplaces, comparisons, indexes, search, articles, glossary, profit and case calculators; second-vertical pilot of 300 to 500 pages (POS-6); demand tests for alerts, inventory tracking, the extension and pricing (gate C) | 1 |
+| Accounts with email and Steam sign-in, watchlist, inventory value (basic import), trade-up calculator, statistics pages, press. Conditional on their demand tests (EVD-3, gate C): alerts by email, then alert channels beyond email; portfolio beyond the basic import and the value card; weekly email; daily digest | 2 |
+| Pricing and subscriptions at tested prices (conditional on the pricing experiment, MON-2), CSV export, API with a free attributed tier, webhooks, embeds, Google sign-in, advertising; browser extension only if its demand test passed | 3 |
+| Full catalogue of the vertical chosen at gate B; further economies in measured order; first translated language only if the German test passes | 4 |
+| Remaining economies, currency pages, composite index | 5 |
 
 ## 8. Tiers
 
 ### 8.1 Tier matrix (MON-1, MON-2)
 
-There is no free trial; a full refund is given on request within 14 days of the first payment (MON-2).
+There is no free trial; a full refund is given on request within 14 days of the first payment (MON-2). All prices and the split of features between tiers are hypotheses (MON-2): comparable data access sells for 120 to 240 dollars a month elsewhere, so Pro may be underpriced and Plus may be too weak. They are tested with the pricing experiment before billing is built, and this matrix is updated with the result.
 
 | Feature | Free | Plus | Pro |
 |---|---|---|---|
@@ -414,12 +438,13 @@ There is no free trial; a full refund is given on request within 14 days of the 
 | All indexes with daily close | Yes | Yes | Yes |
 | Price and index history | 90 days, daily points | Full, daily points; hourly points for the last 90 days | As Plus |
 | Advertising | Shown | None | None |
-| Active alerts | 5 | 50 | 500 |
-| Alert channels | Email, Telegram, Discord, web push | Same | Same plus webhooks |
-| Watchlists | 1 with 50 entries | 10 with 500 entries | As Plus |
-| Portfolios | 1 | Unlimited | Unlimited |
+| Active alerts | 50 | 500 | 5,000 |
+| Alert channels | Email; Telegram, Discord and web push once built (conditional, section 6) | Same | Same plus webhooks |
+| Watchlists | 1 with 200 entries | 10 with 500 entries | As Plus |
+| Portfolios | 3 | Unlimited | Unlimited |
 | Portfolio value history | 90 days | Full | Full |
-| CSV export (item history, index closes, portfolio) | No | Yes, 10 files a day | Yes, 100 files a day |
+| Index daily closes as CSV, embeds, monthly open dataset (PROD-6) | Yes, free with attribution | Yes | Yes |
+| CSV export (item history, portfolio) | No | Yes, 10 files a day | Yes, 100 files a day |
 | Bulk export | No | No | Yes |
 | Public API | Free attributed tier (Phase 3) | Same | Commercial access; metered plans above at 49, 199 and 499 euro (59, 229 and 579 dollars) |
 | Weekly email, daily digest, value card | Yes | Yes | Yes |
@@ -428,15 +453,7 @@ Locked data is never sent in the HTML. Until billing is enabled (Phase 3, featur
 
 ### 8.2 Upgrade prompt locations
 
-There is never a modal on entry and never a prompt that covers content. Prompts are inline, one sentence and one link to `/pricing/`, and appear only here:
-
-1. Chart range links "1 year" and "All" on item, variant, case and index pages: a lock icon; following the link shows the chart area with the sentence "Full history is part of Plus."
-2. The sixth alert: inline message in the alert form.
-3. The second portfolio: inline message on the portfolios page.
-4. The fifty-first watchlist entry or second watchlist: inline message beside the button.
-5. CSV download links on index and portfolio pages.
-6. A text link "Remove advertising" under slot A2 and A5.
-7. One row in account settings, and the footer "Pricing" link.
+Upgrade prompt placements are defined only in section 6.4 of `docs/05-monetisation-plan.md` (PROD-10); this document adds none and repeats none. What this section fixes is the form: there is never a modal on entry and never a prompt that covers content; a prompt is inline, one sentence and one link to `/pricing/`. The limits a prompt refers to are those of section 8.1 (MON-1, MON-2).
 
 ## 9. Editorial content model
 
@@ -525,12 +542,12 @@ Rules: every page has a named human author with an author page. Machine-drafted 
 
 ## 10. Out of scope for Phases 0 to 2
 
-- Subscriptions, checkout, the pricing page and every upgrade prompt (Phase 3).
+- Subscriptions, checkout and every upgrade prompt (Phase 3). The test version of the pricing page without checkout is in scope from Phase 1 (section 3.21).
 - Any advertising network, consent platform or Google Analytics tag; every slot stays disabled and takes no space (MON-4, MON-6, MON-7).
-- Public API, webhooks, embeds, CSV and bulk export, browser extension (Phase 3).
+- Public API, webhooks, embeds, CSV and bulk export (Phase 3); the browser extension (Phase 3 at the earliest, and only if its demand test passed).
 - Google sign-in (Phase 3).
-- Games other than Counter-Strike 2, the `/currencies/` pages and the composite index (Phase 4 and later).
-- Languages other than English (TECH-12, URL-6).
+- Games other than Counter-Strike 2, except the second-vertical pilot of 300 to 500 pages in Phase 1 (POS-6); the `/currencies/` pages and the composite index (Phase 5).
+- Languages other than English (TECH-12, URL-6); the first translated language comes in Phase 4 only if the German test passes.
 - Float checker, inspect and screenshot tools, float database, pattern lookup, sticker craft calculator (section 5.7).
 - Facet pages beyond category, weapon and class lists (for example "skins under 10 dollars", colour pages).
 - Public user profiles, leaderboards, comments, forums, prediction games, streaks and badges.

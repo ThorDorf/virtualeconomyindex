@@ -11,11 +11,11 @@ Each decision has an identifier so tasks can cite it. "Verify" marks a fact that
 | Id | Decision |
 |---|---|
 | POS-1 | virtualeconomyindex.com is the neutral index of virtual economies: prices, price history, marketplace comparison and named indexes for virtual items and game currencies, across marketplaces and across games. The structural model is CoinGecko, applied to game items. |
-| POS-2 | The site sells nothing and owns no marketplace. Neutrality is the main advantage over the marketplaces that dominate Counter-Strike 2 search results today. |
-| POS-3 | The brand asset is a family of named, documented indexes with a daily close at 00:00 Coordinated Universal Time (first: "VEI CS2 100", "VEI CS2 Case Index", "CS2 listed market capitalisation", which is based on listed supply because no permitted source gives total supply). The reference price of an item is the median of the lowest asks across marketplaces with a current price. Journalists and creators quote one named figure; in October 2025 one site with such a figure took nearly all press citations. |
-| POS-4 | Search brings new visitors; retention features (alerts, inventory value, watchlists, browser extension) bring them back. Comparable sites get 45 to 75 percent of visits direct and only 6 to 14 percent from search. Both halves are built from the start. |
+| POS-2 | The site sells nothing and owns no marketplace. Neutrality is the intended difference from the marketplaces that dominate Counter-Strike 2 search results today; whether visitors value it is untested (grade D) and is measured by an experiment. |
+| POS-3 | A family of named, documented indexes with a daily close at 00:00 Coordinated Universal Time (first: "VEI CS2 100", "VEI CS2 Case Index", "CS2 listed market capitalisation", which is based on listed supply because no permitted source gives total supply). The reference price of an item is the median of the lowest asks across marketplaces with a current price. Single-game indexes already exist elsewhere (Pricempire, CSMarketCap), so ours must differ by open methodology, free data under an open licence (PROD-6) and, later, the cross-game composite, which nobody publishes. Evidence that an index earns press citations is weak (estimated 30 to 50 percent chance of one citation in 18 months), so indexes are built because they are cheap once prices exist, not as the growth plan. |
+| POS-4 | Search is the main source of visits for a neutral data site: comparable neutral databases get 50 to 85 percent of visits from search (csgoskins.gg about 62 percent), and total visits are 1.2 to 2 times organic visits. Only products with strong daily-use features reach 2.5 to 4 times. Retention features are therefore built in the order the validation experiments justify (section 10), not all at once. |
 | POS-5 | No money from gambling, case-opening or skin-betting sites: no advertising, no affiliate links, no sponsored content. Promoting unlicensed gambling is a criminal risk in Denmark and endangers advertising networks, payment processors and search trust. |
-| POS-6 | Launch vertical is Counter-Strike 2. Expansion order: other Steam Community Market games (Rust, Dota 2, Team Fortress 2), Old School RuneScape and RuneScape 3, the game-currency exchange board (WoW Token, EVE PLEX, RuneScape bonds and gold), then EVE Online, Guild Wars 2, Final Fantasy XIV, then trading cards (the largest search opportunity, strongest incumbents). |
+| POS-6 | Launch vertical is Counter-Strike 2, because the owner knows it and data access is best. It is a small, shrinking and contested market (reachable demand about 4 million searches a month, players down about 23 percent in a year, market value down about 41 percent), so the site must not depend on it. A second vertical is piloted before the end of phase 1 with 300 to 500 pages: trading cards (Magic through Scryfall, subject to its terms), with Old School RuneScape as the fallback. The expansion order after the pilot is decided by measured results at gate B (section 10), not fixed in advance; the default order if results are equal is trading cards, Old School RuneScape and RuneScape 3, game currencies, other Steam Community Market games, then the rest. |
 
 ## 2. Technology
 
@@ -99,6 +99,7 @@ Lowercase, hyphenated, trailing slash, no file extensions, no query parameters o
 /cs2/collections/  /cs2/collections/{collection}/
 /cs2/stickers/  /cs2/agents/  /cs2/charms/ ...  further item classes on the same templates
 /cs2/movers/gainers/  /cs2/movers/losers/
+/cs2/updates/                                  list of game updates and releases
 /cs2/updates/{slug}/                           release pages for new cases, collections and game updates
 /cs2/tools/{tool}/                             calculators
 /marketplaces/  /marketplaces/{marketplace}/  /marketplaces/{a}-vs-{b}/   (alphabetical order is canonical)
@@ -147,9 +148,9 @@ Lowercase, hyphenated, trailing slash, no file extensions, no query parameters o
 | Id | Decision |
 |---|---|
 | SEO-1 | Every programmatic page must show something a visitor cannot get from one marketplace: cross-market comparison, history, spread, liquidity, index membership, or a calculation. Pages that only restate one source's price are not released to the index. |
-| SEO-2 | Indexation gate. Every programmatic page has an index state: `Hidden` (404), `NoIndex` (served, `noindex, follow`, not in sitemaps) or `Indexable`. A page becomes `Indexable` only when (a) it passes the data-quality rule for its type and (b) its release cohort is open. Cohort sizes are pages added: 300, then 1,500, then 5,000, then 10,000, then 20,000 (cumulative 300, 1,800, 6,800, 16,800, 36,800). Hand-written pages (articles, glossary, methodology, tools, hubs) are an ungated cohort 0. Release-day pages for a new case or collection skip the queue, up to 60 pages per release; the next cohort opens only when at least 70 percent of the previous cohort is indexed according to Search Console. Realistic year-one total: 20,000 to 50,000 indexable pages. |
-| SEO-3 | The site goes live with a small set of excellent pages as early as possible so the domain starts ageing; new domains hold under 1 percent of top-ten positions in their first year. Plan for four to nine months before meaningful long-tail traffic. |
-| SEO-4 | Structured data: `BreadcrumbList`, `Organization`, `WebSite`, `Article`, and `Product` with `AggregateOffer` on item pages; `ItemList`, `DefinedTerm`, `Dataset` and `ProfilePage` where the search playbook specifies them. Test `Product` on cases with a small batch first, because Google excludes gambling-related products from product snippets. No `FAQPage` markup (rich result retired in May 2026). |
+| SEO-2 | Indexation gate. Every programmatic page has an index state: `Hidden` (404), `NoIndex` (served, `noindex, follow`, not in sitemaps) or `Indexable`. A page becomes `Indexable` only when (a) it passes the data-quality rule for its type and (b) its release cohort is open. Cohort sizes are pages added: 300, then 1,500, then 5,000, then 10,000, then 20,000 (cumulative 300, 1,800, 6,800, 16,800, 36,800). Hand-written pages (articles, glossary, methodology, tools, hubs) are an ungated cohort 0. Release-day pages for a new case or collection skip the queue, up to 60 pages per release; the next cohort opens only when at least 70 percent of the previous cohort is indexed according to Search Console. Google states that gradual release has no search benefit in itself, so the data-quality rule is the part that matters; the cohort mechanism is kept because it is the measuring instrument for the validation gates and limits the damage of a bad template. Realistic year-one total: 20,000 to 50,000 indexable pages. |
+| SEO-3 | The site goes live with a small set of excellent pages as early as possible so the domain starts ageing and measurement starts. Evidence-based expectation: 25 to 45 percent chance of 3,000 organic visits a month by month 9. Artificial intelligence overviews now appear on roughly 80 percent of non-branded queries, and click-through at positions 3 to 8 is about 1 to 3 percent; every traffic estimate uses the click-through table in the evidence document. |
+| SEO-4 | Structured data: `BreadcrumbList`, `Organization`, `WebSite`, `Article`, and `Product` with `AggregateOffer` on variant pages only (one product per page; Google does not allow one `AggregateOffer` across variants, so the multi-variant item page carries no `Product` markup); `ItemList`, `DefinedTerm`, `Dataset` and `ProfilePage` where the search playbook specifies them. Test `Product` on cases with a small batch first, because Google's restricted list for product snippets names gambling-related products and weapons, and a price rich result is a bonus that no forecast may depend on. No `FAQPage` markup (rich result retired in May 2026). |
 | SEO-5 | Sitemaps: at most 10,000 URLs per file, one file set per page type and cohort, accurate `lastmod`. IndexNow pings for Bing and others on publish and significant change. |
 | SEO-6 | Retrieval crawlers and training crawlers of artificial intelligence assistants are allowed in `robots.txt`. No `llms.txt` work. |
 | SEO-7 | Page classes that stay click-heavy under artificial intelligence answers get priority: live prices, tools and calculators, indexes, release pages. Pure informational articles support them and earn links; they are not the traffic plan. |
@@ -158,8 +159,8 @@ Lowercase, hyphenated, trailing slash, no file extensions, no query parameters o
 
 | Id | Decision |
 |---|---|
-| MON-1 | Free tier: all current prices, all tools, all indexes, 90 days of history, 5 alerts on every channel, one watchlist of 50 entries, one portfolio, advertising shown. |
-| MON-2 | Plus: 5.99 euro or 6.99 United States dollars per month, 49 euro or 59 dollars per year: no advertising, full history, 50 alerts, unlimited portfolios, CSV export. Pro: 24 euro or 29 dollars per month, 228 euro or 279 dollars per year: everything in Plus, 500 alerts, commercial API access, webhooks, bulk export. Metered API plans above Pro at 49, 199 and 499 euro (59, 229 and 579 dollars), with hard limits and no overage billing at launch. No free trial; 14-day refund. |
+| MON-1 | Free tier: all current prices, all tools, all indexes, 90 days of history, 50 alerts (by email; further channels only if their demand test passes, EVD-3), one watchlist of 200 entries, three portfolios, advertising shown. A competitor gives alerts and portfolios away without limit, so these are acquisition features, not paid features. |
+| MON-2 | Plus: 5.99 euro or 6.99 United States dollars per month, 49 euro or 59 dollars per year: no advertising, full history, 500 alerts, unlimited portfolios, CSV export. Pro: 24 euro or 29 dollars per month, 228 euro or 279 dollars per year: everything in Plus, 5,000 alerts, commercial API access, webhooks, bulk export. Metered API plans above Pro at 49, 199 and 499 euro (59, 229 and 579 dollars), with hard limits and no overage billing at launch. No free trial; 14-day refund. All prices and the split of features between tiers are hypotheses: comparable data access sells for 120 to 240 dollars a month elsewhere, so Pro may be underpriced and Plus may be too weak. Prices are tested with the pricing experiment (section 10) before billing is built, and this row is updated with the result. |
 | MON-3 | Payments go through a merchant of record so that the provider handles value added tax. Provider: Polar, with Paddle as the fallback (terms to verify before integration; see the monetisation plan). |
 | MON-4 | Advertising slots are reserved in every template from the first release with fixed heights, but stay empty until traffic justifies a network. Order: no advertising until the first cohorts are indexed, then Google AdSense, then NitroPay at 100,000 monthly page views, then a split test against Playwire and Venatus. No advertising on account, pricing, legal or checkout pages, inside tables, or above a calculator on mobile. |
 | MON-5 | Affiliate links to marketplaces are labelled at the link and never change the ordering of a comparison table. Ordering is by price unless the visitor sorts otherwise. |
@@ -185,14 +186,28 @@ Lowercase, hyphenated, trailing slash, no file extensions, no query parameters o
 
 | Phase | Name | Target window | Exit condition |
 |---|---|---|---|
-| 0 | Foundation | weeks 1 to 2 | Skeleton deployed to staging and production; ingestion archiving Counter-Strike 2 prices; a small set of static pages live and submitted to Search Console |
-| 1 | Counter-Strike 2 core | weeks 3 to 8 | Item, case, collection, list, marketplace, index, movers, tool, article and glossary pages live; cohort 1 (300 pages) released |
-| 2 | Retention and distribution | weeks 9 to 16 | Accounts, watchlists, alerts, inventory value, newsletter, automated social posts, Discord bot, press kit, statistics pages |
-| 3 | Money and reach | months 5 to 6 | Subscriptions, public API with free attributed tier, embeddable widgets, browser extension, advertising network live |
-| 4 | More economies | months 7 to 9 | Rust, Dota 2, Team Fortress 2, RuneScape, currency board, composite index, first translated languages |
-| 5 | Scale | months 10 to 18 | EVE Online, Guild Wars 2, Final Fantasy XIV, trading cards, annual report, Russian |
+| 0 | Foundation and measurement | weeks 1 to 2 | Skeleton deployed to staging and production; ingestion archiving Counter-Strike 2 prices; a small set of static pages live and submitted to Search Console; keyword export bought and the traffic model re-run (gate A) |
+| 1 | Pilot: Counter-Strike 2 core and a second-vertical pilot | weeks 3 to 8 | Item, case, collection, list, marketplace, index, movers, tool, article and glossary pages live; cohort 1 (300 pages) released; 300 to 500 pilot pages of the second vertical released; demand tests for alerts, inventory tracking, extension and pricing running |
+| 2 | Build what the tests support | weeks 9 to 20 | Email sign-in and the retention features that passed their demand test; newsletter; statistics pages; gate B decision on verticals 90 days after the first release |
+| 3 | Money and reach | months 6 to 8 | Subscriptions at tested prices, public API with free attributed tier, embeddable widgets, advertising network live; browser extension only if its demand test passed |
+| 4 | Scale the winning vertical | months 9 to 12 | Full catalogue of the vertical chosen at gate B; further economies in measured order; first translated language only if the German test passes |
+| 5 | Breadth | months 13 to 24 | Remaining economies, currency board, composite index, annual report |
 
-## 11. Workstreams
+## 11. Evidence, forecast and validation gates
+
+The first forecast in this plan was a guess. An evidence review (documents `docs/research/08` to `10`, summarised in `docs/14-assumptions-evidence-and-validation.md`) replaced it. These decisions follow from it.
+
+| Id | Decision |
+|---|---|
+| EVD-1 | Planning forecast, monthly visits, as 10th percentile / median / 90th percentile of a bottom-up model: month 6: 1,800 / 7,000 / 19,900; month 12: 5,400 / 20,200 / 51,800; month 18: 12,700 / 46,600 / 112,900; month 24: 20,800 / 77,600 / 193,000. The model rests on only 16 measured keyword volumes and on judgement for ranking share, so its first inputs are replaced with measured data at gate A. No document may state a higher expectation without citing new evidence. |
+| EVD-2 | Every assumption the plan depends on is listed in the assumption register with an evidence grade (A official or measured, B large study, C case studies or vendor data, D judgement), a probability range and, for grades C and D, the cheapest experiment that would settle it with a numeric pass or fail threshold. |
+| EVD-3 | Nothing expensive is built on a grade C or D assumption before its experiment has passed. "Expensive" means more than about ten tasks. This applies to: alert channels beyond email, inventory tracking beyond a basic import, the browser extension, bots, automated social posting, the paid tiers, translation, and the full catalogue of any vertical. |
+| EVD-4 | Gate A (end of phase 0): the owner buys one month of a keyword tool, exports the terms listed in the evidence document, and the model is re-run. Outcome: confirmed or changed order of page types and of verticals. |
+| EVD-5 | Gate B (90 days after the first cohort is released, and again at 180 days): measured indexation share, share of indexed pages with impressions, median position and click-through by page type and by vertical, compared with the thresholds in the validation document. Outcome: scale Counter-Strike 2, scale the second vertical, or stop and rethink. |
+| EVD-6 | Gate C (rolling): each retention and revenue feature has a demand test (a real sign-up form or a labelled "coming soon" choice measured against visits) with its threshold in the validation document. A feature that fails is not built; the register records the result. |
+| EVD-7 | Workstream VAL owns the experiments, the measurement queries and the register. Its tasks run before or alongside the features they test. |
+
+## 12. Workstreams
 
 Each task belongs to one workstream. A workstream owns paths; a task may edit only its own files inside those paths.
 
@@ -212,6 +227,7 @@ Each task belongs to one workstream. A workstream owns paths; a task may edit on
 | GRO | Growth and distribution | `site/src/VirtualEconomyIndex.Worker/Distribution/`, `extension/`, `content/press/` |
 | OPS | Operations | `infrastructure/`, `.github/workflows/` |
 | EXP | Expansion to new economies | new connector and content folders per game |
+| VAL | Validation experiments and the assumption register | `docs/14-assumptions-evidence-and-validation.md`, `docs/validation/`, `site/src/VirtualEconomyIndex.Web/Features/Validation/` |
 | OWN | Owner actions | nothing in the repository; things only the owner can do |
 
 Task identifiers are `<code>-<three digits>`, for example `ING-014`. The task format is in `docs/tasks/README.md`. The rules for running tasks in parallel are in `docs/11-parallel-work-plan.md`.

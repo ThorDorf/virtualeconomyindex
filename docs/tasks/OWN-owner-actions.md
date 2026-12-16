@@ -35,7 +35,7 @@ Task order is the order in which the owner should act. Recurring routines are ta
 | OWN-016 | Recurring: community participation | 0 | none |
 | OWN-017 | Business registration and accountant questions | 1 | `owner:business-registration` |
 | OWN-018 | Legal review and questions for a lawyer and the gambling authority | 1 | `owner:legal-review` |
-| OWN-019 | Keyword research purchase | 1 | `owner:keyword-research` |
+| OWN-019 | Keyword research purchase | 0 | `owner:keyword-research` |
 | OWN-020 | Join the public affiliate programmes | 1 | none |
 | OWN-021 | Recurring: weekly indexation check | 1 | none |
 | OWN-022 | Payment provider account (merchant of record) | 2 | `owner:payment-provider-account` |
@@ -51,6 +51,7 @@ Task order is the order in which the owner should act. Recurring routines are ta
 | OWN-032 | Expansion accounts and permission messages for phase 4 | 3 | none |
 | OWN-033 | simply.com renewal decision | 4 | none |
 | OWN-034 | Expansion accounts and permission messages for phase 5 | 4 | none |
+| OWN-035 | Permission questions for the second-vertical pilot | 1 | `owner:pilot-source-permission` |
 
 ## Before any agent starts (day 1)
 
@@ -744,41 +745,44 @@ Task order is the order in which the owner should act. Recurring routines are ta
 
 ### OWN-019 Keyword research purchase
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: owner
 - Provides: owner:keyword-research
-- Depends on: none
+- Depends on: VAL-001
 - Locks: none
 - Owned paths: none
-- Read first: `docs/03-search-engine-optimisation-playbook.md` section 10.4 and section 2.4
+- Read first: `docs/14-assumptions-evidence-and-validation.md` section 5 (VAL-E01) and section 6 (gate A); `docs/validation/VAL-E01/export-checklist.md`; `docs/03-search-engine-optimisation-playbook.md` section 10.4
 
-**Goal.** One month of a keyword tool is bought and about 20,000 terms are exported, so cohort 2 and later are ordered by real search volume. Do this during phase 1, before cohort 2 is composed. Time: one working day. Cost: about 130 to 140 United States dollars once (verify the price); cancel before the second month.
+**Goal.** One month of a keyword tool is bought and the eight exports of experiment VAL-E01 are made, so gate A (decision EVD-4) is decided on measured search volume before phase 1 is built, and cohort 2 and later are ordered by it. Do this in phase 0, as soon as VAL-001 has written the term lists. Time: one working day. Cost: about 130 to 140 United States dollars once (verify the price); cancel before the second month.
 
 **Steps.**
 1. Buy one month of Ahrefs or Semrush, whichever offers the exports below on its lowest plan today (verify export row limits on the plan page before paying).
-2. Ask an agent for the catalogue name lists first: every item, case and collection name, and the variant phrases of the top 500 items, as plain text files (from the read models, once `milestone:prices-flowing` is reached).
-3. Make the six exports of section 10.4 as CSV files:
+2. Take the term lists, the audit sample and the file names from `docs/validation/VAL-E01/` (written by VAL-001). The file names in `export-checklist.md` are binding.
+3. Make the eight exports of VAL-E01 as CSV files. The validation document is the authority for their content; this table is a summary.
 
-| # | Export | File name |
-|---|---|---|
-| 1 | Volume, difficulty and current ranking URLs for the 13 head terms the research could not obtain (research report `docs/research/02-seo.md` section 6.3) | `head-terms.csv` |
-| 2 | All ranking keywords with volume and position for pricempire.com, csgoskins.gg, csfloat.com, cs.money, skinport.com, tradeupspy.com and csgodatabase.com | `competitor-<domain>.csv` |
-| 3 | Volume for every item, case and collection name, with and without "price" | `catalogue-names.csv` |
-| 4 | Volume for variant phrases of the top 500 items | `variant-phrases.csv` |
-| 5 | "{a} vs {b}" volumes for all marketplace pairs | `marketplace-pairs.csv` |
-| 6 | Backlink profiles of tradeupspy.com and pricempire.com: which pages earn their links | `backlinks-<domain>.csv` |
+| # | Export |
+|---|---|
+| 1 | Organic keywords with volume, position and landing page for csgoskins.gg, stash.clash.gg, csgodatabase.com, pricempire.com, tradeupspy.com, steamanalyst.com, csfloat.com and cs.money |
+| 2 | Volume and difficulty for the seeded terms (about 4,700: item names bare and with "price", containers, tool, marketplace, glossary and head terms), plus four more countries for the top 500 |
+| 3 | Top-ten results with authority and domain age for 500 sampled terms |
+| 4 | Result-page features for those 500 terms |
+| 5 | Referring domains of the neutral sites |
+| 6 | Channel mix of the neutral sites |
+| 7 | Keywords of incumbents in other verticals |
+| 8 | Five-year trends for ten head terms |
 
-4. Cancel the subscription the same day and confirm the cancellation email.
-5. Check the tool's licence for how exported data may be stored. If it forbids committing exports to a repository (verify), hand the files to the agent outside the repository (upload to the server under `/opt/virtualeconomyindex/keyword-research/`).
-6. Send back to the agents: the location of the files and the export date in the completion note. The search plumbing task loads them into the keyword table.
+4. Do the audit: search the 200 item queries of `audit-sample.txt` and record for each whether an overview is shown and whether a non-marketplace site with authority 40 or less holds a position from 3 to 10. Use the file name the checklist gives.
+5. Cancel the subscription the same day and confirm the cancellation email.
+6. Check the tool's licence for how exported data may be stored. If it forbids committing exports to a repository (verify), hand the files to the agent outside the repository (upload to the server under `/opt/virtualeconomyindex/keyword-research/`).
+7. Send back to the agents: the location of the files and the export date in the completion note. VAL-002 reads them for gate A; the search plumbing workstream later loads them into the keyword table.
 
 **Acceptance.**
-- [ ] All six export groups exist and together hold about 20,000 terms.
+- [ ] All eight exports and the audit file exist under the names in `export-checklist.md`.
 - [ ] The subscription shows as cancelled.
 - [ ] The completion note states tool, price paid and file location.
 
-**Out of scope.** Loading the export and re-ranking cohorts (workstream SEO).
+**Out of scope.** The model re-run and the gate A read-out (VAL-002, VAL-003). Loading the export and re-ranking cohorts (workstream SEO).
 
 ### OWN-020 Join the public affiliate programmes
 
@@ -888,10 +892,10 @@ Task order is the order in which the owner should act. Recurring routines are ta
 - Owned paths: none
 - Read first: `docs/research/04-stack-and-hosting.md` section 7 (transactional email); `docs/05-monetisation-plan.md` section 2.3; `docs/06-architecture.md` sections 7 and 9.5; `docs/08-data-sources-and-compliance.md` section 8.5
 
-**Goal.** Automated email (magic links, alerts, the weekly report) is sent from a subdomain with SPF, DKIM and DMARC, through a provider, so alert volume cannot harm the mailboxes at simply.com. Time: 45 minutes. Cost: 0 up to about 3,000 emails a month, then about 20 dollars a month (verify). The specification names no provider; the research recommends Resend for launch, with Amazon SES when volume grows. Use Resend unless the accounts workstream's notifications task names another.
+**Goal.** Automated email (magic links, alerts, the weekly report) is sent from a subdomain with SPF, DKIM and DMARC, through a provider, so alert volume cannot harm the mailboxes at simply.com. Time: 45 minutes. Cost: 0 up to about 3,000 emails a month, then about 20 dollars a month (verify). The provider is Resend (decision PROD-9); Amazon Simple Email Service is the fallback if Resend refuses the account or its free tier no longer covers the volume (verify the limits before signing up).
 
 **Steps.**
-1. Create an account at the provider with `hello@virtualeconomyindex.com`. Choose a European Union sending region if offered (verify).
+1. Create an account at Resend with `hello@virtualeconomyindex.com`. Choose a European Union sending region if offered (verify).
 2. Add the sending domain `mail.virtualeconomyindex.com`. The provider shows DNS records (typically one `MX` and one SPF `TXT` on a bounce subdomain and one or more DKIM records). Create each in Cloudflare exactly as shown, all DNS only (not proxied). Verify the current screen wording; do not copy record values from this file.
 3. Add a DMARC record for the subdomain: type `TXT`, name `_dmarc.mail`, content `v=DMARC1; p=quarantine; rua=mailto:dmarc@virtualeconomyindex.com`.
 4. Press verify at the provider and wait until the domain shows as verified.
@@ -1177,12 +1181,12 @@ Task order is the order in which the owner should act. Recurring routines are ta
 - Depends on: OWN-012
 - Locks: none
 - Owned paths: none
-- Read first: `docs/08-data-sources-and-compliance.md` section 4 and template 7.2; `docs/04-traffic-growth-and-retention-playbook.md` sections 12 and 14 (month 6, "wiki outreach"); `docs/tasks/EXP-expansion.md` tasks EXP-002, EXP-013 and EXP-019
+- Read first: `docs/08-data-sources-and-compliance.md` section 4 and template 7.2; `docs/04-traffic-growth-and-retention-playbook.md` sections 12 and 14 (month 6, "wiki outreach"); `docs/tasks/EXP-expansion.md` tasks EXP-002, EXP-008, EXP-013 and EXP-022 to EXP-025
 
 **Goal.** The "ask first" messages and developer accounts that phase 4 needs are done in month 6, so the expansion tasks are not blocked when phase 4 starts. Time: 2 hours. Cost: 0; later about 100 euro per language for one native-speaker review of the translated templates (four languages in phase 4).
 
 **Steps.**
-1. RuneScape wiki (Old School RuneScape and RuneScape 3): send template 7.2 of `docs/08` to the maintainers of the real-time prices API. They ask users to reach them on their Discord server (verify the current contact route on the API's documentation page). One message covers both games. Do this before any advertising is shown beside this data. If the answer is no, the API is not used; record it.
+1. RuneScape wiki (Old School RuneScape and RuneScape 3): if OWN-035 already sent this message for the pilot fallback, copy its result into the table and send nothing; otherwise send template 7.2 of `docs/08` to the maintainers of the real-time prices API. They ask users to reach them on their Discord server (verify the current contact route on the API's documentation page). One message covers both games. Do this before any advertising is shown beside this data. If the answer is no, the API is not used; record it.
 2. Blizzard Game Data API (WoW Token): read the developer terms; create a client at the Battle.net developer portal with the redirect address left empty (client credentials flow). Verify the current screen wording. Store `Connectors__BlizzardGameData__ApiKey` (client identifier) and `Connectors__BlizzardGameData__ApiSecret` (client secret) in `/opt/virtualeconomyindex/production.env`.
 3. Steam Community Market games (Rust, Dota 2, Team Fortress 2): no new message is needed; they are covered by the marketplace emails of OWN-012. Confirm that no marketplace reply limited its permission to Counter-Strike 2; if one did, write to it again.
 4. Localisation: create a Telegram channel per phase 4 language through the public bot of OWN-011 when the language task asks (Brazilian Portuguese and Turkish in the playbook; German and Polish only if the growth log says so), and find one native-speaking reviewer per language (German, Polish, Brazilian Portuguese, Turkish), paid per job.
@@ -1248,7 +1252,7 @@ Task order is the order in which the owner should act. Recurring routines are ta
 - Depends on: OWN-032
 - Locks: none
 - Owned paths: none
-- Read first: `docs/08-data-sources-and-compliance.md` section 4 and template 7.2; `docs/03-search-engine-optimisation-playbook.md` section 4.12; `docs/04-traffic-growth-and-retention-playbook.md` section 12; `docs/tasks/EXP-expansion.md` tasks EXP-034, EXP-037, EXP-039, EXP-043 and EXP-045
+- Read first: `docs/08-data-sources-and-compliance.md` section 4 and template 7.2; `docs/03-search-engine-optimisation-playbook.md` section 4.12; `docs/04-traffic-growth-and-retention-playbook.md` section 12; `docs/tasks/EXP-expansion.md` tasks EXP-026, EXP-028, EXP-030, EXP-032, EXP-034, EXP-036, EXP-038 and EXP-040
 
 **Goal.** The "ask first" messages and accounts for the phase 5 economies and for Russian are done near the end of phase 4. Time: 3 hours. Cost: 0, plus about 100 euro for the Russian review, plus any legal advice on sanctions.
 
@@ -1264,7 +1268,8 @@ Task order is the order in which the owner should act. Recurring routines are ta
 | Cardmarket price guides | **Written permission before any use** | | | | |
 | Pokémon TCG API | Check that it still exists and whether it moved to a paid successor; create the free key if it exists | | | | |
 | EVE Online developer licence | Read; no message. Create a developer application only if the EXP task says one is needed | | | | |
-| Guild Wars 2, Scryfall | No message; the EXP tasks read the terms | | | | |
+| Guild Wars 2 | No message; the EXP task reads the terms | | | | |
+| Scryfall | Asked in phase 1 for the pilot (OWN-035); write again only if EXP-036 finds that the full catalogue raises a point the first answer did not cover | | | | |
 | backpack.tf (Team Fortress 2 key prices in metal) | Only if you want that feature; otherwise skip | | | | |
 
 2. Store any key under `Connectors__<Name>__ApiKey` in the production environment file, with `<Name>` as the EXP connector task spells it (for example `Connectors__PokemonTcg__ApiKey`).
@@ -1278,3 +1283,36 @@ Task order is the order in which the owner should act. Recurring routines are ta
 - [ ] For each "no" or "no reply" on an "ask first" source, the matching EXP build task is marked blocked in the completion note.
 
 **Out of scope.** Building any connector (workstream EXP).
+
+### OWN-035 Permission questions for the second-vertical pilot
+
+- Phase: 1
+- Size: S
+- Model: owner
+- Provides: owner:pilot-source-permission
+- Depends on: OWN-002, EXP-041
+- Locks: none
+- Owned paths: none
+- Read first: `docs/08-data-sources-and-compliance.md` section 4.1 and template 7.2; `docs/expansion/sources/scryfall.md`; `docs/expansion/sources/scryfall-permission-question.md`; `docs/02-product-specification.md` section 2.7 (paragraph "Single-exchange games"); `docs/01-decisions.md` decision POS-6
+
+**Goal.** Scryfall has been asked in writing about every point its published rules leave open, the Old School RuneScape wiki maintainers have been asked the same day so the fallback is ready, and the three open points of the pilot are decided. This task has the highest number in this file but belongs at the start of phase 1: do it as soon as EXP-041 is merged. Time: 45 minutes, then waiting. Cost: 0.
+
+**Steps.**
+1. Read the record and the question file that EXP-041 wrote. If the question file says "No question needed", skip step 2.
+2. Send the question to Scryfall from `hello@virtualeconomyindex.com`, through the contact route its website names (verify the current route). Do not change the commitments in the text: daily bulk file only, attribution and a link on every page, pages free, and "if the answer is no, we will not use it".
+3. The same day, send template 7.2 of `docs/08` to the maintainers of the Old School RuneScape wiki real-time prices API, with the four questions of `docs/08` section 4.1 (fallback paragraph). They ask to be reached on their Discord server (verify the current contact route on the API's documentation page).
+4. Decide the three points under "Points for the owner" in the record (single-source rule and dollar price only; what "current" means for a daily file; no card images) by accepting or changing each in the pull request of EXP-041, or in the completion note if that pull request is already merged.
+5. File each reply. A "no" from Scryfall, or no reply when the pilot pages are due to be composed (the agent running EXP-046 asks), switches the pilot to Old School RuneScape; a "no" from both sends the choice of pilot back to you, because decision POS-6 names no third option.
+6. Send back to the agents: the tracking table in the completion note.
+
+| Source | Sent on | Reply on | Result | Conditions (attribution, limits, advertising, paid tier) |
+|---|---|---|---|---|
+| Scryfall | | | | |
+| Old School RuneScape wiki real-time prices | | | | |
+
+**Acceptance.**
+- [ ] Both messages have a sent date, or the Scryfall row says "No question needed".
+- [ ] The three points are decided in writing.
+- [ ] `docs/tasks/done/OWN-035.md` contains the table and names the pilot game (`mtg` or `osrs`).
+
+**Out of scope.** Reading the terms (EXP-041). Building anything (workstream EXP). The phase 4 and 5 messages (OWN-032, OWN-034).

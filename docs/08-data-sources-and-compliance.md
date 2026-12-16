@@ -2,6 +2,8 @@
 
 Date: 2026-12-16. Status: planning document. It agrees with `docs/01-decisions.md`; where the two differ, the decisions file wins and this document is corrected.
 
+**Revision note (2026-12-16).** This document was revised after the evidence review (`docs/research/08-evidence-search.md`, `docs/research/09-evidence-demand-and-traffic-model.md`, `docs/research/10-evidence-product-and-revenue.md`; decisions EVD-1 to EVD-7). The assumption register and the validation experiments are in `docs/14-assumptions-evidence-and-validation.md`. Any figure marked "estimate" is a planning assumption, not a measurement. The main change here is in section 4: two expansion sources (Scryfall and the Old School RuneScape wiki) are now needed for the second-vertical pilot in phase 1 (POS-6), so what must be verified and asked about them comes first.
+
 This is not legal advice. It records what one developer in Denmark can reasonably do, what remains uncertain, and what to ask a lawyer or an authority (section 11.2).
 
 **Readers.** Coding models implement one connector per task from section 2 without making design decisions. The owner uses sections 5 to 12 to send permission emails, publish the legal pages and accept the remaining risks knowingly.
@@ -139,7 +141,7 @@ Longer-term source (not a launch task): our own parser of the game files `items_
 
 | Aspect | Detail |
 |---|---|
-| Provides | Best ask and best bid ("target") with counts per title, and last sales per title for up to 12 months. Also covers Dota 2, Rust and Team Fortress 2, which makes this connector reusable in phase 4. |
+| Provides | Best ask and best bid ("target") with counts per title, and last sales per title for up to 12 months. Also covers Dota 2, Rust and Team Fortress 2, which makes this connector reusable if those games are added (the expansion order is decided at gate B, POS-6). |
 | Endpoints | Base `https://api.dmarket.com`. Best prices: DMarket's blog announces `/marketplace-api/v1/market-depth` as the replacement for `/price-aggregator/v1/aggregated-prices`, working "in the same way"; method, parameters and response fields were not shown: Verify in the Swagger file. Last sales: `GET /trade-aggregator/v1/last-sales?gameId=a8db&title=<market hash name>&limit=20` (limit 1 to 20). Game identifier `a8db` for Counter-Strike 2: Verify. |
 | Authentication | Key pair created in DMarket account settings. Every request carries `X-Api-Key` (public key, lowercase hexadecimal), `X-Sign-Date` (Unix seconds, not older than 2 minutes) and `X-Request-Sign` (`dmar ed25519 ` followed by the hexadecimal Ed25519 signature of method + path with query + body + timestamp). Secrets: `Connectors__DMarket__ApiKey` (public key), `Connectors__DMarket__ApiSecret`. The server clock must be synchronised. Use a key with no trading or withdrawal permission if DMarket offers scoped keys (Verify); the account holds no balance and no items. |
 | Documented limit | The documentation says only that rate limiting is used and points to a help article; no numbers were found. Verify. |
@@ -282,12 +284,14 @@ Calculator rule that follows from the Marketing Practices Act (section 9.1): whe
 
 ## 4. Expansion source register (phases 4 and 5)
 
+**Order of expansion (POS-6).** Counter-Strike 2 is a small, shrinking and contested market, so the site must not depend on it. A second vertical is piloted with 300 to 500 pages before the end of phase 1: trading cards (Magic through Scryfall, subject to its terms), with Old School RuneScape as the fallback. Those two sources are therefore needed in phase 1, not in phases 4 and 5, and section 4.1 lists what must be verified and asked before the pilot. The order after the pilot is decided by measured results at gate B (EVD-5), not fixed in advance; the default order if results are equal is trading cards, Old School RuneScape and RuneScape 3, game currencies, other Steam Community Market games, then the rest. The full catalogue of any vertical is built only after gate B (EVD-3).
+
 Everything in this section is **Verify** unless marked. Each expansion task starts by reading the current terms and sending the "ask first" message where the table says so. Under DATA-5 none of these feeds may be resold raw, and several publishers are understood to forbid putting their data behind a paywall at all. Rule for the paid tier: pages built on these sources stay free; paid features on them are limited to our own alerts and our own computed history until the terms are confirmed.
 
 | Game or field | Source and endpoint | Licence position | Ask first |
 |---|---|---|---|
 | Rust, Dota 2, Team Fortress 2 (Steam Community Market games) | The same `search/render` crawler with application identifiers 252490, 570 and 440; DMarket (same connector, other game identifier); Skinport `app_id` parameter where supported. | Same grey status as section 2.10. Each new game multiplies Steam requests, so each gets its own kill switch and a slower pass (every 12 hours). | Covered by the marketplace emails already sent. |
-| Old School RuneScape | Wiki real-time prices: `https://prices.runescape.wiki/api/v2/osrs/latest`, `/mapping`, `/5m`, `/1h`, `/timeseries?id=&lookback=`. | Research-verified: no key; a descriptive User-Agent with contact is required and default library agents are blocked; all items in one call; do not loop per item. Wiki content is under a Creative Commons non-commercial share-alike licence, and the page is silent on commercial use of the API data. | **Yes.** Contact the maintainers (they ask users of the real-time pipeline to reach them on Discord) with template 7.2 before showing advertising beside this data. |
+| Old School RuneScape | Wiki real-time prices: `https://prices.runescape.wiki/api/v2/osrs/latest`, `/mapping`, `/5m`, `/1h`, `/timeseries?id=&lookback=`. | Research-verified: no key; a descriptive User-Agent with contact is required and default library agents are blocked; all items in one call; do not loop per item. Wiki content is under a Creative Commons non-commercial share-alike licence, and the page is silent on commercial use of the API data. | **Yes.** Contact the maintainers (they ask users of the real-time pipeline to reach them on Discord) with template 7.2. Because this is the fallback for the phase 1 pilot, send the message in phase 0 so that an answer exists if Scryfall cannot be used; see section 4.1. |
 | RuneScape 3 | Same wiki API at `/api/v2/rs`. Jagex's own catalogue endpoints exist but throttle hard and are not needed. | As above. | Same message covers both. |
 | WoW Token and commodities | Blizzard Game Data API: `/data/wow/token/index`, `/data/wow/auctions/commodities`, per region, with OAuth client credentials. | Official. Advertising-supported sites use it at scale; selling access to the data is believed restricted. No history is provided: archive from the first day. | Read the developer terms; no email needed unless the paid tier touches it. |
 | EVE Online | EVE Swagger Interface (ESI): `https://esi.evetech.net/markets/{region_id}/orders/`, `/markets/{region_id}/history/`, `/markets/prices/`. No authentication for public market data. | Official. Error limits apply, and a dedicated market-orders rate limit started on 24 February 2026 (blog title seen in search). The developer licence is believed to allow advertising-funded applications and to restrict charging real money for access. | Read the developer licence before any paid feature. |
@@ -296,7 +300,7 @@ Everything in this section is **Verify** unless marked. Each expansion task star
 | Path of Exile | Official developer API (registration by request; currency exchange data); poe.ninja is unofficial. | The publisher states the trade-search API is not for third-party sites. poe.ninja has no licence. | Yes, both: apply for official access; ask the poe.ninja owner before using anything of theirs. |
 | Warframe | warframe.market API version 2, no key, about 3 requests per second. | Semi-official; terms unread. | Yes. |
 | Team Fortress 2 pricing beyond Steam | backpack.tf (key, restrictive toward competing sites), prices.tf. | Grey to prohibited. Use Steam Community Market and DMarket only. | Only if the owner wants key prices in metal. |
-| Magic: The Gathering | Scryfall bulk data: `https://api.scryfall.com/bulk-data`, daily files with dollar and euro prices. | Guidelines are believed to forbid paywalling and plain repackaging, and to treat prices as stale after 24 hours. Fine for free pages with added value (SEO-1). | Read the guidelines; no email. |
+| Magic: The Gathering | Scryfall bulk data: `https://api.scryfall.com/bulk-data`, daily files with dollar and euro prices. | Guidelines are believed to forbid paywalling and plain repackaging, and to treat prices as stale after 24 hours. Believed fine for free pages with added value (SEO-1), but nothing here is confirmed. First choice for the phase 1 pilot (POS-6), "subject to its terms". | Read the guidelines in phase 0, and write to Scryfall wherever they do not answer a point of section 4.1 explicitly. |
 | Pokémon cards | Pokémon TCG API (pokemontcg.io), free key, includes TCGplayer and Cardmarket prices. | Reported to be moving to a paid successor; confirm it still exists. | Check status first. |
 | Cardmarket price guides | Daily public price-guide downloads. | European Union operator with a strong database-right position; terms unread. | **Yes, written permission before any use.** |
 | PriceCharting, TCGplayer | Paid API; closed API. | Display terms unknown; closed to new developers. | Only with a contract. |
@@ -316,7 +320,41 @@ Everything in this section is **Verify** unless marked. Each expansion task star
 | 9 | Path of Exile | A few thousand per league | Medium | High (approval, league resets) |
 | 10 | Pokémon and Cardmarket data | Large | Medium to high until permission | Medium |
 
-POS-6 fixes the order of delivery; this ranking only shows where each step is cheap or costly.
+This ranking shows only where each step is cheap or costly. It is not the order of delivery and it does not measure demand: by reachable search demand the demand review puts trading cards first (about 90,000 organic visits a month reachable, more than every other vertical combined) and the two RuneScape games at 10,000 to 20,000 (`docs/research/09-evidence-demand-and-traffic-model.md` section 2). POS-6 fixes the pilot; gate B decides the order after it.
+
+### 4.1 Pilot sources: what to verify and ask before the pilot (POS-6)
+
+No pilot page is released until every "verify" point of the chosen source is answered from its official pages and recorded in the connector's pull request (`TermsUrl`, `TermsReviewedOnDate`), and every "ask" point has a written answer or the stated fallback has been taken. Both sources are archived from phase 0 (DATA-1) while the answers are awaited; archiving is not display.
+
+**Page eligibility for the pilot.** The rule of PROD-5 that a page needs at least 3 marketplaces with a current price cannot apply to a single-exchange game. For those the eligibility rule is at least 30 days of history and a current price from the one official source (product specification section 2.7).
+
+**Scryfall (Magic: The Gathering; first choice).**
+
+Verify on Scryfall's API documentation and its data and image guidelines:
+
+1. Whether prices from the bulk files may be displayed on a site that will carry advertising. The pilot pages carry none (no slot is enabled before phase 3), but the pilot exists to decide scaling, so the answer is needed before it starts.
+2. The exact wording of the rule against paywalling. Under the rule of this section, pages built on Scryfall data stay free; confirm whether alerts, history beyond 90 days or exports on card pages would count as a paywall, and if so exclude card pages from Plus and Pro features.
+3. What the rule against plain repackaging requires. SEO-1 needs each page to show something a visitor cannot get from one source; with one source that means our stored history, liquidity where available, index membership and calculations, not a restated price.
+4. Price freshness. The bulk files are daily and prices are believed to be stale after 24 hours. The product specification counts a price as current for 6 hours (section 2.3 there), which a daily file cannot meet; a freshness setting per source must be decided before release (configuration, TECH-13), and the page must show the date of the price (DATA-3).
+5. Whether the bulk files carry current prices only. If so, history exists only from the day our archive starts, and archiving must begin in phase 0 for pilot pages to have 30 days of history before the end of phase 1.
+6. Where the prices come from. They are believed to originate with card marketplaces (TCGplayer for dollars, Cardmarket for euro), whose own terms and database rights may reach a site that republishes them through Scryfall; Cardmarket is listed above as needing written permission before any use. Confirm what Scryfall's guidelines say about this, and whether one source relaying two marketplaces is treated as one source or two for the eligibility rule (open point in the product specification, section 2.7).
+7. Whether keeping a permanent price history built from the daily files, and using it in our own indexes, is allowed (DATA-1, DATA-5).
+8. Request rules: the bulk-data endpoint, how often a file may be fetched, required request headers and User-Agent.
+9. Card images and names: the image guidelines, the required attribution wording, and the publisher's fan content policy (Wizards of the Coast). Until verified, pilot pages use no card images.
+
+Ask Scryfall in writing (template 7.2, adapted) wherever the guidelines do not answer points 1, 2, 6 and 7 explicitly, stating: daily bulk file only, attribution and a link on every page, pages free, and that we will not use the data if the answer is no. If the answer is no, or no answer has arrived when the pilot pages are due to be composed, switch to the fallback.
+
+**Old School RuneScape wiki real-time prices (fallback).**
+
+Verify on the wiki's API page and licence page:
+
+1. The current request rules (descriptive User-Agent with contact, bulk endpoints only, no per-item loops) and the request interval the maintainers accept.
+2. The licence that applies to the price data, as distinct from wiki text (the wiki's text is under a Creative Commons non-commercial share-alike licence, and the API page was silent on commercial use).
+3. Whether history returned by `/timeseries` may count toward the 30-day history rule, since it is the official source's own history and not a backfill of ours.
+4. The publisher's rules (Jagex) for third-party sites on item names and icons; until verified, no game icons are used.
+5. That prices are shown in in-game coins. A real-money value is derived only from the official bond price, if at all, and never from gold-selling sites, which breach the game's rules (search playbook section 1.2).
+
+Ask the maintainers with template 7.2, in phase 0: whether use on a site that will carry advertising and has a paid tier is acceptable given the non-commercial licence; whether storing the history and computing our own indexes from it is acceptable; which attribution wording they want; and which limits or endpoints they prefer. If they refuse, the site does not use the API; the official Jagex endpoints are a possible replacement (Verify) and otherwise the choice of pilot goes back to the owner, because POS-6 names no third option.
 
 ## 5. Brand and intellectual property rules
 
@@ -516,7 +554,7 @@ Controller identity and contact; each purpose with its lawful basis (table 8.1);
 
 - The Danish Marketing Practices Act bans hidden advertising: commercial intent must be clear (section number: Verify). The Consumer Ombudsman enforces it actively.
 - Every affiliate link carries its label at the link, before the click: "Affiliate link" with a tooltip "We may earn a commission. This does not affect the order of results." On a Danish-language page the label is "Reklame" or "Annonce". A footer notice alone is not enough. Sponsored articles carry "Sponsored" above the headline.
-- Ranking transparency (European Union consumer law after the Omnibus Directive: Verify): comparison tables state the main ranking parameter ("sorted by lowest price") and mark any paid placement. MON-5 already forbids paid ordering.
+- Ranking transparency (European Union consumer law after the Omnibus Directive: Verify): comparison tables state the main ranking parameter ("sorted by lowest total price, buyer fee included", PROD-1) and mark any paid placement. MON-5 already forbids paid ordering.
 - No misleading comparisons: state whether a price includes buyer fees (section 2.12) and show the observation time (DATA-3).
 - Extra restraint in marketing aimed at under-18s: no pressure wording such as "buy now before it rises".
 
@@ -600,9 +638,9 @@ The owner of every risk is the site owner; "who acts" names who makes the change
 | 7 | Personal-data breach or mishandled rights request | Low | High | Data minimisation, scrubbed telemetry, self-service export and delete, encrypted backups | Owner | Breach: the 72-hour clock starts |
 | 8 | Advertising loads before consent | Medium | High: fines, loss of AdSense | MON-6; an end-to-end test asserting that no third-party request occurs before consent | Coding task and owner | Test failure blocks the release |
 | 9 | Hidden-advertising complaint about affiliate links | Low | Medium | Label at the link; disclosure page; neutral ordering | Coding task | Any unlabelled affiliate link found in review |
-| 10 | The paid tier breaches a publisher's data terms (expansion games) | Medium | Medium | Section 4 rule: those pages stay free until the terms are read | Owner | Before each expansion game's paid feature |
+| 10 | The paid tier breaches a publisher's data terms (expansion games) | Medium | Medium | Section 4 rule: those pages stay free until the terms are read | Owner | Before each expansion game's paid feature, and before the pilot for its source |
 | 11 | Sanctions or payment exposure through a Russian-oriented marketplace | Low | High | Display only, no money, until legal advice | Owner | Before any agreement with Market.CSGO |
-| 12 | Wiki maintainers refuse commercial use | Medium | Medium for phase 4 | Ask first (7.2); official Jagex endpoints as a fallback (Verify) | Owner | Their reply |
+| 12 | Scryfall's terms or the wiki maintainers do not allow our use, so the second-vertical pilot of phase 1 has no source | Medium | High for the pilot (POS-6) and so for gate B | Read and ask in phase 0 (section 4.1, template 7.2); Old School RuneScape as the fallback for Scryfall; official Jagex endpoints as a fallback for the wiki (Verify) | Owner | The guidelines as read; their replies; no reply when the pilot pages are due to be composed |
 | 13 | A content claim is read as investment advice, or misleads minors | Low | Medium | Disclaimer and wording rules of 9.7 | Content tasks | A complaint, or wording found in review |
 | 14 | A "Verify" fact in this document is wrong and gets built on | High | Low to medium | Section 0 rule: the first dependent task confirms and corrects it | Every task | At task start |
 
@@ -631,6 +669,7 @@ The owner of every risk is the site owner; "who acts" names who makes the change
 - [ ] No connector stores seller or buyer data; fixtures contain none.
 - [ ] Every marketplace fee in configuration has `SourceUrl` and `VerifiedOnDate`, or the calculator shows "fee not confirmed".
 - [ ] No paid export or API response reproduces a single source's raw rows (DATA-5).
+- [ ] Second-vertical pilot (POS-6): every "verify" point of section 4.1 answered and recorded for the chosen source; the question to Scryfall or to the wiki maintainers sent in phase 0 and the reply filed; the eligibility and freshness points raised in section 4.1 decided before any pilot page is released.
 
 **Brand and content**
 - [ ] Footer disclaimer (5.4) on every page; financial disclaimer (9.7) on the listed page types.

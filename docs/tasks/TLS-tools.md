@@ -376,7 +376,7 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 - Size: M
 - Model: standard
 - Provides: page:tool-profit-calculator
-- Depends on: TLS-009, TLS-010, TLS-012, read-model:CalculatorPrices, read-model:ItemPage, component:CalculatorLayout, component:FormField, component:Select, component:Button, component:StatisticTile, component:DataTable, component:Callout
+- Depends on: TLS-009, TLS-010, TLS-012, read-model:CalculatorPricesQuery, read-model:ItemPageQuery, component:CalculatorLayout, component:FormField, component:Select, component:Button, component:StatisticTile, component:DataTable, component:Callout
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Tools/ProfitCalculator/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Tools/ProfitCalculator/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Tools/ProfitCalculator/`, `site/tests/VirtualEconomyIndex.EndToEnd/Tools/ProfitCalculatorEndToEndTests.cs`
 - Read first: `docs/02-product-specification.md` sections 2.2, 3.16 and 5.3; `docs/07-data-model.md` section 7 (rows `CalculatorPrices`, `ItemPage`); `docs/08-data-sources-and-compliance.md` section 2.12 (last paragraph); `docs/tasks/TLS-tools.md` section "Conventions for every TLS task"
@@ -406,7 +406,7 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 - Size: S
 - Model: standard
 - Provides: feature:tool-item-suggestions
-- Depends on: TLS-004, read-model:Search
+- Depends on: TLS-004, read-model:SearchQuery
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Tools/Shared/ItemSuggestions/`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/tool-item-suggestions.js`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Tools/Shared/ItemSuggestions/`
 - Read first: `docs/02-product-specification.md` section 5 (first paragraph); `docs/07-data-model.md` section 7 (row `Search`); `docs/06-architecture.md` sections 2.3 (endpoint module), 3.3 and 3.8; `docs/09-interface-design-system.md` section 4.0
@@ -432,7 +432,7 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 - Size: S
 - Model: standard
 - Provides: feature:tool-float-ranges-item-lookup
-- Depends on: TLS-008, TLS-012, read-model:ItemPage, component:PriceDisplay
+- Depends on: TLS-008, TLS-012, read-model:ItemPageQuery, component:PriceDisplay
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Tools/FloatRanges/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Tools/FloatRanges/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Tools/FloatRanges/`, `site/tests/VirtualEconomyIndex.EndToEnd/Tools/FloatRangesEndToEndTests.cs`
 - Read first: `docs/02-product-specification.md` section 5.2; `docs/07-data-model.md` sections 0 (multiple games: the `attributes` JSON) and 7 (row `ItemPage`); `docs/06-architecture.md` section 3.1 rule 7
@@ -460,7 +460,7 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 - Size: M
 - Model: standard
 - Provides: page:tool-case-expected-value
-- Depends on: TLS-004, TLS-012, calculator:CaseExpectedValue, read-model:ContainerPage, read-model:ContainerList, component:CalculatorLayout, component:FormField, component:Select, component:Button, component:StatisticTile, component:DataTable, component:Callout, component:PriceDisplay
+- Depends on: TLS-004, TLS-012, calculator:CaseExpectedValue, read-model:ContainerPageQuery, read-model:ContainerListQuery, component:CalculatorLayout, component:FormField, component:Select, component:Button, component:StatisticTile, component:DataTable, component:Callout, component:PriceDisplay
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Tools/CaseExpectedValue/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Tools/CaseExpectedValue/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.ToolsCaseExpectedValue.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Tools/CaseExpectedValue/`, `site/tests/VirtualEconomyIndex.EndToEnd/Tools/CaseExpectedValueEndToEndTests.cs`
 - Read first: `docs/02-product-specification.md` sections 2.2, 3.16, 4.1 and 5.4; `docs/07-data-model.md` section 7 (rows `ContainerList`, `ContainerPage`); `docs/01-decisions.md` decision POS-5; `docs/tasks/TLS-tools.md` section "Conventions for every TLS task"
@@ -582,7 +582,7 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 - Size: L
 - Model: standard
 - Provides: page:tool-trade-up-calculator
-- Depends on: TLS-004, TLS-012, TLS-017, read-model:VariantPage, read-model:CollectionPage, read-model:CalculatorPrices, component:CalculatorLayout, component:FormField, component:Button, component:StatisticTile, component:DataTable, component:Callout, component:PriceDisplay
+- Depends on: TLS-004, TLS-012, TLS-017, read-model:VariantPageQuery, read-model:CollectionPageQuery, read-model:CalculatorPricesQuery, component:CalculatorLayout, component:FormField, component:Button, component:StatisticTile, component:DataTable, component:Callout, component:PriceDisplay
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Tools/TradeUpCalculator/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Tools/TradeUpCalculator/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.ToolsTradeUpCalculator.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Tools/TradeUpCalculator/`, `site/tests/VirtualEconomyIndex.EndToEnd/Tools/TradeUpCalculatorEndToEndTests.cs`
 - Read first: `docs/02-product-specification.md` sections 2.2, 3.16 and 5.6; `docs/07-data-model.md` section 7 (rows `VariantPage`, `CollectionPage`, `CalculatorPrices`); `docs/06-architecture.md` section 3.2; `docs/tasks/TLS-tools.md` section "Conventions for every TLS task"
@@ -613,7 +613,7 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 - Size: L
 - Model: standard
 - Provides: page:tool-sticker-craft-calculator, page:tool-pattern-lookup
-- Depends on: TLS-004, TLS-012, read-model:CalculatorPrices, milestone:phase-1-live
+- Depends on: TLS-004, TLS-012, read-model:CalculatorPricesQuery, milestone:phase-1-live
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Domain/Calculators/StickerCraft/`, `site/src/VirtualEconomyIndex.Web/Pages/Tools/StickerCraftCalculator/`, `site/src/VirtualEconomyIndex.Web/Pages/Tools/PatternLookup/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Tools/StickerCraftCalculator/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Tools/PatternLookup/`, `site/tests/VirtualEconomyIndex.Domain.Tests/Calculators/StickerCraft/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Tools/StickerCraftCalculator/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Tools/PatternLookup/`
 - Read first: `docs/02-product-specification.md` sections 3.16 and 5.7; `docs/01-decisions.md` decision DATA-4
