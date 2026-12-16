@@ -47,6 +47,7 @@ Each decision has an identifier so tasks can cite it. "Verify" marks a fact that
 | HOST-5 | Delivery: GitHub Actions with path filters build container images, push them to the GitHub Container Registry and deploy over SSH with `docker compose pull && docker compose up -d`. Merges to `main` deploy to staging automatically; production deploys on a version tag. |
 | HOST-6 | Backups: nightly `mysqldump --single-transaction` to Cloudflare R2, 30 daily and 12 monthly copies kept, restore tested monthly. |
 | HOST-7 | Monitoring: Uptime Kuma on the server, Sentry free tier for exceptions, OpenTelemetry to Grafana Cloud free tier. Analytics: Cloudflare Web Analytics (no cookies) from day one; Google Search Console with BigQuery bulk export from day one; Bing Webmaster Tools. Google Analytics is added only together with advertising, behind consent. |
+| HOST-8 | Two databases, by design. The CS Arbitrage application uses a simply.com MySQL 8.4 database reached remotely (the owner's decision of 2026-12-16 in the arbitrage plan; that data set is small). The public site uses its own MySQL 8.4 container on the server (TECH-3), because its price history grows to about 40 GB and is read on every page view, which a shared hosting database reached over the internet cannot serve. Same engine and version, separate instances, separate users, no shared tables. If the owner later wants a single instance, the arbitrage database can move into the server's container as a second database; the site's cannot move to simply.com. |
 
 ## 4. Repository layout and ownership
 
