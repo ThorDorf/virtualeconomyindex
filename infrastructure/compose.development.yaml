@@ -1,0 +1,34 @@
+# Local development only (decision TECH-9): MySQL 8.4 on 127.0.0.1:3307, configured like the shared hosting database
+# (TECH-3). Docker is never used in production.
+#
+#   docker compose -f infrastructure/compose.development.yaml up -d mysql
+#
+# Connection string (architecture section 9.1):
+#   Server=localhost;Port=3307;Database=virtualeconomyindex;User ID=virtualeconomyindex;Password=development-only
+# The passwords default to development-only. To use others, copy development.env.example to development.env and add
+# --env-file infrastructure/development.env to the command.
+name: virtualeconomyindex
+
+services:
+  mysql:
+    image: mysql:8.4.13
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: virtualeconomyindex
+      MYSQL_USER: virtualeconomyindex
+      MYSQL_PASSWORD: ${VIRTUALECONOMYINDEX_MYSQL_PASSWORD:-development-only}
+      MYSQL_ROOT_PASSWORD: ${VIRTUALECONOMYINDEX_MYSQL_ROOT_PASSWORD:-development-only}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/development/conf.d:/etc/mysql/conf.d:ro
+      - ./mysql/development/initialise:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  mysql-data:

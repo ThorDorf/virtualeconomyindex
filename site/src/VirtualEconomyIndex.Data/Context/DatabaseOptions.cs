@@ -1,0 +1,22 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace VirtualEconomyIndex.Data.Context;
+
+/// <summary>
+/// The <c>Database</c> configuration section (architecture section 8), with its defaults in
+/// <c>Configuration/Data.Database.json</c>.
+/// </summary>
+public sealed class DatabaseOptions
+{
+    public const string SectionName = "Database";
+
+    /// <summary>Default command timeout of the Entity Framework Core context, in seconds.</summary>
+    [Range(1, 3600)]
+    public int CommandTimeoutSeconds { get; set; } = 30;
+
+    /// <summary>
+    /// When true, <c>MigrateDatabaseAtStartAsync</c> applies pending migrations before the application serves requests.
+    /// False in the fragment; the Web host's <c>appsettings.json</c> switches it on (FND-012).
+    /// </summary>
+    public bool MigrateAtStart { get; set; }
+}
