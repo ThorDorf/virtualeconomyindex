@@ -71,7 +71,7 @@ These names are not in the specification documents. Each is the closest name ava
 | `feature:newsletter-sign-up-form` | ACC | The unticked newsletter box (alert form, inventory result, onboarding step 4, `/account/settings/`) inserts a `newsletter_subscriptions` row with status `PendingConfirmation`, list `Weekly` and the `unsubscribe_token_hash` of the derived token (section above); `GET /account/newsletter/confirm/?token=` hashes the token with SHA-256, finds `confirmation_token_hash`, sets `Confirmed`; `GET` and one-click `POST /account/newsletter/unsubscribe/?token=` set `Unsubscribed` |
 | `contract:IChannelLinkTokenRedeemer` | ACC, in `VirtualEconomyIndex.Notifications/Shared/` | `Task<long?> RedeemAsync(NotificationChannelType channelType, string token, string address, CancellationToken cancellationToken)`: redeems the one-time token a signed-in visitor received on `/account/settings/`, creates the verified `notification_channels` row and returns the user identifier. The Discord sender delivers to an address `discord-user:{identifier}` as a direct message |
 | `feature:visit-measurement-beacon` | WEB | An uncached endpoint called once per visit by a first-party script that adds 1 to `visit_counters` for today and one `source_key` (GRO-034 lists the keys and their order of precedence). No cookie, no identifier stored |
-| `feature:api-extension-status` | API | `GET https://api.virtualeconomyindex.com/extension/v1/status` returning `{ "isEnabled": true, "minimumVersion": "1.0.0" }` from configuration, cached 300 seconds, no key |
+| `feature:api-extension-status` | API | `GET https://virtualeconomyindex.com/api/extension/v1/status` returning `{ "isEnabled": true, "minimumVersion": "1.0.0" }` from configuration, cached 300 seconds, no key |
 | `page:press` | WEB | Renders `content/press/index.md` at `/press/` and other published files of the folder at `/press/{slug}/`, and serves `Distribution:Storage:RootDirectory/press/` at `/press/files/` |
 
 The owner dashboard page under `/account/` (ACC) reads `growth_indicator_snapshots`; it is not a dependency of any task here.
@@ -125,7 +125,7 @@ The owner dashboard page under `/account/` (ACC) reads `growth_indicator_snapsho
 | GRO-031 | Event response: chart post and press note draft | 2 | `job:EventResponseJob` |
 | GRO-032 | Event calendar data file, reader and procedure | 2 | `content:event-calendar`, `contract:IEventCalendar` |
 | GRO-033 | Outreach template documents | 2 | `content:outreach-templates` |
-| GRO-034 | First-party returning-visitor measurement | 2 | `contract:IReturningVisitorShareCalculator`, `job:VisitTotalsImportJob` |
+| GRO-034 | First-party returning-visitor measurement | 2 | `contract:IReturningVisitorShareCalculator` |
 | GRO-035 | Weekly growth dashboard report | 2 | `job:GrowthDashboardReportJob` |
 | GRO-036 | Creator data programme materials | 3 | `content:creator-programme` |
 | GRO-037 | Extension 1.0: manifest, icons, build script | 3 | `feature:browser-extension-scaffold` |
@@ -827,7 +827,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: feature:newsletter-double-opt-in, job:NewsletterConfirmationJob
-- Depends on: GRO-025, feature:newsletter-sign-up-form, owner:legal-review
+- Depends on: GRO-025, feature:newsletter-sign-up-form
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/Newsletter/Confirmation/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/Newsletter/Confirmation/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionNewsletterConfirmation.json`
 - Read first: playbook sections 4.1 (first sign-in, step 4) and 4.2 (rules paragraph); `docs/08-data-sources-and-compliance.md` section 8.1 (row "Email address for the newsletter"); this file, sections "Schema requested from DAT" and "Capabilities requested from other workstreams"
@@ -884,7 +884,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Size: M
 - Model: standard
 - Provides: content:press-page
-- Depends on: content:style-guide, owner:mailboxes
+- Depends on: content:style-guide
 - Locks: none
 - Owned paths: `content/press/index.md`, `content/press/assets/`, `content/press/notes/`
 - Read first: playbook sections 3.2 ("Cite this" text), 3.4 and 3.5 (template press note); `docs/02-product-specification.md` section 3.21 (row Press); `docs/09-interface-design-system.md` section 1.3; `docs/08-data-sources-and-compliance.md` section 5; `content/README.md`
@@ -1041,19 +1041,19 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 - Phase: 2
 - Size: M
 - Model: standard
-- Provides: contract:IReturningVisitorShareCalculator, job:VisitTotalsImportJob
-- Depends on: GRO-002, feature:visit-measurement-beacon, owner:cloudflare-account
+- Provides: contract:IReturningVisitorShareCalculator
+- Depends on: GRO-002, feature:visit-measurement-beacon, feature:page-view-counter
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Distribution/VisitMeasurement/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Distribution/VisitMeasurement/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.DistributionVisitMeasurement.json`
 - Read first: playbook section 16 (row "Returning visitor share"); decisions HOST-2 and HOST-7; this file, sections "Schema requested from DAT" and "Capabilities requested from other workstreams"
 
-**Goal.** The returning visitor share is computed from first-party counters and Cloudflare totals, without cookies or visitor identifiers.
+**Goal.** The returning visitor share is computed from first-party counters and the first-party page-view total (`AllPageViews`, HOST-7), without cookies or visitor identifiers.
 
 **Steps.**
-1. `VisitSourceKeys.cs`: constants `Email`, `Alert`, `Extension`, `Bot`, `WebPush`, `SignedIn`, `AllCloudflare`. `VisitSourceClassifier.md` in the folder documents, for the beacon's author, the rule: the first match wins, in this order: `utm_source` `newsletter` gives `Email`; `alert` gives `Alert`; `extension` gives `Extension`; `discord-bot` or `telegram-bot` gives `Bot`; `web-push` gives `WebPush`; a signed-in session gives `SignedIn`; otherwise nothing is counted.
-2. `VisitTotalsImportJob`, `DailyAtUtc` `05:30`: query the Cloudflare GraphQL Analytics API (`https://api.cloudflare.com/client/v4/graphql`) for Web Analytics visits per day for the last 28 days and upsert `visit_counters` with key `AllCloudflare`. Options `Distribution:VisitMeasurement:Enabled` (false), `CloudflareAccountIdentifier`, `SiteTag`; the token is the existing `Cloudflare:ApiToken`. Verify the data set name and that the token needs the analytics read permission; record both.
-3. `IReturningVisitorShareCalculator.CalculateAsync(weekStartDate)`: sum of the six returning keys over the 7 days divided by the sum of `AllCloudflare`; null when the denominator is 0; capped at 1.
-4. Tests: calculator table (normal, zero total, more returning than total); import upsert from a fixture; idempotent second import.
+1. `VisitSourceKeys.cs`: constants `Email`, `Alert`, `Extension`, `Bot`, `WebPush`, `SignedIn`, `AllPageViews`. `VisitSourceClassifier.md` in the folder documents, for the beacon's author, the rule: the first match wins, in this order: `utm_source` `newsletter` gives `Email`; `alert` gives `Alert`; `extension` gives `Extension`; `discord-bot` or `telegram-bot` gives `Bot`; `web-push` gives `WebPush`; a signed-in session gives `SignedIn`; otherwise nothing is counted.
+2. No import job: the denominator is the `AllPageViews` key that the page-view counter of workstream WEB already writes to `visit_counters` (architecture section 9.7). Option `Distribution:VisitMeasurement:Enabled` (false).
+3. `IReturningVisitorShareCalculator.CalculateAsync(weekStartDate)`: sum of the six returning keys over the 7 days divided by the sum of `AllPageViews`; null when the denominator is 0; capped at 1.
+4. Tests: calculator table (normal, zero total, more returning than total) on rows inserted into `visit_counters`.
 
 **Acceptance.**
 - [ ] No table or log written here contains an address, cookie value or user identifier.
@@ -1076,7 +1076,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 
 **Steps.**
 1. Fragment: `Jobs:GrowthDashboardReportJob:DailyAtUtc` `06:00`; `Distribution:GrowthDashboard`: `Enabled` (false), `DayOfWeek` (`Monday`), `StartDate` (first day of phase 0, no default), `Targets:{IndicatorKey}:Month6` and `Month12` with the values of the section 16 table.
-2. Indicator keys and sources. Calculated: `ReturningVisitorShare` (GRO-034); `AlertSubscribers` (distinct users with an enabled alert); `InventoriesTracked` (distinct portfolios with a `portfolio_valuation_daily` row in 7 days); `NewsletterSubscribers` (`Confirmed` rows); `NewsletterClickRate` (unique clicks divided by delivered of the latest sent issue); `DiscordServers` (`bot_installations`, not removed); `TelegramBotUsers` (active in 30 days); `TotalVisits` (`AllCloudflare`, 28 days). Manual, entered by the owner: `ExtensionWeeklyActiveUsers`, `ReferringDomains`, `IndexCitations`, `LiveEmbeds`. Every calculated key is read from its table only, so this task does not wait for the bots or the weekly email; an indicator whose feature was not built, because its demand test did not pass (EVD-3), has the value 0 or null.
+2. Indicator keys and sources. Calculated: `ReturningVisitorShare` (GRO-034); `AlertSubscribers` (distinct users with an enabled alert); `InventoriesTracked` (distinct portfolios with a `portfolio_valuation_daily` row in 7 days); `NewsletterSubscribers` (`Confirmed` rows); `NewsletterClickRate` (unique clicks divided by delivered of the latest sent issue); `DiscordServers` (`bot_installations`, not removed); `TelegramBotUsers` (active in 30 days); `TotalVisits` (`AllPageViews`, 28 days). Manual, entered by the owner: `ExtensionWeeklyActiveUsers`, `ReferringDomains`, `IndexCitations`, `LiveEmbeds`. Every calculated key is read from its table only, so this task does not wait for the bots or the weekly email; an indicator whose feature was not built, because its demand test did not pass (EVD-3), has the value 0 or null.
 3. `GrowthDashboardReportJob` writes one `growth_indicator_snapshots` row per key for the week starting that Monday. `target_value` is the linear path from 0 at `StartDate` to `Month6` and on to `Month12`. `review_signal`: `Stop` when the value was below half the target in each of the last 4 weeks, `DoubleDown` when above 150 percent in each, else `None`. Manual keys keep the owner's value and are created empty when absent.
 4. `IndicatorCommand : IControlBotCommand` (GRO-005), name `indicator`: `/indicator {key} {value}` writes a manual value for the current week and answers with the stored line; an unknown key answers with the list of manual keys.
 5. Send the owner one message listing each indicator, value, target and signal.
@@ -1127,7 +1127,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 **Goal.** A loadable, empty Manifest V3 extension with exactly the permissions the playbook allows, a build script for three stores and a public statement of what it never does.
 
 **Steps.**
-1. `manifest.json`: `manifest_version` 3; `name` "Virtual Economy Index: prices and index overlay" (the playbook name contains "Steam Market"; compliance section 5.1 forbids third-party names in the extension name, so the name of the marketplace appears only in the description); `description` = the short description of section 8; `version` `1.0.0`; `permissions` `["storage"]`; `host_permissions` exactly `https://steamcommunity.com/market/*`, `https://steamcommunity.com/id/*/inventory*`, `https://steamcommunity.com/profiles/*/inventory*`, `https://api.virtualeconomyindex.com/*`; `icons`; `browser_specific_settings.gecko.id` `extension@virtualeconomyindex.com`. No `content_scripts`, `background` or `action` yet (GRO-038 to GRO-040 add them).
+1. `manifest.json`: `manifest_version` 3; `name` "Virtual Economy Index: prices and index overlay" (the playbook name contains "Steam Market"; compliance section 5.1 forbids third-party names in the extension name, so the name of the marketplace appears only in the description); `description` = the short description of section 8; `version` `1.0.0`; `permissions` `["storage"]`; `host_permissions` exactly `https://steamcommunity.com/market/*`, `https://steamcommunity.com/id/*/inventory*`, `https://steamcommunity.com/profiles/*/inventory*`, `https://virtualeconomyindex.com/api/*`; `icons`; `browser_specific_settings.gecko.id` `extension@virtualeconomyindex.com`. No `content_scripts`, `background` or `action` yet (GRO-038 to GRO-040 add them).
 2. `icons/icon-16.png`, `-32`, `-48`, `-128` rendered from the mark of design section 1.3 with `rsvg-convert`, plus the source `icon.svg`.
 3. `build.sh` (`set -euo pipefail`): copies the extension without `tests/`, `tools/`, `store/` and `dist/` and writes `dist/virtual-economy-index-{version}-chrome.zip`, `-firefox.zip` and `-edge.zip` with sorted entries and fixed timestamps so the archive is reproducible. `dist/` is ignored by Git.
 4. `README.md`: what the extension shows; the list "never": reads no Steam cookies or session data, never buys, sells, lists or accepts trades, loads no remote code, no advertising, no affiliate links; how to load it unpacked; how to run the tests. `LICENSE`: the MIT licence text (the source is public, section 8).
@@ -1154,7 +1154,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 
 **Steps.**
 1. Add to the manifest: `background.service_worker` `background/service-worker.js` with `type` `module`; `action.default_popup` `popup/popup.html`.
-2. `background/api-client.js`: `fetch` to `https://api.virtualeconomyindex.com` only, with the header `X-Client: virtual-economy-index-extension/{version}` and no key. Functions: `getStatus()` (`/extension/v1/status`), `findItem(marketHashName)` (the search route documented in `/openapi/v1.json`; accept only a result whose name equals the market hash name), `getItem`, `getDailyHistory` (90 days), `getIndexConstituents`, `getIndex`. Routes are those of architecture section 6. Status 429 yields `{ status: "rateLimited" }`; a network error yields `{ status: "unavailable" }`.
+2. `background/api-client.js`: `fetch` to `https://virtualeconomyindex.com/api/` only, with the header `X-Client: virtual-economy-index-extension/{version}` and no key. Functions: `getStatus()` (`/api/extension/v1/status`), `findItem(marketHashName)` (the search route documented in `/api/openapi/v1.json`; accept only a result whose name equals the market hash name), `getItem`, `getDailyHistory` (90 days), `getIndexConstituents`, `getIndex`. Routes are those of architecture section 6. Status 429 yields `{ status: "rateLimited" }`; a network error yields `{ status: "unavailable" }`.
 3. `background/cache.js` on `chrome.storage.local`, time to live per kind: status 1 hour, name to slug 30 days, item 5 minutes, history 6 hours, constituents 24 hours, index 15 minutes.
 4. `background/service-worker.js`: message handlers `getItemSummary` (reference price, source count, observation time, 30 daily closes, position of the current price within the available history as a percentile, index memberships, page URL with the extension link tags) and `getIndexClose`. When the status says `isEnabled` false or the version is below `minimumVersion`, every handler returns `{ status: "disabled" }`.
 5. `shared/percentile.js`, `shared/format.js` (formats of product specification section 2.2) as pure modules.
@@ -1162,7 +1162,7 @@ Parallel work: GRO-006 to GRO-009, GRO-010 to GRO-014 and GRO-016 to GRO-021 eac
 7. Tests (`node --test`, `fetch` and `chrome.storage` replaced by fakes): cache hit avoids `fetch`; expiry; disabled flag; 429 mapping; percentile table.
 
 **Acceptance.**
-- [ ] The only host in any `fetch` call is `api.virtualeconomyindex.com`.
+- [ ] Every `fetch` call goes to `https://virtualeconomyindex.com/api/`.
 - [ ] The completion note states the measured number of API calls for a first and a repeated item view, against the keyless limit of architecture section 6 (30 per hour per address).
 - [ ] `node --test extension/tests/` passes.
 

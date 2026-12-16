@@ -12,17 +12,17 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 
 | Identifier | Title | Phase | Provides |
 |---|---|---|---|
-| VAL-001 | VAL-E01 set-up: seeded term lists and classification rules | 0 | none |
-| VAL-002 | Traffic model re-run and VAL-E01 read-out | 0 | `feature:validation-model-re-run` |
-| VAL-003 | Gate A review | 0 | `feature:validation-gate-a-decided` |
-| VAL-004 | Experiment registry and first-party event counter | 1 | `feature:validation-event-counter` |
-| VAL-005 | Demand-test component and sign-up endpoint | 1 | `component:ValidationSlot`, `feature:validation-demand-test-form` |
+| VAL-001 | VAL-E01 set-up: seeded term lists and classification rules | 1 | none |
+| VAL-002 | Traffic model re-run and VAL-E01 read-out | 1 | `feature:validation-model-re-run` |
+| VAL-003 | Gate A review | 1 | `feature:validation-gate-a-decided` |
+| VAL-004 | Experiment registry and first-party event counter | 0 | `feature:validation-event-counter` |
+| VAL-005 | Demand-test component and sign-up endpoint | 0 | `component:ValidationSlot`, `feature:validation-demand-test-form` |
 | VAL-006 | Experiment results report | 1 | `feature:validation-results-report` |
 | VAL-007 | VAL-E02 set-up: search measurement queries by page type | 1 | `feature:validation-search-measurement` |
 | VAL-008 | VAL-E03 set-up: second-vertical pilot comparison | 1 | none |
-| VAL-009 | VAL-E04 and VAL-E05 set-up: rich result batch and the tool-against-article pair | 1 | none |
+| VAL-009 | VAL-E04 and VAL-E05 set-up: rich result batch and the tool-against-article pair | 2 | none |
 | VAL-010 | VAL-E06 and VAL-E07 set-up: alert form with channel choice | 1 | none |
-| VAL-011 | VAL-E08, VAL-E09 and VAL-E10 set-up: inventory tracking, extension and weekly email forms | 1 | none |
+| VAL-011 | VAL-E08, VAL-E09 and VAL-E10 set-up: inventory tracking, extension and weekly email forms | 2 | none |
 | VAL-012 | VAL-E11 set-up: labelled price test on the pricing page | 1 | none |
 | VAL-013 | VAL-E12 set-up: headline variants and one-question survey | 1 | none |
 | VAL-014 | Recurring: monthly update of the assumption register | 1 | none |
@@ -88,11 +88,11 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 
 ---
 
-## Phase 0
+## Gate A (phase 1)
 
 ### VAL-001 VAL-E01 set-up: seeded term lists and classification rules
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: none
@@ -117,7 +117,7 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 
 ### VAL-002 Traffic model re-run and VAL-E01 read-out
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: senior
 - Provides: feature:validation-model-re-run
@@ -143,7 +143,7 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 
 ### VAL-003 Gate A review
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: owner
 - Provides: feature:validation-gate-a-decided
@@ -166,11 +166,11 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 
 **Out of scope.** Reordering cohort contents in code (workstream SEO, from the gate record).
 
-## Phase 1: build and set-up
+## Build and set-up (phases 0 to 2: see each task's Phase field)
 
 ### VAL-004 Experiment registry and first-party event counter
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: feature:validation-event-counter
@@ -197,7 +197,7 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 
 ### VAL-005 Demand-test component and sign-up endpoint
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: component:ValidationSlot, feature:validation-demand-test-form
@@ -301,7 +301,7 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 
 ### VAL-009 VAL-E04 and VAL-E05 set-up: rich result batch and the tool-against-article pair
 
-- Phase: 1
+- Phase: 2
 - Size: S
 - Model: standard
 - Provides: none
@@ -351,7 +351,7 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 
 ### VAL-011 VAL-E08, VAL-E09 and VAL-E10 set-up: inventory tracking, extension and weekly email forms
 
-- Phase: 1
+- Phase: 2
 - Size: M
 - Model: standard
 - Provides: none
@@ -570,7 +570,7 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 **Steps.**
 1. VAL-E04, 60 days after the batch pages were indexed: from the completed check sheet and the Search Console product snippets report compute indexed marked-up pages, those showing a price, and the share; the indexed share of test and control cases; any policy warning or manual action.
 2. Apply the thresholds. With fewer than 59 indexed pages a result between 10 and 30 percent is `inconclusive`.
-3. VAL-E05, 90 days after the outreach week: new referring domains to each URL since the baseline, from the Search Console Links report and Bing Webmaster Tools; the ratio; the decision. State that one pair cannot give statistical confidence.
+3. VAL-E05, 90 days after the outreach week: new referring domains to each URL since the baseline, from the Search Console Links report (Bing Webmaster Tools only if the owner has switched that upgrade on, HOST-7); the ratio; the decision. State that one pair cannot give statistical confidence.
 4. Write both notes by convention 5.
 
 **Acceptance.**
@@ -743,7 +743,7 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 
 **Steps.**
 1. Read out 7 days after the 28th post.
-2. For each post: arrivals counted within 7 days of its date. For each channel: number of posts made, median, quartiles and total arrivals; compare the totals with Cloudflare Web Analytics referrers for the period and note any gap above 25 percent.
+2. For each post: arrivals counted within 7 days of its date. For each channel: number of posts made, median, quartiles and total arrivals; compare the totals with the `Referer` values of the Caddy access log for the period and note any gap above 25 percent.
 3. Decision per channel: pass at a median of 20 arrivals per post; fail under 5. If every channel is between the thresholds, state "extend four weeks" once; after the extension, between counts as `not passed`.
 4. Write the note and list the channels that passed. The capability is provided only if at least one channel passed, and only those channels may be automated.
 
@@ -793,7 +793,7 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 **Goal.** Advertising runs on one page type for 30 days so that revenue per thousand sessions is measured before it is switched on everywhere.
 
 **Steps.**
-1. `docs/validation/VAL-E15/design.md`: the page type (category and weapon list pages), the slots enabled there, the start date (only once those pages have had 20,000 sessions in a 30-day period according to Cloudflare Web Analytics), and the end date 30 days later.
+1. `docs/validation/VAL-E15/design.md`: the page type (category and weapon list pages), the slots enabled there, the start date (only once those pages have had 20,000 sessions in a 30-day period according to Google Analytics, which runs together with advertising, MON-020), and the end date 30 days later.
 2. Configuration: experiment `val-e15` with one arm and the events `exposure` and `slot-filled`; state the configuration keys of workstream MON that the owner sets to enable slots for that page type only.
 3. Record the baseline before the start: Core Web Vitals status of the template and pages per visit.
 4. Add the VAL-E16 procedure to the design: which programme reports to export after 60 days and 2,000 outbound clicks.
@@ -818,7 +818,7 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 **Goal.** The two largest guesses in the revenue model, advertising and affiliate income per thousand sessions, are replaced with measured figures.
 
 **Steps.**
-1. VAL-E15: from the network report (the owner exports it) and Cloudflare Web Analytics: net revenue, sessions on the test pages, revenue per thousand sessions; the share of exposures with a filled slot; Core Web Vitals and pages per visit against the baseline. Pass at 2 dollars, fail under 1 dollar; a Core Web Vitals status below "Good" is a fail whatever the revenue.
+1. VAL-E15: from the network report (the owner exports it) and Google Analytics (MON-020): net revenue, sessions on the test pages, revenue per thousand sessions; the share of exposures with a filled slot; Core Web Vitals and pages per visit against the baseline. Pass at 2 dollars, fail under 1 dollar; a Core Web Vitals status below "Good" is a fail whatever the revenue.
 2. VAL-E16: outbound clicks from `affiliate_clicks`, sessions, clicks credited as new users and revenue from the programme reports; credited share (pass 5 percent, fail under 2 percent) and revenue per thousand sessions (pass 1 dollar, fail under 0.25 dollars).
 3. Write both notes, each with a restated revenue model row: the measured value beside the low, base and high values of the monetisation plan.
 

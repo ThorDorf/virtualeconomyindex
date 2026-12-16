@@ -5,7 +5,7 @@
 This workstream builds the two projects everything else stands on:
 
 - `VirtualEconomyIndex.Domain`: value objects, enumerations, entity classes, slug generation, and the pure formulas for reference price, spread, change, liquidity score, market capitalisation, case expected value and index value. No packages, no dependencies.
-- `VirtualEconomyIndex.Data`: entity configurations, the four launch migrations, bulk and rollup writers, partition maintenance, the sample data set, the shared MySQL test fixture, every read model of `docs/07-data-model.md` section 7, and the SVG rasteriser.
+- `VirtualEconomyIndex.Data`: entity configurations, the four launch migrations, bulk and rollup writers, the batched retention delete, the sample data set, the shared MySQL test fixture, every read model of `docs/07-data-model.md` section 7, and the SVG rasteriser.
 
 Owned paths (decisions section 12): `site/src/VirtualEconomyIndex.Domain/` (except `Calculators/`, which belongs to workstream TLS), `site/src/VirtualEconomyIndex.Data/` (except `Context/` and `Composition/`, which belong to workstream FND), and the matching folders under `site/tests/VirtualEconomyIndex.Domain.Tests/`, `site/tests/VirtualEconomyIndex.Data.Tests/` and `site/tests/Shared/DatabaseFixture/`.
 
@@ -88,12 +88,12 @@ Three capabilities were requested by other workstreams after the launch schema w
 | DAT-021 | Case expected value calculator | 1 | `calculator:CaseExpectedValue` |
 | DAT-022 | Index weighting calculator | 1 | `calculator:IndexWeighting` |
 | DAT-023 | Index value calculator | 1 | `calculator:IndexValue` |
-| DAT-024 | Marketplace fee schedule and seller proceeds | 1 | `calculator:SellerProceeds`, `contract:IMarketplaceFeeScheduleProvider` |
+| DAT-024 | Marketplace fee schedule and seller proceeds | 0 | `calculator:SellerProceeds`, `contract:IMarketplaceFeeScheduleProvider` |
 | DAT-025 | Price observation bulk writer | 0 | `contract:IPriceObservationWriter` |
 | DAT-026 | Marketplace listing summary writer | 0 | `contract:IMarketplaceListingSummaryWriter` |
 | DAT-027 | Hourly rollup writer | 0 | `contract:IHourlyRollupWriter` |
 | DAT-028 | Daily rollup writer | 0 | `contract:IDailyRollupWriter` |
-| DAT-029 | Partition maintenance | 0 | `contract:IPartitionMaintenance` |
+| DAT-029 | Batched retention delete | 0 | `contract:IRetentionDeleter` |
 | DAT-030 | Slug allocation, rename and redirect resolution | 0 | `contract:ISlugAllocator`, `contract:RedirectResolver` |
 | DAT-031 | Search document builder | 1 | `contract:ISearchDocumentBuilder` |
 | DAT-032 | Sample data: seeder and catalogue | 0 | `contract:SampleDataSeeder` |
@@ -101,13 +101,13 @@ Three capabilities were requested by other workstreams after the launch schema w
 | DAT-034 | Sample data: pages, content, accounts, operations | 0 | none |
 | DAT-035 | Database fixture with sample data | 0 | `contract:DatabaseFixture` |
 | DAT-036 | Query infrastructure | 0 | `contract:ICachedQuery`, `contract:PriceReadModel` |
-| DAT-037 | Read model `GameList` | 0 | `read-model:GameListQuery` |
+| DAT-037 | Read model `GameList` | 1 | `read-model:GameListQuery` |
 | DAT-038 | Read model `HomePage` | 1 | `read-model:HomePageQuery` |
 | DAT-039 | Read model `GameHub` | 1 | `read-model:GameHubQuery` |
 | DAT-040 | Read model `ItemList` | 1 | `read-model:ItemListQuery` |
-| DAT-041 | Read model `ItemPage` | 1 | `read-model:ItemPageQuery` |
+| DAT-041 | Read model `ItemPage` | 0 | `read-model:ItemPageQuery` |
 | DAT-042 | Read model `VariantPage` | 1 | `read-model:VariantPageQuery` |
-| DAT-043 | Read model `MarketplaceComparison` | 1 | `read-model:MarketplaceComparisonQuery` |
+| DAT-043 | Read model `MarketplaceComparison` | 0 | `read-model:MarketplaceComparisonQuery` |
 | DAT-044 | Read model `PriceHistory` | 1 | `read-model:PriceHistoryQuery` |
 | DAT-045 | Read model `ContainerList` | 1 | `read-model:ContainerListQuery` |
 | DAT-046 | Read model `ContainerPage` | 1 | `read-model:ContainerPageQuery` |
@@ -122,8 +122,8 @@ Three capabilities were requested by other workstreams after the launch schema w
 | DAT-055 | Read model `IndexValues` | 1 | `read-model:IndexValuesQuery` |
 | DAT-056 | Read model `MarketCapitalisation` | 1 | `read-model:MarketCapitalisationQuery` |
 | DAT-057 | Read model `Statistics` | 2 | `read-model:StatisticsQuery` |
-| DAT-058 | Read model `ContentPage` | 0 | `read-model:ContentPageQuery` |
-| DAT-059 | Read model `ContentList` | 0 | `read-model:ContentListQuery` |
+| DAT-058 | Read model `ContentPage` | 1 | `read-model:ContentPageQuery` |
+| DAT-059 | Read model `ContentList` | 1 | `read-model:ContentListQuery` |
 | DAT-060 | Read model `UpdatePage` | 1 | `read-model:UpdatePageQuery` |
 | DAT-061 | Read model `GameUpdateList` | 1 | `read-model:GameUpdateListQuery` |
 | DAT-062 | Read model `AllItemsPage` | 1 | `read-model:AllItemsPageQuery` |
@@ -131,9 +131,9 @@ Three capabilities were requested by other workstreams after the launch schema w
 | DAT-064 | Read model `CalculatorPrices` | 1 | `read-model:CalculatorPricesQuery` |
 | DAT-065 | Read model `Search` | 1 | `read-model:SearchQuery` |
 | DAT-066 | Read model `PageIndexState` | 0 | `read-model:PageIndexStateQuery` |
-| DAT-067 | Read model `SitemapFiles` | 0 | `read-model:SitemapFilesQuery` |
-| DAT-068 | Read model `SitemapUrls` | 0 | `read-model:SitemapUrlsQuery` |
-| DAT-069 | Read model `Redirects` | 0 | `read-model:RedirectsQuery` |
+| DAT-067 | Read model `SitemapFiles` | 1 | `read-model:SitemapFilesQuery` |
+| DAT-068 | Read model `SitemapUrls` | 1 | `read-model:SitemapUrlsQuery` |
+| DAT-069 | Read model `Redirects` | 1 | `read-model:RedirectsQuery` |
 | DAT-070 | Read model `ExchangeRates` | 1 | `read-model:ExchangeRatesQuery` |
 | DAT-071 | Read model `AccountState` | 2 | `read-model:AccountStateQuery` |
 | DAT-072 | Read model `Entitlements` | 2 | `read-model:EntitlementsQuery` |
@@ -148,9 +148,9 @@ Three capabilities were requested by other workstreams after the launch schema w
 | DAT-081 | Read model `IndexationDashboard` | 1 | `read-model:IndexationDashboardQuery` |
 | DAT-082 | Read model `LinkGraphProblems` | 1 | `read-model:LinkGraphProblemsQuery` |
 | DAT-083 | SVG rasteriser | 2 | `contract:ISvgRasteriser` |
-| DAT-084 | Migration `Dat084AddValidation` | 1 | `table:validation` |
-| DAT-085 | Migration `Dat085AddGrowthAndDistribution` | 2 | `table:growth-and-distribution` |
-| DAT-086 | Visit counter writer | 2 | `contract:IVisitCounterWriter` |
+| DAT-084 | Migration `Dat084AddValidation` | 0 | `table:validation` |
+| DAT-085 | Migration `Dat085AddGrowthAndDistribution` | 1 | `table:growth-and-distribution` |
+| DAT-086 | Visit counter writer | 1 | `contract:IVisitCounterWriter` |
 
 ## Tasks
 
@@ -282,7 +282,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 1. Create, namespace `VirtualEconomyIndex.Domain.Pricing`: `Marketplace`, `MarketplaceListingSummary`, `PriceObservation`, `PriceRollupHourly`, `PriceRollupDaily`, `ReferencePrice`, `ReferencePriceHourly`, `ReferencePriceDaily`, `Currency`, `ExchangeRate`. Property names are the column names in PascalCase; `change_percent_24_hours` → `ChangePercent24Hours`, `units_per_united_states_dollar` → `UnitsPerUnitedStatesDollar`.
 2. `PriceObservation`, the two rollups and `ReferencePriceHourly` have no `Identifier` and no `CreatedAtUtc` (composite keys, data model section 2.2). `MarketplaceListingSummary`, `ReferencePrice`, `ReferencePriceDaily` and `ExchangeRate` have their documented composite or single key and `CreatedAtUtc` only where section 0 implies it (they state another primary key, so: no `Identifier`, no `CreatedAtUtc`).
 3. Create enumerations, one file each: `MarketplaceType` (`PeerToPeer`, `OperatorStock`, `CommunityMarket`, `InGameExchange`, `PriceAggregator`), `PermissionStatus` (`NotAsked`, `Asked`, `Granted`, `Refused`), `CurrencyType` (`Fiat`, `GameCurrency`).
-4. Navigation properties: `MarketplaceListingSummary.Marketplace`, `ReferencePrice.LowestMarketplace`, `Marketplace.QuoteCurrency`, `ExchangeRate.Currency`. None on the four partitioned entities.
+4. Navigation properties: `MarketplaceListingSummary.Marketplace`, `ReferencePrice.LowestMarketplace`, `Marketplace.QuoteCurrency`, `ExchangeRate.Currency`. None on the four high-volume price entities (`PriceObservation`, the two rollups, `ReferencePriceHourly`).
 5. Unit test `PricingEntityShapeTests.cs` with the same reflection checks as DAT-004 step 5.
 
 **Acceptance.**
@@ -391,7 +391,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 2. Create `site/tests/Shared/DatabaseFixture/DatabaseFixture.targets`: an MSBuild file that adds `<Compile Include="$(MSBuildThisFileDirectory)*.cs" LinkBase="Shared/DatabaseFixture" />` and `PackageReference` items for the two packages. A test project opts in with `<Import Project="../Shared/DatabaseFixture/DatabaseFixture.targets" />`. Add that import to `VirtualEconomyIndex.Data.Tests.csproj`.
 3. Create `MySqlContainerFixture.cs` (namespace `VirtualEconomyIndex.Testing`, `public class MySqlContainerFixture : IAsyncLifetime`): starts image `mysql:8.4` with database `virtualeconomyindex`, command arguments `--local-infile=1 --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci`; exposes `string ConnectionString` (container connection string plus `AllowLoadLocalInfile=true`), `StatementCountingInterceptor StatementCounter`, `VirtualEconomyIndexDbContext CreateContext()` (options `UseMySQL(ConnectionString)` with the interceptor added), `MySqlConnector.MySqlConnection CreateBulkConnection()`. `InitializeAsync` starts the container and calls `CreateContext().Database.MigrateAsync()`. Protected virtual `Task AfterMigrationsAsync()` is called afterwards and does nothing here.
 4. Create `StatementCountingInterceptor.cs`: a `DbCommandInterceptor` counting executed commands; members `int Count`, `void Reset()`, `IReadOnlyList<string> CommandTexts`.
-5. Create `ExplainAssert.cs`: `public static Task CanUseIndexAsync(VirtualEconomyIndexDbContext context, string sql, string tableName, string indexName)` runs `EXPLAIN <sql>` and passes when the row for `tableName` names `indexName` in `key` or `possible_keys` (`PRIMARY` for the primary key); otherwise it throws `Xunit.Sdk.XunitException` with the whole plan. Add `IsPartitionedAsync(context, tableName)` returning the partition names from `information_schema.partitions`.
+5. Create `ExplainAssert.cs`: `public static Task CanUseIndexAsync(VirtualEconomyIndexDbContext context, string sql, string tableName, string indexName)` runs `EXPLAIN <sql>` and passes when the row for `tableName` names `indexName` in `key` or `possible_keys` (`PRIMARY` for the primary key); otherwise it throws `Xunit.Sdk.XunitException` with the whole plan.
 6. In `site/tests/VirtualEconomyIndex.Data.Tests/Fixture/` create `MySqlContainerCollection.cs` (`[CollectionDefinition(Name)]`, `ICollectionFixture<MySqlContainerFixture>`, constant `Name = "MySqlContainer"`) and `MySqlContainerFixtureTests.cs` (trait `Category=Integration`): the container reports a version starting with `8.4`; `SELECT @@local_infile` is 1; the migrations history table exists; `StatementCounter` counts one statement for one `SELECT 1`.
 
 **Acceptance.**
@@ -420,11 +420,11 @@ Three capabilities were requested by other workstreams after the launch schema w
    - `games`: identifier 1, slug `cs2`, name `Counter-Strike 2`, short name `CS2`, source game key `730`, economy type `SteamCommunityMarket`, released, sort order 1, native currency null.
    - `item_classes` for game 1, identifiers 1 to 12 in this order with sort order equal to the identifier: `WeaponSkin` (Weapon skin / Weapon skins), `Knife` (Knife / Knives), `Gloves` (Gloves / Gloves), `Sticker` (Sticker / Stickers), `Agent` (Agent / Agents), `Charm` (Charm / Charms), `Container` (Container / Containers), `Key` (Key / Keys), `Patch` (Patch / Patches), `MusicKit` (Music kit / Music kits), `Graffiti` (Graffiti / Graffiti), `Other` (Other item / Other items). Template `Container` for `Container`, otherwise `Item`.
    - `currencies`, type `Fiat`, 2 decimal places (0 for `JPY`, `KRW`, `HUF`, `ISK`, `IDR`), identifiers in this order starting at 1: `USD`, `EUR`, `GBP`, `DKK`, `PLN`, `BRL`, `TRY` (these seven have `is_selectable` 1), then `JPY`, `CZK`, `HUF`, `RON`, `SEK`, `CHF`, `ISK`, `NOK`, `AUD`, `CAD`, `CNY`, `HKD`, `IDR`, `ILS`, `INR`, `KRW`, `MXN`, `MYR`, `NZD`, `PHP`, `SGD`, `THB`, `ZAR` (`is_selectable` 0). Use the ISO 4217 English names and the usual symbols (`$`, `€`, `£`, `kr`, `zł`, `R$`, `₺`; the code itself where no common symbol exists).
-3. Rebase on `main`, then run `dotnet ef migrations add LaunchCatalogue --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Worker`. Open the generated file and confirm the database character set and collation: add as the first statement `migrationBuilder.Sql("ALTER DATABASE CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;")`.
+3. Rebase on `main`, then run `dotnet ef migrations add LaunchCatalogue --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Web`. Open the generated file and confirm the database character set and collation: add as the first statement `migrationBuilder.Sql("ALTER DATABASE CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;")`.
 4. Integration tests in `Migrations/LaunchCatalogue/LaunchCatalogueMigrationTests.cs` (collection `MySqlContainerCollection.Name`): all 16 tables exist in `information_schema.tables`; `item_variants.market_hash_name` has collation `utf8mb4_0900_bin`; unique key `uq_items_game_identifier_slug` exists; inserting two items with the same game and slug fails; seed counts are 1 game, 12 item classes, 31 currencies of which 7 selectable; deleting a game that has items fails (restrict).
 
 **Acceptance.**
-- [ ] Exactly one new migration named `LaunchCatalogue` exists and `dotnet ef migrations has-pending-model-changes --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Worker` reports none.
+- [ ] Exactly one new migration named `LaunchCatalogue` exists and `dotnet ef migrations has-pending-model-changes --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Web` reports none.
 - [ ] Every table, column, key and index of the sections listed under "Read first" exists with the documented type (checked by the tests of step 4 and by reading the migration).
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
@@ -441,23 +441,21 @@ Three capabilities were requested by other workstreams after the launch schema w
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Configurations/Pricing/`, `site/src/VirtualEconomyIndex.Data/Configurations/Indexes/`, `site/src/VirtualEconomyIndex.Data/Configurations/Catalogue/MarketplaceVariantMappingConfiguration.cs`, `site/src/VirtualEconomyIndex.Data/Migrations/`, `site/tests/VirtualEconomyIndex.Data.Tests/Migrations/LaunchMarketData/`
 - Read first: `docs/07-data-model.md` sections 0, 2.2, 2.3, 3 and 6; `docs/01-decisions.md` TECH-3 and DATA-2; `docs/tasks/DAT-data-platform.md` section "Conventions for every task in this file"
 
-**Goal.** The second launch migration: marketplaces, all price tables including the four partitioned tables created with raw SQL, exchange rates, indexes, movers and capitalisation.
+**Goal.** The second launch migration: marketplaces, all price tables, exchange rates, indexes, movers and capitalisation. No table is partitioned (TECH-3).
 
 **Steps.**
 1. Create configurations in `Data/Configurations/Pricing/` for `Marketplace`, `MarketplaceListingSummary`, `PriceObservation`, `PriceRollupHourly`, `PriceRollupDaily`, `ReferencePrice`, `ReferencePriceHourly`, `ReferencePriceDaily`, `ExchangeRate` and in `Data/Configurations/Indexes/` for `MarketIndex` (table `indexes`), `IndexConstituent`, `IndexValue`, `MoversSnapshot`, `MarketCapitalisationSnapshot`. `MoversSnapshot.Position` maps to column `position`; `IndexConstituent.Position` likewise. `index_values.granularity` has length 16 and `movers_snapshots.window_key` length 8. Two names use the short forms of convention 4: `ix_marketplace_listing_summaries_marketplace_last_seen` and `uq_movers_snapshots_game_window_direction_position`.
-2. The four partitioned entities (`PriceObservation`, `PriceRollupHourly`, `PriceRollupDaily`, `ReferencePriceHourly`) are mapped with their composite keys and `builder.ToTable("<name>", table => table.ExcludeFromMigrations())`, and declare no foreign keys.
+2. The four high-volume price entities (`PriceObservation`, `PriceRollupHourly`, `PriceRollupDaily`, `ReferencePriceHourly`) are mapped with their composite keys and the secondary time indexes of data model section 2.2 (`ix_price_observations_observed_at_utc`, `ix_price_rollups_hourly_bucket_start_utc`, `ix_price_rollups_daily_bucket_date`; `reference_price_hourly` has none beyond its primary key), and declare no foreign keys. Entity Framework Core creates them like every other table.
 3. Edit `MarketplaceVariantMappingConfiguration.cs` to add the foreign key to `marketplaces` (restrict).
-4. Rebase on `main`, then `dotnet ef migrations add LaunchMarketData --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Worker`.
-5. In the migration `Up`, after the generated code, add one `migrationBuilder.Sql` per partitioned table with the exact columns, primary key and secondary index of data model section 2.2 (index names `ix_price_observations_observed_at_utc`, `ix_price_rollups_hourly_bucket_start_utc`, `ix_price_rollups_daily_bucket_date`; `reference_price_hourly` has no secondary index), `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci`, and `PARTITION BY RANGE COLUMNS(<partition column>) (PARTITION partition_future VALUES LESS THAN (MAXVALUE))`. Only `partition_future` is created here; dated partitions are created by partition maintenance (DAT-029) at the end of every `--migrate`. In `Down` drop the four tables.
-6. Above the SQL write a comment: `price_observations` gets **daily** partitions (named `partition_<year>_<month>_<day>`), the other three get monthly partitions (`partition_<year>_<month>`), as TECH-3 and data model section 3 state. This migration creates only `partition_future`.
-7. Integration tests in `Migrations/LaunchMarketData/LaunchMarketDataMigrationTests.cs`: all 14 tables exist; each of the four partitioned tables has exactly the partition `partition_future` (`ExplainAssert.IsPartitionedAsync`); none of the four has a row in `information_schema.referential_constraints`; inserting the same `(variant_identifier, marketplace_identifier, observed_at_utc)` twice with `INSERT IGNORE` leaves one row; `reference_prices.listed_value` is `decimal(20,4)`; `index_values` primary key is `(index_identifier, granularity, period_start_utc)` and a row with granularity `Hourly` can be inserted; `movers_snapshots` accepts window key `24-hours` and rejects a duplicate `(game_identifier, window_key, direction, position)`.
+4. Rebase on `main`, then `dotnet ef migrations add LaunchMarketData --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Web`.
+5. Integration tests in `Migrations/LaunchMarketData/LaunchMarketDataMigrationTests.cs`: all 14 tables exist; none of the four high-volume price tables is partitioned or has a row in `information_schema.referential_constraints`; inserting the same `(variant_identifier, marketplace_identifier, observed_at_utc)` twice with `INSERT IGNORE` leaves one row; `reference_prices.listed_value` is `decimal(20,4)`; `index_values` primary key is `(index_identifier, granularity, period_start_utc)` and a row with granularity `Hourly` can be inserted; `movers_snapshots` accepts window key `24-hours` and rejects a duplicate `(game_identifier, window_key, direction, position)`.
 
 **Acceptance.**
 - [ ] Exactly one new migration named `LaunchMarketData` exists; the model has no pending changes.
-- [ ] `SHOW CREATE TABLE price_observations` shows `PARTITION BY RANGE COLUMNS(observed_at_utc)` and no foreign key.
+- [ ] `SHOW CREATE TABLE price_observations` shows no `PARTITION BY` and no foreign key.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
-**Out of scope.** Creating dated partitions and retention (DAT-029). Rows of `marketplaces` and `indexes` (job `MarketplaceConfigurationSyncJob`, workstream ING).
+**Out of scope.** Retention (DAT-029, `job:DataRetentionJob`). Rows of `marketplaces` and `indexes` (job `MarketplaceConfigurationSyncJob`, workstream ING).
 
 ### DAT-012 Migration `LaunchSiteOperations`
 
@@ -476,7 +474,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 1. Create configurations in `Data/Configurations/Site/` for `ReleaseCohort`, `PageIndexState`, `SearchDocument`, `ContentPage`, `GameUpdate`, `GameUpdateEntity`, `InternalLink`, `LinkGraphReport`, `CrawlerHitsDaily`, `IndexationCheck`, `JobRun`, `ConnectorHealth`, `CacheInvalidationEvent`, and in `Data/Configurations/Distribution/` for `DistributionPost` and `OperationalFlag`. Primary keys, unique keys and indexes exactly as the data model states them, named by convention 4.
 2. Details the data model leaves open: `page_index_states.demand_score` is `decimal(7,6)`; shares are `decimal(5,4)`; `click_depth` and `attempt_count` are `byte`. Foreign keys: `page_index_states` to `games`, `release_cohorts` and `game_updates`; `game_updates` to `games` and `content_pages`; `content_pages` and `search_documents` to `games`; `indexation_checks` to `release_cohorts` (all restrict); `game_update_entities` to `game_updates` (cascade); `internal_links.source_page_identifier` to `page_index_states` (cascade) and `target_page_identifier` (set null). Binary collation on every `url_path`, `source_path`, `target_url_path`, `slug`, `source_key`, `content_hash` and `deduplication_key` column.
 3. Seed with `HasData` (`created_at_utc` 2026-12-16 00:00:00 where the table has the column): `release_cohorts` with identifiers and cohort numbers 1 to 5, size limits 300, 1500, 5000, 10000, 20000 (SEO-2), status `Planned`, counts 0, indexed share 0; `operational_flags` with one row `DistributionPaused`, `is_set` 0, `updated_at_utc` 2026-12-16 00:00:00, `updated_by` `Migration`.
-4. Rebase on `main`, then `dotnet ef migrations add LaunchSiteOperations --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Worker`.
+4. Rebase on `main`, then `dotnet ef migrations add LaunchSiteOperations --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Web`.
 5. In `Up`, after the generated code, add `migrationBuilder.Sql("ALTER TABLE search_documents ADD FULLTEXT INDEX ft_search_documents_title_search_text (title, search_text) WITH PARSER ngram;")`; in `Down` drop that index before the table.
 6. Integration tests in `Migrations/LaunchSiteOperations/LaunchSiteOperationsMigrationTests.cs` (collection `MySqlContainerCollection.Name`): the 15 tables exist; `information_schema.statistics` has index `ft_search_documents_title_search_text` of type `FULLTEXT`; after inserting a search document titled `AK-47 | Redline`, `SELECT COUNT(*) FROM search_documents WHERE MATCH(title, search_text) AGAINST('redl' IN BOOLEAN MODE)` is 1; a second `page_index_states` row with the same `url_path` fails; `release_cohorts` has 5 rows with the sizes of step 3; `operational_flags` has the row `DistributionPaused` with `is_set` 0; a second `game_updates` row with the same game, source name and source key fails; deleting a `page_index_states` row removes its `internal_links` rows; `crawler_hits_daily` has the four-column primary key of the data model.
 
@@ -511,7 +509,7 @@ Three capabilities were requested by other workstreams after the launch schema w
    - Check constraints: `ck_alerts_exactly_one_target` as `(variant_identifier IS NULL) <> (index_identifier IS NULL)`; `ck_watchlist_items_exactly_one_target` as `((item_identifier IS NOT NULL) + (variant_identifier IS NOT NULL) + (index_identifier IS NOT NULL)) = 1`.
    - Defaults: `alerts.price_basis` `ReferencePrice`, `is_repeating` 0, `cooldown_minutes` 1440, `is_armed` 1, `trigger_count` 0; `portfolios.is_share_enabled` 0 and `is_steam_name_shown` 0; `newsletter_subscriptions.re_engagement_email_count` 0.
    - `entitlements` has primary key `user_identifier`. JSON columns use column type `json`. `share_token` and `result_token` are `char(22)` with binary collation; every `*_hash` column is `char(64)` with binary collation. Totals named `total_value` and `total_cost` are `decimal(20,4)`.
-5. Rebase on `main`, then `dotnet ef migrations add LaunchAccounts --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Worker`.
+5. Rebase on `main`, then `dotnet ef migrations add LaunchAccounts --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Web`.
 6. Integration tests in `Migrations/LaunchAccounts/LaunchAccountsMigrationTests.cs` (collection `MySqlContainerCollection.Name`): all 29 tables exist (7 Identity, 22 others); a `UserManager<ApplicationUser>` built on the fixture context creates a user, adds an external login (`Steam`, a 17-digit key) and finds the user by that login; deleting the user removes its watchlists, alerts, alert channels, portfolios and inventory imports, and sets `subscriptions.user_identifier` and `newsletter_subscriptions.user_identifier` to null; an alert with both or neither target is rejected; a watchlist entry with two targets or none is rejected, and the same item twice in one watchlist is rejected; one alert accepts two `alert_notification_channels` rows; `alerts` has no column `notification_channel_identifier`; `alert_events` rejects a duplicate `(alert_identifier, trigger_bucket_utc)`; `notification_outbox` rejects a duplicate `deduplication_key`; `newsletter_subscriptions` rejects a duplicate `(normalized_email, list_name)`.
 
 **Acceptance.**
@@ -536,10 +534,10 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 **Steps.**
 1. Create `Migrations/LaunchSchema/ExpectedSchema.cs` in the test project: a static list of every table name of data model sections 2.1 to 2.6 (74 tables; DAT-084 and DAT-085 later add those of sections 2.7 and 2.8: 16 from `LaunchCatalogue`, 14 from `LaunchMarketData`, 15 from `LaunchSiteOperations`, 29 from `LaunchAccounts`, the Identity tables `users`, `user_external_logins`, `user_tokens`, `user_claims`, `roles`, `user_roles`, `role_claims` included), and for each table its primary key columns in order.
-2. Create `LaunchSchemaConformanceTests.cs` (collection `MySqlContainerCollection.Name`): (a) the set of base tables in the database, excluding the migrations history table, equals the expected list exactly; (b) every primary key matches; (c) every table has engine `InnoDB` and collation `utf8mb4_0900_ai_ci`; (d) every column whose name ends with `_utc` has type `datetime` with precision 0; (e) every `DECIMAL` column named `price`, `*_price`, `expected_value` or `opening_cost` is `decimal(18,4)`; (f) no column or table name ends with `_id`, `_qty`, `_amt`, `_num` or `_dt` or contains one of them followed by an underscore (TECH-14), and no object name is longer than 64 characters; (g) the four partitioned tables have no foreign keys, and the total count of foreign keys elsewhere is at least 60 (list them in the failure message); (h) `index_values.granularity` accepts `Hourly` and `Daily`, `alerts` has no column `notification_channel_identifier`, `watchlist_items` has the primary key `identifier`, and the check constraints `ck_alerts_exactly_one_target` and `ck_watchlist_items_exactly_one_target` exist.
+2. Create `LaunchSchemaConformanceTests.cs` (collection `MySqlContainerCollection.Name`): (a) the set of base tables in the database, excluding the migrations history table, equals the expected list exactly; (b) every primary key matches; (c) every table has engine `InnoDB` and collation `utf8mb4_0900_ai_ci`; (d) every column whose name ends with `_utc` has type `datetime` with precision 0; (e) every `DECIMAL` column named `price`, `*_price`, `expected_value` or `opening_cost` is `decimal(18,4)`; (f) no column or table name ends with `_id`, `_qty`, `_amt`, `_num` or `_dt` or contains one of them followed by an underscore (TECH-14), and no object name is longer than 64 characters; (g) the four high-volume price tables are not partitioned and have no foreign keys, and the total count of foreign keys elsewhere is at least 60 (list them in the failure message); (h) `index_values.granularity` accepts `Hourly` and `Daily`, `alerts` has no column `notification_channel_identifier`, `watchlist_items` has the primary key `identifier`, and the check constraints `ck_alerts_exactly_one_target` and `ck_watchlist_items_exactly_one_target` exist.
 3. Add test `SeedDataTests.cs`: games 1, item classes 12, currencies 31, release cohorts 5, operational flags 1; applying migrations a second time changes nothing.
 4. Add test `EmptyDatabaseMigrationTests.cs`: start a second, fresh container, apply migrations one at a time in order with `IMigrator.MigrateAsync(<name>)`, then migrate down to `0` and up again without error.
-5. Run `dotnet ef migrations has-pending-model-changes --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Worker`. Only when a test of step 2 or this command shows a difference from the data model, add one corrective migration named `Dat014LaunchSchemaCorrections` (a merged migration is never edited) and list each correction in the completion note.
+5. Run `dotnet ef migrations has-pending-model-changes --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Web`. Only when a test of step 2 or this command shows a difference from the data model, add one corrective migration named `Dat014LaunchSchemaCorrections` (a merged migration is never edited) and list each correction in the completion note.
 
 **Acceptance.**
 - [ ] The conformance, seed and empty-database tests pass against `mysql:8.4`.
@@ -547,7 +545,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 - [ ] The completion note lists the final table count (74 expected) and any correction made.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
-**Out of scope.** New tables or columns not in the data model. Dated partitions (DAT-029). Sample data (DAT-032 to DAT-034).
+**Out of scope.** New tables or columns not in the data model. Sample data (DAT-032 to DAT-034).
 
 ### DAT-015 Reference price calculator
 
@@ -585,7 +583,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-016 Spread calculator
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: fast
 - Provides: calculator:Spread
@@ -609,7 +607,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-017 Price change calculator
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: fast
 - Provides: calculator:PriceChange
@@ -634,7 +632,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-018 Liquidity score calculator
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: standard
 - Provides: calculator:LiquidityScore
@@ -688,7 +686,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-020 Exterior distribution calculator
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: calculator:ExteriorDistribution
@@ -714,7 +712,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-021 Case expected value calculator
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: senior
 - Provides: calculator:CaseExpectedValue
@@ -748,7 +746,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-022 Index weighting calculator
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: senior
 - Provides: calculator:IndexWeighting
@@ -776,7 +774,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-023 Index value calculator
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: senior
 - Provides: calculator:IndexValue
@@ -803,7 +801,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-024 Marketplace fee schedule and seller proceeds
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: calculator:SellerProceeds, contract:IMarketplaceFeeScheduleProvider
@@ -852,7 +850,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 - [ ] `price_observations` is written by `MySqlBulkCopy` only; the folder contains no `INSERT` statement.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
-**Out of scope.** Deciding whether an observation changed and the ingestion outlier rule (`contract:IObservationChangeWriter`, workstream ING). Listing summaries (DAT-026). Partitions (DAT-029).
+**Out of scope.** Deciding whether an observation changed and the ingestion outlier rule (`contract:IObservationChangeWriter`, workstream ING). Listing summaries (DAT-026). Retention (DAT-029).
 
 ### DAT-026 Marketplace listing summary writer
 
@@ -932,33 +930,30 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 **Out of scope.** Scheduling (`job:DailyRollupJob`, workstream ING). `reference_price_daily` with its carried-forward rows (`contract:IReferencePriceDailyWriter`, workstream ING).
 
-### DAT-029 Partition maintenance
+### DAT-029 Batched retention delete
 
 - Phase: 0
-- Size: M
-- Model: senior
-- Provides: contract:IPartitionMaintenance
-- Depends on: milestone:launch-schema, contract:IPostMigrationStep
+- Size: S
+- Model: standard
+- Provides: contract:IRetentionDeleter
+- Depends on: milestone:launch-schema
 - Locks: none
-- Owned paths: `site/src/VirtualEconomyIndex.Data/Writers/PartitionMaintenance/`, `site/src/VirtualEconomyIndex.Data/Configuration/Data.Partitioning.json`, `site/tests/VirtualEconomyIndex.Data.Tests/Writers/PartitionMaintenance/`
-- Read first: `docs/07-data-model.md` section 3; `docs/01-decisions.md` TECH-3 and DATA-2; `docs/06-architecture.md` sections 4.2 (row `PartitionMaintenanceJob`) and 8 (keys `Partitioning:*`, `Retention:RawObservationDays`, `Retention:HourlyRollupDays`); `docs/tasks/DAT-data-platform.md` section "Conventions for every task in this file"
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Writers/RetentionDeleter/`, `site/tests/VirtualEconomyIndex.Data.Tests/Writers/RetentionDeleter/`
+- Read first: `docs/07-data-model.md` section 3 ("Retention"); `docs/01-decisions.md` TECH-3 and DATA-2; `docs/06-architecture.md` sections 4.2 (row `DataRetentionJob`) and 8 (keys `Retention:*`); `docs/tasks/DAT-data-platform.md` section "Conventions for every task in this file"
 
-**Goal.** Create dated partitions ahead of time and drop expired ones, so retention is a partition drop: daily partitions for `price_observations`, monthly for the three rollup tables.
+**Goal.** One writer deletes expired rows of the price tables by date in small batches, so retention needs no partitioning (TECH-3). `DataRetentionJob` (workstream ING) calls it every night.
 
 **Steps.**
-1. Create `PartitionNaming.cs` (pure): `DailyName(DateOnly day)` → `partition_2027_01_05`; `MonthlyName(int year, int month)` → `partition_2027_01`; `UpperBound` of each (the next day, the first day of the next month); `TryParse(string partitionName, out DateOnly upperBound)`.
-2. Create `PartitionMaintenanceOptions.cs` bound with validation from `Partitioning:MonthsCreatedAhead` (3), `Partitioning:DaysCreatedAhead` (7), `Retention:RawObservationDays` (14), `Retention:HourlyRollupDays` (90), and `Configuration/Data.Partitioning.json` with these four defaults.
-3. Create `PartitionMaintenanceResult.cs` (`record (IReadOnlyList<string> Created, IReadOnlyList<string> Dropped, IReadOnlyDictionary<string, long> FuturePartitionRows, IReadOnlyDictionary<string, long> TableBytes)`) and `IPartitionMaintenance.cs` with `Task<PartitionMaintenanceResult> RunAsync(CancellationToken cancellationToken)`.
-4. Create `PartitionMaintenance.cs` following data model section 3, "Maintenance", steps 1 to 4: read existing partitions from `information_schema.partitions`; for each missing partition run `ALTER TABLE … REORGANIZE PARTITION partition_future INTO (…, PARTITION partition_future VALUES LESS THAN (MAXVALUE))`, oldest first, one statement per table; drop each `price_observations` partition whose upper bound is before today minus `RawObservationDays`, and each `price_rollups_hourly` and `reference_price_hourly` partition whose upper bound is before today minus `HourlyRollupDays`; never drop from `price_rollups_daily` and never drop `partition_future`. Log at `Critical` when `partition_future` of any table holds rows. "Today" comes from `TimeProvider`.
-5. Create `PartitionMaintenancePostMigrationStep.cs` (`IPostMigrationStep`, `Order` 100, calls `RunAsync`), the registration extension `AddPartitionMaintenance` and `PartitionMaintenanceModule.cs`.
-6. Integration tests (own fresh container, `FakeTimeProvider`): at 2027-01-01 12:00 the run creates `partition_2027_01_01` to `partition_2027_01_08` on `price_observations` and `partition_2027_01` to `partition_2027_04` on each rollup table; a second run creates and drops nothing; at 2027-01-20 the daily partitions of 1 to 4 January are dropped, 5 January is kept, and partitions exist up to `partition_2027_01_27`; at 2027-06-15 `partition_2027_01` and `partition_2027_02` of `price_rollups_hourly` are dropped (upper bounds before 17 March) and none of `price_rollups_daily`; rows inserted before the run are still present afterwards; `PartitionNaming` round-trips.
+1. `IRetentionDeleter.cs`: `Task<int> DeleteBatchAsync(RetentionTable table, DateTime cutoffUtc, int batchSize, CancellationToken cancellationToken)`; enumeration `RetentionTable` (`PriceObservations`, `PriceRollupsHourly`, `ReferencePriceHourly`). There is no value for `price_rollups_daily` or `reference_price_daily`, which are never deleted.
+2. `RetentionDeleter.cs` (convention 8): one parameterised statement `DELETE FROM <table> WHERE <time column> < @cutoff ORDER BY <time column> LIMIT @batchSize` per call, in its own short transaction, with the time columns `observed_at_utc` and `bucket_start_utc`; returns rows deleted. Table and column names come from a fixed map in the class, never from input.
+3. Registration `AddRetentionDeleter` and `RetentionDeleterModule.cs`.
+4. Integration tests (`MySqlContainerCollection`): old rows go and young rows stay for each table; a batch size of 2 deletes 5 rows in three calls; `EXPLAIN` of each statement uses the time index (`ExplainAssert.CanUseIndexAsync`).
 
 **Acceptance.**
-- [ ] No `DELETE` statement exists in the folder.
-- [ ] After `--migrate` on an empty database the four tables have their dated partitions (the post-migration step ran).
+- [ ] No statement in the folder touches `price_rollups_daily` or `reference_price_daily`.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
-**Out of scope.** The daily schedule and the "fewer than 2 future partitions" alarm (`job:PartitionMaintenanceJob`, workstream ING, which calls `RunAsync`). Row-level retention of other tables (`job:DataRetentionJob`).
+**Out of scope.** The schedule, the cutoffs from `Retention:*` and the loop until nothing is left (`job:DataRetentionJob`, workstream ING). Partitioning (an upgrade, architecture section 13).
 
 ### DAT-030 Slug allocation, rename and redirect resolution
 
@@ -1055,7 +1050,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 - Size: L
 - Model: standard
 - Provides: none
-- Depends on: DAT-032, DAT-015, DAT-025, DAT-029
+- Depends on: DAT-032, DAT-015, DAT-025
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Seeding/SampleData/Prices/`, `site/tests/VirtualEconomyIndex.Data.Tests/Seeding/SampleData/Prices/`
 - Read first: `docs/07-data-model.md` sections 2.2, 2.3, 3 and 5 ("Sample data set"); `docs/tasks/DAT-data-platform.md` sections "Conventions for every task in this file" and "Read-model conventions" (well-known sample entities)
@@ -1063,7 +1058,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 **Goal.** Deterministic prices and history for the sample catalogue, anchored at the supplied "now", with the pinned values the read-model tests assert.
 
 **Steps.**
-1. Create `PricesSampleDataPart.cs` (`Order` 200) and helper classes in the same folder. It first calls `IPartitionMaintenance.RunAsync`. All random numbers come from `SampleDataContext.Random`, drawn in a fixed order (variants by identifier, then marketplaces by identifier, then time ascending).
+1. Create `PricesSampleDataPart.cs` (`Order` 200) and helper classes in the same folder. All random numbers come from `SampleDataContext.Random`, drawn in a fixed order (variants by identifier, then marketplaces by identifier, then time ascending).
 2. Coverage: `marketplace_listing_summaries` for 90 percent of the variant and marketplace pairs, confirmed 5 minutes before now; the 5 variants of the 5 stickers (`sticker-crown-foil` among them) on Skinport only; the 2 charms and one key on no marketplace. Each variant has a base price (from `SampleCatalogue`) and each marketplace a factor (1.00, 0.99, 1.03, 1.13).
 3. History, generated backwards from now as a random walk of at most 2 percent per day: 120 days of `price_rollups_daily` and `reference_price_daily` (one row per priced variant per day), 7 days of `price_rollups_hourly` and `reference_price_hourly`, 2 days of `price_observations` written through `IPriceObservationWriter`. Other tables are written with multi-row inserts.
 4. `reference_prices` for every variant with a summary, consistent with its summaries (median, lowest and highest, count, total quantity, listed value), with the three change columns computed from the generated history and a liquidity score.
@@ -1126,7 +1121,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 **Goal.** The fixture every integration test of every workstream uses: one MySQL container per test assembly, migrated, with the sample data set at a fixed time.
 
 **Steps.**
-1. `DatabaseFixture.cs` (namespace `VirtualEconomyIndex.Testing`, `public sealed class DatabaseFixture : MySqlContainerFixture`): constant `SampleNowUtc` = 2027-01-01 12:00:00 Coordinated Universal Time; `FakeTimeProvider TimeProvider` set to it; `AfterMigrationsAsync` runs partition maintenance and `SampleDataSeeder.SeedAsync(SampleNowUtc)`; `IConfiguration SampleConfiguration`; `ServiceProvider CreateServiceProvider(Action<IServiceCollection> configure)` registering the context with the statement counter, `MySqlDataSource`, the `TimeProvider`, logging and `SampleConfiguration` before calling `configure`; `Task ResetAsync()` that truncates every table except `games`, `item_classes`, `currencies`, `release_cohorts` and `operational_flags` with foreign key checks off, then seeds again.
+1. `DatabaseFixture.cs` (namespace `VirtualEconomyIndex.Testing`, `public sealed class DatabaseFixture : MySqlContainerFixture`): constant `SampleNowUtc` = 2027-01-01 12:00:00 Coordinated Universal Time; `FakeTimeProvider TimeProvider` set to it; `AfterMigrationsAsync` runs `SampleDataSeeder.SeedAsync(SampleNowUtc)`; `IConfiguration SampleConfiguration`; `ServiceProvider CreateServiceProvider(Action<IServiceCollection> configure)` registering the context with the statement counter, `MySqlDataSource`, the `TimeProvider`, logging and `SampleConfiguration` before calling `configure`; `Task ResetAsync()` that truncates every table except `games`, `item_classes`, `currencies`, `release_cohorts` and `operational_flags` with foreign key checks off, then seeds again.
 2. `SampleConfiguration.cs`: builds the in-memory configuration with the connection string and these values: `Freshness` 15, 360, 4320; `ReferencePrice:OutlierFactor` 2.0; `Movers:MinimumPrice` 1.00 and `MinimumMarketplaces` 3; `LinkGraph:MinimumInboundLinks` 5 and `MaximumClickDepth` 3; `Caching:Policies:<Name>:DurationSeconds` per architecture section 3.3; `Marketplaces:<Name>` for the 4 sample marketplaces with the fees of the read-model conventions, `VerifiedOnDate` `2026-12-01` and a `SourceUrl`; `Plans` for `Free` (50 alerts, 3 portfolios, 1 watchlist, 200 entries, 90 history days, advertising, no export), `Plus` (500 alerts, unlimited portfolios, 10 watchlists, 500 entries, full history, 10 exports per day) and `Pro` (5,000 alerts, 100 exports per day, bulk export, webhooks), per MON-1 and MON-2; `Api:Tiers:Free` and `Pro` with example limits.
 3. `DatabaseCollection.cs`: `[CollectionDefinition(Name)]`, `ICollectionFixture<DatabaseFixture>`, `Name = "Database"`. Because the files are shared as source (DAT-009), each test project that imports the targets file gets its own copy.
 4. `README.md`: how another test project opts in (the import line), the collection name, `ResetAsync`, and the rule that tests which write must call `ResetAsync` in their class fixture disposal.
@@ -1149,7 +1144,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Queries/Shared/`, `site/src/VirtualEconomyIndex.Data/Configuration/Data.Queries.json`, `site/src/VirtualEconomyIndex.Data/Configuration/Data.Plans.json`, `site/tests/VirtualEconomyIndex.Data.Tests/Queries/Shared/`
 - Read first: `docs/06-architecture.md` sections 3.2, 3.3, 3.4 and 8 (keys `Caching:*`, `Freshness:*`, `Plans:*`, `Movers:*`, `LinkGraph:*`); `docs/07-data-model.md` section 7 (first paragraph and last paragraph); `docs/01-decisions.md` DATA-3, MON-1, MON-2, PROD-5; `docs/tasks/DAT-data-platform.md` sections "Conventions for every task in this file" and "Read-model conventions"
 
-**Goal.** The shared pieces every read model uses: the cache wrapper, policy names, tag builders, the price record, freshness options, and the configuration fragments that the Web and Api hosts need for queries.
+**Goal.** The shared pieces every read model uses: the cache wrapper, policy names, tag builders, the price record, freshness options, and the configuration fragments that the one Web host needs for queries.
 
 **Steps.**
 1. In `Queries/Shared/` (namespace `VirtualEconomyIndex.Data.Queries`) create:
@@ -1174,7 +1169,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-037 Read model `GameList`
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: read-model:GameListQuery
@@ -1224,7 +1219,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 - [ ] Every test of step 5 passes, including the statement budget and the plan check.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
-**Out of scope.** The static Phase 0 home page, which needs no query (workstream WEB). Volume figures, which no table holds yet.
+**Out of scope.** The static first home page, which needs no query (workstream WEB). Volume figures, which no table holds yet.
 
 ### DAT-039 Read model `GameHub`
 
@@ -1282,7 +1277,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-041 Read model `ItemPage`
 
-- Phase: 1
+- Phase: 0
 - Size: L
 - Model: senior
 - Provides: read-model:ItemPageQuery
@@ -1336,7 +1331,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-043 Read model `MarketplaceComparison`
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: senior
 - Provides: read-model:MarketplaceComparisonQuery
@@ -1743,7 +1738,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-058 Read model `ContentPage`
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: read-model:ContentPageQuery
@@ -1770,7 +1765,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-059 Read model `ContentList`
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: read-model:ContentListQuery
@@ -2040,7 +2035,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-069 Read model `Redirects`
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: read-model:RedirectsQuery
@@ -2447,7 +2442,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-084 Migration `Dat084AddValidation`
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: table:validation
@@ -2461,7 +2456,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 **Steps.**
 1. Create, namespace `VirtualEconomyIndex.Domain.Validation`: `ValidationEventCount` (table `validation_event_counts`; no `Identifier` and no `CreatedAtUtc`; properties `DateOnly EventDate`, `string ExperimentKey`, `string ArmKey`, `string EventName`, `long EventCount`) and `ValidationSignUp` (table `validation_sign_ups`; `long Identifier`, `string ExperimentKey`, `string ArmKey`, `string NormalizedEmail`, `string? ChoiceKeys`, `string PageType`, `DateTime CreatedAtUtc`, `DateTime? NotifiedAtUtc`, `DateTime DeleteAfterUtc`). `PageType` stays a `string`.
 2. Create `ValidationEventCountConfiguration.cs` and `ValidationSignUpConfiguration.cs` in `Data/Configurations/Validation/` by convention 4: the four-column primary key of `validation_event_counts` in the order of the data model; `uq_validation_sign_ups_experiment_key_normalized_email`; `ix_validation_sign_ups_delete_after_utc`; binary collation on `experiment_key`, `arm_key` and `event_name`; lengths and nullability of data model section 2.7. No foreign keys.
-3. Rebase on `main`, then `dotnet ef migrations add Dat084AddValidation --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Worker`. The migration creates the two tables and nothing else.
+3. Rebase on `main`, then `dotnet ef migrations add Dat084AddValidation --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Web`. The migration creates the two tables and nothing else.
 4. Add the two tables with their primary keys to `Migrations/LaunchSchema/ExpectedSchema.cs` (76 tables after this task), so the conformance test of DAT-014 still passes.
 5. Unit test `ValidationEntityShapeTests.cs` with the reflection checks of DAT-004 step 5. Integration tests in `Migrations/Dat084AddValidation/Dat084AddValidationMigrationTests.cs` (collection `MySqlContainerCollection.Name`): both tables exist; running `INSERT INTO validation_event_counts (...) VALUES (...) ON DUPLICATE KEY UPDATE event_count = event_count + 1` twice for one key leaves one row with `event_count` 2; a second `validation_sign_ups` row with the same experiment key and normalised email is rejected; the same email under another experiment key is accepted.
 
@@ -2474,7 +2469,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-085 Migration `Dat085AddGrowthAndDistribution`
 
-- Phase: 2
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: table:growth-and-distribution
@@ -2489,7 +2484,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 1. Create, namespace `VirtualEconomyIndex.Domain.Distribution`, one entity per table of section 2.8: `DistributionSetting`, `BotInstallation`, `BotChannelSubscription`, `BotWatch`, `NewsletterIssue`, `VisitCounter`, `GrowthIndicatorSnapshot`. The tables that state their own primary key (`distribution_settings`, `visit_counters`, `growth_indicator_snapshots`) have no `Identifier` and no `CreatedAtUtc`. Create the enumerations, one file each, with exactly the values of the data model: `BotPlatform` (2), `BotSubscriptionType` (3), `BotWatchConditionType` (2), `NewsletterIssueState` (4), `GrowthIndicatorSourceName` (2), `GrowthReviewSignal` (3). `VisitCounter.SourceKey`, `GrowthIndicatorSnapshot.IndicatorKey` and `NewsletterIssue.Edition` stay `string`. Create `DistributionSettingNames.cs` with one constant per name listed in the data model.
 2. Add to the existing `DistributionPost` class (DAT-007) the properties `string LanguageCode` and `DateTime? HoldNotifiedAtUtc`. Change nothing else in the files of DAT-007.
 3. Create one configuration per new entity in `Data/Configurations/Distribution/` by convention 4, with the keys and indexes of the data model; `bot_watches.variant_identifier` has a foreign key to `item_variants` (restrict); `last_delivered_post_identifier` and `last_sent_subscription_identifier` have none; `body_html` and `body_text` use column type `mediumtext`; `value` and `target_value` of `growth_indicator_snapshots` are `decimal(20,4)`. In `DistributionPostConfiguration` (DAT-012) add `language_code` (`varchar(10)`, not null, default `en`) and `hold_notified_at_utc` (nullable).
-4. Rebase on `main`, then `dotnet ef migrations add Dat085AddGrowthAndDistribution --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Worker`. The migration creates seven tables and adds two columns; it is expand-only (data model section 6).
+4. Rebase on `main`, then `dotnet ef migrations add Dat085AddGrowthAndDistribution --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Web`. The migration creates seven tables and adds two columns; it is expand-only (data model section 6).
 5. Add the seven tables with their primary keys to `Migrations/LaunchSchema/ExpectedSchema.cs` (83 tables after this task).
 6. Extend `DistributionEntityShapeTests.cs` to the new classes. Integration tests in `Migrations/Dat085AddGrowthAndDistribution/Dat085AddGrowthAndDistributionMigrationTests.cs` (collection `MySqlContainerCollection.Name`): the seven tables exist; an existing `distribution_posts` row inserted without `language_code` reads back `en`; `visit_counters` and `growth_indicator_snapshots` have the two-column primary keys of the data model; a second `bot_installations` row with the same platform and external identifier is rejected; a second `newsletter_issues` row with the same date and edition is rejected; deleting a variant that has a `bot_watches` row is rejected.
 
@@ -2502,7 +2497,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 
 ### DAT-086 Visit counter writer
 
-- Phase: 2
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: contract:IVisitCounterWriter
@@ -2511,15 +2506,15 @@ Three capabilities were requested by other workstreams after the launch schema w
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Writers/VisitCounterWriter/`, `site/tests/VirtualEconomyIndex.Data.Tests/Writers/VisitCounterWriter/`
 - Read first: `docs/07-data-model.md` section 2.8 (table `visit_counters`); `docs/06-architecture.md` section 2.4; `docs/tasks/DAT-data-platform.md` section "Conventions for every task in this file"
 
-**Goal.** One call adds one visit to the counter of a day and a source, which is all the visit beacon (WEB-052) may store.
+**Goal.** One call adds visits to the counter of a day and a source, which is all the page-view counter (WEB-057) and the visit beacon (WEB-052) may store.
 
 **Steps.**
-1. Create `IVisitCounterWriter.cs`: `Task IncrementAsync(DateOnly visitDate, string sourceKey, CancellationToken cancellationToken)`. It runs one statement: `INSERT INTO visit_counters (visit_date, source_key, visit_count) VALUES (@visitDate, @sourceKey, 1) ON DUPLICATE KEY UPDATE visit_count = visit_count + 1`. An empty source key or one longer than 32 characters throws `ArgumentException`.
+1. Create `IVisitCounterWriter.cs`: `Task IncrementAsync(DateOnly visitDate, string sourceKey, CancellationToken cancellationToken)`. It runs one statement: `INSERT INTO visit_counters (visit_date, source_key, visit_count) VALUES (@visitDate, @sourceKey, 1) ON DUPLICATE KEY UPDATE visit_count = visit_count + 1`. Also `Task AddAsync(DateOnly visitDate, string sourceKey, long count, CancellationToken cancellationToken)`, the same statement with `@count` (used by the page-view counter to flush its in-memory counts; a count below 1 writes nothing). An empty source key or one longer than 32 characters throws `ArgumentException`.
 2. Create `VisitCounterWriter.cs`, `VisitCounterWriterServiceCollectionExtensions.cs` (`AddVisitCounterWriter`) and `VisitCounterWriterModule.cs` (convention 8).
-3. Integration tests: the first call inserts a row with count 1; a second call for the same day and key gives 2; another key or day gets its own row; 20 parallel calls for one key give 20; an empty key throws.
+3. Integration tests: the first call inserts a row with count 1; a second call for the same day and key gives 2; another key or day gets its own row; 20 parallel calls for one key give 20; `AddAsync` with 37 adds 37; an empty key throws.
 
 **Acceptance.**
 - [ ] The writer receives and stores nothing but the date, the source key and the count.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
-**Out of scope.** The beacon endpoint and the source classification (WEB-052). The Cloudflare totals and the share calculation (GRO-034).
+**Out of scope.** The beacon endpoint and the source classification (WEB-052). The page-view counter middleware (WEB-057). The share calculation (GRO-034).

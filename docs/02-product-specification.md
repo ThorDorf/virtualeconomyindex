@@ -239,7 +239,7 @@ GET form with `q` (2 to 80 characters). **Sections:** query echo and result coun
 
 | Page | Sections |
 |---|---|
-| `/account/sign-in/` | Steam button first ("We receive only your public Steam identifier"), email magic link form, Google button (Phase 3) |
+| `/account/sign-in/` | Email magic link form (the first method, Phase 2, TECH-11); Steam button ("We receive only your public Steam identifier") once Steam sign-in ships with the linked portfolio (section 6.4); Google button (Phase 3) |
 | `/account/` dashboard | Portfolio value tile and 30 day chart; "My movers" (watchlist items by 24 hour change); alerts recently triggered; first-run steps: import inventory, add 5 suggested watchlist items, create 1 prefilled alert |
 | `/account/watchlist/` | Table: item, reference price, 24 hour, 7 day, 30 day change, price when added, change since added, alert button, remove |
 | `/account/alerts/` | Table: target, condition, channels, state, last triggered; create form; history of the last 50 notifications |
@@ -372,7 +372,7 @@ All tools are free on every tier (MON-1), live under `/cs2/tools/`, keep their s
 
 ### 6.1 Sign-in
 
-Methods (TECH-11): Steam OpenID and email magic link in Phase 2, Google in Phase 3. No passwords. A magic link is valid 15 minutes and usable once. Sessions last 30 days, sliding. From Steam we store the Steam identifier, display name and avatar URL only. Several methods can be linked to one account in settings. An action started while signed out (watch, alert) completes after sign-in. Account deletion removes all personal data within 24 hours and public cards immediately.
+Methods (TECH-11): email magic link first, in Phase 2; Steam OpenID when the feature that uses it ships (the portfolio linked to a Steam identifier, section 6.4); Google in Phase 3. No passwords. Nothing for sign-in (email provider, Steam or Google registration) is set up before Phase 2 (MIN-1). A magic link is valid 15 minutes and usable once. Sessions last 30 days, sliding. From Steam we store the Steam identifier, display name and avatar URL only. Several methods can be linked to one account in settings. An action started while signed out (watch, alert) completes after sign-in. Account deletion removes all personal data within 24 hours and public cards immediately.
 
 ### 6.2 Watchlist
 
@@ -419,9 +419,9 @@ Both emails are conditional on the newsletter sign-up test (gate C; `docs/14-ass
 
 | Feature | Phase |
 |---|---|
-| Steam fee calculator, float range table, home (static), about, legal, methodology hub | 0 |
+| "Live" (week 1): Steam fee calculator, a first set of Counter-Strike 2 item pages from the keyless launch sources (MIN-4), float range table, home (static), about, legal, methodology hub. No account, email, payment, advertising or keyed data source is needed (MIN-1, MIN-5) | 0 |
 | Item, variant, list, case, collection, class pages, movers, updates, marketplaces, comparisons, indexes, search, articles, glossary, profit and case calculators; second-vertical pilot of 300 to 500 pages (POS-6); demand tests for alerts, inventory tracking, the extension and pricing (gate C) | 1 |
-| Accounts with email and Steam sign-in, watchlist, inventory value (basic import), trade-up calculator, statistics pages, press. Conditional on their demand tests (EVD-3, gate C): alerts by email, then alert channels beyond email; portfolio beyond the basic import and the value card; weekly email; daily digest | 2 |
+| Accounts with email sign-in (Steam sign-in with the linked portfolio, TECH-11), watchlist, inventory value (basic import), trade-up calculator, statistics pages, press. Conditional on their demand tests (EVD-3, gate C): alerts by email, then alert channels beyond email; portfolio beyond the basic import and the value card; weekly email; daily digest | 2 |
 | Pricing and subscriptions at tested prices (conditional on the pricing experiment, MON-2), CSV export, API with a free attributed tier, webhooks, embeds, Google sign-in, advertising; browser extension only if its demand test passed | 3 |
 | Full catalogue of the vertical chosen at gate B; further economies in measured order; first translated language only if the German test passes | 4 |
 | Remaining economies, currency pages, composite index | 5 |

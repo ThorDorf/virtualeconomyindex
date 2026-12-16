@@ -7,7 +7,7 @@ How to start the work. Three ways, from least to most hands-on. All three follow
 ## 0. Before the first agent
 
 1. Merge the planning pull request so `docs/` is on `main`.
-2. Do "Before any agent starts" in `13-owner-checklist.md`.
+2. Do the four actions under "Before the first agent starts" in `13-owner-checklist.md` (under one hour).
 3. Decide the model for each tier. Suggested: `fast` = Claude Haiku 5.5 (`claude-haiku-5-5`), `standard` = Claude Sonnet 5.5 (`claude-sonnet-5-5`), `senior` = Claude Opus 5.5 (`claude-opus-5-5`). Reviews always use the senior tier.
 
 Useful commands, from the repository root:
@@ -23,11 +23,11 @@ python3 docs/tasks/tools/task_index.py index              # rebuild docs/tasks/i
 
 Paste this into the project chat. It runs one batch and reports back; repeat it until the phase is done.
 
-> In the virtualeconomyindex repository, act as orchestrator following docs/12-agent-runbook.md section 4. Current phase: 0. Run one batch of up to 8 tasks in parallel, each with a subagent in its own worktree using the model tier the task names. Review each pull request with a senior model against the task's acceptance list, merge the ones that pass, and tell me which tasks merged, which need me, and which owner actions are now ready.
+> In the virtualeconomyindex repository, act as orchestrator following docs/12-agent-runbook.md section 4. Current phase: 0. Run one batch of up to 8 tasks in parallel, each with a subagent in its own worktree using the model tier the task names. Merge each pull request when continuous integration is green (senior tasks get a senior review first), and tell me which tasks merged, which need me, and which owner actions are now ready.
 
 ## 2. One task by hand
 
-Use this for the foundation chain (FND-001 to FND-025, one at a time, senior tier) and whenever you want to watch a task closely. Paste into a Claude Code session opened on the repository:
+Use this for the critical path (FND-001, FND-005, FND-009, FND-012, OPS-001, OPS-022, one at a time, senior tier) and whenever you want to watch a task closely. Paste into a Claude Code session opened on the repository:
 
 > Read CLAUDE.md, docs/01-decisions.md and docs/tasks/README.md. Then execute task **FND-001** from docs/tasks/FND-foundation.md exactly as written: read its "Read first" sections, work on branch `task/FND-001-<short-name>` from the latest main, edit only its owned paths, run its acceptance checks, write docs/tasks/done/FND-001.md, push, and open a draft pull request titled "FND-001 <title>". If anything in the task is impossible, contradictory or needs a file outside its owned paths, stop and tell me instead of improvising.
 
@@ -57,22 +57,22 @@ An orchestrating agent (senior tier) follows these steps for each batch.
 1. `git checkout main && git pull`. Run `python3 docs/tasks/tools/task_index.py check`; if it reports problems, fix the task files first.
 2. Run `python3 docs/tasks/tools/task_index.py ready --phase <phase> --limit <N>`. The output is the batch. Do not add tasks to it by hand: the script has already excluded tasks that share a lock or a path.
 3. For each task in the batch, start one subagent in an isolated worktree with the prompt of section 2 and the model of the task's tier. Start them in one message so they run concurrently.
-4. When a subagent returns, check its pull request: only owned paths changed, the acceptance list is ticked truthfully, build and tests are green, the completion note exists and records any "Verify" fact that was checked. Request fixes from the same subagent, at most twice; after that, mark the task as needing the owner.
-5. Merge passing pull requests (squash). Then `git pull` and run the check script again.
+4. When a subagent returns, check that continuous integration is green and the completion note exists. For tasks marked `senior`, a senior model also reviews the pull request against the acceptance list. Request fixes from the same subagent, at most twice; after that, mark the task as needing the owner.
+5. Merge passing pull requests (squash). Each merge deploys; if production breaks, revert the merge first and fix after. Then `git pull` and run the check script again.
 6. Report: merged tasks, failed tasks with the reason, owner actions now ready, and the next batch.
 
 Rules for the orchestrator: never resolve a merge conflict by hand (see the parallel work plan, section 5); never skip or disable a test to get a green build; never start a task whose dependencies are not on `main`; never edit `arbitrage/`; never merge a task that deviates from `01-decisions.md` without the owner.
 
-## 5. The first week, step by step
+## 5. The first two weeks, step by step
 
-| Day | Who | What |
+| When | Who | What |
 |---|---|---|
-| 1 | Owner | OWN-001, OWN-002 and the other "day 1" actions; merge the planning pull request |
-| 1 to 3 | One senior agent | FND-001 to FND-025 in order (section 2 prompt, one task per pull request) |
-| 1 to 5 | Fast and standard agents | CNT-001, then content tasks in batches; they touch only `content/` |
-| 3 to 5 | Orchestrator, 4 to 6 agents | DAT schema chain (serial), DES foundation chain, ING contract tasks, OPS server tasks |
-| 5 to 10 | Orchestrator, 8 to 12 agents | Connectors, read models, components in wide batches |
-| By day 10 | Owner | Keyword export (OWN-019), gate A review |
+| Day 1 | Owner | OWN-004, OWN-036, OWN-005 (under an hour); merge the planning pull request |
+| Days 1 to 2 | One senior agent | The critical path FND-001, FND-005, FND-009, FND-012, then OPS-001 and OPS-022: the domain answers and every merge deploys |
+| Days 1 to 5 | Fast and standard agents | CNT-001, then content batches; they touch only `content/` |
+| Days 2 to 5 | Orchestrator, 4 to 8 agents | Rest of FND, DAT schema chain, DES foundation, ING contract and keyless connectors |
+| Days 5 to 14 | Orchestrator, 8 to 12 agents | Read models, components, jobs, first item pages, fee calculator, sitemap |
+| When the site answers | Owner | OWN-014 Search Console, OWN-012 two emails |
 
 ## 6. When something goes wrong
 

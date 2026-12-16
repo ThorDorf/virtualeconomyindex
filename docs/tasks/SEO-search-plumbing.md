@@ -36,7 +36,7 @@ A task's steps assume these rules; they are not repeated in each task.
 - **S8 Tests.** Unit tests use xUnit with fake queries and `FakeTimeProvider`. Integration tests carry `[Trait("Category", "Integration")]` and use `WebApplicationFactory` with the `DatabaseFixture` sample data set (architecture section 12, data model section 5). The commands before every pull request are `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"`; the last acceptance line of every task means these two.
 - **S9 Text.** Visible or emitted English text (title patterns, sentences) lives in `.resx` files under `Resources/Seo/<Folder>/` and is read through `IStringLocalizer<T>` (TECH-12). No abbreviated identifiers (TECH-14).
 - **S10 Stop rule.** If a file that a step says "exists" is missing, or a dependency's type has a different shape from the one this file states, stop, change nothing outside the owned paths, and report it in the completion note under "Follow-up needed".
-- **S11 Commands.** An administration command is one class implementing `IHostCommand` (`VirtualEconomyIndex.Data.Composition.Commands`, created by FND-011), registered as a scoped `IHostCommand` by the folder's module and run on the Web host as `dotnet VirtualEconomyIndex.Web.dll --<name> <arguments>` (in production `docker compose run --rm web --<name> <arguments>`). The class has a public method `Task<int> RunAsync(IReadOnlyList<string> arguments, TextWriter output, CancellationToken cancellationToken)`; `ExecuteAsync` calls it with `Console.Out`. Exit codes: 0 success, 1 failed check or refused change, 2 wrong arguments (the usage text is printed). A command that changes data prints what it would change and changes nothing unless the argument `--confirm` is present.
+- **S11 Commands.** An administration command is one class implementing `IHostCommand` (`VirtualEconomyIndex.Data.Composition.Commands`, created by FND-009), registered as a scoped `IHostCommand` by the folder's module and run on the Web host as `dotnet VirtualEconomyIndex.Web.dll --<name> <arguments>` (in production `docker compose -f infrastructure/compose.production.yaml exec site dotnet VirtualEconomyIndex.Web.dll --<name> <arguments>`). The class has a public method `Task<int> RunAsync(IReadOnlyList<string> arguments, TextWriter output, CancellationToken cancellationToken)`; `ExecuteAsync` calls it with `Console.Out`. Exit codes: 0 success, 1 failed check or refused change, 2 wrong arguments (the usage text is printed). A command that changes data prints what it would change and changes nothing unless the argument `--confirm` is present.
 - **S12 Identical HTML.** Nothing in this workstream may make public HTML depend on the visitor, the request headers, the process or the time of the request (HOST-2): no cookie is read or set, no `string.GetHashCode`, no random choice.
 
 ## Choices made where the specification documents disagree
@@ -53,11 +53,11 @@ The decisions file wins over every other document. Where it is silent the choice
 | Internal link graph and orphan report | Playbook 6.6 | `LinkGraphJob` (ING) builds it nightly. The crawl test (SEO-031) only checks the sample data for broken links in continuous integration |
 | Weekly indexation check | Playbook 2.5 reads the Page indexing report, which has no interface | `IndexationWeeklyCheckJob` (ING) writes the derived row; SEO-033 enters the report figures by command as `ManualEntry`; SEO-037 shows both |
 | Pruning | Playbook 2.7 | `PagePruningJob` (ING) applies the three rules monthly. The `prune` sub-command of SEO-032 prunes one named page by hand |
-| Crawler logging | Playbook 10.1 and architecture 9.7 make the Caddy access log and `CrawlerLogAnalysisJob` the record | SEO-036 adds only a live metric and log line at the origin from the unverified user agent; it writes no table. Requests answered by the Cloudflare edge reach neither |
+| Crawler logging | Playbook 10.1 and architecture 9.7 make the Caddy access log and `CrawlerLogAnalysisJob` the record | SEO-036 adds only a live metric and log line at the origin from the unverified user agent; it writes no table |
 | Minimum sentence count | Playbook 3.4 makes "fewer than 3 qualifying sentences" part of the data-quality rule, which the worker evaluates; the sentence engine lives in the Web project, which the worker cannot reference | The page task sets `Metadata.IndexState` to `NoIndex` and logs a warning when the summary is below its minimum; the family conditions use the same inputs as the worker's rule, so this is rare. Reported as a contradiction for the owner |
 | Owner dashboard location | Architecture section 7 places owner pages at URLs under `/account/owner/`; the folder `Pages/Account/` belongs to workstream ACC | SEO-037 owns its own folder `Pages/Owner/Indexation/`, outside `Pages/Account/`. The route stays `/account/owner/indexation/` (declared with `@page`), because the session cookie is scoped to `/account` (HOST-2); architecture sections 3.1 and 7 name the folder and the route |
 | Game name in patterns | Playbook 3.2 and 3.5 write `CS2` and `Counter-Strike 2` into the patterns; decision URL-1 reuses templates for every game | The words are the tokens `{gameTag}` and `{gameName}` |
-| Sitemap contract files | FND-007 creates the three contract files in `Seo/Sitemaps/` | SEO-011 leaves them unchanged |
+| Sitemap contract files | FND-005 creates the three contract files in `Seo/Sitemaps/` | SEO-011 leaves them unchanged |
 
 ## Task list
 
@@ -68,27 +68,27 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 | SEO-001 | Page metadata contract and public page model | 0 | `contract:PublicPageModel`, `contract:PageMetadata`, `seo:middleware-pipeline` |
 | SEO-002 | Document head tag helper: title, description, canonical, robots meta | 0 | `seo:head-meta`, `seo:canonical`, `seo:robots-meta` |
 | SEO-003 | Index-state page filter | 0 | `seo:index-state-filter` |
-| SEO-004 | Game slug route constraint | 0 | `seo:game-route-constraint` |
-| SEO-005 | URL normalisation middleware | 0 | `seo:url-normalisation` |
-| SEO-006 | Redirect middleware on the redirect table | 0 | `seo:redirects` |
+| SEO-004 | Game slug route constraint | 1 | `seo:game-route-constraint` |
+| SEO-005 | URL normalisation middleware | 1 | `seo:url-normalisation` |
+| SEO-006 | Redirect middleware on the redirect table | 1 | `seo:redirects` |
 | SEO-007 | Query parameter and pagination rules | 0 | `seo:query-parameters` |
 | SEO-008 | Output cache policies | 0 | `seo:output-cache-policies` |
 | SEO-009 | HTTP cache header policy helper, entity tags and conditional requests | 0 | `seo:cache-headers` |
-| SEO-010 | robots.txt and the staging no-index header | 0 | `seo:robots-txt` |
+| SEO-010 | robots.txt and the no-index switch | 0 | `seo:robots-txt` |
 | SEO-011 | Sitemap index and sitemap file endpoints | 0 | `seo:sitemap-index` |
 | SEO-012 | Static pages sitemap section | 0 | `seo:sitemap-static` |
 | SEO-013 | Programmatic pages sitemap section | 1 | `seo:sitemap-programmatic`, `seo:sitemaps` |
-| SEO-014 | IndexNow key file and client | 0 | `seo:indexnow` |
+| SEO-014 | IndexNow key file and client | 1 | `seo:indexnow` |
 | SEO-015 | Structured data core: graph, WebPage and BreadcrumbList | 0 | `seo:structured-data-core`, `seo:structured-data-webpage`, `seo:structured-data-breadcrumb` |
-| SEO-016 | Structured data: Organization and WebSite for the home page | 0 | `seo:structured-data-organization` |
-| SEO-017 | Structured data: Product with AggregateOffer for variant pages, WebPage for item pages | 1 | `seo:structured-data-item` |
+| SEO-016 | Structured data: Organization and WebSite for the home page | 1 | `seo:structured-data-organization` |
+| SEO-017 | Structured data: Product with AggregateOffer for variant pages, WebPage for item pages | 0 | `seo:structured-data-item` |
 | SEO-018 | Structured data: case pages and the Product test batch | 1 | `seo:structured-data-case` |
 | SEO-019 | Structured data: CollectionPage with ItemList for collection, list and movers pages | 1 | `seo:structured-data-item-list` |
 | SEO-020 | Structured data: Dataset for index and statistics pages | 1 | `seo:structured-data-dataset` |
 | SEO-021 | Structured data: Article for article, release and methodology pages | 1 | `seo:structured-data-article` |
 | SEO-022 | Structured data: DefinedTerm for glossary terms | 1 | `seo:structured-data-defined-term` |
-| SEO-023 | Structured data: ProfilePage and Person for author pages | 0 | `seo:structured-data-profile-page` |
-| SEO-024 | Open Graph and social card tags | 0 | `seo:open-graph` |
+| SEO-023 | Structured data: ProfilePage and Person for author pages | 1 | `seo:structured-data-profile-page` |
+| SEO-024 | Open Graph and social card tags | 1 | `seo:open-graph` |
 | SEO-025 | Title, description, heading and alternative text pattern helpers | 0 | `seo:title-patterns`, `seo:image-alternative-text` |
 | SEO-026 | Descriptive-text sentence template engine | 1 | `seo:descriptive-text` |
 | SEO-027 | Sentence families for item and variant pages | 1 | `seo:descriptive-text-item` |
@@ -100,7 +100,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 | SEO-033 | Search Console indexation report import | 1 | `seo:indexation-report` |
 | SEO-034 | Launch checklist command | 1 | `seo:launch-checklist` |
 | SEO-035 | Release cohort 1 and close phase 1 | 1 | `milestone:phase-1-live` |
-| SEO-036 | Crawler request logging at the origin | 0 | `seo:crawler-request-log` |
+| SEO-036 | Crawler request logging at the origin | 1 | `seo:crawler-request-log` |
 | SEO-037 | Indexation dashboard page for the owner | 2 | `seo:indexation-dashboard` |
 
 ## Tasks
@@ -196,7 +196,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 
 ### SEO-004 Game slug route constraint
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: seo:game-route-constraint
@@ -221,7 +221,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 
 ### SEO-005 URL normalisation middleware
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: seo:url-normalisation
@@ -234,7 +234,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 
 **Steps.**
 1. Create `Seo/Normalisation/ICanonicalPathResolver.cs` and `CanonicalPathResolver.cs` with `CanonicalUrl Resolve(string path, string queryString)` returning `record CanonicalUrl(string Path, string QueryString, bool Changed)`. Rules, all applied in one call: lower-case the path with the invariant culture; collapse repeated `/`; add a trailing `/` unless the last segment contains a `.` (file-like paths such as `/sitemap.xml`, `/robots.txt`, assets) or the path starts with `/health/`; remove a `page` parameter whose value is `1`, keeping every other parameter in its original order. The path `/` is unchanged.
-2. Create `Seo/Normalisation/CanonicalPathMiddleware.cs`: for `GET` and `HEAD` only, call the resolver; when `Changed`, answer status 301 with `Location` set to path plus query (relative, so host and scheme redirects stay with Caddy and Cloudflare, HOST-4) and `Cache-Control: public, max-age=3600`. Other methods pass through.
+2. Create `Seo/Normalisation/CanonicalPathMiddleware.cs`: for `GET` and `HEAD` only, call the resolver; when `Changed`, answer status 301 with `Location` set to path plus query (relative, so host and scheme redirects stay with Caddy, HOST-4) and `Cache-Control: public, max-age=3600`. Other methods pass through.
 3. Create `Seo/Normalisation/CanonicalPathMiddlewareRegistration.cs` implementing `ISeoMiddlewareRegistration` with `Order` 300, plus `NormalisationServiceCollectionExtensions.cs` (`AddUrlNormalisation`) and `NormalisationModule.cs`.
 4. Tests: `CanonicalPathResolverTests` as a theory: `/CS2/Items/AK-47-Redline` → `/cs2/items/ak-47-redline/`; `/cs2/rifles` → `/cs2/rifles/`; `/cs2/rifles/?page=1` → `/cs2/rifles/`; `/cs2/rifles/?page=1&sort=price` → `/cs2/rifles/?sort=price`; `/cs2/rifles/?page=2` unchanged; `/sitemap.xml`, `/robots.txt`, `/styles/site.3f2a.css`, `/health/ready` and `/` unchanged; `//cs2//` → `/cs2/`. `CanonicalPathMiddlewareTests`: a POST is not redirected; a changed GET gives 301 with one `Location`.
 
@@ -247,7 +247,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 
 ### SEO-006 Redirect middleware on the redirect table
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: seo:redirects
@@ -353,9 +353,9 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 - [ ] The visible content modified time, `Last-Modified` and `PageMetadata.ContentModifiedAtUtc` are the same instant in the integration test.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
-**Out of scope.** The Cloudflare cache rule (operations workstream). Fingerprinted asset headers (design system workstream). Maintenance mode 503 (operations workstream).
+**Out of scope.** Fingerprinted asset headers (design system workstream). Maintenance mode 503 (operations workstream).
 
-### SEO-010 robots.txt and the staging no-index header
+### SEO-010 robots.txt and the no-index switch
 
 - Phase: 0
 - Size: S
@@ -364,17 +364,17 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 - Depends on: SEO-001, SEO-008
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Seo/Robots/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.SeoRobots.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Seo/Robots/`
-- Read first: `docs/03-search-engine-optimisation-playbook.md` sections 3.6 and 4.5 (with its notes); decisions SEO-6, HOST-4 and section 5 (`/go/`)
+- Read first: `docs/03-search-engine-optimisation-playbook.md` sections 3.6 and 4.5 (with its notes); `docs/06-architecture.md` sections 3.1 (row `Owner/Status/`) and 6 (row "no separate `robots.txt`"); decisions SEO-6, HOST-4, MIN-3 and section 5 (`/go/`)
 
-**Goal.** `GET /robots.txt` returns the file of playbook section 4.5 on the public host and a disallow-all file on staging, and staging adds `X-Robots-Tag: noindex, nofollow` to every response.
+**Goal.** `GET /robots.txt` returns the file of playbook section 4.5 plus the `/api/` and `/owner/` rules of the architecture. The switch `Seo:ForceNoIndex` (for local runs; there is no staging, MIN-3) gives a disallow-all file and `X-Robots-Tag: noindex, nofollow` on every response.
 
 **Steps.**
-1. Create `Seo/Robots/RobotsOptions.cs` bound from `Robots`: `DisallowedPaths` (default `/account/`, `/search/`, `/go/`), `RetrievalCrawlers` (default `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Perplexity-User`, `Claude-SearchBot`, `Claude-User`), `TrainingCrawlers` (default `GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`, `Applebot-Extended`). Put the defaults in `Configuration/Web.SeoRobots.json`.
+1. Create `Seo/Robots/RobotsOptions.cs` bound from `Robots`: `DisallowedPaths` (default `/account/`, `/search/`, `/go/`, `/owner/`, `/api/`), `AllowedPaths` (default `/api/docs/`, written as `Allow:` lines after the `Disallow:` lines), `RetrievalCrawlers` (default `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Perplexity-User`, `Claude-SearchBot`, `Claude-User`), `TrainingCrawlers` (default `GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`, `Applebot-Extended`). Put the defaults in `Configuration/Web.SeoRobots.json`.
 2. Create `Seo/Robots/RobotsFileWriter.cs` with `string Write()`. When `SeoOptions.ForceNoIndex` is true it returns `User-agent: *\nDisallow: /\n`. Otherwise it writes three groups in the order of playbook 4.5 (`User-agent: *`; the retrieval crawlers; the training crawlers), each with one `Disallow:` line per `DisallowedPaths` entry followed by the four parameter lines `Disallow: /*?`, `Allow: /*?page=`, `Disallow: /*?page=*&`, `Allow: /*?utm_`, with the two comment lines of the playbook above the second and third groups, then a blank line and `Sitemap: {PublicOrigin}/sitemap.xml`.
 3. Create `Seo/Robots/RobotsEndpointModule.cs` (`IEndpointModule`): `GET /robots.txt` returns the text as `text/plain; charset=utf-8` with `Cache-Control: public, max-age=3600` and `.CacheOutput(OutputCachePolicyNames.Sitemap)`.
 4. Create `Seo/Robots/ForcedNoIndexMiddleware.cs` and `ForcedNoIndexMiddlewareRegistration.cs` (`Order` 100): when `SeoOptions.ForceNoIndex` is true, add `X-Robots-Tag: noindex, nofollow` to every response in `Response.OnStarting`.
 5. Create `RobotsServiceCollectionExtensions.cs` (`AddRobots`) and `RobotsModule.cs`.
-6. Tests: `RobotsFileWriterTests` compares the production output with an expected text stored in the test (the file of playbook 4.5, character for character) and checks the staging output; `ForcedNoIndexMiddlewareTests`.
+6. Tests: `RobotsFileWriterTests` compares the default output with an expected text stored in the test (the file of playbook 4.5 plus the lines for `/owner/`, `/api/` and `/api/docs/`, character for character) and checks the `ForceNoIndex` output; `ForcedNoIndexMiddlewareTests`.
 
 **Acceptance.**
 - [ ] `GET /robots.txt` returns status 200, content type `text/plain`, and a last line `Sitemap: https://virtualeconomyindex.com/sitemap.xml` with default configuration.
@@ -382,7 +382,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 - [ ] No path under `/styles/`, `/scripts/`, `/images/` or `/share/` is disallowed.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
-**Out of scope.** The file on `api.virtualeconomyindex.com` (API workstream). HTTP basic authentication on staging and crawler rate limiting (operations workstream). Verifying crawler tokens on vendor documentation (SEO-034).
+**Out of scope.** Crawler rate limiting. Verifying crawler tokens on vendor documentation (SEO-034).
 
 ### SEO-011 Sitemap index and sitemap file endpoints
 
@@ -398,7 +398,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 **Goal.** `/sitemap.xml` lists every file of every registered `ISitemapSectionProvider`, and `/sitemaps/{fileName}.xml` streams one file with `<loc>` and `<lastmod>` only.
 
 **Steps.**
-1. `Seo/Sitemaps/ISitemapSectionProvider.cs`, `SitemapFile.cs` and `SitemapUrl.cs` exist (FND-007) with the shapes of architecture section 2.3. Leave them unchanged; rule S10 if they are missing.
+1. `Seo/Sitemaps/ISitemapSectionProvider.cs`, `SitemapFile.cs` and `SitemapUrl.cs` exist (FND-005) with the shapes of architecture section 2.3. Leave them unchanged; rule S10 if they are missing.
 2. Create `Seo/Sitemaps/SitemapOptions.cs` bound from `Sitemaps`: `MaximumUrlsPerFile` (default 10000, range 1 to 50000). Create `Configuration/Web.SeoSitemaps.json`.
 3. Create `Seo/Sitemaps/ISitemapAlternateProvider.cs`: `IReadOnlyList<SitemapAlternate> GetAlternates(string path)` with `record SitemapAlternate(string LanguageTag, string Path)`. No implementation in this task (SEO-030 adds one); the writer treats "no provider registered" as "no alternates".
 4. Create `Seo/Sitemaps/SitemapXmlWriter.cs` using `XmlWriter` with `Async = true` and UTF-8 without a byte order mark: `WriteIndexAsync(Stream, IEnumerable<SitemapFile>)` writes `<sitemapindex>` with `<sitemap><loc>{origin}/sitemaps/{FileName}</loc><lastmod>…</lastmod></sitemap>`; `WriteUrlSetAsync(Stream, IAsyncEnumerable<SitemapUrl>)` writes `<urlset>` with `<url><loc>` (absolute, through `IAbsoluteUrlBuilder`) and `<lastmod>` (`yyyy-MM-ddTHH:mm:ssZ`). It never writes `priority` or `changefreq`. It stops with an `InvalidOperationException` when a file exceeds `MaximumUrlsPerFile`. When alternates exist it adds the `xhtml` namespace and one `xhtml:link rel="alternate"` per alternate.
@@ -440,7 +440,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 
 ### SEO-013 Programmatic pages sitemap section
 
-- Phase: 1
+- Phase: 0
 - Size: S
 - Model: fast
 - Provides: seo:sitemap-programmatic, seo:sitemaps
@@ -466,7 +466,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 
 ### SEO-014 IndexNow key file and client
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: seo:indexnow
@@ -522,7 +522,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 
 ### SEO-016 Structured data: Organization and WebSite for the home page
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: seo:structured-data-organization
@@ -547,7 +547,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 
 ### SEO-017 Structured data: Product with AggregateOffer for variant pages, WebPage for item pages
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: seo:structured-data-item
@@ -702,7 +702,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 
 ### SEO-023 Structured data: ProfilePage and Person for author pages
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: seo:structured-data-profile-page
@@ -726,7 +726,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 
 ### SEO-024 Open Graph and social card tags
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: seo:open-graph
@@ -1035,18 +1035,17 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
    - `CacheAndCookieCheck`: `/` and one item URL from the sitemap have `Cache-Control` starting with `public` and no `Set-Cookie`, with and without a `Cookie` request header; `/search/?q=test` is `private, no-store`.
    - `NotFoundCheck`: an unknown path answers 404.
    - `HomeStructuredDataCheck`: the home page graph holds `Organization` and `WebSite` with the `@id` values of SEO-016.
-   - `StagingProtectionCheck` (only with `--staging <origin>`): 401 without credentials.
-2. Create `ManualLaunchItems.cs`: the checklist lines, or parts of lines, that no check covers, each with where to look: the redirect table (proved by the integration test of SEO-006), Search Console and Bing verification, the BigQuery export, the Cloudflare beacon and edge cache hit, log shipping and the crawler table, maintenance mode, the definition of done and the Rich Results Test (the crawl test of SEO-031 is green on the released commit), script and CSS budgets, the orphan report, cohort 0 content, the cohort 1 list, the `Product` test batch and the indexation log. They are printed as `MANUAL`. Command output is operator text, not interface text, so it is written as string constants, not resources.
+2. Create `ManualLaunchItems.cs`: the checklist lines, or parts of lines, that no check covers, each with where to look: the redirect table (proved by the integration test of SEO-006), Search Console verification, the page-view counter on `/owner/status/`, the crawler table, maintenance mode, the definition of done and the Rich Results Test (the crawl test of SEO-031 is green on the released commit), script and CSS budgets, the orphan report, cohort 0 content, the cohort 1 list, the `Product` test batch and the indexation log. They are printed as `MANUAL`. Command output is operator text, not interface text, so it is written as string constants, not resources.
 3. Create `LaunchCheckHostCommand.cs` (`Name` `seo-launch-check`, argument `<origin>`): runs every `ILaunchCheck`, prints `PASS`, `FAIL` or `MANUAL` per line and returns 1 when any check failed.
 4. Create `LaunchChecklistServiceCollectionExtensions.cs` (`AddSeoLaunchChecklist`) and `LaunchChecklistModule.cs`.
 5. Tests: each check against a stub `HttpMessageHandler` (one passing and one failing response); an integration test runs the command against `WebApplicationFactory` and expects no `FAIL` except `HostRedirectCheck`, which is skipped for a loopback origin.
 
 **Acceptance.**
-- [ ] Every line of playbook 11.1 is either covered by a named check or listed in `ManualLaunchItems` (a unit test counts 21 lines in total).
+- [ ] Every line of playbook 11.1 is either covered by a named check or listed in `ManualLaunchItems` (a unit test counts 21 lines in total; a line about staging, Cloudflare, Bing or the BigQuery export is listed as `MANUAL` with the note "upgrade, MIN-6").
 - [ ] No test sends a request outside the test server.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
-**Out of scope.** Fixing a failed line (the owning workstream). Running against production (SEO-035). The staging script of workstream OPS (`check-staging-protection.sh`), which stays the check used in deploys.
+**Out of scope.** Fixing a failed line (the owning workstream). Running against production (SEO-035).
 
 ### SEO-035 Release cohort 1 and close phase 1
 
@@ -1054,7 +1053,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 - Size: M
 - Model: senior
 - Provides: milestone:phase-1-live
-- Depends on: SEO-018, SEO-027, SEO-028, SEO-029, SEO-031, SEO-032, SEO-033, SEO-034, SEO-036, seo:cohort-release, milestone:production-live, milestone:prices-flowing, job:IndexStateEvaluationJob, job:DemandScoreJob, job:LinkGraphJob, job:SitemapAssignmentJob, job:IndexNowSubmissionJob, job:CrawlerLogAnalysisJob, owner:search-console, owner:bing-webmaster, page:home, page:cs2-game-hub, page:cs2-item-list, page:cs2-item, page:cs2-variant, page:cs2-case, page:cs2-collection, page:cs2-movers, page:cs2-all-items, page:marketplace-profile, page:index, page:learn-article, page:glossary-term, page:methodology, page:tools-hub, content:glossary-batch-1, content:company-pages
+- Depends on: SEO-018, SEO-027, SEO-028, SEO-029, SEO-031, SEO-032, SEO-033, SEO-034, SEO-036, seo:cohort-release, milestone:production-live, milestone:prices-flowing, job:IndexStateEvaluationJob, job:DemandScoreJob, job:LinkGraphJob, job:SitemapAssignmentJob, job:IndexNowSubmissionJob, job:CrawlerLogAnalysisJob, owner:search-console, page:home, page:cs2-game-hub, page:cs2-item-list, page:cs2-item, page:cs2-variant, page:cs2-case, page:cs2-collection, page:cs2-movers, page:cs2-all-items, page:marketplace-profile, page:index, page:learn-article, page:glossary-term, page:methodology, page:tools-hub, content:glossary-batch-1, content:company-pages
 - Locks: none
 - Owned paths: `docs/tasks/done/indexation-log.md`, `docs/tasks/done/cohort-1-membership.md`
 - Read first: `docs/03-search-engine-optimisation-playbook.md` sections 2.2 to 2.5, 5.3, 6.6 and 11.1; decisions SEO-2, SEO-3, SEO-4, EVD-5 and section 10 (phase 1 exit); tasks SEO-018, SEO-032 and SEO-034 in this file; `docs/tasks/OWN-owner-actions.md` task OWN-021
@@ -1063,11 +1062,11 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 
 **Steps.**
 1. Confirm in `docs/tasks/done/` that every "Depends on" entry is done and that the crawl test of SEO-031 reported at least one page for each of: `Home`, `GameHub`, `ItemList`, `Item`, `Case`, `Collection`, `Movers`, `Tool`, `Marketplace`, `Index`, `Article`, `GlossaryTerm`, `Methodology`. A missing type stops the task.
-2. Run `docker compose run --rm web --seo-launch-check https://virtualeconomyindex.com --submit-indexnow`. Every line must be `PASS`; work through the `MANUAL` lines with the owner and record each result.
+2. Run `docker compose -f infrastructure/compose.production.yaml exec site dotnet VirtualEconomyIndex.Web.dll --seo-launch-check https://virtualeconomyindex.com --submit-indexnow`. Every line must be `PASS`; work through the `MANUAL` lines with the owner and record each result.
 3. Run `--seo-cohorts list` (cohort 1 must be `Planned`) and `--seo-cohorts list --pages 1`. Write the candidate lines as a table to `docs/tasks/done/cohort-1-membership.md`. Check the composition against playbook 2.4 row "1 (300)" and note every difference, and note every candidate whose inbound link count is below 5.
 4. From the 40 cases in the list choose 10 with `new Random(20261216)` over the slugs in ordinal order; record them in the membership file and set `StructuredData__CaseProduct__Mode=TestBatch` and `StructuredData__CaseProduct__TestBatchSlugs__0` to `__9` in the production environment (playbook 5.3 step 1).
-5. After the owner merges the pull request (the review of the list): run `--seo-cohorts open 1 --confirm`, then on the worker `--run-job IndexStateEvaluationJob`, `--run-job SitemapAssignmentJob`. Check that `/sitemap.xml` lists the cohort files and that their URL count equals the membership file, allowing for pages that failed the inbound-link minimum (list them).
-6. The owner submits the sitemap index and each cohort file in Search Console and the index in Bing Webmaster Tools (playbook 4.6, last bullet).
+5. After the owner merges the pull request (the review of the list): run `--seo-cohorts open 1 --confirm`, then in the `site` container `--run-job IndexStateEvaluationJob`, `--run-job SitemapAssignmentJob`. Check that `/sitemap.xml` lists the cohort files and that their URL count equals the membership file, allowing for pages that failed the inbound-link minimum (list them).
+6. The owner submits each new cohort file in Search Console (the sitemap index was submitted in phase 0, OWN-014). Bing Webmaster Tools is an upgrade (HOST-7); IndexNow already reaches Bing.
 7. Create `docs/tasks/done/indexation-log.md` with the header row (date, cohort, submitted, indexed share, crawled-not-indexed share, discovered-not-indexed, decision, note) and a first row for the release day, and write below the table the two gate B review dates: release date plus 90 and plus 180 days (EVD-5).
 
 **Acceptance.**
@@ -1080,7 +1079,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 
 ### SEO-036 Crawler request logging at the origin
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: seo:crawler-request-log
@@ -1102,7 +1101,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 - [ ] The response body, status and headers are unchanged by the middleware (asserted in a test), so public HTML stays identical for every visitor (HOST-2).
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
-**Out of scope.** The Caddy access log and its shipping (workstream OPS). Verification by reverse DNS or address ranges and the table `crawler_hits_daily` (`CrawlerLogAnalysisJob`, workstream ING). Rate limiting of crawlers (FND-014 and workstream OPS). Exporting the meter (host defaults of FND-010 export every meter whose name starts with `VirtualEconomyIndex`; rule S10 if not).
+**Out of scope.** The Caddy access log and its shipping (workstream OPS). Verification by reverse DNS or address ranges and the table `crawler_hits_daily` (`CrawlerLogAnalysisJob`, workstream ING). Rate limiting of crawlers (FND-014). Exporting the meter (no exporter at launch, MIN-6; the log line is the record).
 
 ### SEO-037 Indexation dashboard page for the owner
 

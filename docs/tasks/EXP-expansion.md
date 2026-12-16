@@ -181,7 +181,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 2. Add the three rows to the expected seed data of the migration test; the test also proves that cohorts 1 to 5 are unchanged.
 3. Fragment `Ingestion.Game.MagicTheGathering.json`: the hub and category settings the game hub and list pages read for a game (names, order of the seven categories, the text keys), following the keys the Counter-Strike 2 fragment uses.
 4. Content, by `content/README.md`: `content/mtg/hub.md` (hub introduction, 150 to 250 words, no price figures except data short codes) and `content/mtg/data-source.md` (what Scryfall is, that prices are United States dollar prices published once a day, the attribution wording of the record). Ask workstream CNT in the pull request for the Scryfall line on `/methodology/data-sources/`; do not edit that file.
-5. End-to-end test with the game temporarily released in the test database and the 200-card extract imported: `/mtg/`, `/mtg/creatures/` and one card page under `/mtg/items/{card}/` return status 200 and are `noindex`; the card page shows the price with its source and time (DATA-3), the history chart and no comparison table with fewer than two rows; no Counter-Strike 2 term (exterior, StatTrak, float) appears on any of the three pages.
+5. One smoke test (TECH-8) with the game temporarily released in the test database and the 200-card extract imported: `/mtg/`, `/mtg/creatures/` and one card page under `/mtg/items/{card}/` return status 200 and are `noindex`; the card page shows the price with its source and time (DATA-3), the history chart and no comparison table with fewer than two rows; no Counter-Strike 2 term (exterior, StatTrak, float) appears on any of the three pages.
 6. Every template part that cannot render a card correctly without a code change is listed in `docs/expansion/pilot-template-gaps.md` as a proposed task for the owning workstream (WEB, DES or SEO). If the card page cannot return status 200 at all, stop and report.
 
 **Acceptance.**
@@ -236,7 +236,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 1. Preconditions, each written into the release record with its evidence; stop and report if one fails: the completion note of OWN-035 records a written "yes" (or "No question needed" in the question file) and the owner's decision on the three points of EXP-041 step 4; every "verify" point of the source record has an answer; no gap in `docs/expansion/pilot-template-gaps.md` is marked blocking; at least 300 of the pilot items have 30 days of `reference_price_daily` rows (if fewer, the record states the first date on which 300 will, and the task waits for that date).
 2. Fragment `Worker.SecondVerticalPilot.json`: `IndexationGate:SingleSourceGames:mtg` with `MinimumHistoryDays` 30, `RequiresImage` false (pilot pages use no card images, `docs/08` section 4.1 point 9) and `CohortNumber` 90; `Connectors:Scryfall:DisplayEnabled` true. The production environment sets `Connectors__Scryfall__Enabled` and `Jobs__MagicTheGatheringCatalogueImportJob__Enabled` (they are already true if archiving started after EXP-041).
 3. Migration `Exp046ReleaseSecondVerticalPilot`: `games.is_released` = 1 for `mtg`; `release_cohorts` row 90 to `status` `Closed` with `opened_at_utc` set. `Closed` makes its member pages `Indexable` when they pass (ING-040 step 5) while the fill of ING-050 keeps to the one `Open` cohort. Before writing the migration, read the opening rule of ING-050 as built: if a `Closed` cohort without an `indexation_checks` row would block the opening of cohort 2, the weekly check must cover cohort 90 first; state in the record which is the case.
-4. After the next run of `IndexStateEvaluationJob`, `LinkGraphJob` and `SitemapAssignmentJob` on staging, check and record: the number of `Indexable` pilot pages (300 to 500); all of them have `cohort_identifier` of cohort 90 and a `sitemap_file_name` starting `items-cohort-90-`; that file is listed in the sitemap index and holds no Counter-Strike 2 URL; no cohort 1 to 5 `page_count` changed; every pilot page shows the Scryfall attribution with a link and the date of the price; no pilot page shows an advertising slot, an affiliate link or a paid feature (rule E3).
+4. After the next run of `IndexStateEvaluationJob`, `LinkGraphJob` and `SitemapAssignmentJob` in production (there is no staging, MIN-3), check and record: the number of `Indexable` pilot pages (300 to 500); all of them have `cohort_identifier` of cohort 90 and a `sitemap_file_name` starting `items-cohort-90-`; that file is listed in the sitemap index and holds no Counter-Strike 2 URL; no cohort 1 to 5 `page_count` changed; every pilot page shows the Scryfall attribution with a link and the date of the price; no pilot page shows an advertising slot, an affiliate link or a paid feature (rule E3).
 5. Write `docs/expansion/releases/second-vertical-pilot.md`: the game, cohort number 90, the sitemap file name, the release date, the page count by page type, and the evidence of steps 1 and 4. These are the facts VAL-008 copies into its design file.
 6. Fallback: when the pilot game is `osrs`, steps 2 and 3 use that slug and the names of the replacement tasks; nothing else changes.
 
@@ -373,7 +373,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 4. If a game has fewer than 100 eligible items after 30 days, lower `ConstituentCount` to 50 and rename the index before its first published value.
 
 **Acceptance.**
-- [ ] The worker starts and `MarketplaceConfigurationSyncJob` creates three `indexes` rows.
+- [ ] The application starts and `MarketplaceConfigurationSyncJob` creates three `indexes` rows.
 - [ ] No value is published before the base date is set.
 
 **Out of scope.** Methodology text (EXP-006). Changes to index mathematics.
@@ -417,7 +417,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 **Steps.**
 1. Check rule E6 for Rust and write the measurements into the release record.
-2. Migration `Exp007ReleaseSteamCommunityMarketGamesRust` sets `is_released = 1` for `rust`. Confirm on staging that the hub is `Indexable`, items are `NoIndex` until `IndexStateEvaluationJob` assigns them to the open cohort, and the sitemap files list only `Indexable` pages.
+2. Migration `Exp007ReleaseSteamCommunityMarketGamesRust` sets `is_released = 1` for `rust`. Confirm in production after the deploy that the hub is `Indexable`, items are `NoIndex` until `IndexStateEvaluationJob` assigns them to the open cohort, and the sitemap files list only `Indexable` pages.
 3. When the weekly check shows Rust's first pages at least 70 percent indexed, a second migration, `Exp007ReleaseSteamCommunityMarketGamesDota2AndTeamFortress2`, releases `dota2` and `tf2`.
 4. Record dates, page counts per state and the cohort used.
 
@@ -677,7 +677,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 1. Read model and page for the board: one row per currency with rate in dollars, 24 hour and 30 day change, sparkline, source and age (decision DATA-3).
 2. Detail page: chart, the in-game and store prices behind the rate, methodology link, converter that works without JavaScript by form submission.
 3. Sitemap section provider and navigation entry inside the feature folder; index state `NoIndex` until EXP-020.
-4. All text through resource files; end-to-end test for both pages.
+4. All text through resource files; one smoke test covering both pages (TECH-8).
 
 **Acceptance.**
 - [ ] Both pages render from sample data with status 200 and `noindex`.
@@ -705,7 +705,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 3. If `IndexCalculationJob` cannot calculate an index of indexes from configuration, stop and report the gap as a follow-up for workstream ING; do not edit the job.
 
 **Acceptance.**
-- [ ] The worker starts and one `indexes` row with a null game exists.
+- [ ] The application starts and one `indexes` row with a null game exists.
 - [ ] The definition document states every rule of step 1 with a worked example.
 
 **Out of scope.** The methodology page text (EXP-019). Adding phase 5 economies to the composite (their own tasks note it at the next rebalance).
@@ -750,7 +750,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 **Steps.**
 1. Check: each currency has at least 30 days of archived rates; the composite index has a published methodology page and at least 30 daily closes (the Index floor of section 2.2); every store price was verified within 90 days.
 2. Add the release fragment that switches the board's index state to `Indexable` and adds `/currencies/` to the header navigation.
-3. Confirm on staging: both page types carry `index, follow`, appear in their sitemap file, and IndexNow is sent.
+3. Confirm in production after the deploy: both page types carry `index, follow`, appear in their sitemap file, and IndexNow is sent.
 4. Write the release record with the dates and the checks.
 
 **Acceptance.**

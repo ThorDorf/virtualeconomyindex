@@ -12,7 +12,7 @@ Date: 2026-12-16. Database: MySQL 8.4, InnoDB, database `virtualeconomyindex`, c
 - **Booleans.** `TINYINT(1)`, prefix `is_`, `has_`, `allows_` or `passes_`.
 - **Exact-match text** (market hash names, slugs, paths, hashes) uses column collation `utf8mb4_0900_bin`.
 - **Multiple games (URL-1, POS-6).** Shared tables hold only concepts every economy has. Game-specific attributes live in a **JSON column `attributes`** on `games`, `items`, `item_variants` and `containers`, with one documented C# record per game and table (`Domain/Catalogue/<GameName>/`). There is no typed attribute table. Rule: SQL never filters or sorts on JSON at request time; anything a list must filter on is a shared column (`rarity_identifier`, `category_identifier`, `item_class_identifier`) or the category tree. For Counter-Strike 2, `item_variants.attributes` is `{"exterior":"FieldTested","isStatTrak":true,"isSouvenir":false}` and `items.attributes` is `{"weaponName":"AK-47","finishName":"Redline","minimumFloat":0.1,"maximumFloat":0.7}`.
-- **Foreign keys** are declared everywhere except on partitioned tables (MySQL does not support them there). User-owned tables cascade on user deletion; catalogue references restrict.
+- **Foreign keys** are declared everywhere except on the high-volume price tables of section 3 (`price_observations`, `price_rollups_hourly`, `price_rollups_daily`, `reference_price_hourly`), whose integrity the ingestion pipeline enforces; leaving them out keeps bulk inserts and batched deletes cheap and keeps partitioning possible later. User-owned tables cascade on user deletion; catalogue references restrict.
 
 ## 1. Entity overview
 
@@ -172,7 +172,7 @@ Finish phases that share one market hash name (Doppler phases) are not separate 
 | `last_changed_at_utc` | `DATETIME(0)` | no | Last price or quantity change |
 | `last_seen_at_utc` | `DATETIME(0)` | no | Last poll that contained the variant (DATA-3) |
 
-**`price_observations`** — partitioned (section 3). Primary key `(variant_identifier, marketplace_identifier, observed_at_utc)`; IX `(observed_at_utc)`. No `identifier`, no `created_at_utc`, no foreign keys.
+**`price_observations`** — plain InnoDB table, not partitioned (TECH-3; section 3). Primary key `(variant_identifier, marketplace_identifier, observed_at_utc)`; IX `(observed_at_utc)`, used by the retention delete. No `identifier`, no `created_at_utc`, no foreign keys.
 
 | Column | Type | Null | Meaning |
 |---|---|---|---|
@@ -182,7 +182,7 @@ Finish phases that share one market hash name (Doppler phases) are not separate 
 | `price` | `DECIMAL(18,4)` | yes | Null = no longer listed |
 | `quantity` | `INT` | yes | |
 
-**`price_rollups_hourly`** — partitioned. Primary key `(variant_identifier, marketplace_identifier, bucket_start_utc)`; IX `(bucket_start_utc)`.
+**`price_rollups_hourly`** — plain InnoDB table, not partitioned. Primary key `(variant_identifier, marketplace_identifier, bucket_start_utc)`; IX `(bucket_start_utc)`.
 
 | Column | Type | Null | Meaning |
 |---|---|---|---|
@@ -192,7 +192,7 @@ Finish phases that share one market hash name (Doppler phases) are not separate 
 | `close_quantity` | `INT` | yes | |
 | `observation_count` | `SMALLINT` | no | |
 
-**`price_rollups_daily`** — partitioned. Same columns with `bucket_date DATE` in place of `bucket_start_utc`. Primary key `(variant_identifier, marketplace_identifier, bucket_date)`; IX `(bucket_date)`.
+**`price_rollups_daily`** — plain InnoDB table, not partitioned. Same columns with `bucket_date DATE` in place of `bucket_start_utc`. Primary key `(variant_identifier, marketplace_identifier, bucket_date)`; IX `(bucket_date)`.
 
 **`reference_prices`**. Primary key `(variant_identifier)`. One neutral price per variant (rule in architecture section 8, `ReferencePrice:*`).
 
@@ -209,7 +209,7 @@ Finish phases that share one market hash name (Doppler phases) are not separate 
 | `liquidity_score` | `TINYINT` | yes | 0 to 100; methodology page defines it |
 | `price_changed_at_utc`, `calculated_at_utc` | `DATETIME(0)` | no | |
 
-**`reference_price_hourly`** — partitioned. Primary key `(variant_identifier, bucket_start_utc)`. Columns: `price DECIMAL(18,4)` null; `marketplace_count TINYINT`; `total_quantity INT`. Written only when the price changed in the hour.
+**`reference_price_hourly`** — plain InnoDB table, not partitioned. Primary key `(variant_identifier, bucket_start_utc)`; IX `(bucket_start_utc)`, used by the retention delete. Columns: `price DECIMAL(18,4)` null; `marketplace_count TINYINT`; `total_quantity INT`. Written only when the price changed in the hour.
 
 **`reference_price_daily`**. Primary key `(variant_identifier, price_date)`; IX `(price_date)`. Columns: `open_price`, `high_price`, `low_price`, `close_price DECIMAL(18,4)` null; `marketplace_count TINYINT`; `total_quantity INT`; `listed_value DECIMAL(20,4)`. One row per variant per day with a price (carried forward when unchanged, so history charts and indexes need no gap filling).
 
@@ -284,7 +284,7 @@ Finish phases that share one market hash name (Doppler phases) are not separate 
 
 State rule: `Hidden` when the entity has never had a price; `Indexable` when `passes_data_quality = 1` and `cohort_identifier` refers to a cohort that is `Open` or `Closed`; otherwise `NoIndex`. Editorial and static pages are `Indexable` on publication; they are the ungated cohort 0 of SEO-2, stored with a null `cohort_identifier`. Release-day pages (at most 60 per release) join the currently open cohort without counting toward its `size_limit`. A page with `pruned_at_utc` set is `NoIndex` whatever the other columns say; it keeps its URL and re-enters only by a deliberate release into a later cohort, which clears the column. A page is not made `Indexable` while its `inbound_link_count` is below `LinkGraph:MinimumInboundLinks` (5).
 
-**`search_documents`** (`identifier INT`). UQ `(document_type, entity_identifier)`; `FULLTEXT (title, search_text) WITH PARSER ngram`; IX `(title)` for prefix matching (TECH-10). Columns: `document_type VARCHAR(32)` (`Item`, `Container`, `Collection`, `Marketplace`, `Index`, `Content`); `entity_identifier INT`; `game_identifier SMALLINT` null; `title VARCHAR(200)`; `search_text VARCHAR(1000)` (aliases, category, weapon names); `url_path VARCHAR(255)`; `image_file_name VARCHAR(120)` null; `popularity_score INT` (ranking tie-break). Not partitioned (full-text indexes are not allowed on partitioned tables).
+**`search_documents`** (`identifier INT`). UQ `(document_type, entity_identifier)`; `FULLTEXT (title, search_text) WITH PARSER ngram`; IX `(title)` for prefix matching (TECH-10). Columns: `document_type VARCHAR(32)` (`Item`, `Container`, `Collection`, `Marketplace`, `Index`, `Content`); `entity_identifier INT`; `game_identifier SMALLINT` null; `title VARCHAR(200)`; `search_text VARCHAR(1000)` (aliases, category, weapon names); `url_path VARCHAR(255)`; `image_file_name VARCHAR(120)` null; `popularity_score INT` (ranking tie-break). Must never be partitioned (full-text indexes are not allowed on partitioned tables).
 
 **`content_pages`** (`identifier INT`). UQ `source_path`, UQ `url_path`. Metadata of Markdown files in `/content`; the body stays in the file. Columns: `content_type VARCHAR(32)` (`Article`, `GlossaryTerm`, `Methodology`, `MarketplaceProfile`, `Statistics`, `Update`, `Legal`, `Author`); `source_path VARCHAR(255)`; `url_path VARCHAR(255)`; `title VARCHAR(200)`; `description VARCHAR(320)`; `author_slug VARCHAR(80)` null; `game_identifier SMALLINT` null; `related_entity_type VARCHAR(32)` null; `related_entity_identifier INT` null; `published_on DATE` null; `updated_on DATE`; `is_draft TINYINT(1)`; `content_hash CHAR(64)`.
 
@@ -475,13 +475,13 @@ The limits of a plan are not columns: they are read from `Plans:<PlanName>` (arc
 
 **`api_usage_counters`**. Primary key `(api_key_identifier, usage_date)`. Columns: `usage_date DATE`; `request_count`, `rejected_count BIGINT`. One row per key per day, because the plan limits are daily (monetisation plan section 8).
 
-**`affiliate_clicks`** (`identifier BIGINT`). IX `(marketplace_identifier, clicked_at_utc)`. Columns: `clicked_at_utc`; `marketplace_identifier` FK; `variant_identifier INT` null; `page_type VARCHAR(32)`; `placement VARCHAR(32)`; `is_affiliate_link TINYINT(1)`; `address_hash CHAR(64)` (SHA-256 of address plus a salt that changes daily and is never stored); `country_code CHAR(2)` null (ISO 3166-1, from the Cloudflare header `CF-IPCountry`; null when unknown); `device_class VARCHAR(16)` (`Desktop`, `Mobile`, `Tablet`, `Unknown`; derived from the request's client hints or user agent, which itself is not stored). IX `(clicked_at_utc, country_code, device_class)` for the monthly revenue report.
+**`affiliate_clicks`** (`identifier BIGINT`). IX `(marketplace_identifier, clicked_at_utc)`. Columns: `clicked_at_utc`; `marketplace_identifier` FK; `variant_identifier INT` null; `page_type VARCHAR(32)`; `placement VARCHAR(32)`; `is_affiliate_link TINYINT(1)`; `address_hash CHAR(64)` (SHA-256 of address plus a salt that changes daily and is never stored); `country_code CHAR(2)` null (ISO 3166-1; null at launch, because without Cloudflare no country header exists (HOST-2); filled from `CF-IPCountry` once the Cloudflare upgrade of architecture section 13 is on); `device_class VARCHAR(16)` (`Desktop`, `Mobile`, `Tablet`, `Unknown`; derived from the request's client hints or user agent, which itself is not stored). IX `(clicked_at_utc, country_code, device_class)` for the monthly revenue report.
 
 **`job_runs`** (`identifier BIGINT`). IX `(job_name, started_at_utc)`. Columns: `job_name VARCHAR(100)`; `started_at_utc`; `finished_at_utc` null; `status VARCHAR(32)` (`Running`, `Succeeded`, `Failed`, `Skipped`); `processed_count`, `failed_count INT`; `summary VARCHAR(1000)` null; `error_text TEXT` null; `host_name VARCHAR(100)`.
 
 **`connector_health`**. Primary key `(connector_name VARCHAR(50))`. Columns: `last_attempt_at_utc`, `last_success_at_utc` null; `last_status_code SMALLINT` null; `consecutive_failure_count INT`; `last_error VARCHAR(500)` null; `last_fetched_count`, `last_matched_count`, `last_unmatched_count`, `last_changed_count`, `last_rejected_count INT` (the last is the number of observations rejected by the ingestion outlier rule, PROD-4); `circuit_state VARCHAR(16)`; `resume_cursor VARCHAR(500)` null.
 
-**`cache_invalidation_events`** (`identifier BIGINT`). Columns: `tag VARCHAR(100)`; `purges_edge TINYINT(1)`; `edge_purged_at_utc` null. Rows older than 1 day are deleted.
+**`cache_invalidation_events`** (`identifier BIGINT`). Columns: `tag VARCHAR(100)`; `purges_edge TINYINT(1)`; `edge_purged_at_utc` null. Rows older than 1 day are deleted. `purges_edge` and `edge_purged_at_utc` are written but not acted on at launch; they serve the edge purge of the Cloudflare upgrade (architecture sections 3.4 and 13).
 
 **`account_deletions`** (`identifier BIGINT`). IX `(user_identifier)`, `(deleted_at_utc)`. The account deletion log; it holds identifiers only and no foreign key. Columns: `user_identifier BIGINT` (the identifier the deleted user had); `deleted_at_utc`; `reason VARCHAR(32)` (`UserRequest`, `Inactivity`, `OwnerAction`). Written in the transaction that deletes the user. After a restore from backup, `restore-database.sh` deletes every user listed here again (data sources document section 8.1). Rows are kept `Retention:AccountDeletionLogDays` (400), longer than the oldest backup.
 
@@ -551,22 +551,21 @@ Tables of the growth playbook sections 4.2, 5 and 16 that are not in sections 2.
 
 **`newsletter_issues`** (`identifier BIGINT`). UQ `(issue_date, edition)`. One generated issue of the weekly email. Columns: `issue_date DATE`; `edition VARCHAR(32)` (`Weekly`); `subject VARCHAR(200)`; `body_html MEDIUMTEXT`; `body_text MEDIUMTEXT`; `state VARCHAR(32)` (`Draft`, `Approved`, `Sent`, `Cancelled`); `last_sent_subscription_identifier BIGINT` null (resume point; no foreign key); `sent_at_utc` null; `delivered_count`, `unique_click_count INT` null.
 
-**`visit_counters`**. Primary key `(visit_date, source_key)`. The first-party visit counter: one number per day and source, with no cookie, address or identifier (growth playbook section 16). Columns: `visit_date DATE`; `source_key VARCHAR(32)` binary collation (`Email`, `Alert`, `Extension`, `Bot`, `WebPush`, `SignedIn`, written by the visit beacon through `IVisitCounterWriter`; `AllCloudflare`, written by `VisitTotalsImportJob`); `visit_count BIGINT`. No `identifier` and no `created_at_utc`.
+**`visit_counters`**. Primary key `(visit_date, source_key)`. The first-party visit counter: one number per day and source, with no cookie, address or identifier (growth playbook section 16). Columns: `visit_date DATE`; `source_key VARCHAR(32)` binary collation (`Email`, `Alert`, `Extension`, `Bot`, `WebPush`, `SignedIn`, written by the visit beacon through `IVisitCounterWriter`; `AllPageViews`, every counted public page view, written by the first-party page-view counter through the same writer (HOST-7; architecture section 9.7). The earlier key `AllCloudflare` and `VisitTotalsImportJob`, which read Cloudflare Web Analytics, are removed with Cloudflare (HOST-2)); `visit_count BIGINT`. No `identifier` and no `created_at_utc`.
 
 **`growth_indicator_snapshots`**. Primary key `(week_start_date, indicator_key)`. The weekly growth dashboard. Columns: `week_start_date DATE` (a Monday); `indicator_key VARCHAR(64)`; `value DECIMAL(20,4)` null; `target_value DECIMAL(20,4)` null; `source_name VARCHAR(32)` (`Calculated`, `Manual`); `review_signal VARCHAR(32)` (`None`, `Stop`, `DoubleDown`). No `identifier` and no `created_at_utc`.
 
 ## 3. Partitioning, retention and rollups (DATA-2)
 
-**Partitioned tables:** `price_observations` (by `observed_at_utc`), `price_rollups_hourly` and `reference_price_hourly` (by `bucket_start_utc`), `price_rollups_daily` (by `bucket_date`). All use `PARTITION BY RANGE COLUMNS(<column>)`. `price_observations` has one partition per day named `partition_<year>_<month>_<day>` (`VALUES LESS THAN` the next day), so that the 14-day retention is a partition drop (TECH-3). The three rollup tables have one partition per calendar month named `partition_<year>_<month>` (`VALUES LESS THAN` the first day of the next month). Every table has a last partition `partition_future VALUES LESS THAN (MAXVALUE)` so an insert can never fail for a missing partition.
+**No partitioning at launch (TECH-3).** `price_observations`, `price_rollups_hourly`, `reference_price_hourly` and `price_rollups_daily` are plain InnoDB tables, created by Entity Framework Core like every other table. Each has a secondary index on its time column (`observed_at_utc`, `bucket_start_utc`, `bucket_date`) so retention and time-range reads do not scan the table. Removed: the daily and monthly partitions, `partition_future`, `PartitionMaintenanceJob` and the `Partitioning:*` keys. Partitioning is an upgrade with its own trigger (architecture section 13); the tables already meet its rules (the time column is part of every primary key, no foreign keys, no full-text index), so the upgrade is an `ALTER TABLE` and needs no change to these definitions.
 
-MySQL rules that shape these tables: the partition column must be part of the primary key and of every unique key; partitioned InnoDB tables cannot have foreign keys; they cannot have full-text indexes. Integrity for these tables is enforced by the ingestion pipeline. Entity Framework Core cannot express partitioning, so the migration creates these four tables with `migrationBuilder.Sql`.
+**Retention** (`DataRetentionJob`, daily 03:30; architecture section 4.2): a nightly batched delete by date. Each statement is `DELETE FROM <table> WHERE <time column> < <cutoff> ORDER BY <time column> LIMIT <Retention:DeleteBatchSize>` (10,000), repeated in short separate transactions until no row is left, so no long lock is held.
 
-**Maintenance** (`PartitionMaintenanceJob`, daily 03:00, and at the end of every `--migrate`):
+1. `price_observations`: rows older than `Retention:RawObservationDays` (14) days.
+2. `price_rollups_hourly`, `reference_price_hourly`: rows older than `Retention:HourlyRollupDays` (90) days. Queries for the free tier filter to 90 days (MON-1).
+3. `price_rollups_daily`, `reference_price_daily`: never deleted.
 
-1. For each rollup table, ensure a partition exists for the current month and the next `Partitioning:MonthsCreatedAhead` (3) months; for `price_observations`, for today and the next `Partitioning:DaysCreatedAhead` (7) days: `ALTER TABLE … REORGANIZE PARTITION partition_future INTO (PARTITION partition_2027_04 VALUES LESS THAN ('2027-05-01'), PARTITION partition_future VALUES LESS THAN (MAXVALUE))`. Log at `Critical` when `partition_future` contains rows.
-2. `price_observations`: drop each daily partition whose upper bound is older than `Retention:RawObservationDays` (14) days. No row-by-row delete is needed.
-3. `price_rollups_hourly`, `reference_price_hourly`: drop a partition when its upper bound is older than 90 days. Rows therefore live 90 to 120 days; queries for the free tier filter to 90 days (MON-1).
-4. `price_rollups_daily`: never dropped.
+At launch volume a night deletes about one day of raw rows (under 1 million) and one day of hourly rows, which takes minutes at most. The job logs rows deleted and the time taken per table; a run longer than 30 minutes is the trigger for partitioning.
 
 **Write rule.** An observation is written only when price or quantity differs from `marketplace_listing_summaries`; a delisting is one row with `price NULL, quantity 0`. Bulk insert ignores duplicate primary keys, so a repeated poll is harmless.
 
@@ -574,19 +573,21 @@ MySQL rules that shape these tables: the partition column must be part of the pr
 
 **Daily rollup.** For each `(variant, marketplace, day)` with at least one hourly row: open of the first hour, maximum high, minimum low, close of the last hour, sum of counts. Recomputed for the current and previous day every hour. The daily close is the state at 00:00 Coordinated Universal Time. Hours and days without change have no row; readers carry the previous close forward. `reference_price_daily` is the exception: it has a row for every day.
 
-**Estimates.** Assumptions (verify after 7 days of ingestion from the sizes `PartitionMaintenanceJob` logs): 6 changed observations and 4 changed hours per series per day; 60 percent of series change on a day; InnoDB row cost including the primary key and fill factor of about 75 bytes (raw, with its index), 105 bytes (rollups), 60 to 90 bytes (reference).
+**Estimates (DATA-2).** Assumptions (verify after 7 days of ingestion from the table sizes shown on `/owner/status/`): 60 percent of series change on a day; a changing series has 6 changed observations and 4 changed hours a day; InnoDB row cost including the primary key, the time index and fill factor of about 90 bytes (raw), 120 bytes (rollups), 80 to 90 bytes (reference).
 
-| Table | Launch: 30,000 variants, 120,000 series | Full scale of DATA-2: 100,000 variants, 450,000 series |
-|---|---|---|
-| `price_observations` (14 days) | 10 million rows, 0.8 GB | 38 million rows, 3 GB |
-| `price_rollups_hourly` (90 to 120 days) | 43 to 58 million rows, 5 to 6 GB | 160 to 215 million rows, 17 to 22 GB |
-| `price_rollups_daily` (per year) | 26 million rows, 2.8 GB | 99 million rows, 10.5 GB |
-| `reference_price_hourly` | 25 million rows, 1.5 GB | 85 million rows, 5 GB |
-| `reference_price_daily` (per year) | 11 million rows, 1 GB | 36 million rows, 3.3 GB |
-| Everything else | under 1 GB | under 3 GB |
-| **Total after year one** | **about 12 GB** | **about 40 to 45 GB, then about 14 GB per year** |
+Series are (variant, marketplace) pairs that a source actually lists. Phase 0 is the three keyless sources of MIN-4 (Skinport, White.market, Steam Community Market) over about 20,000 Counter-Strike 2 variants; phase 1 adds Waxpeer, BitSkins and Market.CSGO.
 
-These totals are the figures quoted in DATA-2 (MySQL without compression). Both fit the 160 GB disk of HOST-1. If the disk fills faster than estimated, set `ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8` on `price_rollups_hourly` (verify the gain on a copy first).
+| Table | Phase 0: about 50,000 series | Phase 1: about 100,000 series | Full scale of DATA-2: 100,000 items, 15 marketplaces, about 450,000 series |
+|---|---|---|---|
+| `price_observations` (14 days) | 2.5 million rows, 0.25 GB | 5 million rows, 0.45 GB | 38 million rows, 3.5 GB |
+| `price_rollups_hourly` (90 days) | 11 million rows, 1.3 GB | 22 million rows, 2.6 GB | 160 million rows, 19 GB |
+| `reference_price_hourly` (90 days) | 4 million rows, 0.35 GB | 4 million rows, 0.35 GB | 22 million rows, 2 GB |
+| `price_rollups_daily` (grows) | 11 million rows, 1.3 GB a year | 22 million rows, 2.6 GB a year | 99 million rows, 12 GB a year |
+| `reference_price_daily` (grows) | 7 million rows, 0.6 GB a year | 7 million rows, 0.6 GB a year | 36 million rows, 3.5 GB a year |
+| Everything else | under 0.3 GB | under 0.3 GB | under 3 GB |
+| **Total** | **under 1 GB in the first month, about 2.5 GB at 90 days, then about 2 GB more per year** | **about 5 GB at 90 days, then about 3 GB more per year** | **about 40 to 45 GB in the first year, then about 15 GB more per year** |
+
+These figures use deliberately high change rates; DATA-2's "1 to 2 GB with the launch sources" holds only if real change rates are about half of the assumptions, which the first week of ingestion shows. Either way the launch volume is far below the full-scale figure, which is the measured trigger for the container fallback of TECH-3 or a larger database (DATA-2; architecture section 10). The first foundation task verifies the size limit of the simply.com plan (TECH-3); `/owner/status/` shows database size against it, and 70 percent of the limit is a trigger of architecture section 10. `price_rollups_hourly` is the largest table; if size grows faster than estimated, the first remedies are a shorter `Retention:HourlyRollupDays` (a decision change to DATA-2) or `ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8` on it once the database is a container the site controls (verify the gain on a copy first).
 
 ## 4. Slug rules (URL-5)
 
@@ -611,7 +612,7 @@ Stability: a slug is assigned once, inside the transaction that creates the enti
 |---|---|
 | `games` (row `cs2`), `item_classes` for it, `currencies` (United States dollar, euro, pound, Danish krone, Polish zloty, Brazilian real, Turkish lira, and the other European Central Bank currencies), `release_cohorts` 1 to 5 (300, 1,500, 5,000, 10,000, 20,000 pages added; SEO-2) | Migration (`InsertData`) |
 | `games` row of the second-vertical pilot (`mtg`, or `osrs` as the fallback; POS-6), its `item_classes` and the pilot cohort `release_cohorts` 90 (size limit 500, outside the sequence of SEO-2) | Migration of the pilot task in `docs/tasks/EXP-expansion.md` |
-| `marketplaces`, `indexes` | Worker, from configuration at start |
+| `marketplaces`, `indexes` | `MarketplaceConfigurationSyncJob`, from configuration at start |
 | `rarities`, `item_categories`, `items`, `item_variants`, `containers` and contents, `collections`, `slugs` | `CatalogueImportJob` |
 | `container_rarity_odds` | `CatalogueImportJob` from a versioned JSON file in `Ingestion/Catalogue/CounterStrike2/` (verify the published odds) |
 | `exchange_rates`, all price tables | Worker jobs |
@@ -619,7 +620,7 @@ Stability: a slug is assigned once, inside the transaction that creates the enti
 | `operational_flags` (row `DistributionPaused`, not set) | Migration (`InsertData`) |
 | `validation_event_counts`, `validation_sign_ups` | The validation endpoints of the web host |
 | `distribution_settings`, `bot_installations`, `bot_channel_subscriptions`, `bot_watches`, `newsletter_issues`, `growth_indicator_snapshots` | Worker jobs and bots in `Worker/Distribution/` |
-| `visit_counters` | The visit beacon endpoint through `IVisitCounterWriter`, and `VisitTotalsImportJob` |
+| `visit_counters` | The visit beacon endpoint and the page-view counter, both through `IVisitCounterWriter` |
 
 **Sample data set** (`Data/Seeding/SampleData/`, loaded by `--seed-sample-data` and by the test fixture). Deterministic: fixed JSON for the catalogue and a price generator seeded with 20261216, anchored at a supplied "now" (tests use 2027-01-01 12:00; local development uses the current time).
 
@@ -633,12 +634,12 @@ Stability: a slug is assigned once, inside the transaction that creates the enti
 
 ## 6. Migration policy (REPO-4)
 
-- The launch schema is created in the foundation wave by four migrations, written one after another by four data-platform tasks marked `schema: yes`: `LaunchCatalogue` (section 2.1, `currencies`, `slugs`, `url_redirects`), `LaunchMarketData` (2.2, 2.3; includes the raw SQL for partitioned tables), `LaunchSiteOperations` (2.4, `job_runs`, `connector_health`, `cache_invalidation_events`, `distribution_posts`, `operational_flags`), `LaunchAccounts` (2.5, and the rest of 2.6).
+- The launch schema is created in the foundation wave by four migrations, written one after another by four data-platform tasks marked `schema: yes`: `LaunchCatalogue` (section 2.1, `currencies`, `slugs`, `url_redirects`), `LaunchMarketData` (2.2, 2.3), `LaunchSiteOperations` (2.4, `job_runs`, `connector_health`, `cache_invalidation_events`, `distribution_posts`, `operational_flags`), `LaunchAccounts` (2.5, and the rest of 2.6).
 - Two later migrations complete the schema of this document, each written by one data-platform task marked `schema: yes` after the four launch migrations: `Dat084AddValidation` (section 2.7) and `Dat085AddGrowthAndDistribution` (section 2.8 and the two added columns of `distribution_posts`). `milestone:launch-schema` means the four launch migrations; features that need sections 2.7 or 2.8 wait for `table:validation` or `table:growth-and-distribution`.
-- Names: `dotnet ef migrations add <PascalCaseName> --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Worker`. Later migrations are named `<TaskIdentifierWithoutHyphen><Description>`, for example `Dat031AddItemAliases`.
+- Names: `dotnet ef migrations add <PascalCaseName> --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Web` (Web is the only host, architecture section 2.1). Later migrations are named `<TaskIdentifierWithoutHyphen><Description>`, for example `Dat031AddItemAliases`.
 - Only one `schema: yes` task is in progress at a time. It rebases on `main` immediately before creating the migration so the model snapshot never conflicts. A merged migration is never edited.
-- Migrations are expand-only within a release (architecture section 9.4). A column or table is removed in a later release than the code that stopped using it.
-- Full-text indexes, partitions and column collations are added with `migrationBuilder.Sql`. Each migration has an integration test that applies all migrations to an empty MySQL 8.4 container.
+- Migrations run at application start and are expand-only (architecture section 9.4). A column or table is removed in a later pull request than the code that stopped using it.
+- Full-text indexes and column collations are added with `migrationBuilder.Sql`. Each migration has an integration test that applies all migrations to an empty MySQL 8.4 container.
 - Feature tasks that need a new table ask for a schema task; they do not create migrations themselves.
 
 ## 7. Read models

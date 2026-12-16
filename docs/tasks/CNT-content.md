@@ -25,17 +25,17 @@
 
 | Identifier | Title | Phase | Provides |
 |---|---|---|---|
-| CNT-001 | Content style guide and front matter templates | 0 | content:style-guide |
-| CNT-002 | Company pages: authors, about and contact | 0 | content:company-pages |
-| CNT-003 | Legal page: privacy policy | 0 | content:legal-privacy |
-| CNT-004 | Legal page: terms of use | 0 | content:legal-terms |
-| CNT-005 | Legal page: cookies, with the cookie register | 0 | content:legal-cookies |
-| CNT-006 | Legal page: affiliate disclosure ("How we make money") | 0 | content:legal-affiliate-disclosure |
-| CNT-007 | Legal page: accessibility statement | 0 | content:legal-accessibility |
-| CNT-008 | Data sources and attribution page, with the removal requests section | 0 | content:legal-data-sources |
-| CNT-009 | Publish the legal and company pages after legal review | 0 | content:legal-pages-published |
-| CNT-010 | Methodology hub text | 0 | content:methodology-hub |
-| CNT-011 | Tool page texts for the Phase 0 tools | 0 | content:tool-texts-phase-0 |
+| CNT-001 | Content style guide and front matter templates | 1 | content:style-guide |
+| CNT-002 | Company pages: authors, about and contact | 1 | content:company-pages |
+| CNT-003 | Legal page: privacy policy | 1 | content:legal-privacy |
+| CNT-004 | Legal page: terms of use | 1 | content:legal-terms |
+| CNT-005 | Legal page: cookies, with the cookie register | 1 | content:legal-cookies |
+| CNT-006 | Legal page: affiliate disclosure ("How we make money") | 1 | content:legal-affiliate-disclosure |
+| CNT-007 | Legal page: accessibility statement | 1 | content:legal-accessibility |
+| CNT-008 | Data sources and attribution page, with the removal requests section | 1 | content:legal-data-sources |
+| CNT-009 | Publish the legal and company pages after legal review | 3 | content:legal-pages-published |
+| CNT-010 | Methodology hub text | 1 | content:methodology-hub |
+| CNT-011 | Tool page texts for the Phase 0 tools | 1 | content:tool-texts-phase-0 |
 | CNT-012 | Methodology page: reference price | 1 | content:methodology-reference-price |
 | CNT-013 | Methodology page: lowest ask, highest bid and spread | 1 | content:methodology-lowest-ask-highest-bid-spread |
 | CNT-014 | Methodology page: price change | 1 | content:methodology-price-change |
@@ -96,7 +96,7 @@
 
 ### CNT-001 Content style guide and front matter templates
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: content:style-guide
@@ -129,7 +129,7 @@
 
 ### CNT-002 Company pages: authors, about and contact
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: content:company-pages
@@ -158,7 +158,7 @@
 
 ### CNT-003 Legal page: privacy policy
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: content:legal-privacy
@@ -173,7 +173,7 @@
 1. Create `content/legal/privacy.md` from `content/_templates/legal.md.template` (`title: Privacy Policy`, `slug: privacy`, `type: legal`, `game: all`).
 2. Write the sections in exactly the order of compliance section 8.7: controller identity and contact; purposes and lawful bases; legitimate interests; recipients and transfers; retention including backups; your rights and how to use them; complaint to Datatilsynet; whether providing data is required; and every further item that section lists, in its order.
 3. Render the table of section 8.1 as a reader-friendly Markdown table with columns `What we store`, `Why`, `Legal basis`, `How long`, one row per row of 8.1, with no row added or removed. Render the table of section 8.5 as `Who receives data`, `Role`, `What`. Where 8.5 says a provider is "named in the accounts plan" or is the owner's choice, write `[[OWNER: provider name]]`.
-4. State these facts from section 8: accounts are for people aged 16 or over (8.2); profiles are private by default and public only by opt-in (8.3); self-service download and deletion, `privacy@virtualeconomyindex.com`, reply within one month, identity confirmed by sign-in or registered email and never by identity documents (8.4); backups keep deleted data for up to 12 months (8.1 rules); no advertising or analytics cookie is set before consent and Cloudflare Web Analytics sets no cookie (8.6).
+4. State these facts from section 8: accounts are for people aged 16 or over (8.2); profiles are private by default and public only by opt-in (8.3); self-service download and deletion, `privacy@virtualeconomyindex.com`, reply within one month, identity confirmed by sign-in or registered email and never by identity documents (8.4); backups keep deleted data for up to 12 months (8.1 rules); no advertising or analytics cookie is set before consent, and the site's own page-view counter sets no cookie and stores no address (8.6; decision HOST-7).
 5. Write the controller as `[[OWNER: legal name]]`, `[[OWNER: address]]`, `[[OWNER: registration number]]`. Mark every statement that the specification marks "Verify" with the inline marker `[[VERIFY: <what>]]` so the lawyer sees it.
 6. Length 1,200 to 2,200 words. Plain English, short sentences, a last-changed date line `Last changed: {{as-of}}` replaced by a typed date at publication.
 7. Front matter: `status: draft`, `machine-assisted: true`, `author: editorial-team`, `reviewer:` and `reviewed:` empty. Add the YAML comment line `# Publication requires owner:legal-review (task CNT-009).` directly under `status`.
@@ -188,7 +188,7 @@
 
 ### CNT-004 Legal page: terms of use
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: content:legal-terms
@@ -216,7 +216,7 @@
 
 ### CNT-005 Legal page: cookies, with the cookie register
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: content:legal-cookies
@@ -243,7 +243,7 @@
 
 ### CNT-006 Legal page: affiliate disclosure ("How we make money")
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: content:legal-affiliate-disclosure
@@ -272,7 +272,7 @@
 
 ### CNT-007 Legal page: accessibility statement
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: content:legal-accessibility
@@ -299,7 +299,7 @@
 
 ### CNT-008 Data sources and attribution page, with the removal requests section
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: content:legal-data-sources
@@ -327,11 +327,11 @@
 
 ### CNT-009 Publish the legal and company pages after legal review
 
-- Phase: 0
+- Phase: 3
 - Size: S
 - Model: standard
 - Provides: content:legal-pages-published
-- Depends on: CNT-002, CNT-003, CNT-004, CNT-005, CNT-006, CNT-007, CNT-008, owner:legal-review, owner:business-registration, owner:mailboxes
+- Depends on: CNT-002, CNT-003, CNT-004, CNT-005, CNT-006, CNT-007, CNT-008, owner:legal-review, owner:business-registration
 - Locks: none
 - Owned paths: `content/legal/`, `content/pages/`, `content/authors/`, `content/methodology/data-sources.md`
 - Read first: `docs/08-data-sources-and-compliance.md` sections 10 and 12; `content/README.md` section 6; the completion note of the owner task that provides `owner:legal-review` (it holds the reviewer's corrections and the operator details)
@@ -340,7 +340,7 @@
 
 **Steps.**
 1. Read the owner's completion note for `owner:legal-review`. Apply every correction it lists to the named file, word for word.
-2. Replace every `[[OWNER: ...]]` marker with the value the owner's notes give (`owner:business-registration` for name, address and registration number; `owner:mailboxes` for addresses). If a value is missing, stop and report; never invent it.
+2. Replace every `[[OWNER: ...]]` marker with the value the owner's notes give (`owner:business-registration` for name, address and registration number; the existing simply.com mailboxes for addresses). If a value is missing, stop and report; never invent it.
 3. Resolve every `[[VERIFY: ...]]` marker with the answer in the owner's note; if the note has no answer for a marker, keep the page as `status: draft` and list it in the completion note.
 4. In each resolved file set `reviewer` to the slug the owner's note names, `reviewed` and `published` to today's date, `updated` to the same date, replace the `Last changed` line with the typed date, remove the comment line that names `owner:legal-review`, and set `status: published`.
 
@@ -353,7 +353,7 @@
 
 ### CNT-010 Methodology hub text
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: content:methodology-hub
@@ -380,7 +380,7 @@
 
 ### CNT-011 Tool page texts for the Phase 0 tools
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: content:tool-texts-phase-0
@@ -2064,7 +2064,7 @@
 - Size: M
 - Model: senior
 - Provides: content:quality-review
-- Depends on: CNT-001, milestone:prices-flowing, milestone:staging-live
+- Depends on: CNT-001, milestone:prices-flowing, milestone:production-live
 - Locks: none
 - Owned paths: `content/_reviews/`, `content/` (only the front matter fields `status`, `reviewer`, `reviewed`, `published`, `updated` and corrections inside files whose writing task has a completion note in `docs/tasks/done/`)
 - Read first: `docs/03-search-engine-optimisation-playbook.md` sections 7.5 and 7.6; `docs/02-product-specification.md` sections 9.1 and 9.2; `docs/08-data-sources-and-compliance.md` sections 5.1, 5.5, 9.1, 9.2 and 9.7; `content/README.md`
@@ -2073,7 +2073,7 @@
 
 **Steps.**
 1. List the files to review: `grep -rl '^status: draft' content --include='*.md'`, excluding paths with a segment that starts with an underscore, excluding `content/press/` (workstream GRO), excluding `content/legal/`, `content/pages/`, `content/authors/` and `content/methodology/data-sources.md` (published by CNT-009), and excluding files whose writing task has no completion note yet.
-2. For each file check, in this order: (a) front matter complete and valid against `content/README.md` section 2; (b) length and structure against specification section 9.2; (c) every short code is defined in `content/README.md` section 4 and renders a value on the staging site (open the staging page; a short code that renders "No data" blocks publication); (d) every rendered figure is plausible against the page it links to, and every external fact matches its source; (e) no typed price, percentage or index value outside sourced facts and illustrative examples; (f) the wording bans (investment promises, pressure wording, gambling links, "official", recommendation language on marketplace profiles); (g) link counts and that every internal link resolves on staging; (h) an article passes the topic rule of playbook section 7.5; (i) every `[[VERIFY: ...]]` marker is resolved with a primary source, or the sentence is removed.
+2. For each file check, in this order: (a) front matter complete and valid against `content/README.md` section 2; (b) length and structure against specification section 9.2; (c) every short code is defined in `content/README.md` section 4 and renders a value on a local run of the site against a copy of the production database or, failing that, the sample data (`dotnet run --project site/src/VirtualEconomyIndex.Web`; there is no staging site, MIN-3; a short code that renders "No data" blocks publication); (d) every rendered figure is plausible against the page it links to, and every external fact matches its source; (e) no typed price, percentage or index value outside sourced facts and illustrative examples; (f) the wording bans (investment promises, pressure wording, gambling links, "official", recommendation language on marketplace profiles); (g) link counts and that every internal link resolves on staging; (h) an article passes the topic rule of playbook section 7.5; (i) every `[[VERIFY: ...]]` marker is resolved with a primary source, or the sentence is removed.
 3. Correct what can be corrected inside the file. If a file needs rewriting, leave it as `status: draft` and describe the fault in the review log.
 4. For each passing file set `reviewer` (the slug of the human or senior-model reviewer page under `content/authors/`; it must differ from `author`), `reviewed` and `published` to today's date and `status: published`. Publish at most 6 files of type `article` or `guide` per calendar month (count the `published` dates already in `content/articles/`); keep the rest as drafts for the next run, in the priority order of specification section 9.3.
 5. Write the review log `content/_reviews/<YYYY-MM-DD>.md`: one table row per file reviewed with result (published, corrected and published, returned), the checks that failed and the numbers that were compared.

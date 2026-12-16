@@ -26,23 +26,20 @@ How many agents work on this repository at the same time without colliding. The 
 | Content | One Markdown file or one named batch per task. |
 | The other plan | `arbitrage/` is never read or edited by these tasks (decision REPO-1). |
 
-`python3 docs/tasks/tools/task_index.py check` verifies the backlog: every dependency resolves, there are no cycles, and no two tasks that could run at the same time own the same path. It passes on the backlog as committed (752 tasks). Run it again after any edit to a task file.
+`python3 docs/tasks/tools/task_index.py check` verifies the backlog: every dependency resolves, there are no cycles, and no two tasks that could run at the same time own the same path. It passes on the backlog as committed (708 tasks). Run it again after any edit to a task file.
 
 ## 3. The order of work
 
-The dependency graph has 65 levels, but most of the depth is two deliberate serial chains. In practice the work has this shape:
-
 | Stage | What runs | Agents at once | Why |
 |---|---|---|---|
-| 1. Owner start | OWN "Before any agent starts" | the owner | Accounts, server, keys |
-| 2. Foundation chain | FND-001 to FND-025, strictly in order | 1 senior agent | Everything else builds on the skeleton. Content tasks (CNT) and owner tasks can run beside it because they touch no code. |
-| 3. Schema chain and first fan-out | DAT schema chain (serial, `schema` lock); in parallel: DAT domain types and calculators, DES foundation chain, ING connector contract, OPS, CNT | 4 to 6 | Disjoint projects |
-| 4. Wide fan-out | ING connectors (one each), DAT read models (one each), DES components (one each), SEO plumbing, TLS calculators, CNT | 8 to 12 | This is where parallelism pays: about 250 tasks with no mutual dependencies |
-| 5. Pages | WEB pages, TLS tool pages, ING jobs, VAL experiment set-up, EXP pilot chain | 8 to 12 | Each page waits only for its own read models and components |
-| 6. Release | SEO launch checklist, cohort release, OPS production | 2 to 3 | Mostly serial by nature |
-| 7. Phase 2 onwards | ACC, MON, API, GRO, EXP by the same rules, gated by VAL results | 6 to 10 | |
+| 1. Owner start | The four "before the first agent" actions in `13-owner-checklist.md` | the owner, under an hour | Server, database, DNS, secrets |
+| 2. Live in days | The critical path FND-001, FND-005, FND-009, FND-012, OPS-001, OPS-022, with the rest of FND and OPS beside it | 1 to 3 | A first page on the domain and deploy on every merge. Content tasks (CNT) run beside it because they touch no code. |
+| 3. First fan-out | DAT schema chain (serial, `schema` lock); in parallel: DAT domain types and calculators, DES foundation, ING connector contract and the keyless connectors, CNT | 4 to 8 | Disjoint projects |
+| 4. Wide fan-out | DAT read models, DES components, SEO plumbing, TLS calculators, ING jobs | 8 to 12 | Hundreds of tasks with no mutual dependencies |
+| 5. Pages | WEB pages and TLS tool pages as their read models and components land | 8 to 12 | Each page waits only for its own parts |
+| 6. Phase 2 onwards | ACC, MON, API, GRO, EXP by the same rules | 6 to 10 | |
 
-A sensible ceiling is 10 to 12 concurrent agents. Above that, review and merge become the bottleneck, not writing.
+A sensible ceiling is 10 to 12 concurrent agents.
 
 ## 4. The orchestration loop
 
@@ -52,8 +49,8 @@ One orchestrator (a senior model, or the owner) repeats this loop. The exact pro
 2. `python3 docs/tasks/tools/task_index.py ready --phase <current phase> --limit <N>` prints a batch of tasks whose dependencies are done, that hold no common lock and own no common path.
 3. Start one agent per task, each in its own git worktree on its own branch, with the model tier the task names.
 4. Each agent implements, runs the build and tests, writes its completion note, pushes and opens a draft pull request.
-5. A reviewer (senior model) reviews each pull request against the task's acceptance list. Fix requests go back to the same agent.
-6. Merge when continuous integration is green and the review passes. Merge order within a batch does not matter, because the batch has no shared paths.
+5. Merge as soon as continuous integration is green (decision REPO-2). Only tasks marked `senior` get a review by a senior model first. A merge deploys to production within minutes; if it breaks something, revert it and fix forward.
+6. Merge. Merge order within a batch does not matter, because the batch has no shared paths.
 7. Repeat. Owner actions that became ready are printed at the end of step 2.
 
 ## 5. Merge and conflict rules
@@ -69,10 +66,10 @@ Each task names a tier. The mapping is in the runbook and can be changed in one 
 
 | Tier | Tasks | Use for |
 |---|---|---|
-| `fast` | 159 | Fully specified mechanical work: a connector from the template, a component from the design system, a glossary batch |
-| `standard` | 410 | Ordinary feature work |
-| `senior` | 146 | The skeleton, the scheduler, index mathematics, the billing state machine, security-sensitive code, reviews |
-| `owner` | 37 | Only the owner can do it |
+| `fast` | 157 | Fully specified mechanical work: a connector from the template, a component from the design system, a glossary batch |
+| `standard` | 400 | Ordinary feature work |
+| `senior` | 123 | The skeleton, the scheduler, index mathematics, the billing state machine, security-sensitive code, reviews |
+| `owner` | 28 | Only the owner can do it |
 
 ## 7. Quality gates on every pull request
 

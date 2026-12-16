@@ -1,10 +1,21 @@
 # Binding decisions
 
-Date: 2026-12-16. Status: proposed by the planning thread, to be confirmed by the owner in the pull request.
+Date: 2026-12-16. Status: proposed by the planning thread, to be confirmed by the owner in the pull request. Revised the same day after the owner's instruction: "We are 1 person and Claude trying to get some traffic" — keep infrastructure minimal, move fast, break quickly, fix quickly. Section 0 governs every other section.
 
 Every other document and every task in this repository must agree with this file. When a document disagrees with this file, this file wins and the document is corrected. A decision is changed only by editing this file in its own pull request.
 
 Each decision has an identifier so tasks can cite it. "Verify" marks a fact that research could not confirm on a primary source; the task that first depends on it must confirm it.
+
+## 0. Minimal first (overrides everything below)
+
+| Id | Decision |
+|---|---|
+| MIN-1 | Nothing is set up before it is needed by something that already works. No account, service, server, key or payment integration is created "for later". A task that needs an outside service is scheduled in the phase where its feature ships, not before. |
+| MIN-2 | One server, one application process, one database, one deploy command. The site is one ASP.NET Core process that serves pages, the `/api/` endpoints and runs the background jobs. No content delivery network, no staging environment, no container registry, no separate monitoring services at launch. |
+| MIN-3 | Production is the only environment. Unfinished features are hidden behind configuration switches. Every merge to `main` deploys within minutes; a bad deploy is fixed by reverting the commit, which deploys again. |
+| MIN-4 | Launch data sources are those that need no account and no key: the ByMykel catalogue data set, Skinport, White.market and the Steam Community Market at a low request rate (phase 0); Waxpeer, BitSkins and Market.CSGO in phase 1 if their price lists are confirmed keyless. Sources that need a key (CSFloat, DMarket) are added in phase 2, one at a time, when the owner has created the key. |
+| MIN-5 | The owner's work before launch is under one hour: point DNS at the server, give the deploy pipeline SSH access, create the database, verify Search Console. Everything else the owner does comes later, when the feature that needs it is being built. |
+| MIN-6 | Upgrade paths (Cloudflare, a separate database server, staging, error tracking, uptime monitoring, external backups) are written down in the architecture document and switched on only when a measured problem appears: real traffic, an outage, an attack or data loss risk. |
 
 ## 1. Positioning
 
@@ -23,15 +34,15 @@ Each decision has an identifier so tasks can cite it. "Verify" marks a fact that
 |---|---|
 | TECH-1 | Language and runtime: C# on .NET 10 (long-term support, supported until November 2028). Target framework `net10.0`. Nullable reference types enabled, warnings as errors. |
 | TECH-2 | Public site: ASP.NET Core Razor Pages, rendered on the server. Every page is complete and usable without JavaScript. No single-page-application framework. No Blazor. |
-| TECH-3 | Database: MySQL 8.4 (long-term support release; pin the version in the container image), starting from an empty database. The owner stated that the project starts from an empty MySQL database, and the CS Arbitrage plan uses the same engine, so the whole repository needs one database skill set. The site has its own database (`virtualeconomyindex`) and its own database user; it shares no tables with the arbitrage application. Entity Framework Core 10 with Oracle's `MySql.EntityFrameworkCore` provider (version 10.x supports Entity Framework Core 10; Pomelo's latest stable release on 2026-12-16 was 9.0.0 and supports only Entity Framework Core 9; re-verify in the first foundation task). Price time series live in InnoDB tables with `RANGE` partitions (daily partitions for raw observations so that 14-day retention is a partition drop, monthly partitions for rollups), written in bulk with `MySqlBulkCopy` from the MySqlConnector driver, and rolled up by the worker (section 6). All times are stored in Coordinated Universal Time. Character set `utf8mb4`, collation `utf8mb4_0900_ai_ci`. |
-| TECH-4 | Background work: one .NET Worker Service host (`VirtualEconomyIndex.Worker`) using `BackgroundService` with `PeriodicTimer`, `System.Threading.RateLimiting` for per-source limits and `Microsoft.Extensions.Http.Resilience` for retries. No Hangfire, no Quartz. |
+| TECH-3 | Database: MySQL 8.4, starting from an empty database. The site's database is a MySQL database at simply.com (part of the owner's existing hosting plan), reached from the server, exactly as the CS Arbitrage application does; the two use separate databases and separate users and share no tables. Fallback, if remote access from the server is not allowed or is too slow: a MySQL 8.4 container on the server (one Compose service). Entity Framework Core 10 with Oracle's `MySql.EntityFrameworkCore` provider (version 10.x supports Entity Framework Core 10; Pomelo's latest stable release on 2026-12-16 supported only Entity Framework Core 9; re-verify in the first foundation task). No table partitioning at launch: retention is a nightly batched delete by date, which is enough at launch volume. Bulk writes use `MySqlBulkCopy` from the MySqlConnector driver. All times in Coordinated Universal Time. Character set `utf8mb4`, collation `utf8mb4_0900_ai_ci`. Verify the database size limit of the simply.com plan in the first foundation task; at launch volume (DATA-2) the data stays under 2 GB. |
+| TECH-4 | Background work runs inside the web process as hosted services (`BackgroundService` with `PeriodicTimer`), switched on by `Jobs:Enabled`. `VirtualEconomyIndex.Worker` is a class library of jobs that the web host loads, not a separate process. `System.Threading.RateLimiting` for per-source limits and `Microsoft.Extensions.Http.Resilience` for retries. No Hangfire, no Quartz. |
 | TECH-5 | Styling: Tailwind CSS 4 built with the Tailwind standalone command-line binary (no Node.js in the build). Design tokens are CSS custom properties. Dark theme is the default; a light theme is supported. |
 | TECH-6 | Client script: plain ECMAScript modules, one small file per feature, no bundler, no framework. Budget: at most 100 KB compressed first-party script and 30 KB compressed CSS per page. |
 | TECH-7 | Charts: sparklines and the default chart are SVG drawn on the server. The interactive chart is TradingView Lightweight Charts (Apache 2.0, attribution kept), vendored into the repository and loaded only when the chart nears the viewport. |
-| TECH-8 | Tests: xUnit for unit and integration tests, Testcontainers for MySQL, Microsoft Playwright for .NET for end-to-end tests. Every task ends with `dotnet build` and `dotnet test` passing. |
+| TECH-8 | Tests: xUnit for unit and integration tests, Testcontainers for MySQL for integration tests. A small set of Playwright end-to-end smoke tests (home, one item page, one tool) runs in continuous integration; page tasks add one smoke test each, not a full end-to-end suite. Every task ends with `dotnet build` and `dotnet test` passing. |
 | TECH-9 | Local orchestration: Docker Compose (`infrastructure/compose.development.yaml`) starts MySQL. Aspire is not used. |
 | TECH-10 | Site search: a MySQL `FULLTEXT` index with the `ngram` parser on a search-document table, plus prefix matching on names. A dedicated search engine (Meilisearch) is an upgrade path only. |
-| TECH-11 | Authentication: ASP.NET Core Identity with cookie sessions. Sign-in methods in order of delivery: Steam OpenID, email magic link, Google. Passwords are not offered. |
+| TECH-11 | Authentication (phase 2, not before): ASP.NET Core Identity with cookie sessions. Sign-in by email magic link first; Steam OpenID and Google only when their features ship. Passwords are not offered. |
 | TECH-12 | All interface text goes through `IStringLocalizer` resource files from the first page, so languages can be added without touching templates. English is the only language for the first six months. |
 | TECH-13 | Configuration: every fee, rate limit, threshold, polling interval and feature flag lives in configuration (`appsettings.json` plus environment variables), never in code. Secrets come from environment variables only and are never committed. |
 | TECH-14 | Naming: no abbreviated identifiers in code, file names, database objects or prose. Write `marketplaceIdentifier`, not `mktId`. Standard technical acronyms (URL, HTML, CSS, API, JSON, SQL, HTTP, DNS, TLS, SVG) are allowed. In prose, write a term in full the first time it appears in a document. |
@@ -40,14 +51,14 @@ Each decision has an identifier so tasks can cite it. "Verify" marks a fact that
 
 | Id | Decision |
 |---|---|
-| HOST-1 | One Linux virtual private server in the European Union running Docker Compose: Caddy (reverse proxy, automatic TLS), the web container, the public API container, the worker container, MySQL, and the arbitrage container. Minimum size 4 virtual cores, 8 GB memory, 160 GB NVMe storage. Provider is the owner's choice (see the owner checklist); budget 10 to 25 euro per month. Verify current availability and price when ordering. |
-| HOST-2 | Cloudflare free plan sits in front: DNS, content delivery network, a cache rule for HTML, basic firewall, Web Analytics. The origin accepts traffic only from Cloudflare address ranges. Public HTML is byte-identical for every visitor so it can be cached at the edge: the session cookie is scoped to `/account`, personal elements (watch state, sign-in state) load by script from uncached endpoints, and theme and currency are applied on the client (an inline head script prevents a flash; no stored choice means the dark theme and United States dollars). |
-| HOST-3 | simply.com keeps the domain registration and the mailboxes. Name servers move to Cloudflare. Verify that simply.com allows external name servers; if not, keep DNS at simply.com and point records at Cloudflare by the partial (CNAME) method or at the server directly. The simply.com web space is not used for the application: it cannot run a long-lived worker, and its shared MySQL databases are too small and too far from the application for price history (verify the size limit per database). The production database is the MySQL container on the server. |
-| HOST-4 | Hostnames: `virtualeconomyindex.com` is the public site; `www` redirects to it with status 301; `api.virtualeconomyindex.com` is the public data API; `arbitrage.virtualeconomyindex.com` is the private CS Arbitrage application (planned by a separate thread); `staging.virtualeconomyindex.com` is the staging site, behind HTTP basic authentication and `noindex`. |
-| HOST-5 | Delivery: GitHub Actions with path filters build container images, push them to the GitHub Container Registry and deploy over SSH with `docker compose pull && docker compose up -d`. Merges to `main` deploy to staging automatically; production deploys on a version tag. |
-| HOST-6 | Backups: nightly `mysqldump --single-transaction` to Cloudflare R2, 30 daily and 12 monthly copies kept, restore tested monthly. |
-| HOST-7 | Monitoring: Uptime Kuma on the server, Sentry free tier for exceptions, OpenTelemetry to Grafana Cloud free tier. Analytics: Cloudflare Web Analytics (no cookies) from day one; Google Search Console with BigQuery bulk export from day one; Bing Webmaster Tools. Google Analytics is added only together with advertising, behind consent. |
-| HOST-8 | Two databases, by design. The CS Arbitrage application uses a simply.com MySQL 8.4 database reached remotely (the owner's decision of 2026-12-16 in the arbitrage plan; that data set is small). The public site uses its own MySQL 8.4 container on the server (TECH-3), because its price history grows to about 40 GB and is read on every page view, which a shared hosting database reached over the internet cannot serve. Same engine and version, separate instances, separate users, no shared tables. If the owner later wants a single instance, the arbitrage database can move into the server's container as a second database; the site's cannot move to simply.com. |
+| HOST-1 | One small Linux server, the same one the CS Arbitrage plan uses (the owner already decided on a separate Linux server for it). Docker Compose with Caddy (reverse proxy, automatic TLS) in front of one `site` container and the arbitrage container. 2 virtual cores and 4 GB memory are enough at launch. If the arbitrage server does not exist yet, the site's task list creates it with the smallest plan of a European provider (about 5 to 10 euro a month; verify price when ordering). |
+| HOST-2 | No Cloudflare at launch (MIN-6). Caddy serves the site directly. Speed comes from ASP.NET Core output caching in the process. Public HTML is identical for every visitor so that it can be cached: the session cookie is scoped to `/account`, personal elements load by script from uncached endpoints, and theme and currency are applied on the client (an inline head script prevents a flash; no stored choice means the dark theme and United States dollars). This keeps the Cloudflare upgrade a configuration change later. |
+| HOST-3 | DNS stays at simply.com. The owner adds two A records (`@` and `www`) pointing at the server, and later one for the arbitrage subdomain. Domain registration and mailboxes stay at simply.com. The simply.com web space is not used for the application (it cannot run the background jobs); its MySQL database is used (TECH-3). |
+| HOST-4 | Hostnames: `virtualeconomyindex.com` serves everything public, including the data interface under `/api/` and embeds under `/embed/`; `www` redirects to it with status 301; `arbitrage.virtualeconomyindex.com` is the private CS Arbitrage application (planned separately). No `api` or `staging` subdomains. |
+| HOST-5 | Delivery: one GitHub Actions workflow builds and tests every pull request. On every merge to `main` a second workflow connects to the server over SSH and runs `infrastructure/deploy.sh`, which pulls `main`, builds the image on the server and restarts the `site` container (`docker compose up -d --build site`). No container registry. Rollback: revert the commit on `main`. Database migrations run at application start. |
+| HOST-6 | Backups: a nightly `mysqldump --single-transaction` from the server, 14 copies kept on the server's disk, by a cron line installed by the server setup script. Copying them off the server is an upgrade (MIN-6). Price history is the asset; the code is in GitHub. |
+| HOST-7 | Monitoring at launch: a health endpoint (`/health`), structured logs to the container's standard output (`docker compose logs site`), and a page `/owner/status` behind a configured owner key that shows the last run of each job, connector health and the latest errors. Measurement: Google Search Console (the only outside account needed at launch) and a first-party page-view counter in the database (no cookies, no third-party script). Sentry, Grafana, uptime monitoring and Bing Webmaster Tools are upgrades (MIN-6). Google Analytics only together with advertising, behind consent. |
+| HOST-8 | Two databases, same host: the arbitrage application and the public site each have their own simply.com MySQL database and user. If the site falls back to a container (TECH-3), only the site's database moves. |
 
 ## 4. Repository layout and ownership
 
@@ -64,23 +75,23 @@ Each decision has an identifier so tasks can cite it. "Verify" marks a fact that
   src/VirtualEconomyIndex.Domain/         entities, value objects, fee and index mathematics; no dependencies
   src/VirtualEconomyIndex.Data/           Entity Framework Core context, migrations, queries
   src/VirtualEconomyIndex.Ingestion/      one folder per data source connector
-  src/VirtualEconomyIndex.Worker/         background service host
-  src/VirtualEconomyIndex.Web/            Razor Pages site
-  src/VirtualEconomyIndex.Api/            public data API (Minimal APIs)
+  src/VirtualEconomyIndex.Worker/         background jobs (class library, run inside the web process)
+  src/VirtualEconomyIndex.Web/            the one deployable application: Razor Pages, /api/ endpoints, hosted jobs
+  src/VirtualEconomyIndex.Api/            public data endpoints under /api/ (class library mapped by the web host)
   src/VirtualEconomyIndex.Notifications/  email, Telegram, Discord, web push senders
   tests/<Project>.Tests/                  one test project per source project
   tests/VirtualEconomyIndex.EndToEnd/     Playwright tests
 /content/                      editorial Markdown: articles, glossary, methodology, marketplace profiles
-/infrastructure/               Docker Compose files, Caddyfile, deploy and backup scripts
+/infrastructure/               one Compose file, the Caddyfile, deploy.sh, server setup script
 /extension/                    browser extension (later phase)
 /arbitrage/                    CS Arbitrage application; owned by its own plan; nothing in this plan edits it
-/.github/workflows/            one workflow file per deployable unit
+/.github/workflows/            build-and-test.yml and deploy.yml
 ```
 
 | Id | Decision |
 |---|---|
-| REPO-1 | The top-level folder `arbitrage/` belongs to the CS Arbitrage plan. Tasks in this plan never read or edit it. The only contact points are `infrastructure/` (one Caddy site block and one Compose service for the arbitrage container, added by the arbitrage plan) and an optional read-only price export described in the architecture document. |
-| REPO-2 | Default branch is `main`. One task is one branch named `task/<task-id>-<short-name>` and one pull request. Nobody pushes to `main` directly. |
+| REPO-1 | The top-level folder `arbitrage/` belongs to the CS Arbitrage plan. Tasks in this plan never read or edit it. The only contact points are `infrastructure/` (one Caddy site block and one Compose service for the arbitrage container, added by the arbitrage plan; if the arbitrage plan already runs Caddy on the shared server, the site adds its block to that Caddyfile instead) and an optional read-only price export described in the architecture document. |
+| REPO-2 | Default branch is `main`. One task is one branch named `task/<task-id>-<short-name>` and one pull request. A pull request merges as soon as continuous integration is green; only tasks marked `Model: senior` also need a review first. Nobody pushes to `main` directly. |
 | REPO-3 | Features register themselves. Each feature folder exposes one `IServiceCollection` extension method that the host discovers by assembly scanning, so parallel tasks never edit `Program.cs`. Razor Pages are discovered by file path. Navigation entries, sitemap sections and background jobs are discovered through interfaces, not through a central list. |
 | REPO-4 | Database schema changes are serialised. A task that adds an Entity Framework Core migration is marked `schema: yes`, and only one such task may be in progress at a time. The full launch schema is created in the foundation wave so later feature tasks rarely need a migration. |
 | REPO-5 | Central package management (`Directory.Packages.props`). A task that needs a new package is marked `packages: yes` and is serialised the same way as schema tasks. |
@@ -117,7 +128,7 @@ Lowercase, hyphenated, trailing slash, no file extensions, no query parameters o
 /profiles/{name}/                              opt-in public profile (later phase)
 /share/{token}/                                public inventory value card, noindex
 /go/{marketplace}/                             outbound affiliate redirect with click logging, disallowed in robots.txt
-/style-guide/                                  component reference, development and staging only, noindex
+/style-guide/                                  component reference, only when `StyleGuide:Enabled` is true (local development), noindex
 /sitemaps/...                                  XML sitemap files
 /account/...  /account/sign-in/                noindex
 /search/                                       noindex
@@ -136,13 +147,13 @@ Lowercase, hyphenated, trailing slash, no file extensions, no query parameters o
 
 | Id | Decision |
 |---|---|
-| DATA-1 | Archive prices from the first day ingestion runs, before any page exists. Price history cannot be backfilled, and history is what both the paid tier and the indexes are made of. |
-| DATA-2 | Storage policy: write an observation only when the price or quantity changed; keep raw observations 14 days, hourly rollups 90 days, daily rollups forever. Expected size in MySQL without compression: about 12 GB at launch scale (8 launch marketplaces) and 40 to 45 GB at 100,000 items on 15 marketplaces after one year (estimate from the architecture document). |
+| DATA-1 | Archive prices from the first day ingestion runs, before most pages exist. Price history cannot be backfilled, and history is what both the paid tier and the indexes are made of. |
+| DATA-2 | Storage policy: write an observation only when the price or quantity changed; keep raw observations 14 days, hourly rollups 90 days, daily rollups forever. Expected size: 1 to 2 GB with the launch sources; about 40 GB only at full scale (100,000 items, 15 marketplaces), which is the measured trigger for the container fallback of TECH-3 or a larger database. |
 | DATA-3 | Every displayed number carries its source marketplace and the time it was observed. Every derived metric has a methodology page. |
 | DATA-4 | Source policy: use only official or documented public endpoints within their published limits, with a descriptive User-Agent. No scraping of sites without an API, no logged-in Steam endpoints, no Buff163 or YouPin scraping. Each connector has a kill switch in configuration. Steam Community Market prices are used through public endpoints at a low request rate and are the first thing to switch off on a complaint; the Steam Subscriber Agreement makes this a grey area (verify and re-read the terms before launch). |
 | DATA-5 | The paid tier sells our own derived data: indexes, history, spreads, liquidity scores, alerts and exports. It never resells a third party's raw feed. |
-| DATA-6 | Before launch the owner emails each marketplace for written permission to display prices and for affiliate terms. Templates are in section 7 of the data sources and compliance document. |
-| DATA-7 | Exchange rates come from the European Central Bank daily reference rates. |
+| DATA-6 | The owner emails each marketplace for permission to display prices and for affiliate terms in the first week (templates in section 7 of the data sources and compliance document). Launch does not wait for replies; a complaint or a refusal switches that connector off the same day (DATA-4). |
+| DATA-7 | Exchange rates come from the European Central Bank daily reference rates (no key). Needed only once the currency selector ships; prices are stored and shown in United States dollars until then. |
 
 ## 7. Search engine optimisation
 
@@ -187,12 +198,12 @@ Lowercase, hyphenated, trailing slash, no file extensions, no query parameters o
 
 | Phase | Name | Target window | Exit condition |
 |---|---|---|---|
-| 0 | Foundation and measurement | weeks 1 to 2 | Skeleton deployed to staging and production; ingestion archiving Counter-Strike 2 prices; a small set of static pages live and submitted to Search Console; keyword export bought and the traffic model re-run (checkpoint A) |
-| 1 | Counter-Strike 2 core | weeks 3 to 8 | Item, case, collection, list, marketplace, index, movers, tool, article and glossary pages live; first cohort released and further cohorts opening weekly; second-vertical pilot of 300 to 500 pages released; measurements running |
-| 2 | Retention and distribution | weeks 9 to 16 | Accounts, watchlists, alerts on all channels, inventory tracking with the value card, newsletter, weekly email, automated social posts, Discord and Telegram bots, press kit, statistics pages |
-| 3 | Money and reach | months 5 to 6 | Subscriptions, public API with free attributed tier, embeddable widgets, browser extension, advertising network live |
+| 0 | Live | weeks 1 to 2 | Within the first days: the domain serves a first page from the server and every merge deploys. By the end of week 2: the domain serves the site; prices from the keyless launch sources are archiving; a first set of Counter-Strike 2 item pages and the Steam Market fee calculator are live; sitemap submitted to Search Console |
+| 1 | Counter-Strike 2 core | weeks 2 to 6 | Item, variant, case, collection, list, marketplace, index, movers, tool, article and glossary pages live; cohorts opening weekly; second-vertical pilot of 300 to 500 pages released |
+| 2 | Retention and distribution | weeks 7 to 14 | Email sign-in, watchlists, alerts, inventory tracking with the value card, newsletter, weekly email, automated social posts, bots, statistics pages; keyed data sources added one at a time |
+| 3 | Money and reach | months 4 to 6 | Consent platform and advertising once traffic justifies it, subscriptions, public data interface tiers, embeddable widgets, browser extension |
 | 4 | More economies | months 7 to 9 | Further economies in the order of POS-6, currency board, composite index, first translated languages |
-| 5 | Scale | months 10 to 18 | Remaining economies, trading cards at full scale, annual report, Russian |
+| 5 | Scale | months 10 to 18 | Remaining economies, trading cards at full scale, annual report, Russian; infrastructure upgrades as measured problems require |
 
 ## 11. Evidence, forecast and validation gates
 
@@ -203,7 +214,7 @@ The first forecast in this plan was a guess. An evidence review (documents `docs
 | EVD-1 | Planning forecast, monthly visits, as 10th percentile / median / 90th percentile of a bottom-up model: month 6: 1,800 / 7,000 / 19,900; month 12: 5,400 / 20,200 / 51,800; month 18: 12,700 / 46,600 / 112,900; month 24: 20,800 / 77,600 / 193,000. The model rests on only 16 measured keyword volumes and on judgement for ranking share, so its first inputs are replaced with measured data at gate A. No document may state a higher expectation without citing new evidence. |
 | EVD-2 | Every assumption the plan depends on is listed in the assumption register with an evidence grade (A official or measured, B large study, C case studies or vendor data, D judgement), a probability range and, for grades C and D, the cheapest experiment that would settle it with a numeric pass or fail threshold. |
 | EVD-3 | Owner decision of 2026-12-16: build everything as planned. No feature waits for an experiment. Alert channels, inventory tracking, the browser extension, bots, automated social posting, the paid tiers, translation and the full Counter-Strike 2 catalogue are built in their phases regardless of test results. The experiments still run, as measurement only: they tell the owner what is working and where to put effort next. Wherever another document says a feature is "conditional on its demand test", read it as "built in its phase; the test is informational". |
-| EVD-4 | Gate A (end of phase 0): the owner buys one month of a keyword tool, exports the terms listed in the evidence document, and the model is re-run. Outcome: confirmed or changed order of page types and of verticals. |
+| EVD-4 | Checkpoint A (optional, owner's choice): one month of a keyword tool, the export listed in the evidence document, and a model re-run. It does not block anything. |
 | EVD-5 | Checkpoint B (90 days after the first release, and again at 180 days): measured indexation share, share of indexed pages with impressions, median position and click-through by page type and by vertical, compared with the thresholds in the validation document. It is a review, not a stop: the owner uses it to choose which vertical gets the next effort. |
 | EVD-6 | Checkpoint C (rolling): each retention and revenue feature has a demand measurement with a threshold in the validation document. The result is recorded in the register and does not block the feature (EVD-3). |
 | EVD-7 | Workstream VAL owns the experiments, the measurement queries and the register. Its tasks run before or alongside the features they test. |

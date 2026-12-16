@@ -253,7 +253,7 @@ Mobile and tablet header (below 1024 px): logo mark (40 by 40 target), search bo
 `--color-surface`, top border, padding 48 px. Order:
 
 1. `<nav id="site-navigation" aria-label="Site">`: link columns "Counter-Strike 2" (categories, cases, collections, movers), "Tools", "Indexes and data" (indexes, statistics, methodology, marketplaces), "Learn" (articles, glossary), "Company" (about, press, contact, pricing, authors). Four columns on desktop, two at 640 to 1023, one accordion of `<details>` below 640.
-2. Legal links row: Privacy, Terms, Cookies, Affiliate disclosure, Accessibility, and a "Cookie settings" button (opens the consent platform).
+2. Legal links row: Privacy, Terms, Cookies, Affiliate disclosure, Accessibility, and a "Cookie settings" button (opens the consent platform; rendered only once a consent platform is installed in phase 3 with advertising, MON-6, so not at launch).
 3. Data line: "Prices come from the marketplaces named beside each price. Exchange rates: European Central Bank." with a link to `/methodology/data-sources/`.
 4. Not-affiliated disclaimer slot `footer__disclaimer` (caption size, muted). Text is a localised resource filled per game; the default is the exact text of `docs/08-data-sources-and-compliance.md` section 5.4.
 5. Operator line: company name, registration number, address (resource placeholders), copyright year, and "Charts by TradingView" linking to tradingview.com (TECH-7 attribution; the notice text lives on `/methodology/data-sources/`).
@@ -562,7 +562,7 @@ Desktop: two columns, inputs 5 of 12, results 7 of 12, results `position: sticky
 
 **Tooltip** (`<vc:tooltip>`). Parameters: `Text*`, `Label*` (accessible name of the trigger). Structure: `<button type="button" class="tooltip__trigger" popovertarget="…" aria-describedby="…">?</button><span popover class="tooltip" role="tooltip">…</span>`. Uses the Popover interface (click or Enter to open, Escape to close) so it works on touch and without first-party script; CSS also shows it on hover and focus. Maximum width 280 px, overlay background, label size. Only for supplementary text; anything essential is printed on the page.
 
-**SignInDialog** (`Pages/Shared/_SignInDialog.cshtml`). Native `<dialog class="dialog" aria-labelledby="sign-in-title">`, width `--container-form`, padding 24, radius medium, backdrop `rgb(0 0 0 / 0.6)`. Contents in order (TECH-11): title "Sign in"; Primary Large button "Sign in through Steam" with the caption "We receive only your public Steam identifier."; divider "or"; email FormField with Secondary button "Email me a sign-in link"; Google button when released; links to Terms and Privacy; close button (icon, `aria-label="Close"`) first in tab order after the title. Every "Sign in" trigger is a link to `/account/sign-in/?return={path}` showing the same partial as a page; `dialog.js` (1.5 KB) intercepts and calls `showModal()`, returns focus to the trigger on close. The page with the dialog open is fully mobile height below 640 px.
+**SignInDialog** (`Pages/Shared/_SignInDialog.cshtml`). Native `<dialog class="dialog" aria-labelledby="sign-in-title">`, width `--container-form`, padding 24, radius medium, backdrop `rgb(0 0 0 / 0.6)`. Contents in order (TECH-11): title "Sign in"; Primary Large button "Sign in through Steam" with the caption "We receive only your public Steam identifier." and the divider "or", both rendered only once Steam sign-in ships with the features that use it (until then the email form is the only method and its button is Primary); email FormField with Secondary button "Email me a sign-in link" (the first method, phase 2); Google button when released; links to Terms and Privacy; close button (icon, `aria-label="Close"`) first in tab order after the title. Every "Sign in" trigger is a link to `/account/sign-in/?return={path}` showing the same partial as a page; `dialog.js` (1.5 KB) intercepts and calls `showModal()`, returns focus to the trigger on close. The page with the dialog open is fully mobile height below 640 px.
 
 **Toast**. Markup created by `toast.js` (1 KB) inside `#toast-region` (`role="status"`, `aria-live="polite"`): `<div class="toast">text <button>Undo</button></div>`. Bottom centre on mobile (above the anchor slot), bottom right on desktop; overlay background; maximum one visible, 5 seconds, pauses on hover and focus; errors are never toasts (they are Notices). Without JavaScript the same message arrives as a Notice at the top of `main` after the redirect.
 
@@ -813,7 +813,7 @@ Create a new component (view component, CSS file, style guide example, in one ta
 - `<html data-theme="dark|light|system">`. Dark values are on `:root`. Light values apply to `[data-theme="light"]` and, inside `@media (prefers-color-scheme: light)`, to `[data-theme="system"]`. `theme-light.css` writes the light declarations once as a mixin-free block repeated under both selectors by the build target (the token file is the single source; the repeat is generated).
 - `color-scheme: dark` on `:root`, `light` under the light selectors, so native controls and scrollbars match.
 - Cookie `theme` (values `dark`, `light`, `system`; one year; `SameSite=Lax`; not `HttpOnly`). No cookie means dark (TECH-5). The cookie is a preference cookie set only by the visitor's action.
-- No flash: the server always renders `data-theme="dark"`, because HTML is cached at the edge and is identical for every visitor (HOST-2). The first element in `<head>` is an inline script of under 400 bytes that reads the `theme` and `change-palette` cookies and sets both attributes before first paint. It is the only inline script and the only render-blocking script.
+- No flash: the server always renders `data-theme="dark"`, because HTML is cached by the in-process output cache and is identical for every visitor (HOST-2). The first element in `<head>` is an inline script of under 400 bytes that reads the `theme` and `change-palette` cookies and sets both attributes before first paint. It is the only inline script and the only render-blocking script.
 - Without JavaScript the visitor sees the dark theme. The cache never varies on the `theme` cookie (HOST-2).
 - Images and charts take colours from tokens; the share card is always dark.
 
@@ -828,7 +828,7 @@ Create a new component (view component, CSS file, style guide example, in one ta
 
 ### 10.1 Style guide
 
-- Route `/style-guide/` (index) and `/style-guide/{kebab-name}/` (one component). Enabled when configuration `StyleGuide:Enabled` is true: development and staging only (HOST-4); production returns 404. `noindex, nofollow`, excluded from sitemaps and `robots.txt` disallowed.
+- Route `/style-guide/` (index) and `/style-guide/{kebab-name}/` (one component). Enabled when configuration `StyleGuide:Enabled` is true: local development only (there is no staging environment, MIN-3, HOST-4); production returns 404. `noindex, nofollow`, excluded from sitemaps and `robots.txt` disallowed.
 - The page handler lists every `Pages/StyleGuide/Examples/_{Name}.cshtml` partial by file path (REPO-3) and renders each one.
 - Each example partial renders every state of its component, each wrapped as:
 
@@ -1129,7 +1129,7 @@ Decisions made here that are not in `docs/01-decisions.md`:
 
 1. Every reusable part is a view component invoked with `<vc:…>`; partials only for layout regions; three tag helpers (Button, RelativeTime, ItemImage).
 2. Breakpoint, text and radius tokens use full-word names (`small`, `medium`, `large`, `wide`), replacing Tailwind's default abbreviations.
-3. Theme has three values (dark, light, system); no cookie means dark; an inline head script guarantees no flash on edge-cached HTML.
+3. Theme has three values (dark, light, system); no cookie means dark; an inline head script guarantees no flash on cached HTML.
 4. An enabled advertising slot shows a house promotion when no network fills it (MON-7); the desktop leaderboard is 90 px tall, not 250.
 5. Icons are Lucide; the font is self-hosted Inter; chart line width is 2 px.
 6. No bottom navigation bar and no htmx (TECH-6 excludes frameworks).

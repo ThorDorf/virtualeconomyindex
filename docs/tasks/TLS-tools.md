@@ -30,13 +30,13 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 |---|---|---|---|
 | TLS-001 | Calculator shared primitives | 0 | `calculator:MoneyAmountParser` |
 | TLS-002 | Steam Market fee calculator | 0 | `calculator:SteamMarketFee` |
-| TLS-003 | Float range calculator | 0 | `calculator:FloatRange` |
+| TLS-003 | Float range calculator | 1 | `calculator:FloatRange` |
 | TLS-004 | Tool page foundations | 0 | `contract:ToolPageModel`, `contract:IToolDescriptor` |
-| TLS-005 | Tools hub page | 0 | `page:tools-hub` |
+| TLS-005 | Tools hub page | 1 | `page:tools-hub` |
 | TLS-006 | Tools sitemap section and navigation entries | 0 | `seo:sitemap-tools` |
 | TLS-007 | Steam Market fee calculator page | 0 | `page:tool-steam-fee-calculator` |
-| TLS-008 | Float ranges page, static table and range lookup | 0 | `page:tool-float-ranges` |
-| TLS-009 | Marketplace profit calculator | 1 | `calculator:MarketplaceProfit` |
+| TLS-008 | Float ranges page, static table and range lookup | 1 | `page:tool-float-ranges` |
+| TLS-009 | Marketplace profit calculator | 0 | `calculator:MarketplaceProfit` |
 | TLS-010 | Marketplace fee settings for tools | 1 | `contract:IToolMarketplaceFeeProvider` |
 | TLS-011 | Marketplace profit calculator page | 1 | `page:tool-profit-calculator` |
 | TLS-012 | Item suggestions for tool inputs | 1 | `feature:tool-item-suggestions` |
@@ -134,7 +134,7 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 
 ### TLS-003 Float range calculator
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: calculator:FloatRange
@@ -194,7 +194,7 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 
 ### TLS-005 Tools hub page
 
-- Phase: 0
+- Phase: 1
 - Size: S
 - Model: fast
 - Provides: page:tools-hub
@@ -277,7 +277,7 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 
 ### TLS-008 Float ranges page, static table and range lookup
 
-- Phase: 0
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: page:tool-float-ranges
@@ -286,7 +286,7 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Tools/FloatRanges/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Tools/FloatRanges/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Tools/FloatRanges/`, `site/tests/VirtualEconomyIndex.EndToEnd/Tools/FloatRangesEndToEndTests.cs`
 - Read first: `docs/02-product-specification.md` sections 2.2, 3.16 and 5.2; `docs/06-architecture.md` section 3.1; `docs/tasks/TLS-tools.md` section "Conventions for every TLS task"
 
-**Goal.** The Phase 0 version of `/cs2/tools/float-ranges/`: the static table of the five exteriors and a lookup by float range and float value. It needs no database.
+**Goal.** The first version of `/cs2/tools/float-ranges/`: the static table of the five exteriors and a lookup by float range and float value. It needs no database.
 
 **Steps.**
 1. Create `FloatRanges.cshtml` (`@page "/{gameSlug:game}/tools/float-ranges/"`) and `FloatRanges.cshtml.cs` (`FloatRangesModel : ToolPageModel`, `ToolSlug` = `float-ranges`).
@@ -306,7 +306,7 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 
 ### TLS-009 Marketplace profit calculator
 
-- Phase: 1
+- Phase: 0
 - Size: M
 - Model: standard
 - Provides: calculator:MarketplaceProfit
