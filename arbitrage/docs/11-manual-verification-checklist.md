@@ -81,6 +81,12 @@ How to record a result: replace `[ ]` with `[x]`, add `Result (date): …` under
   *Safe value:* units in `ListedOnSteam` and `InTrade` are never marked missing because they are absent.
 - [ ] **V19. Remote access to the simply.com MySQL database** (blocks deployment, work package I2). From a machine outside simply.com: can it connect, is TLS available and can the certificate be verified, is there an address allow-list, what are the connection, query and size limits, how many users per database, and what is the backup retention? Measure the round-trip time of `SELECT 1` from the server's region.
   *Fallback if it fails:* a MySQL 8.4 container beside the worker.
+  Result (2026-12-16, partial: simply.com's public FAQ only; no connection made, since that needs the database password). From "MySQL database administration" (simply.com/en/support/faq/mysql/, read 2026-12-16):
+  - Every MySQL server is reachable from outside on port **3306**. A **TLS connection is possible**. The server name is in the welcome e-mail or the control panel.
+  - **No IP allow-list:** the FAQ says restricting by IP is neither possible nor needed. So the database is open to the internet and protected only by its password; use a long random password and `SslMode=VerifyFull` if the certificate allows it.
+  - **One user for all databases:** extra databases use the same user as the others, and you cannot create more users. The worker and the site therefore share one credential with full rights. There is no least-privilege user.
+  - Not stated: MySQL version, size, connection and query limits, backup frequency and retention.
+  *Remaining:* from the server, connect with TLS and check the certificate chain and host name, run `SELECT VERSION()`, `SHOW VARIABLES LIKE 'max_connections'`, `SHOW VARIABLES LIKE 'max_user_connections'` and `SHOW VARIABLES LIKE 'wait_timeout'`, time `SELECT 1`, and ask simply.com support about backup retention and size limits.
 
 ## Policy and account questions
 
