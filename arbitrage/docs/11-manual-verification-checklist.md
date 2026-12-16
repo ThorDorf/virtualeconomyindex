@@ -92,7 +92,20 @@ How to record a result: replace `[ ]` with `[x]`, add `Result (date): …` under
   - Account evidence: the ledger has `contract_sale_refund` and `contract_purchase_refund` entries, but in the reasons seen ("buyer cancelled", "failed to be traded") there is no reversal case.
   - Other platforms publish explicit rules (seller reverses → full buyer refund); CSFloat does not.
   *Remaining:* ask CSFloat support in writing who bears the loss in both directions, and record the answer here. Until then, treat a counterparty reversal as a full loss of the item or the money for that unit.
-- [ ] **V12. CSFloat rules on automation.** Read the terms of service and API terms for selling and buying through the API.
+- [x] **V12. CSFloat rules on automation.** Read the terms of service and API terms for selling and buying through the API.
+  Result (2026-12-16): read the Terms of Service (last updated 2026-05-12) and the API documentation (docs.csfloat.com). **No separate API terms exist**; the API documentation has no terms and no numeric rate limits, and only describes HTTP 429.
+  - Allowed: the terms permit accessing your own account's data through the API. Any API use, including by third-party tools, is bound by the terms, and CSFloat accepts no liability for losses from API use. Nothing in the terms forbids buying or selling through the API.
+  - Forbidden, and relevant here:
+    - any automated process to extract, harvest or scrape information from the Services;
+    - using a bot or automatic process to harvest information or user content;
+    - abusive or excessive use, explicitly including "sending excessive requests through our API";
+    - manipulating prices, or buying with no intention to complete;
+    - failing to pay or deliver, or refusing to send or accept items after a transaction starts;
+    - keeping the Steam inventory private;
+    - reversing a trade.
+  - The licence is for "personal, non-commercial purposes". Trading your own items is the service itself, but a reviewer could read high-volume automated arbitrage as commercial use.
+  - Enforcement: CSFloat can suspend or terminate the account, forfeit the balance on termination, and fine. The fee can be **up to 5%** (this account pays 2%, see V9), and a fine of up to 5% applies to whoever is at fault when a transaction is cancelled. The account has paid 20 to 25 cent fines for "cancelled the trade offer too early" and "failed to respond to the sale" (see V8). The buyer has 24 hours to pay; the seller must deliver within the countdown shown (2 hours observed in V8).
+  - Consequences for the design: (1) market reads must stay within what the official endpoints and the public price list serve, at a modest rate, so they cannot be called scraping. Never crawl pages. Respect the `x-ratelimit-*` headers. (2) A missed delivery deadline costs money and, if repeated, the account, so `Venues:Steam:AutomaticTradeOffers` and alerting on actionable trades matter. (3) The account risk from automation is real but not explicitly forbidden; record it as accepted, like the Steam account risk.
 - [x] **V14. Effect of re-linking the Steam mobile authenticator** (open decision O6): length of any trade or Market hold.
   Result (2026-12-16), from the official Steam Guard Mobile Authenticator FAQ (help.steampowered.com, FAQ 7EFD-3CAE-64D3-1C31):
   - **Moving** the authenticator to a new device (Move Authenticator, or by SMS code) places a **2-day trade and Market restriction** on the account.
