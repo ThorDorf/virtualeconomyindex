@@ -13,3 +13,4 @@ Nothing is built yet. This repository currently holds the plan.
 | [docs/tasks/index.md](docs/tasks/index.md) | All 707 tasks |
 
 Layout: `docs/` plans, `site/` the public site, `content/` editorial Markdown, `infrastructure/` publishing to simply.com, `extension/` browser extension, `arbitrage/` the CS Arbitrage application, which runs on the same simply.com suite and has its own plan in `arbitrage/docs/`.
+
