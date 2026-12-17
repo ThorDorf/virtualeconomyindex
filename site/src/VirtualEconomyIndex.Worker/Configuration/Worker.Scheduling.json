@@ -1,0 +1,10 @@
+{
+  "Jobs": {
+    "Enabled": true,
+    "StepBudgetSeconds": 45,
+    "MinimumStepSeconds": 10,
+    "AbandonedStepGraceSeconds": 120,
+    "CallIntervalSeconds": 300,
+    "RateLimitPolicyName": "SignIn"
+  }
+}
