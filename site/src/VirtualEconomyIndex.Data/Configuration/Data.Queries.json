@@ -1,0 +1,29 @@
+{
+  "Caching": {
+    "Policies": {
+      "Home": { "DurationSeconds": 60 },
+      "GameHub": { "DurationSeconds": 120 },
+      "ItemList": { "DurationSeconds": 300 },
+      "ItemPage": { "DurationSeconds": 600 },
+      "Marketplace": { "DurationSeconds": 600 },
+      "Index": { "DurationSeconds": 300 },
+      "Tool": { "DurationSeconds": 300 },
+      "Editorial": { "DurationSeconds": 3600 },
+      "Sitemap": { "DurationSeconds": 3600 },
+      "ShareCard": { "DurationSeconds": 86400 }
+    }
+  },
+  "Freshness": {
+    "AgeingAfterMinutes": 15,
+    "StaleAfterMinutes": 360,
+    "ExpiredAfterMinutes": 4320
+  },
+  "Movers": {
+    "MinimumPrice": 1.00,
+    "MinimumMarketplaces": 3
+  },
+  "LinkGraph": {
+    "MinimumInboundLinks": 5,
+    "MaximumClickDepth": 3
+  }
+}
