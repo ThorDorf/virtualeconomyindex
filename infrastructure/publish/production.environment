@@ -1,0 +1,4 @@
+# Values that are not secret. Secrets never go in this file: they are GitHub secrets only.
+ASPNETCORE_ENVIRONMENT=Production
+DATABASE_HOST=mysql46.unoeuro.com
+DATABASE_NAME=virtualeconomyindex_com_db
