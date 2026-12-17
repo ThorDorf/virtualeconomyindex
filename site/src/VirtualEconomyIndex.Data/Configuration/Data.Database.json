@@ -1,0 +1,6 @@
+{
+  "Database": {
+    "CommandTimeoutSeconds": 30,
+    "MigrateAtStart": false
+  }
+}

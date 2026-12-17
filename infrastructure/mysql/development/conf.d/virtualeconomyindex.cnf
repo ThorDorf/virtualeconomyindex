@@ -1,0 +1,10 @@
+# Server settings of the local development database, matching the shared hosting database (decision TECH-3).
+[mysqld]
+# Shared hosting usually disables LOAD DATA LOCAL INFILE; bulk writes are multi-row INSERT statements.
+local_infile=OFF
+# All times are Coordinated Universal Time.
+default-time-zone='+00:00'
+character-set-server=utf8mb4
+collation-server=utf8mb4_0900_ai_ci
+# The default of the shared server; the site search relies on it (decision TECH-10).
+ngram_token_size=2
