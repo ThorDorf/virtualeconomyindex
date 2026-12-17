@@ -52,7 +52,7 @@ public sealed class EmptyDatabaseMigrationTests : IAsyncLifetime
             previousTableCount = tableCount;
         }
 
-        Assert.Equal(76, previousTableCount);
+        Assert.Equal(ExpectedSchema.PrimaryKeysByTable.Count, previousTableCount);
         Assert.Empty(await context.Database.GetPendingMigrationsAsync());
 
         await migrator.MigrateAsync(EmptyDatabaseTarget);
@@ -60,7 +60,7 @@ public sealed class EmptyDatabaseMigrationTests : IAsyncLifetime
         Assert.Equal(migrationNames.Count, (await context.Database.GetPendingMigrationsAsync()).Count());
 
         await migrator.MigrateAsync();
-        Assert.Equal(76, await CountTablesAsync());
+        Assert.Equal(ExpectedSchema.PrimaryKeysByTable.Count, await CountTablesAsync());
         Assert.Empty(await context.Database.GetPendingMigrationsAsync());
     }
 

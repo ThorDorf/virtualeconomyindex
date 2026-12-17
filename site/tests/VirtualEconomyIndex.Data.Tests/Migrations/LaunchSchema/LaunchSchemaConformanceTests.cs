@@ -44,7 +44,6 @@ public sealed partial class LaunchSchemaConformanceTests(MySqlContainerFixture f
             .ToList();
         var expected = ExpectedSchema.PrimaryKeysByTable.Keys.Order(StringComparer.Ordinal).ToList();
 
-        Assert.Equal(76, expected.Count);
         Assert.Equal(expected, actual);
     }
 

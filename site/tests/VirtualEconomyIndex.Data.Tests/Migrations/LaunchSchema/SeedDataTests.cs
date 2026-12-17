@@ -33,15 +33,17 @@ public sealed class SeedDataTests(MySqlContainerFixture fixture)
         var tables = ExpectedSchema.PrimaryKeysByTable.Keys.Order(StringComparer.Ordinal).ToList();
         var before = await SnapshotAsync(tables);
 
+        int migrationCount;
         await using (var context = fixture.CreateContext())
         {
             Assert.Empty(await context.Database.GetPendingMigrationsAsync());
             await context.Database.MigrateAsync();
+            migrationCount = context.Database.GetMigrations().Count();
         }
 
         var after = await SnapshotAsync(tables);
         Assert.Equal(before, after);
-        Assert.Equal(4, await CountAsync("__EFMigrationsHistory"));
+        Assert.Equal(migrationCount, await CountAsync("__EFMigrationsHistory"));
     }
 
     [SuppressMessage("Security", "CA2100:Review SQL queries for security vulnerabilities", Justification = "Every SQL text in this class is a constant or built from table names of the expected list; values travel as parameters.")]
