@@ -1,1 +1,8 @@
-/* Filled by task DES-003. */
+.numeric {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.missing-value {
+  color: var(--color-ink-muted);
+}
