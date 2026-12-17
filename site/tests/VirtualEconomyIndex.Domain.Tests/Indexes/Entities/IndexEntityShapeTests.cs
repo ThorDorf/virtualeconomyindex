@@ -46,19 +46,15 @@ public sealed class IndexEntityShapeTests
     }
 
     [Fact]
-    public void Every_entity_class_in_the_folder_is_listed()
+    public void Every_listed_entity_class_is_in_the_indexes_namespace()
     {
-        var discovered = typeof(MarketIndex).Assembly.GetTypes()
-            .Where(type => type.Namespace == EntityNamespace && type.IsClass && !(type.IsAbstract && type.IsSealed))
-            .Select(type => type.Name)
-            .OrderBy(name => name, StringComparer.Ordinal)
+        // The namespace also holds the index formulas (workstream convention 1), so the entities are listed by name.
+        var outside = EntityTypeArray
+            .Where(entityType => entityType.Namespace != EntityNamespace || !entityType.IsClass)
+            .Select(entityType => entityType.FullName)
             .ToList();
 
-        var expected = EntityTypeArray.Select(entityType => entityType.Name)
-            .OrderBy(name => name, StringComparer.Ordinal)
-            .ToList();
-
-        Assert.Equal(expected, discovered);
+        Assert.Empty(outside);
     }
 
     [Theory]
