@@ -70,7 +70,25 @@ public sealed class CatalogueEntityShapeTests
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
     }
 
+    // The namespace also holds value objects, rules and calculators (workstream convention 1), so the entities
+    // are listed by name instead of discovered from the namespace.
+    internal static readonly Type[] EntityTypes =
+    [
+        typeof(Collection),
+        typeof(CollectionItem),
+        typeof(Container),
+        typeof(ContainerContent),
+        typeof(ContainerRarityOdds),
+        typeof(ContainerValuationDaily),
+        typeof(Game),
+        typeof(Item),
+        typeof(ItemCategory),
+        typeof(ItemClass),
+        typeof(ItemVariant),
+        typeof(MarketplaceVariantMapping),
+        typeof(Rarity),
+    ];
+
     private static IEnumerable<Type> CatalogueEntityTypes() =>
-        typeof(Game).Assembly.GetTypes()
-            .Where(type => type.IsClass && type.Namespace == typeof(Game).Namespace);
+        EntityTypes.Where(type => type.IsClass && type.Namespace == typeof(Game).Namespace);
 }
