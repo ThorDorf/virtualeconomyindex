@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="GameHub.Title" xml:space="preserve"><value>{gameTag} Skin Prices and Market Indexes</value></data>
+  <data name="GameHub.TitleWithoutGameTag" xml:space="preserve"><value>Skin Prices and Market Indexes</value></data>
+  <data name="GameHub.TitleShortest" xml:space="preserve"><value>Skin Prices</value></data>
+  <data name="GameHub.Description" xml:space="preserve"><value>Live {gameName} skin prices from {marketplaceCount} marketplaces, the VEI {gameTag} 100 index, today's movers and free trading calculators.</value></data>
+  <data name="GameHub.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="GameHub.Heading" xml:space="preserve"><value>{gameName} skin prices</value></data>
+  <data name="ItemList.Title" xml:space="preserve"><value>{weapon} Skins: Prices for All {count} Skins ({gameTag})</value></data>
+  <data name="ItemList.TitleWithoutGameTag" xml:space="preserve"><value>{weapon} Skins: Prices for All {count} Skins</value></data>
+  <data name="ItemList.TitleShortest" xml:space="preserve"><value>{weapon} Skins: Prices for All {count}</value></data>
+  <data name="ItemList.Description" xml:space="preserve"><value>All {count} {weapon} skins from {low} to {high}, with 30-day change, cheapest marketplace and liquidity for each.</value></data>
+  <data name="ItemList.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="ItemList.Heading" xml:space="preserve"><value>{weapon} skins and prices</value></data>
+  <data name="Item.Title" xml:space="preserve"><value>{item} Price, Chart and Markets ({gameTag})</value></data>
+  <data name="Item.TitleWithoutGameTag" xml:space="preserve"><value>{item} Price, Chart and Markets</value></data>
+  <data name="Item.TitleShortest" xml:space="preserve"><value>{item} Price and Chart</value></data>
+  <data name="Item.Description" xml:space="preserve"><value>{item} costs from {low} across {marketplaceCount} marketplaces. See {historyLength} of price history, the spread between markets and every exterior.</value></data>
+  <data name="Item.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="Item.Heading" xml:space="preserve"><value>{item}</value></data>
+  <data name="Variant.Title" xml:space="preserve"><value>{item} ({variant}) Price and Chart ({gameTag})</value></data>
+  <data name="Variant.TitleWithoutGameTag" xml:space="preserve"><value>{item} ({variant}) Price and Chart</value></data>
+  <data name="Variant.TitleShortest" xml:space="preserve"><value>{item} ({variant}) Price</value></data>
+  <data name="Variant.Description" xml:space="preserve"><value>{item} in {variant} costs from {low} on {cheapestMarketplace}. Compare {marketplaceCount} marketplaces and see price history.</value></data>
+  <data name="Variant.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="Variant.Heading" xml:space="preserve"><value>{item} ({variant})</value></data>
+  <data name="Case.Title" xml:space="preserve"><value>{case} Price, Contents and Expected Value ({gameTag})</value></data>
+  <data name="Case.TitleWithoutGameTag" xml:space="preserve"><value>{case} Price, Contents and Expected Value</value></data>
+  <data name="Case.TitleShortest" xml:space="preserve"><value>{case} Price and Contents</value></data>
+  <data name="Case.Description" xml:space="preserve"><value>{case} costs {price}. It contains {count} skins; see each item's price, drop status and the computed expected value.</value></data>
+  <data name="Case.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="Case.Heading" xml:space="preserve"><value>{case}</value></data>
+  <data name="Collection.Title" xml:space="preserve"><value>{collection}: All Skins and Prices ({gameTag})</value></data>
+  <data name="Collection.TitleWithoutGameTag" xml:space="preserve"><value>{collection}: All Skins and Prices</value></data>
+  <data name="Collection.TitleShortest" xml:space="preserve"><value>{collection}: All Skins</value></data>
+  <data name="Collection.Description" xml:space="preserve"><value>All {count} skins in {collection} by rarity, with prices from {low} to {high} and 30-day change.</value></data>
+  <data name="Collection.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="Collection.Heading" xml:space="preserve"><value>{collection}</value></data>
+  <data name="Movers.Title" xml:space="preserve"><value>Biggest {gameTag} Skin Price {direction}: 24 Hours, 7 and 30 Days</value></data>
+  <data name="Movers.TitleWithoutGameTag" xml:space="preserve"><value>Biggest Skin Price {direction}: 24 Hours, 7 and 30 Days</value></data>
+  <data name="Movers.TitleShortest" xml:space="preserve"><value>Biggest Skin Price {direction}: 24 Hours and 7 Days</value></data>
+  <data name="Movers.Description" xml:space="preserve"><value>The {gameTag} skins that {movement} most in price, filtered for real trading volume. Updated daily.</value></data>
+  <data name="Movers.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="Movers.Heading" xml:space="preserve"><value>{gameTag} price {directionLowerCase}</value></data>
+  <data name="Marketplace.Title" xml:space="preserve"><value>{marketplace} Fees, Price Level and Liquidity</value></data>
+  <data name="Marketplace.TitleWithoutGameTag" xml:space="preserve"><value>{marketplace} Fees, Price Level and Liquidity</value></data>
+  <data name="Marketplace.TitleShortest" xml:space="preserve"><value>{marketplace} Fees and Price Level</value></data>
+  <data name="Marketplace.Description" xml:space="preserve"><value>{marketplace} charges {fee}% to sell. Its prices are {difference}% {aboveOrBelow} the cross-market median across {count} items.</value></data>
+  <data name="Marketplace.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="Marketplace.Heading" xml:space="preserve"><value>{marketplace}</value></data>
+  <data name="Comparison.Title" xml:space="preserve"><value>{first} vs {second}: Fees, Prices and Liquidity Compared</value></data>
+  <data name="Comparison.TitleWithoutGameTag" xml:space="preserve"><value>{first} vs {second}: Fees, Prices and Liquidity Compared</value></data>
+  <data name="Comparison.TitleShortest" xml:space="preserve"><value>{first} vs {second}: Fees and Prices Compared</value></data>
+  <data name="Comparison.Description" xml:space="preserve"><value>{first} is cheaper on {percentage}% of {count} items priced on both. Compare seller fees, payout methods and listing depth.</value></data>
+  <data name="Comparison.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="Comparison.Heading" xml:space="preserve"><value>{first} vs {second}</value></data>
+  <data name="Index.Title" xml:space="preserve"><value>{indexName}: Value Today, Chart and Constituents</value></data>
+  <data name="Index.TitleWithoutGameTag" xml:space="preserve"><value>{indexName}: Value Today, Chart and Constituents</value></data>
+  <data name="Index.TitleShortest" xml:space="preserve"><value>{indexName}: Value Today and Chart</value></data>
+  <data name="Index.Description" xml:space="preserve"><value>{indexName} tracks {definition}. See the daily close, history and every constituent with its weight.</value></data>
+  <data name="Index.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="Index.Heading" xml:space="preserve"><value>{indexName}</value></data>
+  <data name="Statistics.Title" xml:space="preserve"><value>{topic} Statistics {year}</value></data>
+  <data name="Statistics.TitleWithoutGameTag" xml:space="preserve"><value>{topic} Statistics {year}</value></data>
+  <data name="Statistics.TitleShortest" xml:space="preserve"><value>{topic} Statistics {year}</value></data>
+  <data name="Statistics.Description" xml:space="preserve"><value>{summary}</value></data>
+  <data name="Statistics.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="Statistics.Heading" xml:space="preserve"><value>{topic} statistics {year}</value></data>
+  <data name="Release.Title" xml:space="preserve"><value>{release}: All Skins, Prices and Release Date</value></data>
+  <data name="Release.TitleWithoutGameTag" xml:space="preserve"><value>{release}: All Skins, Prices and Release Date</value></data>
+  <data name="Release.TitleShortest" xml:space="preserve"><value>{release}: All Skins and Prices</value></data>
+  <data name="Release.Description" xml:space="preserve"><value>{release} was released on {date} with {count} new skins. Live prices for every item, updated hourly.</value></data>
+  <data name="Release.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="Release.Heading" xml:space="preserve"><value>{release}</value></data>
+  <data name="GlossaryTerm.Title" xml:space="preserve"><value>{term}: Meaning in {gameTag} Trading</value></data>
+  <data name="GlossaryTerm.TitleWithoutGameTag" xml:space="preserve"><value>{term}: Meaning in Trading</value></data>
+  <data name="GlossaryTerm.TitleShortest" xml:space="preserve"><value>{term}: Meaning</value></data>
+  <data name="GlossaryTerm.Description" xml:space="preserve"><value>{definition}</value></data>
+  <data name="GlossaryTerm.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="GlossaryTerm.Heading" xml:space="preserve"><value>{term}</value></data>
+  <data name="Methodology.Title" xml:space="preserve"><value>How {metric} Is Calculated - Methodology</value></data>
+  <data name="Methodology.TitleWithoutGameTag" xml:space="preserve"><value>How {metric} Is Calculated - Methodology</value></data>
+  <data name="Methodology.TitleShortest" xml:space="preserve"><value>How {metric} Is Calculated</value></data>
+  <data name="Methodology.Description" xml:space="preserve"><value>{summary}</value></data>
+  <data name="Methodology.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="Methodology.Heading" xml:space="preserve"><value>How {metric} is calculated</value></data>
+  <data name="BrandSuffix" xml:space="preserve"><value> - Virtual Economy Index</value></data>
+  <data name="PageSuffix" xml:space="preserve"><value> - Page {pageNumber}</value></data>
+</root>
