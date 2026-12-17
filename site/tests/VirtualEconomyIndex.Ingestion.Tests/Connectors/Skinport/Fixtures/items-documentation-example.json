@@ -1,0 +1,57 @@
+[
+  {
+    "market_hash_name": "AK-47 | Aquamarine Revenge (Battle-Scarred)",
+    "version": null,
+    "currency": "USD",
+    "suggested_price": 26.01,
+    "item_page": "https://skinport.com/item/ak-47-aquamarine-revenge-battle-scarred",
+    "min_price": 22,
+    "max_price": 55.18,
+    "mean_price": 34.93,
+    "median_price": 34.62,
+    "quantity": 15,
+    "created_at": 1535988253,
+    "updated_at": 1793785214
+  },
+  {
+    "market_hash_name": "★ Talon Knife | Doppler (Minimal Wear)",
+    "version": "Black Pearl",
+    "currency": "USD",
+    "suggested_price": 2310.87,
+    "min_price": null,
+    "max_price": null,
+    "mean_price": null,
+    "median_price": null,
+    "quantity": 0,
+    "created_at": 1680854361,
+    "updated_at": 1793785214
+  },
+  {
+    "market_hash_name": "Glock-18 | Fade (Factory New)",
+    "version": "Ruby",
+    "currency": "USD",
+    "suggested_price": 1500.00,
+    "item_page": "https://skinport.com/item/glock-18-fade-factory-new",
+    "min_price": 1400.5,
+    "max_price": 1600,
+    "mean_price": 1450,
+    "median_price": 1450,
+    "quantity": 1,
+    "created_at": 1680854400,
+    "updated_at": 1793785214
+  },
+  {
+    "market_hash_name": "Glock-18 | Fade (Factory New)",
+    "version": "Sapphire",
+    "currency": "USD",
+    "suggested_price": 1500.00,
+    "item_page": "https://skinport.com/item/glock-18-fade-factory-new",
+    "min_price": 1450,
+    "max_price": 1550,
+    "mean_price": 1480,
+    "median_price": 1475,
+    "quantity": 3,
+    "created_at": 1680854400,
+    "updated_at": 1793785214
+  }
+]
