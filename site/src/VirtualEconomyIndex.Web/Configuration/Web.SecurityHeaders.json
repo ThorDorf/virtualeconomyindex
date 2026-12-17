@@ -1,0 +1,21 @@
+{
+  "Security": {
+    "StrictTransportSecurity": "max-age=31536000; includeSubDomains",
+    "ContentTypeOptions": "nosniff",
+    "ReferrerPolicy": "strict-origin-when-cross-origin",
+    "PermissionsPolicy": "geolocation=(), camera=(), microphone=()",
+    "ImageSources": [
+      "https://community.akamai.steamstatic.com",
+      "https://community.cloudflare.steamstatic.com"
+    ],
+    "ContentSecurityPolicy": {
+      "ScriptHashes": [],
+      "AdditionalScriptSources": [],
+      "AdditionalStyleSources": [],
+      "AdditionalImageSources": [],
+      "AdditionalFontSources": [],
+      "AdditionalConnectSources": [],
+      "AdditionalFrameSources": []
+    }
+  }
+}
