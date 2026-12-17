@@ -166,9 +166,28 @@ public sealed class PricingEntityShapeTests
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
     }
 
+    // The namespace also holds value objects and calculators (workstream convention 1), so only the entity
+    // and enumeration names of this task are checked.
+    private static readonly string[] EntityAndEnumerationNames =
+    [
+        "Currency",
+        "ExchangeRate",
+        "Marketplace",
+        "MarketplaceListingSummary",
+        "PriceObservation",
+        "PriceRollupDaily",
+        "PriceRollupHourly",
+        "ReferencePrice",
+        "ReferencePriceDaily",
+        "ReferencePriceHourly",
+        "CurrencyType",
+        "MarketplaceType",
+        "PermissionStatus",
+    ];
+
     private static IEnumerable<Type> PricingTypes()
     {
         return typeof(VirtualEconomyIndex.Domain.AssemblyMarker).Assembly.GetTypes()
-            .Where(type => type.Namespace == PricingNamespace && type.IsPublic);
+            .Where(type => type.Namespace == PricingNamespace && type.IsPublic && EntityAndEnumerationNames.Contains(type.Name, StringComparer.Ordinal));
     }
 }
