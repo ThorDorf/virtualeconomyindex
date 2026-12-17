@@ -1,1 +1,23 @@
-/* Filled by task DES-002. */
+/* Blue and orange for change (design document section 2.2); values derive from the Okabe-Ito palette. */
+[data-change-palette="blue-orange"] {
+  --color-gain: #56b4e9;
+  --color-loss: #f0883e;
+  --color-gain-tint: #11233d;
+  --color-loss-tint: #2a2110;
+}
+
+[data-change-palette="blue-orange"][data-theme="light"] {
+  --color-gain: #005f99;
+  --color-loss: #a84300;
+  --color-gain-tint: #e4eefc;
+  --color-loss-tint: #fdf3d7;
+}
+
+@media (prefers-color-scheme: light) {
+  [data-change-palette="blue-orange"][data-theme="system"] {
+    --color-gain: #005f99;
+    --color-loss: #a84300;
+    --color-gain-tint: #e4eefc;
+    --color-loss-tint: #fdf3d7;
+  }
+}

@@ -1,2 +1,38 @@
-/* Filled by task DES-002. */
-[data-theme="light"] { }
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-canvas: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-raised: #eef1f5;
+  --color-overlay: #e4e8ee;
+
+  --color-ink: #10161d;
+  --color-ink-secondary: #424c59;
+  --color-ink-muted: #596473;
+  --color-ink-disabled: #9aa4b1;
+  --color-border: #d5dbe3;
+  --color-border-strong: #737e8c;
+  --color-accent: #0b57d0;
+  --color-accent-hover: #0842a0;
+  --color-on-accent: #ffffff;
+  --color-gain: #08703f;
+  --color-loss: #c41e2f;
+  --color-warning: #7d5200;
+  --color-focus: #0b57d0;
+  --color-on-loss: #ffffff;
+
+  --color-gain-tint: #e3f4ea;
+  --color-loss-tint: #fdeaec;
+  --color-warning-tint: #fdf3d7;
+  --color-accent-tint: #e4eefc;
+
+  --color-series-1: #1f6fd0;
+  --color-series-2: #c2500f;
+  --color-series-3: #007f68;
+  --color-series-4: #946a00;
+  --color-series-5: #c9367a;
+  --color-series-6: #0a7a1f;
+
+  --shadow-raised: 0 1px 2px rgb(16 22 29 / 0.08);
+  --shadow-overlay: 0 8px 24px rgb(16 22 29 / 0.16);
+}
