@@ -1,0 +1,36 @@
+@inject VirtualEconomyIndex.Web.Components.Layout.IPageHeadRenderer PageHeadRenderer
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Shared> SharedText
+@{
+    var hasRail = IsSectionDefined("Rail");
+}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <!-- head-script -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-variable.woff2" crossorigin>
+    <link rel="stylesheet" href="~/styles/site.css" asp-append-version="true">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    @await PageHeadRenderer.RenderAsync(ViewContext, Context.RequestAborted)
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <a class="skip-link" href="#main">@SharedText["SkipToMainContent"]</a>
+    <partial name="_Header" />
+    <div class="@(hasRail ? "page page--with-rail" : "page")">
+        <main id="main" class="page__main">@RenderBody()</main>
+        @if (hasRail)
+        {
+            <aside class="page__rail hidden wide:block" aria-label="@SharedText["SidebarLabel"]">@await RenderSectionAsync("Rail", required: false)</aside>
+        }
+    </div>
+    <partial name="_Footer" />
+    <partial name="_ConsentBannerContainer" />
+    <div id="toast-region" role="status" aria-live="polite"></div>
+    <body-end-partials />
+    <page-scripts />
+</body>
+</html>
