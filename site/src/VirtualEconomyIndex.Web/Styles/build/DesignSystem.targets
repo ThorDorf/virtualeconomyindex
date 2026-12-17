@@ -1,0 +1,126 @@
+<Project>
+  <!--
+    Design system build steps around the Tailwind standalone run (task DES-001; design document sections 9.1 and 9.5).
+    RunTailwindStyleSheet (VirtualEconomyIndex.Web.csproj) is the target whose Exec runs the Tailwind binary.
+  -->
+
+  <PropertyGroup>
+    <DesignSystemStylesDirectory>$(MSBuildProjectDirectory)/Styles/</DesignSystemStylesDirectory>
+    <DesignSystemStyleSheetOutput>$(MSBuildProjectDirectory)/wwwroot/styles/site.css</DesignSystemStyleSheetOutput>
+    <!-- Decision TECH-6: at most 30 KB compressed CSS per page. -->
+    <StyleSheetBudgetBytes Condition="'$(StyleSheetBudgetBytes)' == ''">30720</StyleSheetBudgetBytes>
+  </PropertyGroup>
+
+  <UsingTask TaskName="WriteComponentStyleIndex" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <ComponentsDirectory ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Linq" />
+      <Using Namespace="System.Text" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        const string indexFileName = "index.generated.css";
+        Directory.CreateDirectory(ComponentsDirectory);
+        var componentFileNames = Directory.GetFiles(ComponentsDirectory, "*.css")
+            .Select(Path.GetFileName)
+            .Where(fileName => !string.Equals(fileName, indexFileName, StringComparison.Ordinal))
+            .OrderBy(fileName => fileName, StringComparer.Ordinal)
+            .ToList();
+        var content = new StringBuilder();
+        foreach (var fileName in componentFileNames)
+        {
+            content.Append("@import \"./").Append(fileName).Append("\" layer(components);\n");
+        }
+        var indexPath = Path.Combine(ComponentsDirectory, indexFileName);
+        var newContent = content.ToString();
+        if (!File.Exists(indexPath) || File.ReadAllText(indexPath) != newContent)
+        {
+            File.WriteAllText(indexPath, newContent, new UTF8Encoding(false));
+            Log.LogMessage(MessageImportance.Normal, "Wrote " + indexPath + " with " + componentFileNames.Count + " component files.");
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <UsingTask TaskName="WriteLightSystemTheme" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <LightThemeFile ParameterType="System.String" Required="true" />
+      <OutputFile ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var lightTheme = File.ReadAllText(LightThemeFile);
+        var firstBrace = lightTheme.IndexOf('{');
+        var lastBrace = lightTheme.LastIndexOf('}');
+        if (firstBrace < 0 || lastBrace <= firstBrace)
+        {
+            Log.LogError(LightThemeFile + " must hold one block [data-theme=\"light\"] { ... }.");
+            return false;
+        }
+        var declarations = lightTheme.Substring(firstBrace + 1, lastBrace - firstBrace - 1);
+        var newContent = "@media (prefers-color-scheme: light) {\n  [data-theme=\"system\"] {" + declarations + "}\n}\n";
+        if (!File.Exists(OutputFile) || File.ReadAllText(OutputFile) != newContent)
+        {
+            File.WriteAllText(OutputFile, newContent, new UTF8Encoding(false));
+            Log.LogMessage(MessageImportance.Normal, "Wrote " + OutputFile + ".");
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <UsingTask TaskName="CheckStyleSheetBudget" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <StyleSheetFile ParameterType="System.String" Required="true" />
+      <BudgetBytes ParameterType="System.Int64" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.IO.Compression" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        if (!File.Exists(StyleSheetFile))
+        {
+            Log.LogError(StyleSheetFile + " was not written by the Tailwind build.");
+            return false;
+        }
+        // RoslynCodeTaskFactory compiles against .NET Standard 2.0, which lacks CompressionLevel.SmallestSize;
+        // the running MSBuild (.NET 10) has it, so the value is looked up by name.
+        var smallestSize = (CompressionLevel)Enum.Parse(typeof(CompressionLevel), "SmallestSize");
+        long compressedBytes;
+        using (var compressed = new MemoryStream())
+        {
+            using (var gzip = new GZipStream(compressed, smallestSize, true))
+            using (var source = File.OpenRead(StyleSheetFile))
+            {
+                source.CopyTo(gzip);
+            }
+            compressedBytes = compressed.Length;
+        }
+        if (compressedBytes > BudgetBytes)
+        {
+            Log.LogError("site.css is " + compressedBytes + " bytes compressed; the limit is " + BudgetBytes);
+            return false;
+        }
+        Log.LogMessage(MessageImportance.Normal, "site.css is " + compressedBytes + " bytes compressed; the limit is " + BudgetBytes);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="GenerateComponentStyleIndex" BeforeTargets="RunTailwindStyleSheet">
+    <WriteComponentStyleIndex ComponentsDirectory="$(DesignSystemStylesDirectory)components" />
+  </Target>
+
+  <Target Name="GenerateLightSystemTheme" BeforeTargets="RunTailwindStyleSheet">
+    <WriteLightSystemTheme LightThemeFile="$(DesignSystemStylesDirectory)tokens/theme-light.css"
+                           OutputFile="$(DesignSystemStylesDirectory)tokens/theme-light-system.generated.css" />
+  </Target>
+
+  <Target Name="CheckStyleSheetBudget" AfterTargets="RunTailwindStyleSheet">
+    <CheckStyleSheetBudget StyleSheetFile="$(DesignSystemStyleSheetOutput)" BudgetBytes="$(StyleSheetBudgetBytes)" />
+  </Target>
+</Project>
