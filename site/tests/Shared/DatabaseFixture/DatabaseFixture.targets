@@ -1,0 +1,15 @@
+<Project>
+  <!--
+    Shared database test fixture, compiled into each test project that opts in (no project reference between test projects):
+      <Import Project="../Shared/DatabaseFixture/DatabaseFixture.targets" />
+    The project must reference the Data project, because the fixture creates VirtualEconomyIndexDbContext.
+  -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" LinkBase="Shared/DatabaseFixture" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Testcontainers.MySql" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+</Project>
