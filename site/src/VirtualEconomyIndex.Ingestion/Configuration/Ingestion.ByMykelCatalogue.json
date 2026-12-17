@@ -1,0 +1,19 @@
+{
+  "Connectors": {
+    "ByMykelCatalogue": {
+      "Enabled": false,
+      "DisplayEnabled": true,
+      "BaseAddress": "https://raw.githubusercontent.com/ByMykel/CSGO-API/",
+      "GitReference": "main",
+      "PinnedCommit": "e25fb37722787b8a66b6c91d3d6f56eb45ff60c7",
+      "ApiPath": "public/api/en/",
+      "PollingIntervalSeconds": 86400,
+      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 2 },
+      "LastGoodCopyDirectory": "App_Data/catalogue-data/cs2",
+      "MaximumShrinkPercent": 2,
+      "AttributionText": "Catalogue data: ByMykel CSGO-API (MIT licence). Item names and images are property of Valve Corporation.",
+      "TermsUrl": "https://github.com/ByMykel/CSGO-API/blob/main/LICENSE",
+      "TermsReviewedOnDate": "2026-12-17"
+    }
+  }
+}

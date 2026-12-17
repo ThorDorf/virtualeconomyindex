@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sourceUrl": "",
+  "verifiedOnDate": "",
+  "odds": {
+    "MilSpec": 0.7992,
+    "Restricted": 0.1598,
+    "Classified": 0.0320,
+    "Covert": 0.0064,
+    "RareSpecial": 0.0026
+  },
+  "statTrakProbability": 0.10
+}
