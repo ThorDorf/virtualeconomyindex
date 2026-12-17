@@ -1,0 +1,29 @@
+{
+  "Robots": {
+    "DisallowedPaths": [
+      "/account/",
+      "/search/",
+      "/go/",
+      "/owner/",
+      "/api/"
+    ],
+    "AllowedPaths": [
+      "/api/docs/"
+    ],
+    "RetrievalCrawlers": [
+      "OAI-SearchBot",
+      "ChatGPT-User",
+      "PerplexityBot",
+      "Perplexity-User",
+      "Claude-SearchBot",
+      "Claude-User"
+    ],
+    "TrainingCrawlers": [
+      "GPTBot",
+      "ClaudeBot",
+      "Google-Extended",
+      "CCBot",
+      "Applebot-Extended"
+    ]
+  }
+}
