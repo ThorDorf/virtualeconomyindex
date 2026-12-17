@@ -859,6 +859,172 @@ namespace VirtualEconomyIndex.Data.Migrations
                     b.ToTable("rarities", (string)null);
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.DistributionPost", b =>
+                {
+                    b.Property<long>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("identifier");
+
+                    b.Property<string>("AlternativeText")
+                        .HasMaxLength(1000)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(1000)")
+                        .HasColumnName("alternative_text");
+
+                    b.Property<string>("ApprovalState")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("approval_state");
+
+                    b.Property<DateTime?>("ApprovedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("approved_at_utc");
+
+                    b.Property<sbyte>("AttemptCount")
+                        .HasColumnType("tinyint")
+                        .HasColumnName("attempt_count");
+
+                    b.Property<string>("ChannelName")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("channel_name");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("DeduplicationKey")
+                        .IsRequired()
+                        .HasMaxLength(190)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(190)")
+                        .HasColumnName("deduplication_key")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<string>("ExternalPostIdentifier")
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("external_post_identifier");
+
+                    b.Property<string>("HoldReason")
+                        .HasMaxLength(200)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("hold_reason");
+
+                    b.Property<string>("ImageFileName")
+                        .HasMaxLength(200)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("image_file_name");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(500)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("last_error");
+
+                    b.Property<string>("PostType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("post_type");
+
+                    b.Property<int?>("RelatedEntityIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("related_entity_identifier");
+
+                    b.Property<string>("RelatedEntityType")
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("related_entity_type");
+
+                    b.Property<DateTime>("ScheduledAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("scheduled_at_utc");
+
+                    b.Property<DateTime?>("SentAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("sent_at_utc");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("state");
+
+                    b.Property<string>("TargetUrl")
+                        .HasMaxLength(500)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("target_url");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(1000)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("DeduplicationKey")
+                        .IsUnique()
+                        .HasDatabaseName("uq_distribution_posts_deduplication_key");
+
+                    b.HasIndex("ChannelName", "SentAtUtc")
+                        .HasDatabaseName("ix_distribution_posts_channel_name_sent_at_utc");
+
+                    b.HasIndex("State", "ScheduledAtUtc")
+                        .HasDatabaseName("ix_distribution_posts_state_scheduled_at_utc");
+
+                    b.ToTable("distribution_posts", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.OperationalFlag", b =>
+                {
+                    b.Property<string>("FlagName")
+                        .HasMaxLength(64)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("flag_name");
+
+                    b.Property<bool>("IsSet")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_set");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("FlagName");
+
+                    b.ToTable("operational_flags", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            FlagName = "DistributionPaused",
+                            IsSet = false,
+                            UpdatedAtUtc = new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Utc),
+                            UpdatedBy = "Migration"
+                        });
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Indexes.IndexConstituent", b =>
                 {
                     b.Property<short>("IndexIdentifier")
@@ -2053,6 +2219,1140 @@ namespace VirtualEconomyIndex.Data.Migrations
                     b.ToTable("reference_price_hourly", (string)null);
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.ApplicationLogEntry", b =>
+                {
+                    b.Property<long>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("identifier");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("category");
+
+                    b.Property<string>("ConnectorName")
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("connector_name");
+
+                    b.Property<string>("ExceptionText")
+                        .IsUnicode(true)
+                        .HasColumnType("text")
+                        .HasColumnName("exception_text");
+
+                    b.Property<string>("JobName")
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("job_name");
+
+                    b.Property<long?>("JobRunIdentifier")
+                        .HasColumnType("bigint")
+                        .HasColumnName("job_run_identifier");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("level");
+
+                    b.Property<DateTime>("LoggedAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("logged_at_utc");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .IsUnicode(true)
+                        .HasColumnType("text")
+                        .HasColumnName("message");
+
+                    b.Property<string>("TraceIdentifier")
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("trace_identifier");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("LoggedAtUtc")
+                        .HasDatabaseName("ix_application_log_logged_at_utc");
+
+                    b.ToTable("application_log", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.CacheInvalidationEvent", b =>
+                {
+                    b.Property<long>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("identifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<DateTime?>("EdgePurgedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("edge_purged_at_utc");
+
+                    b.Property<bool>("PurgesEdge")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("purges_edge");
+
+                    b.Property<string>("Tag")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("tag");
+
+                    b.HasKey("Identifier");
+
+                    b.ToTable("cache_invalidation_events", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.ConnectorHealth", b =>
+                {
+                    b.Property<string>("ConnectorName")
+                        .HasMaxLength(50)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("connector_name");
+
+                    b.Property<string>("CircuitState")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("circuit_state");
+
+                    b.Property<int>("ConsecutiveFailureCount")
+                        .HasColumnType("int")
+                        .HasColumnName("consecutive_failure_count");
+
+                    b.Property<DateTime?>("LastAttemptAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("last_attempt_at_utc");
+
+                    b.Property<int>("LastChangedCount")
+                        .HasColumnType("int")
+                        .HasColumnName("last_changed_count");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(500)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("last_error");
+
+                    b.Property<int>("LastFetchedCount")
+                        .HasColumnType("int")
+                        .HasColumnName("last_fetched_count");
+
+                    b.Property<int>("LastMatchedCount")
+                        .HasColumnType("int")
+                        .HasColumnName("last_matched_count");
+
+                    b.Property<int>("LastRejectedCount")
+                        .HasColumnType("int")
+                        .HasColumnName("last_rejected_count");
+
+                    b.Property<short?>("LastStatusCode")
+                        .HasColumnType("smallint")
+                        .HasColumnName("last_status_code");
+
+                    b.Property<DateTime?>("LastSuccessAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("last_success_at_utc");
+
+                    b.Property<int>("LastUnmatchedCount")
+                        .HasColumnType("int")
+                        .HasColumnName("last_unmatched_count");
+
+                    b.Property<string>("ResumeCursor")
+                        .HasMaxLength(500)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("resume_cursor");
+
+                    b.HasKey("ConnectorName");
+
+                    b.ToTable("connector_health", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.ContentPage", b =>
+                {
+                    b.Property<int>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("identifier");
+
+                    b.Property<string>("AuthorSlug")
+                        .HasMaxLength(80)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("author_slug");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .IsUnicode(true)
+                        .HasColumnType("char(64)")
+                        .HasColumnName("content_hash")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(320)")
+                        .HasColumnName("description");
+
+                    b.Property<short?>("GameIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("game_identifier");
+
+                    b.Property<bool>("IsDraft")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_draft");
+
+                    b.Property<DateOnly?>("PublishedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("published_on");
+
+                    b.Property<int?>("RelatedEntityIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("related_entity_identifier");
+
+                    b.Property<string>("RelatedEntityType")
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("related_entity_type");
+
+                    b.Property<string>("SourcePath")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("source_path")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("title");
+
+                    b.Property<DateOnly>("UpdatedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("updated_on");
+
+                    b.Property<string>("UrlPath")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("url_path")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("GameIdentifier")
+                        .HasDatabaseName("ix_content_pages_game_identifier");
+
+                    b.HasIndex("SourcePath")
+                        .IsUnique()
+                        .HasDatabaseName("uq_content_pages_source_path");
+
+                    b.HasIndex("UrlPath")
+                        .IsUnique()
+                        .HasDatabaseName("uq_content_pages_url_path");
+
+                    b.ToTable("content_pages", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.CrawlerHitsDaily", b =>
+                {
+                    b.Property<DateOnly>("HitDate")
+                        .HasColumnType("date")
+                        .HasColumnName("hit_date");
+
+                    b.Property<string>("CrawlerName")
+                        .HasMaxLength(50)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("crawler_name");
+
+                    b.Property<string>("PageType")
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("page_type");
+
+                    b.Property<short>("StatusCode")
+                        .HasColumnType("smallint")
+                        .HasColumnName("status_code");
+
+                    b.Property<int>("MedianResponseMilliseconds")
+                        .HasColumnType("int")
+                        .HasColumnName("median_response_milliseconds");
+
+                    b.Property<int>("Percentile95ResponseMilliseconds")
+                        .HasColumnType("int")
+                        .HasColumnName("percentile_95_response_milliseconds");
+
+                    b.Property<int>("RequestCount")
+                        .HasColumnType("int")
+                        .HasColumnName("request_count");
+
+                    b.Property<long>("ResponseBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("response_bytes");
+
+                    b.HasKey("HitDate", "CrawlerName", "PageType", "StatusCode");
+
+                    b.ToTable("crawler_hits_daily", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.GameUpdate", b =>
+                {
+                    b.Property<int>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("identifier");
+
+                    b.Property<int?>("ContentPageIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("content_page_identifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<DateTime>("DetectedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("detected_at_utc");
+
+                    b.Property<DateTime?>("EndsAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("ends_at_utc");
+
+                    b.Property<DateTime?>("EventModeEndedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("event_mode_ended_at_utc");
+
+                    b.Property<DateTime?>("EventModeStartedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("event_mode_started_at_utc");
+
+                    b.Property<short>("GameIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("game_identifier");
+
+                    b.Property<decimal?>("IndexValueBefore")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("index_value_before");
+
+                    b.Property<DateTime>("PublishedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("published_at_utc");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("slug")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<string>("SourceKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("source_key")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<string>("SourceName")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("source_name");
+
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(500)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("source_url");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("UpdateType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("update_type");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("ContentPageIdentifier")
+                        .HasDatabaseName("ix_game_updates_content_page_identifier");
+
+                    b.HasIndex("GameIdentifier", "PublishedAtUtc")
+                        .HasDatabaseName("ix_game_updates_game_identifier_published_at_utc");
+
+                    b.HasIndex("GameIdentifier", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("uq_game_updates_game_identifier_slug");
+
+                    b.HasIndex("GameIdentifier", "SourceName", "SourceKey")
+                        .IsUnique()
+                        .HasDatabaseName("uq_game_updates_game_identifier_source_name_source_key");
+
+                    b.ToTable("game_updates", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.GameUpdateEntity", b =>
+                {
+                    b.Property<int>("GameUpdateIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("game_update_identifier");
+
+                    b.Property<string>("EntityType")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("entity_type");
+
+                    b.Property<int>("EntityIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("entity_identifier");
+
+                    b.Property<DateTime?>("FirstObservedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("first_observed_at_utc");
+
+                    b.Property<decimal?>("FirstObservedPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("first_observed_price");
+
+                    b.HasKey("GameUpdateIdentifier", "EntityType", "EntityIdentifier");
+
+                    b.HasIndex("EntityType", "EntityIdentifier")
+                        .HasDatabaseName("ix_game_update_entities_entity_type_entity_identifier");
+
+                    b.ToTable("game_update_entities", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.IndexationCheck", b =>
+                {
+                    b.Property<int>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("identifier");
+
+                    b.Property<DateOnly>("CheckDate")
+                        .HasColumnType("date")
+                        .HasColumnName("check_date");
+
+                    b.Property<int>("CohortAgeDays")
+                        .HasColumnType("int")
+                        .HasColumnName("cohort_age_days");
+
+                    b.Property<short>("CohortIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("cohort_identifier");
+
+                    b.Property<int>("CrawledNotIndexedPageCount")
+                        .HasColumnType("int")
+                        .HasColumnName("crawled_not_indexed_page_count");
+
+                    b.Property<decimal>("CrawledNotIndexedShare")
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)")
+                        .HasColumnName("crawled_not_indexed_share");
+
+                    b.Property<decimal?>("CrawlerErrorShare")
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)")
+                        .HasColumnName("crawler_error_share");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("decision");
+
+                    b.Property<int>("DiscoveredNotIndexedPageCount")
+                        .HasColumnType("int")
+                        .HasColumnName("discovered_not_indexed_page_count");
+
+                    b.Property<int>("IndexedPageCount")
+                        .HasColumnType("int")
+                        .HasColumnName("indexed_page_count");
+
+                    b.Property<decimal>("IndexedShare")
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)")
+                        .HasColumnName("indexed_share");
+
+                    b.Property<int?>("MedianCrawlerResponseMilliseconds")
+                        .HasColumnType("int")
+                        .HasColumnName("median_crawler_response_milliseconds");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("note");
+
+                    b.Property<bool>("PassesAllChecks")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("passes_all_checks");
+
+                    b.Property<bool?>("PassesCoreWebVitals")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("passes_core_web_vitals");
+
+                    b.Property<bool?>("PassesLinkGraphCheck")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("passes_link_graph_check");
+
+                    b.Property<bool?>("PassesSearchEngineUpdateCheck")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("passes_search_engine_update_check");
+
+                    b.Property<string>("SourceName")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("source_name");
+
+                    b.Property<int?>("SpotCheckIndexedPageCount")
+                        .HasColumnType("int")
+                        .HasColumnName("spot_check_indexed_page_count");
+
+                    b.Property<int?>("SpotCheckPageCount")
+                        .HasColumnType("int")
+                        .HasColumnName("spot_check_page_count");
+
+                    b.Property<int>("SubmittedPageCount")
+                        .HasColumnType("int")
+                        .HasColumnName("submitted_page_count");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("CohortIdentifier", "CheckDate")
+                        .IsUnique()
+                        .HasDatabaseName("uq_indexation_checks_cohort_identifier_check_date");
+
+                    b.ToTable("indexation_checks", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.InternalLink", b =>
+                {
+                    b.Property<int>("SourcePageIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("source_page_identifier");
+
+                    b.Property<string>("TargetUrlPath")
+                        .HasMaxLength(255)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("target_url_path")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<short>("LinkCount")
+                        .HasColumnType("smallint")
+                        .HasColumnName("link_count");
+
+                    b.Property<int?>("TargetPageIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("target_page_identifier");
+
+                    b.Property<string>("TargetStatus")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("target_status");
+
+                    b.HasKey("SourcePageIdentifier", "TargetUrlPath");
+
+                    b.HasIndex("TargetPageIdentifier")
+                        .HasDatabaseName("ix_internal_links_target_page_identifier");
+
+                    b.ToTable("internal_links", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.JobRun", b =>
+                {
+                    b.Property<long>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("identifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("ErrorText")
+                        .IsUnicode(true)
+                        .HasColumnType("text")
+                        .HasColumnName("error_text");
+
+                    b.Property<int>("FailedCount")
+                        .HasColumnType("int")
+                        .HasColumnName("failed_count");
+
+                    b.Property<DateTime?>("FinishedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("finished_at_utc");
+
+                    b.Property<string>("HostName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("host_name");
+
+                    b.Property<string>("JobName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("job_name");
+
+                    b.Property<int>("ProcessedCount")
+                        .HasColumnType("int")
+                        .HasColumnName("processed_count");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("started_at_utc");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Summary")
+                        .HasMaxLength(1000)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(1000)")
+                        .HasColumnName("summary");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("JobName", "StartedAtUtc")
+                        .HasDatabaseName("ix_job_runs_job_name_started_at_utc");
+
+                    b.ToTable("job_runs", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.JobState", b =>
+                {
+                    b.Property<string>("JobName")
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("job_name");
+
+                    b.Property<int>("ConsecutiveFailureCount")
+                        .HasColumnType("int")
+                        .HasColumnName("consecutive_failure_count");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<DateTime?>("CurrentRunStartedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("current_run_started_at_utc");
+
+                    b.Property<bool>("HasPendingWork")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("has_pending_work");
+
+                    b.Property<DateTime?>("LastCompletedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("last_completed_at_utc");
+
+                    b.Property<DateTime?>("LastCompletedRunStartedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("last_completed_run_started_at_utc");
+
+                    b.Property<DateTime?>("LastStepFinishedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("last_step_finished_at_utc");
+
+                    b.Property<DateTime?>("LastStepStartedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("last_step_started_at_utc");
+
+                    b.Property<string>("LastSummary")
+                        .HasMaxLength(1000)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(1000)")
+                        .HasColumnName("last_summary");
+
+                    b.Property<int?>("RemainingCount")
+                        .HasColumnType("int")
+                        .HasColumnName("remaining_count");
+
+                    b.Property<string>("SavedState")
+                        .IsUnicode(true)
+                        .HasColumnType("text")
+                        .HasColumnName("saved_state");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("JobName");
+
+                    b.ToTable("job_state", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.LinkGraphReport", b =>
+                {
+                    b.Property<DateOnly>("ReportDate")
+                        .HasColumnType("date")
+                        .HasColumnName("report_date");
+
+                    b.Property<DateTime>("CalculatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("calculated_at_utc");
+
+                    b.Property<int>("CrawledPageCount")
+                        .HasColumnType("int")
+                        .HasColumnName("crawled_page_count");
+
+                    b.Property<int>("IndexablePageCount")
+                        .HasColumnType("int")
+                        .HasColumnName("indexable_page_count");
+
+                    b.Property<int>("LinksToHiddenPagesCount")
+                        .HasColumnType("int")
+                        .HasColumnName("links_to_hidden_pages_count");
+
+                    b.Property<int>("LinksToMissingPagesCount")
+                        .HasColumnType("int")
+                        .HasColumnName("links_to_missing_pages_count");
+
+                    b.Property<int>("LinksToRedirectsCount")
+                        .HasColumnType("int")
+                        .HasColumnName("links_to_redirects_count");
+
+                    b.Property<int>("PagesBelowMinimumInboundLinksCount")
+                        .HasColumnType("int")
+                        .HasColumnName("pages_below_minimum_inbound_links_count");
+
+                    b.Property<int>("PagesBeyondMaximumClickDepthCount")
+                        .HasColumnType("int")
+                        .HasColumnName("pages_beyond_maximum_click_depth_count");
+
+                    b.Property<bool>("PassesCheck")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("passes_check");
+
+                    b.Property<int>("UnlinkedSitemapUrlCount")
+                        .HasColumnType("int")
+                        .HasColumnName("unlinked_sitemap_url_count");
+
+                    b.HasKey("ReportDate");
+
+                    b.ToTable("link_graph_reports", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.PageIndexState", b =>
+                {
+                    b.Property<int>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("identifier");
+
+                    b.Property<sbyte?>("ClickDepth")
+                        .HasColumnType("tinyint")
+                        .HasColumnName("click_depth");
+
+                    b.Property<short?>("CohortIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("cohort_identifier");
+
+                    b.Property<DateTime>("ContentChangedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("content_changed_at_utc");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<DateOnly?>("DataQualityFailedSinceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("data_quality_failed_since_date");
+
+                    b.Property<string>("DataQualityReason")
+                        .HasMaxLength(200)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("data_quality_reason");
+
+                    b.Property<decimal?>("DemandScore")
+                        .HasPrecision(7, 6)
+                        .HasColumnType("decimal(7,6)")
+                        .HasColumnName("demand_score");
+
+                    b.Property<DateTime?>("DemandScoreCalculatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("demand_score_calculated_at_utc");
+
+                    b.Property<int?>("EntityIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("entity_identifier");
+
+                    b.Property<short?>("GameIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("game_identifier");
+
+                    b.Property<int?>("GameUpdateIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("game_update_identifier");
+
+                    b.Property<int?>("InboundLinkCount")
+                        .HasColumnType("int")
+                        .HasColumnName("inbound_link_count");
+
+                    b.Property<DateTime?>("IndexNowSubmittedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("index_now_submitted_at_utc");
+
+                    b.Property<DateTime?>("LastCrawledAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("last_crawled_at_utc");
+
+                    b.Property<DateTime?>("LinksCheckedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("links_checked_at_utc");
+
+                    b.Property<string>("PageType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("page_type");
+
+                    b.Property<bool>("PassesDataQuality")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("passes_data_quality");
+
+                    b.Property<string>("PruneReason")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("prune_reason");
+
+                    b.Property<DateTime?>("PrunedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("pruned_at_utc");
+
+                    b.Property<int>("ReleasePriority")
+                        .HasColumnType("int")
+                        .HasColumnName("release_priority");
+
+                    b.Property<DateTime?>("ReleasedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("released_at_utc");
+
+                    b.Property<int?>("SearchClicksLast180Days")
+                        .HasColumnType("int")
+                        .HasColumnName("search_clicks_last_180_days");
+
+                    b.Property<DateTime?>("SearchEngineCheckedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("search_engine_checked_at_utc");
+
+                    b.Property<string>("SearchEngineCoverageState")
+                        .HasMaxLength(64)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("search_engine_coverage_state");
+
+                    b.Property<DateTime?>("SearchEngineFirstIndexedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("search_engine_first_indexed_at_utc");
+
+                    b.Property<bool?>("SearchEngineIsIndexed")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("search_engine_is_indexed");
+
+                    b.Property<int?>("SearchImpressionsLast180Days")
+                        .HasColumnType("int")
+                        .HasColumnName("search_impressions_last_180_days");
+
+                    b.Property<int?>("SearchImpressionsLast90Days")
+                        .HasColumnType("int")
+                        .HasColumnName("search_impressions_last_90_days");
+
+                    b.Property<DateTime?>("SearchPerformanceImportedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("search_performance_imported_at_utc");
+
+                    b.Property<string>("SitemapFileName")
+                        .HasMaxLength(120)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("sitemap_file_name");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("state");
+
+                    b.Property<string>("UrlPath")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("url_path")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("GameIdentifier")
+                        .HasDatabaseName("ix_page_index_states_game_identifier");
+
+                    b.HasIndex("GameUpdateIdentifier")
+                        .HasDatabaseName("ix_page_index_states_game_update_identifier");
+
+                    b.HasIndex("UrlPath")
+                        .IsUnique()
+                        .HasDatabaseName("uq_page_index_states_url_path");
+
+                    b.HasIndex("CohortIdentifier", "SearchEngineIsIndexed")
+                        .HasDatabaseName("ix_page_index_states_cohort_identifier_search_engine_is_indexed");
+
+                    b.HasIndex("PageType", "EntityIdentifier")
+                        .HasDatabaseName("ix_page_index_states_page_type_entity_identifier");
+
+                    b.HasIndex("State", "SitemapFileName")
+                        .HasDatabaseName("ix_page_index_states_state_sitemap_file_name");
+
+                    b.ToTable("page_index_states", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.ReleaseCohort", b =>
+                {
+                    b.Property<short>("Identifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("identifier");
+
+                    b.Property<short>("CohortNumber")
+                        .HasColumnType("smallint")
+                        .HasColumnName("cohort_number");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<int>("IndexedPageCount")
+                        .HasColumnType("int")
+                        .HasColumnName("indexed_page_count");
+
+                    b.Property<decimal>("IndexedShare")
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)")
+                        .HasColumnName("indexed_share");
+
+                    b.Property<DateTime?>("OpenedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("opened_at_utc");
+
+                    b.Property<int>("PageCount")
+                        .HasColumnType("int")
+                        .HasColumnName("page_count");
+
+                    b.Property<DateTime?>("ShareCheckedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("share_checked_at_utc");
+
+                    b.Property<int>("SizeLimit")
+                        .HasColumnType("int")
+                        .HasColumnName("size_limit");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("CohortNumber")
+                        .IsUnique()
+                        .HasDatabaseName("uq_release_cohorts_cohort_number");
+
+                    b.ToTable("release_cohorts", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Identifier = (short)1,
+                            CohortNumber = (short)1,
+                            CreatedAtUtc = new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IndexedPageCount = 0,
+                            IndexedShare = 0m,
+                            PageCount = 0,
+                            SizeLimit = 300,
+                            Status = "Planned"
+                        },
+                        new
+                        {
+                            Identifier = (short)2,
+                            CohortNumber = (short)2,
+                            CreatedAtUtc = new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IndexedPageCount = 0,
+                            IndexedShare = 0m,
+                            PageCount = 0,
+                            SizeLimit = 1500,
+                            Status = "Planned"
+                        },
+                        new
+                        {
+                            Identifier = (short)3,
+                            CohortNumber = (short)3,
+                            CreatedAtUtc = new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IndexedPageCount = 0,
+                            IndexedShare = 0m,
+                            PageCount = 0,
+                            SizeLimit = 5000,
+                            Status = "Planned"
+                        },
+                        new
+                        {
+                            Identifier = (short)4,
+                            CohortNumber = (short)4,
+                            CreatedAtUtc = new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IndexedPageCount = 0,
+                            IndexedShare = 0m,
+                            PageCount = 0,
+                            SizeLimit = 10000,
+                            Status = "Planned"
+                        },
+                        new
+                        {
+                            Identifier = (short)5,
+                            CohortNumber = (short)5,
+                            CreatedAtUtc = new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IndexedPageCount = 0,
+                            IndexedShare = 0m,
+                            PageCount = 0,
+                            SizeLimit = 20000,
+                            Status = "Planned"
+                        });
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.SearchDocument", b =>
+                {
+                    b.Property<int>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("identifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("document_type");
+
+                    b.Property<int>("EntityIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("entity_identifier");
+
+                    b.Property<short?>("GameIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("game_identifier");
+
+                    b.Property<string>("ImageFileName")
+                        .HasMaxLength(120)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("image_file_name");
+
+                    b.Property<int>("PopularityScore")
+                        .HasColumnType("int")
+                        .HasColumnName("popularity_score");
+
+                    b.Property<string>("SearchText")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(1000)")
+                        .HasColumnName("search_text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("UrlPath")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("url_path")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("GameIdentifier")
+                        .HasDatabaseName("ix_search_documents_game_identifier");
+
+                    b.HasIndex("Title")
+                        .HasDatabaseName("ix_search_documents_title");
+
+                    b.HasIndex("DocumentType", "EntityIdentifier")
+                        .IsUnique()
+                        .HasDatabaseName("uq_search_documents_document_type_entity_identifier");
+
+                    b.ToTable("search_documents", (string)null);
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.SlugRecord", b =>
                 {
                     b.Property<int>("Identifier")
@@ -2518,6 +3818,101 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasConstraintName("fk_reference_price_daily_variant_identifier");
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.ContentPage", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_content_pages_game_identifier");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.GameUpdate", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Site.ContentPage", "ContentPage")
+                        .WithMany()
+                        .HasForeignKey("ContentPageIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_game_updates_content_page_identifier");
+
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_game_updates_game_identifier");
+
+                    b.Navigation("ContentPage");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.GameUpdateEntity", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Site.GameUpdate", null)
+                        .WithMany("Entities")
+                        .HasForeignKey("GameUpdateIdentifier")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_game_update_entities_game_update_identifier");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.IndexationCheck", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Site.ReleaseCohort", null)
+                        .WithMany()
+                        .HasForeignKey("CohortIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_indexation_checks_cohort_identifier");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.InternalLink", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Site.PageIndexState", null)
+                        .WithMany()
+                        .HasForeignKey("SourcePageIdentifier")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_internal_links_source_page_identifier");
+
+                    b.HasOne("VirtualEconomyIndex.Domain.Site.PageIndexState", null)
+                        .WithMany()
+                        .HasForeignKey("TargetPageIdentifier")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_internal_links_target_page_identifier");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.PageIndexState", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Site.ReleaseCohort", "Cohort")
+                        .WithMany()
+                        .HasForeignKey("CohortIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_page_index_states_cohort_identifier");
+
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_page_index_states_game_identifier");
+
+                    b.HasOne("VirtualEconomyIndex.Domain.Site.GameUpdate", null)
+                        .WithMany()
+                        .HasForeignKey("GameUpdateIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_page_index_states_game_update_identifier");
+
+                    b.Navigation("Cohort");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.SearchDocument", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_search_documents_game_identifier");
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Catalogue.Collection", b =>
                 {
                     b.Navigation("Items");
@@ -2536,6 +3931,11 @@ namespace VirtualEconomyIndex.Data.Migrations
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Indexes.MarketIndex", b =>
                 {
                     b.Navigation("Constituents");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.GameUpdate", b =>
+                {
+                    b.Navigation("Entities");
                 });
 #pragma warning restore 612, 618
         }
