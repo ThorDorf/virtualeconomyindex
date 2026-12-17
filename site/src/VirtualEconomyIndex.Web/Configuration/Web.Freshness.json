@@ -1,0 +1,6 @@
+{
+  "Freshness": {
+    "AgeingAfterMinutes": 15,
+    "StaleAfterMinutes": 360
+  }
+}

@@ -1,8 +1,11 @@
+using Microsoft.AspNetCore.Html;
+
 namespace VirtualEconomyIndex.Web.Components.Formatting;
 
 /// <summary>
 /// Formats every price, percentage and number shown on a page, so all pages agree (design document section 5).
-/// Results never depend on the current culture or on the clock, and no method returns an empty string.
+/// Results never depend on the current culture or on the clock (relative time receives "now" as an argument), and
+/// no method returns an empty string.
 /// </summary>
 public interface IDisplayFormatter
 {
@@ -38,4 +41,34 @@ public interface IDisplayFormatter
 
     /// <summary>An amount for a <c>value</c> attribute: invariant, point decimal, no separators.</summary>
     string FormatInvariantAmount(decimal amount);
+
+    /// <summary>A date such as <c>16 Dec 2026</c>, in Coordinated Universal Time.</summary>
+    string FormatDate(DateTimeOffset value);
+
+    /// <summary>A date and time such as <c>16 Dec 2026, 14:05 UTC</c>, for tooltips and data tables.</summary>
+    string FormatDateTime(DateTimeOffset value);
+
+    /// <summary>A chart axis date such as <c>16 Dec</c>.</summary>
+    string FormatAxisDate(DateTimeOffset value);
+
+    /// <summary>A chart axis month for year ranges, such as <c>Dec 2026</c>.</summary>
+    string FormatAxisMonth(DateTimeOffset value);
+
+    /// <summary>An ISO 8601 instant such as <c>2026-12-16T14:05:00Z</c>, for <c>datetime</c> attributes.</summary>
+    string FormatIsoDateTime(DateTimeOffset value);
+
+    /// <summary>
+    /// The age of <paramref name="value"/> at <paramref name="now"/> in words (section 5.4): <c>just now</c>,
+    /// <c>4 minutes ago</c>, <c>3 hours ago</c>, <c>2 days ago</c>, and the date from 7 days; a future value prints the date.
+    /// </summary>
+    string FormatRelativeTime(DateTimeOffset value, DateTimeOffset now);
+
+    /// <summary>The direction of a change, decided after rounding to one decimal (section 5.6).</summary>
+    ChangeDirection GetChangeDirection(decimal? changePercent);
+
+    /// <summary>The em dash with the hidden words "No data" (section 5.5); the only way to print a missing value.</summary>
+    IHtmlContent MissingValueHtml();
+
+    /// <summary>How old an observation is, by the <c>Freshness</c> configuration thresholds.</summary>
+    FreshnessLevel GetFreshnessLevel(DateTimeOffset observedAt, DateTimeOffset now);
 }

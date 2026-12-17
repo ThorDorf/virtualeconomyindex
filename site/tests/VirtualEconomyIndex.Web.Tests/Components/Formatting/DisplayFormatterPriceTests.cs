@@ -5,7 +5,7 @@ namespace VirtualEconomyIndex.Web.Tests.Components.Formatting;
 
 public sealed class DisplayFormatterPriceTests
 {
-    private readonly DisplayFormatter formatter = new();
+    private readonly DisplayFormatter formatter = DisplayFormatterFactory.Create();
 
     [Theory]
     [InlineData("0.0004312", "USD", "$0.0004312")]
