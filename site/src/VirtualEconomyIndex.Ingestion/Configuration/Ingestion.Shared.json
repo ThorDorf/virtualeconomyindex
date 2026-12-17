@@ -1,0 +1,16 @@
+{
+  "Ingestion": {
+    "UserAgent": "VirtualEconomyIndexBot/1.0 (+https://virtualeconomyindex.com/methodology/data-sources/; data@virtualeconomyindex.com)",
+    "RateLimiterQueueLimit": 1000,
+    "Resilience": {
+      "MaximumRetryAttempts": 3,
+      "RetryBaseDelaySeconds": 2,
+      "AttemptTimeoutSeconds": 30,
+      "TotalTimeoutSeconds": 120,
+      "CircuitBreakerFailureRatio": 0.5,
+      "CircuitBreakerSamplingDurationSeconds": 60,
+      "CircuitBreakerMinimumThroughput": 5,
+      "CircuitBreakerBreakDurationSeconds": 300
+    }
+  }
+}
