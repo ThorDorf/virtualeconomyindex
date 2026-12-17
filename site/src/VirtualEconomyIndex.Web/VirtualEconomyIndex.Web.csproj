@@ -34,6 +34,76 @@
     <None Remove="App_Data/**" />
   </ItemGroup>
 
+  <!--
+    Tailwind CSS 4 standalone binary, no Node.js (decision TECH-5; FND-018). The version is TailwindVersion in
+    site/Directory.Build.props; the checksums are in site/build/tailwind-checksums.txt (see site/build/README.md).
+    Workstream DES only adds style files under Styles/ and attaches targets before or after BuildTailwindStyleSheet.
+  -->
+  <PropertyGroup>
+    <TailwindToolsDirectory>$(MSBuildThisFileDirectory)../../.tools/tailwindcss/$(TailwindVersion)/</TailwindToolsDirectory>
+    <TailwindChecksumFile>$(MSBuildThisFileDirectory)../../build/tailwind-checksums.txt</TailwindChecksumFile>
+    <TailwindArchitecture>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</TailwindArchitecture>
+    <TailwindMuslSuffix Condition="Exists('/etc/alpine-release')">-musl</TailwindMuslSuffix>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TailwindAssetName)' == ''">
+    <TailwindAssetName Condition="$([MSBuild]::IsOSPlatform('Linux')) And '$(TailwindArchitecture)' == 'x64'">tailwindcss-linux-x64$(TailwindMuslSuffix)</TailwindAssetName>
+    <TailwindAssetName Condition="$([MSBuild]::IsOSPlatform('Linux')) And '$(TailwindArchitecture)' == 'arm64'">tailwindcss-linux-arm64$(TailwindMuslSuffix)</TailwindAssetName>
+    <TailwindAssetName Condition="$([MSBuild]::IsOSPlatform('OSX')) And '$(TailwindArchitecture)' == 'x64'">tailwindcss-macos-x64</TailwindAssetName>
+    <TailwindAssetName Condition="$([MSBuild]::IsOSPlatform('OSX')) And '$(TailwindArchitecture)' == 'arm64'">tailwindcss-macos-arm64</TailwindAssetName>
+    <TailwindAssetName Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(TailwindArchitecture)' == 'x64'">tailwindcss-windows-x64.exe</TailwindAssetName>
+  </PropertyGroup>
+  <PropertyGroup>
+    <TailwindBinaryPath>$(TailwindToolsDirectory)$(TailwindAssetName)</TailwindBinaryPath>
+    <TailwindDownloadAddress>https://github.com/tailwindlabs/tailwindcss/releases/download/v$(TailwindVersion)/$(TailwindAssetName)</TailwindDownloadAddress>
+  </PropertyGroup>
+
+  <Target Name="DownloadTailwindBinary" Condition="!Exists('$(TailwindBinaryPath)')">
+    <Error Condition="'$(TailwindAssetName)' == ''" Text="No Tailwind standalone binary exists for this operating system and processor ($(TailwindArchitecture))." />
+    <ReadLinesFromFile File="$(TailwindChecksumFile)">
+      <Output TaskParameter="Lines" ItemName="TailwindChecksumLine" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <TailwindMatchingChecksumLine Include="@(TailwindChecksumLine)" Condition="$([System.String]::new('%(Identity)').EndsWith('  $(TailwindAssetName)'))" />
+    </ItemGroup>
+    <PropertyGroup>
+      <TailwindExpectedHash>@(TailwindMatchingChecksumLine)</TailwindExpectedHash>
+      <TailwindExpectedHash Condition="'$(TailwindExpectedHash)' != ''">$(TailwindExpectedHash.Substring(0, 64))</TailwindExpectedHash>
+    </PropertyGroup>
+    <Error Condition="'$(TailwindExpectedHash)' == ''" Text="No checksum for $(TailwindAssetName) in $(TailwindChecksumFile)." />
+    <MakeDir Directories="$(TailwindToolsDirectory)" />
+    <DownloadFile SourceUrl="$(TailwindDownloadAddress)" DestinationFolder="$(TailwindToolsDirectory)" DestinationFileName="$(TailwindAssetName)" Retries="3" />
+    <VerifyFileHash File="$(TailwindBinaryPath)" Algorithm="SHA256" Hash="$(TailwindExpectedHash)" ContinueOnError="true" />
+    <PropertyGroup>
+      <TailwindHashIsValid>$(MSBuildLastTaskResult)</TailwindHashIsValid>
+    </PropertyGroup>
+    <Delete Files="$(TailwindBinaryPath)" Condition="'$(TailwindHashIsValid)' != 'true'" />
+    <Error Condition="'$(TailwindHashIsValid)' != 'true'" Text="Tailwind binary checksum mismatch for $(TailwindAssetName)." />
+    <Exec Command="chmod +x &quot;$(TailwindBinaryPath)&quot;" Condition="!$([MSBuild]::IsOSPlatform('Windows'))" />
+  </Target>
+
+  <!-- Runs before static web assets are discovered, so the generated file is part of Content and of a clean publish. -->
+  <Target Name="BuildTailwindStyleSheet"
+          DependsOnTargets="DownloadTailwindBinary"
+          BeforeTargets="ResolveProjectStaticWebAssets;AssignTargetPaths"
+          Condition="'$(NoBuild)' != 'true'">
+    <Message Importance="high" Condition="!Exists('$(MSBuildProjectDirectory)/Styles/site.css')" Text="Styles/site.css not found; style sheet build skipped" />
+    <CallTarget Targets="RunTailwindStyleSheet" Condition="Exists('$(MSBuildProjectDirectory)/Styles/site.css')" />
+    <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/wwwroot/styles/site.css')">
+      <Content Remove="wwwroot/styles/site.css" />
+      <Content Include="wwwroot/styles/site.css" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="RunTailwindStyleSheet" Inputs="@(TailwindStyleSheetInput)" Outputs="$(MSBuildProjectDirectory)/wwwroot/styles/site.css" DependsOnTargets="CollectTailwindStyleSheetInputs">
+    <Exec Command="&quot;$(TailwindBinaryPath)&quot; --input Styles/site.css --output wwwroot/styles/site.css --minify" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+
+  <Target Name="CollectTailwindStyleSheetInputs">
+    <ItemGroup>
+      <TailwindStyleSheetInput Include="Styles/**/*.css;Pages/**/*.cshtml;Components/**/*.cshtml;Components/**/*.cs" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <InternalsVisibleTo Include="VirtualEconomyIndex.Web.Tests" />
   </ItemGroup>
