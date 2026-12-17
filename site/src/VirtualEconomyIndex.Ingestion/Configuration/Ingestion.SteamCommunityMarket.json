@@ -1,0 +1,46 @@
+{
+  "Connectors": {
+    "SteamCommunityMarket": {
+      "Enabled": false,
+      "DisplayEnabled": true,
+      "BaseAddress": "https://steamcommunity.com/",
+      "PollingIntervalSeconds": 21600,
+      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 15 },
+      "MaximumItemsPerCycle": 2000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "PageSize": 100,
+      "ResumeAfterTooManyRequestsSeconds": 1800,
+      "Backoff": { "InitialPauseSeconds": 1800 },
+      "AttributionText": "Steam Community Market prices. Not affiliated with Valve Corporation.",
+      "TermsUrl": "https://store.steampowered.com/agreement",
+      "TermsReviewedOnDate": "2026-12-17"
+    }
+  },
+  "Marketplaces": {
+    "SteamCommunityMarket": {
+      "Name": "Steam Community Market",
+      "Slug": "steam-community-market",
+      "WebsiteUrl": "https://steamcommunity.com/market/",
+      "MarketplaceType": "CommunityMarket",
+      "QuoteCurrencyCode": "USD",
+      "Fees": {
+        "FeeModel": "SteamExact",
+        "SellerFeePercent": 15,
+        "BuyerFeePercent": null,
+        "DepositFeePercent": null,
+        "WithdrawalFeePercent": null,
+        "MinimumFeeAmount": null,
+        "VerifiedOnDate": "",
+        "SourceUrl": ""
+      },
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "SteamCommunityMarket": { "Enabled": true, "IntervalSeconds": 300 }
+    }
+  }
+}
