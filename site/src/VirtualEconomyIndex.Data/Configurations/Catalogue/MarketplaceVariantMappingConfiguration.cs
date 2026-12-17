@@ -1,12 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Pricing;
 
 namespace VirtualEconomyIndex.Data.Configurations.Catalogue;
 
 /// <summary>
-/// Table <c>marketplace_variant_mappings</c> (data model section 2.1). It declares no foreign key to
-/// <c>marketplaces</c>: that table arrives in the migration <c>LaunchMarketData</c> (DAT-011), which adds the key.
+/// Table <c>marketplace_variant_mappings</c> (data model section 2.1). The foreign key to <c>marketplaces</c> arrived
+/// with that table in the migration <c>LaunchMarketData</c> (DAT-011 step 3); the primary key, which starts with
+/// <c>marketplace_identifier</c>, backs it.
 /// </summary>
 internal sealed class MarketplaceVariantMappingConfiguration : IEntityTypeConfiguration<MarketplaceVariantMapping>
 {
@@ -25,5 +27,10 @@ internal sealed class MarketplaceVariantMappingConfiguration : IEntityTypeConfig
             .HasForeignKey(mapping => mapping.VariantIdentifier)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("fk_marketplace_variant_mappings_variant_identifier");
+        builder.HasOne<Marketplace>()
+            .WithMany()
+            .HasForeignKey(mapping => mapping.MarketplaceIdentifier)
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("fk_marketplace_variant_mappings_marketplace_identifier");
     }
 }
