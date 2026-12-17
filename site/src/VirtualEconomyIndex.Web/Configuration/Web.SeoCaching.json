@@ -1,0 +1,16 @@
+{
+  "Caching": {
+    "Policies": {
+      "Home": { "DurationSeconds": 60, "SharedMaximumAgeSeconds": 60, "BrowserMaximumAgeSeconds": 60, "StaleWhileRevalidateSeconds": 0 },
+      "GameHub": { "DurationSeconds": 120, "SharedMaximumAgeSeconds": 120, "BrowserMaximumAgeSeconds": 60, "StaleWhileRevalidateSeconds": 0 },
+      "ItemList": { "DurationSeconds": 300, "SharedMaximumAgeSeconds": 300, "BrowserMaximumAgeSeconds": 60, "StaleWhileRevalidateSeconds": 0 },
+      "ItemPage": { "DurationSeconds": 600, "SharedMaximumAgeSeconds": 300, "BrowserMaximumAgeSeconds": 60, "StaleWhileRevalidateSeconds": 86400 },
+      "Marketplace": { "DurationSeconds": 600, "SharedMaximumAgeSeconds": 600, "BrowserMaximumAgeSeconds": 60, "StaleWhileRevalidateSeconds": 0 },
+      "Index": { "DurationSeconds": 300, "SharedMaximumAgeSeconds": 300, "BrowserMaximumAgeSeconds": 60, "StaleWhileRevalidateSeconds": 0 },
+      "Tool": { "DurationSeconds": 300, "SharedMaximumAgeSeconds": 300, "BrowserMaximumAgeSeconds": 60, "StaleWhileRevalidateSeconds": 0 },
+      "Editorial": { "DurationSeconds": 3600, "SharedMaximumAgeSeconds": 3600, "BrowserMaximumAgeSeconds": 60, "StaleWhileRevalidateSeconds": 0 },
+      "Sitemap": { "DurationSeconds": 3600, "SharedMaximumAgeSeconds": 3600, "BrowserMaximumAgeSeconds": 3600, "StaleWhileRevalidateSeconds": 0 },
+      "ShareCard": { "DurationSeconds": 86400, "SharedMaximumAgeSeconds": 86400, "BrowserMaximumAgeSeconds": 86400, "StaleWhileRevalidateSeconds": 0 }
+    }
+  }
+}

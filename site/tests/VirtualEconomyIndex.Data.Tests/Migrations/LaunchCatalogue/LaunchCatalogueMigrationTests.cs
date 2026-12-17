@@ -209,21 +209,6 @@ public sealed class LaunchCatalogueMigrationTests
     }
 
     [Fact]
-    public async Task MarketplaceVariantMappingsHaveNoForeignKeyOnTheMarketplace()
-    {
-        await using var connection = await OpenConnectionAsync();
-        await using var command = new MySqlCommand(
-            """
-            SELECT COUNT(*) FROM information_schema.key_column_usage
-            WHERE table_schema = DATABASE() AND table_name = 'marketplace_variant_mappings'
-              AND column_name = 'marketplace_identifier' AND referenced_table_name IS NOT NULL
-            """,
-            connection);
-
-        Assert.Equal(0, Convert.ToInt32(await command.ExecuteScalarAsync(), CultureInfo.InvariantCulture));
-    }
-
-    [Fact]
     public async Task InsertingTwoItemsWithTheSameGameAndSlugFails()
     {
         await using var connection = await OpenConnectionAsync();

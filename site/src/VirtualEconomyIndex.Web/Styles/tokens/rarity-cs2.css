@@ -1,1 +1,16 @@
-/* Filled by task DES-002. */
+/*
+  Counter-Strike 2 rarity and quality colours (design document section 2.2). Same value in both themes.
+  Verify: every hexadecimal value against the game files; these are community-standard values.
+  Use only as a swatch or a 3 px card edge beside a text label, never as text colour.
+*/
+:root {
+  --color-rarity-consumer: #b0c3d9;
+  --color-rarity-industrial: #5e98d9;
+  --color-rarity-mil-spec: #4b69ff;
+  --color-rarity-restricted: #8847ff;
+  --color-rarity-classified: #d32ce6;
+  --color-rarity-covert: #eb4b4b;
+  --color-rarity-extraordinary: #e4ae39;
+  --color-quality-stattrak: #cf6a32;
+  --color-quality-souvenir: #ffd700;
+}

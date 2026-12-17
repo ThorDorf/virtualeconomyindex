@@ -7,6 +7,6 @@ public sealed class FormattingModule : IFeatureModule
 {
     public void Register(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
-        services.AddFormatting();
+        services.AddFormatting(configuration);
     }
 }
