@@ -1,0 +1,50 @@
+{
+  "Connectors": {
+    "WhiteMarket": {
+      "Enabled": false,
+      "DisplayEnabled": true,
+      "BaseAddress": "https://api.white.market/",
+      "PollingIntervalSeconds": 900,
+      "RateLimit": {
+        "TokenLimit": 1,
+        "TokensPerPeriod": 1,
+        "PeriodSeconds": 300
+      },
+      "MaximumItemsPerCycle": 2000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from White.market",
+      "TermsUrl": "https://api.white.market/docs_partner/rest/prices.html",
+      "TermsReviewedOnDate": "2026-12-17"
+    }
+  },
+  "Marketplaces": {
+    "WhiteMarket": {
+      "Name": "White.market",
+      "Slug": "white-market",
+      "WebsiteUrl": "https://white.market/",
+      "MarketplaceType": "PeerToPeer",
+      "QuoteCurrencyCode": "USD",
+      "Fees": {
+        "FeeModel": "Percentage",
+        "SellerFeePercent": null,
+        "BuyerFeePercent": null,
+        "DepositFeePercent": null,
+        "WithdrawalFeePercent": null,
+        "MinimumFeeAmount": null,
+        "VerifiedOnDate": "",
+        "SourceUrl": ""
+      },
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "WhiteMarket": {
+        "Enabled": true,
+        "IntervalSeconds": 900
+      }
+    }
+  }
+}
