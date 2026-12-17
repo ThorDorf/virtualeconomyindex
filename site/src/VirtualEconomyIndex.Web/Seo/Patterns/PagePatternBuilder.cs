@@ -1,0 +1,158 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Microsoft.Extensions.Localization;
+
+namespace VirtualEconomyIndex.Web.Seo.Patterns;
+
+public sealed partial class PagePatternBuilder : IPagePatternBuilder
+{
+    private const int FirstPageNumber = 1;
+    private static readonly char[] TrailingSeparators = [' ', '|', ',', ':', ';', '-', '(', '.'];
+
+    private readonly IStringLocalizer<PagePatternBuilder> localizer;
+
+    public PagePatternBuilder(IStringLocalizer<PagePatternBuilder> localizer)
+    {
+        this.localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
+    }
+
+    public string BuildTitle(PagePatternType type, IReadOnlyDictionary<string, string> values, int pageNumber = 1)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        var pageSuffix = BuildPageSuffix(pageNumber);
+
+        var titlePattern = Pattern(type, "Title");
+        var title = Render(titlePattern, values);
+        if (title.Length + pageSuffix.Length <= PatternLengthLimits.TitleMaximum)
+        {
+            return AppendBrand(title + pageSuffix);
+        }
+
+        var withoutGameTag = Render(Pattern(type, "TitleWithoutGameTag"), values);
+        if (withoutGameTag.Length + pageSuffix.Length <= PatternLengthLimits.TitleMaximum)
+        {
+            return AppendBrand(withoutGameTag + pageSuffix);
+        }
+
+        var shortestPattern = Pattern(type, "TitleShortest");
+        var shortest = Render(shortestPattern, values);
+        if (shortest.Length + pageSuffix.Length <= PatternLengthLimits.TitleMaximum)
+        {
+            return AppendBrand(shortest + pageSuffix);
+        }
+
+        var shortened = new Dictionary<string, string>(values);
+        var tokens = TokenNames(shortestPattern);
+        while (shortest.Length + pageSuffix.Length > PatternLengthLimits.TitleMaximum)
+        {
+            var longestToken = tokens
+                .Where(token => shortened[token].Length > 1)
+                .OrderByDescending(token => shortened[token].Length)
+                .FirstOrDefault();
+            if (longestToken is null)
+            {
+                break;
+            }
+
+            shortened[longestToken] = CutLastWord(shortened[longestToken]);
+            shortest = Render(shortestPattern, shortened);
+        }
+
+        return AppendBrand(shortest + pageSuffix);
+    }
+
+    public string FinishHandWrittenTitle(string title, int pageNumber = 1)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+        return AppendBrand(title + BuildPageSuffix(pageNumber));
+    }
+
+    public string BuildDescription(PagePatternType type, IReadOnlyDictionary<string, string> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        var description = Render(Pattern(type, "Description"), values);
+        if (description.Length < PatternLengthLimits.DescriptionMinimum)
+        {
+            description = description + " " + Pattern(type, "DescriptionExtension");
+        }
+
+        if (description.Length <= PatternLengthLimits.DescriptionMaximum)
+        {
+            return description;
+        }
+
+        var cutIndex = description.LastIndexOf(' ', PatternLengthLimits.DescriptionCutLength);
+        var prefix = cutIndex > 0 ? description[..cutIndex] : description[..PatternLengthLimits.DescriptionCutLength];
+        return prefix.TrimEnd(TrailingSeparators) + ".";
+    }
+
+    public string BuildHeading(PagePatternType type, IReadOnlyDictionary<string, string> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        return Render(Pattern(type, "Heading"), values);
+    }
+
+    private string BuildPageSuffix(int pageNumber)
+    {
+        if (pageNumber <= FirstPageNumber)
+        {
+            return string.Empty;
+        }
+
+        return Render(Resource("PageSuffix"), new Dictionary<string, string>
+        {
+            ["pageNumber"] = pageNumber.ToString(CultureInfo.InvariantCulture),
+        });
+    }
+
+    private string AppendBrand(string title)
+    {
+        var withBrand = title + Resource("BrandSuffix");
+        return withBrand.Length <= PatternLengthLimits.TitleMaximum ? withBrand : title;
+    }
+
+    private string Pattern(PagePatternType type, string part) => Resource(type + "." + part);
+
+    private string Resource(string key)
+    {
+        var localized = localizer[key];
+        if (localized.ResourceNotFound)
+        {
+            throw new InvalidOperationException($"The resource '{key}' is missing from PagePatternBuilder.resx.");
+        }
+
+        return localized.Value;
+    }
+
+    private static string Render(string pattern, IReadOnlyDictionary<string, string> values)
+    {
+        return TokenExpression().Replace(pattern, match =>
+        {
+            var token = match.Groups[1].Value;
+            if (!values.TryGetValue(token, out var value))
+            {
+                throw new KeyNotFoundException($"The pattern token '{token}' has no value.");
+            }
+
+            return value;
+        });
+    }
+
+    private static List<string> TokenNames(string pattern) =>
+        TokenExpression().Matches(pattern).Select(match => match.Groups[1].Value).Distinct().ToList();
+
+    private static string CutLastWord(string value)
+    {
+        var lastSpace = value.LastIndexOf(' ');
+        if (lastSpace <= 0)
+        {
+            return value[..^1];
+        }
+
+        var cut = value[..lastSpace].TrimEnd(TrailingSeparators);
+        return cut.Length == 0 ? value[..lastSpace] : cut;
+    }
+
+    [GeneratedRegex(@"\{([A-Za-z]+)\}")]
+    private static partial Regex TokenExpression();
+}
