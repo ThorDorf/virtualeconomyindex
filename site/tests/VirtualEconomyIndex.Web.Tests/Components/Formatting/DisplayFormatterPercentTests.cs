@@ -5,7 +5,7 @@ namespace VirtualEconomyIndex.Web.Tests.Components.Formatting;
 
 public sealed class DisplayFormatterPercentTests
 {
-    private readonly DisplayFormatter formatter = new();
+    private readonly DisplayFormatter formatter = DisplayFormatterFactory.Create();
 
     [Theory]
     [InlineData("4.1", "+4.1%")]

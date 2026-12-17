@@ -1,4 +1,8 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
+using Microsoft.AspNetCore.Html;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 
 namespace VirtualEconomyIndex.Web.Components.Formatting;
 
@@ -6,6 +10,8 @@ namespace VirtualEconomyIndex.Web.Components.Formatting;
 /// The rules of design document sections 5.1 to 5.3, with the <c>en-US</c> culture and midpoints rounded away from zero.
 /// The size class of an amount is decided after rounding, so a value that rounds up into the next class is printed
 /// in that class (9,999.995 prints <c>$10,000</c>, not <c>$10,000.00</c>).
+/// Dates, relative time, missing values, change direction and freshness follow sections 5.4 to 5.6; every point in
+/// time is converted to Coordinated Universal Time first.
 /// </summary>
 public sealed class DisplayFormatter : IDisplayFormatter
 {
@@ -25,6 +31,11 @@ public sealed class DisplayFormatter : IDisplayFormatter
     private const long TableCountCompactStart = 1_000_000;
     private const long TileCountCompactStart = 10_000;
 
+    private const int SecondsPerMinute = 60;
+    private const int MinutesPerHour = 60;
+    private const int HoursPerDay = 24;
+    private const int DaysBeforeDateIsShown = 7;
+
     private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("en-US");
 
     private static readonly Dictionary<string, CurrencyStyle> CurrencyStyles = new(StringComparer.Ordinal)
@@ -37,6 +48,18 @@ public sealed class DisplayFormatter : IDisplayFormatter
         ["SEK"] = new("kr", SymbolPlacement.BeforeWithSpace),
         ["NOK"] = new("kr", SymbolPlacement.BeforeWithSpace),
     };
+
+    private readonly IStringLocalizer<DisplayFormatter> localizer;
+    private readonly FreshnessOptions freshnessOptions;
+
+    public DisplayFormatter(IStringLocalizer<DisplayFormatter> localizer, IOptions<FreshnessOptions> freshnessOptions)
+    {
+        ArgumentNullException.ThrowIfNull(localizer);
+        ArgumentNullException.ThrowIfNull(freshnessOptions);
+
+        this.localizer = localizer;
+        this.freshnessOptions = freshnessOptions.Value;
+    }
 
     public string FormatPrice(decimal? amount, string currencyCode = "USD")
     {
@@ -182,6 +205,98 @@ public sealed class DisplayFormatter : IDisplayFormatter
         }
 
         return amount < 0 && !IsZeroText(text) ? "-" + text : text;
+    }
+
+    public string FormatDate(DateTimeOffset value) =>
+        value.ToUniversalTime().ToString("d MMM yyyy", Culture);
+
+    public string FormatDateTime(DateTimeOffset value) =>
+        value.ToUniversalTime().ToString("d MMM yyyy, HH:mm", Culture) + " UTC";
+
+    public string FormatAxisDate(DateTimeOffset value) =>
+        value.ToUniversalTime().ToString("d MMM", Culture);
+
+    public string FormatAxisMonth(DateTimeOffset value) =>
+        value.ToUniversalTime().ToString("MMM yyyy", Culture);
+
+    public string FormatIsoDateTime(DateTimeOffset value) =>
+        value.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+
+    public string FormatRelativeTime(DateTimeOffset value, DateTimeOffset now)
+    {
+        var age = now.ToUniversalTime() - value.ToUniversalTime();
+        if (age < TimeSpan.Zero)
+        {
+            return FormatDate(value);
+        }
+
+        if (age < TimeSpan.FromSeconds(SecondsPerMinute))
+        {
+            return localizer["JustNow"].Value;
+        }
+
+        if (age < TimeSpan.FromMinutes(MinutesPerHour))
+        {
+            return Count(age.TotalMinutes, "MinutesAgoOne", "MinutesAgoMany");
+        }
+
+        if (age < TimeSpan.FromHours(HoursPerDay))
+        {
+            return Count(age.TotalHours, "HoursAgoOne", "HoursAgoMany");
+        }
+
+        if (age < TimeSpan.FromDays(DaysBeforeDateIsShown))
+        {
+            return Count(age.TotalDays, "DaysAgoOne", "DaysAgoMany");
+        }
+
+        return FormatDate(value);
+    }
+
+    public ChangeDirection GetChangeDirection(decimal? changePercent)
+    {
+        if (changePercent is null)
+        {
+            return ChangeDirection.Missing;
+        }
+
+        var rounded = Round(changePercent.Value, 1);
+        if (rounded > 0m)
+        {
+            return ChangeDirection.Gain;
+        }
+
+        return rounded < 0m ? ChangeDirection.Loss : ChangeDirection.Neutral;
+    }
+
+    public IHtmlContent MissingValueHtml()
+    {
+        var hiddenText = HtmlEncoder.Default.Encode(localizer["NoData"].Value);
+        return new HtmlString(
+            "<span class=\"missing-value\" aria-hidden=\"true\">" + EmDash + "</span>"
+            + "<span class=\"visually-hidden\">" + hiddenText + "</span>");
+    }
+
+    public FreshnessLevel GetFreshnessLevel(DateTimeOffset observedAt, DateTimeOffset now)
+    {
+        var age = now.ToUniversalTime() - observedAt.ToUniversalTime();
+        if (age >= TimeSpan.FromMinutes(freshnessOptions.StaleAfterMinutes))
+        {
+            return FreshnessLevel.Stale;
+        }
+
+        return age >= TimeSpan.FromMinutes(freshnessOptions.AgeingAfterMinutes)
+            ? FreshnessLevel.Ageing
+            : FreshnessLevel.Fresh;
+    }
+
+    /// <summary>The whole number of units (rounded down) in the singular phrase when it is 1, otherwise in the plural phrase.</summary>
+    private string Count(double units, string singularKey, string pluralKey)
+    {
+        var whole = (long)Math.Floor(units);
+        return whole == 1
+            ? localizer[singularKey].Value
+            : localizer[pluralKey, whole.ToString("N0", Culture)].Value;
     }
 
     private static string FormatPriceDigits(decimal absolute)

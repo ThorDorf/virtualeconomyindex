@@ -5,7 +5,7 @@ namespace VirtualEconomyIndex.Web.Tests.Components.Formatting;
 
 public sealed class DisplayFormatterNumberTests
 {
-    private readonly DisplayFormatter formatter = new();
+    private readonly DisplayFormatter formatter = DisplayFormatterFactory.Create();
 
     [Theory]
     [InlineData(0, CountContext.Table, "0")]
