@@ -158,7 +158,7 @@ jobs:
           set net:max-retries 2
           set net:timeout 30
           open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
-          mirror --reverse --only-newer --verbose --parallel=$FTP_PARALLEL_TRANSFERS --exclude-glob App_Data/ "$PUBLISH_FOLDER/" "$SITE_FOLDER"
+          mirror --reverse --only-newer --no-perms --verbose --parallel=$FTP_PARALLEL_TRANSFERS --exclude-glob App_Data/ "$PUBLISH_FOLDER/" "$SITE_FOLDER"
           LFTP_COMMANDS
             then
               uploaded_files=$((uploaded_files + $(grep -c '^Transferring file' "$mirror_log" || true)))
