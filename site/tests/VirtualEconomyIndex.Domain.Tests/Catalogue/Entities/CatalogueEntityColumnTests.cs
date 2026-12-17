@@ -179,8 +179,7 @@ public sealed class CatalogueEntityColumnTests
             .Select(column => $"{column.Entity.Name}.{column.Property}")
             .ToHashSet(StringComparer.Ordinal);
 
-        var unlisted = typeof(Game).Assembly.GetTypes()
-            .Where(type => type.IsClass && type.Namespace == typeof(Game).Namespace)
+        var unlisted = CatalogueEntityShapeTests.EntityTypes
             .SelectMany(type => type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                 .Where(property => !IsNavigation(property))
                 .Select(property => $"{type.Name}.{property.Name}"))
