@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Builder;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -23,7 +24,7 @@ public sealed class MigratorVerificationTests(MySqlContainerFixture fixture)
 
         var appliedCount = await DatabaseMigrator.RunAsync(services, CancellationToken.None);
 
-        Assert.Equal(0, appliedCount);
+        Assert.Equal(ProductionMigrationCount(services), appliedCount);
         Assert.Equal(1, await DatabaseQueries.CountTablesAsync(connectionString, "__EFMigrationsHistory"));
     }
 
@@ -110,7 +111,7 @@ public sealed class MigratorVerificationTests(MySqlContainerFixture fixture)
             await release.ExecuteScalarAsync();
         }
 
-        Assert.Equal(0, await run.WaitAsync(TimeSpan.FromSeconds(60)));
+        Assert.Equal(ProductionMigrationCount(services), await run.WaitAsync(TimeSpan.FromSeconds(60)));
         Assert.Equal(1, await DatabaseQueries.CountTablesAsync(connectionString, "__EFMigrationsHistory"));
     }
 
@@ -190,5 +191,12 @@ public sealed class MigratorVerificationTests(MySqlContainerFixture fixture)
         builder.Logging.AddProvider(loggerProvider);
         builder.Services.AddDatabase(builder.Configuration);
         return builder.Build();
+    }
+
+    // The number of migrations in the production assembly: 0 before the first DAT migration, then one per migration.
+    private static int ProductionMigrationCount(IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        return scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>().Database.GetMigrations().Count();
     }
 }
