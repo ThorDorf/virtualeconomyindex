@@ -859,6 +859,298 @@ namespace VirtualEconomyIndex.Data.Migrations
                     b.ToTable("rarities", (string)null);
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Indexes.IndexConstituent", b =>
+                {
+                    b.Property<short>("IndexIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("index_identifier");
+
+                    b.Property<DateOnly>("EffectiveFromDate")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from_date");
+
+                    b.Property<int>("VariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("variant_identifier");
+
+                    b.Property<DateOnly?>("EffectiveToDate")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_to_date");
+
+                    b.Property<short>("Position")
+                        .HasColumnType("smallint")
+                        .HasColumnName("position");
+
+                    b.Property<decimal>("Units")
+                        .HasPrecision(24, 10)
+                        .HasColumnType("decimal(24,10)")
+                        .HasColumnName("units");
+
+                    b.Property<decimal>("Weight")
+                        .HasPrecision(12, 10)
+                        .HasColumnType("decimal(12,10)")
+                        .HasColumnName("weight");
+
+                    b.HasKey("IndexIdentifier", "EffectiveFromDate", "VariantIdentifier");
+
+                    b.HasIndex("VariantIdentifier")
+                        .HasDatabaseName("ix_index_constituents_variant_identifier");
+
+                    b.HasIndex("IndexIdentifier", "EffectiveToDate")
+                        .HasDatabaseName("ix_index_constituents_index_identifier_effective_to_date");
+
+                    b.ToTable("index_constituents", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Indexes.IndexValue", b =>
+                {
+                    b.Property<short>("IndexIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("index_identifier");
+
+                    b.Property<string>("Granularity")
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("granularity");
+
+                    b.Property<DateTime>("PeriodStartUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("period_start_utc");
+
+                    b.Property<short>("ConstituentCount")
+                        .HasColumnType("smallint")
+                        .HasColumnName("constituent_count");
+
+                    b.Property<decimal>("CoveragePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("coverage_percent");
+
+                    b.Property<decimal?>("HighValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("high_value");
+
+                    b.Property<bool>("IsFinal")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_final");
+
+                    b.Property<decimal?>("LowValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("low_value");
+
+                    b.Property<decimal?>("OpenValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("open_value");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("value");
+
+                    b.HasKey("IndexIdentifier", "Granularity", "PeriodStartUtc");
+
+                    b.ToTable("index_values", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Indexes.MarketCapitalisationSnapshot", b =>
+                {
+                    b.Property<string>("ScopeType")
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("scope_type");
+
+                    b.Property<int>("ScopeIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("scope_identifier");
+
+                    b.Property<DateTime>("SnapshotAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("snapshot_at_utc");
+
+                    b.Property<decimal?>("EstimatedCapitalisation")
+                        .HasPrecision(22, 4)
+                        .HasColumnType("decimal(22,4)")
+                        .HasColumnName("estimated_capitalisation");
+
+                    b.Property<bool>("IsDailyClose")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_daily_close");
+
+                    b.Property<decimal>("ListedValue")
+                        .HasPrecision(22, 4)
+                        .HasColumnType("decimal(22,4)")
+                        .HasColumnName("listed_value");
+
+                    b.Property<int>("PricedVariantCount")
+                        .HasColumnType("int")
+                        .HasColumnName("priced_variant_count");
+
+                    b.Property<int>("VariantCount")
+                        .HasColumnType("int")
+                        .HasColumnName("variant_count");
+
+                    b.HasKey("ScopeType", "ScopeIdentifier", "SnapshotAtUtc");
+
+                    b.ToTable("market_capitalisation_snapshots", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Indexes.MarketIndex", b =>
+                {
+                    b.Property<short>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint")
+                        .HasColumnName("identifier");
+
+                    b.Property<DateOnly>("BaseDate")
+                        .HasColumnType("date")
+                        .HasColumnName("base_date");
+
+                    b.Property<decimal>("BaseValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("base_value");
+
+                    b.Property<string>("ConfigurationKey")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("configuration_key");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<decimal?>("CurrentValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("current_value");
+
+                    b.Property<DateTime?>("CurrentValueAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("current_value_at_utc");
+
+                    b.Property<decimal>("Divisor")
+                        .HasPrecision(30, 10)
+                        .HasColumnType("decimal(30,10)")
+                        .HasColumnName("divisor");
+
+                    b.Property<short?>("GameIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("game_identifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("name");
+
+                    b.Property<decimal?>("PreviousCloseValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("previous_close_value");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("slug")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("ConfigurationKey")
+                        .IsUnique()
+                        .HasDatabaseName("uq_indexes_configuration_key");
+
+                    b.HasIndex("GameIdentifier")
+                        .HasDatabaseName("ix_indexes_game_identifier");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("uq_indexes_slug");
+
+                    b.ToTable("indexes", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Indexes.MoversSnapshot", b =>
+                {
+                    b.Property<long>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("identifier");
+
+                    b.Property<DateTime>("CalculatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("calculated_at_utc");
+
+                    b.Property<decimal>("ChangePercent")
+                        .HasPrecision(9, 4)
+                        .HasColumnType("decimal(9,4)")
+                        .HasColumnName("change_percent");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("varchar(8)")
+                        .HasColumnName("direction");
+
+                    b.Property<short>("GameIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("game_identifier");
+
+                    b.Property<short>("Position")
+                        .HasColumnType("smallint")
+                        .HasColumnName("position");
+
+                    b.Property<decimal>("PreviousPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("previous_price");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("price");
+
+                    b.Property<int>("VariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("variant_identifier");
+
+                    b.Property<string>("WindowKey")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(8)")
+                        .HasColumnName("window_key");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("VariantIdentifier")
+                        .HasDatabaseName("ix_movers_snapshots_variant_identifier");
+
+                    b.HasIndex("GameIdentifier", "WindowKey", "Direction", "Position")
+                        .IsUnique()
+                        .HasDatabaseName("uq_movers_snapshots_game_window_direction_position");
+
+                    b.ToTable("movers_snapshots", (string)null);
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.Currency", b =>
                 {
                     b.Property<short>("Identifier")
@@ -1287,6 +1579,480 @@ namespace VirtualEconomyIndex.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.ExchangeRate", b =>
+                {
+                    b.Property<short>("CurrencyIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("currency_identifier");
+
+                    b.Property<DateOnly>("RateDate")
+                        .HasColumnType("date")
+                        .HasColumnName("rate_date");
+
+                    b.Property<DateTime>("ImportedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("imported_at_utc");
+
+                    b.Property<string>("SourceName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("source_name");
+
+                    b.Property<decimal>("UnitsPerUnitedStatesDollar")
+                        .HasPrecision(18, 8)
+                        .HasColumnType("decimal(18,8)")
+                        .HasColumnName("units_per_united_states_dollar");
+
+                    b.HasKey("CurrencyIdentifier", "RateDate");
+
+                    b.ToTable("exchange_rates", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.Marketplace", b =>
+                {
+                    b.Property<short>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint")
+                        .HasColumnName("identifier");
+
+                    b.Property<bool>("AllowsApiRedistribution")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false)
+                        .HasColumnName("allows_api_redistribution");
+
+                    b.Property<string>("ConnectorName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("connector_name");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<bool>("IncludesInReferencePrice")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("includes_in_reference_price");
+
+                    b.Property<bool>("IsDisplayed")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_displayed");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_enabled");
+
+                    b.Property<string>("MarketplaceType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("marketplace_type");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("PermissionStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("permission_status");
+
+                    b.Property<short>("QuoteCurrencyIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("quote_currency_identifier");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("slug")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<short>("SortOrder")
+                        .HasColumnType("smallint")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("WebsiteUrl")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("website_url");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("ConnectorName")
+                        .IsUnique()
+                        .HasDatabaseName("uq_marketplaces_connector_name");
+
+                    b.HasIndex("QuoteCurrencyIdentifier")
+                        .HasDatabaseName("ix_marketplaces_quote_currency_identifier");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("uq_marketplaces_slug");
+
+                    b.ToTable("marketplaces", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.MarketplaceListingSummary", b =>
+                {
+                    b.Property<int>("VariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("variant_identifier");
+
+                    b.Property<short>("MarketplaceIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("marketplace_identifier");
+
+                    b.Property<decimal?>("HighestBuyOrderPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("highest_buy_order_price");
+
+                    b.Property<DateTime>("LastChangedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("last_changed_at_utc");
+
+                    b.Property<DateTime>("LastSeenAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("last_seen_at_utc");
+
+                    b.Property<string>("ListingUrl")
+                        .HasMaxLength(500)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("listing_url");
+
+                    b.Property<decimal?>("LowestPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("lowest_price");
+
+                    b.Property<decimal?>("MedianPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("median_price");
+
+                    b.Property<int?>("Quantity")
+                        .HasColumnType("int")
+                        .HasColumnName("quantity");
+
+                    b.Property<int?>("SalesCountLast24Hours")
+                        .HasColumnType("int")
+                        .HasColumnName("sales_count_last_24_hours");
+
+                    b.HasKey("VariantIdentifier", "MarketplaceIdentifier");
+
+                    b.HasIndex("LastChangedAtUtc")
+                        .HasDatabaseName("ix_marketplace_listing_summaries_last_changed_at_utc");
+
+                    b.HasIndex("MarketplaceIdentifier", "LastSeenAtUtc")
+                        .HasDatabaseName("ix_marketplace_listing_summaries_marketplace_last_seen");
+
+                    b.ToTable("marketplace_listing_summaries", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.PriceObservation", b =>
+                {
+                    b.Property<int>("VariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("variant_identifier");
+
+                    b.Property<short>("MarketplaceIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("marketplace_identifier");
+
+                    b.Property<DateTime>("ObservedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("observed_at_utc");
+
+                    b.Property<decimal?>("Price")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("price");
+
+                    b.Property<int?>("Quantity")
+                        .HasColumnType("int")
+                        .HasColumnName("quantity");
+
+                    b.HasKey("VariantIdentifier", "MarketplaceIdentifier", "ObservedAtUtc");
+
+                    b.HasIndex("ObservedAtUtc")
+                        .HasDatabaseName("ix_price_observations_observed_at_utc");
+
+                    b.ToTable("price_observations", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.PriceRollupDaily", b =>
+                {
+                    b.Property<int>("VariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("variant_identifier");
+
+                    b.Property<short>("MarketplaceIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("marketplace_identifier");
+
+                    b.Property<DateOnly>("BucketDate")
+                        .HasColumnType("date")
+                        .HasColumnName("bucket_date");
+
+                    b.Property<decimal?>("ClosePrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("close_price");
+
+                    b.Property<int?>("CloseQuantity")
+                        .HasColumnType("int")
+                        .HasColumnName("close_quantity");
+
+                    b.Property<decimal?>("HighPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("high_price");
+
+                    b.Property<decimal?>("LowPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("low_price");
+
+                    b.Property<short>("ObservationCount")
+                        .HasColumnType("smallint")
+                        .HasColumnName("observation_count");
+
+                    b.Property<decimal?>("OpenPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("open_price");
+
+                    b.HasKey("VariantIdentifier", "MarketplaceIdentifier", "BucketDate");
+
+                    b.HasIndex("BucketDate")
+                        .HasDatabaseName("ix_price_rollups_daily_bucket_date");
+
+                    b.ToTable("price_rollups_daily", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.PriceRollupHourly", b =>
+                {
+                    b.Property<int>("VariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("variant_identifier");
+
+                    b.Property<short>("MarketplaceIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("marketplace_identifier");
+
+                    b.Property<DateTime>("BucketStartUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("bucket_start_utc");
+
+                    b.Property<decimal?>("ClosePrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("close_price");
+
+                    b.Property<int?>("CloseQuantity")
+                        .HasColumnType("int")
+                        .HasColumnName("close_quantity");
+
+                    b.Property<decimal?>("HighPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("high_price");
+
+                    b.Property<decimal?>("LowPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("low_price");
+
+                    b.Property<short>("ObservationCount")
+                        .HasColumnType("smallint")
+                        .HasColumnName("observation_count");
+
+                    b.Property<decimal?>("OpenPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("open_price");
+
+                    b.HasKey("VariantIdentifier", "MarketplaceIdentifier", "BucketStartUtc");
+
+                    b.HasIndex("BucketStartUtc")
+                        .HasDatabaseName("ix_price_rollups_hourly_bucket_start_utc");
+
+                    b.ToTable("price_rollups_hourly", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.ReferencePrice", b =>
+                {
+                    b.Property<int>("VariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("variant_identifier");
+
+                    b.Property<DateTime>("CalculatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("calculated_at_utc");
+
+                    b.Property<decimal?>("ChangePercent24Hours")
+                        .HasPrecision(9, 4)
+                        .HasColumnType("decimal(9,4)")
+                        .HasColumnName("change_percent_24_hours");
+
+                    b.Property<decimal?>("ChangePercent30Days")
+                        .HasPrecision(9, 4)
+                        .HasColumnType("decimal(9,4)")
+                        .HasColumnName("change_percent_30_days");
+
+                    b.Property<decimal?>("ChangePercent7Days")
+                        .HasPrecision(9, 4)
+                        .HasColumnType("decimal(9,4)")
+                        .HasColumnName("change_percent_7_days");
+
+                    b.Property<decimal?>("HighestPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("highest_price");
+
+                    b.Property<sbyte?>("LiquidityScore")
+                        .HasColumnType("tinyint")
+                        .HasColumnName("liquidity_score");
+
+                    b.Property<decimal>("ListedValue")
+                        .HasPrecision(20, 4)
+                        .HasColumnType("decimal(20,4)")
+                        .HasColumnName("listed_value");
+
+                    b.Property<short?>("LowestMarketplaceIdentifier")
+                        .HasColumnType("smallint")
+                        .HasColumnName("lowest_marketplace_identifier");
+
+                    b.Property<decimal?>("LowestPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("lowest_price");
+
+                    b.Property<sbyte>("MarketplaceCount")
+                        .HasColumnType("tinyint")
+                        .HasColumnName("marketplace_count");
+
+                    b.Property<decimal?>("Price")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("price");
+
+                    b.Property<DateTime>("PriceChangedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("price_changed_at_utc");
+
+                    b.Property<decimal?>("SpreadPercent")
+                        .HasPrecision(9, 4)
+                        .HasColumnType("decimal(9,4)")
+                        .HasColumnName("spread_percent");
+
+                    b.Property<int>("TotalQuantity")
+                        .HasColumnType("int")
+                        .HasColumnName("total_quantity");
+
+                    b.HasKey("VariantIdentifier");
+
+                    b.HasIndex("LowestMarketplaceIdentifier")
+                        .HasDatabaseName("ix_reference_prices_lowest_marketplace_identifier");
+
+                    b.ToTable("reference_prices", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.ReferencePriceDaily", b =>
+                {
+                    b.Property<int>("VariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("variant_identifier");
+
+                    b.Property<DateOnly>("PriceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("price_date");
+
+                    b.Property<decimal?>("ClosePrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("close_price");
+
+                    b.Property<decimal?>("HighPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("high_price");
+
+                    b.Property<decimal>("ListedValue")
+                        .HasPrecision(20, 4)
+                        .HasColumnType("decimal(20,4)")
+                        .HasColumnName("listed_value");
+
+                    b.Property<decimal?>("LowPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("low_price");
+
+                    b.Property<sbyte>("MarketplaceCount")
+                        .HasColumnType("tinyint")
+                        .HasColumnName("marketplace_count");
+
+                    b.Property<decimal?>("OpenPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("open_price");
+
+                    b.Property<int>("TotalQuantity")
+                        .HasColumnType("int")
+                        .HasColumnName("total_quantity");
+
+                    b.HasKey("VariantIdentifier", "PriceDate");
+
+                    b.HasIndex("PriceDate")
+                        .HasDatabaseName("ix_reference_price_daily_price_date");
+
+                    b.ToTable("reference_price_daily", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.ReferencePriceHourly", b =>
+                {
+                    b.Property<int>("VariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("variant_identifier");
+
+                    b.Property<DateTime>("BucketStartUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("bucket_start_utc");
+
+                    b.Property<sbyte>("MarketplaceCount")
+                        .HasColumnType("tinyint")
+                        .HasColumnName("marketplace_count");
+
+                    b.Property<decimal?>("Price")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("price");
+
+                    b.Property<int>("TotalQuantity")
+                        .HasColumnType("int")
+                        .HasColumnName("total_quantity");
+
+                    b.HasKey("VariantIdentifier", "BucketStartUtc");
+
+                    b.HasIndex("BucketStartUtc")
+                        .HasDatabaseName("ix_reference_price_hourly_bucket_start_utc");
+
+                    b.ToTable("reference_price_hourly", (string)null);
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.SlugRecord", b =>
                 {
                     b.Property<int>("Identifier")
@@ -1592,6 +2358,13 @@ namespace VirtualEconomyIndex.Data.Migrations
 
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Catalogue.MarketplaceVariantMapping", b =>
                 {
+                    b.HasOne("VirtualEconomyIndex.Domain.Pricing.Marketplace", null)
+                        .WithMany()
+                        .HasForeignKey("MarketplaceIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_marketplace_variant_mappings_marketplace_identifier");
+
                     b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemVariant", null)
                         .WithMany()
                         .HasForeignKey("VariantIdentifier")
@@ -1610,6 +2383,61 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasConstraintName("fk_rarities_game_identifier");
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Indexes.IndexConstituent", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Indexes.MarketIndex", "Index")
+                        .WithMany("Constituents")
+                        .HasForeignKey("IndexIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_index_constituents_index_identifier");
+
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemVariant", null)
+                        .WithMany()
+                        .HasForeignKey("VariantIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_index_constituents_variant_identifier");
+
+                    b.Navigation("Index");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Indexes.IndexValue", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Indexes.MarketIndex", null)
+                        .WithMany()
+                        .HasForeignKey("IndexIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_index_values_index_identifier");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Indexes.MarketIndex", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_indexes_game_identifier");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Indexes.MoversSnapshot", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_movers_snapshots_game_identifier");
+
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemVariant", null)
+                        .WithMany()
+                        .HasForeignKey("VariantIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_movers_snapshots_variant_identifier");
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.Currency", b =>
                 {
                     b.HasOne("VirtualEconomyIndex.Domain.Catalogue.Game", null)
@@ -1617,6 +2445,77 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasForeignKey("GameIdentifier")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_currencies_game_identifier");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.ExchangeRate", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Pricing.Currency", "Currency")
+                        .WithMany()
+                        .HasForeignKey("CurrencyIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_exchange_rates_currency_identifier");
+
+                    b.Navigation("Currency");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.Marketplace", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Pricing.Currency", "QuoteCurrency")
+                        .WithMany()
+                        .HasForeignKey("QuoteCurrencyIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_marketplaces_quote_currency_identifier");
+
+                    b.Navigation("QuoteCurrency");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.MarketplaceListingSummary", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Pricing.Marketplace", "Marketplace")
+                        .WithMany()
+                        .HasForeignKey("MarketplaceIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_marketplace_listing_summaries_marketplace_identifier");
+
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemVariant", null)
+                        .WithMany()
+                        .HasForeignKey("VariantIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_marketplace_listing_summaries_variant_identifier");
+
+                    b.Navigation("Marketplace");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.ReferencePrice", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Pricing.Marketplace", "LowestMarketplace")
+                        .WithMany()
+                        .HasForeignKey("LowestMarketplaceIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_reference_prices_lowest_marketplace_identifier");
+
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemVariant", null)
+                        .WithOne()
+                        .HasForeignKey("VirtualEconomyIndex.Domain.Pricing.ReferencePrice", "VariantIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_reference_prices_variant_identifier");
+
+                    b.Navigation("LowestMarketplace");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Pricing.ReferencePriceDaily", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemVariant", null)
+                        .WithMany()
+                        .HasForeignKey("VariantIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_reference_price_daily_variant_identifier");
                 });
 
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Catalogue.Collection", b =>
@@ -1632,6 +2531,11 @@ namespace VirtualEconomyIndex.Data.Migrations
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Catalogue.Item", b =>
                 {
                     b.Navigation("Variants");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Indexes.MarketIndex", b =>
+                {
+                    b.Navigation("Constituents");
                 });
 #pragma warning restore 612, 618
         }
