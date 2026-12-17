@@ -1,0 +1,231 @@
+# Publishes every merge to main to the simply.com suite (decisions MIN-3 and HOST-5; docs/06-architecture.md section 9.4).
+#
+# Rollback: run `git revert` on the bad commit on main. The revert is a new merge, so this workflow publishes the
+# previous code the same way. Database migrations are never reverted: the application applies them at start and a
+# revert does not undo them, so every migration must be expand-only (add tables, nullable columns and indexes; never
+# rename or drop something the previous commit reads) (decision REPO-4).
+#
+# Until the owner has set the GitHub secrets (OWN-036), FTP_HOST is empty and every step after checkout is skipped,
+# so the workflow passes without publishing.
+#
+# Settings that are not secret:
+# - SITE_URL: the public address the health check calls.
+# - SITE_FOLDER: the folder of virtualeconomyindex.com on the FTP server, relative to the folder the FTP login opens.
+#   simply.com's default is public_html. Override it with the repository variable FTP_SITE_FOLDER (GitHub, Settings,
+#   Secrets and variables, Actions, Variables) if the FTP listing shows another folder (OPS-022).
+# - FTP_PARALLEL_TRANSFERS: simply.com allows 8 simultaneous FTP connections per user.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  WEB_PROJECT: site/src/VirtualEconomyIndex.Web
+  PUBLISH_FOLDER: publish
+  SITE_URL: https://virtualeconomyindex.com
+  SITE_FOLDER: ${{ vars.FTP_SITE_FOLDER || 'public_html' }}
+  FTP_PARALLEL_TRANSFERS: "4"
+  HEALTH_CHECK_SECONDS: "120"
+  HEALTH_CHECK_INTERVAL_SECONDS: "10"
+  APP_OFFLINE_WAIT_SECONDS: "5"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Secrets not set yet
+        if: env.FTP_HOST == ''
+        run: echo "The secret FTP_HOST is not set (owner task OWN-036). Nothing is published."
+
+      - name: Start the clock
+        if: env.FTP_HOST != ''
+        run: echo "DEPLOY_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Set up .NET
+        if: env.FTP_HOST != ''
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: site/global.json
+
+      - name: Look for the web application
+        id: detect
+        if: env.FTP_HOST != ''
+        run: |
+          if [ -d "$WEB_PROJECT" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing to publish yet"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # GitHub sets CI=true, which turns on locked restore (site/Directory.Build.props). The lock files have no win-x86
+      # section, so a locked restore for win-x86 fails with NU1004 (FND-012). Only this publish restores unlocked; the
+      # versions still come from site/Directory.Packages.props, and the changed lock files are thrown away with the runner.
+      - name: Publish (self-contained win-x86)
+        if: env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
+        run: dotnet publish "$WEB_PROJECT" -c Release -r win-x86 --self-contained true -o "$PUBLISH_FOLDER/" -p:RestoreLockedMode=false
+
+      - name: Copy content
+        if: env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
+        run: |
+          mkdir -p "$PUBLISH_FOLDER/content"
+          cp -R content/. "$PUBLISH_FOLDER/content/"
+          rm -f "$PUBLISH_FOLDER/content/.gitkeep"
+          echo "Copied $(find "$PUBLISH_FOLDER/content" -type f | wc -l) content files."
+
+      - name: Complete web.config
+        if: env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
+        env:
+          DATABASE_USER: ${{ secrets.DATABASE_USER }}
+          DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+          OWNER_KEY: ${{ secrets.OWNER_KEY }}
+          ALL_SECRETS: ${{ toJSON(secrets) }}
+        run: python3 infrastructure/publish/complete_web_config.py "$PUBLISH_FOLDER/web.config"
+
+      - name: Install lftp
+        if: env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+          lftp --version | head -n 1
+
+      # Every lftp session below reads its commands from standard input and its password from LFTP_PASSWORD
+      # (--env-password), so no credential is on a command line. Explicit FTP over TLS is forced and the server
+      # certificate is verified; the session never falls back to plain FTP.
+      - name: Take the site offline (app_offline.htm)
+        id: offline
+        if: env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
+        env:
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          echo "Uploading app_offline.htm to $SITE_FOLDER"
+          lftp <<LFTP_COMMANDS
+          set cmd:fail-exit true
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ftp:ssl-protect-list true
+          set ssl:verify-certificate true
+          set ftp:passive-mode true
+          set net:max-retries 2
+          set net:timeout 30
+          open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
+          cd "$SITE_FOLDER"
+          put infrastructure/publish/app_offline.htm -o app_offline.htm
+          LFTP_COMMANDS
+          echo "Waiting $APP_OFFLINE_WAIT_SECONDS seconds for IIS to stop the application"
+          sleep "$APP_OFFLINE_WAIT_SECONDS"
+
+      - name: Upload the changed files
+        id: upload
+        if: env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
+        env:
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          uploaded_files=0
+          for attempt in 1 2; do
+            echo "Mirroring $PUBLISH_FOLDER/ to $SITE_FOLDER (attempt $attempt of 2)"
+            mirror_log=$(mktemp)
+            if lftp <<LFTP_COMMANDS 2>&1 | tee "$mirror_log"
+          set cmd:fail-exit true
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ftp:ssl-protect-list true
+          set ssl:verify-certificate true
+          set ftp:passive-mode true
+          set net:max-retries 2
+          set net:timeout 30
+          open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
+          mirror --reverse --only-newer --verbose --parallel=$FTP_PARALLEL_TRANSFERS --exclude-glob App_Data/ "$PUBLISH_FOLDER/" "$SITE_FOLDER"
+          LFTP_COMMANDS
+            then
+              uploaded_files=$((uploaded_files + $(grep -c '^Transferring file' "$mirror_log" || true)))
+              echo "uploaded-files=$uploaded_files" >> "$GITHUB_OUTPUT"
+              echo "Uploaded $uploaded_files files."
+              exit 0
+            fi
+            uploaded_files=$((uploaded_files + $(grep -c '^Transferring file' "$mirror_log" || true)))
+            echo "The mirror failed on attempt $attempt."
+          done
+          echo "uploaded-files=$uploaded_files" >> "$GITHUB_OUTPUT"
+          echo "The upload failed twice; the site is put back online by the next step." >&2
+          exit 1
+
+      - name: Put the site back online (remove app_offline.htm)
+        if: always() && env.FTP_HOST != '' && steps.offline.conclusion != 'skipped'
+        env:
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          echo "Removing app_offline.htm from $SITE_FOLDER"
+          lftp <<LFTP_COMMANDS
+          set cmd:fail-exit true
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ftp:ssl-protect-list true
+          set ssl:verify-certificate true
+          set ftp:passive-mode true
+          set net:max-retries 2
+          set net:timeout 30
+          open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
+          cd "$SITE_FOLDER"
+          rm -f app_offline.htm
+          LFTP_COMMANDS
+
+      - name: Health check
+        id: health
+        if: env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
+        run: |
+          set -euo pipefail
+          health_url="$SITE_URL/health"
+          body_file=$(mktemp)
+          deadline=$(( $(date +%s) + HEALTH_CHECK_SECONDS ))
+          status=000
+          while :; do
+            status=$(curl --silent --show-error --max-time "$HEALTH_CHECK_INTERVAL_SECONDS" --output "$body_file" --write-out '%{http_code}' "$health_url" || true)
+            echo "$(date -u +%H:%M:%S) $health_url answered $status"
+            if [ "$status" = "200" ]; then
+              echo "result=200" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              break
+            fi
+            sleep "$HEALTH_CHECK_INTERVAL_SECONDS"
+          done
+          echo "result=$status" >> "$GITHUB_OUTPUT"
+          echo "$health_url did not answer 200 within $HEALTH_CHECK_SECONDS seconds. Last response body:" >&2
+          cat "$body_file" >&2
+          exit 1
+
+      - name: Summary
+        if: always() && env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
+        env:
+          UPLOADED_FILES: ${{ steps.upload.outputs.uploaded-files }}
+          HEALTH_RESULT: ${{ steps.health.outputs.result }}
+        run: |
+          seconds_taken=$(( $(date +%s) - DEPLOY_STARTED_AT ))
+          echo "Publish summary: commit $GITHUB_SHA, $seconds_taken seconds, ${UPLOADED_FILES:-0} files uploaded, health ${HEALTH_RESULT:-not checked}"
