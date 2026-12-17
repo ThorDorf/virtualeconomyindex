@@ -15,11 +15,44 @@ This repository holds two things: the public site virtualeconomyindex.com (`site
 11. **One task, one branch (`task/<TASK-ID>-<short-name>`), one draft pull request** titled `<TASK-ID> <title>`. Finish by writing the completion note described in `docs/tasks/README.md`.
 12. **No money from gambling, case-opening or skin-betting sites**, in code, content or configuration (decision POS-5).
 
-Commands (the foundation task FND updates this section once the solution exists):
+Commands, run from the repository root (`site/README.md` explains local development). Docker is for the local database and Testcontainers only, never production (TECH-9); production is published by workstream OPS's workflow, never by hand from here.
 
 ```
+# Backlog
 python3 docs/tasks/tools/task_index.py check
 python3 docs/tasks/tools/task_index.py ready
+
+# Restore, format, build (as continuous integration runs them)
+dotnet restore site/VirtualEconomyIndex.slnx --locked-mode
+dotnet format site/VirtualEconomyIndex.slnx --verify-no-changes --no-restore
 dotnet build site/VirtualEconomyIndex.slnx -warnaserror
-dotnet test site/VirtualEconomyIndex.slnx
+
+# Tests before every pull request (integration tests need Docker running)
+dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"
+dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=Integration&Category!=EndToEnd"   # unit tests only
+dotnet test site/VirtualEconomyIndex.slnx --filter "Category=Integration"                       # integration tests only
+
+# End-to-end tests (need the local database below; install Chromium once after a build)
+pwsh site/tests/VirtualEconomyIndex.EndToEnd/bin/Debug/net10.0/playwright.ps1 install --with-deps chromium
+dotnet test site/tests/VirtualEconomyIndex.EndToEnd
+
+# Owned-path check, as the pull request workflow runs it (on your task branch, after committing)
+python3 -m unittest discover -s .github/scripts/tests
+python3 .github/scripts/check_owned_paths.py --branch "$(git branch --show-current)" --base origin/main
+
+# Local database: MySQL 8.4 on 127.0.0.1:3307
+docker compose -f infrastructure/compose.development.yaml up -d --wait mysql   # start
+docker compose -f infrastructure/compose.development.yaml down --volumes       # reset: deletes all local data; then start again
+
+# Run the site (http://localhost:5080, Development, migrates at start, /jobs/run switched off)
+dotnet run --project site/src/VirtualEconomyIndex.Web
+dotnet run --project site/src/VirtualEconomyIndex.Web -- --migrate             # apply migrations and exit
+dotnet run --project site/src/VirtualEconomyIndex.Web -- --run-job <Name>      # run one job step after step until complete, then exit
+Jobs__Enabled=true dotnet run --project site/src/VirtualEconomyIndex.Web       # then, in a second terminal:
+curl "http://localhost:5080/jobs/run?key=development-only"                     # one call of the job runner, exactly as the URL cron makes it
+
+# Publish check (self-contained win-x86, like production; it rewrites packages.lock.json files: do not commit that)
+dotnet publish site/src/VirtualEconomyIndex.Web -c Release -r win-x86 --self-contained -o /tmp/web-publish
 ```
+
+A new feature copies the pattern folder `site/src/VirtualEconomyIndex.Web/Features/PlaceholderHomePage/` (options, configuration fragment, service collection extension, module).
