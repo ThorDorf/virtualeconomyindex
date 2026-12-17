@@ -12,6 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="YamlDotNet" />
+    <PackageReference Include="AngleSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="VirtualEconomyIndex.Worker.Tests" />
   </ItemGroup>
 

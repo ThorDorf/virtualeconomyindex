@@ -17,6 +17,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Connectors/**/Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Catalogue/**/Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="ExchangeRates/Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="SearchConsole/Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="GameUpdates/Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 

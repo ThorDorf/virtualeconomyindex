@@ -1,0 +1,25 @@
+@layer theme, base, layout, components, utilities;
+
+@import "tailwindcss";
+
+@source "../Pages";
+@source "../Components";
+
+@import "./tokens/tokens.css";
+@import "./tokens/theme-light.css";
+@import "./tokens/theme-light-system.generated.css";
+@import "./tokens/change-palette.css";
+@import "./tokens/rarity-cs2.css";
+
+@import "./base/reset.css" layer(base);
+@import "./base/typography.css" layer(base);
+@import "./base/accessibility.css" layer(base);
+@import "./base/numeric.css" layer(base);
+@import "./base/prose.css" layer(base);
+
+@import "./layout/page.css" layer(layout);
+@import "./layout/site-header.css" layer(layout);
+@import "./layout/site-footer.css" layer(layout);
+@import "./layout/advertising-slot.css" layer(layout);
+
+@import "./components/index.generated.css";
