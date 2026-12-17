@@ -9,3 +9,7 @@ site/.tools/
 *.env
 !*.env.example
 playwright-report/
+
+# Local run output and Python caches
+App_Data/
+__pycache__/
