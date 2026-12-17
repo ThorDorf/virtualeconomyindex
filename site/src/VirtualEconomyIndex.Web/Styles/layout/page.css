@@ -1,1 +1,88 @@
-/* Filled by task DES-008. */
+/*
+  Page grid and page regions (task DES-008; design document sections 3.1 and 3.4).
+  Breakpoints: small 40rem, medium 48rem, large 64rem, wide 80rem (tokens.css; media queries cannot read custom properties).
+
+  | Width          | Columns | Gutter | Side padding | Right rail                        |
+  | below 640      | 4       | 16     | 16           | none                              |
+  | 640 to 767     | 8       | 16     | 16           | none                              |
+  | 768 to 1023    | 8       | 24     | 24           | none                              |
+  | 1024 to 1279   | 12      | 24     | 24           | none                              |
+  | 1280 and above | 12      | 24     | 32           | 300 px, 32 px gap, when declared  |
+*/
+
+.page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: calc(var(--spacing) * 4);
+}
+
+.page__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: calc(var(--spacing) * 4);
+}
+
+/* Main content never becomes narrower than 320 px (or the viewport, on screens narrower than that). */
+.page__main {
+  min-width: min(20rem, 100%);
+}
+
+/* The rail markup carries `hidden wide:block`: below 80rem its content is not shown at all. */
+.page__rail {
+  min-width: 0;
+}
+
+/* The design document fixes no spacing of its own for the page header; its content is styled by the page. */
+.page-header {
+  display: block;
+}
+
+.page-section {
+  margin-top: calc(var(--spacing) * 8);
+}
+
+.page-section > h2 {
+  font-size: var(--text-heading-2);
+  line-height: var(--text-heading-2--line-height);
+  font-weight: var(--text-heading-2--font-weight);
+}
+
+@media (width >= 40rem) {
+  .page__grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 48rem) {
+  .page {
+    padding-inline: calc(var(--spacing) * 6);
+  }
+
+  .page__grid {
+    column-gap: calc(var(--spacing) * 6);
+  }
+
+  .page-section {
+    margin-top: calc(var(--spacing) * 12);
+  }
+}
+
+@media (width >= 64rem) {
+  .page__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 80rem) {
+  .page {
+    padding-inline: calc(var(--spacing) * 8);
+  }
+
+  .page--with-rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--container-rail);
+    column-gap: calc(var(--spacing) * 8);
+    align-items: start;
+  }
+}
