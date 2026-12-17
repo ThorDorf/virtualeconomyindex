@@ -1,0 +1,252 @@
+[
+ {
+  "id": "sticker-1",
+  "name": "Sticker | Shooter",
+  "description": "<span style='color:#ffd700;'>This item commemorates the The 2013 DreamHack SteelSeries CS:GO Championship.</span><br/><br/> This sticker can be applied to any weapon you own and can be scraped to look more worn. You can scrape the same sticker multiple times, making it a bit more worn each time, until it is removed from the weapon.",
+  "def_index": "1",
+  "rarity": {
+   "id": "rarity_default",
+   "name": "Default",
+   "color": "#ded6cc"
+  },
+  "crates": [],
+  "collections": [],
+  "type": "Event",
+  "market_hash_name": null,
+  "effect": "Other",
+  "tournament": {
+   "id": 1,
+   "name": "2013 DreamHack Winter"
+  },
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGJai0ki7VeTHjM6zMHqa7Vd2_8jw4mbgThH-mZmxs3tY7ar6bPY0JqPLCGLDlblw4LE4Sn7jwEom4mXdzNavIy_GaFAmDcBuBbldyhoSK18",
+  "original": {
+   "name": "dh_gologo1",
+   "image_inventory": "econ/stickers/dreamhack/dh_gologo1"
+  }
+ },
+ {
+  "id": "sticker-2",
+  "name": "Sticker | Shooter (Foil)",
+  "description": "<span style='color:#ffd700;'>This item commemorates the The 2013 DreamHack SteelSeries CS:GO Championship.</span><br/><br/> This sticker can be applied to any weapon you own and can be scraped to look more worn. You can scrape the same sticker multiple times, making it a bit more worn each time, until it is removed from the weapon.",
+  "def_index": "2",
+  "rarity": {
+   "id": "rarity_default",
+   "name": "Default",
+   "color": "#ded6cc"
+  },
+  "crates": [],
+  "collections": [],
+  "type": "Event",
+  "market_hash_name": null,
+  "effect": "Foil",
+  "tournament": {
+   "id": 1,
+   "name": "2013 DreamHack Winter"
+  },
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGJai0ki7VeTHjM6zMHqa7Vd2_8jw4mbgThH-mZmxwipU4_3gavc7cqfBDGTEmL9w5-VvHXDlwRkitjmAyt_8InKXPVQpD8F0EbIM4w74zIMuov9rCw",
+  "original": {
+   "name": "dh_gologo1_holo",
+   "image_inventory": "econ/stickers/dreamhack/dh_gologo1_holo"
+  }
+ },
+ {
+  "id": "sticker-3",
+  "name": "Sticker | Shooter Close",
+  "description": "<span style='color:#ffd700;'>This item commemorates the The 2013 DreamHack SteelSeries CS:GO Championship.</span><br/><br/> This sticker can be applied to any weapon you own and can be scraped to look more worn. You can scrape the same sticker multiple times, making it a bit more worn each time, until it is removed from the weapon.",
+  "def_index": "3",
+  "rarity": {
+   "id": "rarity_default",
+   "name": "Default",
+   "color": "#ded6cc"
+  },
+  "crates": [],
+  "collections": [],
+  "type": "Event",
+  "market_hash_name": null,
+  "effect": "Other",
+  "tournament": {
+   "id": 1,
+   "name": "2013 DreamHack Winter"
+  },
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGJai0ki7VeTHjM6zMHqa7Vd2_8jw4mbgThH-mZmys3Vd6fSoOvA0IajGC2HAmOwj4ucwTn7jzRl25muHw4yodi6Ua1d0W8NuBbldDvi8a84",
+  "original": {
+   "name": "dh_gologo2",
+   "image_inventory": "econ/stickers/dreamhack/dh_gologo2"
+  }
+ },
+ {
+  "id": "sticker-4",
+  "name": "Sticker | Shooter Close (Foil)",
+  "description": "<span style='color:#ffd700;'>This item commemorates the The 2013 DreamHack SteelSeries CS:GO Championship.</span><br/><br/> This sticker can be applied to any weapon you own and can be scraped to look more worn. You can scrape the same sticker multiple times, making it a bit more worn each time, until it is removed from the weapon.",
+  "def_index": "4",
+  "rarity": {
+   "id": "rarity_default",
+   "name": "Default",
+   "color": "#ded6cc"
+  },
+  "crates": [],
+  "collections": [],
+  "type": "Event",
+  "market_hash_name": null,
+  "effect": "Foil",
+  "tournament": {
+   "id": 1,
+   "name": "2013 DreamHack Winter"
+  },
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGJai0ki7VeTHjM6zMHqa7Vd2_8jw4mbgThH-mZmywipU4_3gP_Q1JfPKVmLAxb0k5bdtHHu2wUgj5WWBwor7JS-SbAF2DJRyQrNZ4A74zINLAKBOHw",
+  "original": {
+   "name": "dh_gologo2_holo",
+   "image_inventory": "econ/stickers/dreamhack/dh_gologo2_holo"
+  }
+ },
+ {
+  "id": "sticker-5",
+  "name": "Sticker | Blue Snowflake",
+  "description": "<span style='color:#ffd700;'>This item commemorates the The 2013 DreamHack SteelSeries CS:GO Championship.</span><br/><br/> This sticker can be applied to any weapon you own and can be scraped to look more worn. You can scrape the same sticker multiple times, making it a bit more worn each time, until it is removed from the weapon.",
+  "def_index": "5",
+  "rarity": {
+   "id": "rarity_default",
+   "name": "Default",
+   "color": "#ded6cc"
+  },
+  "crates": [],
+  "collections": [],
+  "type": "Event",
+  "market_hash_name": null,
+  "effect": "Other",
+  "tournament": {
+   "id": 1,
+   "name": "2013 DreamHack Winter"
+  },
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGJai0ki7VeTHjM6zMHqa7Vd2_8jw4mb0TxLmmJrh9icJoar-PqI5dPOXVmGTkehy5LYxGXCwlB8i62iAzo2udCjGZ1V0XpJ0F-cU8k7vB_wf6nM",
+  "original": {
+   "name": "dh_snowflake2",
+   "image_inventory": "econ/stickers/dreamhack/dh_snowflake2"
+  }
+ },
+ {
+  "id": "sticker-6",
+  "name": "Sticker | Blue Snowflake (Foil)",
+  "description": "<span style='color:#ffd700;'>This item commemorates the The 2013 DreamHack SteelSeries CS:GO Championship.</span><br/><br/> This sticker can be applied to any weapon you own and can be scraped to look more worn. You can scrape the same sticker multiple times, making it a bit more worn each time, until it is removed from the weapon.",
+  "def_index": "6",
+  "rarity": {
+   "id": "rarity_default",
+   "name": "Default",
+   "color": "#ded6cc"
+  },
+  "crates": [],
+  "collections": [],
+  "type": "Event",
+  "market_hash_name": null,
+  "effect": "Foil",
+  "tournament": {
+   "id": 1,
+   "name": "2013 DreamHack Winter"
+  },
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGJai0ki7VeTHjM6zMHqa7Vd2_8jw4mb0TxLmmJrh9icIofT7PKVrd6LHWjCUxbcmtbA4TX_nkE1-5D6BzIn_cSnEPQZ0XsRyTbUU8k7vvpjwcYw",
+  "original": {
+   "name": "dh_snowflake3",
+   "image_inventory": "econ/stickers/dreamhack/dh_snowflake3"
+  }
+ },
+ {
+  "id": "sticker-7",
+  "name": "Sticker | Polar Bears",
+  "description": "<span style='color:#ffd700;'>This item commemorates the The 2013 DreamHack SteelSeries CS:GO Championship.</span><br/><br/> This sticker can be applied to any weapon you own and can be scraped to look more worn. You can scrape the same sticker multiple times, making it a bit more worn each time, until it is removed from the weapon.",
+  "def_index": "7",
+  "rarity": {
+   "id": "rarity_default",
+   "name": "Default",
+   "color": "#ded6cc"
+  },
+  "crates": [],
+  "collections": [],
+  "type": "Event",
+  "market_hash_name": null,
+  "effect": "Other",
+  "tournament": {
+   "id": 1,
+   "name": "2013 DreamHack Winter"
+  },
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGJai0ki7VeTHjM6zMHqa7Vd2_8jw4mblRBzjjdi5r3oLv6CrOPxpI6eVW2bEwuon4rg8SSyxk01ysmndy42rIHOUP1MmFNIuElYbN_Xp",
+  "original": {
+   "name": "dh_bears",
+   "image_inventory": "econ/stickers/dreamhack/dh_bears"
+  }
+ },
+ {
+  "id": "sticker-8",
+  "name": "Sticker | Polar Bears (Foil)",
+  "description": "<span style='color:#ffd700;'>This item commemorates the The 2013 DreamHack SteelSeries CS:GO Championship.</span><br/><br/> This sticker can be applied to any weapon you own and can be scraped to look more worn. You can scrape the same sticker multiple times, making it a bit more worn each time, until it is removed from the weapon.",
+  "def_index": "8",
+  "rarity": {
+   "id": "rarity_default",
+   "name": "Default",
+   "color": "#ded6cc"
+  },
+  "crates": [],
+  "collections": [],
+  "type": "Event",
+  "market_hash_name": null,
+  "effect": "Foil",
+  "tournament": {
+   "id": 1,
+   "name": "2013 DreamHack Winter"
+  },
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGJai0ki7VeTHjM6zMHqa7Vd2_8jw4mblRBzjjano8i5UofetbKA4cfKWW2PFluxy6OBqFyyyxkh-sj7dw9r4cXKXPVApA5MhQLYU8k7v_om53sQ",
+  "original": {
+   "name": "dh_bears_holo",
+   "image_inventory": "econ/stickers/dreamhack/dh_bears_holo"
+  }
+ },
+ {
+  "id": "sticker-9",
+  "name": "Sticker | Mountain",
+  "description": "<span style='color:#ffd700;'>This item commemorates the The 2013 DreamHack SteelSeries CS:GO Championship.</span><br/><br/> This sticker can be applied to any weapon you own and can be scraped to look more worn. You can scrape the same sticker multiple times, making it a bit more worn each time, until it is removed from the weapon.",
+  "def_index": "9",
+  "rarity": {
+   "id": "rarity_default",
+   "name": "Default",
+   "color": "#ded6cc"
+  },
+  "crates": [],
+  "collections": [],
+  "type": "Event",
+  "market_hash_name": null,
+  "effect": "Other",
+  "tournament": {
+   "id": 1,
+   "name": "2013 DreamHack Winter"
+  },
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGJai0ki7VeTHjM6zMHqa7Vd2_8jw4mbqTgj_ipfp82wNuqD7OfU9I_HBDGGVkr0j6bg-TXnkx0tysmWDmN-hIiqfbAAiDZR0W6dU5dphqJv0",
+  "original": {
+   "name": "dh_mountain",
+   "image_inventory": "econ/stickers/dreamhack/dh_mountain"
+  }
+ },
+ {
+  "id": "sticker-10",
+  "name": "Sticker | Mountain (Foil)",
+  "description": "<span style='color:#ffd700;'>This item commemorates the The 2013 DreamHack SteelSeries CS:GO Championship.</span><br/><br/> This sticker can be applied to any weapon you own and can be scraped to look more worn. You can scrape the same sticker multiple times, making it a bit more worn each time, until it is removed from the weapon.",
+  "def_index": "10",
+  "rarity": {
+   "id": "rarity_default",
+   "name": "Default",
+   "color": "#ded6cc"
+  },
+  "crates": [],
+  "collections": [],
+  "type": "Event",
+  "market_hash_name": null,
+  "effect": "Foil",
+  "tournament": {
+   "id": 1,
+   "name": "2013 DreamHack Winter"
+  },
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGJai0ki7VeTHjM6zMHqa7Vd2_8jw4mbqTgj_ipfp8x1T4P6hJvBvIaPHDGXGxL9wtrM-GH_jwk0l6zuHmduuJy_EaAMhCMZ2R7UO5EWm0oqwwgxoZwc",
+  "original": {
+   "name": "dh_mountain_holo",
+   "image_inventory": "econ/stickers/dreamhack/dh_mountain_holo"
+  }
+ }
+]

@@ -1,0 +1,252 @@
+[
+ {
+  "id": "keychain-1",
+  "name": "Charm | Lil' Ava",
+  "description": "This charm can be attached to any weapon you own. Each attached charm can be detached by using a Charm Detachment. Detached charms will be returned to your inventory.",
+  "def_index": "1",
+  "icon_base": "kc_missinglink",
+  "rarity": {
+   "id": "rarity_rare",
+   "name": "High Grade",
+   "color": "#4b69ff"
+  },
+  "collections": [
+   {
+    "id": "collection-set-kc-missinglink",
+    "name": "Missing Link Charm Collection",
+    "image": "https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/econ/set_icons/set_kc_missinglink_png.png"
+   }
+  ],
+  "market_hash_name": "Charm | Lil' Ava",
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGI6zwki4Uf_a0IWsPGiE7Fhy-I764RbsQiL8l4Xz9Cxc4_ugY5tsNvHdCDeVxbZ0trcwF37gxUUktmyEy46ueHjDPQ4lDpZ3TeQCt0S6xNazZPSiuVIioIaFSg",
+  "original": {
+   "loc_name": "#keychain_kc_missinglink_ava",
+   "image_inventory": "econ/keychains/missinglink/kc_missinglink_ava"
+  }
+ },
+ {
+  "id": "keychain-2",
+  "name": "Charm | That's Bananas",
+  "description": "This charm can be attached to any weapon you own. Each attached charm can be detached by using a Charm Detachment. Detached charms will be returned to your inventory.",
+  "def_index": "2",
+  "icon_base": "kc_missinglink",
+  "rarity": {
+   "id": "rarity_mythical",
+   "name": "Remarkable",
+   "color": "#8847ff"
+  },
+  "collections": [
+   {
+    "id": "collection-set-kc-missinglink",
+    "name": "Missing Link Charm Collection",
+    "image": "https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/econ/set_icons/set_kc_missinglink_png.png"
+   }
+  ],
+  "market_hash_name": "Charm | That's Bananas",
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGI6zwki4Uf_a0IWsPGiE7Fhy-I764RbsQiL8l4Xz9Cxc4_ugY5tvIf6SAGbekLdz4-RsHS-xzUh16z6GzNr6dnyWbQEkD8RyQOUKtBDql9a1ZLvlthue1dxDkyN03A",
+  "original": {
+   "loc_name": "#keychain_kc_missinglink_banana",
+   "image_inventory": "econ/keychains/missinglink/kc_missinglink_banana"
+  }
+ },
+ {
+  "id": "keychain-3",
+  "name": "Charm | Lil' Whiskers",
+  "description": "This charm can be attached to any weapon you own. Each attached charm can be detached by using a Charm Detachment. Detached charms will be returned to your inventory.",
+  "def_index": "3",
+  "icon_base": "kc_missinglink",
+  "rarity": {
+   "id": "rarity_mythical",
+   "name": "Remarkable",
+   "color": "#8847ff"
+  },
+  "collections": [
+   {
+    "id": "collection-set-kc-missinglink",
+    "name": "Missing Link Charm Collection",
+    "image": "https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/econ/set_icons/set_kc_missinglink_png.png"
+   }
+  ],
+  "market_hash_name": "Charm | Lil' Whiskers",
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGI6zwki4Uf_a0IWsPGiE7Fhy-I764RbsQiL8l4Xz9Cxc4_ugY5tuIeTdC2TAkb0v6bg9SXvkzE11tmXUzougeS_GbQ9yDJF5QOULshfrx9GzZfSiuVLgUFbOaQ",
+  "original": {
+   "loc_name": "#keychain_kc_missinglink_cat",
+   "image_inventory": "econ/keychains/missinglink/kc_missinglink_cat"
+  }
+ },
+ {
+  "id": "keychain-4",
+  "name": "Charm | Lil' Sandy",
+  "description": "This charm can be attached to any weapon you own. Each attached charm can be detached by using a Charm Detachment. Detached charms will be returned to your inventory.",
+  "def_index": "4",
+  "icon_base": "kc_missinglink",
+  "rarity": {
+   "id": "rarity_mythical",
+   "name": "Remarkable",
+   "color": "#8847ff"
+  },
+  "collections": [
+   {
+    "id": "collection-set-kc-missinglink",
+    "name": "Missing Link Charm Collection",
+    "image": "https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/econ/set_icons/set_kc_missinglink_png.png"
+   }
+  ],
+  "market_hash_name": "Charm | Lil' Sandy",
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGI6zwki4Uf_a0IWsPGiE7Fhy-I764RbsQiL8l4Xz9Cxc4_ugY5tuIeSRC2aTyaAh57M4TCq3x0p14GXTzIn4ciqUbg4kD5ojRbNbshi-lt3jZO-2sQePlcsbmiBvG1ru",
+  "original": {
+   "loc_name": "#keychain_kc_missinglink_catbeach",
+   "image_inventory": "econ/keychains/missinglink/kc_missinglink_catbeach"
+  }
+ },
+ {
+  "id": "keychain-5",
+  "name": "Charm | Chicken Lil'",
+  "description": "This charm can be attached to any weapon you own. Each attached charm can be detached by using a Charm Detachment. Detached charms will be returned to your inventory.",
+  "def_index": "5",
+  "icon_base": "kc_missinglink",
+  "rarity": {
+   "id": "rarity_mythical",
+   "name": "Remarkable",
+   "color": "#8847ff"
+  },
+  "collections": [
+   {
+    "id": "collection-set-kc-missinglink",
+    "name": "Missing Link Charm Collection",
+    "image": "https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/econ/set_icons/set_kc_missinglink_png.png"
+   }
+  ],
+  "market_hash_name": "Charm | Chicken Lil'",
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGI6zwki4Uf_a0IWsPGiE7Fhy-I764RbsQiL8l4Xz9Cxc4_ugY5tuKPmQBWKej70v6bVoGXviwU9y526Gztr7JS6RalcmXJNyQ-ZYtkHpldGyNe3gsQDAy9USRGf3eZQ",
+  "original": {
+   "loc_name": "#keychain_kc_missinglink_chicken",
+   "image_inventory": "econ/keychains/missinglink/kc_missinglink_chicken"
+  }
+ },
+ {
+  "id": "keychain-6",
+  "name": "Charm | Lil' Crass",
+  "description": "This charm can be attached to any weapon you own. Each attached charm can be detached by using a Charm Detachment. Detached charms will be returned to your inventory.",
+  "def_index": "6",
+  "icon_base": "kc_missinglink",
+  "rarity": {
+   "id": "rarity_rare",
+   "name": "High Grade",
+   "color": "#4b69ff"
+  },
+  "collections": [
+   {
+    "id": "collection-set-kc-missinglink",
+    "name": "Missing Link Charm Collection",
+    "image": "https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/econ/set_icons/set_kc_missinglink_png.png"
+   }
+  ],
+  "market_hash_name": "Charm | Lil' Crass",
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGI6zwki4Uf_a0IWsPGiE7Fhy-I764RbsQiL8l4Xz9Cxc4_ugY5tqNfWBB2ucwKB35bNtHyi2x0om4D7dzYypeH-fbwBzX5B4F7MOuhjpltC0Zu3j51CIlcsbmogOouM-",
+  "original": {
+   "loc_name": "#keychain_kc_missinglink_guerilla",
+   "image_inventory": "econ/keychains/missinglink/kc_missinglink_guerilla"
+  }
+ },
+ {
+  "id": "keychain-7",
+  "name": "Charm | Hot Howl",
+  "description": "This charm can be attached to any weapon you own. Each attached charm can be detached by using a Charm Detachment. Detached charms will be returned to your inventory.",
+  "def_index": "7",
+  "icon_base": "kc_missinglink",
+  "rarity": {
+   "id": "rarity_ancient",
+   "name": "Extraordinary",
+   "color": "#eb4b4b"
+  },
+  "collections": [
+   {
+    "id": "collection-set-kc-missinglink",
+    "name": "Missing Link Charm Collection",
+    "image": "https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/econ/set_icons/set_kc_missinglink_png.png"
+   }
+  ],
+  "market_hash_name": "Charm | Hot Howl",
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGI6zwki4Uf_a0IWsPGiE7Fhy-I764RbsQiL8l4Xz9Cxc4_ugY5tlL-efQGXAkrwi6bdvGXi2xUx05mTWmYuvIHKVbgEhA5VyTLNctxS4ltC2Mer8p1uJWWNPfys",
+  "original": {
+   "loc_name": "#keychain_kc_missinglink_howl",
+   "image_inventory": "econ/keychains/missinglink/kc_missinglink_howl"
+  }
+ },
+ {
+  "id": "keychain-8",
+  "name": "Charm | Big Kev",
+  "description": "This charm can be attached to any weapon you own. Each attached charm can be detached by using a Charm Detachment. Detached charms will be returned to your inventory.",
+  "def_index": "8",
+  "icon_base": "kc_missinglink",
+  "rarity": {
+   "id": "rarity_rare",
+   "name": "High Grade",
+   "color": "#4b69ff"
+  },
+  "collections": [
+   {
+    "id": "collection-set-kc-missinglink",
+    "name": "Missing Link Charm Collection",
+    "image": "https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/econ/set_icons/set_kc_missinglink_png.png"
+   }
+  ],
+  "market_hash_name": "Charm | Big Kev",
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGI6zwki4Uf_a0IWsPGiE7Fhy-I764RbsQiL8l4Xz9Cxc4_ugY5tmJebdWTPBk7wms-VsTnvrkUwhsT-Am4z9InOXZ1QmDJYjRuIK50a-m4CyY_SiuVLX7TpklA",
+  "original": {
+   "loc_name": "#keychain_kc_missinglink_kev",
+   "image_inventory": "econ/keychains/missinglink/kc_missinglink_kev"
+  }
+ },
+ {
+  "id": "keychain-9",
+  "name": "Charm | Lil' Monster",
+  "description": "This charm can be attached to any weapon you own. Each attached charm can be detached by using a Charm Detachment. Detached charms will be returned to your inventory.",
+  "def_index": "9",
+  "icon_base": "kc_missinglink",
+  "rarity": {
+   "id": "rarity_legendary",
+   "name": "Exotic",
+   "color": "#d32ce6"
+  },
+  "collections": [
+   {
+    "id": "collection-set-kc-missinglink",
+    "name": "Missing Link Charm Collection",
+    "image": "https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/econ/set_icons/set_kc_missinglink_png.png"
+   }
+  ],
+  "market_hash_name": "Charm | Lil' Monster",
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGI6zwki4Uf_a0IWsPGiE7Fhy-I764RbsQiL8l4Xz9Cxc4_ugY5tgL_6AGmKCj7Yl4uI6Hy3rxk5ysGzcy92rcy_BOAMgCpohRbRf5Ba_x4HjZbi0tgDAy9USutYzugk",
+  "original": {
+   "loc_name": "#keychain_kc_missinglink_monster",
+   "image_inventory": "econ/keychains/missinglink/kc_missinglink_monster"
+  }
+ },
+ {
+  "id": "keychain-10",
+  "name": "Charm | Hot Sauce",
+  "description": "This charm can be attached to any weapon you own. Each attached charm can be detached by using a Charm Detachment. Detached charms will be returned to your inventory.",
+  "def_index": "10",
+  "icon_base": "kc_missinglink",
+  "rarity": {
+   "id": "rarity_rare",
+   "name": "High Grade",
+   "color": "#4b69ff"
+  },
+  "collections": [
+   {
+    "id": "collection-set-kc-missinglink",
+    "name": "Missing Link Charm Collection",
+    "image": "https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/econ/set_icons/set_kc_missinglink_png.png"
+   }
+  ],
+  "market_hash_name": "Charm | Hot Sauce",
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGI6zwki4Uf_a0IWsPGiE7Fhy-I764RbsQiL8l4Xz9Cxc4_ugY5t-If2sDWaEwuZjoK85HS3qwEUjt2WHztisJC2Qb1BxWZFyELRfuxS6l9zmZO237lOL2okU02yg2VqJipmP",
+  "original": {
+   "loc_name": "#keychain_kc_missinglink_sam_catchup",
+   "image_inventory": "econ/keychains/missinglink/kc_missinglink_sam_catchup"
+  }
+ }
+]
