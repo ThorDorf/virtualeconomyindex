@@ -1,0 +1,43 @@
+{
+  "Connectors": {
+    "Skinport": {
+      "Enabled": false,
+      "DisplayEnabled": true,
+      "BaseAddress": "https://api.skinport.com/",
+      "PollingIntervalSeconds": 300,
+      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 150 },
+      "MaximumItemsPerCycle": 2000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from Skinport",
+      "TermsUrl": "https://docs.skinport.com/items",
+      "TermsReviewedOnDate": "2026-12-17"
+    }
+  },
+  "Marketplaces": {
+    "Skinport": {
+      "Name": "Skinport",
+      "Slug": "skinport",
+      "WebsiteUrl": "https://skinport.com/",
+      "MarketplaceType": "PeerToPeer",
+      "QuoteCurrencyCode": "USD",
+      "Fees": {
+        "FeeModel": "Percentage",
+        "SellerFeePercent": null,
+        "BuyerFeePercent": null,
+        "DepositFeePercent": null,
+        "WithdrawalFeePercent": null,
+        "MinimumFeeAmount": null,
+        "VerifiedOnDate": "",
+        "SourceUrl": ""
+      },
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "Skinport": { "Enabled": true, "IntervalSeconds": 300 }
+    }
+  }
+}
