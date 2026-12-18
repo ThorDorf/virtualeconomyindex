@@ -1,0 +1,21 @@
+@using System.Text.Encodings.Web
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+@* The component has no parameters, so an open case is made from its real markup by adding the open attribute of the details element. *@
+@foreach (var themeCase in ThemeSwitchFixtures.Cases)
+{
+    var content = await Component.InvokeAsync("ThemeSwitch");
+    await using var writer = new StringWriter();
+    content.WriteTo(writer, HtmlEncoder.Default);
+    var markup = writer.ToString();
+    if (themeCase.IsOpen)
+    {
+        markup = markup.Replace("<details class=\"menu", "<details open class=\"menu", StringComparison.Ordinal);
+    }
+
+    <section class="style-guide-case" data-style-guide-case="theme-switch--@themeCase.Name">
+      <h3>@themeCase.Title</h3>
+      <div class="style-guide-case__stage" @(themeCase.UsesChangePalette ? Html.Raw("data-style-guide-palette=\"change\"") : null)>
+        <div class="theme-switch__preview">@Html.Raw(markup)</div>
+      </div>
+    </section>
+}

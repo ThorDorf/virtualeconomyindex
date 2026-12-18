@@ -1,0 +1,14 @@
+.game-switcher__label {
+  display: block;
+  min-width: 0;
+  max-width: 160px;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Space for the open panel, so the open style guide case shows it inside its frame. */
+.game-switcher__preview {
+  min-height: 14rem;
+}

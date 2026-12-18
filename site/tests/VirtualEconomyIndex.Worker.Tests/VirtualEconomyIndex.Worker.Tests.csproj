@@ -9,18 +9,19 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
-    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
-    <PackageReference Include="Testcontainers.MySql" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="../../src/VirtualEconomyIndex.Worker/VirtualEconomyIndex.Worker.csproj" />
     <ProjectReference Include="../../src/VirtualEconomyIndex.Web/VirtualEconomyIndex.Web.csproj" />
+    <ProjectReference Include="../../src/VirtualEconomyIndex.Data/VirtualEconomyIndex.Data.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+
+  <Import Project="../Shared/DatabaseFixture/DatabaseFixture.targets" />
 
 </Project>

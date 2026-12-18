@@ -1,0 +1,79 @@
+@* Style guide entry of the shared menu block (task DES-014). The markup contract below is used verbatim by GameSwitcher, ThemeSwitch and CurrencySelector. *@
+<require-script name="menu" />
+<section class="style-guide-case" data-style-guide-case="menu--closed">
+  <h3>Closed</h3>
+  <div class="style-guide-case__stage">
+    <details class="menu" data-enhance="menu">
+      <summary class="menu__trigger">Menu <icon name="chevron-down" size="16" /></summary>
+      <div class="menu__panel">
+        <ul class="menu__list">
+          <li><a class="menu__item" href="#">First item</a></li>
+          <li><a class="menu__item" href="#">Second item</a></li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="menu--open">
+  <h3>Open</h3>
+  <div class="style-guide-case__stage">
+    <div class="menu__preview">
+      <details class="menu" data-enhance="menu" open>
+        <summary class="menu__trigger">Menu <icon name="chevron-down" size="16" /></summary>
+        <div class="menu__panel">
+          <ul class="menu__list">
+            <li><a class="menu__item" href="#">First item</a></li>
+            <li><a class="menu__item" href="#">Second item</a></li>
+            <li><button class="menu__item" type="button">Button item</button></li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="menu--open-current-item">
+  <h3>Open, with a current item and a pressed item</h3>
+  <div class="style-guide-case__stage">
+    <div class="menu__preview">
+      <details class="menu" data-enhance="menu" open>
+        <summary class="menu__trigger">Menu <icon name="chevron-down" size="16" /></summary>
+        <div class="menu__panel">
+          <ul class="menu__list">
+            <li><a class="menu__item" href="#" aria-current="page">Current page</a></li>
+            <li><button class="menu__item" type="button" aria-pressed="true">Pressed button</button></li>
+            <li><a class="menu__item" href="#">Another page</a></li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="menu--align-end">
+  <h3>Panel aligned to the right edge</h3>
+  <div class="style-guide-case__stage">
+    <div class="menu__preview menu__preview--end">
+      <details class="menu menu--align-end" data-enhance="menu" open>
+        <summary class="menu__trigger">Menu <icon name="chevron-down" size="16" /></summary>
+        <div class="menu__panel">
+          <ul class="menu__list">
+            <li><a class="menu__item" href="#">First item</a></li>
+            <li><a class="menu__item" href="#">Second item</a></li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="menu--focus">
+  <h3>Trigger with keyboard focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus">
+    <details class="menu" data-enhance="menu">
+      <summary class="menu__trigger">Menu <icon name="chevron-down" size="16" /></summary>
+      <div class="menu__panel">
+        <ul class="menu__list">
+          <li><a class="menu__item" href="#">First item</a></li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</section>

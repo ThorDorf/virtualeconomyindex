@@ -1,0 +1,22 @@
+namespace VirtualEconomyIndex.Data.Queries.Catalogue;
+
+/// <summary>
+/// One variant with the numbers of its <c>reference_prices</c> row. <see cref="ReferencePrice"/> and <see cref="LowestPrice"/>
+/// are <c>null</c> when the variant has no price; <see cref="LowestPrice"/> is also <c>null</c> when the listing summary behind
+/// it is older than <c>Freshness:ExpiredAfterMinutes</c> (PROD-5).
+/// </summary>
+public sealed record ItemPageVariantReadModel(
+    int Identifier,
+    string Slug,
+    string Label,
+    string? AttributesJson,
+    PriceReadModel? ReferencePrice,
+    PriceReadModel? LowestPrice,
+    int MarketplaceCount,
+    decimal? SpreadPercent,
+    decimal? ChangePercent24Hours,
+    decimal? ChangePercent7Days,
+    decimal? ChangePercent30Days,
+    int? LiquidityScore,
+    int TotalQuantity,
+    decimal ListedValue);

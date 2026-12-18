@@ -1,0 +1,54 @@
+/* ThemeSwitch (design document section 4.6). Without JavaScript the control is hidden and keeps its space. */
+
+.theme-switch:not([data-ready]) {
+  visibility: hidden;
+}
+
+.theme-switch__trigger {
+  justify-content: center;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.theme-switch__icon {
+  display: none;
+}
+
+/* The moon shows in the dark theme (the default); the sun shows in the light theme. */
+.theme-switch__icon--moon {
+  display: inline-flex;
+}
+
+:root[data-theme="light"] .theme-switch__icon--moon {
+  display: none;
+}
+
+:root[data-theme="light"] .theme-switch__icon--sun {
+  display: inline-flex;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] .theme-switch__icon--moon {
+    display: none;
+  }
+
+  :root[data-theme="system"] .theme-switch__icon--sun {
+    display: inline-flex;
+  }
+}
+
+.theme-switch__option {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+/* Space for the open panel, so a style guide case shows it inside its frame. */
+.theme-switch__preview {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 18rem;
+}

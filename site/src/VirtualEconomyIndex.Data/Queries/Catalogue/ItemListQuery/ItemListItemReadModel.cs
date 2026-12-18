@@ -1,0 +1,18 @@
+namespace VirtualEconomyIndex.Data.Queries.Catalogue;
+
+/// <summary>One row of the list. The numbers are those of the item's default variant; without a reference price they are 0 or <c>null</c>.</summary>
+public sealed record ItemListItemReadModel(
+    string Name,
+    string Slug,
+    string? ImageFileName,
+    string? ImageSourceUrl,
+    string? RarityName,
+    string? RarityColourHex,
+    PriceReadModel? ReferencePrice,
+    decimal? ChangePercent24Hours,
+    decimal? ChangePercent7Days,
+    decimal? ChangePercent30Days,
+    int MarketplaceCount,
+    int TotalQuantity,
+    decimal ListedValue,
+    IReadOnlyList<SparklinePointReadModel> Sparkline);
