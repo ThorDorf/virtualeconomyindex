@@ -1,0 +1,72 @@
+{
+  "appnews": {
+    "appid": 730,
+    "newsitems": [
+      {
+        "gid": "1000000000000000001",
+        "title": "Counter-Strike 2 update: weekly maintenance",
+        "url": "https://store.steampowered.com/news/app/730/view/1000000000000000001",
+        "is_external_url": false,
+        "author": "",
+        "contents": "Weekly maintenance is complete.",
+        "feedlabel": "Community Announcements",
+        "date": 1798804800,
+        "feedname": "steam_community_announcements",
+        "feed_type": 1,
+        "appid": 730
+      },
+      {
+        "gid": "1000000000000000002",
+        "title": "Map pool update",
+        "url": "https://store.steampowered.com/news/app/730/view/1000000000000000002",
+        "is_external_url": false,
+        "author": "",
+        "contents": "The map pool changed.",
+        "feedlabel": "Community Announcements",
+        "date": 1798718400,
+        "feedname": "steam_community_announcements",
+        "feed_type": 1,
+        "appid": 730
+      },
+      {
+        "gid": "1000000000000000003",
+        "title": "Third-party event page",
+        "url": "https://example.com/event",
+        "is_external_url": true,
+        "author": "",
+        "contents": "",
+        "feedlabel": "Other",
+        "date": 1798718000,
+        "feedname": "some_other_feed",
+        "feed_type": 0,
+        "appid": 730
+      },
+      {
+        "gid": "1000000000000000004",
+        "title": "Item with a text date",
+        "url": "https://store.steampowered.com/news/app/730/view/1000000000000000004",
+        "is_external_url": false,
+        "author": "",
+        "contents": "",
+        "feedlabel": "Community Announcements",
+        "date": "not-a-number",
+        "feedname": "steam_community_announcements",
+        "feed_type": 1,
+        "appid": 730
+      },
+      {
+        "gid": "1000000000000000005",
+        "title": "Item without a link",
+        "is_external_url": false,
+        "author": "",
+        "contents": "",
+        "feedlabel": "Community Announcements",
+        "date": 1798717000,
+        "feedname": "steam_community_announcements",
+        "feed_type": 1,
+        "appid": 730
+      }
+    ],
+    "count": 5
+  }
+}
