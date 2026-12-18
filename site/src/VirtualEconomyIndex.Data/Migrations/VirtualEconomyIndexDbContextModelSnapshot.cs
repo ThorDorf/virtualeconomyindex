@@ -5095,6 +5095,109 @@ namespace VirtualEconomyIndex.Data.Migrations
                     b.ToTable("url_redirects", (string)null);
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Validation.ValidationEventCount", b =>
+                {
+                    b.Property<DateOnly>("EventDate")
+                        .HasColumnType("date")
+                        .HasColumnName("event_date");
+
+                    b.Property<string>("ExperimentKey")
+                        .HasMaxLength(40)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(40)")
+                        .HasColumnName("experiment_key")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<string>("ArmKey")
+                        .HasMaxLength(40)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(40)")
+                        .HasColumnName("arm_key")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<string>("EventName")
+                        .HasMaxLength(40)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(40)")
+                        .HasColumnName("event_name")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<long>("EventCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("event_count");
+
+                    b.HasKey("EventDate", "ExperimentKey", "ArmKey", "EventName");
+
+                    b.ToTable("validation_event_counts", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Validation.ValidationSignUp", b =>
+                {
+                    b.Property<long>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("identifier");
+
+                    b.Property<string>("ArmKey")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(40)")
+                        .HasColumnName("arm_key")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<string>("ChoiceKeys")
+                        .HasMaxLength(200)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("choice_keys");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<DateTime>("DeleteAfterUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("delete_after_utc");
+
+                    b.Property<string>("ExperimentKey")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(40)")
+                        .HasColumnName("experiment_key")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<string>("NormalizedEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(256)")
+                        .HasColumnName("normalized_email");
+
+                    b.Property<DateTime?>("NotifiedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("notified_at_utc");
+
+                    b.Property<string>("PageType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("page_type");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("DeleteAfterUtc")
+                        .HasDatabaseName("ix_validation_sign_ups_delete_after_utc");
+
+                    b.HasIndex("ExperimentKey", "NormalizedEmail")
+                        .IsUnique()
+                        .HasDatabaseName("uq_validation_sign_ups_experiment_key_normalized_email");
+
+                    b.ToTable("validation_sign_ups", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<long>", b =>
                 {
                     b.HasOne("VirtualEconomyIndex.Data.Identity.ApplicationRole", null)
