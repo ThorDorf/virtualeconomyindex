@@ -1,0 +1,28 @@
+@page "/style-guide/"
+@model VirtualEconomyIndex.Web.Pages.StyleGuide.IndexModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.StyleGuide.IndexModel> Text
+@{
+    ViewData["Title"] = Text["Title"].Value;
+}
+<div class="style-guide">
+    <h1>@Text["Title"]</h1>
+    <h2>@Text["FoundationHeading"]</h2>
+    <ul>
+        <li><a href="/style-guide/tokens/">@Text["Tokens"]</a></li>
+        <li><a href="/style-guide/layout/">@Text["Layout"]</a></li>
+    </ul>
+    <h2>@Text["ComponentsHeading"]</h2>
+    @if (Model.Examples.Count == 0)
+    {
+        <p>@Text["NoExamples"]</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var example in Model.Examples)
+            {
+                <li><a href="/style-guide/@example.KebabName/">@example.Name</a></li>
+            }
+        </ul>
+    }
+</div>
