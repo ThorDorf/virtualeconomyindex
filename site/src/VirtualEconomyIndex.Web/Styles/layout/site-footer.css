@@ -1,1 +1,123 @@
-/* Filled by task DES-023. */
+/* Site footer (task DES-023; design document section 3.3). Breakpoints: small 40rem, large 64rem. */
+
+.site-footer {
+  background-color: var(--color-surface);
+  border-top: var(--border-width) solid var(--color-border);
+  padding-block: calc(var(--spacing) * 12);
+  padding-inline: max(calc(var(--spacing) * 4), calc((100% - var(--container-page)) / 2 + var(--spacing) * 4));
+  color: var(--color-ink-secondary);
+  display: grid;
+  row-gap: calc(var(--spacing) * 6);
+}
+
+.site-footer__navigation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+}
+
+.site-footer__column {
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.site-footer__heading {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--spacing) * 11);
+  cursor: pointer;
+  font-size: var(--text-heading-4);
+  line-height: var(--text-heading-4--line-height);
+  font-weight: var(--text-heading-4--font-weight);
+  color: var(--color-ink);
+}
+
+.site-footer__heading:focus-visible,
+.site-footer__link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.site-footer__list,
+.site-footer__legal-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__list {
+  padding-bottom: calc(var(--spacing) * 3);
+}
+
+.site-footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--spacing) * 6);
+  color: var(--color-ink-secondary);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .site-footer__link:hover {
+    color: var(--color-accent-hover);
+    text-decoration: underline;
+  }
+}
+
+[data-force-state="hover"] .site-footer__link {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.site-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+}
+
+.site-footer__legal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 6);
+}
+
+.site-footer__data-line,
+.site-footer__operator,
+.footer__disclaimer {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: var(--text-caption--font-weight);
+}
+
+.footer__disclaimer {
+  color: var(--color-ink-muted);
+}
+
+@media (width >= 40rem) {
+  .site-footer__navigation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .site-footer__column {
+    border-bottom: 0;
+  }
+
+  /* From 40 rem the columns are always open: the summary is plain text. */
+  .site-footer__heading {
+    pointer-events: none;
+    cursor: default;
+  }
+
+  .site-footer__heading::marker,
+  .site-footer__heading::-webkit-details-marker {
+    display: none;
+    content: "";
+  }
+}
+
+@media (width >= 64rem) {
+  .site-footer__navigation {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
