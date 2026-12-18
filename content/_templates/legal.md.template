@@ -1,0 +1,25 @@
+---
+title: "Title of 30 to 60 characters"  # H1 of the page, 30 to 60 characters
+working-title: ""  # optional: full title of specification section 9.3 when title is shortened
+slug: "slug-of-this-page"  # lowercase, hyphenated, equals the file name, never changes after publication
+description: "One or two full sentences of 120 to 155 characters with no figure that changes daily."  # 120 to 155 characters
+type: legal  # content type of this template
+status: draft  # draft until the review pass (CNT-066) sets published
+game: cs2  # cs2 or all
+author: editorial-team  # slug of a file in content/authors/
+reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
+reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
+published: 2026-01-01  # YYYY-MM-DD of first publication
+updated: 2026-01-01  # YYYY-MM-DD, changes only on a material change
+machine-assisted: true  # true for machine-drafted text, otherwise false
+related-tools: []  # optional list of tool slugs, unknown slug fails the build
+related-items: []  # optional list of item slugs, unknown slug fails the build
+related-terms: []  # optional list of glossary slugs, unknown slug fails the build
+---
+
+Opening paragraph.
+
+## First section
+
+Text.
+
