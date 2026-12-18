@@ -1,0 +1,7 @@
+{
+  "IndexNow": {
+    "Enabled": false,
+    "EndpointAddress": "https://api.indexnow.org/indexnow",
+    "MaximumUrlsPerRequest": 10000
+  }
+}
