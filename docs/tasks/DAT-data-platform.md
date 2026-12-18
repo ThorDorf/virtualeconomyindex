@@ -51,7 +51,7 @@ Every read-model task (DAT-037 to DAT-082) follows this section; the task states
   - Indexes `cs2-100` (current value 1,042.37, previous close 1,038.11, 20 constituents of weight 0.05, the pinned variant among them) and `cs2-case-index`, 120 daily values each.
   - Item `sticker-crown-foil` (one marketplace only, `NoIndex`); item `charm-lil-ava` (no price, `Hidden`). Redirect `/cs2/items/ak-47-red-line/` to `/cs2/items/ak-47-redline/`. Content pages `/learn/how-cs2-skin-prices-work/`, `/learn/what-is-float-value/`, `/glossary/float-value/`, `/methodology/cs2-100/`, `/cs2/updates/kilowatt-case-release/`.
   - Game update `kilowatt-case-release` (`ContainerRelease`, `Published`) with 3 released entities.
-  - Users `free@example.test` (identifier 1) and `plus@example.test` (identifier 2, plan `Plus`). Portfolio share token `SampleShareToken0000001`; inventory import result token `SampleResultToken00001`.
+  - Users `free@example.test` (identifier 1) and `plus@example.test` (identifier 2, plan `Plus`). Portfolio share token `SampleShareToken000001`; inventory import result token `SampleResultToken00001`.
 
 ## Tables requested by other workstreams
 
@@ -2295,7 +2295,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 2. Output: `SharedPortfolioCardReadModel(decimal TotalValue, int ItemCount, string? MostValuableItemName, decimal? MostValuableItemValue, decimal? Change30DaysPercent, DateOnly SnapshotDate, string? SteamName, DateTime CreatedAtUtc)`. The first seven properties are the JSON document in `share_card_snapshot`, in camelCase (`totalValue`, `itemCount`, `mostValuableItemName`, `mostValuableItemValue`, `change30DaysPercent`, `snapshotDate`, `steamName`); this record is the contract the writer of the snapshot (workstream ACC) follows. `SteamName` is returned only when `is_steam_name_shown` is 1. No user or portfolio identifier is returned.
 3. One statement by `uq_portfolios_share_token` (the column has binary collation, so the match is case-sensitive).
 4. Not cached.
-5. Tests: the well-known token → total 123.45, 5 items, most valuable `AK-47 | Redline`; the token in lower case → `null`; after the test sets `is_share_enabled` to 0 → `null`; at most 1 statement. Plan check: `SELECT * FROM portfolios WHERE share_token = 'SampleShareToken0000001'` on `portfolios` with `uq_portfolios_share_token`.
+5. Tests: the well-known token → total 123.45, 5 items, most valuable `AK-47 | Redline`; the token in lower case → `null`; after the test sets `is_share_enabled` to 0 → `null`; at most 1 statement. Plan check: `SELECT * FROM portfolios WHERE share_token = 'SampleShareToken000001'` on `portfolios` with `uq_portfolios_share_token`.
 
 **Acceptance.**
 - [ ] `ISharedPortfolioCardQuery` resolves after `AddSharedPortfolioCardQuery`, and only the two owned folders changed.
