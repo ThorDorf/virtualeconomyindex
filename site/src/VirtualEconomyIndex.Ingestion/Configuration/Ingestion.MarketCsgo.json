@@ -1,0 +1,50 @@
+{
+  "Connectors": {
+    "MarketCsgo": {
+      "Enabled": false,
+      "DisplayEnabled": true,
+      "BaseAddress": "https://market.csgo.com/",
+      "PollingIntervalSeconds": 600,
+      "RateLimit": {
+        "TokenLimit": 1,
+        "TokensPerPeriod": 1,
+        "PeriodSeconds": 300
+      },
+      "MaximumItemsPerCycle": 2000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from Market.CSGO",
+      "TermsUrl": "https://market.csgo.com/en/static/terms",
+      "TermsReviewedOnDate": ""
+    }
+  },
+  "Marketplaces": {
+    "MarketCsgo": {
+      "Name": "Market.CSGO",
+      "Slug": "market-csgo",
+      "WebsiteUrl": "https://market.csgo.com/",
+      "MarketplaceType": "PeerToPeer",
+      "QuoteCurrencyCode": "USD",
+      "Fees": {
+        "FeeModel": "Percentage",
+        "SellerFeePercent": null,
+        "BuyerFeePercent": null,
+        "DepositFeePercent": null,
+        "WithdrawalFeePercent": null,
+        "MinimumFeeAmount": null,
+        "VerifiedOnDate": "",
+        "SourceUrl": ""
+      },
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "MarketCsgo": {
+        "Enabled": true,
+        "IntervalSeconds": 600
+      }
+    }
+  }
+}

@@ -1,0 +1,281 @@
+{
+ "success": true,
+ "time": 1797599069,
+ "currency": "USD",
+ "items": [
+  {
+   "market_hash_name": "'Blueberries' Buckshot | NSWC SEAL",
+   "volume": 33,
+   "price": "9.639"
+  },
+  {
+   "market_hash_name": "'Medium Rare' Crasswater | Guerrilla Warfare",
+   "volume": 51,
+   "price": "18.659"
+  },
+  {
+   "market_hash_name": "'The Doctor' Romanov | Sabre",
+   "volume": 65,
+   "price": "7.941"
+  },
+  {
+   "market_hash_name": "AK-47 | Redline (Field-Tested)",
+   "volume": 412,
+   "price": "14.872"
+  },
+  {
+   "market_hash_name": "AWP | Asiimov (Field-Tested)",
+   "volume": 233,
+   "price": "38.405"
+  },
+  {
+   "market_hash_name": "★ Karambit | Doppler (Factory New)",
+   "volume": 3,
+   "price": "612.300"
+  },
+  {
+   "market_hash_name": "Sticker | 龍王 (Holo) | Katowice 2014",
+   "volume": 0,
+   "price": "1450.000"
+  },
+  {
+   "market_hash_name": "Desert Eagle | Blaze (Factory New)",
+   "volume": 19,
+   "price": "402.115"
+  },
+  {
+   "market_hash_name": "Glock-18 | Fade (Factory New)",
+   "volume": 27,
+   "price": "1210.500"
+  },
+  {
+   "market_hash_name": "Sample Skin 09 | Test Finish (Minimal Wear)",
+   "volume": 64,
+   "price": "6.629"
+  },
+  {
+   "market_hash_name": "Sample Skin 10 | Test Finish (Minimal Wear)",
+   "volume": 71,
+   "price": "7.360"
+  },
+  {
+   "market_hash_name": "Sample Skin 11 | Test Finish (Minimal Wear)",
+   "volume": 78,
+   "price": "8.091"
+  },
+  {
+   "market_hash_name": "Sample Skin 12 | Test Finish (Minimal Wear)",
+   "volume": 85,
+   "price": "8.822"
+  },
+  {
+   "market_hash_name": "Sample Skin 13 | Test Finish (Minimal Wear)",
+   "volume": 2,
+   "price": "9.553"
+  },
+  {
+   "market_hash_name": "Sample Skin 14 | Test Finish (Minimal Wear)",
+   "volume": 9,
+   "price": "10.284"
+  },
+  {
+   "market_hash_name": "Sample Skin 15 | Test Finish (Minimal Wear)",
+   "volume": 16,
+   "price": "11.015"
+  },
+  {
+   "market_hash_name": "Sample Skin 16 | Test Finish (Minimal Wear)",
+   "volume": 23,
+   "price": "11.746"
+  },
+  {
+   "market_hash_name": "Sample Skin 17 | Test Finish (Minimal Wear)",
+   "volume": 30,
+   "price": "12.477"
+  },
+  {
+   "market_hash_name": "Sample Skin 18 | Test Finish (Minimal Wear)",
+   "volume": 37,
+   "price": "13.208"
+  },
+  {
+   "market_hash_name": "Sample Skin 19 | Test Finish (Minimal Wear)",
+   "volume": 44,
+   "price": "13.939"
+  },
+  {
+   "market_hash_name": "Sample Skin 20 | Test Finish (Minimal Wear)",
+   "volume": 51,
+   "price": "14.670"
+  },
+  {
+   "market_hash_name": "Sample Skin 21 | Test Finish (Minimal Wear)",
+   "volume": 58,
+   "price": "15.401"
+  },
+  {
+   "market_hash_name": "Sample Skin 22 | Test Finish (Minimal Wear)",
+   "volume": 65,
+   "price": "16.132"
+  },
+  {
+   "market_hash_name": "Sample Skin 23 | Test Finish (Minimal Wear)",
+   "volume": 72,
+   "price": "16.863"
+  },
+  {
+   "market_hash_name": "Sample Skin 24 | Test Finish (Minimal Wear)",
+   "volume": 79,
+   "price": "17.594"
+  },
+  {
+   "market_hash_name": "Sample Skin 25 | Test Finish (Minimal Wear)",
+   "volume": 86,
+   "price": "18.325"
+  },
+  {
+   "market_hash_name": "Sample Skin 26 | Test Finish (Minimal Wear)",
+   "volume": 3,
+   "price": "19.056"
+  },
+  {
+   "market_hash_name": "Sample Skin 27 | Test Finish (Minimal Wear)",
+   "volume": 10,
+   "price": "19.787"
+  },
+  {
+   "market_hash_name": "Sample Skin 28 | Test Finish (Minimal Wear)",
+   "volume": 17,
+   "price": "20.518"
+  },
+  {
+   "market_hash_name": "Sample Skin 29 | Test Finish (Minimal Wear)",
+   "volume": 24,
+   "price": "21.249"
+  },
+  {
+   "market_hash_name": "Sample Skin 30 | Test Finish (Minimal Wear)",
+   "volume": 31,
+   "price": "21.980"
+  },
+  {
+   "market_hash_name": "Sample Skin 31 | Test Finish (Minimal Wear)",
+   "volume": 38,
+   "price": "22.711"
+  },
+  {
+   "market_hash_name": "Sample Skin 32 | Test Finish (Minimal Wear)",
+   "volume": 45,
+   "price": "23.442"
+  },
+  {
+   "market_hash_name": "Sample Skin 33 | Test Finish (Minimal Wear)",
+   "volume": 52,
+   "price": "24.173"
+  },
+  {
+   "market_hash_name": "Sample Skin 34 | Test Finish (Minimal Wear)",
+   "volume": 59,
+   "price": "24.904"
+  },
+  {
+   "market_hash_name": "Sample Skin 35 | Test Finish (Minimal Wear)",
+   "volume": 66,
+   "price": "25.635"
+  },
+  {
+   "market_hash_name": "Sample Skin 36 | Test Finish (Minimal Wear)",
+   "volume": 73,
+   "price": "26.366"
+  },
+  {
+   "market_hash_name": "Sample Skin 37 | Test Finish (Minimal Wear)",
+   "volume": 80,
+   "price": "27.097"
+  },
+  {
+   "market_hash_name": "Sample Skin 38 | Test Finish (Minimal Wear)",
+   "volume": 87,
+   "price": "27.828"
+  },
+  {
+   "market_hash_name": "Sample Skin 39 | Test Finish (Minimal Wear)",
+   "volume": 4,
+   "price": "28.559"
+  },
+  {
+   "market_hash_name": "Sample Skin 40 | Test Finish (Minimal Wear)",
+   "volume": 11,
+   "price": "29.290"
+  },
+  {
+   "market_hash_name": "Sample Skin 41 | Test Finish (Minimal Wear)",
+   "volume": 18,
+   "price": "30.021"
+  },
+  {
+   "market_hash_name": "Sample Skin 42 | Test Finish (Minimal Wear)",
+   "volume": 25,
+   "price": "30.752"
+  },
+  {
+   "market_hash_name": "Sample Skin 43 | Test Finish (Minimal Wear)",
+   "volume": 32,
+   "price": "31.483"
+  },
+  {
+   "market_hash_name": "Sample Skin 44 | Test Finish (Minimal Wear)",
+   "volume": 39,
+   "price": "32.214"
+  },
+  {
+   "market_hash_name": "Sample Skin 45 | Test Finish (Minimal Wear)",
+   "volume": 46,
+   "price": "32.945"
+  },
+  {
+   "market_hash_name": "Sample Skin 46 | Test Finish (Minimal Wear)",
+   "volume": 53,
+   "price": "33.676"
+  },
+  {
+   "market_hash_name": "Sample Skin 47 | Test Finish (Minimal Wear)",
+   "volume": 60,
+   "price": "34.407"
+  },
+  {
+   "market_hash_name": "Sample Skin 48 | Test Finish (Minimal Wear)",
+   "volume": 67,
+   "price": "35.138"
+  },
+  {
+   "market_hash_name": "Sample Skin 49 | Test Finish (Minimal Wear)",
+   "volume": 74,
+   "price": "35.869"
+  },
+  {
+   "market_hash_name": "Number Typed Price",
+   "volume": "12",
+   "price": 4.25
+  },
+  {
+   "market_hash_name": "Duplicate Name",
+   "volume": 5,
+   "price": "3.000"
+  },
+  {
+   "market_hash_name": "Duplicate Name",
+   "volume": 7,
+   "price": "2.500"
+  },
+  {
+   "market_hash_name": "Malformed Price",
+   "volume": 1,
+   "price": "abc"
+  },
+  {
+   "volume": 1,
+   "price": "1.000"
+  }
+ ]
+}
