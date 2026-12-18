@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Phrasing1" xml:space="preserve"><value>{marketplace} currently has the lowest price at {low}, {percent} percent below the dearest listing on {otherMarketplace}.</value></data>
+  <data name="Phrasing2" xml:space="preserve"><value>The dearest listing is {high} on {otherMarketplace}; {marketplace} is {percent} percent lower at {low}.</value></data>
+  <data name="Phrasing3" xml:space="preserve"><value>Prices span {count} marketplaces, from {low} on {marketplace} to {high} on {otherMarketplace}, which puts the lowest listing {percent} percent below the highest.</value></data>
+  <data name="Phrasing4" xml:space="preserve"><value>On {marketplace} the {item} is listed at {low}, {percent} percent less than the {high} asked on {otherMarketplace}, the dearest of {count} marketplaces.</value></data>
+</root>

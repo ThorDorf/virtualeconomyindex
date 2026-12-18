@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Phrasing1" xml:space="preserve"><value>Across {days} days of stored history the price has ranged from {low} to {high}.</value></data>
+  <data name="Phrasing2" xml:space="preserve"><value>The stored price history of the {item} covers {days} days, with a low of {low} and a high of {high}.</value></data>
+  <data name="Phrasing3" xml:space="preserve"><value>Over {days} days of recorded prices, the {item} has traded between a low of {low} and a high of {high}.</value></data>
+  <data name="Phrasing4" xml:space="preserve"><value>Its lowest recorded price over {days} days is {low}, and its highest is {high}.</value></data>
+</root>

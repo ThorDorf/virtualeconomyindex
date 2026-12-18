@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Phrasing1" xml:space="preserve"><value>About {units} units changed hands in the past week, placing it in the top {top} percent of CS2 skins by trading volume.</value></data>
+  <data name="Phrasing2" xml:space="preserve"><value>About {units} units of the {item} sold in the last 7 days, which is within the top {top} percent of CS2 skins by volume.</value></data>
+  <data name="Phrasing3" xml:space="preserve"><value>By trading volume the {item} is in the top {top} percent of CS2 skins, with about {units} units sold over the past 7 days.</value></data>
+  <data name="Phrasing4" xml:space="preserve"><value>The past 7 days saw about {units} units of the {item} change hands, a volume in the top {top} percent among CS2 skins.</value></data>
+</root>
