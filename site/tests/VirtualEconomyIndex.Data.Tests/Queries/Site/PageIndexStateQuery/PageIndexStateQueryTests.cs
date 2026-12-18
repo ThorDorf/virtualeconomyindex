@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Data.Queries.Site;
