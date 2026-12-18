@@ -154,6 +154,7 @@ Lowercase, hyphenated, trailing slash, no file extensions, no query parameters o
 | DATA-5 | The paid tier sells our own derived data: indexes, history, spreads, liquidity scores, alerts and exports. It never resells a third party's raw feed. |
 | DATA-6 | The owner emails each marketplace for permission to display prices and for affiliate terms in the first week (templates in section 7 of the data sources and compliance document). Launch does not wait for replies; a complaint or a refusal switches that connector off the same day (DATA-4). |
 | DATA-7 | Exchange rates come from the European Central Bank daily reference rates (no key). Needed only once the currency selector ships; prices are stored and shown in United States dollars until then. |
+| DATA-8 | Catalogue records that share one `market_hash_name` become one variant, because every launch price source keys on that name (owner decision, 2026-12-17). The first record in source file order owns the variant; later records with the same name add no variant. Finish phases that share a name (Doppler phases) and legacy-model twins therefore share one price page. Separate phase pages may come later. |
 
 ## 7. Search engine optimisation
 

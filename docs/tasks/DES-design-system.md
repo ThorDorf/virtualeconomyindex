@@ -425,8 +425,8 @@ Cases required when they apply to the component (design document section 10.1): 
 - Model: standard
 - Provides: none
 - Depends on: DES-008
-- Locks: none
-- Owned paths: `site/src/VirtualEconomyIndex.Web/Components/HeadScript/`, `site/src/VirtualEconomyIndex.Web/Components/TagHelpers/ThemeHeadScriptTagHelper.cs`, `site/src/VirtualEconomyIndex.Web/Pages/Shared/_Layout.cshtml`, `site/tests/VirtualEconomyIndex.Web.Tests/Components/HeadScript/`
+- Locks: packages
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Components/HeadScript/`, `site/src/VirtualEconomyIndex.Web/Components/TagHelpers/ThemeHeadScriptTagHelper.cs`, `site/src/VirtualEconomyIndex.Web/Pages/Shared/_Layout.cshtml`, `site/tests/VirtualEconomyIndex.Web.Tests/Components/HeadScript/`, `site/src/VirtualEconomyIndex.Web/VirtualEconomyIndex.Web.csproj` (only the `EmbeddedResource` item for `theme-head.js`), `site/tests/VirtualEconomyIndex.Web.Tests/Layout/LayoutRenderingTests.cs` (only the two tests named in step 5)
 - Read first: `docs/09-interface-design-system.md` sections 9.5, 2.2 (colour-blind paragraph), 4.6 and 7 (script list); `docs/06-architecture.md` sections 3.6 and 3.7; decisions HOST-2, MON-7
 
 **Goal.** An inline script of under 400 bytes, the first element in `<head>` after the character set, applies the visitor's theme, change palette, currency and advertising-free marker (decision MON-7) before first paint on edge-cached HTML.
@@ -436,7 +436,7 @@ Cases required when they apply to the component (design document section 10.1): 
 2. `Components/HeadScript/ThemeHeadScript.cs`: static class that loads the resource once and exposes `string Content` and `string ContentSecurityPolicyHash` (`"sha256-"` plus the Base64 SHA-256 of the exact content). State in its documentation comment that the content security policy owner must add this hash to `script-src`.
 3. `Components/TagHelpers/ThemeHeadScriptTagHelper.cs`: `<theme-head-script />` prints `<script>{Content}</script>` unencoded.
 4. In `_Layout.cshtml` replace the comment `<!-- head-script -->` with `<theme-head-script />`. Change nothing else.
-5. Tests `ThemeHeadScriptTests.cs`: content length under 400 bytes; the hash equals a hash computed in the test; the content contains the four cookie names and no `http`. `ThemeHeadScriptLayoutTests.cs`: in the rendered layout the script is the first `<script>` and is the only script without `src`.
+5. Update two tests of `Layout/LayoutRenderingTests.cs` that the script contradicts: `The_head_starts_with_the_character_set_and_the_head_script_placeholder` now expects the inline script as the node after the character set, and `Every_script_is_a_module_and_a_required_script_is_printed_once_after_the_body_end_partials` skips the one inline head script. Tests `ThemeHeadScriptTests.cs`: content length under 400 bytes; the hash equals a hash computed in the test; the content contains the four cookie names and no `http`. `ThemeHeadScriptLayoutTests.cs`: in the rendered layout the script is the first `<script>` and is the only script without `src`.
 
 **Acceptance.**
 - [ ] The inline script is under 400 bytes and is the only inline and the only render-blocking script of the layout.
