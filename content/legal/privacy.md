@@ -1,0 +1,109 @@
+---
+title: "Privacy Policy"  # H1 of the page
+slug: "privacy"  # equals the file name, never changes after publication
+description: "What personal data Virtual Economy Index stores, why, for how long, who receives it, and how to use your rights under data protection law."  # 120 to 155 characters
+type: legal
+status: draft
+# Publication requires owner:legal-review (task CNT-009).
+game: all
+author: editorial-team
+reviewer: ""
+reviewed: ""
+published: 2026-12-18
+updated: 2026-12-18
+machine-assisted: true
+related-tools: []
+related-items: []
+related-terms: []
+---
+
+This policy explains what personal data virtualeconomyindex.com stores about you, why, for how long, and what you can do about it. Browsing the site needs no account and gives us no way to know who you are. Most of what follows applies only if you create an account, and some of those features are not yet live. [[OWNER: confirm which account features are live at publication]]
+
+## Who we are and how to contact us
+
+The controller of your data is [[OWNER: legal name]], [[OWNER: address]], registration number [[OWNER: registration number]].
+
+For anything about your data, write to `privacy@virtualeconomyindex.com`.
+
+## Why we use your data, and on what legal basis
+
+We collect only what is in this table. We do not collect your date of birth, your real name or your postal address. Payment card data never reaches our servers.
+
+| What we store | Why | Legal basis | How long |
+|---|---|---|---|
+| Account record: internal identifier, sign-in method, creation time | Provide the account | Contract (article 6(1)(b)) | Until the account is deleted. Accounts unused for 24 months are deleted after a warning email 30 days before |
+| Email address | Sign-in by magic link, alerts, service messages | Contract | Same as the account |
+| Email address for the newsletter | Marketing email | Consent (article 6(1)(a)), given in a separate unticked box and confirmed by a second email | Until you unsubscribe. Proof of consent is kept 2 years after |
+| Steam identifier, display name, avatar URL | Sign-in through Steam; reading your inventory | Contract | Same as the account. Display name and avatar are refreshed, not archived |
+| Google account identifier and email | Sign-in | Contract | Same as the account |
+| Inventory contents and inventory value history | The inventory-value feature you asked for | Contract | Until you disconnect the inventory or delete the account |
+| Watchlists, portfolios, alert rules | Features you use | Contract | Same as the account |
+| Alert channels: Telegram chat identifier, Discord user identifier or webhook URL, web push subscription | Deliver your alerts | Contract | Until you remove the channel. Push subscriptions are deleted on the first permanent delivery failure |
+| Public profile (name, inventory value, holdings) | Opt-in public pages and leaderboards | Consent | Until you turn it off. The page then returns 404 within one hour |
+| Subscription status and the payment provider's customer identifier | Give access to paid features | Contract | Bookkeeping records: 5 years after the end of the financial year [[VERIFY: retention period under the Danish Bookkeeping Act]] |
+| Server and security logs with IP address | Security, abuse prevention, debugging | Legitimate interest (article 6(1)(f)) | 30 days |
+| Affiliate click log (`/go/` redirect): time, marketplace, item, and a hash of your address made with a salt that changes daily and is never stored. No visitor identifier | Measure partnerships | Legitimate interest. Built this way it holds no personal data | 24 months |
+| Consent record: choice, time, banner version | Prove consent | Legal obligation and legitimate interest | Life of the consent plus 2 years |
+| Advertising and analytics cookies | Advertising, Google Analytics | Consent only | As set by the consent platform |
+
+Profiles, inventories and portfolios are private by default. A profile becomes public only when you turn on a clearly worded switch, which is off by default and is not part of sign-up. Public profile pages are hidden from search engines unless you turn on a second switch. We never build pages about Steam users who have not signed in.
+
+No advertising or analytics cookie is set before you consent. Our own page-view counter sets no cookie and stores no address. See the [cookie page](/legal/cookies/) for the full list.
+
+## Which legitimate interests do we rely on?
+
+We rely on legitimate interest, article 6(1)(f), for two things. The first is server and security logs, to keep the site running and to stop abuse. The second is the affiliate click log, to measure our partnerships, which holds no personal data as built. We also keep consent records partly on this basis. You can object to any of these (see your rights below).
+
+## Who receives your data, and does it leave the European Economic Area?
+
+| Who receives data | Role | What |
+|---|---|---|
+| simply.com (hosting of the application and its web space, database, backups, DNS, mailboxes) | Processor | Everything the site stores: web space, server logs with IP addresses, the database including account data, backups of both, and email correspondence |
+| Google Search Console | Independent controller | No visitor data from us. Google's own search data about the site |
+| Transactional email provider [[OWNER: provider name]] | Processor | Email addresses, message content |
+| Merchant of record [[OWNER: provider name]] | Independent controller for the sale | Billing data, which we never hold |
+| Valve (Steam sign-in; item images loaded from its network) | Independent controller | Your IP address reaches Valve's image hosts on every page with item images |
+| Google (sign-in; later advertising and analytics) | Independent or joint controller | Per your consent |
+| Telegram and Discord | Independent controllers | Alert content sent to the channel you chose |
+
+Where a recipient is outside the European Economic Area, the transfer relies on the European Union–United States Data Privacy Framework or on standard contractual clauses [[VERIFY: transfer basis for each provider above]]. [[OWNER: confirm the country in which simply.com stores the data]] We add a recipient to this table only when its service is switched on.
+
+## How long do we keep your data, and what about backups?
+
+Each period is in the table above. Backups are made and kept by simply.com, so deleted data can survive in them for up to 12 months [[VERIFY: how long simply.com keeps backups]]. If a backup is restored, we re-apply earlier deletions from a deletion log that holds only identifiers. We keep a log of rights requests (date, type, date answered) for 3 years.
+
+## What are your rights and how do you use them?
+
+You have the right to access your data, to have it corrected or deleted, to restrict its use, to receive it in a portable form, to object to processing based on legitimate interest, and to withdraw consent at any time. Withdrawing consent does not affect what we did before.
+
+In your account you can download your data as a JSON file, delete your account (immediately, after email confirmation), disconnect Steam, and manage alerts and the newsletter. For anything else write to `privacy@virtualeconomyindex.com`. We reply within one month. We confirm who you are by your sign-in or by your answering from the email address on your account. We never ask for identity documents.
+
+If a personal-data breach poses a risk to you, we report it to Datatilsynet within 72 hours. When the risk is high, we also tell you.
+
+## Can you complain to Datatilsynet?
+
+Yes. You may complain to the Danish Data Protection Agency, Datatilsynet, at [datatilsynet.dk](https://www.datatilsynet.dk/), if you think we handle your data unlawfully. We would like the chance to fix it first, but you do not have to contact us before complaining.
+
+## Do you have to give us your data?
+
+No. You can read every public page without giving us anything. If you want an account, we need the data in the table above for that feature. Without it we cannot provide the account. The newsletter, the public profile and advertising or analytics cookies are always your choice.
+
+## Do we make automated decisions about you?
+
+No. We make no automated decisions that have legal effect on you or similarly affect you.
+
+## Which Steam data do we store?
+
+If you sign in with Steam or connect your inventory, we store your Steam identifier, display name and avatar URL, and the contents of your inventory with its value history. We store nothing else from Steam. Display name and avatar are refreshed, not archived.
+
+## Where do item images come from?
+
+Item images load from Valve's servers. Your browser therefore sends your IP address to Valve's image hosts on every page that shows item images. We do not control what Valve does with it. Valve is an independent controller.
+
+## What is the minimum age?
+
+Accounts are for people aged 16 or over. At sign-up you declare your age. We do not check it with documents. Personalised advertising is switched off for any visitor we know to be under 18. [[VERIFY: Denmark's age of digital consent, believed to be 15 since 2024]]
+
+## When did this policy last change?
+
+Last changed: {{as-of}}

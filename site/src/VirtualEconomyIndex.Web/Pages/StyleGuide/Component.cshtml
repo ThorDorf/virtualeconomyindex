@@ -1,0 +1,9 @@
+@page "/style-guide/{kebabName}/"
+@model VirtualEconomyIndex.Web.Pages.StyleGuide.ComponentModel
+@{
+    ViewData["Title"] = Model.Example.Name;
+}
+<div class="style-guide" data-style-guide-component="@Model.Example.KebabName">
+    <h1>@Model.Example.Name</h1>
+    <partial name="@Model.Example.ViewPath" />
+</div>
