@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="NavigationLabel" xml:space="preserve"><value>Site</value></data>
+  <data name="LegalPrivacy" xml:space="preserve"><value>Privacy</value></data>
+  <data name="LegalTerms" xml:space="preserve"><value>Terms</value></data>
+  <data name="LegalCookies" xml:space="preserve"><value>Cookies</value></data>
+  <data name="LegalAffiliateDisclosure" xml:space="preserve"><value>Affiliate disclosure</value></data>
+  <data name="LegalAccessibility" xml:space="preserve"><value>Accessibility</value></data>
+  <data name="CookieSettings" xml:space="preserve"><value>Cookie settings</value></data>
+  <data name="DataLine" xml:space="preserve"><value>Prices come from the marketplaces named beside each price. Exchange rates: European Central Bank.</value></data>
+  <data name="DataLineLink" xml:space="preserve"><value>Data sources</value></data>
+  <data name="Disclaimer" xml:space="preserve"><value>virtualeconomyindex.com is an independent price index. It is not affiliated with, endorsed by or sponsored by Valve Corporation or any marketplace listed. Steam and Counter-Strike are trademarks or registered trademarks of Valve Corporation. All other trademarks belong to their owners. Prices come from the sources named beside them, may be delayed and are for information only.</value></data>
+  <data name="OperatorName" xml:space="preserve"><value>TO BE SUPPLIED BY THE OWNER</value></data>
+  <data name="OperatorRegistration" xml:space="preserve"><value>TO BE SUPPLIED BY THE OWNER</value></data>
+  <data name="OperatorAddress" xml:space="preserve"><value>TO BE SUPPLIED BY THE OWNER</value></data>
+  <data name="Copyright" xml:space="preserve"><value>© {0}</value></data>
+  <data name="ChartsByTradingView" xml:space="preserve"><value>Charts by TradingView</value></data>
+</root>

@@ -1,0 +1,211 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewComponents;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.Layout;
+using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Components.SiteFooter;
+
+namespace VirtualEconomyIndex.Web.Tests.Layout.SiteFooter;
+
+/// <summary>The column rule, the column order and the disclaimer choice of the footer view component (task DES-023).</summary>
+public sealed class SiteFooterViewComponentTests
+{
+    private static NavigationEntry Entry(NavigationArea area, string labelKey, string path, int order, string? parentPath) =>
+        new(area, labelKey, typeof(SiteFooterViewComponent), path, order, parentPath);
+
+    [Fact]
+    public async Task A_column_is_one_parent_path_and_the_columns_follow_the_order_of_their_heading_entries()
+    {
+        var footer = new[]
+        {
+            Entry(NavigationArea.Footer, "LegalTerms", "/tools/", 20, null),
+            Entry(NavigationArea.Footer, "LegalPrivacy", "/cs2/", 10, null),
+            Entry(NavigationArea.Footer, "LegalCookies", "/cs2/cases/", 1, "/cs2/"),
+            Entry(NavigationArea.Footer, "LegalAccessibility", "/cs2/movers/", 2, "/cs2/"),
+            Entry(NavigationArea.Footer, "LegalAffiliateDisclosure", "/tools/fees/", 1, "/tools/"),
+        };
+
+        var (model, _) = await InvokeAsync(footer, []);
+
+        Assert.Equal(["Privacy", "Terms"], model.Columns.Select(column => column.Heading));
+        Assert.Equal(["/cs2/cases/", "/cs2/movers/"], model.Columns[0].Links.Select(link => link.Path));
+        Assert.Equal(["Cookies", "Accessibility"], model.Columns[0].Links.Select(link => link.Text));
+        Assert.Equal(["/tools/fees/"], model.Columns[1].Links.Select(link => link.Path));
+    }
+
+    [Fact]
+    public async Task A_heading_may_be_a_header_entry()
+    {
+        var footer = new[] { Entry(NavigationArea.Footer, "LegalCookies", "/learn/glossary/", 1, "/learn/") };
+        var header = new[] { Entry(NavigationArea.Header, "LegalTerms", "/learn/", 5, null) };
+
+        var (model, _) = await InvokeAsync(footer, header);
+
+        var column = Assert.Single(model.Columns);
+        Assert.Equal("Terms", column.Heading);
+    }
+
+    [Fact]
+    public async Task A_group_without_a_heading_entry_is_skipped_and_logged_as_a_warning()
+    {
+        var footer = new[]
+        {
+            Entry(NavigationArea.Footer, "LegalPrivacy", "/cs2/", 1, null),
+            Entry(NavigationArea.Footer, "LegalCookies", "/cs2/cases/", 1, "/cs2/"),
+            Entry(NavigationArea.Footer, "LegalTerms", "/orphan/page/", 1, "/orphan/"),
+        };
+
+        var (model, logger) = await InvokeAsync(footer, []);
+
+        Assert.Equal(["Privacy"], model.Columns.Select(column => column.Heading));
+        var warning = Assert.Single(logger.Messages);
+        Assert.Equal(LogLevel.Warning, warning.Level);
+        Assert.Contains("/orphan/", warning.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_default_disclaimer_is_used_without_a_game_or_when_the_game_has_no_text()
+    {
+        var (withoutGame, _) = await InvokeAsync([], [], gameSlug: null);
+        var (unknownGame, _) = await InvokeAsync([], [], gameSlug: "rust");
+
+        Assert.Equal(SiteFooterMarkupTests.DisclaimerText, withoutGame.Disclaimer);
+        Assert.Equal(SiteFooterMarkupTests.DisclaimerText, unknownGame.Disclaimer);
+    }
+
+    [Fact]
+    public async Task The_disclaimer_of_the_current_game_is_used_when_the_resource_exists()
+    {
+        var (model, _) = await InvokeAsync([], [], gameSlug: "cs2", extraResources: new Dictionary<string, string> { ["Disclaimercs2"] = "Game text." });
+
+        Assert.Equal("Game text.", model.Disclaimer);
+    }
+
+    [Fact]
+    public async Task The_year_comes_from_the_display_clock()
+    {
+        var (model, _) = await InvokeAsync([], []);
+
+        Assert.Equal("© 2031", model.CopyrightText);
+    }
+
+    private static async Task<(SiteFooterViewModel Model, CapturingLogger Logger)> InvokeAsync(
+        IReadOnlyList<NavigationEntry> footer,
+        IReadOnlyList<NavigationEntry> header,
+        string? gameSlug = null,
+        IReadOnlyDictionary<string, string>? extraResources = null)
+    {
+        var resources = SiteFooterResources.Read();
+        foreach (var resource in extraResources ?? new Dictionary<string, string>())
+        {
+            resources[resource.Key] = resource.Value;
+        }
+
+        var logger = new CapturingLogger();
+        var component = new SiteFooterViewComponent(
+            new FakeNavigationService(footer, header),
+            new FakeLocalizerFactory(resources),
+            new FakeLocalizer(resources),
+            new FixedClock(new DateTimeOffset(2031, 3, 4, 5, 6, 7, TimeSpan.Zero)),
+            new ConfigurationBuilder().Build(),
+            logger);
+
+        var httpContext = new DefaultHttpContext();
+        var viewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary());
+        if (gameSlug is not null)
+        {
+            viewData[LayoutViewDataKeys.CurrentGameSlug] = gameSlug;
+        }
+
+        var viewContext = new ViewContext(
+            new ActionContext(httpContext, new RouteData(), new ActionDescriptor()),
+            new FakeView(),
+            viewData,
+            new TempDataDictionary(httpContext, new FakeTempDataProvider()),
+            TextWriter.Null,
+            new HtmlHelperOptions());
+        component.ViewComponentContext = new ViewComponentContext(
+            new ViewComponentDescriptor(),
+            new Dictionary<string, object?>(),
+            System.Text.Encodings.Web.HtmlEncoder.Default,
+            viewContext,
+            TextWriter.Null);
+
+        var result = Assert.IsType<ViewViewComponentResult>(await component.InvokeAsync());
+        return (Assert.IsType<SiteFooterViewModel>(result.ViewData!.Model), logger);
+    }
+
+    private sealed class FakeNavigationService(IReadOnlyList<NavigationEntry> footer, IReadOnlyList<NavigationEntry> header) : INavigationService
+    {
+        public ValueTask<IReadOnlyList<NavigationEntry>> GetEntriesAsync(NavigationArea area, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(area switch
+            {
+                NavigationArea.Footer => footer,
+                NavigationArea.Header => header,
+                _ => [],
+            });
+    }
+
+    private sealed class FixedClock(DateTimeOffset now) : IDisplayClock
+    {
+        public DateTimeOffset UtcNow => now;
+    }
+
+    private sealed class FakeLocalizer(IReadOnlyDictionary<string, string> resources) : IStringLocalizer<SiteFooterViewComponent>
+    {
+        public LocalizedString this[string name] =>
+            resources.TryGetValue(name, out var value) ? new LocalizedString(name, value, false) : new LocalizedString(name, name, true);
+
+        public LocalizedString this[string name, params object[] arguments] => this[name];
+
+        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) =>
+            resources.Select(resource => new LocalizedString(resource.Key, resource.Value, false));
+    }
+
+    private sealed class FakeLocalizerFactory(IReadOnlyDictionary<string, string> resources) : IStringLocalizerFactory
+    {
+        public IStringLocalizer Create(Type resourceSource) => new FakeLocalizer(resources);
+
+        public IStringLocalizer Create(string baseName, string location) => new FakeLocalizer(resources);
+    }
+
+    private sealed class FakeView : Microsoft.AspNetCore.Mvc.ViewEngines.IView
+    {
+        public string Path => "/fake";
+
+        public Task RenderAsync(ViewContext context) => Task.CompletedTask;
+    }
+
+    private sealed class FakeTempDataProvider : ITempDataProvider
+    {
+        public IDictionary<string, object> LoadTempData(HttpContext context) => new Dictionary<string, object>();
+
+        public void SaveTempData(HttpContext context, IDictionary<string, object> values)
+        {
+        }
+    }
+
+    internal sealed record LoggedMessage(LogLevel Level, string Text);
+
+    internal sealed class CapturingLogger : ILogger<SiteFooterViewComponent>
+    {
+        public List<LoggedMessage> Messages { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Messages.Add(new LoggedMessage(logLevel, formatter(state, exception)));
+    }
+}

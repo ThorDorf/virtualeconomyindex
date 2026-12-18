@@ -1,0 +1,129 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.Layout;
+using VirtualEconomyIndex.Web.Components.Navigation;
+
+namespace VirtualEconomyIndex.Web.Components.SiteFooter;
+
+/// <summary>
+/// The site footer (design document section 3.3). A column is one distinct <see cref="NavigationEntry.ParentPath"/> among
+/// the footer entries; its heading is the label of the footer or header entry whose path equals that value. A group
+/// without such an entry is skipped and logged as a warning. Footer entries without a parent path are the headings
+/// themselves and are not printed as links.
+/// </summary>
+public sealed partial class SiteFooterViewComponent : ViewComponent
+{
+    /// <summary>Configuration key that switches the cookie settings button on (architecture document section 8).</summary>
+    public const string ConsentEnabledKey = "Consent:Enabled";
+
+    private const string DisclaimerKey = "Disclaimer";
+    private const string DataSourcesPath = "/methodology/data-sources/";
+    private const string TradingViewUrl = "https://www.tradingview.com/";
+
+    private static readonly (string ResourceKey, string Path)[] LegalPages =
+    [
+        ("LegalPrivacy", "/legal/privacy/"),
+        ("LegalTerms", "/legal/terms/"),
+        ("LegalCookies", "/legal/cookies/"),
+        ("LegalAffiliateDisclosure", "/legal/affiliate-disclosure/"),
+        ("LegalAccessibility", "/legal/accessibility/"),
+    ];
+
+    private readonly INavigationService navigationService;
+    private readonly IStringLocalizerFactory localizerFactory;
+    private readonly IStringLocalizer<SiteFooterViewComponent> localizer;
+    private readonly IDisplayClock clock;
+    private readonly IConfiguration configuration;
+    private readonly ILogger<SiteFooterViewComponent> logger;
+
+    public SiteFooterViewComponent(
+        INavigationService navigationService,
+        IStringLocalizerFactory localizerFactory,
+        IStringLocalizer<SiteFooterViewComponent> localizer,
+        IDisplayClock clock,
+        IConfiguration configuration,
+        ILogger<SiteFooterViewComponent> logger)
+    {
+        this.navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
+        this.localizerFactory = localizerFactory ?? throw new ArgumentNullException(nameof(localizerFactory));
+        this.localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
+        this.clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        this.configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+    }
+
+    public async Task<IViewComponentResult> InvokeAsync()
+    {
+        var cancellationToken = HttpContext.RequestAborted;
+        var footerEntries = await navigationService.GetEntriesAsync(NavigationArea.Footer, cancellationToken);
+        var headerEntries = await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken);
+
+        var columns = BuildColumns(footerEntries, headerEntries);
+        var legalLinks = LegalPages.Select(page => new SiteFooterLink(localizer[page.ResourceKey].Value, page.Path)).ToList();
+        var year = clock.UtcNow.Year.ToString(CultureInfo.InvariantCulture);
+        var operatorName = localizer["OperatorName"].Value;
+
+        var model = new SiteFooterViewModel(
+            NavigationLabel: localizer["NavigationLabel"].Value,
+            Columns: columns,
+            LegalLinks: legalLinks,
+            ShowConsentSettings: configuration.GetValue<bool>(ConsentEnabledKey),
+            ConsentSettingsLabel: localizer["CookieSettings"].Value,
+            DataLineText: localizer["DataLine"].Value,
+            DataLineLinkText: localizer["DataLineLink"].Value,
+            DataLineLinkPath: DataSourcesPath,
+            Disclaimer: ResolveDisclaimer(),
+            OperatorName: operatorName,
+            OperatorRegistration: localizer["OperatorRegistration"].Value,
+            OperatorAddress: localizer["OperatorAddress"].Value,
+            CopyrightText: string.Format(CultureInfo.CurrentCulture, localizer["Copyright"].Value, year),
+            ChartsAttributionText: localizer["ChartsByTradingView"].Value,
+            ChartsAttributionUrl: TradingViewUrl);
+
+        // The explicit path: the Razor Pages view search does not look in Components/ by itself.
+        return View("/Components/SiteFooter/Default.cshtml", model);
+    }
+
+    private List<SiteFooterColumn> BuildColumns(IReadOnlyList<NavigationEntry> footerEntries, IReadOnlyList<NavigationEntry> headerEntries)
+    {
+        var headings = footerEntries.Concat(headerEntries)
+            .GroupBy(entry => entry.Path, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+
+        var columns = new List<(int Order, SiteFooterColumn Column)>();
+        foreach (var group in footerEntries.Where(entry => entry.ParentPath is not null).GroupBy(entry => entry.ParentPath!, StringComparer.Ordinal))
+        {
+            if (!headings.TryGetValue(group.Key, out var headingEntry))
+            {
+                LogColumnWithoutHeading(logger, group.Key);
+                continue;
+            }
+
+            var links = group
+                .Select(entry => new SiteFooterLink(NavigationLabel.Resolve(entry, localizerFactory), entry.Path))
+                .ToList();
+            columns.Add((headingEntry.Order, new SiteFooterColumn(NavigationLabel.Resolve(headingEntry, localizerFactory), links)));
+        }
+
+        return columns.OrderBy(column => column.Order).Select(column => column.Column).ToList();
+    }
+
+    private string ResolveDisclaimer()
+    {
+        if (ViewData[LayoutViewDataKeys.CurrentGameSlug] is string { Length: > 0 } gameSlug)
+        {
+            var gameDisclaimer = localizer[DisclaimerKey + gameSlug];
+            if (!gameDisclaimer.ResourceNotFound)
+            {
+                return gameDisclaimer.Value;
+            }
+        }
+
+        return localizer[DisclaimerKey].Value;
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Footer navigation group \"{ParentPath}\" has no footer or header entry with that path and is skipped.")]
+    private static partial void LogColumnWithoutHeading(ILogger logger, string parentPath);
+}
