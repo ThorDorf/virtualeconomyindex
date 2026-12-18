@@ -1,0 +1,305 @@
+using System.Globalization;
+using Microsoft.EntityFrameworkCore;
+using VirtualEconomyIndex.Data.Context;
+using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Pricing;
+
+namespace VirtualEconomyIndex.Data.Queries.Catalogue;
+
+/// <summary>
+/// Reads one page of an item list in at most 5 statements: the game and category (cached on their own, so the read model can
+/// carry its cache tags), the category and its descendants by path prefix, the count, the page, and the sparklines of the page.
+/// </summary>
+/// <remarks>
+/// Filtering and sorting use shared columns only. Market capitalisation is the listed value of the default variant
+/// (<c>reference_prices.listed_value</c>), the only supply figure on that table.
+/// </remarks>
+internal sealed class ItemListQuery(
+    VirtualEconomyIndexDbContext context,
+    ICachedQuery cachedQuery,
+    TimeProvider timeProvider) : IItemListQuery
+{
+    internal const int SparklineDays = 30;
+
+    private const string CacheKeyPrefix = "ItemList";
+    private const string ScopeCacheKeyPrefix = "ItemListScope";
+
+    private static readonly string ReferenceCurrencyCode = CurrencyCode.UnitedStatesDollar.Value;
+
+    public async Task<ItemListReadModel?> GetAsync(
+        string gameSlug,
+        string? categoryPath,
+        ItemListFilter filter,
+        ItemListSort sort,
+        PagedRequest page,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(gameSlug);
+        ArgumentNullException.ThrowIfNull(filter);
+        ArgumentNullException.ThrowIfNull(page);
+
+        var scope = await cachedQuery.GetOrCreateAsync(
+            $"{ScopeCacheKeyPrefix}:{gameSlug}:{categoryPath}",
+            QueryCachePolicyNames.ItemList,
+            [],
+            token => ReadScopeAsync(gameSlug, categoryPath, token),
+            cancellationToken);
+
+        if (scope is null)
+        {
+            return null;
+        }
+
+        var cacheKey = string.Create(
+            CultureInfo.InvariantCulture,
+            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{filter.RarityKey}:{filter.MinimumPrice}:{filter.MaximumPrice}:{sort}:{page.PageNumber}:{page.PageSize}");
+
+        return await cachedQuery.GetOrCreateAsync(
+            cacheKey,
+            QueryCachePolicyNames.ItemList,
+            [CacheTags.Prices(scope.GameIdentifier), CacheTags.Catalogue(scope.GameIdentifier)],
+            token => ReadAsync(scope, filter, sort, page, token),
+            cancellationToken);
+    }
+
+    private async Task<ItemListScope?> ReadScopeAsync(string gameSlug, string? categoryPath, CancellationToken cancellationToken)
+    {
+        if (categoryPath is null)
+        {
+            return await context.Set<Game>()
+                .AsNoTracking()
+                .Where(game => game.Slug == gameSlug)
+                .Select(game => new ItemListScope(game.Identifier, game.Slug, game.Name, game.ShortName, null, null, null, null, null))
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
+        return await (
+                from category in context.Set<ItemCategory>().AsNoTracking()
+                join game in context.Set<Game>().AsNoTracking() on category.GameIdentifier equals game.Identifier
+                where game.Slug == gameSlug && category.Path == categoryPath
+                select new ItemListScope(
+                    game.Identifier,
+                    game.Slug,
+                    game.Name,
+                    game.ShortName,
+                    category.Identifier,
+                    category.Path,
+                    category.Name,
+                    category.ParentCategory!.Path,
+                    category.ParentCategory.Name))
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    private async Task<ItemListReadModel?> ReadAsync(
+        ItemListScope scope,
+        ItemListFilter filter,
+        ItemListSort sort,
+        PagedRequest page,
+        CancellationToken cancellationToken)
+    {
+        var items = await FilteredItemsAsync(scope, filter, cancellationToken);
+        var totalCount = await items.CountAsync(cancellationToken);
+
+        var rows = totalCount == 0 || page.Offset >= totalCount
+            ? []
+            : await Order(Project(items), sort).Skip(page.Offset).Take(page.PageSize).ToListAsync(cancellationToken);
+
+        var sparklines = await ReadSparklinesAsync(rows, cancellationToken);
+
+        return new ItemListReadModel(
+            new ItemListGameReadModel(scope.GameIdentifier, scope.GameSlug, scope.GameName, scope.GameShortName),
+            scope.CategoryPath is { } path && scope.CategoryName is { } name ? new ItemListCategoryReadModel(path, name) : null,
+            BuildBreadcrumb(scope),
+            rows.Select(row => ToItem(row, sparklines)).ToList(),
+            totalCount);
+    }
+
+    /// <summary>The category and its descendants by path prefix (one statement), then the filtered items.</summary>
+    private async Task<IQueryable<ItemListFilterRow>> FilteredItemsAsync(ItemListScope scope, ItemListFilter filter, CancellationToken cancellationToken)
+    {
+        var gameIdentifier = scope.GameIdentifier;
+        var items =
+            from item in context.Set<Item>().AsNoTracking()
+            join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
+                on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier into referencePrices
+            from referencePrice in referencePrices.DefaultIfEmpty()
+            where item.GameIdentifier == gameIdentifier
+            select new ItemListFilterRow { Item = item, ReferencePrice = referencePrice };
+
+        if (scope.CategoryPath is { } categoryPath)
+        {
+            var prefix = categoryPath + "/";
+            var categoryIdentifiers = await context.Set<ItemCategory>()
+                .AsNoTracking()
+                .Where(category => category.GameIdentifier == gameIdentifier
+                    && (category.Path == categoryPath || category.Path.StartsWith(prefix)))
+                .Select(category => (int?)category.Identifier)
+                .ToListAsync(cancellationToken);
+
+            items = items.Where(row => categoryIdentifiers.Contains(row.Item!.CategoryIdentifier));
+        }
+
+        if (filter.RarityKey is { } rarityKey)
+        {
+            items = items.Where(row => row.Item!.Rarity!.RarityKey == rarityKey);
+        }
+
+        if (filter.MinimumPrice is { } minimumPrice)
+        {
+            items = items.Where(row => row.ReferencePrice!.Price >= minimumPrice);
+        }
+
+        if (filter.MaximumPrice is { } maximumPrice)
+        {
+            items = items.Where(row => row.ReferencePrice!.Price <= maximumPrice);
+        }
+
+        return items;
+    }
+
+    private static IQueryable<ItemListItemRow> Project(IQueryable<ItemListFilterRow> items) =>
+        items.Select(row => new ItemListItemRow
+        {
+            Name = row.Item!.Name,
+            Slug = row.Item.Slug,
+            ImageFileName = row.Item.ImageFileName,
+            ImageSourceUrl = row.Item.ImageSourceUrl,
+            RarityName = row.Item.Rarity!.Name,
+            RarityColourHex = row.Item.Rarity.ColourHex,
+            DefaultVariantIdentifier = row.Item.DefaultVariantIdentifier,
+            ReferencePrice = row.ReferencePrice!.Price,
+            CalculatedAtUtc = (DateTime?)row.ReferencePrice.CalculatedAtUtc,
+            ChangePercent24Hours = row.ReferencePrice.ChangePercent24Hours,
+            ChangePercent7Days = row.ReferencePrice.ChangePercent7Days,
+            ChangePercent30Days = row.ReferencePrice.ChangePercent30Days,
+            MarketplaceCount = (int?)row.ReferencePrice.MarketplaceCount,
+            TotalQuantity = (int?)row.ReferencePrice.TotalQuantity,
+            ListedValue = (decimal?)row.ReferencePrice.ListedValue,
+        });
+
+    /// <summary>Orders with items without a reference price last (except by name), ties by name and then slug.</summary>
+    private static IOrderedQueryable<ItemListItemRow> Order(IQueryable<ItemListItemRow> rows, ItemListSort sort) => sort switch
+    {
+        ItemListSort.PriceAscending => rows
+            .OrderBy(row => row.ReferencePrice == null).ThenBy(row => row.ReferencePrice)
+            .ThenBy(row => row.Name).ThenBy(row => row.Slug),
+        ItemListSort.PriceDescending => rows
+            .OrderBy(row => row.ReferencePrice == null).ThenByDescending(row => row.ReferencePrice)
+            .ThenBy(row => row.Name).ThenBy(row => row.Slug),
+        ItemListSort.Change7DaysDescending => rows
+            .OrderBy(row => row.ChangePercent7Days == null).ThenByDescending(row => row.ChangePercent7Days)
+            .ThenBy(row => row.Name).ThenBy(row => row.Slug),
+        ItemListSort.NameAscending => rows
+            .OrderBy(row => row.Name).ThenBy(row => row.Slug),
+        ItemListSort.MarketCapitalisationDescending => rows
+            .OrderBy(row => row.ReferencePrice == null).ThenByDescending(row => row.ListedValue)
+            .ThenBy(row => row.Name).ThenBy(row => row.Slug),
+        _ => throw new ArgumentOutOfRangeException(nameof(sort), sort, "Unknown item list sort."),
+    };
+
+    /// <summary>The last <see cref="SparklineDays"/> daily closes of each default variant of the page, by primary key.</summary>
+    private async Task<Dictionary<int, List<SparklinePointReadModel>>> ReadSparklinesAsync(
+        List<ItemListItemRow> rows,
+        CancellationToken cancellationToken)
+    {
+        var variantIdentifiers = rows
+            .Where(row => row.DefaultVariantIdentifier.HasValue)
+            .Select(row => row.DefaultVariantIdentifier!.Value)
+            .Distinct()
+            .ToList();
+
+        var sparklines = new Dictionary<int, List<SparklinePointReadModel>>();
+        if (variantIdentifiers.Count == 0)
+        {
+            return sparklines;
+        }
+
+        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+        var firstDate = today.AddDays(1 - SparklineDays);
+
+        var points = await context.Set<ReferencePriceDaily>()
+            .AsNoTracking()
+            .Where(daily => variantIdentifiers.Contains(daily.VariantIdentifier)
+                && daily.ClosePrice != null
+                && daily.PriceDate >= firstDate)
+            .OrderBy(daily => daily.VariantIdentifier)
+            .ThenBy(daily => daily.PriceDate)
+            .Select(daily => new ItemListSparklineRow
+            {
+                VariantIdentifier = daily.VariantIdentifier,
+                Year = daily.PriceDate.Year,
+                Month = daily.PriceDate.Month,
+                Day = daily.PriceDate.Day,
+                ClosePrice = daily.ClosePrice!.Value,
+            })
+            .ToListAsync(cancellationToken);
+
+        foreach (var point in points)
+        {
+            if (!sparklines.TryGetValue(point.VariantIdentifier, out var list))
+            {
+                list = [];
+                sparklines[point.VariantIdentifier] = list;
+            }
+
+            list.Add(new SparklinePointReadModel(new DateOnly(point.Year, point.Month, point.Day), point.ClosePrice));
+        }
+
+        return sparklines;
+    }
+
+    private static ItemListItemReadModel ToItem(ItemListItemRow row, Dictionary<int, List<SparklinePointReadModel>> sparklines)
+    {
+        var hasReferencePrice = row is { ReferencePrice: not null, CalculatedAtUtc: not null };
+        PriceReadModel? referencePrice = row is { ReferencePrice: { } amount, CalculatedAtUtc: { } calculatedAtUtc }
+            ? new PriceReadModel(amount, ReferenceCurrencyCode, null, null, DateTime.SpecifyKind(calculatedAtUtc, DateTimeKind.Utc))
+            : null;
+
+        IReadOnlyList<SparklinePointReadModel> sparkline =
+            row.DefaultVariantIdentifier is { } variantIdentifier && sparklines.TryGetValue(variantIdentifier, out var points)
+                ? points
+                : [];
+
+        return new ItemListItemReadModel(
+            row.Name,
+            row.Slug,
+            row.ImageFileName,
+            row.ImageSourceUrl,
+            row.RarityName,
+            row.RarityColourHex,
+            referencePrice,
+            row.ChangePercent24Hours,
+            row.ChangePercent7Days,
+            row.ChangePercent30Days,
+            hasReferencePrice ? row.MarketplaceCount ?? 0 : 0,
+            hasReferencePrice ? row.TotalQuantity ?? 0 : 0,
+            hasReferencePrice ? row.ListedValue ?? 0m : 0m,
+            sparkline);
+    }
+
+    /// <summary>Game, then the parent category, then the category (search playbook section 6.3); "Home" is interface text (TECH-12).</summary>
+    private static List<BreadcrumbEntryReadModel> BuildBreadcrumb(ItemListScope scope)
+    {
+        var gamePath = $"/{scope.GameSlug}/";
+        var breadcrumb = new List<BreadcrumbEntryReadModel> { new(scope.GameName, gamePath) };
+
+        if (scope is { ParentCategoryName: { } parentName, ParentCategoryPath: { } parentPath })
+        {
+            breadcrumb.Add(new BreadcrumbEntryReadModel(parentName, $"{gamePath}{parentPath}/"));
+        }
+
+        if (scope is { CategoryName: { } categoryName, CategoryPath: { } categoryPath })
+        {
+            breadcrumb.Add(new BreadcrumbEntryReadModel(categoryName, $"{gamePath}{categoryPath}/"));
+        }
+
+        return breadcrumb;
+    }
+
+    private sealed class ItemListFilterRow
+    {
+        public Item? Item { get; init; }
+
+        public ReferencePrice? ReferencePrice { get; init; }
+    }
+}
