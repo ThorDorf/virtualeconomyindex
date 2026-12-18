@@ -1,0 +1,12 @@
+{
+  "Seo": {
+    "Organization": {
+      "Name": "Virtual Economy Index",
+      "AlternateName": "VEI",
+      "Description": "Neutral index of virtual economies: prices, price history, marketplace comparison and named indexes for virtual items and game currencies.",
+      "LogoPath": "/images/logo-512.png",
+      "SocialProfileUrls": [],
+      "PressPath": "/press/"
+    }
+  }
+}
