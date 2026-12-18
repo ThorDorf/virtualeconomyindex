@@ -114,6 +114,7 @@ No task in this file needs a `read-model:` capability: jobs write the tables tha
 | ING-056 | Steam news feed client | 1 | `connector:SteamNewsFeed` |
 | ING-057 | Game update monitor job | 1 | `job:GameUpdateMonitorJob` |
 | ING-058 | Index-state rules: marketplace profile and comparison pages | 1 | none |
+| ING-059 | ByMykel catalogue: merge records that share a market hash name | 0 | none |
 
 What can run at the same time: the connector and source-client tasks ING-005 to ING-014, ING-051 and ING-056 (each owns only its own folder, test folder and fragment); the pipeline parts ING-016, ING-017 and ING-018; and every job task whose dependencies are done, because each job owns its own folder under `Worker/Jobs/`, its test folder and its fragment. Four jobs are built by two or three tasks in separate folders, in sequence: `CatalogueImportJob` (ING-020, ING-021), `ReferencePriceJob` (ING-030, ING-031), `IndexStateEvaluationJob` (ING-040, ING-050, ING-058) and the index definitions that plug into ING-035 (ING-037 to ING-039).
 
@@ -783,7 +784,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - Size: L
 - Model: senior
 - Provides: job:CatalogueImportJob
-- Depends on: milestone:skeleton, connector:ByMykelCatalogue, ING-029, contract:ISlugAllocator, contract:SlugGenerator, contract:VariantDimensions, contract:DatabaseFixture, table:catalogue
+- Depends on: milestone:skeleton, connector:ByMykelCatalogue, ING-059, ING-029, contract:ISlugAllocator, contract:SlugGenerator, contract:VariantDimensions, contract:DatabaseFixture, table:catalogue
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/CatalogueImportJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.CatalogueImportJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/CatalogueImportJob/`
 - Read first: `docs/06-architecture.md` section 4.2 (row `CatalogueImportJob`); `docs/07-data-model.md` sections 2.1, 4 and 5; `docs/08-data-sources-and-compliance.md` section 2.1; `docs/01-decisions.md` URL-2, URL-5; this file, "Rules for every task in this file"
@@ -1781,3 +1782,30 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - [ ] Rule 9 commands pass.
 
 **Out of scope.** The pages themselves (workstream WEB). Choosing the pairs and writing the reviews (CNT). Cohort entry (ING-050).
+
+### ING-059 ByMykel catalogue: merge records that share a market hash name
+
+- Phase: 0
+- Size: S
+- Model: standard
+- Provides: none
+- Depends on: ING-005
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Catalogue/CounterStrike2/`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Catalogue/CounterStrike2/`
+- Read first: `docs/01-decisions.md` DATA-8; `docs/tasks/done/ING-005.md`; `docs/07-data-model.md` section 2.1 (`item_variants`); this file, "Rules for every task in this file"
+
+**Goal.** The live ByMykel files validate and produce one snapshot variant per `market_hash_name` (decision DATA-8), so `CatalogueImportJob` can import them. ING-005 found 1,322 names that occur on more than one record of `skins_not_grouped.json`; its rule "no duplicate `market_hash_name`" rejects every live download.
+
+**Steps.**
+1. Remove "no duplicate `market_hash_name`" from the validation of `ByMykelCatalogueClient`. Every other validation rule stays.
+2. When the snapshot is built, keep the first record in file order for each non-null `market_hash_name` and drop the later records with the same name from the variant list. Records with a null `market_hash_name` are never merged. Skins whose variants were all dropped stay in the skin list.
+3. Log at Information, once per snapshot, the number of names that had duplicates and the number of records dropped.
+4. Tests in the existing test folder, with a fixture variant of `skins_not_grouped.json` (a copy of the existing cut plus three records: two that repeat an existing name, one of them under another skin, and one with a null name): the snapshot validates; each name occurs once; the first record wins; the null-name record is kept; the content hash still covers the raw file bytes.
+5. Update the folder's `README.md`: duplicates are merged per DATA-8.
+
+**Acceptance.**
+- [ ] No two snapshot variants share a non-null `market_hash_name` (test).
+- [ ] A file with duplicate names no longer falls back to the last good copy (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Database writes (ING-020). Separate Doppler phase pages.
