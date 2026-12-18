@@ -1,1 +1,210 @@
-/* Filled by task DES-024. */
+/*
+  Advertising slot containers (task DES-024; design document section 3.5; decisions MON-4 and MON-7).
+  Breakpoints: medium 48rem, wide 80rem (tokens.css; media queries cannot read custom properties).
+
+  Creative box sizes (width by height, pixels); the 20 px label row comes on top of the height:
+  | Slot          | below 768   | 768 to 1279  | 1280 and above            |
+  | leaderboard   | 320 by 100  | 728 by 90    | 970 by 90                 |
+  | rail          | not shown   | not shown    | 300 by 600, sticky at 72  |
+  | in-content    | 300 by 250  | 300 by 250   | 300 by 250                |
+  | after-content | 300 by 250  | 728 by 90    | 728 by 90                 |
+  | anchor        | 320 by 50   | not shown    | not shown                 |
+
+  A slot is only in the HTML when it is enabled; subscribers get the same HTML and the head script's
+  data-advertising-free attribute hides every slot before first paint.
+*/
+
+.advertising-slot {
+  --advertising-slot-label-height: 20px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--advertising-slot-width);
+  height: calc(var(--advertising-slot-height) + var(--advertising-slot-label-height));
+  margin-inline: auto;
+  overflow: hidden;
+  contain: layout paint;
+}
+
+.advertising-slot__label {
+  flex: none;
+  height: var(--advertising-slot-label-height);
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--advertising-slot-label-height);
+  font-weight: var(--text-caption--font-weight);
+  color: var(--color-ink-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Network mode shows this box empty until the creative arrives. */
+.advertising-slot__creative {
+  position: relative;
+  flex: none;
+  width: var(--advertising-slot-width);
+  height: var(--advertising-slot-height);
+  overflow: hidden;
+  background-color: var(--color-raised);
+  border-radius: var(--radius-medium);
+}
+
+/* The house promotion fills the creative box. */
+.advertising-slot__promotion {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing);
+  padding-inline: calc(var(--spacing) * 4);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-medium);
+  text-align: center;
+}
+
+.advertising-slot__promotion[hidden] {
+  display: none;
+}
+
+.advertising-slot__heading {
+  margin: 0;
+  font-size: var(--text-heading-4);
+  line-height: var(--text-heading-4--line-height);
+  font-weight: var(--text-heading-4--font-weight);
+  color: var(--color-ink);
+}
+
+.advertising-slot__text {
+  margin: 0;
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  color: var(--color-ink-muted);
+}
+
+/* The anchor's close button: 24 by 24, in the top right corner. */
+.advertising-slot__close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-ink-secondary);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .advertising-slot__close:hover {
+    color: var(--color-ink);
+  }
+}
+
+/* The container clips, so the focus ring is drawn inside the button. */
+.advertising-slot__close:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.advertising-slot--leaderboard {
+  --advertising-slot-width: 320px;
+  --advertising-slot-height: 100px;
+  margin-block: calc(var(--spacing) * 4);
+}
+
+.advertising-slot--rail {
+  --advertising-slot-width: 300px;
+  --advertising-slot-height: 600px;
+  display: none;
+}
+
+.advertising-slot--in-content {
+  --advertising-slot-width: 300px;
+  --advertising-slot-height: 250px;
+  margin-block: calc(var(--spacing) * 8);
+}
+
+.advertising-slot--after-content {
+  --advertising-slot-width: 300px;
+  --advertising-slot-height: 250px;
+  margin-block: calc(var(--spacing) * 8);
+}
+
+.advertising-slot--anchor {
+  --advertising-slot-width: 320px;
+  --advertising-slot-height: 50px;
+  position: fixed;
+  right: 0;
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: 0;
+  z-index: var(--layer-anchor);
+  background-color: var(--color-canvas);
+}
+
+/* In the 50 px anchor the promotion is one row: heading and action, without the text line. */
+.advertising-slot--anchor .advertising-slot__promotion {
+  flex-direction: row;
+  gap: calc(var(--spacing) * 2);
+}
+
+.advertising-slot--anchor .advertising-slot__heading {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.advertising-slot--anchor .advertising-slot__text {
+  display: none;
+}
+
+@media (width < 48rem) {
+  :root:not([data-advertising-free]) body:has(.advertising-slot--anchor) {
+    padding-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+  }
+
+  :root:not([data-advertising-free]):has(.advertising-slot--anchor) {
+    scroll-padding-bottom: 66px;
+  }
+}
+
+@media (width >= 48rem) {
+  .advertising-slot--leaderboard {
+    --advertising-slot-width: 728px;
+    --advertising-slot-height: 90px;
+  }
+
+  .advertising-slot--after-content {
+    --advertising-slot-width: 728px;
+    --advertising-slot-height: 90px;
+  }
+
+  .advertising-slot--anchor {
+    display: none;
+  }
+}
+
+@media (width >= 80rem) {
+  .advertising-slot--leaderboard {
+    --advertising-slot-width: 970px;
+  }
+
+  .advertising-slot--rail {
+    display: flex;
+    position: sticky;
+    top: 72px;
+  }
+}
+
+/* Plus and Pro visitors (decision MON-7): the head script sets data-advertising-free on the root element. */
+[data-advertising-free] .advertising-slot {
+  display: none;
+}

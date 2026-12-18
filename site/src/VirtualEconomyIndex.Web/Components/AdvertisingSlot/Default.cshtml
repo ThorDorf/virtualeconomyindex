@@ -1,0 +1,15 @@
+@model VirtualEconomyIndex.Web.Components.AdvertisingSlot.AdvertisingSlotViewModel
+<div class="advertising-slot advertising-slot--@Model.KebabName" data-advertising-slot="@Model.KebabName">
+  <p class="advertising-slot__label">@Model.LabelText</p>
+  <div class="advertising-slot__creative">
+    <div class="advertising-slot__promotion" hidden="@Model.PromotionHidden">
+      <p class="advertising-slot__heading">@Model.PromotionHeading</p>
+      <p class="advertising-slot__text">@Model.PromotionText</p>
+      <a href="@Model.PromotionActionUrl" button-variant="Tertiary" button-size="Small">@Model.PromotionActionText</a>
+    </div>
+  </div>
+  @if (Model.CloseButtonLabel is not null)
+  {
+      <button type="button" class="advertising-slot__close" aria-label="@Model.CloseButtonLabel"><icon name="x" size="16" /></button>
+  }
+</div>
