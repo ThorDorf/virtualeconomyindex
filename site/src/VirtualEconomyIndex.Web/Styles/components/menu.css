@@ -1,0 +1,134 @@
+.menu {
+  position: relative;
+  display: inline-block;
+}
+
+.menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.menu__trigger::marker {
+  content: "";
+}
+
+.menu__trigger::-webkit-details-marker {
+  display: none;
+}
+
+.menu__trigger:active {
+  background: var(--color-overlay);
+}
+
+.menu__trigger:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.menu[open] > .menu__trigger {
+  background: var(--color-raised);
+}
+
+.menu__panel {
+  position: absolute;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-start: 0;
+  z-index: var(--layer-menu);
+  min-width: 200px;
+  max-width: calc(100vw - 16px);
+  padding: 4px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-overlay);
+  box-shadow: var(--shadow-overlay);
+}
+
+.menu--align-end > .menu__panel {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+
+.menu__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@media (min-width: 48rem) {
+  .menu__item {
+    min-height: 40px;
+  }
+}
+
+.menu__item:active {
+  background: var(--color-overlay);
+}
+
+.menu__item:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.menu__item[aria-current="page"],
+.menu__item[aria-pressed="true"] {
+  color: var(--color-accent);
+  box-shadow: inset 2px 0 0 var(--color-accent);
+}
+
+.menu__item:disabled,
+.menu__item[aria-disabled="true"] {
+  color: var(--color-ink-disabled);
+  cursor: not-allowed;
+}
+
+/* Space for the open panel, so a style guide case shows it inside its frame. */
+.menu__preview {
+  min-height: 14rem;
+}
+
+.menu__preview--end {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+@media (hover: hover) {
+  .menu__trigger:hover,
+  [data-force-state="hover"] .menu__trigger {
+    background: var(--color-raised);
+  }
+
+  .menu__item:hover,
+  [data-force-state="hover"] .menu__item {
+    background: var(--color-raised);
+  }
+}
