@@ -12,6 +12,9 @@ internal sealed record ParsedCatalogue(
     IReadOnlyList<CatalogueSimpleItem> SimpleItems,
     IReadOnlyDictionary<string, int> RecordCounts);
 
+/// <summary>What <see cref="ByMykelCatalogueParser.MergeDuplicateMarketHashNames"/> did.</summary>
+internal sealed record MarketHashNameMerge(ParsedCatalogue Catalogue, int NamesWithDuplicates, int RecordsDropped);
+
 /// <summary>Pure parsing, mapping, hashing and validation of the downloaded files.</summary>
 internal static class ByMykelCatalogueParser
 {
@@ -74,7 +77,7 @@ internal static class ByMykelCatalogueParser
 
     /// <summary>
     /// The reasons a parsed catalogue must not replace the last good copy: a skin without a source key or name, a variant
-    /// of an unknown skin, a repeated market hash name, an empty core file, or a file that shrank by more than
+    /// of an unknown skin, an empty core file, or a file that shrank by more than
     /// <paramref name="maximumShrinkPercent"/> against <paramref name="previousRecordCounts"/>.
     /// </summary>
     public static IReadOnlyList<string> Validate(
@@ -109,15 +112,6 @@ internal static class ByMykelCatalogueParser
             problems.Add($"{variantsOfUnknownSkins} variants refer to a skin that {ByMykelCatalogueFiles.Skins} does not contain.");
         }
 
-        int duplicateNames = catalogue.Variants
-            .Where(variant => variant.MarketHashName is not null)
-            .GroupBy(variant => variant.MarketHashName, StringComparer.Ordinal)
-            .Count(group => group.Count() > 1);
-        if (duplicateNames > 0)
-        {
-            problems.Add($"{duplicateNames} market hash names occur on more than one variant.");
-        }
-
         if (previousRecordCounts is not null)
         {
             foreach ((string fileName, int previousCount) in previousRecordCounts)
@@ -132,6 +126,34 @@ internal static class ByMykelCatalogueParser
         }
 
         return problems;
+    }
+
+    /// <summary>
+    /// Keeps the first variant in file order for each non-null market hash name and drops the later ones (decision DATA-8).
+    /// Variants without a market hash name are never merged; skins are left untouched, so a skin whose variants were
+    /// all dropped stays in the skin list.
+    /// </summary>
+    public static MarketHashNameMerge MergeDuplicateMarketHashNames(ParsedCatalogue catalogue)
+    {
+        ArgumentNullException.ThrowIfNull(catalogue);
+
+        HashSet<string> seenNames = new(StringComparer.Ordinal);
+        HashSet<string> duplicatedNames = new(StringComparer.Ordinal);
+        List<CatalogueVariant> kept = new(catalogue.Variants.Count);
+        int recordsDropped = 0;
+        foreach (CatalogueVariant variant in catalogue.Variants)
+        {
+            if (variant.MarketHashName is null || seenNames.Add(variant.MarketHashName))
+            {
+                kept.Add(variant);
+                continue;
+            }
+
+            duplicatedNames.Add(variant.MarketHashName);
+            recordsDropped++;
+        }
+
+        return new MarketHashNameMerge(catalogue with { Variants = kept }, duplicatedNames.Count, recordsDropped);
     }
 
     private static List<T> ReadArray<T>(IReadOnlyDictionary<string, byte[]> filesByName, string fileName, Dictionary<string, int> recordCounts)

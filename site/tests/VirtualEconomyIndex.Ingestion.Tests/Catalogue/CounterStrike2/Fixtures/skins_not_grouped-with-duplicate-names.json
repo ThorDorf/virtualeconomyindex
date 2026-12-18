@@ -1,0 +1,2724 @@
+[
+ {
+  "id": "skin-d7cffc5da91e_0",
+  "skin_id": "skin-d7cffc5da91e",
+  "name": "P250 | X-Ray (Factory New)",
+  "description": "A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. A custom painted P250 showing its internals with an X-Ray",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "cu_xray_p250",
+   "name": "X-Ray"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "125",
+  "rarity": {
+   "id": "rarity_mythical_weapon",
+   "name": "Restricted",
+   "color": "#8847ff"
+  },
+  "market_hash_name": "P250 | X-Ray (Factory New)",
+  "special_notes": [
+   {
+    "source": "https://counterstrike.fandom.com/wiki/X-Ray_Collection#Overview:~:text=The%20P250%20%2D%20X%2DRay%20is%20the%20only%20weapon%20finish%20where%20it%20is%20possible%20to%20have%20a%20Genuine%20attribute.",
+    "text": "The first ones were only given to players using the X-Ray Scanner in France. They were always Factory New and couldn't be traded or sold. When the 'X-Ray P250 Package' added the tradable version on October 2, 2019, the original ones became Genuine. It's the only weapon skin that can be Genuine."
+   }
+  ],
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 7,
+   "name": "Custom Paint Job",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#custompaint"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiFO0Oq8ab1SMKLGXlicyOl-pK8_HSjjxx9wsmXQnIv6cH2TaAQoWZd4RuAKshe7wdS1NOvi5VCIi48Q02yg2fSIc8-4",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_cu_xray_p250_light"
+  }
+ },
+ {
+  "id": "skin-d7cffc5da91e_1",
+  "skin_id": "skin-d7cffc5da91e",
+  "name": "P250 | X-Ray (Minimal Wear)",
+  "description": "A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. A custom painted P250 showing its internals with an X-Ray",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "cu_xray_p250",
+   "name": "X-Ray"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_1",
+   "name": "Minimal Wear"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "125",
+  "rarity": {
+   "id": "rarity_mythical_weapon",
+   "name": "Restricted",
+   "color": "#8847ff"
+  },
+  "market_hash_name": "P250 | X-Ray (Minimal Wear)",
+  "special_notes": [
+   {
+    "source": "https://counterstrike.fandom.com/wiki/X-Ray_Collection#Overview:~:text=The%20P250%20%2D%20X%2DRay%20is%20the%20only%20weapon%20finish%20where%20it%20is%20possible%20to%20have%20a%20Genuine%20attribute.",
+    "text": "The first ones were only given to players using the X-Ray Scanner in France. They were always Factory New and couldn't be traded or sold. When the 'X-Ray P250 Package' added the tradable version on October 2, 2019, the original ones became Genuine. It's the only weapon skin that can be Genuine."
+   }
+  ],
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 7,
+   "name": "Custom Paint Job",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#custompaint"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiFO0Oq8ab1SMKLGXlicyOl-pK8_HSjjxx9wsmXQnIv6cH2TaAQoWZd4RuAKshe7wdS1NOvi5VCIi48Q02yg2fSIc8-4",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_cu_xray_p250_light"
+  }
+ },
+ {
+  "id": "skin-d7cffc5da91e_2",
+  "skin_id": "skin-d7cffc5da91e",
+  "name": "P250 | X-Ray (Field-Tested)",
+  "description": "A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. A custom painted P250 showing its internals with an X-Ray",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "cu_xray_p250",
+   "name": "X-Ray"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_2",
+   "name": "Field-Tested"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "125",
+  "rarity": {
+   "id": "rarity_mythical_weapon",
+   "name": "Restricted",
+   "color": "#8847ff"
+  },
+  "market_hash_name": "P250 | X-Ray (Field-Tested)",
+  "special_notes": [
+   {
+    "source": "https://counterstrike.fandom.com/wiki/X-Ray_Collection#Overview:~:text=The%20P250%20%2D%20X%2DRay%20is%20the%20only%20weapon%20finish%20where%20it%20is%20possible%20to%20have%20a%20Genuine%20attribute.",
+    "text": "The first ones were only given to players using the X-Ray Scanner in France. They were always Factory New and couldn't be traded or sold. When the 'X-Ray P250 Package' added the tradable version on October 2, 2019, the original ones became Genuine. It's the only weapon skin that can be Genuine."
+   }
+  ],
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 7,
+   "name": "Custom Paint Job",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#custompaint"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiFO0Oq8ab1SMKLGXlidxOp_pewnSiq3xxhz6miEw9n8JXOSPA8iX8N4E-MIuhPtltbmM-vi5AXbiNhHzjK-0H2ivmoPag",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_cu_xray_p250_medium"
+  }
+ },
+ {
+  "id": "skin-d7cffc5da91e_0_st",
+  "skin_id": "skin-d7cffc5da91e",
+  "name": "StatTrak™ P250 | X-Ray (Factory New)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. A custom painted P250 showing its internals with an X-Ray",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "cu_xray_p250",
+   "name": "X-Ray"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "125",
+  "rarity": {
+   "id": "rarity_mythical_weapon",
+   "name": "Restricted",
+   "color": "#8847ff"
+  },
+  "market_hash_name": "StatTrak™ P250 | X-Ray (Factory New)",
+  "special_notes": [
+   {
+    "source": "https://counterstrike.fandom.com/wiki/X-Ray_Collection#Overview:~:text=The%20P250%20%2D%20X%2DRay%20is%20the%20only%20weapon%20finish%20where%20it%20is%20possible%20to%20have%20a%20Genuine%20attribute.",
+    "text": "The first ones were only given to players using the X-Ray Scanner in France. They were always Factory New and couldn't be traded or sold. When the 'X-Ray P250 Package' added the tradable version on October 2, 2019, the original ones became Genuine. It's the only weapon skin that can be Genuine."
+   }
+  ],
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 7,
+   "name": "Custom Paint Job",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#custompaint"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiFO0Oq8ab1SMKLGXlicyOl-pK8_HSjjxx9wsmXQnIv6cH2TaAQoWZd4RuAKshe7wdS1NOvi5VCIi48Q02yg2fSIc8-4",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_cu_xray_p250_light"
+  }
+ },
+ {
+  "id": "skin-d7cffc5da91e_1_st",
+  "skin_id": "skin-d7cffc5da91e",
+  "name": "StatTrak™ P250 | X-Ray (Minimal Wear)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. A custom painted P250 showing its internals with an X-Ray",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "cu_xray_p250",
+   "name": "X-Ray"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_1",
+   "name": "Minimal Wear"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "125",
+  "rarity": {
+   "id": "rarity_mythical_weapon",
+   "name": "Restricted",
+   "color": "#8847ff"
+  },
+  "market_hash_name": "StatTrak™ P250 | X-Ray (Minimal Wear)",
+  "special_notes": [
+   {
+    "source": "https://counterstrike.fandom.com/wiki/X-Ray_Collection#Overview:~:text=The%20P250%20%2D%20X%2DRay%20is%20the%20only%20weapon%20finish%20where%20it%20is%20possible%20to%20have%20a%20Genuine%20attribute.",
+    "text": "The first ones were only given to players using the X-Ray Scanner in France. They were always Factory New and couldn't be traded or sold. When the 'X-Ray P250 Package' added the tradable version on October 2, 2019, the original ones became Genuine. It's the only weapon skin that can be Genuine."
+   }
+  ],
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 7,
+   "name": "Custom Paint Job",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#custompaint"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiFO0Oq8ab1SMKLGXlicyOl-pK8_HSjjxx9wsmXQnIv6cH2TaAQoWZd4RuAKshe7wdS1NOvi5VCIi48Q02yg2fSIc8-4",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_cu_xray_p250_light"
+  }
+ },
+ {
+  "id": "skin-d7cffc5da91e_2_st",
+  "skin_id": "skin-d7cffc5da91e",
+  "name": "StatTrak™ P250 | X-Ray (Field-Tested)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. A custom painted P250 showing its internals with an X-Ray",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "cu_xray_p250",
+   "name": "X-Ray"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_2",
+   "name": "Field-Tested"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "125",
+  "rarity": {
+   "id": "rarity_mythical_weapon",
+   "name": "Restricted",
+   "color": "#8847ff"
+  },
+  "market_hash_name": "StatTrak™ P250 | X-Ray (Field-Tested)",
+  "special_notes": [
+   {
+    "source": "https://counterstrike.fandom.com/wiki/X-Ray_Collection#Overview:~:text=The%20P250%20%2D%20X%2DRay%20is%20the%20only%20weapon%20finish%20where%20it%20is%20possible%20to%20have%20a%20Genuine%20attribute.",
+    "text": "The first ones were only given to players using the X-Ray Scanner in France. They were always Factory New and couldn't be traded or sold. When the 'X-Ray P250 Package' added the tradable version on October 2, 2019, the original ones became Genuine. It's the only weapon skin that can be Genuine."
+   }
+  ],
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 7,
+   "name": "Custom Paint Job",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#custompaint"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiFO0Oq8ab1SMKLGXlidxOp_pewnSiq3xxhz6miEw9n8JXOSPA8iX8N4E-MIuhPtltbmM-vi5AXbiNhHzjK-0H2ivmoPag",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_cu_xray_p250_medium"
+  }
+ },
+ {
+  "id": "skin-d7cffc5da91e_0_so",
+  "skin_id": "skin-d7cffc5da91e",
+  "name": "Souvenir P250 | X-Ray (Factory New)",
+  "description": "A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. A custom painted P250 showing its internals with an X-Ray",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "cu_xray_p250",
+   "name": "X-Ray"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": false,
+  "souvenir": true,
+  "genuine": false,
+  "paint_index": "125",
+  "rarity": {
+   "id": "rarity_mythical_weapon",
+   "name": "Restricted",
+   "color": "#8847ff"
+  },
+  "market_hash_name": "Souvenir P250 | X-Ray (Factory New)",
+  "special_notes": [
+   {
+    "source": "https://counterstrike.fandom.com/wiki/X-Ray_Collection#Overview:~:text=The%20P250%20%2D%20X%2DRay%20is%20the%20only%20weapon%20finish%20where%20it%20is%20possible%20to%20have%20a%20Genuine%20attribute.",
+    "text": "The first ones were only given to players using the X-Ray Scanner in France. They were always Factory New and couldn't be traded or sold. When the 'X-Ray P250 Package' added the tradable version on October 2, 2019, the original ones became Genuine. It's the only weapon skin that can be Genuine."
+   }
+  ],
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 7,
+   "name": "Custom Paint Job",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#custompaint"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiFO0Oq8ab1SMKLGXlicyOl-pK8_HSjjxx9wsmXQnIv6cH2TaAQoWZd4RuAKshe7wdS1NOvi5VCIi48Q02yg2fSIc8-4",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_cu_xray_p250_light"
+  }
+ },
+ {
+  "id": "skin-d7cffc5da91e_1_so",
+  "skin_id": "skin-d7cffc5da91e",
+  "name": "Souvenir P250 | X-Ray (Minimal Wear)",
+  "description": "A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. A custom painted P250 showing its internals with an X-Ray",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "cu_xray_p250",
+   "name": "X-Ray"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_1",
+   "name": "Minimal Wear"
+  },
+  "stattrak": false,
+  "souvenir": true,
+  "genuine": false,
+  "paint_index": "125",
+  "rarity": {
+   "id": "rarity_mythical_weapon",
+   "name": "Restricted",
+   "color": "#8847ff"
+  },
+  "market_hash_name": "Souvenir P250 | X-Ray (Minimal Wear)",
+  "special_notes": [
+   {
+    "source": "https://counterstrike.fandom.com/wiki/X-Ray_Collection#Overview:~:text=The%20P250%20%2D%20X%2DRay%20is%20the%20only%20weapon%20finish%20where%20it%20is%20possible%20to%20have%20a%20Genuine%20attribute.",
+    "text": "The first ones were only given to players using the X-Ray Scanner in France. They were always Factory New and couldn't be traded or sold. When the 'X-Ray P250 Package' added the tradable version on October 2, 2019, the original ones became Genuine. It's the only weapon skin that can be Genuine."
+   }
+  ],
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 7,
+   "name": "Custom Paint Job",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#custompaint"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiFO0Oq8ab1SMKLGXlicyOl-pK8_HSjjxx9wsmXQnIv6cH2TaAQoWZd4RuAKshe7wdS1NOvi5VCIi48Q02yg2fSIc8-4",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_cu_xray_p250_light"
+  }
+ },
+ {
+  "id": "skin-d7cffc5da91e_2_so",
+  "skin_id": "skin-d7cffc5da91e",
+  "name": "Souvenir P250 | X-Ray (Field-Tested)",
+  "description": "A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. A custom painted P250 showing its internals with an X-Ray",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "cu_xray_p250",
+   "name": "X-Ray"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_2",
+   "name": "Field-Tested"
+  },
+  "stattrak": false,
+  "souvenir": true,
+  "genuine": false,
+  "paint_index": "125",
+  "rarity": {
+   "id": "rarity_mythical_weapon",
+   "name": "Restricted",
+   "color": "#8847ff"
+  },
+  "market_hash_name": "Souvenir P250 | X-Ray (Field-Tested)",
+  "special_notes": [
+   {
+    "source": "https://counterstrike.fandom.com/wiki/X-Ray_Collection#Overview:~:text=The%20P250%20%2D%20X%2DRay%20is%20the%20only%20weapon%20finish%20where%20it%20is%20possible%20to%20have%20a%20Genuine%20attribute.",
+    "text": "The first ones were only given to players using the X-Ray Scanner in France. They were always Factory New and couldn't be traded or sold. When the 'X-Ray P250 Package' added the tradable version on October 2, 2019, the original ones became Genuine. It's the only weapon skin that can be Genuine."
+   }
+  ],
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 7,
+   "name": "Custom Paint Job",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#custompaint"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiFO0Oq8ab1SMKLGXlidxOp_pewnSiq3xxhz6miEw9n8JXOSPA8iX8N4E-MIuhPtltbmM-vi5AXbiNhHzjK-0H2ivmoPag",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_cu_xray_p250_medium"
+  }
+ },
+ {
+  "id": "skin-d7cffc5da91e_0_ge",
+  "skin_id": "skin-d7cffc5da91e",
+  "name": "Genuine P250 | X-Ray (Factory New)",
+  "description": "A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. A custom painted P250 showing its internals with an X-Ray",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "cu_xray_p250",
+   "name": "X-Ray"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": true,
+  "paint_index": "125",
+  "rarity": {
+   "id": "rarity_mythical_weapon",
+   "name": "Restricted",
+   "color": "#8847ff"
+  },
+  "market_hash_name": null,
+  "special_notes": [
+   {
+    "source": "https://counterstrike.fandom.com/wiki/X-Ray_Collection#Overview:~:text=The%20P250%20%2D%20X%2DRay%20is%20the%20only%20weapon%20finish%20where%20it%20is%20possible%20to%20have%20a%20Genuine%20attribute.",
+    "text": "The first ones were only given to players using the X-Ray Scanner in France. They were always Factory New and couldn't be traded or sold. When the 'X-Ray P250 Package' added the tradable version on October 2, 2019, the original ones became Genuine. It's the only weapon skin that can be Genuine."
+   }
+  ],
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 7,
+   "name": "Custom Paint Job",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#custompaint"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiFO0Oq8ab1SMKLGXlicyOl-pK8_HSjjxx9wsmXQnIv6cH2TaAQoWZd4RuAKshe7wdS1NOvi5VCIi48Q02yg2fSIc8-4",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_cu_xray_p250_light"
+  }
+ },
+ {
+  "id": "skin-e33e3bfd50ec_0",
+  "skin_id": "skin-e33e3bfd50ec",
+  "name": "Tec-9 | Blue Titanium (Factory New)",
+  "description": "An ideal pistol for the Terrorist on the move, the Tec-9 is lethal in close quarters and features a high magazine capacity. It has a titanium parts whose blue color is characteristic of an oxide layer achieved via controlled anodization at 30 volts.",
+  "weapon": {
+   "id": "weapon_tec9",
+   "weapon_id": 30,
+   "name": "Tec-9"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "an_titanium30v",
+   "name": "Blue Titanium"
+  },
+  "min_float": 0,
+  "max_float": 0.04,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "216",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "Tec-9 | Blue Titanium (Factory New)",
+  "team": {
+   "id": "terrorists",
+   "name": "Terrorist"
+  },
+  "style": {
+   "id": 4,
+   "name": "Anodized",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#anodized"
+  },
+  "legacy_model": false,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLlm5W5wiNV0OanfKVjKeWeXTeG_uJ_t-l9AXnikBh-6mvTztz4eHvCOgIiCpFzQOAJ5xPulNK2Nr7q7gHcg9lEm3ngznQe7B1sAb0",
+  "original": {
+   "name": "weapon_tec9",
+   "image_inventory": "econ/default_generated/weapon_tec9_an_titanium30v_light"
+  }
+ },
+ {
+  "id": "skin-e33e3bfd50ec_0_st",
+  "skin_id": "skin-e33e3bfd50ec",
+  "name": "StatTrak™ Tec-9 | Blue Titanium (Factory New)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> An ideal pistol for the Terrorist on the move, the Tec-9 is lethal in close quarters and features a high magazine capacity. It has a titanium parts whose blue color is characteristic of an oxide layer achieved via controlled anodization at 30 volts.",
+  "weapon": {
+   "id": "weapon_tec9",
+   "weapon_id": 30,
+   "name": "Tec-9"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "an_titanium30v",
+   "name": "Blue Titanium"
+  },
+  "min_float": 0,
+  "max_float": 0.04,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "216",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "StatTrak™ Tec-9 | Blue Titanium (Factory New)",
+  "team": {
+   "id": "terrorists",
+   "name": "Terrorist"
+  },
+  "style": {
+   "id": 4,
+   "name": "Anodized",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#anodized"
+  },
+  "legacy_model": false,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLlm5W5wiNV0OanfKVjKeWeXTeG_uJ_t-l9AXnikBh-6mvTztz4eHvCOgIiCpFzQOAJ5xPulNK2Nr7q7gHcg9lEm3ngznQe7B1sAb0",
+  "original": {
+   "name": "weapon_tec9",
+   "image_inventory": "econ/default_generated/weapon_tec9_an_titanium30v_light"
+  }
+ },
+ {
+  "id": "skin-e33e3bfd50ec_0_so",
+  "skin_id": "skin-e33e3bfd50ec",
+  "name": "Souvenir Tec-9 | Blue Titanium (Factory New)",
+  "description": "An ideal pistol for the Terrorist on the move, the Tec-9 is lethal in close quarters and features a high magazine capacity. It has a titanium parts whose blue color is characteristic of an oxide layer achieved via controlled anodization at 30 volts.",
+  "weapon": {
+   "id": "weapon_tec9",
+   "weapon_id": 30,
+   "name": "Tec-9"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "an_titanium30v",
+   "name": "Blue Titanium"
+  },
+  "min_float": 0,
+  "max_float": 0.04,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": false,
+  "souvenir": true,
+  "genuine": false,
+  "paint_index": "216",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "Souvenir Tec-9 | Blue Titanium (Factory New)",
+  "team": {
+   "id": "terrorists",
+   "name": "Terrorist"
+  },
+  "style": {
+   "id": 4,
+   "name": "Anodized",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#anodized"
+  },
+  "legacy_model": false,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLlm5W5wiNV0OanfKVjKeWeXTeG_uJ_t-l9AXnikBh-6mvTztz4eHvCOgIiCpFzQOAJ5xPulNK2Nr7q7gHcg9lEm3ngznQe7B1sAb0",
+  "original": {
+   "name": "weapon_tec9",
+   "image_inventory": "econ/default_generated/weapon_tec9_an_titanium30v_light"
+  }
+ },
+ {
+  "id": "skin-c0f5c14db9e0_0",
+  "skin_id": "skin-c0f5c14db9e0",
+  "name": "M4A1-S | Blood Tiger (Factory New)",
+  "description": "With a smaller magazine than its unmuffled counterpart, the silenced M4A1 provides quieter shots with less recoil and better accuracy. It has been painted using a jungle tiger hydrographic.",
+  "weapon": {
+   "id": "weapon_m4a1_silencer",
+   "weapon_id": 60,
+   "name": "M4A1-S"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_redtiger",
+   "name": "Blood Tiger"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "217",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "M4A1-S | Blood Tiger (Factory New)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_iKMXWVxfp_t-R7cCW6khUz_WXWmdmpeXOWbA4jDJolQeMNthnrlIbiMO7m71TfjIpFxH-vjClO6CZ1o7FVlF3bnRA",
+  "original": {
+   "name": "weapon_m4a1_silencer",
+   "image_inventory": "econ/default_generated/weapon_m4a1_silencer_hy_redtiger_light"
+  }
+ },
+ {
+  "id": "skin-c0f5c14db9e0_1",
+  "skin_id": "skin-c0f5c14db9e0",
+  "name": "M4A1-S | Blood Tiger (Minimal Wear)",
+  "description": "With a smaller magazine than its unmuffled counterpart, the silenced M4A1 provides quieter shots with less recoil and better accuracy. It has been painted using a jungle tiger hydrographic.",
+  "weapon": {
+   "id": "weapon_m4a1_silencer",
+   "weapon_id": 60,
+   "name": "M4A1-S"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_redtiger",
+   "name": "Blood Tiger"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_1",
+   "name": "Minimal Wear"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "217",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "M4A1-S | Blood Tiger (Minimal Wear)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_iKMXWVxfp_t-R7cCW6khUz_WXWmdmpeXOWbA4jDJolQeMNthnrlIbiMO7m71TfjIpFxH-vjClO6CZ1o7FVlF3bnRA",
+  "original": {
+   "name": "weapon_m4a1_silencer",
+   "image_inventory": "econ/default_generated/weapon_m4a1_silencer_hy_redtiger_light"
+  }
+ },
+ {
+  "id": "skin-c0f5c14db9e0_2",
+  "skin_id": "skin-c0f5c14db9e0",
+  "name": "M4A1-S | Blood Tiger (Field-Tested)",
+  "description": "With a smaller magazine than its unmuffled counterpart, the silenced M4A1 provides quieter shots with less recoil and better accuracy. It has been painted using a jungle tiger hydrographic.",
+  "weapon": {
+   "id": "weapon_m4a1_silencer",
+   "weapon_id": 60,
+   "name": "M4A1-S"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_redtiger",
+   "name": "Blood Tiger"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_2",
+   "name": "Field-Tested"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "217",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "M4A1-S | Blood Tiger (Field-Tested)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_iKMXWVxfp_t-R7cCS2kRQyvnPcy9mpd3qTbQN2CJR2Q-Rf4BCwktPvPrvi4g3WgopGmSn63HxBun5i_a9cBsbjwlfj",
+  "original": {
+   "name": "weapon_m4a1_silencer",
+   "image_inventory": "econ/default_generated/weapon_m4a1_silencer_hy_redtiger_medium"
+  }
+ },
+ {
+  "id": "skin-c0f5c14db9e0_0_st",
+  "skin_id": "skin-c0f5c14db9e0",
+  "name": "StatTrak™ M4A1-S | Blood Tiger (Factory New)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> With a smaller magazine than its unmuffled counterpart, the silenced M4A1 provides quieter shots with less recoil and better accuracy. It has been painted using a jungle tiger hydrographic.",
+  "weapon": {
+   "id": "weapon_m4a1_silencer",
+   "weapon_id": 60,
+   "name": "M4A1-S"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_redtiger",
+   "name": "Blood Tiger"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "217",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "StatTrak™ M4A1-S | Blood Tiger (Factory New)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_iKMXWVxfp_t-R7cCW6khUz_WXWmdmpeXOWbA4jDJolQeMNthnrlIbiMO7m71TfjIpFxH-vjClO6CZ1o7FVlF3bnRA",
+  "original": {
+   "name": "weapon_m4a1_silencer",
+   "image_inventory": "econ/default_generated/weapon_m4a1_silencer_hy_redtiger_light"
+  }
+ },
+ {
+  "id": "skin-c0f5c14db9e0_1_st",
+  "skin_id": "skin-c0f5c14db9e0",
+  "name": "StatTrak™ M4A1-S | Blood Tiger (Minimal Wear)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> With a smaller magazine than its unmuffled counterpart, the silenced M4A1 provides quieter shots with less recoil and better accuracy. It has been painted using a jungle tiger hydrographic.",
+  "weapon": {
+   "id": "weapon_m4a1_silencer",
+   "weapon_id": 60,
+   "name": "M4A1-S"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_redtiger",
+   "name": "Blood Tiger"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_1",
+   "name": "Minimal Wear"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "217",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "StatTrak™ M4A1-S | Blood Tiger (Minimal Wear)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_iKMXWVxfp_t-R7cCW6khUz_WXWmdmpeXOWbA4jDJolQeMNthnrlIbiMO7m71TfjIpFxH-vjClO6CZ1o7FVlF3bnRA",
+  "original": {
+   "name": "weapon_m4a1_silencer",
+   "image_inventory": "econ/default_generated/weapon_m4a1_silencer_hy_redtiger_light"
+  }
+ },
+ {
+  "id": "skin-c0f5c14db9e0_2_st",
+  "skin_id": "skin-c0f5c14db9e0",
+  "name": "StatTrak™ M4A1-S | Blood Tiger (Field-Tested)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> With a smaller magazine than its unmuffled counterpart, the silenced M4A1 provides quieter shots with less recoil and better accuracy. It has been painted using a jungle tiger hydrographic.",
+  "weapon": {
+   "id": "weapon_m4a1_silencer",
+   "weapon_id": 60,
+   "name": "M4A1-S"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_redtiger",
+   "name": "Blood Tiger"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_2",
+   "name": "Field-Tested"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "217",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "StatTrak™ M4A1-S | Blood Tiger (Field-Tested)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_iKMXWVxfp_t-R7cCS2kRQyvnPcy9mpd3qTbQN2CJR2Q-Rf4BCwktPvPrvi4g3WgopGmSn63HxBun5i_a9cBsbjwlfj",
+  "original": {
+   "name": "weapon_m4a1_silencer",
+   "image_inventory": "econ/default_generated/weapon_m4a1_silencer_hy_redtiger_medium"
+  }
+ },
+ {
+  "id": "skin-c0f5c14db9e0_0_so",
+  "skin_id": "skin-c0f5c14db9e0",
+  "name": "Souvenir M4A1-S | Blood Tiger (Factory New)",
+  "description": "With a smaller magazine than its unmuffled counterpart, the silenced M4A1 provides quieter shots with less recoil and better accuracy. It has been painted using a jungle tiger hydrographic.",
+  "weapon": {
+   "id": "weapon_m4a1_silencer",
+   "weapon_id": 60,
+   "name": "M4A1-S"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_redtiger",
+   "name": "Blood Tiger"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": false,
+  "souvenir": true,
+  "genuine": false,
+  "paint_index": "217",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "Souvenir M4A1-S | Blood Tiger (Factory New)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_iKMXWVxfp_t-R7cCW6khUz_WXWmdmpeXOWbA4jDJolQeMNthnrlIbiMO7m71TfjIpFxH-vjClO6CZ1o7FVlF3bnRA",
+  "original": {
+   "name": "weapon_m4a1_silencer",
+   "image_inventory": "econ/default_generated/weapon_m4a1_silencer_hy_redtiger_light"
+  }
+ },
+ {
+  "id": "skin-c0f5c14db9e0_1_so",
+  "skin_id": "skin-c0f5c14db9e0",
+  "name": "Souvenir M4A1-S | Blood Tiger (Minimal Wear)",
+  "description": "With a smaller magazine than its unmuffled counterpart, the silenced M4A1 provides quieter shots with less recoil and better accuracy. It has been painted using a jungle tiger hydrographic.",
+  "weapon": {
+   "id": "weapon_m4a1_silencer",
+   "weapon_id": 60,
+   "name": "M4A1-S"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_redtiger",
+   "name": "Blood Tiger"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_1",
+   "name": "Minimal Wear"
+  },
+  "stattrak": false,
+  "souvenir": true,
+  "genuine": false,
+  "paint_index": "217",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "Souvenir M4A1-S | Blood Tiger (Minimal Wear)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_iKMXWVxfp_t-R7cCW6khUz_WXWmdmpeXOWbA4jDJolQeMNthnrlIbiMO7m71TfjIpFxH-vjClO6CZ1o7FVlF3bnRA",
+  "original": {
+   "name": "weapon_m4a1_silencer",
+   "image_inventory": "econ/default_generated/weapon_m4a1_silencer_hy_redtiger_light"
+  }
+ },
+ {
+  "id": "skin-c0f5c14db9e0_2_so",
+  "skin_id": "skin-c0f5c14db9e0",
+  "name": "Souvenir M4A1-S | Blood Tiger (Field-Tested)",
+  "description": "With a smaller magazine than its unmuffled counterpart, the silenced M4A1 provides quieter shots with less recoil and better accuracy. It has been painted using a jungle tiger hydrographic.",
+  "weapon": {
+   "id": "weapon_m4a1_silencer",
+   "weapon_id": 60,
+   "name": "M4A1-S"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_redtiger",
+   "name": "Blood Tiger"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_2",
+   "name": "Field-Tested"
+  },
+  "stattrak": false,
+  "souvenir": true,
+  "genuine": false,
+  "paint_index": "217",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "Souvenir M4A1-S | Blood Tiger (Field-Tested)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_iKMXWVxfp_t-R7cCS2kRQyvnPcy9mpd3qTbQN2CJR2Q-Rf4BCwktPvPrvi4g3WgopGmSn63HxBun5i_a9cBsbjwlfj",
+  "original": {
+   "name": "weapon_m4a1_silencer",
+   "image_inventory": "econ/default_generated/weapon_m4a1_silencer_hy_redtiger_medium"
+  }
+ },
+ {
+  "id": "skin-c93cab7179a8_0",
+  "skin_id": "skin-c93cab7179a8",
+  "name": "FAMAS | Hexane (Factory New)",
+  "description": "A cheap option for cash-strapped players, the FAMAS effectively fills the niche between more expensive rifles and the less-effective SMGs. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_famas",
+   "weapon_id": 10,
+   "name": "FAMAS"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_bluehex",
+   "name": "Hexane"
+  },
+  "min_float": 0,
+  "max_float": 0.4,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "218",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "FAMAS | Hexane (Factory New)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1T9s2sZLFoKPWLMWuZxuZi_udoFn-2wBh04GXXnIr6dS2RbwUnDZNxQ-8D50OwkdK1ZOzi41OPiI9bjXKpn0lbjaM",
+  "original": {
+   "name": "weapon_famas",
+   "image_inventory": "econ/default_generated/weapon_famas_hy_bluehex_light"
+  }
+ },
+ {
+  "id": "skin-c93cab7179a8_1",
+  "skin_id": "skin-c93cab7179a8",
+  "name": "FAMAS | Hexane (Minimal Wear)",
+  "description": "A cheap option for cash-strapped players, the FAMAS effectively fills the niche between more expensive rifles and the less-effective SMGs. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_famas",
+   "weapon_id": 10,
+   "name": "FAMAS"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_bluehex",
+   "name": "Hexane"
+  },
+  "min_float": 0,
+  "max_float": 0.4,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_1",
+   "name": "Minimal Wear"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "218",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "FAMAS | Hexane (Minimal Wear)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1T9s2sZLFoKPWLMWuZxuZi_udoFn-2wBh04GXXnIr6dS2RbwUnDZNxQ-8D50OwkdK1ZOzi41OPiI9bjXKpn0lbjaM",
+  "original": {
+   "name": "weapon_famas",
+   "image_inventory": "econ/default_generated/weapon_famas_hy_bluehex_light"
+  }
+ },
+ {
+  "id": "skin-c93cab7179a8_2",
+  "skin_id": "skin-c93cab7179a8",
+  "name": "FAMAS | Hexane (Field-Tested)",
+  "description": "A cheap option for cash-strapped players, the FAMAS effectively fills the niche between more expensive rifles and the less-effective SMGs. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_famas",
+   "weapon_id": 10,
+   "name": "FAMAS"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_bluehex",
+   "name": "Hexane"
+  },
+  "min_float": 0,
+  "max_float": 0.4,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_2",
+   "name": "Field-Tested"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "218",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "FAMAS | Hexane (Field-Tested)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1T9s2sZLFoKPWLMWqVxedjva88HHy3xRt_42SGn9-oJH6UP1ApCZQhQeQKtRbtk4fgZOO3sQSK2okR02yg2e-QEqU9",
+  "original": {
+   "name": "weapon_famas",
+   "image_inventory": "econ/default_generated/weapon_famas_hy_bluehex_medium"
+  }
+ },
+ {
+  "id": "skin-c93cab7179a8_3",
+  "skin_id": "skin-c93cab7179a8",
+  "name": "FAMAS | Hexane (Well-Worn)",
+  "description": "A cheap option for cash-strapped players, the FAMAS effectively fills the niche between more expensive rifles and the less-effective SMGs. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_famas",
+   "weapon_id": 10,
+   "name": "FAMAS"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_bluehex",
+   "name": "Hexane"
+  },
+  "min_float": 0,
+  "max_float": 0.4,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_3",
+   "name": "Well-Worn"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "218",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "FAMAS | Hexane (Well-Worn)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1T9s2sZLFoKPWLMWqVxedjva88HHy3xRt_42SGn9-oJH6UP1ApCZQhQeQKtRbtk4fgZOO3sQSK2okR02yg2e-QEqU9",
+  "original": {
+   "name": "weapon_famas",
+   "image_inventory": "econ/default_generated/weapon_famas_hy_bluehex_medium"
+  }
+ },
+ {
+  "id": "skin-c93cab7179a8_0_st",
+  "skin_id": "skin-c93cab7179a8",
+  "name": "StatTrak™ FAMAS | Hexane (Factory New)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> A cheap option for cash-strapped players, the FAMAS effectively fills the niche between more expensive rifles and the less-effective SMGs. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_famas",
+   "weapon_id": 10,
+   "name": "FAMAS"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_bluehex",
+   "name": "Hexane"
+  },
+  "min_float": 0,
+  "max_float": 0.4,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "218",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "StatTrak™ FAMAS | Hexane (Factory New)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1T9s2sZLFoKPWLMWuZxuZi_udoFn-2wBh04GXXnIr6dS2RbwUnDZNxQ-8D50OwkdK1ZOzi41OPiI9bjXKpn0lbjaM",
+  "original": {
+   "name": "weapon_famas",
+   "image_inventory": "econ/default_generated/weapon_famas_hy_bluehex_light"
+  }
+ },
+ {
+  "id": "skin-c93cab7179a8_1_st",
+  "skin_id": "skin-c93cab7179a8",
+  "name": "StatTrak™ FAMAS | Hexane (Minimal Wear)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> A cheap option for cash-strapped players, the FAMAS effectively fills the niche between more expensive rifles and the less-effective SMGs. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_famas",
+   "weapon_id": 10,
+   "name": "FAMAS"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_bluehex",
+   "name": "Hexane"
+  },
+  "min_float": 0,
+  "max_float": 0.4,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_1",
+   "name": "Minimal Wear"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "218",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "StatTrak™ FAMAS | Hexane (Minimal Wear)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1T9s2sZLFoKPWLMWuZxuZi_udoFn-2wBh04GXXnIr6dS2RbwUnDZNxQ-8D50OwkdK1ZOzi41OPiI9bjXKpn0lbjaM",
+  "original": {
+   "name": "weapon_famas",
+   "image_inventory": "econ/default_generated/weapon_famas_hy_bluehex_light"
+  }
+ },
+ {
+  "id": "skin-c93cab7179a8_2_st",
+  "skin_id": "skin-c93cab7179a8",
+  "name": "StatTrak™ FAMAS | Hexane (Field-Tested)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> A cheap option for cash-strapped players, the FAMAS effectively fills the niche between more expensive rifles and the less-effective SMGs. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_famas",
+   "weapon_id": 10,
+   "name": "FAMAS"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_bluehex",
+   "name": "Hexane"
+  },
+  "min_float": 0,
+  "max_float": 0.4,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_2",
+   "name": "Field-Tested"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "218",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "StatTrak™ FAMAS | Hexane (Field-Tested)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1T9s2sZLFoKPWLMWqVxedjva88HHy3xRt_42SGn9-oJH6UP1ApCZQhQeQKtRbtk4fgZOO3sQSK2okR02yg2e-QEqU9",
+  "original": {
+   "name": "weapon_famas",
+   "image_inventory": "econ/default_generated/weapon_famas_hy_bluehex_medium"
+  }
+ },
+ {
+  "id": "skin-c93cab7179a8_3_st",
+  "skin_id": "skin-c93cab7179a8",
+  "name": "StatTrak™ FAMAS | Hexane (Well-Worn)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> A cheap option for cash-strapped players, the FAMAS effectively fills the niche between more expensive rifles and the less-effective SMGs. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_famas",
+   "weapon_id": 10,
+   "name": "FAMAS"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_bluehex",
+   "name": "Hexane"
+  },
+  "min_float": 0,
+  "max_float": 0.4,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_3",
+   "name": "Well-Worn"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "218",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "StatTrak™ FAMAS | Hexane (Well-Worn)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1T9s2sZLFoKPWLMWqVxedjva88HHy3xRt_42SGn9-oJH6UP1ApCZQhQeQKtRbtk4fgZOO3sQSK2okR02yg2e-QEqU9",
+  "original": {
+   "name": "weapon_famas",
+   "image_inventory": "econ/default_generated/weapon_famas_hy_bluehex_medium"
+  }
+ },
+ {
+  "id": "skin-c93cab7179a8_0_so",
+  "skin_id": "skin-c93cab7179a8",
+  "name": "Souvenir FAMAS | Hexane (Factory New)",
+  "description": "A cheap option for cash-strapped players, the FAMAS effectively fills the niche between more expensive rifles and the less-effective SMGs. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_famas",
+   "weapon_id": 10,
+   "name": "FAMAS"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_bluehex",
+   "name": "Hexane"
+  },
+  "min_float": 0,
+  "max_float": 0.4,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": false,
+  "souvenir": true,
+  "genuine": false,
+  "paint_index": "218",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "Souvenir FAMAS | Hexane (Factory New)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1T9s2sZLFoKPWLMWuZxuZi_udoFn-2wBh04GXXnIr6dS2RbwUnDZNxQ-8D50OwkdK1ZOzi41OPiI9bjXKpn0lbjaM",
+  "original": {
+   "name": "weapon_famas",
+   "image_inventory": "econ/default_generated/weapon_famas_hy_bluehex_light"
+  }
+ },
+ {
+  "id": "skin-c93cab7179a8_1_so",
+  "skin_id": "skin-c93cab7179a8",
+  "name": "Souvenir FAMAS | Hexane (Minimal Wear)",
+  "description": "A cheap option for cash-strapped players, the FAMAS effectively fills the niche between more expensive rifles and the less-effective SMGs. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_famas",
+   "weapon_id": 10,
+   "name": "FAMAS"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_bluehex",
+   "name": "Hexane"
+  },
+  "min_float": 0,
+  "max_float": 0.4,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_1",
+   "name": "Minimal Wear"
+  },
+  "stattrak": false,
+  "souvenir": true,
+  "genuine": false,
+  "paint_index": "218",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "Souvenir FAMAS | Hexane (Minimal Wear)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1T9s2sZLFoKPWLMWuZxuZi_udoFn-2wBh04GXXnIr6dS2RbwUnDZNxQ-8D50OwkdK1ZOzi41OPiI9bjXKpn0lbjaM",
+  "original": {
+   "name": "weapon_famas",
+   "image_inventory": "econ/default_generated/weapon_famas_hy_bluehex_light"
+  }
+ },
+ {
+  "id": "skin-c93cab7179a8_2_so",
+  "skin_id": "skin-c93cab7179a8",
+  "name": "Souvenir FAMAS | Hexane (Field-Tested)",
+  "description": "A cheap option for cash-strapped players, the FAMAS effectively fills the niche between more expensive rifles and the less-effective SMGs. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_famas",
+   "weapon_id": 10,
+   "name": "FAMAS"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_bluehex",
+   "name": "Hexane"
+  },
+  "min_float": 0,
+  "max_float": 0.4,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_2",
+   "name": "Field-Tested"
+  },
+  "stattrak": false,
+  "souvenir": true,
+  "genuine": false,
+  "paint_index": "218",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "Souvenir FAMAS | Hexane (Field-Tested)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1T9s2sZLFoKPWLMWqVxedjva88HHy3xRt_42SGn9-oJH6UP1ApCZQhQeQKtRbtk4fgZOO3sQSK2okR02yg2e-QEqU9",
+  "original": {
+   "name": "weapon_famas",
+   "image_inventory": "econ/default_generated/weapon_famas_hy_bluehex_medium"
+  }
+ },
+ {
+  "id": "skin-c93cab7179a8_3_so",
+  "skin_id": "skin-c93cab7179a8",
+  "name": "Souvenir FAMAS | Hexane (Well-Worn)",
+  "description": "A cheap option for cash-strapped players, the FAMAS effectively fills the niche between more expensive rifles and the less-effective SMGs. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_famas",
+   "weapon_id": 10,
+   "name": "FAMAS"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_bluehex",
+   "name": "Hexane"
+  },
+  "min_float": 0,
+  "max_float": 0.4,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_3",
+   "name": "Well-Worn"
+  },
+  "stattrak": false,
+  "souvenir": true,
+  "genuine": false,
+  "paint_index": "218",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "Souvenir FAMAS | Hexane (Well-Worn)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL3n5vh7h1T9s2sZLFoKPWLMWqVxedjva88HHy3xRt_42SGn9-oJH6UP1ApCZQhQeQKtRbtk4fgZOO3sQSK2okR02yg2e-QEqU9",
+  "original": {
+   "name": "weapon_famas",
+   "image_inventory": "econ/default_generated/weapon_famas_hy_bluehex_medium"
+  }
+ },
+ {
+  "id": "skin-723e1f966ac7_0",
+  "skin_id": "skin-723e1f966ac7",
+  "name": "P250 | Hive (Factory New)",
+  "description": "A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "hy_redhex",
+   "name": "Hive"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "219",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "P250 | Hive (Factory New)",
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwipC0OCrbKxoOM-fB2CY1aAu6LltFny1xRt2tjuAzoyoI33BOgQpX5ByTOVY5xXql4HvNbviswbelcsbmoYK4S35",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_hy_redhex_light"
+  }
+ },
+ {
+  "id": "skin-723e1f966ac7_1",
+  "skin_id": "skin-723e1f966ac7",
+  "name": "P250 | Hive (Minimal Wear)",
+  "description": "A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "hy_redhex",
+   "name": "Hive"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_1",
+   "name": "Minimal Wear"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "219",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "P250 | Hive (Minimal Wear)",
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwipC0OCrbKxoOM-fB2CY1aAu6LltFny1xRt2tjuAzoyoI33BOgQpX5ByTOVY5xXql4HvNbviswbelcsbmoYK4S35",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_hy_redhex_light"
+  }
+ },
+ {
+  "id": "skin-723e1f966ac7_2",
+  "skin_id": "skin-723e1f966ac7",
+  "name": "P250 | Hive (Field-Tested)",
+  "description": "A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "hy_redhex",
+   "name": "Hive"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_2",
+   "name": "Field-Tested"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "219",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "P250 | Hive (Field-Tested)",
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwipC0OCrbKxoOM-eC2OZ1OM46ONvGCi3wB52t2jUm9r9dCrGOFIjWcB1R7ELuha-w9PiNrnj7lHY2ZUFk3tiMF40Fg",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_hy_redhex_medium"
+  }
+ },
+ {
+  "id": "skin-723e1f966ac7_0_st",
+  "skin_id": "skin-723e1f966ac7",
+  "name": "StatTrak™ P250 | Hive (Factory New)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "hy_redhex",
+   "name": "Hive"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "219",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "StatTrak™ P250 | Hive (Factory New)",
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwipC0OCrbKxoOM-fB2CY1aAu6LltFny1xRt2tjuAzoyoI33BOgQpX5ByTOVY5xXql4HvNbviswbelcsbmoYK4S35",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_hy_redhex_light"
+  }
+ },
+ {
+  "id": "skin-723e1f966ac7_1_st",
+  "skin_id": "skin-723e1f966ac7",
+  "name": "StatTrak™ P250 | Hive (Minimal Wear)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "hy_redhex",
+   "name": "Hive"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_1",
+   "name": "Minimal Wear"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "219",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "StatTrak™ P250 | Hive (Minimal Wear)",
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwipC0OCrbKxoOM-fB2CY1aAu6LltFny1xRt2tjuAzoyoI33BOgQpX5ByTOVY5xXql4HvNbviswbelcsbmoYK4S35",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_hy_redhex_light"
+  }
+ },
+ {
+  "id": "skin-723e1f966ac7_2_st",
+  "skin_id": "skin-723e1f966ac7",
+  "name": "StatTrak™ P250 | Hive (Field-Tested)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "hy_redhex",
+   "name": "Hive"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_2",
+   "name": "Field-Tested"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "219",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "StatTrak™ P250 | Hive (Field-Tested)",
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwipC0OCrbKxoOM-eC2OZ1OM46ONvGCi3wB52t2jUm9r9dCrGOFIjWcB1R7ELuha-w9PiNrnj7lHY2ZUFk3tiMF40Fg",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_hy_redhex_medium"
+  }
+ },
+ {
+  "id": "skin-723e1f966ac7_0_so",
+  "skin_id": "skin-723e1f966ac7",
+  "name": "Souvenir P250 | Hive (Factory New)",
+  "description": "A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "hy_redhex",
+   "name": "Hive"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": false,
+  "souvenir": true,
+  "genuine": false,
+  "paint_index": "219",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "Souvenir P250 | Hive (Factory New)",
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwipC0OCrbKxoOM-fB2CY1aAu6LltFny1xRt2tjuAzoyoI33BOgQpX5ByTOVY5xXql4HvNbviswbelcsbmoYK4S35",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_hy_redhex_light"
+  }
+ },
+ {
+  "id": "skin-723e1f966ac7_1_so",
+  "skin_id": "skin-723e1f966ac7",
+  "name": "Souvenir P250 | Hive (Minimal Wear)",
+  "description": "A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "hy_redhex",
+   "name": "Hive"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_1",
+   "name": "Minimal Wear"
+  },
+  "stattrak": false,
+  "souvenir": true,
+  "genuine": false,
+  "paint_index": "219",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "Souvenir P250 | Hive (Minimal Wear)",
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwipC0OCrbKxoOM-fB2CY1aAu6LltFny1xRt2tjuAzoyoI33BOgQpX5ByTOVY5xXql4HvNbviswbelcsbmoYK4S35",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_hy_redhex_light"
+  }
+ },
+ {
+  "id": "skin-723e1f966ac7_2_so",
+  "skin_id": "skin-723e1f966ac7",
+  "name": "Souvenir P250 | Hive (Field-Tested)",
+  "description": "A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. It has been painted using a hexagon patterned hydrographic.",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "hy_redhex",
+   "name": "Hive"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_2",
+   "name": "Field-Tested"
+  },
+  "stattrak": false,
+  "souvenir": true,
+  "genuine": false,
+  "paint_index": "219",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "Souvenir P250 | Hive (Field-Tested)",
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwipC0OCrbKxoOM-eC2OZ1OM46ONvGCi3wB52t2jUm9r9dCrGOFIjWcB1R7ELuha-w9PiNrnj7lHY2ZUFk3tiMF40Fg",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_hy_redhex_medium"
+  }
+ },
+ {
+  "id": "skin-34e83f4550da_0",
+  "skin_id": "skin-34e83f4550da",
+  "name": "SCAR-20 | Crimson Web (Factory New)",
+  "description": "The SCAR-20 is a semi-automatic sniper rifle that trades a high rate of fire and powerful long-distance damage for sluggish movement speed and big price tag. It has been painted using a spider web-patterned hydrographic over a red base coat and finished with a semi-gloss topcoat.\\n\\n<i>Be careful where you walk, you never know where the web is spread</i>",
+  "weapon": {
+   "id": "weapon_scar20",
+   "weapon_id": 38,
+   "name": "SCAR-20"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_webs_darker",
+   "name": "Crimson Web"
+  },
+  "min_float": 0.06,
+  "max_float": 0.8,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "232",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "SCAR-20 | Crimson Web (Factory New)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLinZfyr3Jk5-uRf6FvM8-XD3WbxPxJvOhuRz39lEwhsGqBz9moJHmXawQhDsQhEOUNsBSwkdXiM-3k5AbZjo1MmSiojDQJsHiHhrZ4wA",
+  "original": {
+   "name": "weapon_scar20",
+   "image_inventory": "econ/default_generated/weapon_scar20_hy_webs_darker_light"
+  }
+ },
+ {
+  "id": "skin-34e83f4550da_1",
+  "skin_id": "skin-34e83f4550da",
+  "name": "SCAR-20 | Crimson Web (Minimal Wear)",
+  "description": "The SCAR-20 is a semi-automatic sniper rifle that trades a high rate of fire and powerful long-distance damage for sluggish movement speed and big price tag. It has been painted using a spider web-patterned hydrographic over a red base coat and finished with a semi-gloss topcoat.\\n\\n<i>Be careful where you walk, you never know where the web is spread</i>",
+  "weapon": {
+   "id": "weapon_scar20",
+   "weapon_id": 38,
+   "name": "SCAR-20"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_webs_darker",
+   "name": "Crimson Web"
+  },
+  "min_float": 0.06,
+  "max_float": 0.8,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_1",
+   "name": "Minimal Wear"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "232",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "SCAR-20 | Crimson Web (Minimal Wear)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLinZfyr3Jk5-uRf6FvM8-XD3WbxPxJvOhuRz39lEwhsGqBz9moJHmXawQhDsQhEOUNsBSwkdXiM-3k5AbZjo1MmSiojDQJsHiHhrZ4wA",
+  "original": {
+   "name": "weapon_scar20",
+   "image_inventory": "econ/default_generated/weapon_scar20_hy_webs_darker_light"
+  }
+ },
+ {
+  "id": "skin-34e83f4550da_2",
+  "skin_id": "skin-34e83f4550da",
+  "name": "SCAR-20 | Crimson Web (Field-Tested)",
+  "description": "The SCAR-20 is a semi-automatic sniper rifle that trades a high rate of fire and powerful long-distance damage for sluggish movement speed and big price tag. It has been painted using a spider web-patterned hydrographic over a red base coat and finished with a semi-gloss topcoat.\\n\\n<i>Be careful where you walk, you never know where the web is spread</i>",
+  "weapon": {
+   "id": "weapon_scar20",
+   "weapon_id": 38,
+   "name": "SCAR-20"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_webs_darker",
+   "name": "Crimson Web"
+  },
+  "min_float": 0.06,
+  "max_float": 0.8,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_2",
+   "name": "Field-Tested"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "232",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "SCAR-20 | Crimson Web (Field-Tested)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLinZfyr3Jk5-uRf6FvM8-XD3WbxPxJveRtRjy-20hw4GmGzYr7dniQZlMhCMBwEe4K5EawlNG0N-rg4lONjopEynqriylXrnE8Vp5jXQ4",
+  "original": {
+   "name": "weapon_scar20",
+   "image_inventory": "econ/default_generated/weapon_scar20_hy_webs_darker_medium"
+  }
+ },
+ {
+  "id": "skin-34e83f4550da_3",
+  "skin_id": "skin-34e83f4550da",
+  "name": "SCAR-20 | Crimson Web (Well-Worn)",
+  "description": "The SCAR-20 is a semi-automatic sniper rifle that trades a high rate of fire and powerful long-distance damage for sluggish movement speed and big price tag. It has been painted using a spider web-patterned hydrographic over a red base coat and finished with a semi-gloss topcoat.\\n\\n<i>Be careful where you walk, you never know where the web is spread</i>",
+  "weapon": {
+   "id": "weapon_scar20",
+   "weapon_id": 38,
+   "name": "SCAR-20"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_webs_darker",
+   "name": "Crimson Web"
+  },
+  "min_float": 0.06,
+  "max_float": 0.8,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_3",
+   "name": "Well-Worn"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "232",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "SCAR-20 | Crimson Web (Well-Worn)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLinZfyr3Jk5-uRf6FvM8-XD3WbxPxJveRtRjy-20hw4GmGzYr7dniQZlMhCMBwEe4K5EawlNG0N-rg4lONjopEynqriylXrnE8Vp5jXQ4",
+  "original": {
+   "name": "weapon_scar20",
+   "image_inventory": "econ/default_generated/weapon_scar20_hy_webs_darker_medium"
+  }
+ },
+ {
+  "id": "skin-34e83f4550da_4",
+  "skin_id": "skin-34e83f4550da",
+  "name": "SCAR-20 | Crimson Web (Battle-Scarred)",
+  "description": "The SCAR-20 is a semi-automatic sniper rifle that trades a high rate of fire and powerful long-distance damage for sluggish movement speed and big price tag. It has been painted using a spider web-patterned hydrographic over a red base coat and finished with a semi-gloss topcoat.\\n\\n<i>Be careful where you walk, you never know where the web is spread</i>",
+  "weapon": {
+   "id": "weapon_scar20",
+   "weapon_id": 38,
+   "name": "SCAR-20"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_webs_darker",
+   "name": "Crimson Web"
+  },
+  "min_float": 0.06,
+  "max_float": 0.8,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_4",
+   "name": "Battle-Scarred"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "232",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "SCAR-20 | Crimson Web (Battle-Scarred)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLinZfyr3Jk5-uRf6FvM8-XD3WbxPxJuORoWTD9lEwktz_Vmd2qI3KTaQElXJB3FLUJtRXswIfvYuuwsQLd3owWyn33hzQJsHioa6FciQ",
+  "original": {
+   "name": "weapon_scar20",
+   "image_inventory": "econ/default_generated/weapon_scar20_hy_webs_darker_heavy"
+  }
+ },
+ {
+  "id": "skin-34e83f4550da_0_st",
+  "skin_id": "skin-34e83f4550da",
+  "name": "StatTrak™ SCAR-20 | Crimson Web (Factory New)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> The SCAR-20 is a semi-automatic sniper rifle that trades a high rate of fire and powerful long-distance damage for sluggish movement speed and big price tag. It has been painted using a spider web-patterned hydrographic over a red base coat and finished with a semi-gloss topcoat.\\n\\n<i>Be careful where you walk, you never know where the web is spread</i>",
+  "weapon": {
+   "id": "weapon_scar20",
+   "weapon_id": 38,
+   "name": "SCAR-20"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_webs_darker",
+   "name": "Crimson Web"
+  },
+  "min_float": 0.06,
+  "max_float": 0.8,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "232",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "StatTrak™ SCAR-20 | Crimson Web (Factory New)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLinZfyr3Jk5-uRf6FvM8-XD3WbxPxJvOhuRz39lEwhsGqBz9moJHmXawQhDsQhEOUNsBSwkdXiM-3k5AbZjo1MmSiojDQJsHiHhrZ4wA",
+  "original": {
+   "name": "weapon_scar20",
+   "image_inventory": "econ/default_generated/weapon_scar20_hy_webs_darker_light"
+  }
+ },
+ {
+  "id": "skin-34e83f4550da_1_st",
+  "skin_id": "skin-34e83f4550da",
+  "name": "StatTrak™ SCAR-20 | Crimson Web (Minimal Wear)",
+  "description": "<span style='color:#99ccff;'>This item features StatTrak™ technology, which tracks certain statistics when equipped by its owner.</span><br/><br/><span style='color:#cf6a32;'>This item tracks Confirmed Kills.</span><br/><br/> The SCAR-20 is a semi-automatic sniper rifle that trades a high rate of fire and powerful long-distance damage for sluggish movement speed and big price tag. It has been painted using a spider web-patterned hydrographic over a red base coat and finished with a semi-gloss topcoat.\\n\\n<i>Be careful where you walk, you never know where the web is spread</i>",
+  "weapon": {
+   "id": "weapon_scar20",
+   "weapon_id": 38,
+   "name": "SCAR-20"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_rifles",
+   "name": "Rifles"
+  },
+  "pattern": {
+   "id": "hy_webs_darker",
+   "name": "Crimson Web"
+  },
+  "min_float": 0.06,
+  "max_float": 0.8,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_1",
+   "name": "Minimal Wear"
+  },
+  "stattrak": true,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "232",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "StatTrak™ SCAR-20 | Crimson Web (Minimal Wear)",
+  "team": {
+   "id": "counter-terrorists",
+   "name": "Counter-Terrorist"
+  },
+  "style": {
+   "id": 2,
+   "name": "Hydrographic",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#hydrographic"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLinZfyr3Jk5-uRf6FvM8-XD3WbxPxJvOhuRz39lEwhsGqBz9moJHmXawQhDsQhEOUNsBSwkdXiM-3k5AbZjo1MmSiojDQJsHiHhrZ4wA",
+  "original": {
+   "name": "weapon_scar20",
+   "image_inventory": "econ/default_generated/weapon_scar20_hy_webs_darker_light"
+  }
+ },
+ {
+  "id": "skin-d7cffc5da91e_0_duplicate_same_skin",
+  "skin_id": "skin-d7cffc5da91e",
+  "name": "Duplicate of P250 | X-Ray (Factory New)",
+  "description": "A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. A custom painted P250 showing its internals with an X-Ray",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "cu_xray_p250",
+   "name": "X-Ray"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "125",
+  "rarity": {
+   "id": "rarity_mythical_weapon",
+   "name": "Restricted",
+   "color": "#8847ff"
+  },
+  "market_hash_name": "P250 | X-Ray (Factory New)",
+  "special_notes": [
+   {
+    "source": "https://counterstrike.fandom.com/wiki/X-Ray_Collection#Overview:~:text=The%20P250%20%2D%20X%2DRay%20is%20the%20only%20weapon%20finish%20where%20it%20is%20possible%20to%20have%20a%20Genuine%20attribute.",
+    "text": "The first ones were only given to players using the X-Ray Scanner in France. They were always Factory New and couldn't be traded or sold. When the 'X-Ray P250 Package' added the tradable version on October 2, 2019, the original ones became Genuine. It's the only weapon skin that can be Genuine."
+   }
+  ],
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 7,
+   "name": "Custom Paint Job",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#custompaint"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiFO0Oq8ab1SMKLGXlicyOl-pK8_HSjjxx9wsmXQnIv6cH2TaAQoWZd4RuAKshe7wdS1NOvi5VCIi48Q02yg2fSIc8-4",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_cu_xray_p250_light"
+  }
+ },
+ {
+  "id": "skin-e33e3bfd50ec_0_duplicate_other_skin",
+  "skin_id": "skin-e33e3bfd50ec",
+  "name": "Duplicate of P250 | X-Ray (Minimal Wear)",
+  "description": "An ideal pistol for the Terrorist on the move, the Tec-9 is lethal in close quarters and features a high magazine capacity. It has a titanium parts whose blue color is characteristic of an oxide layer achieved via controlled anodization at 30 volts.",
+  "weapon": {
+   "id": "weapon_tec9",
+   "weapon_id": 30,
+   "name": "Tec-9"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "an_titanium30v",
+   "name": "Blue Titanium"
+  },
+  "min_float": 0,
+  "max_float": 0.04,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_0",
+   "name": "Factory New"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "216",
+  "rarity": {
+   "id": "rarity_rare_weapon",
+   "name": "Mil-Spec Grade",
+   "color": "#4b69ff"
+  },
+  "market_hash_name": "P250 | X-Ray (Minimal Wear)",
+  "team": {
+   "id": "terrorists",
+   "name": "Terrorist"
+  },
+  "style": {
+   "id": 4,
+   "name": "Anodized",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#anodized"
+  },
+  "legacy_model": false,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLlm5W5wiNV0OanfKVjKeWeXTeG_uJ_t-l9AXnikBh-6mvTztz4eHvCOgIiCpFzQOAJ5xPulNK2Nr7q7gHcg9lEm3ngznQe7B1sAb0",
+  "original": {
+   "name": "weapon_tec9",
+   "image_inventory": "econ/default_generated/weapon_tec9_an_titanium30v_light"
+  }
+ },
+ {
+  "id": "skin-d7cffc5da91e_2_without_name",
+  "skin_id": "skin-d7cffc5da91e",
+  "name": "Catalogue-only record",
+  "description": "A low-recoil firearm with a high rate of fire, the P250 is a relatively inexpensive choice against armored opponents. A custom painted P250 showing its internals with an X-Ray",
+  "weapon": {
+   "id": "weapon_p250",
+   "weapon_id": 36,
+   "name": "P250"
+  },
+  "category": {
+   "id": "csgo_inventory_weapon_category_pistols",
+   "name": "Pistols"
+  },
+  "pattern": {
+   "id": "cu_xray_p250",
+   "name": "X-Ray"
+  },
+  "min_float": 0,
+  "max_float": 0.3,
+  "wear": {
+   "id": "SFUI_InvTooltip_Wear_Amount_2",
+   "name": "Field-Tested"
+  },
+  "stattrak": false,
+  "souvenir": false,
+  "genuine": false,
+  "paint_index": "125",
+  "rarity": {
+   "id": "rarity_mythical_weapon",
+   "name": "Restricted",
+   "color": "#8847ff"
+  },
+  "market_hash_name": null,
+  "special_notes": [
+   {
+    "source": "https://counterstrike.fandom.com/wiki/X-Ray_Collection#Overview:~:text=The%20P250%20%2D%20X%2DRay%20is%20the%20only%20weapon%20finish%20where%20it%20is%20possible%20to%20have%20a%20Genuine%20attribute.",
+    "text": "The first ones were only given to players using the X-Ray Scanner in France. They were always Factory New and couldn't be traded or sold. When the 'X-Ray P250 Package' added the tradable version on October 2, 2019, the original ones became Genuine. It's the only weapon skin that can be Genuine."
+   }
+  ],
+  "team": {
+   "id": "both",
+   "name": "Both Teams"
+  },
+  "style": {
+   "id": 7,
+   "name": "Custom Paint Job",
+   "url": "https://www.counter-strike.net/workshop/workshopfinishes#custompaint"
+  },
+  "legacy_model": true,
+  "image": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiFO0Oq8ab1SMKLGXlidxOp_pewnSiq3xxhz6miEw9n8JXOSPA8iX8N4E-MIuhPtltbmM-vi5AXbiNhHzjK-0H2ivmoPag",
+  "original": {
+   "name": "weapon_p250",
+   "image_inventory": "econ/default_generated/weapon_p250_cu_xray_p250_medium"
+  }
+ }
+]

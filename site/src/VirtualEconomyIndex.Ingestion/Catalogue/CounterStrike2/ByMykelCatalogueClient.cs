@@ -76,8 +76,9 @@ public sealed partial class ByMykelCatalogueClient(
                 lastGoodCopy.Write(files, new LastGoodCopyManifest(contentHash, retrievedAtUtc, parsed.RecordCounts));
             }
 
-            LogDownloaded(parsed.Skins.Count, parsed.Variants.Count, parsed.Containers.Count, parsed.Collections.Count, parsed.SimpleItems.Count);
-            return ToSnapshot(parsed, contentHash, retrievedAtUtc, isLastGoodCopy: false);
+            CounterStrike2CatalogueSnapshot snapshot = ToSnapshot(parsed, contentHash, retrievedAtUtc, isLastGoodCopy: false);
+            LogDownloaded(snapshot.Skins.Count, snapshot.Variants.Count, snapshot.Containers.Count, snapshot.Collections.Count, snapshot.SimpleItems.Count);
+            return snapshot;
         }
         catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
@@ -101,7 +102,7 @@ public sealed partial class ByMykelCatalogueClient(
         return files;
     }
 
-    private static CounterStrike2CatalogueSnapshot LoadLastGoodCopy(ByMykelCatalogueLastGoodCopy lastGoodCopy)
+    private CounterStrike2CatalogueSnapshot LoadLastGoodCopy(ByMykelCatalogueLastGoodCopy lastGoodCopy)
     {
         (LastGoodCopyManifest Manifest, Dictionary<string, byte[]> Files)? copy = lastGoodCopy.ReadFiles();
         if (copy is null)
@@ -120,14 +121,24 @@ public sealed partial class ByMykelCatalogueClient(
         }
     }
 
-    private static CounterStrike2CatalogueSnapshot ToSnapshot(ParsedCatalogue parsed, string contentHash, DateTime retrievedAtUtc, bool isLastGoodCopy) =>
-        new(parsed.Skins, parsed.Variants, parsed.Containers, parsed.Collections, parsed.SimpleItems, contentHash, retrievedAtUtc, isLastGoodCopy);
+    /// <summary>Builds the snapshot with one variant per market hash name (decision DATA-8) and logs the merge once.</summary>
+    private CounterStrike2CatalogueSnapshot ToSnapshot(ParsedCatalogue parsed, string contentHash, DateTime retrievedAtUtc, bool isLastGoodCopy)
+    {
+        MarketHashNameMerge merge = ByMykelCatalogueParser.MergeDuplicateMarketHashNames(parsed);
+        LogMergedDuplicates(merge.NamesWithDuplicates, merge.RecordsDropped);
+        ParsedCatalogue merged = merge.Catalogue;
+        return new CounterStrike2CatalogueSnapshot(
+            merged.Skins, merged.Variants, merged.Containers, merged.Collections, merged.SimpleItems, contentHash, retrievedAtUtc, isLastGoodCopy);
+    }
 
     private string ResolveDirectory(string directory) =>
         Path.IsPathRooted(directory) ? directory : Path.Combine(hostEnvironment.ContentRootPath, directory);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "The {ConnectorName} source is disabled; using the last good copy.")]
     private partial void LogDisabled(string connectorName);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Merged records that share a market hash name: {NameCount} names had duplicates and {DroppedRecordCount} records were dropped.")]
+    private partial void LogMergedDuplicates(int nameCount, int droppedRecordCount);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The downloaded catalogue is invalid and is ignored: {Problems}")]
     private partial void LogInvalidDownload(string problems);
