@@ -1,0 +1,13 @@
+@model VirtualEconomyIndex.Web.Components.Toggle.ToggleViewModel
+<label class="toggle">
+    @if (Model.EnhanceKey is null)
+    {
+        <input class="toggle__input" type="checkbox" role="switch" id="@Model.Identifier" name="@Model.Name" value="true" checked="@Model.Checked" disabled="@Model.Disabled" />
+    }
+    else
+    {
+        <input class="toggle__input" type="checkbox" role="switch" id="@Model.Identifier" name="@Model.Name" value="true" checked="@Model.Checked" disabled="@Model.Disabled" data-enhance="@Model.EnhanceKey" />
+    }
+    <span class="toggle__track" aria-hidden="true"><span class="toggle__knob"></span></span>
+    <span class="toggle__label">@Model.Label</span>
+</label>

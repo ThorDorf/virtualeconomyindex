@@ -1,0 +1,106 @@
+/* Toggle (design document section 4.7). The native checkbox stays focusable but is visually hidden; the focus ring is drawn on the track. */
+
+.toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  max-width: 100%;
+  min-height: 24px;
+  cursor: pointer;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: var(--text-body--font-weight);
+}
+
+@media (width < 48rem) {
+  .toggle {
+    min-height: 44px;
+  }
+}
+
+.toggle:has(.toggle__input:disabled) {
+  cursor: not-allowed;
+  color: var(--color-ink-disabled);
+}
+
+.toggle__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.toggle__track {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 36px;
+  height: 20px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-raised);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.toggle__knob {
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline-start: 1px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.toggle:hover .toggle__input:not(:checked) + .toggle__track,
+[data-force-state="hover"] .toggle__input:not(:checked) + .toggle__track {
+  border-color: var(--color-ink-secondary);
+}
+
+.toggle__input:checked + .toggle__track {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.toggle__input:checked + .toggle__track .toggle__knob {
+  transform: translateX(16px);
+  background: var(--color-on-accent);
+}
+
+.toggle__input:focus-visible + .toggle__track,
+[data-force-state="focus"] .toggle__input + .toggle__track {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Disabled comes after the checked rules, so it wins for the same elements. */
+.toggle__input:disabled + .toggle__track {
+  border-color: var(--color-ink-disabled);
+  background: var(--color-raised);
+}
+
+.toggle__input:disabled + .toggle__track .toggle__knob {
+  background: var(--color-ink-disabled);
+}
+
+.toggle__input:disabled:checked + .toggle__track {
+  background: var(--color-ink-disabled);
+}
+
+.toggle__input:disabled:checked + .toggle__track .toggle__knob {
+  background: var(--color-raised);
+}
+
+.toggle__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
