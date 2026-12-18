@@ -1,0 +1,6 @@
+{
+  "CacheInvalidation": {
+    "Enabled": true,
+    "MaximumEventsPerCall": 2000
+  }
+}
