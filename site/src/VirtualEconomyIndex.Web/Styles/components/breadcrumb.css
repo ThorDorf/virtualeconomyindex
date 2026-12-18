@@ -1,0 +1,65 @@
+/* Breadcrumb (design document section 4.5). Caption size; the separator is generated content. */
+
+.breadcrumb {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: var(--text-caption--font-weight);
+  color: var(--color-ink-secondary);
+}
+
+.breadcrumb__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumb__item {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
+.breadcrumb__item + .breadcrumb__item::before {
+  content: "/";
+  padding-inline: calc(var(--spacing) * 2);
+  color: var(--color-ink-muted);
+}
+
+.breadcrumb__link {
+  color: var(--color-ink-secondary);
+  text-decoration: none;
+  min-height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (hover: hover) {
+  .breadcrumb__link:hover {
+    color: var(--color-accent-hover);
+    text-decoration: underline;
+  }
+}
+
+[data-force-state="hover"] .breadcrumb__link {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.breadcrumb__item[aria-current="page"] {
+  color: var(--color-ink);
+}
+
+/* Below 48 rem the trail stays on one line and scrolls horizontally instead of wrapping. */
+@media (width < 48rem) {
+  .breadcrumb {
+    overflow-x: auto;
+  }
+
+  .breadcrumb__list {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+}

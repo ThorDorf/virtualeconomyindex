@@ -1,0 +1,20 @@
+@model VirtualEconomyIndex.Web.Components.Breadcrumb.BreadcrumbViewModel
+<nav class="breadcrumb" aria-label="@Model.NavigationLabel">
+  <ol class="breadcrumb__list">
+    @foreach (var item in Model.Items)
+    {
+        if (item.IsCurrent)
+        {
+            <li class="breadcrumb__item" aria-current="page">@item.Text</li>
+        }
+        else if (item.Url is null)
+        {
+            <li class="breadcrumb__item">@item.Text</li>
+        }
+        else
+        {
+            <li class="breadcrumb__item"><a class="breadcrumb__link" href="@item.Url">@item.Text</a></li>
+        }
+    }
+  </ol>
+</nav>
