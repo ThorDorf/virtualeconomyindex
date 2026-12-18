@@ -1,10 +1,10 @@
 namespace VirtualEconomyIndex.Data.Tests.Migrations.LaunchSchema;
 
 /// <summary>
-/// Every table of the schema (data model sections 2.1 to 2.7) with its primary key columns in order: 76 tables. The four
+/// Every table of the schema (data model sections 2.1 to 2.8) with its primary key columns in order: 85 tables. The four
 /// launch migrations create 16 (<c>LaunchCatalogue</c>), 14 (<c>LaunchMarketData</c>), 17 (<c>LaunchSiteOperations</c>) and
 /// 29 (<c>LaunchAccounts</c>, the seven Identity tables included) tables; <c>Dat084AddValidation</c> adds the 2 tables of
-/// section 2.7. The tables of data model section 2.8 arrive with a later schema task, which adds their names here.
+/// section 2.7; <c>Dat085AddGrowthAndDistribution</c> adds the 7 tables of section 2.8.
 /// </summary>
 internal static class ExpectedSchema
 {
@@ -19,6 +19,9 @@ internal static class ExpectedSchema
         ["api_usage_counters"] = ["api_key_identifier", "usage_date"],
         ["application_log"] = ["identifier"],
         ["billing_webhook_events"] = ["identifier"],
+        ["bot_channel_subscriptions"] = ["identifier"],
+        ["bot_installations"] = ["identifier"],
+        ["bot_watches"] = ["identifier"],
         ["cache_invalidation_events"] = ["identifier"],
         ["collection_items"] = ["collection_identifier", "item_identifier"],
         ["collections"] = ["identifier"],
@@ -31,12 +34,14 @@ internal static class ExpectedSchema
         ["crawler_hits_daily"] = ["hit_date", "crawler_name", "page_type", "status_code"],
         ["currencies"] = ["identifier"],
         ["distribution_posts"] = ["identifier"],
+        ["distribution_settings"] = ["setting_name"],
         ["entitlements"] = ["user_identifier"],
         ["exchange_rates"] = ["currency_identifier", "rate_date"],
         ["export_usage_counters"] = ["user_identifier", "usage_date"],
         ["game_update_entities"] = ["game_update_identifier", "entity_type", "entity_identifier"],
         ["game_updates"] = ["identifier"],
         ["games"] = ["identifier"],
+        ["growth_indicator_snapshots"] = ["week_start_date", "indicator_key"],
         ["index_constituents"] = ["index_identifier", "effective_from_date", "variant_identifier"],
         ["index_values"] = ["index_identifier", "granularity", "period_start_utc"],
         ["indexation_checks"] = ["identifier"],
@@ -56,6 +61,7 @@ internal static class ExpectedSchema
         ["marketplace_variant_mappings"] = ["marketplace_identifier", "external_item_identifier"],
         ["marketplaces"] = ["identifier"],
         ["movers_snapshots"] = ["identifier"],
+        ["newsletter_issues"] = ["identifier"],
         ["newsletter_subscriptions"] = ["identifier"],
         ["notification_channels"] = ["identifier"],
         ["notification_outbox"] = ["identifier"],
@@ -86,6 +92,7 @@ internal static class ExpectedSchema
         ["users"] = ["identifier"],
         ["validation_event_counts"] = ["event_date", "experiment_key", "arm_key", "event_name"],
         ["validation_sign_ups"] = ["identifier"],
+        ["visit_counters"] = ["visit_date", "source_key"],
         ["watchlist_items"] = ["identifier"],
         ["watchlists"] = ["identifier"],
     };
