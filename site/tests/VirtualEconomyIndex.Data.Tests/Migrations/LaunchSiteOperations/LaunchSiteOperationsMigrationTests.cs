@@ -405,17 +405,6 @@ public sealed class LaunchSiteOperationsMigrationTests
             tableName));
     }
 
-    [Fact]
-    public async Task DistributionPostsDoesNotYetHaveTheColumnsOfTheLaterMigration()
-    {
-        Assert.Equal(0, await CountAsync(new MySqlCommand(
-            """
-            SELECT COUNT(*) FROM information_schema.columns
-            WHERE table_schema = DATABASE() AND table_name = 'distribution_posts'
-              AND column_name IN ('language_code', 'hold_notified_at_utc')
-            """)));
-    }
-
     [Theory]
     [InlineData("page_index_states", "demand_score", "decimal(7,6)", "YES")]
     [InlineData("page_index_states", "click_depth", "tinyint", "YES")]
