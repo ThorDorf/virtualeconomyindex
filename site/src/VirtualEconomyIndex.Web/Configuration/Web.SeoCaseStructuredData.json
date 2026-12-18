@@ -1,0 +1,9 @@
+{
+  "StructuredData": {
+    "CaseProduct": {
+      "Mode": "None",
+      "TestBatchSlugs": [],
+      "ForbiddenWords": [ "open", "unbox", "win", "odds", "expected value", "return" ]
+    }
+  }
+}
