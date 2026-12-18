@@ -36,6 +36,8 @@ echo "Image: ${containerImage}"
 echo "Component: ${componentName:-every component}"
 
 # Runs inside the container. Arguments: the component name (may be empty) and the baselines path below the repository.
+# The single quotes are intended: the variables expand inside the container, not here.
+# shellcheck disable=SC2016
 containerScript='
 set -euo pipefail
 componentName="$1"
