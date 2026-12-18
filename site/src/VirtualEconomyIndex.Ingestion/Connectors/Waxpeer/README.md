@@ -1,0 +1,39 @@
+# Waxpeer connector
+
+- Documentation URL: https://docs.waxpeer.com/api/buy-items/prices (landing page https://docs.waxpeer.com/)
+- Terms URL: https://waxpeer.com/terms (general terms of use; the documentation has no API terms)
+- Date read: 2026-12-18 (documentation fetched as stored copies of 2026-12-17; the API host itself was not reachable from the development environment)
+- Endpoint: `GET https://api.waxpeer.com/v1/prices?game=csgo`
+- Authentication: none (the documentation page says this method needs no API key)
+- Price unit: integers in thousandths of a dollar (1000 = 1 dollar); the divisor is `Connectors:Waxpeer:PriceDivisor` (1000)
+- Price basis: `BuyerPays` (configured default; not stated by the documentation)
+
+## "Verify" results
+
+- (a) Path and `game` parameter: **verified in the documentation**. `GET /v1/prices`; `game` is optional and takes `csgo`, `tf2`, `rust` or `dota2`. The connector sends `game=csgo` (configuration key `Connectors:Waxpeer:GameParameter`).
+- (b) Key required: **no**, per the documentation page ("does not require an API key"). Not tested live.
+- (c) Field names: **verified in the documentation**: `success`, `items[]` with `name`, `count`, `min`, `img`, `steam_price`, `rarity_color`, `rarity`, `type`, `highest_offer`. The documentation lists no top-level `count`, no `max` and no `avg`; the connector reads only `success`, `name`, `min`, `count`.
+- (d) Price unit: **documented as thousandths of a dollar** (the prices page: `min: 937999` is about $937.999). The front page example `min_price: 12.40` belongs to a different, "instant buy" response and is not this list. **Not compared with the public site** (not reachable). Pinned by the unit test `PriceIsPinnedToDollarsUsingTheSettledDivisor`. Confirm on the first live run.
+- (e) Published rate limit: **none found**. Our interval is 600 seconds and the rate limiter allows one request per 300 seconds.
+- (f) Terms: **no API or price-display clause found**, but the general terms (https://waxpeer.com/terms) bar "data mining, data harvesting, data extracting" of the website (section 10.3), commercial use of information published on the website (section 10.3) and public or commercial reuse of site content (section 2.2). They do not mention the documented public API. A reviewer should decide whether this is acceptable before the connector is switched on; the display permission email (DATA-6) is the safe route.
+
+The documentation describes `min` as the "minimum buy order price"; it is treated as the lowest ask (data sources section 2.6).
+
+## Fields
+
+| Source field | Observation field |
+|---|---|
+| `name` | `MarketHashName` |
+| `min` / `PriceDivisor` | `LowestPrice` (null when `count` is 0) |
+| `count` | `Quantity` |
+| (none) | `CurrencyCode` is always `USD` |
+
+`steam_price` is **never read or stored**: the row record has no member for it. Every other field is discarded. A response whose `success` is not `true` yields nothing and throws `HttpRequestException`, so the poll counts as failed. A malformed row is skipped and counted.
+
+## Fixture
+
+`prices-documentation-example.json` is written from the documented response shape (50 items, `steam_price` 0, one item with `count` 0). It is **not a live response**.
+
+## Kill switch
+
+`Connectors:Waxpeer:Enabled` (false in the fragment).
