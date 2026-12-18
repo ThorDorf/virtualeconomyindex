@@ -1,0 +1,19 @@
+@model VirtualEconomyIndex.Web.Components.ThemeSwitch.ThemeSwitchViewModel
+<require-script name="menu" />
+<require-script name="theme-switch" />
+<div class="theme-switch" data-enhance="theme-switch">
+  <details class="menu menu--align-end" data-enhance="menu">
+    <summary class="menu__trigger theme-switch__trigger" aria-label="@Model.TriggerLabel">
+      <span class="theme-switch__icon theme-switch__icon--moon"><icon name="moon" size="20" /></span>
+      <span class="theme-switch__icon theme-switch__icon--sun"><icon name="sun" size="20" /></span>
+    </summary>
+    <div class="menu__panel">
+      <ul class="menu__list">
+        <li><button type="button" class="menu__item" data-theme-choice="dark" aria-pressed="false"><icon name="moon" size="16" /> @Model.DarkLabel</button></li>
+        <li><button type="button" class="menu__item" data-theme-choice="light" aria-pressed="false"><icon name="sun" size="16" /> @Model.LightLabel</button></li>
+        <li><button type="button" class="menu__item" data-theme-choice="system" aria-pressed="false"><icon name="monitor" size="16" /> @Model.MatchSystemLabel</button></li>
+        <li class="theme-switch__option">@await Component.InvokeAsync("Toggle", new { name = "change-palette", label = Model.ChangePaletteLabel, enhanceKey = "change-palette" })</li>
+      </ul>
+    </div>
+  </details>
+</div>
