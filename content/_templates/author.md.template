@@ -1,0 +1,16 @@
+---
+title: "Title of 30 to 60 characters"  # H1 of the page, 30 to 60 characters
+working-title: ""  # optional: full title of specification section 9.3 when title is shortened
+slug: "slug-of-this-page"  # lowercase, hyphenated, equals the file name, never changes after publication
+description: "One or two full sentences of 120 to 155 characters with no figure that changes daily."  # 120 to 155 characters
+type: author  # content type of this template
+status: draft  # draft until the review pass (CNT-066) sets published
+game: cs2  # cs2 or all
+reviewer: ""  # slug of a file in content/authors/; filled by the review pass
+reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
+published: 2026-01-01  # YYYY-MM-DD of first publication
+updated: 2026-01-01  # YYYY-MM-DD, changes only on a material change
+machine-assisted: false  # true when the page text was drafted by a machine
+---
+
+Who the person is, their role and how the site's data is produced. State plainly when pieces are drafted by a model and reviewed by a human.
