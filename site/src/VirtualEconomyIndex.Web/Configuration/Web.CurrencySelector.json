@@ -1,0 +1,5 @@
+{
+  "CurrencySelector": {
+    "CurrencyCodes": [ "USD", "EUR", "GBP", "PLN", "DKK", "SEK", "NOK", "CHF", "CAD", "AUD", "BRL", "TRY", "CNY" ]
+  }
+}

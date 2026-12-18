@@ -1,0 +1,27 @@
+{
+  "Jobs": {
+    "DataRetentionJob": {
+      "Enabled": true,
+      "DailyAtUtc": "03:30"
+    }
+  },
+  "Retention": {
+    "RawObservationDays": 14,
+    "HourlyRollupDays": 90,
+    "JobRunDays": 30,
+    "AlertEventDays": 365,
+    "AffiliateClickDays": 730,
+    "NotificationOutboxDays": 30,
+    "WebhookEventDays": 90,
+    "AccountDeletionLogDays": 400,
+    "NewsletterConsentProofDays": 730,
+    "ThrottleCounterDays": 30,
+    "ExportUsageCounterDays": 730,
+    "ApplicationLogDays": 14,
+    "CacheInvalidationEventDays": 1,
+    "DeleteBatchSize": 10000
+  },
+  "Newsletter": {
+    "ConfirmationExpiryHours": 72
+  }
+}
