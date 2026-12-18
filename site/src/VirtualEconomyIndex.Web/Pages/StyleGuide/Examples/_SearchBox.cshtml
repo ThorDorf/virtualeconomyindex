@@ -1,0 +1,25 @@
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="search-box--default">
+  <h3>Default</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("SearchBox", new { })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="search-box--with-query">
+  <h3>With query</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("SearchBox", new { identifier = SearchBoxFixtures.WithQueryIdentifier, query = SearchBoxFixtures.Query })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="search-box--hover">
+  <h3>Hover</h3>
+  <div class="style-guide-case__stage" data-force-state="hover">@await Component.InvokeAsync("SearchBox", new { identifier = SearchBoxFixtures.HoverIdentifier, query = SearchBoxFixtures.Query })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="search-box--focus">
+  <h3>Focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus">@await Component.InvokeAsync("SearchBox", new { identifier = SearchBoxFixtures.FocusIdentifier, query = SearchBoxFixtures.Query })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="search-box--narrow">
+  <h3>Narrow (240 px)</h3>
+  <div class="style-guide-case__stage"><div style="width: 240px">@await Component.InvokeAsync("SearchBox", new { identifier = SearchBoxFixtures.NarrowIdentifier, query = SearchBoxFixtures.Query })</div></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="search-box--long-query">
+  <h3>Long query</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("SearchBox", new { identifier = SearchBoxFixtures.LongQueryIdentifier, query = SearchBoxFixtures.LongQuery })</div>
+</section>
