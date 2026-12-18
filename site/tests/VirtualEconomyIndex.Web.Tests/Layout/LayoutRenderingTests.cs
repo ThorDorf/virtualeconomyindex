@@ -3,6 +3,7 @@ using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
 using AngleSharp.Html.Parser;
 using Microsoft.AspNetCore.Mvc.Testing;
+using VirtualEconomyIndex.Web.Components.HeadScript;
 
 namespace VirtualEconomyIndex.Web.Tests.Layout;
 
@@ -73,14 +74,16 @@ public sealed class LayoutRenderingTests : IClassFixture<LayoutRenderingTests.Ho
     }
 
     [Fact]
-    public async Task The_head_starts_with_the_character_set_and_the_head_script_placeholder()
+    public async Task The_head_starts_with_the_character_set_and_the_inline_head_script()
     {
         var (_, document) = await LoadAsync(LayoutProbePage.RoutePath);
 
         var nodes = document.Head!.ChildNodes.Where(node => node.NodeType != NodeType.Text).ToList();
         Assert.Equal("utf-8", ((IElement)nodes[0]).GetAttribute("charset"));
-        Assert.Equal(NodeType.Comment, nodes[1].NodeType);
-        Assert.Equal(" head-script ", nodes[1].TextContent);
+        var headScript = Assert.IsAssignableFrom<IElement>(nodes[1]);
+        Assert.Equal("script", headScript.LocalName);
+        Assert.False(headScript.HasAttribute("src"));
+        Assert.Equal(ThemeHeadScript.Content, headScript.TextContent);
         Assert.Equal("viewport", ((IElement)nodes[2]).GetAttribute("name"));
     }
 
@@ -148,7 +151,7 @@ public sealed class LayoutRenderingTests : IClassFixture<LayoutRenderingTests.Ho
     {
         var (_, document) = await LoadAsync(LayoutProbePage.RoutePath + "?scripts=layout-probe,layout-probe-second,layout-probe");
 
-        var scripts = document.QuerySelectorAll("script").ToList();
+        var scripts = document.QuerySelectorAll("script").Where(script => script.HasAttribute("src")).ToList();
         Assert.All(scripts, script => Assert.Equal("module", script.GetAttribute("type")));
         Assert.Equal(
             ["/scripts/layout-probe.js", "/scripts/layout-probe-second.js"],

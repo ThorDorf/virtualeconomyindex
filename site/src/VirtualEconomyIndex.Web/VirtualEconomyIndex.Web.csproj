@@ -107,6 +107,10 @@
   <Import Project="Styles/build/DesignSystem.targets" />
 
   <ItemGroup>
+    <EmbeddedResource Include="Components/HeadScript/theme-head.js" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="VirtualEconomyIndex.Web.Tests" />
   </ItemGroup>
 
