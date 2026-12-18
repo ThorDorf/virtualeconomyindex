@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text.Json.Nodes;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -235,23 +234,82 @@ public sealed class ByMykelCatalogueClientTests : IDisposable
     }
 
     [Fact]
-    public async Task DuplicateMarketHashNameIsInvalidAndKeepsTheLastGoodCopy()
+    public async Task FileWithDuplicateMarketHashNamesValidatesAndNoNameOccursTwice()
+    {
+        using CatalogueTestContext context = new(contentRoot, fileOverrides: DuplicateNamesOverride());
+
+        CounterStrike2CatalogueSnapshot snapshot = await context.Source.GetSnapshotAsync(CancellationToken.None);
+
+        Assert.False(snapshot.IsLastGoodCopy);
+        string[] names = [.. snapshot.Variants.Select(variant => variant.MarketHashName).OfType<string>()];
+        Assert.Equal(names.Length, names.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(51, snapshot.Variants.Count);
+        Assert.Equal(50, snapshot.Skins.Count);
+    }
+
+    [Fact]
+    public async Task FileWithDuplicateMarketHashNamesDoesNotFallBackToTheLastGoodCopy()
     {
         using CatalogueTestContext first = new(contentRoot);
         CounterStrike2CatalogueSnapshot downloaded = await first.Source.GetSnapshotAsync(CancellationToken.None);
 
-        string changed = CatalogueTestContext.WriteChangedFixture(contentRoot, "skins_not_grouped.json", records =>
-        {
-            JsonNode? firstNamed = records.First(record => record!["market_hash_name"] is not null);
-            JsonNode? lastNamed = records.Last(record => record!["market_hash_name"] is not null);
-            lastNamed!["market_hash_name"] = firstNamed!["market_hash_name"]!.GetValue<string>();
-            return records;
-        });
-        using CatalogueTestContext second = new(contentRoot, fileOverrides: new Dictionary<string, string> { ["skins_not_grouped.json"] = changed });
+        using CatalogueTestContext second = new(contentRoot, fileOverrides: DuplicateNamesOverride());
         CounterStrike2CatalogueSnapshot snapshot = await second.Source.GetSnapshotAsync(CancellationToken.None);
 
-        Assert.True(snapshot.IsLastGoodCopy);
-        Assert.Equal(downloaded.ContentHash, snapshot.ContentHash);
+        Assert.False(snapshot.IsLastGoodCopy);
+        Assert.NotEqual(downloaded.ContentHash, snapshot.ContentHash);
+    }
+
+    [Fact]
+    public async Task FirstRecordInFileOrderOwnsTheVariantAndTheNullNameRecordIsKept()
+    {
+        using CatalogueTestContext context = new(contentRoot, fileOverrides: DuplicateNamesOverride());
+
+        CounterStrike2CatalogueSnapshot snapshot = await context.Source.GetSnapshotAsync(CancellationToken.None);
+
+        Assert.Equal("skin-d7cffc5da91e_0", Assert.Single(snapshot.Variants, variant => variant.MarketHashName == "P250 | X-Ray (Factory New)").SourceKey);
+        Assert.Equal("skin-d7cffc5da91e_1", Assert.Single(snapshot.Variants, variant => variant.MarketHashName == "P250 | X-Ray (Minimal Wear)").SourceKey);
+        Assert.DoesNotContain(snapshot.Variants, variant => variant.SourceKey.Contains("_duplicate_", StringComparison.Ordinal));
+        Assert.Contains(snapshot.Variants, variant => variant.SourceKey == "skin-d7cffc5da91e_2_without_name" && variant.MarketHashName is null);
+        Assert.Equal(2, snapshot.Variants.Count(variant => variant.MarketHashName is null));
+    }
+
+    [Fact]
+    public async Task ContentHashStillCoversTheRawFileBytes()
+    {
+        using CatalogueTestContext context = new(contentRoot, fileOverrides: DuplicateNamesOverride());
+
+        CounterStrike2CatalogueSnapshot snapshot = await context.Source.GetSnapshotAsync(CancellationToken.None);
+
+        Dictionary<string, byte[]> files = [];
+        foreach (string fileName in ByMykelCatalogueFilesForTests.All)
+        {
+            string path = fileName == "skins_not_grouped.json" ? DuplicateNamesFixturePath() : CatalogueTestContext.FixturePathFor(fileName);
+            files[fileName] = await File.ReadAllBytesAsync(path);
+        }
+
+        Assert.Equal(ByMykelCatalogueParser.ComputeContentHash(files), snapshot.ContentHash);
+        Assert.Equal(
+            await File.ReadAllBytesAsync(DuplicateNamesFixturePath()),
+            await File.ReadAllBytesAsync(Path.Combine(context.CopyDirectory, "skins_not_grouped.json")));
+    }
+
+    [Fact]
+    public void MergeKeepsASkinWhoseVariantsWereAllDropped()
+    {
+        CatalogueSkin skin = new("skin-a", "A", null, null, null, null, null, null, null, null, null, false, false, null, [], []);
+        CatalogueSkin otherSkin = new("skin-b", "B", null, null, null, null, null, null, null, null, null, false, false, null, [], []);
+        CatalogueVariant first = new("a_0", "skin-a", "A", "Name", null, false, false, false, null, null, null, null);
+        CatalogueVariant second = new("b_0", "skin-b", "B", "Name", null, false, false, false, null, null, null, null);
+        CatalogueVariant third = new("b_1", "skin-b", "B", "Name", null, false, false, false, null, null, null, null);
+        ParsedCatalogue parsed = new([skin, otherSkin], [first, second, third], [], [], [], new Dictionary<string, int>());
+
+        MarketHashNameMerge merge = ByMykelCatalogueParser.MergeDuplicateMarketHashNames(parsed);
+
+        Assert.Equal([first], merge.Catalogue.Variants);
+        Assert.Equal(2, merge.Catalogue.Skins.Count);
+        Assert.Equal(1, merge.NamesWithDuplicates);
+        Assert.Equal(2, merge.RecordsDropped);
     }
 
     [Fact]
@@ -451,4 +509,10 @@ public sealed class ByMykelCatalogueClientTests : IDisposable
         Assert.Equal("main", provider.GetRequiredService<IOptions<ByMykelCatalogueOptions>>().Value.GitReference);
         Assert.False(provider.GetRequiredService<IOptionsMonitor<ConnectorOptions>>().Get(ByMykelCatalogueClient.ConnectorName).Enabled);
     }
+
+    private static string DuplicateNamesFixturePath() =>
+        Path.Combine(AppContext.BaseDirectory, "Catalogue", "CounterStrike2", "Fixtures", "skins_not_grouped-with-duplicate-names.json");
+
+    private static Dictionary<string, string> DuplicateNamesOverride() =>
+        new() { ["skins_not_grouped.json"] = DuplicateNamesFixturePath() };
 }
