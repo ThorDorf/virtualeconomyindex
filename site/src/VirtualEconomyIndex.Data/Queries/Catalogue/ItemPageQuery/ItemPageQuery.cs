@@ -1,0 +1,486 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Context;
+using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Indexes;
+using VirtualEconomyIndex.Domain.Pricing;
+using VirtualEconomyIndex.Domain.Site;
+
+namespace VirtualEconomyIndex.Data.Queries.Catalogue;
+
+/// <summary>
+/// Reads the item page in at most 7 statements: the identifiers (cached on their own, so the read model can be cached with
+/// the tags <c>item:{itemIdentifier}</c> and <c>prices:{gameIdentifier}</c>), the item, the variants with their prices,
+/// the collections, the containers, the index memberships and the related items.
+/// </summary>
+/// <remarks>
+/// Related items, up to <see cref="RelatedItemCount"/>, never the item itself and never an item whose page is
+/// <c>Hidden</c>: first up to 4 of the same deepest category, then up to 2 of the same collection, then up to 2 nearest in
+/// reference price within the item class (product specification section 3.4, section 12). Inside the first two groups
+/// the items nearest in reference price come first, items without a price last, then by name.
+/// </remarks>
+internal sealed class ItemPageQuery(
+    VirtualEconomyIndexDbContext context,
+    ICachedQuery cachedQuery,
+    TimeProvider timeProvider,
+    IOptions<FreshnessOptions> freshnessOptions) : IItemPageQuery
+{
+    internal const int RelatedItemCount = 8;
+    internal const int SameCategoryCount = 4;
+    internal const int SameCollectionCount = 2;
+    internal const int NearestPriceCount = 2;
+
+    private const int SameCategoryGroup = 1;
+    private const int SameCollectionGroup = 2;
+    private const int NearestPriceGroup = 3;
+    private const int DropProbabilityDecimals = 10;
+    private const string CacheKeyPrefix = "ItemPage";
+    private const string IdentifiersCacheKeyPrefix = "ItemPageIdentifiers";
+
+    private static readonly string ReferenceCurrencyCode = CurrencyCode.UnitedStatesDollar.Value;
+
+    public async Task<ItemPageReadModel?> GetAsync(string gameSlug, string itemSlug, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(gameSlug);
+        ArgumentNullException.ThrowIfNull(itemSlug);
+
+        var identifiers = await cachedQuery.GetOrCreateAsync(
+            $"{IdentifiersCacheKeyPrefix}:{gameSlug}:{itemSlug}",
+            QueryCachePolicyNames.ItemPage,
+            [],
+            token => ReadIdentifiersAsync(gameSlug, itemSlug, token),
+            cancellationToken);
+
+        if (identifiers is null)
+        {
+            return null;
+        }
+
+        return await cachedQuery.GetOrCreateAsync(
+            $"{CacheKeyPrefix}:{gameSlug}:{itemSlug}",
+            QueryCachePolicyNames.ItemPage,
+            [CacheTags.Item(identifiers.ItemIdentifier), CacheTags.Prices(identifiers.GameIdentifier)],
+            token => ReadAsync(identifiers.ItemIdentifier, token),
+            cancellationToken);
+    }
+
+    private async Task<ItemPageIdentifiers?> ReadIdentifiersAsync(string gameSlug, string itemSlug, CancellationToken cancellationToken)
+    {
+        return await (
+                from item in context.Set<Item>().AsNoTracking()
+                join game in context.Set<Game>().AsNoTracking() on item.GameIdentifier equals game.Identifier
+                where game.Slug == gameSlug && item.Slug == itemSlug
+                select new ItemPageIdentifiers(item.Identifier, item.GameIdentifier))
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    private async Task<ItemPageReadModel?> ReadAsync(int itemIdentifier, CancellationToken cancellationToken)
+    {
+        var header = await ReadHeaderAsync(itemIdentifier, cancellationToken);
+        if (header is null)
+        {
+            return null;
+        }
+
+        var variants = await ReadVariantsAsync(itemIdentifier, cancellationToken);
+        var collections = await ReadCollectionsAsync(itemIdentifier, cancellationToken);
+        var containers = await ReadContainersAsync(itemIdentifier, cancellationToken);
+        var indexMemberships = await ReadIndexMembershipsAsync(itemIdentifier, cancellationToken);
+
+        var defaultVariantReferencePrice = variants
+            .FirstOrDefault(variant => variant.Identifier == header.DefaultVariantIdentifier)?
+            .ReferencePrice?
+            .Amount;
+        var relatedItems = await ReadRelatedItemsAsync(
+            header,
+            hasCollection: collections.Count > 0,
+            defaultVariantReferencePrice,
+            cancellationToken);
+
+        return new ItemPageReadModel(
+            new ItemPageGameReadModel(header.GameIdentifier, header.GameSlug, header.GameName, header.GameShortName),
+            new ItemPageItemReadModel(
+                header.ItemIdentifier,
+                header.Name,
+                header.Slug,
+                header.Description,
+                header.ImageSourceUrl,
+                header.ImageFileName,
+                header.ReleasedOn,
+                header.Status,
+                header.ClassKey,
+                header.TemplateName,
+                header.RarityName,
+                header.RarityColourHex,
+                header.AttributesJson),
+            header.IndexState ?? IndexState.Hidden,
+            BuildBreadcrumb(header),
+            header.DefaultVariantIdentifier,
+            variants,
+            collections,
+            containers,
+            indexMemberships,
+            relatedItems);
+    }
+
+    private async Task<ItemPageHeaderRow?> ReadHeaderAsync(int itemIdentifier, CancellationToken cancellationToken)
+    {
+        return await context.Set<Item>()
+            .AsNoTracking()
+            .Where(item => item.Identifier == itemIdentifier)
+            .Select(item => new ItemPageHeaderRow
+            {
+                GameIdentifier = item.Game!.Identifier,
+                GameSlug = item.Game.Slug,
+                GameName = item.Game.Name,
+                GameShortName = item.Game.ShortName,
+                ItemIdentifier = item.Identifier,
+                Name = item.Name,
+                Slug = item.Slug,
+                Description = item.Description,
+                ImageSourceUrl = item.ImageSourceUrl,
+                ImageFileName = item.ImageFileName,
+                ReleasedOnYear = item.ReleasedOn.HasValue ? item.ReleasedOn.Value.Year : null,
+                ReleasedOnMonth = item.ReleasedOn.HasValue ? item.ReleasedOn.Value.Month : null,
+                ReleasedOnDay = item.ReleasedOn.HasValue ? item.ReleasedOn.Value.Day : null,
+                Status = item.Status,
+                DefaultVariantIdentifier = item.DefaultVariantIdentifier,
+                AttributesJson = item.AttributesJson,
+                ItemClassIdentifier = item.ItemClassIdentifier,
+                ClassKey = item.ItemClass!.ClassKey,
+                TemplateName = item.ItemClass.TemplateName,
+                RarityName = item.Rarity!.Name,
+                RarityColourHex = item.Rarity.ColourHex,
+                CategoryIdentifier = item.CategoryIdentifier,
+                CategoryName = item.Category!.Name,
+                CategoryPath = item.Category.Path,
+                ParentCategoryName = item.Category.ParentCategory!.Name,
+                ParentCategoryPath = item.Category.ParentCategory.Path,
+                IndexState = context.Set<PageIndexState>()
+                    .Where(state => state.PageType == PageType.Item && state.EntityIdentifier == item.Identifier)
+                    .Select(state => (IndexState?)state.State)
+                    .FirstOrDefault(),
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<ItemPageVariantReadModel>> ReadVariantsAsync(int itemIdentifier, CancellationToken cancellationToken)
+    {
+        var rows = await (
+                from variant in context.Set<ItemVariant>().AsNoTracking()
+                where variant.ItemIdentifier == itemIdentifier
+                join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
+                    on variant.Identifier equals referencePrice.VariantIdentifier into referencePrices
+                from referencePrice in referencePrices.DefaultIfEmpty()
+                join summary in context.Set<MarketplaceListingSummary>().AsNoTracking()
+                    on new { VariantIdentifier = (int?)variant.Identifier, MarketplaceIdentifier = referencePrice!.LowestMarketplaceIdentifier }
+                    equals new { VariantIdentifier = (int?)summary.VariantIdentifier, MarketplaceIdentifier = (short?)summary.MarketplaceIdentifier }
+                    into summaries
+                from summary in summaries.DefaultIfEmpty()
+                orderby variant.SortOrder, variant.Identifier
+                select new ItemPageVariantRow
+                {
+                    Identifier = variant.Identifier,
+                    Slug = variant.Slug,
+                    Label = variant.Label,
+                    AttributesJson = variant.AttributesJson,
+                    HasReferencePriceRow = referencePrice != null,
+                    ReferencePrice = referencePrice!.Price,
+                    CalculatedAtUtc = (DateTime?)referencePrice.CalculatedAtUtc,
+                    LowestPrice = referencePrice.LowestPrice,
+                    LowestMarketplaceName = referencePrice.LowestMarketplace!.Name,
+                    LowestMarketplaceSlug = referencePrice.LowestMarketplace.Slug,
+                    LowestMarketplaceCurrencyCode = referencePrice.LowestMarketplace.QuoteCurrency!.Code,
+                    LowestLastSeenAtUtc = (DateTime?)summary!.LastSeenAtUtc,
+                    MarketplaceCount = (int?)referencePrice.MarketplaceCount,
+                    SpreadPercent = referencePrice.SpreadPercent,
+                    ChangePercent24Hours = referencePrice.ChangePercent24Hours,
+                    ChangePercent7Days = referencePrice.ChangePercent7Days,
+                    ChangePercent30Days = referencePrice.ChangePercent30Days,
+                    LiquidityScore = (int?)referencePrice.LiquidityScore,
+                    TotalQuantity = (int?)referencePrice.TotalQuantity,
+                    ListedValue = (decimal?)referencePrice.ListedValue,
+                })
+            .ToListAsync(cancellationToken);
+
+        var expiredBeforeUtc = timeProvider.GetUtcNow().UtcDateTime
+            .AddMinutes(-freshnessOptions.Value.ExpiredAfterMinutes);
+
+        return rows.Select(row => ToVariant(row, expiredBeforeUtc)).ToList();
+    }
+
+    private static ItemPageVariantReadModel ToVariant(ItemPageVariantRow row, DateTime expiredBeforeUtc)
+    {
+        PriceReadModel? referencePrice = row is { ReferencePrice: { } amount, CalculatedAtUtc: { } calculatedAtUtc }
+            ? new PriceReadModel(amount, ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
+            : null;
+
+        PriceReadModel? lowestPrice = row is
+        {
+            LowestPrice: { } lowestAmount,
+            LowestMarketplaceName: { } marketplaceName,
+            LowestMarketplaceSlug: { } marketplaceSlug,
+            LowestMarketplaceCurrencyCode: { } currencyCode,
+            LowestLastSeenAtUtc: { } lastSeenAtUtc,
+        } && AsUtc(lastSeenAtUtc) >= expiredBeforeUtc
+            ? new PriceReadModel(lowestAmount, currencyCode, marketplaceName, marketplaceSlug, AsUtc(lastSeenAtUtc))
+            : null;
+
+        return new ItemPageVariantReadModel(
+            row.Identifier,
+            row.Slug,
+            row.Label,
+            row.AttributesJson,
+            referencePrice,
+            lowestPrice,
+            row.HasReferencePriceRow ? row.MarketplaceCount ?? 0 : 0,
+            row.SpreadPercent,
+            row.ChangePercent24Hours,
+            row.ChangePercent7Days,
+            row.ChangePercent30Days,
+            row.LiquidityScore,
+            row.HasReferencePriceRow ? row.TotalQuantity ?? 0 : 0,
+            row.HasReferencePriceRow ? row.ListedValue ?? 0m : 0m);
+    }
+
+    private async Task<IReadOnlyList<ItemPageCollectionReadModel>> ReadCollectionsAsync(int itemIdentifier, CancellationToken cancellationToken)
+    {
+        return await (
+                from collectionItem in context.Set<CollectionItem>().AsNoTracking()
+                where collectionItem.ItemIdentifier == itemIdentifier
+                join collection in context.Set<Collection>().AsNoTracking()
+                    on collectionItem.CollectionIdentifier equals collection.Identifier
+                orderby collection.Name, collection.Identifier
+                select new ItemPageCollectionReadModel(collection.Name, collection.Slug))
+            .ToListAsync(cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<ItemPageContainerReadModel>> ReadContainersAsync(int itemIdentifier, CancellationToken cancellationToken)
+    {
+        var rows = await (
+                from content in context.Set<ContainerContent>().AsNoTracking()
+                where content.ItemIdentifier == itemIdentifier
+                join container in context.Set<Container>().AsNoTracking()
+                    on content.ContainerIdentifier equals container.Identifier
+                join rarity in context.Set<Rarity>().AsNoTracking()
+                    on content.RarityIdentifier equals (short?)rarity.Identifier into rarities
+                from rarity in rarities.DefaultIfEmpty()
+                join odds in context.Set<ContainerRarityOdds>().AsNoTracking()
+                    on new { ContainerIdentifier = content.ContainerIdentifier, RarityIdentifier = content.RarityIdentifier }
+                    equals new { ContainerIdentifier = odds.ContainerIdentifier, RarityIdentifier = (short?)odds.RarityIdentifier }
+                    into oddsRows
+                from odds in oddsRows.DefaultIfEmpty()
+                orderby container.Item!.Name, container.Identifier
+                select new ItemPageContainerRow
+                {
+                    Name = container.Item!.Name,
+                    Slug = container.Item!.Slug,
+                    RarityName = rarity!.Name,
+                    IsSpecialItem = content.IsSpecialItem,
+                    DropProbability = content.DropProbability,
+                    RarityProbability = (decimal?)odds!.Probability,
+                    RarityItemCount = context.Set<ContainerContent>().Count(other =>
+                        other.ContainerIdentifier == content.ContainerIdentifier
+                        && other.RarityIdentifier == content.RarityIdentifier),
+                })
+            .ToListAsync(cancellationToken);
+
+        return rows
+            .Select(row => new ItemPageContainerReadModel(
+                row.Name,
+                row.Slug,
+                row.RarityName,
+                row.IsSpecialItem,
+                row.DropProbability ?? (row is { RarityProbability: { } probability, RarityItemCount: > 0 }
+                    ? Math.Round(probability / row.RarityItemCount, DropProbabilityDecimals, MidpointRounding.AwayFromZero)
+                    : null)))
+            .ToList();
+    }
+
+    private async Task<IReadOnlyList<ItemPageIndexMembershipReadModel>> ReadIndexMembershipsAsync(int itemIdentifier, CancellationToken cancellationToken)
+    {
+        return await (
+                from constituent in context.Set<IndexConstituent>().AsNoTracking()
+                join variant in context.Set<ItemVariant>().AsNoTracking()
+                    on constituent.VariantIdentifier equals variant.Identifier
+                where variant.ItemIdentifier == itemIdentifier && constituent.EffectiveToDate == null
+                orderby constituent.IndexIdentifier, variant.SortOrder, variant.Identifier
+                select new ItemPageIndexMembershipReadModel(
+                    constituent.Index!.Slug,
+                    constituent.Index.Name,
+                    constituent.VariantIdentifier,
+                    constituent.Weight))
+            .ToListAsync(cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<ItemPageRelatedItemReadModel>> ReadRelatedItemsAsync(
+        ItemPageHeaderRow header,
+        bool hasCollection,
+        decimal? referencePrice,
+        CancellationToken cancellationToken)
+    {
+        var itemIdentifier = header.ItemIdentifier;
+        IQueryable<ItemPageRelatedItemRow>? query = null;
+
+        if (header.CategoryIdentifier is { } categoryIdentifier)
+        {
+            query = Append(query, OrderByNearestPrice(
+                    Candidates(header, SameCategoryGroup).Where(candidate => candidate.CategoryIdentifier == categoryIdentifier),
+                    referencePrice)
+                .Take(SameCategoryCount)
+                .Select(candidate => candidate.Row));
+        }
+
+        if (hasCollection)
+        {
+            query = Append(query, OrderByNearestPrice(
+                    Candidates(header, SameCollectionGroup).Where(candidate => context.Set<CollectionItem>().Any(collectionItem =>
+                        collectionItem.ItemIdentifier == candidate.Row.Identifier
+                        && context.Set<CollectionItem>().Any(own =>
+                            own.ItemIdentifier == itemIdentifier && own.CollectionIdentifier == collectionItem.CollectionIdentifier))),
+                    referencePrice)
+                .Take(SameCategoryCount + SameCollectionCount)
+                .Select(candidate => candidate.Row));
+        }
+
+        if (referencePrice is { } price)
+        {
+            var itemClassIdentifier = header.ItemClassIdentifier;
+            query = Append(query, Candidates(header, NearestPriceGroup)
+                .Where(candidate => candidate.ItemClassIdentifier == itemClassIdentifier && candidate.Row.ReferencePrice != null)
+                .OrderBy(candidate => candidate.Row.ReferencePrice > price
+                    ? candidate.Row.ReferencePrice - price
+                    : price - candidate.Row.ReferencePrice)
+                .ThenBy(candidate => candidate.Row.Identifier)
+                .Take(SameCategoryCount + SameCollectionCount + NearestPriceCount)
+                .Select(candidate => candidate.Row));
+        }
+
+        if (query is null)
+        {
+            return [];
+        }
+
+        var rows = await query.ToListAsync(cancellationToken);
+        return SelectRelatedItems(rows);
+    }
+
+    /// <summary>Takes the groups in order, each up to its count, skipping items already taken.</summary>
+    internal static IReadOnlyList<ItemPageRelatedItemReadModel> SelectRelatedItems(IReadOnlyList<ItemPageRelatedItemRow> rows)
+    {
+        var selected = new List<ItemPageRelatedItemRow>(RelatedItemCount);
+        var takenIdentifiers = new HashSet<int>();
+
+        foreach (var (group, count) in new[]
+                 {
+                     (SameCategoryGroup, SameCategoryCount),
+                     (SameCollectionGroup, SameCollectionCount),
+                     (NearestPriceGroup, NearestPriceCount),
+                 })
+        {
+            var taken = 0;
+            foreach (var row in rows.Where(row => row.Group == group))
+            {
+                if (taken == count)
+                {
+                    break;
+                }
+
+                if (takenIdentifiers.Add(row.Identifier))
+                {
+                    selected.Add(row);
+                    taken++;
+                }
+            }
+        }
+
+        return selected
+            .Select(row => new ItemPageRelatedItemReadModel(
+                row.Identifier,
+                row.Name,
+                row.Slug,
+                row.ImageSourceUrl,
+                row.ImageFileName,
+                row is { ReferencePrice: { } amount, CalculatedAtUtc: { } calculatedAtUtc }
+                    ? new PriceReadModel(amount, ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
+                    : null))
+            .ToList();
+    }
+
+    private static IQueryable<ItemPageRelatedItemRow> Append(IQueryable<ItemPageRelatedItemRow>? query, IQueryable<ItemPageRelatedItemRow> next) =>
+        query is null ? next : query.Concat(next);
+
+    /// <summary>Items of the same game with a page that is not <c>Hidden</c>, the item itself excluded.</summary>
+    private IQueryable<RelatedCandidate> Candidates(ItemPageHeaderRow header, int groupNumber)
+    {
+        var gameIdentifier = header.GameIdentifier;
+        var itemIdentifier = header.ItemIdentifier;
+
+        return
+            from item in context.Set<Item>().AsNoTracking()
+            join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
+                on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier into referencePrices
+            from referencePrice in referencePrices.DefaultIfEmpty()
+            where item.GameIdentifier == gameIdentifier
+                && item.Identifier != itemIdentifier
+                && context.Set<PageIndexState>().Any(state =>
+                    state.PageType == PageType.Item
+                    && state.EntityIdentifier == item.Identifier
+                    && state.State != IndexState.Hidden)
+            select new RelatedCandidate
+            {
+                CategoryIdentifier = item.CategoryIdentifier,
+                ItemClassIdentifier = item.ItemClassIdentifier,
+                Row = new ItemPageRelatedItemRow
+                {
+                    Group = groupNumber,
+                    Identifier = item.Identifier,
+                    Name = item.Name,
+                    Slug = item.Slug,
+                    ImageSourceUrl = item.ImageSourceUrl,
+                    ImageFileName = item.ImageFileName,
+                    ReferencePrice = referencePrice!.Price,
+                    CalculatedAtUtc = (DateTime?)referencePrice.CalculatedAtUtc,
+                },
+            };
+    }
+
+    private static IQueryable<RelatedCandidate> OrderByNearestPrice(IQueryable<RelatedCandidate> candidates, decimal? referencePrice) =>
+        candidates
+            .OrderBy(candidate => candidate.Row.ReferencePrice == null)
+            .ThenBy(candidate => candidate.Row.ReferencePrice > referencePrice
+                ? candidate.Row.ReferencePrice - referencePrice
+                : referencePrice - candidate.Row.ReferencePrice)
+            .ThenBy(candidate => candidate.Row.Name)
+            .ThenBy(candidate => candidate.Row.Identifier);
+
+    private static List<BreadcrumbEntryReadModel> BuildBreadcrumb(ItemPageHeaderRow header)
+    {
+        var gamePath = $"/{header.GameSlug}/";
+        var breadcrumb = new List<BreadcrumbEntryReadModel> { new(header.GameName, gamePath) };
+
+        if (header is { ParentCategoryName: { } parentName, ParentCategoryPath: { } parentPath })
+        {
+            breadcrumb.Add(new BreadcrumbEntryReadModel(parentName, $"{gamePath}{parentPath}/"));
+        }
+
+        if (header is { CategoryName: { } categoryName, CategoryPath: { } categoryPath })
+        {
+            breadcrumb.Add(new BreadcrumbEntryReadModel(categoryName, $"{gamePath}{categoryPath}/"));
+        }
+
+        breadcrumb.Add(new BreadcrumbEntryReadModel(header.Name, $"{gamePath}items/{header.Slug}/"));
+        return breadcrumb;
+    }
+
+    private static DateTime AsUtc(DateTime value) => DateTime.SpecifyKind(value, DateTimeKind.Utc);
+
+    private sealed class RelatedCandidate
+    {
+        public int? CategoryIdentifier { get; init; }
+
+        public short ItemClassIdentifier { get; init; }
+
+        public ItemPageRelatedItemRow Row { get; init; } = new();
+    }
+}
