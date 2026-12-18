@@ -2502,6 +2502,166 @@ namespace VirtualEconomyIndex.Data.Migrations
                     b.ToTable("rarities", (string)null);
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.BotChannelSubscription", b =>
+                {
+                    b.Property<long>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("identifier");
+
+                    b.Property<string>("ChannelIdentifier")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("channel_identifier")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("CreatedByIdentifier")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("created_by_identifier");
+
+                    b.Property<long?>("LastDeliveredPostIdentifier")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_delivered_post_identifier");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("platform");
+
+                    b.Property<string>("ServerIdentifier")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("server_identifier")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<string>("SubscriptionType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("subscription_type");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("Platform", "ChannelIdentifier", "SubscriptionType")
+                        .IsUnique()
+                        .HasDatabaseName("uq_bot_channel_subscriptions_platform_channel_subscription_type");
+
+                    b.ToTable("bot_channel_subscriptions", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.BotInstallation", b =>
+                {
+                    b.Property<long>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("identifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("ExternalIdentifier")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("external_identifier")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<DateTime>("InstalledAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("installed_at_utc");
+
+                    b.Property<DateTime>("LastActiveAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("last_active_at_utc");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("platform");
+
+                    b.Property<DateTime?>("RemovedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("removed_at_utc");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("Platform", "ExternalIdentifier")
+                        .IsUnique()
+                        .HasDatabaseName("uq_bot_installations_platform_external_identifier");
+
+                    b.ToTable("bot_installations", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.BotWatch", b =>
+                {
+                    b.Property<long>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("identifier");
+
+                    b.Property<string>("ChatIdentifier")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("chat_identifier")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<string>("ConditionType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("condition_type");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<DateTime?>("LastTriggeredAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("last_triggered_at_utc");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("platform");
+
+                    b.Property<decimal>("ThresholdValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("threshold_value");
+
+                    b.Property<int>("VariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("variant_identifier");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("VariantIdentifier")
+                        .HasDatabaseName("ix_bot_watches_variant_identifier");
+
+                    b.HasIndex("Platform", "ChatIdentifier")
+                        .HasDatabaseName("ix_bot_watches_platform_chat_identifier");
+
+                    b.ToTable("bot_watches", (string)null);
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.DistributionPost", b =>
                 {
                     b.Property<long>("Identifier")
@@ -2554,6 +2714,10 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasColumnType("varchar(100)")
                         .HasColumnName("external_post_identifier");
 
+                    b.Property<DateTime?>("HoldNotifiedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("hold_notified_at_utc");
+
                     b.Property<string>("HoldReason")
                         .HasMaxLength(200)
                         .IsUnicode(true)
@@ -2565,6 +2729,15 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .IsUnicode(true)
                         .HasColumnType("varchar(200)")
                         .HasColumnName("image_file_name");
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(10)")
+                        .HasDefaultValue("en")
+                        .HasColumnName("language_code");
 
                     b.Property<string>("LastError")
                         .HasMaxLength(500)
@@ -2631,6 +2804,148 @@ namespace VirtualEconomyIndex.Data.Migrations
                     b.ToTable("distribution_posts", (string)null);
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.DistributionSetting", b =>
+                {
+                    b.Property<string>("SettingName")
+                        .HasMaxLength(64)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("setting_name");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("updated_by");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("value");
+
+                    b.HasKey("SettingName");
+
+                    b.ToTable("distribution_settings", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.GrowthIndicatorSnapshot", b =>
+                {
+                    b.Property<DateOnly>("WeekStartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("week_start_date");
+
+                    b.Property<string>("IndicatorKey")
+                        .HasMaxLength(64)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("indicator_key");
+
+                    b.Property<string>("ReviewSignal")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("review_signal");
+
+                    b.Property<string>("SourceName")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("source_name");
+
+                    b.Property<decimal?>("TargetValue")
+                        .HasPrecision(20, 4)
+                        .HasColumnType("decimal(20,4)")
+                        .HasColumnName("target_value");
+
+                    b.Property<decimal?>("Value")
+                        .HasPrecision(20, 4)
+                        .HasColumnType("decimal(20,4)")
+                        .HasColumnName("value");
+
+                    b.HasKey("WeekStartDate", "IndicatorKey");
+
+                    b.ToTable("growth_indicator_snapshots", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.NewsletterIssue", b =>
+                {
+                    b.Property<long>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("identifier");
+
+                    b.Property<string>("BodyHtml")
+                        .IsRequired()
+                        .IsUnicode(true)
+                        .HasColumnType("mediumtext")
+                        .HasColumnName("body_html");
+
+                    b.Property<string>("BodyText")
+                        .IsRequired()
+                        .IsUnicode(true)
+                        .HasColumnType("mediumtext")
+                        .HasColumnName("body_text");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<int?>("DeliveredCount")
+                        .HasColumnType("int")
+                        .HasColumnName("delivered_count");
+
+                    b.Property<string>("Edition")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("edition");
+
+                    b.Property<DateOnly>("IssueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("issue_date");
+
+                    b.Property<long?>("LastSentSubscriptionIdentifier")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_sent_subscription_identifier");
+
+                    b.Property<DateTime?>("SentAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("sent_at_utc");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("state");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("subject");
+
+                    b.Property<int?>("UniqueClickCount")
+                        .HasColumnType("int")
+                        .HasColumnName("unique_click_count");
+
+                    b.HasKey("Identifier");
+
+                    b.HasIndex("IssueDate", "Edition")
+                        .IsUnique()
+                        .HasDatabaseName("uq_newsletter_issues_issue_date_edition");
+
+                    b.ToTable("newsletter_issues", (string)null);
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.OperationalFlag", b =>
                 {
                     b.Property<string>("FlagName")
@@ -2666,6 +2981,28 @@ namespace VirtualEconomyIndex.Data.Migrations
                             UpdatedAtUtc = new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Utc),
                             UpdatedBy = "Migration"
                         });
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.VisitCounter", b =>
+                {
+                    b.Property<DateOnly>("VisitDate")
+                        .HasColumnType("date")
+                        .HasColumnName("visit_date");
+
+                    b.Property<string>("SourceKey")
+                        .HasMaxLength(32)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("source_key")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<long>("VisitCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("visit_count");
+
+                    b.HasKey("VisitDate", "SourceKey");
+
+                    b.ToTable("visit_counters", (string)null);
                 });
 
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Indexes.IndexConstituent", b =>
@@ -5780,6 +6117,16 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rarities_game_identifier");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.BotWatch", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemVariant", null)
+                        .WithMany()
+                        .HasForeignKey("VariantIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bot_watches_variant_identifier");
                 });
 
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Indexes.IndexConstituent", b =>

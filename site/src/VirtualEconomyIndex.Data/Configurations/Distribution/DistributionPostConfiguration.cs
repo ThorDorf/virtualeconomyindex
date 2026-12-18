@@ -7,9 +7,8 @@ namespace VirtualEconomyIndex.Data.Configurations.Distribution;
 
 /// <summary>
 /// Table <c>distribution_posts</c> (data model section 2.6): the log of automated social posts. The columns
-/// <c>language_code</c> and <c>hold_notified_at_utc</c> belong to the migration of data model section 2.8
-/// (<c>Dat085AddGrowthAndDistribution</c>), not to <c>LaunchSiteOperations</c>, so this configuration leaves the two
-/// properties unmapped; DAT-085 maps them in the same change that adds the columns.
+/// <c>language_code</c> and <c>hold_notified_at_utc</c> were added by the migration of data model section 2.8
+/// (<c>Dat085AddGrowthAndDistribution</c>).
 /// </summary>
 internal sealed class DistributionPostConfiguration : IEntityTypeConfiguration<DistributionPost>
 {
@@ -17,9 +16,6 @@ internal sealed class DistributionPostConfiguration : IEntityTypeConfiguration<D
     {
         builder.ToTable("distribution_posts");
         builder.HasKey(post => post.Identifier);
-
-        builder.Ignore(post => post.LanguageCode);
-        builder.Ignore(post => post.HoldNotifiedAtUtc);
 
         builder.Property(post => post.PostType).HasMaxLength(CatalogueColumnTypes.EnumerationLength).IsRequired();
         builder.Property(post => post.ChannelName).HasMaxLength(CatalogueColumnTypes.EnumerationLength).IsRequired();
@@ -38,6 +34,8 @@ internal sealed class DistributionPostConfiguration : IEntityTypeConfiguration<D
         builder.Property(post => post.SentAtUtc).HasColumnType(CatalogueColumnTypes.DateTime);
         builder.Property(post => post.LastError).HasMaxLength(500);
         builder.Property(post => post.DeduplicationKey).HasMaxLength(190).IsRequired().UseCollation(CatalogueColumnTypes.BinaryCollation);
+        builder.Property(post => post.LanguageCode).HasMaxLength(10).IsRequired().HasDefaultValue("en");
+        builder.Property(post => post.HoldNotifiedAtUtc).HasColumnType(CatalogueColumnTypes.DateTime);
         builder.Property(post => post.CreatedAtUtc).HasColumnType(CatalogueColumnTypes.DateTime);
 
         builder.HasIndex(post => post.DeduplicationKey).IsUnique().HasDatabaseName("uq_distribution_posts_deduplication_key");
