@@ -1,0 +1,81 @@
+@using VirtualEconomyIndex.Web.Components.Button
+@using VirtualEconomyIndex.Web.Components.TagHelpers
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+@foreach (var variant in Enum.GetValues<ButtonVariant>())
+{
+    foreach (var size in Enum.GetValues<ButtonSize>())
+    {
+        var caseName = "button--" + variant.ToString().ToLowerInvariant() + "-" + size.ToString().ToLowerInvariant();
+        <section class="style-guide-case" data-style-guide-case="@caseName">
+          <h3>@variant, @size</h3>
+          <div class="style-guide-case__stage">
+            <button button-variant="@variant" button-size="@size">@ButtonFixtures.Label</button>
+          </div>
+        </section>
+    }
+}
+<section class="style-guide-case" data-style-guide-case="button--default">
+  <h3>Default (secondary, medium)</h3>
+  <div class="style-guide-case__stage">
+    <button button-variant="Secondary">@ButtonFixtures.Label</button>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="button--with-icon">
+  <h3>With icon</h3>
+  <div class="style-guide-case__stage">
+    <button button-variant="Primary" button-icon="@IconNames.Download">@ButtonFixtures.IconLabel</button>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="button--icon-only">
+  <h3>Icon only</h3>
+  <div class="style-guide-case__stage">
+    <button button-variant="Secondary" button-icon="@IconNames.Search" aria-label="@ButtonFixtures.IconOnlyLabel"></button>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="button--loading">
+  <h3>Loading</h3>
+  <div class="style-guide-case__stage">
+    <button button-variant="Primary" button-icon="@IconNames.Download" button-loading>@ButtonFixtures.IconLabel</button>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="button--disabled">
+  <h3>Disabled</h3>
+  <div class="style-guide-case__stage">
+    <button button-variant="Primary" disabled>@ButtonFixtures.Label</button>
+    <button button-variant="Secondary" disabled>@ButtonFixtures.Label</button>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="button--link">
+  <h3>Link</h3>
+  <div class="style-guide-case__stage">
+    <a button-variant="Primary" href="#">@ButtonFixtures.LinkLabel</a>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="button--link-disabled">
+  <h3>Link, disabled</h3>
+  <div class="style-guide-case__stage">
+    <a button-variant="Primary" href="#" aria-disabled="true">@ButtonFixtures.LinkLabel</a>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="button--hover">
+  <h3>Hover</h3>
+  <div class="style-guide-case__stage" data-force-state="hover">
+    <button button-variant="Primary">@ButtonFixtures.Label</button>
+    <button button-variant="Secondary">@ButtonFixtures.Label</button>
+    <button button-variant="Tertiary">@ButtonFixtures.Label</button>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="button--focus">
+  <h3>Focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus">
+    <button button-variant="Primary">@ButtonFixtures.Label</button>
+    <button button-variant="Secondary">@ButtonFixtures.Label</button>
+    <button button-variant="Tertiary">@ButtonFixtures.Label</button>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="button--long-label">
+  <h3>Longest label</h3>
+  <div class="style-guide-case__stage">
+    <button button-variant="Primary" button-size="Large">@ButtonFixtures.LongLabel</button>
+  </div>
+</section>

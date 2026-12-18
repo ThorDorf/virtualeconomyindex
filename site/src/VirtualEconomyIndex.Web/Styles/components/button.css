@@ -1,0 +1,149 @@
+/*
+  Button (design document section 4.7). Variant and size rules use two class selectors, so the link rules of the
+  base layer (a:hover) cannot override them when the element is an <a>.
+*/
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: calc(var(--spacing) * 2);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-small);
+  font-family: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.button__icon {
+  flex: none;
+}
+
+/* Sizes: heights 32, 40 and 48 pixels; horizontal padding 12, 16 and 24 pixels. */
+.button.button--small {
+  height: 32px;
+  padding-inline: calc(var(--spacing) * 3);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: var(--text-label--font-weight);
+}
+
+.button.button--medium {
+  height: 40px;
+  padding-inline: calc(var(--spacing) * 4);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  font-weight: 500;
+}
+
+.button.button--large {
+  height: 48px;
+  padding-inline: calc(var(--spacing) * 6);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 500;
+}
+
+/* Variants (fill, text and border of section 4.7). */
+.button.button--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.button.button--secondary {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-border-strong);
+}
+
+.button.button--tertiary {
+  background: transparent;
+  color: var(--color-accent);
+}
+
+.button.button--destructive {
+  background: var(--color-loss);
+  color: var(--color-on-loss);
+}
+
+/* Hover: only where the pointer can hover; forced hover for the style guide. */
+@media (hover: hover) {
+  .button.button--primary:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--color-accent-hover);
+    text-decoration: none;
+  }
+
+  .button.button--secondary:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--color-raised);
+    text-decoration: none;
+  }
+
+  .button.button--tertiary:hover:not(:disabled, [aria-disabled="true"]) {
+    color: var(--color-accent-hover);
+    text-decoration: underline;
+  }
+}
+
+[data-force-state="hover"] .button.button--primary {
+  background: var(--color-accent-hover);
+}
+
+[data-force-state="hover"] .button.button--secondary {
+  background: var(--color-raised);
+}
+
+[data-force-state="hover"] .button.button--tertiary {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+/* Pressed (shared states table): background overlay. */
+.button.button--secondary:active:not(:disabled, [aria-disabled="true"]),
+.button.button--tertiary:active:not(:disabled, [aria-disabled="true"]) {
+  background: var(--color-overlay);
+}
+
+/* Focus is never removed. */
+.button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Icon-only: 40 by 40 for every size. */
+.button.button--icon-only {
+  width: 40px;
+  height: 40px;
+  padding-inline: 0;
+}
+
+/* Disabled and busy. A busy button keeps its label colour: it is disabled only for the duration of the request. */
+.button:disabled:not([aria-busy="true"]),
+.button[aria-disabled="true"] {
+  color: var(--color-ink-disabled);
+  cursor: not-allowed;
+}
+
+.button[aria-disabled="true"] {
+  pointer-events: none;
+}
+
+.button[aria-busy="true"] {
+  cursor: progress;
+}
+
+/* The loader icon turns only when motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  .button__icon--spinner {
+    animation: button-spin 1s linear infinite;
+  }
+}
+
+@keyframes button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
