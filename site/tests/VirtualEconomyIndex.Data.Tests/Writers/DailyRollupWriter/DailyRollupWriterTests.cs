@@ -177,14 +177,20 @@ public sealed class DailyRollupWriterTests : IAsyncLifetime
         await InsertHourAsync(Day, 17, 31m, 35m, 29m, 34m, 6, 2);
         await InsertHourAsync(Day.AddDays(1), 1, 31m, 35m, 29m, 34m, 6, 2);
 
+        // Counts only commands inside this test's own trace: other tests share the process and run MySqlConnector commands
+        // in parallel, which made a process-wide count flaky.
+        using var testSource = new ActivitySource("VirtualEconomyIndex.Data.Tests.DailyRollupWriter");
         var commandCount = 0;
+        ActivityTraceId? measuredTrace = null;
         using var listener = new ActivityListener
         {
-            ShouldListenTo = source => source.Name == "MySqlConnector",
+            ShouldListenTo = source => source.Name == "MySqlConnector" || source == testSource,
             Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData,
             ActivityStopped = activity =>
             {
-                if (activity.GetTagItem("db.statement") is not null || activity.GetTagItem("db.query.text") is not null)
+                if (activity.Source.Name == "MySqlConnector"
+                    && activity.TraceId == measuredTrace
+                    && (activity.GetTagItem("db.statement") is not null || activity.GetTagItem("db.query.text") is not null))
                 {
                     Interlocked.Increment(ref commandCount);
                 }
@@ -192,7 +198,11 @@ public sealed class DailyRollupWriterTests : IAsyncLifetime
         };
         ActivitySource.AddActivityListener(listener);
 
-        await RollUpAsync(Day, Day.AddDays(1));
+        using (var measured = testSource.StartActivity("MeasuredRollUp"))
+        {
+            measuredTrace = measured!.TraceId;
+            await RollUpAsync(Day, Day.AddDays(1));
+        }
 
         Assert.Equal(1, commandCount);
     }
