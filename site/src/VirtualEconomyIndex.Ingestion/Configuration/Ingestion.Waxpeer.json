@@ -1,0 +1,52 @@
+{
+  "Connectors": {
+    "Waxpeer": {
+      "Enabled": false,
+      "DisplayEnabled": true,
+      "BaseAddress": "https://api.waxpeer.com/",
+      "PollingIntervalSeconds": 600,
+      "RateLimit": {
+        "TokenLimit": 1,
+        "TokensPerPeriod": 1,
+        "PeriodSeconds": 300
+      },
+      "MaximumItemsPerCycle": 2000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from Waxpeer",
+      "TermsUrl": "https://docs.waxpeer.com/",
+      "TermsReviewedOnDate": "2026-12-18",
+      "PriceDivisor": 1000,
+      "GameParameter": "csgo"
+    }
+  },
+  "Marketplaces": {
+    "Waxpeer": {
+      "Name": "Waxpeer",
+      "Slug": "waxpeer",
+      "WebsiteUrl": "https://waxpeer.com/",
+      "MarketplaceType": "PeerToPeer",
+      "QuoteCurrencyCode": "USD",
+      "Fees": {
+        "FeeModel": "Percentage",
+        "SellerFeePercent": null,
+        "BuyerFeePercent": null,
+        "DepositFeePercent": null,
+        "WithdrawalFeePercent": null,
+        "MinimumFeeAmount": null,
+        "VerifiedOnDate": "",
+        "SourceUrl": ""
+      },
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "Waxpeer": {
+        "Enabled": true,
+        "IntervalSeconds": 600
+      }
+    }
+  }
+}
