@@ -49,10 +49,10 @@ Thresholds and sample sizes are in `14-assumptions-evidence-and-validation.md` s
 | Phase | Window | Outcome |
 |---|---|---|
 | 0 Live | weeks 1 to 2 | A first page on the domain within days and publish on every merge; then price archiving from the keyless sources, the first item pages and the fee calculator; sitemap in Search Console |
-| 1 Counter-Strike 2 core | weeks 2 to 6 | Item, case, collection, marketplace, index, movers and tool pages; catalogue released in weekly cohorts; second-vertical pilot released |
+| 1 Counter-Strike 2 core and early breadth | weeks 2 to 6 | Item, case, collection, marketplace, index, movers and tool pages; catalogue released in weekly cohorts; second-vertical pilot released; beside it, further economies verified, connected and archiving (POS-6) |
 | 2 Retention and distribution | weeks 7 to 14 | Accounts, watchlists, alerts on all channels, inventory tracking, newsletter, automated social posts, bots, press kit, statistics pages |
 | 3 Money and reach | months 4 to 6 | Subscriptions, public data interface with a free attributed tier, embeddable widgets, browser extension, advertising network |
-| 4 More economies | months 7 to 9 | Further economies, currency board, composite index, first translated languages |
+| 4 Languages | months 7 to 9 | First translated languages; further economies now run from phase 1 beside the Counter-Strike 2 core (POS-6, 2026-12-18), currency board and composite index in phase 2 |
 | 5 Scale | months 10 to 18 | Remaining economies, trading cards at full scale, annual report |
 
 The dated roadmap with exit conditions is `10-roadmap.md`.
@@ -79,7 +79,7 @@ Minimal by the owner's instruction (decisions section 0): everything runs on the
 | `12-agent-runbook.md` | How to start the work: exact prompts and commands |
 | `13-owner-checklist.md` | Everything only the owner can do, in order, with cost |
 | `14-assumptions-evidence-and-validation.md` | What is known, what is guessed, and the experiment that tests each guess |
-| `tasks/` | 708 tasks in 16 workstreams, each executable by a fast model without design decisions |
+| `tasks/` | 712 tasks in 16 workstreams, each executable by a fast model without design decisions |
 | `research/` | The ten research and evidence reports behind all of the above, with sources |
 
 ## 8. What the owner must decide or do first

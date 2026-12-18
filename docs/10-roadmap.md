@@ -41,13 +41,17 @@ Consent platform, then the advertising network once traffic passes the threshold
 
 Exit: `milestone:billing`, first revenue.
 
-## Phase 4: More economies (months 7 to 9)
+## Further economies: from phase 1, beside the Counter-Strike 2 core
 
-Further economies in the default order of decision POS-6 unless the owner changes it after checkpoint B; the game-currency board; the cross-game composite index; first translated languages. Checkpoint B is read again at 180 days.
+By the owner's decision of 2026-12-18 (POS-6) further economies no longer wait for phase 4. Their source verification, connectors, game rows and archiving run in the same task queue as the Counter-Strike 2 core, which keeps priority (at most four expansion tasks at a time). Each economy is released in its own cohort as soon as its pages pass the data-quality rule (30 days of archived history). Order: Old School RuneScape and RuneScape 3, Guild Wars 2, EVE Online, Rust, Dota 2 and Team Fortress 2, then Final Fantasy XIV, Warframe, the full Magic catalogue, Path of Exile and Pokémon cards. The game-currency board and the cross-game composite index follow in phase 2.
+
+## Phase 4: Languages (months 7 to 9)
+
+First translated languages, after the German test (VAL-E14); any economy not yet released. Checkpoint B is read again at 180 days.
 
 ## Phase 5: Scale (months 10 to 18)
 
-Remaining economies, trading cards at full scale, the annual report, Russian, later-phase community features.
+Further economies beyond the POS-6 list, the annual report, Russian, later-phase community features.
 
 ## Expected traffic along the way
 

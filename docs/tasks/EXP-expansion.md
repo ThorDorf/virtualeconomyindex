@@ -2,7 +2,7 @@
 
 This file holds two things: the second-vertical pilot of phase 1 (decision POS-6; tasks EXP-041 to EXP-046, written in detail), and the work of phases 4 and 5: every economy after Counter-Strike 2, plus the language waves of decision URL-6.
 
-**Order of expansion (POS-6, EVD-5).** The order after the pilot is not fixed in this file. Gate B decides it from measured results, 90 days after the first cohort is released and again at 180 days (`docs/14-assumptions-evidence-and-validation.md` section 6; task VAL-018, capability `feature:validation-second-vertical-decided`). If the results are equal, the default order of decision POS-6 applies: trading cards, then Old School RuneScape and RuneScape 3, then game currencies, then the other Steam Community Market games, then the rest. The sections below were written before that decision and keep their identifiers and their written sequence (other Steam Community Market games first, trading cards last); that sequence is not the order of delivery. When phase 4 is planned, the senior model that splits the tasks puts the chains in the order gate B decided, or in the default order, and removes a dependency between two chains where it only expresses the written sequence (for example EXP-012 on EXP-007).
+**Order of expansion (POS-6, owner decision of 2026-12-18).** Other economies no longer wait for phases 4 and 5 or for gate B. The owner chose on 2026-12-18 to build breadth beside the Counter-Strike 2 core in one shared queue: source verification, connectors, game rows, archiving and releases of further economies are phase 1 tasks whose dependencies alone decide when they start; the game-currency board and the cross-game composite index are phase 2; translation stays in phases 4 and 5 (rule E9). Order of delivery: Old School RuneScape and RuneScape 3, Guild Wars 2, EVE Online, Rust, Dota 2 and Team Fortress 2, then Final Fantasy XIV, Warframe, the full Magic catalogue after the pilot, Path of Exile and Pokémon cards, then the game-currency board. The chains of different games no longer depend on each other; each game's chain depends only on its own source, on the guide EXP-001, on the pilot's game configuration (`operations:pilot-game-configured`) and on shared capabilities. Counter-Strike 2 phase 0 and 1 work keeps priority in every batch: the orchestrator runs at most four tasks of this file at a time. The owner's permission answers for the expansion sources are recorded in `docs/expansion/owner-permissions.md`.
 
 The tasks of phases 4 and 5 are coarser than in other workstreams. Most are size `L` and say "to be split before execution" in their goal: before a phase starts, a senior model splits each such task along its numbered steps into tasks of size `S` or `M`, each keeping a subset of the owned paths. The recipe is the same for every economy and is written down once by EXP-001:
 
@@ -28,45 +28,45 @@ The tasks of phases 4 and 5 are coarser than in other workstreams. Most are size
 
 | Identifier | Title | Phase | Provides |
 |---|---|---|---|
-| EXP-001 | Guide: how to add a game | 4 | `operations:expansion-guide` |
-| EXP-002 | Steam Community Market games: source verification and permission check | 4 | `operations:source-verified-steam-community-market-games` |
-| EXP-003 | Steam game catalogue source and per-game connector settings | 4 | `connector:SteamGameCatalogue` |
-| EXP-004 | Rust, Dota 2 and Team Fortress 2: game rows, catalogue and hub configuration | 4 | `page:rust-game-hub`, `page:dota2-game-hub`, `page:tf2-game-hub` |
-| EXP-005 | Rust, Dota 2 and Team Fortress 2: index definitions | 4 | `feature:index-rust-100`, `feature:index-dota2-100`, `feature:index-tf2-100` |
-| EXP-006 | Rust, Dota 2 and Team Fortress 2: content batches | 4 | `content:rust-batch-1`, `content:dota2-batch-1`, `content:tf2-batch-1` |
-| EXP-007 | Rust, Dota 2 and Team Fortress 2: staged release | 4 | `operations:release-steam-community-market-games` |
-| EXP-008 | RuneScape wiki prices: source verification and permission | 4 | `operations:source-verified-runescape-wiki` |
-| EXP-009 | RuneScape wiki connector and catalogue source | 4 | `connector:RuneScapeWiki` |
-| EXP-010 | Old School RuneScape and RuneScape 3: game rows, catalogue, hub configuration and index definitions | 4 | `page:osrs-game-hub`, `page:rs3-game-hub`, `feature:index-osrs-100`, `feature:index-rs3-100` |
-| EXP-011 | Old School RuneScape and RuneScape 3: content batches | 4 | `content:osrs-batch-1`, `content:rs3-batch-1` |
-| EXP-012 | Old School RuneScape and RuneScape 3: release | 4 | `operations:release-runescape` |
-| EXP-013 | Game-currency board: source verification | 4 | `operations:source-verified-game-currencies` |
-| EXP-014 | Blizzard Game Data connector | 4 | `connector:BlizzardGameData` |
-| EXP-015 | EVE Swagger Interface connector | 4 | `connector:EveSwaggerInterface` |
-| EXP-016 | Game currencies: reference rows and real-money price configuration | 4 | `feature:game-currency-rates` |
-| EXP-017 | Currency board pages and game currency converter | 4 | `page:currencies`, `page:currency` |
-| EXP-018 | Cross-game composite index definition | 4 | `feature:index-composite` |
-| EXP-019 | Currency board and composite index: content batch | 4 | `content:currencies-batch-1` |
-| EXP-020 | Currency board and composite index: release | 4 | `operations:release-currency-board` |
+| EXP-001 | Guide: how to add a game | 1 | `operations:expansion-guide` |
+| EXP-002 | Steam Community Market games: source verification and permission check | 1 | `operations:source-verified-steam-community-market-games` |
+| EXP-003 | Steam game catalogue source and per-game connector settings | 1 | `connector:SteamGameCatalogue` |
+| EXP-004 | Rust, Dota 2 and Team Fortress 2: game rows, catalogue and hub configuration | 1 | `page:rust-game-hub`, `page:dota2-game-hub`, `page:tf2-game-hub` |
+| EXP-005 | Rust, Dota 2 and Team Fortress 2: index definitions | 1 | `feature:index-rust-100`, `feature:index-dota2-100`, `feature:index-tf2-100` |
+| EXP-006 | Rust, Dota 2 and Team Fortress 2: content batches | 1 | `content:rust-batch-1`, `content:dota2-batch-1`, `content:tf2-batch-1` |
+| EXP-007 | Rust, Dota 2 and Team Fortress 2: staged release | 1 | `operations:release-steam-community-market-games` |
+| EXP-008 | RuneScape wiki prices: source verification and permission | 1 | `operations:source-verified-runescape-wiki` |
+| EXP-009 | RuneScape wiki connector and catalogue source | 1 | `connector:RuneScapeWiki` |
+| EXP-010 | Old School RuneScape and RuneScape 3: game rows, catalogue, hub configuration and index definitions | 1 | `page:osrs-game-hub`, `page:rs3-game-hub`, `feature:index-osrs-100`, `feature:index-rs3-100` |
+| EXP-011 | Old School RuneScape and RuneScape 3: content batches | 1 | `content:osrs-batch-1`, `content:rs3-batch-1` |
+| EXP-012 | Old School RuneScape and RuneScape 3: release | 1 | `operations:release-runescape` |
+| EXP-013 | Game-currency board: source verification | 1 | `operations:source-verified-game-currencies` |
+| EXP-014 | Blizzard Game Data connector | 2 | `connector:BlizzardGameData` |
+| EXP-015 | EVE Swagger Interface connector | 1 | `connector:EveSwaggerInterface` |
+| EXP-016 | Game currencies: reference rows and real-money price configuration | 2 | `feature:game-currency-rates` |
+| EXP-017 | Currency board pages and game currency converter | 2 | `page:currencies`, `page:currency` |
+| EXP-018 | Cross-game composite index definition | 2 | `feature:index-composite` |
+| EXP-019 | Currency board and composite index: content batch | 2 | `content:currencies-batch-1` |
+| EXP-020 | Currency board and composite index: release | 2 | `operations:release-currency-board` |
 | EXP-021 | Localisation foundation: language prefixes, hreflang and language cohorts | 4 | `feature:localisation` |
 | EXP-022 | Language wave: Brazilian Portuguese | 4 | `content:language-pt-br` |
 | EXP-023 | Language wave: German | 4 | `content:language-de` |
 | EXP-024 | Language wave: Polish | 4 | `content:language-pl` |
 | EXP-025 | Language wave: Turkish | 4 | `content:language-tr` |
-| EXP-026 | EVE Online: source verification, game row, catalogue, hub configuration and index definition | 5 | `page:eve-game-hub`, `feature:index-eve-100` |
-| EXP-027 | EVE Online: content batch and release | 5 | `content:eve-batch-1`, `operations:release-eve` |
-| EXP-028 | Guild Wars 2: source verification and connector | 5 | `connector:GuildWars2` |
-| EXP-029 | Guild Wars 2: game row, catalogue, hub, index, content and release | 5 | `page:gw2-game-hub`, `content:gw2-batch-1`, `operations:release-gw2` |
-| EXP-030 | Final Fantasy XIV: source verification, permission and Universalis connector | 5 | `connector:Universalis` |
-| EXP-031 | Final Fantasy XIV: game row, catalogue, hub, index, content and release | 5 | `page:ffxiv-game-hub`, `content:ffxiv-batch-1`, `operations:release-ffxiv` |
-| EXP-032 | Path of Exile: source verification, permission and connector | 5 | `connector:PathOfExile` |
-| EXP-033 | Path of Exile: game row, catalogue, hub, index, content and release | 5 | `page:poe-game-hub`, `content:poe-batch-1`, `operations:release-poe` |
-| EXP-034 | Warframe: source verification, permission and connector | 5 | `connector:WarframeMarket` |
-| EXP-035 | Warframe: game row, catalogue, hub, index, content and release | 5 | `page:warframe-game-hub`, `content:warframe-batch-1`, `operations:release-warframe` |
-| EXP-036 | Magic: The Gathering: source verification and Scryfall connector | 5 | `connector:ScryfallFullCatalogue` |
-| EXP-037 | Magic: The Gathering: game row, catalogue, hub, index, content and release | 5 | `page:mtg-game-hub`, `content:mtg-batch-1`, `operations:release-mtg` |
-| EXP-038 | Pokémon cards: source verification, permission and connector | 5 | `connector:PokemonTcg` |
-| EXP-039 | Pokémon cards: game row, catalogue, hub, index, content and release | 5 | `page:pokemon-game-hub`, `content:pokemon-batch-1`, `operations:release-pokemon` |
+| EXP-026 | EVE Online: source verification, game row, catalogue, hub configuration and index definition | 1 | `page:eve-game-hub`, `feature:index-eve-100` |
+| EXP-027 | EVE Online: content batch and release | 1 | `content:eve-batch-1`, `operations:release-eve` |
+| EXP-028 | Guild Wars 2: connector | 1 | `connector:GuildWars2` |
+| EXP-029 | Guild Wars 2: game row, catalogue, hub, index, content and release | 1 | `page:gw2-game-hub`, `content:gw2-batch-1`, `operations:release-gw2` |
+| EXP-030 | Final Fantasy XIV: Universalis connector | 1 | `connector:Universalis` |
+| EXP-031 | Final Fantasy XIV: game row, catalogue, hub, index, content and release | 1 | `page:ffxiv-game-hub`, `content:ffxiv-batch-1`, `operations:release-ffxiv` |
+| EXP-032 | Path of Exile: source verification, permission and connector | 1 | `connector:PathOfExile` |
+| EXP-033 | Path of Exile: game row, catalogue, hub, index, content and release | 1 | `page:poe-game-hub`, `content:poe-batch-1`, `operations:release-poe` |
+| EXP-034 | Warframe: connector | 1 | `connector:WarframeMarket` |
+| EXP-035 | Warframe: game row, catalogue, hub, index, content and release | 1 | `page:warframe-game-hub`, `content:warframe-batch-1`, `operations:release-warframe` |
+| EXP-036 | Magic: The Gathering: source verification and Scryfall connector | 1 | `connector:ScryfallFullCatalogue` |
+| EXP-037 | Magic: The Gathering: game row, catalogue, hub, index, content and release | 1 | `page:mtg-game-hub`, `content:mtg-batch-1`, `operations:release-mtg` |
+| EXP-038 | Pokémon cards: source verification, permission and connector | 1 | `connector:PokemonTcg` |
+| EXP-039 | Pokémon cards: game row, catalogue, hub, index, content and release | 1 | `page:pokemon-game-hub`, `content:pokemon-batch-1`, `operations:release-pokemon` |
 | EXP-040 | Language wave: Russian | 5 | `content:language-ru` |
 | EXP-041 | Pilot: Scryfall terms record and permission question | 1 | `operations:source-verified-scryfall` |
 | EXP-042 | Pilot: Scryfall bulk-data connector | 1 | `connector:Scryfall` |
@@ -74,6 +74,10 @@ The tasks of phases 4 and 5 are coarser than in other workstreams. Most are size
 | EXP-044 | Pilot: game row, pilot cohort and game configuration under `/mtg/` | 1 | `operations:pilot-game-configured` |
 | EXP-045 | Pilot: eligibility rule for games with one price source | 1 | `seo:single-source-game-eligibility` |
 | EXP-046 | Pilot: release in its own cohort and sitemap file | 1 | `feature:second-vertical-pilot` |
+| EXP-047 | Multi-game readiness review | 1 | `operations:multi-game-readiness-review` |
+| EXP-048 | Guild Wars 2: source verification record | 1 | `operations:source-verified-guild-wars-2` |
+| EXP-049 | Universalis: source verification record | 1 | `operations:source-verified-universalis` |
+| EXP-050 | warframe.market: source verification record | 1 | `operations:source-verified-warframe-market` |
 
 ## Phase 1: second-vertical pilot (POS-6)
 
@@ -251,16 +255,16 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-001 Guide: how to add a game
 
-- Phase: 4
+- Phase: 1
 - Size: M
 - Model: senior
 - Provides: operations:expansion-guide
-- Depends on: milestone:phase-1-live, milestone:prices-flowing
+- Depends on: milestone:prices-flowing, EXP-043, EXP-047
 - Locks: none
 - Owned paths: `docs/expansion/how-to-add-a-game.md`
 - Read first: `docs/06-architecture.md` sections 2.3, 3.1, 4.2, 5 and 8; `docs/07-data-model.md` sections 0, 2.1, 4 and 5; `docs/08-data-sources-and-compliance.md` sections 1 and 4; `docs/03-search-engine-optimisation-playbook.md` sections 2.2 and 2.4; the completion notes of the ING catalogue and connector tasks in `docs/tasks/done/`
 
-**Goal.** One document describes, from the code as built for Counter-Strike 2, the exact repeatable procedure for adding an economy, so every later task in this file is mechanical.
+**Goal.** One document describes, from the code as built for Counter-Strike 2 and the pilot's catalogue import (EXP-043), and from the gap list of EXP-047, the exact repeatable procedure for adding an economy, so every later task in this file is mechanical.
 
 **Steps.**
 1. Write `docs/expansion/how-to-add-a-game.md` with one section per recipe step: source verification record (template for `docs/expansion/sources/<source>.md`); connector; catalogue import (which contract a new catalogue source implements and how `CatalogueImportJob` selects it per game); game row and `item_classes` migration; slug rules; category tree and hub configuration; page reuse under `/{game}/` (which templates work unchanged, which need a game-specific attribute record in `Domain/Catalogue/<GameName>/`); index definition under `Indexes:Definitions`; content batch layout under `content/<game>/`; cohort release and its record template.
@@ -278,36 +282,36 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-002 Steam Community Market games: source verification and permission check
 
-- Phase: 4
+- Phase: 1
 - Size: S
 - Model: standard
 - Provides: operations:source-verified-steam-community-market-games
-- Depends on: EXP-001, OWN-032, connector:SteamCommunityMarket, connector:DMarket, connector:Skinport
+- Depends on: connector:SteamCommunityMarket, connector:Skinport
 - Locks: none
 - Owned paths: `docs/expansion/sources/steam-community-market-games.md`
-- Read first: `docs/08-data-sources-and-compliance.md` sections 1.3, 2.10 and 4 (first row); `docs/tasks/done/OWN-012.md`; `docs/tasks/done/OWN-032.md`
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1.3, 2.10 and 4 (first row); `docs/tasks/done/OWN-012.md`; `docs/expansion/owner-permissions.md`
 
 **Goal.** A dated record states which sources may be used for Rust (application 252490), Dota 2 (570) and Team Fortress 2 (440), and at which rate.
 
 **Steps.**
-1. Re-read the Steam Subscriber Agreement and the current DMarket and Skinport documentation; record URL and date.
-2. Confirm from the two owner completion notes that no marketplace limited its permission to Counter-Strike 2. A limited permission excludes that marketplace for these games.
+1. Re-read the Steam Subscriber Agreement and the current Skinport documentation; record URL and date. DMarket is recorded for these games when `connector:DMarket` exists (ING-012, phase 2); until then it is listed as "not yet connected".
+2. Confirm from `docs/tasks/done/OWN-012.md` and `docs/expansion/owner-permissions.md` that no marketplace limited its permission to Counter-Strike 2. A limited permission excludes that marketplace for these games.
 3. Record per game and per source: endpoint, game key, whether the source supports the game ("Verify" for the Skinport `app_id` parameter), the risk class, and the pass interval (Steam: one pass every 12 hours, own kill switch per game).
 4. State that backpack.tf and prices.tf are not used (section 4).
 
 **Acceptance.**
-- [ ] The record lists three games times three sources with a yes or no and a date.
+- [ ] The record lists three games times two sources (Steam Community Market and Skinport) with a yes or no and a date.
 - [ ] Every "Verify" cell of the section 4 row has a result.
 
 **Out of scope.** Writing to Valve (never). Any code (EXP-003).
 
 ### EXP-003 Steam game catalogue source and per-game connector settings
 
-- Phase: 4
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: connector:SteamGameCatalogue
-- Depends on: EXP-002, contract:IMarketplaceConnector, contract:RecordedResponseHandler, connector:SteamCommunityMarket
+- Depends on: EXP-001, EXP-002, contract:IMarketplaceConnector, contract:RecordedResponseHandler, connector:SteamCommunityMarket
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/SteamGameCatalogue/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.SteamGameCatalogue.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/SteamGameCatalogue/`
 - Read first: `docs/expansion/how-to-add-a-game.md`; `docs/expansion/sources/steam-community-market-games.md`; `docs/06-architecture.md` sections 5 and 8; `docs/08-data-sources-and-compliance.md` sections 1.2 and 2.10
@@ -329,11 +333,11 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-004 Rust, Dota 2 and Team Fortress 2: game rows, catalogue and hub configuration
 
-- Phase: 4
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: page:rust-game-hub, page:dota2-game-hub, page:tf2-game-hub
-- Depends on: EXP-003, milestone:launch-schema, seo:game-route-constraint
+- Depends on: EXP-003, operations:pilot-game-configured, milestone:launch-schema, seo:game-route-constraint
 - Locks: schema
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp004AddSteamCommunityMarketGames*`, `site/src/VirtualEconomyIndex.Domain/Catalogue/Rust/`, `site/src/VirtualEconomyIndex.Domain/Catalogue/Dota2/`, `site/src/VirtualEconomyIndex.Domain/Catalogue/TeamFortress2/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Game.Rust.json`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Game.Dota2.json`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Game.TeamFortress2.json`
 - Read first: `docs/expansion/how-to-add-a-game.md`; `docs/07-data-model.md` sections 2.1, 4, 5 and 6; `docs/06-architecture.md` section 3.1
@@ -355,7 +359,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-005 Rust, Dota 2 and Team Fortress 2: index definitions
 
-- Phase: 4
+- Phase: 1
 - Size: M
 - Model: senior
 - Provides: feature:index-rust-100, feature:index-dota2-100, feature:index-tf2-100
@@ -380,7 +384,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-006 Rust, Dota 2 and Team Fortress 2: content batches
 
-- Phase: 4
+- Phase: 1
 - Size: L
 - Model: fast
 - Provides: content:rust-batch-1, content:dota2-batch-1, content:tf2-batch-1
@@ -404,7 +408,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-007 Rust, Dota 2 and Team Fortress 2: staged release
 
-- Phase: 4
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: operations:release-steam-community-market-games
@@ -431,19 +435,19 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-008 RuneScape wiki prices: source verification and permission
 
-- Phase: 4
+- Phase: 1
 - Size: S
 - Model: standard
 - Provides: operations:source-verified-runescape-wiki
-- Depends on: EXP-001, OWN-032
+- Depends on: none
 - Locks: none
 - Owned paths: `docs/expansion/sources/runescape-wiki.md`
-- Read first: `docs/08-data-sources-and-compliance.md` section 4 (rows Old School RuneScape and RuneScape 3) and template 7.2; `docs/tasks/done/OWN-032.md`
+- Read first: `docs/08-data-sources-and-compliance.md` section 4 (rows Old School RuneScape and RuneScape 3) and template 7.2; `docs/expansion/owner-permissions.md`
 
 **Goal.** "Ask first" source: a dated record shows the maintainers' answer and the conditions under which the real-time prices API may be used beside advertising.
 
 **Steps.**
-1. Read the owner's completion note. If the answer is "no" or missing, write "blocked" in the record and stop; EXP-009 to EXP-012 do not start.
+1. Read `docs/expansion/owner-permissions.md` (the owner recorded on 2026-12-18 that the maintainers approved use on the site). If it records no approval, write "blocked" in the record and stop; EXP-009 to EXP-012 do not start.
 2. Read the API documentation page; record URL, date, the User-Agent rule, and the endpoints `/api/v2/osrs/latest`, `/mapping`, `/5m`, `/1h`, `/timeseries` and the `/api/v2/rs` equivalents ("Verify" each path).
 3. Record the conditions: attribution wording, request rate, whether advertising and derived paid features are accepted (rule E3), and the wiki content licence (non-commercial share-alike: no wiki text or images are copied).
 4. Record whether the time series may be imported once for history.
@@ -456,11 +460,11 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-009 RuneScape wiki connector and catalogue source
 
-- Phase: 4
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: connector:RuneScapeWiki
-- Depends on: EXP-008, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
+- Depends on: EXP-001, EXP-008, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/RuneScapeWiki/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.RuneScapeWiki.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/RuneScapeWiki/`
 - Read first: `docs/expansion/sources/runescape-wiki.md`; `docs/expansion/how-to-add-a-game.md`; `docs/06-architecture.md` sections 5 and 8; `docs/08-data-sources-and-compliance.md` section 1.2
@@ -483,11 +487,11 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-010 Old School RuneScape and RuneScape 3: game rows, catalogue, hub configuration and index definitions
 
-- Phase: 4
+- Phase: 1
 - Size: L
 - Model: senior
 - Provides: page:osrs-game-hub, page:rs3-game-hub, feature:index-osrs-100, feature:index-rs3-100
-- Depends on: EXP-009, milestone:launch-schema, seo:game-route-constraint
+- Depends on: EXP-009, operations:pilot-game-configured, milestone:launch-schema, seo:game-route-constraint
 - Locks: schema
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp010AddRuneScapeGames*`, `site/src/VirtualEconomyIndex.Domain/Catalogue/OldSchoolRuneScape/`, `site/src/VirtualEconomyIndex.Domain/Catalogue/RuneScape3/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Game.OldSchoolRuneScape.json`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Game.RuneScape3.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.Indexes.RuneScape.json`
 - Read first: `docs/expansion/how-to-add-a-game.md`; `docs/07-data-model.md` sections 2.1 (`games`, `currencies`) and 4; `docs/02-product-specification.md` section 4.2; `docs/01-decisions.md` decisions PROD-5 and SEO-1
@@ -509,7 +513,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-011 Old School RuneScape and RuneScape 3: content batches
 
-- Phase: 4
+- Phase: 1
 - Size: L
 - Model: fast
 - Provides: content:osrs-batch-1, content:rs3-batch-1
@@ -533,11 +537,11 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-012 Old School RuneScape and RuneScape 3: release
 
-- Phase: 4
+- Phase: 1
 - Size: M
 - Model: standard
 - Provides: operations:release-runescape
-- Depends on: EXP-010, EXP-011, EXP-007, seo:sitemaps
+- Depends on: EXP-010, EXP-011, seo:sitemaps
 - Locks: schema
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp012ReleaseRuneScapeGames*`, `docs/expansion/releases/runescape.md`
 - Read first: `docs/03-search-engine-optimisation-playbook.md` sections 2.2 to 2.5; `docs/expansion/how-to-add-a-game.md` (release section); `docs/expansion/sources/runescape-wiki.md`
@@ -560,14 +564,14 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-013 Game-currency board: source verification
 
-- Phase: 4
+- Phase: 1
 - Size: S
 - Model: standard
 - Provides: operations:source-verified-game-currencies
-- Depends on: EXP-001, OWN-032
+- Depends on: none
 - Locks: none
 - Owned paths: `docs/expansion/sources/game-currencies.md`
-- Read first: `docs/08-data-sources-and-compliance.md` section 4 (rows WoW Token, EVE Online, RuneScape) and section 3; `docs/tasks/done/OWN-032.md`
+- Read first: `docs/08-data-sources-and-compliance.md` section 4 (rows WoW Token, EVE Online, RuneScape) and section 3; `docs/expansion/owner-permissions.md`
 
 **Goal.** A dated record fixes where each board value comes from: WoW Token, EVE PLEX, RuneScape bonds and gold.
 
@@ -585,11 +589,11 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-014 Blizzard Game Data connector
 
-- Phase: 4
+- Phase: 2
 - Size: M
 - Model: standard
 - Provides: connector:BlizzardGameData
-- Depends on: EXP-013, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
+- Depends on: EXP-013, OWN-032, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/BlizzardGameData/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.BlizzardGameData.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/BlizzardGameData/`
 - Read first: `docs/expansion/sources/game-currencies.md`; `docs/06-architecture.md` sections 5 and 8; `docs/08-data-sources-and-compliance.md` section 1.2
@@ -611,11 +615,11 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-015 EVE Swagger Interface connector
 
-- Phase: 4
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: connector:EveSwaggerInterface
-- Depends on: EXP-013, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
+- Depends on: EXP-001, EXP-013, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/EveSwaggerInterface/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.EveSwaggerInterface.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/EveSwaggerInterface/`
 - Read first: `docs/expansion/sources/game-currencies.md`; `docs/06-architecture.md` sections 5 and 8; `docs/08-data-sources-and-compliance.md` sections 1.2 and 4 (row EVE Online)
@@ -637,7 +641,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-016 Game currencies: reference rows and real-money price configuration
 
-- Phase: 4
+- Phase: 2
 - Size: M
 - Model: senior
 - Provides: feature:game-currency-rates
@@ -662,7 +666,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-017 Currency board pages and game currency converter
 
-- Phase: 4
+- Phase: 2
 - Size: L
 - Model: standard
 - Provides: page:currencies, page:currency
@@ -688,7 +692,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-018 Cross-game composite index definition
 
-- Phase: 4
+- Phase: 2
 - Size: M
 - Model: senior
 - Provides: feature:index-composite
@@ -712,7 +716,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-019 Currency board and composite index: content batch
 
-- Phase: 4
+- Phase: 2
 - Size: M
 - Model: fast
 - Provides: content:currencies-batch-1
@@ -736,7 +740,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-020 Currency board and composite index: release
 
-- Phase: 4
+- Phase: 2
 - Size: S
 - Model: standard
 - Provides: operations:release-currency-board
@@ -892,11 +896,11 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-026 EVE Online: source verification, game row, catalogue, hub configuration and index definition
 
-- Phase: 5
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: page:eve-game-hub, feature:index-eve-100
-- Depends on: EXP-015, EXP-020, OWN-034, milestone:launch-schema
+- Depends on: EXP-001, EXP-015, operations:pilot-game-configured, milestone:launch-schema
 - Locks: schema
 - Owned paths: `docs/expansion/sources/eve-online.md`, `site/src/VirtualEconomyIndex.Data/Migrations/*Exp026AddEveOnline*`, `site/src/VirtualEconomyIndex.Domain/Catalogue/EveOnline/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Game.EveOnline.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.Indexes.EveOnline.json`
 - Read first: `docs/08-data-sources-and-compliance.md` section 4 (row EVE Online); `docs/expansion/how-to-add-a-game.md`; `docs/expansion/sources/game-currencies.md`; `docs/07-data-model.md` sections 2.1 and 4
@@ -918,7 +922,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-027 EVE Online: content batch and release
 
-- Phase: 5
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: content:eve-batch-1, operations:release-eve
@@ -942,21 +946,21 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 **Out of scope.** Paid features on this data beyond rule E3.
 
-### EXP-028 Guild Wars 2: source verification and connector
+### EXP-028 Guild Wars 2: connector
 
-- Phase: 5
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: connector:GuildWars2
-- Depends on: EXP-001, OWN-034, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
+- Depends on: EXP-001, EXP-048, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
 - Locks: none
-- Owned paths: `docs/expansion/sources/guild-wars-2.md`, `site/src/VirtualEconomyIndex.Ingestion/Connectors/GuildWars2/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.GuildWars2.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/GuildWars2/`
-- Read first: `docs/08-data-sources-and-compliance.md` sections 1.2 and 4 (row Guild Wars 2); `docs/06-architecture.md` sections 5 and 8; `docs/expansion/how-to-add-a-game.md`
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/GuildWars2/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.GuildWars2.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/GuildWars2/`
+- Read first: `docs/expansion/sources/guild-wars-2.md`; `docs/08-data-sources-and-compliance.md` sections 1.2 and 4 (row Guild Wars 2); `docs/06-architecture.md` sections 5 and 8; `docs/expansion/how-to-add-a-game.md`
 
-**Goal.** The lowest-risk source of the register (about 25,000 pages) is verified and archiving. No "ask first" message is needed. To be split before execution (record; price connector; catalogue source).
+**Goal.** The lowest-risk source of the register (about 25,000 pages) is verified and archiving. No "ask first" message is needed. To be split before execution (price connector; catalogue source).
 
 **Steps.**
-1. Verification record: read the ArenaNet content terms and the API documentation; "Verify" `/v2/commerce/prices?ids=` and `/v2/commerce/listings`, 200 identifiers per call, no key; record the rate limit.
+1. Read the verification record of EXP-048. A "blocked" record stops this task.
 2. Price connector: `RequiresItemList: true`, batches of 200 identifiers, lowest sell offer to `LowestPrice`, highest buy order to `HighestBuyOrderPrice`, prices in copper converted to gold (pin in a test), resume cursor between batches.
 3. Catalogue source from the documented items endpoint: name, type, rarity, icon address.
 4. The source gives no history: enable archiving on the day of merge.
@@ -970,11 +974,11 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-029 Guild Wars 2: game row, catalogue, hub, index, content and release
 
-- Phase: 5
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: page:gw2-game-hub, content:gw2-batch-1, operations:release-gw2
-- Depends on: EXP-028, EXP-027, milestone:launch-schema, content:quality-review
+- Depends on: EXP-028, operations:pilot-game-configured, milestone:launch-schema, content:quality-review
 - Locks: schema
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp029*GuildWars2*`, `site/src/VirtualEconomyIndex.Domain/Catalogue/GuildWars2/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Game.GuildWars2.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.Indexes.GuildWars2.json`, `content/gw2/`, `docs/expansion/releases/guild-wars-2.md`
 - Read first: `docs/expansion/how-to-add-a-game.md`; `docs/expansion/sources/guild-wars-2.md`; `docs/02-product-specification.md` sections 4.2 and 9; `docs/03-search-engine-optimisation-playbook.md` sections 2.2 to 2.5
@@ -994,21 +998,21 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 **Out of scope.** Gems in real money (add to the currency board in a follow-up task).
 
-### EXP-030 Final Fantasy XIV: source verification, permission and Universalis connector
+### EXP-030 Final Fantasy XIV: Universalis connector
 
-- Phase: 5
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: connector:Universalis
-- Depends on: EXP-001, OWN-034, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
+- Depends on: EXP-001, EXP-049, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
 - Locks: none
-- Owned paths: `docs/expansion/sources/universalis.md`, `site/src/VirtualEconomyIndex.Ingestion/Connectors/Universalis/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Universalis.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/Universalis/`
-- Read first: `docs/08-data-sources-and-compliance.md` sections 1.2 and 4 (row Final Fantasy XIV); `docs/tasks/done/OWN-034.md`; `docs/06-architecture.md` sections 5 and 8
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/Universalis/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Universalis.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/Universalis/`
+- Read first: `docs/expansion/sources/universalis.md`; `docs/08-data-sources-and-compliance.md` sections 1.2 and 4 (row Final Fantasy XIV); `docs/06-architecture.md` sections 5 and 8
 
-**Goal.** "Ask first" source: after the maintainers' reply to the owner's courtesy message, Universalis prices are archived per data centre. To be split before execution (record; connector; catalogue source).
+**Goal.** "Ask first" source: after the maintainers' reply to the owner's courtesy message, Universalis prices are archived per data centre. To be split before execution (connector; catalogue source).
 
 **Steps.**
-1. Verification record: the reply from OWN-034 (no reply or "no" blocks the chain), the documented rate limit, the terms, and the Square Enix materials rule: no game icons are used, so item images are omitted.
+1. Read the verification record of EXP-049. A "blocked" record stops this task.
 2. Connector for `/api/v2/{world}/{itemIds}`: query by data centre, not by world, with the documented maximum of identifiers per call ("Verify"); lowest listing to `LowestPrice`; recent sale velocity to `SalesCountLast24Hours`; seller and retainer names discarded before storage and removed from fixtures (rule 5 of section 1.2).
 3. Catalogue source: marketable item identifiers from the documented endpoint, names from a source the record permits.
 
@@ -1021,11 +1025,11 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-031 Final Fantasy XIV: game row, catalogue, hub, index, content and release
 
-- Phase: 5
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: page:ffxiv-game-hub, content:ffxiv-batch-1, operations:release-ffxiv
-- Depends on: EXP-030, EXP-029, milestone:launch-schema, content:quality-review
+- Depends on: EXP-030, operations:pilot-game-configured, milestone:launch-schema, content:quality-review
 - Locks: schema
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp031*FinalFantasy14*`, `site/src/VirtualEconomyIndex.Domain/Catalogue/FinalFantasy14/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Game.FinalFantasy14.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.Indexes.FinalFantasy14.json`, `content/ffxiv/`, `docs/expansion/releases/final-fantasy-14.md`
 - Read first: `docs/expansion/how-to-add-a-game.md`; `docs/expansion/sources/universalis.md`; `docs/02-product-specification.md` sections 4.2 and 9; `docs/03-search-engine-optimisation-playbook.md` sections 2.2 to 2.5
@@ -1049,19 +1053,19 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-032 Path of Exile: source verification, permission and connector
 
-- Phase: 5
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: connector:PathOfExile
-- Depends on: EXP-001, OWN-034, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
+- Depends on: EXP-001, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
 - Locks: none
 - Owned paths: `docs/expansion/sources/path-of-exile.md`, `site/src/VirtualEconomyIndex.Ingestion/Connectors/PathOfExile/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.PathOfExile.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/PathOfExile/`
-- Read first: `docs/08-data-sources-and-compliance.md` sections 1.3 and 4 (row Path of Exile); `docs/tasks/done/OWN-034.md`; `docs/06-architecture.md` sections 5 and 8
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1.3 and 4 (row Path of Exile); `docs/expansion/owner-permissions.md`; `docs/06-architecture.md` sections 5 and 8
 
 **Goal.** "Ask first" source, twice: the official developer API is used only after the publisher grants access; poe.ninja is used only with its owner's written consent. To be split before execution (record; connector).
 
 **Steps.**
-1. Verification record: the publisher's answer to the access application and the poe.ninja owner's answer, both from OWN-034. Without official access the chain is blocked; the trade-search API is never used (the publisher states it is not for third-party sites).
+1. Verification record: the publisher's answer to the access application and the poe.ninja owner's answer, both as recorded in `docs/expansion/owner-permissions.md`. Without official access the chain is blocked; the trade-search API is never used (the publisher states it is not for third-party sites).
 2. Connector for the official currency exchange data only, with the credentials and scopes granted; one observation per currency pair and league, expressed against the league's reference currency.
 3. `SourceGameKey` carries the league; leagues come from configuration so a league reset is a configuration change.
 4. Fixtures with account names removed.
@@ -1075,11 +1079,11 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-033 Path of Exile: game row, catalogue, hub, index, content and release
 
-- Phase: 5
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: page:poe-game-hub, content:poe-batch-1, operations:release-poe
-- Depends on: EXP-032, EXP-031, milestone:launch-schema, content:quality-review
+- Depends on: EXP-032, operations:pilot-game-configured, milestone:launch-schema, content:quality-review
 - Locks: schema
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp033*PathOfExile*`, `site/src/VirtualEconomyIndex.Domain/Catalogue/PathOfExile/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Game.PathOfExile.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.Indexes.PathOfExile.json`, `content/poe/`, `docs/expansion/releases/path-of-exile.md`
 - Read first: `docs/expansion/how-to-add-a-game.md`; `docs/expansion/sources/path-of-exile.md`; `docs/01-decisions.md` decision URL-5; `docs/02-product-specification.md` sections 4.2 and 9
@@ -1099,21 +1103,21 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 **Out of scope.** Real-money values (never).
 
-### EXP-034 Warframe: source verification, permission and connector
+### EXP-034 Warframe: connector
 
-- Phase: 5
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: connector:WarframeMarket
-- Depends on: EXP-001, OWN-034, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
+- Depends on: EXP-001, EXP-050, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
 - Locks: none
-- Owned paths: `docs/expansion/sources/warframe-market.md`, `site/src/VirtualEconomyIndex.Ingestion/Connectors/WarframeMarket/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.WarframeMarket.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/WarframeMarket/`
-- Read first: `docs/08-data-sources-and-compliance.md` sections 1.2, 1.3 and 4 (row Warframe); `docs/tasks/done/OWN-034.md`; `docs/06-architecture.md` sections 5 and 8
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/WarframeMarket/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.WarframeMarket.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/WarframeMarket/`
+- Read first: `docs/expansion/sources/warframe-market.md`; `docs/08-data-sources-and-compliance.md` sections 1.2, 1.3 and 4 (row Warframe); `docs/06-architecture.md` sections 5 and 8
 
-**Goal.** "Ask first" source: after warframe.market answers the owner, its version 2 API is archived at a low rate. To be split before execution (record; connector; catalogue source).
+**Goal.** "Ask first" source: after warframe.market answers the owner, its version 2 API is archived at a low rate. To be split before execution (connector; catalogue source).
 
 **Steps.**
-1. Verification record: the reply from OWN-034 ("no" or no reply blocks the chain); read the terms, unread at planning time; record the limit (believed about 3 requests per second: "Verify").
+1. Read the verification record of EXP-050. A "blocked" record stops this task.
 2. Connector with `RequiresItemList: true` (one call per item): at most 1 request per second, `MaximumItemsPerCycle` 2000, resume cursor, the most traded items first.
 3. Lowest sell order among online sellers to `LowestPrice`, in platinum; player names discarded before storage and removed from fixtures.
 4. Catalogue source from the documented items list.
@@ -1127,11 +1131,11 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-035 Warframe: game row, catalogue, hub, index, content and release
 
-- Phase: 5
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: page:warframe-game-hub, content:warframe-batch-1, operations:release-warframe
-- Depends on: EXP-034, EXP-033, milestone:launch-schema, content:quality-review
+- Depends on: EXP-034, operations:pilot-game-configured, milestone:launch-schema, content:quality-review
 - Locks: schema
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp035*Warframe*`, `site/src/VirtualEconomyIndex.Domain/Catalogue/Warframe/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Game.Warframe.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.Indexes.Warframe.json`, `content/warframe/`, `docs/expansion/releases/warframe.md`
 - Read first: `docs/expansion/how-to-add-a-game.md`; `docs/expansion/sources/warframe-market.md`; `docs/02-product-specification.md` sections 4.2 and 9; `docs/03-search-engine-optimisation-playbook.md` sections 2.2 to 2.5
@@ -1155,11 +1159,11 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-036 Magic: The Gathering: source verification and Scryfall connector
 
-- Phase: 5
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: connector:ScryfallFullCatalogue
-- Depends on: EXP-001, EXP-042, OWN-034, feature:second-vertical-pilot, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
+- Depends on: EXP-001, EXP-042, feature:second-vertical-pilot, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
 - Locks: none
 - Owned paths: `docs/expansion/sources/scryfall.md`, `site/src/VirtualEconomyIndex.Ingestion/Connectors/Scryfall/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Scryfall.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/Scryfall/`
 - Read first: `docs/08-data-sources-and-compliance.md` sections 1.2 and 4 (rows Magic: The Gathering, Cardmarket, PriceCharting); `docs/06-architecture.md` sections 5 and 8; `docs/01-decisions.md` decisions SEO-1 and DATA-5
@@ -1181,11 +1185,11 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-037 Magic: The Gathering: game row, catalogue, hub, index, content and release
 
-- Phase: 5
+- Phase: 1
 - Size: L
 - Model: senior
 - Provides: page:mtg-game-hub, content:mtg-batch-1, operations:release-mtg
-- Depends on: EXP-036, EXP-035, EXP-046, milestone:launch-schema, content:quality-review, owner:keyword-research
+- Depends on: EXP-036, EXP-046, milestone:launch-schema, content:quality-review, owner:keyword-research
 - Locks: schema
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp037*MagicTheGathering*`, `site/src/VirtualEconomyIndex.Domain/Catalogue/MagicTheGathering/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Game.MagicTheGathering.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.Indexes.MagicTheGathering.json`, `content/mtg/`, `docs/expansion/releases/magic-the-gathering.md`
 - Read first: `docs/expansion/how-to-add-a-game.md`; `docs/expansion/sources/scryfall.md`; `docs/03-search-engine-optimisation-playbook.md` sections 2.2 to 2.6; `docs/01-decisions.md` decisions SEO-1, SEO-2 and URL-2
@@ -1207,19 +1211,19 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-038 Pokémon cards: source verification, permission and connector
 
-- Phase: 5
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: connector:PokemonTcg
-- Depends on: EXP-001, OWN-034, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
+- Depends on: EXP-001, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
 - Locks: none
 - Owned paths: `docs/expansion/sources/pokemon-cards.md`, `site/src/VirtualEconomyIndex.Ingestion/Connectors/PokemonTcg/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.PokemonTcg.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/PokemonTcg/`
-- Read first: `docs/08-data-sources-and-compliance.md` sections 1.3 and 4 (rows Pokémon cards, Cardmarket price guides, PriceCharting); `docs/tasks/done/OWN-034.md`; `docs/06-architecture.md` sections 5 and 8
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1.3 and 4 (rows Pokémon cards, Cardmarket price guides, PriceCharting); `docs/expansion/owner-permissions.md`; `docs/06-architecture.md` sections 5 and 8
 
 **Goal.** "Ask first" and "check status first": the Pokémon TCG API is used only if it still exists on free terms, and Cardmarket data only with written permission. To be split before execution (record; connector; catalogue source).
 
 **Steps.**
-1. Verification record from OWN-034: does the API still exist or has it moved to a paid successor; its terms on display beside advertising; whether the Cardmarket prices inside its responses may be shown without Cardmarket's own written permission. If the API is gone or paid, the chain is blocked.
+1. Verification record (owner answers in `docs/expansion/owner-permissions.md`): does the API still exist or has it moved to a paid successor; its terms on display beside advertising; whether the Cardmarket prices inside its responses may be shown without Cardmarket's own written permission. If the API is gone or paid, the chain is blocked.
 2. Connector with `Connectors:PokemonTcg:ApiKey`: paged card list, the TCGplayer market price as one price source; the Cardmarket fields are parsed only when the record says "permitted", behind their own `DisplayEnabled` switch.
 3. Catalogue source: card, set, number, rarity, variant (normal, holofoil, reverse holofoil).
 4. Fixtures of two pages with the key removed.
@@ -1233,7 +1237,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 ### EXP-039 Pokémon cards: game row, catalogue, hub, index, content and release
 
-- Phase: 5
+- Phase: 1
 - Size: L
 - Model: standard
 - Provides: page:pokemon-game-hub, content:pokemon-batch-1, operations:release-pokemon
@@ -1256,6 +1260,103 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 - [ ] `/pokemon/` is indexable after release; rule E8 commands pass.
 
 **Out of scope.** Sealed products and graded cards (follow-up tasks, contract sources only).
+
+## Phase 1: early breadth (owner decision of 2026-12-18)
+
+### EXP-047 Multi-game readiness review
+
+- Phase: 1
+- Size: M
+- Model: senior
+- Provides: operations:multi-game-readiness-review
+- Depends on: milestone:launch-schema, contract:IMarketplaceConnector, contract:AddMarketplaceConnector
+- Locks: none
+- Owned paths: `docs/expansion/multi-game-readiness.md`
+- Read first: `docs/06-architecture.md` sections 2.3, 3.1, 4.2, 5 and 8; `docs/07-data-model.md` sections 0, 2.1, 4 and 5; `docs/08-data-sources-and-compliance.md` section 4; this file (rules and tasks EXP-041 to EXP-046)
+
+**Goal.** Before the phase 1 pages fix Counter-Strike 2 assumptions in place, one document lists every place in the specification and the code on `main` that would stop a second or third game from being added, so the owning workstreams can fix them while the code is still small.
+
+**Steps.**
+1. Read the code on `main` under `site/src/` and the specification sections above. For each of these areas, record whether it already works per game: `games` row and `SourceGameKey`; catalogue import (`CatalogueImportJob` and its source contract); variant matching by `market_hash_name`; connector polling per game (kill switch, interval, game key); reference price and the eligibility rule for single-source games (EXP-045); routes under `/{game}/` and the game slug constraint; hub, item list and item page templates; sitemap sections and cohorts; index definitions; content folders.
+2. Quote every hardcoded Counter-Strike 2 value with its path and line (for example the application identifier `730`, the slug `cs2`, item class names).
+3. Under "Gaps", list each place that does not yet work for another game as a proposed follow-up task: owning workstream, owned path, one-sentence goal, and whether it must land before EXP-001.
+4. Under "Already generic", list what needs no change.
+
+**Acceptance.**
+- [ ] The document has the sections "Areas", "Hardcoded values", "Gaps" and "Already generic".
+- [ ] Every path it cites exists on `main`.
+
+**Out of scope.** Changing code or other documents; each gap becomes its own task in its workstream's file.
+
+### EXP-048 Guild Wars 2: source verification record
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: operations:source-verified-guild-wars-2
+- Depends on: none
+- Locks: none
+- Owned paths: `docs/expansion/sources/guild-wars-2.md`
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1 and 4 (row Guild Wars 2); `docs/expansion/owner-permissions.md`
+
+**Goal.** A dated record states whether and how the Guild Wars 2 trading post API may be used, so EXP-028 can start without research.
+
+**Steps.**
+1. Read the ArenaNet content terms and the official API documentation; record URLs and the date read.
+2. "Verify" `/v2/commerce/prices?ids=`, `/v2/commerce/listings` and the items endpoint: no key, 200 identifiers per call, the published rate limit, and the unit of prices (copper).
+3. State "permitted", "permitted with conditions" (list them, including attribution) or "blocked".
+
+**Acceptance.**
+- [ ] The record has the terms URL, the date, every "Verify" result and the verdict.
+
+**Out of scope.** Any code (EXP-028).
+
+### EXP-049 Universalis: source verification record
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: operations:source-verified-universalis
+- Depends on: none
+- Locks: none
+- Owned paths: `docs/expansion/sources/universalis.md`
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1 and 4 (row Final Fantasy XIV); `docs/expansion/owner-permissions.md`
+
+**Goal.** A dated record states how Universalis prices for Final Fantasy XIV may be used, so EXP-030 can start without research.
+
+**Steps.**
+1. Record the owner's permission entry for Universalis from `docs/expansion/owner-permissions.md`; without one the verdict is "blocked".
+2. Read the Universalis API documentation and terms; record URLs, date, the documented rate limit and the maximum identifiers per call ("Verify").
+3. Record the Square Enix materials rule: no game icons are used, so item images are omitted.
+4. State the verdict: "permitted", "permitted with conditions" or "blocked".
+
+**Acceptance.**
+- [ ] The record has the terms URL, the date, every "Verify" result and the verdict.
+
+**Out of scope.** Any code (EXP-030).
+
+### EXP-050 warframe.market: source verification record
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: operations:source-verified-warframe-market
+- Depends on: none
+- Locks: none
+- Owned paths: `docs/expansion/sources/warframe-market.md`
+- Read first: `docs/08-data-sources-and-compliance.md` sections 1, 1.3 and 4 (row Warframe); `docs/expansion/owner-permissions.md`
+
+**Goal.** A dated record states how the warframe.market version 2 API may be used, so EXP-034 can start without research.
+
+**Steps.**
+1. Record the owner's permission entry for warframe.market from `docs/expansion/owner-permissions.md`; without one the verdict is "blocked".
+2. Read the terms (unread at planning time) and the version 2 API documentation; record URLs, date and the rate limit (believed about 3 requests per second: "Verify").
+3. State the verdict: "permitted", "permitted with conditions" or "blocked".
+
+**Acceptance.**
+- [ ] The record has the terms URL, the date, every "Verify" result and the verdict.
+
+**Out of scope.** Any code (EXP-034).
 
 ## Phase 5: Russian
 
