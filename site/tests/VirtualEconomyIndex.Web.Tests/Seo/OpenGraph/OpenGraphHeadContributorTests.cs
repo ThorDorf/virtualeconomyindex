@@ -1,11 +1,8 @@
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Domain.Site;
-using VirtualEconomyIndex.Web.Hosting;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Head;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -20,12 +17,7 @@ public sealed class OpenGraphHeadContributorTests
     private static OpenGraphHeadContributor CreateContributor()
     {
         var options = Options.Create(new SeoOptions { PublicOrigin = Origin });
-        var provider = new ServiceCollection()
-            .AddLogging()
-            .AddLocalization(localization => localization.ResourcesPath = WebHostServiceCollectionExtensions.ResourcesPath)
-            .BuildServiceProvider();
-        var localizer = provider.GetRequiredService<IStringLocalizer<OpenGraphHeadContributor>>();
-        return new OpenGraphHeadContributor(new AbsoluteUrlBuilder(options), options, localizer);
+        return new OpenGraphHeadContributor(new AbsoluteUrlBuilder(options), options);
     }
 
     private static string RenderOpenGraph(PageMetadata metadata, string requestPath = "/")

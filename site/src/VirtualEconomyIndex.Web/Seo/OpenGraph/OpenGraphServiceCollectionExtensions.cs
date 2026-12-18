@@ -9,7 +9,6 @@ public static class OpenGraphServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
-        services.AddLocalization();
         services.AddSingleton<ISeoHeadContributor, OpenGraphHeadContributor>();
         return services;
     }

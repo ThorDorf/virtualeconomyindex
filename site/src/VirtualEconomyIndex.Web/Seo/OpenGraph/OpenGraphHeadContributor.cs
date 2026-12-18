@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Html;
-using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 
@@ -27,19 +26,14 @@ public sealed class OpenGraphHeadContributor : ISeoHeadContributor
 
     private const string ArticleType = "article";
     private const string PublicationTimeFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'";
+    private const string BrandSeparator = " - ";
 
     private readonly IAbsoluteUrlBuilder absoluteUrlBuilder;
     private readonly IOptions<SeoOptions> options;
-    private readonly IStringLocalizer<OpenGraphHeadContributor> localizer;
-
-    public OpenGraphHeadContributor(
-        IAbsoluteUrlBuilder absoluteUrlBuilder,
-        IOptions<SeoOptions> options,
-        IStringLocalizer<OpenGraphHeadContributor> localizer)
+    public OpenGraphHeadContributor(IAbsoluteUrlBuilder absoluteUrlBuilder, IOptions<SeoOptions> options)
     {
         this.absoluteUrlBuilder = absoluteUrlBuilder ?? throw new ArgumentNullException(nameof(absoluteUrlBuilder));
         this.options = options ?? throw new ArgumentNullException(nameof(options));
-        this.localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
     }
 
     public int Order => ContributorOrder;
@@ -98,7 +92,7 @@ public sealed class OpenGraphHeadContributor : ISeoHeadContributor
 
     private string RemoveBrandSuffix(string title)
     {
-        var suffix = localizer["BrandSuffix"].Value;
+        var suffix = BrandSeparator + options.Value.SiteName;
         return title.EndsWith(suffix, StringComparison.Ordinal)
             ? title[..^suffix.Length]
             : title;
