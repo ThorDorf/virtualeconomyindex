@@ -1,0 +1,44 @@
+[
+  {
+    "name": "__Secure-virtualeconomyindex-session",
+    "purpose": "Keeps you signed in to your account. Set only when you sign in, and sent only to account pages.",
+    "duration": "30 days, renewed each time you use the account",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "VERIFY",
+    "purpose": "Protects account forms against cross-site request forgery.",
+    "duration": "Session",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "display-currency",
+    "purpose": "Remembers the currency you chose for prices. Set only when you choose a currency.",
+    "duration": "12 months",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "theme",
+    "purpose": "Remembers whether you chose the dark or the light theme. Set only when you choose a theme.",
+    "duration": "12 months",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "change-palette",
+    "purpose": "Remembers whether you chose the blue or the orange change colours. Set only when you choose them.",
+    "duration": "12 months",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "VERIFY",
+    "purpose": "Records your cookie choice, so the site does not ask again before the choice expires.",
+    "duration": "VERIFY",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  }
+]
