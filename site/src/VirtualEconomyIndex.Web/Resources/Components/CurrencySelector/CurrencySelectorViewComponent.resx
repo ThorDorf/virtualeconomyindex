@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TriggerLabel" xml:space="preserve"><value>Currency</value></data>
+  <data name="ConversionNote" xml:space="preserve"><value>Converted from US dollars at today's European Central Bank rate.</value></data>
+  <data name="CurrencyUSD" xml:space="preserve"><value>US dollar</value></data>
+  <data name="CurrencyEUR" xml:space="preserve"><value>Euro</value></data>
+  <data name="CurrencyGBP" xml:space="preserve"><value>Pound sterling</value></data>
+  <data name="CurrencyPLN" xml:space="preserve"><value>Polish złoty</value></data>
+  <data name="CurrencyDKK" xml:space="preserve"><value>Danish krone</value></data>
+  <data name="CurrencySEK" xml:space="preserve"><value>Swedish krona</value></data>
+  <data name="CurrencyNOK" xml:space="preserve"><value>Norwegian krone</value></data>
+  <data name="CurrencyCHF" xml:space="preserve"><value>Swiss franc</value></data>
+  <data name="CurrencyCAD" xml:space="preserve"><value>Canadian dollar</value></data>
+  <data name="CurrencyAUD" xml:space="preserve"><value>Australian dollar</value></data>
+  <data name="CurrencyBRL" xml:space="preserve"><value>Brazilian real</value></data>
+  <data name="CurrencyTRY" xml:space="preserve"><value>Turkish lira</value></data>
+  <data name="CurrencyCNY" xml:space="preserve"><value>Chinese yuan</value></data>
+</root>

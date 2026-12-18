@@ -1,0 +1,38 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@using System.Text.Encodings.Web
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+@* The component has no parameter that opens it, so the open case is made from its real markup by adding the open attribute of the details element. *@
+@{
+    var content = await Component.InvokeAsync("CurrencySelector", new { currencies = CurrencySelectorFixtures.Currencies });
+    await using var writer = new StringWriter();
+    content.WriteTo(writer, HtmlEncoder.Default);
+    var closedMarkup = writer.ToString();
+    var openMarkup = closedMarkup.Replace("<details class=\"menu", "<details open class=\"menu", StringComparison.Ordinal);
+}
+<section class="style-guide-case" data-style-guide-case="currency-selector--closed">
+  <h3>Closed</h3>
+  <div class="style-guide-case__stage">@Html.Raw(closedMarkup)</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="currency-selector--open">
+  <h3>Open, US dollars pressed</h3>
+  <div class="style-guide-case__stage"><div class="currency-selector__preview">@Html.Raw(openMarkup)</div></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="currency-selector--hover">
+  <h3>Hover</h3>
+  <div class="style-guide-case__stage" data-force-state="hover">@Html.Raw(closedMarkup)</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="currency-selector--focus">
+  <h3>Trigger with keyboard focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus">@Html.Raw(closedMarkup)</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="currency-selector--converted">
+  <h3>Two prices that the script converts (the server always writes dollars)</h3>
+  <div class="style-guide-case__stage">
+    <div class="currency-selector__prices">
+      @foreach (var price in CurrencySelectorFixtures.Prices)
+      {
+        <data class="numeric" value="@price.Amount" data-currency-amount="@price.Amount">@price.Text</data>
+      }
+    </div>
+  </div>
+</section>

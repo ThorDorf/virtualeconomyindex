@@ -1,0 +1,17 @@
+@model VirtualEconomyIndex.Web.Components.CurrencySelector.CurrencySelectorViewModel
+<require-script name="menu" />
+<require-script name="currency" />
+<div class="currency-selector" data-enhance="currency">
+  <details class="menu menu--align-end" data-enhance="menu">
+    <summary class="menu__trigger"><span class="visually-hidden">@Model.TriggerLabel</span> <span class="currency-selector__current">@Model.CurrentCode</span><icon name="chevron-down" size="16" /></summary>
+    <div class="menu__panel">
+      <ul class="menu__list currency-selector__list">
+        @foreach (var item in Model.Items)
+        {
+          <li><button type="button" class="menu__item" data-currency="@item.Code" aria-pressed="@(item.IsCurrent ? "true" : "false")"><span class="currency-selector__mark" aria-hidden="true"></span><span class="currency-selector__code">@item.Code</span><span class="currency-selector__name">@item.Name</span></button></li>
+        }
+      </ul>
+    </div>
+  </details>
+  <p class="currency-selector__note" hidden>@Model.ConversionNote</p>
+</div>

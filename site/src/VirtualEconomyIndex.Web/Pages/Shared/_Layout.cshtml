@@ -1,3 +1,4 @@
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @inject VirtualEconomyIndex.Web.Components.Layout.IPageHeadRenderer PageHeadRenderer
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Shared> SharedText
 @{
@@ -20,14 +21,14 @@
 <body>
     <a class="skip-link" href="#main">@SharedText["SkipToMainContent"]</a>
     <partial name="_Header" />
-    <div class="@(hasRail ? "page page--with-rail" : "page")">
+    <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Leaderboard" /><div class="@(hasRail ? "page page--with-rail" : "page")">
         <main id="main" class="page__main">@RenderBody()</main>
         @if (hasRail)
         {
             <aside class="page__rail hidden wide:block" aria-label="@SharedText["SidebarLabel"]">@await RenderSectionAsync("Rail", required: false)</aside>
         }
     </div>
-    <partial name="_Footer" />
+    <partial name="_Footer" /><partial name="_AdvertisingSlot" model="AdvertisingSlotName.Anchor" />
     <partial name="_ConsentBannerContainer" />
     <div id="toast-region" role="status" aria-live="polite"></div>
     <body-end-partials />
