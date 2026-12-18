@@ -1,0 +1,14 @@
+{
+  "Connectors": {
+    "EuropeanCentralBank": {
+      "Enabled": false,
+      "DisplayEnabled": true,
+      "BaseAddress": "https://www.ecb.europa.eu/stats/eurofxref/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 60 },
+      "AttributionText": "Exchange rates: European Central Bank euro foreign exchange reference rates.",
+      "TermsUrl": "https://www.ecb.europa.eu/home/disclaimer/html/index.en.html",
+      "TermsReviewedOnDate": "2026-12-18"
+    }
+  }
+}
