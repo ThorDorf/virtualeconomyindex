@@ -1,0 +1,7 @@
+{
+  "Validation": {
+    "Enabled": false,
+    "EventRateLimit": { "PermitLimit": 60, "WindowSeconds": 60 },
+    "Experiments": {}
+  }
+}
