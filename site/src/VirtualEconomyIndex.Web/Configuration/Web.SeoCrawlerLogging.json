@@ -1,0 +1,20 @@
+{
+  "CrawlerRequestLog": {
+    "Enabled": true,
+    "Crawlers": {
+      "Applebot-Extended": "Applebot-Extended",
+      "Bingbot": "Bingbot",
+      "CCBot": "CCBot",
+      "ChatGPT-User": "ChatGPT-User",
+      "Claude-SearchBot": "Claude-SearchBot",
+      "Claude-User": "Claude-User",
+      "ClaudeBot": "ClaudeBot",
+      "GPTBot": "GPTBot",
+      "Google-Extended": "Google-Extended",
+      "Googlebot": "Googlebot",
+      "OAI-SearchBot": "OAI-SearchBot",
+      "Perplexity-User": "Perplexity-User",
+      "PerplexityBot": "PerplexityBot"
+    }
+  }
+}

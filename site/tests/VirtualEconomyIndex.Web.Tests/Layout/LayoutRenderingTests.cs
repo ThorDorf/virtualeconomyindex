@@ -47,7 +47,7 @@ public sealed class LayoutRenderingTests : IClassFixture<LayoutRenderingTests.Ho
                 "div[body-end-probe-first]",
                 "div[body-end-probe-second]",
             ],
-            regions.TakeWhile(region => region != "script"));
+            regions.TakeWhile(region => region != "script").Where(IsSkeletonOrProbeRegion));
 
         // Components on the page (for example the header) may require scripts of their own; every element after the
         // body-end partials is a script.
@@ -178,7 +178,11 @@ public sealed class LayoutRenderingTests : IClassFixture<LayoutRenderingTests.Ho
 
         var first = document.QuerySelector("[data-test=body-end-probe-first]")!;
         var second = document.QuerySelector("[data-test=body-end-probe-second]")!;
-        Assert.Equal(document.QuerySelector("#toast-region"), first.PreviousElementSibling);
+        // Real body-end partials of features (for example the navigation drawer) may render between the toast region
+        // and the probes; the probes still come after the toast region, next to each other, in path order.
+        var toastRegion = document.QuerySelector("#toast-region")!;
+        var bodyChildren = document.Body!.Children.ToList();
+        Assert.True(bodyChildren.IndexOf(toastRegion) < bodyChildren.IndexOf(first));
         Assert.Equal(second, first.NextElementSibling);
     }
 
@@ -211,6 +215,11 @@ public sealed class LayoutRenderingTests : IClassFixture<LayoutRenderingTests.Ho
         Assert.True(response.StatusCode == HttpStatusCode.OK, $"GET {path} returned {(int)response.StatusCode}: {html}");
         return (response, await new HtmlParser().ParseDocumentAsync(html));
     }
+
+    // Body-end partials of real features (for example the navigation drawer dialog) are not part of the page skeleton
+    // these tests describe; only the skeleton regions and the probe partials are compared.
+    private static bool IsSkeletonOrProbeRegion(string region) =>
+        region.Contains("body-end-probe", StringComparison.Ordinal) || !region.StartsWith("dialog", StringComparison.Ordinal);
 
     private static string Describe(IElement element)
     {

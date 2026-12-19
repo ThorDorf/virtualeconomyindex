@@ -1,0 +1,20 @@
+namespace VirtualEconomyIndex.Web.Features.Affiliates.Destinations;
+
+/// <summary>
+/// The affiliate keys of one <c>Marketplaces:&lt;ConnectorName&gt;</c> entry. The other keys of the entry (name, fees) belong to the
+/// connector fragments and are ignored here. Template placeholders: <c>{listingUrl}</c>, <c>{encodedListingUrl}</c>, <c>{websiteUrl}</c>.
+/// </summary>
+public sealed class AffiliateMarketplaceOptions
+{
+    public string Slug { get; set; } = string.Empty;
+
+    public string WebsiteUrl { get; set; } = string.Empty;
+
+    /// <summary>Plan section 5.2 rule 8: when false, the plain listing URL is used.</summary>
+    public bool AffiliateEnabled { get; set; }
+
+    public string AffiliateUrlTemplate { get; set; } = string.Empty;
+
+    /// <summary>Hosts a destination may point to. Empty means the host of <see cref="WebsiteUrl"/>.</summary>
+    public List<string> AffiliateAllowedHosts { get; set; } = [];
+}
