@@ -26,6 +26,12 @@ public sealed class NavigationDrawerBehaviourTests(StyleGuideSiteFixture site)
     // is squeezed to 2 px and the menu button lies partly outside the viewport and under the search box.
     private static Task ClickMenuButtonAsync(IPage page) => page.Locator(MenuButton).DispatchEventAsync("click");
 
+    // The close event is queued after the drawer closes, so the focus returns a moment later.
+    private static async Task WaitForMenuButtonFocusAsync(IPage page)
+    {
+        await page.WaitForFunctionAsync("selector => document.activeElement === document.querySelector(selector)", MenuButton);
+    }
+
     private static Task<bool> IsOpenAsync(IPage page) =>
         page.EvaluateAsync<bool>("selector => document.querySelector(selector).open", Drawer);
 
@@ -85,7 +91,7 @@ public sealed class NavigationDrawerBehaviourTests(StyleGuideSiteFixture site)
         await page.Keyboard.PressAsync("Escape");
 
         Assert.False(await IsOpenAsync(page));
-        Assert.True(await page.Locator(MenuButton).EvaluateAsync<bool>("button => button === document.activeElement"));
+        await WaitForMenuButtonFocusAsync(page);
     }
 
     [Fact]
@@ -98,7 +104,7 @@ public sealed class NavigationDrawerBehaviourTests(StyleGuideSiteFixture site)
         await page.Locator(Drawer + " [data-drawer-close]").ClickAsync();
 
         Assert.False(await IsOpenAsync(page));
-        Assert.True(await page.Locator(MenuButton).EvaluateAsync<bool>("button => button === document.activeElement"));
+        await WaitForMenuButtonFocusAsync(page);
     }
 
     [Fact]
@@ -115,7 +121,7 @@ public sealed class NavigationDrawerBehaviourTests(StyleGuideSiteFixture site)
         await page.Mouse.ClickAsync(10, 300);
 
         Assert.False(await IsOpenAsync(page));
-        Assert.True(await page.Locator(MenuButton).EvaluateAsync<bool>("button => button === document.activeElement"));
+        await WaitForMenuButtonFocusAsync(page);
     }
 
     [Fact]
