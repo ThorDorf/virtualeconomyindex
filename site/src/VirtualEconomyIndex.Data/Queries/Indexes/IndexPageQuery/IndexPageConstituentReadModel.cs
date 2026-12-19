@@ -1,0 +1,14 @@
+#pragma warning disable IDE0130 // The namespace is the project name plus the area folder (conventions of workstream DAT).
+namespace VirtualEconomyIndex.Data.Queries.Indexes;
+
+/// <summary>One current constituent. <paramref name="ReferencePrice"/> and <paramref name="ChangePercent24Hours"/> are <c>null</c> without a reference price.</summary>
+public sealed record IndexPageConstituentReadModel(
+    int Position,
+    int VariantIdentifier,
+    string ItemName,
+    string ItemSlug,
+    string VariantLabel,
+    string VariantSlug,
+    decimal Weight,
+    PriceReadModel? ReferencePrice,
+    decimal? ChangePercent24Hours);
