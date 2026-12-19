@@ -1,0 +1,129 @@
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+@using VirtualEconomyIndex.Web.Components.GlossaryTermLayout
+@{
+    // The layout is a Razor layout, so this example repeats its frame with fixture content (convention C11).
+    IReadOnlyList<GlossaryLink> relatedTerms = GlossaryTermLayoutFixtures.RelatedTerms;
+    IReadOnlyList<GlossaryLink> seeAlso = GlossaryTermLayoutFixtures.SeeAlso;
+}
+<section class="style-guide-case" data-style-guide-case="glossary-term-layout--full">
+  <h3>Full</h3>
+  <div class="style-guide-case__stage">
+    <div class="glossary-term prose">
+      <vc:breadcrumb trail="@GlossaryTermLayoutFixtures.Full.Breadcrumb" />
+      <h1>@GlossaryTermLayoutFixtures.Full.Term</h1>
+      <p class="glossary-term__definition">@GlossaryTermLayoutFixtures.Full.Definition</p>
+      <section>
+        <h2>Example</h2>
+        @GlossaryTermLayoutFixtures.ExampleBody
+      </section>
+      <section>
+        <h2>Live example</h2>
+        @GlossaryTermLayoutFixtures.LiveExampleBody
+      </section>
+      <section>
+        <h2>Related terms</h2>
+        <ul class="glossary-term__links">
+          @foreach (var link in relatedTerms)
+          {
+            <li><a href="@link.Url">@link.Text</a></li>
+          }
+        </ul>
+      </section>
+      <section>
+        <h2>Where you can see this</h2>
+        <ul class="glossary-term__links">
+          @foreach (var link in seeAlso)
+          {
+            <li><a href="@link.Url">@link.Text</a></li>
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="glossary-term-layout--without-live-example">
+  <h3>Without live example</h3>
+  <div class="style-guide-case__stage">
+    <div class="glossary-term prose">
+      <vc:breadcrumb trail="@GlossaryTermLayoutFixtures.Full.Breadcrumb" />
+      <h1>@GlossaryTermLayoutFixtures.Full.Term</h1>
+      <p class="glossary-term__definition">@GlossaryTermLayoutFixtures.Full.Definition</p>
+      <section>
+        <h2>Example</h2>
+        @GlossaryTermLayoutFixtures.ExampleBody
+      </section>
+      <section>
+        <h2>Related terms</h2>
+        <ul class="glossary-term__links">
+          @foreach (var link in relatedTerms)
+          {
+            <li><a href="@link.Url">@link.Text</a></li>
+          }
+        </ul>
+      </section>
+      <section>
+        <h2>Where you can see this</h2>
+        <ul class="glossary-term__links">
+          @foreach (var link in seeAlso)
+          {
+            <li><a href="@link.Url">@link.Text</a></li>
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="glossary-term-layout--without-links">
+  <h3>Without links</h3>
+  <div class="style-guide-case__stage">
+    <div class="glossary-term prose">
+      <vc:breadcrumb trail="@GlossaryTermLayoutFixtures.WithoutLinks.Breadcrumb" />
+      <h1>@GlossaryTermLayoutFixtures.WithoutLinks.Term</h1>
+      <p class="glossary-term__definition">@GlossaryTermLayoutFixtures.WithoutLinks.Definition</p>
+      <section>
+        <h2>Example</h2>
+        @GlossaryTermLayoutFixtures.ExampleBody
+      </section>
+      <section>
+        <h2>Live example</h2>
+        @GlossaryTermLayoutFixtures.LiveExampleBody
+      </section>
+    </div>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="glossary-term-layout--long-term">
+  <h3>Long term</h3>
+  <div class="style-guide-case__stage">
+    <div class="glossary-term prose">
+      <vc:breadcrumb trail="@GlossaryTermLayoutFixtures.LongTerm.Breadcrumb" />
+      <h1>@GlossaryTermLayoutFixtures.LongTerm.Term</h1>
+      <p class="glossary-term__definition">@GlossaryTermLayoutFixtures.LongTerm.Definition</p>
+      <section>
+        <h2>Example</h2>
+        @GlossaryTermLayoutFixtures.ExampleBody
+      </section>
+      <section>
+        <h2>Live example</h2>
+        @GlossaryTermLayoutFixtures.LiveExampleBody
+      </section>
+      <section>
+        <h2>Related terms</h2>
+        <ul class="glossary-term__links">
+          @foreach (var link in relatedTerms)
+          {
+            <li><a href="@link.Url">@link.Text</a></li>
+          }
+        </ul>
+      </section>
+      <section>
+        <h2>Where you can see this</h2>
+        <ul class="glossary-term__links">
+          @foreach (var link in seeAlso)
+          {
+            <li><a href="@link.Url">@link.Text</a></li>
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
