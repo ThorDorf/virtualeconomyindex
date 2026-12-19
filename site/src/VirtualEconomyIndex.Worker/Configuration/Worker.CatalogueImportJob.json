@@ -1,0 +1,38 @@
+{
+  "Jobs": {
+    "CatalogueImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 21600,
+      "RunAtStartup": true
+    }
+  },
+  "CatalogueImport": {
+    "GameSlug": "cs2",
+    "BatchSize": 250,
+    "KnifeCategorySourceKey": "sfui_invpanel_filter_melee",
+    "GlovesCategorySourceKey": "sfui_invpanel_filter_gloves",
+    "UnknownRarityColourHex": "#b0c3d9",
+    "UnknownRaritySortOrder": 0,
+    "Rarities": {
+      "rarity_default": { "ColourHex": "#ded6cc", "SortOrder": 0 },
+      "rarity_common": { "ColourHex": "#b0c3d9", "SortOrder": 1 },
+      "rarity_common_weapon": { "ColourHex": "#b0c3d9", "SortOrder": 1 },
+      "rarity_uncommon": { "ColourHex": "#5e98d9", "SortOrder": 2 },
+      "rarity_uncommon_weapon": { "ColourHex": "#5e98d9", "SortOrder": 2 },
+      "rarity_rare": { "ColourHex": "#4b69ff", "SortOrder": 3 },
+      "rarity_rare_weapon": { "ColourHex": "#4b69ff", "SortOrder": 3 },
+      "rarity_rare_character": { "ColourHex": "#4b69ff", "SortOrder": 3 },
+      "rarity_mythical": { "ColourHex": "#8847ff", "SortOrder": 4 },
+      "rarity_mythical_weapon": { "ColourHex": "#8847ff", "SortOrder": 4 },
+      "rarity_mythical_character": { "ColourHex": "#8847ff", "SortOrder": 4 },
+      "rarity_legendary": { "ColourHex": "#d32ce6", "SortOrder": 5 },
+      "rarity_legendary_weapon": { "ColourHex": "#d32ce6", "SortOrder": 5 },
+      "rarity_legendary_character": { "ColourHex": "#d32ce6", "SortOrder": 5 },
+      "rarity_ancient": { "ColourHex": "#eb4b4b", "SortOrder": 6 },
+      "rarity_ancient_weapon": { "ColourHex": "#eb4b4b", "SortOrder": 6 },
+      "rarity_ancient_character": { "ColourHex": "#eb4b4b", "SortOrder": 6 },
+      "rarity_contraband": { "ColourHex": "#e4ae39", "SortOrder": 7 },
+      "rarity_contraband_weapon": { "ColourHex": "#e4ae39", "SortOrder": 7 }
+    }
+  }
+}
