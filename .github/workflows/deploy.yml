@@ -205,7 +205,7 @@ jobs:
           deadline=$(( $(date +%s) + HEALTH_CHECK_SECONDS ))
           status=000
           while :; do
-            status=$(curl --silent --show-error --max-time "$HEALTH_CHECK_INTERVAL_SECONDS" --output "$body_file" --write-out '%{http_code}' "$health_url" || true)
+            status=$(curl --silent --show-error --location --max-time "$HEALTH_CHECK_INTERVAL_SECONDS" --output "$body_file" --write-out '%{http_code}' "$health_url" || true)
             echo "$(date -u +%H:%M:%S) $health_url answered $status"
             if [ "$status" = "200" ]; then
               echo "result=200" >> "$GITHUB_OUTPUT"
