@@ -53,7 +53,7 @@ public sealed class ChartSeriesEndpointIntegrationTests : IAsyncLifetime, IDispo
     public void Dispose() => factory?.Dispose();
 
     private static JsonElement[] Series(string body) =>
-        JsonDocument.Parse(body).RootElement.GetProperty("series").EnumerateArray().ToArray();
+        JsonElement.Parse(body).GetProperty("series").EnumerateArray().ToArray();
 
     private static void AssertOldestFirstAndWithinDays(JsonElement line, int days)
     {
