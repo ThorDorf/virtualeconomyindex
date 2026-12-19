@@ -1,0 +1,6 @@
+{
+  "ConnectorPolling": {
+    "DefaultGameSlug": "cs2",
+    "UnmatchedNamesLogged": 20
+  }
+}
