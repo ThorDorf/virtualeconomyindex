@@ -1,0 +1,5 @@
+{
+  "AffiliateDestinations": {
+    "_comment": "Per marketplace keys live under Marketplaces:<ConnectorName>: AffiliateEnabled (default false), AffiliateUrlTemplate, AffiliateAllowedHosts (default: the host of WebsiteUrl). Template placeholders: {listingUrl}, {encodedListingUrl}, {websiteUrl}."
+  }
+}
