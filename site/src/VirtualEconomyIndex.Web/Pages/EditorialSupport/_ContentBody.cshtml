@@ -1,0 +1,22 @@
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Features.Content.ShortCodes
+@model VirtualEconomyIndex.Web.Pages.EditorialSupport.ContentBodyViewModel
+@* Writes a content body segment by segment. HTML segments are IHtmlContent built by the content pipeline and are written
+   as they are; nothing else is written unencoded. *@
+@for (var index = 0; index < Model.Body.Segments.Count; index++)
+{
+    var segment = Model.Body.Segments[index];
+    if (segment is HtmlContentSegment htmlSegment)
+    {
+        @htmlSegment.Html
+    }
+    else if (segment is PartialContentSegment partialSegment)
+    {
+        <partial name="@partialSegment.PartialPath" model="partialSegment.Model" />
+    }
+
+    if (Model.InContentSlotSegmentIndexes.Contains(index))
+    {
+        <partial name="~/Pages/Shared/_AdvertisingSlot.cshtml" model="AdvertisingSlotName.InContent" />
+    }
+}
