@@ -9,7 +9,7 @@ This workstream builds the two projects everything else stands on:
 
 Owned paths (decisions section 12): `site/src/VirtualEconomyIndex.Domain/` (except `Calculators/`, which belongs to workstream TLS), `site/src/VirtualEconomyIndex.Data/` (except `Context/` and `Composition/`, which belong to workstream FND), and the matching folders under `site/tests/VirtualEconomyIndex.Domain.Tests/`, `site/tests/VirtualEconomyIndex.Data.Tests/` and `site/tests/Shared/DatabaseFixture/`.
 
-Order of work: DAT-001 to DAT-009 are small prerequisites that run in parallel. DAT-010 to DAT-014 are the **serial schema chain**; each holds the `schema` lock and the last one provides `milestone:launch-schema`. The formula tasks DAT-015 to DAT-024 need only the value objects and can run beside the schema chain. Everything after DAT-014 runs in parallel, subject to the stated dependencies; the read-model tasks DAT-037 to DAT-082 run at the same time once DAT-035 and DAT-036 are done (a few also wait for DAT-024 or for one other read model, as their "Depends on" line says). DAT-084 and DAT-085 are two later schema tasks that continue the serial chain after DAT-014 (data model sections 2.7 and 2.8); DAT-086 is the writer for the visit counter.
+Order of work: DAT-001 to DAT-009 are small prerequisites that run in parallel. DAT-010 to DAT-014 are the **serial schema chain**; each holds the `schema` lock and the last one provides `milestone:launch-schema`. The formula tasks DAT-015 to DAT-024 need only the value objects and can run beside the schema chain. Everything after DAT-014 runs in parallel, subject to the stated dependencies; the read-model tasks DAT-037 to DAT-082 run at the same time once DAT-035 and DAT-036 are done (a few also wait for DAT-024 or for one other read model, as their "Depends on" line says). DAT-084 and DAT-085 are two later schema tasks that continue the serial chain after DAT-014 (data model sections 2.7 and 2.8); DAT-086 is the writer for the visit counter; DAT-087 is the writer for the crawler hit recorder (decision SEO-8).
 
 ## What the skeleton is assumed to provide
 
@@ -60,6 +60,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 - `table:validation` (workstream VAL): DAT-084.
 - `table:growth-and-distribution` (workstreams GRO, ACC and WEB): the tables that were already in the launch schema are created by DAT-012 (`distribution_posts`, `operational_flags`) and DAT-013 (`newsletter_subscriptions`); the rest by DAT-085. All three tasks provide the capability, so a task that depends on it waits for all three.
 - `contract:IVisitCounterWriter` (workstream WEB): DAT-086.
+- `contract:ICrawlerHitWriter` (workstream SEO): DAT-087. It writes the existing table `crawler_hits_daily` and needs no migration.
 
 ## Task list
 
@@ -151,6 +152,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 | DAT-084 | Migration `Dat084AddValidation` | 0 | `table:validation` |
 | DAT-085 | Migration `Dat085AddGrowthAndDistribution` | 1 | `table:growth-and-distribution` |
 | DAT-086 | Visit counter writer | 1 | `contract:IVisitCounterWriter` |
+| DAT-087 | Crawler hit writer | 1 | `contract:ICrawlerHitWriter` |
 
 ## Tasks
 
@@ -2518,3 +2520,32 @@ Three capabilities were requested by other workstreams after the launch schema w
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
 **Out of scope.** The beacon endpoint and the source classification (WEB-052). The page-view counter middleware (WEB-057). The share calculation (GRO-034).
+
+### DAT-087 Crawler hit writer
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: contract:ICrawlerHitWriter
+- Depends on: DAT-012, contract:DatabaseFixture
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Writers/CrawlerHitWriter/`, `site/tests/VirtualEconomyIndex.Data.Tests/Writers/CrawlerHitWriter/`
+- Read first: `docs/06-architecture.md` sections 2.4 and 9.7 ("Crawler hit recorder"); `docs/07-data-model.md` section 2.4 (`crawler_hits_daily`, `page_index_states.url_path`, `page_type` and `last_crawled_at_utc`); `docs/01-decisions.md` SEO-8 and TECH-3; this file, section "Conventions for every task in this file"
+
+**Goal.** Three set-based calls let the crawler hit recorder (SEO-038) find page types, add a flush of crawler hits to the daily counts and move the last crawl time of pages forward, without storing anything about the client (decision SEO-8). The table `crawler_hits_daily` already exists (migration `LaunchSiteOperations`, DAT-012) and fits as it is, so no migration is needed.
+
+**Steps.**
+1. Create the records `CrawlerHitAggregate.cs` (`DateOnly HitDate`, `string CrawlerName`, `string PageType`, `short StatusCode`, `int RequestCount`, `int MedianResponseMilliseconds`, `int Percentile95ResponseMilliseconds`, `long ResponseBytes`) and `CrawledPage.cs` (`string UrlPath`, `DateTime CrawledAtUtc`).
+2. Create `ICrawlerHitWriter.cs` with three methods:
+   - `Task<IReadOnlyDictionary<string, string>> GetPageTypesAsync(IReadOnlyCollection<string> urlPaths, CancellationToken cancellationToken)`: `SELECT url_path, page_type FROM page_index_states WHERE url_path IN (...)` in batches of at most `Data:BulkInsertRowsPerStatement` (1,000) paths; returns only the paths found (ordinal comparison); an empty input sends no statement.
+   - `Task AddAsync(IReadOnlyList<CrawlerHitAggregate> aggregates, CancellationToken cancellationToken)`: multi-row `INSERT INTO crawler_hits_daily (...) VALUES (...) AS incoming ON DUPLICATE KEY UPDATE` of at most 1,000 rows per statement, each statement its own short transaction (architecture section 2.4). The update sets, in this order (MySQL applies the assignments from left to right, so `request_count` must be assigned last): `median_response_milliseconds = ROUND((median_response_milliseconds * request_count + incoming.median_response_milliseconds * incoming.request_count) / (request_count + incoming.request_count))`, `percentile_95_response_milliseconds = GREATEST(percentile_95_response_milliseconds, incoming.percentile_95_response_milliseconds)`, `response_bytes = response_bytes + incoming.response_bytes`, `request_count = request_count + incoming.request_count` (the merge rule of architecture section 9.7, item 3). Aggregates with a `RequestCount` below 1 are skipped; a crawler name longer than 50 characters or a page type longer than the column throws `ArgumentException` before any statement runs.
+   - `Task AdvanceLastCrawledAsync(IReadOnlyCollection<CrawledPage> pages, CancellationToken cancellationToken)`: one set-based `UPDATE page_index_states AS page JOIN (VALUES ROW(@path0, @time0), ...) AS crawled (url_path, crawled_at_utc) ON page.url_path = crawled.url_path SET page.last_crawled_at_utc = GREATEST(COALESCE(page.last_crawled_at_utc, crawled.crawled_at_utc), crawled.crawled_at_utc)` per batch of at most 1,000 pages. Times are cut to whole seconds (`DATETIME(0)`). The time never moves backwards; unknown paths change nothing.
+3. Create `CrawlerHitWriter.cs` (`internal sealed`, takes `MySqlDataSource` and `ILogger`; it reads no clock), `CrawlerHitWriterServiceCollectionExtensions.cs` (`AddCrawlerHitWriter`, registered as a singleton because the recorder that uses it is a singleton; the writer holds no state) and `CrawlerHitWriterModule.cs` (convention 8).
+4. Integration tests (`[Trait("Category", "Integration")]`, `DatabaseFixture`; rows the tests insert use the crawler name prefix `Test` and are deleted by the test): a first `AddAsync` inserts the row; a second for the same key adds counts and bytes, gives the request-weighted median (for example 10 requests at 100 and 30 at 200 give 175) and the larger 95th percentile; 1,500 aggregates are written in two statements; the same call twice doubles the counts (the recorder never repeats a flush, so this is the expected behaviour, documented in the interface comment); `GetPageTypesAsync` returns a page of the sample data (the test reads one `page_index_states` row first) with its page type and leaves out an unknown path; `AdvanceLastCrawledAsync` sets a null `last_crawled_at_utc`, moves a value forward and never backwards; a crawler name of 51 characters throws.
+
+**Acceptance.**
+- [ ] The writer receives and stores no client address, user agent or query string; its records have no such field.
+- [ ] No statement runs once per row (convention 8).
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** The middleware, the queue, the flush and crawler verification (SEO-038). Any migration: the table keeps the columns of data model section 2.4. Retention of `crawler_hits_daily` (none; the table stays small).

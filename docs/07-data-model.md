@@ -277,7 +277,7 @@ Finish phases that share one market hash name (Doppler phases) are not separate 
 | `inbound_link_count` | `INT` | yes | Links from `Indexable` pages, written by `LinkGraphJob` |
 | `click_depth` | `TINYINT` | yes | Clicks from the home page; null when unreachable |
 | `links_checked_at_utc` | `DATETIME(0)` | yes | |
-| `last_crawled_at_utc` | `DATETIME(0)` | yes | Last verified Googlebot request, written by `CrawlerLogAnalysisJob` |
+| `last_crawled_at_utc` | `DATETIME(0)` | yes | Last verified Googlebot request, written by the crawler hit recorder through `ICrawlerHitWriter` (architecture section 9.7; decision SEO-8); it only moves forward |
 | `data_quality_failed_since_date` | `DATE` | yes | First day of the current run of failed data-quality checks; null while passing |
 | `pruned_at_utc` | `DATETIME(0)` | yes | Set by `PagePruningJob`; while set the state is `NoIndex` |
 | `prune_reason` | `VARCHAR(32)` | yes | `FailedDataQuality`, `NotIndexedWithoutImpressions`, `IndexedWithoutClicks` (search playbook section 2.7) |
@@ -313,7 +313,7 @@ State rule: `Hidden` when the entity has never had a price; `Indexable` when `pa
 
 **`link_graph_reports`**. Primary key `(report_date)`. The orphan report of search playbook section 6.6; one row per nightly run, kept forever. Columns: `crawled_page_count`, `indexable_page_count`, `pages_below_minimum_inbound_links_count`, `pages_beyond_maximum_click_depth_count`, `links_to_hidden_pages_count`, `links_to_redirects_count`, `links_to_missing_pages_count`, `unlinked_sitemap_url_count INT`; `passes_check TINYINT(1)` (every count is zero); `calculated_at_utc`. The affected pages are found through `page_index_states.inbound_link_count`, `click_depth` and `internal_links.target_status`.
 
-**`crawler_hits_daily`**. Primary key `(hit_date, crawler_name, page_type, status_code)`. Aggregates of crawler requests from the IIS access logs of the simply.com suite (if the application can read them; architecture section 9.7), written by `CrawlerLogAnalysisJob`; no address and no user agent string is stored. Columns: `hit_date DATE`; `crawler_name VARCHAR(50)` (the key under `CrawlerLogs:Crawlers`, for example `Googlebot`, `Bingbot`, `GPTBot`; `Unverified` for a request whose user agent names a crawler but fails verification); `page_type VARCHAR(32)` (as `page_index_states.page_type`, plus `Other`); `status_code SMALLINT`; `request_count INT`; `median_response_milliseconds`, `percentile_95_response_milliseconds INT`; `response_bytes BIGINT`.
+**`crawler_hits_daily`**. Primary key `(hit_date, crawler_name, page_type, status_code)`. Aggregates of crawler requests recorded by the web application itself (the crawler hit recorder, architecture section 9.7; decision SEO-8: the application cannot read the IIS access logs of the simply.com suite), added flush by flush through `ICrawlerHitWriter`; no address and no user agent string is stored. `median_response_milliseconds` and `percentile_95_response_milliseconds` are merged approximations of the day's values (architecture section 9.7, item 3). Columns: `hit_date DATE`; `crawler_name VARCHAR(50)` (the key under `CrawlerLogs:Crawlers`, for example `Googlebot`, `Bingbot`, `GPTBot`; `Unverified` for a request whose user agent names a crawler but fails verification); `page_type VARCHAR(32)` (as `page_index_states.page_type`, plus `Other`); `status_code SMALLINT`; `request_count INT`; `median_response_milliseconds`, `percentile_95_response_milliseconds INT`; `response_bytes BIGINT`.
 
 **`indexation_checks`** (`identifier INT`). UQ `(cohort_identifier, check_date)`. One row per cohort per weekly check (search playbook section 2.5), written by `IndexationWeeklyCheckJob`; the owner can correct or complete a row by hand from the Search Console reports.
 
@@ -620,7 +620,8 @@ Stability: a slug is assigned once, inside the transaction that creates the enti
 | `rarities`, `item_categories`, `items`, `item_variants`, `containers` and contents, `collections`, `slugs` | `CatalogueImportJob` |
 | `container_rarity_odds` | `CatalogueImportJob` from a versioned JSON file in `Ingestion/Catalogue/CounterStrike2/` (verify the published odds) |
 | `exchange_rates`, all price tables | Worker jobs |
-| `content_pages`, `search_documents`, `page_index_states`, `game_updates`, `internal_links`, `link_graph_reports`, `crawler_hits_daily`, `indexation_checks`, `distribution_posts`, `inventory_imports` | Worker jobs |
+| `content_pages`, `search_documents`, `page_index_states`, `game_updates`, `internal_links`, `link_graph_reports`, `indexation_checks`, `distribution_posts`, `inventory_imports` | Worker jobs |
+| `crawler_hits_daily` (and `page_index_states.last_crawled_at_utc`) | The crawler hit recorder of the web host, through `ICrawlerHitWriter` |
 | `operational_flags` (row `DistributionPaused`, not set) | Migration (`InsertData`) |
 | `validation_event_counts`, `validation_sign_ups` | The validation endpoints of the web host |
 | `distribution_settings`, `bot_installations`, `bot_channel_subscriptions`, `bot_watches`, `newsletter_issues`, `growth_indicator_snapshots` | Worker jobs and bots in `Worker/Distribution/` |
