@@ -1,0 +1,187 @@
+@page "/style-guide/tokens/"
+@model VirtualEconomyIndex.Web.Pages.StyleGuide.TokensModel
+@using VirtualEconomyIndex.Web.Components.StyleGuide
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.StyleGuide.TokensModel> Text
+@{
+    ViewData["Title"] = Text["Title"].Value;
+    var catalogue = Model.Catalogue;
+}
+@functions {
+    private static string SwatchStyle(string tokenName) => "background-color: var(" + tokenName + ")";
+
+    private static string TypeStyle(string step) =>
+        "font-size: var(--text-" + step + "); line-height: var(--text-" + step + "--line-height); font-weight: var(--text-" + step + "--font-weight)";
+}
+<div class="style-guide" data-style-guide-component="tokens">
+    <h1>@Text["Title"]</h1>
+    @if (!catalogue.IsAvailable)
+    {
+        <p>@Text["NoTokenFiles"]</p>
+    }
+    else
+    {
+        <section class="style-guide-case" data-style-guide-case="tokens--colours">
+            <h3>@Text["ColoursTitle"]</h3>
+            <div class="style-guide-case__stage">
+                <p>@Text["ContrastNote"]</p>
+                @foreach (var group in new[] { ColourTokenGroup.BackgroundLayer, ColourTokenGroup.Foreground, ColourTokenGroup.Tint })
+                {
+                    var hasContrast = group == ColourTokenGroup.Foreground;
+                    <h4>@Text["Group" + group]</h4>
+                    <div class="overflow-x-auto" tabindex="0" role="region" aria-label="@Text["Group" + group]">
+                        <table class="w-full text-left text-data">
+                            <thead>
+                                <tr>
+                                    <th scope="col">@Text["ColumnSwatch"]</th>
+                                    <th scope="col">@Text["ColumnToken"]</th>
+                                    <th scope="col">@Text["ColumnDark"]</th>
+                                    @if (hasContrast)
+                                    {
+                                        <th scope="col">@Text["ColumnDarkContrast"]</th>
+                                    }
+                                    <th scope="col">@Text["ColumnLight"]</th>
+                                    @if (hasContrast)
+                                    {
+                                        <th scope="col">@Text["ColumnLightContrast"]</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var token in catalogue.ColoursIn(group))
+                                {
+                                    <tr data-token="@token.Name">
+                                        <td class="p-2"><span class="inline-block h-8 w-16 rounded-small border border-border-strong" style="@SwatchStyle(token.Name)" aria-hidden="true"></span></td>
+                                        <td class="p-2"><code>@token.Name</code></td>
+                                        <td class="p-2 numeric">@token.Dark.Value</td>
+                                        @if (hasContrast)
+                                        {
+                                            <td class="p-2 numeric" data-contrast="dark">@string.Join(" / ", token.Dark.Contrast.Select(TokensModel.FormatRatio))</td>
+                                        }
+                                        <td class="p-2 numeric">@token.Light.Value</td>
+                                        @if (hasContrast)
+                                        {
+                                            <td class="p-2 numeric" data-contrast="light">@string.Join(" / ", token.Light.Contrast.Select(TokensModel.FormatRatio))</td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="style-guide-case" data-style-guide-case="tokens--type-scale">
+            <h3>@Text["TypeScaleTitle"]</h3>
+            <div class="style-guide-case__stage">
+                <ul class="list-none p-0">
+                    @foreach (var step in catalogue.TypeScale)
+                    {
+                        <li class="mb-4" data-token="@("--text-" + step.Step)">
+                            <code>@("--text-" + step.Step)</code>
+                            <span class="numeric">@step.Size / @step.LineHeight / @step.Weight</span>
+                            <p class="m-0" style="@TypeStyle(step.Step)">@Text["TypeSample"]</p>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+
+        <section class="style-guide-case" data-style-guide-case="tokens--spacing">
+            <h3>@Text["SpacingTitle"]</h3>
+            <div class="style-guide-case__stage">
+                <p>@Text["SpacingNote"] <code>--spacing</code> = <span class="numeric">@catalogue.SpacingUnit</span></p>
+                <ul class="list-none p-0">
+                    @foreach (var step in Model.SpacingSteps)
+                    {
+                        <li class="mb-3" data-spacing-step="@step.Step">
+                            <span class="numeric mb-1 block">@step.Step × @Text["SpacingUnitLabel"] = @step.Pixels px</span>
+                            <span class="inline-block h-4 bg-accent" style="width: calc(var(--spacing) * @step.Step)" aria-hidden="true"></span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+
+        <section class="style-guide-case" data-style-guide-case="tokens--radius-and-shadow">
+            <h3>@Text["RadiusAndShadowTitle"]</h3>
+            <div class="style-guide-case__stage">
+                <h4>@Text["RadiusHeading"]</h4>
+                <ul class="mb-6 grid list-none grid-cols-2 gap-4 p-0 medium:grid-cols-4">
+                    @foreach (var radius in catalogue.Radii)
+                    {
+                        <li data-token="@radius.Name">
+                            <span class="mb-2 block h-16 w-full bg-surface" style="border: var(--border-width) solid var(--color-border-strong); border-radius: @(radius.Name.StartsWith("--radius-", StringComparison.Ordinal) ? "var(" + radius.Name + ")" : "0")" aria-hidden="true"></span>
+                            <code>@radius.Name</code>
+                            <span class="numeric">@radius.Value</span>
+                        </li>
+                    }
+                </ul>
+                <h4>@Text["ShadowHeading"]</h4>
+                <ul class="grid list-none grid-cols-1 gap-6 p-0 medium:grid-cols-2">
+                    @foreach (var shadow in catalogue.Shadows)
+                    {
+                        <li data-token="@shadow.Name">
+                            <span class="mb-2 block h-16 w-full rounded-medium bg-surface" style="box-shadow: var(@shadow.Name)" aria-hidden="true"></span>
+                            <code>@shadow.Name</code>
+                            <span class="block numeric">@Text["ColumnDark"]: @shadow.Dark</span>
+                            <span class="block numeric">@Text["ColumnLight"]: @shadow.Light</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+
+        <section class="style-guide-case" data-style-guide-case="tokens--series-palette">
+            <h3>@Text["SeriesPaletteTitle"]</h3>
+            <div class="style-guide-case__stage">
+                <ul class="grid list-none grid-cols-2 gap-4 p-0 medium:grid-cols-3">
+                    @foreach (var token in catalogue.ColoursIn(ColourTokenGroup.Series))
+                    {
+                        <li data-token="@token.Name">
+                            <span class="mb-2 block h-12 w-full rounded-small border border-border-strong" style="@SwatchStyle(token.Name)" aria-hidden="true"></span>
+                            <code>@token.Name</code>
+                            <span class="block numeric">@Text["ColumnDark"]: @token.Dark.Value (@string.Join(" / ", token.Dark.Contrast.Select(TokensModel.FormatRatio)))</span>
+                            <span class="block numeric">@Text["ColumnLight"]: @token.Light.Value (@string.Join(" / ", token.Light.Contrast.Select(TokensModel.FormatRatio)))</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+
+        <section class="style-guide-case" data-style-guide-case="tokens--rarity">
+            <h3>@Text["RarityTitle"]</h3>
+            <div class="style-guide-case__stage">
+                <p>@Text["RarityNote"]</p>
+                <ul class="grid list-none grid-cols-2 gap-4 p-0 medium:grid-cols-3">
+                    @foreach (var token in catalogue.ColoursIn(ColourTokenGroup.Rarity))
+                    {
+                        <li data-token="@token.Name">
+                            <span class="mb-2 block h-8 w-full rounded-small border border-border-strong" style="@SwatchStyle(token.Name)" aria-hidden="true"></span>
+                            <code>@token.Name</code>
+                            <span class="block numeric">@token.Dark.Value</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+
+        <section class="style-guide-case" data-style-guide-case="tokens--change-palette">
+            <h3>@Text["ChangePaletteTitle"]</h3>
+            <div class="style-guide-case__stage" data-style-guide-palette="change">
+                <p>@Text["ChangePaletteNote"]</p>
+                <ul class="grid list-none grid-cols-2 gap-4 p-0 medium:grid-cols-3">
+                    @foreach (var token in catalogue.Colours.Where(candidate => candidate.ChangePaletteDark is not null))
+                    {
+                        <li data-token="@token.Name">
+                            <span class="mb-2 block h-12 w-full rounded-small border border-border-strong" style="@SwatchStyle(token.Name)" aria-hidden="true"></span>
+                            <code>@token.Name</code>
+                            <span class="block numeric">@Text["ColumnDefault"]: @token.Dark.Value / @token.Light.Value</span>
+                            <span class="block numeric">@Text["ColumnBlueOrange"]: @token.ChangePaletteDark!.Value / @token.ChangePaletteLight!.Value</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+    }
+</div>
