@@ -1,0 +1,9 @@
+{
+  "Jobs": {
+    "SearchDocumentRefreshJob": {
+      "Enabled": true,
+      "DailyAtUtc": "04:30",
+      "RunAtStartup": true
+    }
+  }
+}
