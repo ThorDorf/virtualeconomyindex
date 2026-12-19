@@ -1,0 +1,10 @@
+{
+  "IndexationGate": {
+    "RequiredIndexedPercent": 70,
+    "MinimumCohortAgeDays": 14,
+    "MaximumCrawledNotIndexedPercent": 20,
+    "StallIndexedPercent": 40,
+    "StallCrawledNotIndexedPercent": 30,
+    "StallAfterDays": 28
+  }
+}
