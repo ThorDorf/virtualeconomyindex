@@ -1,1 +1,164 @@
-/* Filled by task DES-021. */
+/*
+  Global header (task DES-021; design document section 3.2). Breakpoint: large 64rem (media queries cannot read custom
+  properties). Below 64rem only the logo mark, the search box and the menu button are shown.
+*/
+
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--layer-header);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  height: 56px;
+  padding-inline: max(calc(var(--spacing) * 4), calc((100% - var(--container-page)) / 2 + var(--spacing) * 4));
+  background-color: var(--color-surface);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.site-header__logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.site-header__logo img {
+  display: block;
+}
+
+.site-header__logo:focus-visible,
+.site-header__link:focus-visible,
+.site-header__menu-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The mark alone below 80rem (1280 px); the full logo at 80rem and above. */
+.site-header__logo-full {
+  display: none;
+}
+
+.site-header__games,
+.site-header__navigation,
+.site-header__preferences,
+.site-header__account {
+  display: none;
+}
+
+.site-header__search {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.site-header__list {
+  display: flex;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-header__link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: 56px;
+  padding-inline: calc(var(--spacing) * 3);
+  border-block-end: 2px solid transparent;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .site-header__link:hover {
+    color: var(--color-ink);
+  }
+}
+
+.site-header__link[aria-current="page"] {
+  color: var(--color-ink);
+  border-block-end-color: var(--color-accent);
+}
+
+.site-header__menu-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 1);
+  min-width: 40px;
+  min-height: 40px;
+  padding-inline: calc(var(--spacing) * 2);
+  border-radius: var(--radius-small);
+  color: var(--color-ink);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+@media (min-width: 64rem) {
+  .site-header {
+    gap: calc(var(--spacing) * 4);
+  }
+
+  .site-header__games {
+    display: block;
+    flex: none;
+  }
+
+  /* When the row is too narrow the links scroll sideways instead of pushing the account region off the screen. */
+  .site-header__navigation {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .site-header__search {
+    flex: 1 1 0;
+    min-width: 240px;
+    max-width: 480px;
+  }
+
+  .site-header__preferences {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    margin-inline-start: auto;
+  }
+
+  .site-header__account {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-end;
+    box-sizing: border-box;
+    width: 104px;
+  }
+
+  .site-header__menu-button {
+    display: none;
+  }
+}
+
+@media (min-width: 80rem) {
+  .site-header__logo-full {
+    display: block;
+  }
+
+  .site-header__logo-mark {
+    display: none;
+  }
+}
