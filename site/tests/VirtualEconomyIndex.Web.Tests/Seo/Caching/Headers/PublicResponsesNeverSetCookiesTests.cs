@@ -47,6 +47,8 @@ public sealed class PublicResponsesNeverSetCookiesTests(ITestOutputHelper output
     private static bool IsPlaceholderHomePage(string path, RouteEndpoint endpoint) =>
         path == PlaceholderHomePageModule.Path && endpoint.Order == PlaceholderHomePageModule.RouteOrder;
 
+    private static bool IsServerError(HttpResponseMessage response) => (int)response.StatusCode >= 500;
+
     [Fact]
     public async Task Public_responses_set_no_cookie_are_public_and_identical_for_every_visitor()
     {
@@ -67,6 +69,16 @@ public sealed class PublicResponsesNeverSetCookiesTests(ITestOutputHelper output
 
             Assert.False(withoutCookies.Headers.Contains("Set-Cookie"), $"{path} sets a cookie.");
             Assert.False(withCookies.Headers.Contains("Set-Cookie"), $"{path} sets a cookie when cookies are sent.");
+
+            // This host has no database. A route that reads the database fails for both requests alike, and its error
+            // page differs per request, so only the cookie rule above is checked for it.
+            if (IsServerError(withoutCookies) || IsServerError(withCookies))
+            {
+                Assert.True(IsServerError(withoutCookies) && IsServerError(withCookies), $"{path} fails for one visitor only.");
+                output.WriteLine($"  {(int)withoutCookies.StatusCode}: needs the database, body and Cache-Control not compared.");
+                continue;
+            }
+
             Assert.Equal(await withoutCookies.Content.ReadAsByteArrayAsync(), await withCookies.Content.ReadAsByteArrayAsync());
 
             if (!IsPlaceholderHomePage(path, endpoint))

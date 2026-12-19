@@ -46,9 +46,14 @@ public sealed class LayoutRenderingTests : IClassFixture<LayoutRenderingTests.Ho
                 "div#toast-region",
                 "div[body-end-probe-first]",
                 "div[body-end-probe-second]",
-                "script",
             ],
-            regions);
+            regions.TakeWhile(region => region != "script"));
+
+        // Components on the page (for example the header) may require scripts of their own; every element after the
+        // body-end partials is a script.
+        var scripts = regions.SkipWhile(region => region != "script").ToList();
+        Assert.NotEmpty(scripts);
+        Assert.All(scripts, region => Assert.Equal("script", region));
         var page = document.QuerySelector("body > div.page")!;
         Assert.Equal(["main#main", "aside"], page.Children.Select(child => child.Id is { Length: > 0 } id ? $"{child.LocalName}#{id}" : child.LocalName));
     }
@@ -153,9 +158,12 @@ public sealed class LayoutRenderingTests : IClassFixture<LayoutRenderingTests.Ho
 
         var scripts = document.QuerySelectorAll("script").Where(script => script.HasAttribute("src")).ToList();
         Assert.All(scripts, script => Assert.Equal("module", script.GetAttribute("type")));
+        // Components such as the header may require scripts of their own; the probe scripts keep their order and appear once.
         Assert.Equal(
             ["/scripts/layout-probe.js", "/scripts/layout-probe-second.js"],
-            scripts.Select(script => script.GetAttribute("src")!.Split('?')[0]));
+            scripts.Select(script => script.GetAttribute("src")!.Split('?')[0])
+                .Where(source => source.StartsWith("/scripts/layout-probe", StringComparison.Ordinal)));
+        Assert.Equal(scripts.Count, scripts.Select(script => script.GetAttribute("src")!.Split('?')[0]).Distinct(StringComparer.Ordinal).Count());
         Assert.All(scripts, script => Assert.Contains("?v=", script.GetAttribute("src"), StringComparison.Ordinal));
         Assert.Equal("script", document.Body!.LastElementChild!.LocalName);
 
