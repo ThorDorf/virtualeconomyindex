@@ -1,0 +1,9 @@
+{
+  "Jobs": {
+    "MarketplaceConfigurationSyncJob": {
+      "Enabled": true,
+      "IntervalSeconds": 60,
+      "RunAtStartup": true
+    }
+  }
+}
