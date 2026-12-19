@@ -1,0 +1,12 @@
+{
+  "Jobs": {
+    "ContentMetadataImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 3600,
+      "RunAtStartup": true
+    }
+  },
+  "Content": {
+    "Directory": "content"
+  }
+}
