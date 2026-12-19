@@ -53,7 +53,11 @@ public sealed class CrawlerHitHarness : IDisposable
 
     public CapturingLoggerProvider Logs { get; } = new();
 
-    public CrawlerHitRecorderOptions RecorderOptions { get; } = new();
+    /// <summary>
+    /// The recorder options. The flush interval is so long that no request starts a background flush, so a test that
+    /// advances the clock flushes only where it calls <c>FlushAsync</c>; tests of the interval set it themselves.
+    /// </summary>
+    public CrawlerHitRecorderOptions RecorderOptions { get; } = new() { FlushIntervalSeconds = int.MaxValue };
 
     public CrawlerListOptions CrawlerList { get; } = CreateCrawlerList();
 

@@ -172,6 +172,7 @@ public sealed class CrawlerHitFlusherTests
     public async Task Only_one_flush_runs_at_a_time_and_a_request_does_not_wait_for_it()
     {
         using var harness = new CrawlerHitHarness();
+        harness.RecorderOptions.FlushIntervalSeconds = 60;
         harness.Writer.AddGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
         await harness.RequestAsync("/a/", CrawlerHitHarness.GooglebotUserAgent, CrawlerHitHarness.GooglebotAddress);
@@ -201,6 +202,7 @@ public sealed class CrawlerHitFlusherTests
     public async Task No_flush_starts_before_the_interval()
     {
         using var harness = new CrawlerHitHarness();
+        harness.RecorderOptions.FlushIntervalSeconds = 60;
 
         await harness.RequestAsync("/a/", CrawlerHitHarness.GooglebotUserAgent, CrawlerHitHarness.GooglebotAddress);
         harness.Time.Advance(TimeSpan.FromSeconds(harness.RecorderOptions.FlushIntervalSeconds - 1));
