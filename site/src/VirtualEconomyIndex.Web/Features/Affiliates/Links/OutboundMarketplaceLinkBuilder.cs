@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Features.Affiliates.Destinations;
+using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 
 namespace VirtualEconomyIndex.Web.Features.Affiliates.Links;
 
