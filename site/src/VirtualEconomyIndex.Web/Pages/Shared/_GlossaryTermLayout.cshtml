@@ -1,0 +1,47 @@
+@inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
+@using VirtualEconomyIndex.Web.Components.GlossaryTermLayout
+@{
+    var layout = ViewData[GlossaryTermLayoutModel.ViewDataKey] as GlossaryTermLayoutModel
+        ?? throw new InvalidOperationException("The glossary term layout needs a GlossaryTermLayoutModel in the view data.");
+    var text = GlossaryTermLayoutText.Create(LoggerFactory);
+}
+<div class="glossary-term prose">
+  @await Component.InvokeAsync("Breadcrumb", new { trail = layout.Breadcrumb })
+  <h1>@layout.Term</h1>
+  <p class="glossary-term__definition">@layout.Definition</p>
+  <section>
+    <h2>@text["ExampleHeading"]</h2>
+    @RenderSection("Example")
+  </section>
+  @if (IsSectionDefined("LiveExample"))
+  {
+    <section>
+      <h2>@text["LiveExampleHeading"]</h2>
+      @RenderSection("LiveExample")
+    </section>
+  }
+  @if (layout.RelatedTerms.Count > 0)
+  {
+    <section>
+      <h2>@text["RelatedTermsHeading"]</h2>
+      <ul class="glossary-term__links">
+        @foreach (var link in layout.RelatedTerms)
+        {
+          <li><a href="@link.Url">@link.Text</a></li>
+        }
+      </ul>
+    </section>
+  }
+  @if (layout.SeeAlso.Count > 0)
+  {
+    <section>
+      <h2>@text["WhereYouCanSeeThisHeading"]</h2>
+      <ul class="glossary-term__links">
+        @foreach (var link in layout.SeeAlso)
+        {
+          <li><a href="@link.Url">@link.Text</a></li>
+        }
+      </ul>
+    </section>
+  }
+</div>
