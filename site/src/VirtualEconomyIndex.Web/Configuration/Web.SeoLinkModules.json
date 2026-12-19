@@ -1,0 +1,37 @@
+{
+  "LinkModules": {
+    "MinimumCandidates": 2,
+    "MaximumGlossaryLinksPerPage": 5,
+    "ForbiddenAnchorTexts": [ "view", "click here", "more", "here" ],
+    "Maximums": {
+      "Home:LaunchIndexes": 3,
+      "Home:TopMovers": 10,
+      "Home:TopItemsByVolume": 10,
+      "Home:NewestReleasePages": 5,
+      "Home:Tools": 6,
+      "Home:NewestArticles": 3,
+      "GameHub:TopItemsByVolume": 20,
+      "GameHub:Gainers": 10,
+      "GameHub:Losers": 10,
+      "GameHub:NewestItems": 10,
+      "GameHub:NewestReleasePages": 5,
+      "List:Tools": 3,
+      "Item:SameCollection": 8,
+      "Item:SameWeapon": 6,
+      "Item:SamePriceBand": 6,
+      "Item:CategoryMovers": 4,
+      "Item:ParentCases": 3,
+      "Item:Tools": 3,
+      "Item:Articles": 3,
+      "Item:GlossaryTerms": 5,
+      "Variant:SameVariantSameCollection": 4,
+      "Case:RelatedCases": 6,
+      "Collection:SiblingCollections": 6,
+      "Marketplace:CheapestItems": 10,
+      "Comparison:OtherComparisons": 4,
+      "Article:RelatedArticles": 3,
+      "Glossary:RelatedTerms": 3,
+      "Glossary:AppliedPages": 2
+    }
+  }
+}
