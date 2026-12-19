@@ -1,0 +1,19 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+#pragma warning disable IDE0130
+namespace VirtualEconomyIndex.Data.Queries.Search;
+#pragma warning restore IDE0130
+
+public static class SearchQueryServiceCollectionExtensions
+{
+    public static IServiceCollection AddSearchQuery(this IServiceCollection services, IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        services.AddQueryInfrastructure(configuration);
+        services.AddScoped<ISearchQuery, SearchQuery>();
+        return services;
+    }
+}
