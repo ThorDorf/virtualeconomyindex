@@ -1,0 +1,80 @@
+---
+title: "UPDATE-NAME"  # 30 to 60 characters; the H1 of the page; the page template adds ": New Skins, Prices and Market Effect"
+working-title: ""  # optional: full title of specification section 9.3 when title is shortened
+slug: "UPDATE-SLUG"  # lowercase, hyphenated, equals the file name, never changes after publication
+description: "DESCRIPTION: one or two full sentences of 120 to 155 characters naming the update and what the page shows, with no figure."  # 120 to 155 characters
+type: update  # content type of this template
+status: draft  # draft until the reviewer sets published
+game: cs2  # cs2 or all
+author: editorial-team  # slug of a file in content/authors/
+reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; mandatory before published
+reviewed: ""  # YYYY-MM-DD of the review; mandatory before published
+published: RELEASE-DATE  # YYYY-MM-DD of first publication
+updated: RELEASE-DATE  # YYYY-MM-DD, changes only on a material change
+machine-assisted: true  # true for machine-drafted text, otherwise false
+takeaways:  # exactly 3 strings
+  - "TAKEAWAY-1: what was released, in one sentence without a figure."
+  - "TAKEAWAY-2: what the market did, in one sentence without a figure."
+  - "TAKEAWAY-3: what to watch next, in one sentence without a figure."
+related-tools: []  # optional list of tool slugs, unknown slug fails the build
+related-items: []  # optional list of item slugs, unknown slug fails the build
+related-terms: []  # optional list of glossary slugs, unknown slug fails the build
+sources:  # at least 2 entries
+  - title: "SOURCE-1-TITLE: official Counter-Strike 2 update post"  # the first source is always the official Counter-Strike 2 update post
+    url: "SOURCE-1-URL"  # URL of the official Counter-Strike 2 update post
+  - title: "SOURCE-2-TITLE"  # second source, for example the Steam announcement or the catalogue source
+    url: "SOURCE-2-URL"  # primary source URL
+disclosure: none  # affiliate only when the text contains a marketplace-link short code
+---
+
+UPDATE-NAME added a sticker capsule event to Counter-Strike 2 on RELEASE-DATE. Name the event, the capsules and the sale end date, taken from the official post.
+
+## Summary
+
+<!-- Written by the reviewer on the day: 3 bullets, 100 to 200 words in all. What was released, what the market did, what to watch. No typed figure: use short codes. Update at 24 hours and at 7 days with first price data through short codes. -->
+
+- BULLET-1
+- BULLET-2
+- BULLET-3
+
+## What was added
+
+<!-- Leave the short code alone on its line. It shows "Price pending" until 2 marketplaces list an item. Check names, counts and the release date against the catalogue and the official post only. -->
+
+{{table:since-update:UPDATE-SLUG:60}}
+
+<!-- Sticker capsule event: the table below ranks the most expensive stickers. Name the sale end date from the official post and list the post in sources. -->
+
+{{table:most-expensive:stickers:20}}
+
+The capsules leave sale on SALE-END-DATE.
+
+## Market effect
+
+<!-- One sentence per index, 1 to 2 lines each, describing what happened and never what will happen. No typed figure: the short codes carry every value. -->
+
+Over 24 hours the VEI CS2 100 changed by {{index-change:cs2-100:24h}}.
+
+{{chart:index:cs2-100:30-days}}
+
+SENTENCE-ABOUT-CS2-100: one more sentence of context.
+
+<!-- Describe the sticker market only through the table and the chart above and below; no typed figure. -->
+
+## What changed
+
+<!-- Plain explanation, 300 to 800 words in the expanded version; a few sentences in the short version. Which event, which capsules, when the capsules leave sale, taken from the official post. Never invent a figure; when no source exists, leave the sentence out. -->
+
+EXPLANATION
+
+## Related
+
+<!-- Link the case list and any capsule or collection page that exists. Anchor text describes the target. -->
+- [Counter-Strike 2 cases and their prices](/cs2/cases/)
+
+## Sources
+
+<!-- List the same sources as the front matter, first the official Counter-Strike 2 update post. A date of a game update is written here with its source. -->
+
+- SOURCE-1-TITLE
+- SOURCE-2-TITLE
