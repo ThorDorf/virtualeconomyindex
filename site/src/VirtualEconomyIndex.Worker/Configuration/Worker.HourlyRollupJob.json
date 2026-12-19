@@ -1,0 +1,8 @@
+{
+  "Jobs": {
+    "HourlyRollupJob": {
+      "Enabled": true,
+      "IntervalSeconds": 600
+    }
+  }
+}
