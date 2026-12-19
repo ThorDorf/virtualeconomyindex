@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Tokens</value></data>
+  <data name="NoTokenFiles" xml:space="preserve"><value>The token files were not found below Styles/tokens/, so there is nothing to show. Run the site from the source tree.</value></data>
+  <data name="ColoursTitle" xml:space="preserve"><value>Colours</value></data>
+  <data name="ContrastNote" xml:space="preserve"><value>Contrast ratios are against canvas / surface / raised / overlay of the same theme, calculated with the relative-luminance formula of the Web Content Accessibility Guidelines.</value></data>
+  <data name="GroupBackgroundLayer" xml:space="preserve"><value>Background layers</value></data>
+  <data name="GroupForeground" xml:space="preserve"><value>Foreground</value></data>
+  <data name="GroupTint" xml:space="preserve"><value>Tinted backgrounds</value></data>
+  <data name="ColumnSwatch" xml:space="preserve"><value>Swatch</value></data>
+  <data name="ColumnToken" xml:space="preserve"><value>Token</value></data>
+  <data name="ColumnDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="ColumnLight" xml:space="preserve"><value>Light</value></data>
+  <data name="ColumnDarkContrast" xml:space="preserve"><value>Dark contrast</value></data>
+  <data name="ColumnLightContrast" xml:space="preserve"><value>Light contrast</value></data>
+  <data name="ColumnDefault" xml:space="preserve"><value>Default</value></data>
+  <data name="ColumnBlueOrange" xml:space="preserve"><value>Blue and orange</value></data>
+  <data name="TypeScaleTitle" xml:space="preserve"><value>Type scale</value></data>
+  <data name="TypeSample" xml:space="preserve"><value>Prices move, and so does the text.</value></data>
+  <data name="SpacingTitle" xml:space="preserve"><value>Spacing</value></data>
+  <data name="SpacingNote" xml:space="preserve"><value>Only these steps are allowed.</value></data>
+  <data name="SpacingUnitLabel" xml:space="preserve"><value>spacing</value></data>
+  <data name="RadiusAndShadowTitle" xml:space="preserve"><value>Radius, border and shadow</value></data>
+  <data name="RadiusHeading" xml:space="preserve"><value>Radius and border width</value></data>
+  <data name="ShadowHeading" xml:space="preserve"><value>Shadow</value></data>
+  <data name="SeriesPaletteTitle" xml:space="preserve"><value>Chart series palette</value></data>
+  <data name="RarityTitle" xml:space="preserve"><value>Rarity and quality colours</value></data>
+  <data name="RarityNote" xml:space="preserve"><value>Used only as a swatch or a 3 px card edge beside a text label, never as text colour.</value></data>
+  <data name="ChangePaletteTitle" xml:space="preserve"><value>Change palette</value></data>
+  <data name="ChangePaletteNote" xml:space="preserve"><value>The tokens that the preference "Blue and orange for change" reassigns. The swatches follow the palette that is switched on.</value></data>
+</root>

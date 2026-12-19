@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Layout</value></data>
+  <data name="PageHeaderSummary" xml:space="preserve"><value>The standard page skeleton: header, optional leaderboard, breadcrumb, page header, page sections, advertising slots, rail, footer and anchor.</value></data>
+  <data name="AdvertisingModeLabel" xml:space="preserve"><value>Advertising mode of this page</value></data>
+  <data name="ModeNone" xml:space="preserve"><value>Not rendered</value></data>
+  <data name="ModeHouse" xml:space="preserve"><value>House promotion</value></data>
+  <data name="ModeNetwork" xml:space="preserve"><value>Network</value></data>
+  <data name="FirstSectionHeading" xml:space="preserve"><value>First page section</value></data>
+  <data name="FirstSectionText" xml:space="preserve"><value>Every page section starts with a heading of the second level and has the section margin above it.</value></data>
+  <data name="SecondSectionHeading" xml:space="preserve"><value>Second page section</value></data>
+  <data name="SecondSectionText" xml:space="preserve"><value>Pages fill sections and never reorder the regions of the layout.</value></data>
+  <data name="RailHeading" xml:space="preserve"><value>Related</value></data>
+  <data name="RailTokens" xml:space="preserve"><value>Tokens</value></data>
+  <data name="RailIndex" xml:space="preserve"><value>Style guide index</value></data>
+  <data name="HeaderCaseTitle" xml:space="preserve"><value>Global header</value></data>
+  <data name="FooterCaseTitle" xml:space="preserve"><value>Footer</value></data>
+  <data name="SlotsNoneCaseTitle" xml:space="preserve"><value>Advertising not rendered</value></data>
+  <data name="SlotsNoneText" xml:space="preserve"><value>With the mode not rendered the page contains no slot container and no space is reserved.</value></data>
+  <data name="SlotCaseTitle" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="SlotLeaderboard" xml:space="preserve"><value>Leaderboard</value></data>
+  <data name="SlotRail" xml:space="preserve"><value>Rail</value></data>
+  <data name="SlotInContent" xml:space="preserve"><value>In-content</value></data>
+  <data name="SlotAfterContent" xml:space="preserve"><value>After content</value></data>
+  <data name="SlotAnchor" xml:space="preserve"><value>Anchor</value></data>
+</root>

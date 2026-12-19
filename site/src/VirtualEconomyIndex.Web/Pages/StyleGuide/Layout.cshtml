@@ -1,0 +1,87 @@
+@page "/style-guide/layout/"
+@model VirtualEconomyIndex.Web.Pages.StyleGuide.LayoutModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.StyleGuide
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.StyleGuide.LayoutModel> Text
+@functions {
+    private string SlotLabel(AdvertisingSlotName slot) => Text["Slot" + slot].Value;
+
+    private string ModeLabel(AdvertisingPreviewMode mode) => Text["Mode" + char.ToUpperInvariant(mode.Name[0]) + mode.Name[1..]].Value;
+}
+@{
+    ViewData["Title"] = Text["Title"].Value;
+    var pageOverride = Model.Mode.SlotOverride;
+}
+<div class="style-guide" data-style-guide-component="layout" data-advertising-mode="@Model.Mode.Name">
+    <vc:breadcrumb trail="@FoundationFixtures.LayoutTrail" />
+    <header class="page-header">
+        <h1>@Text["Title"]</h1>
+        <p>@Text["PageHeaderSummary"]</p>
+        <nav aria-label="@Text["AdvertisingModeLabel"]">
+            <ul class="flex list-none gap-4 p-0">
+                @foreach (var mode in AdvertisingPreviewMode.All)
+                {
+                    <li><a class="inline-block min-h-6" href="?@AdvertisingPreviewMode.QueryParameterName=@mode.Name" aria-current="@(mode == Model.Mode ? "true" : null)">@ModeLabel(mode)</a></li>
+                }
+            </ul>
+        </nav>
+    </header>
+
+    <section class="page-section" aria-labelledby="layout-first-section">
+        <h2 id="layout-first-section">@Text["FirstSectionHeading"]</h2>
+        <p>@Text["FirstSectionText"]</p>
+    </section>
+    <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+    <section class="page-section" aria-labelledby="layout-second-section">
+        <h2 id="layout-second-section">@Text["SecondSectionHeading"]</h2>
+        <p>@Text["SecondSectionText"]</p>
+    </section>
+    <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+
+    <section class="style-guide-case" data-style-guide-case="layout--header">
+        <h3>@Text["HeaderCaseTitle"]</h3>
+        <div class="style-guide-case__stage">@await Component.InvokeAsync(typeof(VirtualEconomyIndex.Web.Components.SiteHeader.SiteHeaderViewComponent))</div>
+    </section>
+    <section class="style-guide-case" data-style-guide-case="layout--footer">
+        <h3>@Text["FooterCaseTitle"]</h3>
+        <div class="style-guide-case__stage">@await Component.InvokeAsync(typeof(VirtualEconomyIndex.Web.Components.SiteFooter.SiteFooterViewComponent))</div>
+    </section>
+    <section class="style-guide-case" data-style-guide-case="layout--slots-none">
+        <h3>@Text["SlotsNoneCaseTitle"]</h3>
+        <div class="style-guide-case__stage">
+            @{ ViewContext.HttpContext.Items[AdvertisingSlotOverride.ItemKey] = AdvertisingPreviewMode.None.SlotOverride; }
+            @foreach (var slot in FoundationFixtures.Slots)
+            {
+                <partial name="_AdvertisingSlot" model="slot" />
+            }
+            <p>@Text["SlotsNoneText"]</p>
+        </div>
+    </section>
+    @foreach (var mode in FoundationFixtures.VisibleModes)
+    {
+        foreach (var slot in FoundationFixtures.Slots)
+        {
+            ViewContext.HttpContext.Items[AdvertisingSlotOverride.ItemKey] = mode.SlotOverride;
+            <section class="style-guide-case" data-style-guide-case="layout--slot-@(FoundationFixtures.KebabName(slot))-@(mode.Name)">
+                <h3>@string.Format(System.Globalization.CultureInfo.CurrentCulture, Text["SlotCaseTitle"].Value, SlotLabel(slot), ModeLabel(mode))</h3>
+                @* The stage is as wide as the slot from 768 px up (the slot is wider than the main column there), and a transformed box is the containing block of the fixed anchor, so the anchor stays inside its stage. *@
+                <div class="style-guide-case__stage relative z-10 min-h-20 min-w-full transform-gpu overflow-hidden p-0 medium:w-fit medium:overflow-visible">
+                    <partial name="_AdvertisingSlot" model="slot" />
+                </div>
+            </section>
+        }
+    }
+    @{ ViewContext.HttpContext.Items[AdvertisingSlotOverride.ItemKey] = pageOverride; }
+</div>
+
+@section Rail {
+    <nav aria-labelledby="layout-rail-heading">
+        <h2 id="layout-rail-heading" class="text-heading-4">@Text["RailHeading"]</h2>
+        <ul>
+            <li><a class="inline-block min-h-6" href="/style-guide/tokens/">@Text["RailTokens"]</a></li>
+            <li><a class="inline-block min-h-6" href="/style-guide/">@Text["RailIndex"]</a></li>
+        </ul>
+    </nav>
+    <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
