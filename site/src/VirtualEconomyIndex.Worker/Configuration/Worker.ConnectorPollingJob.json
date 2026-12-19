@@ -1,6 +1,7 @@
 {
   "ConnectorPolling": {
     "DefaultGameSlug": "cs2",
-    "UnmatchedNamesLogged": 20
+    "UnmatchedNamesLogged": 20,
+    "MinimumSnapshotApplySeconds": 20
   }
 }

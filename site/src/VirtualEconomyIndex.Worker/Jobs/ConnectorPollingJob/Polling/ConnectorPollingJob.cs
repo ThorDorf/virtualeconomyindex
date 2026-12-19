@@ -29,6 +29,19 @@ namespace VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Polling;
 /// observations received before the failure and stores its cursor. The outcome is recorded as failed and the exception is
 /// rethrown, so the runner records <c>Failed</c>. A <see cref="ConnectorPausedException"/> is recorded with its status code
 /// and the step completes without rethrowing.</para>
+/// <para>Prepared snapshot (decision DATA-9, task ING-060): a connector that implements
+/// <see cref="ISnapshotPreparingConnector"/> must return a complete snapshot and is first asked to prepare it, with the step
+/// deadline and the stored cursor. While it answers <see cref="SnapshotPreparationStatus.InProgress"/> the step fetches,
+/// writes and delists nothing, records an attempt that is neither a success nor a failure with the returned cursor
+/// (<see cref="IConnectorHealthRecorder.RecordInProgressAsync"/>) and returns <c>Continue</c>, so the job is due again at the
+/// next call. When it answers <see cref="SnapshotPreparationStatus.Ready"/> and at least
+/// <see cref="ConnectorPollingOptions.MinimumSnapshotApplySeconds"/> remain, the same step fetches the staged snapshot with
+/// the returned cursor and applies it as one complete snapshot, delisting included; with less time left it stores the
+/// cursor and returns <c>Continue</c>. A failed preparation is a failed poll: nothing is written, the stored cursor stays and
+/// the exception is rethrown. After a successful preparation the stored cursor is the last cursor the emission returned,
+/// else the preparation's, whether the emission succeeds or fails. The kill switch stops a preparation where it is. A
+/// connector without the interface follows the path above unchanged. The saved state of a step is never read: the cursor in
+/// <c>connector_health</c> is the only position.</para>
 /// </remarks>
 public sealed partial class ConnectorPollingJob(
     IMarketplaceConnector connector,
@@ -43,6 +56,15 @@ public sealed partial class ConnectorPollingJob(
 {
     /// <summary>The summary of a step that found the connector switched off.</summary>
     public const string DisabledSummary = "disabled";
+
+    /// <summary>The saved state of a step that leaves a prepared snapshot for the next step; the job never reads it.</summary>
+    public const string SnapshotInPreparationSavedState = "{\"snapshotInPreparation\":true}";
+
+    /// <summary>The start of the summary of a step whose snapshot is still in preparation.</summary>
+    public const string SnapshotInPreparationSummaryPrefix = "snapshot in preparation";
+
+    /// <summary>The summary of a step whose snapshot is ready but too little time is left to apply it.</summary>
+    public const string SnapshotReadySummary = "snapshot ready; applied at the next step";
 
     public string Name => JobScheduleReader.ConnectorPollingJobNamePrefix + connector.ConnectorName;
 
@@ -73,13 +95,31 @@ public sealed partial class ConnectorPollingJob(
             ? await LoadRequestedMarketHashNamesAsync(game.Identifier, options.MaximumItemsPerCycle, cancellationToken).ConfigureAwait(false)
             : [];
         var resumeCursor = await healthRecorder.GetResumeCursorAsync(connectorName, cancellationToken).ConfigureAwait(false);
-        var matchIndex = await variantMatcher.LoadAsync(game.Identifier, marketplaceIdentifier, cancellationToken).ConfigureAwait(false);
         var fetchContext = new ConnectorFetchContext(
             game.Slug,
             game.SourceGameKey ?? string.Empty,
             pollStartedAtUtc,
             requestedMarketHashNames,
             resumeCursor);
+
+        // (c2) A snapshot prepared in steps (decision DATA-9): prepare first; apply only in the step that finds it ready.
+        var preparesSnapshot = false;
+        string? preparedResumeCursor = null;
+        if (connector is ISnapshotPreparingConnector preparingConnector)
+        {
+            var preparation = await PrepareSnapshotAsync(preparingConnector, fetchContext, context, cancellationToken).ConfigureAwait(false);
+            if (preparation.StepResult is not null)
+            {
+                return preparation.StepResult;
+            }
+
+            preparesSnapshot = true;
+            preparedResumeCursor = preparation.ResumeCursor;
+            fetchContext = fetchContext with { ResumeCursor = preparedResumeCursor };
+        }
+
+        // The match index is loaded only for a step that fetches, not for a step of a snapshot still in preparation.
+        var matchIndex = await variantMatcher.LoadAsync(game.Identifier, marketplaceIdentifier, cancellationToken).ConfigureAwait(false);
 
         // (d) Enumerate, validate and match until the connector ends or the step budget is used up.
         var tally = new ConnectorPollTally(matchIndex, polling.UnmatchedNamesLogged);
@@ -124,7 +164,7 @@ public sealed partial class ConnectorPollingJob(
             tally.Unmatched.Count,
             writeResult.Changed,
             writeResult.Rejected,
-            writes ? tally.LastResumeCursor : null);
+            preparesSnapshot ? tally.LastResumeCursor ?? preparedResumeCursor : writes ? tally.LastResumeCursor : null);
         await healthRecorder.RecordAsync(outcome, cancellationToken).ConfigureAwait(false);
 
         // (g) Log.
@@ -168,6 +208,106 @@ public sealed partial class ConnectorPollingJob(
         }
 
         return JobStepResult.Completed(tally.FetchedCount, tally.InvalidCount, Summarise(tally, writeResult, enumeration.StoppedByStepBudget));
+    }
+
+    /// <summary>
+    /// Asks a connector that prepares its snapshot in steps to prepare. Returns the step result when the step ends here
+    /// (in preparation, ready with too little time left, or paused), else the cursor to fetch the ready snapshot with.
+    /// </summary>
+    private async Task<PreparationStep> PrepareSnapshotAsync(
+        ISnapshotPreparingConnector preparingConnector,
+        ConnectorFetchContext fetchContext,
+        JobStepContext context,
+        CancellationToken cancellationToken)
+    {
+        var connectorName = preparingConnector.ConnectorName;
+        if (!preparingConnector.Capabilities.ReturnsCompleteSnapshot)
+        {
+            throw new InvalidOperationException(
+                $"Connector {connectorName} implements {nameof(ISnapshotPreparingConnector)} but does not return a complete snapshot; "
+                + $"a connector that prepares its snapshot in steps must have {nameof(ConnectorCapabilities.ReturnsCompleteSnapshot)} true.");
+        }
+
+        SnapshotPreparation preparation;
+        try
+        {
+            preparation = await preparingConnector.PrepareSnapshotAsync(fetchContext, context.DeadlineUtc, cancellationToken).ConfigureAwait(false);
+        }
+        catch (ConnectorPausedException paused)
+        {
+            await RecordPreparationFailureAsync(connectorName, fetchContext.PollStartedAtUtc, paused, paused.StatusCode, cancellationToken).ConfigureAwait(false);
+            return new PreparationStep(
+                JobStepResult.Completed(0, 1, string.Create(CultureInfo.InvariantCulture, $"paused until {paused.ResumeAtUtc:O}")),
+                null);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            await RecordPreparationFailureAsync(connectorName, fetchContext.PollStartedAtUtc, exception, StatusCodeOf(exception), cancellationToken).ConfigureAwait(false);
+            throw;
+        }
+
+        var remainingUnits = RemainingUnits(preparation);
+        if (preparation.Status == SnapshotPreparationStatus.InProgress)
+        {
+            await healthRecorder.RecordInProgressAsync(connectorName, fetchContext.PollStartedAtUtc, preparation.ResumeCursor, cancellationToken).ConfigureAwait(false);
+            LogSnapshotInPreparation(logger, connectorName, preparation.Summary, preparation.CompletedUnits, preparation.TotalUnits);
+            return new PreparationStep(
+                JobStepResult.Continue(
+                    SnapshotInPreparationSavedState,
+                    0,
+                    0,
+                    remainingUnits,
+                    string.IsNullOrWhiteSpace(preparation.Summary)
+                        ? SnapshotInPreparationSummaryPrefix
+                        : $"{SnapshotInPreparationSummaryPrefix}: {preparation.Summary}"),
+                null);
+        }
+
+        var timeLeft = context.DeadlineUtc - timeProvider.GetUtcNow().UtcDateTime;
+        if (timeLeft < TimeSpan.FromSeconds(pollingOptions.Value.MinimumSnapshotApplySeconds))
+        {
+            await healthRecorder.RecordInProgressAsync(connectorName, fetchContext.PollStartedAtUtc, preparation.ResumeCursor, cancellationToken).ConfigureAwait(false);
+            LogSnapshotReadyTooLate(logger, connectorName, timeLeft.TotalSeconds);
+            return new PreparationStep(JobStepResult.Continue(SnapshotInPreparationSavedState, 0, 0, remainingUnits, SnapshotReadySummary), null);
+        }
+
+        LogSnapshotReady(logger, connectorName, preparation.Summary);
+        return new PreparationStep(null, preparation.ResumeCursor);
+    }
+
+    /// <summary>A failed preparation is a failed poll: nothing written, no cursor (the stored one stays).</summary>
+    private async Task RecordPreparationFailureAsync(
+        string connectorName,
+        DateTime pollStartedAtUtc,
+        Exception exception,
+        int? statusCode,
+        CancellationToken cancellationToken)
+    {
+        var outcome = new ConnectorPollOutcome(
+            connectorName,
+            pollStartedAtUtc,
+            Succeeded: false,
+            statusCode,
+            $"{exception.GetType().Name}: {exception.Message}",
+            FetchedCount: 0,
+            MatchedCount: 0,
+            UnmatchedCount: 0,
+            ChangedCount: 0,
+            RejectedCount: 0,
+            ResumeCursor: null);
+        await healthRecorder.RecordAsync(outcome, cancellationToken).ConfigureAwait(false);
+        LogSnapshotPreparationFailed(logger, connectorName, statusCode, exception.GetType().Name);
+    }
+
+    /// <summary><c>TotalUnits - CompletedUnits</c> cut to the range of <see cref="int"/>; null when the total is unknown.</summary>
+    private static int? RemainingUnits(SnapshotPreparation preparation)
+    {
+        if (preparation.TotalUnits is not { } totalUnits)
+        {
+            return null;
+        }
+
+        return (int)Math.Clamp(totalUnits - preparation.CompletedUnits, 0L, int.MaxValue);
     }
 
     private async Task<PollEnumeration> EnumerateAsync(
@@ -312,6 +452,26 @@ public sealed partial class ConnectorPollingJob(
         int delistedCount,
         int? statusCode,
         bool stoppedByStepBudget);
+
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Connector {ConnectorName} snapshot in preparation: {Summary} ({CompletedUnits} of {TotalUnits} units)")]
+    private static partial void LogSnapshotInPreparation(ILogger logger, string connectorName, string summary, long completedUnits, long? totalUnits);
+
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Connector {ConnectorName} snapshot is ready but only {SecondsLeft} seconds are left; it is applied at the next step")]
+    private static partial void LogSnapshotReadyTooLate(ILogger logger, string connectorName, double secondsLeft);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Connector {ConnectorName} snapshot is ready and is applied: {Summary}")]
+    private static partial void LogSnapshotReady(ILogger logger, string connectorName, string summary);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Connector {ConnectorName} snapshot preparation failed with HTTP status {StatusCode} ({ExceptionType}); nothing is written and the stored cursor stays")]
+    private static partial void LogSnapshotPreparationFailed(ILogger logger, string connectorName, int? statusCode, string exceptionType);
+
+    private sealed record PreparationStep(JobStepResult? StepResult, string? ResumeCursor);
 
     private sealed record PollEnumeration(bool StoppedByStepBudget, Exception? Failure, ConnectorPausedException? Paused);
 }
