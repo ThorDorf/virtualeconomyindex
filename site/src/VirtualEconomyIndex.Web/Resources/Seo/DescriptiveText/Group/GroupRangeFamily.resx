@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Phrasing1" xml:space="preserve"><value>Prices range from {cheapestPrice} for the {cheapest} to {dearestPrice} for the {dearest}.</value></data>
+  <data name="Phrasing2" xml:space="preserve"><value>The {cheapest} is the lowest priced item at {cheapestPrice}, and the {dearest} is the highest priced at {dearestPrice}.</value></data>
+  <data name="Phrasing3" xml:space="preserve"><value>At {cheapestPrice} the {cheapest} has the lowest price in {group}, while the {dearest} has the highest at {dearestPrice}.</value></data>
+  <data name="Phrasing4" xml:space="preserve"><value>{group} spans {cheapestPrice} for the {cheapest} up to {dearestPrice} for the {dearest}.</value></data>
+</root>
