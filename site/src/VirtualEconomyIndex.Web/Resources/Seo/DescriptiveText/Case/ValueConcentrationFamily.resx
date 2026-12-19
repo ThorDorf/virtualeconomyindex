@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Phrasing1" xml:space="preserve"><value>{topPercent} percent of the expected value comes from {count} items; the {topItem} alone accounts for {itemPercent} percent.</value></data>
+  <data name="Phrasing2" xml:space="preserve"><value>The top {count} items make up {topPercent} percent of the expected value of the {case}, and the {topItem} alone makes up {itemPercent} percent.</value></data>
+  <data name="Phrasing3" xml:space="preserve"><value>{count} items carry {topPercent} percent of the expected value, with {itemPercent} percent coming from the {topItem}.</value></data>
+  <data name="Phrasing4" xml:space="preserve"><value>Of the expected value of the {case}, {topPercent} percent is held by {count} items, and {itemPercent} percent by the {topItem} on its own.</value></data>
+</root>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Phrasing1" xml:space="preserve"><value>The {case} left the drop pool on {date}, and its price has {direction} {percent} percent since then.</value></data>
+  <data name="Phrasing2" xml:space="preserve"><value>Since leaving the drop pool on {date}, the {case} has {direction} {percent} percent in price.</value></data>
+  <data name="Phrasing3" xml:space="preserve"><value>The price of the {case} has {direction} {percent} percent since it left the drop pool on {date}.</value></data>
+  <data name="Phrasing4" xml:space="preserve"><value>{date} is the day the {case} left the drop pool; its price has {direction} {percent} percent since.</value></data>
+</root>

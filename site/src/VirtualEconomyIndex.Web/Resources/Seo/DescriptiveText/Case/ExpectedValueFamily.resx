@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Phrasing1" xml:space="preserve"><value>At today's prices the contents of one {case} are worth {expectedValue} on average against a case price of {price}, a return of {percent} percent before the key cost.</value></data>
+  <data name="Phrasing2" xml:space="preserve"><value>The {case} costs {price}, and the average value of its contents at today's prices is {expectedValue}, a return of {percent} percent before the key cost.</value></data>
+  <data name="Phrasing3" xml:space="preserve"><value>On average the contents of one {case} are worth {expectedValue} at today's prices, which is {percent} percent of the {price} case price, before the key cost.</value></data>
+  <data name="Phrasing4" xml:space="preserve"><value>Against a case price of {price}, the contents of the {case} have an average value of {expectedValue} today, a return of {percent} percent before the key cost.</value></data>
+</root>
