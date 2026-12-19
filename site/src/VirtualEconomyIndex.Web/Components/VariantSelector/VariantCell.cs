@@ -1,0 +1,9 @@
+namespace VirtualEconomyIndex.Web.Components.VariantSelector;
+
+/// <summary>One variant of a skin: a quality and exterior combination with its lowest price and its page.</summary>
+/// <param name="Quality">The quality: Normal, StatTrak or Souvenir.</param>
+/// <param name="Exterior">The exterior (wear level).</param>
+/// <param name="Price">The price in United States dollars; <c>null</c> when the variant exists but has no price yet.</param>
+/// <param name="Url">The path of the variant page; <c>null</c> when there is none.</param>
+/// <param name="Available">Whether the variant can currently be bought; an unavailable variant is printed without a link.</param>
+public sealed record VariantCell(VariantQuality Quality, VariantExterior Exterior, decimal? Price, string? Url, bool Available);

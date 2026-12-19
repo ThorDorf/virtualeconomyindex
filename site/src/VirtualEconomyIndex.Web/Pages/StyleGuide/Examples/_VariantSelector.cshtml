@@ -1,0 +1,33 @@
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="variant-selector--all-fifteen">
+  <h3>All three qualities and five exteriors</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("VariantSelector", new { variants = VariantSelectorFixtures.AllFifteen })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="variant-selector--normal-only">
+  <h3>Normal quality only (other rows absent)</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("VariantSelector", new { variants = VariantSelectorFixtures.NormalOnly })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="variant-selector--current-variant">
+  <h3>Current variant</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("VariantSelector", new { variants = VariantSelectorFixtures.AllFifteen, currentVariant = VariantSelectorFixtures.CurrentVariantUrl })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="variant-selector--unavailable-cells">
+  <h3>Unavailable cells and a variant without a price</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("VariantSelector", new { variants = VariantSelectorFixtures.UnavailableCells })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="variant-selector--stacked-mobile">
+  <h3>Two qualities (the transposed table is the one shown below 40 rem)</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("VariantSelector", new { variants = VariantSelectorFixtures.StackedMobile, currentVariant = VariantSelectorFixtures.CurrentVariantUrl })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="variant-selector--seven-digit-price">
+  <h3>Seven-digit price</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("VariantSelector", new { variants = VariantSelectorFixtures.SevenDigitPrice })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="variant-selector--hover">
+  <h3>Hover</h3>
+  <div class="style-guide-case__stage" data-force-state="hover">@await Component.InvokeAsync("VariantSelector", new { variants = VariantSelectorFixtures.AllFifteen })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="variant-selector--focus">
+  <h3>Link with keyboard focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus">@await Component.InvokeAsync("VariantSelector", new { variants = VariantSelectorFixtures.AllFifteen })</div>
+</section>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Caption" xml:space="preserve"><value>Prices by exterior and quality</value></data>
+  <data name="QualityHeader" xml:space="preserve"><value>Quality</value></data>
+  <data name="ExteriorHeader" xml:space="preserve"><value>Exterior</value></data>
+  <data name="NotAvailable" xml:space="preserve"><value>Not available</value></data>
+  <data name="ExteriorFactoryNew" xml:space="preserve"><value>Factory New</value></data>
+  <data name="ExteriorMinimalWear" xml:space="preserve"><value>Minimal Wear</value></data>
+  <data name="ExteriorFieldTested" xml:space="preserve"><value>Field-Tested</value></data>
+  <data name="ExteriorWellWorn" xml:space="preserve"><value>Well-Worn</value></data>
+  <data name="ExteriorBattleScarred" xml:space="preserve"><value>Battle-Scarred</value></data>
+  <data name="QualityNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="QualityStatTrak" xml:space="preserve"><value>StatTrak</value></data>
+  <data name="QualitySouvenir" xml:space="preserve"><value>Souvenir</value></data>
+</root>
