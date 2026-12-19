@@ -1,0 +1,16 @@
+{
+  "Jobs": {
+    "ExchangeRateImportJob": {
+      "Enabled": true,
+      "DailyAtUtc": "15:30",
+      "RunAtStartup": true
+    },
+    "ExchangeRateSecondImportJob": {
+      "Enabled": true,
+      "DailyAtUtc": "17:30"
+    }
+  },
+  "ExchangeRates": {
+    "MaximumAgeDays": 4
+  }
+}
