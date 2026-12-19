@@ -1,0 +1,104 @@
+using MySqlConnector;
+
+namespace VirtualEconomyIndex.Worker.Jobs.DailyRollupJob;
+
+/// <summary><see cref="IReferencePriceDailyWriter"/> with one parameterised statement through the singleton <see cref="MySqlDataSource"/> (rule 4).</summary>
+internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IReferencePriceDailyWriter
+{
+    /// <summary>
+    /// <c>reference_price_daily</c> of one day (data model section 2.2), by upsert on <c>(variant_identifier, price_date)</c>.
+    /// Hourly prices are the <c>reference_price_hourly</c> rows of the day (written only when the price changed). The open is
+    /// the previous day's close, else the first hourly price of the day; the close is the last hourly price, else the
+    /// previous day's close (carried forward); high and low are the extremes of the hourly prices and the open. A variant
+    /// with neither an hourly price, nor a previous row, nor a current reference price older than the end of the day has no
+    /// row. <c>listed_value</c> is the current value when the day is today; otherwise an existing value is kept and a new row
+    /// carries the previous day's value forward. The final select has no <c>GROUP BY</c>, so the update clause may name its
+    /// columns.
+    /// </summary>
+    private const string ReferencePriceDailyStatement = """
+        INSERT INTO reference_price_daily
+            (variant_identifier, price_date, open_price, high_price, low_price, close_price, marketplace_count, total_quantity, listed_value)
+        WITH ranked_hourly AS (
+            SELECT
+                variant_identifier,
+                FIRST_VALUE(price) OVER (PARTITION BY variant_identifier ORDER BY bucket_start_utc) AS first_price,
+                MAX(price) OVER day_variant AS maximum_price,
+                MIN(price) OVER day_variant AS minimum_price,
+                price AS last_price,
+                marketplace_count AS last_marketplace_count,
+                total_quantity AS last_total_quantity,
+                ROW_NUMBER() OVER (PARTITION BY variant_identifier ORDER BY bucket_start_utc DESC) AS position_from_last
+            FROM reference_price_hourly
+            WHERE bucket_start_utc >= @dayStartUtc AND bucket_start_utc < @dayEndUtc AND price IS NOT NULL
+            WINDOW day_variant AS (PARTITION BY variant_identifier)
+        ),
+        day_hourly AS (
+            SELECT * FROM ranked_hourly WHERE position_from_last = 1
+        ),
+        previous_day AS (
+            SELECT variant_identifier, close_price, marketplace_count, total_quantity, listed_value
+            FROM reference_price_daily
+            WHERE price_date = @previousDate AND close_price IS NOT NULL
+        ),
+        current_price AS (
+            SELECT variant_identifier, price, marketplace_count, total_quantity, listed_value
+            FROM reference_prices
+            WHERE price IS NOT NULL AND price_changed_at_utc < @dayEndUtc
+        ),
+        candidate AS (
+            SELECT variant_identifier FROM day_hourly
+            UNION SELECT variant_identifier FROM previous_day
+            UNION SELECT variant_identifier FROM current_price
+        ),
+        merged AS (
+            SELECT
+                candidate.variant_identifier AS variant_identifier,
+                COALESCE(previous_day.close_price, day_hourly.first_price, current_price.price) AS open_value,
+                day_hourly.maximum_price AS maximum_price,
+                day_hourly.minimum_price AS minimum_price,
+                COALESCE(day_hourly.last_price, previous_day.close_price, current_price.price) AS close_value,
+                COALESCE(day_hourly.last_marketplace_count, previous_day.marketplace_count, current_price.marketplace_count) AS marketplace_count,
+                COALESCE(day_hourly.last_total_quantity, previous_day.total_quantity, current_price.total_quantity) AS total_quantity,
+                IF(@isToday, COALESCE(current_price.listed_value, previous_day.listed_value, 0),
+                    COALESCE(previous_day.listed_value, current_price.listed_value, 0)) AS listed_value
+            FROM candidate
+            LEFT JOIN day_hourly ON day_hourly.variant_identifier = candidate.variant_identifier
+            LEFT JOIN previous_day ON previous_day.variant_identifier = candidate.variant_identifier
+            LEFT JOIN current_price ON current_price.variant_identifier = candidate.variant_identifier
+        )
+        SELECT
+            computed.variant_identifier,
+            @priceDate,
+            computed.open_value,
+            GREATEST(computed.open_value, COALESCE(computed.maximum_price, computed.open_value)),
+            LEAST(computed.open_value, COALESCE(computed.minimum_price, computed.open_value)),
+            computed.close_value,
+            computed.marketplace_count,
+            computed.total_quantity,
+            computed.listed_value
+        FROM merged AS computed
+        WHERE computed.close_value IS NOT NULL
+        ON DUPLICATE KEY UPDATE
+            open_price = computed.open_value,
+            high_price = GREATEST(computed.open_value, COALESCE(computed.maximum_price, computed.open_value)),
+            low_price = LEAST(computed.open_value, COALESCE(computed.minimum_price, computed.open_value)),
+            close_price = computed.close_value,
+            marketplace_count = computed.marketplace_count,
+            total_quantity = computed.total_quantity,
+            listed_value = IF(@isToday, computed.listed_value, reference_price_daily.listed_value)
+        """;
+
+    public async Task<int> UpsertAsync(DateOnly priceDate, bool isToday, CancellationToken cancellationToken)
+    {
+        var dayStartUtc = priceDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = ReferencePriceDailyStatement;
+        command.Parameters.AddWithValue("@priceDate", dayStartUtc.Date);
+        command.Parameters.AddWithValue("@previousDate", dayStartUtc.Date.AddDays(-1));
+        command.Parameters.AddWithValue("@dayStartUtc", dayStartUtc);
+        command.Parameters.AddWithValue("@dayEndUtc", dayStartUtc.AddDays(1));
+        command.Parameters.AddWithValue("@isToday", isToday);
+        return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+    }
+}
