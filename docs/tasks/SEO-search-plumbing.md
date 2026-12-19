@@ -20,7 +20,7 @@ The specification is `docs/03-search-engine-optimisation-playbook.md` sections 2
 | Owner dashboard page (SEO-037 only) | `site/src/VirtualEconomyIndex.Web/Pages/Owner/Indexation/` and `site/src/VirtualEconomyIndex.Web/Resources/Pages/Owner/Indexation/` |
 | Release records (SEO-035 only) | `docs/tasks/done/indexation-log.md`, `docs/tasks/done/cohort-1-membership.md` |
 
-Not owned: every worker job. `DemandScoreJob`, `IndexStateEvaluationJob`, `SitemapAssignmentJob`, `IndexNowSubmissionJob`, `SearchConsoleInspectionJob`, `LinkGraphJob`, `CrawlerLogAnalysisJob`, `IndexationWeeklyCheckJob` and `PagePruningJob` belong to workstream ING; tasks here depend on them by `job:<Name>` and never re-implement them.
+Not owned: every worker job. `DemandScoreJob`, `IndexStateEvaluationJob`, `SitemapAssignmentJob`, `IndexNowSubmissionJob`, `SearchConsoleInspectionJob`, `LinkGraphJob`, `IndexationWeeklyCheckJob` and `PagePruningJob` belong to workstream ING (`CrawlerLogAnalysisJob` is superseded by SEO-038, decision SEO-8); tasks here depend on them by `job:<Name>` and never re-implement them.
 
 ## Rules common to every task in this file
 
@@ -28,7 +28,7 @@ A task's steps assume these rules; they are not repeated in each task.
 
 - **S1 Namespace and files.** Namespace is `VirtualEconomyIndex.Web.Seo.<Folder>`. One public type per file; the file name equals the type name (architecture section 2.2).
 - **S2 Registration.** Every folder that registers services contains `<FeatureName>ServiceCollectionExtensions.cs` with `public static IServiceCollection Add<FeatureName>(this IServiceCollection services, IConfiguration configuration)` and `<FeatureName>Module.cs`, an `IFeatureModule` that calls it (architecture section 2.3). No task edits `Program.cs`, `appsettings.json`, the layout or another task's files.
-- **S3 Middleware.** Middleware is never added in `Program.cs`. A task that adds middleware registers one `ISeoMiddlewareRegistration` (created by SEO-001) with the `Order` stated in the task. Fixed orders: 50 `CrawlerRequestLogMiddleware`, 100 forced `X-Robots-Tag`, 200 `RedirectMiddleware`, 300 `CanonicalPathMiddleware`, 400 `EntityTagMiddleware`.
+- **S3 Middleware.** Middleware is never added in `Program.cs`. A task that adds middleware registers one `ISeoMiddlewareRegistration` (created by SEO-001) with the `Order` stated in the task. Fixed orders: 50 `CrawlerRequestLogMiddleware`, 55 `CrawlerHitRecorderMiddleware`, 100 forced `X-Robots-Tag`, 200 `RedirectMiddleware`, 300 `CanonicalPathMiddleware`, 400 `EntityTagMiddleware`.
 - **S4 Endpoints.** Non-page endpoints (`/robots.txt`, `/sitemap.xml`, the IndexNow key file) are mapped by an `IEndpointModule` in the task's folder (architecture section 2.3).
 - **S5 Options.** Options classes are bound from the task's configuration fragment with `ValidateDataAnnotations().ValidateOnStart()`. No threshold, limit or crawler name is a constant in code (TECH-13).
 - **S6 Absolute URLs.** The only source of the public origin is `SeoOptions.PublicOrigin` (`Seo:PublicOrigin`, default `https://virtualeconomyindex.com`). Use `IAbsoluteUrlBuilder.Build(path)` from SEO-001.
@@ -53,7 +53,7 @@ The decisions file wins over every other document. Where it is silent the choice
 | Internal link graph and orphan report | Playbook 6.6 | `LinkGraphJob` (ING) builds it nightly. The crawl test (SEO-031) only checks the sample data for broken links in continuous integration |
 | Weekly indexation check | Playbook 2.5 reads the Page indexing report, which has no interface | `IndexationWeeklyCheckJob` (ING) writes the derived row; SEO-033 enters the report figures by command as `ManualEntry`; SEO-037 shows both |
 | Pruning | Playbook 2.7 | `PagePruningJob` (ING) applies the three rules monthly. The `prune` sub-command of SEO-032 prunes one named page by hand |
-| Crawler logging | Playbook 10.1 and architecture 9.7 make the access log of the host (IIS on simply.com, if the application can read it; ING-053) and `CrawlerLogAnalysisJob` the record | SEO-036 adds only a live metric and log line at the origin from the unverified user agent; it writes no table |
+| Crawler logging | Playbook 10.1 and architecture 9.7 first made the host's IIS access log and `CrawlerLogAnalysisJob` the record; simply.com shows those logs only in its control panel (verified 2026-12-19), so decision SEO-8 moved the record into the application | SEO-036 adds a live metric and log line at the origin from the unverified user agent; SEO-038 records verified crawler hits into `crawler_hits_daily` and `page_index_states.last_crawled_at_utc`; both classify from the one list `CrawlerLogs:Crawlers` (SEO-039 moves SEO-036 onto it). `CrawlerLogAnalysisJob` (ING-053) is superseded |
 | Minimum sentence count | Playbook 3.4 makes "fewer than 3 qualifying sentences" part of the data-quality rule, which the worker evaluates; the sentence engine lives in the Web project, which the worker cannot reference | The page task sets `Metadata.IndexState` to `NoIndex` and logs a warning when the summary is below its minimum; the family conditions use the same inputs as the worker's rule, so this is rare. Reported as a contradiction for the owner |
 | Owner dashboard location | Architecture section 7 places owner pages at URLs under `/account/owner/`; the folder `Pages/Account/` belongs to workstream ACC | SEO-037 owns its own folder `Pages/Owner/Indexation/`, outside `Pages/Account/`. The route stays `/account/owner/indexation/` (declared with `@page`), because the session cookie is scoped to `/account` (HOST-2); architecture sections 3.1 and 7 name the folder and the route |
 | Game name in patterns | Playbook 3.2 and 3.5 write `CS2` and `Counter-Strike 2` into the patterns; decision URL-1 reuses templates for every game | The words are the tokens `{gameTag}` and `{gameName}` |
@@ -61,7 +61,7 @@ The decisions file wins over every other document. Where it is silent the choice
 
 ## Task list
 
-SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fixed; the order of work follows "Depends on", not the number.
+SEO-036 to SEO-039 were added after the numbering of SEO-001 to SEO-035 was fixed; the order of work follows "Depends on", not the number.
 
 | Identifier | Title | Phase | Provides |
 |---|---|---|---|
@@ -102,6 +102,8 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 | SEO-035 | Release cohort 1 and close phase 1 | 1 | `milestone:phase-1-live` |
 | SEO-036 | Crawler request logging at the origin | 1 | `seo:crawler-request-log` |
 | SEO-037 | Indexation dashboard page for the owner | 2 | `seo:indexation-dashboard` |
+| SEO-038 | Crawler hit recorder and the shared crawler list | 1 | `seo:crawler-hit-recorder`, `seo:crawler-list` |
+| SEO-039 | Crawler request log reads the shared crawler list | 1 | none |
 
 ## Tasks
 
@@ -1053,7 +1055,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 - Size: M
 - Model: senior
 - Provides: milestone:phase-1-live
-- Depends on: SEO-018, SEO-027, SEO-028, SEO-029, SEO-031, SEO-032, SEO-033, SEO-034, SEO-036, seo:cohort-release, milestone:production-live, milestone:prices-flowing, job:IndexStateEvaluationJob, job:DemandScoreJob, job:LinkGraphJob, job:SitemapAssignmentJob, job:IndexNowSubmissionJob, job:CrawlerLogAnalysisJob, owner:search-console, page:home, page:cs2-game-hub, page:cs2-item-list, page:cs2-item, page:cs2-variant, page:cs2-case, page:cs2-collection, page:cs2-movers, page:cs2-all-items, page:marketplace-profile, page:index, page:learn-article, page:glossary-term, page:methodology, page:tools-hub, content:glossary-batch-1, content:company-pages
+- Depends on: SEO-018, SEO-027, SEO-028, SEO-029, SEO-031, SEO-032, SEO-033, SEO-034, SEO-036, seo:cohort-release, milestone:production-live, milestone:prices-flowing, job:IndexStateEvaluationJob, job:DemandScoreJob, job:LinkGraphJob, job:SitemapAssignmentJob, job:IndexNowSubmissionJob, seo:crawler-hit-recorder, owner:search-console, page:home, page:cs2-game-hub, page:cs2-item-list, page:cs2-item, page:cs2-variant, page:cs2-case, page:cs2-collection, page:cs2-movers, page:cs2-all-items, page:marketplace-profile, page:index, page:learn-article, page:glossary-term, page:methodology, page:tools-hub, content:glossary-batch-1, content:company-pages
 - Locks: none
 - Owned paths: `docs/tasks/done/indexation-log.md`, `docs/tasks/done/cohort-1-membership.md`
 - Read first: `docs/03-search-engine-optimisation-playbook.md` sections 2.2 to 2.5, 5.3, 6.6 and 11.1; decisions SEO-2, SEO-3, SEO-4, EVD-5 and section 10 (phase 1 exit); tasks SEO-018, SEO-032 and SEO-034 in this file; `docs/tasks/OWN-owner-actions.md` task OWN-021
@@ -1088,7 +1090,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Seo/CrawlerLogging/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.SeoCrawlerLogging.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Seo/CrawlerLogging/`
 - Read first: `docs/03-search-engine-optimisation-playbook.md` sections 10.1 (row "Server log analysis") and 10.2; `docs/06-architecture.md` sections 9.7 and 11 (what logs may contain); this file, the choices table (row "Crawler logging") and rule S3
 
-**Goal.** Requests from search and assistant crawlers that reach the origin are visible as one log entry and one metric each, so a crawl error is seen the same hour. There is no console on shared hosting (HOST-7): the entry is kept only where the `application_log` table receives it, so `/owner/status/` shows crawler 5xx answers, which are logged at `Warning`. The daily table `crawler_hits_daily`, with verified crawlers, stays the record and is built by `CrawlerLogAnalysisJob` from the host's access log (ING-053).
+**Goal.** Requests from search and assistant crawlers that reach the origin are visible as one log entry and one metric each, so a crawl error is seen the same hour. There is no console on shared hosting (HOST-7): the entry is kept only where the `application_log` table receives it, so `/owner/status/` shows crawler 5xx answers, which are logged at `Warning`. The daily table `crawler_hits_daily`, with verified crawlers, stays the record and is built by `CrawlerLogAnalysisJob` from the host's access log (ING-053). (Since decision SEO-8 of 2026-12-19 the table is built inside the application by SEO-038; ING-053 is superseded.)
 
 **Steps.**
 1. Create `CrawlerRequestLogOptions.cs` bound from `CrawlerRequestLog`: `Enabled` (default `true`) and `Crawlers` (`Dictionary<string, string>`, crawler name to user-agent token). `Configuration/Web.SeoCrawlerLogging.json` lists `Googlebot`, `Bingbot` and every crawler named in `Robots:RetrievalCrawlers` and `Robots:TrainingCrawlers` (SEO-010), each with its own name as token.
@@ -1109,7 +1111,7 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 - Size: M
 - Model: standard
 - Provides: seo:indexation-dashboard
-- Depends on: SEO-033, milestone:accounts, read-model:IndexationDashboardQuery, read-model:LinkGraphProblemsQuery, job:IndexationWeeklyCheckJob, job:LinkGraphJob, job:CrawlerLogAnalysisJob, component:DataTable, component:StatisticTile, component:Badge, component:FormField, component:Button, component:Pagination
+- Depends on: SEO-033, milestone:accounts, read-model:IndexationDashboardQuery, read-model:LinkGraphProblemsQuery, job:IndexationWeeklyCheckJob, job:LinkGraphJob, seo:crawler-hit-recorder, component:DataTable, component:StatisticTile, component:Badge, component:FormField, component:Button, component:Pagination
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Owner/Indexation/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Owner/Indexation/`, `site/tests/VirtualEconomyIndex.Web.Tests/Seo/IndexationDashboard/`
 - Read first: `docs/03-search-engine-optimisation-playbook.md` sections 2.5, 2.6 and 10.2; `docs/07-data-model.md` sections 2.4 (`indexation_checks`, `link_graph_reports`, `crawler_hits_daily`) and 7 (`IndexationDashboard`, `LinkGraphProblems`); `docs/06-architecture.md` sections 3.6, 3.8 (anti-forgery) and 7 ("Owner pages"); decisions SEO-2, EVD-5 and HOST-2
@@ -1129,3 +1131,59 @@ SEO-036 and SEO-037 were added after the numbering of SEO-001 to SEO-035 was fix
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
 **Out of scope.** Clicks, impressions, positions and click-through by page type for gate B (BigQuery export; workstream VAL). Review pages for distribution posts and index closes (other workstreams' owner pages). The owner navigation entry under `/account/owner/` (workstream ACC). Opening a cohort from the page: use `seo-cohorts open`.
+
+### SEO-038 Crawler hit recorder and the shared crawler list
+
+- Phase: 1
+- Size: L
+- Model: senior
+- Provides: seo:crawler-hit-recorder, seo:crawler-list
+- Depends on: SEO-001, SEO-036, contract:ICrawlerHitWriter
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Seo/Crawlers/`, `site/src/VirtualEconomyIndex.Web/Seo/CrawlerHits/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.SeoCrawlers.json`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.SeoCrawlerHits.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Seo/Crawlers/`, `site/tests/VirtualEconomyIndex.Web.Tests/Seo/CrawlerHits/`
+- Read first: `docs/01-decisions.md` SEO-8, HOST-2, TECH-4 and TECH-13; `docs/06-architecture.md` sections 4.1 (no timers), 8 (`CrawlerLogs:*`), 9.7 ("Crawler hit recorder" and "Page-view counter") and 11 (client address); `docs/07-data-model.md` section 2.4 (`crawler_hits_daily`, `page_index_states.last_crawled_at_utc`); `docs/03-search-engine-optimisation-playbook.md` sections 2.5 and 4.5; task SEO-036 and its completion note `docs/tasks/done/SEO-036.md`; task DAT-087 in `docs/tasks/DAT-data-platform.md`; this file, rules S1 to S12
+
+**Goal.** Every request from a crawler named in the one crawler list `CrawlerLogs:Crawlers` is verified and added to the daily counts of `crawler_hits_daily` and to `page_index_states.last_crawled_at_utc`, from inside the application, because the application cannot read the host's access logs (decision SEO-8). A page request never waits on the database or on a name lookup, and public HTML stays identical for every visitor (HOST-2). This replaces `CrawlerLogAnalysisJob` (ING-053, superseded).
+
+**Steps.**
+1. Shared crawler list, folder `Seo/Crawlers/` (namespace `VirtualEconomyIndex.Web.Seo.Crawlers`). `CrawlerDefinitionOptions.cs`: `UserAgentToken` (`[Required]`), `VerificationMethod` (enumeration `CrawlerVerificationMethod.cs`: `ReverseDns`, `AddressRanges`, `None`), `HostNameSuffixes` (list of strings), `AddressRangesUrl` (string, nullable). `CrawlerListOptions.cs` bound from `CrawlerLogs` with `Crawlers` (`Dictionary<string, CrawlerDefinitionOptions>`, `[MinLength(1)]`), validated on start: `ReverseDns` needs at least one suffix, `AddressRanges` needs an absolute HTTPS `AddressRangesUrl`. `CrawlerUserAgentClassifier.cs`: `string? Classify(string? userAgent)` with exactly the rule of SEO-036 (first name in ordinal order of name whose token occurs in the user agent, ordinal and ignoring case; null or empty gives null). `CrawlersServiceCollectionExtensions.cs` (`AddSeoCrawlers`, registers the options and the classifier as a singleton) and `CrawlersModule.cs`.
+2. Fragment `Configuration/Web.SeoCrawlers.json`: `CrawlerLogs:Crawlers` with the same 13 names as `Web.SeoCrawlerLogging.json` (Googlebot, Bingbot and the crawlers of `Robots:RetrievalCrawlers` and `Robots:TrainingCrawlers`), each with its name as `UserAgentToken`. Verify each vendor's published verification method on its own documentation page and record the URL and result per crawler in the completion note. Expected, to confirm: `Googlebot` `ReverseDns` with `.googlebot.com`, `.google.com`, `.googleusercontent.com`; `Bingbot` `ReverseDns` with `.search.msn.com`; `GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot` and `Perplexity-User` `AddressRanges` with the JSON list each vendor publishes. A crawler whose vendor publishes no method, or a list in another format than the one of step 5, gets `None`. Do not remove or rename `CrawlerRequestLog:Crawlers` in `Web.SeoCrawlerLogging.json`; SEO-039 moves SEO-036 onto this list.
+3. Recorder options, folder `Seo/CrawlerHits/` (namespace `VirtualEconomyIndex.Web.Seo.CrawlerHits`): `CrawlerHitRecorderOptions.cs` bound from `CrawlerLogs:Recorder` with the keys and defaults of architecture section 8 (`Enabled` true, `FlushIntervalSeconds` 60, `ShutdownFlushSeconds` 5, `QueueCapacity` 10000, `MaximumPathsPerFlush` 5000, `VerificationCacheMinutes` 1440, `MaximumCachedAddresses` 10000, `AddressRangesRefreshHours` 24, `AddressRangesDownloadTimeoutSeconds` 30, `DnsTimeoutSeconds` 5), in `Configuration/Web.SeoCrawlerHits.json`.
+4. `CrawlerHitEntry.cs` (time, crawler name, `IPAddress` client address, path without query string, status code, milliseconds, bytes) and `CrawlerHitQueue.cs` (singleton; a bounded `System.Threading.Channels` channel of `QueueCapacity` entries; `TryEnqueue` returns false and counts the drop when full). `CrawlerHitRecorderMiddleware.cs`: when `Enabled` and the classifier names a crawler, measure with `Stopwatch.GetTimestamp` around `next`, count the bytes written through a pass-through stream that wraps `HttpResponse.Body` for this request only and is restored in `finally`, enqueue one entry with the final status code (500 when `next` throws, then rethrow, as SEO-036 does), and ask the flusher to start a flush when one is due. Any other request passes through with no measurement. `CrawlerHitRecorderMiddlewareRegistration.cs`: `ISeoMiddlewareRegistration` with `Order` 55 (rule S3).
+5. Verification, behind `ICrawlerVerifier.cs` (`Task<CrawlerVerificationResult> VerifyAsync(string crawlerName, IPAddress address, bool allowLookups, CancellationToken)` with results `Verified`, `Failed`, `NotChecked`): `ReverseDnsCrawlerVerification` through `ICrawlerDnsResolver.cs` (reverse and forward lookups; the default `SystemCrawlerDnsResolver` wraps `System.Net.Dns` with the `DnsTimeoutSeconds` timeout) checks the suffix and the forward confirmation; `AddressRangeCrawlerVerification` downloads `AddressRangesUrl` through the named `HttpClient` `CrawlerAddressRanges` (`User-Agent` from the configuration value `Ingestion:UserAgent`, timeout `AddressRangesDownloadTimeoutSeconds`), parses `{"prefixes": [{"ipv4Prefix": "..."} or {"ipv6Prefix": "..."}]}`, refreshes at most every `AddressRangesRefreshHours`, and keeps the last good list when a download or parse fails (logged at `Warning`); `None` is `Verified`. `CrawlerVerificationCache.cs`: results by crawler name and a SHA-256 hash of the address salted with 32 random bytes chosen at construction, kept `VerificationCacheMinutes`, at most `MaximumCachedAddresses` entries (the oldest is evicted). A lookup error or timeout is `Failed` and is not cached. With `allowLookups` false (the last flush) an uncached pair is `NotChecked`.
+6. `CrawlerHitFlusher.cs` (singleton; no `BackgroundService` and no timer, TECH-4): the first crawler request after `FlushIntervalSeconds` since the last flush starts one flush without awaiting it in the request (an `Interlocked` flag lets only one run at a time); on construction it registers with `IHostApplicationLifetime.ApplicationStopping` a last flush with `allowLookups` false that it waits for at most `ShutdownFlushSeconds`. A flush: drains the queue; verifies each distinct crawler and address pair (step 5; `Failed` gives the crawler name `Unverified`, `NotChecked` drops the entry and counts it); finds page types of at most `MaximumPathsPerFlush` distinct paths with `ICrawlerHitWriter.GetPageTypesAsync` (further paths and unknown paths are `Other`); aggregates per `(hit_date, crawler_name, page_type, status_code)` with `CrawlerHitAggregation.cs` (static, pure: request count, bytes, median and nearest-rank 95th percentile of the milliseconds); calls `ICrawlerHitWriter.AddAsync`; and calls `AdvanceLastCrawledAsync` with the newest time per path of verified `Googlebot` entries. A failed write is logged at `Warning` and its aggregates and crawled pages are kept and merged into the next flush (the merge adds counts and bytes, takes the request-weighted median and the larger 95th percentile, and the newest time per path). Each flush logs, at `Information`, the entries per crawler, unverified, dropped and not-checked counts and the number of paths resolved; never an address, a hash of one, a user agent or a query string.
+7. `CrawlerHitsServiceCollectionExtensions.cs` (`AddSeoCrawlerHits`) and `CrawlerHitsModule.cs` (rule S2): register the options, queue, verifiers, cache, flusher, the named client and the middleware registration only when `CrawlerLogs:Recorder:Enabled` is true.
+8. Tests, all without network or database (fake `ICrawlerHitWriter`, fake `ICrawlerDnsResolver`, `FakeTimeProvider`, address-range fixtures recorded from the vendors' published files and cut to a few prefixes in `Fixtures/<crawler>-address-ranges-<yyyy-MM-dd>.json`, served by a fake `HttpMessageHandler`): classifier cases of SEO-036 (including `Claude-SearchBot` not classified as `ClaudeBot`); a verified Googlebot request gives one aggregate under `Googlebot` and one crawled page; a spoofed Googlebot (wrong host name, or a forward lookup that does not return the address) is `Unverified` and moves no crawl time; an address inside and outside a recorded range; a failed range download keeps the last good list; the cache answers a second flush without a lookup and evicts the oldest entry at the limit; a browser user agent and a disabled recorder record nothing; the response body, status and headers are unchanged (assert byte for byte) and no `Set-Cookie` is added; status 304 and 404 answers are recorded; a full queue drops and counts; only one flush runs at a time and a request does not wait for it (the fake writer blocks until released while the request completes); a throwing writer keeps the aggregates for the next flush; the last flush makes no lookup and drops uncached entries; aggregation arithmetic (median and 95th percentile of 1, 2 and 20 values); paths above `MaximumPathsPerFlush` become `Other`; no log entry contains the client address or the user agent (capturing logger).
+
+**Acceptance.**
+- [ ] No type in `Seo/CrawlerHits/` or `Seo/Crawlers/` uses `VirtualEconomyIndexDbContext` or `MySqlDataSource`; every database statement goes through `ICrawlerHitWriter` (rule S7: this task's only data access).
+- [ ] Every number of the steps is a `CrawlerLogs:Recorder:*` key (TECH-13), and the only crawler list read is `CrawlerLogs:Crawlers`.
+- [ ] The completion note lists the verification method found for each of the 13 crawlers, with the documentation URL and the date read, and whether the address of a request and reverse lookups work on the simply.com host (Verify after the first publish; if reverse lookups fail there, say so under "Follow-up needed").
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** The writer (DAT-087). Moving SEO-036 onto the shared list and removing `CrawlerRequestLog:Crawlers` (SEO-039). Reading `crawler_hits_daily` (`IndexationWeeklyCheckJob`, ING-054; the dashboard, SEO-037; `/owner/status/`, WEB-058). Blocking or rate limiting crawlers (FND-014). Linking the crawler list to the `Robots` lists at run time (a crawler added to `robots.txt` is added to this fragment by hand, as SEO-036 records).
+
+### SEO-039 Crawler request log reads the shared crawler list
+
+- Phase: 1
+- Size: S
+- Model: fast
+- Provides: none
+- Depends on: SEO-036, SEO-038
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Seo/CrawlerLogging/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.SeoCrawlerLogging.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Seo/CrawlerLogging/`
+- Read first: `docs/01-decisions.md` SEO-8 and TECH-13; `docs/06-architecture.md` section 8 (row `CrawlerLogs:Crawlers:<CrawlerName>:*`); tasks SEO-036 and SEO-038 in this file and their completion notes; this file, rules S1 to S12
+
+**Goal.** The crawler request log of SEO-036 classifies crawlers from the one crawler list `CrawlerLogs:Crawlers` (decision SEO-8), so the site has a single crawler list in configuration instead of two.
+
+**Steps.**
+1. In `CrawlerRequestLogOptions.cs` remove the property `Crawlers`; keep `Enabled`. In `Configuration/Web.SeoCrawlerLogging.json` remove `CrawlerRequestLog:Crawlers` and keep `CrawlerRequestLog:Enabled`.
+2. Replace `CrawlerRequestClassifier.cs` by the shared `CrawlerUserAgentClassifier` of `Seo/Crawlers/` (SEO-038): the middleware receives `CrawlerUserAgentClassifier` instead; delete `CrawlerRequestClassifier.cs`. `AddSeoCrawlerLogging` calls `AddSeoCrawlers` (which uses `TryAdd` registrations, so calling it twice is harmless; if it does not, stop and report under rule S10).
+3. Update the tests of `Seo/CrawlerLogging/`: the classifier tests move to SEO-038's tests and are deleted here; the middleware tests build the classifier from a `CrawlerLogs:Crawlers` in-memory configuration; add a test that a configuration with only `CrawlerLogs:Crawlers` (and no `CrawlerRequestLog:Crawlers`) logs a Googlebot request.
+
+**Acceptance.**
+- [ ] `git grep -n "CrawlerRequestLog:Crawlers\|CrawlerRequestLogOptions.Crawlers" site/` finds nothing.
+- [ ] The log entry, its level, the meter names and the middleware order 50 are unchanged.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** The crawler list itself and its verification fields (SEO-038). The page-view counter (WEB-057) and the validation counter (VAL-004), which already read `CrawlerLogs:Crawlers:*:UserAgentToken` and need no change.

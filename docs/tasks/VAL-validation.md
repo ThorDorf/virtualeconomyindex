@@ -743,7 +743,7 @@ Set-up tasks are merged where one piece of work serves several experiments (VAL-
 
 **Steps.**
 1. Read out 7 days after the 28th post.
-2. For each post: arrivals counted within 7 days of its date. For each channel: number of posts made, median, quartiles and total arrivals; compare the totals with the `Referer` values of the IIS access log for the period, if simply.com makes it readable (ING-053), and note any gap above 25 percent; if no access log is readable, write that the cross-check was not possible.
+2. For each post: arrivals counted within 7 days of its date. For each channel: number of posts made, median, quartiles and total arrivals; compare the totals with the `Referer` values of the IIS access log for the period, if the owner has downloaded it from the simply.com control panel for this task (the application itself cannot read it, decision SEO-8), and note any gap above 25 percent; if no downloaded access log is available, write that the cross-check was not possible.
 3. Decision per channel: pass at a median of 20 arrivals per post; fail under 5. If every channel is between the thresholds, state "extend four weeks" once; after the extension, between counts as `not passed`.
 4. Write the note and list the channels that passed. The capability is provided only if at least one channel passed, and only those channels may be automated.
 
