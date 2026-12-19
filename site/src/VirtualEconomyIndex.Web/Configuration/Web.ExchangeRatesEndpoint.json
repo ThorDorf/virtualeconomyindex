@@ -1,0 +1,7 @@
+{
+  "PublicData": {
+    "ExchangeRates": {
+      "MaximumAgeSeconds": 3600
+    }
+  }
+}
