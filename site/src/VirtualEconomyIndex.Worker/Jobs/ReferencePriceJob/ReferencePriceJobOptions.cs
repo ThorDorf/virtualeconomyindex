@@ -1,0 +1,35 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
+
+/// <summary>
+/// The section <c>ReferencePrice</c> (architecture section 8): the thresholds of the reference price rule of decision PROD-4
+/// and the batching of <see cref="ReferencePriceJob"/>.
+/// </summary>
+public sealed class ReferencePriceJobOptions
+{
+    public const string SectionName = "ReferencePrice";
+
+    /// <summary><c>ReferencePrice:MaximumAgeMinutes</c>: a summary last seen longer ago is stale and ignored (default 360).</summary>
+    [Range(1, 525600)]
+    public int MaximumAgeMinutes { get; set; } = 360;
+
+    /// <summary><c>ReferencePrice:MinimumMarketplaces</c>: asks that must remain for a price to exist (default 1).</summary>
+    [Range(1, 255)]
+    public int MinimumMarketplaces { get; set; } = 1;
+
+    /// <summary><c>ReferencePrice:OutlierFactor</c>: an ask above factor × median or below median ÷ factor is excluded (default 2.0).</summary>
+    [Range(typeof(decimal), "1", "1000")]
+    public decimal OutlierFactor { get; set; } = 2.0m;
+
+    /// <summary>
+    /// <c>ReferencePrice:FullRecalculationMinutes</c>: length of the window after which a run recomputes every variant with a
+    /// summary, which is what notices a price going stale (default 30).
+    /// </summary>
+    [Range(1, 10080)]
+    public int FullRecalculationMinutes { get; set; } = 30;
+
+    /// <summary><c>ReferencePrice:BatchSize</c>: variants read, calculated and written per batch; one upsert statement per batch (at most 1,000 rows, TECH-3).</summary>
+    [Range(1, 1000)]
+    public int BatchSize { get; set; } = 1000;
+}
