@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Worker.Scheduling;
 using VirtualEconomyIndex.Worker.Scheduling.Running;
@@ -14,7 +15,7 @@ namespace VirtualEconomyIndex.Worker.Tests.Scheduling.Hosting;
 
 /// <summary>
 /// The one Web host with the job runner on in-memory stores, <c>Owner:Key</c> = <see cref="OwnerKey"/>,
-/// <c>Jobs:Enabled</c> true and the given jobs (each with <c>IntervalSeconds</c> 60 unless <c>configureSchedules</c> is false).
+/// <c>Jobs:Enabled</c> true and only the given jobs (real jobs registered by modules are removed; each with <c>IntervalSeconds</c> 60 unless <c>configureSchedules</c> is false).
 /// </summary>
 public sealed class JobRunWebApplicationFactory : WebApplicationFactory<Program>
 {
@@ -77,6 +78,10 @@ public sealed class JobRunWebApplicationFactory : WebApplicationFactory<Program>
             services.AddSingleton<IJobRunLock>(Lock);
             services.AddSingleton<IJobRunRecorder>(Recorder);
             services.AddSingleton<IJobStateStore>(Store);
+
+            // Only the scripted jobs run: the real jobs that modules register are removed, so a new job never changes these tests.
+            services.RemoveAll<IBackgroundJob>();
+            services.RemoveAll<IBackgroundJobSource>();
             services.AddSingleton<IBackgroundJobSource>(new ScriptedJobSource(jobs));
         });
     }

@@ -1,0 +1,71 @@
+/* CurrencySelector (design document section 4.6). Without JavaScript the control is hidden and keeps its space. */
+
+.currency-selector:not([data-ready]) {
+  visibility: hidden;
+}
+
+.currency-selector__current {
+  min-width: 3ch;
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  font-weight: 500;
+}
+
+/* The menu has thirteen entries: it scrolls instead of growing past the viewport. */
+.currency-selector__list {
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.currency-selector__mark {
+  box-sizing: border-box;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+}
+
+.menu__item[aria-pressed="true"] > .currency-selector__mark {
+  border-color: var(--color-accent);
+  background: radial-gradient(circle, var(--color-accent) 0 40%, transparent 45%);
+}
+
+.currency-selector__code {
+  min-width: 3ch;
+  font-weight: 500;
+}
+
+.currency-selector__name {
+  color: var(--color-ink-muted);
+}
+
+.currency-selector__note {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+.currency-selector__note[hidden] {
+  display: none;
+}
+
+/* A converted amount keeps the width of its dollar text; the script sets min-width, which an inline box would ignore. */
+[data-currency-converted] {
+  display: inline-block;
+}
+
+/* Space for the open panel, so a style guide case shows it inside its frame. */
+.currency-selector__preview {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 28rem;
+}
+
+/* The two fixture prices of the converted case. */
+.currency-selector__prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 4);
+}

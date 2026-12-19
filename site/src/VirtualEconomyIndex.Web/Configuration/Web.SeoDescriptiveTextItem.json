@@ -1,0 +1,9 @@
+{
+  "DescriptiveText": {
+    "Item": {
+      "FlatTrendPercent": 3,
+      "MinimumCollectionItems": 5,
+      "MinimumHistoryDays": 30
+    }
+  }
+}
