@@ -14,4 +14,11 @@ public sealed class ConnectorPollingOptions
     /// <summary>How many unmatched market hash names one log line carries.</summary>
     [Range(0, 1000)]
     public int UnmatchedNamesLogged { get; set; } = 20;
+
+    /// <summary>
+    /// Seconds a step must have left before its deadline to apply a prepared snapshot in the same step (architecture
+    /// section 5.2, decision DATA-9); with less time left the snapshot is applied at the next step.
+    /// </summary>
+    [Range(0, 600)]
+    public int MinimumSnapshotApplySeconds { get; set; } = 20;
 }

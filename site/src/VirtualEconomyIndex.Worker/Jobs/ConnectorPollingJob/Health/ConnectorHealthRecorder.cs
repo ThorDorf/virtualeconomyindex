@@ -36,6 +36,14 @@ public sealed partial class ConnectorHealthRecorder(MySqlDataSource dataSource, 
         + "last_error = @error, consecutive_failure_count = consecutive_failure_count + 1, circuit_state = @circuitState, "
         + "resume_cursor = COALESCE(@resumeCursor, resume_cursor)";
 
+    private const string InProgressStatement =
+        "INSERT INTO connector_health (connector_name, last_attempt_at_utc, last_success_at_utc, last_status_code, "
+        + "consecutive_failure_count, last_error, last_fetched_count, last_matched_count, last_unmatched_count, "
+        + "last_changed_count, last_rejected_count, circuit_state, resume_cursor) "
+        + "VALUES (@connectorName, @attemptedAtUtc, NULL, NULL, 0, NULL, 0, 0, 0, 0, 0, @circuitState, @resumeCursor) "
+        + "ON DUPLICATE KEY UPDATE last_attempt_at_utc = @attemptedAtUtc, circuit_state = @circuitState, "
+        + "resume_cursor = COALESCE(@resumeCursor, resume_cursor)";
+
     private const string SelectResumeCursorStatement =
         "SELECT resume_cursor FROM connector_health WHERE connector_name = @connectorName";
 
@@ -73,6 +81,20 @@ public sealed partial class ConnectorHealthRecorder(MySqlDataSource dataSource, 
             command.Parameters.AddWithValue("@error", (object?)SanitiseError(outcome.Error) ?? DBNull.Value);
         }
 
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task RecordInProgressAsync(string connectorName, DateTime attemptedAtUtc, string? resumeCursor, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(connectorName);
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = InProgressStatement;
+        command.Parameters.AddWithValue("@connectorName", connectorName);
+        command.Parameters.AddWithValue("@attemptedAtUtc", attemptedAtUtc);
+        command.Parameters.AddWithValue("@circuitState", CircuitStateFor(connectorName).ToString());
+        command.Parameters.AddWithValue("@resumeCursor", (object?)resumeCursor ?? DBNull.Value);
         await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 
