@@ -1,0 +1,8 @@
+{
+  "Jobs": {
+    "DailyRollupJob": {
+      "Enabled": true,
+      "IntervalSeconds": 3600
+    }
+  }
+}
