@@ -187,8 +187,8 @@ Run every Monday. One cohort sitemap file set per cohort (section 4.7) makes eac
 | "Discovered - currently not indexed" share | Same report | Falling week on week |
 | Spot check of 200 random cohort URLs | URL Inspection API (quota about 2,000 a day per property: Verify) | Agrees with the report within 10 percentage points |
 | Cohort age | Release date | At least 14 days |
-| Googlebot responses with status 5xx or 429 in the last 7 days | Server log analysis | Below 0.5 percent |
-| Median origin response time to Googlebot | Server log analysis | Below 200 milliseconds |
+| Googlebot responses with status 5xx or 429 in the last 7 days | Crawler hit recording (`crawler_hits_daily`) | Below 0.5 percent |
+| Median origin response time to Googlebot | Crawler hit recording (`crawler_hits_daily`) | Below 200 milliseconds |
 | Core Web Vitals for the cohort's templates | Search Console Core Web Vitals report | No template in "Poor" |
 | Google update status | Google Search Status Dashboard | No core or spam update rolling out, and 7 days since the last one ended |
 
@@ -935,7 +935,7 @@ Measurement at launch uses Google Search Console alone plus data the site collec
 |---|---|---|
 | Google Search Console | Domain property verified by DNS; sitemap index submitted | HOST-7; the only outside account at launch |
 | First-party page-view counter | The server adds one to a counter per path and day in the database; no cookie, no third-party script | HOST-7; the source of total visits |
-| Server log analysis | The IIS access logs (W3C format) that simply.com keeps for the suite, if the application can read them (verified by the task that builds `CrawlerLogAnalysisJob`); a background job, run in steps by the scheduled `/jobs/run` calls, classifies crawler hits by verified user agent (reverse DNS or published address ranges), status and response time into a daily table | Covers Googlebot, Bingbot and every crawler named in robots.txt |
+| Crawler hit recording | Inside the application (decision SEO-8): simply.com gives the owner the IIS access logs only in its control panel, so the application cannot read them (verified 2026-12-19). A request whose user agent names a crawler of `CrawlerLogs:Crawlers` is verified off the request path (reverse DNS or published address ranges) and added to a daily table by crawler, page type, status and response time | Covers Googlebot, Bingbot and every crawler named in robots.txt |
 | Chrome User Experience Report and PageSpeed Insights API | Weekly pull for one URL per template | Free |
 | Update annotations | A table of Google update dates maintained by hand | Used on every chart |
 

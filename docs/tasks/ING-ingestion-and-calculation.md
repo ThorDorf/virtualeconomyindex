@@ -4,7 +4,7 @@ Date: 2026-12-16. Workstream code: `ING`. This file agrees with `docs/01-decisio
 
 ## Purpose
 
-This workstream makes prices flow. It builds the connector contract, one connector per launch data source, the pipeline that matches observations to the catalogue and stores them on change, and every background job that turns stored observations into rollups, reference prices, movers, market capitalisation, case expected value, index values and index states. It also builds the worker side of the indexation gate (SEO-2): demand score, cohort release, the link graph, crawler log analysis, the weekly check and pruning. It ends phase 0 with `milestone:prices-flowing` (DATA-1: archive from the first day).
+This workstream makes prices flow. It builds the connector contract, one connector per launch data source, the pipeline that matches observations to the catalogue and stores them on change, and every background job that turns stored observations into rollups, reference prices, movers, market capitalisation, case expected value, index values and index states. It also builds the worker side of the indexation gate (SEO-2): demand score, cohort release, the link graph, the weekly check and pruning (crawler statistics are recorded by the web application instead, decision SEO-8). It ends phase 0 with `milestone:prices-flowing` (DATA-1: archive from the first day).
 
 ## Owned paths
 
@@ -108,13 +108,14 @@ No task in this file needs a `read-model:` capability: jobs write the tables tha
 | ING-050 | Cohort release: fill, release-day exception, opening | 1 | `seo:cohort-release` |
 | ING-051 | Google Search Console client | 2 | `connector:GoogleSearchConsole` |
 | ING-052 | Link graph job | 1 | `job:LinkGraphJob` |
-| ING-053 | Crawler log analysis job | 1 | `job:CrawlerLogAnalysisJob` |
+| ING-053 | Crawler log analysis job (superseded by SEO-038) | 1 | none |
 | ING-054 | Indexation weekly check job | 2 | `job:IndexationWeeklyCheckJob` |
 | ING-055 | Page pruning job | 2 | `job:PagePruningJob` |
 | ING-056 | Steam news feed client | 1 | `connector:SteamNewsFeed` |
 | ING-057 | Game update monitor job | 1 | `job:GameUpdateMonitorJob` |
 | ING-058 | Index-state rules: marketplace profile and comparison pages | 1 | none |
 | ING-059 | ByMykel catalogue: merge records that share a market hash name | 0 | none |
+| ING-060 | Connector contract: complete snapshots prepared over several steps | 1 | `contract:ISnapshotPreparingConnector` |
 
 What can run at the same time: the connector and source-client tasks ING-005 to ING-014, ING-051 and ING-056 (each owns only its own folder, test folder and fragment); the pipeline parts ING-016, ING-017 and ING-018; and every job task whose dependencies are done, because each job owns its own folder under `Worker/Jobs/`, its test folder and its fragment. Four jobs are built by two or three tasks in separate folders, in sequence: `CatalogueImportJob` (ING-020, ING-021), `ReferencePriceJob` (ING-030, ING-031), `IndexStateEvaluationJob` (ING-040, ING-050, ING-058) and the index definitions that plug into ING-035 (ING-037 to ING-039).
 
@@ -1608,36 +1609,26 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 **Out of scope.** Fixing orphans (link modules, workstreams WEB and SEO). The crawl test of the SEO workstream. External link checking.
 
-### ING-053 Crawler log analysis job
+### ING-053 Crawler log analysis job (superseded by SEO-038)
 
 - Phase: 1
-- Size: L
-- Model: senior
-- Provides: job:CrawlerLogAnalysisJob
-- Depends on: milestone:skeleton, contract:DatabaseFixture, table:urls-indexation-search-content
+- Size: S
+- Model: fast
+- Provides: none
+- Depends on: none
 - Locks: none
-- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/CrawlerLogAnalysisJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.CrawlerLogAnalysisJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/CrawlerLogAnalysisJob/`
-- Read first: `docs/06-architecture.md` sections 4.2 (row `CrawlerLogAnalysisJob`), 8 (`CrawlerLogs:*`), 9.7 ("Access logs for crawler analysis") and 11; `docs/07-data-model.md` section 2.4 (`crawler_hits_daily`, `page_index_states.last_crawled_at_utc`); `docs/03-search-engine-optimisation-playbook.md` sections 2.5 and 4.5; this file, "Rules for every task in this file"
+- Owned paths: `docs/tasks/done/ING-053.md`
+- Read first: `docs/01-decisions.md` SEO-8; `docs/06-architecture.md` section 4.2 (paragraph "Removed jobs") and section 9.7 ("Crawler hit recorder")
 
-**Goal.** Yesterday's IIS access log becomes daily crawler statistics per crawler, page type and status code, with crawlers verified and without storing any address or user agent.
+**Goal.** None: this task is superseded and is not built. It was to read the previous day's IIS access log of the simply.com suite into `crawler_hits_daily`. simply.com shows and offers those log files only in its control panel, never in the web space (support article https://www.simply.com/en/support/faq/php/333-php-error-messages-logs-and-log-files/, verified 2026-12-19), so the application can never read them. By the owner's decision of 2026-12-19 (SEO-8, "Record crawler hits in the app") the crawler hit recorder of task SEO-038 in `docs/tasks/SEO-search-plumbing.md`, with the writer of DAT-087, records verified crawler hits into `crawler_hits_daily` and `page_index_states.last_crawled_at_utc` from inside the application; nothing is left for a daily job to aggregate. The tasks that waited for `job:CrawlerLogAnalysisJob` (ING-054, SEO-035, SEO-037) now depend on `seo:crawler-hit-recorder`. The completion note `docs/tasks/done/ING-053.md` records the supersession, so no agent picks this task up.
 
 **Steps.**
-1. Verify first: whether simply.com writes IIS access logs for the site (W3C extended format, believed fields `date`, `time`, `cs-host`, `cs-uri-stem`, `c-ip`, `cs(User-Agent)`, `sc-status`, `time-taken` in milliseconds, `sc-bytes`), in which folder, how long they are kept, and whether the application can read that folder; and each crawler vendor's published verification method. Record the results in the completion note. If the application cannot read the access logs, stop and report: crawler statistics then need a request recorder inside the application, which is a decision for the architecture document.
-2. Rule 3 files. Fragment: `Jobs:CrawlerLogAnalysisJob` with `DailyAtUtc` `01:00` (it reads the file in steps, saving the file name and line position in `job_state`, and resumes from that saved state across `/jobs/run` calls); `CrawlerLogs` with `Directory` and `FileNamePattern` set to the verified IIS log folder and file name pattern, `ReprocessDays` 2, `PublicHost` `virtualeconomyindex.com`, and one `Crawlers:<CrawlerName>` entry per crawler named in `robots.txt` (search playbook section 4.5) with `UserAgentToken`, `VerificationMethod`, `HostNameSuffixes`, `AddressRangesUrl`; at least `Googlebot` (`ReverseDns`; `.googlebot.com`, `.google.com`) and `Bingbot` (`ReverseDns`; `.search.msn.com`).
-3. `AccessLogLineParser.cs` (static, streaming; a malformed line is skipped and counted). Only lines of `PublicHost` are used. A line belongs to the first crawler whose `UserAgentToken` occurs in the user agent; other lines are ignored.
-4. `ICrawlerVerifier.cs` with `ReverseDnsCrawlerVerifier` (reverse lookup, suffix match, forward confirmation; through an `IDnsResolver` so tests need no network), `AddressRangeCrawlerVerifier` (ranges downloaded once per run through a named `HttpClient`) and none. Results are cached per address for the run. A failed verification puts the hit under `crawler_name` `Unverified`.
-5. Page type: exact match of the path without query string on `page_index_states.url_path`, else `Other`. Aggregate per `(hit_date, crawler_name, page_type, status_code)`: `request_count`, median and 95th-percentile response milliseconds, `response_bytes`.
-6. For each of the last `ReprocessDays` days whose file exists: delete and insert that `hit_date` in one transaction. Set `last_crawled_at_utc` to the newest verified `Googlebot` request per page, only when later than the stored value. A missing file is skipped with a `Warning`.
-7. Log lines read, lines skipped, hits per crawler, unverified hits, and Googlebot's share of 5xx and 429. Never log or store an address or a user agent string.
-8. Tests on small log files in a temporary directory with a fake resolver: verified and spoofed Googlebot; percentile arithmetic; rerun gives identical rows; malformed line skipped; a missing day; API-host lines ignored; `last_crawled_at_utc` never moves backwards.
+1. None. The identifier is kept because identifiers are never reused (`docs/tasks/README.md`).
 
 **Acceptance.**
-- [ ] No column, log message or test output contains a client address.
-- [ ] A rerun for the same day leaves `crawler_hits_daily` identical.
-- [ ] The completion note lists the Verify results per crawler.
-- [ ] Rule 9 commands pass.
+- [ ] `docs/tasks/done/ING-053.md` exists and says "superseded".
 
-**Out of scope.** Writing the log files (IIS on simply.com writes them). Blocking crawlers.
+**Out of scope.** Everything: no folder `Worker/Jobs/CrawlerLogAnalysisJob/` and no fragment `Worker.CrawlerLogAnalysisJob.json` is created.
 
 ### ING-054 Indexation weekly check job
 
@@ -1645,7 +1636,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - Size: L
 - Model: senior
 - Provides: job:IndexationWeeklyCheckJob
-- Depends on: ING-049, ING-051, ING-052, ING-053, contract:DatabaseFixture, table:urls-indexation-search-content
+- Depends on: ING-049, ING-051, ING-052, seo:crawler-hit-recorder, contract:DatabaseFixture, table:urls-indexation-search-content
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/IndexationWeeklyCheckJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexationWeeklyCheckJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/IndexationWeeklyCheckJob/`
 - Read first: `docs/06-architecture.md` sections 4.1, 4.2 (row `IndexationWeeklyCheckJob`) and 8 (`IndexationGate:*`, `SearchConsole:*`); `docs/07-data-model.md` section 2.4 (`indexation_checks`, `release_cohorts`, `page_index_states`, `crawler_hits_daily`, `link_graph_reports`); `docs/03-search-engine-optimisation-playbook.md` sections 2.5 and 2.6; `docs/01-decisions.md` SEO-2; this file, "Rules for every task in this file"
@@ -1658,7 +1649,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 3. Per cohort that is `Open` or `Closed`, from `page_index_states` without pruned pages: submitted, indexed, "crawled, not indexed" and "discovered, not indexed" counts by `search_engine_coverage_state`, the two shares, `cohort_age_days`.
 4. Spot check: `SpotCheckPageCount` random released pages across cohorts through `ISearchConsoleClient.InspectUrlAsync`; update their `search_engine_*` columns; store both spot-check counts per cohort.
 5. Performance import: `QueryPagePerformanceAsync` for the last 90 and the last 180 days; write `search_impressions_last_90_days`, `search_impressions_last_180_days`, `search_clicks_last_180_days` (0 for released pages absent from the result) and `search_performance_imported_at_utc`.
-6. From `crawler_hits_daily` (verified `Googlebot`, last 7 days): `crawler_error_share` and `median_crawler_response_milliseconds`. `passes_link_graph_check` = the newest `link_graph_reports.passes_check`. Update `release_cohorts.indexed_share`.
+6. From `crawler_hits_daily` (verified `Googlebot`, last 7 days; the rows are written by the crawler hit recorder of SEO-038, decision SEO-8): `crawler_error_share` and `median_crawler_response_milliseconds` (the request-weighted mean of the stored medians, which are themselves merged approximations, architecture section 9.7 item 3). `passes_link_graph_check` = the newest `link_graph_reports.passes_check`. Update `release_cohorts.indexed_share`.
 7. Decision through `IndexationDecisionRule.cs` (static, pure): `OpenNextCohort` when every threshold of search playbook section 2.5 is met, the "discovered" share is not above the previous week's, the spot-check share agrees with the indexed share within `SpotCheckTolerancePercent`, and `passes_core_web_vitals` and `passes_search_engine_update_check` are both 1; `Stall` by the two conditions of section 2.6; otherwise `Hold`. `passes_all_checks` accordingly.
 8. Upsert by `(cohort_identifier, check_date)` with `source_name` `UrlInspection`. Never change a row whose `source_name` is `ManualEntry`, and never write `passes_core_web_vitals`, `passes_search_engine_update_check` or `note`; the decision is recomputed from their current values, so the owner enters them and the job applies them at its next run.
 9. On failure: `Warning`, no row for the week. Log measurements and decision per cohort. The job never opens a cohort.
@@ -1809,3 +1800,43 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - [ ] Rule 9 commands pass.
 
 **Out of scope.** Database writes (ING-020). Separate Doppler phase pages.
+
+### ING-060 Connector contract: complete snapshots prepared over several steps
+
+- Phase: 1
+- Size: L
+- Model: senior
+- Provides: contract:ISnapshotPreparingConnector
+- Depends on: ING-002, ING-018, ING-019, contract:DatabaseFixture
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Shared/Snapshots/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.ConnectorStorage.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Shared/Snapshots/`, `site/src/VirtualEconomyIndex.Worker/Jobs/ConnectorPollingJob/Polling/`, `site/src/VirtualEconomyIndex.Worker/Jobs/ConnectorPollingJob/Health/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.ConnectorPollingJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/ConnectorPollingJob/Polling/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/ConnectorPollingJob/Health/`
+- Read first: `docs/01-decisions.md` DATA-9, TECH-4 and TECH-13; `docs/06-architecture.md` sections 4.1, 4.2 (row `ConnectorPollingJob`), 5.1 (including "Snapshots prepared in steps"), 5.2, 8 (`Storage:*`, `ConnectorPolling:*`) and 9.2 ("Folders the application writes"); `docs/07-data-model.md` section 2.6 (`connector_health`); tasks ING-002, ING-018 and ING-019 and their completion notes; this file, "Rules for every task in this file" and "Connector procedure" (rule C6)
+
+**Goal.** A complete-snapshot connector can prepare its snapshot over several `/jobs/run` calls: it downloads into its own folder under `App_Data/` and reads the file there, saving its position as its resume cursor, while the polling job neither fails nor writes nor delists; the job applies the snapshot, delisting included, only in the step that finds it complete (decision DATA-9). Connectors that do not opt in behave exactly as before. The first user is the Scryfall pilot connector (EXP-042), whose `default_cards` file of about 462 MB cannot be downloaded and read inside one 45-second step on the 2-core host.
+
+**Steps.**
+1. Contract, folder `Ingestion/Shared/Snapshots/` (namespace `VirtualEconomyIndex.Ingestion.Shared`; one type per file): `ISnapshotPreparingConnector.cs`, `SnapshotPreparationStatus.cs` and `SnapshotPreparation.cs`, member for member as in architecture section 5.1. `SnapshotPreparation` throws `ArgumentException` when `ResumeCursor` is longer than 500 characters (`connector_health.resume_cursor`) or `CompletedUnits` is negative. The interface comment states the rules of the section "Snapshots prepared in steps": return before `deadlineUtc`; the same cursor gives the same result; `Ready` also when the source is unchanged since the last staged snapshot; after `Ready`, `FetchAsync` emits the whole staged snapshot from the local file.
+2. Connector folder: `ConnectorStorageOptions.cs` bound from `Storage` with `ConnectorDataDirectory` (`[Required]`, default `App_Data/connector-data`), fragment `Configuration/Ingestion.ConnectorStorage.json`. `IConnectorDataDirectory.cs` with `string GetDirectory(string connectorName)` and `ConnectorDataDirectory.cs`: a relative setting is combined with `IHostEnvironment.ContentRootPath` (the rule of `ByMykelCatalogueClient`), then the connector name is appended and the directory created; a connector name that is empty or contains a path separator, `..` or an invalid file name character throws `ArgumentException`. `ConnectorSnapshotsServiceCollectionExtensions.cs` (`AddConnectorSnapshots`, singleton) and `ConnectorSnapshotsModule.cs`.
+3. Health: add to `IConnectorHealthRecorder` the method `Task RecordInProgressAsync(string connectorName, DateTime attemptedAtUtc, string? resumeCursor, CancellationToken cancellationToken)` and implement it in `ConnectorHealthRecorder` as one `INSERT … ON DUPLICATE KEY UPDATE` by `connector_name` that sets `last_attempt_at_utc`, `resume_cursor = COALESCE(@resumeCursor, resume_cursor)` and `circuit_state` (as ING-018 step 3), and leaves `last_success_at_utc`, `last_status_code`, `consecutive_failure_count`, `last_error` and the five counts unchanged; a first row is inserted with `last_success_at_utc` null, `consecutive_failure_count` 0 and counts 0. Update the test doubles `RecordingHealthRecorder` and `OfflineServices` in the polling test folder.
+4. Options: add `MinimumSnapshotApplySeconds` (`[Range(0, 600)]`, default 20) to `ConnectorPollingOptions` and to the fragment `Worker.ConnectorPollingJob.json`.
+5. `ConnectorPollingJob`: after the kill switch, the game, the marketplace row and the stored cursor (unchanged steps (a) to (c) of ING-019), when the connector implements `ISnapshotPreparingConnector`:
+   - when `Capabilities.ReturnsCompleteSnapshot` is false, throw `InvalidOperationException` naming the connector (a preparing connector must return a complete snapshot);
+   - call `PrepareSnapshotAsync(fetchContext, context.DeadlineUtc, cancellationToken)`. A `ConnectorPausedException` is handled as today. Any other exception is a failed poll under the existing failure rule: nothing written, outcome recorded as failed with no cursor (the stored cursor stays), exception rethrown;
+   - `InProgress`: call `RecordInProgressAsync` with the returned cursor; do not call `FetchAsync` or `IObservationChangeWriter`; log at `Information` the connector, `Summary`, `CompletedUnits` and `TotalUnits`; return `JobStepResult.Continue` with saved state `{"snapshotInPreparation":true}`, processed 0, failed 0, remaining `TotalUnits - CompletedUnits` cut to `int` (null when `TotalUnits` is null) and a summary that starts with `snapshot in preparation`;
+   - `Ready` with less than `MinimumSnapshotApplySeconds` left before `context.DeadlineUtc`: call `RecordInProgressAsync` with the returned cursor and return `Continue` with the summary `snapshot ready; applied at the next step`;
+   - `Ready` otherwise: rebuild the fetch context with the returned cursor and continue with the unchanged steps (d) to (g): enumerate, match, write with `IsCompleteSnapshot` as today, record the outcome. The outcome's cursor is the last non-null `NextResumeCursor` of the emitted observations, else the cursor returned by the preparation, whether the emission succeeds or fails, because the preparation itself succeeded. An emission that does not finish before the deadline is a failed complete snapshot exactly as today (nothing written, nothing delisted); the next step starts again from `Ready`.
+   A connector that does not implement the interface follows the existing code path unchanged; the saved state of a step is not read by the job (the cursor in `connector_health` is the only position).
+6. Update the class comment of `ConnectorPollingJob` to describe the prepared-snapshot path. Do not change `Writing/` or `Matching/`: delisting stays the rule of ING-017 (a listed variant absent from the batch of a complete snapshot), which is correct because the whole snapshot is emitted in one step.
+7. Tests, never using the network (rule 8):
+   - Unit (polling test folder, a scripted fake that implements `ISnapshotPreparingConnector`): three `InProgress` answers then `Ready` — the first three steps return `Continue`, never call `FetchAsync` or the writer, and pass each returned cursor to `RecordInProgressAsync`, and the next step receives that cursor in its fetch context; the `Ready` step calls the writer once with `IsCompleteSnapshot` true; `Ready` with too little time left returns `Continue` without calling `FetchAsync`; a throwing preparation calls neither the writer nor `RecordInProgressAsync` and rethrows; `ReturnsCompleteSnapshot` false fails with the connector name; with the kill switch off `PrepareSnapshotAsync` is never called; an emission stopped by the step deadline writes nothing and still stores the preparation's cursor; the existing tests of a connector without the interface pass unchanged.
+   - Integration (`[Trait("Category", "Integration")]`, `DatabaseFixture`, `FakeTimeProvider`): a test connector in the test folder prepares from the fixture file `Fixtures/stepped-snapshot-2026-12-19.jsonl` (one observation per line in the shape of `MarketplaceObservation`, made from market hash names of the sample data and one name the sample data lists for the marketplace but the file leaves out) by copying a fixed number of lines per step into a staged file in a temporary `IConnectorDataDirectory`, with the line position as its cursor. While it is in preparation, `price_observations` and `marketplace_listing_summaries` of the marketplace are unchanged and no delisting observation exists; after the `Ready` step the changed rows are written and the left-out variant is delisted exactly once; a second complete run with the same file changes no row (rule 13 b).
+   - Health (integration): `RecordInProgressAsync` after a success keeps `last_success_at_utc`, the counts and `consecutive_failure_count` and sets the cursor and the attempt time; after a failure it keeps the failure count; on a new connector it inserts a row with null `last_success_at_utc`.
+   - `ConnectorDataDirectory` (unit): relative and absolute settings, the directory is created, a name with `..` or a separator throws.
+
+**Acceptance.**
+- [ ] No file in `Ingestion/Shared/Snapshots/` references Entity Framework Core or `MySqlConnector` (rule 4).
+- [ ] A connector without `ISnapshotPreparingConnector` produces the same writes, outcomes and step results as before (the existing polling tests pass unchanged).
+- [ ] While a snapshot is in preparation no `price_observations` row is written and no variant is delisted (integration test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The Scryfall connector and its download and parse logic (EXP-042). Changing the delisting rule or the writer (ING-017). Deleting old files in a connector's folder (each connector manages its own folder). A limit on how long a preparation may take: `/owner/status/` already warns when a job has pending work for more than one hour and when a connector has no success for 3 intervals (architecture section 9.7).
