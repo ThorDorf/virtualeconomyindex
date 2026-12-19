@@ -7,6 +7,7 @@ using static VirtualEconomyIndex.Data.Tests.Seeding.PricesSampleDatabaseQueries;
 namespace VirtualEconomyIndex.Data.Tests.Seeding;
 
 [Trait("Category", "Integration")]
+[Collection(SeedingBudgetCollection.Name)]
 public sealed class PricesSampleDataRepeatabilityTests : IAsyncLifetime
 {
     /// <summary>Acceptance of DAT-033: the whole seeder (parts 100 and 200) runs in under 20 seconds.</summary>
