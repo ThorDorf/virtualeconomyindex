@@ -1,0 +1,16 @@
+{
+  "Analytics": {
+    "PageViewCounter": {
+      "Enabled": true,
+      "FlushIntervalSeconds": 60,
+      "ExcludedPathPrefixes": [
+        "/account/",
+        "/owner/",
+        "/api/",
+        "/embed/",
+        "/health",
+        "/style-guide/"
+      ]
+    }
+  }
+}
