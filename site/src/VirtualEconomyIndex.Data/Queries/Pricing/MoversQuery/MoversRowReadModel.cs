@@ -1,0 +1,17 @@
+#pragma warning disable IDE0130 // The namespace is the project name plus the area folder (conventions of workstream DAT).
+namespace VirtualEconomyIndex.Data.Queries.Pricing;
+
+/// <summary>One ranked entry. <paramref name="Price"/> is a reference price (no marketplace) observed at the snapshot time.</summary>
+public sealed record MoversRowReadModel(
+    int Position,
+    int VariantIdentifier,
+    string ItemName,
+    string ItemSlug,
+    string VariantLabel,
+    string VariantSlug,
+    string? ImageFileName,
+    string? ImageSourceUrl,
+    PriceReadModel Price,
+    decimal PreviousPrice,
+    decimal ChangePercent,
+    int? LiquidityScore);
