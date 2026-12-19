@@ -12,6 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Read at run time from the output folder by the catalogue import (ING-005, ING-021). -->
+    <None Update="Catalogue/CounterStrike2/ContainerRarityOdds.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="VirtualEconomyIndex.Ingestion.Tests" />
   </ItemGroup>
 
