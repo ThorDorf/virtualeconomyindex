@@ -1,0 +1,5 @@
+@model VirtualEconomyIndex.Web.Pages.Support.PageSectionRange
+@foreach (var pageSection in Model.SectionsInRange)
+{
+    <partial name="@pageSection.PartialPath" model="pageSection.Model" />
+}
