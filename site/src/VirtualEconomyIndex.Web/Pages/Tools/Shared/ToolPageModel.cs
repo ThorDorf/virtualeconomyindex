@@ -1,0 +1,94 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
+using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Seo;
+using VirtualEconomyIndex.Web.Seo.Metadata;
+
+namespace VirtualEconomyIndex.Web.Pages.Tools.Shared;
+
+/// <summary>
+/// The base of every tool page. A derived class carries <c>[OutputCache(PolicyName = OutputCachePolicyNames.Tool)]</c>,
+/// binds its query string names as <c>string?</c> properties, parses them with <see cref="ToolInputReader"/> and reports a
+/// bad value with <see cref="AddFieldError"/>, so a bad value never produces status 400.
+/// </summary>
+public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
+{
+    private readonly Dictionary<string, string> fieldErrors = new(StringComparer.Ordinal);
+    private IStringLocalizer? toolLocalizer;
+
+    [BindProperty(SupportsGet = true)]
+    public string GameSlug { get; set; } = string.Empty;
+
+    /// <summary>The literal slug of the tool, the same as <see cref="IToolDescriptor.ToolSlug"/>.</summary>
+    public abstract string ToolSlug { get; }
+
+    /// <summary>The descriptor of this tool; set by <see cref="PrepareToolPage"/>.</summary>
+    public IToolDescriptor? Descriptor { get; private set; }
+
+    public bool HasFieldErrors => fieldErrors.Count > 0;
+
+    public IReadOnlyDictionary<string, string> FieldErrors => fieldErrors;
+
+    protected ToolPageContext Context { get; } = context;
+
+    /// <summary>
+    /// Returns <c>NotFound</c> for an unknown game or tool. Otherwise fills <see cref="PublicPageModel.Metadata"/> (the bare
+    /// canonical path, indexable, breadcrumb, cache tag <c>prices:{gameIdentifier}</c>) and returns <see langword="null"/>.
+    /// The game list is read through a cached query that the route constraint has already loaded.
+    /// </summary>
+    protected IActionResult? PrepareToolPage()
+    {
+        return PrepareToolPageAsync(CancellationToken.None).GetAwaiter().GetResult();
+    }
+
+    /// <summary>The asynchronous form of <see cref="PrepareToolPage"/>.</summary>
+    protected async Task<IActionResult?> PrepareToolPageAsync(CancellationToken cancellationToken)
+    {
+        var descriptor = Context.Catalogue.Find(GameSlug, ToolSlug);
+        if (descriptor is null)
+        {
+            return NotFound();
+        }
+
+        var games = await Context.GameListQuery.GetAsync(cancellationToken);
+        var game = games.Games.FirstOrDefault(entry => string.Equals(entry.Slug, GameSlug, StringComparison.Ordinal));
+        if (game is null)
+        {
+            return NotFound();
+        }
+
+        Descriptor = descriptor;
+        toolLocalizer = Context.LocalizerFactory.Create(descriptor.ResourceType);
+
+        Metadata.CanonicalPath = $"/{GameSlug}/tools/{ToolSlug}/";
+        Metadata.IndexState = IndexState.Indexable;
+        Metadata.CacheTags.Add(CacheTags.Prices(game.GameIdentifier));
+        Metadata.Breadcrumb =
+        [
+            new BreadcrumbEntry(Context.SharedLocalizer["BreadcrumbHome"].Value, "/"),
+            new BreadcrumbEntry(game.Name, $"/{GameSlug}/"),
+            new BreadcrumbEntry(Context.SharedLocalizer["BreadcrumbTools"].Value, $"/{GameSlug}/tools/"),
+            new BreadcrumbEntry(toolLocalizer[descriptor.TitleResourceKey].Value, null),
+        ];
+        return null;
+    }
+
+    /// <summary>
+    /// Records a message beside the input <paramref name="fieldName"/>. The text is read from the resource file of the tool
+    /// (and from <c>ToolShared.resx</c> when the tool's file has no such key).
+    /// </summary>
+    protected void AddFieldError(string fieldName, string resourceKey)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(fieldName);
+        ArgumentException.ThrowIfNullOrEmpty(resourceKey);
+
+        var message = toolLocalizer?[resourceKey];
+        if (message is null || message.ResourceNotFound)
+        {
+            message = Context.SharedLocalizer[resourceKey];
+        }
+
+        fieldErrors[fieldName] = message.Value;
+    }
+}

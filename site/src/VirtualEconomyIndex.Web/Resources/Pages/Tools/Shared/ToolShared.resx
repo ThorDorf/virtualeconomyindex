@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="BreadcrumbTools" xml:space="preserve"><value>Tools</value></data>
+  <data name="DisclaimerText" xml:space="preserve"><value>Informational only, not financial, investment or tax advice. Virtual items are not regulated financial instruments; they can lose all value and the publisher of the game can change or remove them at any time. Past prices do not indicate future prices.</value></data>
+  <data name="RelatedToolsHeading" xml:space="preserve"><value>Related tools</value></data>
+  <data name="RelatedGlossaryHeading" xml:space="preserve"><value>Related glossary terms</value></data>
+  <data name="MethodologyHeading" xml:space="preserve"><value>Methodology</value></data>
+  <data name="MethodologyLinkText" xml:space="preserve"><value>How we calculate this</value></data>
+</root>
