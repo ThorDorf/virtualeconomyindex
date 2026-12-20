@@ -15,10 +15,10 @@ public sealed class DataQualityRuleTests
         Assert.Equal(expected, DataQualityCriteria.HistoryPasses(closesInWindow, 30, null, 0, Today));
 
     [Fact]
-    public void The_history_window_is_the_minimum_plus_the_gap_days_ending_today()
+    public void The_history_window_is_the_minimum_plus_the_gap_days_ending_yesterday()
     {
-        // 30 + 2 days: 2026-12-01 to 2027-01-01 inclusive, so 30 closes in it allow exactly 2 gaps and 29 closes mean 3 gaps.
-        Assert.Equal(new DateOnly(2026, 12, 1), DataQualityCriteria.HistoryWindowStart(Today, 30, 2));
+        // 30 + 2 complete days: 2026-11-30 to 2026-12-31, so 30 closes in it allow exactly 2 gaps and 29 closes mean 3 gaps.
+        Assert.Equal(new DateOnly(2026, 11, 30), DataQualityCriteria.HistoryWindowStart(Today, 30, 2));
     }
 
     [Theory]

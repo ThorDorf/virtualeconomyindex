@@ -41,9 +41,10 @@ internal sealed partial class StateStep(
                     WHERE data_member.collection_identifier = page.entity_identifier
                         AND {ItemHasData("data_member.item_identifier")})
                 WHEN 'ItemList' THEN EXISTS (SELECT 1 FROM items AS data_item
-                    LEFT JOIN item_categories AS data_category ON data_category.identifier = data_item.category_identifier
-                    WHERE (data_item.category_identifier = page.entity_identifier OR data_category.parent_category_identifier = page.entity_identifier)
-                        AND {ItemHasData("data_item.identifier")})
+                        WHERE data_item.category_identifier = page.entity_identifier AND {ItemHasData("data_item.identifier")})
+                    OR EXISTS (SELECT 1 FROM item_categories AS data_category
+                        JOIN items AS data_item ON data_item.category_identifier = data_category.identifier
+                        WHERE data_category.parent_category_identifier = page.entity_identifier AND {ItemHasData("data_item.identifier")})
                 WHEN 'Index' THEN EXISTS (SELECT 1 FROM index_values AS data_value WHERE data_value.index_identifier = page.entity_identifier)
                 WHEN 'Movers' THEN EXISTS (SELECT 1 FROM movers_snapshots AS data_snapshot WHERE data_snapshot.game_identifier = page.entity_identifier)
                 ELSE 1
@@ -53,14 +54,23 @@ internal sealed partial class StateStep(
                 WHEN 'Variant' THEN (SELECT tag_variant.item_identifier FROM item_variants AS tag_variant WHERE tag_variant.identifier = page.entity_identifier)
                 WHEN 'Container' THEN (SELECT tag_container.item_identifier FROM containers AS tag_container WHERE tag_container.identifier = page.entity_identifier)
                 ELSE NULL
+            END,
+            CASE page.page_type
+                WHEN 'Variant' THEN EXISTS (SELECT 1 FROM item_variants AS parent_variant
+                    JOIN page_index_states AS parent_page ON parent_page.page_type = 'Item' AND parent_page.entity_identifier = parent_variant.item_identifier
+                    WHERE parent_variant.identifier = page.entity_identifier AND parent_page.state = 'Indexable')
+                ELSE 1
             END
         FROM page_index_states AS page
         LEFT JOIN release_cohorts AS cohort ON cohort.identifier = page.cohort_identifier
-        WHERE FIND_IN_SET(page.page_type, @pageTypes) > 0
+        WHERE page.page_type = @pageType AND page.identifier > @afterPageIdentifier
+        ORDER BY page.identifier
+        LIMIT @batchSize
         """;
 
     private static string VariantHasData(string variantColumn) => $"""
         (EXISTS (SELECT 1 FROM reference_prices AS current_price WHERE current_price.variant_identifier = {variantColumn} AND current_price.price IS NOT NULL)
+            OR EXISTS (SELECT 1 FROM marketplace_listing_summaries AS data_summary WHERE data_summary.variant_identifier = {variantColumn} AND data_summary.lowest_price IS NOT NULL)
             OR EXISTS (SELECT 1 FROM reference_price_daily AS daily WHERE daily.variant_identifier = {variantColumn} AND daily.close_price IS NOT NULL))
         """;
 
@@ -73,22 +83,35 @@ internal sealed partial class StateStep(
 
     public int Order => 900;
 
-    public async Task<int> ExecuteAsync(DateTime nowUtc, CancellationToken cancellationToken)
+    /// <summary>
+    /// One batch of <c>IndexationGate:WriteBatchSize</c> rows of one page type, in the order of <see cref="PageType"/>; the position
+    /// is <c>{PageType}:{LastPageIdentifier}</c>. Item pages are finished before variant pages, so a variant reads the state this
+    /// run gave its parent item page (a variant qualifies only when that page is <c>Indexable</c>, product specification section 3.5).
+    /// </summary>
+    public async Task<IndexStateStepBatch> ExecuteBatchAsync(DateTime nowUtc, string? position, CancellationToken cancellationToken)
     {
-        var pageTypes = rules.Select(rule => rule.PageType).Distinct(StringComparer.Ordinal).ToList();
+        var pageTypes = DataQualityStep.OrderRules(rules).Select(rule => rule.PageType).Distinct(StringComparer.Ordinal).ToList();
         if (pageTypes.Count == 0)
         {
-            return 0;
+            return new IndexStateStepBatch(0, null);
         }
 
+        var current = StepPosition.Parse(position) ?? new StepPosition(pageTypes[0], 0);
+        if (!pageTypes.Contains(current.PageType, StringComparer.Ordinal))
+        {
+            return new IndexStateStepBatch(0, null);
+        }
+
+        var batchSize = options.Value.WriteBatchSize;
         var today = DateOnly.FromDateTime(nowUtc);
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
-        var rows = await ReadRowsAsync(connection, pageTypes, cancellationToken).ConfigureAwait(false);
+        var rows = await ReadRowsAsync(connection, current, batchSize, cancellationToken).ConfigureAwait(false);
 
         var changes = new List<(PageStateRow Row, IndexState State)>();
         var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
-        foreach (var (row, state) in DecideAll(rows, today, thresholds, options.Value.Paused))
+        foreach (var row in rows)
         {
+            var state = PageStateDecider.Decide(row, today, thresholds, options.Value.Paused);
             var key = string.Create(CultureInfo.InvariantCulture, $"{row.PageType} {state}");
             counts[key] = counts.GetValueOrDefault(key) + 1;
             if (state != row.State)
@@ -102,60 +125,21 @@ internal sealed partial class StateStep(
             Columns,
             SetClause,
             [.. changes.Select(change => new object?[] { change.Row.PageIdentifier, change.State.ToString() })],
-            options.Value.WriteBatchSize,
+            batchSize,
             command => command.Parameters.AddWithValue("@nowUtc", nowUtc),
             cancellationToken).ConfigureAwait(false);
 
         var tags = CacheTagsFor([.. changes.Select(change => change.Row)], options.Value.MaximumEntityCacheTags);
-        foreach (var batch in tags.Chunk(options.Value.WriteBatchSize))
+        if (tags.Count > 0)
         {
-            await cacheInvalidationEventWriter.WriteAsync(batch, purgesEdge: true, cancellationToken).ConfigureAwait(false);
+            await cacheInvalidationEventWriter.WriteAsync(tags, purgesEdge: true, cancellationToken).ConfigureAwait(false);
         }
 
         var stateCounts = string.Join(", ", counts.Select(pair => string.Create(CultureInfo.InvariantCulture, $"{pair.Key} {pair.Value}")));
         LogStates(logger, stateCounts, changes.Count);
-        return written;
-    }
 
-    /// <summary>
-    /// The new state of every row. Item pages are decided first, because a variant page qualifies only when its parent item page
-    /// is <c>Indexable</c> after this run (product specification section 3.5).
-    /// </summary>
-    internal static List<(PageStateRow Row, IndexState State)> DecideAll(
-        IReadOnlyList<PageStateRow> rows,
-        DateOnly today,
-        IndexStateEvaluationSharedThresholds thresholds,
-        bool paused)
-    {
-        ArgumentNullException.ThrowIfNull(rows);
-        var decided = new List<(PageStateRow Row, IndexState State)>(rows.Count);
-        var itemStates = new Dictionary<int, IndexState>();
-        foreach (var row in rows.Where(row => row.PageType == nameof(PageType.Item)))
-        {
-            var state = PageStateDecider.Decide(row, today, thresholds, paused);
-            if (row.EntityIdentifier is { } itemIdentifier)
-            {
-                itemStates[itemIdentifier] = state;
-            }
-
-            decided.Add((row, state));
-        }
-
-        foreach (var row in rows.Where(row => row.PageType != nameof(PageType.Item)))
-        {
-            var effective = row;
-            if (row.PageType == nameof(PageType.Variant))
-            {
-                var parentIsIndexable = row.TagItemIdentifier is { } parent
-                    && itemStates.TryGetValue(parent, out var parentState)
-                    && parentState == IndexState.Indexable;
-                effective = row with { PassesDataQuality = row.PassesDataQuality && parentIsIndexable };
-            }
-
-            decided.Add((row, PageStateDecider.Decide(effective, today, thresholds, paused)));
-        }
-
-        return decided;
+        var lastIdentifier = rows.Count > 0 ? rows[^1].PageIdentifier : current.LastIdentifier;
+        return new IndexStateStepBatch(written, StepPosition.Next(pageTypes, current.PageType, lastIdentifier, rows.Count < batchSize));
     }
 
     /// <summary>The distinct tags to write for the changed rows.</summary>
@@ -188,13 +172,15 @@ internal sealed partial class StateStep(
         return [.. tags.Distinct(StringComparer.Ordinal)];
     }
 
-    private static async Task<List<PageStateRow>> ReadRowsAsync(MySqlConnection connection, List<string> pageTypes, CancellationToken cancellationToken)
+    private static async Task<List<PageStateRow>> ReadRowsAsync(MySqlConnection connection, StepPosition position, int batchSize, CancellationToken cancellationToken)
     {
         await using var command = connection.CreateCommand();
 #pragma warning disable CA2100 // Built once from constant fragments of this class; every value is a parameter.
         command.CommandText = Statement;
 #pragma warning restore CA2100
-        command.Parameters.AddWithValue("@pageTypes", string.Join(',', pageTypes));
+        command.Parameters.AddWithValue("@pageType", position.PageType);
+        command.Parameters.AddWithValue("@afterPageIdentifier", position.LastIdentifier);
+        command.Parameters.AddWithValue("@batchSize", batchSize);
         var rows = new List<PageStateRow>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -212,12 +198,13 @@ internal sealed partial class StateStep(
                 RuleReader.ReadBoolean(reader, 9),
                 reader.IsDBNull(10) ? null : reader.GetInt32(10),
                 RuleReader.ReadBoolean(reader, 11),
-                reader.IsDBNull(12) ? null : RuleReader.ReadInt(reader, 12)));
+                reader.IsDBNull(12) ? null : RuleReader.ReadInt(reader, 12),
+                RuleReader.ReadBoolean(reader, 13)));
         }
 
         return rows;
     }
 
-    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Index states: {StateCounts}; {ChangedCount} states changed.")]
+    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Index states: batch {StateCounts}; {ChangedCount} states changed.")]
     private static partial void LogStates(ILogger logger, string stateCounts, int changedCount);
 }

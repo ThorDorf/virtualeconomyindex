@@ -8,16 +8,15 @@ namespace VirtualEconomyIndex.Worker.Tests.Jobs.IndexStateEvaluationJob;
 public sealed class IndexStateEvaluationJobTests
 {
     [Fact]
-    public void The_fragment_runs_the_job_daily_at_five_and_at_once_after_the_first_deploy()
+    public void The_fragment_runs_the_job_every_fifteen_minutes_and_at_once_after_deploy()
     {
         var configuration = Fragment();
 
         var schedule = JobScheduleReader.Read(configuration, "IndexStateEvaluationJob");
 
         Assert.True(schedule.Enabled);
-        Assert.Equal(new TimeOnly(5, 0), schedule.DailyAtUtc);
-        Assert.Null(schedule.IntervalSeconds);
-        Assert.True(schedule.RunAtStartup);
+        Assert.Equal(900, schedule.IntervalSeconds);
+        Assert.Null(schedule.DailyAtUtc);
     }
 
     [Fact]

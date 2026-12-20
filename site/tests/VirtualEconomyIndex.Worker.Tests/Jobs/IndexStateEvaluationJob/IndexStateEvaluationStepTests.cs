@@ -62,16 +62,28 @@ public sealed class IndexStateEvaluationStepTests
     }
 
     [Fact]
-    public void A_variant_qualifies_only_when_its_parent_item_becomes_indexable_in_the_same_run()
+    public void A_variant_qualifies_only_when_its_parent_item_page_is_indexable()
     {
-        var item = Row() with { PageIdentifier = 1, EntityIdentifier = 10, TagItemIdentifier = 10, PassesDataQuality = true, WasReleased = true, CohortStatus = ReleaseCohortStatus.Open };
-        var variant = Row() with { PageIdentifier = 2, PageType = "Variant", EntityIdentifier = 20, TagItemIdentifier = 10, PassesDataQuality = true, WasReleased = true, CohortStatus = ReleaseCohortStatus.Open };
+        var variant = Row() with { PageType = "Variant", PassesDataQuality = true, WasReleased = true, CohortStatus = ReleaseCohortStatus.Open };
 
-        var both = StateStep.DecideAll([variant, item], Today, Thresholds, paused: false);
-        var parentFails = StateStep.DecideAll([variant, item with { PassesDataQuality = false }], Today, Thresholds, paused: false);
+        Assert.Equal(IndexState.Indexable, Decide(variant));
+        Assert.Equal(IndexState.NoIndex, Decide(variant with { ParentQualifies = false }));
+    }
 
-        Assert.Equal(IndexState.Indexable, both.Single(decision => decision.Row.PageIdentifier == 2).State);
-        Assert.Equal(IndexState.NoIndex, parentFails.Single(decision => decision.Row.PageIdentifier == 2).State);
+    [Theory]
+    [InlineData(null, "Item:0")]
+    [InlineData("Item:500", "Item:500")]
+    public void A_step_position_reads_and_writes_type_and_last_identifier(string? text, string expected) =>
+        Assert.Equal(expected, (StepPosition.Parse(text) ?? new StepPosition("Item", 0)).ToString());
+
+    [Fact]
+    public void After_the_last_batch_of_a_type_the_next_type_starts_and_after_the_last_type_the_step_ends()
+    {
+        string[] types = ["Item", "Variant"];
+
+        Assert.Equal("Item:1000", StepPosition.Next(types, "Item", 1000, typeFinished: false));
+        Assert.Equal("Variant:0", StepPosition.Next(types, "Item", 1000, typeFinished: true));
+        Assert.Null(StepPosition.Next(types, "Variant", 9, typeFinished: true));
     }
 
     [Fact]
@@ -120,23 +132,28 @@ public sealed class IndexStateEvaluationStepTests
     }
 
     [Fact]
-    public async Task The_job_runs_steps_in_order_and_resumes_after_the_last_finished_step_when_the_budget_is_spent()
+    public async Task The_job_runs_batches_in_step_order_and_resumes_at_the_saved_position_when_the_budget_is_spent()
     {
-        var now = new DateTime(2027, 1, 1, 5, 0, 0, DateTimeKind.Utc);
-        var calls = new List<int>();
-        var clock = new FakeTimeProvider(now);
-        IIndexStateEvaluationStep[] steps = [new RecordingStep(900, calls, clock, TimeSpan.Zero), new RecordingStep(100, calls, clock, TimeSpan.FromSeconds(50)), new RecordingStep(200, calls, clock, TimeSpan.Zero)];
+        var start = new DateTime(2027, 1, 1, 5, 0, 0, DateTimeKind.Utc);
+        var calls = new List<string>();
+        var clock = new FakeTimeProvider(start);
+        IIndexStateEvaluationStep[] steps =
+        [
+            new RecordingStep(900, 1, calls, clock, TimeSpan.Zero),
+            new RecordingStep(100, 3, calls, clock, TimeSpan.FromSeconds(25)),
+            new RecordingStep(200, 1, calls, clock, TimeSpan.Zero),
+        ];
         var job = new Job(steps, clock, NullLogger<Job>.Instance);
 
-        var first = await job.RunStepAsync(new JobStepContext(1, now, now.AddSeconds(45), now, null, null), CancellationToken.None);
+        var first = await job.RunStepAsync(new JobStepContext(1, start, start.AddSeconds(45), start, null, null), CancellationToken.None);
         var later = clock.GetUtcNow().UtcDateTime;
-        var second = await job.RunStepAsync(new JobStepContext(1, later, later.AddSeconds(45), now, null, first.SavedState), CancellationToken.None);
+        var second = await job.RunStepAsync(new JobStepContext(1, later, later.AddSeconds(45), start, null, first.SavedState), CancellationToken.None);
 
         Assert.False(first.IsComplete);
-        Assert.Equal("100", first.SavedState);
+        Assert.Equal("100|batch-3", first.SavedState);
         Assert.True(second.IsComplete);
-        Assert.Equal([100, 200, 900], calls);
-        Assert.Equal(int.MinValue, Job.ParseSavedState(null));
+        Assert.Equal(["100:", "100:batch-2", "100:batch-3", "200:", "900:"], calls);
+        Assert.Equal((int.MinValue, (string?)null), Job.ParseSavedState(null));
     }
 
     private static IndexState Decide(PageStateRow row) => PageStateDecider.Decide(row, Today, Thresholds, paused: false);
@@ -147,19 +164,21 @@ public sealed class IndexStateEvaluationStepTests
     {
         public string PageType => pageType;
 
-        public Task<IReadOnlyList<PageDataQualityResult>> EvaluateAsync(DateTime nowUtc, CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<PageDataQualityResult>> EvaluateAsync(DateTime nowUtc, int afterEntityIdentifier, int batchSize, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<PageDataQualityResult>>([]);
     }
 
-    private sealed class RecordingStep(int order, List<int> calls, FakeTimeProvider clock, TimeSpan duration) : IIndexStateEvaluationStep
+    /// <summary>A step of <paramref name="batchCount"/> batches named <c>batch-2</c>, <c>batch-3</c>, …; each batch advances the clock.</summary>
+    private sealed class RecordingStep(int order, int batchCount, List<string> calls, FakeTimeProvider clock, TimeSpan duration) : IIndexStateEvaluationStep
     {
         public int Order => order;
 
-        public Task<int> ExecuteAsync(DateTime nowUtc, CancellationToken cancellationToken)
+        public Task<IndexStateStepBatch> ExecuteBatchAsync(DateTime nowUtc, string? position, CancellationToken cancellationToken)
         {
-            calls.Add(order);
+            calls.Add($"{order}:{position}");
             clock.Advance(duration);
-            return Task.FromResult(1);
+            var number = position is null ? 1 : int.Parse(position["batch-".Length..], System.Globalization.CultureInfo.InvariantCulture);
+            return Task.FromResult(new IndexStateStepBatch(1, number < batchCount ? $"batch-{number + 1}" : null));
         }
     }
 }

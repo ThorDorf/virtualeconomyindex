@@ -20,18 +20,21 @@ internal sealed class MoversDataQualityRule(MySqlDataSource dataSource, IOptions
             FROM movers_snapshots AS snapshot
             GROUP BY snapshot.game_identifier, snapshot.direction, snapshot.window_key
         ) AS rows_per_window ON rows_per_window.game_identifier = game.identifier
+        WHERE game.identifier > @afterEntityIdentifier
         GROUP BY game.identifier
+        ORDER BY game.identifier
+        LIMIT @batchSize
         """;
 
     public string PageType => nameof(Domain.Site.PageType.Movers);
 
-    public async Task<IReadOnlyList<PageDataQualityResult>> EvaluateAsync(DateTime nowUtc, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<PageDataQualityResult>> EvaluateAsync(DateTime nowUtc, int afterEntityIdentifier, int batchSize, CancellationToken cancellationToken)
     {
         var minimumRows = options.Value.Rules.Movers.MinimumRows;
         var rows = await RuleReader.ReadAsync(
             dataSource,
             Statement,
-            _ => { },
+            BatchParameters.For(afterEntityIdentifier, batchSize),
             reader => (Identifier: (int)reader.GetInt16(0), Gainers: RuleReader.ReadInt(reader, 1), Losers: RuleReader.ReadInt(reader, 2)),
             cancellationToken).ConfigureAwait(false);
 

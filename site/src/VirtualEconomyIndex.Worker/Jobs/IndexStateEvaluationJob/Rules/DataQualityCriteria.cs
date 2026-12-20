@@ -5,7 +5,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Rules;
 /// <list type="bullet">
 /// <item>A current marketplace is a displayed one whose summary has a price seen within <c>Freshness:StaleAfterMinutes</c> (counted in SQL).</item>
 /// <item>N days of history means a <c>reference_price_daily</c> close on at least N of the most recent N plus
-/// <c>IndexationGate:MaximumHistoryGapDays</c> days (today included; counted in SQL over that window).</item>
+/// <c>IndexationGate:MaximumHistoryGapDays</c> complete days (yesterday back; today is still open and is not counted).</item>
 /// <item>For a page whose game update was published at most <c>IndexationGate:ReleaseHistoryExceptionDays</c> ago, history means
 /// a close on every complete day since the publication date.</item>
 /// </list>
@@ -15,9 +15,9 @@ public static class DataQualityCriteria
     /// <summary>The longest <c>data_quality_reason</c> (data model section 2.4).</summary>
     public const int MaximumReasonLength = 200;
 
-    /// <summary>The first day of the history window: today minus (minimum days plus gap days minus 1).</summary>
+    /// <summary>The first day of the history window: today minus (minimum days plus gap days). The window ends yesterday.</summary>
     public static DateOnly HistoryWindowStart(DateOnly today, int minimumHistoryDays, int maximumHistoryGapDays) =>
-        today.AddDays(-(minimumHistoryDays + maximumHistoryGapDays - 1));
+        today.AddDays(-(minimumHistoryDays + maximumHistoryGapDays));
 
     /// <summary>
     /// Whether the history requirement is met. <paramref name="releasePublishedOn"/> is set only for a page whose release is still

@@ -2,14 +2,26 @@ using MySqlConnector;
 
 namespace VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Rules;
 
+/// <summary>Adds only the batch parameters, for rules that need no other value.</summary>
+internal static class BatchParameters
+{
+    public static Action<MySqlCommand> For(int afterEntityIdentifier, int batchSize) => command =>
+    {
+        command.Parameters.AddWithValue("@afterEntityIdentifier", afterEntityIdentifier);
+        command.Parameters.AddWithValue("@batchSize", batchSize);
+    };
+}
+
 /// <summary>The parameter values of <see cref="DataQualitySql"/> for one evaluation.</summary>
-internal sealed record RuleParameters(DateTime NowUtc, DateOnly Today, DateTime CurrentSinceUtc, DateOnly HistoryWindowStart, DateTime ReleaseSinceUtc)
+internal sealed record RuleParameters(DateTime NowUtc, DateOnly Today, DateTime CurrentSinceUtc, DateOnly HistoryWindowStart, DateTime ReleaseSinceUtc, int AfterEntityIdentifier, int BatchSize)
 {
     public static RuleParameters Create(
         DateTime nowUtc,
         IndexStateEvaluationSharedThresholds thresholds,
         IndexStateEvaluationJobOptions options,
-        int minimumHistoryDays)
+        int minimumHistoryDays,
+        int afterEntityIdentifier,
+        int batchSize)
     {
         ArgumentNullException.ThrowIfNull(thresholds);
         ArgumentNullException.ThrowIfNull(options);
@@ -19,7 +31,9 @@ internal sealed record RuleParameters(DateTime NowUtc, DateOnly Today, DateTime 
             today,
             nowUtc.AddMinutes(-thresholds.StaleAfterMinutes),
             DataQualityCriteria.HistoryWindowStart(today, minimumHistoryDays, options.MaximumHistoryGapDays),
-            nowUtc.AddDays(-options.ReleaseHistoryExceptionDays));
+            nowUtc.AddDays(-options.ReleaseHistoryExceptionDays),
+            afterEntityIdentifier,
+            batchSize);
     }
 
     public void AddTo(MySqlCommand command)
@@ -30,6 +44,9 @@ internal sealed record RuleParameters(DateTime NowUtc, DateOnly Today, DateTime 
         command.Parameters.AddWithValue("@currentSinceUtc", CurrentSinceUtc);
         command.Parameters.AddWithValue("@historyWindowStart", HistoryWindowStart.ToDateTime(TimeOnly.MinValue));
         command.Parameters.AddWithValue("@releaseSinceUtc", ReleaseSinceUtc);
+        command.Parameters.AddWithValue("@historyWindowEnd", Today.AddDays(-1).ToDateTime(TimeOnly.MinValue));
+        command.Parameters.AddWithValue("@afterEntityIdentifier", AfterEntityIdentifier);
+        command.Parameters.AddWithValue("@batchSize", BatchSize);
     }
 }
 

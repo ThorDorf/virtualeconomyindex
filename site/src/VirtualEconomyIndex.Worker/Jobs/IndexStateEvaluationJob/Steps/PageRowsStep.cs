@@ -85,23 +85,27 @@ internal sealed partial class PageRowsStep(MySqlDataSource dataSource, ILogger<P
 
     public int Order => 100;
 
-    public async Task<int> ExecuteAsync(DateTime nowUtc, CancellationToken cancellationToken)
+    /// <summary>One page type per batch; the position is the index of the next statement.</summary>
+    public async Task<IndexStateStepBatch> ExecuteBatchAsync(DateTime nowUtc, string? position, CancellationToken cancellationToken)
     {
-        var total = 0;
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
-        foreach (var (pageType, statement) in Statements)
+        var statementIndex = int.TryParse(position, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
+        if (statementIndex >= Statements.Count)
         {
-            await using var command = connection.CreateCommand();
-#pragma warning disable CA2100 // Fixed statements of this class; every value is a parameter.
-            command.CommandText = statement;
-#pragma warning restore CA2100
-            command.Parameters.AddWithValue("@nowUtc", nowUtc);
-            var inserted = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
-            LogInserted(logger, inserted, pageType);
-            total += inserted;
+            return new IndexStateStepBatch(0, null);
         }
 
-        return total;
+        var (pageType, statement) = Statements[statementIndex];
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+#pragma warning disable CA2100 // Fixed statements of this class; every value is a parameter.
+        command.CommandText = statement;
+#pragma warning restore CA2100
+        command.Parameters.AddWithValue("@nowUtc", nowUtc);
+        var inserted = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        LogInserted(logger, inserted, pageType);
+
+        var next = statementIndex + 1;
+        return new IndexStateStepBatch(inserted, next < Statements.Count ? next.ToString(System.Globalization.CultureInfo.InvariantCulture) : null);
     }
 
     [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Index states: {InsertedCount} new {PageType} page rows.")]

@@ -118,16 +118,59 @@ public sealed class IndexStateEvaluationJobIntegrationTests(DatabaseFixture fixt
         Assert.Equal(0, await ScalarAsync("SELECT COUNT(*) FROM page_index_states WHERE state = 'Indexable' AND page_type = 'Item'"));
     }
 
+    [Theory]
+    [InlineData(2, 1)]
+    [InlineData(3, 0)]
+    public async Task Thirty_days_of_history_allow_two_gaps_and_fail_with_three(int gapDays, long expectedPasses)
+    {
+        await ExecuteAsync("UPDATE items SET image_source_url = 'https://example.invalid/ak-47-redline.png' WHERE slug = 'ak-47-redline'");
+        var variant = await ScalarAsync("SELECT default_variant_identifier FROM items WHERE slug = 'ak-47-redline'");
+        // The window of 32 complete days ends yesterday (2026-12-31); keep exactly 32 closes in it and remove the first gapDays.
+        await ExecuteAsync($"DELETE FROM reference_price_daily WHERE variant_identifier = {variant} AND price_date BETWEEN '2026-11-30' AND '2026-12-31' AND price_date < DATE_ADD('2026-11-30', INTERVAL {gapDays} DAY)");
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)));
+
+        Assert.Equal(32 - gapDays, await ScalarAsync($"SELECT COUNT(*) FROM reference_price_daily WHERE variant_identifier = {variant} AND price_date BETWEEN '2026-11-30' AND '2026-12-31'"));
+        Assert.Equal(expectedPasses, await ScalarAsync(ItemPage("ak-47-redline", "passes_data_quality")));
+    }
+
+    [Fact]
+    public async Task An_item_with_only_a_marketplace_price_is_served_not_hidden()
+    {
+        var variant = await ScalarAsync("SELECT default_variant_identifier FROM items WHERE slug = 'charm-lil-ava'");
+        var marketplace = await ScalarAsync("SELECT MIN(identifier) FROM marketplaces");
+        await ExecuteAsync(
+            "INSERT INTO marketplace_listing_summaries (variant_identifier, marketplace_identifier, lowest_price, quantity, last_changed_at_utc, last_seen_at_utc) "
+            + $"VALUES ({variant}, {marketplace}, 4.50, 3, '2027-01-01 11:00:00', '2027-01-01 11:55:00')");
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)));
+
+        Assert.Equal("NoIndex", await StringAsync(ItemPage("charm-lil-ava", "state")));
+    }
+
+    [Fact]
+    public async Task Small_batches_over_several_calls_give_the_same_rows_as_one_call()
+    {
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)));
+        var oneCall = await ChecksumAsync("page_index_states");
+        await fixture.ResetAsync();
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)), batchSize: 3);
+
+        Assert.Equal(oneCall, await ChecksumAsync("page_index_states"));
+    }
+
     private static string ItemPage(string itemSlug, string column) =>
         $"SELECT page.{column} FROM page_index_states AS page JOIN items AS item ON item.identifier = page.entity_identifier WHERE page.page_type = 'Item' AND item.slug = '{itemSlug}'";
 
-    private async Task RunJobAsync(FakeTimeProvider clock, bool paused = false)
+    private async Task RunJobAsync(FakeTimeProvider clock, bool paused = false, int batchSize = 1000)
     {
         var configuration = new ConfigurationBuilder()
             .AddConfiguration(fixture.SampleConfiguration)
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["IndexationGate:Paused"] = paused ? "true" : "false",
+                ["IndexationGate:WriteBatchSize"] = batchSize.ToString(CultureInfo.InvariantCulture),
             })
             .Build();
         await using var provider = fixture.CreateServiceProvider(services =>
@@ -140,7 +183,13 @@ public sealed class IndexStateEvaluationJobIntegrationTests(DatabaseFixture fixt
         var job = scope.ServiceProvider.GetServices<IBackgroundJob>().OfType<Job>().Single();
         var now = clock.GetUtcNow().UtcDateTime;
 
-        var result = await job.RunStepAsync(new JobStepContext(1, now, now.AddSeconds(45), now, null, null), CancellationToken.None);
+        // Each call has no budget left after its first batch, so a run with small batches spans many calls (TECH-4).
+        var deadline = batchSize < 1000 ? now : now.AddSeconds(45);
+        var result = await job.RunStepAsync(new JobStepContext(1, now, deadline, now, null, null), CancellationToken.None);
+        for (var call = 0; !result.IsComplete && call < 10000; call++)
+        {
+            result = await job.RunStepAsync(new JobStepContext(1, now, deadline, now, null, result.SavedState), CancellationToken.None);
+        }
 
         Assert.True(result.IsComplete, result.Summary);
     }

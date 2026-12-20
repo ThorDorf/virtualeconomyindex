@@ -20,7 +20,7 @@ internal sealed partial class DataQualityStep(
     private const string StoredStatement = """
         SELECT page.identifier, page.entity_identifier, page.passes_data_quality, page.data_quality_reason, page.data_quality_failed_since_date
         FROM page_index_states AS page
-        WHERE page.page_type = @pageType AND page.entity_identifier IS NOT NULL
+        WHERE page.page_type = @pageType AND page.entity_identifier BETWEEN @firstEntityIdentifier AND @lastEntityIdentifier
         """;
 
     private static readonly string[] Columns = ["passes", "reason", "failed_since"];
@@ -32,30 +32,49 @@ internal sealed partial class DataQualityStep(
 
     public int Order => 200;
 
-    public async Task<int> ExecuteAsync(DateTime nowUtc, CancellationToken cancellationToken)
+    /// <summary>One batch of <c>IndexationGate:WriteBatchSize</c> entities of one rule; the position is <c>{PageType}:{LastEntityIdentifier}</c>.</summary>
+    public async Task<IndexStateStepBatch> ExecuteBatchAsync(DateTime nowUtc, string? position, CancellationToken cancellationToken)
     {
-        var today = DateOnly.FromDateTime(nowUtc);
-        var total = 0;
-        foreach (var rule in OrderRules(rules))
+        var ordered = OrderRules(rules);
+        if (ordered.Count == 0)
         {
-            var results = await rule.EvaluateAsync(nowUtc, cancellationToken).ConfigureAwait(false);
+            return new IndexStateStepBatch(0, null);
+        }
+
+        var current = StepPosition.Parse(position) ?? new StepPosition(ordered[0].PageType, 0);
+        var rule = ordered.FirstOrDefault(candidate => string.Equals(candidate.PageType, current.PageType, StringComparison.Ordinal));
+        if (rule is null)
+        {
+            return new IndexStateStepBatch(0, null);
+        }
+
+        var batchSize = options.Value.WriteBatchSize;
+        var results = await rule.EvaluateAsync(nowUtc, current.LastIdentifier, batchSize, cancellationToken).ConfigureAwait(false);
+        var written = 0;
+        var changeCount = 0;
+        if (results.Count > 0)
+        {
+            var first = results.Min(result => result.EntityIdentifier);
+            var last = results.Max(result => result.EntityIdentifier);
             await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
-            var stored = await ReadStoredAsync(connection, rule.PageType, cancellationToken).ConfigureAwait(false);
-            var changes = ComputeChanges(results, stored, today);
-            var written = await BatchUpdate.ExecuteAsync(
+            var stored = await ReadStoredAsync(connection, rule.PageType, first, last, cancellationToken).ConfigureAwait(false);
+            var changes = ComputeChanges(results, stored, DateOnly.FromDateTime(nowUtc));
+            changeCount = changes.Count;
+            written = await BatchUpdate.ExecuteAsync(
                 connection,
                 Columns,
                 SetClause,
                 [.. changes.Select(change => new object?[] { change.PageIdentifier, change.Passes, change.Reason, change.FailedSinceDate?.ToDateTime(TimeOnly.MinValue) })],
-                options.Value.WriteBatchSize,
+                batchSize,
                 null,
                 cancellationToken).ConfigureAwait(false);
-            var passingCount = results.Count(result => result.Passes);
-            LogRule(logger, rule.PageType, results.Count, passingCount, changes.Count);
-            total += written;
         }
 
-        return total;
+        var passingCount = results.Count(result => result.Passes);
+        LogRule(logger, rule.PageType, results.Count, passingCount, changeCount);
+        var lastIdentifier = results.Count > 0 ? results.Max(result => result.EntityIdentifier) : current.LastIdentifier;
+        var next = StepPosition.Next([.. ordered.Select(candidate => candidate.PageType)], rule.PageType, lastIdentifier, results.Count < batchSize);
+        return new IndexStateStepBatch(written, next);
     }
 
     /// <summary>Rules in the order of <see cref="Domain.Site.PageType"/>; a rule for an unknown type runs last, by name.</summary>
@@ -97,11 +116,18 @@ internal sealed partial class DataQualityStep(
         return changes;
     }
 
-    private static async Task<List<StoredDataQuality>> ReadStoredAsync(MySqlConnection connection, string pageType, CancellationToken cancellationToken)
+    private static async Task<List<StoredDataQuality>> ReadStoredAsync(
+        MySqlConnection connection,
+        string pageType,
+        int firstEntityIdentifier,
+        int lastEntityIdentifier,
+        CancellationToken cancellationToken)
     {
         await using var command = connection.CreateCommand();
         command.CommandText = StoredStatement;
         command.Parameters.AddWithValue("@pageType", pageType);
+        command.Parameters.AddWithValue("@firstEntityIdentifier", firstEntityIdentifier);
+        command.Parameters.AddWithValue("@lastEntityIdentifier", lastEntityIdentifier);
         var rows = new List<StoredDataQuality>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -117,7 +143,7 @@ internal sealed partial class DataQualityStep(
         return rows;
     }
 
-    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Index states: {PageType} data quality of {EvaluatedCount} entities, {PassingCount} pass, {ChangedCount} rows changed.")]
+    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Index states: {PageType} data quality batch of {EvaluatedCount} entities, {PassingCount} pass, {ChangedCount} rows changed.")]
     private static partial void LogRule(ILogger logger, string pageType, int evaluatedCount, int passingCount, int changedCount);
 }
 

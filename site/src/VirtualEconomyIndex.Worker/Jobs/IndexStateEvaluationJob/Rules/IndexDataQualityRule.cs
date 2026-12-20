@@ -19,17 +19,20 @@ internal sealed class IndexDataQualityRule(MySqlDataSource dataSource, IOptions<
                     AND methodology.related_entity_identifier = market_index.identifier AND methodology.is_draft = 0
                     AND methodology.published_on IS NOT NULL)
         FROM indexes AS market_index
+        WHERE market_index.identifier > @afterEntityIdentifier
+        ORDER BY market_index.identifier
+        LIMIT @batchSize
         """;
 
     public string PageType => nameof(Domain.Site.PageType.Index);
 
-    public async Task<IReadOnlyList<PageDataQualityResult>> EvaluateAsync(DateTime nowUtc, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<PageDataQualityResult>> EvaluateAsync(DateTime nowUtc, int afterEntityIdentifier, int batchSize, CancellationToken cancellationToken)
     {
         var minimumDailyCloses = options.Value.Rules.Index.MinimumDailyCloses;
         var rows = await RuleReader.ReadAsync(
             dataSource,
             Statement,
-            _ => { },
+            BatchParameters.For(afterEntityIdentifier, batchSize),
             reader => (Identifier: (int)reader.GetInt16(0), DailyCloses: RuleReader.ReadInt(reader, 1), HasMethodology: RuleReader.ReadBoolean(reader, 2)),
             cancellationToken).ConfigureAwait(false);
 

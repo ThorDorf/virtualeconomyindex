@@ -29,14 +29,14 @@ public sealed class IndexStateEvaluationJobOptions
     public int ReleaseHistoryExceptionDays { get; set; } = 30;
 
     /// <summary>
-    /// <c>IndexationGate:MaximumEntityCacheTags</c>: when one run changes the state of more item pages than this, the job writes
+    /// <c>IndexationGate:MaximumEntityCacheTags</c>: when one batch changes the state of more item pages than this, the job writes
     /// the game's price tag instead of one tag per item, so the cache invalidation table does not receive a row per page
-    /// (default 1000).
+    /// (default 100).
     /// </summary>
     [Range(1, 100000)]
-    public int MaximumEntityCacheTags { get; set; } = 1000;
+    public int MaximumEntityCacheTags { get; set; } = 100;
 
-    /// <summary>Rows per statement when the job writes results (default 1000, TECH-3).</summary>
+    /// <summary><c>IndexationGate:WriteBatchSize</c>: entities or page rows per batch, and rows per statement (default 1000, TECH-3).</summary>
     [Range(1, 1000)]
     public int WriteBatchSize { get; set; } = 1000;
 }

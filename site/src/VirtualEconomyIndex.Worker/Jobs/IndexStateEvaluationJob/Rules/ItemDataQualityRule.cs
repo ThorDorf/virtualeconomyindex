@@ -14,40 +14,31 @@ internal sealed class ItemDataQualityRule(
     IOptions<IndexStateEvaluationJobOptions> options,
     IndexStateEvaluationSharedThresholds thresholds) : IPageDataQualityRule
 {
-    private const string Statement = $"""
+    private static readonly string Statement = $"""
         SELECT item.identifier,
             item.image_source_url IS NOT NULL OR item.image_file_name IS NOT NULL,
             item.category_identifier IS NOT NULL,
             item.rarity_identifier IS NOT NULL,
             item.default_variant_identifier IS NOT NULL,
-            COALESCE(current_marketplaces.marketplace_count, 0),
-            COALESCE(history.day_count, 0),
+            {DataQualitySql.CurrentMarketplaces("item.default_variant_identifier")},
+            {DataQualitySql.HistoryDays("item.default_variant_identifier")},
             release_update.published_at_utc,
-            {ClosesSinceReleaseOfDefaultVariant}
+            {DataQualitySql.ClosesSinceRelease("item.default_variant_identifier")}
         FROM items AS item
-        LEFT JOIN ({DataQualitySql.CurrentMarketplaces}) AS current_marketplaces
-            ON current_marketplaces.variant_identifier = item.default_variant_identifier
-        LEFT JOIN ({DataQualitySql.HistoryDays}) AS history ON history.variant_identifier = item.default_variant_identifier
         LEFT JOIN page_index_states AS page ON page.page_type = 'Item' AND page.entity_identifier = item.identifier
         {DataQualitySql.ReleaseJoin}
-        WHERE NOT EXISTS (SELECT 1 FROM containers AS container WHERE container.item_identifier = item.identifier)
-        """;
-
-    private const string ClosesSinceReleaseOfDefaultVariant = """
-        CASE WHEN release_update.identifier IS NULL THEN 0 ELSE (
-            SELECT COUNT(*) FROM reference_price_daily AS since_release
-            WHERE since_release.variant_identifier = item.default_variant_identifier
-                AND since_release.close_price IS NOT NULL
-                AND since_release.price_date >= DATE(release_update.published_at_utc)
-                AND since_release.price_date <= @today) END
+        WHERE item.identifier > @afterEntityIdentifier
+            AND NOT EXISTS (SELECT 1 FROM containers AS container WHERE container.item_identifier = item.identifier)
+        ORDER BY item.identifier
+        LIMIT @batchSize
         """;
 
     public string PageType => nameof(Domain.Site.PageType.Item);
 
-    public async Task<IReadOnlyList<PageDataQualityResult>> EvaluateAsync(DateTime nowUtc, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<PageDataQualityResult>> EvaluateAsync(DateTime nowUtc, int afterEntityIdentifier, int batchSize, CancellationToken cancellationToken)
     {
         var rule = options.Value.Rules.Item;
-        var parameters = RuleParameters.Create(nowUtc, thresholds, options.Value, rule.MinimumHistoryDays);
+        var parameters = RuleParameters.Create(nowUtc, thresholds, options.Value, rule.MinimumHistoryDays, afterEntityIdentifier, batchSize);
         var rows = await RuleReader.ReadAsync(
             dataSource,
             Statement,

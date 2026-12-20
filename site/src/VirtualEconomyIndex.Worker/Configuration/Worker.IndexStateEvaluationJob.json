@@ -2,8 +2,7 @@
   "Jobs": {
     "IndexStateEvaluationJob": {
       "Enabled": true,
-      "DailyAtUtc": "05:00",
-      "RunAtStartup": true
+      "IntervalSeconds": 900
     }
   },
   "IndexationGate": {
@@ -19,7 +18,7 @@
     },
     "MaximumHistoryGapDays": 2,
     "ReleaseHistoryExceptionDays": 30,
-    "MaximumEntityCacheTags": 1000,
+    "MaximumEntityCacheTags": 100,
     "WriteBatchSize": 1000
   },
   "Pruning": {
