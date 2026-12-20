@@ -128,6 +128,10 @@ public sealed class StyleGuideSiteFixture : IAsyncLifetime
         startInformation.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
         startInformation.Environment["StyleGuide__Enabled"] = "true";
 
+        // Every test request comes from 127.0.0.1, so the production page limit (120 per minute per address) answers
+        // 429 once the suite loads more pages than that; the tests measure pages, not the limiter.
+        startInformation.Environment["RateLimiting__Pages__PermitLimit"] = "100000";
+
         // The style guide renders fixtures only; without this the application stops at start when no database runs
         // (for example inside the Playwright container of infrastructure/update-visual-baselines.sh).
         startInformation.Environment["Database__MigrateAtStart"] = "false";
