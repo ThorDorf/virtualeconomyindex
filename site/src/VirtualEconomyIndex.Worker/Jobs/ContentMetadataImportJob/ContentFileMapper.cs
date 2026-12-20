@@ -19,6 +19,12 @@ public static partial class ContentFileMapper
     private const string PublishedStatus = "published";
     private const string DateFormat = "yyyy-MM-dd";
 
+    /// <summary>The folder of the company pages: <c>pages/about.md</c> is served at <c>/about/</c> (WEB-010).</summary>
+    private const string PagesFolder = "pages";
+
+    /// <summary>The slug of the methodology hub file <c>methodology/index.md</c>, served at <c>/methodology/</c> (CNT methodology hub).</summary>
+    private const string HubSlug = "index";
+
     /// <param name="relativePath">The path below the content folder with forward slashes, for example <c>articles/how-prices-work.md</c>.</param>
     /// <param name="frontMatter">The parsed front matter.</param>
     /// <param name="todayUtc">Used as <c>updated_on</c> of a draft that has neither <c>updated</c> nor <c>published</c>.</param>
@@ -30,7 +36,9 @@ public static partial class ContentFileMapper
         var folder = relativePath.Contains('/', StringComparison.Ordinal) ? relativePath[..relativePath.IndexOf('/', StringComparison.Ordinal)] : string.Empty;
         var type = frontMatter.Type?.Trim();
 
-        if (string.Equals(type, "tool", StringComparison.Ordinal) || string.Equals(type, "page", StringComparison.Ordinal))
+        // Tool text, and static page text outside the folder pages/ (for example press/), belongs to pages of other workstreams.
+        if (string.Equals(type, "tool", StringComparison.Ordinal)
+            || (string.Equals(type, "page", StringComparison.Ordinal) && folder != PagesFolder))
         {
             return ContentFileMapping.Skipped();
         }
@@ -118,6 +126,11 @@ public static partial class ContentFileMapper
             return (ContentType.Legal, $"/legal/{slug}/", null, null);
         }
 
+        if (folder == PagesFolder && type == "page")
+        {
+            return (ContentType.Page, $"/{slug}/", null, null);
+        }
+
         switch (type)
         {
             case "article":
@@ -126,7 +139,7 @@ public static partial class ContentFileMapper
             case "glossary":
                 return (ContentType.GlossaryTerm, $"/glossary/{slug}/", null, null);
             case "methodology":
-                return (ContentType.Methodology, $"/methodology/{slug}/", null, null);
+                return (ContentType.Methodology, slug == HubSlug ? "/methodology/" : $"/methodology/{slug}/", null, null);
             case "marketplace":
                 return (ContentType.MarketplaceProfile, $"/marketplaces/{slug}/", "Marketplace", null);
             case "statistics":
