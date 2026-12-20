@@ -8,6 +8,18 @@
 # Until the owner has set the GitHub secrets (OWN-036), FTP_HOST is empty and every step after checkout is skipped,
 # so the workflow passes without publishing.
 #
+# Order: the unit tests and the publish build run as two parallel jobs; the site goes offline only after both passed.
+# After the upload a smoke test requests /health, the home page and every header and footer link
+# (infrastructure/publish/smoke_test.py) and names each address that did not answer 200 in the job summary; it fails
+# the run only when SMOKE_TEST_FAILS_DEPLOY is "true".
+# The concurrency group "deploy" never cancels and never runs two publishes at once.
+#
+# Only the files whose sha256 differs from the manifest of the last deploy are uploaded
+# (infrastructure/publish/deploy_plan.py); the manifest is kept on the server in App_Data/deploy-manifest.txt and is
+# written only after an upload succeeded. The site goes offline only when a file outside content/ and wwwroot/ changed.
+# A push that changes only content/ or docs/ skips the unit tests. Run the workflow by hand with "full_upload" to
+# upload everything (for example after a change made on the server by hand).
+#
 # Settings that are not secret:
 # - SITE_URL: the public address the health check calls.
 # - SITE_FOLDER: the folder of virtualeconomyindex.com on the FTP server, relative to the folder the FTP login opens.
@@ -20,6 +32,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      full_upload:
+        description: Upload every file, ignoring the manifest of the last deploy
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -39,9 +56,115 @@ env:
   HEALTH_CHECK_SECONDS: "120"
   HEALTH_CHECK_INTERVAL_SECONDS: "10"
   APP_OFFLINE_WAIT_SECONDS: "5"
+  # "false" while known broken links are being fixed: the smoke test then only reports (job summary, warning) and the
+  # deploy stays green. Set to "true" once a live run is clean, so any new broken link fails the deploy. Nothing is
+  # ever reverted automatically either way.
+  SMOKE_TEST_FAILS_DEPLOY: "false"
 
 jobs:
+  # The unit tests of the commit being published, so a broken merge never takes the site offline.
+  unit-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CI: "true"
+      SOLUTION: site/VirtualEconomyIndex.slnx
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Does the push change code
+        id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          code_changed=true
+          if [ "${GITHUB_EVENT_NAME}" = "push" ] && [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            code_changed=false
+            while IFS= read -r changed_file; do
+              case "$changed_file" in
+                content/*|docs/*|"") ;;
+                *) code_changed=true ;;
+              esac
+            done <<< "$(git diff --name-only "$BEFORE" "$GITHUB_SHA")"
+          fi
+          echo "code_changed=$code_changed"
+          echo "code_changed=$code_changed" >> "$GITHUB_OUTPUT"
+      - name: Set up .NET
+        if: steps.changes.outputs.code_changed == 'true'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: site/global.json
+          cache: true
+          cache-dependency-path: site/**/packages.lock.json
+      - name: Restore (locked)
+        if: steps.changes.outputs.code_changed == 'true'
+        run: dotnet restore "$SOLUTION" --locked-mode
+      - name: Build
+        if: steps.changes.outputs.code_changed == 'true'
+        run: dotnet build "$SOLUTION" --no-restore
+      - name: Unit tests
+        if: steps.changes.outputs.code_changed == 'true'
+        run: dotnet test "$SOLUTION" --no-build --filter "Category!=Integration&Category!=EndToEnd"
+
+  # Builds the self-contained win-x86 output beside the unit tests. The output holds no secret: web.config is completed
+  # in the deploy job, so the artifact can be read by anyone who can read the repository.
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      present: ${{ steps.detect.outputs.present }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Look for the web application
+        id: detect
+        run: |
+          if [ -d "$WEB_PROJECT" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing to publish yet"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up .NET
+        if: steps.detect.outputs.present == 'true'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: site/global.json
+
+      # GitHub sets CI=true, which turns on locked restore (site/Directory.Build.props). The lock files have no win-x86
+      # section, so a locked restore for win-x86 fails with NU1004 (FND-012). Only this publish restores unlocked; the
+      # versions still come from site/Directory.Packages.props, and the changed lock files are thrown away with the runner.
+      - name: Publish (self-contained win-x86)
+        if: steps.detect.outputs.present == 'true'
+        run: dotnet publish "$WEB_PROJECT" -c Release -r win-x86 --self-contained true -o "$PUBLISH_FOLDER/" -p:RestoreLockedMode=false
+
+      - name: Copy content
+        if: steps.detect.outputs.present == 'true'
+        run: |
+          mkdir -p "$PUBLISH_FOLDER/content"
+          cp -R content/. "$PUBLISH_FOLDER/content/"
+          rm -f "$PUBLISH_FOLDER/content/.gitkeep"
+          echo "Copied $(find "$PUBLISH_FOLDER/content" -type f | wc -l) content files."
+
+      - name: Keep the output for the deploy job
+        if: steps.detect.outputs.present == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publish-output
+          path: ${{ env.PUBLISH_FOLDER }}/
+          retention-days: 1
+          if-no-files-found: error
+
   deploy:
+    needs: [unit-tests, publish]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -60,40 +183,15 @@ jobs:
         if: env.FTP_HOST != ''
         run: echo "DEPLOY_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
 
-      - name: Set up .NET
-        if: env.FTP_HOST != ''
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      - name: Take the output of the publish job
+        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          global-json-file: site/global.json
-
-      - name: Look for the web application
-        id: detect
-        if: env.FTP_HOST != ''
-        run: |
-          if [ -d "$WEB_PROJECT" ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Nothing to publish yet"
-            echo "present=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      # GitHub sets CI=true, which turns on locked restore (site/Directory.Build.props). The lock files have no win-x86
-      # section, so a locked restore for win-x86 fails with NU1004 (FND-012). Only this publish restores unlocked; the
-      # versions still come from site/Directory.Packages.props, and the changed lock files are thrown away with the runner.
-      - name: Publish (self-contained win-x86)
-        if: env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
-        run: dotnet publish "$WEB_PROJECT" -c Release -r win-x86 --self-contained true -o "$PUBLISH_FOLDER/" -p:RestoreLockedMode=false
-
-      - name: Copy content
-        if: env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
-        run: |
-          mkdir -p "$PUBLISH_FOLDER/content"
-          cp -R content/. "$PUBLISH_FOLDER/content/"
-          rm -f "$PUBLISH_FOLDER/content/.gitkeep"
-          echo "Copied $(find "$PUBLISH_FOLDER/content" -type f | wc -l) content files."
+          name: publish-output
+          path: ${{ env.PUBLISH_FOLDER }}/
 
       - name: Complete web.config
-        if: env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
+        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
         env:
           DATABASE_USER: ${{ secrets.DATABASE_USER }}
           DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
@@ -102,18 +200,47 @@ jobs:
         run: python3 infrastructure/publish/complete_web_config.py "$PUBLISH_FOLDER/web.config"
 
       - name: Install lftp
-        if: env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
+        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq lftp
+          # The package lists of the runner image are usually fresh enough; update them only when that fails.
+          sudo apt-get install -y -qq lftp || { sudo apt-get update -qq && sudo apt-get install -y -qq lftp; }
           lftp --version | head -n 1
 
       # Every lftp session below reads its commands from standard input and its password from LFTP_PASSWORD
       # (--env-password), so no credential is on a command line. Explicit FTP over TLS is forced and the server
       # certificate is verified; the session never falls back to plain FTP.
+      - name: Plan the upload (only changed files)
+        id: plan
+        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
+        env:
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FULL_UPLOAD: ${{ inputs.full_upload && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+          previous_manifest="$RUNNER_TEMP/previous-manifest.txt"
+          rm -f "$previous_manifest"
+          if [ "$FULL_UPLOAD" = "true" ]; then
+            echo "Full upload requested: the manifest of the last deploy is ignored."
+          else
+            lftp <<LFTP_COMMANDS || echo "No manifest of the last deploy on the server: every file is uploaded."
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ftp:ssl-protect-list true
+          set ssl:verify-certificate true
+          set ftp:passive-mode true
+          set net:max-retries 2
+          set net:timeout 30
+          open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
+          get "$SITE_FOLDER/App_Data/deploy-manifest.txt" -o "$previous_manifest"
+          LFTP_COMMANDS
+          fi
+          python3 infrastructure/publish/deploy_plan.py "$PUBLISH_FOLDER" "$RUNNER_TEMP/deploy-manifest.txt" "$RUNNER_TEMP/changed-files.txt" --previous-manifest "$previous_manifest" >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
       - name: Take the site offline (app_offline.htm)
         id: offline
-        if: env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
+        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true' && steps.plan.outputs.offline-needed == 'true'
         env:
           FTP_USER: ${{ secrets.FTP_USER }}
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
@@ -138,17 +265,22 @@ jobs:
 
       - name: Upload the changed files
         id: upload
-        if: env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
+        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true' && steps.plan.outputs.changed-count != '0'
         env:
           FTP_USER: ${{ secrets.FTP_USER }}
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          CHANGED_COUNT: ${{ steps.plan.outputs.changed-count }}
         run: |
           set -euo pipefail
-          uploaded_files=0
+          # One mput of every changed file (paths relative to the publish folder, directories created as needed), then
+          # the new manifest, written only when every file arrived.
+          file_arguments=""
+          while IFS= read -r changed_file; do
+            file_arguments="$file_arguments \"$changed_file\""
+          done < "$RUNNER_TEMP/changed-files.txt"
           for attempt in 1 2; do
-            echo "Mirroring $PUBLISH_FOLDER/ to $SITE_FOLDER (attempt $attempt of 2)"
-            mirror_log=$(mktemp)
-            if lftp <<LFTP_COMMANDS 2>&1 | tee "$mirror_log"
+            echo "Uploading $CHANGED_COUNT changed files to $SITE_FOLDER (attempt $attempt of 2)"
+            if lftp <<LFTP_COMMANDS
           set cmd:fail-exit true
           set ftp:ssl-force true
           set ftp:ssl-protect-data true
@@ -158,18 +290,19 @@ jobs:
           set net:max-retries 2
           set net:timeout 30
           open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
-          mirror --reverse --no-perms --verbose --parallel=$FTP_PARALLEL_TRANSFERS --exclude-glob App_Data/ "$PUBLISH_FOLDER/" "$SITE_FOLDER"
+          cd "$SITE_FOLDER"
+          lcd "$PUBLISH_FOLDER"
+          mput -d -P $FTP_PARALLEL_TRANSFERS $file_arguments
+          mkdir -p -f App_Data
+          put "$RUNNER_TEMP/deploy-manifest.txt" -o App_Data/deploy-manifest.txt
           LFTP_COMMANDS
             then
-              uploaded_files=$((uploaded_files + $(grep -c '^Transferring file' "$mirror_log" || true)))
-              echo "uploaded-files=$uploaded_files" >> "$GITHUB_OUTPUT"
-              echo "Uploaded $uploaded_files files."
+              echo "uploaded-files=$CHANGED_COUNT" >> "$GITHUB_OUTPUT"
+              echo "Uploaded $CHANGED_COUNT files."
               exit 0
             fi
-            uploaded_files=$((uploaded_files + $(grep -c '^Transferring file' "$mirror_log" || true)))
-            echo "The mirror failed on attempt $attempt."
+            echo "The upload failed on attempt $attempt."
           done
-          echo "uploaded-files=$uploaded_files" >> "$GITHUB_OUTPUT"
           echo "The upload failed twice; the site is put back online by the next step." >&2
           exit 1
 
@@ -197,7 +330,7 @@ jobs:
 
       - name: Health check
         id: health
-        if: env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
+        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
         run: |
           set -euo pipefail
           health_url="$SITE_URL/health"
@@ -221,11 +354,18 @@ jobs:
           cat "$body_file" >&2
           exit 1
 
+      - name: Smoke test of the live site
+        id: smoke
+        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
+        continue-on-error: ${{ env.SMOKE_TEST_FAILS_DEPLOY != 'true' }}
+        run: python3 infrastructure/publish/smoke_test.py "$SITE_URL"
+
       - name: Summary
-        if: always() && env.FTP_HOST != '' && steps.detect.outputs.present == 'true'
+        if: always() && env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
         env:
           UPLOADED_FILES: ${{ steps.upload.outputs.uploaded-files }}
           HEALTH_RESULT: ${{ steps.health.outputs.result }}
+          SMOKE_RESULT: ${{ steps.smoke.outcome }}
         run: |
           seconds_taken=$(( $(date +%s) - DEPLOY_STARTED_AT ))
-          echo "Publish summary: commit $GITHUB_SHA, $seconds_taken seconds, ${UPLOADED_FILES:-0} files uploaded, health ${HEALTH_RESULT:-not checked}"
+          echo "Publish summary: commit $GITHUB_SHA, $seconds_taken seconds, ${UPLOADED_FILES:-0} files uploaded, health ${HEALTH_RESULT:-not checked}, smoke test ${SMOKE_RESULT:-not run}"

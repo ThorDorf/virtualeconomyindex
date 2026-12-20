@@ -101,7 +101,7 @@ public sealed class MigratorVerificationTests(MySqlContainerFixture fixture)
         }
 
         var run = DatabaseMigrator.RunAsync(services, CancellationToken.None);
-        await Task.Delay(TimeSpan.FromSeconds(2));
+        await WaitUntilASessionWaitsForTheLockAsync(connectionString, run);
         Assert.False(run.IsCompleted);
         Assert.Equal(0, await DatabaseQueries.CountTablesAsync(connectionString, "__EFMigrationsHistory"));
 
@@ -198,5 +198,36 @@ public sealed class MigratorVerificationTests(MySqlContainerFixture fixture)
     {
         using var scope = services.CreateScope();
         return scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>().Database.GetMigrations().Count();
+    }
+
+    /// <summary>
+    /// Waits until the migrator's session is blocked in <c>GET_LOCK</c> on the server, instead of a fixed delay that a slow
+    /// runner can outlast or fall short of. Fails when the run ends first or nothing waits within 60 seconds.
+    /// </summary>
+    private static async Task WaitUntilASessionWaitsForTheLockAsync(string connectionString, Task run)
+    {
+        var databaseName = new MySqlConnectionStringBuilder(connectionString).Database;
+        var deadline = DateTime.UtcNow.AddSeconds(60);
+        while (DateTime.UtcNow < deadline)
+        {
+            if (run.IsCompleted)
+            {
+                await run;
+                Assert.Fail("The migration run finished while another session held the lock.");
+            }
+
+            var waiting = await DatabaseQueries.ScalarAsync(
+                connectionString,
+                "SELECT COUNT(*) FROM information_schema.processlist WHERE db = @databaseName AND info LIKE 'SELECT GET_LOCK%'",
+                ("@databaseName", databaseName));
+            if (waiting > 0)
+            {
+                return;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(100));
+        }
+
+        Assert.Fail("No session waited for the migration lock within 60 seconds.");
     }
 }

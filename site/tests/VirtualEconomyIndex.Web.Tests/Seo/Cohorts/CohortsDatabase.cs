@@ -1,10 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using MySqlConnector;
-using Testcontainers.MySql;
 using VirtualEconomyIndex.Data.Composition.Commands;
 using VirtualEconomyIndex.Data.Seeding;
 using VirtualEconomyIndex.Web.Seo.Cohorts;
 using VirtualEconomyIndex.Web.Tests.Hosting;
+using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Web.Tests.Seo.Cohorts;
 
@@ -14,17 +14,10 @@ namespace VirtualEconomyIndex.Web.Tests.Seo.Cohorts;
 /// </summary>
 public sealed class CohortsDatabase : IAsyncLifetime, IDisposable
 {
-    private const string DatabaseName = "virtualeconomyindex";
-    private const string RootPassword = "seo-cohorts";
 
     private static readonly DateTime SampleNowUtc = new(2027, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
-    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4")
-        .WithDatabase(DatabaseName)
-        .WithUsername("root")
-        .WithPassword(RootPassword)
-        .WithCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci")
-        .Build();
+    private string databaseConnectionString = string.Empty;
 
     private string connectionString = string.Empty;
 
@@ -32,8 +25,8 @@ public sealed class CohortsDatabase : IAsyncLifetime, IDisposable
 
     public async Task InitializeAsync()
     {
-        await container.StartAsync();
-        connectionString = $"Server={container.Hostname};Port={container.GetMappedPublicPort(MySqlBuilder.MySqlPort)};Database={DatabaseName};User ID=root;Password={RootPassword}";
+        databaseConnectionString = await TestMySqlServer.CreateDatabaseAsync("cohorts_database");
+        connectionString = databaseConnectionString;
         Factory = new HostingWebApplicationFactory(connectionString, new Dictionary<string, string?> { ["Database:MigrateAtStart"] = "true" });
 
         using var warmUp = Factory.CreateClient();
@@ -41,7 +34,7 @@ public sealed class CohortsDatabase : IAsyncLifetime, IDisposable
         await scope.ServiceProvider.GetRequiredService<SampleDataSeeder>().SeedAsync(SampleNowUtc, CancellationToken.None);
     }
 
-    public async Task DisposeAsync() => await container.DisposeAsync();
+    public async Task DisposeAsync() => await TestMySqlServer.DropDatabaseAsync(databaseConnectionString);
 
     public void Dispose() => Factory?.Dispose();
 

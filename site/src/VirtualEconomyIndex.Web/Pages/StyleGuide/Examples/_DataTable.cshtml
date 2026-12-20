@@ -1,0 +1,54 @@
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="data-table--default">
+  <h3>Default</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("DataTable", new { caption = DataTableFixtures.Caption, columns = DataTableFixtures.Columns, rows = DataTableFixtures.Rows })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--sorted-descending">
+  <h3>Sorted by price, descending</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("DataTable", new { caption = DataTableFixtures.Caption, columns = DataTableFixtures.Columns, rows = DataTableFixtures.Rows, sort = DataTableFixtures.SortedByPriceDescending })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--compact">
+  <h3>Compact</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("DataTable", new { caption = DataTableFixtures.Caption, columns = DataTableFixtures.Columns, rows = DataTableFixtures.Rows, density = TableDensity.Compact })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--with-filter">
+  <h3>With filter form</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("DataTable", new { caption = DataTableFixtures.Caption, columns = DataTableFixtures.Columns, rows = DataTableFixtures.Rows, filter = DataTableFixtures.FilterPartial })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--with-pagination">
+  <h3>With pagination</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("DataTable", new { caption = DataTableFixtures.Caption, columns = DataTableFixtures.Columns, rows = DataTableFixtures.Rows, pagination = DataTableFixtures.Pagination })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--all-columns">
+  <h3>All columns shown</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("DataTable", new { caption = DataTableFixtures.Caption, columns = DataTableFixtures.Columns, rows = DataTableFixtures.Rows, showAllColumns = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--empty">
+  <h3>Empty</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("DataTable", new { caption = DataTableFixtures.Caption, columns = DataTableFixtures.Columns, rows = Array.Empty<DataTableRow>() })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--stale-row">
+  <h3>Stale row</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("DataTable", new { caption = DataTableFixtures.Caption, columns = DataTableFixtures.Columns, rows = DataTableFixtures.RowsWithStale })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--with-footer">
+  <h3>With footer</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("DataTable", new { caption = DataTableFixtures.Caption, columns = DataTableFixtures.Columns, rows = DataTableFixtures.Rows, footer = DataTableFixtures.Footer })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--long-content">
+  <h3>Longest content</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("DataTable", new { caption = DataTableFixtures.Caption, columns = DataTableFixtures.Columns, rows = DataTableFixtures.LongContentRows })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--hidden-caption">
+  <h3>Hidden caption</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("DataTable", new { caption = DataTableFixtures.Caption, columns = DataTableFixtures.Columns, rows = DataTableFixtures.Rows, captionHidden = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--hover">
+  <h3>Row hover</h3>
+  <div class="style-guide-case__stage" data-force-state="hover">@await Component.InvokeAsync("DataTable", new { caption = DataTableFixtures.Caption, columns = DataTableFixtures.Columns, rows = DataTableFixtures.Rows })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--focus">
+  <h3>Sort link with keyboard focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus">@await Component.InvokeAsync("DataTable", new { caption = DataTableFixtures.Caption, columns = DataTableFixtures.Columns, rows = DataTableFixtures.Rows })</div>
+</section>

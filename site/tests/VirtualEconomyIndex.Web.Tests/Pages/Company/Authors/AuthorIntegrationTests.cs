@@ -1,9 +1,9 @@
 using System.Net;
 using AngleSharp.Html.Parser;
 using MySqlConnector;
-using Testcontainers.MySql;
 using VirtualEconomyIndex.Web.Tests.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Tests.Hosting;
+using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Company.Authors;
 
@@ -14,8 +14,6 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.Company.Authors;
 [Trait("Category", "Integration")]
 public sealed class AuthorIntegrationTests : IAsyncLifetime, IDisposable
 {
-    private const string DatabaseName = "virtualeconomyindex";
-    private const string RootPassword = "web-author-pages";
     private const string AuthorSlug = "editorial-team";
     private const string AuthorPath = "/authors/editorial-team/";
     private const string ArticleOfAuthorPath = "/learn/pricing-basics/";
@@ -59,20 +57,15 @@ public sealed class AuthorIntegrationTests : IAsyncLifetime, IDisposable
         Not an author.
         """;
 
-    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4")
-        .WithDatabase(DatabaseName)
-        .WithUsername("root")
-        .WithPassword(RootPassword)
-        .WithCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci")
-        .Build();
+    private string databaseConnectionString = string.Empty;
 
     private readonly TemporaryContentRoot contentRoot = new();
     private HostingWebApplicationFactory? factory;
 
     public async Task InitializeAsync()
     {
-        await container.StartAsync();
-        var connectionString = $"Server={container.Hostname};Port={container.GetMappedPublicPort(MySqlBuilder.MySqlPort)};Database={DatabaseName};User ID=root;Password={RootPassword}";
+        databaseConnectionString = await TestMySqlServer.CreateDatabaseAsync("author_integration_tests");
+        var connectionString = databaseConnectionString;
         contentRoot.Write("authors/editorial-team.md", AuthorFile);
         factory = new HostingWebApplicationFactory(connectionString, new Dictionary<string, string?>
         {
@@ -90,7 +83,7 @@ public sealed class AuthorIntegrationTests : IAsyncLifetime, IDisposable
         await InsertContentPageAsync("Article", "content/articles/not-an-author.md", "/authors/not-an-author/", "Not an author", null, "2026-12-03");
     }
 
-    public Task DisposeAsync() => container.DisposeAsync().AsTask();
+    public Task DisposeAsync() => TestMySqlServer.DropDatabaseAsync(databaseConnectionString);
 
     public void Dispose()
     {
@@ -152,7 +145,7 @@ public sealed class AuthorIntegrationTests : IAsyncLifetime, IDisposable
         string? authorSlug,
         string? publishedOn)
     {
-        await using var connection = new MySqlConnection(container.GetConnectionString());
+        await using var connection = new MySqlConnection(databaseConnectionString);
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
         command.CommandText = """

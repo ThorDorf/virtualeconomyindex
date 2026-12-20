@@ -21,6 +21,17 @@
   background: var(--swatch);
 }
 
+/* One modifier per colour token: the content security policy blocks style attributes. */
+.rarity-badge__swatch--rarity-consumer { --swatch: var(--color-rarity-consumer); }
+.rarity-badge__swatch--rarity-industrial { --swatch: var(--color-rarity-industrial); }
+.rarity-badge__swatch--rarity-mil-spec { --swatch: var(--color-rarity-mil-spec); }
+.rarity-badge__swatch--rarity-restricted { --swatch: var(--color-rarity-restricted); }
+.rarity-badge__swatch--rarity-classified { --swatch: var(--color-rarity-classified); }
+.rarity-badge__swatch--rarity-covert { --swatch: var(--color-rarity-covert); }
+.rarity-badge__swatch--rarity-extraordinary { --swatch: var(--color-rarity-extraordinary); }
+.rarity-badge__swatch--quality-stattrak { --swatch: var(--color-quality-stattrak); }
+.rarity-badge__swatch--quality-souvenir { --swatch: var(--color-quality-souvenir); }
+
 .rarity-badge__quality {
   white-space: nowrap;
 }

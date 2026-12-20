@@ -1,0 +1,33 @@
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="marketplace-comparison-table--eight-offers">
+  <h3>Eight offers</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("MarketplaceComparisonTable", new { offers = MarketplaceComparisonTableFixtures.EightOffers, itemName = MarketplaceComparisonTableFixtures.ItemName, methodologyUrl = MarketplaceComparisonTableFixtures.MethodologyUrl })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="marketplace-comparison-table--one-offer">
+  <h3>One offer</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("MarketplaceComparisonTable", new { offers = MarketplaceComparisonTableFixtures.OneOffer, itemName = MarketplaceComparisonTableFixtures.ItemName, methodologyUrl = MarketplaceComparisonTableFixtures.MethodologyUrl })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="marketplace-comparison-table--affiliate-and-plain">
+  <h3>An affiliate link and a plain link</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("MarketplaceComparisonTable", new { offers = MarketplaceComparisonTableFixtures.AffiliateAndPlain, itemName = MarketplaceComparisonTableFixtures.ItemName, methodologyUrl = MarketplaceComparisonTableFixtures.MethodologyUrl })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="marketplace-comparison-table--affiliate-swapped">
+  <h3>The same offers with the affiliate flags swapped</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("MarketplaceComparisonTable", new { offers = MarketplaceComparisonTableFixtures.AffiliateSwapped, itemName = MarketplaceComparisonTableFixtures.ItemName, methodologyUrl = MarketplaceComparisonTableFixtures.MethodologyUrl })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="marketplace-comparison-table--sponsored-row">
+  <h3>Sponsored row</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("MarketplaceComparisonTable", new { offers = MarketplaceComparisonTableFixtures.SponsoredRow, itemName = MarketplaceComparisonTableFixtures.ItemName, methodologyUrl = MarketplaceComparisonTableFixtures.MethodologyUrl })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="marketplace-comparison-table--stale-row">
+  <h3>Stale row</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("MarketplaceComparisonTable", new { offers = MarketplaceComparisonTableFixtures.StaleRow, itemName = MarketplaceComparisonTableFixtures.ItemName, methodologyUrl = MarketplaceComparisonTableFixtures.MethodologyUrl })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="marketplace-comparison-table--missing-bid">
+  <h3>Missing bid and listings</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("MarketplaceComparisonTable", new { offers = MarketplaceComparisonTableFixtures.MissingBid, itemName = MarketplaceComparisonTableFixtures.ItemName, methodologyUrl = MarketplaceComparisonTableFixtures.MethodologyUrl })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="marketplace-comparison-table--empty">
+  <h3>Empty</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("MarketplaceComparisonTable", new { offers = MarketplaceComparisonTableFixtures.Empty, itemName = MarketplaceComparisonTableFixtures.ItemName, methodologyUrl = MarketplaceComparisonTableFixtures.MethodologyUrl })</div>
+</section>

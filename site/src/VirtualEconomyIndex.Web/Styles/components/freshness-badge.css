@@ -1,0 +1,36 @@
+/* FreshnessBadge (design document section 4.1): a 6 px dot plus text; the stale level is a warning-tinted badge with the word "Stale". */
+
+.freshness-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: var(--text-label--font-weight);
+  white-space: nowrap;
+}
+
+.freshness-badge__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-warning);
+}
+
+.freshness-badge--fresh .freshness-badge__dot {
+  background-color: var(--color-gain);
+}
+
+.freshness-badge--stale {
+  padding-block: 2px;
+  padding-inline: calc(var(--spacing) * 2);
+  border-radius: var(--radius-small);
+  background-color: var(--color-warning-tint);
+  color: var(--color-warning);
+}
+
+.freshness-badge__word {
+  color: var(--color-warning);
+}

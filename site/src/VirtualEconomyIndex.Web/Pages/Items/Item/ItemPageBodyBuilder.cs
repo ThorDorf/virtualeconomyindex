@@ -1,0 +1,174 @@
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
+using VirtualEconomyIndex.Web.Components.RarityBadge;
+using VirtualEconomyIndex.Web.Components.VariantSelector;
+using VirtualEconomyIndex.Web.Features.Affiliates.Links;
+using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
+using VirtualEconomyIndex.Web.Pages.Support;
+
+namespace VirtualEconomyIndex.Web.Pages.Items.Item;
+
+/// <summary>
+/// Turns an <see cref="ItemPageContext"/> into the values the shared body prints: the headline, the variant cells and the
+/// comparison offers with links from <see cref="IOutboundMarketplaceLinkBuilder"/> (convention W17). Nothing is computed
+/// that the read models do not hold (convention W10).
+/// </summary>
+public sealed class ItemPageBodyBuilder(
+    IOutboundMarketplaceLinkBuilder linkBuilder,
+    IDisplayFormatter formatter,
+    IStringLocalizer<ItemModel> text,
+    IOptions<ItemPageOptions> options)
+{
+    /// <summary>The path of the item page.</summary>
+    public static string ItemPath(string gameSlug, string itemSlug) => "/" + gameSlug + "/items/" + itemSlug + "/";
+
+    /// <summary>The path of a variant page (decision URL-2).</summary>
+    public static string VariantPath(string gameSlug, string itemSlug, string variantSlug) => ItemPath(gameSlug, itemSlug) + variantSlug + "/";
+
+    public ItemPageBodyModel Build(
+        ItemPageContext context,
+        IReadOnlyList<RenderedPageSection> sections,
+        string heading,
+        string imageAlternativeText)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(sections);
+
+        var item = context.Item;
+        var variant = context.SelectedVariant;
+        var lowest = variant?.LowestPrice;
+        var reference = variant?.ReferencePrice;
+        var hasCurrentPrice = lowest is not null;
+
+        DateTime? dataUpdated = new[] { reference?.ObservedAtUtc, lowest?.ObservedAtUtc }.Max();
+
+        OutboundMarketplaceLink? cheapestLink = null;
+        if (hasCurrentPrice && lowest!.MarketplaceSlug is not null && variant is not null)
+        {
+            cheapestLink = linkBuilder.Build(lowest.MarketplaceSlug, item.Item.Slug, variant.Slug, AffiliatePlacement.ItemSummary);
+        }
+
+        string? lastKnownText = null;
+        if (!hasCurrentPrice && reference is not null)
+        {
+            lastKnownText = text["LastKnownPrice", formatter.FormatDate(AsUtc(reference.ObservedAtUtc))].Value;
+        }
+
+        var offers = new List<MarketplaceOffer>();
+        foreach (var row in context.Comparison?.Rows ?? [])
+        {
+            var link = linkBuilder.Build(row.MarketplaceSlug, item.Item.Slug, variant?.Slug, AffiliatePlacement.ComparisonTable);
+            offers.Add(new MarketplaceOffer(
+                Name: row.MarketplaceName,
+                // Marketplace profile pages are not built yet; the name stays plain text until they are (convention W3).
+                ProfileUrl: null,
+                LogoUrl: null,
+                LowestAsk: row.ListedAsk.Amount,
+                HighestBid: row.HighestBuyOrderPrice?.Amount,
+                TotalBuyerPrice: row.TotalBuyerPrice.Amount,
+                Listings: row.Quantity,
+                ObservedAt: AsUtc(row.ListedAsk.ObservedAtUtc),
+                OutboundUrl: link.Url,
+                IsAffiliate: link.IsAffiliate,
+                IsSponsored: false));
+        }
+
+        var marketplaceCount = variant?.MarketplaceCount ?? 0;
+        return new ItemPageBodyModel(
+            Context: context,
+            Sections: sections,
+            Heading: heading,
+            ImageAlternativeText: imageAlternativeText,
+            Rarity: ParseRarity(item.Item.RarityName),
+            HasCurrentPrice: hasCurrentPrice,
+            HeadlineAmount: reference?.Amount,
+            HeadlineObservedAt: reference is null ? null : AsUtc(reference.ObservedAtUtc),
+            HeadlineSource: reference?.MarketplaceName,
+            LastKnownPriceText: lastKnownText,
+            ChangePercent24Hours: hasCurrentPrice ? variant!.ChangePercent24Hours : null,
+            ChangePercent7Days: hasCurrentPrice ? variant!.ChangePercent7Days : null,
+            CheapestMarketplaceName: hasCurrentPrice ? lowest!.MarketplaceName : null,
+            CheapestPrice: lowest?.Amount,
+            CheapestObservedAt: lowest is null ? null : AsUtc(lowest.ObservedAtUtc),
+            IsLowConfidence: hasCurrentPrice && marketplaceCount >= 1 && marketplaceCount <= options.Value.LowConfidenceMaximumMarketplaces,
+            DataUpdatedAtUtc: dataUpdated,
+            CheapestLink: cheapestLink,
+            VariantCells: BuildVariantCells(item),
+            CurrentVariantUrl: context.IsVariantPage && variant is not null ? VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug) : null,
+            Offers: offers,
+            AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath);
+    }
+
+    /// <summary>The cells of the variant selector: one per variant whose attributes give a quality and an exterior.</summary>
+    public static IReadOnlyList<VariantCell> BuildVariantCells(ItemPageReadModel item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        var cells = new List<VariantCell>();
+        var seen = new HashSet<(VariantQuality, VariantExterior)>();
+        foreach (var variant in item.Variants)
+        {
+            CounterStrike2VariantAttributes? attributes;
+            try
+            {
+                attributes = GameAttributeSerializer.Deserialize<CounterStrike2VariantAttributes>(variant.AttributesJson);
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                continue;
+            }
+
+            if (attributes?.Exterior is not { } exterior)
+            {
+                continue;
+            }
+
+            var quality = attributes.IsSouvenir ? VariantQuality.Souvenir : attributes.IsStatTrak ? VariantQuality.StatTrak : VariantQuality.Normal;
+            var cellExterior = (VariantExterior)(int)exterior;
+            if (!seen.Add((quality, cellExterior)))
+            {
+                continue;
+            }
+
+            cells.Add(new VariantCell(
+                quality,
+                cellExterior,
+                variant.ReferencePrice?.Amount,
+                VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
+                Available: true));
+        }
+
+        return cells;
+    }
+
+    /// <summary>The rarity grade of a catalogue rarity name such as "Mil-Spec Grade" or "Covert", or null when it is none of the seven.</summary>
+    public static RarityGrade? ParseRarity(string? rarityName)
+    {
+        if (string.IsNullOrWhiteSpace(rarityName))
+        {
+            return null;
+        }
+
+        var key = new string(rarityName.Where(char.IsLetter).ToArray()).ToLowerInvariant();
+        if (key.EndsWith("grade", StringComparison.Ordinal))
+        {
+            key = key[..^"grade".Length];
+        }
+
+        foreach (var grade in Enum.GetValues<RarityGrade>())
+        {
+            if (string.Equals(grade.ToString().ToLowerInvariant(), key, StringComparison.Ordinal))
+            {
+                return grade;
+            }
+        }
+
+        return null;
+    }
+
+    private static DateTimeOffset AsUtc(DateTime value) => new(DateTime.SpecifyKind(value, DateTimeKind.Utc));
+}

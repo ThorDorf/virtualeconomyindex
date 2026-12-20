@@ -2,10 +2,10 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using MySqlConnector;
-using Testcontainers.MySql;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Data.Seeding;
 using VirtualEconomyIndex.Web.Tests.Hosting;
+using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.PublicData.ChartSeries;
 
@@ -16,17 +16,10 @@ namespace VirtualEconomyIndex.Web.Tests.Features.PublicData.ChartSeries;
 [Trait("Category", "Integration")]
 public sealed class ChartSeriesEndpointIntegrationTests : IAsyncLifetime, IDisposable
 {
-    private const string DatabaseName = "virtualeconomyindex";
-    private const string RootPassword = "chart-series-endpoint";
     private const string ItemPath = "/data/chart-series/cs2/items/ak-47-redline/field-tested.json";
     private const string CasePath = "/data/chart-series/cs2/cases/kilowatt-case.json";
 
-    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4")
-        .WithDatabase(DatabaseName)
-        .WithUsername("root")
-        .WithPassword(RootPassword)
-        .WithCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci")
-        .Build();
+    private string databaseConnectionString = string.Empty;
 
     private string connectionString = string.Empty;
     private string indexPath = string.Empty;
@@ -34,8 +27,8 @@ public sealed class ChartSeriesEndpointIntegrationTests : IAsyncLifetime, IDispo
 
     public async Task InitializeAsync()
     {
-        await container.StartAsync();
-        connectionString = $"Server={container.Hostname};Port={container.GetMappedPublicPort(MySqlBuilder.MySqlPort)};Database={DatabaseName};User ID=root;Password={RootPassword}";
+        databaseConnectionString = await TestMySqlServer.CreateDatabaseAsync("chart_series_endpoint_integration_tests");
+        connectionString = databaseConnectionString;
         factory = new HostingWebApplicationFactory(connectionString, new Dictionary<string, string?> { ["Database:MigrateAtStart"] = "true" });
 
         using var warmUp = factory.CreateClient();
@@ -48,7 +41,7 @@ public sealed class ChartSeriesEndpointIntegrationTests : IAsyncLifetime, IDispo
         indexPath = $"/data/chart-series/indexes/{indexes.Indexes[0].Slug}.json";
     }
 
-    public async Task DisposeAsync() => await container.DisposeAsync();
+    public async Task DisposeAsync() => await TestMySqlServer.DropDatabaseAsync(databaseConnectionString);
 
     public void Dispose() => factory?.Dispose();
 
