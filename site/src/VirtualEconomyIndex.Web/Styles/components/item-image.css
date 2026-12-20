@@ -1,0 +1,57 @@
+/* ItemImage (design document section 4.4): a fixed 4 to 3 box on the raised surface, so the layout never shifts. */
+
+.item-image {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  background: var(--color-raised);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: var(--text-caption--font-weight);
+  object-fit: contain;
+}
+
+.item-image--64 {
+  width: 64px;
+  height: 48px;
+}
+
+.item-image--128 {
+  width: 128px;
+  height: 96px;
+}
+
+.item-image--256 {
+  width: 256px;
+  height: 192px;
+}
+
+/* On a narrow screen the largest image shrinks with its container and keeps the ratio. */
+.item-image--512 {
+  width: 512px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+picture.item-image > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.item-image--missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink-disabled);
+}
+
+.item-image__icon {
+  width: 24px;
+  height: 24px;
+}
