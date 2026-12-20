@@ -1,0 +1,46 @@
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="price-display--small">
+  <h3>Small</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("PriceDisplay", new { amount = PriceDisplayFixtures.Amount, changePercent = PriceDisplayFixtures.Gain, size = PriceDisplaySize.Small })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-display--medium">
+  <h3>Medium (default)</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("PriceDisplay", new { amount = PriceDisplayFixtures.Amount, changePercent = PriceDisplayFixtures.Gain, observedAt = PriceDisplayFixtures.FreshObservedAt, source = PriceDisplayFixtures.Source })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-display--large">
+  <h3>Large</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("PriceDisplay", new { amount = PriceDisplayFixtures.Amount, changePercent = PriceDisplayFixtures.Gain, size = PriceDisplaySize.Large })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-display--gain">
+  <h3>Gain</h3>
+  <div class="style-guide-case__stage" data-style-guide-palette="change">@await Component.InvokeAsync("PriceDisplay", new { amount = PriceDisplayFixtures.Amount, changePercent = PriceDisplayFixtures.Gain })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-display--loss">
+  <h3>Loss over 7 days</h3>
+  <div class="style-guide-case__stage" data-style-guide-palette="change">@await Component.InvokeAsync("PriceDisplay", new { amount = PriceDisplayFixtures.Amount, changePercent = PriceDisplayFixtures.Loss, changeWindow = PriceDisplayFixtures.SevenDays })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-display--neutral">
+  <h3>Neutral</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("PriceDisplay", new { amount = PriceDisplayFixtures.Amount, changePercent = PriceDisplayFixtures.Neutral })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-display--missing-amount">
+  <h3>Missing amount</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("PriceDisplay", new { amount = (decimal?)null, changePercent = PriceDisplayFixtures.Gain })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-display--missing-change">
+  <h3>Missing change</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("PriceDisplay", new { amount = PriceDisplayFixtures.Amount })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-display--stale">
+  <h3>Stale</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("PriceDisplay", new { amount = PriceDisplayFixtures.Amount, changePercent = PriceDisplayFixtures.Gain, observedAt = PriceDisplayFixtures.StaleObservedAt, source = PriceDisplayFixtures.Source })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-display--seven-digit-price">
+  <h3>Seven-digit price</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("PriceDisplay", new { amount = PriceDisplayFixtures.SevenDigitAmount, size = PriceDisplaySize.Large })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-display--sub-cent-price">
+  <h3>Price below one cent</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("PriceDisplay", new { amount = PriceDisplayFixtures.SubCentAmount })</div>
+</section>
