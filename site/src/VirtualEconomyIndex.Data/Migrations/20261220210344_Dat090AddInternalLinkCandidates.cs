@@ -26,6 +26,10 @@ namespace VirtualEconomyIndex.Data.Migrations
                     table.PrimaryKey("PK_internal_link_candidates", x => new { x.job_run_identifier, x.source_page_identifier, x.target_url_path });
                 })
                 .Annotation("MySQL:Charset", "utf8mb4");
+
+            // The provider leaves COLLATE out of CREATE TABLE, so the exact-match column gets its collation here
+            // (data model section 6; the same pattern as LaunchSiteOperations and Dat088AddSourceHistory).
+            migrationBuilder.Sql("ALTER TABLE `internal_link_candidates` MODIFY `target_url_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL;");
         }
 
         /// <inheritdoc />
