@@ -1,0 +1,20 @@
+{
+  "Jobs": {
+    "DataQualityMonitorJob": {
+      "Enabled": true,
+      "IntervalSeconds": 300
+    }
+  },
+  "DataQuality": {
+    "ConnectorWarningIntervals": 3,
+    "ConnectorCriticalIntervals": 12,
+    "FreshSummariesWarningPercent": 80,
+    "FreshSummariesCriticalPercent": 50,
+    "MaximumRejectedPercent": 5,
+    "MaximumExcludedAskPercent": 10,
+    "MaximumUnmatchedPercent": 20,
+    "JobFailureWarningCount": 2,
+    "JobFailureCriticalCount": 3,
+    "MinimumCurrentAsks": 3
+  }
+}
