@@ -1,0 +1,9 @@
+@model VirtualEconomyIndex.Web.Components.Sparkline.SparklineViewModel
+@if (Model.IsEmpty)
+{
+<svg class="sparkline sparkline--empty" width="@Model.Width" height="@Model.Height" viewBox="0 0 @Model.Width @Model.Height" aria-hidden="true" focusable="false"><line class="sparkline__dash" x1="@Model.DashStart" y1="@Model.DashY" x2="@Model.DashEnd" y2="@Model.DashY" /></svg>
+}
+else
+{
+<svg class="sparkline sparkline--@Model.Modifier" width="@Model.Width" height="@Model.Height" viewBox="0 0 @Model.Width @Model.Height" aria-hidden="true" focusable="false"><polyline class="sparkline__line" points="@Model.PolylinePoints" /></svg>
+}

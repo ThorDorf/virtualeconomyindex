@@ -1,0 +1,34 @@
+@inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Formatter
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="sparkline--gain" data-style-guide-palette="change">
+  <h3>Gain</h3>
+  <div class="style-guide-case__stage"><vc:sparkline points="@SparklineFixtures.Gain" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="sparkline--loss" data-style-guide-palette="change">
+  <h3>Loss</h3>
+  <div class="style-guide-case__stage"><vc:sparkline points="@SparklineFixtures.Loss" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="sparkline--neutral">
+  <h3>Neutral</h3>
+  <div class="style-guide-case__stage"><vc:sparkline points="@SparklineFixtures.Neutral" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="sparkline--flat">
+  <h3>Flat</h3>
+  <div class="style-guide-case__stage"><vc:sparkline points="@SparklineFixtures.Flat" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="sparkline--empty">
+  <h3>Empty</h3>
+  <div class="style-guide-case__stage"><vc:sparkline points="@SparklineFixtures.Empty" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="sparkline--thirty-points">
+  <h3>Thirty points</h3>
+  <div class="style-guide-case__stage"><vc:sparkline points="@SparklineFixtures.ThirtyPoints" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="sparkline--custom-size">
+  <h3>Custom size</h3>
+  <div class="style-guide-case__stage"><vc:sparkline points="@SparklineFixtures.Gain" width="@SparklineFixtures.CustomWidth" height="@SparklineFixtures.CustomHeight" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="sparkline--beside-percentage">
+  <h3>Beside percentage</h3>
+  <div class="style-guide-case__stage"><span class="numeric">@Formatter.FormatChangePercent(SparklineFixtures.BesideChangePercent)</span> <vc:sparkline points="@SparklineFixtures.Gain" /></div>
+</section>
