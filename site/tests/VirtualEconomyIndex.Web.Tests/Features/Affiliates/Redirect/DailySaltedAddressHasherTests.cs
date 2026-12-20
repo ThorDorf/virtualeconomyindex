@@ -22,7 +22,8 @@ public sealed class DailySaltedAddressHasherTests
         Assert.Equal(first, sameDay);
         Assert.NotEqual(first, other);
         Assert.Matches("^[0-9a-f]{64}$", first);
-        Assert.DoesNotContain("203", first, StringComparison.Ordinal);
+        // The raw address never appears; "203" alone would match random hex digits in about 1.5 % of runs.
+        Assert.DoesNotContain(Address.ToString(), first, StringComparison.Ordinal);
     }
 
     [Fact]
