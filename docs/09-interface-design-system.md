@@ -21,19 +21,21 @@ Rule for implementers: build only from the tokens and components here. If a page
 
 ### 1.2 Brand character
 
-A neutral, trustworthy index: closer to a financial data terminal than a gaming site. Rules that follow:
+A neutral, trustworthy index that looks and feels like a premium consumer product presenting financial data (TECH-15): calm, precise, generous, closer to Apple's own product pages than to a gaming site or a developer dashboard. Rules that follow:
 
-- Flat surfaces, thin borders, no gradients, no glows, no textures, no game artwork as decoration, no mascots. The only images are item renders, marketplace logos and author portraits.
+- Hierarchy first. Each view has one headline, one lead line and at most one primary action; everything else is quieter. Size, weight and white space carry the hierarchy, not colour or boxes.
+- Fills, not outlines. Cards and tiles are a surface one step away from the canvas, radius 12 or 18 px, no border, no shadow. Hairline dividers separate rows and footer groups. Buttons are pills.
+- Flat surfaces, no gradients, no glows, no textures, no stock illustration, no game artwork as decoration, no mascots, no emoji. The only images are item renders, marketplace logos and author portraits. The header's translucent backdrop blur is the one material effect.
 - One accent colour (blue). Green and red are reserved for gain and loss; amber for warnings; rarity colours appear only in rarity badges and card edges.
-- Dense by default: 14 px table text, 40 px rows.
+- Prose and page furniture are generous (17 px body, large tight headings); data stays dense where it is compared: 14 px table text, 40 px rows, tabular figures.
 - Icons: Lucide (ISC licence; Verify), inlined from one server-side SVG sprite (`wwwroot/images/icons.svg`), 16 px or 20 px, stroke 1.5, `currentColor`. No icon font. No emoji in the interface.
 
 ### 1.3 Logo and wordmark brief
 
-- Mark: a 32 by 32 unit square with 6 unit corner radius filled with `--color-accent`; inside it a three-segment rising line (points 7,22 → 13,15 → 19,19 → 25,9) with stroke 3, round caps and joins, in `--color-on-accent`. No other detail.
-- Wordmark: "Virtual Economy Index" in Inter weight 600, letter spacing −0.01em, `--color-ink`, set to the right of the mark with an 8 px gap. Never abbreviated in the header. The short form "VEI" appears only inside index names (POS-3).
+- Mark: a 32 by 32 unit square with 7 unit corner radius filled with `#0071e3` (the action blue, identical in both themes so the file needs no theme); inside it a three-segment rising line (points 7,22 → 13,15 → 19,19 → 25,9) with stroke 3, round caps and joins, in white. No other detail.
+- Wordmark: "Virtual Economy Index" set as live HTML text (never an image, so it takes `--color-ink` in either theme), Inter weight 600, 17 px, letter spacing −0.02em, to the right of a 28 px mark with a 10 px gap. Never abbreviated in the header. The short form "VEI" appears only inside index names (POS-3). `logo-full.svg` is kept only for places outside the page (share cards, press kit).
 - Files: `wwwroot/images/logo-mark.svg`, `logo-full.svg` (uses `currentColor` for text). Minimum height 24 px. Clear space equals half the mark height.
-- Below 1024 px the header shows the mark alone.
+- Below 1024 px the header shows the mark alone; the wordmark stays in the markup as the link's accessible name.
 
 ### 1.4 Favicon and social card brief
 
@@ -57,46 +59,49 @@ Per-page share cards are in section 4.11.
 
 ### 2.2 Colour
 
-Dark values are the default (`:root`). Light values apply under `[data-theme="light"]` (section 9.5). Contrast ratios were calculated with the relative-luminance formula of the Web Content Accessibility Guidelines; the four numbers are against canvas / surface / raised / overlay of the same theme.
+Values follow the visitor's device (`data-theme="system"`, TECH-5) unless the visitor chose a theme; the dark values sit on `:root`, the light values under `[data-theme="light"]` and, inside `@media (prefers-color-scheme: light)`, under `[data-theme="system"]` (section 9.5). Contrast ratios were calculated with the relative-luminance formula of the Web Content Accessibility Guidelines; the four numbers are against canvas / surface / raised / overlay of the same theme.
 
 Background layers:
 
 | Token | Use | Dark | Light |
 |---|---|---|---|
-| `--color-canvas` | Page background | `#0d1117` | `#f5f7fa` |
-| `--color-surface` | Cards, tables, tiles, header, footer | `#161b22` | `#ffffff` |
-| `--color-raised` | Table header row, zebra hover, inputs, skeleton | `#1c2330` | `#eef1f5` |
-| `--color-overlay` | Menus, tooltips, dialogs, pressed state | `#262e3b` | `#e4e8ee` |
+| `--color-canvas` | Page background, header (at 80 percent opacity with backdrop blur) | `#000000` | `#ffffff` |
+| `--color-surface` | Cards, tiles, footer, table header row | `#161617` | `#f5f5f7` |
+| `--color-raised` | Inputs, search field, segmented control track, zebra hover, skeleton | `#1d1d1f` | `#ededf0` |
+| `--color-overlay` | Menus, tooltips, dialogs, pressed state | `#2c2c2e` | `#e5e5ea` |
 
 Foreground:
 
 | Token | Use | Dark | Dark contrast | Light | Light contrast |
 |---|---|---|---|---|---|
-| `--color-ink` | Primary text, values | `#e6edf3` | 16.02 / 14.64 / 13.34 / 11.57 | `#10161d` | 16.95 / 18.19 / 16.05 / 14.79 |
-| `--color-ink-secondary` | Labels, captions, neutral change | `#b1bac4` | 9.63 / 8.81 / 8.02 / 6.96 | `#424c59` | 8.12 / 8.71 / 7.69 / 7.09 |
-| `--color-ink-muted` | Timestamps, help text, stale values, axis labels | `#8b96a3` | 6.30 / 5.76 / 5.25 / 4.55 | `#596473` | 5.60 / 6.01 / 5.30 / 4.89 |
-| `--color-ink-disabled` | Disabled controls only (exempt from contrast) | `#5c6673` | 3.25 / 2.97 / 2.70 / 2.35 | `#9aa4b1` | 2.35 / 2.52 / 2.23 / 2.05 |
-| `--color-border` | Decorative dividers, card outlines, chart grid | `#2b3442` | decorative | `#d5dbe3` | decorative |
-| `--color-border-strong` | Input, checkbox, toggle and swatch outlines (needs 3:1) | `#6e7a8a` | 4.34 / 3.97 / 3.61 / 3.13 | `#737e8c` | 3.84 / 4.12 / 3.64 / 3.35 |
-| `--color-accent` | Links, primary button fill, single-series chart line, selected state | `#58a6ff` | 7.49 / 6.85 / 6.24 / 5.41 | `#0b57d0` | 5.95 / 6.39 / 5.64 / 5.19 |
-| `--color-accent-hover` | Hover of the above | `#79b8ff` | 9.11 / 8.33 / 7.59 / 6.58 | `#0842a0` | 8.52 / 9.14 / 8.07 / 7.43 |
-| `--color-on-accent` | Text on accent fill | `#0d1117` | 7.49 on accent, 9.11 on hover | `#ffffff` | 6.39 on accent, 9.14 on hover |
-| `--color-gain` | Positive change | `#16c784` | 8.59 / 7.86 / 7.16 / 6.21 | `#08703f` | 5.76 / 6.18 / 5.45 / 5.02 |
-| `--color-loss` | Negative change, errors, destructive button | `#ff5f70` | 6.42 / 5.87 / 5.35 / 4.64 | `#c41e2f` | 5.48 / 5.88 / 5.19 / 4.78 |
+| `--color-ink` | Primary text, values | `#f5f5f7` | 19.29 / 16.61 / 15.46 / 12.80 | `#1d1d1f` | 16.83 / 15.46 / 14.40 / 13.41 |
+| `--color-ink-secondary` | Labels, captions, neutral change | `#aeaeb2` | 9.50 / 8.18 / 7.61 / 6.30 | `#424245` | 10.01 / 9.20 / 8.57 / 7.98 |
+| `--color-ink-muted` | Timestamps, help text, stale values, axis labels | `#98989d` | 7.31 / 6.30 / 5.86 / 4.85 | `#5e5e63` | 6.45 / 5.92 / 5.52 / 5.14 |
+| `--color-ink-disabled` | Disabled controls only (exempt from contrast) | `#5c5c60` | exempt | `#a1a1a6` | exempt |
+| `--color-border` | Decorative hairlines, row dividers, chart grid | `#2c2c2e` | decorative | `#d2d2d7` | decorative |
+| `--color-border-strong` | Input, checkbox, toggle and swatch outlines (needs 3:1) | `#7c7c80` | 5.05 / 4.35 / 4.05 / 3.35 | `#7c7c80` | 4.16 / 3.82 / 3.56 / 3.31 |
+| `--color-accent` | Links, single-series chart line, selected state | `#2997ff` | 6.96 / 6.00 / 5.58 / 4.62 | `#0062c4` | 5.93 / 5.44 / 5.07 / 4.72 |
+| `--color-accent-hover` | Hover of the above | `#5cb0ff` | 9.11 / 7.84 / 7.30 / 6.05 | `#004a94` | 8.72 / 8.01 / 7.47 / 6.95 |
+| `--color-action` | Primary button fill, the mark | `#0071e3` | fill (text on it: `--color-on-action`) | `#0071e3` | fill |
+| `--color-action-hover` | Hover and pressed fill of the primary button | `#0062c4` | fill (text on it: `--color-on-action`) | `#0062c4` | fill |
+| `--color-on-action` | Text on the action fill | `#ffffff` | 4.70 on action, 5.93 on hover | `#ffffff` | same |
+| `--color-on-accent` | Text and knobs on an accent fill (toggle) | `#000000` | 6.96 on accent | `#ffffff` | 5.93 on accent |
+| `--color-gain` | Positive change | `#30d158` | 10.39 / 8.94 / 8.32 / 6.89 | `#0f7033` | 6.20 / 5.70 / 5.31 / 4.94 |
+| `--color-loss` | Negative change, errors, destructive button | `#ff6961` | 7.45 / 6.41 / 5.97 / 4.94 | `#c8102e` | 5.88 / 5.40 / 5.04 / 4.69 |
 | `--color-neutral` | Zero change | same as `--color-ink-secondary` | | | |
-| `--color-warning` | Stale, low confidence, caution | `#d29922` | 7.50 / 6.85 / 6.24 / 5.42 | `#7d5200` | 6.36 / 6.82 / 6.02 / 5.55 |
+| `--color-warning` | Stale, low confidence, caution | `#ffb340` | 11.77 / 10.14 / 9.44 / 7.81 | `#8a5300` | 6.33 / 5.81 / 5.42 / 5.04 |
 | `--color-information` | Informational callouts | same as `--color-accent` | | | |
-| `--color-focus` | Focus ring | `#79c0ff` | 9.73 / 8.89 / 8.10 / 7.03 | `#0b57d0` | 5.95 / 6.39 / 5.64 / 5.19 |
-| `--color-on-loss` | Text on a loss-coloured fill | `#0d1117` | 6.42 | `#ffffff` | 5.88 |
+| `--color-focus` | Focus ring | `#5cb0ff` | 9.11 / 7.84 / 7.30 / 6.05 | `#0062c4` | 5.93 / 5.44 / 5.07 / 4.72 |
+| `--color-on-loss` | Text on a loss-coloured fill | `#000000` | 7.45 | `#ffffff` | 5.88 |
 
 Tinted backgrounds (badges, callouts); the coloured text of the same role and `--color-ink` both pass on them:
 
 | Token | Dark | Role text on it | Light | Role text on it |
 |---|---|---|---|---|
-| `--color-gain-tint` | `#10261f` | 7.23 | `#e3f4ea` | 5.41 |
-| `--color-loss-tint` | `#2a1519` | 5.84 | `#fdeaec` | 5.08 |
-| `--color-warning-tint` | `#2a2110` | 6.29 | `#fdf3d7` | 6.16 |
-| `--color-accent-tint` | `#11233d` | 6.24 | `#e4eefc` | 5.45 |
+| `--color-gain-tint` | `#0c2414` | 8.13 | `#e6f4ea` | 5.46 |
+| `--color-loss-tint` | `#2c1212` | 6.19 | `#fdecee` | 5.16 |
+| `--color-warning-tint` | `#2b2010` | 8.94 | `#fdf3dc` | 5.74 |
+| `--color-accent-tint` | `#0b2140` | 5.33 | `#e8f1fc` | 5.20 |
 
 Colour-blind safe alternative. A preference "Blue and orange for change" sets `data-change-palette="blue-orange"` on `<html>` (cookie `change-palette`). It reassigns only `--color-gain`, `--color-loss` and their tints. Values derive from the Okabe-Ito palette, adjusted to pass contrast:
 
@@ -109,7 +114,7 @@ Colour-blind safe alternative. A preference "Blue and orange for change" sets `d
 
 Colours are not reversed by locale.
 
-Chart series palette (multi-series comparison; fixed order, never cycled, maximum six). Validated for colour-vision-deficiency separation between adjacent slots and for 3:1 against every background layer:
+Chart series palette (multi-series comparison; fixed order, never cycled, maximum six). The series and rarity contrast numbers below were measured against the backgrounds of 2026-12-16; the TECH-15 backgrounds are darker (dark) and almost the same (light), so the dark numbers only rise; the light numbers are re-measured by the first task that touches a chart. Validated for colour-vision-deficiency separation between adjacent slots and for 3:1 against every background layer:
 
 | Token | Hue | Dark | Dark contrast | Light | Light contrast |
 |---|---|---|---|---|---|
@@ -145,20 +150,20 @@ Other games add `--color-rarity-{game}-{grade}` tokens in their own token file.
 
 Self-hosting and licence: Inter variable font, SIL Open Font License 1.1 (Verify), one WOFF2 file, Latin subset, weight axis 400 to 600, at `wwwroot/fonts/inter-latin-variable.woff2` (target 50 KB or less; Verify) with the licence text beside it as `OFL.txt`. No request to any font host. A Latin Extended file is added only when a translated language needs it (URL-6). "Inter Fallback" is an `@font-face` using `local("Arial")` with `size-adjust: 107.4%; ascent-override: 90.2%; descent-override: 22.5%; line-gap-override: 0%` (Verify the four values with a font metrics tool).
 
-Type scale. Weights are 400, 500 and 600 only. Each step is a Tailwind `--text-*` token with paired `--text-{step}--line-height` and `--text-{step}--font-weight`.
+Type scale (TECH-15). Weights are 400, 500 and 600 only. Each step is a Tailwind `--text-*` token with paired `--text-{step}--line-height`, `--text-{step}--font-weight` and, for headings, `--text-{step}--letter-spacing`. Large type is set tight, small type is not: Inter is drawn for text sizes, so headings need negative tracking to look composed.
 
-| Token | Size | Line height | Weight | Use |
-|---|---|---|---|---|
-| `--text-caption` | 12 px | 16 px | 400 | Timestamps, axis labels, advertising label |
-| `--text-label` | 13 px | 18 px | 500 | Tile labels, table headers, badges, form labels |
-| `--text-data` | 14 px | 20 px | 400 | Table body, interface text, buttons (500) |
-| `--text-body` | 16 px | 24 px | 400 | Prose, inputs (prevents zoom on iOS) |
-| `--text-lead` | 18 px | 28 px | 400 | Article introduction |
-| `--text-heading-4` | 16 px | 24 px | 600 | Card titles |
-| `--text-heading-3` | 18 px | 24 px | 600 | Subsections |
-| `--text-heading-2` | 22 px | 28 px | 600 | Page sections |
-| `--text-heading-1` | 30 px (24 px below 768) | 36 px (30 px) | 600 | Page title |
-| `--text-display` | 36 px (30 px below 768) | 40 px (36 px) | 600 | Headline price, index value |
+| Token | Size | Line height | Weight | Letter spacing | Use |
+|---|---|---|---|---|---|
+| `--text-caption` | 12 px | 16 px | 400 | 0 | Timestamps, axis labels, advertising label, footer legal text |
+| `--text-label` | 13 px | 18 px | 500 | 0 | Tile labels, table headers, badges, form labels, footer |
+| `--text-data` | 14 px | 20 px | 400 | 0 | Table body, compact interface text, header navigation |
+| `--text-body` | 17 px | 26 px | 400 | −0.01em | Prose, page text, inputs, buttons (500) |
+| `--text-lead` | 21 px (19 px below 768) | 30 px (28 px) | 400 | −0.015em | Lead line under a page title, article introduction |
+| `--text-heading-4` | 17 px | 24 px | 600 | −0.01em | Card titles |
+| `--text-heading-3` | 21 px | 28 px | 600 | −0.015em | Subsections |
+| `--text-heading-2` | 32 px (26 px below 768) | 38 px (32 px) | 600 | −0.02em | Page sections |
+| `--text-heading-1` | 48 px (34 px below 768) | 52 px (40 px) | 600 | −0.025em | Page title |
+| `--text-display` | 64 px (40 px below 768) | 68 px (44 px) | 600 | −0.03em | Home headline, headline price, index value |
 
 Sizes are declared in `rem` (16 px = 1 rem). Numbers: the class `numeric` sets `font-variant-numeric: tabular-nums; white-space: nowrap;`. It is applied by every component that prints a number. Prose measure is 68 characters (`max-width: 42.5rem`).
 
@@ -166,22 +171,23 @@ Sizes are declared in `rem` (16 px = 1 rem). Numbers: the class `numeric` sets `
 
 Spacing uses Tailwind's single `--spacing: 0.25rem` multiplier. Only these steps are allowed:
 
-| Step (utility suffix) | 1 | 2 | 3 | 4 | 6 | 8 | 12 | 16 |
-|---|---|---|---|---|---|---|---|---|
-| Pixels | 4 | 8 | 12 | 16 | 24 | 32 | 48 | 64 |
+| Step (utility suffix) | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Pixels | 4 | 8 | 12 | 16 | 20 | 24 | 32 | 40 | 48 | 64 | 80 | 96 |
 
-Usage: inside components 4 to 16; between components in a section 16 or 24; between page sections 32 (below 768) or 48.
+Usage: inside components 4 to 20; between components in a section 16 or 24; between page sections 48 (below 768) or 64; the home page's opening section has 64 (below 768) or 96 above and below.
 
 | Token | Value | Use |
 |---|---|---|
-| `--radius-small` | 4 px | Badges, inputs, buttons, table corners |
-| `--radius-medium` | 8 px | Cards, tiles, dialogs, advertising slots |
-| `--radius-full` | 9999 px | Toggle, avatar, dots |
+| `--radius-small` | 6 px | Badges, small controls, table corners |
+| `--radius-medium` | 12 px | Cards, tiles, inputs, search field, menus, advertising slots |
+| `--radius-large` | 18 px | Feature cards, dialogs, the home search field |
+| `--radius-full` | 9999 px | Buttons (pills), toggle, avatar, dots |
 | `--border-width` | 1 px | Every border; rarity edge is 3 px |
 | `--shadow-raised` | dark `0 1px 2px rgb(0 0 0 / 0.4)`; light `0 1px 2px rgb(16 22 29 / 0.08)` | Sticky header and sticky column edge |
 | `--shadow-overlay` | dark `0 8px 24px rgb(0 0 0 / 0.5)`; light `0 8px 24px rgb(16 22 29 / 0.16)` | Menus, dialogs, toasts, tooltips |
 
-Cards and tiles have a border and no shadow.
+Cards and tiles are a `--color-surface` fill with no border and no shadow (TECH-15); a card on a surface-coloured region uses `--color-canvas` instead.
 
 ### 2.5 Breakpoints, containers, layers, motion
 
@@ -236,10 +242,10 @@ Classes: `page` (centred, `max-width: var(--container-page)`, side padding), `pa
 
 ### 3.2 Global header (`Pages/Shared/_Header.cshtml`)
 
-Height 56 px, `--color-surface`, bottom border, `position: sticky; top: 0`, layer `--layer-header`. Desktop order, left to right:
+Height 52 px, `position: sticky; top: 0`, layer `--layer-header`. Background `--color-canvas` at 80 percent opacity with `backdrop-filter: saturate(180%) blur(20px)`, solid `--color-canvas` where `backdrop-filter` is unsupported; a `--color-border` hairline below. Navigation links are `--text-data`, `--color-ink-secondary`, turning `--color-ink` on hover; the current section is `--color-ink` weight 600 (no underline). The search field is a `--color-raised` fill, 36 px high, radius medium, no border. Desktop order, left to right:
 
 1. Skip link "Skip to main content" (first focusable element, visible on focus).
-2. Logo link to `/` (full logo at 1280 and above, mark alone below).
+2. Logo link to `/`: the mark and the live-text wordmark (section 1.3) at 1024 and above, the mark alone below.
 3. Game switcher (section 4.6).
 4. Primary navigation `<nav aria-label="Primary">`: Items, Cases, Marketplaces, Indexes, Tools, Learn. Entries come from the navigation interface (REPO-3). Current section has `aria-current="page"` and a 2 px accent underline.
 5. Search box, flexible width, minimum 240 px, maximum 480 px.
@@ -250,7 +256,7 @@ Mobile and tablet header (below 1024 px): logo mark (40 by 40 target), search bo
 
 ### 3.3 Footer (`Pages/Shared/_Footer.cshtml`)
 
-`--color-surface`, top border, padding 48 px. Order:
+`--color-surface`, no top border, padding 48 px (64 px at 1024 and above), all text `--text-label` in `--color-ink-secondary`, column headings `--text-label` weight 600 in `--color-ink`, links turning `--color-ink` with an underline on hover; groups separated by `--color-border` hairlines. Order:
 
 1. `<nav id="site-navigation" aria-label="Site">`: link columns "Counter-Strike 2" (categories, cases, collections, movers), "Tools", "Indexes and data" (indexes, statistics, methodology, marketplaces), "Learn" (articles, glossary), "Company" (about, press, contact, pricing, authors). Four columns on desktop, two at 640 to 1023, one accordion of `<details>` below 640.
 2. Legal links row: Privacy, Terms, Cookies, Affiliate disclosure, Accessibility, and a "Cookie settings" button (opens the consent platform; rendered only once a consent platform is installed in phase 3 with advertising, MON-6, so not at launch).
@@ -263,7 +269,7 @@ Mobile and tablet header (below 1024 px): logo mark (40 by 40 target), search bo
 Regions in order. Pages fill sections; they never reorder regions.
 
 ```html
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="system">
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">…</header>
@@ -492,7 +498,7 @@ Height 40 px. Without JavaScript it submits to `/search/`. `search-suggestions.j
 
 ### 4.6 Preference controls
 
-The game switcher is plain navigation and works without JavaScript. Currency and theme are applied on the client only, because public HTML is identical for every visitor and the server never reads these cookies (HOST-2; `docs/06-architecture.md` sections 3.6 and 3.7): without JavaScript the page stays in the dark theme and United States dollars, and the two controls are hidden. There is no preferences endpoint and no POST form on public pages.
+The game switcher is plain navigation and works without JavaScript. Currency and theme are applied on the client only, because public HTML is identical for every visitor and the server never reads these cookies (HOST-2; `docs/06-architecture.md` sections 3.6 and 3.7): without JavaScript the page follows the device theme and stays in United States dollars, and the two controls are hidden. There is no preferences endpoint and no POST form on public pages.
 
 **GameSwitcher** (`<vc:game-switcher>`). Parameters: `CurrentGame: string?`, `Games*`. A `<details class="menu">` whose summary shows the current game name or "All games"; the panel is a list of links to `/{game}/` (URL-1) and `/`. It is navigation, never client state. Current has `aria-current="page"`. `menu.js` (1 KB, shared by all `menu` components) closes on Escape and on outside click.
 
@@ -506,18 +512,20 @@ The game switcher is plain navigation and works without JavaScript. Currency and
 
 | Variant | Fill | Text | Border |
 |---|---|---|---|
-| Primary | `--color-accent` | `--color-on-accent` | none |
-| Secondary | `--color-surface` | `--color-ink` | `--color-border-strong` |
+| Primary | `--color-action` | `--color-on-action` | none |
+| Secondary | `--color-raised` | `--color-ink` | none |
 | Tertiary | transparent | `--color-accent` | none |
 | Destructive | `--color-loss` | `--color-on-loss` | none |
 
+Every button is a pill (`--radius-full`, TECH-15).
+
 | Size | Height | Horizontal padding | Text |
 |---|---|---|---|
-| Small | 32 px | 12 px | label |
-| Medium | 40 px | 16 px | data, weight 500 |
+| Small | 32 px | 14 px | label |
+| Medium | 40 px | 20 px | data, weight 500 |
 | Large | 48 px | 24 px | body, weight 500 |
 
-Class `button button--primary button--medium`. At most one Primary per view region. Hover: accent-hover fill (Primary), raised fill (Secondary). Loading: `aria-busy="true"`, `disabled`, a 16 px spinner replaces the icon, label unchanged, width unchanged. Icon-only buttons are 40 by 40 and need `aria-label`. On mobile, primary actions use Large (44 px minimum target).
+Class `button button--primary button--medium`. At most one Primary per view region. Hover: action-hover fill (Primary), overlay fill (Secondary). Loading: `aria-busy="true"`, `disabled`, a 16 px spinner replaces the icon, label unchanged, width unchanged. Icon-only buttons are 40 by 40 and need `aria-label`. On mobile, primary actions use Large (44 px minimum target).
 
 **FormField** (`<vc:form-field>` wrapper). Parameters: `For*: ModelExpression`, `Label*`, `Help: string?`, `Type: Text|Email|Number|Url = Text`, `Suffix: string?` (unit such as "%").
 
@@ -810,11 +818,11 @@ Create a new component (view component, CSS file, style guide example, in one ta
 
 ### 9.5 Theming
 
-- `<html data-theme="dark|light|system">`. Dark values are on `:root`. Light values apply to `[data-theme="light"]` and, inside `@media (prefers-color-scheme: light)`, to `[data-theme="system"]`. `theme-light.css` writes the light declarations once as a mixin-free block repeated under both selectors by the build target (the token file is the single source; the repeat is generated).
-- `color-scheme: dark` on `:root`, `light` under the light selectors, so native controls and scrollbars match.
-- Cookie `theme` (values `dark`, `light`, `system`; one year; `SameSite=Lax`; not `HttpOnly`). No cookie means dark (TECH-5). The cookie is a preference cookie set only by the visitor's action.
-- No flash: the server always renders `data-theme="dark"`, because HTML is cached by the in-process output cache and is identical for every visitor (HOST-2). The first element in `<head>` is an inline script of under 400 bytes that reads the `theme` and `change-palette` cookies and sets both attributes before first paint. It is the only inline script and the only render-blocking script.
-- Without JavaScript the visitor sees the dark theme. The cache never varies on the `theme` cookie (HOST-2).
+- `<html data-theme="dark|light|system">`; the server renders `system` (TECH-5). Dark values are on `:root`. Light values apply to `[data-theme="light"]` and, inside `@media (prefers-color-scheme: light)`, to `[data-theme="system"]`. `theme-light.css` writes the light declarations once as a mixin-free block repeated under both selectors by the build target (the token file is the single source; the repeat is generated).
+- `color-scheme: dark` on `:root`, `light` under the light selectors (including `system` on a light device), so native controls and scrollbars match.
+- Cookie `theme` (values `dark`, `light`, `system`; one year; `SameSite=Lax`; not `HttpOnly`). No cookie means the device setting (TECH-5). The cookie is a preference cookie set only by the visitor's action.
+- No flash: the server always renders `data-theme="system"`, because HTML is cached by the in-process output cache and is identical for every visitor (HOST-2). The first element in `<head>` is an inline script of under 400 bytes that reads the `theme` and `change-palette` cookies and sets both attributes before first paint. It is the only inline script and the only render-blocking script.
+- Without JavaScript the visitor sees the theme of their device. The cache never varies on the `theme` cookie (HOST-2).
 - Images and charts take colours from tokens; the share card is always dark.
 
 ### 9.6 Parallel work rules
@@ -1139,4 +1147,4 @@ Decisions made here that are not in `docs/01-decisions.md`:
 Suggested changes to the decisions file:
 
 - Resolved since this document was written: HOST-2 now states that public HTML never varies by cookie and that theme, currency and signed-in state are applied on the client; MON-7 records the house promotion.
-- Still open: the HTML cache lifetime must be shorter than the freshness "ageing" threshold; "system" as a third theme choice is not in TECH-5.
+- Still open: the HTML cache lifetime must be shorter than the freshness "ageing" threshold. ("system" as a theme choice is now TECH-5, 2026-12-20.)
