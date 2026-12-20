@@ -1,0 +1,48 @@
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="statistic-tile--default">
+  <h3>Default</h3>
+  <div class="style-guide-case__stage"><dl class="statistic-grid"><vc:statistic-tile label="@StatisticTileFixtures.Label" value="@StatisticTileFixtures.Value" /></dl></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="statistic-tile--with-method-link">
+  <h3>With methodology link</h3>
+  <div class="style-guide-case__stage"><dl class="statistic-grid"><vc:statistic-tile label="@StatisticTileFixtures.Label" value="@StatisticTileFixtures.Value" methodology-url="@StatisticTileFixtures.MethodologyUrl" /></dl></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="statistic-tile--method-link-hover">
+  <h3>Methodology link hover</h3>
+  <div class="style-guide-case__stage" data-force-state="hover"><dl class="statistic-grid"><vc:statistic-tile label="@StatisticTileFixtures.Label" value="@StatisticTileFixtures.Value" methodology-url="@StatisticTileFixtures.MethodologyUrl" /></dl></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="statistic-tile--method-link-focus">
+  <h3>Methodology link focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus"><dl class="statistic-grid"><vc:statistic-tile label="@StatisticTileFixtures.Label" value="@StatisticTileFixtures.Value" methodology-url="@StatisticTileFixtures.MethodologyUrl" /></dl></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="statistic-tile--with-note">
+  <h3>With note and observation time</h3>
+  <div class="style-guide-case__stage"><dl class="statistic-grid"><vc:statistic-tile label="@StatisticTileFixtures.Label" value="@StatisticTileFixtures.Value" note="@StatisticTileFixtures.Note" observed-at="@StatisticTileFixtures.ObservedAt" /></dl></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="statistic-tile--gain">
+  <h3>Gain</h3>
+  <div class="style-guide-case__stage" data-style-guide-palette="change"><dl class="statistic-grid"><vc:statistic-tile label="@StatisticTileFixtures.Label" value="@StatisticTileFixtures.Value" change-percent="@StatisticTileFixtures.GainPercent" /></dl></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="statistic-tile--loss">
+  <h3>Loss</h3>
+  <div class="style-guide-case__stage" data-style-guide-palette="change"><dl class="statistic-grid"><vc:statistic-tile label="@StatisticTileFixtures.Label" value="@StatisticTileFixtures.Value" change-percent="@StatisticTileFixtures.LossPercent" /></dl></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="statistic-tile--compact-value-with-title">
+  <h3>Compact value with title</h3>
+  <div class="style-guide-case__stage"><dl class="statistic-grid"><vc:statistic-tile label="@StatisticTileFixtures.Label" value="@StatisticTileFixtures.CompactValue" full-value="@StatisticTileFixtures.CompactFullValue" /></dl></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="statistic-tile--missing-value">
+  <h3>Missing value</h3>
+  <div class="style-guide-case__stage"><dl class="statistic-grid"><vc:statistic-tile label="@StatisticTileFixtures.Label" value="@StatisticTileFixtures.Missing" /></dl></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="statistic-tile--long-label">
+  <h3>Long label</h3>
+  <div class="style-guide-case__stage"><dl class="statistic-grid"><vc:statistic-tile label="@StatisticTileFixtures.LongLabel" value="@StatisticTileFixtures.Value" methodology-url="@StatisticTileFixtures.MethodologyUrl" /></dl></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="statistic-tile--grid-of-eight">
+  <h3>Grid of eight</h3>
+  <div class="style-guide-case__stage"><dl class="statistic-grid">@foreach (var tile in StatisticTileFixtures.GridOfEight)
+  {
+    <vc:statistic-tile label="@tile.Label" value="@tile.Value" change-percent="@tile.ChangePercent" />
+  }</dl></div>
+</section>
