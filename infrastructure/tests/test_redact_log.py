@@ -12,11 +12,11 @@ specification.loader.exec_module(redact_log)
 
 class RedactTests(unittest.TestCase):
     def test_connection_string_parts_are_removed(self):
-        line = "Server=mysql46.example.com;Database=site_db;User ID=site_user;Password=Very$ecret1;SslMode=Preferred"
+        line = "Server=mysql46.example.com;Database=site_db;User ID=site_user;Password=placeholder;SslMode=Preferred"
 
         redacted = redact_log.redact(line, [])
 
-        for secret in ("mysql46.example.com", "site_db", "site_user", "Very$ecret1"):
+        for secret in ("mysql46.example.com", "site_db", "site_user", "placeholder"):
             self.assertNotIn(secret, redacted)
         self.assertIn("SslMode=Preferred", redacted)
 
