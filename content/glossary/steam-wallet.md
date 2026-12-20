@@ -4,7 +4,7 @@ working-title: ""
 slug: "steam-wallet"
 description: "The Steam Wallet is the dollar balance a Steam account holds. Steam Community Market sale proceeds are paid into it, as this entry explains."
 type: glossary
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

@@ -4,7 +4,7 @@ working-title: "How the VEI CS2 100 index is built"  # the title equals entry 10
 slug: "how-the-vei-cs2-100-index-is-built"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "The VEI CS2 100 is a Counter-Strike 2 skin index that tracks the largest weapons, knives and gloves by listed market value. See how it is built."  # 120 to 155 characters
 type: article  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass

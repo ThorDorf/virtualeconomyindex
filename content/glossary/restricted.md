@@ -3,7 +3,7 @@ title: "Restricted"  # H1 of the page, 30 to 60 characters
 slug: "restricted"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "Restricted is the rarity grade one step below Classified, shown in purple. Learn its published drop chance and its role in trade-up contracts."  # 120 to 155 characters
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

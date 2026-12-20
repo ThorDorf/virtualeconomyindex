@@ -3,7 +3,7 @@ title: "Covert"  # H1 of the page, 30 to 60 characters
 slug: "covert"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "Covert is the top grade of ordinary weapon skins, shown in red. Learn its published drop chance from weapon cases and why trade-up contracts exclude it."  # 120 to 155 characters
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

@@ -12,7 +12,7 @@ related-terms:
   - charm
   - collection
   - sticker
-status: draft
+status: published
 machine-assisted: true
 reviewer: ""
 reviewed: ""

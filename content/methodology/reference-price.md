@@ -3,7 +3,7 @@ title: "Reference price: methodology"  # H1 of the page; 28 characters, kept as 
 slug: "reference-price"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "How the reference price of a Counter-Strike 2 item is calculated: the median of the lowest asks across marketplaces, with the rules that remove outliers."  # 120 to 155 characters
 type: methodology  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass

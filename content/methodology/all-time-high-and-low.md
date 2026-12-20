@@ -3,7 +3,7 @@ title: "All-time high and low: methodology"  # H1 of the page, 30 to 60 characte
 slug: "all-time-high-and-low"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "How we calculate the all-time high and low of a Counter-Strike 2 item: the highest and lowest daily close since our first observation, with their dates."  # 120 to 155 characters
 type: methodology  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass

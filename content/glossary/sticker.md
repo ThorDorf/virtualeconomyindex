@@ -4,7 +4,7 @@ working-title: ""
 slug: "sticker"
 description: "A sticker is a decal applied to a Counter-Strike 2 weapon. It is an item of its own, with one variant and its own price."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

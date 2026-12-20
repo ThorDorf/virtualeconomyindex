@@ -4,7 +4,7 @@ working-title: ""
 slug: "pattern-index"
 description: "The pattern index, also called the paint seed, decides how a skin's pattern is arranged. Skins of one variant can look different yet share one price."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

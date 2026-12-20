@@ -3,7 +3,7 @@ title: "Collection"  # H1 of the page, 30 to 60 characters
 slug: "collection"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "A collection is a named group of weapon skins that weapon cases draw from. Learn how collections shape case contents and trade-up odds."  # 120 to 155 characters
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

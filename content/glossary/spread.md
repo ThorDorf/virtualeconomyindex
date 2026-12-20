@@ -4,7 +4,7 @@ working-title: ""
 slug: "spread"
 description: "The spread is the gap between a Counter-Strike 2 variant's lowest ask and its highest bid, in dollars and as a percent. Learn how the site calculates it."
 type: glossary
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

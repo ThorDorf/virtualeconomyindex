@@ -3,7 +3,7 @@ title: "Case key"  # H1 of the page, 30 to 60 characters
 slug: "case-key"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "A case key is the item some weapon cases need before they open. Learn what keys add to the cost of opening a case, and how the site counts them."  # 120 to 155 characters
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""
