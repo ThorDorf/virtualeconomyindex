@@ -467,7 +467,13 @@ public sealed class ScryfallConnectorTests
         File.Delete(context.PathOf(FirstStagedName + ".partial"));
         SnapshotPreparation next = await context.PrepareAsync(cursor);
 
-        Assert.True(ScryfallTestContext.CursorOf(next).ReadBytes < reading.ReadBytes);
+        // The reading started again at the first line: the new partial staged file begins with the first usable printing
+        // and holds exactly the lines the cursor counts.
+        ScryfallPreparationCursor restarted = ScryfallTestContext.CursorOf(next);
+        string[] stagedLines = File.ReadAllText(context.PathOf(FirstStagedName + ".partial")).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(ScryfallPreparationPhase.Reading, restarted.Phase);
+        Assert.Equal(restarted.StagedLines, stagedLines.Length);
+        Assert.Contains("\"Lightning Bolt (m10 146)\"", stagedLines[0], StringComparison.Ordinal);
         List<SnapshotPreparation> results = await context.PrepareUntilReadyAsync(next.ResumeCursor);
         Assert.Equal(UsablePrintingCount, ScryfallTestContext.CursorOf(results[^1]).StagedLines);
     }
