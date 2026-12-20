@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Pages.Home.Shell;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -77,4 +78,28 @@ internal sealed class KeyLocalizerFactory : IStringLocalizerFactory
     public IStringLocalizer Create(Type resourceSource) => new KeyLocalizer<object>();
 
     public IStringLocalizer Create(string baseName, string location) => new KeyLocalizer<object>();
+}
+
+/// <summary>Registers a game menu entry for each hub path given, as the game hub feature does once it is built.</summary>
+internal sealed class FakeGameHubNavigationEntryProvider(params string[] hubPaths) : INavigationEntryProvider
+{
+    public ValueTask<IReadOnlyList<NavigationEntry>> GetEntriesAsync(CancellationToken cancellationToken) =>
+        ValueTask.FromResult<IReadOnlyList<NavigationEntry>>(hubPaths
+            .Select((path, index) => new NavigationEntry(NavigationArea.HeaderGameMenu, "Game", typeof(FakeGameHubNavigationEntryProvider), path, index, null))
+            .ToList());
+}
+
+/// <summary>Answers each area with the entries of the given providers, without a cache.</summary>
+internal sealed class FakeNavigationService(params INavigationEntryProvider[] providers) : INavigationService
+{
+    public async ValueTask<IReadOnlyList<NavigationEntry>> GetEntriesAsync(NavigationArea area, CancellationToken cancellationToken)
+    {
+        var entries = new List<NavigationEntry>();
+        foreach (var provider in providers)
+        {
+            entries.AddRange((await provider.GetEntriesAsync(cancellationToken)).Where(entry => entry.Area == area));
+        }
+
+        return entries;
+    }
 }
