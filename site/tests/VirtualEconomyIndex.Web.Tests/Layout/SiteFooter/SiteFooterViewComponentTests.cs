@@ -55,21 +55,26 @@ public sealed class SiteFooterViewComponentTests
     }
 
     [Fact]
-    public async Task A_group_without_a_heading_entry_is_skipped_and_logged_as_a_warning()
+    public async Task A_group_without_a_heading_entry_is_skipped_and_logged_as_a_warning_once()
     {
+        // A group path of its own: the component remembers the logged groups for the life of the process.
+        var orphanPath = "/orphan-" + Guid.NewGuid().ToString("N") + "/";
         var footer = new[]
         {
             Entry(NavigationArea.Footer, "LegalPrivacy", "/cs2/", 1, null),
             Entry(NavigationArea.Footer, "LegalCookies", "/cs2/cases/", 1, "/cs2/"),
-            Entry(NavigationArea.Footer, "LegalTerms", "/orphan/page/", 1, "/orphan/"),
+            Entry(NavigationArea.Footer, "LegalTerms", orphanPath + "page/", 1, orphanPath),
         };
 
         var (model, logger) = await InvokeAsync(footer, []);
+        var (secondModel, secondLogger) = await InvokeAsync(footer, []);
 
         Assert.Equal(["Privacy"], model.Columns.Select(column => column.Heading));
         var warning = Assert.Single(logger.Messages);
         Assert.Equal(LogLevel.Warning, warning.Level);
-        Assert.Contains("/orphan/", warning.Text, StringComparison.Ordinal);
+        Assert.Contains(orphanPath, warning.Text, StringComparison.Ordinal);
+        Assert.Equal(["Privacy"], secondModel.Columns.Select(column => column.Heading));
+        Assert.Empty(secondLogger.Messages);
     }
 
     [Fact]
