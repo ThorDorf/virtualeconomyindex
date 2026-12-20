@@ -44,16 +44,19 @@ public abstract class EditorialPageModel : PublicPageModel
         document ?? throw new InvalidOperationException("LoadDocumentAsync has not loaded a document.");
 
     /// <summary>
-    /// Loads the document served at <paramref name="urlPath"/>. Returns <c>NotFound()</c> when there is none,
+    /// Loads the document served at <paramref name="urlPath"/>. Always adds the cache tag <c>content</c>, also to a 404. Returns <c>NotFound()</c> when there is none,
     /// and otherwise <c>null</c> after setting the title (front matter <c>title</c> with the brand suffix rule), description,
     /// canonical path, index state (<see cref="IndexState.Indexable"/>, or <see cref="IndexState.NoIndex"/> for a draft shown
-    /// because <see cref="ContentOptions.ShowDrafts"/> is on), the cache tag <c>content</c>, the content modified time and
+    /// because <see cref="ContentOptions.ShowDrafts"/> is on), the content modified time and
     /// the Open Graph dates and author path.
     /// </summary>
     protected async Task<IActionResult?> LoadDocumentAsync(string urlPath, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrEmpty(urlPath);
 
+        // Tagged before the lookup, so that an output-cached 404 is evicted with the rest when the content import publishes
+        // the page; otherwise a newly published page stays 404 for the whole Editorial cache duration.
+        Metadata.CacheTags.Add(CacheTags.Content);
         var loaded = await contentDocumentService.GetByUrlPathAsync(urlPath, cancellationToken);
         if (loaded is null)
         {
@@ -67,7 +70,6 @@ public abstract class EditorialPageModel : PublicPageModel
         Metadata.Description = frontMatter.Description;
         Metadata.CanonicalPath = loaded.UrlPath;
         Metadata.IndexState = frontMatter.Status == ContentStatus.Draft ? IndexState.NoIndex : IndexState.Indexable;
-        Metadata.CacheTags.Add(CacheTags.Content);
         Metadata.ContentModifiedAtUtc = loaded.ModifiedAtUtc;
 
         if (ArticleTypes.Contains(frontMatter.Type))
