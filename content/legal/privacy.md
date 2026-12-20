@@ -21,9 +21,9 @@ This policy explains what personal data virtualeconomyindex.com stores about you
 
 ## Who we are and how to contact us
 
-The controller of your data is [[OWNER: legal name]], [[OWNER: address]], registration number [[OWNER: registration number]].
+The controller of your data is Virtual Economy Index, reachable at `contact@virtualeconomyindex.com`.
 
-For anything about your data, write to `privacy@virtualeconomyindex.com`.
+For anything about your data, write to `contact@virtualeconomyindex.com`.
 
 ## Why we use your data, and on what legal basis
 
@@ -76,7 +76,7 @@ Each period is in the table above. Backups are made and kept by simply.com, so d
 
 You have the right to access your data, to have it corrected or deleted, to restrict its use, to receive it in a portable form, to object to processing based on legitimate interest, and to withdraw consent at any time. Withdrawing consent does not affect what we did before.
 
-In your account you can download your data as a JSON file, delete your account (immediately, after email confirmation), disconnect Steam, and manage alerts and the newsletter. For anything else write to `privacy@virtualeconomyindex.com`. We reply within one month. We confirm who you are by your sign-in or by your answering from the email address on your account. We never ask for identity documents.
+In your account you can download your data as a JSON file, delete your account (immediately, after email confirmation), disconnect Steam, and manage alerts and the newsletter. For anything else write to `contact@virtualeconomyindex.com`. We reply within one month. We confirm who you are by your sign-in or by your answering from the email address on your account. We never ask for identity documents.
 
 If a personal-data breach poses a risk to you, we report it to Datatilsynet within 72 hours. When the risk is high, we also tell you.
 

@@ -20,7 +20,7 @@ Last changed: {{as-of}}
 
 ## Who we are
 
-virtualeconomyindex.com ("the site", "we", "us") is an independent price index for virtual items. It collects prices that marketplaces publish and shows them with their source and the time they were observed. The site is run by [[OWNER: legal name of the operator, legal form and registration number]], [[OWNER: postal address of the operator]], Denmark. You can reach us through the contact page at `/contact/`; the full contact details are in the last section.
+virtualeconomyindex.com ("the site", "we", "us") is an independent price index for virtual items. It collects prices that marketplaces publish and shows them with their source and the time they were observed. The site is run by Virtual Economy Index, Denmark. You can reach us through the contact page at `/contact/`; the full contact details are in the last section.
 
 We are not a marketplace. We do not buy, sell, hold or trade items, and we do not take part in any trade between you and another person.
 
@@ -122,4 +122,4 @@ Danish law governs these terms and your use of the site. Disputes go to the Dani
 
 We may change these terms, for example when the site gains a feature or the law changes. The date at the top shows when they last changed. For a change that matters to you, such as a change to a paid plan, we tell you in advance by email or on the site. If you keep using the site after a change takes effect, the new terms apply to you.
 
-You can contact us through `/contact/` or at [[OWNER: contact email address of the operator]]. Requests about personal data go to the privacy process described on `/legal/privacy/`. Requests to remove data that comes from a source go to the address on `/methodology/data-sources/`.
+You can contact us through `/contact/` or at `contact@virtualeconomyindex.com`. Requests about personal data go to the privacy process described on `/legal/privacy/`. Requests to remove data that comes from a source go to the address on `/methodology/data-sources/`.
