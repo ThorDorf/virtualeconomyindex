@@ -10,6 +10,7 @@ Example: smoke_test.py https://virtualeconomyindex.com
 """
 
 import argparse
+import os
 import sys
 import time
 import urllib.error
@@ -87,6 +88,15 @@ def fetch_with_attempts(address, attempts, pause_seconds, timeout_seconds):
     return status, body
 
 
+def write_job_summary(lines):
+    """Appends lines to the GitHub Actions job summary when the script runs in a workflow."""
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not summary_path:
+        return
+    with open(summary_path, "a", encoding="utf-8") as summary:
+        summary.write("\n".join(lines) + "\n")
+
+
 def main(arguments):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("site_url")
@@ -98,7 +108,10 @@ def main(arguments):
     home_url = urllib.parse.urljoin(options.site_url, "/")
     home_status, home_html = fetch_with_attempts(home_url, options.attempts, options.pause_seconds, options.timeout_seconds)
     if home_status != 200:
-        print(f"SMOKE TEST FAILED: the home page {home_url} answered {home_status}.", file=sys.stderr)
+        message = f"SMOKE TEST FAILED: the home page {home_url} answered {home_status}."
+        print(message, file=sys.stderr)
+        print(f"::warning title=Smoke test::{message}")
+        write_job_summary(["## Smoke test failed", "", message])
         return 1
 
     addresses = addresses_to_check(options.site_url, home_html)
@@ -112,11 +125,17 @@ def main(arguments):
 
     if failures:
         print(f"SMOKE TEST FAILED: {len(failures)} of {len(addresses)} addresses did not answer 200:", file=sys.stderr)
+        summary = [f"## Smoke test failed: {len(failures)} of {len(addresses)} addresses did not answer 200", ""]
         for address, status in failures:
-            print(f"  {address} answered {status if status else 'nothing'}", file=sys.stderr)
+            line = f"{address} answered {status if status else 'nothing'}"
+            print(f"  {line}", file=sys.stderr)
+            print(f"::warning title=Smoke test::{line}")
+            summary.append(f"- {line}")
+        write_job_summary(summary)
         return 1
 
     print(f"Smoke test passed: all {len(addresses)} addresses answered 200.")
+    write_job_summary([f"## Smoke test passed: all {len(addresses)} addresses answered 200"])
     return 0
 
 

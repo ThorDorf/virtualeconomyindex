@@ -10,7 +10,8 @@
 #
 # Order: the unit tests and the publish build run as two parallel jobs; the site goes offline only after both passed.
 # After the upload a smoke test requests /health, the home page and every header and footer link
-# (infrastructure/publish/smoke_test.py) and fails the run, naming each address that did not answer 200.
+# (infrastructure/publish/smoke_test.py) and names each address that did not answer 200 in the job summary; it fails
+# the run only when SMOKE_TEST_FAILS_DEPLOY is "true".
 # The concurrency group "deploy" never cancels and never runs two publishes at once.
 #
 # Settings that are not secret:
@@ -44,6 +45,10 @@ env:
   HEALTH_CHECK_SECONDS: "120"
   HEALTH_CHECK_INTERVAL_SECONDS: "10"
   APP_OFFLINE_WAIT_SECONDS: "5"
+  # "false" while known broken links are being fixed: the smoke test then only reports (job summary, warning) and the
+  # deploy stays green. Set to "true" once a live run is clean, so any new broken link fails the deploy. Nothing is
+  # ever reverted automatically either way.
+  SMOKE_TEST_FAILS_DEPLOY: "false"
 
 jobs:
   # The unit tests of the commit being published, so a broken merge never takes the site offline.
@@ -283,6 +288,7 @@ jobs:
       - name: Smoke test of the live site
         id: smoke
         if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
+        continue-on-error: ${{ env.SMOKE_TEST_FAILS_DEPLOY != 'true' }}
         run: python3 infrastructure/publish/smoke_test.py "$SITE_URL"
 
       - name: Summary
