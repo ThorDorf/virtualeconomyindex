@@ -1,0 +1,88 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Data.Queries.Indexes;
+using VirtualEconomyIndex.Data.Queries.Marketplaces;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Features.Affiliates.Links;
+using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
+using VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
+using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
+using VirtualEconomyIndex.Web.Tests.Features.Content.Validation;
+using static VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes.InlineShortCodeTestSupport;
+
+namespace VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes;
+
+public sealed class InlineShortCodesRegistrationTests
+{
+    /// <summary>Names of <c>Content:ShortCodes:KnownNames</c> that are not inline value codes of this task.</summary>
+    private static readonly string[] OtherNames = ["statistic", "chart", "table", "cookie-register", "user-agent"];
+
+    private sealed class FixedLinkBuilder : IOutboundMarketplaceLinkBuilder
+    {
+        public OutboundMarketplaceLink Build(string marketplaceSlug, string? itemSlug, string? variantSlug, AffiliatePlacement placement) =>
+            new("/go/", false, "noopener", null);
+    }
+
+    private static ServiceProvider BuildProvider()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<TimeProvider>(Clock);
+        services.AddSingleton<IDisplayFormatter>(Formatter);
+        services.AddSingleton<IItemPageQuery>(new FakeItemPageQuery(null));
+        services.AddSingleton<IVariantPageQuery>(new FakeVariantPageQuery(null));
+        services.AddSingleton<IContainerPageQuery>(new FakeContainerPageQuery(null));
+        services.AddSingleton<IIndexPageQuery>(new FakeIndexPageQuery(null));
+        services.AddSingleton<IMarketplacePageQuery>(new FakeMarketplacePageQuery(null));
+        services.AddSingleton<IMarketplaceListQuery>(new FakeMarketplaceListQuery(0));
+        services.AddSingleton<IGameHubQuery>(new FakeGameHubQuery(null));
+        services.AddSingleton<IMarketCapitalisationQuery>(new FakeMarketCapitalisationQuery(null));
+        services.AddSingleton<IOutboundMarketplaceLinkBuilder>(new FixedLinkBuilder());
+        services.AddContentInlineShortCodes(new ConfigurationBuilder().Build());
+        return services.BuildServiceProvider(validateScopes: true);
+    }
+
+    [Fact]
+    public void Every_inline_code_name_except_statistic_has_exactly_one_resolver()
+    {
+        var inlineNames = ShortCodeConfigurationReader.ReadRepositoryKnownNames().Except(OtherNames).ToList();
+        using var provider = BuildProvider();
+        using var scope = provider.CreateScope();
+        var resolvers = scope.ServiceProvider.GetServices<IShortCodeResolver>().ToList();
+
+        Assert.NotEmpty(inlineNames);
+        foreach (var name in inlineNames)
+        {
+            var invocation = Invocation(name);
+            Assert.Single(resolvers, resolver => resolver.CanResolve(invocation));
+        }
+    }
+
+    [Fact]
+    public void No_resolver_answers_for_a_name_of_another_task()
+    {
+        using var provider = BuildProvider();
+        using var scope = provider.CreateScope();
+        var resolvers = scope.ServiceProvider.GetServices<IShortCodeResolver>().ToList();
+
+        foreach (var name in OtherNames)
+        {
+            Assert.DoesNotContain(resolvers, resolver => resolver.CanResolve(Invocation(name)));
+        }
+    }
+
+    [Fact]
+    public void The_configuration_fragment_binds_to_the_defaults()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Configuration", "Web.ContentInlineShortCodes.json");
+        var configuration = new ConfigurationBuilder().AddJsonFile(path).Build();
+
+        var options = configuration.GetSection(InlineShortCodeOptions.SectionName).Get<InlineShortCodeOptions>();
+
+        Assert.NotNull(options);
+        Assert.Equal("cs2", options.GameSlug);
+        Assert.Null(options.KeyPriceContainerSlug);
+        Assert.Null(options.FirstObservationDate);
+    }
+}

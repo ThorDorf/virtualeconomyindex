@@ -1,0 +1,38 @@
+using Microsoft.AspNetCore.Html;
+using VirtualEconomyIndex.Data.Queries.Marketplaces;
+using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
+
+namespace VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
+
+/// <summary><c>{{fee:marketplace:seller|buyer|deposit|withdrawal}}</c>: the configured fee of that kind.</summary>
+public sealed class FeeShortCodeResolver(IMarketplacePageQuery marketplacePageQuery, InlineValueHtml values) : InlineShortCodeResolver("fee")
+{
+    internal const string Seller = "seller";
+    internal const string Buyer = "buyer";
+    internal const string Deposit = "deposit";
+    internal const string Withdrawal = "withdrawal";
+
+    protected override async ValueTask<IHtmlContent?> ResolveValueAsync(ShortCodeInvocation invocation, ShortCodeContext context, CancellationToken cancellationToken)
+    {
+        if (!HasArguments(invocation, 2) || invocation.Arguments[1] is not (Seller or Buyer or Deposit or Withdrawal))
+        {
+            return null;
+        }
+
+        var marketplace = await marketplacePageQuery.GetAsync(invocation.Arguments[0], cancellationToken);
+        if (marketplace is null)
+        {
+            return null;
+        }
+
+        var schedule = marketplace.Fees.Schedule;
+        var percent = invocation.Arguments[1] switch
+        {
+            Seller => schedule.SellerFeePercent,
+            Buyer => schedule.BuyerFeePercent,
+            Deposit => schedule.DepositFeePercent,
+            _ => schedule.WithdrawalFeePercent,
+        };
+        return values.SharePercent(percent);
+    }
+}
