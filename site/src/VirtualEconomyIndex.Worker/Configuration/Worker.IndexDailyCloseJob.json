@@ -1,0 +1,15 @@
+{
+  "Jobs": {
+    "IndexDailyCloseJob": {
+      "Enabled": true,
+      "DailyAtUtc": "00:10"
+    }
+  },
+  "Distribution": {
+    "QualityGate": {
+      "MinimumPricedConstituentPercent": 90,
+      "MinimumLiveMarketplaces": 3,
+      "MaximumAbsoluteDailyChangePercent": 8
+    }
+  }
+}
