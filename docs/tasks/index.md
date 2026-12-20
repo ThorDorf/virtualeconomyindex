@@ -721,7 +721,7 @@ Totals: 732 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 89, DES 75, EXP 50
 | 31 | [VAL-008](VAL-validation.md) | VAL-E03 set-up: second-vertical pilot comparison | 1 | S | fast | none | EXP-046, VAL-007 |
 | 31 | [VAL-019](VAL-validation.md) | VAL-E04 and VAL-E05 read-out | 2 | S | standard | none | VAL-009 |
 | 32 | [EXP-023](EXP-expansion.md) | Language wave: German | 4 | L | fast | none | EXP-022, OWN-032 |
-| 32 | [EXP-037](EXP-expansion.md) | Magic: The Gathering: game row, catalogue, hub, index, content and release | 1 | L | senior | schema | CNT-066, DAT-014, EXP-036, EXP-046, OWN-019 |
+| 32 | [EXP-037](EXP-expansion.md) | Magic: The Gathering: game row, catalogue, hub, index, content and release | 1 | L | senior | schema | CNT-066, DAT-014, EXP-036, EXP-046 |
 | 32 | [MON-032](MON-monetisation.md) | Refund and dispute handling | 3 | S | standard | none | FND-009, MON-030 |
 | 32 | [MON-037](MON-monetisation.md) | Renewal reminder and win-back emails | 3 | M | standard | none | MON-035, MON-036 |
 | 32 | [MON-042](MON-monetisation.md) | Network split test: Playwire and Venatus | 5 | L | senior | none | MON-041 |

@@ -1950,14 +1950,14 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - Provides: job:ExchangeRateHistoryImport
 - Depends on: ING-011, contract:DatabaseFixture, table:marketplaces-and-prices
 - Locks: none
-- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/ExchangeRateHistoryImportJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.ExchangeRateHistoryImportJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/ExchangeRateHistoryImportJob/`
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/ExchangeRates/`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/ExchangeRates/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.EuropeanCentralBank.json`, `site/src/VirtualEconomyIndex.Worker/Jobs/ExchangeRateHistoryImportJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.ExchangeRateHistoryImportJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/ExchangeRateHistoryImportJob/`
 - Read first: `docs/01-decisions.md` DATA-7, DATA-10; `docs/08-data-sources-and-compliance.md` section 2.11; this file, "Rules for every task in this file"
 
 **Goal.** Every day's euro reference rate since 1999 is in the exchange rate table, so euro-priced history converts to dollars at its own day's rate.
 
 **Steps.**
-1. Rule 3 files; `DailyAtUtc` `16:30`, `RunAtStartup` true. The job downloads `eurofxref-hist.xml` through the European Central Bank client of ING-011 (add no second client; if ING-011's client cannot fetch another file name, stop and report), parses it in steps and upserts the rates the daily connector stores, then on later runs only the last 90 days (`eurofxref-hist-90d.xml`).
-2. Set `Connectors:EuropeanCentralBank:Enabled` true by a configuration override in this job's fragment only if ING-011's options allow it; otherwise write the needed one-line change of `Ingestion.EuropeanCentralBank.json` under "Follow-up needed".
+1. Rule 3 files; `DailyAtUtc` `16:30`, `RunAtStartup` true. The job downloads `eurofxref-hist.xml` through the European Central Bank client of ING-011 (add no second client). That client has no full-history method yet: add `GetFullHistoryAsync` (file `eurofxref-hist.xml`, configured like the two existing file names) to `IExchangeRateSource` and `EuropeanCentralBankClient`, with a fixture test; change nothing else in ING-011's files, parses it in steps and upserts the rates the daily connector stores, then on later runs only the last 90 days (`eurofxref-hist-90d.xml`).
+2. Set `Connectors:EuropeanCentralBank:Enabled` true in `Ingestion.EuropeanCentralBank.json` (owner approved all data sources, 2026-12-18).
 3. Rule 13 tests with a cut fixture of the history file.
 
 **Acceptance.**
