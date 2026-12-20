@@ -1,0 +1,25 @@
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="freshness-badge--fresh">
+  <h3>Fresh</h3>
+  <div class="style-guide-case__stage" data-style-guide-palette="change"><vc:freshness-badge observed-at="@FreshnessBadgeFixtures.Fresh" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="freshness-badge--fresh-without-time">
+  <h3>Fresh without time</h3>
+  <div class="style-guide-case__stage" data-style-guide-palette="change"><vc:freshness-badge observed-at="@FreshnessBadgeFixtures.Fresh" show-time="false" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="freshness-badge--ageing">
+  <h3>Ageing</h3>
+  <div class="style-guide-case__stage"><vc:freshness-badge observed-at="@FreshnessBadgeFixtures.Ageing" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="freshness-badge--ageing-without-time">
+  <h3>Ageing without time</h3>
+  <div class="style-guide-case__stage"><vc:freshness-badge observed-at="@FreshnessBadgeFixtures.Ageing" show-time="false" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="freshness-badge--stale">
+  <h3>Stale</h3>
+  <div class="style-guide-case__stage"><vc:freshness-badge observed-at="@FreshnessBadgeFixtures.Stale" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="freshness-badge--stale-without-time">
+  <h3>Stale without time</h3>
+  <div class="style-guide-case__stage"><vc:freshness-badge observed-at="@FreshnessBadgeFixtures.Stale" show-time="false" /></div>
+</section>

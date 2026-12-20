@@ -1,0 +1,41 @@
+/* FreshnessBadge (design document section 4.1). A 6 px dot and text. The dot is decoration; the word or the relative time carries the meaning. */
+
+.freshness-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  max-width: 100%;
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: var(--text-label--font-weight);
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+.freshness-badge__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-ink-muted);
+}
+
+.freshness-badge--fresh .freshness-badge__dot {
+  background-color: var(--color-gain);
+}
+
+.freshness-badge--ageing .freshness-badge__dot {
+  background-color: var(--color-warning);
+}
+
+.freshness-badge--stale {
+  padding-block: 2px;
+  padding-inline: calc(var(--spacing) * 2);
+  border-radius: var(--radius-small);
+  background-color: var(--color-warning-tint);
+  color: var(--color-warning);
+}
+
+.freshness-badge--stale .freshness-badge__dot {
+  background-color: var(--color-warning);
+}

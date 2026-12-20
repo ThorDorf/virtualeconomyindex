@@ -1,0 +1,13 @@
+@model VirtualEconomyIndex.Web.Components.FreshnessBadge.FreshnessBadgeViewModel
+<span class="freshness-badge freshness-badge--@Model.LevelClass"><span class="freshness-badge__dot" aria-hidden="true"></span>@if (Model.IsStale)
+{
+<span class="freshness-badge__label">@Model.Label</span>
+}
+@if (Model.ShowTime)
+{
+<time relative-to="@Model.ObservedAt"></time>
+}
+else if (!Model.IsStale)
+{
+<span class="visually-hidden">@Model.Label</span>
+}</span>
