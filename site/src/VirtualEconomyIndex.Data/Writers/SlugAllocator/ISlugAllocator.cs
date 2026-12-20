@@ -23,6 +23,18 @@ public interface ISlugAllocator
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// Allocates the slugs of several entities of one type in one scope with a bounded number of statements: the slugs
+    /// are exactly those that <see cref="AllocateAsync"/> would return when called once per request in list order, so a
+    /// collision gives the suffix to the later request. An entity that already has a current slug in the scope keeps it.
+    /// </summary>
+    /// <returns>The slug of every request, in the order of <paramref name="requests"/>.</returns>
+    Task<IReadOnlyList<Slug>> AllocateManyAsync(
+        string scopeKey,
+        string entityType,
+        IReadOnlyList<SlugRequest> requests,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Retires the current slug of an entity, allocates the slug of the new display name, writes one 301 row of
     /// <c>url_redirects</c> per rule (insert or update) and re-points existing redirects whose target is the
     /// <see cref="RedirectRule.FromPath"/> of a rule, so no chain is created.
