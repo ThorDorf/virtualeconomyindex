@@ -1,0 +1,67 @@
+@using Microsoft.AspNetCore.Mvc.ModelBinding
+@using VirtualEconomyIndex.Web.Components.FormField
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+@{
+    var metadataProvider = ViewContext.HttpContext.RequestServices.GetRequiredService<IModelMetadataProvider>();
+    ModelExpression Field(string propertyName) => FormFieldFixtures.Expression(metadataProvider, propertyName);
+}
+@* The error cases write into the ModelState of the page and clear it again before the next case, so each case sees only its own errors. *@
+<section class="style-guide-case" data-style-guide-case="form-field--text">
+  <h3>Text</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("FormField", new { @for = Field(FormFieldFixtures.Properties.Text), label = "Item name", required = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="form-field--email">
+  <h3>Email</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("FormField", new { @for = Field(FormFieldFixtures.Properties.Email), label = "Email address", type = FormFieldType.Email, required = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="form-field--number">
+  <h3>Number</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("FormField", new { @for = Field(FormFieldFixtures.Properties.Number), label = FormFieldFixtures.PriceLabel, type = FormFieldType.Number, required = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="form-field--url">
+  <h3>Url</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("FormField", new { @for = Field(FormFieldFixtures.Properties.Url), label = "Web address", type = FormFieldType.Url, required = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="form-field--with-help">
+  <h3>With help</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("FormField", new { @for = Field(FormFieldFixtures.Properties.WithHelp), label = FormFieldFixtures.PriceLabel, help = FormFieldFixtures.PriceHelp, type = FormFieldType.Number, required = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="form-field--with-suffix">
+  <h3>With suffix</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("FormField", new { @for = Field(FormFieldFixtures.Properties.WithSuffix), label = "Change threshold", suffix = FormFieldFixtures.PercentSuffix, type = FormFieldType.Number, required = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="form-field--optional">
+  <h3>Optional</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("FormField", new { @for = Field(FormFieldFixtures.Properties.Optional), label = "Note" })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="form-field--error">
+  <h3>Error</h3>
+  @{ ViewData.ModelState.AddModelError(FormFieldFixtures.Properties.Error, FormFieldFixtures.PriceError); }
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("FormField", new { @for = Field(FormFieldFixtures.Properties.Error), label = FormFieldFixtures.PriceLabel, help = FormFieldFixtures.PriceHelp, type = FormFieldType.Number, required = true })</div>
+  @{ ViewData.ModelState.Clear(); }
+</section>
+<section class="style-guide-case" data-style-guide-case="form-field--disabled">
+  <h3>Disabled</h3>
+  <div class="style-guide-case__stage"><fieldset disabled>@await Component.InvokeAsync("FormField", new { @for = Field(FormFieldFixtures.Properties.Disabled), label = "Item name", required = true })</fieldset></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="form-field--focus">
+  <h3>Focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus">@await Component.InvokeAsync("FormField", new { @for = Field(FormFieldFixtures.Properties.Focus), label = "Item name", required = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="form-field--long-content">
+  <h3>Longest realistic content</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("FormField", new { @for = Field(FormFieldFixtures.Properties.LongText), label = FormFieldFixtures.LongLabel, help = FormFieldFixtures.PriceHelp, required = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="form-field--error-summary">
+  <h3>Error summary</h3>
+  @{
+      ViewData.ModelState.AddModelError(FormFieldFixtures.Properties.SummaryPrice, FormFieldFixtures.PriceError);
+      ViewData.ModelState.AddModelError(FormFieldFixtures.Properties.SummaryEmail, FormFieldFixtures.EmailError);
+  }
+  <div class="style-guide-case__stage">
+    @await Component.InvokeAsync("FormErrorSummary")
+    @await Component.InvokeAsync("FormField", new { @for = Field(FormFieldFixtures.Properties.SummaryPrice), label = FormFieldFixtures.PriceLabel, help = FormFieldFixtures.PriceHelp, type = FormFieldType.Number, required = true })
+    @await Component.InvokeAsync("FormField", new { @for = Field(FormFieldFixtures.Properties.SummaryEmail), label = "Email address", type = FormFieldType.Email, required = true })
+  </div>
+  @{ ViewData.ModelState.Clear(); }
+</section>
