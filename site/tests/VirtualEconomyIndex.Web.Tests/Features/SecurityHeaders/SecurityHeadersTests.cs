@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
+using VirtualEconomyIndex.Web.Components.HeadScript;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.SecurityHeaders;
@@ -65,7 +66,7 @@ public sealed class SecurityHeadersTests : IDisposable
         var on = await SendAsync(withAdvertising.Server, "/", IPAddress.Loopback, forwardedProto: null);
 
         Assert.DoesNotContain("https://advertising.example", off.Response.Headers["Content-Security-Policy"].ToString(), StringComparison.Ordinal);
-        Assert.Contains("script-src 'self' https://advertising.example;", on.Response.Headers["Content-Security-Policy"].ToString(), StringComparison.Ordinal);
+        Assert.Contains("script-src 'self' '" + ThemeHeadScript.ContentSecurityPolicyHash + "' https://advertising.example;", on.Response.Headers["Content-Security-Policy"].ToString(), StringComparison.Ordinal);
     }
 
     private Task<HttpContext> SendAsync(string path, IPAddress remoteAddress, string? forwardedProto)

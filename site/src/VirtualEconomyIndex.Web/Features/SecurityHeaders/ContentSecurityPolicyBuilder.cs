@@ -1,10 +1,13 @@
 using System.Text;
+using VirtualEconomyIndex.Web.Components.HeadScript;
 
 namespace VirtualEconomyIndex.Web.Features.SecurityHeaders;
 
 /// <summary>
 /// Builds the content security policy of architecture section 3.8, without any Cloudflare source (decision HOST-2):
-/// no inline style, no nonces, inline scripts only by hash.
+/// no inline style, no nonces, inline scripts only by hash. The hash of the theme head script
+/// (<see cref="ThemeHeadScript.ContentSecurityPolicyHash"/>) is always in <c>script-src</c>, computed from the script itself,
+/// so it can never go stale; <c>Security:ContentSecurityPolicy:ScriptHashes</c> adds any further hashes.
 /// </summary>
 public static class ContentSecurityPolicyBuilder
 {
@@ -16,7 +19,7 @@ public static class ContentSecurityPolicyBuilder
 
         var sources = options.ContentSecurityPolicy;
         var additional = advertisingEnabled ? sources : new ContentSecurityPolicySourcesOptions();
-        var scriptHashes = sources.ScriptHashes.Select(hash => "'" + hash.Trim('\'') + "'");
+        var scriptHashes = sources.ScriptHashes.Prepend(ThemeHeadScript.ContentSecurityPolicyHash).Select(hash => "'" + hash.Trim('\'') + "'");
 
         var policy = new StringBuilder();
         AppendDirective(policy, "default-src", [Self]);
