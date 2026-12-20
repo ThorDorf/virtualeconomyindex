@@ -95,9 +95,9 @@ public sealed class OwnerStatusPageTests
 
         using var response = await OwnerStatusTestHost.PostKeyAsync(client, OwnerStatusTestHost.OwnerKey, token: null, cookieHeader);
 
-        // The antiforgery filter answers 400; the host re-executes an empty error response at /errors/400/, which is
-        // not built yet and answers 404. Either way the request is refused and no cookie is set.
-        Assert.True(response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.NotFound, $"Unexpected status {response.StatusCode}.");
+        // The page validates the token after the key check and answers 400; the host re-executes the empty response at
+        // the error page /errors/400/, which keeps the status.
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.DoesNotContain(OwnerStatusTestHost.SetCookieValues(response), setCookie => setCookie.StartsWith("owner-key=", StringComparison.Ordinal));
     }
 

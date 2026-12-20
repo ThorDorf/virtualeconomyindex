@@ -4,10 +4,12 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
+using VirtualEconomyIndex.Web.Seo.Crawlers;
 using VirtualEconomyIndex.Web.Seo.CrawlerLogging;
 
 namespace VirtualEconomyIndex.Web.Tests.Seo.CrawlerLogging;
 
+[Collection("CrawlerRequestLogMeter")]
 public sealed class CrawlerRequestLogMiddlewareTests
 {
     private const string GooglebotUserAgent = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
@@ -164,12 +166,15 @@ public sealed class CrawlerRequestLogMiddlewareTests
         CapturingCrawlerLogger<CrawlerRequestLogMiddleware> logger,
         bool enabled = true)
     {
-        var options = Options.Create(new CrawlerRequestLogOptions
+        var options = Options.Create(new CrawlerRequestLogOptions { Enabled = enabled });
+        var crawlers = Options.Create(new CrawlerListOptions
         {
-            Enabled = enabled,
-            Crawlers = new Dictionary<string, string> { ["Googlebot"] = "Googlebot" },
+            Crawlers = new Dictionary<string, CrawlerDefinitionOptions>(StringComparer.Ordinal)
+            {
+                ["Googlebot"] = new() { UserAgentToken = "Googlebot" },
+            },
         });
-        return new CrawlerRequestLogMiddleware(next, new CrawlerRequestClassifier(options), options, logger);
+        return new CrawlerRequestLogMiddleware(next, new CrawlerUserAgentClassifier(crawlers), options, logger);
     }
 
     private static DefaultHttpContext CreateContext(string pathAndQuery, string userAgent, string method)

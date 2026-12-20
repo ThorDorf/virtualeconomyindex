@@ -195,7 +195,13 @@ public sealed class MethodologyPagesIntegrationTests : IClassFixture<Methodology
     {
         public ValueTask<IHtmlContent> RenderAsync(ViewContext viewContext, CancellationToken cancellationToken)
         {
-            var metadata = ((PublicPageModel)viewContext.ViewData.Model!).Metadata;
+            // The error pages of DES-071 (re-executed for a 404) are not public pages and have no metadata to print.
+            if (viewContext.ViewData.Model is not PublicPageModel page)
+            {
+                return ValueTask.FromResult<IHtmlContent>(HtmlString.Empty);
+            }
+
+            var metadata = page.Metadata;
             var content = new HtmlContentBuilder();
             foreach (var contributor in contributors.OrderBy(contributor => contributor.Order))
             {

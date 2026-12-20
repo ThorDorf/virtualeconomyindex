@@ -65,7 +65,12 @@ public sealed class SecurityHeadersTests : IDisposable
         var on = await SendAsync(withAdvertising.Server, "/", IPAddress.Loopback, forwardedProto: null);
 
         Assert.DoesNotContain("https://advertising.example", off.Response.Headers["Content-Security-Policy"].ToString(), StringComparison.Ordinal);
-        Assert.Contains("script-src 'self' https://advertising.example;", on.Response.Headers["Content-Security-Policy"].ToString(), StringComparison.Ordinal);
+        var scriptSources = on.Response.Headers["Content-Security-Policy"].ToString()
+            .Split("; ")
+            .Single(directive => directive.StartsWith("script-src ", StringComparison.Ordinal))
+            .Split(' ');
+        Assert.Equal("'self'", scriptSources[1]);
+        Assert.Equal("https://advertising.example", scriptSources[^1]);
     }
 
     private Task<HttpContext> SendAsync(string path, IPAddress remoteAddress, string? forwardedProto)

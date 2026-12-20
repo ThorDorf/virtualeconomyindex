@@ -18,15 +18,6 @@ namespace VirtualEconomyIndex.EndToEnd.Methodology.Pages;
 public sealed class MethodologyPagesTests(SiteFixture site, MethodologyPagesTests.SampleDataLoaded sampleDataLoaded) : IClassFixture<MethodologyPagesTests.SampleDataLoaded>
 {
     private const string ShowDraftsVariableName = "Content__ShowDrafts";
-    private const string ScriptHashVariableName = "Security__ContentSecurityPolicy__ScriptHashes__0";
-
-    /// <summary>
-    /// The hash of the inline no-flash head script (<c>ThemeHeadScript.ContentSecurityPolicyHash</c>). The policy still says
-    /// <c>script-src 'self'</c> because the follow-up of DES-011 and FND-014 (list the hash in <c>Security:ContentSecurityPolicy:ScriptHashes</c>)
-    /// is not done, so every page with the layout logs a console error that <see cref="PageSmoke"/> rejects. Remove this
-    /// setting and the constant when that follow-up lands.
-    /// </summary>
-    private const string ThemeHeadScriptHash = "sha256-Y4da2lmCaWZzu73a15L5RxVAOVQY3udO46W4haI7ZxA=";
 
     /// <summary>Runs when the test assembly loads, before the shared fixture starts the application, so that the application inherits the settings.</summary>
     [ModuleInitializer]
@@ -35,11 +26,6 @@ public sealed class MethodologyPagesTests(SiteFixture site, MethodologyPagesTest
         if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(ShowDraftsVariableName)))
         {
             Environment.SetEnvironmentVariable(ShowDraftsVariableName, "true");
-        }
-
-        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(ScriptHashVariableName)))
-        {
-            Environment.SetEnvironmentVariable(ScriptHashVariableName, ThemeHeadScriptHash);
         }
     }
 
