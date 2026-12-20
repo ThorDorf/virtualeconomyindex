@@ -1208,7 +1208,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 - Size: L
 - Model: senior
 - Provides: page:mtg-game-hub, content:mtg-batch-1, operations:release-mtg
-- Depends on: EXP-036, EXP-046, milestone:launch-schema, content:quality-review, owner:keyword-research
+- Depends on: EXP-036, EXP-046, milestone:launch-schema, content:quality-review
 - Locks: schema
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp037*MagicTheGathering*`, `site/src/VirtualEconomyIndex.Domain/Catalogue/MagicTheGathering/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Game.MagicTheGathering.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.Indexes.MagicTheGathering.json`, `content/mtg/`, `docs/expansion/releases/magic-the-gathering.md`
 - Read first: `docs/expansion/how-to-add-a-game.md`; `docs/expansion/sources/scryfall.md`; `docs/03-search-engine-optimisation-playbook.md` sections 2.2 to 2.6; `docs/01-decisions.md` decisions SEO-1, SEO-2 and URL-2
