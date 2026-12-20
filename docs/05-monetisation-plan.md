@@ -25,8 +25,8 @@ The monetisation workstream (code MON) owns `site/src/VirtualEconomyIndex.Web/Fe
 | Line | What it is | When it is switched on | Trigger |
 |---|---|---|---|
 | A. Marketplace affiliate and featured-marketplace deals | Commission on outbound clicks to marketplaces; flat fee for a labelled "Featured marketplace" module | Click logging from the first release (Phase 1). Affiliate parameters as each programme is joined. Flat-fee offers from 100,000 monthly sessions | First marketplace page live |
-| B. Subscriptions | Plus and Pro (decision MON-2) | Phase 3, conditional on the pricing experiment (decisions MON-2 and EVD-3) | The pricing experiment has reported and decision MON-2 is updated with the result; accounts are live; at least 500 registered accounts exist |
-| C. Display advertising | Programmatic advertising in reserved slots (decision MON-4) | Phase 3 | Release cohorts 1 and 2 are at least 70 percent indexed (decision SEO-2), monthly sessions are at least 15,000, and the consent platform is live (decision MON-6). Under EVD-1 the median path reaches 15,000 sessions at about month 10, so on that path this trigger falls in phase 4, not phase 3 |
+| B. Subscriptions | Plus and Pro (decision MON-2) | Phase 3 (decisions MON-2 and EVD-3) | Accounts are live. Billing is built in phase 3 at the MON-2 prices; the pricing experiment is informational and may change MON-2 first, but does not gate the build (EVD-3). No account-count gate |
+| C. Display advertising | Programmatic advertising in reserved slots (decision MON-4) | Phase 3 | The first cohorts are indexed (decision MON-4) and the consent platform is live (decision MON-6). There is no session threshold: MON-4 names none |
 | D. Data products | Metered API, datasets, index licensing, reports, newsletter sponsorship | Free attributed API in Phase 3; paid plans when the first commercial enquiry arrives or at 250,000 monthly sessions | See section 8 |
 
 ### 1.2 Expected share by stage (base case of section 2)
@@ -127,13 +127,13 @@ The revised base case is 6 to 8 dollars per thousand sessions in total; the low 
 
 | Monthly sessions | 90th percentile path | Median path | 10th percentile path |
 |---|---|---|---|
-| 15,000 (advertising trigger) | about month 5 | about month 10 | about month 20 |
+| 15,000 (former advertising trigger, removed: MON-4 has none) | about month 5 | about month 10 | about month 20 |
 | 50,000 | about month 12 | about month 19 | not within 24 months |
 | 250,000 | not within 24 months (193,000 at month 24) | not within 24 months | not within 24 months |
 | 1,000,000 | outside the forecast; under 1 percent chance within three years for organic visits alone | outside the forecast | outside the forecast |
 | 5,000,000 | outside any evidence: the largest neutral site in this market has about 1.9 million visits | outside any evidence | outside any evidence |
 
-Expected monthly revenue in dollars at the forecast traffic, with every line switched on (estimate; advertising is not on below 15,000 sessions, so the smallest figures overstate):
+Expected monthly revenue in dollars at the forecast traffic, with every line switched on (estimate):
 
 | Month | Revenue case | 10th percentile traffic | Median traffic | 90th percentile traffic |
 |---|---|---|---|---|
@@ -164,7 +164,7 @@ The rows for 250,000 sessions and above in the revenue table describe a site tha
 Subscriber revenue in the model is already net of payment fees and value added tax, so only fixed costs need covering.
 
 - Fixed costs of 69 dollars per month are covered by 11 Plus subscribers at the base net of 6.50 dollars each. At the revised base conversion (0.15 percent of unique visitors) 11 subscribers need about 18,000 monthly sessions.
-- With every line switched on, break-even on 69 dollars is about 12,000 monthly sessions in the revised base case (about 6 dollars per thousand sessions) and about 35,000 in the low case (about 2 dollars). The earlier figures of 5,000 and 23,000 rested on the withdrawn base case. Advertising does not switch on below 15,000 sessions, so with every line counted break-even sits at about 15,000 sessions rather than 12,000.
+- With every line switched on, break-even on 69 dollars is about 12,000 monthly sessions in the revised base case (about 6 dollars per thousand sessions) and about 35,000 in the low case (about 2 dollars). The earlier figures of 5,000 and 23,000 rested on the withdrawn base case.
 - Timing under EVD-1 (estimate): on the median traffic path the base case covers fixed costs at about month 10 to 12 and the low case at about month 15; on the 10th percentile path the base case covers them at about month 18 to 20 and the low case not within 24 months; on the 90th percentile path the base case covers them in phase 3.
 - No line except click logging is live before Phase 3 (months 4 to 6), and on the median path costs are not covered before about month 10. The owner therefore carries about 25 euro per month for ten to twelve months (about 250 to 300 euro) plus the optional keyword tool, not the five months and 125 euro stated earlier. On the 10th percentile path the carry runs past month 18 (about 650 euro by then, at 60 euro per month from year two).
 - The owner's time is not costed. For scale, income of about 4,000 euro per month needs about 550,000 monthly sessions in the revised base case and about 1,500,000 in the low case. Neither is inside the forecast: the 90th percentile at month 24 is 193,000 sessions. At month 24 the revised base case gives about 470 dollars a month on the median path and about 1,400 on the 90th percentile path (section 2.2). The plan does not produce a salary within two years unless traffic or revenue per session ends far above the evidence.
@@ -178,12 +178,12 @@ Subscriber revenue in the model is already net of payment fees and value added t
 | Step | Network | Entry requirement | Switch rule |
 |---|---|---|---|
 | 0 | None | | `Advertising:Network` is `None` from the first release until the step 1 trigger. |
-| 1 | Google AdSense | No traffic minimum (Verify). Pays 68 percent of advertiser spend, monthly, 70 euro threshold (Verify) | Apply when cohorts 1 and 2 are at least 70 percent indexed and monthly sessions are at least 15,000. Enable only after section 4 is live in production. |
+| 1 | Google AdSense | No traffic minimum (Verify). Pays 68 percent of advertiser spend, monthly, 70 euro threshold (Verify) | Apply when the first cohorts are indexed (MON-4). Enable only after section 4 is live in production. |
 | 2 | NitroPay | 100,000 monthly page views; smaller sites by manual approval (Verified on Nitro's blog). Paid 7 days after month end (Verified). Revenue share about 80 percent (Verify: ask in writing) | Apply in the first month that reaches 100,000 page views. Switch when approved. Keep AdSense configuration for rollback. |
 | 3 | Split test: NitroPay against Playwire and Venatus | Playwire: 500,000 monthly page views for managed service, paid 60 days after month end (Verified). Venatus: 1,500,000 monthly page views with 20 percent from high-value countries, paid 90 days after month end (Verified through Nitro's blog; Verify with Venatus) | Start at 500,000 page views with Playwire; add Venatus at 1,500,000. Run each challenger for 30 days on a 50 percent traffic split. Keep the network with the highest revenue per thousand sessions, provided Core Web Vitals do not degrade by more than 10 percent. Ask each for its revenue share and a minimum guarantee in writing first. |
 | 4 | Direct sponsorship as house line items | From 1,000,000 monthly sessions | Sold by the owner; rules of section 5.4 apply. |
 
-Timing under EVD-1 (estimate): the step 1 trigger of 15,000 monthly sessions is reached at about month 10 on the median path (about month 5 on the 90th percentile path, about month 20 on the 10th). Step 2 depends on pages per visit, which is not yet measured: at 3 pages per visit 100,000 page views is about 33,000 sessions, about month 15 on the median path. Steps 3 and 4 lie beyond month 24 on the median path. Plan on 1.00 to 2.50 dollars per thousand sessions at step 1.
+Timing under EVD-1 (estimate): step 1 starts when the first cohorts are indexed (MON-4), with no session threshold. Step 2 depends on pages per visit, which is not yet measured: at 3 pages per visit 100,000 page views is about 33,000 sessions, about month 15 on the median path. Steps 3 and 4 lie beyond month 24 on the median path. Plan on 1.00 to 2.50 dollars per thousand sessions at step 1.
 
 Not used: Ezoic (heavy script; entry threshold unclear, Verify), Mediavine and Raptive (content and geography rules do not fit), Monumetric.
 
@@ -471,7 +471,7 @@ Contracts are for three months, renewable, invoiced in advance. Before the first
 
 ## 6. Subscriptions
 
-Subscriptions are conditional (decisions MON-2, EVD-3, EVD-6). All prices and the split of features between tiers are hypotheses: comparable data access sells for 120 to 240 dollars a month elsewhere, so Pro may be underpriced and Plus may be too weak, and a competitor gives alerts and portfolios away without limit. Before any billing task starts, the pricing experiment (VAL-E11 in `docs/14-assumptions-evidence-and-validation.md`, which owns its design and thresholds) runs on a test version of `/pricing/` with "Notify me" buttons instead of checkout. Price pairs rotate by calendar week, nobody is charged, and the page says that the plans are not yet available and that the price shown is being tested. Pass: 4 percent of pricing-page views click Plus, or 5 Pro enquiries; fail: under 1.5 percent and no enquiry. On a pass billing is built at the best tested price and decision MON-2 is updated; on a fail Plus is dropped or redesigned and data access is offered on request. This section follows the result.
+Subscriptions are conditional (decisions MON-2, EVD-3, EVD-6). All prices and the split of features between tiers are hypotheses: comparable data access sells for 120 to 240 dollars a month elsewhere, so Pro may be underpriced and Plus may be too weak, and a competitor gives alerts and portfolios away without limit. Alongside the billing tasks (it does not block them, EVD-3), the pricing experiment (VAL-E11 in `docs/14-assumptions-evidence-and-validation.md`, which owns its design and thresholds) runs on a test version of `/pricing/` with "Notify me" buttons instead of checkout. Price pairs rotate by calendar week, nobody is charged, and the page says that the plans are not yet available and that the price shown is being tested. Pass: 4 percent of pricing-page views click Plus, or 5 Pro enquiries; fail: under 1.5 percent and no enquiry. The result informs the owner, who may update MON-2 before billing ships; billing is built in phase 3 either way (EVD-3).
 
 ### 6.1 Tier definitions (decisions MON-1, MON-2)
 

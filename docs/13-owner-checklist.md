@@ -8,44 +8,19 @@ The CS Arbitrage application lives in the same suite, on its own subdomain, with
 
 Details for each owner step are in `docs/tasks/OWN-owner-actions.md`.
 
-## Stage 0. Merge the plans (5 minutes)
+## Where things stand (2026-12-20)
 
-- [ ] Merge the site planning pull request (PR 4, "Plan hosting on simply.com with FTP publish") in GitHub. Until it is on `main`, agents work from the old server plan.
+Stages 0 to 3 are done: the plans are merged, simply.com and the GitHub secrets are ready (OWN-004, OWN-036), the site publishes on every merge, the URL cron calls `/jobs/run` every 5 minutes (OWN-005), Search Console is verified (OWN-014) and the marketplaces have approved the use of their data (OWN-012). The hosting probe of the first publish is no longer an owner step; its results are in `docs/tasks/done/OPS-022.md`. An orchestrator thread is running phases 0 and 1 together (`docs/12-agent-runbook.md` section 4).
 
-## Stage 1. Prepare simply.com and GitHub (about 30 minutes)
+## Your next steps (in this order)
 
-You can do this before or while the first agents work; the first publish (stage 2) waits for it.
-
-- [ ] **OWN-004** In the simply.com control panel: check the suite says **ASP** (if it says PHP, ask support to switch it first), switch on HTTPS (Let's Encrypt) for `virtualeconomyindex.com` and `www`, and change the FTP password and the MySQL password. Note the FTP host, FTP user, MySQL user and the new passwords in your password manager. 15 minutes.
-- [ ] **OWN-036** In GitHub (repository, Settings, Secrets and variables, Actions), add six secrets: `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, `DATABASE_USER`, `DATABASE_PASSWORD`, and `OWNER_KEY` (a long password you make up, letters and digits only). 10 minutes.
-
-### ▶ Start agents now: the foundation (right after stage 0, you do not need to wait for stage 1)
-
-Paste this into the project chat with Claude:
-
-> In the virtualeconomyindex repository, act as orchestrator following docs/12-agent-runbook.md section 4. Phase 0. First run the critical path one task at a time with the senior model: FND-001, FND-005, FND-009, FND-012, FND-006, FND-014, FND-016, then OPS-001, OPS-010, OPS-021. In parallel, run batches of up to 8 other ready phase 0 tasks. Merge each pull request when its checks are green. Stop and tell me when OPS-022 needs me.
-
-What happens: about 1 to 2 days of agent work. You do not need to watch. Claude reports which tasks merged.
-
-## Stage 2. First publish (10 minutes, when Claude says "OPS-022 needs you")
-
-- [ ] Make sure stage 1 is done.
-- [ ] Claude runs the first publish. Then open `https://virtualeconomyindex.com/owner/hosting-probe?key=<your OWNER_KEY>` in your browser and paste what it shows into the OPS-022 pull request (it contains no passwords). This checks the hosting can do what the plan needs.
-- [ ] Check that `https://virtualeconomyindex.com` shows a placeholder page.
-
-### ▶ Start agents now: everything else in phase 0
-
-Paste into the project chat:
-
-> Continue as orchestrator for phase 0 of virtualeconomyindex (docs/12-agent-runbook.md section 4). Run batches of up to 8 ready tasks until phase 0 is done. Tell me after each batch, and tell me when an owner step is ready.
-
-## Stage 3. When the site is live (week 1, about 1 hour in total)
-
-- [ ] **OWN-005** simply.com control panel, Cron jobs (URL): add `https://virtualeconomyindex.com/jobs/run?key=<your OWNER_KEY>` every 5 minutes. Open it once in your browser: you should see a few lines of text. 5 minutes.
-- [ ] **OWN-014** Google Search Console: add the domain, put the TXT record it shows into the simply.com DNS panel, press Verify. Submit `/sitemap.xml` when Claude says it exists. 15 minutes.
-- [ ] **OWN-012** Send the permission email (template 7.1 in `docs/08-data-sources-and-compliance.md`) to Skinport and White.market from your simply.com mailbox. 30 minutes. Launch does not wait for replies.
-
-Phase 0 is done when Claude says so (about 2 weeks): item pages, the Steam fee calculator and price archiving are live.
+- [ ] If a `deploy` run in GitHub Actions shows "action required", open it and send Claude a screenshot of the yellow banner, or switch off "require approval" in Settings, Actions, General. A held run publishes nothing.
+- [ ] Send Claude the operator facts: full name, legal name and form, postal address, registration number, contact email for the site, a two-sentence biography, and the response time in working days for removal requests. They replace "TO BE SUPPLIED BY THE OWNER" in the footer, the legal pages, About and the author page.
+- [ ] Change the password of the contact@ mailbox if it has not been changed since the December 2026 leak.
+- [ ] Read the simply.com backup policy for the MySQL database (how often, how long kept, how to restore) and tell Claude (HOST-6).
+- [ ] **OWN-014 step 2** Submit `https://virtualeconomyindex.com/sitemap.xml` in Search Console when Claude says the first indexable pages are live.
+- [ ] This week: **OWN-017** register the business on virk.dk, **OWN-018** book the legal review, **OWN-037** create the Battle.net developer client.
+- [ ] When phase 2 starts: **OWN-023** the email provider (Resend) and **OWN-024** the Steam Web API key.
 
 ## Stage 4. Phase 1 (weeks 2 to 6)
 
@@ -93,5 +68,5 @@ Every key you get later goes to the same GitHub secrets page, with the name the 
 ## Decisions still open for you
 
 1. Confirm the setup in `docs/01-decisions.md` section 0 and section 3 (simply.com only, FTP publish, background work every 5 minutes).
-2. Whether the Steam Community Market crawl stays on (grey area, DATA-4; it has a switch).
+2. The Steam Community Market connector has a kill switch (DATA-4); history is backfilled from every public source (DATA-10).
 3. Prices and the split between Free, Plus and Pro (MON-1, MON-2) before phase 3.
