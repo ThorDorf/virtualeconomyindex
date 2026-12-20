@@ -15,11 +15,10 @@ public sealed class WhiteMarketConnectorTests
 
     private static ConnectorTestHarness<WhiteMarketConnector> CreateHarness(bool enabled = true)
     {
-        Dictionary<string, string?> overrides = [];
-        if (enabled)
+        Dictionary<string, string?> overrides = new()
         {
-            overrides["Connectors:WhiteMarket:Enabled"] = "true";
-        }
+            ["Connectors:WhiteMarket:Enabled"] = enabled ? "true" : "false",
+        };
 
         return ConnectorTestHarness.Create<WhiteMarketConnector>(
             (services, configuration) => services.AddWhiteMarketConnector(configuration),
@@ -168,7 +167,7 @@ public sealed class WhiteMarketConnectorTests
     }
 
     [Fact]
-    public void FragmentSwitchesTheConnectorOffAndDeclaresEveryKey()
+    public void FragmentSwitchesTheConnectorOnAndDeclaresEveryKey()
     {
         string fragmentPath = Path.Combine(AppContext.BaseDirectory, "Configuration", "Ingestion.WhiteMarket.json");
         IConfiguration configuration = new ConfigurationBuilder()
@@ -176,7 +175,7 @@ public sealed class WhiteMarketConnectorTests
             .Build();
 
         ConnectorOptions options = configuration.GetSection("Connectors:WhiteMarket").Get<ConnectorOptions>()!;
-        Assert.False(options.Enabled);
+        Assert.True(options.Enabled);
         Assert.Equal("https://api.white.market/", options.BaseAddress);
         Assert.Equal(900, options.PollingIntervalSeconds);
 

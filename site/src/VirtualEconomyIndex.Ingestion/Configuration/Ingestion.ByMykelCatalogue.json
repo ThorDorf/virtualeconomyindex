@@ -1,7 +1,7 @@
 {
   "Connectors": {
     "ByMykelCatalogue": {
-      "Enabled": false,
+      "Enabled": true,
       "DisplayEnabled": true,
       "BaseAddress": "https://raw.githubusercontent.com/ByMykel/CSGO-API/",
       "GitReference": "main",

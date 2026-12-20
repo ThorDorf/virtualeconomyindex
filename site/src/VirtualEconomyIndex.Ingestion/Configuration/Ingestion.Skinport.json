@@ -1,7 +1,7 @@
 {
   "Connectors": {
     "Skinport": {
-      "Enabled": false,
+      "Enabled": true,
       "DisplayEnabled": true,
       "BaseAddress": "https://api.skinport.com/",
       "PollingIntervalSeconds": 300,
