@@ -1,0 +1,47 @@
+{
+  "Connectors": {
+    "Scryfall": {
+      "Enabled": false,
+      "DisplayEnabled": false,
+      "BaseAddress": "https://api.scryfall.com/",
+      "PollingIntervalSeconds": 10800,
+      "RateLimit": {
+        "TokenLimit": 1,
+        "TokensPerPeriod": 1,
+        "PeriodSeconds": 1
+      },
+      "MaximumItemsPerCycle": 2000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from Scryfall (TCGplayer market price, United States dollars)",
+      "TermsUrl": "https://scryfall.com/docs/api",
+      "TermsReviewedOnDate": "2026-12-18",
+      "StepSafetySeconds": 5,
+      "DownloadChunkKilobytes": 32768,
+      "MaximumLineKilobytes": 1024,
+      "BulkDataPath": "bulk-data",
+      "BulkDataType": "default_cards",
+      "ListingAcceptHeader": "application/json",
+      "DownloadAcceptHeader": "application/gzip"
+    }
+  },
+  "Marketplaces": {
+    "Scryfall": {
+      "Name": "Scryfall",
+      "Slug": "scryfall",
+      "WebsiteUrl": "https://scryfall.com/",
+      "MarketplaceType": "PriceAggregator",
+      "QuoteCurrencyCode": "USD",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "Scryfall": {
+        "Enabled": true,
+        "IntervalSeconds": 10800
+      }
+    }
+  }
+}
