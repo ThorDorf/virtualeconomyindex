@@ -1,0 +1,168 @@
+using System.Net;
+using VirtualEconomyIndex.Domain.Site;
+using Microsoft.AspNetCore.Html;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
+using Microsoft.Extensions.Localization;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Components.GlossaryTermLayout;
+using VirtualEconomyIndex.Web.Features.Content.Documents;
+using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
+using VirtualEconomyIndex.Web.Pages.EditorialSupport;
+using VirtualEconomyIndex.Web.Pages.Support;
+using VirtualEconomyIndex.Web.Pages.Tools.Shared;
+using VirtualEconomyIndex.Web.Seo;
+using VirtualEconomyIndex.Web.Seo.LinkModules;
+using VirtualEconomyIndex.Web.Seo.Metadata;
+using VirtualEconomyIndex.Web.Seo.Patterns;
+using VirtualEconomyIndex.Web.Seo.StructuredData.DefinedTerm;
+
+namespace VirtualEconomyIndex.Web.Pages.Glossary.Terms;
+
+/// <summary>
+/// <c>/glossary/{termSlug}/</c>: one file of <c>content/glossary/</c> in <c>_GlossaryTermLayout</c> (task WEB-042, specification
+/// section 3.18). A draft or unknown term is a 404.
+/// </summary>
+[OutputCache(PolicyName = OutputCachePolicyNames.Editorial)]
+public sealed class GlossaryTermModel : EditorialPageModel
+{
+    private const string LinkModulePageType = "Glossary";
+    private const string RelatedTermsModuleName = "RelatedTerms";
+    private const string AppliedPagesModuleName = "AppliedPages";
+    private const string Cs2GameSlug = "cs2";
+
+    private readonly IContentDocumentService contentDocumentService;
+    private readonly IPagePatternBuilder pagePatternBuilder;
+    private readonly IDefinedTermNodeBuilder definedTermNodeBuilder;
+    private readonly ILinkModuleBuilder linkModuleBuilder;
+    private readonly ToolCatalogue toolCatalogue;
+    private readonly IStringLocalizerFactory localizerFactory;
+    private readonly IStringLocalizer<GlossaryTermModel> text;
+
+    public GlossaryTermModel(
+        IContentDocumentService contentDocumentService,
+        IPagePatternBuilder pagePatternBuilder,
+        IDefinedTermNodeBuilder definedTermNodeBuilder,
+        ILinkModuleBuilder linkModuleBuilder,
+        ToolCatalogue toolCatalogue,
+        IStringLocalizerFactory localizerFactory,
+        IStringLocalizer<GlossaryTermModel> text)
+        : base(contentDocumentService, pagePatternBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(definedTermNodeBuilder);
+        ArgumentNullException.ThrowIfNull(linkModuleBuilder);
+        ArgumentNullException.ThrowIfNull(toolCatalogue);
+        ArgumentNullException.ThrowIfNull(localizerFactory);
+        ArgumentNullException.ThrowIfNull(text);
+
+        this.contentDocumentService = contentDocumentService;
+        this.pagePatternBuilder = pagePatternBuilder;
+        this.definedTermNodeBuilder = definedTermNodeBuilder;
+        this.linkModuleBuilder = linkModuleBuilder;
+        this.toolCatalogue = toolCatalogue;
+        this.localizerFactory = localizerFactory;
+        this.text = text;
+    }
+
+    /// <summary>The body split into explanation, example and live example.</summary>
+    public GlossaryBodyParts Parts { get; private set; } = null!;
+
+    /// <summary>The data of the layout, also stored in the view data under <see cref="GlossaryTermLayoutModel.ViewDataKey"/>.</summary>
+    public GlossaryTermLayoutModel Layout { get; private set; } = null!;
+
+    public async Task<IActionResult> OnGetAsync(string termSlug, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(termSlug);
+
+        var path = GlossaryPaths.Term(termSlug);
+        var notFound = await LoadDocumentAsync(path, cancellationToken);
+        if (notFound is not null)
+        {
+            return notFound;
+        }
+
+        this.SetPageType(WebPageTypes.Glossary);
+        var frontMatter = Document.FrontMatter;
+        var term = string.IsNullOrWhiteSpace(frontMatter.Term) ? frontMatter.Title : frontMatter.Term;
+        var shortDefinition = string.IsNullOrWhiteSpace(frontMatter.ShortDefinition) ? frontMatter.Description : frontMatter.ShortDefinition;
+
+        var patternValues = new Dictionary<string, string>
+        {
+            ["term"] = term,
+            ["gameTag"] = text["GameTag"].Value,
+            ["definition"] = FirstSentence(shortDefinition),
+        };
+        Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.GlossaryTerm, patternValues);
+        Metadata.Description = pagePatternBuilder.BuildDescription(PagePatternType.GlossaryTerm, patternValues);
+        Metadata.Breadcrumb =
+        [
+            new BreadcrumbEntry(text["BreadcrumbHome"].Value, "/"),
+            new BreadcrumbEntry(text["BreadcrumbGlossary"].Value, GlossaryPaths.Hub),
+            new BreadcrumbEntry(term, null),
+        ];
+        foreach (var node in definedTermNodeBuilder.Build(Metadata, term, shortDefinition, GlossaryPaths.Hub))
+        {
+            Metadata.StructuredData.Add(node);
+        }
+
+        var relatedTerms = await BuildRelatedTermsAsync(frontMatter, path, cancellationToken);
+        var seeAlso = BuildSeeAlso(frontMatter, path);
+
+        Parts = GlossaryBodySplitter.Split(Document.Body, frontMatter.ShortDefinition);
+        Layout = new GlossaryTermLayoutModel(
+            term,
+            Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList(),
+            new HtmlString(WebUtility.HtmlEncode(shortDefinition)),
+            relatedTerms,
+            seeAlso);
+        ViewData[GlossaryTermLayoutModel.ViewDataKey] = Layout;
+        return Page();
+    }
+
+    /// <summary>The related terms of the front matter that are published, each with the title of its file.</summary>
+    private async Task<IReadOnlyList<GlossaryLink>> BuildRelatedTermsAsync(ContentFrontMatter frontMatter, string currentPath, CancellationToken cancellationToken)
+    {
+        if (frontMatter.RelatedTerms.Count == 0)
+        {
+            return [];
+        }
+
+        var titleByPath = (await GlossaryTermList.ReadAllAsync(contentDocumentService, cancellationToken))
+            .GroupBy(summary => summary.UrlPath, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First().Title, StringComparer.Ordinal);
+        var candidates = frontMatter.RelatedTerms
+            .Select(GlossaryPaths.Term)
+            .Where(titleByPath.ContainsKey)
+            .Select(termPath => new LinkCandidate(titleByPath[termPath], termPath, IndexState.Indexable));
+        return ToLinks(linkModuleBuilder.Build(LinkModulePageType, RelatedTermsModuleName, currentPath, candidates));
+    }
+
+    /// <summary>The registered tools of the front matter's <c>related-tools</c>; a tool that is not built yet is left out.</summary>
+    private List<GlossaryLink> BuildSeeAlso(ContentFrontMatter frontMatter, string currentPath)
+    {
+        if (frontMatter.Game != ContentGame.Cs2 || frontMatter.RelatedTools.Count == 0)
+        {
+            return [];
+        }
+
+        var candidates = frontMatter.RelatedTools
+            .Select(toolSlug => toolCatalogue.Find(Cs2GameSlug, toolSlug))
+            .OfType<IToolDescriptor>()
+            .Select(tool => new LinkCandidate(
+                localizerFactory.Create(tool.ResourceType)[tool.TitleResourceKey].Value,
+                GlossaryPaths.Tool(tool.GameSlug, tool.ToolSlug),
+                IndexState.Indexable));
+        return ToLinks(linkModuleBuilder.Build(LinkModulePageType, AppliedPagesModuleName, currentPath, candidates));
+    }
+
+    private static List<GlossaryLink> ToLinks(LinkModule? module) =>
+        module is null ? [] : module.Entries.Select(entry => new GlossaryLink(entry.Text, entry.Path)).ToList();
+
+    /// <summary>The first sentence of the definition (playbook section 3.2, row Glossary); the pattern builder trims it to 155 characters.</summary>
+    private static string FirstSentence(string definition)
+    {
+        var trimmed = definition.Trim();
+        var end = trimmed.IndexOf(". ", StringComparison.Ordinal);
+        return end < 0 ? trimmed : trimmed[..(end + 1)];
+    }
+}
