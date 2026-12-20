@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
@@ -15,7 +16,9 @@ namespace VirtualEconomyIndex.Web.Pages.Home.Shell;
 
 /// <summary>
 /// The home page <c>/</c> in its first form (WEB-008): the page header, the games, the tools and the latest articles, with
-/// the sections of later tasks hosted through <see cref="IPageSectionLoader{TContext}"/>.
+/// the sections of later tasks hosted through <see cref="IPageSectionLoader{TContext}"/>. A game is listed only while its hub
+/// answers, that is while a <see cref="NavigationArea.HeaderGameMenu"/> entry links to it (owner report 2026-12-20: the
+/// link to <c>/cs2/</c> answered 404 before the game hub was built); the sections still receive every released game.
 /// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.Home)]
 public sealed class HomeModel : PublicPageModel
@@ -27,6 +30,7 @@ public sealed class HomeModel : PublicPageModel
     public const string AllPricesCacheTag = "prices:all";
 
     private readonly IGameListQuery gameListQuery;
+    private readonly INavigationService navigationService;
     private readonly IContentDocumentService contentDocumentService;
     private readonly ToolCatalogue toolCatalogue;
     private readonly IPageSectionLoader<HomePageContext> sectionLoader;
@@ -38,6 +42,7 @@ public sealed class HomeModel : PublicPageModel
 
     public HomeModel(
         IGameListQuery gameListQuery,
+        INavigationService navigationService,
         IContentDocumentService contentDocumentService,
         ToolCatalogue toolCatalogue,
         IPageSectionLoader<HomePageContext> sectionLoader,
@@ -48,6 +53,7 @@ public sealed class HomeModel : PublicPageModel
         IOptions<HomeShellOptions> options)
     {
         this.gameListQuery = gameListQuery;
+        this.navigationService = navigationService;
         this.contentDocumentService = contentDocumentService;
         this.toolCatalogue = toolCatalogue;
         this.sectionLoader = sectionLoader;
@@ -62,7 +68,11 @@ public sealed class HomeModel : PublicPageModel
 
     public string Description => text["Description"].Value;
 
+    /// <summary>The released games whose hub answers, in the order of the game list.</summary>
     public IReadOnlyList<GameListEntryReadModel> Games { get; private set; } = [];
+
+    /// <summary>The hub of a game, for example <c>/cs2/</c>; the same path the game switcher links to.</summary>
+    public static string GameHubPath(string gameSlug) => "/" + gameSlug + "/";
 
     public IReadOnlyList<HomeToolLink> Tools { get; private set; } = [];
 
@@ -74,7 +84,7 @@ public sealed class HomeModel : PublicPageModel
     {
         var games = await gameListQuery.GetAsync(cancellationToken);
         var context = new HomePageContext(games.Games);
-        Games = context.Games;
+        Games = await SelectGamesWithHubAsync(context.Games, cancellationToken);
         Tools = BuildTools();
         Articles = await BuildArticlesAsync(cancellationToken);
         Sections = await sectionLoader.LoadAsync(context, cancellationToken);
@@ -92,6 +102,13 @@ public sealed class HomeModel : PublicPageModel
         }
 
         return Page();
+    }
+
+    private async Task<List<GameListEntryReadModel>> SelectGamesWithHubAsync(IReadOnlyList<GameListEntryReadModel> games, CancellationToken cancellationToken)
+    {
+        var hubEntries = await navigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, cancellationToken);
+        var hubPaths = hubEntries.Select(entry => entry.Path).ToHashSet(StringComparer.Ordinal);
+        return games.Where(game => hubPaths.Contains(GameHubPath(game.Slug))).ToList();
     }
 
     private List<HomeToolLink> BuildTools()

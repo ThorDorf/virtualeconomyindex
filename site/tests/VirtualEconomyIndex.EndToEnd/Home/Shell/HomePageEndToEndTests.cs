@@ -8,12 +8,15 @@ namespace VirtualEconomyIndex.EndToEnd.Home.Shell;
 public sealed class HomePageEndToEndTests(SiteFixture site)
 {
     [Fact]
-    public async Task The_home_page_shows_the_heading_the_game_link_and_a_tool_link_with_and_without_javascript()
+    public async Task The_home_page_shows_the_heading_no_dead_game_link_and_a_tool_link_with_and_without_javascript()
     {
         await PageSmoke.RunAsync(site, "/", async page =>
         {
             Assert.Equal("Virtual Economy Index", await page.Locator("h1").InnerTextAsync());
-            Assert.True(await page.Locator("main a[href='/cs2/']").CountAsync() >= 1, "The page has no link to the Counter-Strike 2 game.");
+            // A game is linked only once its hub answers (owner report 2026-12-20); the Counter-Strike 2 hub is not built yet.
+            var gameLinkCount = await page.Locator("main a[href='/cs2/']").CountAsync();
+            var hubResponse = await page.APIRequest.GetAsync("/cs2/");
+            Assert.True(gameLinkCount == 0 || hubResponse.Status == 200, "The page links to the Counter-Strike 2 hub, which does not answer.");
 
             // No tool page task has registered a tool yet, so the "Tools" section is omitted. Once one has, the section must
             // hold at least one link into /cs2/tools/ (WEB-008 step 5).
