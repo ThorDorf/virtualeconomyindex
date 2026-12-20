@@ -1,0 +1,10 @@
+@model VirtualEconomyIndex.Web.Components.EmptyState.EmptyStateViewModel
+<div class="empty-state">
+  <icon name="@Model.Icon" size="32" />
+  <p class="empty-state__title">@Model.Title</p>
+  <p class="empty-state__text">@Model.Text</p>
+  @if (Model.ActionText is not null && Model.ActionUrl is not null)
+  {
+      <a button-variant="Secondary" href="@Model.ActionUrl">@Model.ActionText</a>
+  }
+</div>

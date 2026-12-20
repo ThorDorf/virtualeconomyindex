@@ -1,0 +1,30 @@
+/* Empty state (design document section 4.10). Fills the reserved height of its parent frame. */
+
+.empty-state {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 3);
+  min-height: 100%;
+  padding: calc(var(--spacing) * 8);
+  text-align: center;
+  color: var(--color-ink-muted);
+}
+
+.empty-state__title {
+  margin: 0;
+  font-size: var(--text-heading-4);
+  line-height: var(--text-heading-4--line-height);
+  font-weight: var(--text-heading-4--font-weight);
+  color: var(--color-ink);
+}
+
+.empty-state__text {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: var(--text-body--font-weight);
+  overflow-wrap: anywhere;
+}
