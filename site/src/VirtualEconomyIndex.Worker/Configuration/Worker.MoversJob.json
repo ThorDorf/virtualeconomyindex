@@ -1,0 +1,15 @@
+{
+  "Jobs": {
+    "MoversJob": {
+      "Enabled": true,
+      "IntervalSeconds": 3600
+    }
+  },
+  "Movers": {
+    "Windows": [ "24-hours", "7-days", "30-days" ],
+    "ListSize": 50,
+    "MinimumPrice": 1.00,
+    "MinimumMarketplaces": 3,
+    "MinimumLiquidityScore": 40
+  }
+}
