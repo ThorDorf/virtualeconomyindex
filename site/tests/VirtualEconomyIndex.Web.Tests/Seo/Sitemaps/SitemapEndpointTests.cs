@@ -4,6 +4,7 @@ using System.Xml.Linq;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Web.Seo.Sitemaps;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
@@ -18,6 +19,8 @@ public sealed class SitemapEndpointTests
     private static WebApplicationFactory<Program> CreateFactory(params ISitemapSectionProvider[] providers) =>
         new HostingWebApplicationFactory().WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
+            // Only the fake providers: the real ones (static pages of the home page and company pages) read the database.
+            services.RemoveAll<ISitemapSectionProvider>();
             foreach (var provider in providers)
             {
                 services.AddSingleton(provider);

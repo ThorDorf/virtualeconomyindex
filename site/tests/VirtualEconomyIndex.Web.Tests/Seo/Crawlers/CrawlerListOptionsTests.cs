@@ -8,18 +8,27 @@ namespace VirtualEconomyIndex.Web.Tests.Seo.Crawlers;
 
 public sealed class CrawlerListOptionsTests
 {
+    private static readonly string[] SearchEngineCrawlers = ["Googlebot", "Bingbot"];
+
     [Fact]
-    public void The_fragment_lists_the_13_crawlers_of_the_crawler_request_log_each_with_its_name_as_token()
+    public void The_fragment_lists_Googlebot_Bingbot_and_the_robots_crawlers_13_in_all_each_with_its_name_as_token()
     {
-        var requestLogNames = JsonNode.Parse(File.ReadAllText(CrawlerFragments.Path("Web.SeoCrawlerLogging.json")))!["CrawlerRequestLog"]!["Crawlers"]!
+        var fragmentNames = JsonNode.Parse(File.ReadAllText(CrawlerFragments.Path("Web.SeoCrawlers.json")))!["CrawlerLogs"]!["Crawlers"]!
             .AsObject()
             .Select(pair => pair.Key)
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        var robots = JsonNode.Parse(File.ReadAllText(CrawlerFragments.Path("Web.SeoRobots.json")))!["Robots"]!;
+        var expectedNames = SearchEngineCrawlers
+            .Concat(robots["RetrievalCrawlers"]!.AsArray().Select(name => name!.GetValue<string>()))
+            .Concat(robots["TrainingCrawlers"]!.AsArray().Select(name => name!.GetValue<string>()))
             .Order(StringComparer.Ordinal)
             .ToList();
         var options = CrawlerListFragment.Bind();
 
         Assert.Equal(13, options.Crawlers.Count);
-        Assert.Equal(requestLogNames, options.Crawlers.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(expectedNames, fragmentNames);
+        Assert.Equal(fragmentNames, options.Crawlers.Keys.Order(StringComparer.Ordinal));
         Assert.All(options.Crawlers, crawler => Assert.Equal(crawler.Key, crawler.Value.UserAgentToken));
     }
 

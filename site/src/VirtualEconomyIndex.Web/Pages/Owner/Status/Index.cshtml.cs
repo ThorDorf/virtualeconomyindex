@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Localization;
@@ -15,8 +16,11 @@ namespace VirtualEconomyIndex.Web.Pages.Owner.Status;
 /// <summary>
 /// <c>/owner/status/</c> (decision HOST-7, architecture section 9.7). Protected by <c>Owner:Key</c>, not by an account:
 /// with no key configured the page is 404; without a valid <c>owner-key</c> cookie it shows one password field. Every
-/// response is <c>noindex, nofollow</c> and <c>private, no-store</c>.
+/// response is <c>noindex, nofollow</c> and <c>private, no-store</c>. The anti-forgery token of the POST is validated in
+/// <see cref="OnPostAsync"/> after the key check instead of by the global filter, so that with no key configured a POST
+/// is 404 like every other request.
 /// </summary>
+[IgnoreAntiforgeryToken]
 public sealed class IndexModel : PublicPageModel
 {
     public const string Path = "/owner/status/";
@@ -24,6 +28,7 @@ public sealed class IndexModel : PublicPageModel
     public const string RobotsHeaderName = "X-Robots-Tag";
 
     private readonly IOwnerStatusReader reader;
+    private readonly IAntiforgery antiforgery;
     private readonly OwnerKeyCookie ownerKeyCookie;
     private readonly IRateLimitGate rateLimitGate;
     private readonly IOptions<OwnerStatusOptions> options;
@@ -33,6 +38,7 @@ public sealed class IndexModel : PublicPageModel
 
     public IndexModel(
         IOwnerStatusReader reader,
+        IAntiforgery antiforgery,
         OwnerKeyCookie ownerKeyCookie,
         IRateLimitGate rateLimitGate,
         IOptions<OwnerStatusOptions> options,
@@ -41,6 +47,7 @@ public sealed class IndexModel : PublicPageModel
         IStringLocalizer<IndexModel> text)
     {
         this.reader = reader;
+        this.antiforgery = antiforgery;
         this.ownerKeyCookie = ownerKeyCookie;
         this.rateLimitGate = rateLimitGate;
         this.options = options;
@@ -103,6 +110,11 @@ public sealed class IndexModel : PublicPageModel
         if (string.IsNullOrEmpty(options.Value.Key))
         {
             return NotConfigured();
+        }
+
+        if (!await antiforgery.IsRequestValidAsync(HttpContext))
+        {
+            return new BadRequestResult();
         }
 
         // Every attempt counts, so that guessing is stopped whatever the guess is.
