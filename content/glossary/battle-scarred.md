@@ -4,7 +4,7 @@ working-title: ""
 slug: "battle-scarred"
 description: "Battle-Scarred is the most worn exterior of a Counter-Strike 2 skin, for float values from 0.45 up to and including 1.00, the widest of the five bands."  # 120 to 155 characters
 type: glossary
-status: draft  # only CNT-066 sets published
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

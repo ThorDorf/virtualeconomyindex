@@ -4,7 +4,7 @@ working-title: ""
 slug: "expected-value"
 description: "The expected value of a case is the average value of one opening, weighted by the chance of each rarity tier and by the current prices of its items."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

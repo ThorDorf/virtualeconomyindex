@@ -1,0 +1,37 @@
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="relative-time--just-now">
+  <h3>Just now</h3>
+  <div class="style-guide-case__stage">
+    <time relative-to="@RelativeTimeFixtures.JustNow"></time>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="relative-time--minutes">
+  <h3>Minutes</h3>
+  <div class="style-guide-case__stage">
+    <time relative-to="@RelativeTimeFixtures.FourMinutesAgo"></time>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="relative-time--hours">
+  <h3>Hours</h3>
+  <div class="style-guide-case__stage">
+    <time relative-to="@RelativeTimeFixtures.ThreeHoursAgo"></time>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="relative-time--days">
+  <h3>Days</h3>
+  <div class="style-guide-case__stage">
+    <time relative-to="@RelativeTimeFixtures.TwoDaysAgo"></time>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="relative-time--older-than-seven-days">
+  <h3>Older than seven days</h3>
+  <div class="style-guide-case__stage">
+    <time relative-to="@RelativeTimeFixtures.EightDaysAgo"></time>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="relative-time--with-prefix">
+  <h3>With prefix</h3>
+  <div class="style-guide-case__stage">
+    <time relative-to="@RelativeTimeFixtures.FourMinutesAgo" relative-prefix="@RelativeTimeFixtures.Prefix"></time>
+  </div>
+</section>

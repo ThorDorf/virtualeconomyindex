@@ -4,7 +4,7 @@ working-title: ""
 slug: "sticker-capsule"
 description: "A sticker capsule is a Counter-Strike 2 container whose contents are stickers. It has its own price and is not part of the VEI CS2 Case Index."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

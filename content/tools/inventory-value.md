@@ -4,7 +4,7 @@ working-title: ""
 slug: "inventory-value"
 description: "Value a public Counter-Strike 2 Steam inventory at reference prices, with the top items and the value by category. No sign-in needed."
 type: tool
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

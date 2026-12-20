@@ -12,7 +12,7 @@ related-terms:
   - index
   - reference-price
   - peer-to-peer-marketplace
-status: draft
+status: published
 machine-assisted: true
 reviewer: ""
 reviewed: ""

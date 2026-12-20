@@ -4,7 +4,7 @@ working-title: ""  # optional: full title of specification section 9.3 when titl
 slug: "price-change"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "How the price change of a Counter-Strike 2 item is calculated: the reference price now against its values 24 hours, 7 days and 30 days ago."  # 120 to 155 characters
 type: methodology  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass

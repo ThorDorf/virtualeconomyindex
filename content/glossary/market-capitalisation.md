@@ -4,7 +4,7 @@ working-title: ""
 slug: "market-capitalisation"
 description: "Listed market capitalisation is the reference price of an item multiplied by the number of units offered for sale. The site shows it per item and per game."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

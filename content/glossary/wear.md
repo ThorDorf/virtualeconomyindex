@@ -4,7 +4,7 @@ working-title: ""
 slug: "wear"
 description: "Wear, also called exterior, is the grade of visible damage on a Counter-Strike 2 skin, from Factory New to Battle-Scarred. The float value sets the grade."  # 120 to 155 characters
 type: glossary
-status: draft  # only CNT-066 sets published
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

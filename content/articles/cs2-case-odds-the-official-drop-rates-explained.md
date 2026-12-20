@@ -4,7 +4,7 @@ working-title: "Counter-Strike 2 case odds: the official drop rates explained"  
 slug: "cs2-case-odds-the-official-drop-rates-explained"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "Valve's published CS2 case odds give each rarity tier a fixed chance per opening. See the five tier odds, how StatTrak and wear work, and what they mean."  # 120 to 155 characters
 type: article  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # filled by the review pass

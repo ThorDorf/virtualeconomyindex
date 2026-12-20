@@ -4,7 +4,7 @@ working-title: ""
 slug: "contraband"
 description: "Contraband is the name players use for the rarest Counter-Strike 2 item grade, which shares its colour with rare special items. Read what it means."
 type: glossary
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

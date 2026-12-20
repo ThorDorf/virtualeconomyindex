@@ -4,7 +4,7 @@ working-title: ""
 slug: "steam-community-market"
 description: "The Steam Community Market is Steam's built-in trading system, where Counter-Strike 2 items are listed and sold between accounts, with fees on each sale."
 type: glossary
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

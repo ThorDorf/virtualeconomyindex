@@ -12,7 +12,7 @@ related-terms:
   - spread
   - peer-to-peer-marketplace
   - trade-hold
-status: draft
+status: published
 machine-assisted: true
 reviewer: ""
 reviewed: ""

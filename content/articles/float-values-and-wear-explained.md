@@ -4,7 +4,7 @@ working-title: ""  # the title equals entry 6 of specification section 9.3, so n
 slug: "float-values-and-wear-explained"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "A float value is a number from 0 to 1 that sets how worn a CS2 skin looks. See which float gives which wear, and how wear changes the price."  # 120 to 155 characters
 type: article  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass

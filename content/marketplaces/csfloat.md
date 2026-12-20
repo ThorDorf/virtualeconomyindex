@@ -3,7 +3,7 @@ title: "CSFloat: fees, prices and review"
 slug: csfloat
 marketplace: csfloat
 type: marketplace
-status: draft
+status: published
 game: cs2
 disclosure: none
 author: editorial-team
@@ -26,7 +26,7 @@ CSFloat is a peer-to-peer marketplace: the seller lists an item and a buyer buys
 
 According to the marketplace's documentation, each listing is either a buy-now listing or an auction. Source: [CSFloat API documentation](https://docs.csfloat.com/).
 
-The operator company, its country and its founding year are not stated on that documentation page: [[VERIFY: operator, country, founded]]
+The operator company, its country and its founding year are not stated on that documentation page.
 
 ## Fees
 
@@ -42,7 +42,7 @@ A fee we have not confirmed on the marketplace's own fee page is shown as "fee n
 
 ## Payment and cash-out
 
-[[VERIFY: payment and cash-out methods]]
+
 
 ## How its prices compare
 

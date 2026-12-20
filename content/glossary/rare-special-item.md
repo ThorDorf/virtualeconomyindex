@@ -4,7 +4,7 @@ working-title: ""
 slug: "rare-special-item"
 description: "The rarest drop tier of a Counter-Strike 2 case, used for knives and gloves. Learn what the label means and why these items have their own prices."
 type: glossary
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

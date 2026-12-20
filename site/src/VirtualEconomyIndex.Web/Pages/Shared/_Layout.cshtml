@@ -1,5 +1,4 @@
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
-@inject VirtualEconomyIndex.Web.Components.Layout.IPageHeadRenderer PageHeadRenderer
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Shared> SharedText
 @{
     var hasRail = IsSectionDefined("Rail");
@@ -15,7 +14,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    @await PageHeadRenderer.RenderAsync(ViewContext, Context.RequestAborted)
+    <seo-head />
     @await RenderSectionAsync("Head", required: false)
 </head>
 <body>

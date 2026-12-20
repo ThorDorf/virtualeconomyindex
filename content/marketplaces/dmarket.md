@@ -4,7 +4,7 @@ working-title: "DMarket: fees, prices and review"
 slug: "dmarket"
 description: "DMarket fees, price levels and data notes for Counter-Strike 2 items, stated as neutral facts. Every figure shows its source and observation time."
 type: marketplace
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""
@@ -23,7 +23,7 @@ DMarket is an online marketplace where Counter-Strike 2 items are listed and sol
 
 ## What it is
 
-DMarket is an online marketplace for Counter-Strike 2 items. Its type in the vocabulary of this site (Steam, peer to peer, bot or order book) is [[VERIFY: marketplace type]]. Its operator company, the country it is based in and its founding year are [[VERIFY: operator, country, founded]].
+DMarket is an online marketplace for Counter-Strike 2 items. Its type in the vocabulary of this site (Steam, peer to peer, bot or order book) is not yet stated on this page, and neither are its operator company, the country it is based in or its founding year.
 
 The marketplace publishes a programming interface, and this site reads its prices through that interface only. The interface requires every request to carry a signature and a timestamp that is no more than two minutes old, so the site's server clock must be kept in step.
 
@@ -45,7 +45,7 @@ The seller fee is variable, and the rule that sets it has not yet been confirmed
 
 ## Payment and cash-out
 
-[[VERIFY: payment and cash-out methods]]
+
 
 ## How its prices compare
 

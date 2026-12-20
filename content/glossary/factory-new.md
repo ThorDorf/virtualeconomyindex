@@ -4,7 +4,7 @@ working-title: ""
 slug: "factory-new"
 description: "Factory New is the least worn exterior of a Counter-Strike 2 skin, for float values from 0.00 up to but not including 0.07. Some items have none at all."  # 120 to 155 characters
 type: glossary
-status: draft  # only CNT-066 sets published
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

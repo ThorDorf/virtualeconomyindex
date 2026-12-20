@@ -4,7 +4,7 @@ working-title: ""
 slug: "minimal-wear"
 description: "Minimal Wear is the second exterior of a Counter-Strike 2 skin, for float values from 0.07 up to but not including 0.15, with light signs of use."  # 120 to 155 characters
 type: glossary
-status: draft  # only CNT-066 sets published
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

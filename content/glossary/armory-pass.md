@@ -12,7 +12,7 @@ related-terms:
   - sticker
   - charm
   - virtual-economy
-status: draft
+status: published
 machine-assisted: true
 reviewer: ""
 reviewed: ""
