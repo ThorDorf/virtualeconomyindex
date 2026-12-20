@@ -11,11 +11,12 @@ namespace VirtualEconomyIndex.Worker.Jobs.CatalogueImportJob;
 
 /// <summary>
 /// Step 300: upserts <c>items</c> by <c>(game_identifier, source_key)</c> in batches, each in its own transaction.
-/// A new row gets its slug from <see cref="ISlugAllocator"/> in the transaction that creates it (data model section 4,
-/// "Stability"): the row is inserted with a placeholder that no generated slug can equal, the allocator issues the slug
-/// for the new identifier, and the slug is written before the transaction commits. An existing row is updated only in
-/// the columns whose value differs; its <c>slug</c>, <c>source_key</c>, <c>status</c> and <c>description</c> are never
-/// changed. Items missing from the snapshot are not touched.
+/// The new rows of a batch get their slugs from one <see cref="ISlugAllocator.AllocateManyAsync"/> call in the
+/// transaction that creates them (data model section 4, "Stability"): the rows are inserted with a placeholder that no
+/// generated slug can equal, the allocator issues the slugs for the new identifiers in a bounded number of statements,
+/// and the slugs are written before the transaction commits. An existing row is updated only in the columns whose value
+/// differs; its <c>slug</c>, <c>source_key</c>, <c>status</c> and <c>description</c> are never changed. Items missing
+/// from the snapshot are not touched.
 /// </summary>
 public sealed class ItemImportStep(
     VirtualEconomyIndexDbContext database,
@@ -134,11 +135,18 @@ public sealed class ItemImportStep(
         await database.SaveChangesAsync(cancellationToken);
 
         // In order of source key, so a collision gives -2 to the later key (data model section 4).
-        foreach (var (item, planned) in inserted)
+        // One bounded set of statements for the whole batch, not a round of statements per row.
+        if (inserted.Count > 0)
         {
-            var slug = await slugAllocator.AllocateAsync(
-                ScopeKeys.ForItems(gameIdentifier), planned.Name, EntityType, item.Identifier, cancellationToken);
-            item.Slug = slug.Value;
+            var slugs = await slugAllocator.AllocateManyAsync(
+                ScopeKeys.ForItems(gameIdentifier),
+                EntityType,
+                inserted.Select(entry => new SlugRequest(entry.Planned.Name, entry.Item.Identifier)).ToList(),
+                cancellationToken);
+            for (var index = 0; index < inserted.Count; index++)
+            {
+                inserted[index].Item.Slug = slugs[index].Value;
+            }
         }
 
         await database.SaveChangesAsync(cancellationToken);

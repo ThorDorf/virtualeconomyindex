@@ -16,6 +16,8 @@ using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Polling;
 using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Writing;
 using VirtualEconomyIndex.Worker.Scheduling;
 
+using Job = VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Polling.ConnectorPollingJob;
+
 namespace VirtualEconomyIndex.Worker.Tests.Jobs.ConnectorPollingJob.Polling;
 
 /// <summary>
@@ -260,6 +262,50 @@ public sealed class ConnectorPollingJobIntegrationTests : IClassFixture<Connecto
     }
 
     [Fact]
+    public async Task A_game_without_variants_is_not_polled_and_the_step_completes_without_a_request()
+    {
+        var gameSlug = "novariants-" + suffix[..8];
+        await using (var provider = fixture.CreateServiceProvider(_ => { }))
+        {
+            await using var scope = provider.CreateAsyncScope();
+            var context = scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>();
+            context.Add(new Game
+            {
+                Slug = gameSlug,
+                Name = "No variants " + suffix,
+                ShortName = "NV",
+                EconomyType = EconomyType.SteamCommunityMarket,
+                IsReleased = true,
+                SortOrder = 99,
+                CreatedAtUtc = DatabaseFixture.SampleNowUtc,
+            });
+            await context.SaveChangesAsync();
+        }
+
+        try
+        {
+            var connector = Connector(completeSnapshot: true);
+            connector.Observations.Add(Observation(0, 5m, 2));
+
+            var result = await RunAsync(connector, gameSlug: gameSlug);
+
+            Assert.True(result.IsComplete);
+            Assert.Equal(0, result.ProcessedCount);
+            Assert.Equal(Job.NoVariantsSummaryPrefix + " " + gameSlug, result.Summary);
+            Assert.Equal(0, connector.FetchCallCount);
+            Assert.Equal(0, await CountObservationsAsync());
+        }
+        finally
+        {
+            // The database reset keeps the games table, and other jobs read every game.
+            await using var provider = fixture.CreateServiceProvider(_ => { });
+            await using var scope = provider.CreateAsyncScope();
+            var context = scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>();
+            await context.Set<Game>().Where(game => game.Slug == gameSlug).ExecuteDeleteAsync();
+        }
+    }
+
+    [Fact]
     public async Task A_missing_marketplace_row_fails_with_the_name_of_the_job_that_creates_it()
     {
         var connector = new ScriptedConnector("NoMarketplace" + suffix, new ConnectorCapabilities(ReturnsCompleteSnapshot: true, RequiresItemList: false));
@@ -282,7 +328,7 @@ public sealed class ConnectorPollingJobIntegrationTests : IClassFixture<Connecto
         return new MarketplaceObservation(Name(index), null, price, "USD", quantity, null, null, null, null, PollUtc, null);
     }
 
-    private async Task<JobStepResult> RunAsync(ScriptedConnector connector, DateTime? deadlineUtc = null, int maximumItemsPerCycle = 2000)
+    private async Task<JobStepResult> RunAsync(ScriptedConnector connector, DateTime? deadlineUtc = null, int maximumItemsPerCycle = 2000, string? gameSlug = null)
     {
         await using var provider = fixture.CreateServiceProvider(services =>
         {
@@ -294,6 +340,11 @@ public sealed class ConnectorPollingJobIntegrationTests : IClassFixture<Connecto
             services.AddConnectorHealthRecorder(fixture.SampleConfiguration);
             services.AddConnectorPollingJob(fixture.SampleConfiguration);
             services.AddSingleton<IMarketplaceConnector>(connector);
+            if (gameSlug is not null)
+            {
+                services.Configure<ConnectorPollingOptions>(options => options.DefaultGameSlug = gameSlug);
+            }
+
             services.Configure<ConnectorOptions>(connector.ConnectorName, options =>
             {
                 options.Enabled = true;

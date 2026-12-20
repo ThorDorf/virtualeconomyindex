@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
@@ -10,7 +11,9 @@ namespace VirtualEconomyIndex.Web.Components.SiteFooter;
 /// <summary>
 /// The site footer (design document section 3.3). A column is one distinct <see cref="NavigationEntry.ParentPath"/> among
 /// the footer entries; its heading is the label of the footer or header entry whose path equals that value. A group
-/// without such an entry is skipped and logged as a warning. Footer entries without a parent path are the headings
+/// without such an entry is skipped and logged as a warning, once per group in the life of the process: the navigation
+/// entries are fixed at start, so the same group is missing on every page until the feature that owns its heading ships
+/// (for example <c>/indexes/</c> before the index list page, task WEB-039), and one line says so. Footer entries without a parent path are the headings
 /// themselves and are not printed as links.
 /// </summary>
 public sealed partial class SiteFooterViewComponent : ViewComponent
@@ -33,6 +36,9 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
 
     /// <summary>Operator details in print order; an empty value (for example no business registration) is left out.</summary>
     private static readonly string[] OperatorDetailKeys = ["OperatorName", "OperatorRegistration", "OperatorAddress"];
+
+    /// <summary>The groups whose missing heading was already logged by this process.</summary>
+    private static readonly ConcurrentDictionary<string, bool> LoggedGroupsWithoutHeading = new(StringComparer.Ordinal);
 
     private readonly INavigationService navigationService;
     private readonly IStringLocalizerFactory localizerFactory;
@@ -101,7 +107,11 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         {
             if (!headings.TryGetValue(group.Key, out var headingEntry))
             {
-                LogColumnWithoutHeading(logger, group.Key);
+                if (LoggedGroupsWithoutHeading.TryAdd(group.Key, true))
+                {
+                    LogColumnWithoutHeading(logger, group.Key);
+                }
+
                 continue;
             }
 
@@ -128,6 +138,6 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         return localizer[DisclaimerKey].Value;
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Footer navigation group \"{ParentPath}\" has no footer or header entry with that path and is skipped.")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Footer navigation group \"{ParentPath}\" has no footer or header entry with that path and is skipped; this is logged once per process.")]
     private static partial void LogColumnWithoutHeading(ILogger logger, string parentPath);
 }
