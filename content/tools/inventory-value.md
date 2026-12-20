@@ -4,13 +4,13 @@ working-title: ""
 slug: "inventory-value"
 description: "Value a public Counter-Strike 2 Steam inventory at reference prices, with the top items and the value by category. No sign-in needed."
 type: tool
-status: draft
+status: published
 game: cs2
 author: editorial-team
-reviewer: ""
-reviewed: ""
-published: 2026-12-19
-updated: 2026-12-19
+reviewer: founder
+reviewed: 2026-12-20
+published: 2026-12-20
+updated: 2026-12-20
 machine-assisted: true
 related-tools:
   - steam-fee-calculator

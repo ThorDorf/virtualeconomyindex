@@ -4,17 +4,17 @@ working-title: ""  # optional: full title of specification section 9.3 when titl
 slug: "movers"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "How Counter-Strike 2 gainers and losers lists are filtered for liquidity, recalculated hourly, and frozen as a Market today snapshot at the daily close."  # 120 to 155 characters
 type: methodology  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published  # draft until the review pass (CNT-066) sets published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
-reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
-reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
-published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+reviewer: founder  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
+reviewed: 2026-12-20  # YYYY-MM-DD of the review pass; required before status published
+published: 2026-12-20  # YYYY-MM-DD of first publication
+updated: 2026-12-20  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: movers  # metric key of the derived metric
 changelog:  # list of date and change
-  - date: 2026-12-18  # YYYY-MM-DD of the change
+  - date: 2026-12-20  # YYYY-MM-DD of the change
     change: "First publication"  # what changed
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
 related-items: []  # optional list of item slugs, unknown slug fails the build
@@ -53,7 +53,6 @@ The gainers list shows the largest rises first, and the losers list shows the la
 - **Low confidence:** a variant with only one or two marketplaces carries the low-confidence badge and is excluded.
 - **Stale and expired prices:** only current marketplace prices count toward the marketplace count and the reference price. Stale and expired prices are described on the [data freshness](/methodology/data-freshness/) page.
 - **Missing earlier value:** when the earlier value needed for a window is missing, the change is shown as "—" and the variant is not ranked, because no change can be calculated. The site does not interpolate a value.
-- **Gate:** the specification sets a gate of at least 20 eligible rows for the movers pages. What the page shows below that gate is not yet specified.
 
 ## Worked example
 
@@ -63,7 +62,7 @@ Illustrative example: a variant has a reference price of 31.20 dollars now and a
 
 Thresholds can change; every change is listed in the change log.
 
-- 18 Dec 2026: First publication.
+- 2026-12-20: First publication.
 
 ## Related metrics
 

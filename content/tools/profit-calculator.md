@@ -4,13 +4,13 @@ working-title: ""
 slug: "profit-calculator"
 description: "Work out the cost, proceeds and profit of buying a Counter-Strike 2 item on one marketplace and selling it on another, fees included. No sign-in needed."
 type: tool
-status: draft
+status: published
 game: cs2
 author: editorial-team
-reviewer: ""
-reviewed: ""
-published: 2026-12-19
-updated: 2026-12-19
+reviewer: founder
+reviewed: 2026-12-20
+published: 2026-12-20
+updated: 2026-12-20
 machine-assisted: true
 related-tools:
   - steam-fee-calculator
@@ -47,7 +47,7 @@ Illustrative example: an item is bought for $50.00 with no buyer fee and sold fo
 - Proceeds: $56.00 × 0.98 = $54.88.
 - Profit: $54.88 − $50.00 = $4.88.
 - Return on investment: $4.88 ÷ $50.00 = 9.8 percent.
-- Break-even sell price: $51.03. At $51.02 the proceeds are $49.9996, which is below the cost, and at $51.03 they are $50.0094.
+- Break-even sell price: $51.03. It is the cost divided by what the seller keeps, $50.00 ÷ 0.98 = $51.0204, rounded up to the next whole cent.
 
 ## Questions and answers
 

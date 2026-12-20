@@ -3,17 +3,17 @@ title: "Liquidity score: methodology"  # H1 of the page; the task fixes this tit
 slug: "liquidity-score"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "How the liquidity score of a Counter-Strike 2 variant is built from volume, listings, marketplaces and spread, with the formula, edge cases and an example."  # 120 to 155 characters
 type: methodology  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published  # draft until the review pass (CNT-066) sets published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
-reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
-reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
-published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+reviewer: founder  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
+reviewed: 2026-12-20  # YYYY-MM-DD of the review pass; required before status published
+published: 2026-12-20  # YYYY-MM-DD of first publication
+updated: 2026-12-20  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: liquidity-score  # metric key of the derived metric
 changelog:  # list of date and change
-  - date: 2026-12-18  # YYYY-MM-DD of the change
+  - date: 2026-12-20  # YYYY-MM-DD of the change
     change: "First publication"  # what changed
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
 related-items: []  # optional list of item slugs, unknown slug fails the build
@@ -40,7 +40,7 @@ Here log10 is the base-10 logarithm, and min and max keep each value inside its 
 
 ## Inputs and sources
 
-The score uses four inputs. All of them come from the marketplace connectors listed on the [data sources page](/methodology/data-sources/), and each one is recalculated from the prices that are current at the time of calculation.
+The score uses four inputs. All of them come from the marketplace connectors that supply our prices, and each one is recalculated from the prices that are current at the time of calculation.
 
 - **Average daily volume over 7 days.** The units sold per day, averaged over the last 7 days. Each day counts the units sold on the marketplaces that report sales.
 - **Listings.** The listed quantity summed across all eligible marketplaces.
@@ -74,7 +74,7 @@ The score is round(100 × (0.40 × 0.499 + 0.30 × 0.629 + 0.20 × 0.5 + 0.10 ×
 
 Thresholds can change; every change is listed in the change log.
 
-- 2026-12-18: First publication.
+- 2026-12-20: First publication.
 
 ## Related metrics
 

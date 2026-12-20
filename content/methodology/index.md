@@ -3,17 +3,17 @@ title: "Methodology"  # H1 of the page; the task fixes this short title
 slug: "index"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "The rules behind every number on virtualeconomyindex.com: where prices come from, how each metric is calculated and how corrections are published."  # 120 to 155 characters
 type: methodology  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published  # draft until the review pass (CNT-066) sets published
 game: all  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
-reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
-reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
-published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+reviewer: founder  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
+reviewed: 2026-12-20  # YYYY-MM-DD of the review pass; required before status published
+published: 2026-12-20  # YYYY-MM-DD of first publication
+updated: 2026-12-20  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: hub  # metric key of the derived metric
 changelog:  # list of date and change
-  - date: 2026-12-18  # YYYY-MM-DD of the change
+  - date: 2026-12-20  # YYYY-MM-DD of the change
     change: "First version."  # what changed
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
 related-items: []  # optional list of item slugs, unknown slug fails the build
@@ -49,14 +49,8 @@ Every formula is published on the methodology pages, so anyone can recalculate a
 - [Market capitalisation](/methodology/market-capitalisation/): the reference price multiplied by listed supply.
 - [All-time high and low](/methodology/all-time-high-and-low/): the highest and lowest daily close since our first observation.
 - [Case expected value](/methodology/case-expected-value/): the expected value of one case opening and its return on investment.
-- [Index rules](/methodology/index-rules/): the rules shared by every index.
-- [VEI CS2 100](/methodology/cs2-100/): the 100 largest weapon skins, knives and gloves by listed market capitalisation.
-- [VEI CS2 Case Index](/methodology/cs2-case-index/): every weapon case with enough price history, weighted equally.
-- [CS2 listed market capitalisation](/methodology/cs2-market-capitalisation/): the market capitalisation of the game in dollars, based on listed supply and not rebased.
-- [Marketplace fees](/methodology/marketplace-fees/): every configured fee of each marketplace and the date it was last checked.
 - [Movers](/methodology/movers/): the items that rose or fell most over a chosen window.
 - [Data freshness](/methodology/data-freshness/): how current, stale and expired prices are defined and shown.
-- [Data sources](/methodology/data-sources/): the marketplaces that supply our prices.
 
 ## Corrections
 

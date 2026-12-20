@@ -3,17 +3,17 @@ title: "Highest bid: methodology"  # H1 of the page; the task fixes the metric n
 slug: "highest-bid"
 description: "How virtualeconomyindex.com finds the highest bid for a Counter-Strike 2 item: the best current buy order across marketplaces that publish buy orders."  # 120 to 155 characters
 type: methodology
-status: draft  # only CNT-066 sets published
+status: published  # only CNT-066 sets published
 game: cs2
 author: editorial-team
-reviewer: ""
-reviewed: ""
-published: 2026-12-18
-updated: 2026-12-18
+reviewer: founder
+reviewed: 2026-12-20
+published: 2026-12-20
+updated: 2026-12-20
 machine-assisted: true
 metric: highest-bid
 changelog:
-  - date: 2026-12-18
+  - date: 2026-12-20
     change: "First publication"
 related-tools: []
 related-items: []
@@ -31,7 +31,7 @@ A buy order is an offer by a buyer to pay a stated price for a variant. Each mar
 
 ## Inputs and sources
 
-The input is the highest buy order that each connected marketplace reports for a variant, with the time we last confirmed it. Not every marketplace publishes buy orders, and a marketplace that does not is simply not part of this metric; it is not counted as a zero. The same freshness rule as for every metric applies: a price confirmed within 6 hours is current, and a price confirmed 6 to 72 hours ago is stale and excluded. Thresholds can change; every change is listed in the change log. Our collection rules and the sources themselves are described on the [data sources page](/methodology/data-sources/).
+The input is the highest buy order that each connected marketplace reports for a variant, with the time we last confirmed it. Not every marketplace publishes buy orders, and a marketplace that does not is simply not part of this metric; it is not counted as a zero. The same freshness rule as for every metric applies: a price confirmed within 6 hours is current, and a price confirmed 6 to 72 hours ago is stale and excluded. Thresholds can change; every change is listed in the change log.
 
 ## Edge cases
 

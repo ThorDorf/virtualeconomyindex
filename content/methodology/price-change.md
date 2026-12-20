@@ -4,17 +4,17 @@ working-title: ""  # optional: full title of specification section 9.3 when titl
 slug: "price-change"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "How the price change of a Counter-Strike 2 item is calculated: the reference price now against its values 24 hours, 7 days and 30 days ago."  # 120 to 155 characters
 type: methodology  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published  # draft until the review pass (CNT-066) sets published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
-reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
-reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
-published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+reviewer: founder  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
+reviewed: 2026-12-20  # YYYY-MM-DD of the review pass; required before status published
+published: 2026-12-20  # YYYY-MM-DD of first publication
+updated: 2026-12-20  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: price-change  # metric key of the derived metric
 changelog:  # list of date and change
-  - date: 2026-12-18  # YYYY-MM-DD of the change
+  - date: 2026-12-20  # YYYY-MM-DD of the change
     change: "First publication"  # what changed
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
 related-items: []  # optional list of item slugs, unknown slug fails the build
@@ -41,7 +41,7 @@ The reference price now is the latest reference price, which is recalculated eve
 - **Reference price now:** the median of the lowest asks across eligible marketplaces. See [Reference price](/methodology/reference-price/).
 - **Hourly reference price:** the stored hourly value of the reference price, used for the 24 hour change.
 - **Daily close:** the stored daily value used for the 7 day and 30 day changes.
-- **Marketplaces:** every price comes from a marketplace listed on the [data sources](/methodology/data-sources/) page. Each figure carries its marketplace and the time it was observed.
+- **Marketplaces:** every price comes from a marketplace that supplies our prices. Each figure carries its marketplace and the time it was observed.
 
 
 ## Edge cases
@@ -58,7 +58,7 @@ Illustrative example: an item has a reference price of $31.20 now, and its daily
 
 Thresholds can change; every change is listed in the change log.
 
-- 18 Dec 2026: First publication.
+- 2026-12-20: First publication.
 
 ## Related metrics
 

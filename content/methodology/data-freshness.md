@@ -4,17 +4,17 @@ working-title: ""  # optional: full title of specification section 9.3 when titl
 slug: "data-freshness"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "When a Counter-Strike 2 marketplace price counts as current, stale or expired, what each state shows on a page, and what a page does with no current price."  # 120 to 155 characters
 type: methodology  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published  # draft until the review pass (CNT-066) sets published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
-reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
-reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
-published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+reviewer: founder  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
+reviewed: 2026-12-20  # YYYY-MM-DD of the review pass; required before status published
+published: 2026-12-20  # YYYY-MM-DD of first publication
+updated: 2026-12-20  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: data-freshness  # metric key of the derived metric
 changelog:  # list of date and change
-  - date: 2026-12-18  # YYYY-MM-DD of the change
+  - date: 2026-12-20  # YYYY-MM-DD of the change
     change: "First publication"  # what changed
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
 related-items: []  # optional list of item slugs, unknown slug fails the build
@@ -42,7 +42,7 @@ The limits live in configuration and can change. Every change is listed in the c
 ## Inputs and sources
 
 - **Last confirmed:** the time of the last successful poll that saw the price. It is not the time of the last change. The site stores only changes to a price, so a price that stays the same for days remains current for as long as each poll confirms it.
-- **Observation time:** every number on a page carries its source marketplace and the time it was observed. A page shows that time as {{as-of}}, in Coordinated Universal Time.
+- **Observation time:** every number on a page carries its source marketplace and the time it was observed. A page shows that time in Coordinated Universal Time.
 - **Current time:** the age of each price is measured against the current time in Coordinated Universal Time, so every visitor sees the same states for the same moment.
 
 ## Edge cases
@@ -61,7 +61,7 @@ Illustrative example: one marketplace price was last confirmed 5 hours ago, so i
 
 Thresholds can change; every change is listed in the change log.
 
-- 18 Dec 2026: First publication.
+- 2026-12-20: First publication.
 
 ## Related metrics
 

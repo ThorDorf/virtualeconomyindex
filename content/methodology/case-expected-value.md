@@ -3,17 +3,17 @@ title: "Case expected value and return: methodology"
 slug: "case-expected-value"
 description: "How we calculate the expected value, return on investment and chance of profit of one Counter-Strike 2 case opening, with every input and edge case."  # 120 to 155 characters
 type: methodology
-status: draft
+status: published
 game: cs2
 author: editorial-team
-reviewer: ""
-reviewed: ""
-published: 2026-12-18
-updated: 2026-12-18
+reviewer: founder
+reviewed: 2026-12-20
+published: 2026-12-20
+updated: 2026-12-20
 machine-assisted: true
 metric: case-expected-value
 changelog:
-  - date: 2026-12-18
+  - date: 2026-12-20
     change: "First publication"
 related-tools: []
 related-items: []
@@ -45,7 +45,7 @@ Items within a tier are equally likely. Cases that need no key use a key price o
 
 **Prices.** All prices are reference prices, the median of the lowest asks across marketplaces with a current price (see [Reference price](/methodology/reference-price/)).
 
-**Cost.** The cost is the case reference price plus the key price, which is `{{key-price}}`. The key price comes from configuration.
+**Cost.** The cost is the case reference price plus the key price. The key price comes from configuration.
 
 ## Edge cases
 
@@ -59,14 +59,13 @@ Expected value is a long-run average and most openings return less than the cost
 
 ## Worked example
 
-Illustrative example: the tier means are 0.40, 2.10, 9.50, 48.00 and 620.00 dollars. Expected value = 0.7992×0.40 + 0.1598×2.10 + 0.032×9.50 + 0.0064×48.00 + 0.0026×620.00 = 2.88. A case at 0.90 plus a key at 2.49 costs 3.39. Return on investment = (2.88 − 3.39) ÷ 3.39 = −15.1 percent. These numbers are round examples, not current prices.
+Illustrative example: the tier means are 0.40, 2.10, 9.50, 48.00 and 620.00 dollars. Expected value = 0.7992×0.40 + 0.1598×2.10 + 0.032×9.50 + 0.0064×48.00 + 0.0026×620.00 = 2.8785, shown rounded as 2.88. A case at 0.90 plus a key at 2.49 costs 3.39. Return on investment = (2.8785 − 3.39) ÷ 3.39 = −15.1 percent, calculated from the unrounded expected value. These numbers are round examples, not current prices.
 
 ## Change log
 
-2026-12-18: First publication
+2026-12-20: First publication
 
 ## Related metrics
 
 - [Reference price](/methodology/reference-price/)
 - [Data freshness](/methodology/data-freshness/)
-- [Index rules](/methodology/index-rules/)

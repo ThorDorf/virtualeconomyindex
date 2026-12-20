@@ -4,13 +4,13 @@ working-title: ""
 slug: "steam-fee-calculator"
 description: "Work out the exact Steam Market fee on a Counter-Strike 2 item, from a seller amount or a buyer price, to the cent. It is free, and no sign-in is needed."
 type: tool
-status: draft
+status: published
 game: cs2
 author: editorial-team
-reviewer: ""
-reviewed: ""
-published: 2026-12-18
-updated: 2026-12-18
+reviewer: founder
+reviewed: 2026-12-20
+published: 2026-12-20
+updated: 2026-12-20
 machine-assisted: true
 related-tools:
   - float-ranges
