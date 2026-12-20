@@ -446,14 +446,14 @@ public sealed class ByMykelCatalogueClientTests : IDisposable
     }
 
     [Fact]
-    public void FragmentIsDisabledAndHasEveryKey()
+    public void FragmentIsEnabledAndHasEveryKey()
     {
         IConfigurationSection section = new ConfigurationBuilder()
             .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Ingestion.ByMykelCatalogue.json"), optional: false)
             .Build()
             .GetSection("Connectors:ByMykelCatalogue");
 
-        Assert.False(bool.Parse(section["Enabled"]!));
+        Assert.True(bool.Parse(section["Enabled"]!));
         string[] keys =
         [
             "DisplayEnabled",
@@ -507,7 +507,7 @@ public sealed class ByMykelCatalogueClientTests : IDisposable
         Assert.IsType<ByMykelCatalogueClient>(provider.GetRequiredService<ICounterStrike2CatalogueSource>());
         Assert.IsAssignableFrom<IFeatureModule>(new ByMykelCatalogueModule());
         Assert.Equal("main", provider.GetRequiredService<IOptions<ByMykelCatalogueOptions>>().Value.GitReference);
-        Assert.False(provider.GetRequiredService<IOptionsMonitor<ConnectorOptions>>().Get(ByMykelCatalogueClient.ConnectorName).Enabled);
+        Assert.True(provider.GetRequiredService<IOptionsMonitor<ConnectorOptions>>().Get(ByMykelCatalogueClient.ConnectorName).Enabled);
     }
 
     private static string DuplicateNamesFixturePath() =>

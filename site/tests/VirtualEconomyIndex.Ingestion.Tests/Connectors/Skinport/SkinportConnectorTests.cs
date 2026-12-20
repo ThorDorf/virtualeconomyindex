@@ -134,7 +134,7 @@ public sealed class SkinportConnectorTests
     }
 
     [Fact]
-    public void FragmentLoadsWithKillSwitchOffAndEveryKeyPresent()
+    public void FragmentLoadsWithKillSwitchOnAndEveryKeyPresent()
     {
         string fragmentPath = Path.Combine(AppContext.BaseDirectory, "Configuration", "Ingestion.Skinport.json");
         Assert.True(File.Exists(fragmentPath), $"The fragment is not in the output folder: {fragmentPath}");
@@ -142,7 +142,7 @@ public sealed class SkinportConnectorTests
         using JsonDocument document = JsonDocument.Parse(File.ReadAllText(fragmentPath));
         JsonElement connector = document.RootElement.GetProperty("Connectors").GetProperty(ConnectorName);
 
-        Assert.False(connector.GetProperty("Enabled").GetBoolean());
+        Assert.True(connector.GetProperty("Enabled").GetBoolean());
         foreach (string key in ConfigurationKeys)
         {
             JsonElement current = connector;

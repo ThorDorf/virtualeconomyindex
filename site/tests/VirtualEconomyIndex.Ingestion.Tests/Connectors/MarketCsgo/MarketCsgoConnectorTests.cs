@@ -220,12 +220,12 @@ public sealed class MarketCsgoConnectorTests
     }
 
     [Fact]
-    public void FragmentSwitchesTheConnectorOffAndDeclaresEveryKey()
+    public void FragmentSwitchesTheConnectorOnAndDeclaresEveryKey()
     {
         IConfiguration configuration = LoadFragment(out string fragmentPath);
 
         ConnectorOptions options = configuration.GetSection("Connectors:MarketCsgo").Get<ConnectorOptions>()!;
-        Assert.False(options.Enabled);
+        Assert.True(options.Enabled);
         Assert.Equal("https://market.csgo.com/", options.BaseAddress);
         Assert.Equal(600, options.PollingIntervalSeconds);
         Assert.Equal("Prices from Market.CSGO", options.AttributionText);
