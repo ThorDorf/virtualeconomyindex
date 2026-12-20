@@ -212,7 +212,7 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
         {
             services.AddSingleton<IPilotCardListSource>(new FakePilotCardListSource(StandardCards()));
             services.AddMagicTheGatheringCatalogueImportJob(CreateConfiguration(null, null, null));
-            services.AddConnectorSnapshots(CreateConfiguration(null, null, null));
+            services.AddSingleton<IConnectorDataDirectory>(new StubConnectorDataDirectory());
         });
         using var scope = provider.CreateScope();
 
@@ -432,6 +432,12 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
             await provider.DisposeAsync();
         }
     }
+}
+
+/// <summary>A connector folder that is never touched, for the registration test.</summary>
+internal sealed class StubConnectorDataDirectory : IConnectorDataDirectory
+{
+    public string GetDirectory(string connectorName) => Path.GetTempPath();
 }
 
 /// <summary>A list the test sets, instead of the file.</summary>
