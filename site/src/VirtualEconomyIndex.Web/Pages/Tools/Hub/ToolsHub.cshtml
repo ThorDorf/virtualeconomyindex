@@ -1,0 +1,21 @@
+@page "/{gameSlug:game}/tools/"
+@model VirtualEconomyIndex.Web.Pages.Tools.Hub.ToolsHubModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Tools.Hub.ToolsHubModel> Text
+<vc:breadcrumb trail="@Model.Trail" />
+<div class="page-header">
+    <h1>@Text["Heading"]</h1>
+    <p>@Text["Purpose"]</p>
+</div>
+<section class="page-section" aria-labelledby="tools-list-heading">
+    <h2 id="tools-list-heading">@Text["ListHeading"]</h2>
+    <ul>
+        @foreach (var card in Model.Cards)
+        {
+            <li>
+                <h3><a href="@card.Url">@card.Title</a></h3>
+                <p>@card.Summary</p>
+            </li>
+        }
+    </ul>
+</section>
+<partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
