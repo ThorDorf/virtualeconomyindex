@@ -1,0 +1,26 @@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Legal.Document.CookieRegisterEntry>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Legal.Document.LegalDocumentModel> Text
+<table>
+  <caption>@Text["CookieRegisterCaption"]</caption>
+  <thead>
+    <tr>
+      <th scope="col">@Text["ColumnName"]</th>
+      <th scope="col">@Text["ColumnPurpose"]</th>
+      <th scope="col">@Text["ColumnDuration"]</th>
+      <th scope="col">@Text["ColumnProvider"]</th>
+      <th scope="col">@Text["ColumnCategory"]</th>
+    </tr>
+  </thead>
+  <tbody>
+    @foreach (var entry in Model)
+    {
+        <tr>
+          <td>@entry.Name</td>
+          <td>@entry.Purpose</td>
+          <td>@entry.Duration</td>
+          <td>@entry.Provider</td>
+          <td>@entry.Category</td>
+        </tr>
+    }
+  </tbody>
+</table>
