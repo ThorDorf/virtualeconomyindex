@@ -1,0 +1,70 @@
+using VirtualEconomyIndex.Data.Queries.Search;
+using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Features.Images;
+
+namespace VirtualEconomyIndex.Web.Features.PublicData.SearchSuggestions;
+
+/// <summary>
+/// Groups the ranked search results into the suggestion groups, in the order <c>items</c>, <c>cases</c>, <c>collections</c>,
+/// <c>marketplaces</c>, <c>articles</c>. Search documents of type <see cref="SearchDocumentType.Content"/> (articles and
+/// glossary terms) go into <c>articles</c>. Index documents have no group in the task and are left out. Empty groups are
+/// left out, and the query's order is kept inside a group.
+/// </summary>
+public sealed class SearchSuggestionsMapper(IItemImageUrlProvider imageUrlProvider, IDisplayFormatter displayFormatter)
+{
+    /// <summary>The width of the suggestion image in pixels (a configured size of <c>Images:Sizes</c>).</summary>
+    public const int ImageWidthPixels = 64;
+
+    private static readonly (SearchDocumentType DocumentType, string GroupType)[] GroupOrder =
+    [
+        (SearchDocumentType.Item, "items"),
+        (SearchDocumentType.Container, "cases"),
+        (SearchDocumentType.Collection, "collections"),
+        (SearchDocumentType.Marketplace, "marketplaces"),
+        (SearchDocumentType.Content, "articles"),
+    ];
+
+    /// <summary>An empty response: <c>{ "groups": [] }</c>.</summary>
+    public static SearchSuggestionsResponse Empty { get; } = new([]);
+
+    public SearchSuggestionsResponse Map(IEnumerable<SearchResultReadModel> results, int maximumOptions)
+    {
+        ArgumentNullException.ThrowIfNull(results);
+
+        var resultList = results.ToList();
+        var groups = new List<SearchSuggestionGroup>();
+        var remaining = maximumOptions;
+        foreach (var (documentType, groupType) in GroupOrder)
+        {
+            if (remaining <= 0)
+            {
+                break;
+            }
+
+            var options = resultList
+                .Where(result => result.DocumentType == documentType)
+                .Take(remaining)
+                .Select(ToOption)
+                .ToList();
+            if (options.Count == 0)
+            {
+                continue;
+            }
+
+            groups.Add(new SearchSuggestionGroup(groupType, options));
+            remaining -= options.Count;
+        }
+
+        return new SearchSuggestionsResponse(groups);
+    }
+
+    private SearchSuggestionOption ToOption(SearchResultReadModel result) =>
+        new(
+            result.Title,
+            result.UrlPath,
+            imageUrlProvider.GetUrl(result.ImageFileName, ImageWidthPixels),
+            result.ReferencePrice is null
+                ? null
+                : displayFormatter.FormatPrice(result.ReferencePrice.Amount, result.ReferencePrice.CurrencyCode));
+}
