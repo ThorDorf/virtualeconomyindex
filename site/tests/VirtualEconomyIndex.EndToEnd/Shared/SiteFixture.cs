@@ -82,6 +82,10 @@ public sealed class SiteFixture : IAsyncLifetime
         }
 
         startInformation.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
+
+        // Every test request comes from 127.0.0.1, so the production page limit (120 per minute per address) answers
+        // 429 once the suite loads more pages than that; the tests measure pages, not the limiter.
+        startInformation.Environment["RateLimiting__Pages__PermitLimit"] = "100000";
         applicationProcess = Process.Start(startInformation)
             ?? throw new InvalidOperationException("The application process did not start.");
 
