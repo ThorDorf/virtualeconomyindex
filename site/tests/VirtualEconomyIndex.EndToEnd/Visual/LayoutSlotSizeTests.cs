@@ -7,7 +7,7 @@ namespace VirtualEconomyIndex.EndToEnd.Visual;
 /// Measures the layout page <c>/style-guide/layout/</c> in a real browser against sections 3.2 and 3.5 of the design
 /// document: every rendered advertising slot has the exact creative box of its slot at 375, 768 and 1280 pixels (and a
 /// 20 pixel label row on top), a visitor with the cookie <c>advertising-free=1</c> gets no layout box for any slot, the
-/// header is 56 pixels tall at every width, and the page content never scrolls sideways at 320 pixels. Each test loads the
+/// header is 52 pixels tall at every width, and the page content never scrolls sideways at 320 pixels. Each test loads the
 /// page once and resizes the viewport, because the application limits one address to 120 page requests a minute and the
 /// style guide tests together come close to that.
 /// </summary>
@@ -39,7 +39,7 @@ public sealed class LayoutSlotSizeTests(StyleGuideSiteFixture site)
     private const string LayoutPath = "/style-guide/layout/";
     private const string AdvertisingFreeCookieName = "advertising-free";
     private const double LabelRowHeight = 20;
-    private const double HeaderHeight = 56;
+    private const double HeaderHeight = 52;
     private const double Tolerance = 0.01;
 
     // Creative box (width, height) per slot below 768, from 768 to 1279 and from 1280 pixels; null when the slot is not shown.
@@ -107,7 +107,7 @@ public sealed class LayoutSlotSizeTests(StyleGuideSiteFixture site)
     }
 
     [Fact]
-    public async Task The_header_is_56_pixels_tall_at_every_width()
+    public async Task The_header_is_52_pixels_tall_at_every_width()
     {
         await using var context = await site.NewContextAsync(HeaderWidths[0], bypassContentSecurityPolicy: true);
         var page = await context.NewPageAsync();

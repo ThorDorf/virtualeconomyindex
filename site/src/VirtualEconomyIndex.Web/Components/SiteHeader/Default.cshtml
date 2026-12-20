@@ -2,7 +2,7 @@
 @using VirtualEconomyIndex.Web.Components.TagHelpers
 @model VirtualEconomyIndex.Web.Components.SiteHeader.SiteHeaderViewModel
 <header class="site-header">
-  <a class="site-header__logo" href="@Model.HomePath"><img class="site-header__logo-full" src="@Model.FullLogoPath" alt="@Model.SiteName" width="253" height="32"><img class="site-header__logo-mark" src="@Model.MarkLogoPath" alt="@Model.SiteName" width="32" height="32"></a>
+  <a class="site-header__logo" href="@Model.HomePath"><img class="site-header__logo-mark" src="@Model.MarkLogoPath" alt="" width="28" height="28"><span class="site-header__wordmark">@Model.SiteName</span></a>
   <div class="site-header__games">@await Component.InvokeAsync("GameSwitcher", new { games = Model.Games, currentGame = Model.CurrentGameSlug })</div>
   @if (Model.Links.Count > 0)
   {

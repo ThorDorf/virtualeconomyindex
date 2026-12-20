@@ -75,9 +75,9 @@ public sealed class FoundationPagesTests
         var document = await LoadAsync(factory, "/style-guide/tokens/");
 
         var row = document.QuerySelector("tr[data-token='--color-ink-muted']")!;
-        Assert.Equal("#8b96a3", row.QuerySelectorAll("td")[2].TextContent);
-        Assert.Equal("6.30 / 5.76 / 5.25 / 4.55", row.QuerySelector("[data-contrast=dark]")!.TextContent);
-        Assert.Equal("5.60 / 6.01 / 5.30 / 4.89", row.QuerySelector("[data-contrast=light]")!.TextContent);
+        Assert.Equal("#98989d", row.QuerySelectorAll("td")[2].TextContent);
+        Assert.Equal("7.31 / 6.30 / 5.86 / 4.85", row.QuerySelector("[data-contrast=dark]")!.TextContent);
+        Assert.Equal("6.45 / 5.92 / 5.52 / 5.14", row.QuerySelector("[data-contrast=light]")!.TextContent);
     }
 
     [Fact]

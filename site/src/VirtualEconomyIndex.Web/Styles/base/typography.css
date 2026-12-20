@@ -27,31 +27,39 @@ h1 {
   font-size: var(--text-heading-1);
   line-height: var(--text-heading-1--line-height);
   font-weight: var(--text-heading-1--font-weight);
+  letter-spacing: var(--text-heading-1--letter-spacing);
 }
 
 h2 {
   font-size: var(--text-heading-2);
   line-height: var(--text-heading-2--line-height);
   font-weight: var(--text-heading-2--font-weight);
+  letter-spacing: var(--text-heading-2--letter-spacing);
 }
 
 h3 {
   font-size: var(--text-heading-3);
   line-height: var(--text-heading-3--line-height);
   font-weight: var(--text-heading-3--font-weight);
+  letter-spacing: var(--text-heading-3--letter-spacing);
 }
 
 h4 {
   font-size: var(--text-heading-4);
   line-height: var(--text-heading-4--line-height);
   font-weight: var(--text-heading-4--font-weight);
+  letter-spacing: var(--text-heading-4--letter-spacing);
 }
 
 @media (width < 48rem) {
   :root {
-    --text-heading-1: 1.5rem;
-    --text-heading-1--line-height: 1.875rem;
-    --text-display: 1.875rem;
-    --text-display--line-height: 2.25rem;
+    --text-lead: 1.1875rem;
+    --text-lead--line-height: 1.75rem;
+    --text-heading-2: 1.625rem;
+    --text-heading-2--line-height: 2rem;
+    --text-heading-1: 2.125rem;
+    --text-heading-1--line-height: 2.5rem;
+    --text-display: 2.5rem;
+    --text-display--line-height: 2.75rem;
   }
 }

@@ -1,30 +1,33 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --color-canvas: #f5f7fa;
-  --color-surface: #ffffff;
-  --color-raised: #eef1f5;
-  --color-overlay: #e4e8ee;
+  --color-canvas: #ffffff;
+  --color-surface: #f5f5f7;
+  --color-raised: #ededf0;
+  --color-overlay: #e5e5ea;
 
-  --color-ink: #10161d;
-  --color-ink-secondary: #424c59;
-  --color-ink-muted: #596473;
-  --color-ink-disabled: #9aa4b1;
-  --color-border: #d5dbe3;
-  --color-border-strong: #737e8c;
-  --color-accent: #0b57d0;
-  --color-accent-hover: #0842a0;
+  --color-ink: #1d1d1f;
+  --color-ink-secondary: #424245;
+  --color-ink-muted: #5e5e63;
+  --color-ink-disabled: #a1a1a6;
+  --color-border: #d2d2d7;
+  --color-border-strong: #7c7c80;
+  --color-accent: #0062c4;
+  --color-accent-hover: #004a94;
   --color-on-accent: #ffffff;
-  --color-gain: #08703f;
-  --color-loss: #c41e2f;
-  --color-warning: #7d5200;
-  --color-focus: #0b57d0;
+  --color-action: #0071e3;
+  --color-action-hover: #0062c4;
+  --color-on-action: #ffffff;
+  --color-gain: #0f7033;
+  --color-loss: #c8102e;
+  --color-warning: #8a5300;
+  --color-focus: #0062c4;
   --color-on-loss: #ffffff;
 
-  --color-gain-tint: #e3f4ea;
-  --color-loss-tint: #fdeaec;
-  --color-warning-tint: #fdf3d7;
-  --color-accent-tint: #e4eefc;
+  --color-gain-tint: #e6f4ea;
+  --color-loss-tint: #fdecee;
+  --color-warning-tint: #fdf3dc;
+  --color-accent-tint: #e8f1fc;
 
   --color-series-1: #1f6fd0;
   --color-series-2: #c2500f;
