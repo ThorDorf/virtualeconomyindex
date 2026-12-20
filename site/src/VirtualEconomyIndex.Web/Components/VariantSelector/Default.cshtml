@@ -1,0 +1,67 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@model VirtualEconomyIndex.Web.Components.VariantSelector.VariantSelectorViewModel
+@functions {
+  private static string? CurrentAttribute(VirtualEconomyIndex.Web.Components.VariantSelector.VariantSelectorCellModel cell) => cell.IsCurrent ? "page" : null;
+}
+<table class="variant-selector">
+  <caption class="variant-selector__caption">@Model.Caption</caption>
+  <thead>
+    <tr>
+      <th scope="col"><span class="visually-hidden">@Model.CornerHeader</span></th>
+      @foreach (var header in Model.ExteriorHeaders)
+      {
+        <th scope="col">@header</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @foreach (var row in Model.QualityRows)
+    {
+      <tr>
+        <th scope="row">@row.Header</th>
+        @foreach (var cell in row.Cells)
+        {
+          if (cell.IsLink)
+          {
+            <td class="variant-selector__cell"><a href="@cell.Url" aria-current="@CurrentAttribute(cell)">@if (cell.PriceText is null) { @Model.MissingValue } else { <span class="numeric">@cell.PriceText</span> }</a></td>
+          }
+          else
+          {
+            <td class="variant-selector__cell variant-selector__cell--unavailable" aria-label="@Model.NotAvailableLabel">&mdash;</td>
+          }
+        }
+      </tr>
+    }
+  </tbody>
+</table>
+<table class="variant-selector variant-selector--stacked">
+  <caption class="variant-selector__caption">@Model.Caption</caption>
+  <thead>
+    <tr>
+      <th scope="col"><span class="visually-hidden">@Model.StackedCornerHeader</span></th>
+      @foreach (var header in Model.QualityHeaders)
+      {
+        <th scope="col">@header</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @foreach (var row in Model.ExteriorRows)
+    {
+      <tr>
+        <th scope="row">@row.Header</th>
+        @foreach (var cell in row.Cells)
+        {
+          if (cell.IsLink)
+          {
+            <td class="variant-selector__cell"><a href="@cell.Url" aria-current="@CurrentAttribute(cell)">@if (cell.PriceText is null) { @Model.MissingValue } else { <span class="numeric">@cell.PriceText</span> }</a></td>
+          }
+          else
+          {
+            <td class="variant-selector__cell variant-selector__cell--unavailable" aria-label="@Model.NotAvailableLabel">&mdash;</td>
+          }
+        }
+      </tr>
+    }
+  </tbody>
+</table>
