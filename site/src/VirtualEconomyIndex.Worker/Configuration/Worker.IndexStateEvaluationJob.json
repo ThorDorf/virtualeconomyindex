@@ -1,0 +1,28 @@
+{
+  "Jobs": {
+    "IndexStateEvaluationJob": {
+      "Enabled": true,
+      "DailyAtUtc": "05:00",
+      "RunAtStartup": true
+    }
+  },
+  "IndexationGate": {
+    "Paused": false,
+    "Rules": {
+      "Item": { "MinimumMarketplaces": 3, "MinimumHistoryDays": 30 },
+      "Variant": { "MinimumMarketplaces": 3, "MinimumHistoryDays": 30, "MinimumLiquidityScore": 25 },
+      "Container": { "MinimumMarketplaces": 3, "MinimumHistoryDays": 30, "MinimumPricedContentPercent": 90 },
+      "ItemList": { "MinimumItemsCategory": 10, "MinimumItemsWeapon": 5 },
+      "Collection": { "MinimumPassingItemPercent": 70 },
+      "Index": { "MinimumDailyCloses": 30 },
+      "Movers": { "MinimumRows": 20 }
+    },
+    "MaximumHistoryGapDays": 2,
+    "ReleaseHistoryExceptionDays": 30,
+    "MaximumEntityCacheTags": 1000,
+    "WriteBatchSize": 1000
+  },
+  "Pruning": {
+    "FailedDataQualityDays": 14
+  }
+}
