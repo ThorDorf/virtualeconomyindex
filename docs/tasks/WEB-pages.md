@@ -1817,3 +1817,29 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
 
 **Out of scope.** Alerting and uptime monitoring (upgrades, MIN-6). The `robots.txt` line for `/owner/` (SEO-010). Backups (made by simply.com, HOST-6; the application does not see them). The owner's indexation dashboard (`SEO-037`, phase 2).
+
+### WEB-059 Backfilled history on item and variant pages
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: feature:item-page-backfilled-history
+- Depends on: WEB-021, DAT-089, ING-066, read-model:PriceHistoryQuery, component:PriceChart, component:StatisticTile
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Items/BackfilledHistory/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Items/BackfilledHistory/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Items/BackfilledHistory/`
+- Read first: `docs/01-decisions.md` DATA-3, DATA-10, PROD-5; `docs/02-product-specification.md` sections 2.7 and 3.4 (sections 6 and 7); `docs/tasks/done/WEB-021.md`; `docs/tasks/WEB-pages.md` section "Conventions for every WEB task"
+
+**Goal.** A visitor sees where every part of the history comes from: the chart marks the backcast days with their source, and the 30-day and 90-day tiles fall back to a source's sales statistics while the daily series is shorter than the window.
+
+**Steps.**
+1. A partial for the chart caption: when the variant has `Backcast` rows in the shown range, print "Before {first archive date}: {source attribution} (median sale)" with the source's `AttributionText`, and a link to `/methodology/data-sources/`.
+2. Tiles: for "30 day high and low" and "90 day volume" (product specification section 3.4, section 7), when the daily series covers fewer days than the window, use the `source_sales_statistics` row of that window and label the tile "{source} sales, {window} days". Never mix sources inside one tile.
+3. Register the partial through the extension point WEB-021 provides; if it provides none, stop and report the exact hook needed.
+4. Tests: a variant with backcast rows shows the caption; one with only archive rows shows none; tile fallback and label.
+
+**Acceptance.**
+- [ ] Every number from a backfilled source names that source on the page (DATA-3; test).
+- [ ] Page works without JavaScript; budgets unchanged.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Index chart captions (they follow the same rule in a later task if needed).

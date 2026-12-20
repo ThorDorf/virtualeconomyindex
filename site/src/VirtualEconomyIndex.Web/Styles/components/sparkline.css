@@ -1,0 +1,33 @@
+/* Sparkline (design document sections 4.2 and 6.2). The stroke colour follows the direction of the series. */
+
+.sparkline {
+  display: inline-block;
+  vertical-align: middle;
+  overflow: visible;
+}
+
+.sparkline__line,
+.sparkline__dash {
+  fill: none;
+  stroke: var(--color-ink-muted);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.sparkline--gain .sparkline__line {
+  stroke: var(--color-gain);
+}
+
+.sparkline--loss .sparkline__line {
+  stroke: var(--color-loss);
+}
+
+.sparkline--neutral .sparkline__line {
+  stroke: var(--color-ink-muted);
+}
+
+.sparkline--empty .sparkline__dash {
+  stroke: var(--color-ink-disabled);
+}

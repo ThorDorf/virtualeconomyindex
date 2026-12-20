@@ -1,0 +1,42 @@
+/* Badge (design document section 4.1). Label size, tinted background, role-coloured text, radius small, no wrapping. */
+
+.badge {
+  display: inline-block;
+  max-width: 100%;
+  padding-block: 0;
+  padding-inline: calc(var(--spacing) * 2);
+  border-radius: var(--radius-small);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: var(--text-label--font-weight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background-color: var(--color-raised);
+  color: var(--color-ink-secondary);
+}
+
+.badge--neutral {
+  background-color: var(--color-raised);
+  color: var(--color-ink-secondary);
+}
+
+.badge--gain {
+  background-color: var(--color-gain-tint);
+  color: var(--color-gain);
+}
+
+.badge--loss {
+  background-color: var(--color-loss-tint);
+  color: var(--color-loss);
+}
+
+.badge--warning {
+  background-color: var(--color-warning-tint);
+  color: var(--color-warning);
+}
+
+.badge--accent {
+  background-color: var(--color-accent-tint);
+  color: var(--color-accent);
+}
