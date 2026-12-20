@@ -78,13 +78,11 @@ public sealed class DemandTestOptionsAndTextTests
     }
 
     [Fact]
-    public void The_configuration_fragment_holds_twelve_months()
+    public void The_defaults_keep_the_sign_up_12_months_as_the_fixed_sentence_says()
     {
-        var path = Path.Combine(AppContext.BaseDirectory, "Configuration", "Web.ValidationDemandTest.json");
-        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
-        var section = document.RootElement.GetProperty("Validation").GetProperty("DemandTest");
+        var options = new DemandTestOptions();
 
-        Assert.Equal(12, section.GetProperty("RetentionMonths").GetInt32());
-        Assert.True(section.GetProperty("MaximumBodyBytes").GetInt32() > 0);
+        Assert.Equal(12, options.RetentionMonths);
+        Assert.True(options.MaximumBodyBytes > 0);
     }
 }
