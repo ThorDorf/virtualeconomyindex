@@ -1,6 +1,9 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging.Abstractions;
+using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Pages.Methodology.Pages;
 using VirtualEconomyIndex.Web.Seo.Sitemaps;
@@ -28,7 +31,7 @@ public sealed class MethodologyRegistrationTests
     public async Task The_sitemap_lists_the_hub_with_the_change_time_of_its_file()
     {
         var document = Document("/methodology/", "Methodology", updated: new DateOnly(2027, 1, 5));
-        var source = new MethodologySitemapPathSource(new FakeDocumentService(document));
+        var source = new MethodologySitemapPathSource(new FakeDocumentService(document), NullLogger<MethodologySitemapPathSource>.Instance);
 
         var urls = new List<SitemapUrl>();
         await foreach (var url in source.GetUrlsAsync(CancellationToken.None))
@@ -42,7 +45,21 @@ public sealed class MethodologyRegistrationTests
     [Fact]
     public async Task The_sitemap_is_empty_while_the_hub_has_no_document()
     {
-        var source = new MethodologySitemapPathSource(new FakeDocumentService());
+        var source = new MethodologySitemapPathSource(new FakeDocumentService(), NullLogger<MethodologySitemapPathSource>.Instance);
+
+        var urls = new List<SitemapUrl>();
+        await foreach (var url in source.GetUrlsAsync(CancellationToken.None))
+        {
+            urls.Add(url);
+        }
+
+        Assert.Empty(urls);
+    }
+
+    [Fact]
+    public async Task The_sitemap_leaves_the_hub_out_when_its_document_cannot_be_read()
+    {
+        var source = new MethodologySitemapPathSource(new ThrowingDocumentService(), NullLogger<MethodologySitemapPathSource>.Instance);
 
         var urls = new List<SitemapUrl>();
         await foreach (var url in source.GetUrlsAsync(CancellationToken.None))
@@ -70,6 +87,15 @@ public sealed class MethodologyRegistrationTests
     public void The_metric_path_is_under_the_hub(string slug, string expected)
     {
         Assert.Equal(expected, MethodologyPaths.Metric(slug));
+    }
+
+    private sealed class ThrowingDocumentService : IContentDocumentService
+    {
+        public Task<ContentDocument?> GetByUrlPathAsync(string urlPath, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("The database is unavailable.");
+
+        public Task<IReadOnlyList<ContentSummary>> ListAsync(ContentType contentType, int pageNumber, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("The database is unavailable.");
     }
 
     private sealed class TestEnvironment : IHostEnvironment
