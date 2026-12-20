@@ -15,6 +15,12 @@ public sealed class SiteHeaderViewComponent : ViewComponent
     /// <summary>Configuration key of the flag that shows the currency selector (architecture document section 8).</summary>
     public const string CurrencySelectorEnabledKey = "Features:CurrencySelector";
 
+    /// <summary>
+    /// Configuration key of the flag that shows the sign-in link. Accounts ship in phase 2 (decision TECH-11); until then
+    /// <c>/account/sign-in/</c> does not exist, so the flag is off when it is not configured and no link points there.
+    /// </summary>
+    public const string AccountsEnabledKey = "Features:Accounts";
+
     private const string HomePath = "/";
     private const string SignInPath = "/account/sign-in/";
     private const string MenuTargetIdentifier = "site-navigation";
@@ -57,7 +63,7 @@ public sealed class SiteHeaderViewComponent : ViewComponent
             Links: BuildLinks(headerEntries, requestPath),
             ShowCurrencySelector: configuration.GetValue<bool>(CurrencySelectorEnabledKey),
             SignInLabel: localizer["SignIn"].Value,
-            SignInPath: SignInPath,
+            SignInPath: configuration.GetValue<bool>(AccountsEnabledKey) ? SignInPath : null,
             MenuLabel: localizer["Menu"].Value,
             MenuTargetIdentifier: MenuTargetIdentifier);
 

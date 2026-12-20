@@ -84,7 +84,9 @@ public sealed class CompanyPagesIntegrationTests : IAsyncLifetime, IDisposable
         Assert.Contains("<h1>About Virtual Economy Index</h1>", html, StringComparison.Ordinal);
         Assert.Contains("Home", html, StringComparison.Ordinal);
         Assert.Contains("Company", html, StringComparison.Ordinal);
-        Assert.Contains("href=\"/contact/\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/about/\"", html, StringComparison.Ordinal);
+        // The contact file does not exist in this test, so the footer does not link to the contact page.
+        Assert.DoesNotContain("href=\"/contact/\"", html, StringComparison.Ordinal);
     }
 
     [Fact]

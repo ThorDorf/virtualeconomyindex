@@ -16,18 +16,28 @@
     }
   </nav>
   <div class="site-footer__legal">
-    <ul class="site-footer__legal-list">
-      @foreach (var link in Model.LegalLinks)
-      {
-          <li><a class="site-footer__link" href="@link.Path">@link.Text</a></li>
-      }
-    </ul>
+    @if (Model.LegalLinks.Count > 0)
+    {
+        <ul class="site-footer__legal-list">
+          @foreach (var link in Model.LegalLinks)
+          {
+              <li><a class="site-footer__link" href="@link.Path">@link.Text</a></li>
+          }
+        </ul>
+    }
     @if (Model.ShowConsentSettings)
     {
         <button type="button" button-variant="Tertiary" data-consent-settings>@Model.ConsentSettingsLabel</button>
     }
   </div>
-  <p class="site-footer__data-line">@Model.DataLineText <a class="site-footer__link" href="@Model.DataLineLinkPath">@Model.DataLineLinkText</a></p>
+  @if (Model.DataLineLinkPath is not null)
+  {
+      <p class="site-footer__data-line">@Model.DataLineText <a class="site-footer__link" href="@Model.DataLineLinkPath">@Model.DataLineLinkText</a></p>
+  }
+  else
+  {
+      <p class="site-footer__data-line">@Model.DataLineText</p>
+  }
   <p class="footer__disclaimer">@Model.Disclaimer</p>
   <p class="site-footer__operator">@foreach (var detail in Model.OperatorDetails){<text>@detail · </text>}@Model.CopyrightText · <a class="site-footer__link" href="@Model.ChartsAttributionUrl">@Model.ChartsAttributionText</a></p>
 </footer>
