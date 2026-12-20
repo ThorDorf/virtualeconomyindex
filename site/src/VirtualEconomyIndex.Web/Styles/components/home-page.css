@@ -16,7 +16,7 @@
 }
 
 .page-header > p.home-hero__lead {
-  max-width: 36rem;
+  max-width: 40rem;
   margin-block-start: calc(var(--spacing) * 5);
 }
 
