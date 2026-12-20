@@ -36,12 +36,15 @@ public sealed class OwnerStatusSmokeTests(SiteFixture site)
         Assert.Equal(0, await page.Locator("table").CountAsync());
 
         await page.Locator("input[type='password']").FillAsync(key);
-        await page.Locator("form button, form input[type='submit']").First.ClickAsync();
+        var postResponse = await page.RunAndWaitForResponseAsync(
+            async () => await page.Locator("form button, form input[type='submit']").First.ClickAsync(),
+            response => response.Request.Method == "POST");
+        var postDescription = $"POST {postResponse.Status} {string.Join(", ", (await postResponse.AllHeadersAsync()).Select(header => header.Key + "=" + header.Value))}";
 
         // The page after the 303 has the same address as the form, so wait for the first table, not for a URL.
         await page.WaitForLoadStateAsync(LoadState.Load);
         var content = await page.ContentAsync();
-        Assert.True(await page.Locator("table").CountAsync() > 0, content);
+        Assert.True(await page.Locator("table").CountAsync() > 0, postDescription + content);
         Assert.Equal(0, await page.Locator("input[type='password']").CountAsync());
     }
 }
