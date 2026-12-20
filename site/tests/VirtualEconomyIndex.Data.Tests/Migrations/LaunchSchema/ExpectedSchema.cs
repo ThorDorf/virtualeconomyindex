@@ -1,10 +1,10 @@
 namespace VirtualEconomyIndex.Data.Tests.Migrations.LaunchSchema;
 
 /// <summary>
-/// Every table of the schema (data model sections 2.1 to 2.8) with its primary key columns in order: 85 tables. The four
+/// Every table of the schema (data model sections 2.1 to 2.8) with its primary key columns in order: 87 tables. The four
 /// launch migrations create 16 (<c>LaunchCatalogue</c>), 14 (<c>LaunchMarketData</c>), 17 (<c>LaunchSiteOperations</c>) and
 /// 29 (<c>LaunchAccounts</c>, the seven Identity tables included) tables; <c>Dat084AddValidation</c> adds the 2 tables of
-/// section 2.7; <c>Dat085AddGrowthAndDistribution</c> adds the 7 tables of section 2.8.
+/// section 2.7; <c>Dat085AddGrowthAndDistribution</c> adds the 7 tables of section 2.8; <c>Dat088AddSourceHistory</c> adds the 2 source history tables.
 /// </summary>
 internal static class ExpectedSchema
 {
@@ -83,6 +83,8 @@ internal static class ExpectedSchema
         ["roles"] = ["identifier"],
         ["search_documents"] = ["identifier"],
         ["slugs"] = ["identifier"],
+        ["source_price_daily"] = ["variant_identifier", "source_name", "price_date", "price_kind"],
+        ["source_sales_statistics"] = ["variant_identifier", "source_name", "window_days"],
         ["subscriptions"] = ["identifier"],
         ["url_redirects"] = ["identifier"],
         ["user_claims"] = ["identifier"],
