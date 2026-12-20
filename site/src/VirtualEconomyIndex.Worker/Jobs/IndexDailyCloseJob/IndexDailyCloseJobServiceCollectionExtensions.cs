@@ -28,6 +28,11 @@ public static class IndexDailyCloseJobServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services
+            .AddOptions<IndexDailyCloseWindowOptions>()
+            .Bind(configuration.GetSection(IndexDailyCloseWindowOptions.SectionName))
+            .Validate(options => options.RetryFromUtc <= options.RetryUntilUtc, "Jobs:IndexDailyCloseJob:RetryFromUtc must not be after RetryUntilUtc.")
+            .ValidateOnStart();
+        services
             .AddOptions<IndexCalculationJobOptions>()
             .Bind(configuration.GetSection(IndexCalculationJobOptions.SectionName))
             .ValidateDataAnnotations()
