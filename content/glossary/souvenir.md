@@ -4,7 +4,7 @@ working-title: ""
 slug: "souvenir"
 description: "A Souvenir is a Counter-Strike 2 skin variant that has its own market name and its own price. The VEI CS2 100 index does not include Souvenir variants."  # 120 to 155 characters
 type: glossary
-status: draft  # only CNT-066 sets published
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

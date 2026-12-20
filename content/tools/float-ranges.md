@@ -4,7 +4,7 @@ working-title: ""
 slug: "float-ranges"
 description: "See which wear exteriors a Counter-Strike 2 float range can have, with the float interval of each and the share of the range it covers. No sign-in needed."
 type: tool
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

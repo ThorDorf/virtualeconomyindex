@@ -4,7 +4,7 @@ working-title: ""
 slug: "reference-price"
 description: "The reference price of an item is the median of the lowest asks across the marketplaces that sell it. It is rounded to cents and shown on every item page."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

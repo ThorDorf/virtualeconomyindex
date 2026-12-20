@@ -4,7 +4,7 @@ working-title: ""
 slug: "buy-order"
 description: "A buy order, also called a bid, is a buyer's offer to purchase a Counter-Strike 2 variant at a stated price. Learn how bids compare with lowest asks."
 type: glossary
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

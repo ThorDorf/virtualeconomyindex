@@ -3,7 +3,7 @@ title: "Listed market capitalisation: methodology"
 slug: "market-capitalisation"
 description: "Listed market capitalisation multiplies a Counter-Strike 2 item's reference price by its listed supply. It measures listed supply, not total supply."
 type: methodology
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

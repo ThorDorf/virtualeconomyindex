@@ -4,7 +4,7 @@ working-title: ""
 slug: "editorial-team"
 description: "The editorial team writes the site's texts. Drafts are made from the site's own data, and a named person reviews each one before it is published."
 type: author
-status: draft
+status: published
 game: all
 reviewer: ""
 reviewed: ""

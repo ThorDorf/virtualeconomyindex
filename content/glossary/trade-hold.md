@@ -4,7 +4,7 @@ working-title: ""
 slug: "trade-hold"
 description: "A trade hold is a period in which Steam keeps items received in a trade from being delivered or traded on. Learn what triggers it."
 type: glossary
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

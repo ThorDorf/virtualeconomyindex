@@ -1,0 +1,29 @@
+{
+  "Jobs": {
+    "MagicTheGatheringCatalogueImportJob": {
+      "Enabled": false,
+      "DailyAtUtc": "04:30"
+    }
+  },
+  "CatalogueImport": {
+    "MagicTheGathering": {
+      "GameSlug": "mtg",
+      "ItemClassKey": "Card",
+      "MarketplaceSlug": "scryfall",
+      "BatchSize": 100,
+      "MaximumCards": 400,
+      "MinimumCards": 300,
+      "MinimumPriceUnitedStatesDollars": 1.00,
+      "PilotCardsFilePath": "Jobs/MagicTheGatheringCatalogueImportJob/PilotCards/pilot-cards.json",
+      "PilotCardsOutputPath": "site/src/VirtualEconomyIndex.Worker/Jobs/MagicTheGatheringCatalogueImportJob/PilotCards/pilot-cards.json",
+      "ConnectorDirectoryName": "Scryfall",
+      "DownloadedFilePattern": "default-cards-*.jsonl.gz",
+      "Rarities": {
+        "common": { "Name": "Common", "ColourHex": "#1a1718", "SortOrder": 1 },
+        "uncommon": { "Name": "Uncommon", "ColourHex": "#707883", "SortOrder": 2 },
+        "rare": { "Name": "Rare", "ColourHex": "#a58e4a", "SortOrder": 3 },
+        "mythic": { "Name": "Mythic rare", "ColourHex": "#bf4427", "SortOrder": 4 }
+      }
+    }
+  }
+}

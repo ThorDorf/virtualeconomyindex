@@ -3,7 +3,7 @@ title: "Consumer Grade"  # H1 of the page, 30 to 60 characters
 slug: "consumer-grade"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "Consumer Grade is the lowest rarity grade, shown in white. Weapon cases do not drop it, so no published odds apply, and its price comes from listings."  # 120 to 155 characters
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

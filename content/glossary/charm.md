@@ -4,7 +4,7 @@ working-title: ""
 slug: "charm"
 description: "A charm is a small collectible that hangs on a Counter-Strike 2 weapon like a keychain. It has its own price and one variant."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

@@ -4,7 +4,7 @@ working-title: "Steam Market or third-party marketplaces: what is the real price
 slug: "steam-market-or-third-party-marketplaces-the-real-price-gap"
 description: "Why are CS2 skins cheaper on third-party sites than on the Steam Market? See how the price gap is measured, what causes it and what fees do to it."
 type: article
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

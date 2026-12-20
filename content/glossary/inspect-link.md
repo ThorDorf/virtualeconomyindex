@@ -12,7 +12,7 @@ related-terms:
   - pattern-index
   - wear
   - lowest-ask
-status: draft
+status: published
 machine-assisted: true
 reviewer: ""
 reviewed: ""

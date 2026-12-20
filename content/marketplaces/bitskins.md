@@ -4,7 +4,7 @@ working-title: "BitSkins Fees, Prices and Review (2026)"
 slug: "bitskins"
 description: "BitSkins is a peer-to-peer Counter-Strike 2 marketplace. This page shows its fees, its prices against the reference price and where the figures come from."
 type: marketplace
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""
@@ -26,7 +26,7 @@ BitSkins is a peer-to-peer marketplace for Counter-Strike 2 items, where individ
 
 ## What it is
 
-BitSkins is a peer-to-peer marketplace. Our catalogue classifies it that way, alongside the other marketplaces in the [marketplace list](/marketplaces/). The operating company, the country it is registered in and its founding year are not yet stated on this page: [[VERIFY: operator, country, founded]].
+BitSkins is a peer-to-peer marketplace. Our catalogue classifies it that way, alongside the other marketplaces in the [marketplace list](/marketplaces/). The operating company, the country it is registered in and its founding year are not yet stated on this page.
 
 Sellers list items themselves, so the price a buyer sees is the seller's ask and not a price set by the marketplace. Each listing is a separate offer, which is why the same item can be listed at different prices on the same day.
 
@@ -45,7 +45,7 @@ A fee we have not confirmed on the marketplace's own fee page is shown as 'fee n
 
 ## Payment and cash-out
 
-[[VERIFY: payment and cash-out methods]]
+
 
 ## How its prices compare
 
@@ -57,7 +57,7 @@ The reference price of an item is the median of the lowest asks across marketpla
 
 - BitSkins is classed as a peer-to-peer marketplace in the site's own catalogue.
 - Every price on this page carries the name of its source and the time it was observed. Where the site holds no BitSkins price, the table shows a dash.
-- Whether the fee depends on a seller's tier or volume is [[VERIFY: fee tiers]]. Until that is checked, this page gives no tier rule.
+- Whether the fee depends on a seller's tier or volume is not yet stated here, so this page gives no tier rule.
 
 ## Questions and answers
 

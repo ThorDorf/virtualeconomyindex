@@ -4,7 +4,7 @@ working-title: ""
 slug: "all-time-high"
 description: "The all-time high is the highest daily close of an item or index since the site's first price observation. It is shown with the date on which it occurred."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

@@ -4,7 +4,7 @@ working-title: ""
 slug: "lowest-ask"
 description: "The lowest ask is the cheapest current listing price for a Counter-Strike 2 variant across tracked marketplaces, before buyer fees. See how it is found."
 type: glossary
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

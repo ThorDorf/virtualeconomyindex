@@ -1,0 +1,5 @@
+@model VirtualEconomyIndex.Web.Components.Skeleton.SkeletonViewModel
+@for (var index = 0; index < Model.Count; index++)
+{
+    <span class="skeleton skeleton--@Model.ShapeClass" aria-hidden="true"></span>
+}

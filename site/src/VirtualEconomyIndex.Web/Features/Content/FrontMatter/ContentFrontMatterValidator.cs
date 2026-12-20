@@ -73,18 +73,10 @@ public sealed class ContentFrontMatterValidator : IContentFrontMatterValidator
             errors.Add(new(ContentValidationRule.ReviewerSameAsAuthor, "reviewer", "A machine-assisted text needs a reviewer who is not its author."));
         }
 
+        // Decision PROD-7 of 2026-12-20: a file may be published before its review, so a published file needs a
+        // publication date but not yet a reviewer or a review date; the review lands later as an edit.
         if (frontMatter.Status == ContentStatus.Published)
         {
-            if (string.IsNullOrWhiteSpace(frontMatter.Reviewer))
-            {
-                errors.Add(new(ContentValidationRule.PublishedFieldMissing, "reviewer", "A published file needs a reviewer."));
-            }
-
-            if (frontMatter.Reviewed is null)
-            {
-                errors.Add(new(ContentValidationRule.PublishedFieldMissing, "reviewed", "A published file needs the date of its review."));
-            }
-
             if (frontMatter.Published is null)
             {
                 errors.Add(new(ContentValidationRule.PublishedFieldMissing, "published", "A published file needs a publication date."));

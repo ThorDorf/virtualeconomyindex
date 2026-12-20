@@ -4,7 +4,7 @@ working-title: ""
 slug: "doppler-phase"
 description: "A Doppler phase is one named colour variation of a Doppler finish, such as Ruby or Sapphire. This site prices phases together, not one by one."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

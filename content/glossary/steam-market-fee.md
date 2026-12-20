@@ -4,7 +4,7 @@ working-title: ""
 slug: "steam-market-fee"
 description: "The Steam Market fee is added on top of a seller's price on the Steam Community Market, so the buyer pays more. See the exact formula."
 type: glossary
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

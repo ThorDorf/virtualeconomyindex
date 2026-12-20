@@ -3,7 +3,7 @@ title: "Index rules: methodology"  # 24 characters: the task fixes this title, s
 slug: "index-rules"
 description: "The rules every Virtual Economy Index index follows: chain-linked values, hourly updates, the daily close, monthly rebalancing and the quality gate."  # 120 to 155 characters
 type: methodology
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""
