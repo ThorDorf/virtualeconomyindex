@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 192" width="256" height="192" role="img" aria-label="Test item">
+  <rect x="48" y="84" width="160" height="24" rx="6" fill="#8a94a3"/>
+  <rect x="64" y="72" width="72" height="12" rx="3" fill="#b1bac4"/>
+  <rect x="176" y="108" width="20" height="36" rx="4" fill="#5c6673"/>
+  <circle cx="92" cy="96" r="6" fill="#e76624"/>
+</svg>
