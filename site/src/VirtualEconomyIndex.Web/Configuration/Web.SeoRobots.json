@@ -8,7 +8,11 @@
       "/api/"
     ],
     "AllowedPaths": [
-      "/api/docs/"
+      "/api/docs/",
+      "/styles/",
+      "/scripts/",
+      "/images/",
+      "/fonts/"
     ],
     "RetrievalCrawlers": [
       "OAI-SearchBot",
