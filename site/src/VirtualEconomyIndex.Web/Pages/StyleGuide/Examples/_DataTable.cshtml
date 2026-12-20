@@ -1,0 +1,48 @@
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+@inject IDisplayFormatter Formatter
+<section class="style-guide-case" data-style-guide-case="data-table--default">
+  <h3>Default (sorted by name; columns of priority 2 and 3 hide on narrow widths)</h3>
+  <div class="style-guide-case__stage"><vc:data-table caption="@DataTableFixtures.Caption" columns="@DataTableFixtures.Columns" sort="@DataTableFixtures.NameAscending" rows="@DataTableFixtures.CreateRows(Formatter)" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--sorted-descending">
+  <h3>Sorted descending by price</h3>
+  <div class="style-guide-case__stage"><vc:data-table caption="@DataTableFixtures.Caption" columns="@DataTableFixtures.Columns" sort="@DataTableFixtures.PriceDescending" rows="@DataTableFixtures.CreateRows(Formatter)" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--compact">
+  <h3>Compact density (36 pixel rows)</h3>
+  <div class="style-guide-case__stage"><vc:data-table caption="@DataTableFixtures.Caption" columns="@DataTableFixtures.Columns" density="Compact" rows="@DataTableFixtures.CreateRows(Formatter)" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--with-filter">
+  <h3>With a filter form</h3>
+  <div class="style-guide-case__stage"><vc:data-table caption="@DataTableFixtures.Caption" columns="@DataTableFixtures.Columns" filter="@DataTableFixtures.FilterPartial" rows="@DataTableFixtures.CreateRows(Formatter)" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--with-pagination">
+  <h3>With pagination</h3>
+  <div class="style-guide-case__stage"><vc:data-table caption="@DataTableFixtures.Caption" columns="@DataTableFixtures.Columns" pagination="@DataTableFixtures.Pagination" rows="@DataTableFixtures.CreateRows(Formatter)" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--all-columns">
+  <h3>Every column shown (sticky first column, sideways scroll)</h3>
+  <div class="style-guide-case__stage"><vc:data-table caption="@DataTableFixtures.Caption" columns="@DataTableFixtures.Columns" show-all-columns="true" rows="@DataTableFixtures.CreateRows(Formatter)" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--empty">
+  <h3>Empty (with a filter, so the empty state offers to clear it)</h3>
+  <div class="style-guide-case__stage"><vc:data-table caption="@DataTableFixtures.Caption" columns="@DataTableFixtures.Columns" filter="@DataTableFixtures.FilterPartial" rows="@Array.Empty<DataTableRow>()" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--stale-row">
+  <h3>A stale row (third)</h3>
+  <div class="style-guide-case__stage"><vc:data-table caption="@DataTableFixtures.Caption" columns="@DataTableFixtures.Columns" rows="@DataTableFixtures.CreateRows(Formatter, true)" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--with-footer">
+  <h3>With a footer row</h3>
+  <div class="style-guide-case__stage"><vc:data-table caption="@DataTableFixtures.Caption" columns="@DataTableFixtures.Columns" footer="@DataTableFixtures.CreateFooter(Formatter)" rows="@DataTableFixtures.CreateRows(Formatter)" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--long-content">
+  <h3>Longest realistic content (a 60-character name, a seven-digit price)</h3>
+  <div class="style-guide-case__stage"><vc:data-table caption="@DataTableFixtures.Caption" columns="@DataTableFixtures.Columns" rows="@DataTableFixtures.CreateLongContentRows(Formatter)" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="data-table--hidden-caption">
+  <h3>Caption hidden visually</h3>
+  <div class="style-guide-case__stage"><vc:data-table caption="@DataTableFixtures.Caption" columns="@DataTableFixtures.Columns" caption-hidden="true" rows="@DataTableFixtures.CreateRows(Formatter)" /></div>
+</section>

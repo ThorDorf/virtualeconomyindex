@@ -1,0 +1,8 @@
+@using Microsoft.Extensions.Localization
+@using VirtualEconomyIndex.Web.Components.DataTable
+@inject IStringLocalizer<DataTableViewComponent> Localizer
+@* The filter fields of the style guide example: a real page passes its own partial. *@
+<div class="data-table-filter__field">
+  <label class="data-table-filter__label" for="data-table-filter-query">@Localizer["StyleGuideFilterLabel"]</label>
+  <input class="data-table-filter__input" id="data-table-filter-query" name="query" type="search" autocomplete="off">
+</div>

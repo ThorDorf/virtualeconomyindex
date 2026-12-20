@@ -1,0 +1,93 @@
+@using VirtualEconomyIndex.Web.Components.DataTable
+@addTagHelper *, VirtualEconomyIndex.Web
+@model VirtualEconomyIndex.Web.Components.DataTable.DataTableViewModel
+@functions {
+  private static string? PriorityAttribute(int priority) => priority > 1 ? priority.ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
+
+  private static string? WidthStyle(string? width) => width is null ? null : "--data-table-column-width: " + width;
+}
+@if (Model.FilterPartial is not null)
+{
+  <form class="data-table-filter" method="get">
+    @await Html.PartialAsync(Model.FilterPartial)
+    <button type="submit" button-variant="Secondary">@Model.ApplyFiltersLabel</button>
+    <a class="data-table-filter__clear" href="@Model.ClearUrl">@Model.ClearLabel</a>
+  </form>
+}
+<div class="data-table__scroll" tabindex="0" role="region" aria-labelledby="@Model.CaptionIdentifier">
+  <table class="data-table@(Model.Density == TableDensity.Compact ? " data-table--compact" : null)@(Model.StickyFirstColumn ? " data-table--sticky-first-column" : null)" data-columns="@(Model.ShowAllColumns ? "all" : "priority")">
+    <caption id="@Model.CaptionIdentifier" class="data-table__caption@(Model.CaptionHidden ? " visually-hidden" : null)">@Model.Caption</caption>
+    <thead>
+      <tr>
+        @foreach (var header in Model.Headers)
+        {
+          <th scope="col" class="@(header.Numeric ? "data-table__numeric" : null)" data-priority="@PriorityAttribute(header.Priority)" aria-sort="@header.AriaSort" style="@WidthStyle(header.Width)">
+            @if (header.SortUrl is not null)
+            {
+              <a class="data-table__sort" href="@header.SortUrl">@header.Label@if (header.ActiveIcon is not null) { <icon name="@header.ActiveIcon" size="16" /> }</a>
+            }
+            else
+            {
+              @header.Label
+            }
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @if (Model.Rows.Count == 0)
+      {
+        <tr class="data-table__empty-row">
+          <td colspan="@Model.Headers.Count" data-state="empty">
+            <vc:empty-state title="@Model.EmptyTitle" text="@Model.EmptyText" action-text="@Model.EmptyActionText" action-url="@(Model.EmptyActionText is null ? null : Model.ClearUrl)" />
+          </td>
+        </tr>
+      }
+      else
+      {
+        foreach (var row in Model.Rows)
+        {
+          <tr data-state="@(row.Stale ? "stale" : null)">
+            @foreach (var cell in row.Cells)
+            {
+              if (cell.IsRowHeader)
+              {
+                <th scope="row" data-priority="@PriorityAttribute(cell.Priority)">@cell.Content</th>
+              }
+              else
+              {
+                <td class="@(cell.Numeric ? "data-table__numeric numeric" : null)" data-priority="@PriorityAttribute(cell.Priority)">@cell.Content</td>
+              }
+            }
+          </tr>
+        }
+      }
+    </tbody>
+    @if (Model.Footer is not null)
+    {
+      <tfoot>
+        <tr>
+          @foreach (var cell in Model.Footer.Cells)
+          {
+            if (cell.IsRowHeader)
+            {
+              <th scope="row" data-priority="@PriorityAttribute(cell.Priority)">@cell.Content</th>
+            }
+            else
+            {
+              <td class="@(cell.Numeric ? "data-table__numeric numeric" : null)" data-priority="@PriorityAttribute(cell.Priority)">@cell.Content</td>
+            }
+          }
+        </tr>
+      </tfoot>
+    }
+  </table>
+</div>
+@if (Model.ColumnsUrl is not null)
+{
+  <p class="data-table__columns"><a href="@Model.ColumnsUrl">@Model.ColumnsLabel</a></p>
+}
+@if (Model.Pagination is not null)
+{
+  <vc:pagination current-page="@Model.Pagination.CurrentPage" total-pages="@Model.Pagination.TotalPages" base-url="@Model.Pagination.BaseUrl" page-size="@Model.Pagination.PageSize" />
+}
