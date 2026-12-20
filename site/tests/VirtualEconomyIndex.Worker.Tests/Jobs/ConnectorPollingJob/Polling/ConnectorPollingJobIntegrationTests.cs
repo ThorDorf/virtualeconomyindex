@@ -282,16 +282,27 @@ public sealed class ConnectorPollingJobIntegrationTests : IClassFixture<Connecto
             await context.SaveChangesAsync();
         }
 
-        var connector = Connector(completeSnapshot: true);
-        connector.Observations.Add(Observation(0, 5m, 2));
+        try
+        {
+            var connector = Connector(completeSnapshot: true);
+            connector.Observations.Add(Observation(0, 5m, 2));
 
-        var result = await RunAsync(connector, gameSlug: gameSlug);
+            var result = await RunAsync(connector, gameSlug: gameSlug);
 
-        Assert.True(result.IsComplete);
-        Assert.Equal(0, result.ProcessedCount);
-        Assert.Equal(Job.NoVariantsSummaryPrefix + " " + gameSlug, result.Summary);
-        Assert.Equal(0, connector.FetchCallCount);
-        Assert.Equal(0, await CountObservationsAsync());
+            Assert.True(result.IsComplete);
+            Assert.Equal(0, result.ProcessedCount);
+            Assert.Equal(Job.NoVariantsSummaryPrefix + " " + gameSlug, result.Summary);
+            Assert.Equal(0, connector.FetchCallCount);
+            Assert.Equal(0, await CountObservationsAsync());
+        }
+        finally
+        {
+            // The database reset keeps the games table, and other jobs read every game.
+            await using var provider = fixture.CreateServiceProvider(_ => { });
+            await using var scope = provider.CreateAsyncScope();
+            var context = scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>();
+            await context.Set<Game>().Where(game => game.Slug == gameSlug).ExecuteDeleteAsync();
+        }
     }
 
     [Fact]
