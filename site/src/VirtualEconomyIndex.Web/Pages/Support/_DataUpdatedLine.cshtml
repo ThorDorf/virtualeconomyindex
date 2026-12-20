@@ -1,0 +1,8 @@
+@model DateTime
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Support.DataUpdatedLine> Text
+@inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Formatter
+@{
+    // The instant is Coordinated Universal Time (decision TECH-3); the formatter appends the "UTC" label itself.
+    var instant = new DateTimeOffset(DateTime.SpecifyKind(Model, DateTimeKind.Utc));
+}
+<p>@Text["Prefix"] <time datetime="@Formatter.FormatIsoDateTime(instant)">@Formatter.FormatDateTime(instant)</time></p>
