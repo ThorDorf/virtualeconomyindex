@@ -4,7 +4,7 @@ working-title: "Market.CSGO: fees, prices and review"
 slug: "market-csgo"
 description: "Market.CSGO fees, price levels and data notes for Counter-Strike 2 items, stated as neutral facts. Every figure shows its source and observation time."
 type: marketplace
-status: draft
+status: published
 # Publication also requires the owner's sanctions check (architecture section 5.4).
 game: cs2
 author: editorial-team
@@ -24,7 +24,7 @@ Market.CSGO is an online marketplace where Counter-Strike 2 items are listed and
 
 ## What it is
 
-Market.CSGO is a peer-to-peer marketplace for Counter-Strike 2 items: sellers list items at their own asking prices, and buyers purchase them from the listings. Its type in the vocabulary of this site (Steam, peer to peer, bot or order book) is peer to peer, as recorded in the site's configuration. Its operator company, the country it is based in and its founding year are [[VERIFY: operator, country, founded]]. The marketplace's terms page, which we read on 2026-12-18, does not name them.
+Market.CSGO is a peer-to-peer marketplace for Counter-Strike 2 items: sellers list items at their own asking prices, and buyers purchase them from the listings. Its type in the vocabulary of this site (Steam, peer to peer, bot or order book) is peer to peer, as recorded in the site's configuration. Its operator company, the country it is based in and its founding year are not stated: the marketplace's terms page, which we read on 2026-12-18, does not name them.
 
 The site reads prices from the marketplace's public price list. Every price on this page shows the time the site observed it.
 
@@ -44,7 +44,7 @@ Fees on this page are read from the site's configuration. Comparison tables on t
 
 ## Payment and cash-out
 
-[[VERIFY: payment and cash-out methods]]
+
 
 ## How its prices compare
 

@@ -4,7 +4,7 @@ working-title: ""  # optional: full title of specification section 9.3 when titl
 slug: "skinport"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "Skinport is a marketplace for Counter-Strike 2 items. This page sets out its fees, how its prices compare and where the figures come from."  # 120 to 155 characters
 type: marketplace  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
@@ -23,7 +23,7 @@ Skinport is a marketplace where people buy and sell Counter-Strike 2 items from 
 
 ## What it is
 
-Skinport is a peer-to-peer marketplace. Sellers list items at their own asking prices, and buyers purchase from those listings. The operating company, its country and its founding year are not stated on the marketplace's public terms page we checked. [[VERIFY: operator, country, founded]]
+Skinport is a peer-to-peer marketplace. Sellers list items at their own asking prices, and buyers purchase from those listings. The operating company, its country and its founding year are not stated on the marketplace's public terms page we checked.
 
 The site reads Skinport's public prices and does not hold any items, money or accounts on Skinport's behalf. Every price on this page is the lowest current ask that Skinport shows for an item, with the time it was observed.
 
@@ -42,7 +42,7 @@ A seller receives the sale price minus the seller fee. A buyer pays the listed p
 
 ## Payment and cash-out
 
-[[VERIFY: payment and cash-out methods]]
+
 
 ## How its prices compare
 

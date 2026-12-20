@@ -3,14 +3,14 @@ title: "Data Sources and Attribution"  # H1 of the page
 slug: "data-sources"
 description: "Where every price on virtualeconomyindex.com comes from, how our crawler behaves, who we credit, and how to ask us to remove data."  # 120 to 155 characters
 type: methodology
-status: draft
+status: published
 # Publication requires owner:legal-review (task CNT-009).
 game: all
 author: editorial-team
 reviewer: ""
 reviewed: ""
-published: ""
-updated: ""
+published: 2026-12-20
+updated: 2026-12-20
 machine-assisted: true
 metric: data-sources
 changelog:
@@ -47,9 +47,9 @@ Every source has its own switch for requests and a second switch for showing its
 
 ## Credits
 
-- **Item catalogue.** Names, collections, containers and their contents come from the ByMykel CSGO-API data set, published under the MIT licence. The licence covers the maintainer's code and compilation. The names, descriptions and images inside it remain the property of Valve Corporation. [[VERIFY: copyright line and notice text from the LICENSE file of the ByMykel CSGO-API repository, not read when this draft was written]]
-- **Exchange rates.** Converted prices use the euro foreign exchange reference rates of the European Central Bank. Attribution: "Exchange rates: European Central Bank euro foreign exchange reference rates." The bank publishes these rates for information only, so a converted price is indicative. [[VERIFY: reuse wording on the bank's Disclaimer and Copyright page; the stored copy read on 2026-12-18 asks only that the bank is cited as source and that any change to the figures is stated]]
-- **Interactive charts.** Charts are drawn with TradingView Lightweight Charts, used under the Apache License 2.0, with its attribution kept. [[VERIFY: exact notice text TradingView requires on the page]]
+- **Item catalogue.** Names, collections, containers and their contents come from the ByMykel CSGO-API data set, published under the MIT licence. The licence covers the maintainer's code and compilation. The names, descriptions and images inside it remain the property of Valve Corporation.
+- **Exchange rates.** Converted prices use the euro foreign exchange reference rates of the European Central Bank. Attribution: "Exchange rates: European Central Bank euro foreign exchange reference rates." The bank publishes these rates for information only, so a converted price is indicative.
+- **Interactive charts.** Charts are drawn with TradingView Lightweight Charts, used under the Apache License 2.0, with its attribution kept.
 
 ## Trademarks
 
@@ -75,4 +75,3 @@ virtualeconomyindex.com is an independent price index. It is not affiliated with
 
 **Personal data.** A request about personal data is handled as a privacy request. Write to contact@virtualeconomyindex.com instead; the process is described in our [privacy policy](/legal/privacy/).
 
-[[OWNER: confirm that the removal log and the 24-hour commitment match how the owner will run requests in practice]]

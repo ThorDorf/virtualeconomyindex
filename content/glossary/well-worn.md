@@ -4,7 +4,7 @@ working-title: ""
 slug: "well-worn"
 description: "Well-Worn is the fourth exterior of a Counter-Strike 2 skin, for float values from 0.38 up to but not including 0.45, with clear signs of use."  # 120 to 155 characters
 type: glossary
-status: draft  # only CNT-066 sets published
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

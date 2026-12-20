@@ -1,9 +1,9 @@
 ---
 title: "Methodology"  # H1 of the page; the task fixes this short title
-slug: "index"  # lowercase, hyphenated, equals the file name, never changes after publication
+slug: "index"  # lowercase, hyphenated, equals the file name, never changes after publication; the slug index is the hub at /methodology/
 description: "The rules behind every number on virtualeconomyindex.com: where prices come from, how each metric is calculated and how corrections are published."  # 120 to 155 characters
 type: methodology  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published
 game: all  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass

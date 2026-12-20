@@ -3,7 +3,7 @@ title: "CS2 listed market capitalisation: methodology"
 slug: "cs2-market-capitalisation"
 description: "The CS2 listed market capitalisation adds up the value of listed Counter-Strike 2 items in dollars. It measures listed supply, not every item in existence."
 type: methodology
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

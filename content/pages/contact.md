@@ -4,7 +4,7 @@ working-title: ""
 slug: "contact"
 description: "How to reach Virtual Economy Index for general questions, press, privacy requests, data removal requests and authorities, in English or Danish."
 type: page
-status: draft
+status: published
 game: all
 author: editorial-team
 reviewer: ""

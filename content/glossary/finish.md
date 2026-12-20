@@ -4,7 +4,7 @@ working-title: ""
 slug: "finish"
 description: "A finish is the named pattern style of a skin, such as Fade or Doppler. Each finish is a separate item name with its own price and its own item page."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

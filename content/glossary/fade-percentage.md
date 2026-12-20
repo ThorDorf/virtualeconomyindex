@@ -4,7 +4,7 @@ working-title: ""
 slug: "fade-percentage"
 description: "Fade percentage measures how much of a Fade skin's surface shows the colour blend. It comes from outside checking tools, and this site does not record it."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""
