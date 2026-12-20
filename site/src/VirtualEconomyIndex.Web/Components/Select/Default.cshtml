@@ -1,0 +1,25 @@
+@model VirtualEconomyIndex.Web.Components.Select.SelectViewModel
+@using System.Text.Encodings.Web
+@using Microsoft.AspNetCore.Html
+@functions {
+    // A data attribute with no value must not be written at all; Razor writes an empty one.
+    private static IHtmlContent Attribute(string name, string? value) =>
+        value is null ? HtmlString.Empty : new HtmlString($"{name}=\"{HtmlEncoder.Default.Encode(value)}\"");
+}
+<div class="select" @Attribute("data-state", Model.Error is null ? null : "error")>
+  <label class="select__label" for="@Model.Identifier">@Model.Label@if (Model.OptionalMarker is not null) { <text> </text><span class="select__optional">@Model.OptionalMarker</span> }</label>
+  <select class="select__control" id="@Model.Identifier" name="@Model.Name" required="@Model.Required" aria-describedby="@Model.DescribedBy" aria-invalid="@(Model.Error is null ? null : "true")">
+    @foreach (var option in Model.Options)
+    {
+      <option value="@option.Value" selected="@option.Selected">@option.Text</option>
+    }
+  </select>
+  @if (Model.Help is not null)
+  {
+    <p class="select__help" id="@Model.HelpIdentifier">@Model.Help</p>
+  }
+  @if (Model.Error is not null)
+  {
+    <p class="select__error" id="@Model.ErrorIdentifier"><icon name="alert-circle" size="16" /> @Model.Error</p>
+  }
+</div>
