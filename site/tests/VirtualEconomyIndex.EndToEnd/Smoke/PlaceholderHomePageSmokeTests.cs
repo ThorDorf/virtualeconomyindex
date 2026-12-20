@@ -6,19 +6,23 @@ namespace VirtualEconomyIndex.EndToEnd.Smoke;
 [Trait("Category", "EndToEnd")]
 public sealed class PlaceholderHomePageSmokeTests(SiteFixture site)
 {
-    private const string PlaceholderTitle = "Virtual Economy Index";
+    private const string SiteName = "Virtual Economy Index";
 
+    /// <summary>
+    /// The real home page (WEB-008, route order 0) has replaced the placeholder at <c>/</c>; it keeps the site name as
+    /// its H1 and at the start of its title.
+    /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task Home_page_shows_the_placeholder_title(bool javaScriptEnabled)
+    public async Task Home_page_shows_the_site_name(bool javaScriptEnabled)
     {
         var page = await site.NewPageAsync(javaScriptEnabled);
         var response = await page.GotoAsync("/");
 
         Assert.Equal(200, response!.Status);
-        Assert.Equal(PlaceholderTitle, await page.TitleAsync());
-        Assert.Equal(PlaceholderTitle, await page.Locator("h1").InnerTextAsync());
+        Assert.StartsWith(SiteName, await page.TitleAsync(), StringComparison.Ordinal);
+        Assert.Equal(SiteName, await page.Locator("h1").InnerTextAsync());
     }
 
     [Fact]

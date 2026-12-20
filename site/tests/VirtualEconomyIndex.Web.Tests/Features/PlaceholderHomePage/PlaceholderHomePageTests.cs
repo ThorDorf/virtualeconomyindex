@@ -1,4 +1,4 @@
-using System.Net;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Web.Features.PlaceholderHomePage;
@@ -6,23 +6,25 @@ using VirtualEconomyIndex.Web.Tests.Hosting;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.PlaceholderHomePage;
 
+/// <summary>
+/// The placeholder endpoint of <c>GET /</c>. The real home page (a Razor page of order 0, WEB-008) now wins the route,
+/// so the placeholder's endpoint is found in the endpoint data source and called directly.
+/// </summary>
 public sealed class PlaceholderHomePageTests
 {
     [Fact]
-    public async Task The_home_page_is_the_placeholder()
+    public async Task The_placeholder_is_a_static_noindex_document_without_script_or_cookie()
     {
         using var factory = new HostingWebApplicationFactory();
-        using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync(new Uri("/", UriKind.Relative));
+        var response = await InvokePlaceholderAsync(factory);
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
-        var body = await response.Content.ReadAsStringAsync();
-        Assert.Contains("<title>Virtual Economy Index</title>", body, StringComparison.Ordinal);
-        Assert.Contains("<meta name=\"robots\" content=\"noindex\">", body, StringComparison.Ordinal);
-        Assert.DoesNotContain("<script", body, StringComparison.OrdinalIgnoreCase);
-        Assert.False(response.Headers.Contains("Set-Cookie"));
+        Assert.Equal(StatusCodes.Status200OK, response.StatusCode);
+        Assert.StartsWith("text/html", response.ContentType, StringComparison.Ordinal);
+        Assert.Contains("<title>Virtual Economy Index</title>", response.Body, StringComparison.Ordinal);
+        Assert.Contains("<meta name=\"robots\" content=\"noindex\">", response.Body, StringComparison.Ordinal);
+        Assert.DoesNotContain("<script", response.Body, StringComparison.OrdinalIgnoreCase);
+        Assert.False(response.HasSetCookie);
     }
 
     [Fact]
@@ -33,12 +35,11 @@ public sealed class PlaceholderHomePageTests
             ["PlaceholderHomePage:Title"] = "Index <test>",
             ["PlaceholderHomePage:Message"] = "Coming & going",
         });
-        using var client = factory.CreateClient();
 
-        var body = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var response = await InvokePlaceholderAsync(factory);
 
-        Assert.Contains("<title>Index &lt;test&gt;</title>", body, StringComparison.Ordinal);
-        Assert.Contains("<p>Coming &amp; going</p>", body, StringComparison.Ordinal);
+        Assert.Contains("<title>Index &lt;test&gt;</title>", response.Body, StringComparison.Ordinal);
+        Assert.Contains("<p>Coming &amp; going</p>", response.Body, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -54,16 +55,42 @@ public sealed class PlaceholderHomePageTests
     }
 
     [Fact]
-    public async Task A_disabled_placeholder_maps_nothing()
+    public void A_disabled_placeholder_maps_nothing()
     {
         using var factory = new HostingWebApplicationFactory(additionalSettings: new Dictionary<string, string?>
         {
             ["PlaceholderHomePage:Enabled"] = "false",
         });
-        using var client = factory.CreateClient();
+        _ = factory.Server;
 
-        using var response = await client.GetAsync(new Uri("/", UriKind.Relative));
-
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Empty(FindPlaceholderEndpoints(factory));
     }
+
+    private static IEnumerable<RouteEndpoint> FindPlaceholderEndpoints(HostingWebApplicationFactory factory) =>
+        factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
+            .OfType<RouteEndpoint>()
+            .Where(endpoint => endpoint.RoutePattern.RawText == PlaceholderHomePageModule.Path
+                && endpoint.Order == PlaceholderHomePageModule.RouteOrder);
+
+    private static async Task<PlaceholderResponse> InvokePlaceholderAsync(HostingWebApplicationFactory factory)
+    {
+        _ = factory.Server;
+        var endpoint = Assert.Single(FindPlaceholderEndpoints(factory));
+        using var scope = factory.Services.CreateScope();
+        using var body = new MemoryStream();
+        var context = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
+        context.Request.Method = HttpMethods.Get;
+        context.Request.Path = PlaceholderHomePageModule.Path;
+        context.Response.Body = body;
+
+        await endpoint.RequestDelegate!(context);
+
+        return new PlaceholderResponse(
+            context.Response.StatusCode,
+            context.Response.ContentType ?? string.Empty,
+            System.Text.Encoding.UTF8.GetString(body.ToArray()),
+            context.Response.Headers.ContainsKey("Set-Cookie"));
+    }
+
+    private sealed record PlaceholderResponse(int StatusCode, string ContentType, string Body, bool HasSetCookie);
 }

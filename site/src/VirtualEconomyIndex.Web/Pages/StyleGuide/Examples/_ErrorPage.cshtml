@@ -1,0 +1,17 @@
+@using VirtualEconomyIndex.Web.Pages.Errors
+@{
+    // The sample identifier is fixed so the baselines never change; the real page prints Activity.Current?.Id.
+    const string sampleRequestIdentifier = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00";
+}
+<section class="style-guide-case" data-style-guide-case="error-page--not-found">
+  <h3>Not found (404)</h3>
+  <div class="style-guide-case__stage">
+    <partial name="~/Pages/Errors/_ErrorPageBody.cshtml" model="@(new ErrorPageBodyModel(ErrorPageKind.NotFound, ErrorPageBodyModel.DefaultSearchInputIdentifier, null))" />
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="error-page--server-error">
+  <h3>Server error (500)</h3>
+  <div class="style-guide-case__stage">
+    <partial name="~/Pages/Errors/_ErrorPageBody.cshtml" model="@(new ErrorPageBodyModel(ErrorPageKind.ServerError, ErrorPageBodyModel.DefaultSearchInputIdentifier, sampleRequestIdentifier))" />
+  </div>
+</section>

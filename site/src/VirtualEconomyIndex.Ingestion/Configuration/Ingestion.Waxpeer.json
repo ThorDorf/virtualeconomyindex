@@ -1,7 +1,7 @@
 {
   "Connectors": {
     "Waxpeer": {
-      "Enabled": false,
+      "Enabled": true,
       "DisplayEnabled": true,
       "BaseAddress": "https://api.waxpeer.com/",
       "PollingIntervalSeconds": 600,

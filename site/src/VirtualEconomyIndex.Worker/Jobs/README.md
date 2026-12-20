@@ -21,7 +21,9 @@ copy is in `Storage:CatalogueDataDirectory`; a poll before the catalogue exists 
 
 ## Switching a connector on or off
 
-The kill switch is `Connectors:<ConnectorName>:Enabled`, read at every step. Each fragment ships with `false`.
+The kill switch is `Connectors:<ConnectorName>:Enabled`, read at every step. ByMykel catalogue, Skinport, White.market,
+Waxpeer and Market.CSGO ship with `true`: they are the keyless sources that give PROD-5 its 3 marketplaces with a current
+price. Every other fragment ships with `false`.
 
 | Connector | Phase | Kill switch | Fragment (`site/src/VirtualEconomyIndex.Ingestion/Configuration/`) |
 |---|---|---|---|

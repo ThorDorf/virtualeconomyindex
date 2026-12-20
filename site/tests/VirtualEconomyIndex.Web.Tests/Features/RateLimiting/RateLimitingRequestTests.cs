@@ -8,6 +8,9 @@ namespace VirtualEconomyIndex.Web.Tests.Features.RateLimiting;
 /// <summary>The global <c>Pages</c> limiter per client address (architecture section 3.8).</summary>
 public sealed class RateLimitingRequestTests
 {
+    /// <summary>A page that answers 200 without the database (the style guide, switched on below).</summary>
+    private const string CheapPagePath = "/style-guide/tokens/";
+
     private static readonly IPAddress VisitorAddress = IPAddress.Parse("198.51.100.20");
 
     private static HostingWebApplicationFactory CreateFactory(int pagesPermitLimit)
@@ -16,6 +19,7 @@ public sealed class RateLimitingRequestTests
         {
             ["RateLimiting:Pages:PermitLimit"] = pagesPermitLimit.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ["RateLimiting:Pages:WindowSeconds"] = "3600",
+            ["StyleGuide:Enabled"] = "true",
         });
     }
 
@@ -26,11 +30,11 @@ public sealed class RateLimitingRequestTests
 
         for (var request = 0; request < 3; request++)
         {
-            var allowed = await SendAsync(factory.Server, "/", VisitorAddress);
+            var allowed = await SendAsync(factory.Server, CheapPagePath, VisitorAddress);
             Assert.Equal(StatusCodes.Status200OK, allowed.Response.StatusCode);
         }
 
-        var rejected = await SendAsync(factory.Server, "/", VisitorAddress);
+        var rejected = await SendAsync(factory.Server, CheapPagePath, VisitorAddress);
 
         Assert.Equal(StatusCodes.Status429TooManyRequests, rejected.Response.StatusCode);
         Assert.True(int.Parse(rejected.Response.Headers["Retry-After"].ToString(), System.Globalization.CultureInfo.InvariantCulture) > 0);
@@ -70,9 +74,9 @@ public sealed class RateLimitingRequestTests
     {
         using var factory = CreateFactory(1);
 
-        var first = await SendAsync(factory.Server, "/", IPAddress.Loopback, "203.0.113.7");
-        var second = await SendAsync(factory.Server, "/", IPAddress.Loopback, "203.0.113.8");
-        var firstAgain = await SendAsync(factory.Server, "/", IPAddress.Loopback, "203.0.113.7");
+        var first = await SendAsync(factory.Server, CheapPagePath, IPAddress.Loopback, "203.0.113.7");
+        var second = await SendAsync(factory.Server, CheapPagePath, IPAddress.Loopback, "203.0.113.8");
+        var firstAgain = await SendAsync(factory.Server, CheapPagePath, IPAddress.Loopback, "203.0.113.7");
 
         Assert.Equal(StatusCodes.Status200OK, first.Response.StatusCode);
         Assert.Equal(StatusCodes.Status200OK, second.Response.StatusCode);
@@ -84,8 +88,8 @@ public sealed class RateLimitingRequestTests
     {
         using var factory = CreateFactory(1);
 
-        var first = await SendAsync(factory.Server, "/", VisitorAddress, "203.0.113.7");
-        var second = await SendAsync(factory.Server, "/", VisitorAddress, "203.0.113.8");
+        var first = await SendAsync(factory.Server, CheapPagePath, VisitorAddress, "203.0.113.7");
+        var second = await SendAsync(factory.Server, CheapPagePath, VisitorAddress, "203.0.113.8");
 
         Assert.Equal(StatusCodes.Status200OK, first.Response.StatusCode);
         Assert.Equal(StatusCodes.Status429TooManyRequests, second.Response.StatusCode);

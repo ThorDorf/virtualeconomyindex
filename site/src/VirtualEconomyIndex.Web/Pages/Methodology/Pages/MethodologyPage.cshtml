@@ -1,0 +1,65 @@
+@page "/methodology/{metricSlug}/"
+@model VirtualEconomyIndex.Web.Pages.Methodology.Pages.MethodologyPageModel
+@using Microsoft.Extensions.Localization
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.EditorialSupport
+@using VirtualEconomyIndex.Web.Pages.Methodology.Pages
+@inject IStringLocalizer<MethodologyPageModel> Text
+@inject IDisplayFormatter Formatter
+@{
+    var trail = Model.Trail.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+    var lastUpdated = new DateTimeOffset(Model.LastUpdated.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+}
+@section Rail {
+    <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
+<vc:breadcrumb trail="@trail" />
+<div class="page-header">
+    <h1>@Model.Heading</h1>
+    <p>@Text["LastUpdatedLabel"] <time datetime="@Model.LastUpdated.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@Formatter.FormatDate(lastUpdated)</time></p>
+</div>
+<div class="prose">
+    <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Document.Body, ContentBodyViewModel.MaximumInContentSlotCount)" />
+</div>
+@if (Model.Changelog.Count > 0)
+{
+    <section class="page-section" aria-labelledby="methodology-change-log-heading">
+        <h2 id="methodology-change-log-heading">@Text["ChangeLogHeading"]</h2>
+        <div class="prose">
+            <div class="prose__table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">@Text["ChangeLogDateColumn"]</th>
+                            <th scope="col">@Text["ChangeLogChangeColumn"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var entry in Model.Changelog)
+                        {
+                            <tr>
+                                <td><time datetime="@entry.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@Formatter.FormatDate(new DateTimeOffset(entry.Date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))</time></td>
+                                <td>@entry.Change</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+}
+@if (Model.RelatedLinks.Count > 0)
+{
+    <section class="page-section" aria-labelledby="methodology-related-heading">
+        <h2 id="methodology-related-heading">@Text["RelatedHeading"]</h2>
+        <ul>
+            @foreach (var link in Model.RelatedLinks)
+            {
+                <li><a href="@link.Path">@link.Text</a></li>
+            }
+        </ul>
+    </section>
+}
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
