@@ -1,0 +1,16 @@
+{
+  "CrawlerLogs": {
+    "Recorder": {
+      "Enabled": true,
+      "FlushIntervalSeconds": 60,
+      "ShutdownFlushSeconds": 5,
+      "QueueCapacity": 10000,
+      "MaximumPathsPerFlush": 5000,
+      "VerificationCacheMinutes": 1440,
+      "MaximumCachedAddresses": 10000,
+      "AddressRangesRefreshHours": 24,
+      "AddressRangesDownloadTimeoutSeconds": 30,
+      "DnsTimeoutSeconds": 5
+    }
+  }
+}

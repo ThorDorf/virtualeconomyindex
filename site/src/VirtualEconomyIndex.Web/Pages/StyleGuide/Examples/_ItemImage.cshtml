@@ -1,0 +1,74 @@
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="item-image--size-64">
+  <h3>Size 64</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <item-image image-key="@ItemImageFixtures.ImageKey" alt="@ItemImageFixtures.Alt" size="64" />
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-image--size-128">
+  <h3>Size 128</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <item-image image-key="@ItemImageFixtures.ImageKey" alt="@ItemImageFixtures.Alt" size="128" />
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-image--size-256">
+  <h3>Size 256</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <item-image image-key="@ItemImageFixtures.ImageKey" alt="@ItemImageFixtures.Alt" size="256" />
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-image--size-512">
+  <h3>Size 512</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <item-image image-key="@ItemImageFixtures.ImageKey" alt="@ItemImageFixtures.Alt" size="512" />
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-image--priority">
+  <h3>Priority (eager, high fetch priority)</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <item-image image-key="@ItemImageFixtures.ImageKey" alt="@ItemImageFixtures.Alt" size="256" priority="true" />
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-image--missing">
+  <h3>Missing (empty key)</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <item-image image-key="@ItemImageFixtures.EmptyKey" alt="@ItemImageFixtures.Alt" size="256" />
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-image--placeholder-mode">
+  <h3>Placeholder mode</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.Placeholder))
+    {
+      <item-image image-key="@ItemImageFixtures.ImageKey" alt="@ItemImageFixtures.Alt" size="256" />
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-image--decorative-empty-alt">
+  <h3>Decorative (empty alt, name printed beside it)</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <item-image image-key="@ItemImageFixtures.ImageKey" alt="" size="64" /> <span>@ItemImageFixtures.VisibleName</span>
+    }
+  </div>
+</section>

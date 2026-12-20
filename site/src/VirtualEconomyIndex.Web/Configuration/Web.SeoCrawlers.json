@@ -1,0 +1,81 @@
+{
+  "CrawlerLogs": {
+    "Crawlers": {
+      "Applebot-Extended": {
+        "UserAgentToken": "Applebot-Extended",
+        "VerificationMethod": "ReverseDns",
+        "HostNameSuffixes": [
+          ".applebot.apple.com"
+        ]
+      },
+      "Bingbot": {
+        "UserAgentToken": "Bingbot",
+        "VerificationMethod": "ReverseDns",
+        "HostNameSuffixes": [
+          ".search.msn.com"
+        ]
+      },
+      "CCBot": {
+        "UserAgentToken": "CCBot",
+        "VerificationMethod": "AddressRanges",
+        "AddressRangesUrl": "https://index.commoncrawl.org/ccbot.json"
+      },
+      "ChatGPT-User": {
+        "UserAgentToken": "ChatGPT-User",
+        "VerificationMethod": "AddressRanges",
+        "AddressRangesUrl": "https://openai.com/chatgpt-user.json"
+      },
+      "Claude-SearchBot": {
+        "UserAgentToken": "Claude-SearchBot",
+        "VerificationMethod": "AddressRanges",
+        "AddressRangesUrl": "https://claude.com/crawling/bots.json"
+      },
+      "Claude-User": {
+        "UserAgentToken": "Claude-User",
+        "VerificationMethod": "AddressRanges",
+        "AddressRangesUrl": "https://claude.com/crawling/bots.json"
+      },
+      "ClaudeBot": {
+        "UserAgentToken": "ClaudeBot",
+        "VerificationMethod": "AddressRanges",
+        "AddressRangesUrl": "https://claude.com/crawling/bots.json"
+      },
+      "GPTBot": {
+        "UserAgentToken": "GPTBot",
+        "VerificationMethod": "AddressRanges",
+        "AddressRangesUrl": "https://openai.com/gptbot.json"
+      },
+      "Google-Extended": {
+        "UserAgentToken": "Google-Extended",
+        "VerificationMethod": "ReverseDns",
+        "HostNameSuffixes": [
+          ".googlebot.com",
+          ".google.com"
+        ]
+      },
+      "Googlebot": {
+        "UserAgentToken": "Googlebot",
+        "VerificationMethod": "ReverseDns",
+        "HostNameSuffixes": [
+          ".googlebot.com",
+          ".google.com"
+        ]
+      },
+      "OAI-SearchBot": {
+        "UserAgentToken": "OAI-SearchBot",
+        "VerificationMethod": "AddressRanges",
+        "AddressRangesUrl": "https://openai.com/searchbot.json"
+      },
+      "Perplexity-User": {
+        "UserAgentToken": "Perplexity-User",
+        "VerificationMethod": "AddressRanges",
+        "AddressRangesUrl": "https://www.perplexity.ai/perplexity-user.json"
+      },
+      "PerplexityBot": {
+        "UserAgentToken": "PerplexityBot",
+        "VerificationMethod": "AddressRanges",
+        "AddressRangesUrl": "https://www.perplexity.ai/perplexitybot.json"
+      }
+    }
+  }
+}
