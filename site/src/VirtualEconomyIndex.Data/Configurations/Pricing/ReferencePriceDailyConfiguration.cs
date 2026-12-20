@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using VirtualEconomyIndex.Data.Configurations.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Pricing;
+using VirtualEconomyIndex.Domain.SourceHistory;
 
 namespace VirtualEconomyIndex.Data.Configurations.Pricing;
 
@@ -25,6 +26,7 @@ internal sealed class ReferencePriceDailyConfiguration : IEntityTypeConfiguratio
         builder.Property(daily => daily.ClosePrice).HasPrecision(18, 4);
         builder.Property(daily => daily.MarketplaceCount).HasColumnType("tinyint");
         builder.Property(daily => daily.ListedValue).HasPrecision(20, 4);
+        builder.Property(daily => daily.HistoryBasis).HasConversion<string>().HasMaxLength(16).IsRequired().HasDefaultValue(HistoryBasis.Archive);
 
         builder.HasIndex(daily => daily.PriceDate).HasDatabaseName("ix_reference_price_daily_price_date");
 
