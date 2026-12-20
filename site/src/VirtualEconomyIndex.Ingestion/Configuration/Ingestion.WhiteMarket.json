@@ -1,7 +1,7 @@
 {
   "Connectors": {
     "WhiteMarket": {
-      "Enabled": false,
+      "Enabled": true,
       "DisplayEnabled": true,
       "BaseAddress": "https://api.white.market/",
       "PollingIntervalSeconds": 900,

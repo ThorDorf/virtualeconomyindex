@@ -16,11 +16,10 @@ public sealed class WaxpeerConnectorTests
 
     private static ConnectorTestHarness<WaxpeerConnector> CreateHarness(bool enabled = true)
     {
-        Dictionary<string, string?> overrides = [];
-        if (enabled)
+        Dictionary<string, string?> overrides = new()
         {
-            overrides["Connectors:Waxpeer:Enabled"] = "true";
-        }
+            ["Connectors:Waxpeer:Enabled"] = enabled ? "true" : "false",
+        };
 
         return ConnectorTestHarness.Create<WaxpeerConnector>(
             (services, configuration) => services.AddWaxpeerConnector(configuration),
@@ -176,7 +175,7 @@ public sealed class WaxpeerConnectorTests
     }
 
     [Fact]
-    public void FragmentSwitchesTheConnectorOffAndDeclaresEveryKey()
+    public void FragmentSwitchesTheConnectorOnAndDeclaresEveryKey()
     {
         string fragmentPath = Path.Combine(AppContext.BaseDirectory, "Configuration", "Ingestion.Waxpeer.json");
         IConfiguration configuration = new ConfigurationBuilder()
@@ -184,7 +183,7 @@ public sealed class WaxpeerConnectorTests
             .Build();
 
         ConnectorOptions options = configuration.GetSection("Connectors:Waxpeer").Get<ConnectorOptions>()!;
-        Assert.False(options.Enabled);
+        Assert.True(options.Enabled);
         Assert.Equal("https://api.waxpeer.com/", options.BaseAddress);
         Assert.Equal(600, options.PollingIntervalSeconds);
         Assert.Equal(1000, configuration.GetSection("Connectors:Waxpeer").Get<WaxpeerOptions>()!.PriceDivisor);

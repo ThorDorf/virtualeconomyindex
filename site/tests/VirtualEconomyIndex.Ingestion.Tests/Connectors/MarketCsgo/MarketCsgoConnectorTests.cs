@@ -16,11 +16,10 @@ public sealed class MarketCsgoConnectorTests
 
     private static ConnectorTestHarness<MarketCsgoConnector> CreateHarness(bool enabled = true)
     {
-        Dictionary<string, string?> overrides = [];
-        if (enabled)
+        Dictionary<string, string?> overrides = new()
         {
-            overrides["Connectors:MarketCsgo:Enabled"] = "true";
-        }
+            ["Connectors:MarketCsgo:Enabled"] = enabled ? "true" : "false",
+        };
 
         return ConnectorTestHarness.Create<MarketCsgoConnector>(
             (services, configuration) => services.AddMarketCsgoConnector(configuration),
@@ -220,12 +219,12 @@ public sealed class MarketCsgoConnectorTests
     }
 
     [Fact]
-    public void FragmentSwitchesTheConnectorOffAndDeclaresEveryKey()
+    public void FragmentSwitchesTheConnectorOnAndDeclaresEveryKey()
     {
         IConfiguration configuration = LoadFragment(out string fragmentPath);
 
         ConnectorOptions options = configuration.GetSection("Connectors:MarketCsgo").Get<ConnectorOptions>()!;
-        Assert.False(options.Enabled);
+        Assert.True(options.Enabled);
         Assert.Equal("https://market.csgo.com/", options.BaseAddress);
         Assert.Equal(600, options.PollingIntervalSeconds);
         Assert.Equal("Prices from Market.CSGO", options.AttributionText);
