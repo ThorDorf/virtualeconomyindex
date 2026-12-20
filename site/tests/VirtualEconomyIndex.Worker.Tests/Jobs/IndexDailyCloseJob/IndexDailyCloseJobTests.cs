@@ -1,0 +1,119 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
+using VirtualEconomyIndex.Worker.Jobs.IndexDailyCloseJob;
+using VirtualEconomyIndex.Worker.Scheduling;
+
+namespace VirtualEconomyIndex.Worker.Tests.Jobs.IndexDailyCloseJob;
+
+/// <summary>The rules, fragment and registration of <c>IndexDailyCloseJob</c> (ING-036).</summary>
+public sealed class IndexDailyCloseJobTests
+{
+    private static readonly DateOnly Day = new(2026, 12, 31);
+    private static readonly IndexDailyCloseJobOptions Gate = new();
+
+    [Fact]
+    public void A_close_of_the_day_is_fresh()
+    {
+        var price = IndexDailyCloseRules.ToConstituentPrice(new ConstituentCloseRow(7, Day, 2m, 0.5m, 1, 10m, Day), Day);
+
+        Assert.Equal(10m, price.Price);
+        Assert.True(price.IsFresh);
+        Assert.Equal(0, price.DaysSinceLastPrice);
+    }
+
+    [Fact]
+    public void An_older_close_is_carried_with_its_age_and_no_close_gives_no_price()
+    {
+        var carried = IndexDailyCloseRules.ToConstituentPrice(new ConstituentCloseRow(7, Day, 2m, 0.5m, 1, 10m, Day.AddDays(-3)), Day);
+        var missing = IndexDailyCloseRules.ToConstituentPrice(new ConstituentCloseRow(7, Day, 2m, 0.5m, 1, null, null), Day);
+
+        Assert.Equal(10m, carried.Price);
+        Assert.False(carried.IsFresh);
+        Assert.Equal(3, carried.DaysSinceLastPrice);
+        Assert.Null(missing.Price);
+        Assert.False(missing.IsFresh);
+    }
+
+    [Theory]
+    [InlineData(100, 3, 1000, true)]   // change 0 %
+    [InlineData(100, 3, 925.93, true)] // change +7.9999 %
+    [InlineData(100, 3, 917.43, false)] // change +9.0001 %
+    [InlineData(89.99, 3, 1000, false)]
+    [InlineData(100, 2, 1000, false)]
+    public void The_gate_needs_coverage_live_marketplaces_and_a_small_change(double coverage, int marketplaces, double previous, bool expected)
+    {
+        var (passed, _) = IndexDailyCloseRules.EvaluateGate(1000m, (decimal)coverage, marketplaces, (decimal)previous, Gate);
+
+        Assert.Equal(expected, passed);
+    }
+
+    [Fact]
+    public void The_change_is_against_the_previous_final_close_and_none_passes()
+    {
+        var (passed, change) = IndexDailyCloseRules.EvaluateGate(1090m, 100m, 3, 1000m, Gate);
+        var (firstPassed, firstChange) = IndexDailyCloseRules.EvaluateGate(1090m, 100m, 3, null, Gate);
+
+        Assert.False(passed);
+        Assert.Equal(9m, change);
+        Assert.True(firstPassed);
+        Assert.Null(firstChange);
+    }
+
+    [Fact]
+    public void Equal_weighting_gives_equal_weights_and_another_weighting_is_capped_proportional()
+    {
+        var equal = IndexDailyCloseRules.Weights("Equal", [5m, 3m, 2m], 40m);
+        var capped = IndexDailyCloseRules.Weights("CapitalisationWeightedCapped", [8m, 1m, 1m], 50m);
+        var uncapped = IndexDailyCloseRules.Weights("CapitalisationWeightedCapped", [8m, 1m, 1m], null);
+
+        Assert.Equal(3, equal.Count);
+        Assert.Equal(1m, equal.Sum());
+        Assert.All(equal, weight => Assert.InRange(weight, 0.3333333333m, 0.3333333334m));
+        Assert.Equal(1m, capped.Sum());
+        Assert.Equal(0.5m, capped[0]);
+        Assert.Equal(capped[1], capped[2]);
+        Assert.Equal(0.8m, uncapped[0]);
+    }
+
+    [Fact]
+    public void The_fragment_runs_the_job_daily_at_00_10_with_the_documented_gate()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Worker.IndexDailyCloseJob.json"), optional: false)
+            .Build();
+
+        var schedule = JobScheduleReader.Read(configuration, "IndexDailyCloseJob");
+        Assert.True(schedule.Enabled);
+        Assert.Equal(new TimeOnly(0, 10), schedule.DailyAtUtc);
+        Assert.Null(configuration["Jobs:IndexDailyCloseJob:IntervalSeconds"]);
+        var options = configuration.GetSection(IndexDailyCloseJobOptions.SectionName).Get<IndexDailyCloseJobOptions>()!;
+        Assert.Equal(90m, options.MinimumPricedConstituentPercent);
+        Assert.Equal(3, options.MinimumLiveMarketplaces);
+        Assert.Equal(8m, options.MaximumAbsoluteDailyChangePercent);
+    }
+
+    [Fact]
+    public void The_module_registers_the_job_and_the_scoped_calculator()
+    {
+        var services = new ServiceCollection();
+
+        new IndexDailyCloseJobModule().Register(services, new ConfigurationBuilder().Build(), new TestHostEnvironment());
+
+        Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IBackgroundJob) && descriptor.Lifetime == ServiceLifetime.Scoped);
+        Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IndexDailyCloseCalculator) && descriptor.Lifetime == ServiceLifetime.Scoped);
+        Assert.True(typeof(IndexDailyCloseCalculator).IsPublic);
+    }
+
+    private sealed class TestHostEnvironment : IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = "Testing";
+
+        public string ApplicationName { get; set; } = "VirtualEconomyIndex.Worker.Tests";
+
+        public string ContentRootPath { get; set; } = AppContext.BaseDirectory;
+
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+    }
+}
