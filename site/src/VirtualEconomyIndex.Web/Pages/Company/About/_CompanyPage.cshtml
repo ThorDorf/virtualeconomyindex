@@ -1,0 +1,10 @@
+@model VirtualEconomyIndex.Web.Pages.Company.About.CompanyPageModel
+<vc:breadcrumb trail="@Model.Trail" />
+<article>
+  <header class="page-header">
+    <h1>@Model.Document.FrontMatter.Title</h1>
+  </header>
+  <div class="prose">
+    <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyModel" />
+  </div>
+</article>
