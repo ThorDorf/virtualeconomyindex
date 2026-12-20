@@ -1,0 +1,17 @@
+@using VirtualEconomyIndex.Web.Components.RarityBadge
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+@foreach (var grade in RarityBadgeFixtures.Grades)
+{
+<section class="style-guide-case" data-style-guide-case="rarity-badge--@grade.ToString().ToLowerInvariant()">
+  <h3>@grade</h3>
+  <div class="style-guide-case__stage"><vc:rarity-badge grade="@grade" /></div>
+</section>
+}
+<section class="style-guide-case" data-style-guide-case="rarity-badge--stattrak">
+  <h3>StatTrak</h3>
+  <div class="style-guide-case__stage"><vc:rarity-badge grade="@RarityBadgeFixtures.QualityGrade" quality="@ItemQuality.StatTrak" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="rarity-badge--souvenir">
+  <h3>Souvenir</h3>
+  <div class="style-guide-case__stage"><vc:rarity-badge grade="@RarityBadgeFixtures.QualityGrade" quality="@ItemQuality.Souvenir" /></div>
+</section>

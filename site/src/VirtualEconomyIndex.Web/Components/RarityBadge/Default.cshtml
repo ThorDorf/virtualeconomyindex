@@ -1,0 +1,5 @@
+@model VirtualEconomyIndex.Web.Components.RarityBadge.RarityBadgeViewModel
+<span class="rarity-badge"><span class="rarity-badge__swatch" style="--swatch: var(@Model.GradeColourToken)" aria-hidden="true"></span>@Model.GradeLabel@if (Model.QualityLabel is not null && Model.QualityColourToken is not null)
+{
+<span class="rarity-badge__swatch" style="--swatch: var(@Model.QualityColourToken)" aria-hidden="true"></span><span class="rarity-badge__quality">@Model.QualityLabel</span>
+}</span>
