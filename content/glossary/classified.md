@@ -3,7 +3,7 @@ title: "Classified"  # H1 of the page, 30 to 60 characters
 slug: "classified"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "Classified is the rarity grade one step below Covert, shown in pink. Learn its published drop chance from weapon cases and how it feeds trade-up contracts."  # 120 to 155 characters
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

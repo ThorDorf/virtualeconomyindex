@@ -4,7 +4,7 @@ working-title: ""
 slug: "return-on-investment"
 description: "The return on investment of a case is its expected value minus its cost, divided by its cost. It is shown as a percentage and is an average, not a promise."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

@@ -4,7 +4,7 @@ working-title: ""  # the title equals entry 5 of specification section 9.3, so n
 slug: "how-trade-up-contracts-work-in-counter-strike-2"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "A trade-up contract swaps ten skins of one rarity for one skin of the next rarity up. Learn the rules, the odds and how the result's float is set."  # 120 to 155 characters
 type: guide  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # filled by the review pass

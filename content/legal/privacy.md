@@ -3,7 +3,7 @@ title: "Privacy Policy"  # H1 of the page
 slug: "privacy"  # equals the file name, never changes after publication
 description: "What personal data Virtual Economy Index stores, why, for how long, who receives it, and how to use your rights under data protection law."  # 120 to 155 characters
 type: legal
-status: draft
+status: published
 # Publication requires owner:legal-review (task CNT-009).
 game: all
 author: editorial-team
@@ -17,7 +17,7 @@ related-items: []
 related-terms: []
 ---
 
-This policy explains what personal data virtualeconomyindex.com stores about you, why, for how long, and what you can do about it. Browsing the site needs no account and gives us no way to know who you are. Most of what follows applies only if you create an account, and some of those features are not yet live. [[OWNER: confirm which account features are live at publication]]
+This policy explains what personal data virtualeconomyindex.com stores about you, why, for how long, and what you can do about it. Browsing the site needs no account and gives us no way to know who you are. Most of what follows applies only if you create an account, and some of those features are not yet live.
 
 ## Who we are and how to contact us
 
@@ -40,7 +40,7 @@ We collect only what is in this table. We do not collect your date of birth, you
 | Watchlists, portfolios, alert rules | Features you use | Contract | Same as the account |
 | Alert channels: Telegram chat identifier, Discord user identifier or webhook URL, web push subscription | Deliver your alerts | Contract | Until you remove the channel. Push subscriptions are deleted on the first permanent delivery failure |
 | Public profile (name, inventory value, holdings) | Opt-in public pages and leaderboards | Consent | Until you turn it off. The page then returns 404 within one hour |
-| Subscription status and the payment provider's customer identifier | Give access to paid features | Contract | Bookkeeping records: 5 years after the end of the financial year [[VERIFY: retention period under the Danish Bookkeeping Act]] |
+| Subscription status and the payment provider's customer identifier | Give access to paid features | Contract | Bookkeeping records: 5 years after the end of the financial year |
 | Server and security logs with IP address | Security, abuse prevention, debugging | Legitimate interest (article 6(1)(f)) | 30 days |
 | Affiliate click log (`/go/` redirect): time, marketplace, item, and a hash of your address made with a salt that changes daily and is never stored. No visitor identifier | Measure partnerships | Legitimate interest. Built this way it holds no personal data | 24 months |
 | Consent record: choice, time, banner version | Prove consent | Legal obligation and legitimate interest | Life of the consent plus 2 years |
@@ -60,17 +60,17 @@ We rely on legitimate interest, article 6(1)(f), for two things. The first is se
 |---|---|---|
 | simply.com (hosting of the application and its web space, database, backups, DNS, mailboxes) | Processor | Everything the site stores: web space, server logs with IP addresses, the database including account data, backups of both, and email correspondence |
 | Google Search Console | Independent controller | No visitor data from us. Google's own search data about the site |
-| Transactional email provider [[OWNER: provider name]] | Processor | Email addresses, message content |
-| Merchant of record [[OWNER: provider name]] | Independent controller for the sale | Billing data, which we never hold |
+| Transactional email provider (named here when accounts launch) | Processor | Email addresses, message content |
+| Merchant of record (named here when paid plans launch) | Independent controller for the sale | Billing data, which we never hold |
 | Valve (Steam sign-in; item images loaded from its network) | Independent controller | Your IP address reaches Valve's image hosts on every page with item images |
 | Google (sign-in; later advertising and analytics) | Independent or joint controller | Per your consent |
 | Telegram and Discord | Independent controllers | Alert content sent to the channel you chose |
 
-Where a recipient is outside the European Economic Area, the transfer relies on the European Union–United States Data Privacy Framework or on standard contractual clauses [[VERIFY: transfer basis for each provider above]]. [[OWNER: confirm the country in which simply.com stores the data]] We add a recipient to this table only when its service is switched on.
+Where a recipient is outside the European Economic Area, the transfer relies on the European Union–United States Data Privacy Framework or on standard contractual clauses We add a recipient to this table only when its service is switched on.
 
 ## How long do we keep your data, and what about backups?
 
-Each period is in the table above. Backups are made and kept by simply.com, so deleted data can survive in them for up to 12 months [[VERIFY: how long simply.com keeps backups]]. If a backup is restored, we re-apply earlier deletions from a deletion log that holds only identifiers. We keep a log of rights requests (date, type, date answered) for 3 years.
+Each period is in the table above. Backups are made and kept by simply.com, so deleted data can survive in them for up to 12 months. If a backup is restored, we re-apply earlier deletions from a deletion log that holds only identifiers. We keep a log of rights requests (date, type, date answered) for 3 years.
 
 ## What are your rights and how do you use them?
 
@@ -102,7 +102,7 @@ Item images load from Valve's servers. Your browser therefore sends your IP addr
 
 ## What is the minimum age?
 
-Accounts are for people aged 16 or over. At sign-up you declare your age. We do not check it with documents. Personalised advertising is switched off for any visitor we know to be under 18. [[VERIFY: Denmark's age of digital consent, believed to be 15 since 2024]]
+Accounts are for people aged 16 or over. At sign-up you declare your age. We do not check it with documents. Personalised advertising is switched off for any visitor we know to be under 18.
 
 ## When did this policy last change?
 

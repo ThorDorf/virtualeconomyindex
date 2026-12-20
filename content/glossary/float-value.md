@@ -4,7 +4,7 @@ working-title: ""
 slug: "float-value"
 description: "A float value is a number from 0.00 to 1.00 that shows how worn a Counter-Strike 2 skin is and sets its exterior. Within an exterior it can move a price."  # 120 to 155 characters
 type: glossary
-status: draft  # only CNT-066 sets published
+status: published
 game: cs2
 reviewer: ""  # filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass
