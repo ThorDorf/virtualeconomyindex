@@ -1,0 +1,11 @@
+@model VirtualEconomyIndex.Web.Components.AuthorBox.AuthorBoxViewModel
+<aside class="author-box" aria-label="@Model.AsideLabel">
+  @if (Model.PortraitUrl is not null)
+  {
+    <img class="author-box__portrait" src="@Model.PortraitUrl" width="64" height="64" alt="" loading="lazy" decoding="async" />
+  }
+  <p class="author-box__name">@Model.Name</p>
+  <p class="author-box__role">@Model.Role</p>
+  <p class="author-box__biography">@Model.Biography</p>
+  <a class="author-box__link" href="@Model.ProfileUrl">@Model.ProfileLinkText</a>
+</aside>
