@@ -149,6 +149,9 @@ internal sealed class FakeIndexDailyCloseStore : IIndexDailyCloseStore
             .Where(entry => variantIdentifiers.Contains(entry.Key))
             .ToDictionary(entry => entry.Key, entry => entry.Value));
 
+    public Task<bool> HasConstituentsEndingOnAsync(short indexIdentifier, DateOnly day, CancellationToken cancellationToken) =>
+        Task.FromResult(Constituents.Any(row => row.IndexIdentifier == indexIdentifier && row.EffectiveToDate == day));
+
     public Task<bool> HasConstituentsFromAsync(short indexIdentifier, DateOnly effectiveFromDate, CancellationToken cancellationToken) =>
         Task.FromResult(Constituents.Any(row => row.IndexIdentifier == indexIdentifier && row.EffectiveFromDate == effectiveFromDate));
 

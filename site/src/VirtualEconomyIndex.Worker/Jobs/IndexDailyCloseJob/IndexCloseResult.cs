@@ -14,6 +14,12 @@ public enum IndexCloseKind
     /// <summary>The stored row was already final and was left as it is.</summary>
     AlreadyFinal,
 
+    /// <summary>
+    /// The stored provisional row was left as it is, because the constituents already changed at this close (a removal or a
+    /// rebalance); recalculating it from the new constituents would not repeat the first calculation.
+    /// </summary>
+    ProvisionalKept,
+
     /// <summary>No close exists for the day: the index is a draft, has no constituents yet, or the day is before its base date.</summary>
     NoClose,
 }
@@ -46,8 +52,8 @@ public sealed record IndexQualityGateResult(decimal PricedConstituentPercent, in
 /// <param name="Slug">The index slug.</param>
 /// <param name="Day">The day that was closed.</param>
 /// <param name="Kind">What happened to the daily row.</param>
-/// <param name="CloseValue">The close (the stored one when it was already final); null for <see cref="IndexCloseKind.NoClose"/>.</param>
-/// <param name="Gate">The gate of a newly calculated close; null for <see cref="IndexCloseKind.AlreadyFinal"/> and <see cref="IndexCloseKind.NoClose"/>.</param>
+/// <param name="CloseValue">The close (the stored one when it was kept); null for <see cref="IndexCloseKind.NoClose"/>.</param>
+/// <param name="Gate">The gate of a newly calculated close; null for <see cref="IndexCloseKind.AlreadyFinal"/>, <see cref="IndexCloseKind.ProvisionalKept"/> and <see cref="IndexCloseKind.NoClose"/>.</param>
 /// <param name="ConstituentChange">What happened to the constituents (a rebalance after a removal on the same day is <see cref="IndexConstituentChangeKind.Rebalanced"/>).</param>
 /// <param name="RemovedCount">The number of constituents removed for a missing price.</param>
 public sealed record IndexCloseResult(

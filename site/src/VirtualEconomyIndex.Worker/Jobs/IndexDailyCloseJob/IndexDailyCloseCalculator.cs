@@ -31,7 +31,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.IndexDailyCloseJob;
 /// index without constituents is constituted the same way once the next day reaches its <c>base_date</c>, at exactly
 /// <c>base_value</c>, and becomes <c>Live</c>.</item>
 /// </list>
-/// Every write is idempotent: a rerun finds the final row, the removed constituents closed and the rebalance rows present.
+/// Every write is idempotent: a rerun finds the final row, the removed constituents closed and the rebalance rows present; once
+/// the constituents changed at a close, a rerun keeps that close's stored row as it is.
 /// A failure throws <see cref="IndexDailyCloseException"/> (or the underlying error).
 /// </summary>
 public sealed partial class IndexDailyCloseCalculator
@@ -127,6 +128,22 @@ public sealed partial class IndexDailyCloseCalculator
         if (!isLive || day < index.BaseDate)
         {
             return NoClose(index, day, IndexConstituentChangeKind.None);
+        }
+
+        // After a removal or rebalance at this close the current constituents are no longer those of the day, so a rerun keeps
+        // the stored row instead of recalculating it (rule 6); only the idempotent rebalance check runs again.
+        var stored = await store.ReadDailyCloseAsync(index.Identifier, day, cancellationToken).ConfigureAwait(false);
+        if (stored is not null && await store.HasConstituentsEndingOnAsync(index.Identifier, day, cancellationToken).ConfigureAwait(false))
+        {
+            LogKept(logger, index.Slug, day, stored.Value, stored.IsFinal ? "final" : "provisional");
+            var keptChange = definition is not null
+                && IsRebalanceDay(definition, day)
+                && !await store.HasConstituentsFromAsync(index.Identifier, day.AddDays(1), cancellationToken).ConfigureAwait(false)
+                && await ReplaceConstituentsAsync(index, definition, day, stored.Value, makeLive: false, cancellationToken).ConfigureAwait(false)
+                    ? IndexConstituentChangeKind.Rebalanced
+                    : IndexConstituentChangeKind.None;
+            var keptKind = stored.IsFinal ? IndexCloseKind.AlreadyFinal : IndexCloseKind.ProvisionalKept;
+            return new IndexCloseResult(index.Identifier, index.Slug, day, keptKind, stored.Value, null, keptChange, 0);
         }
 
         // The close is always stored; a low coverage makes it provisional through the gate instead of hiding it.
@@ -417,6 +434,9 @@ public sealed partial class IndexDailyCloseCalculator
 
     [LoggerMessage(EventId = 2, Level = LogLevel.Information, Message = "Index {IndexSlug} close of {Day:yyyy-MM-dd} is already final at {Close}; it is left as it is.")]
     private static partial void LogAlreadyFinal(ILogger logger, string indexSlug, DateOnly day, decimal close);
+
+    [LoggerMessage(EventId = 6, Level = LogLevel.Information, Message = "Index {IndexSlug} close of {Day:yyyy-MM-dd} is kept {State} at {Close}: its constituents already changed at that close.")]
+    private static partial void LogKept(ILogger logger, string indexSlug, DateOnly day, decimal close, string state);
 
     [LoggerMessage(EventId = 3, Level = LogLevel.Warning, Message = "Index {IndexSlug}: {RemovedCount} constituents without a reference price for more than {MaximumCarryForwardDays} days were removed at the close of {Day:yyyy-MM-dd}; {RemainingCount} remain.")]
     private static partial void LogRemoved(ILogger logger, string indexSlug, DateOnly day, int removedCount, int maximumCarryForwardDays, int remainingCount);

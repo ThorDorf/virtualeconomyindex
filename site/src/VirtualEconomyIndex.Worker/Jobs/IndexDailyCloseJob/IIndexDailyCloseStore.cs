@@ -46,6 +46,9 @@ internal interface IIndexDailyCloseStore
     /// <summary>The <c>reference_price_daily.close_price</c> of <paramref name="day"/> of each variant that has one above 0.</summary>
     Task<IReadOnlyDictionary<int, decimal>> ReadClosePricesAsync(IReadOnlyCollection<int> variantIdentifiers, DateOnly day, CancellationToken cancellationToken);
 
+    /// <summary>True when the index has a constituent row with <c>effective_to_date</c> <paramref name="day"/>: its constituents changed at that close.</summary>
+    Task<bool> HasConstituentsEndingOnAsync(short indexIdentifier, DateOnly day, CancellationToken cancellationToken);
+
     /// <summary>True when the index has a constituent row with <c>effective_from_date</c> <paramref name="effectiveFromDate"/>.</summary>
     Task<bool> HasConstituentsFromAsync(short indexIdentifier, DateOnly effectiveFromDate, CancellationToken cancellationToken);
 

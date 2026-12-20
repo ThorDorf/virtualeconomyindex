@@ -179,10 +179,16 @@ public sealed class IndexDailyCloseCalculatorTests
         var calculator = harness.Create();
         await calculator.CloseDayAsync(1, Day, CancellationToken.None);
 
+        var writes = harness.Store.DailyWrites.Count;
+
         var rerun = await harness.Create().CloseDayAsync(1, Day, CancellationToken.None);
 
+        // The remaining constituents are all priced, but the close of the day stays the provisional one it was.
+        Assert.Equal(IndexCloseKind.ProvisionalKept, rerun.Kind);
         Assert.Equal(1074.47m, rerun.CloseValue);
         Assert.Equal(IndexConstituentChangeKind.None, rerun.ConstituentChange);
+        Assert.Equal(writes, harness.Store.DailyWrites.Count);
+        Assert.Equal(new StoredDailyClose(1074.47m, false), harness.Store.DailyCloses[(1, Day)]);
         Assert.Equal(3, harness.Store.Constituents.Count);
     }
 
@@ -217,6 +223,7 @@ public sealed class IndexDailyCloseCalculatorTests
 
         var rerun = await harness.Create().CloseDayAsync(1, Day, CancellationToken.None);
 
+        Assert.Equal(IndexCloseKind.AlreadyFinal, rerun.Kind);
         Assert.Equal(IndexConstituentChangeKind.None, rerun.ConstituentChange);
         Assert.Equal(1074.47m, rerun.CloseValue);
         Assert.Equal(rowCount, harness.Store.Constituents.Count);

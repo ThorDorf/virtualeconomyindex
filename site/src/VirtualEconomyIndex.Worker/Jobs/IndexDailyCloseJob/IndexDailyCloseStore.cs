@@ -160,6 +160,13 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
             AND constituent.effective_from_date = @effectiveFromDate
         """;
 
+    private const string ConstituentsEndingOnStatement = """
+        SELECT COUNT(*)
+        FROM index_constituents AS constituent
+        WHERE constituent.index_identifier = @indexIdentifier
+            AND constituent.effective_to_date = @day
+        """;
+
     private const string LockConstituentsFromStatement = ConstituentsFromStatement + "\nFOR UPDATE";
 
     private const string CloseCurrentConstituentsStatement = """
@@ -422,6 +429,16 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
         }
 
         return prices;
+    }
+
+    public async Task<bool> HasConstituentsEndingOnAsync(short indexIdentifier, DateOnly day, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = ConstituentsEndingOnStatement;
+        command.Parameters.AddWithValue("@indexIdentifier", indexIdentifier);
+        command.Parameters.AddWithValue("@day", day.ToDateTime(TimeOnly.MinValue));
+        return Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), CultureInfo.InvariantCulture) > 0;
     }
 
     public async Task<bool> HasConstituentsFromAsync(short indexIdentifier, DateOnly effectiveFromDate, CancellationToken cancellationToken)
