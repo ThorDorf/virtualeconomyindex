@@ -37,6 +37,17 @@ public sealed class HomeModelTests
     }
 
     [Fact]
+    public async Task A_game_without_a_hub_is_not_listed_but_still_reaches_the_section_host()
+    {
+        var model = CreateModel(out var loader, gameHubPaths: []);
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Empty(model.Games);
+        Assert.Equal([CounterStrike], loader.ReceivedContext!.Games);
+    }
+
+    [Fact]
     public async Task The_context_holds_the_released_games_and_reaches_the_section_host()
     {
         var model = CreateModel(out var loader);
@@ -126,11 +137,13 @@ public sealed class HomeModelTests
         IReadOnlyList<GameListEntryReadModel>? games = null,
         IReadOnlyList<IToolDescriptor>? descriptors = null,
         FakeContentDocumentService? contentService = null,
-        HomeShellOptions? options = null)
+        HomeShellOptions? options = null,
+        string[]? gameHubPaths = null)
     {
         loader = new FakeSectionLoader();
         var model = new HomeModel(
             new FakeGameListQuery((games ?? [CounterStrike]).ToArray()),
+            new FakeNavigationService(new FakeGameHubNavigationEntryProvider(gameHubPaths ?? ["/cs2/"])),
             contentService ?? new FakeContentDocumentService(),
             new ToolCatalogue(descriptors ?? [new FakeToolDescriptor("cs2", "sample-tool")]),
             loader,
