@@ -38,7 +38,8 @@ jobs:
 
   build-and-test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # The integration tests alone take 25 to 35 minutes on a shared runner (2026-12-20); OPS-024 splits them into parallel jobs.
+    timeout-minutes: 60
     env:
       CI: "true"
     steps:
