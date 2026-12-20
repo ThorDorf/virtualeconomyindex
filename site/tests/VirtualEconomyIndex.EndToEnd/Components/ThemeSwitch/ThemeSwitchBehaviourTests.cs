@@ -45,7 +45,8 @@ public sealed class ThemeSwitchBehaviourTests(StyleGuideSiteFixture site)
     }
 
     [Theory]
-    [InlineData(null, "dark")]
+    [InlineData(null, "system")]
+    [InlineData("dark", "dark")]
     [InlineData("light", "light")]
     [InlineData("system", "system")]
     public async Task Exactly_one_choice_is_pressed_after_load_and_it_is_the_active_theme(string? themeCookie, string expected)

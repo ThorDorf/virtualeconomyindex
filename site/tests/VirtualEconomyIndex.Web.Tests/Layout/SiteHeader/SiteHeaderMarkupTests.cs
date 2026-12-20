@@ -35,20 +35,18 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
     }
 
     [Fact]
-    public async Task The_logo_links_home_with_both_images_sized()
+    public async Task The_logo_links_home_with_the_sized_mark_and_the_live_text_wordmark()
     {
         var (document, _) = await LoadAsync(host.WithCurrency);
 
         var logo = document.QuerySelector("a.site-header__logo")!;
         Assert.Equal("/", logo.GetAttribute("href"));
-        var images = logo.QuerySelectorAll("img").ToList();
-        Assert.Equal(["/images/logo-full.svg", "/images/logo-mark.svg"], images.Select(image => image.GetAttribute("src")));
-        Assert.All(images, image =>
-        {
-            Assert.Equal("Virtual Economy Index", image.GetAttribute("alt"));
-            Assert.False(string.IsNullOrEmpty(image.GetAttribute("width")));
-            Assert.False(string.IsNullOrEmpty(image.GetAttribute("height")));
-        });
+        var image = Assert.Single(logo.QuerySelectorAll("img"));
+        Assert.Equal("/images/logo-mark.svg", image.GetAttribute("src"));
+        Assert.Equal(string.Empty, image.GetAttribute("alt"));
+        Assert.Equal("28", image.GetAttribute("width"));
+        Assert.Equal("28", image.GetAttribute("height"));
+        Assert.Equal("Virtual Economy Index", logo.QuerySelector(".site-header__wordmark")!.TextContent);
     }
 
     [Fact]

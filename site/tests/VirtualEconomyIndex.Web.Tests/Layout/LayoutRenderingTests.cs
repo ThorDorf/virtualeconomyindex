@@ -71,12 +71,12 @@ public sealed class LayoutRenderingTests : IClassFixture<LayoutRenderingTests.Ho
     }
 
     [Fact]
-    public async Task The_root_element_is_english_and_always_dark()
+    public async Task The_root_element_is_english_and_follows_the_device_theme()
     {
         var (_, document) = await LoadAsync(LayoutProbePage.RoutePath);
 
         Assert.Equal("en", document.DocumentElement.GetAttribute("lang"));
-        Assert.Equal("dark", document.DocumentElement.GetAttribute("data-theme"));
+        Assert.Equal("system", document.DocumentElement.GetAttribute("data-theme"));
     }
 
     [Fact]

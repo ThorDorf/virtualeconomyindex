@@ -10,7 +10,7 @@
     ],
     "ContentSecurityPolicy": {
       "ScriptHashes": [
-        "sha256-Y4da2lmCaWZzu73a15L5RxVAOVQY3udO46W4haI7ZxA="
+        "sha256-YsGoLSi6uxjg1rRKbRHSHVPMbAAKv40rycpK4cv3OMs="
       ],
       "AdditionalScriptSources": [],
       "AdditionalStyleSources": [],

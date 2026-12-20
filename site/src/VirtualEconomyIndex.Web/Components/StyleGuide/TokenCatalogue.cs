@@ -28,6 +28,7 @@ public sealed class TokenCatalogue
     private const string TextPrefix = "--text-";
     private const string LineHeightSuffix = "--line-height";
     private const string WeightSuffix = "--font-weight";
+    private const string LetterSpacingSuffix = "--letter-spacing";
     private const string RadiusPrefix = "--radius-";
     private const string ShadowPrefix = "--shadow-";
     private const string BorderWidthName = "--border-width";
@@ -127,7 +128,8 @@ public sealed class TokenCatalogue
         var typeScale = dark.Keys
             .Where(key => key.StartsWith(TextPrefix, StringComparison.Ordinal)
                 && !key.EndsWith(LineHeightSuffix, StringComparison.Ordinal)
-                && !key.EndsWith(WeightSuffix, StringComparison.Ordinal))
+                && !key.EndsWith(WeightSuffix, StringComparison.Ordinal)
+                && !key.EndsWith(LetterSpacingSuffix, StringComparison.Ordinal))
             .Select(key => new TypeScaleStep(
                 key[TextPrefix.Length..],
                 dark[key],

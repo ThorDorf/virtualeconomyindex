@@ -133,8 +133,8 @@ public sealed class TokenCatalogueTests
 
         Assert.True(catalogue.IsAvailable);
         var accent = catalogue.Colours.Single(token => token.Name == "--color-accent");
-        Assert.Equal(["7.49", "6.85", "6.24", "5.41"], accent.Dark.Contrast.Select(ratio => Math.Round(ratio!.Value, 2).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)).ToArray());
-        Assert.Equal(["5.95", "6.39", "5.64", "5.19"], accent.Light.Contrast.Select(ratio => Math.Round(ratio!.Value, 2).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)).ToArray());
+        Assert.Equal(["6.96", "6.00", "5.58", "4.62"], accent.Dark.Contrast.Select(ratio => Math.Round(ratio!.Value, 2).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)).ToArray());
+        Assert.Equal(["5.93", "5.44", "5.07", "4.72"], accent.Light.Contrast.Select(ratio => Math.Round(ratio!.Value, 2).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)).ToArray());
         Assert.Equal(6, catalogue.ColoursIn(ColourTokenGroup.Series).Count());
         Assert.Equal(9, catalogue.ColoursIn(ColourTokenGroup.Rarity).Count());
         Assert.Equal(4, catalogue.Colours.Count(token => token.ChangePaletteDark is not null));
