@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Tests.Components.Navigation;
 
 namespace VirtualEconomyIndex.Web.Tests.Layout.SiteFooter;
 
@@ -68,6 +69,16 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
     }
 
     [Fact]
+    public async Task Without_served_pages_the_legal_row_and_the_data_line_have_no_links()
+    {
+        var document = await LoadAsync(host.NothingServed);
+
+        Assert.Empty(document.QuerySelectorAll(".site-footer__legal a"));
+        Assert.Null(document.QuerySelector("p.site-footer__data-line a"));
+        Assert.StartsWith("Prices come from the marketplaces named beside each price.", document.QuerySelector("p.site-footer__data-line")!.TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_data_line_links_to_the_data_sources_page()
     {
         var document = await LoadAsync(host.Disabled);
@@ -86,13 +97,13 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
     }
 
     [Fact]
-    public async Task The_operator_line_has_the_placeholders_the_year_and_the_charts_attribution()
+    public async Task The_operator_line_has_the_name_the_address_the_year_and_the_charts_attribution()
     {
         var document = await LoadAsync(host.Disabled);
 
         var line = document.QuerySelector("p.site-footer__operator")!;
-        Assert.Equal(3, line.TextContent.Split("TO BE SUPPLIED BY THE OWNER").Length - 1);
-        Assert.Contains("© " + DateTimeOffset.UtcNow.Year, line.TextContent, StringComparison.Ordinal);
+        Assert.StartsWith("Virtual Economy Index · contact@virtualeconomyindex.com · © " + DateTimeOffset.UtcNow.Year + " · ", line.TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("TO BE SUPPLIED", line.TextContent, StringComparison.Ordinal);
         var attribution = line.QuerySelector("a")!;
         Assert.Equal("Charts by TradingView", attribution.TextContent);
         Assert.Equal("https://www.tradingview.com/", attribution.GetAttribute("href"));
@@ -146,21 +157,31 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
 
         public Host()
         {
-            Disabled = Create(false);
-            Enabled = Create(true);
+            Disabled = Create(false, FakeNavigationTargetAvailability.All);
+            Enabled = Create(true, FakeNavigationTargetAvailability.All);
+            NothingServed = Create(false, FakeNavigationTargetAvailability.None);
         }
 
+        /// <summary>Consent off; every link target answers.</summary>
         public WebApplicationFactory<Program> Disabled { get; }
 
+        /// <summary>Consent on; every link target answers.</summary>
         public WebApplicationFactory<Program> Enabled { get; }
+
+        /// <summary>Consent off; no content page is served.</summary>
+        public WebApplicationFactory<Program> NothingServed { get; }
 
         public void Dispose() => layout.Dispose();
 
-        private WebApplicationFactory<Program> Create(bool consentEnabled) => layout.Factory.WithWebHostBuilder(builder =>
+        private WebApplicationFactory<Program> Create(bool consentEnabled, INavigationTargetAvailability availability) => layout.Factory.WithWebHostBuilder(builder =>
         {
             builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(
                 new Dictionary<string, string?> { ["Consent:Enabled"] = consentEnabled ? "true" : "false" }));
-            builder.ConfigureTestServices(services => services.AddScoped<INavigationEntryProvider, FooterProvider>());
+            builder.ConfigureTestServices(services =>
+            {
+                services.AddScoped<INavigationEntryProvider, FooterProvider>();
+                services.AddSingleton(availability);
+            });
         });
     }
 

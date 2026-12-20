@@ -11,7 +11,8 @@ namespace VirtualEconomyIndex.Web.Components.SiteFooter;
 /// The site footer (design document section 3.3). A column is one distinct <see cref="NavigationEntry.ParentPath"/> among
 /// the footer entries; its heading is the label of the footer or header entry whose path equals that value. A group
 /// without such an entry is skipped and logged as a warning. Footer entries without a parent path are the headings
-/// themselves and are not printed as links.
+/// themselves and are not printed as links. A legal link, and the link of the data line, is printed only while its content
+/// file is served (<see cref="INavigationTargetAvailability"/>), so the footer never links to a page that answers 404.
 /// </summary>
 public sealed partial class SiteFooterViewComponent : ViewComponent
 {
@@ -32,6 +33,7 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
     ];
 
     private readonly INavigationService navigationService;
+    private readonly INavigationTargetAvailability availability;
     private readonly IStringLocalizerFactory localizerFactory;
     private readonly IStringLocalizer<SiteFooterViewComponent> localizer;
     private readonly IDisplayClock clock;
@@ -40,6 +42,7 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
 
     public SiteFooterViewComponent(
         INavigationService navigationService,
+        INavigationTargetAvailability availability,
         IStringLocalizerFactory localizerFactory,
         IStringLocalizer<SiteFooterViewComponent> localizer,
         IDisplayClock clock,
@@ -47,6 +50,7 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         ILogger<SiteFooterViewComponent> logger)
     {
         this.navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
+        this.availability = availability ?? throw new ArgumentNullException(nameof(availability));
         this.localizerFactory = localizerFactory ?? throw new ArgumentNullException(nameof(localizerFactory));
         this.localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
         this.clock = clock ?? throw new ArgumentNullException(nameof(clock));
@@ -61,7 +65,16 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         var headerEntries = await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken);
 
         var columns = BuildColumns(footerEntries, headerEntries);
-        var legalLinks = LegalPages.Select(page => new SiteFooterLink(localizer[page.ResourceKey].Value, page.Path)).ToList();
+        var legalLinks = new List<SiteFooterLink>();
+        foreach (var page in LegalPages)
+        {
+            if (await availability.IsContentAvailableAsync(page.Path, cancellationToken))
+            {
+                legalLinks.Add(new SiteFooterLink(localizer[page.ResourceKey].Value, page.Path));
+            }
+        }
+
+        var dataSourcesAvailable = await availability.IsContentAvailableAsync(DataSourcesPath, cancellationToken);
         var year = clock.UtcNow.Year.ToString(CultureInfo.InvariantCulture);
         var operatorName = localizer["OperatorName"].Value;
 
@@ -73,10 +86,9 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
             ConsentSettingsLabel: localizer["CookieSettings"].Value,
             DataLineText: localizer["DataLine"].Value,
             DataLineLinkText: localizer["DataLineLink"].Value,
-            DataLineLinkPath: DataSourcesPath,
+            DataLineLinkPath: dataSourcesAvailable ? DataSourcesPath : null,
             Disclaimer: ResolveDisclaimer(),
             OperatorName: operatorName,
-            OperatorRegistration: localizer["OperatorRegistration"].Value,
             OperatorAddress: localizer["OperatorAddress"].Value,
             CopyrightText: string.Format(CultureInfo.CurrentCulture, localizer["Copyright"].Value, year),
             ChartsAttributionText: localizer["ChartsByTradingView"].Value,

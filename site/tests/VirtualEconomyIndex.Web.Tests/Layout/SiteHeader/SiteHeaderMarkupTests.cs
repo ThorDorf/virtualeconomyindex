@@ -27,7 +27,7 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
 
         var header = document.QuerySelector("header.site-header")!;
         Assert.Equal(
-            ["a.site-header__logo", "div.site-header__games", "nav.site-header__navigation", "div.site-header__search", "div.site-header__preferences", "div.site-header__account", "a.site-header__menu-button"],
+            ["a.site-header__logo", "div.site-header__games", "nav.site-header__navigation", "div.site-header__search", "div.site-header__preferences", "a.site-header__menu-button"],
             header.Children.Select(child => $"{child.LocalName}.{child.ClassName}"));
         Assert.Equal(["currency-selector", "theme-switch"], header.QuerySelector(".site-header__preferences")!.Children.Select(child => child.ClassName));
         Assert.NotNull(header.QuerySelector(".site-header__games .game-switcher"));
@@ -69,9 +69,18 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
     }
 
     [Fact]
-    public async Task The_account_region_holds_the_sign_in_link_and_the_menu_button_targets_the_footer_navigation()
+    public async Task There_is_no_account_region_and_no_sign_in_link_while_accounts_are_off()
     {
         var (document, _) = await LoadAsync(host.WithCurrency);
+
+        Assert.Null(document.QuerySelector(".site-header__account"));
+        Assert.Empty(document.QuerySelectorAll("[data-sign-in-link], a[href^='/account/']"));
+    }
+
+    [Fact]
+    public async Task With_accounts_on_the_account_region_holds_the_sign_in_link_and_the_menu_button_targets_the_footer_navigation()
+    {
+        var (document, _) = await LoadAsync(host.WithAccounts);
 
         var account = document.QuerySelector("div.site-header__account")!;
         Assert.True(account.HasAttribute("data-account-region"));
@@ -115,7 +124,7 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
         var header = document.QuerySelector("header.site-header")!;
         Assert.Empty(header.QuerySelectorAll("ul.site-header__list"));
         Assert.Empty(header.QuerySelectorAll("nav"));
-        Assert.Equal(["/", "/account/sign-in/"], header.QuerySelectorAll("a.site-header__logo, [data-sign-in-link]").Select(link => link.GetAttribute("href")));
+        Assert.Equal(["/"], header.QuerySelectorAll("a.site-header__logo, [data-sign-in-link]").Select(link => link.GetAttribute("href")));
         Assert.Equal(["/"], header.QuerySelectorAll(".site-header__games .menu__item").Select(link => link.GetAttribute("href")));
         Assert.All(header.QuerySelectorAll("ul"), list => Assert.NotEmpty(list.Children));
     }
@@ -143,6 +152,7 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
             WithCurrency = Create(true, withProvider: true);
             WithoutCurrency = Create(false, withProvider: true);
             WithoutProvider = Create(false, withProvider: false);
+            WithAccounts = Create(true, withProvider: true, accountsEnabled: true);
         }
 
         public WebApplicationFactory<Program> WithCurrency { get; }
@@ -151,12 +161,19 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
 
         public WebApplicationFactory<Program> WithoutProvider { get; }
 
+        /// <summary>The currency selector and accounts switched on.</summary>
+        public WebApplicationFactory<Program> WithAccounts { get; }
+
         public void Dispose() => layout.Dispose();
 
-        private WebApplicationFactory<Program> Create(bool currencyEnabled, bool withProvider) => layout.Factory.WithWebHostBuilder(builder =>
+        private WebApplicationFactory<Program> Create(bool currencyEnabled, bool withProvider, bool accountsEnabled = false) => layout.Factory.WithWebHostBuilder(builder =>
         {
             builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(
-                new Dictionary<string, string?> { ["Features:CurrencySelector"] = currencyEnabled ? "true" : "false" }));
+                new Dictionary<string, string?>
+                {
+                    ["Features:CurrencySelector"] = currencyEnabled ? "true" : "false",
+                    ["Features:Accounts"] = accountsEnabled ? "true" : "false",
+                }));
             if (withProvider)
             {
                 builder.ConfigureTestServices(services => services.AddScoped<INavigationEntryProvider, HeaderProvider>());
