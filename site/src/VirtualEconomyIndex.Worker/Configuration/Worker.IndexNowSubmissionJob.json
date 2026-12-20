@@ -1,0 +1,15 @@
+{
+  "Jobs": {
+    "IndexNowSubmissionJob": {
+      "Enabled": true,
+      "IntervalSeconds": 900
+    }
+  },
+  "IndexNow": {
+    "Enabled": false,
+    "Endpoint": "https://api.indexnow.org/indexnow",
+    "Host": "virtualeconomyindex.com",
+    "MaximumUrlsPerRequest": 10000,
+    "RequestTimeoutSeconds": 30
+  }
+}
