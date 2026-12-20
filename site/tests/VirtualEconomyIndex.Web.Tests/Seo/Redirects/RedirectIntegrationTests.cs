@@ -1,10 +1,10 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
-using Testcontainers.MySql;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Data.Seeding;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Tests.Hosting;
+using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Web.Tests.Seo.Redirects;
 
@@ -12,26 +12,19 @@ namespace VirtualEconomyIndex.Web.Tests.Seo.Redirects;
 [Trait("Category", "Integration")]
 public sealed class RedirectIntegrationTests : IAsyncLifetime, IDisposable
 {
-    private const string RootPassword = "redirect-verification";
-    private const string DatabaseName = "virtualeconomyindex";
 
     private const string GonePath = "/cs2/items/created-in-error/";
 
     private static readonly DateTime SampleNowUtc = new(2027, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
-    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4")
-        .WithDatabase(DatabaseName)
-        .WithUsername("root")
-        .WithPassword(RootPassword)
-        .WithCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci")
-        .Build();
+    private string databaseConnectionString = string.Empty;
 
     private HostingWebApplicationFactory? factory;
 
     public async Task InitializeAsync()
     {
-        await container.StartAsync();
-        var connectionString = $"Server={container.Hostname};Port={container.GetMappedPublicPort(MySqlBuilder.MySqlPort)};Database={DatabaseName};User ID=root;Password={RootPassword}";
+        databaseConnectionString = await TestMySqlServer.CreateDatabaseAsync("redirect_integration_tests");
+        var connectionString = databaseConnectionString;
         factory = new HostingWebApplicationFactory(
             connectionString,
             new Dictionary<string, string?> { ["Database:MigrateAtStart"] = "true" });
@@ -56,7 +49,7 @@ public sealed class RedirectIntegrationTests : IAsyncLifetime, IDisposable
 
     public async Task DisposeAsync()
     {
-        await container.DisposeAsync();
+        await TestMySqlServer.DropDatabaseAsync(databaseConnectionString);
     }
 
     public void Dispose()

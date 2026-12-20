@@ -1,0 +1,27 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "cs2-100": {
+        "Name": "VEI CS2 100",
+        "GameSlug": "cs2",
+        "SelectionRule": "VeiCs2100",
+        "ConstituentCount": 100,
+        "Weighting": "CapitalisationWeightedCapped",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "",
+        "Rule": {
+          "ItemClassKeys": [ "WeaponSkin", "Knife", "Gloves" ],
+          "MinimumMarketplaces": 3,
+          "WindowDays": 30,
+          "MinimumEligibleDays": 25,
+          "FirstRebalanceWindowDays": 16,
+          "FirstRebalanceMinimumEligibleDays": 14,
+          "MinimumPrice": 5.00,
+          "MinimumLiquidityScore": 50,
+          "MaximumWeightPercent": 5
+        }
+      }
+    }
+  }
+}

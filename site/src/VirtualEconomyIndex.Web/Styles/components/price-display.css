@@ -1,0 +1,59 @@
+/* PriceDisplay (design document sections 4.1, 5.1 and 5.6): three sizes; only the change is coloured; a stale value is muted. */
+
+.price-display {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 2);
+  color: var(--color-ink);
+}
+
+.price-display__value {
+  color: var(--color-ink);
+}
+
+.price-display--small {
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  font-weight: var(--text-data--font-weight);
+}
+
+.price-display--medium {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 500;
+}
+
+.price-display--large {
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  font-weight: var(--text-display--font-weight);
+}
+
+.price-display--large .price-display__change {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+.price-display__change {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  white-space: nowrap;
+}
+
+.price-display__change--gain {
+  color: var(--color-gain);
+}
+
+.price-display__change--loss {
+  color: var(--color-loss);
+}
+
+.price-display__change--neutral {
+  color: var(--color-neutral);
+}
+
+.price-display[data-state="stale"] .price-display__value {
+  color: var(--color-ink-muted);
+}

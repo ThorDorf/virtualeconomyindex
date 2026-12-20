@@ -45,7 +45,8 @@ public sealed class ThemeSwitchBehaviourTests(StyleGuideSiteFixture site)
     }
 
     [Theory]
-    [InlineData(null, "dark")]
+    [InlineData(null, "system")]
+    [InlineData("dark", "dark")]
     [InlineData("light", "light")]
     [InlineData("system", "system")]
     public async Task Exactly_one_choice_is_pressed_after_load_and_it_is_the_active_theme(string? themeCookie, string expected)
@@ -96,12 +97,12 @@ public sealed class ThemeSwitchBehaviourTests(StyleGuideSiteFixture site)
     }
 
     [Fact]
-    public async Task Without_JavaScript_the_control_is_not_visible_and_the_page_is_dark()
+    public async Task Without_JavaScript_the_control_is_not_visible_and_the_page_follows_the_device()
     {
         await using var context = await site.NewContextAsync(javaScriptEnabled: false, bypassContentSecurityPolicy: true);
         var page = await OpenPageAsync(context);
 
         Assert.False(await page.Locator(Block).IsVisibleAsync());
-        Assert.Equal("dark", await RootAttributeAsync(page, "data-theme"));
+        Assert.Equal("system", await RootAttributeAsync(page, "data-theme"));
     }
 }

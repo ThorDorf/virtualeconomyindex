@@ -1,0 +1,38 @@
+/* MarketplaceComparisonTable (design document section 4.3): the logo, the mobile summary line, the affiliate label and underlined links. */
+
+.marketplace-comparison-table__logo {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-inline-end: calc(var(--spacing) * 2);
+  vertical-align: middle;
+  border-radius: var(--radius-small);
+}
+
+.marketplace-comparison-table__summary {
+  display: none;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: var(--text-caption--font-weight);
+}
+
+@media (width < 48rem) {
+  .marketplace-comparison-table__summary {
+    display: block;
+  }
+}
+
+.affiliate-label {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: var(--text-caption--font-weight);
+}
+
+/* Links that sit in running text are underlined, so colour is not the only cue (WCAG 1.4.1). */
+.marketplace-comparison-table__marketplace a,
+.marketplace-comparison-table__note a {
+  text-decoration: underline;
+}

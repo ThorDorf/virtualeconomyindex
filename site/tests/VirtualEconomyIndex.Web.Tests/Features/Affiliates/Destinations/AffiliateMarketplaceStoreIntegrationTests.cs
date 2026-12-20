@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using MySqlConnector;
-using Testcontainers.MySql;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Web.Features.Affiliates.Destinations;
+using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.Affiliates.Destinations;
 
@@ -10,16 +10,11 @@ namespace VirtualEconomyIndex.Web.Tests.Features.Affiliates.Destinations;
 [Trait("Category", "Integration")]
 public sealed class AffiliateMarketplaceStoreIntegrationTests : IAsyncLifetime
 {
-    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4")
-        .WithDatabase("virtualeconomyindex")
-        .WithUsername("root")
-        .WithPassword("affiliate-store")
-        .WithCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci")
-        .Build();
+    private string databaseConnectionString = string.Empty;
 
-    public Task InitializeAsync() => container.StartAsync();
+    public async Task InitializeAsync() => databaseConnectionString = await TestMySqlServer.CreateDatabaseAsync("affiliate_marketplace_store_integration_");
 
-    public async Task DisposeAsync() => await container.DisposeAsync();
+    public async Task DisposeAsync() => await TestMySqlServer.DropDatabaseAsync(databaseConnectionString);
 
     [Fact]
     public async Task Finds_displayed_marketplaces_and_the_listing_url_of_the_variant()
@@ -45,7 +40,7 @@ public sealed class AffiliateMarketplaceStoreIntegrationTests : IAsyncLifetime
 
     private VirtualEconomyIndexDbContext CreateContext()
     {
-        var options = new DbContextOptionsBuilder<VirtualEconomyIndexDbContext>().UseMySQL(container.GetConnectionString()).Options;
+        var options = new DbContextOptionsBuilder<VirtualEconomyIndexDbContext>().UseMySQL(databaseConnectionString).Options;
         return new VirtualEconomyIndexDbContext(options);
     }
 
@@ -61,7 +56,7 @@ public sealed class AffiliateMarketplaceStoreIntegrationTests : IAsyncLifetime
 
     private async Task SeedAsync()
     {
-        await using var connection = new MySqlConnection(container.GetConnectionString());
+        await using var connection = new MySqlConnection(databaseConnectionString);
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
         command.CommandText = SeedSql;

@@ -19,13 +19,17 @@ env:
   SOLUTION: site/VirtualEconomyIndex.slnx
 
 jobs:
-  # Decides whether the .NET build is needed (OPS-023). A pull request that changes only files under
-  # content/ or docs/ skips the restore, build and full test run; the content validation tests still run.
+  # Decides which jobs a pull request needs.
+  # - code_changed (OPS-023): false when every changed file is under content/ or docs/. Then the restore, build and
+  #   full test run are skipped; the content validation tests still run.
+  # - integration_needed: false when every changed file is under content/ or docs/ or is a resource text file
+  #   (*.resx). Then the build, formatter and unit tests run, the integration and end-to-end tests do not.
   changes:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       code_changed: ${{ steps.detect.outputs.code_changed }}
+      integration_needed: ${{ steps.detect.outputs.integration_needed }}
     steps:
       - name: Check out with history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,18 +46,22 @@ jobs:
           echo "Changed files:"
           echo "$changed_files"
           code_changed=false
+          integration_needed=false
           if [ -z "$changed_files" ]; then
             code_changed=true
+            integration_needed=true
           fi
           while IFS= read -r changed_file; do
             case "$changed_file" in
               content/*|docs/*) ;;
               "") ;;
-              *) code_changed=true ;;
+              *.resx) code_changed=true ;;
+              *) code_changed=true; integration_needed=true ;;
             esac
           done <<< "$changed_files"
-          echo "code_changed=$code_changed"
+          echo "code_changed=$code_changed integration_needed=$integration_needed"
           echo "code_changed=$code_changed" >> "$GITHUB_OUTPUT"
+          echo "integration_needed=$integration_needed" >> "$GITHUB_OUTPUT"
 
   owned-paths:
     runs-on: ubuntu-24.04
@@ -72,12 +80,12 @@ jobs:
           BASE_BRANCH: ${{ github.base_ref }}
         run: python3 .github/scripts/check_owned_paths.py --branch "$HEAD_BRANCH" --base "origin/$BASE_BRANCH"
 
-  build-and-test:
+  # The formatter check runs beside the build, so neither waits for the other.
+  format:
     needs: changes
     if: needs.changes.outputs.code_changed == 'true'
     runs-on: ubuntu-24.04
-    # The integration tests alone take 25 to 35 minutes on a shared runner (2026-12-20); OPS-024 splits them into parallel jobs.
-    timeout-minutes: 60
+    timeout-minutes: 15
     env:
       CI: "true"
     steps:
@@ -95,12 +103,31 @@ jobs:
         run: dotnet restore "$SOLUTION" --locked-mode
       - name: Format
         run: dotnet format "$SOLUTION" --verify-no-changes --no-restore
+
+  build-and-test:
+    needs: changes
+    if: needs.changes.outputs.code_changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CI: "true"
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: site/global.json
+          cache: true
+          cache-dependency-path: site/**/packages.lock.json
+      - name: Restore (locked)
+        run: dotnet restore "$SOLUTION" --locked-mode
       - name: Build
         run: dotnet build "$SOLUTION" -warnaserror --no-restore
       - name: Unit tests
         run: dotnet test "$SOLUTION" --no-build --filter "Category!=Integration&Category!=EndToEnd"
-      - name: Integration tests (Testcontainers on the runner's Docker)
-        run: dotnet test "$SOLUTION" --no-build --filter "Category=Integration"
       - name: Shell scripts
         run: |
           shopt -s nullglob globstar
@@ -113,6 +140,82 @@ jobs:
           for test_script in infrastructure/tests/test-*.sh; do
             echo "Running $test_script"
             bash "$test_script"
+          done
+      - name: Infrastructure Python tests
+        run: python3 -m unittest discover -s infrastructure/tests -p 'test_*.py' -v
+
+  # The integration tests in parallel shards (OPS-024). Each shard builds only its test projects and starts one MySQL
+  # container for each test process (site/tests/Shared/DatabaseFixture/TestMySqlServer.cs). The last shard runs the
+  # projects the others leave out, so a new integration test in any project is never skipped.
+  integration:
+    needs: changes
+    if: needs.changes.outputs.integration_needed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: data
+            projects: site/tests/VirtualEconomyIndex.Data.Tests
+            filter: Category=Integration
+          - shard: worker
+            projects: site/tests/VirtualEconomyIndex.Worker.Tests
+            filter: Category=Integration
+          - shard: web-search-engine-pages
+            projects: site/tests/VirtualEconomyIndex.Web.Tests
+            filter: Category=Integration&FullyQualifiedName~VirtualEconomyIndex.Web.Tests.Seo.
+          - shard: web-other
+            projects: site/tests/VirtualEconomyIndex.Web.Tests
+            filter: Category=Integration&FullyQualifiedName!~VirtualEconomyIndex.Web.Tests.Seo.
+          - shard: other-projects
+            projects: >-
+              site/tests/VirtualEconomyIndex.Api.Tests
+              site/tests/VirtualEconomyIndex.Domain.Tests
+              site/tests/VirtualEconomyIndex.Ingestion.Tests
+              site/tests/VirtualEconomyIndex.Notifications.Tests
+            filter: Category=Integration
+    name: integration (${{ matrix.shard }})
+    env:
+      CI: "true"
+      PROJECTS: ${{ matrix.projects }}
+      FILTER: ${{ matrix.filter }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: site/global.json
+          cache: true
+          cache-dependency-path: site/**/packages.lock.json
+      - name: Pull the MySQL image while the build runs
+        run: docker pull --quiet mysql:8.4 > /dev/null &
+      - name: Every test project is in a shard
+        run: |
+          set -euo pipefail
+          sharded="site/tests/VirtualEconomyIndex.Data.Tests site/tests/VirtualEconomyIndex.Worker.Tests site/tests/VirtualEconomyIndex.Web.Tests site/tests/VirtualEconomyIndex.Api.Tests site/tests/VirtualEconomyIndex.Domain.Tests site/tests/VirtualEconomyIndex.Ingestion.Tests site/tests/VirtualEconomyIndex.Notifications.Tests site/tests/VirtualEconomyIndex.EndToEnd"
+          for project_file in site/tests/*/*.csproj; do
+            project_folder=$(dirname "$project_file")
+            case " $sharded " in
+              *" $project_folder "*) ;;
+              *) echo "$project_folder is in no integration shard; add it to the matrix in build-and-test.yml." >&2; exit 1 ;;
+            esac
+          done
+      - name: Restore and build the shard's test projects
+        run: |
+          set -euo pipefail
+          for project in $PROJECTS; do
+            dotnet restore "$project" --locked-mode
+            dotnet build "$project" --no-restore
+          done
+      - name: Integration tests
+        run: |
+          set -euo pipefail
+          for project in $PROJECTS; do
+            dotnet test "$project" --no-build --filter "$FILTER"
           done
 
   # Runs instead of build-and-test when only content/ or docs/ changed (OPS-023): builds only the test
@@ -145,7 +248,7 @@ jobs:
 
   end-to-end-detection:
     needs: changes
-    if: needs.changes.outputs.code_changed == 'true'
+    if: needs.changes.outputs.integration_needed == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
@@ -209,7 +312,7 @@ jobs:
         run: dotnet test site/tests/VirtualEconomyIndex.EndToEnd --no-build --filter "Category=EndToEnd"
 
   build-and-test-result:
-    needs: [changes, owned-paths, build-and-test, content-validation, end-to-end-detection, end-to-end]
+    needs: [changes, owned-paths, format, build-and-test, integration, content-validation, end-to-end-detection, end-to-end]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -229,12 +332,18 @@ jobs:
           if jobs["changes"]["result"] != "success":
               print("The changes job did not run.")
               sys.exit(1)
-          # A job may be skipped only by the content-only rule (OPS-023) or, for end-to-end, by its own detection.
+          # A job may be skipped only by the rules of the changes job or, for end-to-end, by its own detection.
           code_changed = jobs["changes"]["outputs"]["code_changed"] == "true"
-          required = ["owned-paths", "build-and-test", "end-to-end-detection"] if code_changed else ["owned-paths", "content-validation"]
+          integration_needed = jobs["changes"]["outputs"]["integration_needed"] == "true"
+          if integration_needed:
+              required = ["owned-paths", "format", "build-and-test", "integration", "end-to-end-detection"]
+          elif code_changed:
+              required = ["owned-paths", "format", "build-and-test"]
+          else:
+              required = ["owned-paths", "content-validation"]
           not_run = [name for name in required if jobs[name]["result"] != "success"]
           if not_run:
               print("Required jobs did not succeed: " + ", ".join(not_run))
               sys.exit(1)
-          print("All jobs succeeded or were skipped by the content-only rule.")
+          print("All required jobs succeeded: " + ", ".join(required))
           PYTHON

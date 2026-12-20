@@ -1,0 +1,66 @@
+using System.Diagnostics;
+using VirtualEconomyIndex.EndToEnd.PageSupport;
+using VirtualEconomyIndex.EndToEnd.Shared;
+
+namespace VirtualEconomyIndex.EndToEnd.Items.Item;
+
+/// <summary>
+/// The item page with and without JavaScript (task WEB-020 step 5, convention W12 c). The site of the end-to-end run starts
+/// on an empty database, so the test first loads the sample data set with the host command <c>--seed-sample-data</c>,
+/// which does nothing when the database already has items.
+/// </summary>
+[Collection("Site")]
+[Trait("Category", "EndToEnd")]
+public sealed class ItemPageEndToEndTests(SiteFixture site)
+{
+    private const string RedlinePath = "/cs2/items/ak-47-redline/";
+
+    [Fact]
+    public async Task The_item_page_shows_the_heading_a_price_the_variants_and_the_marketplaces_ordered_by_total_price()
+    {
+        await SeedSampleDataAsync();
+
+        await PageSmoke.RunAsync(site, RedlinePath, async page =>
+        {
+            Assert.Equal("AK-47 | Redline", (await page.Locator("h1").InnerTextAsync()).Trim());
+            Assert.StartsWith("$", await page.Locator(".price-display--large data.price-display__value").InnerTextAsync(), StringComparison.Ordinal);
+            Assert.True(await page.Locator("table.variant-selector").CountAsync() >= 1, "The variant selector is missing.");
+            var rowCount = await page.Locator(".marketplace-comparison-table tbody tr").CountAsync();
+            Assert.True(rowCount >= 1, "The marketplace comparison has no row.");
+        });
+    }
+
+    private static async Task SeedSampleDataAsync()
+    {
+        var siteFolder = FindSiteFolder();
+        var startInformation = new ProcessStartInfo("dotnet")
+        {
+            WorkingDirectory = siteFolder,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        foreach (var argument in new[] { "run", "--project", "src/VirtualEconomyIndex.Web", "--no-build", "--no-launch-profile", "--", "--seed-sample-data" })
+        {
+            startInformation.ArgumentList.Add(argument);
+        }
+
+        startInformation.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
+        using var process = Process.Start(startInformation) ?? throw new InvalidOperationException("The seed command did not start.");
+        var output = process.StandardOutput.ReadToEndAsync();
+        var error = process.StandardError.ReadToEndAsync();
+        await process.WaitForExitAsync();
+        Assert.True(process.ExitCode == 0, $"--seed-sample-data exited with {process.ExitCode}: {await output} {await error}");
+    }
+
+    private static string FindSiteFolder()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "VirtualEconomyIndex.slnx")))
+        {
+            folder = folder.Parent;
+        }
+
+        return folder?.FullName ?? throw new InvalidOperationException("The site folder with VirtualEconomyIndex.slnx was not found.");
+    }
+}

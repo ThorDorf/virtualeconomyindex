@@ -14,7 +14,7 @@ public sealed class ContentMetadataImportJobFragmentTests
         var section = configuration.GetSection("Jobs:ContentMetadataImportJob");
 
         Assert.Equal("true", section["Enabled"], ignoreCase: true);
-        Assert.Equal("3600", section["IntervalSeconds"]);
+        Assert.Equal("300", section["IntervalSeconds"]);
         Assert.Null(section["DailyAtUtc"]);
         Assert.Equal("content", configuration["Content:Directory"]);
     }
