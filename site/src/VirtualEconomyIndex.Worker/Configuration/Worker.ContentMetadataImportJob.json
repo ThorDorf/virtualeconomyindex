@@ -2,7 +2,7 @@
   "Jobs": {
     "ContentMetadataImportJob": {
       "Enabled": true,
-      "IntervalSeconds": 3600,
+      "IntervalSeconds": 300,
       "RunAtStartup": true
     }
   },
