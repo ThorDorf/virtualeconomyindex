@@ -1,0 +1,9 @@
+@model VirtualEconomyIndex.Web.Components.Callout.CalloutViewModel
+<aside class="callout callout--@Model.VariantClass">
+  <icon name="@Model.IconName" size="20" />
+  @if (Model.Title is not null)
+  {
+    <p class="callout__title">@Model.Title</p>
+  }
+  <div class="callout__body">@Model.Body</div>
+</aside>
