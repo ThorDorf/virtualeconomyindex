@@ -2,7 +2,7 @@ namespace VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 
 /// <summary>One marketplace row of the comparison (task DES-053). Prices are United States dollars.</summary>
 /// <param name="Name">The marketplace's display name.</param>
-/// <param name="ProfileUrl">The marketplace profile page on this site.</param>
+/// <param name="ProfileUrl">The marketplace profile page on this site, or null while it has none: the name is then plain text.</param>
 /// <param name="LogoUrl">The 20 px logo, or null.</param>
 /// <param name="LowestAsk">The lowest ask as listed, or null.</param>
 /// <param name="HighestBid">The highest buy order, or null.</param>
@@ -14,7 +14,7 @@ namespace VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 /// <param name="IsSponsored">True for a paid placement row: a "Sponsored" badge; it still sorts by price.</param>
 public sealed record MarketplaceOffer(
     string Name,
-    string ProfileUrl,
+    string? ProfileUrl,
     string? LogoUrl,
     decimal? LowestAsk,
     decimal? HighestBid,
