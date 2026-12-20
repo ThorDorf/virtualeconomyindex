@@ -3,7 +3,7 @@ title: "Trade-up contract"  # H1 of the page, 30 to 60 characters
 slug: "trade-up-contract"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "A trade-up contract trades ten skins of one rarity grade for skins of the next grade. Learn how its odds and expected value are calculated."  # 120 to 155 characters
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

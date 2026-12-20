@@ -1,15 +1,7 @@
 using System.Net;
 using AngleSharp.Html.Parser;
-using Microsoft.AspNetCore.Html;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using MySqlConnector;
-using VirtualEconomyIndex.Web.Components.Layout;
-using VirtualEconomyIndex.Web.Seo;
-using VirtualEconomyIndex.Web.Seo.Metadata;
 using VirtualEconomyIndex.Testing;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.Pages.Support;
@@ -175,41 +167,9 @@ public sealed class MethodologyPagesIntegrationTests : IClassFixture<Methodology
     /// <summary>Disposes the factory with the client of a test.</summary>
     private sealed class HostHolder(HostingWebApplicationFactory baseFactory) : IDisposable
     {
-        private readonly WebApplicationFactory<Program> factory = baseFactory.WithWebHostBuilder(builder =>
-            builder.ConfigureTestServices(services => services.Replace(ServiceDescriptor.Scoped<IPageHeadRenderer, SeoPageHeadRenderer>())));
+        public WebApplicationFactory<Program> Factory => baseFactory;
 
-        public WebApplicationFactory<Program> Factory => factory;
-
-        public void Dispose()
-        {
-            factory.Dispose();
-            baseFactory.Dispose();
-        }
-    }
-
-    /// <summary>
-    /// Prints the head the way <c>&lt;seo-head /&gt;</c> will once DES-075 replaces the layout's default head renderer: every
-    /// head contributor of workstream SEO, in order, for the metadata of the page model.
-    /// </summary>
-    private sealed class SeoPageHeadRenderer(IEnumerable<ISeoHeadContributor> contributors) : IPageHeadRenderer
-    {
-        public ValueTask<IHtmlContent> RenderAsync(ViewContext viewContext, CancellationToken cancellationToken)
-        {
-            // The error pages of DES-071 (re-executed for a 404) are not public pages and have no metadata to print.
-            if (viewContext.ViewData.Model is not PublicPageModel page)
-            {
-                return ValueTask.FromResult<IHtmlContent>(HtmlString.Empty);
-            }
-
-            var metadata = page.Metadata;
-            var content = new HtmlContentBuilder();
-            foreach (var contributor in contributors.OrderBy(contributor => contributor.Order))
-            {
-                contributor.Contribute(metadata, viewContext.HttpContext, content);
-            }
-
-            return ValueTask.FromResult<IHtmlContent>(content);
-        }
+        public void Dispose() => baseFactory.Dispose();
     }
 
     /// <summary>Loads the sample data again when the class has finished, so the next class sees it unchanged.</summary>

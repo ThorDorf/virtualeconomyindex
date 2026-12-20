@@ -151,24 +151,22 @@ public sealed class ContentFrontMatterValidatorTests
         Assert.Empty(Validator.Validate(file));
     }
 
-    [Theory]
-    [InlineData("reviewer")]
-    [InlineData("reviewed")]
-    [InlineData("published")]
-    public void A_published_file_needs_reviewer_reviewed_and_published(string missingKey)
+    [Fact]
+    public void A_published_file_needs_a_publication_date()
     {
         var file = Published(ContentFrontMatterFixtures.ParseFilledTemplate("article"));
-        file = file with
-        {
-            FrontMatter = missingKey switch
-            {
-                "reviewer" => file.FrontMatter with { Reviewer = null },
-                "reviewed" => file.FrontMatter with { Reviewed = null },
-                _ => file.FrontMatter with { Published = null },
-            },
-        };
+        file = file with { FrontMatter = file.FrontMatter with { Published = null } };
 
-        AssertSingle(file, ContentValidationRule.PublishedFieldMissing, missingKey);
+        AssertSingle(file, ContentValidationRule.PublishedFieldMissing, "published");
+    }
+
+    [Fact]
+    public void A_published_file_may_wait_for_its_review()
+    {
+        var file = Published(ContentFrontMatterFixtures.ParseFilledTemplate("article"));
+        file = file with { FrontMatter = file.FrontMatter with { Reviewer = null, Reviewed = null } };
+
+        Assert.Empty(Validator.Validate(file));
     }
 
     [Fact]

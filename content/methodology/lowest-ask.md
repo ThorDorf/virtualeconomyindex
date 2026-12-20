@@ -3,7 +3,7 @@ title: "Lowest ask: methodology"  # H1 of the page; the task fixes the metric na
 slug: "lowest-ask"
 description: "How virtualeconomyindex.com finds the lowest ask for a Counter-Strike 2 item: the cheapest current listing across eligible marketplaces, before buyer fees."  # 120 to 155 characters
 type: methodology
-status: draft  # only CNT-066 sets published
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

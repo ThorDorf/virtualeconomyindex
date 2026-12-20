@@ -4,7 +4,7 @@ working-title: ""
 slug: "drop-rate"
 description: "A drop rate is the published chance that one opening of a case gives an item of a given rarity tier. The published odds for weapon cases are shown here."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

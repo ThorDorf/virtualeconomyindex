@@ -24,6 +24,7 @@ public sealed class JobRunnerIntegrationTests(JobDatabaseFixture database)
         Assert.Equal(2, report.Steps.Count);
         Assert.Equal("{\"page\":2}", job.Contexts[1].SavedState);
         Assert.Equal(2L, await JobDatabaseFixture.ScalarAsync(connectionString, "SELECT COUNT(*) FROM job_runs WHERE job_name = 'BackfillJob' AND status = 'Succeeded' AND finished_at_utc IS NOT NULL"));
+        Assert.Equal(2L, await JobDatabaseFixture.ScalarAsync(connectionString, "SELECT COUNT(*) FROM job_runs WHERE job_name = 'BackfillJob' AND created_at_utc = started_at_utc"));
         Assert.Equal(10, await JobDatabaseFixture.ScalarAsync(connectionString, "SELECT processed_count FROM job_runs WHERE summary = 'first page'"));
         Assert.Equal(job.Contexts[0].JobRunIdentifier, Convert.ToInt64(await JobDatabaseFixture.ScalarAsync(connectionString, "SELECT identifier FROM job_runs WHERE summary = 'first page'"), System.Globalization.CultureInfo.InvariantCulture));
 
@@ -160,7 +161,7 @@ public sealed class JobRunnerIntegrationTests(JobDatabaseFixture database)
             ("@startedAtUtc", startedAtUtc));
         await JobDatabaseFixture.ExecuteAsync(
             connectionString,
-            "INSERT INTO job_runs (job_name, started_at_utc, status, processed_count, failed_count, host_name) VALUES ('BackfillJob', @startedAtUtc, 'Running', 0, 0, 'recycled')",
+            "INSERT INTO job_runs (created_at_utc, job_name, started_at_utc, status, processed_count, failed_count, host_name) VALUES (@startedAtUtc, 'BackfillJob', @startedAtUtc, 'Running', 0, 0, 'recycled')",
             ("@startedAtUtc", startedAtUtc));
         var job = ScriptedJob.Completing("BackfillJob");
         await using var harness = new DatabaseJobRunnerHarness(connectionString, [job]);

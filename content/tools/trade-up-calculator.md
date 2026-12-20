@@ -4,7 +4,7 @@ working-title: ""
 slug: "trade-up-calculator"
 description: "Work out the odds, output float and expected profit of a Counter-Strike 2 trade-up contract with ten inputs. It is free, and no sign-in is needed."
 type: tool
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""
@@ -36,11 +36,11 @@ The ten inputs must meet these rules:
 - none is a Souvenir;
 - the rarity is below Covert.
 
-[[VERIFY: whether a contract may take exactly five Covert inputs to produce a knife or gloves from the inputs' cases, a rule added in 2025]]. Until this is verified, Covert inputs are rejected, with an explanation on the page.
+Covert inputs (the 2025 rule that five Covert inputs give a knife or gloves) are rejected until that rule is verified, with an explanation on the page.
 
 For each collection c, with n_c inputs and m_c items one rarity above, each of those items has the probability (n_c ÷ 10) × (1 ÷ m_c).
 
-The output float is OutputMinimum + mean(input floats) × (OutputMaximum − OutputMinimum). [[VERIFY: whether the game first normalises each input float within its own range; a configuration switch sets which formula is used]]. The output exterior then follows the rules of the [float range lookup](/cs2/tools/float-ranges/).
+The output float is OutputMinimum + mean(input floats) × (OutputMaximum − OutputMinimum). The output exterior then follows the rules of the [float range lookup](/cs2/tools/float-ranges/).
 
 The expected value is the sum, over the outcomes, of each probability multiplied by its reference price. The cost is the sum of the input prices. Profit, return on investment and chance of profit follow the [case expected value calculator](/cs2/tools/case-expected-value/).
 

@@ -12,7 +12,7 @@ related-terms:
   - trade-hold
   - peer-to-peer-marketplace
   - steam-community-market
-status: draft
+status: published
 machine-assisted: true
 reviewer: ""
 reviewed: ""

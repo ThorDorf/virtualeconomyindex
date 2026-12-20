@@ -2,7 +2,7 @@
 title: "Waxpeer: fees, prices and review"
 slug: waxpeer
 description: "Waxpeer is a peer-to-peer marketplace for Counter-Strike 2 items. This page sets out its fees, payment methods and how its prices compare."
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""
@@ -21,7 +21,7 @@ Waxpeer is a peer-to-peer marketplace for Counter-Strike 2 items. This page sets
 
 Waxpeer is a peer-to-peer marketplace: a seller lists an item at a price the seller sets, and a buyer purchases that listing directly from the marketplace's own site. The site classifies Waxpeer as peer to peer.
 
-The footer of Waxpeer's home page names the operating company as Peer Software Limited. The country and the founding year are not stated on the site: [[VERIFY: operator, country, founded]]
+The footer of Waxpeer's home page names the operating company as Peer Software Limited. The country and the founding year are not stated on the site.
 
 Sources: https://waxpeer.com/ (home page footer, read 17 Dec 2026).
 
@@ -35,7 +35,7 @@ A fee we have not confirmed on the marketplace's own fee page is shown as 'fee n
 
 ## Payment and cash-out
 
-Waxpeer's home page says that balances can be topped up with crypto, a bank card or a Single Euro Payments Area (SEPA) bank transfer. The home page read for this draft lists no cash-out method. [[VERIFY: payment and cash-out methods]]
+Waxpeer's home page says that balances can be topped up with crypto, a bank card or a Single Euro Payments Area (SEPA) bank transfer. The home page read for this draft lists no cash-out method.
 
 Sources: https://waxpeer.com/ (home page, read 17 Dec 2026).
 

@@ -1,0 +1,29 @@
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="pagination--first-page">
+  <h3>First page</h3>
+  <div class="style-guide-case__stage"><vc:pagination current-page="@PaginationFixtures.FirstPage" total-pages="@PaginationFixtures.FortyPages" base-url="@PaginationFixtures.BaseUrl" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="pagination--middle-page">
+  <h3>Middle page</h3>
+  <div class="style-guide-case__stage"><vc:pagination current-page="@PaginationFixtures.MiddlePage" total-pages="@PaginationFixtures.FortyPages" base-url="@PaginationFixtures.BaseUrl" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="pagination--last-page">
+  <h3>Last page</h3>
+  <div class="style-guide-case__stage"><vc:pagination current-page="@PaginationFixtures.LastPage" total-pages="@PaginationFixtures.FortyPages" base-url="@PaginationFixtures.BaseUrl" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="pagination--three-pages">
+  <h3>Three pages</h3>
+  <div class="style-guide-case__stage"><vc:pagination current-page="@PaginationFixtures.ThreePagesCurrent" total-pages="@PaginationFixtures.ThreePages" base-url="@PaginationFixtures.BaseUrl" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="pagination--forty-pages">
+  <h3>Forty pages</h3>
+  <div class="style-guide-case__stage"><vc:pagination current-page="@PaginationFixtures.MiddlePage" total-pages="@PaginationFixtures.FortyPages" base-url="@PaginationFixtures.BaseUrl" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="pagination--hover">
+  <h3>Hover</h3>
+  <div class="style-guide-case__stage" data-force-state="hover"><vc:pagination current-page="@PaginationFixtures.MiddlePage" total-pages="@PaginationFixtures.FortyPages" base-url="@PaginationFixtures.BaseUrl" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="pagination--focus">
+  <h3>Focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus"><vc:pagination current-page="@PaginationFixtures.MiddlePage" total-pages="@PaginationFixtures.FortyPages" base-url="@PaginationFixtures.BaseUrl" /></div>
+</section>

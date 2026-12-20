@@ -6,6 +6,7 @@
 
 - Widths 375 and 1280 (height 900), themes `dark` and `light` (cookie `theme`); cases marked `data-style-guide-palette="change"` also run at 1280 with `theme=dark` and `change-palette=blue-orange`, theme label `dark-blue-orange`.
 - Reduced motion is emulated, animations and transitions are switched off, and the capture waits for `document.fonts.ready`.
+- The browser clock is fixed at 16 Dec 2026 14:05 UTC, the style guide's server clock (`StyleGuideSiteFixture.FixedBrowserTime`, `Date.now()` only; timers keep running), so scripts render the same text as the server.
 - Baselines: `Baselines/{page-kebab-name}/{case}.{theme}.{width}.png`, where `{case}` is the full `data-style-guide-case` value.
 - A failed comparison writes `{case}.{theme}.{width}.actual.png` and `.difference.png` (differing pixels in red) to `site/tests/VirtualEconomyIndex.EndToEnd/TestResults/visual/`.
 

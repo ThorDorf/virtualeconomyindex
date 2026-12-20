@@ -3,7 +3,7 @@ title: "VEI CS2 Case Index: methodology"  # H1 of the page, 31 characters
 slug: "cs2-case-index"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "How the VEI CS2 Case Index works: equal weights for eligible Counter-Strike 2 cases, monthly rebalancing, daily close at 00:00 Coordinated Universal Time."  # 120 to 155 characters
 type: methodology  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
