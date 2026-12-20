@@ -1,0 +1,58 @@
+/* Skeleton (design document section 4.10). Placeholder blocks with the exact dimensions of the final content. The pulse runs only without reduced motion (section 2.5). */
+
+.skeleton {
+  display: block;
+  box-sizing: border-box;
+  border-radius: var(--radius-small);
+  background-color: var(--color-raised);
+}
+
+.skeleton + .skeleton {
+  margin-block-start: calc(var(--spacing) * 2);
+}
+
+.skeleton--text {
+  height: 16px;
+  width: 60%;
+}
+
+.skeleton--tile {
+  height: 88px;
+}
+
+.skeleton--row {
+  height: 40px;
+}
+
+.skeleton--chart {
+  height: 320px;
+}
+
+.skeleton--image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+@media (max-width: 47.99rem) {
+  .skeleton--chart {
+    height: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation: skeleton-pulse 1.6s var(--ease-standard) infinite;
+  }
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.6;
+  }
+}
