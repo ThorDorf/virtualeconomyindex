@@ -1,0 +1,10 @@
+{
+  "Tools": {
+    "ItemSuggestions": {
+      "ResultLimit": 8,
+      "MinimumTextLength": 2,
+      "MaximumTextLength": 80,
+      "MaximumAgeSeconds": 300
+    }
+  }
+}
