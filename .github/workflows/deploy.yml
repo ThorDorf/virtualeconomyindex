@@ -60,6 +60,10 @@ env:
   # deploy stays green. Set to "true" once a live run is clean, so any new broken link fails the deploy. Nothing is
   # ever reverted automatically either way.
   SMOKE_TEST_FAILS_DEPLOY: "false"
+  # "true" writes the application's console output to App_Data/logs/stdout*.log (web.config stdoutLogEnabled). When the
+  # health check fails, the newest log is fetched and printed with secrets removed. Diagnostic for the 500.30 of
+  # 2026-12-20; set back to "false" once the startup failure is understood.
+  STDOUT_LOG: "true"
 
 jobs:
   # The unit tests of the commit being published, so a broken merge never takes the site offline.
@@ -197,6 +201,7 @@ jobs:
           DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
           OWNER_KEY: ${{ secrets.OWNER_KEY }}
           ALL_SECRETS: ${{ toJSON(secrets) }}
+          STDOUT_LOG: ${{ env.STDOUT_LOG }}
         run: python3 infrastructure/publish/complete_web_config.py "$PUBLISH_FOLDER/web.config"
 
       - name: Install lftp
@@ -353,6 +358,45 @@ jobs:
           echo "$health_url did not answer 200 within $HEALTH_CHECK_SECONDS seconds. Last response body:" >&2
           cat "$body_file" >&2
           exit 1
+
+      - name: Startup log after a failed health check (secrets removed)
+        if: always() && env.FTP_HOST != '' && steps.health.outcome == 'failure' && env.STDOUT_LOG == 'true'
+        env:
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          DATABASE_USER: ${{ secrets.DATABASE_USER }}
+          DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+          OWNER_KEY: ${{ secrets.OWNER_KEY }}
+          REDACT_VARIABLES: FTP_USER,LFTP_PASSWORD,DATABASE_USER,DATABASE_PASSWORD,OWNER_KEY,FTP_HOST
+        run: |
+          set -euo pipefail
+          logs_folder="$RUNNER_TEMP/startup-logs"
+          mkdir -p "$logs_folder"
+          lftp <<LFTP_COMMANDS || echo "The logs folder could not be read."
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ftp:ssl-protect-list true
+          set ssl:verify-certificate true
+          set ftp:passive-mode true
+          set net:max-retries 2
+          set net:timeout 30
+          open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
+          mirror "$SITE_FOLDER/App_Data/logs" "$logs_folder"
+          LFTP_COMMANDS
+          newest_log=$(ls -t "$logs_folder"/stdout* 2>/dev/null | head -n 1 || true)
+          if [ -z "$newest_log" ]; then
+            echo "No stdout log was written. The application may not have reached managed code."
+            echo "No stdout log in App_Data/logs." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "Newest log: $(basename "$newest_log") (last 200 lines, secrets removed)"
+          python3 infrastructure/publish/redact_log.py "$newest_log" --lines 200 | tee "$RUNNER_TEMP/startup-log.txt"
+          {
+            echo "## Startup log $(basename "$newest_log") (secrets removed)"
+            echo '```'
+            cat "$RUNNER_TEMP/startup-log.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Smoke test of the live site
         id: smoke
