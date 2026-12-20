@@ -1,0 +1,26 @@
+@using VirtualEconomyIndex.Web.Components.Callout
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="callout--information">
+  <h3>Information</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Callout", new { body = CalloutFixtures.ShortBody, variant = CalloutVariant.Information })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="callout--warning">
+  <h3>Warning</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Callout", new { body = CalloutFixtures.WarningBody, variant = CalloutVariant.Warning })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="callout--takeaways">
+  <h3>Takeaways</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Callout", new { body = CalloutFixtures.TakeawaysListBody, variant = CalloutVariant.Takeaways })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="callout--with-title">
+  <h3>With a title</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Callout", new { body = CalloutFixtures.ShortBody, variant = CalloutVariant.Information, title = "How to read a price" })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="callout--takeaways-with-list">
+  <h3>Takeaways with a list</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Callout", new { body = CalloutFixtures.TakeawaysListBody, variant = CalloutVariant.Takeaways })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="callout--long-body">
+  <h3>Long body</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Callout", new { body = CalloutFixtures.LongBody, variant = CalloutVariant.Warning, title = "Read the listings count first" })</div>
+</section>

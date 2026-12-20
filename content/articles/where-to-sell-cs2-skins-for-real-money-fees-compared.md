@@ -4,7 +4,7 @@ working-title: "Where to sell Counter-Strike 2 skins for real money: fees compar
 slug: "where-to-sell-cs2-skins-for-real-money-fees-compared"
 description: "Where can you sell CS2 skins for real money? Compare what each marketplace charges, how the types differ and how to work out what you will receive."
 type: guide
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

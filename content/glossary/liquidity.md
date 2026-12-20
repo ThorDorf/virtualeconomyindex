@@ -4,7 +4,7 @@ working-title: ""
 slug: "liquidity"
 description: "Liquidity is how easily an item can be bought or sold close to its current price. The site measures it with a liquidity score from 0 to 100."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

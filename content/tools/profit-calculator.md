@@ -4,7 +4,7 @@ working-title: ""
 slug: "profit-calculator"
 description: "Work out the cost, proceeds and profit of buying a Counter-Strike 2 item on one marketplace and selling it on another, fees included. No sign-in needed."
 type: tool
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

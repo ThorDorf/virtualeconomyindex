@@ -1,0 +1,32 @@
+@using VirtualEconomyIndex.Web.Components.Pagination
+@model VirtualEconomyIndex.Web.Components.Pagination.PaginationViewModel
+<nav class="pagination" aria-label="@Model.NavigationLabel">
+  <ul class="pagination__list">
+    @foreach (var entry in Model.Entries)
+    {
+        switch (entry.Kind)
+        {
+            case PaginationEntryKind.Previous:
+                <li class="pagination__item pagination__item--previous"><a class="pagination__link pagination__link--previous" href="@entry.Url">@Model.PreviousLabel</a></li>
+                break;
+            case PaginationEntryKind.Next:
+                <li class="pagination__item pagination__item--next"><a class="pagination__link pagination__link--next" href="@entry.Url">@Model.NextLabel</a></li>
+                break;
+            case PaginationEntryKind.Ellipsis:
+                <li class="pagination__item pagination__item--ellipsis"><span aria-hidden="true">@Model.EllipsisLabel</span></li>
+                break;
+            default:
+                if (entry.IsCurrent)
+                {
+                    <li class="pagination__item pagination__item--page"><a class="pagination__link pagination__link--page" href="@entry.Url" aria-current="page"><span class="numeric">@entry.Label</span></a></li>
+                }
+                else
+                {
+                    <li class="pagination__item pagination__item--page"><a class="pagination__link pagination__link--page" href="@entry.Url"><span class="numeric">@entry.Label</span></a></li>
+                }
+                break;
+        }
+    }
+  </ul>
+  <p class="pagination__status">@Model.Status</p>
+</nav>

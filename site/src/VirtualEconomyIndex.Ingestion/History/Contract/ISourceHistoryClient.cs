@@ -1,0 +1,21 @@
+namespace VirtualEconomyIndex.Ingestion.History.Contract;
+
+/// <summary>
+/// A source of published price history (decision DATA-10). A client either serves a daily series for one item
+/// (<see cref="SupportsPerItemSeries"/> true) or window statistics for a whole game in one call, or both.
+/// It never touches the database; storing is the job of the import (ING-062).
+/// </summary>
+public interface ISourceHistoryClient
+{
+    /// <summary>The source name, the same value as the connector name in <c>Connectors:&lt;SourceName&gt;</c>.</summary>
+    string SourceName { get; }
+
+    /// <summary>True when <see cref="GetDailySeriesAsync"/> returns a series for one item.</summary>
+    bool SupportsPerItemSeries { get; }
+
+    /// <summary>The daily series of one item. A client with no per-item series throws <see cref="NotSupportedException"/>.</summary>
+    Task<IReadOnlyList<SourceDailyPoint>> GetDailySeriesAsync(string gameSlug, string marketHashName, CancellationToken cancellationToken);
+
+    /// <summary>The window statistics of every item of a game, from one call.</summary>
+    Task<IReadOnlyList<SourceWindowStatistic>> GetWindowStatisticsAsync(string gameSlug, CancellationToken cancellationToken);
+}

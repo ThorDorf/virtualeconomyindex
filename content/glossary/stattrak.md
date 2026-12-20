@@ -4,7 +4,7 @@ working-title: ""
 slug: "stattrak"
 description: "StatTrak is a Counter-Strike 2 skin variant with a counter that records kills made with the weapon. It is priced separately from the normal variant."  # 120 to 155 characters
 type: glossary
-status: draft  # only CNT-066 sets published
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

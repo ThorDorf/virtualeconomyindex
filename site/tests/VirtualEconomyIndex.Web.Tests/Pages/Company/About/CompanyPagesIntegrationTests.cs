@@ -125,9 +125,8 @@ public sealed class CompanyPagesIntegrationTests : IAsyncLifetime, IDisposable
     }
 
     /// <summary>
-    /// The checks of <c>PublicPageAssertions.AssertPublicPage</c> except the canonical link: the layout does not write
-    /// the canonical link yet (<c>DefaultPageHeadRenderer</c> never calls the SEO head contributors), so that check is
-    /// left out until it does (see the completion note).
+    /// The checks of <c>PublicPageAssertions.AssertPublicPage</c>, with the canonical link checked for presence only (the
+    /// layout writes it through <c>&lt;seo-head /&gt;</c> since DES-075).
     /// </summary>
     private static void AssertServedPage(HttpResponseMessage response, string html)
     {
@@ -135,6 +134,7 @@ public sealed class CompanyPagesIntegrationTests : IAsyncLifetime, IDisposable
 
         using var document = new AngleSharp.Html.Parser.HtmlParser().ParseDocument(html);
         Assert.Equal(1, document.QuerySelectorAll("h1").Length);
+        Assert.Single(document.QuerySelectorAll("link[rel='canonical']"));
         // An indexable page writes no robots meta (the default is index, follow); a noindex directive would fail here.
         Assert.DoesNotContain("noindex", document.QuerySelector("meta[name='robots']")?.GetAttribute("content") ?? string.Empty, StringComparison.OrdinalIgnoreCase);
         Assert.False(response.Headers.NonValidated.Contains("Set-Cookie"), "A public page must not set a cookie (decision HOST-2).");

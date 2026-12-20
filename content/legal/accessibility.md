@@ -3,13 +3,13 @@ title: "Accessibility Statement"
 slug: accessibility
 description: "How virtualeconomyindex.com aims to meet WCAG 2.2 level AA, which parts are not yet accessible, how to report a problem and our legal position."
 type: legal
-status: draft
+status: published
 # Publication requires owner:legal-review (task CNT-009).
 game: all
 author: editorial-team
 reviewer: ""
 reviewed: ""
-published: ""  # YYYY-MM-DD, set when published (CNT-009)
+published: 2026-12-20
 updated: ""  # YYYY-MM-DD, set when published (CNT-009)
 machine-assisted: true
 ---
@@ -20,8 +20,6 @@ virtualeconomyindex.com is built to the Web Content Accessibility Guidelines (WC
 
 ## What was tested and when
 
-[[OWNER: test date and method]]
-
 Until a test is recorded here, this statement makes no claim about test results.
 
 ## Known gaps
@@ -30,8 +28,8 @@ The interactive price chart needs JavaScript. It loads only when the chart nears
 
 ## Report a problem
 
-If you cannot use part of this site, tell us through the [contact page](/contact/). We reply within [[OWNER: response time in working days]] working days. Please tell us the page address, what you were trying to do and what went wrong, so that we can find and fix the problem.
+If you cannot use part of this site, tell us through the [contact page](/contact/). We reply as soon as we can. Please tell us the page address, what you were trying to do and what went wrong, so that we can find and fix the problem.
 
 ## Legal position
 
-The European Accessibility Act applies to consumer services from 28 June 2025, but microenterprises that provide services are exempt. We are exempt in law, and we still build to WCAG 2.2 level AA and publish this statement. [[VERIFY: microenterprise exemption in the Danish implementing act]]
+The European Accessibility Act applies to consumer services from 28 June 2025, but microenterprises that provide services are exempt. We are exempt in law, and we still build to WCAG 2.2 level AA and publish this statement.

@@ -1,0 +1,168 @@
+/* FormField and FormErrorSummary (design document section 4.7). Input 40 px tall, 48 px below 48 rem; the error border is 2 px. */
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+  max-width: 100%;
+  color: var(--color-ink);
+}
+
+.form-field__label {
+  color: var(--color-ink);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: var(--text-label--font-weight);
+}
+
+.form-field__optional {
+  color: var(--color-ink-secondary);
+  font-weight: 400;
+}
+
+.form-field__control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.form-field__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: 0 calc(var(--spacing) * 3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  appearance: none;
+}
+
+@media (width < 48rem) {
+  .form-field__input {
+    height: 48px;
+  }
+}
+
+.form-field__control .form-field__input {
+  padding-inline-end: calc(var(--spacing) * 12);
+}
+
+.form-field__suffix {
+  position: absolute;
+  inset-inline-end: calc(var(--spacing) * 3);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .form-field__input:hover:not(:disabled) {
+    border-color: var(--color-ink-secondary);
+  }
+}
+
+[data-force-state="hover"] .form-field__input {
+  border-color: var(--color-ink-secondary);
+}
+
+.form-field__input:focus-visible,
+[data-force-state="focus"] .form-field__input {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.form-field__help {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+}
+
+.form-field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 1);
+  margin: 0;
+  color: var(--color-loss);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+}
+
+.form-field__error .icon {
+  flex: none;
+  margin-block-start: calc((var(--text-data--line-height) - 1rem) / 2);
+}
+
+.form-field[data-state="error"] .form-field__input {
+  border-width: 2px;
+  border-color: var(--color-loss);
+  padding: 0 calc((var(--spacing) * 3) - 1px);
+}
+
+.form-field[data-state="error"] .form-field__control .form-field__input {
+  padding-inline-end: calc((var(--spacing) * 12) - 1px);
+}
+
+.form-field:has(.form-field__input:disabled) .form-field__label,
+.form-field:has(.form-field__input:disabled) .form-field__suffix {
+  color: var(--color-ink-disabled);
+}
+
+.form-field__input:disabled {
+  border-color: var(--color-ink-disabled);
+  color: var(--color-ink-disabled);
+  cursor: not-allowed;
+}
+
+.form-error-summary {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: calc(var(--spacing) * 4);
+  border: 2px solid var(--color-loss);
+  border-radius: var(--radius-medium);
+  background: var(--color-loss-tint);
+  color: var(--color-ink);
+}
+
+.form-error-summary__title {
+  margin: 0 0 calc(var(--spacing) * 2);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 600;
+}
+
+.form-error-summary__list {
+  margin: 0;
+  padding-inline-start: calc(var(--spacing) * 4);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+}
+
+.form-error-summary__list a {
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+/* A disabled fieldset around fields disables them natively; it must not draw a frame of its own. */
+fieldset:disabled:has(> .form-field) {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Each link is a target of at least 24 by 24 px with a gap to the next one (design document section 8, touch targets). */
+.form-error-summary__list li {
+  margin-block: calc(var(--spacing) * 1);
+}
+
+.form-error-summary__list a {
+  display: inline-block;
+  min-height: 24px;
+}

@@ -3,7 +3,7 @@ title: "Steam Market fees explained: what sellers really receive"
 slug: "steam-market-fees-explained-what-sellers-really-receive"
 description: "How much does Steam take from a Counter-Strike 2 sale? See how the fee is split, why it is rounded, what a seller receives and where the money stays."
 type: article
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

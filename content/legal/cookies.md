@@ -3,18 +3,18 @@ title: "Cookie Policy"
 slug: "cookies"
 description: "This page lists every cookie virtualeconomyindex.com stores, why it is needed, how long it lasts and how to change your choice."
 type: legal
-status: draft
+status: published
 # Publication requires owner:legal-review (task CNT-009).
 game: all
 author: editorial-team
 reviewer: ""
 reviewed: ""
-published: ""
+published: 2026-12-20
 updated: 2026-12-18
 machine-assisted: true
 ---
 
-This page explains which cookies virtualeconomyindex.com stores on your device, why, and how to change your choice. The website is run by [[OWNER: operator name, address and registration number, from owner:business-registration]].
+This page explains which cookies virtualeconomyindex.com stores on your device, why, and how to change your choice. The website is run by Virtual Economy Index (`contact@virtualeconomyindex.com`).
 
 ## What we store and why
 

@@ -14,8 +14,8 @@ public sealed class MySqlJobRunRecorder(MySqlDataSource dataSource, TimeProvider
     public const string AbandonedErrorText = "abandoned: the process stopped during the step";
 
     private const string InsertStatement =
-        "INSERT INTO job_runs (job_name, started_at_utc, finished_at_utc, status, processed_count, failed_count, summary, host_name) "
-        + "VALUES (@jobName, @startedAtUtc, @finishedAtUtc, @status, 0, 0, @summary, @hostName)";
+        "INSERT INTO job_runs (job_name, started_at_utc, finished_at_utc, status, processed_count, failed_count, summary, host_name, created_at_utc) "
+        + "VALUES (@jobName, @startedAtUtc, @finishedAtUtc, @status, 0, 0, @summary, @hostName, @startedAtUtc)";
 
     private const string CompleteStatement =
         "UPDATE job_runs SET finished_at_utc = @finishedAtUtc, status = @status, processed_count = @processedCount, "

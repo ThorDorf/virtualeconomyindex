@@ -3,7 +3,7 @@ title: "Case expected value and return: methodology"
 slug: "case-expected-value"
 description: "How we calculate the expected value, return on investment and chance of profit of one Counter-Strike 2 case opening, with every input and edge case."  # 120 to 155 characters
 type: methodology
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""
