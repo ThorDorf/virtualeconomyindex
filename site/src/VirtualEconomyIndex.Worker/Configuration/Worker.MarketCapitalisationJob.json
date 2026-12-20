@@ -1,0 +1,13 @@
+{
+  "Jobs": {
+    "MarketCapitalisationJob": {
+      "Enabled": true,
+      "IntervalSeconds": 3600
+    }
+  },
+  "MarketCapitalisation": {
+    "SupplyMedianDays": 7,
+    "MinimumMarketplaces": 2,
+    "BatchSize": 1000
+  }
+}
