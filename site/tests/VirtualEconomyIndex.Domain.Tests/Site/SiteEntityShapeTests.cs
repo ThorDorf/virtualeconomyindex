@@ -98,7 +98,7 @@ public sealed class SiteEntityShapeTests
         AssertEnumerationNames<PruneReason>("FailedDataQuality,NotIndexedWithoutImpressions,IndexedWithoutClicks");
         AssertEnumerationNames<ReleaseCohortStatus>("Planned,Open,Closed");
         AssertEnumerationNames<SearchDocumentType>("Item,Container,Collection,Marketplace,Index,Content");
-        AssertEnumerationNames<ContentType>("Article,GlossaryTerm,Methodology,MarketplaceProfile,Statistics,Update,Legal,Author");
+        AssertEnumerationNames<ContentType>("Article,GlossaryTerm,Methodology,MarketplaceProfile,Statistics,Update,Legal,Author,Page");
         AssertEnumerationNames<GameUpdateType>("GameUpdate,ContainerRelease,CollectionRelease,Tournament,Sale,Other");
         AssertEnumerationNames<GameUpdateSourceName>("SteamNewsFeed,CatalogueImport,Manual");
         AssertEnumerationNames<GameUpdateStatus>("Detected,Drafted,Published,Ignored");
