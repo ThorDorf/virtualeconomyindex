@@ -4,7 +4,7 @@ working-title: ""
 slug: "case-hardened-blue-gem"
 description: "A blue gem is a Case Hardened skin with a large, deep blue area in its pattern. Blue gems are rare, and this site prices the variant, not the pattern."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

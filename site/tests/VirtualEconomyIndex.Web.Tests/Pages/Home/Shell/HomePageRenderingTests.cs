@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
-using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Tests.Hosting;
@@ -102,7 +101,6 @@ public sealed class HomePageRenderingTests
                 services.AddScoped(_ => gameListQuery);
                 services.RemoveAll<IContentDocumentService>();
                 services.AddScoped(_ => contentDocumentService);
-                services.Replace(ServiceDescriptor.Scoped<IPageHeadRenderer, SeoHeadPageHeadRenderer>());
                 services.RemoveAll<IToolDescriptor>();
                 foreach (var descriptor in descriptors)
                 {

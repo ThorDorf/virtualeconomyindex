@@ -1,6 +1,6 @@
 {
   "Ingestion": {
-    "UserAgent": "VirtualEconomyIndexBot/1.0 (+https://virtualeconomyindex.com/methodology/data-sources/; data@virtualeconomyindex.com)",
+    "UserAgent": "VirtualEconomyIndexBot/1.0 (+https://virtualeconomyindex.com/methodology/data-sources/; contact@virtualeconomyindex.com)",
     "RateLimiterQueueLimit": 1000,
     "Resilience": {
       "MaximumRetryAttempts": 3,

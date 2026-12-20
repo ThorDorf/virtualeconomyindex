@@ -18,6 +18,7 @@ Each task gives the steps, the time, the cost and what to hand back to the agent
 | OWN-010 | DMarket API key pair | 2 | When its connector is next | owner:dmarket-api-key |
 | OWN-023 | Transactional email provider | 2 | When sign-in is built | owner:email-provider |
 | OWN-024 | Steam Web API key | 2 | When inventory import is built | owner:steam-web-api-key |
+| OWN-037 | Battle.net developer client | 2 | Before the WoW Token connector (EXP-014) | owner:blizzard-client |
 | OWN-011 | Telegram bot token | 2 | When the Telegram channel is built | owner:telegram-bot-token |
 | OWN-026 | Discord application | 2 | When the Discord bot or channel is built | owner:discord-application |
 | OWN-013 | Social media accounts | 2 | When automated posting is built | owner:social-accounts |
@@ -29,7 +30,7 @@ Each task gives the steps, the time, the cost and what to hand back to the agent
 | OWN-029 | Google AdSense application | 3 | When traffic justifies advertising | owner:adsense-application |
 | OWN-020 | Join public affiliate programmes | 3 | With advertising | none |
 | OWN-028 | Browser extension store accounts | 3 | When the extension is ready | owner:browser-extension-store-accounts |
-| OWN-032 | Permission messages for phase 4 economies | 4 | Start of phase 4 | none |
+| OWN-032 | Native-speaking reviewers for phase 4 languages | 4 | Start of phase 4 | none |
 | OWN-034 | Permission messages for phase 5 economies | 5 | Start of phase 5 | none |
 
 Removed on 2026-12-16 by the minimal-infrastructure decision: GitHub settings beyond the secrets (OWN-001), new mailboxes (OWN-002; the simply.com mailboxes already exist), Cloudflare (OWN-003), moving DNS and a separate server (old OWN-004 and OWN-005 contents), R2, Sentry, Grafana, Bing Webmaster Tools (OWN-006, 007, 008, 015), recurring routines beyond one weekly check (OWN-016, 027, 031), the simply.com renewal decision (OWN-033). Each is an upgrade, done only if a measured problem needs it.
@@ -486,7 +487,7 @@ You need no server, no SSH and no command line. Everything runs on the simply.co
 - Size: S
 - Model: owner
 - Provides: owner:adsense-application
-- Depends on: OWN-017, OWN-030
+- Depends on: OWN-030
 - Locks: none
 - Owned paths: none
 - Read first: `docs/05-monetisation-plan.md` section 3
@@ -542,7 +543,7 @@ You need no server, no SSH and no command line. Everything runs on the simply.co
 
 ## Phases 4 and 5
 
-### OWN-032 Permission messages for phase 4 economies
+### OWN-032 Native-speaking reviewers for phase 4 languages
 
 - Phase: 4
 - Size: S
@@ -553,12 +554,11 @@ You need no server, no SSH and no command line. Everything runs on the simply.co
 - Owned paths: none
 - Read first: `docs/08-data-sources-and-compliance.md` section 4 and template 7.2; `docs/tasks/EXP-expansion.md` tasks that depend on this one
 
-**Goal.** The "ask first" sources of phase 4 have been asked, and any developer accounts exist. Time: 1 hour. Cost: 0, later about 100 euro per language for a native-speaker review.
+**Goal.** Each language of phase 4 has a native-speaking reviewer. Time: 1 hour. Cost: about 100 euro per language per review. (Split on 2026-12-20: the RuneScape wiki message was covered by the owner's approval of all sources on 2026-12-18, `done/OWN-012.md`; the Battle.net developer client moved to OWN-037 in phase 2, where EXP-014 needs it.)
 
 **Steps.**
-1. Send template 7.2 to the RuneScape wiki price maintainers (unless OWN-035 already did), and create a Battle.net developer client for the WoW Token; add GitHub secrets `CONNECTORS__BLIZZARDGAMEDATA__APIKEY` and `APISECRET` (same page as OWN-036).
-2. For each language of phase 4, find one native-speaking reviewer, paid per job.
-3. Record the results in the completion note.
+1. For each language of phase 4, find one native-speaking reviewer, paid per job.
+2. Record the results in the completion note.
 
 **Acceptance.**
 - [ ] Messages are sent and results recorded.
@@ -584,3 +584,26 @@ You need no server, no SSH and no command line. Everything runs on the simply.co
 - [ ] Every "ask first" source has a sent date.
 
 **Out of scope.** The connectors.
+
+### OWN-037 Battle.net developer client
+
+- Phase: 2
+- Size: S
+- Model: owner
+- Provides: owner:blizzard-client
+- Depends on: none
+- Locks: none
+- Owned paths: none
+- Read first: `docs/tasks/EXP-expansion.md` task EXP-014
+
+**Goal.** The WoW Token connector (EXP-014) can authenticate, so the game-currency board in phase 2 is not held back by a phase 4 task. Time: 10 minutes. Cost: 0.
+
+**Steps.**
+1. Sign in at https://develop.battle.net with a Battle.net account, open "API Access" and create a client (name `virtualeconomyindex`, no redirect address needed).
+2. Add the client identifier and secret as GitHub secrets `CONNECTORS__BLIZZARDGAMEDATA__APIKEY` and `CONNECTORS__BLIZZARDGAMEDATA__APISECRET` (same page as OWN-036).
+3. Tell the agent it is done.
+
+**Acceptance.**
+- [ ] Both secrets exist.
+
+**Out of scope.** The connector (EXP-014).

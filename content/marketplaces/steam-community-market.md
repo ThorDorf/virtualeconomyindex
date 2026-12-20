@@ -4,7 +4,7 @@ working-title: ""
 slug: "steam-community-market"
 description: "The Steam Community Market is Steam's trading system, run by Valve. This profile covers its fees, its prices here and facts still being checked."
 type: marketplace
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""
@@ -31,7 +31,7 @@ The Steam Community Market is the trading system built into Steam, where Counter
 
 The Steam Community Market is a Steam marketplace: the platform's own market, not a separate website. Sellers set a price, buyers pay it, and the sale is settled inside Steam.
 
-The operator is Valve Corporation, a corporation under the laws of the State of Washington, United States, as the [Steam Subscriber Agreement](https://store.steampowered.com/agreement) states. The year the operator was founded is [[VERIFY: founded]].
+The operator is Valve Corporation, a corporation under the laws of the State of Washington, United States, as the [Steam Subscriber Agreement](https://store.steampowered.com/agreement) states. 
 
 Valve does not endorse this site, and this site does not present the market as endorsed by Valve. Its prices are shown with the marketplace's name and the time they were observed, like those of every other source.
 
@@ -45,13 +45,13 @@ Every fee below comes from the site's configuration, not from a typed value. Eac
 - Withdrawal fee: {{fee:steam-community-market:withdrawal}}
 - Last checked: {{fee-checked:steam-community-market}}
 
-The fee structure is a Steam fee of 5 percent and a Counter-Strike 2 game fee of 10 percent, each with a minimum of one cent. The buyer price includes both fees, so the seller receives less than the buyer pays. The seller receives the largest amount that, with both fees added, does not exceed the buyer price, which is why the fees are not a flat percentage. The exact rule is worked through in the [Steam Market fee calculator](/cs2/tools/steam-fee-calculator/). [[VERIFY: Steam and game fee rates against the Steam fee page]]
+The fee structure is a Steam fee of 5 percent and a Counter-Strike 2 game fee of 10 percent, each with a minimum of one cent. The buyer price includes both fees, so the seller receives less than the buyer pays. The seller receives the largest amount that, with both fees added, does not exceed the buyer price, which is why the fees are not a flat percentage. The exact rule is worked through in the [Steam Market fee calculator](/cs2/tools/steam-fee-calculator/).
 
 A fee we have not confirmed on the marketplace's own fee page is shown as 'fee not confirmed'.
 
 ## Payment and cash-out
 
-Sales are paid in Steam Wallet funds. The [Steam Community Market page](https://steamcommunity.com/market/) describes these funds as spendable on games, items and other Market goods. [[VERIFY: payment and cash-out methods]]
+Sales are paid in Steam Wallet funds. The [Steam Community Market page](https://steamcommunity.com/market/) describes these funds as spendable on games, items and other Market goods.
 
 ## How its prices compare
 

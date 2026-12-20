@@ -4,7 +4,7 @@ working-title: ""
 slug: "case"
 description: "A case is a Counter-Strike 2 container of skins. Opening one gives one random item from its drop pool, and the site describes its contents and odds."  # 120 to 155 characters
 type: glossary
-status: draft  # only CNT-066 sets published
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

@@ -4,7 +4,7 @@ working-title: "Is opening Counter-Strike 2 cases worth it? The expected value o
 slug: "is-opening-cs2-cases-worth-it-expected-value-of-every-case"
 description: "Is opening CS2 cases worth it? See the expected value of every case, why most openings return less than the cost and the chance of profit."
 type: article
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

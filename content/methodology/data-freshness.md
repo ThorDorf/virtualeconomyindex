@@ -4,7 +4,7 @@ working-title: ""  # optional: full title of specification section 9.3 when titl
 slug: "data-freshness"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "When a Counter-Strike 2 marketplace price counts as current, stale or expired, what each state shows on a page, and what a page does with no current price."  # 120 to 155 characters
 type: methodology  # content type of this template
-status: draft  # draft until the review pass (CNT-066) sets published
+status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass

@@ -15,6 +15,7 @@ public sealed class JobDatabaseFixture : IAsyncLifetime
     public const string CreateJobRunsStatement =
         "CREATE TABLE job_runs ("
         + "identifier BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, "
+        + "created_at_utc DATETIME(6) NOT NULL, "
         + "job_name VARCHAR(100) NOT NULL, "
         + "started_at_utc DATETIME(6) NOT NULL, "
         + "finished_at_utc DATETIME(6) NULL, "

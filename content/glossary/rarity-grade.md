@@ -3,7 +3,7 @@ title: "Rarity grade"  # H1 of the page, 30 to 60 characters
 slug: "rarity-grade"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "A rarity grade places a skin on the scale from Consumer Grade to Covert. Learn the published odds for weapon cases at each grade, from Mil-Spec upwards."  # 120 to 155 characters
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

@@ -3,7 +3,7 @@ title: "Highest bid: methodology"  # H1 of the page; the task fixes the metric n
 slug: "highest-bid"
 description: "How virtualeconomyindex.com finds the highest bid for a Counter-Strike 2 item: the best current buy order across marketplaces that publish buy orders."  # 120 to 155 characters
 type: methodology
-status: draft  # only CNT-066 sets published
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

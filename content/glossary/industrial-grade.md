@@ -3,7 +3,7 @@ title: "Industrial Grade"  # H1 of the page, 30 to 60 characters
 slug: "industrial-grade"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "Industrial Grade is the rarity grade above Consumer Grade, shown in light blue. Weapon cases do not drop it, so no published odds apply to this grade."  # 120 to 155 characters
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

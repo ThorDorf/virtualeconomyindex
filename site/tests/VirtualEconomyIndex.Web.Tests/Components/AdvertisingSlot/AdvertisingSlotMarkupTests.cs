@@ -25,13 +25,20 @@ public sealed partial class AdvertisingSlotMarkupTests : IClassFixture<Advertisi
     public static TheoryData<AdvertisingSlotName> SlotsWithHousePromotion() =>
         new(Enum.GetValues<AdvertisingSlotName>().Where(slot => slot != AdvertisingSlotName.Anchor));
 
+    /// <summary>
+    /// Any element the slot view writes: its container, its parts (class names starting with <c>advertising-slot</c>) or
+    /// its data attribute. The whole page text is not searched because the canonical link of the probe page contains
+    /// the probe route <c>/testing/advertising-slot-probe/</c>.
+    /// </summary>
+    private const string SlotMarkupSelector = "[class*=advertising-slot], [data-advertising-slot]";
+
     [Fact]
     public async Task With_default_configuration_no_slot_writes_any_markup()
     {
         var html = await hosts.Default.GetStringAsync($"{AdvertisingSlotProbePage.RoutePath}?slots={AllSlots}");
 
         var document = Parse(html);
-        Assert.DoesNotContain("advertising-slot", html, StringComparison.Ordinal);
+        Assert.Empty(document.QuerySelectorAll(SlotMarkupSelector));
         Assert.Empty(document.QuerySelector("[data-test=slots]")!.ChildNodes);
     }
 
@@ -120,7 +127,7 @@ public sealed partial class AdvertisingSlotMarkupTests : IClassFixture<Advertisi
     {
         var html = await hosts.HousePromotion.GetStringAsync($"{AdvertisingSlotProbePage.RoutePath}?layout=0&mode=none&slots={slot}");
 
-        Assert.DoesNotContain("advertising-slot", html, StringComparison.Ordinal);
+        Assert.Empty(Parse(html).QuerySelectorAll(SlotMarkupSelector));
     }
 
     [Theory]

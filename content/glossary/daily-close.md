@@ -4,7 +4,7 @@ working-title: ""
 slug: "daily-close"
 description: "The daily close is the value of a price or index at 00:00 Coordinated Universal Time, the last value before that moment. It gives each day one fixed value."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

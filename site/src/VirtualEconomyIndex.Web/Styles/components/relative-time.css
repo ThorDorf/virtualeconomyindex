@@ -1,0 +1,5 @@
+/* RelativeTime (design document section 4.1): the text never wraps inside the time element. */
+
+.relative-time {
+  white-space: nowrap;
+}

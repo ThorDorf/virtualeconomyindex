@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.Hosting;
+using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Seo;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Tests.Layout;
@@ -11,6 +13,7 @@ using VirtualEconomyIndex.Web.Tests.Layout;
 // shape the Razor compiler produces (a class per view plus one RazorCompiledItem attribute per class). They are found
 // only when LayoutWebApplicationFactory adds this assembly as an application part, never in production.
 [assembly: RazorCompiledItem(typeof(LayoutProbePage), "mvc.1.0.razor-page", LayoutProbePage.ViewPath)]
+[assembly: RazorCompiledItem(typeof(PublicLayoutProbePage), "mvc.1.0.razor-page", PublicLayoutProbePage.ViewPath)]
 [assembly: RazorCompiledItem(typeof(BodyEndProbeFirstView), "mvc.1.0.view", BodyEndProbeFirstView.ViewPath)]
 [assembly: RazorCompiledItem(typeof(BodyEndProbeSecondView), "mvc.1.0.view", BodyEndProbeSecondView.ViewPath)]
 
@@ -65,6 +68,38 @@ public sealed class LayoutProbePage : Page
         }
 
         WriteLiteral("<h1>Layout probe</h1>");
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>The page model of <see cref="PublicLayoutProbePage"/>: a <see cref="PublicPageModel"/> that fills its metadata.</summary>
+public sealed class PublicLayoutProbeModel : PublicPageModel
+{
+    public void OnGet()
+    {
+        Metadata.Title = PublicLayoutProbePage.Title;
+        Metadata.Description = "Probe description";
+        Metadata.CanonicalPath = "/testing/public-layout-probe/";
+        Metadata.IndexState = IndexState.Indexable;
+    }
+}
+
+/// <summary>A page at <see cref="RoutePath"/> whose model is a <see cref="PublicPageModel"/>; it sets no view data for the head.</summary>
+[RazorCompiledItemMetadata("RouteTemplate", RoutePath)]
+[RazorCompiledItemMetadata("Identifier", ViewPath)]
+public sealed class PublicLayoutProbePage : Page
+{
+    public const string RoutePath = "/testing/public-layout-probe/";
+    public const string ViewPath = "/Pages/Testing/PublicLayoutProbe.cshtml";
+    public const string Title = "Public layout probe";
+
+    public ViewDataDictionary<PublicLayoutProbeModel> ViewData => (ViewDataDictionary<PublicLayoutProbeModel>)PageContext.ViewData;
+
+    public PublicLayoutProbeModel Model => ViewData.Model;
+
+    public override Task ExecuteAsync()
+    {
+        WriteLiteral("<h1>Public layout probe</h1>");
         return Task.CompletedTask;
     }
 }
