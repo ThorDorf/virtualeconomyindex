@@ -1,0 +1,353 @@
+@page "/owner/status/"
+@model VirtualEconomyIndex.Web.Pages.Owner.Status.IndexModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Owner.Status.IndexModel> Text
+@using VirtualEconomyIndex.Web.Pages.Owner.Status
+<div class="page-header">
+    <h1>@Text["Title"]</h1>
+</div>
+@if (!Model.IsSignedIn || Model.Report is null)
+{
+    <section class="page-section" aria-labelledby="sign-in-heading">
+        <h2 id="sign-in-heading">@Text["SignInHeading"]</h2>
+        @if (Model.KeyRejected)
+        {
+            <p role="alert">@Text["KeyRejected"]</p>
+        }
+        <form method="post" action="/owner/status/" asp-antiforgery="true">
+            <p>
+                <label for="owner-key-field">@Text["KeyLabel"]</label>
+                <input id="owner-key-field" name="key" type="password" autocomplete="current-password" required maxlength="512">
+            </p>
+            <button type="submit" class="button button--primary button--medium">@Text["SignInButton"]</button>
+        </form>
+    </section>
+    return;
+}
+@{
+    var report = Model.Report;
+    var evaluator = Model.Evaluator;
+    var now = report.ReadAtUtc;
+    var databaseBytes = report.TableSizes.Sum(table => table.TotalBytes);
+}
+<p>@Text["ReadAt", Model.FormatTime(now)]</p>
+
+<section class="page-section" aria-labelledby="job-run-call-heading">
+    <h2 id="job-run-call-heading">@Text["JobRunCallHeading"]</h2>
+    <div class="prose__table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">@Text["ColumnState"]</th>
+                    <th scope="col">@Text["ColumnStarted"]</th>
+                    <th scope="col">@Text["ColumnDuration"]</th>
+                    <th scope="col">@Text["ColumnSummary"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>@Model.LevelLabel(evaluator.JobRunCall(report.JobRunCall, now))</td>
+                    <td>@Model.FormatTime(report.JobRunCall.StartedAtUtc)</td>
+                    <td>@Model.FormatDuration(report.JobRunCall.StartedAtUtc, report.JobRunCall.FinishedAtUtc)</td>
+                    <td>@(report.JobRunCall.Summary ?? Text["NotAvailable"].Value)</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="page-section" aria-labelledby="jobs-heading">
+    <h2 id="jobs-heading">@Text["JobsHeading"]</h2>
+    @if (report.Jobs.Count == 0)
+    {
+        <p>@Text["NoRows"]</p>
+    }
+    else
+    {
+        <div class="prose__table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@Text["ColumnJob"]</th>
+                        <th scope="col">@Text["ColumnState"]</th>
+                        <th scope="col">@Text["ColumnLastStep"]</th>
+                        <th scope="col">@Text["ColumnDuration"]</th>
+                        <th scope="col">@Text["ColumnStatus"]</th>
+                        <th scope="col">@Text["ColumnProcessed"]</th>
+                        <th scope="col">@Text["ColumnFailed"]</th>
+                        <th scope="col">@Text["ColumnSummary"]</th>
+                        <th scope="col">@Text["ColumnLastCompleted"]</th>
+                        <th scope="col">@Text["ColumnPending"]</th>
+                        <th scope="col">@Text["ColumnRemaining"]</th>
+                        <th scope="col">@Text["ColumnConsecutiveFailures"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var job in report.Jobs)
+                    {
+                        <tr>
+                            <th scope="row">@job.JobName</th>
+                            <td>@Model.LevelLabel(evaluator.Job(job, now))</td>
+                            <td>@Model.FormatTime(job.LastStepStartedAtUtc)</td>
+                            <td>@Model.FormatDuration(job.LastStepStartedAtUtc, job.LastStepFinishedAtUtc)</td>
+                            <td>@(job.LastStepStatus ?? Text["NotAvailable"].Value)</td>
+                            <td>@(job.LastStepProcessedCount is { } processed ? Model.FormatNumber(processed) : Text["NotAvailable"].Value)</td>
+                            <td>@(job.LastStepFailedCount is { } failed ? Model.FormatNumber(failed) : Text["NotAvailable"].Value)</td>
+                            <td>@(job.LastStepSummary ?? Text["NotAvailable"].Value)</td>
+                            <td>@Model.FormatTime(job.LastCompletedAtUtc)</td>
+                            <td>@(job.HasPendingWork ? Text["Yes"].Value : Text["No"].Value)</td>
+                            <td>@(job.RemainingCount is { } remaining ? Model.FormatNumber(remaining) : Text["NotAvailable"].Value)</td>
+                            <td>@Model.FormatNumber(job.ConsecutiveFailureCount)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="page-section" aria-labelledby="connectors-heading">
+    <h2 id="connectors-heading">@Text["ConnectorsHeading"]</h2>
+    @if (report.Connectors.Count == 0)
+    {
+        <p>@Text["NoRows"]</p>
+    }
+    else
+    {
+        <div class="prose__table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@Text["ColumnConnector"]</th>
+                        <th scope="col">@Text["ColumnState"]</th>
+                        <th scope="col">@Text["ColumnLastAttempt"]</th>
+                        <th scope="col">@Text["ColumnLastSuccess"]</th>
+                        <th scope="col">@Text["ColumnStatusCode"]</th>
+                        <th scope="col">@Text["ColumnConsecutiveFailures"]</th>
+                        <th scope="col">@Text["ColumnCircuit"]</th>
+                        <th scope="col">@Text["ColumnFetched"]</th>
+                        <th scope="col">@Text["ColumnMatched"]</th>
+                        <th scope="col">@Text["ColumnChanged"]</th>
+                        <th scope="col">@Text["ColumnRejected"]</th>
+                        <th scope="col">@Text["ColumnLastError"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var connector in report.Connectors)
+                    {
+                        <tr>
+                            <th scope="row">@connector.ConnectorName</th>
+                            <td>@Model.LevelLabel(evaluator.Connector(connector, now))</td>
+                            <td>@Model.FormatTime(connector.LastAttemptAtUtc)</td>
+                            <td>@Model.FormatTime(connector.LastSuccessAtUtc)</td>
+                            <td>@(connector.LastStatusCode is { } statusCode ? statusCode.ToString(System.Globalization.CultureInfo.InvariantCulture) : Text["NotAvailable"].Value)</td>
+                            <td>@Model.FormatNumber(connector.ConsecutiveFailureCount)</td>
+                            <td>@connector.CircuitState</td>
+                            <td>@Model.FormatNumber(connector.LastFetchedCount)</td>
+                            <td>@Model.FormatNumber(connector.LastMatchedCount)</td>
+                            <td>@Model.FormatNumber(connector.LastChangedCount)</td>
+                            <td>@Model.FormatNumber(connector.LastRejectedCount)</td>
+                            <td>@(connector.LastError ?? Text["NotAvailable"].Value)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="page-section" aria-labelledby="fresh-heading">
+    <h2 id="fresh-heading">@Text["FreshHeading"]</h2>
+    @if (report.FreshShares.Count == 0)
+    {
+        <p>@Text["NoRows"]</p>
+    }
+    else
+    {
+        <div class="prose__table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@Text["ColumnMarketplace"]</th>
+                        <th scope="col">@Text["ColumnState"]</th>
+                        <th scope="col">@Text["ColumnFreshShare"]</th>
+                        <th scope="col">@Text["ColumnFresh"]</th>
+                        <th scope="col">@Text["ColumnSummaries"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var share in report.FreshShares)
+                    {
+                        <tr>
+                            <th scope="row">@share.MarketplaceName</th>
+                            <td>@Model.LevelLabel(evaluator.FreshShare(share))</td>
+                            <td>@Model.FormatPercent(share.FreshPercent)</td>
+                            <td>@Model.FormatNumber(share.FreshCount)</td>
+                            <td>@Model.FormatNumber(share.SummaryCount)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="page-section" aria-labelledby="log-heading">
+    <h2 id="log-heading">@Text["LogHeading"]</h2>
+    @if (report.LogRows.Count == 0)
+    {
+        <p>@Text["NoRows"]</p>
+    }
+    else
+    {
+        <div class="prose__table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@Text["ColumnTime"]</th>
+                        <th scope="col">@Text["ColumnLevel"]</th>
+                        <th scope="col">@Text["ColumnCategory"]</th>
+                        <th scope="col">@Text["ColumnMessage"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in report.LogRows)
+                    {
+                        <tr>
+                            <td>@Model.FormatTime(row.AtUtc)</td>
+                            <td>@row.Level</td>
+                            <td>@row.Category</td>
+                            <td>
+                                @Model.Truncate(row.Message, false)
+                                @if (!string.IsNullOrEmpty(row.ExceptionText))
+                                {
+                                    <details>
+                                        <summary>@Text["ExceptionSummary"]</summary>
+                                        <pre>@Model.Truncate(row.ExceptionText, true)</pre>
+                                    </details>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <h3>@Text["FailedStepsHeading"]</h3>
+    @if (report.FailedStepRows.Count == 0)
+    {
+        <p>@Text["NoRows"]</p>
+    }
+    else
+    {
+        <div class="prose__table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@Text["ColumnTime"]</th>
+                        <th scope="col">@Text["ColumnStatus"]</th>
+                        <th scope="col">@Text["ColumnJob"]</th>
+                        <th scope="col">@Text["ColumnMessage"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in report.FailedStepRows)
+                    {
+                        <tr>
+                            <td>@Model.FormatTime(row.AtUtc)</td>
+                            <td>@row.Level</td>
+                            <td>@row.Category</td>
+                            <td><pre>@Model.Truncate(row.Message, true)</pre></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="page-section" aria-labelledby="page-views-heading">
+    <h2 id="page-views-heading">@Text["PageViewsHeading"]</h2>
+    @if (report.PageViews is null)
+    {
+        <p>@Text["PageViewsUnavailable"]</p>
+    }
+    else
+    {
+        <div class="prose__table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@Text["ColumnDate"]</th>
+                        <th scope="col">@Text["ColumnPageViews"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var day in report.PageViews)
+                    {
+                        <tr>
+                            <th scope="row">@Model.FormatDate(day.Date)</th>
+                            <td>@Model.FormatNumber(day.Count)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="page-section" aria-labelledby="database-size-heading">
+    <h2 id="database-size-heading">@Text["DatabaseSizeHeading"]</h2>
+    <p>@Text["DatabaseSizeTotal", Model.LevelLabel(evaluator.DatabaseSize(databaseBytes)), Model.FormatMegabytes(databaseBytes), Model.FormatPercent(evaluator.DatabaseSizePercent(databaseBytes))]</p>
+    <div class="prose__table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">@Text["ColumnTable"]</th>
+                    <th scope="col">@Text["ColumnRows"]</th>
+                    <th scope="col">@Text["ColumnData"]</th>
+                    <th scope="col">@Text["ColumnIndexes"]</th>
+                    <th scope="col">@Text["ColumnTotal"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var table in report.TableSizes.OrderByDescending(table => table.TotalBytes).ThenBy(table => table.TableName, StringComparer.Ordinal))
+                {
+                    <tr>
+                        <th scope="row">@table.TableName</th>
+                        <td>@Model.FormatNumber(table.RowCount)</td>
+                        <td>@Model.FormatMegabytes(table.DataBytes)</td>
+                        <td>@Model.FormatMegabytes(table.IndexBytes)</td>
+                        <td>@Model.FormatMegabytes(table.TotalBytes)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="page-section" aria-labelledby="database-facts-heading">
+    <h2 id="database-facts-heading">@Text["DatabaseFactsHeading"]</h2>
+    <div class="prose__table-scroll">
+        <table>
+            <tbody>
+                <tr><th scope="row">@Text["FactVersion"]</th><td>@report.DatabaseFacts.Version</td></tr>
+                <tr><th scope="row">@Text["FactLocalInfile"]</th><td>@(report.DatabaseFacts.LocalInfileEnabled ? Text["Yes"].Value : Text["No"].Value)</td></tr>
+                <tr><th scope="row">@Text["FactMaximumConnections"]</th><td>@Model.FormatNumber(report.DatabaseFacts.MaximumConnections)</td></tr>
+                <tr><th scope="row">@Text["FactMaximumUserConnections"]</th><td>@Model.FormatNumber(report.DatabaseFacts.MaximumUserConnections)</td></tr>
+                <tr><th scope="row">@Text["FactRoundTrip"]</th><td>@Model.FormatMilliseconds(report.DatabaseFacts.RoundTripMilliseconds)</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="page-section" aria-labelledby="process-heading">
+    <h2 id="process-heading">@Text["ProcessHeading"]</h2>
+    <div class="prose__table-scroll">
+        <table>
+            <tbody>
+                <tr><th scope="row">@Text["ProcessStarted"]</th><td>@Model.FormatTime(report.Process.StartedAtUtc)</td></tr>
+                <tr><th scope="row">@Text["ProcessWorkingSet"]</th><td>@Model.LevelLabel(evaluator.WorkingSet(report.Process.WorkingSetBytes)) (@Model.FormatMegabytes(report.Process.WorkingSetBytes))</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
