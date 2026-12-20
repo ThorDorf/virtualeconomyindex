@@ -1,0 +1,9 @@
+@page "/errors/404/"
+@model VirtualEconomyIndex.Web.Pages.Errors.NotFoundModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel> Text
+@{
+    ViewData["Title"] = Text["NotFoundTitle"].Value;
+    ViewData["RobotsDirective"] = "noindex, follow";
+    ViewData["HideAdvertising"] = true;
+}
+<partial name="_ErrorPageBody" model="@(new VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel(VirtualEconomyIndex.Web.Pages.Errors.ErrorPageKind.NotFound, VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel.DefaultSearchInputIdentifier, null))" />
