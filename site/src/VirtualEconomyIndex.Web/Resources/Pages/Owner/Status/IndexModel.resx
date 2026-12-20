@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Owner status</value></data>
+  <data name="SignInHeading" xml:space="preserve"><value>Owner sign-in</value></data>
+  <data name="KeyLabel" xml:space="preserve"><value>Owner key</value></data>
+  <data name="KeyRejected" xml:space="preserve"><value>The key was not accepted.</value></data>
+  <data name="SignInButton" xml:space="preserve"><value>Sign in</value></data>
+  <data name="ReadAt" xml:space="preserve"><value>Read at {0}. Every time on this page is Coordinated Universal Time.</value></data>
+  <data name="TimeFormat" xml:space="preserve"><value>{0:yyyy-MM-dd HH:mm:ss} UTC</value></data>
+  <data name="Never" xml:space="preserve"><value>never</value></data>
+  <data name="NotAvailable" xml:space="preserve"><value>none</value></data>
+  <data name="PercentFormat" xml:space="preserve"><value>{0:0.0} percent</value></data>
+  <data name="MegabytesFormat" xml:space="preserve"><value>{0:0.0} MB</value></data>
+  <data name="MillisecondsFormat" xml:space="preserve"><value>{0:0} ms</value></data>
+  <data name="Truncated" xml:space="preserve"><value> … (cut)</value></data>
+  <data name="Yes" xml:space="preserve"><value>yes</value></data>
+  <data name="No" xml:space="preserve"><value>no</value></data>
+  <data name="NoRows" xml:space="preserve"><value>No rows.</value></data>
+  <data name="LevelOk" xml:space="preserve"><value>OK</value></data>
+  <data name="LevelWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="LevelError" xml:space="preserve"><value>Error</value></data>
+  <data name="JobRunCallHeading" xml:space="preserve"><value>Last call of the job runner</value></data>
+  <data name="JobsHeading" xml:space="preserve"><value>Jobs</value></data>
+  <data name="ConnectorsHeading" xml:space="preserve"><value>Connector health</value></data>
+  <data name="FreshHeading" xml:space="preserve"><value>Fresh price summaries per marketplace</value></data>
+  <data name="LogHeading" xml:space="preserve"><value>Latest warnings and errors</value></data>
+  <data name="FailedStepsHeading" xml:space="preserve"><value>Latest failed job steps</value></data>
+  <data name="ExceptionSummary" xml:space="preserve"><value>Exception</value></data>
+  <data name="PageViewsHeading" xml:space="preserve"><value>Page views per day</value></data>
+  <data name="PageViewsUnavailable" xml:space="preserve"><value>The page view table does not exist yet.</value></data>
+  <data name="DatabaseSizeHeading" xml:space="preserve"><value>Database size</value></data>
+  <data name="DatabaseSizeTotal" xml:space="preserve"><value>Total: {0}, {1} ({2} of the plan limit).</value></data>
+  <data name="DatabaseFactsHeading" xml:space="preserve"><value>Database facts</value></data>
+  <data name="FactVersion" xml:space="preserve"><value>MySQL version</value></data>
+  <data name="FactLocalInfile" xml:space="preserve"><value>local_infile</value></data>
+  <data name="FactMaximumConnections" xml:space="preserve"><value>max_connections</value></data>
+  <data name="FactMaximumUserConnections" xml:space="preserve"><value>max_user_connections</value></data>
+  <data name="FactRoundTrip" xml:space="preserve"><value>Round trip of SELECT 1</value></data>
+  <data name="ProcessHeading" xml:space="preserve"><value>Process</value></data>
+  <data name="ProcessStarted" xml:space="preserve"><value>Started</value></data>
+  <data name="ProcessWorkingSet" xml:space="preserve"><value>Working set</value></data>
+  <data name="ColumnState" xml:space="preserve"><value>State</value></data>
+  <data name="ColumnStarted" xml:space="preserve"><value>Started</value></data>
+  <data name="ColumnDuration" xml:space="preserve"><value>Duration</value></data>
+  <data name="ColumnSummary" xml:space="preserve"><value>Summary</value></data>
+  <data name="ColumnJob" xml:space="preserve"><value>Job</value></data>
+  <data name="ColumnLastStep" xml:space="preserve"><value>Last step</value></data>
+  <data name="ColumnStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="ColumnProcessed" xml:space="preserve"><value>Processed</value></data>
+  <data name="ColumnFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="ColumnLastCompleted" xml:space="preserve"><value>Last completed run</value></data>
+  <data name="ColumnPending" xml:space="preserve"><value>Pending work</value></data>
+  <data name="ColumnRemaining" xml:space="preserve"><value>Backlog</value></data>
+  <data name="ColumnConsecutiveFailures" xml:space="preserve"><value>Consecutive failures</value></data>
+  <data name="ColumnConnector" xml:space="preserve"><value>Connector</value></data>
+  <data name="ColumnLastAttempt" xml:space="preserve"><value>Last attempt</value></data>
+  <data name="ColumnLastSuccess" xml:space="preserve"><value>Last success</value></data>
+  <data name="ColumnStatusCode" xml:space="preserve"><value>Status code</value></data>
+  <data name="ColumnCircuit" xml:space="preserve"><value>Circuit</value></data>
+  <data name="ColumnFetched" xml:space="preserve"><value>Fetched</value></data>
+  <data name="ColumnMatched" xml:space="preserve"><value>Matched</value></data>
+  <data name="ColumnChanged" xml:space="preserve"><value>Changed</value></data>
+  <data name="ColumnRejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="ColumnLastError" xml:space="preserve"><value>Last error</value></data>
+  <data name="ColumnMarketplace" xml:space="preserve"><value>Marketplace</value></data>
+  <data name="ColumnFreshShare" xml:space="preserve"><value>Fresh share</value></data>
+  <data name="ColumnFresh" xml:space="preserve"><value>Fresh</value></data>
+  <data name="ColumnSummaries" xml:space="preserve"><value>Summaries</value></data>
+  <data name="ColumnTime" xml:space="preserve"><value>Time</value></data>
+  <data name="ColumnLevel" xml:space="preserve"><value>Level</value></data>
+  <data name="ColumnCategory" xml:space="preserve"><value>Category</value></data>
+  <data name="ColumnMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="ColumnDate" xml:space="preserve"><value>Date</value></data>
+  <data name="ColumnPageViews" xml:space="preserve"><value>Page views</value></data>
+  <data name="ColumnTable" xml:space="preserve"><value>Table</value></data>
+  <data name="ColumnRows" xml:space="preserve"><value>Rows</value></data>
+  <data name="ColumnData" xml:space="preserve"><value>Data</value></data>
+  <data name="ColumnIndexes" xml:space="preserve"><value>Indexes</value></data>
+  <data name="ColumnTotal" xml:space="preserve"><value>Total</value></data>
+</root>

@@ -1,0 +1,43 @@
+using System.Runtime.CompilerServices;
+using VirtualEconomyIndex.EndToEnd.Shared;
+
+namespace VirtualEconomyIndex.EndToEnd.Owner.Status;
+
+[Collection("Site")]
+[Trait("Category", "EndToEnd")]
+public sealed class OwnerStatusSmokeTests(SiteFixture site)
+{
+    private const string OwnerKeyVariableName = "Owner__Key";
+
+    private const string TestKey = "end-to-end-owner-key-0123456789";
+
+    /// <summary>
+    /// Runs when the test assembly loads, before the shared fixture starts the application, so that the application
+    /// inherits the test key. A key from the real environment is never replaced.
+    /// </summary>
+    [ModuleInitializer]
+    internal static void SetOwnerKey()
+    {
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(OwnerKeyVariableName)))
+        {
+            Environment.SetEnvironmentVariable(OwnerKeyVariableName, TestKey);
+        }
+    }
+
+    [Fact]
+    public async Task Signing_in_with_the_key_shows_the_status_tables_with_JavaScript_off()
+    {
+        var key = Environment.GetEnvironmentVariable(OwnerKeyVariableName)!;
+        var page = await site.NewPageAsync(javaScriptEnabled: false);
+
+        var firstResponse = await page.GotoAsync("/owner/status/");
+        Assert.Equal(200, firstResponse!.Status);
+        Assert.Equal(0, await page.Locator("table").CountAsync());
+
+        await page.Locator("input[type='password']").FillAsync(key);
+        await page.Locator("form button, form input[type='submit']").First.ClickAsync();
+        await page.WaitForURLAsync("**/owner/status/");
+
+        Assert.True(await page.Locator("table").CountAsync() > 0);
+    }
+}
