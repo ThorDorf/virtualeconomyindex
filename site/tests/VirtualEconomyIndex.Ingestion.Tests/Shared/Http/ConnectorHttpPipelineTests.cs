@@ -66,7 +66,9 @@ public sealed class ConnectorHttpPipelineTests
         {
             ["Connectors:Example:RateLimit:TokenLimit"] = "1",
             ["Connectors:Example:RateLimit:TokensPerPeriod"] = "1",
-            ["Connectors:Example:RateLimit:PeriodSeconds"] = "2",
+            // The token comes back on a timer that starts with the limiter, not with the first request. Five seconds keep the
+            // 300 millisecond check below clear of that refill even on a slow runner.
+            ["Connectors:Example:RateLimit:PeriodSeconds"] = "5",
         });
         using HttpClient client = context.CreateClient();
 
