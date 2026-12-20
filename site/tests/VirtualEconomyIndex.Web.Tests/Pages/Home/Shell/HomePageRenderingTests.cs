@@ -53,7 +53,7 @@ public sealed class HomePageRenderingTests
         var document = await host.GetAsync("/");
 
         var script = Assert.Single(document.QuerySelectorAll("script[type='application/ld+json']"));
-        var graph = System.Text.Json.JsonDocument.Parse(script.TextContent).RootElement.GetProperty("@graph");
+        var graph = System.Text.Json.JsonElement.Parse(script.TextContent).GetProperty("@graph");
         var types = graph.EnumerateArray().Select(node => node.GetProperty("@type").GetString()).ToList();
         Assert.Equal(1, types.Count(type => type == "Organization"));
         Assert.Equal(1, types.Count(type => type == "WebSite"));
