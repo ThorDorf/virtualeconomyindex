@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Microsoft.Playwright;
 using VirtualEconomyIndex.EndToEnd.Shared;
 
 namespace VirtualEconomyIndex.EndToEnd.Owner.Status;
@@ -38,8 +39,9 @@ public sealed class OwnerStatusSmokeTests(SiteFixture site)
         await page.Locator("form button, form input[type='submit']").First.ClickAsync();
 
         // The page after the 303 has the same address as the form, so wait for the first table, not for a URL.
-        await page.Locator("table").First.WaitForAsync();
-        Assert.True(await page.Locator("table").CountAsync() > 0);
+        await page.WaitForLoadStateAsync(LoadState.Load);
+        var content = await page.ContentAsync();
+        Assert.True(await page.Locator("table").CountAsync() > 0, content);
         Assert.Equal(0, await page.Locator("input[type='password']").CountAsync());
     }
 }
