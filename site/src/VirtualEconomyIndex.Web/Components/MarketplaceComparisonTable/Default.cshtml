@@ -1,0 +1,41 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.Badge
+@using VirtualEconomyIndex.Web.Components.Button
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@model MarketplaceComparisonTableViewModel
+@{
+  var lowestBadge = await Component.InvokeAsync("Badge", new { text = Model.LowestText, variant = BadgeVariant.Neutral });
+  var sponsoredBadge = await Component.InvokeAsync("Badge", new { text = Model.SponsoredText, variant = BadgeVariant.Neutral });
+  var tableRows = new List<DataTableRow>();
+  foreach (var row in Model.Rows)
+  {
+    var offer = row.Offer;
+    var lowestAsk = await Component.InvokeAsync("PriceDisplay", new { amount = offer.LowestAsk, size = PriceDisplaySize.Small });
+    var highestBid = await Component.InvokeAsync("PriceDisplay", new { amount = offer.HighestBid, size = PriceDisplaySize.Small });
+    var afterFees = await Component.InvokeAsync("PriceDisplay", new { amount = offer.TotalBuyerPrice, size = PriceDisplaySize.Small });
+    var updated = await Component.InvokeAsync("FreshnessBadge", new { observedAt = offer.ObservedAt });
+    Func<object?, IHtmlContent> marketplaceCell =
+      @<span class="marketplace-comparison-table__marketplace">@if (offer.LogoUrl is not null) {<img class="marketplace-comparison-table__logo" src="@offer.LogoUrl" alt="" width="20" height="20" loading="lazy" />}<a href="@offer.ProfileUrl">@offer.Name</a>@if (offer.IsSponsored) {<text> </text>@sponsoredBadge}@if (row.IsLowest) {<text> </text>@lowestBadge}<span class="marketplace-comparison-table__summary">@row.SummaryText<time relative-to="@offer.ObservedAt"></time></span></span>;
+    IHtmlContent listingsCell = row.ListingsText is null ? Model.MissingValue : new HtmlContentBuilder().Append(row.ListingsText);
+    Func<object?, IHtmlContent> actionCell =
+      @<text><a button-variant="Secondary" button-size="Small" href="@offer.OutboundUrl" rel="@row.Rel" target="_blank">@row.ActionText<span class="visually-hidden">@Model.OpensInNewTab</span></a>@if (offer.IsAffiliate) {<span class="affiliate-label">@Model.AffiliateLabel</span>}</text>;
+    tableRows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+    {
+      ["marketplace"] = marketplaceCell(null),
+      ["lowest-ask"] = lowestAsk,
+      ["highest-bid"] = highestBid,
+      ["after-fees"] = afterFees,
+      ["listings"] = listingsCell,
+      ["updated"] = updated,
+      ["action"] = actionCell(null),
+    }, row.IsStale));
+  }
+}
+<div class="marketplace-comparison-table">
+  @await Component.InvokeAsync("DataTable", new { caption = Model.Caption, columns = Model.Columns, rows = tableRows, sort = Model.Sort })
+  <p class="marketplace-comparison-table__note"><a href="@Model.MethodologyUrl">@Model.MethodologyText</a></p>
+  <p class="marketplace-comparison-table__note">@Model.DisclosureSentence <a href="@Model.DisclosureUrl">@Model.DisclosureLinkText</a></p>
+</div>

@@ -1,0 +1,32 @@
+/* MarketplaceComparisonTable (design document section 4.3): only the logo, the mobile summary line and the affiliate label. */
+
+.marketplace-comparison-table__logo {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-inline-end: calc(var(--spacing) * 2);
+  vertical-align: middle;
+  border-radius: var(--radius-small);
+}
+
+.marketplace-comparison-table__summary {
+  display: none;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: var(--text-caption--font-weight);
+}
+
+@media (width < 48rem) {
+  .marketplace-comparison-table__summary {
+    display: block;
+  }
+}
+
+.affiliate-label {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: var(--text-caption--font-weight);
+}
