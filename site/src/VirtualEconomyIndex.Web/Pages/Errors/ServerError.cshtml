@@ -1,0 +1,9 @@
+@page "/errors/{statusCode:int}/"
+@model VirtualEconomyIndex.Web.Pages.Errors.ServerErrorModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel> Text
+@{
+    ViewData["Title"] = Text["ServerErrorTitle"].Value;
+    ViewData["RobotsDirective"] = "noindex, follow";
+    ViewData["HideAdvertising"] = true;
+}
+<partial name="_ErrorPageBody" model="@(new VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel(VirtualEconomyIndex.Web.Pages.Errors.ErrorPageKind.ServerError, VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel.DefaultSearchInputIdentifier, Model.RequestIdentifier))" />

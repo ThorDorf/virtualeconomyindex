@@ -1,0 +1,29 @@
+@model VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel> Text
+@using VirtualEconomyIndex.Web.Pages.Errors
+@using VirtualEconomyIndex.Web.Components.TagHelpers
+@addTagHelper *, VirtualEconomyIndex.Web
+@if (Model.Kind == ErrorPageKind.NotFound)
+{
+    <div class="error-page" data-error-kind="not-found">
+        <h1>@Text["NotFoundTitle"]</h1>
+        <p class="error-page__text">@Text["NotFoundText"]</p>
+        <div class="error-page__search">
+            <vc:search-box identifier="@Model.SearchInputIdentifier" />
+        </div>
+        <ul class="error-page__links">
+            <li><a href="/">@Text["LinkHome"]</a></li>
+            <li><a href="/cs2/">@Text["LinkCounterStrike"]</a></li>
+            <li><a href="/cs2/tools/">@Text["LinkTools"]</a></li>
+        </ul>
+    </div>
+}
+else
+{
+    <div class="error-page" data-error-kind="server-error">
+        <h1>@Text["ServerErrorTitle"]</h1>
+        <p class="error-page__text">@Text["ServerErrorText"]</p>
+        <p class="error-page__actions"><a button-variant="Secondary" href="">@Text["ReloadPage"]</a></p>
+        <p class="error-page__identifier">@Text["RequestIdentifier", Model.RequestIdentifier ?? string.Empty]</p>
+    </div>
+}

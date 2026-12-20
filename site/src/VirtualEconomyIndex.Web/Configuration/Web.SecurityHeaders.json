@@ -9,7 +9,9 @@
       "https://community.cloudflare.steamstatic.com"
     ],
     "ContentSecurityPolicy": {
-      "ScriptHashes": [],
+      "ScriptHashes": [
+        "sha256-Y4da2lmCaWZzu73a15L5RxVAOVQY3udO46W4haI7ZxA="
+      ],
       "AdditionalScriptSources": [],
       "AdditionalStyleSources": [],
       "AdditionalImageSources": [],
