@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Web.Seo.Crawlers;
 using VirtualEconomyIndex.Web.Seo.Pipeline;
 
 namespace VirtualEconomyIndex.Web.Seo.CrawlerLogging;
@@ -14,7 +15,7 @@ public static class CrawlerLoggingServiceCollectionExtensions
             .Bind(configuration.GetSection(CrawlerRequestLogOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
-        services.AddSingleton<CrawlerRequestClassifier>();
+        services.AddSeoCrawlers(configuration);
         services.AddSingleton<ISeoMiddlewareRegistration, CrawlerRequestLogMiddlewareRegistration>();
         return services;
     }

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
+using VirtualEconomyIndex.Web.Seo.Crawlers;
 
 namespace VirtualEconomyIndex.Web.Seo.CrawlerLogging;
 
@@ -26,13 +27,13 @@ public sealed partial class CrawlerRequestLogMiddleware
         Meter.CreateHistogram<double>(RequestDurationName, "ms", "Duration of requests from crawlers that reached the origin.");
 
     private readonly RequestDelegate next;
-    private readonly CrawlerRequestClassifier classifier;
+    private readonly CrawlerUserAgentClassifier classifier;
     private readonly IOptions<CrawlerRequestLogOptions> options;
     private readonly ILogger<CrawlerRequestLogMiddleware> logger;
 
     public CrawlerRequestLogMiddleware(
         RequestDelegate next,
-        CrawlerRequestClassifier classifier,
+        CrawlerUserAgentClassifier classifier,
         IOptions<CrawlerRequestLogOptions> options,
         ILogger<CrawlerRequestLogMiddleware> logger)
     {
