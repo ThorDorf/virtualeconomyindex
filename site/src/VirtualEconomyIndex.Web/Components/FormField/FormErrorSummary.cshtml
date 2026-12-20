@@ -1,0 +1,20 @@
+@model VirtualEconomyIndex.Web.Components.FormField.FormErrorSummaryViewModel
+<require-script name="form-validation" />
+<div class="form-error-summary" role="alert" tabindex="-1" data-enhance="form-error-summary">
+  <p class="form-error-summary__title">@Model.Title</p>
+  <ul class="form-error-summary__list">
+    @foreach (var entry in Model.Entries)
+    {
+      <li>
+        @if (entry.TargetIdentifier is null)
+        {
+          @entry.Message
+        }
+        else
+        {
+          <a href="#@entry.TargetIdentifier">@entry.Message</a>
+        }
+      </li>
+    }
+  </ul>
+</div>
