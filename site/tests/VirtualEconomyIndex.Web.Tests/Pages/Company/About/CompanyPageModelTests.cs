@@ -27,6 +27,16 @@ public sealed class CompanyPageModelTests
     }
 
     [Fact]
+    public async Task A_not_found_answer_carries_the_content_tag_so_the_content_import_evicts_it()
+    {
+        var model = CreateAboutModel(new FakeCompanyContentDocumentService(), out _);
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Equal(["content"], model.Metadata.CacheTags);
+    }
+
+    [Fact]
     public async Task A_published_about_file_fills_the_page()
     {
         var model = CreateAboutModel(new FakeCompanyContentDocumentService(Document(CompanyPageModel.AboutPath, ContentStatus.Published)), out var nodes);
