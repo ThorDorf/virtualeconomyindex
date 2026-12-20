@@ -59,7 +59,7 @@ virtualeconomyindex.com is an independent price index. It is not affiliated with
 
 **Who can ask.** A source whose data we show, a rights holder who believes we show something we should not, or a person whose personal data appears on the site.
 
-**How to ask.** Write to data@virtualeconomyindex.com, or use the form on the [contact page](/contact/). Please include:
+**How to ask.** Write to contact@virtualeconomyindex.com, or use the form on the [contact page](/contact/). Please include:
 
 1. who you are, and for whom you are writing;
 2. what you want removed;
@@ -73,6 +73,6 @@ virtualeconomyindex.com is an independent price index. It is not affiliated with
 - We keep a record of each request.
 - Once the data is off, we may write back to ask whether you want previously collected prices removed from our historical statistics, and whether there is a way of listing the source that would suit you.
 
-**Personal data.** A request about personal data is handled as a privacy request. Write to privacy@virtualeconomyindex.com instead; the process is described in our [privacy policy](/legal/privacy/).
+**Personal data.** A request about personal data is handled as a privacy request. Write to contact@virtualeconomyindex.com instead; the process is described in our [privacy policy](/legal/privacy/).
 
 [[OWNER: confirm that the removal log and the 24-hour commitment match how the owner will run requests in practice]]
