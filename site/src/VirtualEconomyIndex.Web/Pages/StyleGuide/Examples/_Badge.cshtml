@@ -1,0 +1,30 @@
+@using VirtualEconomyIndex.Web.Components.Badge
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="badge--default">
+  <h3>Default</h3>
+  <div class="style-guide-case__stage"><vc:badge text="@BadgeFixtures.Lowest" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="badge--neutral">
+  <h3>Neutral</h3>
+  <div class="style-guide-case__stage"><vc:badge text="@BadgeFixtures.Lowest" variant="@BadgeVariant.Neutral" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="badge--gain">
+  <h3>Gain</h3>
+  <div class="style-guide-case__stage" data-style-guide-palette="change"><vc:badge text="@BadgeFixtures.New" variant="@BadgeVariant.Gain" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="badge--loss">
+  <h3>Loss</h3>
+  <div class="style-guide-case__stage" data-style-guide-palette="change"><vc:badge text="@BadgeFixtures.Sponsored" variant="@BadgeVariant.Loss" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="badge--warning">
+  <h3>Warning</h3>
+  <div class="style-guide-case__stage"><vc:badge text="@BadgeFixtures.LowConfidence" variant="@BadgeVariant.Warning" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="badge--accent">
+  <h3>Accent</h3>
+  <div class="style-guide-case__stage"><vc:badge text="@BadgeFixtures.Plus" variant="@BadgeVariant.Accent" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="badge--long-text">
+  <h3>Long text</h3>
+  <div class="style-guide-case__stage"><vc:badge text="@BadgeFixtures.LongText" variant="@BadgeVariant.Warning" /></div>
+</section>
