@@ -1,4 +1,4 @@
-/* MarketplaceComparisonTable (design document section 4.3): only the logo, the mobile summary line and the affiliate label. */
+/* MarketplaceComparisonTable (design document section 4.3): the logo, the mobile summary line, the affiliate label and underlined links. */
 
 .marketplace-comparison-table__logo {
   display: inline-block;
@@ -29,4 +29,10 @@
   font-size: var(--text-caption);
   line-height: var(--text-caption--line-height);
   font-weight: var(--text-caption--font-weight);
+}
+
+/* Links that sit in running text are underlined, so colour is not the only cue (WCAG 1.4.1). */
+.marketplace-comparison-table__marketplace a,
+.marketplace-comparison-table__note a {
+  text-decoration: underline;
 }

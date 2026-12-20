@@ -32,15 +32,16 @@ public sealed class RarityBadgeMarkupTests
     }
 
     [Fact]
-    public async Task The_only_style_attribute_sets_the_swatch_custom_property_to_a_rarity_token()
+    public async Task The_swatch_takes_its_rarity_token_from_a_class_and_no_style_attribute_is_written()
     {
         using var factory = new StyleGuideApplicationFactory();
         var document = await StyleGuideDocument.LoadAsync(factory, "rarity-badge");
 
-        var styled = document.Case("rarity-badge--covert").QuerySelectorAll("[style]");
+        var stage = document.Case("rarity-badge--covert");
+        var swatch = stage.QuerySelector("span.rarity-badge__swatch");
 
-        Assert.Single(styled);
-        Assert.Equal("--swatch: var(--color-rarity-covert)", styled[0].GetAttribute("style"));
+        Assert.Empty(stage.QuerySelectorAll("[style]"));
+        Assert.True(swatch?.ClassList.Contains("rarity-badge__swatch--rarity-covert"));
     }
 
     [Fact]
@@ -57,9 +58,9 @@ public sealed class RarityBadgeMarkupTests
     }
 
     [Theory]
-    [InlineData("rarity-badge--stattrak", "--color-quality-stattrak", "StatTrak")]
-    [InlineData("rarity-badge--souvenir", "--color-quality-souvenir", "Souvenir")]
-    public async Task A_quality_adds_a_second_swatch_and_its_label_inside_the_same_badge(string caseName, string token, string label)
+    [InlineData("rarity-badge--stattrak", "rarity-badge__swatch--quality-stattrak", "StatTrak")]
+    [InlineData("rarity-badge--souvenir", "rarity-badge__swatch--quality-souvenir", "Souvenir")]
+    public async Task A_quality_adds_a_second_swatch_and_its_label_inside_the_same_badge(string caseName, string swatchClass, string label)
     {
         using var factory = new StyleGuideApplicationFactory();
         var document = await StyleGuideDocument.LoadAsync(factory, "rarity-badge");
@@ -69,7 +70,7 @@ public sealed class RarityBadgeMarkupTests
         var quality = badge?.QuerySelector("span.rarity-badge__quality");
 
         Assert.Equal(2, swatches?.Length);
-        Assert.Equal($"--swatch: var({token})", swatches?[1].GetAttribute("style"));
+        Assert.True(swatches?[1].ClassList.Contains(swatchClass));
         Assert.Equal(label, quality?.TextContent);
     }
 
