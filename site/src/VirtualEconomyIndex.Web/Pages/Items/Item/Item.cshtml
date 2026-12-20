@@ -1,0 +1,8 @@
+@page "/{gameSlug:game}/items/{itemSlug}/"
+@model VirtualEconomyIndex.Web.Pages.Items.Item.ItemModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@section Rail {
+  <vc:validation-slot name="item-page-sidebar" />
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
+<partial name="~/Pages/Items/Item/_ItemPageBody.cshtml" model="Model.Body" />

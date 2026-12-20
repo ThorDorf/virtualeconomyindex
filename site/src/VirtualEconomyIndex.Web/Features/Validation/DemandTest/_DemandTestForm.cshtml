@@ -1,0 +1,25 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@addTagHelper *, VirtualEconomyIndex.Web
+@model VirtualEconomyIndex.Web.Features.Validation.DemandTest.DemandTestFormModel
+<form class="demand-test" method="post" action="@VirtualEconomyIndex.Web.Features.Validation.DemandTest.SignUpEndpoint.Path">
+  <p class="demand-test__label">@Model.NotBuiltLabel</p>
+  <p class="demand-test__title">@Model.Title</p>
+  <p class="demand-test__sentence">@Model.Sentence</p>
+  <input type="hidden" name="experiment" value="@Model.ExperimentKey" />
+  <input type="hidden" name="arm" value="@Model.ArmKey" />
+  <input type="hidden" name="page-type" value="@Model.PageType" />
+  <label class="demand-test__field">@Model.EmailLabel <input type="email" name="email" required autocomplete="email" maxlength="256" /></label>
+  @if (Model.Choices.Count > 0)
+  {
+    <fieldset class="demand-test__choices">
+      <legend>@Model.ChoicesLegend</legend>
+      @foreach (var choice in Model.Choices)
+      {
+        <label><input type="checkbox" name="choices" value="@choice.Key" /> @choice.Label</label>
+      }
+    </fieldset>
+  }
+  <label class="demand-test__honeypot" hidden>@Model.HoneypotLabel <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+  <button type="submit" button-variant="Secondary">@Model.ButtonText</button>
+  <p class="demand-test__notice">@Model.FixedSentence</p>
+</form>

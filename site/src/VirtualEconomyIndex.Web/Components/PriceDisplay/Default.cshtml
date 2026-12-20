@@ -1,0 +1,27 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@model VirtualEconomyIndex.Web.Components.PriceDisplay.PriceDisplayViewModel
+@functions {
+  // Razor always prints data- attributes, even with a null value, so the start tag is written whole.
+  private static Microsoft.AspNetCore.Html.IHtmlContent StartTag(VirtualEconomyIndex.Web.Components.PriceDisplay.PriceDisplayViewModel model) =>
+      new Microsoft.AspNetCore.Html.HtmlString(model.State is null
+          ? "<span class=\"price-display price-display--" + model.SizeClass + "\">"
+          : "<span class=\"price-display price-display--" + model.SizeClass + "\" data-state=\"" + model.State + "\">");
+}
+@StartTag(Model)
+@if (Model.PriceText is null)
+{
+  @Model.MissingValue
+}
+else
+{
+  <data class="price-display__value numeric" value="@Model.InvariantAmount" data-currency-amount="@Model.InvariantAmount" title="@Model.Title">@Model.PriceText</data>
+}
+@if (Model.StaleObservedAt is not null)
+{
+  <vc:freshness-badge observed-at="@Model.StaleObservedAt.Value" />
+}
+@if (Model.ChangeText is not null)
+{
+  <span class="price-display__change price-display__change--@Model.ChangeClass numeric">@if (Model.ChangeIcon is not null) {<icon name="@Model.ChangeIcon" size="16" />}@Model.ChangeText<span class="visually-hidden">@Model.ChangeWindowText</span></span>
+}
+@Html.Raw("</span>")
