@@ -1,6 +1,6 @@
 using System.Net;
 using MySqlConnector;
-using VirtualEconomyIndex.Testing;
+using Testcontainers.MySql;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.Validation.Counter;
 
@@ -8,16 +8,21 @@ namespace VirtualEconomyIndex.Web.Tests.Features.Validation.Counter;
 [Trait("Category", "Integration")]
 public sealed class ValidationEventCounterIntegrationTests : IAsyncLifetime
 {
-    private string databaseConnectionString = string.Empty;
+    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4")
+        .WithDatabase("virtualeconomyindex")
+        .WithUsername("root")
+        .WithPassword("validation-counter")
+        .WithCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci")
+        .Build();
 
-    public async Task InitializeAsync() => databaseConnectionString = await TestMySqlServer.CreateDatabaseAsync("validation_event_counter_integration_tes");
+    public Task InitializeAsync() => container.StartAsync();
 
-    public async Task DisposeAsync() => await TestMySqlServer.DropDatabaseAsync(databaseConnectionString);
+    public async Task DisposeAsync() => await container.DisposeAsync();
 
     [Fact]
     public async Task Two_valid_posts_give_event_count_2_for_that_day_and_an_invalid_post_writes_nothing()
     {
-        using var host = new ValidationTestHost(connectionString: databaseConnectionString, migrate: true);
+        using var host = new ValidationTestHost(connectionString: container.GetConnectionString(), migrate: true);
         using var client = ValidationTestHost.CreateClient(host.Factory);
 
         using var first = await ValidationTestHost.PostAsync(client, "val-e99", "control", "exposure");
@@ -30,7 +35,7 @@ public sealed class ValidationEventCounterIntegrationTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NoContent, other.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
 
-        await using var connection = new MySqlConnection(databaseConnectionString);
+        await using var connection = new MySqlConnection(container.GetConnectionString());
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT arm_key, event_count, event_date FROM validation_event_counts ORDER BY arm_key";

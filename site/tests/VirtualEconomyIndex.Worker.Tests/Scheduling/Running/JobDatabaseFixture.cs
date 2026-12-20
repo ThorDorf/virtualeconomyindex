@@ -1,10 +1,10 @@
 using MySqlConnector;
-using VirtualEconomyIndex.Testing;
+using Testcontainers.MySql;
 
 namespace VirtualEconomyIndex.Worker.Tests.Scheduling.Running;
 
 /// <summary>
-/// The job runner integration tests' view of the test process's MySQL 8.4 server (<see cref="TestMySqlServer"/>). Every test creates its own database with
+/// One MySQL 8.4 container for the job runner integration tests. Every test creates its own database with
 /// <see cref="CreateDatabaseAsync"/>; <c>job_runs</c> and <c>job_state</c> are created by hand from data model section 2.6
 /// and architecture section 4.1, because their migrations belong to workstream DAT.
 /// </summary>
@@ -43,15 +43,30 @@ public sealed class JobDatabaseFixture : IAsyncLifetime
         + "created_at_utc DATETIME(6) NOT NULL, "
         + "updated_at_utc DATETIME(6) NOT NULL)";
 
-    public Task InitializeAsync() => Task.CompletedTask;
+    private const string RootPassword = "job-runner-verification";
 
-    public Task DisposeAsync() => Task.CompletedTask;
+    private readonly MySqlContainer container = new MySqlBuilder(Image)
+        .WithUsername("root")
+        .WithPassword(RootPassword)
+        .Build();
+
+    public async Task InitializeAsync()
+    {
+        await container.StartAsync();
+    }
+
+    public async Task DisposeAsync()
+    {
+        await container.DisposeAsync();
+    }
 
     /// <summary>Creates an empty database with the chosen tables and returns its connection string.</summary>
-#pragma warning disable CA1822 // An instance member, so the tests keep calling it on their collection fixture.
     public async Task<string> CreateDatabaseAsync(bool withJobRuns = true, bool withJobState = true)
     {
-        var connectionString = await TestMySqlServer.CreateDatabaseAsync("jobs");
+        var databaseName = "jobs_" + Guid.NewGuid().ToString("N")[..16];
+        await ExecuteAsync(container.GetConnectionString(), $"CREATE DATABASE `{databaseName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci");
+
+        var connectionString = $"Server={container.Hostname};Port={container.GetMappedPublicPort(MySqlBuilder.MySqlPort)};Database={databaseName};User ID=root;Password={RootPassword}";
         if (withJobRuns)
         {
             await ExecuteAsync(connectionString, CreateJobRunsStatement);
@@ -64,7 +79,6 @@ public sealed class JobDatabaseFixture : IAsyncLifetime
 
         return connectionString;
     }
-#pragma warning restore CA1822
 
     public static async Task ExecuteAsync(string connectionString, string statement, params (string Name, object? Value)[] parameters)
     {

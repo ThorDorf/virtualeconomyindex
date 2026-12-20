@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text.Json;
 using MySqlConnector;
+using Testcontainers.MySql;
 using VirtualEconomyIndex.Web.Features.PublicData.ExchangeRates;
 using VirtualEconomyIndex.Web.Tests.Hosting;
-using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.PublicData.ExchangeRates;
 
@@ -17,16 +17,21 @@ public sealed class ExchangeRatesEndpointIntegrationTests : IAsyncLifetime
 {
     private const int EuroCurrencyIdentifier = 2;
 
-    private string databaseConnectionString = string.Empty;
+    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4")
+        .WithDatabase("virtualeconomyindex")
+        .WithUsername("root")
+        .WithPassword("exchange-rates-endpoint")
+        .WithCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci")
+        .Build();
 
-    public async Task InitializeAsync() => databaseConnectionString = await TestMySqlServer.CreateDatabaseAsync("exchange_rates_endpoint_integration_test");
+    public Task InitializeAsync() => container.StartAsync();
 
-    public async Task DisposeAsync() => await TestMySqlServer.DropDatabaseAsync(databaseConnectionString);
+    public async Task DisposeAsync() => await container.DisposeAsync();
 
     [Fact]
     public async Task The_endpoint_answers_the_rates_in_the_expected_shape_with_the_cache_header_and_no_cookie()
     {
-        using var migratedHost = new HostingWebApplicationFactory(databaseConnectionString, new Dictionary<string, string?>
+        using var migratedHost = new HostingWebApplicationFactory(container.GetConnectionString(), new Dictionary<string, string?>
         {
             ["Database:MigrateAtStart"] = "true",
         });
@@ -39,7 +44,7 @@ public sealed class ExchangeRatesEndpointIntegrationTests : IAsyncLifetime
 
         await InsertEuroRateAsync(0.95m);
 
-        using var host = new HostingWebApplicationFactory(databaseConnectionString);
+        using var host = new HostingWebApplicationFactory(container.GetConnectionString());
         using var client = host.CreateClient();
         using var response = await client.GetAsync(ExchangeRatesEndpointModule.Path);
         var body = await response.Content.ReadAsStringAsync();
@@ -56,7 +61,7 @@ public sealed class ExchangeRatesEndpointIntegrationTests : IAsyncLifetime
 
     private async Task InsertEuroRateAsync(decimal unitsPerDollar)
     {
-        await using var connection = new MySqlConnection(databaseConnectionString);
+        await using var connection = new MySqlConnection(container.GetConnectionString());
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
         command.CommandText = """

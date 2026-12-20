@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
+using Testcontainers.MySql;
 using VirtualEconomyIndex.Data.Seeding;
 using VirtualEconomyIndex.Web.Features.PublicData.SearchSuggestions;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.PublicData.SearchSuggestions;
 
@@ -15,15 +15,22 @@ namespace VirtualEconomyIndex.Web.Tests.Features.PublicData.SearchSuggestions;
 [Trait("Category", "Integration")]
 public sealed class SearchSuggestionsEndpointIntegrationTests : IAsyncLifetime, IDisposable
 {
+    private const string DatabaseName = "virtualeconomyindex";
+    private const string RootPassword = "search-suggestions-endpoint";
 
-    private string databaseConnectionString = string.Empty;
+    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4")
+        .WithDatabase(DatabaseName)
+        .WithUsername("root")
+        .WithPassword(RootPassword)
+        .WithCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci")
+        .Build();
 
     private HostingWebApplicationFactory? factory;
 
     public async Task InitializeAsync()
     {
-        databaseConnectionString = await TestMySqlServer.CreateDatabaseAsync("search_suggestions_endpoint_integration_");
-        var connectionString = databaseConnectionString;
+        await container.StartAsync();
+        var connectionString = $"Server={container.Hostname};Port={container.GetMappedPublicPort(MySqlBuilder.MySqlPort)};Database={DatabaseName};User ID=root;Password={RootPassword}";
         factory = new HostingWebApplicationFactory(connectionString, new Dictionary<string, string?> { ["Database:MigrateAtStart"] = "true" });
 
         using var warmUp = factory.CreateClient();
@@ -36,7 +43,7 @@ public sealed class SearchSuggestionsEndpointIntegrationTests : IAsyncLifetime, 
     public async Task DisposeAsync()
     {
         Dispose();
-        await TestMySqlServer.DropDatabaseAsync(databaseConnectionString);
+        await container.DisposeAsync();
     }
 
     public void Dispose()

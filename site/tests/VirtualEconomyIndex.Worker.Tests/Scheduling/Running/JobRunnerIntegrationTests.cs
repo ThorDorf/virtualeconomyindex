@@ -223,9 +223,8 @@ public sealed class JobRunnerIntegrationTests(JobDatabaseFixture database)
 
     private static async Task<IAsyncDisposable?> WaitForLockAsync(IJobRunLock runLock)
     {
-        // The server frees the lock as soon as it has processed the KILL; a busy runner can take seconds to get there.
-        var deadline = DateTime.UtcNow.AddSeconds(30);
-        while (DateTime.UtcNow < deadline)
+        // The server frees the lock as soon as it has processed the KILL.
+        for (var attempt = 0; attempt < 50; attempt++)
         {
             var lease = await runLock.TryAcquireAsync(CancellationToken.None);
             if (lease is not null)

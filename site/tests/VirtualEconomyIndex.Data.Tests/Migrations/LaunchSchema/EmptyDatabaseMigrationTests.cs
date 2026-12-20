@@ -2,8 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using MySqlConnector;
+using Testcontainers.MySql;
 using VirtualEconomyIndex.Data.Context;
-using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Data.Tests.Migrations.LaunchSchema;
 
@@ -17,16 +17,21 @@ public sealed class EmptyDatabaseMigrationTests : IAsyncLifetime
     private const string EmptyDatabaseTarget = "0";
     private const string MigrationsHistoryTable = "__EFMigrationsHistory";
 
-    private string databaseConnectionString = string.Empty;
+    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4")
+        .WithDatabase("virtualeconomyindex")
+        .WithUsername("root")
+        .WithPassword("database-fixture")
+        .WithCommand("--local-infile=0", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci")
+        .Build();
 
     public async Task InitializeAsync()
     {
-        databaseConnectionString = await TestMySqlServer.CreateDatabaseAsync("empty_database_migration_tests");
+        await container.StartAsync();
     }
 
     public async Task DisposeAsync()
     {
-        await TestMySqlServer.DropDatabaseAsync(databaseConnectionString);
+        await container.DisposeAsync();
     }
 
     [Fact]
@@ -62,7 +67,7 @@ public sealed class EmptyDatabaseMigrationTests : IAsyncLifetime
     private VirtualEconomyIndexDbContext CreateContext()
     {
         var options = new DbContextOptionsBuilder<VirtualEconomyIndexDbContext>()
-            .UseMySQL(databaseConnectionString)
+            .UseMySQL(container.GetConnectionString())
             .Options;
         return new VirtualEconomyIndexDbContext(options);
     }
@@ -70,7 +75,7 @@ public sealed class EmptyDatabaseMigrationTests : IAsyncLifetime
     /// <summary>The number of base tables without the migrations history table.</summary>
     private async Task<int> CountTablesAsync()
     {
-        await using var connection = new MySqlConnection(databaseConnectionString);
+        await using var connection = new MySqlConnection(container.GetConnectionString());
         await connection.OpenAsync();
         await using var command = new MySqlCommand(
             "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' AND table_name <> @history",

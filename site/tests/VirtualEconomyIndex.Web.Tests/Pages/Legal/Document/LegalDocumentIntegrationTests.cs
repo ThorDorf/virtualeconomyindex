@@ -1,9 +1,9 @@
 using System.Net;
 using AngleSharp.Html.Parser;
 using MySqlConnector;
+using Testcontainers.MySql;
 using VirtualEconomyIndex.Web.Components.AdvertisingSlot;
 using VirtualEconomyIndex.Web.Tests.Hosting;
-using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Legal.Document;
 
@@ -16,13 +16,18 @@ public sealed class LegalDocumentIntegrationTests : IAsyncLifetime
 {
     private const string UserAgent = "VEI-Test/1.0 <sample>";
 
-    private string databaseConnectionString = string.Empty;
+    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4")
+        .WithDatabase("virtualeconomyindex")
+        .WithUsername("root")
+        .WithPassword("legal-document")
+        .WithCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci")
+        .Build();
 
     private readonly string contentRoot = Path.Combine(Path.GetTempPath(), "legal-document-" + Guid.NewGuid().ToString("N"));
 
     public async Task InitializeAsync()
     {
-        databaseConnectionString = await TestMySqlServer.CreateDatabaseAsync("legal_document_integration_tests");
+        await container.StartAsync();
         Directory.CreateDirectory(Path.Combine(contentRoot, "legal"));
         await File.WriteAllTextAsync(Path.Combine(contentRoot, "legal", "privacy.md"), PublishedPrivacy);
         await File.WriteAllTextAsync(Path.Combine(contentRoot, "legal", "cookies.md"), PublishedPrivacy.Replace("slug: \"privacy\"", "slug: \"cookies\"", StringComparison.Ordinal));
@@ -31,7 +36,7 @@ public sealed class LegalDocumentIntegrationTests : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        await TestMySqlServer.DropDatabaseAsync(databaseConnectionString);
+        await container.DisposeAsync();
         if (Directory.Exists(contentRoot))
         {
             Directory.Delete(contentRoot, recursive: true);
@@ -94,12 +99,12 @@ public sealed class LegalDocumentIntegrationTests : IAsyncLifetime
             settings["Advertising:Slots:" + slotName + ":Enabled"] = "true";
         }
 
-        return new HostingWebApplicationFactory(databaseConnectionString, settings);
+        return new HostingWebApplicationFactory(container.GetConnectionString(), settings);
     }
 
     private async Task InsertPageAsync(string urlPath, string sourcePath, bool isDraft)
     {
-        await using var connection = new MySqlConnection(databaseConnectionString);
+        await using var connection = new MySqlConnection(container.GetConnectionString());
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
         command.CommandText = """
