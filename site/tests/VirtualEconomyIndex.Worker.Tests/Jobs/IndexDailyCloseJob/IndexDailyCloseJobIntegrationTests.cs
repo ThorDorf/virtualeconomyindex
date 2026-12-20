@@ -14,7 +14,7 @@ namespace VirtualEconomyIndex.Worker.Tests.Jobs.IndexDailyCloseJob;
 /// <c>IndexDailyCloseJob</c> against MySQL 8.4 with the launch schema and the sample data set (rule 13). Most tests close
 /// 2026-12-31 for a third <c>Live</c> index <c>test-three</c> (identifier 3, divisor 0.047) over three variants with units 2, 3 and
 /// 0.5 and daily closes 10, 5 and 31 on that day, so its close is 50.5 ÷ 0.047 = 1074.468… → 1074.47. The clock stands at
-/// 2027-01-01 00:10, the scheduled time of the job.
+/// 2027-01-01 00:10, the start of the job's morning window.
 /// </summary>
 [Collection(DatabaseCollection.Name)]
 [Trait("Category", "Integration")]
@@ -148,6 +148,40 @@ public sealed class IndexDailyCloseJobIntegrationTests(DatabaseFixture fixture) 
         Assert.Equal(eventCount, await ScalarAsync("SELECT COUNT(*) FROM cache_invalidation_events"));
     }
 
+    [Fact]
+    public async Task Outside_the_morning_window_the_job_writes_nothing()
+    {
+        await AddTestIndexAsync();
+        var checksums = await ChecksumsAsync();
+
+        var result = await RunJobAsync(new DateTime(2027, 1, 1, 6, 30, 0, DateTimeKind.Utc));
+
+        Assert.Equal("Outside the close window 00:10 to 06:00 UTC.", result.Summary);
+        Assert.Equal(checksums, await ChecksumsAsync());
+    }
+
+    [Fact]
+    public async Task A_provisional_close_is_retried_and_a_final_day_is_skipped()
+    {
+        await AddTestIndexAsync();
+        await InsertDailyAsync("2026-12-30", 985m, isFinal: true);
+        await RunJobAsync();
+        var provisional = await ReadCloseAsync();
+        Assert.False(provisional.IsFinal);
+        // The previous final close moves next to the provisional value, so the retry passes the change gate.
+        await ExecuteAsync(string.Create(
+            CultureInfo.InvariantCulture,
+            $"UPDATE index_values SET value = {provisional.Value} WHERE index_identifier = {TestIndex} AND period_start_utc = '2026-12-30 00:00:00'"));
+
+        var retry = await RunJobAsync(JobTime.AddMinutes(30));
+        var afterFinal = await RunJobAsync(JobTime.AddMinutes(60));
+
+        Assert.Contains("Index closes of 2026-12-31", retry.Summary, StringComparison.Ordinal);
+        Assert.DoesNotContain("test-three Provisional", retry.Summary, StringComparison.Ordinal);
+        Assert.True((await ReadCloseAsync()).IsFinal);
+        Assert.Equal("Every index has a final close of 2026-12-31.", afterFinal.Summary);
+    }
+
     private async Task AddTestIndexAsync()
     {
         await ExecuteAsync(
@@ -181,19 +215,20 @@ public sealed class IndexDailyCloseJobIntegrationTests(DatabaseFixture fixture) 
         return await scope.ServiceProvider.GetRequiredService<IndexDailyCloseCalculator>().CloseDayAsync(index, Day, CancellationToken.None);
     }
 
-    private async Task<JobStepResult> RunJobAsync()
+    private async Task<JobStepResult> RunJobAsync(DateTime? at = null)
     {
-        await using var provider = CreateProvider(null);
+        var now = at ?? JobTime;
+        await using var provider = CreateProvider(null, now);
         await using var scope = provider.CreateAsyncScope();
         var job = scope.ServiceProvider.GetServices<IBackgroundJob>().OfType<Job>().Single();
 
-        var result = await job.RunStepAsync(new JobStepContext(1, JobTime, JobTime.AddSeconds(45), JobTime, null, null), CancellationToken.None);
+        var result = await job.RunStepAsync(new JobStepContext(1, now, now.AddSeconds(45), now, null, null), CancellationToken.None);
 
         Assert.True(result.IsComplete);
         return result;
     }
 
-    private ServiceProvider CreateProvider(IReadOnlyDictionary<string, string?>? extraConfiguration)
+    private ServiceProvider CreateProvider(IReadOnlyDictionary<string, string?>? extraConfiguration, DateTime? now = null)
     {
         var configuration = new ConfigurationBuilder()
             .AddConfiguration(fixture.SampleConfiguration)
@@ -208,7 +243,7 @@ public sealed class IndexDailyCloseJobIntegrationTests(DatabaseFixture fixture) 
         var candidates = variants.Select((variant, position) => new IndexCandidate(variant, position + 1)).ToList();
         return fixture.CreateServiceProvider(services =>
         {
-            services.AddSingleton<TimeProvider>(new FakeTimeProvider(JobTime));
+            services.AddSingleton<TimeProvider>(new FakeTimeProvider(now ?? JobTime));
             services.AddSingleton<IConfiguration>(configuration);
             services.AddIndexDailyCloseJob(configuration);
             services.AddScoped<IIndexSelectionRule>(_ => new TestSelectionRule(candidates));

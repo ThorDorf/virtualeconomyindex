@@ -68,6 +68,33 @@ public sealed partial class IndexDailyCloseCalculator(
         return results;
     }
 
+    /// <summary>
+    /// True when nothing is left to do for <paramref name="day"/>: every <c>Live</c> index has a final <c>Daily</c> row of that day
+    /// and no <c>Draft</c> index is due for its first constitution.
+    /// </summary>
+    public async Task<bool> IsDayFinalAsync(DateOnly day, CancellationToken cancellationToken)
+    {
+        foreach (var index in await store.ReadIndexesAsync(cancellationToken).ConfigureAwait(false))
+        {
+            if (index.Status == nameof(IndexStatus.Draft))
+            {
+                if (index.CurrentConstituentCount == 0 && day.AddDays(1) >= index.BaseDate)
+                {
+                    return false;
+                }
+
+                continue;
+            }
+
+            if (await store.ReadDailyCloseAsync(index.Identifier, day, cancellationToken).ConfigureAwait(false) is not { IsFinal: true })
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Closes one index for <paramref name="day"/>.</summary>
     public async Task<IndexCloseResult> CloseDayAsync(CloseIndexRow index, DateOnly day, CancellationToken cancellationToken)
     {

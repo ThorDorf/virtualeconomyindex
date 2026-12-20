@@ -78,7 +78,7 @@ public sealed class IndexDailyCloseJobTests
     }
 
     [Fact]
-    public void The_fragment_runs_the_job_daily_at_00_10_with_the_documented_gate()
+    public void The_fragment_runs_the_job_every_30_minutes_from_00_10_to_06_00_with_the_documented_gate()
     {
         var configuration = new ConfigurationBuilder()
             .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Worker.IndexDailyCloseJob.json"), optional: false)
@@ -86,8 +86,11 @@ public sealed class IndexDailyCloseJobTests
 
         var schedule = JobScheduleReader.Read(configuration, "IndexDailyCloseJob");
         Assert.True(schedule.Enabled);
-        Assert.Equal(new TimeOnly(0, 10), schedule.DailyAtUtc);
-        Assert.Null(configuration["Jobs:IndexDailyCloseJob:IntervalSeconds"]);
+        Assert.Equal(1800, schedule.IntervalSeconds);
+        Assert.Null(configuration["Jobs:IndexDailyCloseJob:DailyAtUtc"]);
+        var window = configuration.GetSection(IndexDailyCloseWindowOptions.SectionName).Get<IndexDailyCloseWindowOptions>()!;
+        Assert.Equal(new TimeOnly(0, 10), window.RetryFromUtc);
+        Assert.Equal(new TimeOnly(6, 0), window.RetryUntilUtc);
         var options = configuration.GetSection(IndexDailyCloseJobOptions.SectionName).Get<IndexDailyCloseJobOptions>()!;
         Assert.Equal(90m, options.MinimumPricedConstituentPercent);
         Assert.Equal(3, options.MinimumLiveMarketplaces);

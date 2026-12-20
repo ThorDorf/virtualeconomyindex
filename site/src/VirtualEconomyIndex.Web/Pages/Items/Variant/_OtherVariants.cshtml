@@ -1,0 +1,26 @@
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@model VirtualEconomyIndex.Web.Pages.Items.Variant.OtherVariantsModel
+@{
+  var tableRows = new List<DataTableRow>();
+  foreach (var row in Model.Rows)
+  {
+    var price = await Component.InvokeAsync("PriceDisplay", new { amount = row.ReferenceAmount, size = PriceDisplaySize.Small, observedAt = row.ObservedAt, source = row.Source });
+    Func<object?, IHtmlContent> variantCell = row.Path is null
+      ? @<span class="other-variants__current" aria-current="true">@row.Label</span>
+      : @<a href="@row.Path">@row.Label</a>;
+    tableRows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+    {
+      ["variant"] = variantCell(null),
+      ["price"] = price,
+      ["change"] = new HtmlString("<span class=\"numeric\">" + System.Net.WebUtility.HtmlEncode(row.ChangeText) + "</span>"),
+      ["listings"] = new HtmlString("<span class=\"numeric\">" + System.Net.WebUtility.HtmlEncode(row.ListingsText) + "</span>"),
+      ["liquidity"] = row.LiquidityText is null ? Model.MissingValue : new HtmlString("<span class=\"numeric\">" + System.Net.WebUtility.HtmlEncode(row.LiquidityText) + "</span>"),
+    }));
+  }
+}
+<section class="page-section" aria-labelledby="other-variants-heading">
+  <h2 id="other-variants-heading">@Model.Heading</h2>
+  @await Component.InvokeAsync("DataTable", new { caption = Model.Caption, columns = Model.Columns, rows = tableRows, captionHidden = true })
+</section>
