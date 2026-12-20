@@ -1,0 +1,8 @@
+{
+  "Validation": {
+    "DemandTest": {
+      "RetentionMonths": 12,
+      "MaximumBodyBytes": 4096
+    }
+  }
+}

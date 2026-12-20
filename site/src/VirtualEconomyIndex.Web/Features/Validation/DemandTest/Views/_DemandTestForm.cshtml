@@ -1,0 +1,34 @@
+@using VirtualEconomyIndex.Web.Components.FormField
+@using VirtualEconomyIndex.Web.Features.Validation.DemandTest
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@model DemandTestFormModel
+@inject IModelExpressionProvider ModelExpressionProvider
+<section class="demand-test" aria-labelledby="demand-test-title-@Model.ExperimentKey-@Model.ArmKey">
+  <p class="demand-test__label"><vc:badge text="@Model.Text.NotBuiltYetLabel" variant="Warning" /></p>
+  <h2 class="demand-test__title" id="demand-test-title-@Model.ExperimentKey-@Model.ArmKey">@Model.Title</h2>
+  @if (Model.Sentence is not null)
+  {
+    <p class="demand-test__sentence">@Model.Sentence</p>
+  }
+  <form class="demand-test__form" method="post" action="@DemandTestFormModel.ActionPath">
+    <input type="hidden" name="@DemandTestFormModel.ExperimentKeyField" value="@Model.ExperimentKey">
+    <input type="hidden" name="@DemandTestFormModel.ArmKeyField" value="@Model.ArmKey">
+    <input type="hidden" name="@DemandTestFormModel.SlotNameField" value="@Model.SlotName">
+    @await Component.InvokeAsync("FormField", new { @for = ModelExpressionProvider.CreateModelExpression(ViewData, form => form.Email), label = Model.Text.EmailLabel, type = FormFieldType.Email, required = true })
+    @if (Model.Choices.Count > 0)
+    {
+      <fieldset class="demand-test__choices">
+        <legend>@Model.Text.ChoicesLegend</legend>
+        @foreach (var choice in Model.Choices)
+        {
+          <label class="demand-test__choice"><input type="checkbox" name="@DemandTestFormModel.ChoicesField" value="@choice.Key"> @choice.Label</label>
+        }
+      </fieldset>
+    }
+    <div class="demand-test__trap" hidden aria-hidden="true">
+      <label>@Model.Text.HoneypotLabel <input type="text" name="@DemandTestFormModel.HoneypotField" value="" tabindex="-1" autocomplete="off"></label>
+    </div>
+    <p class="demand-test__fixed">@Model.Text.FixedSentence</p>
+    <button type="submit" class="button button--primary button--medium">@Model.Text.SubmitButton</button>
+  </form>
+</section>

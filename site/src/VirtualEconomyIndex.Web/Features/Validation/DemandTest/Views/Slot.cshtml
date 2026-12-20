@@ -1,0 +1,15 @@
+@model VirtualEconomyIndex.Web.Features.Validation.DemandTest.ValidationSlotViewModel
+@* One element per experiment. validation.js draws an arm and appends that arm's template; without script only the default arm is shown, inside noscript so that it never appears twice. *@
+@foreach (var experiment in Model.Experiments)
+{
+  <div class="validation-slot" data-validation-experiment="@experiment.ExperimentKey" data-validation-arms="@experiment.ArmsAttribute" data-validation-rule="@experiment.Rule">
+    @foreach (var arm in experiment.Arms)
+    {
+      <template data-validation-arm="@arm.ArmKey">@await Html.PartialAsync("/Features/Validation/DemandTest/Views/_DemandTestForm.cshtml", arm.Form)</template>
+    }
+    @foreach (var arm in experiment.Arms.Where(arm => arm.IsDefault))
+    {
+      <noscript>@await Html.PartialAsync("/Features/Validation/DemandTest/Views/_DemandTestForm.cshtml", arm.Form)</noscript>
+    }
+  </div>
+}
