@@ -16,16 +16,20 @@ public sealed class RelativeTimeBehaviourTests(StyleGuideSiteFixture site)
     private const string ServerDateTime = "2026-12-16T14:01:00Z";
     private const string ServerTitle = "16 Dec 2026, 14:01 UTC";
 
-    /// <summary>The style guide clock is 14:05 UTC; the test starts one second later so the value is four minutes old.</summary>
-    private static readonly DateTime ClockStart = new(2026, 12, 16, 14, 5, 1, DateTimeKind.Utc);
-    private const string ClockStartText = "2026-12-16T14:05:01Z";
+    /// <summary>
+    /// The browser clock is installed at the style guide clock, 14:05 UTC, and paused 30 seconds later, so the value is
+    /// still four minutes old and the pause lies ahead of the clock however long the page takes to load (pausing at the
+    /// install time itself fails with "Cannot fast-forward to the past").
+    /// </summary>
+    private static readonly DateTime ClockStart = new(2026, 12, 16, 14, 5, 30, DateTimeKind.Utc);
+    private const string ClockInstallText = "2026-12-16T14:05:00Z";
 
     [Fact]
     public async Task With_javascript_the_text_moves_from_four_minutes_to_five_after_sixty_seconds()
     {
         await using var context = await site.NewContextAsync(bypassContentSecurityPolicy: true);
         var page = await context.NewPageAsync();
-        await page.Clock.InstallAsync(new ClockInstallOptions { Time = ClockStartText });
+        await page.Clock.InstallAsync(new ClockInstallOptions { Time = ClockInstallText });
         await page.GotoAsync(Path);
         await page.Clock.PauseAtAsync(ClockStart);
         var time = page.Locator(MinutesElement);
@@ -43,7 +47,7 @@ public sealed class RelativeTimeBehaviourTests(StyleGuideSiteFixture site)
     {
         await using var context = await site.NewContextAsync(bypassContentSecurityPolicy: true);
         var page = await context.NewPageAsync();
-        await page.Clock.InstallAsync(new ClockInstallOptions { Time = ClockStartText });
+        await page.Clock.InstallAsync(new ClockInstallOptions { Time = ClockInstallText });
         await page.GotoAsync(Path);
         await page.Clock.PauseAtAsync(ClockStart);
         var time = page.Locator(MinutesElement);
