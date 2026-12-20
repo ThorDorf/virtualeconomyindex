@@ -61,6 +61,9 @@
   border-radius: var(--radius-medium);
   background: var(--color-overlay);
   box-shadow: var(--shadow-overlay);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  letter-spacing: 0;
 }
 
 .menu--align-end > .menu__panel {
