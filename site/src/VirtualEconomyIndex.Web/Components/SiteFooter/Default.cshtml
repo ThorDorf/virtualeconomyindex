@@ -29,5 +29,5 @@
   </div>
   <p class="site-footer__data-line">@Model.DataLineText <a class="site-footer__link" href="@Model.DataLineLinkPath">@Model.DataLineLinkText</a></p>
   <p class="footer__disclaimer">@Model.Disclaimer</p>
-  <p class="site-footer__operator">@Model.OperatorName · @Model.OperatorRegistration · @Model.OperatorAddress · @Model.CopyrightText · <a class="site-footer__link" href="@Model.ChartsAttributionUrl">@Model.ChartsAttributionText</a></p>
+  <p class="site-footer__operator">@foreach (var detail in Model.OperatorDetails){<text>@detail · </text>}@Model.CopyrightText · <a class="site-footer__link" href="@Model.ChartsAttributionUrl">@Model.ChartsAttributionText</a></p>
 </footer>
