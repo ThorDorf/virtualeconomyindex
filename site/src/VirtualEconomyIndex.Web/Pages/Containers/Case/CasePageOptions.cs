@@ -1,0 +1,25 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace VirtualEconomyIndex.Web.Pages.Containers.Case;
+
+/// <summary>The <c>CasePage</c> configuration section (task WEB-027).</summary>
+public sealed class CasePageOptions
+{
+    public const string SectionName = "CasePage";
+
+    /// <summary>The expected value calculator; <c>{0}</c> is the game slug and <c>{1}</c> the container slug.</summary>
+    [Required]
+    public string CalculatorPathFormat { get; set; } = "/{0}/tools/case-expected-value/?case={1}";
+
+    /// <summary>The methodology page of the price after fees, linked under the comparison table.</summary>
+    [Required]
+    public string AfterFeesMethodologyPath { get; set; } = "/methodology/marketplace-fees/";
+
+    /// <summary>The methodology page of the expected value, linked next to the figure.</summary>
+    [Required]
+    public string ExpectedValueMethodologyPath { get; set; } = "/methodology/case-expected-value/";
+
+    /// <summary>The width of the image named in the <c>Product</c> node; one of the configured image sizes.</summary>
+    [Range(1, 4096)]
+    public int ProductImageWidthPixels { get; set; } = 512;
+}
