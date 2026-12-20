@@ -16,7 +16,8 @@
 #
 # Only the files whose sha256 differs from the manifest of the last deploy are uploaded
 # (infrastructure/publish/deploy_plan.py); the manifest is kept on the server in App_Data/deploy-manifest.txt and is
-# written only after an upload succeeded. The site goes offline only when a file outside content/ and wwwroot/ changed.
+# written only after an upload succeeded. Files missing on the server or of another size there (a dry-run mirror of the
+# server's real file list) are uploaded too, whatever the manifest says. The site goes offline only when a file outside content/ and wwwroot/ changed.
 # A push that changes only content/ or docs/ skips the unit tests. Run the workflow by hand with "full_upload" to
 # upload everything (for example after a change made on the server by hand).
 #
@@ -240,7 +241,23 @@ jobs:
           get "$SITE_FOLDER/App_Data/deploy-manifest.txt" -o "$previous_manifest"
           LFTP_COMMANDS
           fi
-          python3 infrastructure/publish/deploy_plan.py "$PUBLISH_FOLDER" "$RUNNER_TEMP/deploy-manifest.txt" "$RUNNER_TEMP/changed-files.txt" --previous-manifest "$previous_manifest" >> "$GITHUB_OUTPUT"
+          # The server's real file list: a dry-run mirror names every file that is missing there or has another size,
+          # so a file the manifest wrongly lists as uploaded is still sent.
+          server_differences="$RUNNER_TEMP/server-differences.txt"
+          lftp > "$server_differences" <<LFTP_COMMANDS
+          set cmd:fail-exit true
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ftp:ssl-protect-list true
+          set ssl:verify-certificate true
+          set ftp:passive-mode true
+          set net:max-retries 2
+          set net:timeout 30
+          open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
+          mirror --reverse --dry-run --ignore-time --no-perms --exclude-glob App_Data/ "$GITHUB_WORKSPACE/$PUBLISH_FOLDER/" "$SITE_FOLDER"
+          LFTP_COMMANDS
+          echo "The server lacks or has another size of $(grep -c '^get' "$server_differences" || true) files."
+          python3 infrastructure/publish/deploy_plan.py "$GITHUB_WORKSPACE/$PUBLISH_FOLDER" "$RUNNER_TEMP/deploy-manifest.txt" "$RUNNER_TEMP/changed-files.txt" --previous-manifest "$previous_manifest" --server-differences "$server_differences" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
       - name: Take the site offline (app_offline.htm)

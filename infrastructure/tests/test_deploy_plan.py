@@ -31,10 +31,12 @@ class DeployPlanTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
-    def plan(self, previous_manifest=None):
+    def plan(self, previous_manifest=None, server_differences=None):
         arguments = [str(self.publish), str(self.root / "new-manifest.txt"), str(self.root / "changed.txt")]
         if previous_manifest is not None:
             arguments += ["--previous-manifest", str(previous_manifest)]
+        if server_differences is not None:
+            arguments += ["--server-differences", str(server_differences)]
         output = io.StringIO()
         with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(0, deploy_plan.main(arguments))
@@ -79,6 +81,27 @@ class DeployPlanTests(unittest.TestCase):
         outputs, changed = self.plan(previous_manifest=previous)
 
         self.assertEqual(["VirtualEconomyIndex.Web.dll"], changed)
+        self.assertEqual("true", outputs["offline-needed"])
+
+    def test_a_file_missing_on_the_server_is_uploaded_though_the_manifest_lists_it(self):
+        self.plan()
+        previous = self.root / "previous.txt"
+        (self.root / "new-manifest.txt").rename(previous)
+        self.write("content/guides/with space.md", "new")
+        self.plan()
+        (self.root / "new-manifest.txt").rename(previous)
+        publish = self.publish.resolve().as_posix()
+        differences = self.root / "differences.txt"
+        differences.write_text(
+            "mkdir -p ftp://user@host/public_html\n"
+            f"get -O ftp://user@host/public_html file:{publish}/VirtualEconomyIndex.Web.dll\n"
+            f"get -e -O ftp://user@host/public_html/content/guides file:{publish}/content/guides/with%20space.md\n",
+            encoding="utf-8",
+        )
+
+        outputs, changed = self.plan(previous_manifest=previous, server_differences=differences)
+
+        self.assertEqual(["VirtualEconomyIndex.Web.dll", "content/guides/with space.md"], changed)
         self.assertEqual("true", outputs["offline-needed"])
 
     def test_the_manifest_lists_hash_and_path_per_line(self):

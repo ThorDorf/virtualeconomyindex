@@ -8,8 +8,13 @@ file for deletion: the upload has never deleted files on the server.
 The site must go offline (app_offline.htm) only when a changed file is not under content/ or wwwroot/: IIS locks the
 application's binaries while it runs, while content and static files can be replaced under a running application.
 
+The manifest can be wrong when a file on the server was removed or replaced by something else than this workflow, so
+the server's real file list is checked too: --server-differences takes the output of
+`lftp mirror --reverse --dry-run --ignore-time` (one "get ... file:<local path>" line per file that is missing on the
+server or has another size there), and every file it names is uploaded as well.
+
 Usage:
-  deploy_plan.py PUBLISH_FOLDER NEW_MANIFEST CHANGED_LIST [--previous-manifest PATH]
+  deploy_plan.py PUBLISH_FOLDER NEW_MANIFEST CHANGED_LIST [--previous-manifest PATH] [--server-differences PATH]
 Prints "changed-count=N" and "offline-needed=true|false" lines for $GITHUB_OUTPUT. Without a readable previous manifest
 every file counts as changed.
 """
@@ -17,6 +22,7 @@ every file counts as changed.
 import argparse
 import hashlib
 import sys
+import urllib.parse
 from pathlib import Path
 
 # Files under these folders can change while the application runs.
@@ -59,6 +65,22 @@ def write_manifest(path, hashes):
     path.write_text("".join(f"{digest} {relative}\n" for relative, digest in sorted(hashes.items())), encoding="utf-8")
 
 
+def read_server_differences(path, publish_folder):
+    """Relative paths of the files the dry-run mirror would send: missing on the server or of another size there."""
+    if path is None or not path.is_file():
+        return set()
+    root = publish_folder.resolve().as_posix().rstrip("/") + "/"
+    relatives = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        marker = line.find("file:")
+        if not line.startswith("get") or marker < 0:
+            continue
+        local = urllib.parse.unquote(line[marker + len("file:"):].strip())
+        if local.startswith(root):
+            relatives.add(local[len(root):])
+    return relatives
+
+
 def changed_files(new_hashes, previous_hashes):
     return [relative for relative, digest in sorted(new_hashes.items()) if previous_hashes.get(relative) != digest]
 
@@ -73,11 +95,19 @@ def main(arguments):
     parser.add_argument("new_manifest", type=Path)
     parser.add_argument("changed_list", type=Path)
     parser.add_argument("--previous-manifest", type=Path)
+    parser.add_argument("--server-differences", type=Path)
     options = parser.parse_args(arguments)
 
     new_hashes = hash_folder(options.publish_folder)
     previous_hashes = read_manifest(options.previous_manifest)
     changed = changed_files(new_hashes, previous_hashes)
+    server_differences = read_server_differences(options.server_differences, options.publish_folder)
+    missing_from_manifest = sorted(relative for relative in server_differences if relative in new_hashes and relative not in changed)
+    if missing_from_manifest:
+        print(f"{len(missing_from_manifest)} files are missing on the server or differ in size there, though the manifest says they were uploaded:", file=sys.stderr)
+        for relative in missing_from_manifest:
+            print(f"  {relative}", file=sys.stderr)
+    changed = sorted(set(changed) | set(missing_from_manifest))
 
     write_manifest(options.new_manifest, new_hashes)
     options.changed_list.write_text("".join(f"{relative}\n" for relative in changed), encoding="utf-8")
