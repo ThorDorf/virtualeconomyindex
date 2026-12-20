@@ -2549,3 +2549,54 @@ Three capabilities were requested by other workstreams after the launch schema w
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
 
 **Out of scope.** The middleware, the queue, the flush and crawler verification (SEO-038). Any migration: the table keeps the columns of data model section 2.4. Retention of `crawler_hits_daily` (none; the table stays small).
+
+### DAT-088 Migration `Dat088AddSourceHistory`
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: table:source-history
+- Depends on: DAT-085
+- Locks: schema
+- Owned paths: `site/src/VirtualEconomyIndex.Domain/SourceHistory/`, `site/src/VirtualEconomyIndex.Data/Configurations/SourceHistory/`, `site/src/VirtualEconomyIndex.Data/Migrations/*Dat088AddSourceHistory*`, `site/src/VirtualEconomyIndex.Data/Migrations/VirtualEconomyIndexDbContextModelSnapshot.cs`, `site/tests/VirtualEconomyIndex.Domain.Tests/SourceHistory/`, `site/tests/VirtualEconomyIndex.Data.Tests/Migrations/Dat088AddSourceHistory/`, `site/tests/VirtualEconomyIndex.Data.Tests/Migrations/LaunchSchema/ExpectedSchema.cs`
+- Read first: `docs/01-decisions.md` DATA-1, DATA-5, DATA-10, PROD-5; `docs/07-data-model.md` sections 0, 2.2 (`reference_price_daily`) and 6; `docs/tasks/DAT-data-platform.md` section "Conventions for every task in this file"
+
+**Goal.** Backfilled history has its own storage, one row per source, and `reference_price_daily` records whether a day comes from our own archive or from a backcast (DATA-10), so imported history never mixes with our observations.
+
+**Steps.**
+1. Create, namespace `VirtualEconomyIndex.Domain.SourceHistory`: `SourcePriceDaily` (`long VariantIdentifier`, `string SourceName`, `DateOnly PriceDate`, `SourcePriceKind PriceKind`, `decimal PriceAmount`, `string CurrencyCode`, `int? Volume`, `DateTime ImportedAtUtc`), `SourceSalesStatistic` (`long VariantIdentifier`, `string SourceName`, `short WindowDays`, `decimal? MinimumPrice`, `decimal? MaximumPrice`, `decimal? AveragePrice`, `decimal? MedianPrice`, `int Volume`, `string CurrencyCode`, `DateTime ObservedAtUtc`) and the enumerations `SourcePriceKind` (`MedianSale`, `AverageSale`, `LowestAsk`) and `HistoryBasis` (`Archive`, `Backcast`), one file each.
+2. Configurations by convention 4. `source_price_daily`: primary key `(variant_identifier, source_name, price_date, price_kind)`, IX `(source_name, price_date)`, `source_name VARCHAR(50)`, `price_kind VARCHAR(16)`, `price_amount DECIMAL(18,4)`, `currency_code CHAR(3)`, foreign key to `item_variants` (restrict). `source_sales_statistics`: primary key `(variant_identifier, source_name, window_days)`, decimals `DECIMAL(18,4)`, `currency_code CHAR(3)`, foreign key to `item_variants` (restrict). Add to the existing `reference_price_daily` configuration the column `history_basis VARCHAR(16) NOT NULL DEFAULT 'Archive'` and the property `HistoryBasis HistoryBasis` on its entity; change nothing else in that file.
+3. Rebase on `main`, then `dotnet ef migrations add Dat088AddSourceHistory --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Web`. Expand-only (data model section 6).
+4. Add the two tables to `ExpectedSchema.cs`.
+5. Integration tests in `Migrations/Dat088AddSourceHistory/` (collection `MySqlContainerCollection.Name`): both tables exist with their primary keys; an existing `reference_price_daily` row reads back `Archive`; a second `source_price_daily` row with the same key is rejected; deleting a variant that has a `source_price_daily` row is rejected.
+
+**Acceptance.**
+- [ ] Exactly one new migration named `Dat088AddSourceHistory`; no pending model changes; no earlier migration file changed.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** The writer (DAT-089), the import job and clients (ING-061 to ING-066), and any change to `price_observations`. Retention: both tables are kept forever (they are small: one row per variant per source per day).
+
+### DAT-089 Source history writer
+
+- Phase: 0
+- Size: S
+- Model: standard
+- Provides: contract:ISourceHistoryWriter
+- Depends on: DAT-088, contract:DatabaseFixture
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Writers/SourceHistoryWriter/`, `site/tests/VirtualEconomyIndex.Data.Tests/Writers/SourceHistoryWriter/`
+- Read first: `docs/01-decisions.md` DATA-10, TECH-3; `docs/06-architecture.md` section 2.4; `docs/tasks/DAT-data-platform.md` section "Conventions for every task in this file"
+
+**Goal.** Set-based upserts for imported daily series and window statistics, so the import job writes thousands of rows per step without one statement per row.
+
+**Steps.**
+1. `ISourceHistoryWriter.cs`: `Task UpsertDailyAsync(IReadOnlyList<SourcePriceDaily> rows, CancellationToken cancellationToken)`, `Task UpsertStatisticsAsync(IReadOnlyList<SourceSalesStatistic> rows, CancellationToken cancellationToken)`, `Task<IReadOnlyDictionary<string, long>> GetVariantIdentifiersAsync(string gameSlug, IReadOnlyCollection<string> marketHashNames, CancellationToken cancellationToken)` (names not found are left out).
+2. `SourceHistoryWriter.cs` (`internal sealed`, `MySqlDataSource`): multi-row `INSERT ... AS incoming ON DUPLICATE KEY UPDATE` of at most `Data:BulkInsertRowsPerStatement` rows, each statement its own short transaction. A repeated import of the same day replaces the price, volume and import time.
+3. Service collection extension and module by convention 8.
+4. Integration tests: insert, repeat (no new rows, values replaced), 2,500 rows in three statements, unknown names left out.
+
+**Acceptance.**
+- [ ] No statement runs once per row.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Reading the tables for pages (WEB-059) and the backcast (ING-066).

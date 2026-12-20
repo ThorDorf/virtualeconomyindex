@@ -1840,3 +1840,176 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - [ ] Rule 9 commands pass.
 
 **Out of scope.** The Scryfall connector and its download and parse logic (EXP-042). Changing the delisting rule or the writer (ING-017). Deleting old files in a connector's folder (each connector manages its own folder). A limit on how long a preparation may take: `/owner/status/` already warns when a job has pending work for more than one hour and when a connector has no success for 3 intervals (architecture section 9.7).
+
+### ING-061 Source history contract and Skinport sales history client
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: contract:ISourceHistoryClient, connector:SkinportSalesHistory
+- Depends on: ING-003, ING-004
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/History/Contract/`, `site/src/VirtualEconomyIndex.Ingestion/History/SkinportSalesHistory/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.SkinportSalesHistory.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/History/Contract/`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/History/SkinportSalesHistory/`
+- Read first: `docs/01-decisions.md` DATA-1, DATA-4, DATA-10; `docs/08-data-sources-and-compliance.md` section 2.2; https://docs.skinport.com/sales/history; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** One contract for every history source, and its first implementation: Skinport's sales statistics for every Counter-Strike 2 item in one call, which fill the 30-day and 90-day tiles on launch day.
+
+**Steps.**
+1. `History/Contract/`: `ISourceHistoryClient` (`string SourceName { get; }`, `bool SupportsPerItemSeries { get; }`, `Task<IReadOnlyList<SourceDailyPoint>> GetDailySeriesAsync(string gameSlug, string marketHashName, CancellationToken cancellationToken)`, `Task<IReadOnlyList<SourceWindowStatistic>> GetWindowStatisticsAsync(string gameSlug, CancellationToken cancellationToken)`); records `SourceDailyPoint(DateOnly Date, string PriceKind, decimal Price, string CurrencyCode, int? Volume)` and `SourceWindowStatistic(string MarketHashName, short WindowDays, decimal? Minimum, decimal? Maximum, decimal? Average, decimal? Median, int Volume, string CurrencyCode)`; `AddSourceHistoryClient<TClient>(this IServiceCollection services, IConfiguration configuration)` that calls `AddConnectorHttpClient` (ING-003) and registers the client as `ISourceHistoryClient`. A client that has no per-item series throws `NotSupportedException` from `GetDailySeriesAsync`.
+2. `History/SkinportSalesHistory/SkinportSalesHistoryClient.cs`: `GET /v1/sales/history?app_id=730&currency=USD` with `Accept-Encoding: br`. Map `last_24_hours`, `last_7_days`, `last_30_days`, `last_90_days` to windows 1, 7, 30, 90; skip a window whose `volume` is 0. `SupportsPerItemSeries` false.
+3. Fragment `Ingestion.SkinportSalesHistory.json` by procedure C4 with `Enabled` **true**, `BaseAddress` `https://api.skinport.com/`, `RateLimit` 1 token per 300 seconds (the 8 requests per 5 minutes are shared with the Skinport price connector), `AttributionText` `Sales statistics from Skinport`.
+4. Procedure C1 to C3 (fixture of at most 50 items, including one with a zero-volume window and one with null prices).
+
+**Acceptance.**
+- [ ] The client sends `Accept-Encoding: br` and parses the fixture into four windows per item (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Storing (ING-062). The Skinport price connector (ING-005), which is not changed.
+
+### ING-062 Source history import job
+
+- Phase: 0
+- Size: L
+- Model: senior
+- Provides: job:SourceHistoryImportJob
+- Depends on: ING-061, contract:ISourceHistoryWriter, contract:DatabaseFixture, table:catalogue, table:urls-indexation-search-content, table:source-history
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/SourceHistoryImportJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.SourceHistoryImportJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/SourceHistoryImportJob/`
+- Read first: `docs/01-decisions.md` TECH-4, DATA-10; `docs/07-data-model.md` sections 2.1, 2.4 (`page_index_states`, `release_cohorts`); this file, "Rules for every task in this file"
+
+**Goal.** Every registered `ISourceHistoryClient` is imported into `source_price_daily` and `source_sales_statistics` in 45-second steps, cohort pages first, so pages have history from launch day.
+
+**Steps.**
+1. Rule 3 files. Fragment: `Jobs:SourceHistoryImportJob` with `Enabled` true, `IntervalSeconds` 300, `RunAtStartup` true; `SourceHistoryImport` with `StatisticsRefreshHours` 6, `SeriesRefreshDays` 7, `VariantsPerStep` 50.
+2. Step A, window statistics: for each client, at most once per `StatisticsRefreshHours`, call `GetWindowStatisticsAsync`, map names to variants with `GetVariantIdentifiersAsync`, and upsert. Log matched and unmatched counts.
+3. Step B, daily series: for each client with `SupportsPerItemSeries`, walk variants in this order and save the position in `SavedState` per client: variants of pages in the open cohort, then the next cohort (lowest `release_priority` first), then all other variants by `market_capitalisation` descending. A variant is skipped when its series from that source was imported less than `SeriesRefreshDays` ago. Each client is limited by its own rate limiter (ING-003), so a slow source never blocks a fast one: run clients one after the other within the step and stop at `context.DeadlineUtc`.
+4. A `ConnectorPausedException` or a 404 for one variant skips that variant (logged) and continues; any other exception fails the step (rule 13 d).
+5. Rule 13 tests, plus: cohort variants are imported before others; a paused source does not stop another source; a second run within `SeriesRefreshDays` makes no request.
+
+**Acceptance.**
+- [ ] No request is sent from a test (stub clients only).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The clients themselves (ING-061, ING-063, ING-064). The backcast (ING-066).
+
+### ING-063 Steam Community Market listing-page history client
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: connector:SteamListingHistory
+- Depends on: ING-061
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/History/SteamListingHistory/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.SteamListingHistory.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/History/SteamListingHistory/`
+- Read first: `docs/01-decisions.md` DATA-4, DATA-7, DATA-10; this file, "Rules for every task in this file" and "Connector procedure" (C1's stop rule for logged-in endpoints applies; an undocumented public page is allowed by DATA-4)
+
+**Goal.** The full daily median sale price and sale count of each Counter-Strike 2 variant since its release, read from the public listing page that any visitor sees without logging in.
+
+**Steps.**
+1. `SteamListingHistoryClient.cs`: `GET /market/listings/730/{Uri.EscapeDataString(marketHashName)}`. The page embeds its data in the serialised query state; find the `prices` array of objects with `time` (Unix seconds), `price_median` and `purchases`, and the currency of the page (`eCurrency`, where 3 is euro and 1 is United States dollar; map others by the Steam currency list and record it in the README). Points are daily, and hourly for about the last 30 days: aggregate hourly points to one point per day (volume-weighted median of `price_median`, sum of `purchases`). Price kind `MedianSale`.
+2. Fragment by C4 with `Enabled` **true**, `BaseAddress` `https://steamcommunity.com/`, `RateLimit` 1 token per 12 seconds, `Backoff:InitialPauseSeconds` 600, `AttributionText` `Steam Community Market median sale prices. Not affiliated with Valve Corporation.`
+3. C3 fixture: if the host cannot be reached, build one page by hand containing the documented shape above (one item with daily and hourly points, one item with no sales) and say so in the completion note.
+4. Tests: the fixture gives one point per day; hourly points of one day are aggregated; a page without a `prices` array returns an empty list; a 429 pauses (ING-003).
+
+**Acceptance.**
+- [ ] The client never sends a cookie (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The live Steam price connector (ING-014). Logged-in `pricehistory` (DATA-4).
+
+### ING-064 CSFloat public history graph client
+
+- Phase: 0
+- Size: S
+- Model: fast
+- Provides: connector:CsFloatHistory
+- Depends on: ING-061
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/History/CsFloatHistory/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.CsFloatHistory.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/History/CsFloatHistory/`
+- Read first: `docs/01-decisions.md` MIN-4, DATA-4, DATA-10; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** About one year of daily average sale price and sale count per variant from CSFloat's keyless history graph.
+
+**Steps.**
+1. `CsFloatHistoryClient.cs`: `GET /api/v1/history/{Uri.EscapeDataString(marketHashName)}/graph`; each element has a day, `count` and `avg_price` in United States cents (verify field names and unit by C1; record them in the README). Price kind `AverageSale`, currency `USD`, price in dollars.
+2. Fragment by C4 with `Enabled` **true**, `BaseAddress` `https://csfloat.com/`, `RateLimit` 1 token per 3 seconds (verify a tolerated rate; lower it if the first production hour shows 429), `AttributionText` `CSFloat sale history`.
+3. C3 fixture and tests: parse, empty array, 429 pause.
+
+**Acceptance.**
+- [ ] Prices are stored in dollars, not cents (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The keyed CSFloat price connector (phase 2).
+
+### ING-065 European Central Bank history import and switch-on
+
+- Phase: 0
+- Size: S
+- Model: fast
+- Provides: job:ExchangeRateHistoryImport
+- Depends on: ING-011, contract:DatabaseFixture, table:marketplaces-and-prices
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/ExchangeRateHistoryImportJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.ExchangeRateHistoryImportJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/ExchangeRateHistoryImportJob/`
+- Read first: `docs/01-decisions.md` DATA-7, DATA-10; `docs/08-data-sources-and-compliance.md` section 2.11; this file, "Rules for every task in this file"
+
+**Goal.** Every day's euro reference rate since 1999 is in the exchange rate table, so euro-priced history converts to dollars at its own day's rate.
+
+**Steps.**
+1. Rule 3 files; `DailyAtUtc` `16:30`, `RunAtStartup` true. The job downloads `eurofxref-hist.xml` through the European Central Bank client of ING-011 (add no second client; if ING-011's client cannot fetch another file name, stop and report), parses it in steps and upserts the rates the daily connector stores, then on later runs only the last 90 days (`eurofxref-hist-90d.xml`).
+2. Set `Connectors:EuropeanCentralBank:Enabled` true by a configuration override in this job's fragment only if ING-011's options allow it; otherwise write the needed one-line change of `Ingestion.EuropeanCentralBank.json` under "Follow-up needed".
+3. Rule 13 tests with a cut fixture of the history file.
+
+**Acceptance.**
+- [ ] A rate for 2020-03-16 is read from the fixture (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** The currency selector.
+
+### ING-066 History backcast job
+
+- Phase: 0
+- Size: M
+- Model: senior
+- Provides: job:HistoryBackcastJob
+- Depends on: ING-062, ING-065, ING-030, contract:DatabaseFixture, table:source-history, table:marketplaces-and-prices
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/HistoryBackcastJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.HistoryBackcastJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/HistoryBackcastJob/`
+- Read first: `docs/01-decisions.md` DATA-10, PROD-5; `docs/07-data-model.md` section 2.2 (`reference_price_daily`); `docs/02-product-specification.md` section 2.7 and section 4; this file, "Rules for every task in this file"
+
+**Goal.** Every day before our archive's first daily close has a `reference_price_daily` row with `history_basis` `Backcast`, so charts, changes, highs and lows, liquidity and the index gate work on launch day.
+
+**Steps.**
+1. Rule 3 files; `IntervalSeconds` 3600; `HistoryBackcast:SourcePriority` `["SteamListingHistory", "CsFloatHistory"]`, `MaximumDays` 3650.
+2. Per variant (batched, saved position): the first `Archive` day is the earliest `reference_price_daily` row with basis `Archive` (or tomorrow if none). For each earlier day with a point in `source_price_daily`, take the first source in `SourcePriority` that has a point, convert to dollars with that day's rate (or the most recent earlier rate), and upsert `open_price`, `high_price`, `low_price`, `close_price` = that price, `marketplace_count` 1, `total_quantity` = volume, `history_basis` `Backcast`. Days with no point are carried forward as `reference_price_daily` already does.
+3. Never update or delete a row with basis `Archive` (the upsert's `ON DUPLICATE KEY UPDATE` applies only `WHERE history_basis = 'Backcast'`, written as `IF(history_basis = 'Backcast', incoming.x, x)`).
+4. Rule 13 tests, plus: an `Archive` row is never changed; a euro point is converted at its own day's rate; Steam wins over CSFloat on a day both have.
+
+**Acceptance.**
+- [ ] No `Archive` row changes in any test.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Index values for backcast days (ING-067). Labelling on pages (WEB-059).
+
+### ING-067 Index backcast and the window-statistics history rule
+
+- Phase: 0
+- Size: M
+- Model: senior
+- Provides: job:IndexBackcastJob, rule:history-from-source-statistics
+- Depends on: ING-066, ING-035, ING-040, contract:DatabaseFixture, table:source-history
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/IndexBackcastJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexBackcastJob.json`, `site/src/VirtualEconomyIndex.Worker/Jobs/IndexStateEvaluationJob/Rules/SourceStatisticsHistory/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/IndexBackcastJob/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/IndexStateEvaluationJob/Rules/SourceStatisticsHistory/`
+- Read first: `docs/01-decisions.md` PROD-3, PROD-5, DATA-10; `docs/tasks/done/ING-035.md`; `docs/tasks/done/ING-040.md`; this file, "Rules for every task in this file"
+
+**Goal.** Index charts show history on launch day, and a variant with a source's 30-day window statistics counts as having 30 days of history before its daily series arrives.
+
+**Steps.**
+1. `IndexBackcastJob`: for each index, compute the daily close for each day before the first `Daily` `index_values` row, using `reference_price_daily` rows of either basis and the index calculator ING-035 uses (call it; never re-implement it, rule 10). Write `is_final` 1. If ING-035 exposes no way to compute a past day, stop and report.
+2. History rule: if ING-040 exposes the shared definition "N days of history" as an extension point, add one that also accepts a `source_sales_statistics` row with `window_days` at least `IndexationGate:Rules:*:MinimumHistoryDays` and `volume` above 0. If it does not, stop and report the exact change ING-040's code needs.
+3. Rule 13 tests.
+
+**Acceptance.**
+- [ ] A variant with only Skinport 30-day statistics passes the history part of the item gate (test).
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Changing ING-035's formula.
