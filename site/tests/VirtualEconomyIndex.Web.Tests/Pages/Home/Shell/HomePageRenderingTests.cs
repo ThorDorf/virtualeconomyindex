@@ -34,7 +34,7 @@ public sealed class HomePageRenderingTests
 
         var document = await host.GetAsync("/");
 
-        Assert.Equal("Virtual Economy Index", Assert.Single(document.QuerySelectorAll("h1")).TextContent);
+        Assert.Equal("The index of virtual economies.", Assert.Single(document.QuerySelectorAll("h1")).TextContent);
         Assert.Equal(["Games", "Tools", "Latest articles"], document.QuerySelectorAll("main h2").Select(heading => heading.TextContent).ToList());
         Assert.Equal("/cs2/", document.QuerySelector("#games-heading ~ ul a")!.GetAttribute("href"));
         Assert.Equal(6, document.QuerySelectorAll("#tools-heading ~ ul a").Length);

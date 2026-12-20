@@ -1,23 +1,34 @@
 @page "/"
 @model VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel
+@using System.Globalization
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Pages.Home.Shell
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel> Text
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 200)" />
-<div class="page-header">
-    <h1>@Model.Heading</h1>
-    <p>@Model.Description</p>
+<div class="page-header home-hero">
+    <h1 class="home-hero__heading">@Model.Heading</h1>
+    <p class="home-hero__lead">@Model.Description</p>
+    <div class="home-hero__search">@await Component.InvokeAsync("SearchBox", new { identifier = "home-search-input" })</div>
 </div>
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 200, 500)" />
 @if (Model.Games.Count > 0)
 {
     <section class="page-section" aria-labelledby="games-heading">
         <h2 id="games-heading">@Text["GamesHeading"]</h2>
-        <ul class="grid list-none grid-cols-1 gap-4 p-0 medium:grid-cols-3">
+        <ul class="home-cards">
             @foreach (var game in Model.Games)
             {
-                <li><a href="@HomeModel.GameHubPath(game.Slug)">@game.Name</a></li>
+                <li>
+                    <a class="home-card home-card--feature" href="@HomeModel.GameHubPath(game.Slug)">
+                        <span class="home-card__title">@game.Name</span>
+                        @if (game.ItemCount > 0)
+                        {
+                            <span class="home-card__text numeric">@string.Format(CultureInfo.InvariantCulture, Text["GameItemCount"].Value, game.ItemCount)</span>
+                        }
+                        <span class="home-card__action" aria-hidden="true">@Text["GameAction"]</span>
+                    </a>
+                </li>
             }
         </ul>
     </section>
@@ -28,12 +39,14 @@
 {
     <section class="page-section" aria-labelledby="tools-heading">
         <h2 id="tools-heading">@Text["ToolsHeading"]</h2>
-        <ul class="grid list-none grid-cols-1 gap-4 p-0 medium:grid-cols-3">
+        <ul class="home-cards">
             @foreach (var tool in Model.Tools)
             {
                 <li>
-                    <a href="@tool.Path">@tool.Title</a>
-                    <p>@tool.Summary</p>
+                    <a class="home-card" href="@tool.Path">
+                        <span class="home-card__title">@tool.Title</span>
+                        <span class="home-card__text">@tool.Summary</span>
+                    </a>
                 </li>
             }
         </ul>
@@ -43,12 +56,15 @@
 {
     <section class="page-section" aria-labelledby="articles-heading">
         <h2 id="articles-heading">@Text["ArticlesHeading"]</h2>
-        <ul class="grid list-none grid-cols-1 gap-4 p-0 medium:grid-cols-3">
+        <ul class="home-cards">
             @foreach (var article in Model.Articles)
             {
                 <li>
-                    <a href="@article.Path">@article.Title</a>
-                    <p>@article.Description</p>
+                    <a class="home-card" href="@article.Path">
+                        <span class="home-card__title">@article.Title</span>
+                        <span class="home-card__text">@article.Description</span>
+                        <span class="home-card__action" aria-hidden="true">@Text["ArticleAction"]</span>
+                    </a>
                 </li>
             }
         </ul>
