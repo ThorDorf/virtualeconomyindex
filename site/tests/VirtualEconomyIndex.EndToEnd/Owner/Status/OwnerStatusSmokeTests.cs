@@ -37,7 +37,7 @@ public sealed class OwnerStatusSmokeTests(SiteFixture site)
 
         await page.Locator("input[type='password']").FillAsync(key);
         var postResponse = await page.RunAndWaitForResponseAsync(
-            async () => await page.Locator("form button, form input[type='submit']").First.ClickAsync(),
+            async () => await page.Locator("form[action='/owner/status/'] button, form[action='/owner/status/'] input[type='submit']").First.ClickAsync(),
             response => response.Request.Method == "POST");
         var postDescription = $"POST {postResponse.Status} {string.Join(", ", (await postResponse.AllHeadersAsync()).Select(header => header.Key + "=" + header.Value))}";
 
