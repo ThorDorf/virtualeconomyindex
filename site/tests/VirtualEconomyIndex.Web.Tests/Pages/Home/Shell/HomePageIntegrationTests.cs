@@ -1,9 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Testing;
-using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.Pages.Support;
 
@@ -17,9 +13,7 @@ public sealed class HomePageIntegrationTests(DatabaseFixture fixture)
     [Fact]
     public async Task The_home_page_is_a_public_page_with_the_counter_strike_game_link()
     {
-        using var baseFactory = new HostingWebApplicationFactory(fixture.ConnectionString);
-        using var factory = baseFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
-            services.Replace(ServiceDescriptor.Scoped<IPageHeadRenderer, SeoHeadPageHeadRenderer>())));
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
 
         using var response = await client.GetAsync(new Uri("/", UriKind.Relative));

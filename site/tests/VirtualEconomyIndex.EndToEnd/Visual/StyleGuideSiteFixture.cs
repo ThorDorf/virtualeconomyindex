@@ -19,6 +19,13 @@ public sealed class StyleGuideSiteFixture : IAsyncLifetime
     private const string StyleGuidePath = "/style-guide/";
     private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(60);
 
+    /// <summary>
+    /// The instant every browser context reads as "now": the fixed clock of the style guide on the server
+    /// (<c>StyleGuidePageFilter.FixedUtcNow</c>, 16 Dec 2026 14:05 UTC), so scripts such as <c>relative-time.js</c> compute
+    /// the same text as the server did and screenshots do not change with the day of the run.
+    /// </summary>
+    public static readonly DateTimeOffset FixedBrowserTime = new(2026, 12, 16, 14, 5, 0, TimeSpan.Zero);
+
     private Process? applicationProcess;
     private IPlaywright? playwright;
     private IBrowser? browser;
@@ -38,6 +45,7 @@ public sealed class StyleGuideSiteFixture : IAsyncLifetime
     /// (for example <c>theme</c> and <c>change-palette</c>) set for the site. The caller disposes it.
     /// <paramref name="bypassContentSecurityPolicy"/> renders as the intended policy does (the theme head script and
     /// <c>style</c> attributes allowed) while <c>Web.SecurityHeaders.json</c> does not list the head script's hash yet.
+    /// The context's clock is fixed at <see cref="FixedBrowserTime"/> (timers keep running) before any page loads.
     /// </summary>
     public async Task<IBrowserContext> NewContextAsync(
         int viewportWidth = 1280,
@@ -54,6 +62,7 @@ public sealed class StyleGuideSiteFixture : IAsyncLifetime
             BaseURL = BaseAddress.ToString(),
             BypassCSP = bypassContentSecurityPolicy,
         });
+        await context.Clock.SetFixedTimeAsync(FixedBrowserTime.UtcDateTime);
 
         if (cookies is { Count: > 0 })
         {
