@@ -31,6 +31,9 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         ("LegalAccessibility", "/legal/accessibility/"),
     ];
 
+    /// <summary>Operator details in print order; an empty value (for example no business registration) is left out.</summary>
+    private static readonly string[] OperatorDetailKeys = ["OperatorName", "OperatorRegistration", "OperatorAddress"];
+
     private readonly INavigationService navigationService;
     private readonly IStringLocalizerFactory localizerFactory;
     private readonly IStringLocalizer<SiteFooterViewComponent> localizer;
@@ -63,7 +66,10 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         var columns = BuildColumns(footerEntries, headerEntries);
         var legalLinks = LegalPages.Select(page => new SiteFooterLink(localizer[page.ResourceKey].Value, page.Path)).ToList();
         var year = clock.UtcNow.Year.ToString(CultureInfo.InvariantCulture);
-        var operatorName = localizer["OperatorName"].Value;
+        var operatorDetails = OperatorDetailKeys
+            .Select(key => localizer[key].Value)
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .ToList();
 
         var model = new SiteFooterViewModel(
             NavigationLabel: localizer["NavigationLabel"].Value,
@@ -75,9 +81,7 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
             DataLineLinkText: localizer["DataLineLink"].Value,
             DataLineLinkPath: DataSourcesPath,
             Disclaimer: ResolveDisclaimer(),
-            OperatorName: operatorName,
-            OperatorRegistration: localizer["OperatorRegistration"].Value,
-            OperatorAddress: localizer["OperatorAddress"].Value,
+            OperatorDetails: operatorDetails,
             CopyrightText: string.Format(CultureInfo.CurrentCulture, localizer["Copyright"].Value, year),
             ChartsAttributionText: localizer["ChartsByTradingView"].Value,
             ChartsAttributionUrl: TradingViewUrl);
