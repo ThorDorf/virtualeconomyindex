@@ -475,7 +475,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 - [ ] The record states "permitted", "permitted with conditions" or "blocked", with the reply date.
 - [ ] Every "Verify" cell of the two section 4 rows has a result.
 
-**Out of scope.** Sending the message (OWN-032).
+**Out of scope.** Sending the message (covered by the owner's approval of all sources, `done/OWN-012.md`).
 
 ### EXP-009 RuneScape wiki connector and catalogue source
 
@@ -604,7 +604,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 - [ ] The record has one row per currency with in-game source, real-money source, terms URL and date.
 - [ ] It states "permitted" or "blocked" per source.
 
-**Out of scope.** Creating the Blizzard client (OWN-032).
+**Out of scope.** Creating the Blizzard client (OWN-037).
 
 ### EXP-014 Blizzard Game Data connector
 
@@ -612,7 +612,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 - Size: M
 - Model: standard
 - Provides: connector:BlizzardGameData
-- Depends on: EXP-013, OWN-032, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
+- Depends on: EXP-013, OWN-037, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/BlizzardGameData/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.BlizzardGameData.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/BlizzardGameData/`
 - Read first: `docs/expansion/sources/game-currencies.md`; `docs/06-architecture.md` sections 5 and 8; `docs/08-data-sources-and-compliance.md` section 1.2
@@ -621,7 +621,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 **Steps.**
 1. Fixtures: the token response per region and the OAuth token response, with credentials removed.
-2. Client-credentials flow with `Connectors:BlizzardGameData:ApiKey` and `ApiSecret` (stored by OWN-032); the access token is cached until expiry and never logged.
+2. Client-credentials flow with `Connectors:BlizzardGameData:ApiKey` and `ApiSecret` (stored by OWN-037); the access token is cached until expiry and never logged.
 3. One observation per region: `ExternalItemIdentifier` `wow-token-<region>`, price in gold (the response is in copper: divide by 10,000 and pin this in a test), `ReturnsCompleteSnapshot: true`.
 4. Polling interval 1200 seconds. The commodities endpoint is not called in this task.
 
