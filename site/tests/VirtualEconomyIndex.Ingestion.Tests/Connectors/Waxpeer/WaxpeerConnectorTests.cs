@@ -16,11 +16,10 @@ public sealed class WaxpeerConnectorTests
 
     private static ConnectorTestHarness<WaxpeerConnector> CreateHarness(bool enabled = true)
     {
-        Dictionary<string, string?> overrides = [];
-        if (enabled)
+        Dictionary<string, string?> overrides = new()
         {
-            overrides["Connectors:Waxpeer:Enabled"] = "true";
-        }
+            ["Connectors:Waxpeer:Enabled"] = enabled ? "true" : "false",
+        };
 
         return ConnectorTestHarness.Create<WaxpeerConnector>(
             (services, configuration) => services.AddWaxpeerConnector(configuration),

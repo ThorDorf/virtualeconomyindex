@@ -15,11 +15,10 @@ public sealed class WhiteMarketConnectorTests
 
     private static ConnectorTestHarness<WhiteMarketConnector> CreateHarness(bool enabled = true)
     {
-        Dictionary<string, string?> overrides = [];
-        if (enabled)
+        Dictionary<string, string?> overrides = new()
         {
-            overrides["Connectors:WhiteMarket:Enabled"] = "true";
-        }
+            ["Connectors:WhiteMarket:Enabled"] = enabled ? "true" : "false",
+        };
 
         return ConnectorTestHarness.Create<WhiteMarketConnector>(
             (services, configuration) => services.AddWhiteMarketConnector(configuration),

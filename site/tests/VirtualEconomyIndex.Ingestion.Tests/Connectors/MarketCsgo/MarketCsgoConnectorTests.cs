@@ -16,11 +16,10 @@ public sealed class MarketCsgoConnectorTests
 
     private static ConnectorTestHarness<MarketCsgoConnector> CreateHarness(bool enabled = true)
     {
-        Dictionary<string, string?> overrides = [];
-        if (enabled)
+        Dictionary<string, string?> overrides = new()
         {
-            overrides["Connectors:MarketCsgo:Enabled"] = "true";
-        }
+            ["Connectors:MarketCsgo:Enabled"] = enabled ? "true" : "false",
+        };
 
         return ConnectorTestHarness.Create<MarketCsgoConnector>(
             (services, configuration) => services.AddMarketCsgoConnector(configuration),
