@@ -1,0 +1,26 @@
+@using VirtualEconomyIndex.Web.Components.TagHelpers
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="empty-state--default">
+  <h3>Default</h3>
+  <div class="style-guide-case__stage"><vc:empty-state title="@EmptyStateFixtures.Title" text="@EmptyStateFixtures.Text" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="empty-state--with-action">
+  <h3>With action</h3>
+  <div class="style-guide-case__stage"><vc:empty-state title="@EmptyStateFixtures.Title" text="@EmptyStateFixtures.Text" action-text="@EmptyStateFixtures.ActionText" action-url="@EmptyStateFixtures.ActionUrl" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="empty-state--custom-icon">
+  <h3>Custom icon</h3>
+  <div class="style-guide-case__stage"><vc:empty-state title="@EmptyStateFixtures.Title" text="@EmptyStateFixtures.Text" icon="@IconNames.Search" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="empty-state--inside-fixed-height-frame">
+  <h3>Inside a fixed-height frame</h3>
+  <div class="style-guide-case__stage">
+    <div style="height: 320px">
+      <vc:empty-state title="@EmptyStateFixtures.Title" text="@EmptyStateFixtures.Text" action-text="@EmptyStateFixtures.ActionText" action-url="@EmptyStateFixtures.ActionUrl" />
+    </div>
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="empty-state--long-text">
+  <h3>Long text</h3>
+  <div class="style-guide-case__stage"><vc:empty-state title="@EmptyStateFixtures.Title" text="@EmptyStateFixtures.LongText" action-text="@EmptyStateFixtures.ActionText" action-url="@EmptyStateFixtures.ActionUrl" /></div>
+</section>
