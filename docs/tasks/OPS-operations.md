@@ -158,3 +158,29 @@ Reserved for the CS Arbitrage plan (decision REPO-1) and never touched by this p
 - [ ] Verified facts: every line of the hosting probe, and the shortest interval the simply.com URL cron allows if the owner has set it up.
 
 **Out of scope.** Search Console (OWN-014 and workstream SEO). Real pages (workstreams DES and WEB).
+
+### OPS-027 Run-job workflow: rerun production jobs without the owner
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: operations:run-job-workflow
+- Depends on: OPS-010
+- Locks: infrastructure
+- Owned paths: `.github/workflows/run-job.yml`, `infrastructure/run-job-requests.txt`
+- Read first: `docs/01-decisions.md` SEO-2 (point 4), TECH-4; `docs/06-architecture.md` section 4.1 (`job=` parameter of `/jobs/run`); `.github/workflows/deploy.yml` (how the secrets are read)
+
+**Goal.** An agent can rerun any production job (for example `IndexStateEvaluationJob`, `SitemapAssignmentJob`, `CatalogueImportJob`) by merging a one-line change, with the `OWNER_KEY` secret, so no owner command or browser call is needed (decision SEO-2 of 2026-12-20).
+
+**Steps.**
+1. `infrastructure/run-job-requests.txt`: one job name per line, comments with `#`; ships with only a comment explaining the file.
+2. `.github/workflows/run-job.yml`, triggers: `push` to `main` with `paths: [infrastructure/run-job-requests.txt]`, `workflow_run` of `deploy` on `main` when `conclusion == 'success'` and the request file changed in that commit, and `workflow_dispatch` with an input `job`. For each requested job: `curl --fail --silent` `"$SITE_URL/jobs/run?key=$OWNER_KEY&job=<name>"` with the key from the secret (masked, never echoed), print the plain-text answer, and repeat while the answer reports remaining work, at most `RUN_JOB_MAXIMUM_CALLS` (60) calls with `RUN_JOB_PAUSE_SECONDS` (20) between them. Fail the run when a call fails or the limit is reached with work left.
+3. Concurrency group `run-job`, no cancel; it must not overlap a publish (`needs` or a `workflow_run` order that runs after `deploy`).
+4. Prove it in the pull request: a dispatch run of `ContentMetadataImportJob` (harmless) with its log link in the completion note.
+
+**Acceptance.**
+- [ ] The owner key never appears in a log (check the run log).
+- [ ] A merged one-line change of the request file reruns that job after the publish (run link).
+
+**Out of scope.** Any change to `deploy.yml` or `build-and-test.yml` (OPS-023 to OPS-026).
+
