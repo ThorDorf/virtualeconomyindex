@@ -17,8 +17,7 @@ public sealed class LayoutSlotSizeTests(StyleGuideSiteFixture site)
 {
     private const string InsideCaseScript = "element => element.closest('[data-style-guide-case]') !== null";
 
-    // Elements whose right edge lies beyond the viewport and that no ancestor clips. The global header is left out: it is
-    // wider than 320 pixels itself (see the completion note of DES-025), and its file belongs to DES-021.
+    // Elements whose right edge lies beyond the viewport and that no ancestor clips, the global header included.
     private const string WideElementsScript = """
         () => {
             const limit = document.documentElement.clientWidth + 0.5;
@@ -31,7 +30,7 @@ public sealed class LayoutSlotSizeTests(StyleGuideSiteFixture site)
                 return false;
             };
             return [...document.querySelectorAll('body *')]
-                .filter(element => !element.closest('.site-header') && !isClipped(element) && element.getBoundingClientRect().right > limit)
+                .filter(element => !isClipped(element) && element.getBoundingClientRect().right > limit)
                 .slice(0, 8)
                 .map(element => element.tagName.toLowerCase() + '.' + String(element.className).split(' ').join('.') + ' right=' + Math.round(element.getBoundingClientRect().right));
         }

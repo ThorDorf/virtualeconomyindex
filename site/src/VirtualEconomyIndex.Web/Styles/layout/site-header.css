@@ -26,10 +26,6 @@
   min-height: 40px;
 }
 
-.site-header__logo img {
-  display: block;
-}
-
 .site-header__logo:focus-visible,
 .site-header__link:focus-visible,
 .site-header__menu-button:focus-visible {
@@ -37,7 +33,14 @@
   outline-offset: 2px;
 }
 
-/* The mark alone below 80rem (1280 px); the full logo at 80rem and above. */
+/*
+  The mark alone below 80rem (1280 px); the full logo at 80rem and above. Both images are addressed by their own class
+  (never by `.site-header__logo img`, whose higher specificity would override these display rules).
+*/
+.site-header__logo-mark {
+  display: block;
+}
+
 .site-header__logo-full {
   display: none;
 }

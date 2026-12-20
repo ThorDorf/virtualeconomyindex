@@ -21,10 +21,7 @@ public sealed class NavigationDrawerBehaviourTests(StyleGuideSiteFixture site)
         return page;
     }
 
-    // The click is dispatched on the element: at width 375 the full logo of the header is not hidden (site-header.css of DES-021:
-    // `.site-header__logo img { display: block }` outranks `.site-header__logo-full { display: none }`), so the search box
-    // is squeezed to 2 px and the menu button lies partly outside the viewport and under the search box.
-    private static Task ClickMenuButtonAsync(IPage page) => page.Locator(MenuButton).DispatchEventAsync("click");
+    private static Task ClickMenuButtonAsync(IPage page) => page.Locator(MenuButton).ClickAsync();
 
     // The close event is queued after the drawer closes, so the focus returns a moment later.
     private static async Task WaitForMenuButtonFocusAsync(IPage page)
