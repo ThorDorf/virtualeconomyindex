@@ -1,7 +1,6 @@
 using System.Net;
-using MySqlConnector;
-using Testcontainers.MySql;
 using VirtualEconomyIndex.Data.Composition.Migration;
+using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Web.Tests.Hosting;
 
@@ -9,33 +8,22 @@ namespace VirtualEconomyIndex.Web.Tests.Hosting;
 [Trait("Category", "Integration")]
 public sealed class HealthEndpointIntegrationTests : IAsyncLifetime
 {
-    private const string RootPassword = "health-verification";
-    private const string DatabaseName = "virtualeconomyindex_health";
-
-    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4")
-        .WithUsername("root")
-        .WithPassword(RootPassword)
-        .Build();
+    private string databaseConnectionString = string.Empty;
 
     public async Task InitializeAsync()
     {
-        await container.StartAsync();
-        await using var connection = new MySqlConnection(container.GetConnectionString());
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = $"CREATE DATABASE {DatabaseName} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci";
-        await command.ExecuteNonQueryAsync();
+        databaseConnectionString = await TestMySqlServer.CreateDatabaseAsync("health");
     }
 
     public async Task DisposeAsync()
     {
-        await container.DisposeAsync();
+        await TestMySqlServer.DropDatabaseAsync(databaseConnectionString);
     }
 
     [Fact]
     public async Task Health_is_200_after_migrating()
     {
-        var connectionString = $"Server={container.Hostname};Port={container.GetMappedPublicPort(MySqlBuilder.MySqlPort)};Database={DatabaseName};User ID=root;Password={RootPassword}";
+        var connectionString = databaseConnectionString;
         using var factory = new HostingWebApplicationFactory(connectionString);
         using var client = factory.CreateClient();
         await DatabaseMigrator.RunAsync(factory.Services, CancellationToken.None);
