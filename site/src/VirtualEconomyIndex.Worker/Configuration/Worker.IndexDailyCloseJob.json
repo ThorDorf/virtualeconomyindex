@@ -2,7 +2,9 @@
   "Jobs": {
     "IndexDailyCloseJob": {
       "Enabled": true,
-      "DailyAtUtc": "00:10"
+      "IntervalSeconds": 1800,
+      "RetryFromUtc": "00:10",
+      "RetryUntilUtc": "06:00"
     }
   },
   "Distribution": {
