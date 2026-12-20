@@ -19,6 +19,7 @@ public sealed class ContentFileMapperTests
     [InlineData("statistics/a.md", "statistics", "cs2", ContentType.Statistics, "/statistics/a/")]
     [InlineData("authors/a.md", "author", "all", ContentType.Author, "/authors/a/")]
     [InlineData("legal/a.md", "legal", "all", ContentType.Legal, "/legal/a/")]
+    [InlineData("pages/a.md", "page", "all", ContentType.Page, "/a/")]
     public void EachTypeMapsToItsContentTypeAndAddress(string path, string type, string game, ContentType expectedType, string expectedUrlPath)
     {
         var mapping = ContentFileMapper.Map(path, Valid(type, game), Today);
@@ -46,12 +47,21 @@ public sealed class ContentFileMapperTests
         Assert.Equal(ContentType.Legal, ContentFileMapper.Map("legal/a.md", Valid("page", "all") with { Type = "article" }, Today).ContentType);
     }
 
-    [Theory]
-    [InlineData("tool")]
-    [InlineData("page")]
-    public void ToolAndStaticPageTextIsSkipped(string type)
+    [Fact]
+    public void TheMethodologyIndexFileIsTheMethodologyHub()
     {
-        var mapping = ContentFileMapper.Map("tools/a.md", new ContentFrontMatter { Type = type }, Today);
+        var mapping = ContentFileMapper.Map("methodology/index.md", Valid("methodology", "all") with { Slug = "index" }, Today);
+
+        Assert.Equal("/methodology/", mapping.UrlPath);
+    }
+
+    [Theory]
+    [InlineData("tools/a.md", "tool")]
+    [InlineData("tools/a.md", "page")]
+    [InlineData("press/a.md", "page")]
+    public void ToolTextAndStaticPageTextOutsideThePagesFolderIsSkipped(string path, string type)
+    {
+        var mapping = ContentFileMapper.Map(path, new ContentFrontMatter { Type = type }, Today);
 
         Assert.Equal(ContentFileMappingOutcome.Skipped, mapping.Outcome);
     }
@@ -171,6 +181,50 @@ public sealed class ContentFileMapperTests
         {
             Directory.Delete(directory, true);
         }
+    }
+
+    /// <summary>
+    /// Guards the live site: a published file of the repository's content folder that the import rejects keeps its page at
+    /// 404 in production (2026-12-20: terms, accessibility and data sources without an <c>updated</c> date).
+    /// </summary>
+    [Fact]
+    public void EveryPublishedFileOfTheContentFolderMapsWithoutProblems()
+    {
+        var directory = Path.Combine(FindRepositoryRoot(), "content");
+        var problems = new List<string>();
+        foreach (var relativePath in VirtualEconomyIndex.Worker.Jobs.ContentMetadataImportJob.ContentMetadataImportJob.ListPublishableFiles(directory))
+        {
+            var frontMatter = ContentFrontMatterReader.Read(File.ReadAllBytes(Path.Combine(directory, relativePath)), out var problem);
+            if (frontMatter is null)
+            {
+                problems.Add($"{relativePath}: {problem}");
+                continue;
+            }
+
+            if (frontMatter.Status?.Trim() != "published")
+            {
+                continue;
+            }
+
+            var mapping = ContentFileMapper.Map(relativePath, frontMatter, Today);
+            if (mapping.Outcome == ContentFileMappingOutcome.Invalid)
+            {
+                problems.Add($"{relativePath}: {mapping.Problem}");
+            }
+        }
+
+        Assert.Empty(problems);
+    }
+
+    private static string FindRepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "CLAUDE.md")))
+        {
+            directory = directory.Parent;
+        }
+
+        return directory?.FullName ?? throw new InvalidOperationException("The repository root was not found.");
     }
 
     private static ContentFrontMatter Valid(string type, string game) => new()

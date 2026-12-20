@@ -10,4 +10,7 @@ public enum ContentType
     Update,
     Legal,
     Author,
+
+    /// <summary>A stand-alone company page of the folder <c>pages/</c>, such as <c>/about/</c> and <c>/contact/</c>.</summary>
+    Page,
 }

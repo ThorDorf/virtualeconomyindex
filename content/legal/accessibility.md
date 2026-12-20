@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-20
-updated: ""  # YYYY-MM-DD, set when published (CNT-009)
+updated: 2026-12-20
 machine-assisted: true
 ---
 
