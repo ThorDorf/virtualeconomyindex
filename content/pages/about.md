@@ -36,9 +36,8 @@ Every figure names the marketplace it came from and the time it was observed. Th
 
 ## Who runs it
 
-- Operator: [[OWNER: legal name]]
-- Address: [[OWNER: address]]
-- Registration number: [[OWNER: registration number]]
+- Operator: Virtual Economy Index
+- Contact: `contact@virtualeconomyindex.com`
 
 ## Authors
 

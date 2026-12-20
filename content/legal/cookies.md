@@ -14,7 +14,7 @@ updated: 2026-12-18
 machine-assisted: true
 ---
 
-This page explains which cookies virtualeconomyindex.com stores on your device, why, and how to change your choice. The website is run by [[OWNER: operator name, address and registration number, from owner:business-registration]].
+This page explains which cookies virtualeconomyindex.com stores on your device, why, and how to change your choice. The website is run by Virtual Economy Index (`contact@virtualeconomyindex.com`).
 
 ## What we store and why
 
