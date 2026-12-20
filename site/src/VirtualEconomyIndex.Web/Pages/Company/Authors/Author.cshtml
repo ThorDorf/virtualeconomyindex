@@ -1,0 +1,21 @@
+@page "/authors/{authorSlug}/"
+@model VirtualEconomyIndex.Web.Pages.Company.Authors.AuthorModel
+<div class="page-header">
+    @await Component.InvokeAsync("Breadcrumb", new { trail = Model.BreadcrumbTrail })
+    <h1>@Model.Name</h1>
+</div>
+<section class="page-section">
+    <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyView" />
+</section>
+@if (Model.ArticleSummaries.Count > 0)
+{
+    <section class="page-section" aria-labelledby="author-articles-heading">
+        <h2 id="author-articles-heading">@Model.ArticlesHeading</h2>
+        <ul>
+            @foreach (var article in Model.ArticleSummaries)
+            {
+                <li><a href="@article.UrlPath">@article.Title</a></li>
+            }
+        </ul>
+    </section>
+}
