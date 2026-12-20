@@ -22,6 +22,9 @@ namespace VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Polling;
 /// <remarks>
 /// <para>Kill switch: <c>Connectors:&lt;ConnectorName&gt;:Enabled</c> is read with <see cref="IOptionsMonitor{TOptions}"/> at
 /// every step; when it is false the step sends, writes and records nothing.</para>
+/// <para>Empty catalogue: while the game has no variant with a market hash name (before the first catalogue import has
+/// written its variants) the step requests, writes and records nothing and completes, so the call budget goes to
+/// <c>CatalogueImportJob</c>.</para>
 /// <para>Step budget: the enumeration stops at <see cref="JobStepContext.DeadlineUtc"/>. A connector that is not a
 /// complete snapshot writes what it received and stores its last resume cursor, so the next <c>/jobs/run</c> call continues
 /// from there. A complete-snapshot connector whose fetch did not finish is a failed enumeration.</para>
@@ -57,6 +60,9 @@ public sealed partial class ConnectorPollingJob(
     /// <summary>The summary of a step that found the connector switched off.</summary>
     public const string DisabledSummary = "disabled";
 
+    /// <summary>The start of the summary of a step that polled nothing because the game has no variant with a market hash name yet.</summary>
+    public const string NoVariantsSummaryPrefix = "skipped: no item variants yet for game";
+
     /// <summary>The saved state of a step that leaves a prepared snapshot for the next step; the job never reads it.</summary>
     public const string SnapshotInPreparationSavedState = "{\"snapshotInPreparation\":true}";
 
@@ -88,6 +94,15 @@ public sealed partial class ConnectorPollingJob(
 
         // (b) The game and the marketplace row.
         var game = await LoadGameAsync(polling.DefaultGameSlug, cancellationToken).ConfigureAwait(false);
+
+        // (b2) No variant to match yet: the first catalogue import has not written any, so a poll could match nothing.
+        // The step ends before any request, so it leaves the call budget to CatalogueImportJob.
+        if (!await HasMatchableVariantsAsync(game.Identifier, cancellationToken).ConfigureAwait(false))
+        {
+            LogNoVariants(logger, connectorName, game.Slug);
+            return JobStepResult.Completed(0, 0, string.Create(CultureInfo.InvariantCulture, $"{NoVariantsSummaryPrefix} {game.Slug}"));
+        }
+
         var marketplaceIdentifier = await LoadMarketplaceIdentifierAsync(connectorName, cancellationToken).ConfigureAwait(false);
 
         // (c) The fetch context.
@@ -357,6 +372,15 @@ public sealed partial class ConnectorPollingJob(
                 $"No games row has the slug '{gameSlug}' named by {ConnectorPollingOptions.SectionName}:{nameof(ConnectorPollingOptions.DefaultGameSlug)}.");
     }
 
+    /// <summary>Whether the game has at least one variant with a market hash name, the key every connector matches on.</summary>
+    private async Task<bool> HasMatchableVariantsAsync(short gameIdentifier, CancellationToken cancellationToken)
+    {
+        return await databaseContext.Set<ItemVariant>()
+            .AsNoTracking()
+            .AnyAsync(variant => variant.GameIdentifier == gameIdentifier && variant.MarketHashName != null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
     private async Task<short> LoadMarketplaceIdentifierAsync(string connectorName, CancellationToken cancellationToken)
     {
         var identifiers = await databaseContext.Set<Marketplace>()
@@ -429,6 +453,11 @@ public sealed partial class ConnectorPollingJob(
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "Connector {ConnectorName} is switched off; nothing is polled.")]
     private static partial void LogDisabled(ILogger logger, string connectorName);
+
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Connector {ConnectorName} is not polled: game {GameSlug} has no item variants yet, so nothing could match; the catalogue import runs first")]
+    private static partial void LogNoVariants(ILogger logger, string connectorName, string gameSlug);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Connector {ConnectorName} returned {InvalidCount} invalid observations, which were dropped; first reason: {FirstReason}")]
     private static partial void LogInvalidObservations(ILogger logger, string connectorName, int invalidCount, string firstReason);
