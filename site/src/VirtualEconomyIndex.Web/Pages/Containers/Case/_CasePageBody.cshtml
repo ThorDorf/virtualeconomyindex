@@ -1,0 +1,68 @@
+@model VirtualEconomyIndex.Web.Pages.Containers.Case.CasePageBodyModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Badge
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Containers.Case.CaseModel> Text
+@{
+  var container = Model.Context.Container;
+  var trail = new List<BreadcrumbItem>
+  {
+    new(Text["BreadcrumbHome"].Value, "/"),
+    new(container.Game.Name, "/" + container.Game.Slug + "/"),
+    new(Text["BreadcrumbCases"].Value, "/" + container.Game.Slug + "/cases/"),
+    new(container.Container.Name, null),
+  };
+}
+<vc:breadcrumb trail="@trail" />
+<div class="page-header">
+  <h1>@Model.Heading</h1>
+  <item-image image-key="@container.Container.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="256" priority="true" />
+  @if (Model.DataUpdatedAtUtc is not null)
+  {
+    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.DataUpdatedAtUtc.Value" />
+  }
+</div>
+<section class="page-section" aria-labelledby="case-price-heading">
+  <h2 id="case-price-heading" class="visually-hidden">@Text["PriceHeading"]</h2>
+  @if (Model.LastKnownPriceText is not null)
+  {
+    <p>@Model.LastKnownPriceText</p>
+  }
+  <p>@Text["PriceLabel"]</p>
+  <vc:price-display amount="@Model.PriceAmount" size="Large" observed-at="@Model.PriceObservedAt" source="@Model.PriceSource" />
+  @if (Model.ExpectedValueAmount is not null)
+  {
+    <p>@Text["ExpectedValueLabel"]</p>
+    <vc:price-display amount="@Model.ExpectedValueAmount" size="Medium" observed-at="@Model.ExpectedValueCalculatedAt" />
+    <p>@Model.ExpectedValueRatioText <a href="@Model.ExpectedValueMethodologyPath">@Text["HowWeCalculate"]</a></p>
+  }
+  <p>@Text["DropStatusLabel"] <vc:badge text="@Model.DropStatusText" variant="@Model.DropStatusVariant" /></p>
+  @if (Model.PriceObservedAt is not null)
+  {
+    <vc:freshness-badge observed-at="@Model.PriceObservedAt.Value" />
+  }
+  <p>
+    @if (Model.HasCurrentPrice)
+    {
+      <a button-variant="Primary" href="@Model.CalculatorPath">@Text["OpenCalculator"]</a>
+    }
+    else
+    {
+      <a button-variant="Primary" href="#chart">@Text["ViewPriceHistory"]</a>
+    }
+  </p>
+</section>
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />
+<section class="page-section" aria-labelledby="case-marketplaces-heading">
+  <h2 id="case-marketplaces-heading">@Text["MarketplacesHeading"]</h2>
+  <affiliate-disclosure />
+  <vc:marketplace-comparison-table offers="@Model.Offers" item-name="@container.Container.Name" methodology-url="@Model.AfterFeesMethodologyPath" />
+</section>
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 450, 1000)" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 1000, 1200)" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 1200, int.MaxValue)" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

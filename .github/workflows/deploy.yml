@@ -194,6 +194,14 @@ jobs:
           name: publish-output
           path: ${{ env.PUBLISH_FOLDER }}/
 
+      # The site runs in process under IIS and never serves HTTP/3, but Kestrel's defaults still ask MsQuic whether QUIC
+      # is supported when the application starts. On the server that check threw (Microsoft.Win32.Registry could not be
+      # loaded) and stopped every start with 500.30 on 2026-12-20. Without msquic.dll the check answers "not supported"
+      # before it reads the registry. The upload step also deletes the copy already on the server.
+      - name: Leave out msquic.dll (HTTP/3 is never used under IIS)
+        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
+        run: rm -f "$PUBLISH_FOLDER/msquic.dll"
+
       - name: Complete web.config
         if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
         env:
@@ -240,7 +248,24 @@ jobs:
           get "$SITE_FOLDER/App_Data/deploy-manifest.txt" -o "$previous_manifest"
           LFTP_COMMANDS
           fi
-          python3 infrastructure/publish/deploy_plan.py "$PUBLISH_FOLDER" "$RUNNER_TEMP/deploy-manifest.txt" "$RUNNER_TEMP/changed-files.txt" --previous-manifest "$previous_manifest" >> "$GITHUB_OUTPUT"
+          # A listing of the files on the server (name and size), so a file the manifest lists but the server lacks is
+          # uploaded again. Without a listing only the manifest decides.
+          server_listing="$RUNNER_TEMP/server-listing.txt"
+          rm -f "$server_listing"
+          lftp <<LFTP_COMMANDS || echo "The server could not be listed: only the manifest decides what is uploaded."
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ftp:ssl-protect-list true
+          set ssl:verify-certificate true
+          set ftp:passive-mode true
+          set net:max-retries 2
+          set net:timeout 30
+          open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
+          cd "$SITE_FOLDER"
+          find -l . > "$server_listing"
+          LFTP_COMMANDS
+          echo "The server listing has $(wc -l < "$server_listing" 2>/dev/null || echo 0) lines."
+          python3 infrastructure/publish/deploy_plan.py "$PUBLISH_FOLDER" "$RUNNER_TEMP/deploy-manifest.txt" "$RUNNER_TEMP/changed-files.txt" --previous-manifest "$previous_manifest" --server-listing "$server_listing" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
       - name: Take the site offline (app_offline.htm)
@@ -310,6 +335,27 @@ jobs:
           done
           echo "The upload failed twice; the site is put back online by the next step." >&2
           exit 1
+
+      # Runs on every deploy, so the copy uploaded before msquic.dll was left out is deleted even when nothing changed.
+      # Nothing loads msquic.dll any more, so it is never locked; a missing file is not an error.
+      - name: Delete msquic.dll on the server
+        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
+        env:
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          lftp <<LFTP_COMMANDS || echo "msquic.dll could not be deleted on the server."
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ftp:ssl-protect-list true
+          set ssl:verify-certificate true
+          set ftp:passive-mode true
+          set net:max-retries 2
+          set net:timeout 30
+          open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
+          cd "$SITE_FOLDER"
+          rm -f msquic.dll
+          LFTP_COMMANDS
 
       - name: Put the site back online (remove app_offline.htm)
         if: always() && env.FTP_HOST != '' && steps.offline.conclusion != 'skipped'
