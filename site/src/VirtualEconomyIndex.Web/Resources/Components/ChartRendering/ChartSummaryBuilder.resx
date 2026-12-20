@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="SummaryUp" xml:space="preserve"><value>{0}: {1}, up {2} over {3}, range {4} to {5}. Source: {6}.</value><comment>{0} subject, {1} last value, {2} change, {3} range, {4} low, {5} high, {6} source</comment></data>
+  <data name="SummaryDown" xml:space="preserve"><value>{0}: {1}, down {2} over {3}, range {4} to {5}. Source: {6}.</value><comment>{0} subject, {1} last value, {2} change, {3} range, {4} low, {5} high, {6} source</comment></data>
+  <data name="SummaryUnchanged" xml:space="preserve"><value>{0}: {1}, unchanged over {3}, range {4} to {5}. Source: {6}.</value><comment>The change rounds to 0.0 percent; {2} is not used.</comment></data>
+  <data name="SummaryWithoutChange" xml:space="preserve"><value>{0}: {1}, range {4} to {5} over {3}. Source: {6}.</value><comment>The series starts at zero, so the change has no percentage; {2} is not used.</comment></data>
+  <data name="IndexPointsValue" xml:space="preserve"><value>{0} points</value></data>
+  <data name="RangeSevenDays" xml:space="preserve"><value>7 days</value></data>
+  <data name="RangeThirtyDays" xml:space="preserve"><value>30 days</value></data>
+  <data name="RangeNinetyDays" xml:space="preserve"><value>90 days</value></data>
+  <data name="RangeOneYear" xml:space="preserve"><value>1 year</value></data>
+  <data name="RangeAll" xml:space="preserve"><value>the full history</value></data>
+</root>
