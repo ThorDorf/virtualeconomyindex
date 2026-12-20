@@ -22,19 +22,29 @@ public sealed class ToolsNavigationEntryProviderTests
     }
 
     [Fact]
-    public async Task Without_tools_only_the_header_entry_exists()
+    public async Task Without_tools_no_entry_exists()
     {
         var provider = new ToolsNavigationEntryProvider([]);
 
         var entries = await provider.GetEntriesAsync(CancellationToken.None);
 
-        var entry = Assert.Single(entries);
-        Assert.Equal(NavigationArea.Header, entry.Area);
+        Assert.Empty(entries);
+    }
+
+    [Fact]
+    public async Task One_tool_of_the_header_game_adds_the_header_entry_to_its_hub()
+    {
+        var provider = new ToolsNavigationEntryProvider([new NamedDescriptor("cs2", "steam-fee-calculator", "SteamFeeTitle", 10)]);
+
+        var entries = await provider.GetEntriesAsync(CancellationToken.None);
+
+        var entry = Assert.Single(entries, entry => entry.Area == NavigationArea.Header);
         Assert.Equal("Tools", entry.LabelResourceKey);
         Assert.Equal(typeof(ToolsNavigation), entry.ResourceType);
         Assert.Equal("/cs2/tools/", entry.Path);
         Assert.Equal(50, entry.Order);
         Assert.Null(entry.ParentPath);
+        Assert.Single(entries, entry => entry.Area == NavigationArea.Footer);
     }
 
     [Fact]
@@ -63,12 +73,14 @@ public sealed class ToolsNavigationEntryProviderTests
     }
 
     [Fact]
-    public async Task A_tool_of_another_game_is_placed_under_that_games_hub()
+    public async Task A_tool_of_another_game_is_placed_under_that_games_hub_and_adds_no_header_entry()
     {
         var provider = new ToolsNavigationEntryProvider([new NamedDescriptor("rust", "trade-calculator", "RustTitle", 10)]);
 
-        var footer = (await provider.GetEntriesAsync(CancellationToken.None)).Single(entry => entry.Area == NavigationArea.Footer);
+        var entries = await provider.GetEntriesAsync(CancellationToken.None);
 
+        var footer = Assert.Single(entries);
+        Assert.Equal(NavigationArea.Footer, footer.Area);
         Assert.Equal("/rust/tools/trade-calculator/", footer.Path);
         Assert.Equal("/rust/tools/", footer.ParentPath);
     }

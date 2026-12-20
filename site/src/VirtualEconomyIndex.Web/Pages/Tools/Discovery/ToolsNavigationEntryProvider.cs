@@ -5,7 +5,8 @@ namespace VirtualEconomyIndex.Web.Pages.Tools.Discovery;
 
 /// <summary>
 /// The tools navigation: one header entry for the tools hub, and one footer entry per registered tool, placed under its
-/// game's hub (architecture section 2.3).
+/// game's hub (architecture section 2.3). The header entry appears only while the header game has at least one
+/// registered tool, because its hub answers 404 without tools (TLS-005) and the live site shows no empty sections.
 /// </summary>
 public sealed class ToolsNavigationEntryProvider(IEnumerable<IToolDescriptor> descriptors) : INavigationEntryProvider
 {
@@ -15,16 +16,18 @@ public sealed class ToolsNavigationEntryProvider(IEnumerable<IToolDescriptor> de
 
     public ValueTask<IReadOnlyList<NavigationEntry>> GetEntriesAsync(CancellationToken cancellationToken)
     {
-        var entries = new List<NavigationEntry>
+        var entries = new List<NavigationEntry>();
+        if (allDescriptors.Any(descriptor => string.Equals(descriptor.GameSlug, ToolsDiscoveryPaths.HeaderGameSlug, StringComparison.Ordinal)))
         {
-            new(
+            entries.Add(new NavigationEntry(
                 NavigationArea.Header,
                 ToolsNavigation.ToolsKey,
                 typeof(ToolsNavigation),
                 ToolsDiscoveryPaths.HubPath(ToolsDiscoveryPaths.HeaderGameSlug),
                 HeaderOrder,
-                null),
-        };
+                null));
+        }
+
         entries.AddRange(allDescriptors.Select(descriptor => new NavigationEntry(
             NavigationArea.Footer,
             descriptor.TitleResourceKey,
