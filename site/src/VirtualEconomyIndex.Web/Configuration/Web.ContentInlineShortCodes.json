@@ -1,0 +1,10 @@
+{
+  "Content": {
+    "InlineShortCodes": {
+      "GameSlug": "cs2",
+      "KeyPriceContainerSlug": null,
+      "FirstObservationDate": null,
+      "MarketCapitalisationLookbackDays": 7
+    }
+  }
+}
