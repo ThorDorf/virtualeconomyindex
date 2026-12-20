@@ -1,0 +1,164 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Domain.Pricing;
+using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
+
+namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJobChanges;
+
+/// <summary>
+/// A further step of <see cref="ReferencePriceJob.ReferencePriceJob"/> (ING-031): writes <c>change_percent_24_hours</c>,
+/// <c>change_percent_7_days</c>, <c>change_percent_30_days</c> and <c>liquidity_score</c> of <c>reference_prices</c>. The formulas
+/// are <see cref="PriceChangeCalculator"/> and <see cref="LiquidityScoreCalculator"/> (rule 10).
+/// </summary>
+/// <remarks>
+/// The job calls the step once per batch. The step handles the batch's variants every time, and all priced variants as well when
+/// the last full refresh is older than <c>ReferencePrice:ChangeRefreshMinutes</c>, because changes move with time even when
+/// prices do not. A full run covers every variant, so it counts as a full refresh. No 7 day volume history is stored: today's
+/// 24 hour figure stands in for the 7 day average (task ING-031 step 4).
+/// </remarks>
+public sealed partial class ReferencePriceChangeStep(
+    IReferencePriceChangeStore store,
+    IOptions<ReferencePriceChangesOptions> changesOptions,
+    IOptions<ReferencePriceJobOptions> jobOptions,
+    TimeProvider timeProvider,
+    ILogger<ReferencePriceChangeStep> logger) : IReferencePriceStep
+{
+    /// <summary>The position among the steps of <see cref="ReferencePriceJob.ReferencePriceJob"/> (task ING-031 step 1).</summary>
+    public const int ExecutionOrder = 100;
+
+    private static readonly TimeSpan HourlyLookBack = TimeSpan.FromHours(24);
+    private const int WeekDays = 7;
+    private const int MonthDays = 30;
+
+    public int Order => ExecutionOrder;
+
+    public async Task ExecuteAsync(IReadOnlyCollection<int> recomputedVariantIdentifiers, bool isFullRun, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(recomputedVariantIdentifiers);
+
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var batchSize = jobOptions.Value.BatchSize;
+        var handled = await RefreshAsync([.. recomputedVariantIdentifiers], now, batchSize, cancellationToken).ConfigureAwait(false);
+
+        var refreshAll = isFullRun;
+        if (!refreshAll)
+        {
+            var lastRefresh = await store.ReadLastFullRefreshAsync(cancellationToken).ConfigureAwait(false);
+            refreshAll = lastRefresh is not { } refreshedAt
+                || now - refreshedAt >= TimeSpan.FromMinutes(changesOptions.Value.ChangeRefreshMinutes);
+            if (refreshAll)
+            {
+                var after = 0;
+                while (true)
+                {
+                    var page = await store.ReadPricedVariantsAsync(after, batchSize, cancellationToken).ConfigureAwait(false);
+                    if (page.Count == 0)
+                    {
+                        break;
+                    }
+
+                    handled += await RefreshAsync(page, now, batchSize, cancellationToken).ConfigureAwait(false);
+                    after = page[^1];
+                }
+            }
+        }
+
+        if (refreshAll)
+        {
+            await store.WriteLastFullRefreshAsync(now, cancellationToken).ConfigureAwait(false);
+        }
+
+        LogRefreshed(logger, handled, refreshAll);
+    }
+
+    /// <summary>The four values of one variant; every input is null when missing, and a variant without a price has null changes and a null score.</summary>
+    internal static ReferencePriceChangeRow Calculate(
+        int variantIdentifier,
+        ReferencePriceCurrentRow? current,
+        decimal? hourlyPrice24HoursAgo,
+        decimal? dailyClose7DaysAgo,
+        decimal? dailyClose30DaysAgo,
+        decimal? volumeLast24Hours)
+    {
+        if (current?.Price is not { } price)
+        {
+            return new ReferencePriceChangeRow(variantIdentifier, null, null, null, null);
+        }
+
+        var changes = PriceChangeCalculator.Calculate(price, hourlyPrice24HoursAgo, dailyClose7DaysAgo, dailyClose30DaysAgo);
+        var score = LiquidityScoreCalculator.Calculate(
+            volumeLast24Hours,
+            current.TotalQuantity,
+            current.MarketplaceCount,
+            current.SpreadPercent,
+            LiquidityScoreRule.Default);
+        return new ReferencePriceChangeRow(
+            variantIdentifier,
+            changes.Change24Hours?.Percent,
+            changes.Change7Days?.Percent,
+            changes.Change30Days?.Percent,
+            checked((byte)score));
+    }
+
+    private async Task<int> RefreshAsync(IReadOnlyList<int> variantIdentifiers, DateTime now, int batchSize, CancellationToken cancellationToken)
+    {
+        var handled = 0;
+        for (var offset = 0; offset < variantIdentifiers.Count; offset += batchSize)
+        {
+            var chunk = variantIdentifiers.Skip(offset).Take(batchSize).ToArray();
+            await RefreshChunkAsync(chunk, now, cancellationToken).ConfigureAwait(false);
+            handled += chunk.Length;
+        }
+
+        return handled;
+    }
+
+    private async Task RefreshChunkAsync(int[] chunk, DateTime now, CancellationToken cancellationToken)
+    {
+        var today = DateOnly.FromDateTime(now);
+        var currentRows = (await store.ReadCurrentRowsAsync(chunk, cancellationToken).ConfigureAwait(false))
+            .ToDictionary(row => row.VariantIdentifier);
+        var hourly = ToLookup(await store.ReadHourlyPricesAsync(chunk, now - HourlyLookBack, cancellationToken).ConfigureAwait(false));
+        var week = ToLookup(await store.ReadDailyClosesAsync(chunk, today.AddDays(-WeekDays), cancellationToken).ConfigureAwait(false));
+        var month = ToLookup(await store.ReadDailyClosesAsync(chunk, today.AddDays(-MonthDays), cancellationToken).ConfigureAwait(false));
+        var oldestSeenAtUtc = now - TimeSpan.FromMinutes(jobOptions.Value.MaximumAgeMinutes);
+        var volumes = (await store.ReadVolumesAsync(chunk, oldestSeenAtUtc, cancellationToken).ConfigureAwait(false))
+            .ToDictionary(row => row.VariantIdentifier, row => row.SalesCountLast24Hours);
+
+        var rows = new List<ReferencePriceChangeRow>(chunk.Length);
+        foreach (var variant in chunk)
+        {
+            if (!currentRows.TryGetValue(variant, out var current))
+            {
+                continue;
+            }
+
+            rows.Add(Calculate(
+                variant,
+                current,
+                hourly.GetValueOrDefault(variant),
+                week.GetValueOrDefault(variant),
+                month.GetValueOrDefault(variant),
+                volumes.TryGetValue(variant, out var volume) ? volume : null));
+        }
+
+        await store.UpdateAsync(rows, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static Dictionary<int, decimal> ToLookup(IReadOnlyList<ReferencePriceHistoryRow> rows)
+    {
+        var lookup = new Dictionary<int, decimal>(rows.Count);
+        foreach (var row in rows)
+        {
+            lookup[row.VariantIdentifier] = row.Price;
+        }
+
+        return lookup;
+    }
+
+    [LoggerMessage(
+        EventId = 1,
+        Level = LogLevel.Information,
+        Message = "Reference price changes: {HandledCount} variants refreshed (all priced variants refreshed: {WasFullRefresh}).")]
+    private static partial void LogRefreshed(ILogger logger, int handledCount, bool wasFullRefresh);
+}
