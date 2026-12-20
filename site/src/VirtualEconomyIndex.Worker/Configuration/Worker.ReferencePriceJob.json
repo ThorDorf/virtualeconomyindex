@@ -1,0 +1,18 @@
+{
+  "Jobs": {
+    "ReferencePriceJob": {
+      "Enabled": true,
+      "IntervalSeconds": 300
+    }
+  },
+  "ReferencePrice": {
+    "MaximumAgeMinutes": 360,
+    "MinimumMarketplaces": 1,
+    "OutlierFactor": 2.0,
+    "FullRecalculationMinutes": 30,
+    "BatchSize": 1000
+  },
+  "Caching": {
+    "MaximumItemTagsPerRun": 500
+  }
+}
