@@ -1,0 +1,121 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Features.Content.Documents;
+using VirtualEconomyIndex.Web.Pages.Support;
+using VirtualEconomyIndex.Web.Pages.Tools.Shared;
+using VirtualEconomyIndex.Web.Seo;
+using VirtualEconomyIndex.Web.Seo.Patterns;
+using VirtualEconomyIndex.Web.Seo.StructuredData.Organization;
+
+namespace VirtualEconomyIndex.Web.Pages.Home.Shell;
+
+/// <summary>
+/// The home page <c>/</c> in its first form (WEB-008): the page header, the games, the tools and the latest articles, with
+/// the sections of later tasks hosted through <see cref="IPageSectionLoader{TContext}"/>.
+/// </summary>
+[OutputCache(PolicyName = OutputCachePolicyNames.Home)]
+public sealed class HomeModel : PublicPageModel
+{
+    public const string Path = "/";
+
+    public const string HomeCacheTag = "home";
+
+    public const string AllPricesCacheTag = "prices:all";
+
+    private readonly IGameListQuery gameListQuery;
+    private readonly IContentDocumentService contentDocumentService;
+    private readonly ToolCatalogue toolCatalogue;
+    private readonly IPageSectionLoader<HomePageContext> sectionLoader;
+    private readonly IPagePatternBuilder pagePatternBuilder;
+    private readonly IOrganizationNodeBuilder organizationNodeBuilder;
+    private readonly IStringLocalizerFactory localizerFactory;
+    private readonly IStringLocalizer<HomeModel> text;
+    private readonly HomeShellOptions options;
+
+    public HomeModel(
+        IGameListQuery gameListQuery,
+        IContentDocumentService contentDocumentService,
+        ToolCatalogue toolCatalogue,
+        IPageSectionLoader<HomePageContext> sectionLoader,
+        IPagePatternBuilder pagePatternBuilder,
+        IOrganizationNodeBuilder organizationNodeBuilder,
+        IStringLocalizerFactory localizerFactory,
+        IStringLocalizer<HomeModel> text,
+        IOptions<HomeShellOptions> options)
+    {
+        this.gameListQuery = gameListQuery;
+        this.contentDocumentService = contentDocumentService;
+        this.toolCatalogue = toolCatalogue;
+        this.sectionLoader = sectionLoader;
+        this.pagePatternBuilder = pagePatternBuilder;
+        this.organizationNodeBuilder = organizationNodeBuilder;
+        this.localizerFactory = localizerFactory;
+        this.text = text;
+        this.options = options.Value;
+    }
+
+    public string Heading => text["Heading"].Value;
+
+    public string Description => text["Description"].Value;
+
+    public IReadOnlyList<GameListEntryReadModel> Games { get; private set; } = [];
+
+    public IReadOnlyList<HomeToolLink> Tools { get; private set; } = [];
+
+    public IReadOnlyList<HomeArticleLink> Articles { get; private set; } = [];
+
+    public IReadOnlyList<RenderedPageSection> Sections { get; private set; } = [];
+
+    public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
+    {
+        var games = await gameListQuery.GetAsync(cancellationToken);
+        var context = new HomePageContext(games.Games);
+        Games = context.Games;
+        Tools = BuildTools();
+        Articles = await BuildArticlesAsync(cancellationToken);
+        Sections = await sectionLoader.LoadAsync(context, cancellationToken);
+
+        this.SetPageType(WebPageTypes.Home);
+        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["Title"].Value);
+        Metadata.Description = Description;
+        Metadata.CanonicalPath = Path;
+        Metadata.IndexState = IndexState.Indexable;
+        Metadata.CacheTags.Add(HomeCacheTag);
+        Metadata.CacheTags.Add(AllPricesCacheTag);
+        foreach (var node in organizationNodeBuilder.Build())
+        {
+            Metadata.StructuredData.Add(node);
+        }
+
+        return Page();
+    }
+
+    private List<HomeToolLink> BuildTools()
+    {
+        var links = new List<HomeToolLink>();
+        foreach (var descriptor in toolCatalogue.GetTools(options.ToolsGameSlug).Take(options.ToolLinkCount))
+        {
+            var toolText = localizerFactory.Create(descriptor.ResourceType);
+            links.Add(new HomeToolLink(
+                toolText[descriptor.TitleResourceKey].Value,
+                toolText[descriptor.SummaryResourceKey].Value,
+                $"/{descriptor.GameSlug}/tools/{descriptor.ToolSlug}/"));
+        }
+
+        return links;
+    }
+
+    private async Task<List<HomeArticleLink>> BuildArticlesAsync(CancellationToken cancellationToken)
+    {
+        var summaries = await contentDocumentService.ListAsync(ContentType.Article, 1, cancellationToken);
+        return summaries
+            .OrderByDescending(summary => summary.PublishedOn ?? summary.UpdatedOn)
+            .Take(options.LatestArticleCount)
+            .Select(summary => new HomeArticleLink(summary.Title, summary.Description, summary.UrlPath))
+            .ToList();
+    }
+}

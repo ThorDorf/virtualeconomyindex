@@ -1,0 +1,56 @@
+@page "/"
+@model VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel> Text
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 200)" />
+<div class="page-header">
+    <h1>@Model.Heading</h1>
+    <p>@Model.Description</p>
+</div>
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 200, 500)" />
+@if (Model.Games.Count > 0)
+{
+    <section class="page-section" aria-labelledby="games-heading">
+        <h2 id="games-heading">@Text["GamesHeading"]</h2>
+        <ul class="grid list-none grid-cols-1 gap-4 p-0 medium:grid-cols-3">
+            @foreach (var game in Model.Games)
+            {
+                <li><a href="/@game.Slug/">@game.Name</a></li>
+            }
+        </ul>
+    </section>
+}
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 500, 700)" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+@if (Model.Tools.Count > 0)
+{
+    <section class="page-section" aria-labelledby="tools-heading">
+        <h2 id="tools-heading">@Text["ToolsHeading"]</h2>
+        <ul class="grid list-none grid-cols-1 gap-4 p-0 medium:grid-cols-3">
+            @foreach (var tool in Model.Tools)
+            {
+                <li>
+                    <a href="@tool.Path">@tool.Title</a>
+                    <p>@tool.Summary</p>
+                </li>
+            }
+        </ul>
+    </section>
+}
+@if (Model.Articles.Count > 0)
+{
+    <section class="page-section" aria-labelledby="articles-heading">
+        <h2 id="articles-heading">@Text["ArticlesHeading"]</h2>
+        <ul class="grid list-none grid-cols-1 gap-4 p-0 medium:grid-cols-3">
+            @foreach (var article in Model.Articles)
+            {
+                <li>
+                    <a href="@article.Path">@article.Title</a>
+                    <p>@article.Description</p>
+                </li>
+            }
+        </ul>
+    </section>
+}
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
