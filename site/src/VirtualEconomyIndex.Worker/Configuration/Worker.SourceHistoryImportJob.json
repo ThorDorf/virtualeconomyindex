@@ -1,0 +1,16 @@
+{
+  "Jobs": {
+    "SourceHistoryImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 300,
+      "RunAtStartup": true,
+      "TimeoutSeconds": 20
+    }
+  },
+  "SourceHistoryImport": {
+    "GameSlug": "cs2",
+    "StatisticsRefreshHours": 6,
+    "SeriesRefreshDays": 7,
+    "VariantsPerStep": 50
+  }
+}
