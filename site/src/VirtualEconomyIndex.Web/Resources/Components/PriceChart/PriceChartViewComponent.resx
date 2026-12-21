@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="RangeNavigationLabel" xml:space="preserve"><value>Chart range</value></data>
+  <data name="RangeSevenDays" xml:space="preserve"><value>7 days</value></data>
+  <data name="RangeThirtyDays" xml:space="preserve"><value>30 days</value></data>
+  <data name="RangeNinetyDays" xml:space="preserve"><value>90 days</value></data>
+  <data name="RangeOneYear" xml:space="preserve"><value>1 year</value></data>
+  <data name="RangeAll" xml:space="preserve"><value>All</value></data>
+  <data name="Plus" xml:space="preserve"><value>(Plus)</value><comment>Hidden text after the lock icon of a range that is part of Plus.</comment></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Not enough price history yet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>This chart appears after {0} days of data.</value><comment>{0} the fewest points a chart needs, from the chart renderer.</comment></data>
+  <data name="ShowDataTable" xml:space="preserve"><value>Show data table</value></data>
+  <data name="DataCaption" xml:space="preserve"><value>{0}: daily closes</value><comment>{0} the chart title. The caption is the accessible name of the table.</comment></data>
+  <data name="ColumnDate" xml:space="preserve"><value>Date</value></data>
+  <data name="ColumnClose" xml:space="preserve"><value>Close</value></data>
+  <data name="ColumnSource" xml:space="preserve"><value>Source</value></data>
+  <data name="SourceObserved" xml:space="preserve"><value>Observed</value></data>
+  <data name="SourceCarriedForward" xml:space="preserve"><value>Carried forward</value></data>
+</root>
