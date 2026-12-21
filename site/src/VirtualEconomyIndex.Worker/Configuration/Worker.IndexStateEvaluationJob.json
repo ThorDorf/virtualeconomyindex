@@ -1,7 +1,7 @@
 {
   "Jobs": {
     "IndexStateEvaluationJob": {
-      "Enabled": true,
+      "Enabled": false,
       "IntervalSeconds": 900
     }
   },

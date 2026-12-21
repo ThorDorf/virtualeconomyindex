@@ -105,6 +105,17 @@ class CompleteWebConfigTests(unittest.TestCase):
         root = ElementTree.parse(self.web_config).getroot()
         self.assertEqual(root.find(".//aspNetCore").get("hostingModel"), "inprocess")
 
+    def test_stdout_log_is_off_unless_asked_for(self):
+        self.assertEqual(self.run_script(self.environment()).returncode, 0)
+        asp_net_core = ElementTree.parse(self.web_config).getroot().find(".//aspNetCore")
+        self.assertEqual(asp_net_core.get("stdoutLogEnabled"), "false")
+
+    def test_stdout_log_goes_to_app_data_when_asked_for(self):
+        self.assertEqual(self.run_script(self.environment(STDOUT_LOG="true")).returncode, 0)
+        asp_net_core = ElementTree.parse(self.web_config).getroot().find(".//aspNetCore")
+        self.assertEqual(asp_net_core.get("stdoutLogEnabled"), "true")
+        self.assertEqual(asp_net_core.get("stdoutLogFile"), r".\App_Data\logs\stdout")
+
     def test_redirect_rule_exists_once_after_running_twice(self):
         self.assertEqual(self.run_script(self.environment()).returncode, 0)
         self.assertEqual(self.run_script(self.environment()).returncode, 0)

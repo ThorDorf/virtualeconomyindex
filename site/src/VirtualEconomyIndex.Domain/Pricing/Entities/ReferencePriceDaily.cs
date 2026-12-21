@@ -1,3 +1,5 @@
+using VirtualEconomyIndex.Domain.SourceHistory;
+
 namespace VirtualEconomyIndex.Domain.Pricing;
 
 /// <summary>
@@ -23,4 +25,6 @@ public class ReferencePriceDaily
     public int TotalQuantity { get; set; }
 
     public decimal ListedValue { get; set; }
+
+    public HistoryBasis HistoryBasis { get; set; }
 }
