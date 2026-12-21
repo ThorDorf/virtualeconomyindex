@@ -196,6 +196,9 @@ body:has(.home-hero) .site-header__search {
 /* Renders stand directly on the tile: no box of their own. */
 .home-showcase .home-showcase__image,
 .home-gallery .home-gallery__image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
   background: transparent;
   border-radius: 0;
   overflow: visible;
@@ -472,9 +475,7 @@ h2.home-index__name {
 
 .home-gallery__figures {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: calc(var(--spacing) * 2);
+  flex-direction: column;
   font-size: var(--text-data);
 }
 
@@ -640,7 +641,7 @@ h2.home-index__name {
   .home-showcase__cell--lead .home-showcase__image {
     width: 100%;
     max-width: none;
-    margin-block: calc(var(--spacing) * 8) 0;
+    margin-block: calc(var(--spacing) * -2) 0;
     padding: 0;
   }
 
@@ -689,6 +690,12 @@ h2.home-index__name {
   .home-gallery {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: calc(var(--spacing) * 10) calc(var(--spacing) * 5);
+  }
+
+  .home-gallery__figures {
+    flex-direction: row;
+    align-items: baseline;
+    gap: calc(var(--spacing) * 2);
   }
 
   .home-movers__figures {
