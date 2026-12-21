@@ -13,4 +13,22 @@
   <data name="GameItemCount" xml:space="preserve"><value>{0:N0} items tracked</value></data>
   <data name="GameAction" xml:space="preserve"><value>See prices</value></data>
   <data name="ArticleAction" xml:space="preserve"><value>Read the article</value></data>
+  <data name="ShowcaseHeading" xml:space="preserve"><value>Most valuable right now</value></data>
+  <data name="ShowcaseChange" xml:space="preserve"><value>{0} in 24 hours</value></data>
+  <data name="MarketHeading" xml:space="preserve"><value>Markets today</value></data>
+  <data name="MarketValueLabel" xml:space="preserve"><value>{0} market value</value></data>
+  <data name="MarketValueNote" xml:space="preserve"><value>in 24 hours</value></data>
+  <data name="ItemsTrackedLabel" xml:space="preserve"><value>items tracked</value></data>
+  <data name="MarketplacesLabel" xml:space="preserve"><value>marketplaces compared</value></data>
+  <data name="IndexNote" xml:space="preserve"><value>since the last daily close</value></data>
+  <data name="IndexChartLabel" xml:space="preserve"><value>{0}, daily close from {1} to {2}, between {3} and {4}</value></data>
+  <data name="IndexChartMethod" xml:space="preserve"><value>How we calculate this</value></data>
+  <data name="GalleryHeading" xml:space="preserve"><value>The most valuable items</value></data>
+  <data name="GalleryChange" xml:space="preserve"><value>7 days</value></data>
+  <data name="GainersHeading" xml:space="preserve"><value>Biggest gainers today</value></data>
+  <data name="LosersHeading" xml:space="preserve"><value>Biggest losers today</value></data>
+  <data name="HeroBrowseLink" xml:space="preserve"><value>Browse every item</value></data>
+  <data name="HeroMethodLink" xml:space="preserve"><value>How prices are calculated</value></data>
+  <data name="ShowcaseAction" xml:space="preserve"><value>See prices</value></data>
+  <data name="GallerySeeAll" xml:space="preserve"><value>See all items</value></data>
 </root>
