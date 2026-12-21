@@ -42,12 +42,14 @@
     <vc:price-chart series="@body.Chart.Points" title="@body.Name" summary="@body.Chart.Summary" range="@body.Chart.Range" unit="@body.Unit" locked-ranges="@IndexChartDataFactory.LockedRanges" series-url="@body.Chart.SeriesUrl" />
   }
 </section>
-<dl class="statistic-grid page-section">
-  @foreach (var tile in body.Tiles)
-  {
-    <vc:statistic-tile label="@tile.Label" value="@tile.Value" methodology-url="@tile.MethodologyPath" note="@tile.Note" />
-  }
-</dl>
+<div class="page-section">
+  <dl class="statistic-grid">
+    @foreach (var tile in body.Tiles)
+    {
+      <vc:statistic-tile label="@tile.Label" value="@tile.Value" methodology-url="@tile.MethodologyPath" note="@tile.Note" />
+    }
+  </dl>
+</div>
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
 @if (body.Constituents is { } constituents)
 {
@@ -55,8 +57,10 @@
 }
 <section class="page-section" aria-labelledby="methodology-heading">
   <h2 id="methodology-heading">@Text["MethodologyHeading"]</h2>
-  <p>@body.MethodologySummary</p>
-  <p><a href="@body.MethodologyPath">@Text["MethodologyLink"]</a></p>
+  <div class="prose">
+    <p>@body.MethodologySummary</p>
+    <p><a href="@body.MethodologyPath">@Text["MethodologyLink"]</a></p>
+  </div>
 </section>
 @if (body.CitationText is not null)
 {

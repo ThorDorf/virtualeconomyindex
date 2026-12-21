@@ -55,11 +55,13 @@
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 600, 1000)" />
 <section class="page-section" aria-labelledby="introduction-heading">
   <h2 id="introduction-heading">@Text["IntroductionHeading"]</h2>
-  @foreach (var paragraph in Model.IntroductionParagraphs)
-  {
-    <p>@paragraph</p>
-  }
-  <p><a href="@Model.AllItemsPath">@Text["AllItemsLink"]</a></p>
+  <div class="prose">
+    @foreach (var paragraph in Model.IntroductionParagraphs)
+    {
+      <p>@paragraph</p>
+    }
+    <p><a href="@Model.AllItemsPath">@Text["AllItemsLink"]</a></p>
+  </div>
 </section>
 <vc:validation-slot name="hub-footer" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
