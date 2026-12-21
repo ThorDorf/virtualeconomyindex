@@ -76,6 +76,13 @@
   position: static;
 }
 
+[data-force-state="mobile"] .calculator__results > dl {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+  margin: 0;
+}
+
 .calculator__copy-link {
   margin-block-start: calc(var(--spacing) * 4);
 }

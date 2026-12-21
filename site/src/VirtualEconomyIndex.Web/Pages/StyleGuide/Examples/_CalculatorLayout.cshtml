@@ -31,7 +31,8 @@
           </div>
           <output class="calculator__results" aria-live="polite">
             <h2 class="calculator__results-heading">@content.ResultsHeading</h2>
-            <dl class="statistic-grid">
+            @* The statistic grid chooses its columns by viewport width, so the forced narrow case stacks the tiles instead. *@
+            <dl class="@(example.ForceState is null ? "statistic-grid" : null)">
               <vc:statistic-tile label="@CalculatorLayoutFixtures.TenLabel" value="@Formatter.FormatPrice(amount * 10)" />
               <vc:statistic-tile label="@CalculatorLayoutFixtures.HundredLabel" value="@Formatter.FormatPrice(amount * 100)" />
             </dl>
