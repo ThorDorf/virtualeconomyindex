@@ -1,0 +1,3 @@
+@model VirtualEconomyIndex.Data.Queries.Catalogue.ItemListItemReadModel
+<item-image image-key="@Model.ImageSourceUrl" alt="" size="64" />
+<a href="@VirtualEconomyIndex.Web.Pages.ItemLists.List.ItemListPageModelBase.ItemPath((string)ViewContext.RouteData.Values["gameSlug"]!, Model.Slug)">@Model.Name</a>
