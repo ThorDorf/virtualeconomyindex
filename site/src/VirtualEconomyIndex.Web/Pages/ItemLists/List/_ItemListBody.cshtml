@@ -52,9 +52,9 @@
   }
 </div>
 <div class="page-section">
-  <details open="@request.IsFiltered">
-    <summary class="md:supports-[selector(::details-content)]:hidden">@Text["FiltersSummary"]</summary>
-    <form class="flex flex-wrap items-end gap-4 md:details-content:block md:details-content:[content-visibility:visible]" method="get" action="@Model.BarePath">
+  <details class="medium:[&::details-content]:block medium:[&::details-content]:[content-visibility:visible]" open="@request.IsFiltered">
+    <summary class="medium:supports-[selector(::details-content)]:hidden">@Text["FiltersSummary"]</summary>
+    <form class="flex flex-wrap items-end gap-4" method="get" action="@Model.BarePath">
       @foreach (var filter in request.Filters)
       {
         var value = request.FilterValues.GetValueOrDefault(filter.ParameterName, string.Empty);
@@ -108,7 +108,10 @@
         }
       </ul>
     </nav>
-    <vc:data-table caption="@Model.Heading" columns="@Model.Columns" rows="@rows" pagination="@Model.Pagination" show-all-columns="@request.ShowAllColumns" caption-hidden="true" />
+    @* The table's sticky header is offset inside its own scroll box and would cover the first row, so it is static here. *@
+    <div class="[&_thead_th]:static!">
+      <vc:data-table caption="@Model.Heading" columns="@Model.Columns" rows="@rows" pagination="@Model.Pagination" show-all-columns="@request.ShowAllColumns" caption-hidden="true" />
+    </div>
   }
 </section>
 @if (Model.Summary.Count > 0)
