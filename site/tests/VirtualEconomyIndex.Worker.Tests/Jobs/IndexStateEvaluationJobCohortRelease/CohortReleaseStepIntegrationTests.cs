@@ -277,7 +277,7 @@ public sealed class CohortReleaseStepIntegrationTests(DatabaseFixture fixture) :
     private Task InsertCloseAsync(long variantIdentifier, int daysAgo, decimal price) =>
         ExecuteAsync(string.Create(
             CultureInfo.InvariantCulture,
-            $"INSERT INTO reference_price_daily (variant_identifier, price_date, close_price) VALUES ({variantIdentifier}, DATE_SUB('2027-01-01', INTERVAL {daysAgo} DAY), {price})"));
+            $"INSERT INTO reference_price_daily (variant_identifier, price_date, close_price, marketplace_count, total_quantity, listed_value) VALUES ({variantIdentifier}, DATE_SUB('2027-01-01', INTERVAL {daysAgo} DAY), {price}, 3, 1, 0)"));
 
     private Task InsertCheckAsync(string checkDate, string decision) =>
         ExecuteAsync(
