@@ -198,7 +198,7 @@ public sealed class SourceHistoryImportJobTests
             .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Worker.SourceHistoryImportJob.json"), optional: false)
             .Build();
 
-        var schedule = JobScheduleReader.Read(configuration, nameof(Job));
+        var schedule = JobScheduleReader.Read(configuration, "SourceHistoryImportJob");
         Assert.True(schedule.Enabled);
         Assert.Equal(300, schedule.IntervalSeconds);
         Assert.True(schedule.RunAtStartup);
