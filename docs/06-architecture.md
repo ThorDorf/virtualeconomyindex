@@ -409,7 +409,7 @@ The job runner reads and writes both tables with parameterised SQL through `MySq
    - a daily job (`DailyAtUtc`, with `DaysOfWeek` or `DayOfMonth` when set) has a scheduled time at or before now that is later than its `last_completed_run_started_at_utc` (or, when it has never completed, later than `job_state.created_at_utc`, so a new daily job waits for its first time; `RunAtStartup` true makes a job that has never completed due at once).
 
    A failed step leaves `saved_state` unchanged, so the job is due again at the next call; it is not retried in the same call. Due jobs are ordered by the time they became due, oldest first, then by name.
-6. **Steps until the budget is used.** The call budget is `Jobs:StepBudgetSeconds` (45). While a due job remains and at least `Jobs:MinimumStepSeconds` (10) of the budget is left, the runner: inserts a `Running` row into `job_runs`; resolves the job in a new dependency-injection scope; sets `DeadlineUtc` to the earlier of the end of the budget and now plus `Jobs:<Name>:TimeoutSeconds`; calls `RunStepAsync` with a token that is cancelled 5 seconds after `DeadlineUtc` or when the application stops; then records the result:
+6. **Steps until the budget is used.** The call budget is `Jobs:StepBudgetSeconds` (240). While a due job remains and at least `Jobs:MinimumStepSeconds` (10) of the budget is left, the runner: inserts a `Running` row into `job_runs`; resolves the job in a new dependency-injection scope; sets `DeadlineUtc` to the earlier of the end of the budget and now plus `Jobs:<Name>:TimeoutSeconds`; calls `RunStepAsync` with a token that is cancelled 5 seconds after `DeadlineUtc` or when the application stops; then records the result:
    - success: the `job_runs` row becomes `Succeeded` with the counts and summary; `job_state` gets the new `saved_state`, `has_pending_work`, `remaining_count` and step times, and, when `IsComplete` is true, the completed-run times, with `saved_state` cleared. A job that returned `IsComplete = false` goes to the back of the queue, so a long backfill uses spare budget without starving other jobs;
    - exception or cancellation: the row becomes `Failed` with the error text; `job_state.consecutive_failure_count` goes up by one; `saved_state` stays as it was. The runner logs `Error`, and `Critical` from the third failure in a row. A failing job never stops the call or the process.
 
@@ -418,7 +418,7 @@ The job runner reads and writes both tables with parameterised SQL through `MySq
 
 `GET /jobs/run?key=<Owner:Key>&job=<Name>` runs only the named job, due or not, under the same lock and budget. It is the owner's way to rerun a job in production, for example a failed daily close (section 4.2), from a browser.
 
-**Budget and timeouts.** 45 seconds stays below the request timeout of the ASP.NET Core Module (`requestTimeout`, 2 minutes by default) and, presumably, below the URL cron's own timeout (verify). If the cron gives up waiting first, the call still finishes its steps in the process. The budget is configuration, so it follows what the host allows.
+**Budget and timeouts.** 240 seconds use most of the 300 seconds between two calls and leave a minute of quiet for the last step to finish. The URL cron may stop waiting earlier; the call does not use the request's cancellation token, so it still finishes its steps in the process. A long backfill sets `Jobs:<Name>:TimeoutSeconds` to 45, so it goes to the back of the queue after each step and never holds the whole call. If `/owner/status/` shows abandoned steps, or page response times rise while jobs run, lower the budget in configuration.
 
 **Recycles and idle stops.** IIS may stop the process at any moment, including in the middle of a step. Then: the step's work is lost or half written; the lock is freed with its connection; the `job_runs` row is marked abandoned at the next call (step 4); `job_state` still holds the state from before the step, so the next call repeats the step. Two rules make this safe:
 
@@ -694,7 +694,7 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `Marketplaces:<Name>:Fees:VerifiedOnDate`, `SourceUrl` | string | none | Shown beside fees |
 | `Marketplaces:<Name>:AffiliateUrlTemplate`, `AffiliateEnabled` | string, bool | empty, false | Outbound link (MON-5) |
 | `Jobs:Enabled` | bool | true; false in `appsettings.Development.json` | Master switch of `/jobs/run` (TECH-4, section 4.1) |
-| `Jobs:StepBudgetSeconds` | int | 45 | Time one `/jobs/run` call may spend on steps (TECH-4) |
+| `Jobs:StepBudgetSeconds` | int | 240 | Time one `/jobs/run` call may spend on steps (TECH-4) |
 | `Jobs:MinimumStepSeconds` | int | 10 | No new step starts with less budget left |
 | `Jobs:AbandonedStepGraceSeconds` | int | 120 | A `Running` step older than the budget plus this is marked abandoned |
 | `Jobs:RateLimitPolicyName` | string | `SignIn` | Rate limit policy on `/jobs/run` (section 4.1) |
@@ -947,7 +947,7 @@ Load, assuming peak = 10 × average and crawler traffic equal to human traffic:
 
 **Why the shared database is acceptable at launch.** Most page views are output-cache hits and never touch the database. A miss runs at most 8 statements, each a primary-key read of `reference_prices`, `marketplace_listing_summaries` or rollups, and each read model is also cached in memory (section 3.2). The database is inside simply.com, close to the web server; its round-trip time is measured after the first publish (section 2.4). The jobs are batch work in bounded steps, where a few milliseconds per statement do not matter.
 
-**Why steps are acceptable at launch.** At the launch catalogue size (DATA-2) one call of 45 seconds every 5 minutes is about 9 minutes of work an hour. The jobs of section 4.2 need far less than that on a normal hour; the first catalogue import and backfills take several calls, which is accepted (TECH-4). `/owner/status/` shows when that stops being true (pending work for more than an hour, jobs not completed for 3 intervals).
+**Why steps are acceptable at launch.** At the launch catalogue size (DATA-2) one call of up to 240 seconds every 5 minutes is up to 48 minutes of work an hour. The jobs of section 4.2 need far less than that on a normal hour; the first catalogue import and backfills take several calls, which is accepted (TECH-4). `/owner/status/` shows when that stops being true (pending work for more than an hour, jobs not completed for 3 intervals).
 
 **Trigger to move the database** to a larger database (section 13): any one of, measured for a week: the miss budget above is exceeded at the 95th percentile; the database reaches 70 percent of the plan's size limit; or the catalogue grows towards the full scale of DATA-2 (about 40 GB). **Trigger to move background work** to a small server of its own (section 13): jobs no longer fit in the steps, that is `ReferencePriceJob` or `HourlyRollupJob` have pending work at most calls for a week, or the budget is used up at most calls.
 
