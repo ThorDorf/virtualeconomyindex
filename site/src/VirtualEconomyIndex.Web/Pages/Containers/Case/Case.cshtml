@@ -1,0 +1,7 @@
+@page "/{gameSlug:game}/cases/{containerSlug}/"
+@model VirtualEconomyIndex.Web.Pages.Containers.Case.CaseModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@section Rail {
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
+<partial name="~/Pages/Containers/Case/_CasePageBody.cshtml" model="Model.Body" />

@@ -2600,3 +2600,29 @@ Three capabilities were requested by other workstreams after the launch schema w
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
 
 **Out of scope.** Reading the tables for pages (WEB-059) and the backcast (ING-066).
+
+
+### DAT-090 Migration `Dat090AddInternalLinkCandidates`
+
+- Phase: 0
+- Size: S
+- Model: standard
+- Provides: table:internal-link-candidates
+- Depends on: DAT-088
+- Locks: schema
+- Owned paths: `site/src/VirtualEconomyIndex.Domain/Site/InternalLinkCandidate.cs`, `site/src/VirtualEconomyIndex.Data/Configurations/Site/InternalLinkCandidateConfiguration.cs`, `site/src/VirtualEconomyIndex.Data/Migrations/*Dat090AddInternalLinkCandidates*`, `site/src/VirtualEconomyIndex.Data/Migrations/VirtualEconomyIndexDbContextModelSnapshot.cs`, `site/tests/VirtualEconomyIndex.Data.Tests/Migrations/Dat090AddInternalLinkCandidates/`, `site/tests/VirtualEconomyIndex.Data.Tests/Migrations/LaunchSchema/ExpectedSchema.cs`
+- Read first: `docs/07-data-model.md` sections 0, 2.4 (`internal_links`) and 6; `docs/tasks/DAT-data-platform.md` section "Conventions for every task in this file"; ING-052 step 2
+
+**Goal.** The link graph job (ING-052) can write the links it finds during a run into a staging table under the run's identifier, and publish them to `internal_links` in its final step, so readers never see a half-built graph. Added 2026-12-20 because `internal_links` has no column for a run identifier and its primary key cannot hold two graphs side by side.
+
+**Steps.**
+1. Create `InternalLinkCandidate` (namespace `VirtualEconomyIndex.Domain.Site`) with the same properties as `InternalLink` plus `long JobRunIdentifier`.
+2. Configuration by convention 4: table `internal_link_candidates`, primary key `(job_run_identifier, source_page_identifier, target_url_path)`, the other columns typed exactly like `internal_links`, no foreign keys (rows are temporary). Change nothing in `internal_links`.
+3. `dotnet ef migrations add Dat090AddInternalLinkCandidates` (expand-only), and add the table to `ExpectedSchema.cs`.
+4. Integration tests (collection `MySqlContainerCollection.Name`): the table exists with its primary key; two runs can hold the same source and target.
+
+**Acceptance.**
+- [ ] Exactly one new migration; no pending model changes; no earlier migration changed.
+- [ ] Rule 9 build and unit tests pass locally; integration tests pass in CI.
+
+**Out of scope.** The job itself (ING-052) and any change to `internal_links` or its readers. Retention: ING-052 deletes a run's rows when it publishes them.
