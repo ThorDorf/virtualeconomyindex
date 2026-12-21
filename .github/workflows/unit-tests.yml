@@ -1,0 +1,64 @@
+# The unit tests in parallel shards. build-and-test.yml calls it for pull requests, deploy.yml for the commit it publishes.
+name: unit-tests
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  CI: "true"
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The Web tests take most of the time, so they are split in two. The last shard tests every other project, so a
+        # new test project is never left out.
+        include:
+          - shard: web-features
+            filter: SHARD_A
+          - shard: web-rest
+            filter: SHARD_B
+          - shard: other-projects
+    name: ${{ matrix.shard }}
+    env:
+      WEB_TESTS: site/tests/VirtualEconomyIndex.Web.Tests
+      UNIT_TESTS: Category!=Integration&Category!=EndToEnd
+      SHARD_FILTER: ${{ matrix.filter }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: site/global.json
+          cache: true
+          cache-dependency-path: site/**/packages.lock.json
+      - name: Unit tests of the Web project
+        if: matrix.shard != 'other-projects'
+        run: |
+          set -euo pipefail
+          dotnet restore "$WEB_TESTS" --locked-mode
+          dotnet build "$WEB_TESTS" --no-restore
+          dotnet test "$WEB_TESTS" --no-build --filter "$UNIT_TESTS&$SHARD_FILTER"
+      - name: Unit tests of every other project
+        if: matrix.shard == 'other-projects'
+        run: |
+          set -euo pipefail
+          for project_file in site/tests/*/*.csproj; do
+            project=$(dirname "$project_file")
+            if [ "$project" != "$WEB_TESTS" ]; then
+              dotnet restore "$project" --locked-mode
+              dotnet build "$project" --no-restore
+              dotnet test "$project" --no-build --filter "$UNIT_TESTS"
+            fi
+          done

@@ -1,0 +1,141 @@
+# Builds the self-contained win-x86 output that production runs and starts it once on Windows. deploy.yml calls it before
+# the site goes offline; build-and-test.yml calls it on every pull request that changes code.
+# The output (artifact publish-output) holds no secret: web.config is completed in deploy.yml.
+name: publish
+
+on:
+  workflow_call:
+    outputs:
+      present:
+        description: Is "true" when there is a web application to publish
+        value: ${{ jobs.publish.outputs.present }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  WEB_PROJECT: site/src/VirtualEconomyIndex.Web
+  PUBLISH_FOLDER: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      present: ${{ steps.detect.outputs.present }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Look for the web application
+        id: detect
+        run: |
+          if [ -d "$WEB_PROJECT" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing to publish yet"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up .NET
+        if: steps.detect.outputs.present == 'true'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: site/global.json
+
+      # GitHub sets CI=true, which turns on locked restore (site/Directory.Build.props). The lock files have no win-x86
+      # section, so a locked restore for win-x86 fails with NU1004 (FND-012). Only this publish restores unlocked; the
+      # versions still come from site/Directory.Packages.props, and the changed lock files are thrown away with the runner.
+      - name: Publish (self-contained win-x86)
+        if: steps.detect.outputs.present == 'true'
+        run: dotnet publish "$WEB_PROJECT" -c Release -r win-x86 --self-contained true -o "$PUBLISH_FOLDER/" -p:RestoreLockedMode=false
+
+      - name: Copy content
+        if: steps.detect.outputs.present == 'true'
+        run: |
+          mkdir -p "$PUBLISH_FOLDER/content"
+          cp -R content/. "$PUBLISH_FOLDER/content/"
+          rm -f "$PUBLISH_FOLDER/content/.gitkeep"
+          echo "Copied $(find "$PUBLISH_FOLDER/content" -type f | wc -l) content files."
+
+      # The site runs in process under IIS and never serves HTTP/3, but Kestrel's defaults still ask MsQuic whether QUIC
+      # is supported when the application starts. On the server that check threw (Microsoft.Win32.Registry could not be
+      # loaded) and stopped every start with 500.30 on 2026-12-20. Without msquic.dll the check answers "not supported"
+      # before it reads the registry. The upload step also deletes the copy already on the server.
+      - name: Leave out msquic.dll (HTTP/3 is never used under IIS)
+        if: steps.detect.outputs.present == 'true'
+        run: rm -f "$PUBLISH_FOLDER/msquic.dll"
+
+      - name: Keep the output for the deploy job
+        if: steps.detect.outputs.present == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publish-output
+          path: ${{ env.PUBLISH_FOLDER }}/
+          retention-days: 1
+          if-no-files-found: error
+
+  # Starts the published output as production does (win-x86, self-contained, Production settings) against an empty
+  # MySQL 8.4 and requires /health to answer 200, so a missing file, a broken setting or a failing migration is found
+  # here and not on the live site. It runs under Kestrel, not IIS, and cannot see faults of the server itself.
+  start-on-windows:
+    needs: publish
+    if: needs.publish.outputs.present == 'true'
+    runs-on: windows-2025
+    timeout-minutes: 10
+    env:
+      SITE_ADDRESS: http://127.0.0.1:5199
+      START_SECONDS: "120"
+    steps:
+      - name: Check out the publish scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: infrastructure/publish
+      - name: Take the output of the publish job
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: publish-output
+          path: ${{ env.PUBLISH_FOLDER }}/
+      - name: Start MySQL
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $server = (Get-Command mysqld -ErrorAction SilentlyContinue).Source
+          if (-not $server) {
+            $server = Get-ChildItem 'C:\mysql*', 'C:\tools\mysql*', 'C:\Program Files\MySQL' -Recurse -Filter mysqld.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $server) { throw 'mysqld.exe was not found on the runner.' }
+          $data = "$env:RUNNER_TEMP\mysql-data"
+          & $server --no-defaults --initialize-insecure "--datadir=$data"
+          if ($LASTEXITCODE -ne 0) { throw 'MySQL could not be initialised.' }
+          Start-Process $server -ArgumentList '--no-defaults', "--datadir=$data", '--port=3306', '--bind-address=127.0.0.1', '--mysqlx=OFF' -RedirectStandardError "$env:RUNNER_TEMP\mysql.log" -WindowStyle Hidden
+          $client = Join-Path (Split-Path $server) 'mysql.exe'
+          foreach ($attempt in 1..60) {
+            & $client --no-defaults --user=root --host=127.0.0.1 --execute='CREATE DATABASE IF NOT EXISTS virtualeconomyindex' 2>$null
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            Start-Sleep -Milliseconds 500
+          }
+          Get-Content "$env:RUNNER_TEMP\mysql.log"
+          throw 'MySQL did not start.'
+      - name: Start the published site and require /health
+        shell: pwsh
+        env:
+          ASPNETCORE_ENVIRONMENT: Production
+          ASPNETCORE_URLS: ${{ env.SITE_ADDRESS }}
+          ConnectionStrings__VirtualEconomyIndex: Server=127.0.0.1;Port=3306;Database=virtualeconomyindex;User ID=root;Password=;SslMode=Preferred;CharSet=utf8mb4
+          Owner__Key: start-check-only
+        run: |
+          $folder = Resolve-Path $env:PUBLISH_FOLDER
+          $site = Start-Process "$folder\VirtualEconomyIndex.Web.exe" -WorkingDirectory $folder -PassThru -RedirectStandardOutput "$env:RUNNER_TEMP\site.log" -RedirectStandardError "$env:RUNNER_TEMP\site-errors.log"
+          python infrastructure/publish/health_check.py "$env:SITE_ADDRESS/health" --seconds $env:START_SECONDS --interval 2
+          $result = $LASTEXITCODE
+          if ($result -ne 0) {
+            if ($site.HasExited) { Write-Output "The site stopped with exit code $($site.ExitCode)." }
+            Get-Content "$env:RUNNER_TEMP\site.log", "$env:RUNNER_TEMP\site-errors.log" -Tail 200
+          }
+          exit $result
