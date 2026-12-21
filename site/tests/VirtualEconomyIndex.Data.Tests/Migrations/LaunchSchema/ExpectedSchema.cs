@@ -1,10 +1,10 @@
 namespace VirtualEconomyIndex.Data.Tests.Migrations.LaunchSchema;
 
 /// <summary>
-/// Every table of the schema (data model sections 2.1 to 2.8) with its primary key columns in order: 87 tables. The four
+/// Every table of the schema (data model sections 2.1 to 2.8) with its primary key columns in order: 88 tables. The four
 /// launch migrations create 16 (<c>LaunchCatalogue</c>), 14 (<c>LaunchMarketData</c>), 17 (<c>LaunchSiteOperations</c>) and
 /// 29 (<c>LaunchAccounts</c>, the seven Identity tables included) tables; <c>Dat084AddValidation</c> adds the 2 tables of
-/// section 2.7; <c>Dat085AddGrowthAndDistribution</c> adds the 7 tables of section 2.8; <c>Dat088AddSourceHistory</c> adds the 2 source history tables.
+/// section 2.7; <c>Dat085AddGrowthAndDistribution</c> adds the 7 tables of section 2.8; <c>Dat088AddSourceHistory</c> adds the 2 source history tables; <c>Dat090AddInternalLinkCandidates</c> adds the staging table <c>internal_link_candidates</c>.
 /// </summary>
 internal static class ExpectedSchema
 {
@@ -46,6 +46,7 @@ internal static class ExpectedSchema
         ["index_values"] = ["index_identifier", "granularity", "period_start_utc"],
         ["indexation_checks"] = ["identifier"],
         ["indexes"] = ["identifier"],
+        ["internal_link_candidates"] = ["job_run_identifier", "source_page_identifier", "target_url_path"],
         ["internal_links"] = ["source_page_identifier", "target_url_path"],
         ["inventory_imports"] = ["identifier"],
         ["item_categories"] = ["identifier"],

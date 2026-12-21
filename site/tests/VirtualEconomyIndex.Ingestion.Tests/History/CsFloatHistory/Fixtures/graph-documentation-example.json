@@ -1,0 +1,10 @@
+[
+  {"count":46,"day":"2026-12-20T00:00:00Z","avg_price":5721.717391304348},
+  {"count":3,"day":"2026-12-19T00:00:00Z","avg_price":5600},
+  {"count":0,"day":"2026-12-18T00:00:00Z","avg_price":null},
+  {"count":2,"day":"not-a-date","avg_price":5500},
+  {"count":1,"day":"2026-12-17T00:00:00Z","avg_price":-1},
+  {"count":4,"day":"2026-12-19T00:00:00Z","avg_price":5610},
+  "malformed row",
+  {"count":5,"day":"2026-12-16T00:00:00Z","avg_price":5450.5}
+]

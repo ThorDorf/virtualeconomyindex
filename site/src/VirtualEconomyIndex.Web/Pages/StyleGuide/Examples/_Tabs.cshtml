@@ -1,0 +1,21 @@
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="tabs--three-items">
+  <h3>Three items</h3>
+  <div class="style-guide-case__stage"><vc:tabs items="@TabsFixtures.ThreeItems" label="@TabsFixtures.Label" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="tabs--seven-items-mobile-overflow">
+  <h3>Seven items, mobile overflow</h3>
+  <div class="style-guide-case__stage"><vc:tabs items="@TabsFixtures.SevenItems" label="@TabsFixtures.Label" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="tabs--second-current">
+  <h3>Second item current</h3>
+  <div class="style-guide-case__stage"><vc:tabs items="@TabsFixtures.SecondCurrent" label="@TabsFixtures.Label" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="tabs--hover">
+  <h3>Hover</h3>
+  <div class="style-guide-case__stage" data-force-state="hover"><vc:tabs items="@TabsFixtures.ThreeItems" label="@TabsFixtures.Label" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="tabs--focus">
+  <h3>Focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus"><vc:tabs items="@TabsFixtures.ThreeItems" label="@TabsFixtures.Label" /></div>
+</section>

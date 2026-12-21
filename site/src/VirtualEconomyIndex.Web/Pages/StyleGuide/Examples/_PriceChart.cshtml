@@ -1,0 +1,37 @@
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="price-chart--ninety-days">
+  <h3>Ninety days (default range)</h3>
+  <div class="style-guide-case__stage"><vc:price-chart series="@PriceChartFixtures.NinetyDays" title="@PriceChartFixtures.Title" summary="@PriceChartFixtures.NinetyDaysSummary" range="NinetyDays" series-url="@PriceChartFixtures.SeriesUrl" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-chart--seven-days">
+  <h3>Seven days</h3>
+  <div class="style-guide-case__stage"><vc:price-chart series="@PriceChartFixtures.SevenDays" title="@PriceChartFixtures.Title" summary="@PriceChartFixtures.SevenDaysSummary" range="SevenDays" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-chart--locked-ranges">
+  <h3>Locked ranges</h3>
+  <div class="style-guide-case__stage"><vc:price-chart series="@PriceChartFixtures.NinetyDays" title="@PriceChartFixtures.Title" summary="@PriceChartFixtures.NinetyDaysSummary" range="NinetyDays" locked-ranges="@PriceChartFixtures.LockedRanges" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-chart--index-points-unit">
+  <h3>Index points unit</h3>
+  <div class="style-guide-case__stage"><vc:price-chart series="@PriceChartFixtures.IndexPoints" title="@PriceChartFixtures.Title" summary="@PriceChartFixtures.IndexPointsSummary" range="NinetyDays" unit="IndexPoints" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-chart--percent-unit">
+  <h3>Percent unit</h3>
+  <div class="style-guide-case__stage"><vc:price-chart series="@PriceChartFixtures.Percent" title="@PriceChartFixtures.Title" summary="@PriceChartFixtures.PercentSummary" range="NinetyDays" unit="Percent" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-chart--empty">
+  <h3>Empty: not enough history</h3>
+  <div class="style-guide-case__stage"><vc:price-chart series="@PriceChartFixtures.Empty" title="@PriceChartFixtures.Title" summary="@PriceChartFixtures.EmptySummary" range="NinetyDays" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-chart--four-hundred-points">
+  <h3>One thousand closes drawn as 400 points</h3>
+  <div class="style-guide-case__stage"><vc:price-chart series="@PriceChartFixtures.FourHundredPoints" title="@PriceChartFixtures.Title" summary="@PriceChartFixtures.FourHundredPointsSummary" range="All" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-chart--sub-cent-values">
+  <h3>Values of a few cents</h3>
+  <div class="style-guide-case__stage"><vc:price-chart series="@PriceChartFixtures.SubCentValues" title="@PriceChartFixtures.Title" summary="@PriceChartFixtures.SubCentValuesSummary" range="NinetyDays" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="price-chart--data-table-open">
+  <h3>Data table open</h3>
+  <div class="style-guide-case__stage"><vc:price-chart series="@PriceChartFixtures.SevenDays" title="@PriceChartFixtures.Title" summary="@PriceChartFixtures.SevenDaysSummary" range="SevenDays" table-open="true" /></div>
+</section>
