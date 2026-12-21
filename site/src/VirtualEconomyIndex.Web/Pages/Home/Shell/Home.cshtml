@@ -63,23 +63,23 @@
             @if (Model.MarketGame is { LatestListedCapitalisation: not null } marketGame)
             {
                 <div class="home-figures__figure">
-                    <dd class="home-figures__value numeric">@Format.FormatMarketValue(marketGame.LatestListedCapitalisation.Value)</dd>
                     <dt>@string.Format(CultureInfo.InvariantCulture, Text["MarketValueLabel"].Value, marketGame.Name)</dt>
+                    <dd class="home-figures__value numeric">@Format.FormatMarketValue(marketGame.LatestListedCapitalisation.Value)</dd>
                     <dd class="home-figures__note"><span class="@ChangeClass(marketGame.CapitalisationChangePercent24Hours) numeric">@Format.FormatChangePercent(marketGame.CapitalisationChangePercent24Hours)</span> @Text["MarketValueNote"]</dd>
                 </div>
             }
             @if (Model.ItemCount > 0)
             {
                 <div class="home-figures__figure">
-                    <dd class="home-figures__value numeric">@Format.FormatCount(Model.ItemCount, CountContext.Tile)</dd>
                     <dt>@Text["ItemsTrackedLabel"]</dt>
+                    <dd class="home-figures__value numeric">@Format.FormatCount(Model.ItemCount, CountContext.Tile)</dd>
                 </div>
             }
             @if (Model.MarketplaceCount > 0)
             {
                 <div class="home-figures__figure">
-                    <dd class="home-figures__value numeric">@Format.FormatCount(Model.MarketplaceCount, CountContext.Tile)</dd>
                     <dt>@Text["MarketplacesLabel"]</dt>
+                    <dd class="home-figures__value numeric">@Format.FormatCount(Model.MarketplaceCount, CountContext.Tile)</dd>
                 </div>
             }
         </dl>
@@ -167,7 +167,7 @@
                     @foreach (var mover in movers)
                     {
                         <li>
-                            <a class="home-movers__row" href="@HomeModel.ItemPath(mover.GameSlug, mover.ItemSlug)">
+                            <a class="home-movers__row" href="@HomeModel.VariantPath(mover.GameSlug, mover.ItemSlug, mover.VariantSlug)">
                                 <item-image class="home-movers__image" image-key="@Model.ImageKeyFor(mover)" alt="" size="64" />
                                 <span class="home-movers__name">@mover.ItemName<span class="home-movers__variant">@mover.VariantLabel</span></span>
                                 <span class="home-movers__figures">
