@@ -4,6 +4,7 @@ using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Pages.Movers.List;
 using VirtualEconomyIndex.Web.Pages.Support;
 using static VirtualEconomyIndex.Web.Tests.Pages.Movers.List.MoversTestSupport;
 
