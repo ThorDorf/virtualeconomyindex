@@ -17,9 +17,31 @@
   font-weight: var(--text-caption--font-weight);
 }
 
+.marketplace-comparison-table__action-short {
+  display: none;
+}
+
+/* On a phone the marketplace, its price and a short button share the row; the full link text stays for assistive technology. */
 @media (width < 48rem) {
   .marketplace-comparison-table__summary {
     display: block;
+  }
+
+  .marketplace-comparison-table__action-short {
+    display: inline;
+  }
+
+  .marketplace-comparison-table__action-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .marketplace-comparison-table .data-table tbody th {
+    padding-block: calc(var(--spacing) * 4);
   }
 }
 
@@ -35,4 +57,55 @@
 .marketplace-comparison-table__marketplace a,
 .marketplace-comparison-table__note a {
   text-decoration: underline;
+}
+
+/* An offer is a choice, not a cell: taller rows, the marketplace and what the buyer pays in body size. */
+.marketplace-comparison-table .data-table tbody th,
+.marketplace-comparison-table .data-table tbody td {
+  height: 64px;
+}
+
+.marketplace-comparison-table .data-table tr > :first-child {
+  padding-inline-start: 0;
+}
+
+.marketplace-comparison-table .data-table tr > :last-child {
+  padding-inline-end: 0;
+  text-align: end;
+}
+
+.marketplace-comparison-table__marketplace {
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 600;
+}
+
+.marketplace-comparison-table__marketplace .badge {
+  margin-inline-start: calc(var(--spacing) * 1);
+  vertical-align: middle;
+}
+
+.marketplace-comparison-table .price-display--small {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+.marketplace-comparison-table__note {
+  margin: calc(var(--spacing) * 3) 0 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+}
+
+.affiliate-disclosure {
+  max-width: var(--container-prose);
+  margin: 0 0 calc(var(--spacing) * 6);
+  color: var(--color-ink-secondary);
+}
+
+@media (width >= 48rem) {
+  .marketplace-comparison-table__marketplace {
+    white-space: nowrap;
+  }
 }

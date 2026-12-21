@@ -144,13 +144,12 @@ public sealed class MarketplaceComparisonTableMarkupTests : IDisposable
     }
 
     [Fact]
-    public async Task Below_the_table_a_sentence_links_to_the_affiliate_disclosure()
+    public async Task Below_the_table_a_link_explains_the_price_after_fees()
     {
         var document = await StyleGuideDocument.LoadAsync(factory, Page);
 
         var stage = document.Case(Page + "--eight-offers");
 
-        Assert.Contains(stage.QuerySelectorAll(".marketplace-comparison-table__note a"), link => link.GetAttribute("href") == "/legal/affiliate-disclosure/");
         Assert.Contains(stage.QuerySelectorAll(".marketplace-comparison-table__note a"), link => link.GetAttribute("href") == "/methodology/price/");
     }
 

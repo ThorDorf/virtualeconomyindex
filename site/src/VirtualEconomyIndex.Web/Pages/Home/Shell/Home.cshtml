@@ -10,9 +10,9 @@
 @functions {
     private string ChangeClass(decimal? changePercent) => Format.GetChangeDirection(changePercent) switch
     {
-        ChangeDirection.Gain => "home-change home-change--gain",
-        ChangeDirection.Loss => "home-change home-change--loss",
-        _ => "home-change",
+        ChangeDirection.Gain => "change-figure change-figure--gain",
+        ChangeDirection.Loss => "change-figure change-figure--loss",
+        _ => "change-figure",
     };
 }
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 200)" />
@@ -105,17 +105,18 @@
                     }
                     <polygon class="home-chart__area" points="@chart.AreaPoints" />
                     <polyline class="home-chart__line" points="@chart.LinePoints" />
+                    <line class="home-chart__end" x1="@HomeIndexChart.ViewWidth" y1="@chart.LastPointY" x2="@HomeIndexChart.ViewWidth" y2="@chart.LastPointY" />
                 </svg>
                 <span class="home-chart__labels numeric" aria-hidden="true">
                     @foreach (var gridLine in chart.GridLines)
                     {
-                        <span>@Format.FormatIndexValue(gridLine.Value)</span>
+                        <span>@gridLine.Value.ToString("#,0.##", CultureInfo.InvariantCulture)</span>
                     }
                 </span>
             </div>
             <figcaption class="home-index__axis numeric">
                 <span>@Format.FormatAxisDate(firstDate)</span>
-                <span>@Format.FormatAxisDate(lastDate)</span>
+                <span>@Text["IndexChartNow"]</span>
             </figcaption>
         </figure>
     </section>
@@ -186,17 +187,17 @@
 {
     <section class="page-section" aria-labelledby="games-heading">
         <h2 id="games-heading">@Text["GamesHeading"]</h2>
-        <ul class="home-cards">
+        <ul class="feature-cards">
             @foreach (var game in Model.Games)
             {
                 <li>
-                    <a class="home-card home-card--feature" href="@HomeModel.GameHubPath(game.Slug)">
-                        <span class="home-card__title">@game.Name</span>
+                    <a class="feature-card feature-card--feature" href="@HomeModel.GameHubPath(game.Slug)">
+                        <span class="feature-card__title">@game.Name</span>
                         @if (game.ItemCount > 0)
                         {
-                            <span class="home-card__text numeric">@string.Format(CultureInfo.InvariantCulture, Text["GameItemCount"].Value, game.ItemCount)</span>
+                            <span class="feature-card__text numeric">@string.Format(CultureInfo.InvariantCulture, Text["GameItemCount"].Value, game.ItemCount)</span>
                         }
-                        <span class="home-card__action" aria-hidden="true">@Text["GameAction"]</span>
+                        <span class="feature-card__action" aria-hidden="true">@Text["GameAction"]</span>
                     </a>
                 </li>
             }
@@ -209,13 +210,13 @@
 {
     <section class="page-section" aria-labelledby="tools-heading">
         <h2 id="tools-heading">@Text["ToolsHeading"]</h2>
-        <ul class="home-cards">
+        <ul class="feature-cards">
             @foreach (var tool in Model.Tools)
             {
                 <li>
-                    <a class="home-card" href="@tool.Path">
-                        <span class="home-card__title">@tool.Title</span>
-                        <span class="home-card__text">@tool.Summary</span>
+                    <a class="feature-card" href="@tool.Path">
+                        <span class="feature-card__title">@tool.Title</span>
+                        <span class="feature-card__text">@tool.Summary</span>
                     </a>
                 </li>
             }
@@ -226,14 +227,13 @@
 {
     <section class="page-section" aria-labelledby="articles-heading">
         <h2 id="articles-heading">@Text["ArticlesHeading"]</h2>
-        <ul class="home-cards">
+        <ul class="headline-list">
             @foreach (var article in Model.Articles)
             {
                 <li>
-                    <a class="home-card" href="@article.Path">
-                        <span class="home-card__title">@article.Title</span>
-                        <span class="home-card__text">@article.Description</span>
-                        <span class="home-card__action" aria-hidden="true">@Text["ArticleAction"]</span>
+                    <a class="headline-list__link" href="@article.Path">
+                        <span class="headline-list__title">@article.Title</span>
+                        <span class="headline-list__text">@article.Description</span>
                     </a>
                 </li>
             }

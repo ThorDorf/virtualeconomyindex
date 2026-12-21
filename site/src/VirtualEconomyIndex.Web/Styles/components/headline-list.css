@@ -1,0 +1,48 @@
+/* HeadlineList (decision TECH-15): articles and documents as a confident text list: a large title, one line about it and a hairline. */
+
+.headline-list {
+  margin: 0;
+  padding: 0;
+  border-block-start: var(--border-width) solid var(--color-border);
+  list-style: none;
+}
+
+.headline-list__link {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding-block: calc(var(--spacing) * 6);
+  border-block-end: var(--border-width) solid var(--color-border);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.headline-list__title {
+  font-size: var(--text-heading-3);
+  line-height: var(--text-heading-3--line-height);
+  font-weight: var(--text-heading-3--font-weight);
+  letter-spacing: var(--text-heading-3--letter-spacing);
+}
+
+.headline-list__text {
+  color: var(--color-ink-secondary);
+}
+
+.headline-list__link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .headline-list__link:hover .headline-list__title {
+    color: var(--color-accent);
+  }
+}
+
+@media (width >= 64rem) {
+  .headline-list__link {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 10);
+    align-items: baseline;
+    padding-block: calc(var(--spacing) * 8);
+  }
+}

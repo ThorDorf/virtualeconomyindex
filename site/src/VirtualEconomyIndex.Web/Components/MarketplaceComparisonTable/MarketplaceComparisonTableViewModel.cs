@@ -11,11 +11,9 @@ public sealed record MarketplaceComparisonTableViewModel(
     SortState? Sort,
     string MethodologyUrl,
     string MethodologyText,
-    string DisclosureSentence,
-    string DisclosureLinkText,
-    string DisclosureUrl,
     string LowestText,
     string SponsoredText,
     string AffiliateLabel,
+    string ActionShortText,
     string OpensInNewTab,
     IHtmlContent MissingValue);

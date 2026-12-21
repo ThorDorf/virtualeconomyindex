@@ -12,8 +12,6 @@ namespace VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 /// </summary>
 public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
 {
-    public const string DisclosureUrl = "/legal/affiliate-disclosure/";
-
     private const string AffiliateRel = "sponsored nofollow noopener";
     private const string PlainRel = "nofollow noopener";
 
@@ -95,12 +93,10 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
             Sort: sort,
             MethodologyUrl: methodologyUrl,
             MethodologyText: localizer["Methodology"].Value,
-            DisclosureSentence: localizer["Disclosure"].Value,
-            DisclosureLinkText: localizer["DisclosureLink"].Value,
-            DisclosureUrl: DisclosureUrl,
             LowestText: localizer["Lowest"].Value,
             SponsoredText: localizer["Sponsored"].Value,
             AffiliateLabel: localizer["AffiliateLabel"].Value,
+            ActionShortText: localizer["ViewShort"].Value,
             OpensInNewTab: localizer["OpensInNewTab"].Value,
             MissingValue: formatter.MissingValueHtml());
 

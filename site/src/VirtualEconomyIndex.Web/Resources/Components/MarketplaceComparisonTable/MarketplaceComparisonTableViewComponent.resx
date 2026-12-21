@@ -20,6 +20,5 @@
   <data name="SummaryAfterFees" xml:space="preserve"><value>After fees {0}</value></data>
   <data name="SummaryListings" xml:space="preserve"><value>{0} listings</value></data>
   <data name="Methodology" xml:space="preserve"><value>How we calculate the price after fees</value></data>
-  <data name="Disclosure" xml:space="preserve"><value>Some links are affiliate links; they never change the order of this table.</value></data>
-  <data name="DisclosureLink" xml:space="preserve"><value>Read our affiliate disclosure</value></data>
+  <data name="ViewShort" xml:space="preserve"><value>View</value></data>
 </root>

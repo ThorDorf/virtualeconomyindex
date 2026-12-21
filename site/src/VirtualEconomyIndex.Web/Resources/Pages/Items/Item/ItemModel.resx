@@ -9,8 +9,6 @@
   <data name="LastKnownPrice" xml:space="preserve"><value>Last known price, {0}</value></data>
   <data name="Window24Hours" xml:space="preserve"><value>24 hours</value></data>
   <data name="Window7Days" xml:space="preserve"><value>7 days</value></data>
-  <data name="Change7Days" xml:space="preserve"><value>7 days:</value></data>
-  <data name="CheapestOn" xml:space="preserve"><value>Cheapest on {0}:</value></data>
   <data name="LowConfidence" xml:space="preserve"><value>Low confidence</value></data>
   <data name="ViewOn" xml:space="preserve"><value>View on {0}</value></data>
   <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
@@ -18,4 +16,7 @@
   <data name="VariantsHeading" xml:space="preserve"><value>Variants</value></data>
   <data name="MarketplacesHeading" xml:space="preserve"><value>Price by marketplace</value></data>
   <data name="RarityProperty" xml:space="preserve"><value>Rarity</value></data>
+  <data name="FactLowestPrice" xml:space="preserve"><value>Lowest price</value></data>
+  <data name="FactLowestPriceOn" xml:space="preserve"><value>on {0}</value></data>
+  <data name="FactUpdated" xml:space="preserve"><value>Updated</value></data>
 </root>

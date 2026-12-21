@@ -30,7 +30,29 @@ public sealed class HomeIndexChartTests
     public void A_falling_series_is_not_rising_and_a_flat_one_does_not_divide_by_zero()
     {
         Assert.False(HomeIndexChart.Build(Points(1100, 1000))!.IsRising);
-        Assert.Equal("0,294.4 1200,294.4", HomeIndexChart.Build(Points(1000, 1000))!.LinePoints);
+        Assert.Equal("0,160 1200,160", HomeIndexChart.Build(Points(1000, 1000))!.LinePoints);
+    }
+
+    [Fact]
+    public void The_line_ends_at_the_current_value()
+    {
+        var chart = HomeIndexChart.Build(Points(1000, 1100), 1050m)!;
+
+        Assert.Equal("0,294.4 600,25.6 1200,160", chart.LinePoints);
+        Assert.Equal("160", chart.LastPointY);
+        Assert.True(chart.IsRising);
+    }
+
+    [Theory]
+    [InlineData(1008.62, 1042.37, 1000, 1025, 1050)]
+    [InlineData(0.031, 0.074, 0.025, 0.05, 0.075)]
+    [InlineData(1, 1999, 0, 1000, 2000)]
+    public void The_hairlines_are_round_and_hold_every_value(double lowest, double highest, double bottom, double middle, double top)
+    {
+        var chart = HomeIndexChart.Build(Points((decimal)lowest, (decimal)highest))!;
+
+        Assert.Equal([(decimal)top, (decimal)middle, (decimal)bottom], chart.GridLines.Select(line => line.Value).ToList());
+        Assert.InRange((decimal)highest, chart.GridLines[2].Value, chart.GridLines[0].Value);
     }
 
     private static List<SparklinePointReadModel> Points(params decimal[] values) =>

@@ -21,7 +21,7 @@
       @<span class="marketplace-comparison-table__marketplace">@if (offer.LogoUrl is not null) {<img class="marketplace-comparison-table__logo" src="@offer.LogoUrl" alt="" width="20" height="20" loading="lazy" />}@if (offer.ProfileUrl is not null) {<a href="@offer.ProfileUrl">@offer.Name</a>} else {<span class="marketplace-comparison-table__name">@offer.Name</span>}@if (offer.IsSponsored) {<text> </text>@sponsoredBadge}@if (row.IsLowest) {<text> </text>@lowestBadge}<span class="marketplace-comparison-table__summary">@row.SummaryText<time relative-to="@offer.ObservedAt"></time></span></span>;
     IHtmlContent listingsCell = row.ListingsText is null ? Model.MissingValue : new HtmlContentBuilder().Append(row.ListingsText);
     Func<object?, IHtmlContent> actionCell =
-      @<text><a button-variant="Secondary" button-size="Small" href="@offer.OutboundUrl" rel="@row.Rel" target="_blank">@row.ActionText<span class="visually-hidden">@Model.OpensInNewTab</span></a>@if (offer.IsAffiliate) {<span class="affiliate-label">@Model.AffiliateLabel</span>}</text>;
+      @<text><a button-variant="Secondary" button-size="Small" href="@offer.OutboundUrl" rel="@row.Rel" target="_blank"><span class="marketplace-comparison-table__action-short" aria-hidden="true">@Model.ActionShortText</span><span class="marketplace-comparison-table__action-text">@row.ActionText</span><span class="visually-hidden">@Model.OpensInNewTab</span></a>@if (offer.IsAffiliate) {<span class="affiliate-label">@Model.AffiliateLabel</span>}</text>;
     tableRows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
     {
       ["marketplace"] = marketplaceCell(null),
@@ -35,7 +35,6 @@
   }
 }
 <div class="marketplace-comparison-table">
-  @await Component.InvokeAsync("DataTable", new { caption = Model.Caption, columns = Model.Columns, rows = tableRows, sort = Model.Sort })
+  @await Component.InvokeAsync("DataTable", new { caption = Model.Caption, columns = Model.Columns, rows = tableRows, sort = Model.Sort, captionHidden = true })
   <p class="marketplace-comparison-table__note"><a href="@Model.MethodologyUrl">@Model.MethodologyText</a></p>
-  <p class="marketplace-comparison-table__note">@Model.DisclosureSentence <a href="@Model.DisclosureUrl">@Model.DisclosureLinkText</a></p>
 </div>

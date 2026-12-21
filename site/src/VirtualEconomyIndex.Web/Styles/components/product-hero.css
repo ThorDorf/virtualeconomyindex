@@ -1,0 +1,157 @@
+/*
+  ProductHero (decision TECH-15): the opening of an item, variant or case page. The render on a large quiet stage; beside it the
+  name, the price as the largest text of the page, up to three facts and one action. One column on a phone, two from 64rem.
+*/
+
+.product-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 6);
+  padding-block-start: calc(var(--spacing) * 6);
+}
+
+.product-hero__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 3);
+}
+
+.product-hero__heading > h1 {
+  overflow-wrap: anywhere;
+}
+
+.product-hero__stage {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: calc(var(--spacing) * 4);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+.product-hero .product-hero__image {
+  width: 100%;
+  max-width: 44rem;
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+  filter: drop-shadow(0 24px 24px rgb(0 0 0 / 0.22));
+}
+
+/* Container renders fill less of their picture than weapons do. */
+.product-hero--container .product-hero__image {
+  scale: 1.35;
+}
+
+.product-hero .item-image--missing {
+  aspect-ratio: 4 / 3;
+  color: var(--color-ink-muted);
+  filter: none;
+}
+
+.product-hero .item-image--missing .item-image__icon {
+  width: 64px;
+  height: 64px;
+}
+
+[data-theme="dark"] .product-hero .product-hero__image {
+  filter: drop-shadow(0 24px 32px rgb(0 0 0 / 0.6));
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] .product-hero .product-hero__image {
+    filter: drop-shadow(0 24px 32px rgb(0 0 0 / 0.6));
+  }
+}
+
+.product-hero__price {
+  min-width: 0;
+}
+
+/* The age of the price is stated once, in the facts. */
+.product-hero__price .price-display .freshness-badge {
+  display: none;
+}
+
+.product-hero__price .price-display--large .price-display__value {
+  letter-spacing: var(--text-display--letter-spacing);
+}
+
+.product-hero__note {
+  margin: 0 0 calc(var(--spacing) * 2);
+  color: var(--color-ink-secondary);
+}
+
+.product-hero__facts {
+  margin: calc(var(--spacing) * 6) 0 0;
+}
+
+.product-hero__facts > div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: calc(var(--spacing) * 4);
+  align-items: baseline;
+  padding-block: calc(var(--spacing) * 3);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.product-hero__facts > div:last-child {
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.product-hero__facts dt {
+  color: var(--color-ink-secondary);
+}
+
+.product-hero__facts dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.product-hero__detail {
+  display: block;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  font-weight: 400;
+}
+
+.product-hero__detail a {
+  text-decoration: underline;
+}
+
+.product-hero__action {
+  margin: calc(var(--spacing) * 6) 0 0;
+}
+
+.product-hero__footnote > p {
+  margin: calc(var(--spacing) * 4) 0 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+@media (width >= 64rem) {
+  .product-hero {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    gap: calc(var(--spacing) * 6) calc(var(--spacing) * 12);
+  }
+
+  .product-hero__stage {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    padding: calc(var(--spacing) * 10);
+  }
+
+  .product-hero__heading {
+    grid-row: 2;
+    grid-column: 2;
+  }
+
+  .product-hero__price {
+    grid-row: 3;
+    grid-column: 2;
+  }
+}

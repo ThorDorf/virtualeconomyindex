@@ -80,10 +80,10 @@ public sealed class HomeModel : PublicPageModel
 
     public IReadOnlyList<HomeToolLink> Tools { get; private set; } = [];
 
-    /// <summary>The largest items that have an image, shown large in the opening showcase.</summary>
+    /// <summary>The most expensive of the top items that have an image, shown large in the opening showcase.</summary>
     public IReadOnlyList<HomePageTopItemReadModel> ShowcaseItems { get; private set; } = [];
 
-    /// <summary>The next largest items that have an image, for the "Most valuable items" gallery.</summary>
+    /// <summary>The next most expensive of the top items that have an image, for the gallery.</summary>
     public IReadOnlyList<HomePageTopItemReadModel> GalleryItems { get; private set; } = [];
 
     /// <summary>The first game with a market value, for the market strip; <c>null</c> before the first snapshot.</summary>
@@ -155,6 +155,8 @@ public sealed class HomeModel : PublicPageModel
         var overview = await homePageQuery.GetAsync(cancellationToken);
         var itemsWithImage = overview.TopItems
             .Where(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl))
+            .OrderByDescending(item => item.ReferencePrice.Amount)
+            .ThenBy(item => item.Rank)
             .ToList();
         ShowcaseItems = itemsWithImage.Take(options.ShowcaseItemCount).ToList();
         GalleryItems = itemsWithImage.Skip(ShowcaseItems.Count).Take(options.GalleryItemCount).ToList();
@@ -163,7 +165,7 @@ public sealed class HomeModel : PublicPageModel
             .ToDictionary(group => group.Key, group => group.First().ImageSourceUrl!, StringComparer.Ordinal);
         MarketGame = overview.Games.FirstOrDefault(game => game.LatestListedCapitalisation is not null);
         FeaturedIndex = overview.Indexes.FirstOrDefault(index => index.Value is not null);
-        FeaturedIndexChart = FeaturedIndex is null ? null : HomeIndexChart.Build(FeaturedIndex.Sparkline);
+        FeaturedIndexChart = FeaturedIndex is null ? null : HomeIndexChart.Build(FeaturedIndex.Sparkline, FeaturedIndex.Value);
         AllItemsPath = overview.Games.Count > 0 ? "/" + overview.Games[0].Slug + "/all-items/" : null;
         Gainers = overview.Gainers.Take(options.MoverCount).ToList();
         Losers = overview.Losers.Take(options.MoverCount).ToList();

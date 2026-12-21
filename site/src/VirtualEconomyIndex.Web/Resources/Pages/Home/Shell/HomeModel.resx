@@ -12,7 +12,6 @@
   <data name="ArticlesHeading" xml:space="preserve"><value>Latest articles</value></data>
   <data name="GameItemCount" xml:space="preserve"><value>{0:N0} items tracked</value></data>
   <data name="GameAction" xml:space="preserve"><value>See prices</value></data>
-  <data name="ArticleAction" xml:space="preserve"><value>Read the article</value></data>
   <data name="ShowcaseHeading" xml:space="preserve"><value>Most valuable right now</value></data>
   <data name="ShowcaseChange" xml:space="preserve"><value>{0} in 24 hours</value></data>
   <data name="MarketHeading" xml:space="preserve"><value>Markets today</value></data>
@@ -30,4 +29,5 @@
   <data name="HeroMethodLink" xml:space="preserve"><value>How prices are calculated</value></data>
   <data name="ShowcaseAction" xml:space="preserve"><value>See prices</value></data>
   <data name="GallerySeeAll" xml:space="preserve"><value>See all items</value></data>
+  <data name="IndexChartNow" xml:space="preserve"><value>Now</value></data>
 </root>

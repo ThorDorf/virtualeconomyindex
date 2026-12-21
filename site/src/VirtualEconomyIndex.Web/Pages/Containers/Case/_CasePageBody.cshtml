@@ -16,44 +16,56 @@
   };
 }
 <vc:breadcrumb trail="@trail" />
-<div class="page-header">
-  <h1>@Model.Heading</h1>
-  <item-image image-key="@container.Container.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="256" priority="true" />
-  @if (Model.DataUpdatedAtUtc is not null)
-  {
-    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.DataUpdatedAtUtc.Value" />
-  }
+<div class="product-hero product-hero--container">
+  <div class="product-hero__heading">
+    <h1>@Model.Heading</h1>
+    <vc:badge text="@Model.DropStatusText" variant="@Model.DropStatusVariant" />
+  </div>
+  <div class="product-hero__stage">
+    <item-image class="product-hero__image" image-key="@container.Container.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
+  </div>
+  <section class="product-hero__price" aria-labelledby="case-price-heading">
+    <h2 id="case-price-heading" class="visually-hidden">@Text["PriceHeading"]</h2>
+    @if (Model.LastKnownPriceText is not null)
+    {
+      <p class="product-hero__note">@Model.LastKnownPriceText</p>
+    }
+    <vc:price-display amount="@Model.PriceAmount" size="Large" observed-at="@Model.PriceObservedAt" source="@Model.PriceSource" />
+    <dl class="product-hero__facts">
+      @if (Model.ExpectedValueAmount is not null)
+      {
+        <div>
+          <dt>@Text["ExpectedValueLabel"]</dt>
+          <dd>
+            <vc:price-display amount="@Model.ExpectedValueAmount" size="Medium" observed-at="@Model.ExpectedValueCalculatedAt" />
+            <span class="product-hero__detail">@Model.ExpectedValueRatioText <a href="@Model.ExpectedValueMethodologyPath">@Text["HowWeCalculate"]</a></span>
+          </dd>
+        </div>
+      }
+      @if (Model.PriceObservedAt is not null)
+      {
+        <div>
+          <dt>@Text["FactUpdated"]</dt>
+          <dd><vc:freshness-badge observed-at="@Model.PriceObservedAt.Value" /></dd>
+        </div>
+      }
+    </dl>
+    <p class="product-hero__action">
+      @if (Model.HasCurrentPrice)
+      {
+        <a button-variant="Primary" href="@Model.CalculatorPath">@Text["OpenCalculator"]</a>
+      }
+      else
+      {
+        <a button-variant="Primary" href="#chart">@Text["ViewPriceHistory"]</a>
+      }
+    </p>
+    @if (Model.DataUpdatedAtUtc is not null)
+    {
+      <div class="product-hero__footnote"><partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.DataUpdatedAtUtc.Value" /></div>
+    }
+  </section>
 </div>
-<section class="page-section" aria-labelledby="case-price-heading">
-  <h2 id="case-price-heading" class="visually-hidden">@Text["PriceHeading"]</h2>
-  @if (Model.LastKnownPriceText is not null)
-  {
-    <p>@Model.LastKnownPriceText</p>
-  }
-  <p>@Text["PriceLabel"]</p>
-  <vc:price-display amount="@Model.PriceAmount" size="Large" observed-at="@Model.PriceObservedAt" source="@Model.PriceSource" />
-  @if (Model.ExpectedValueAmount is not null)
-  {
-    <p>@Text["ExpectedValueLabel"]</p>
-    <vc:price-display amount="@Model.ExpectedValueAmount" size="Medium" observed-at="@Model.ExpectedValueCalculatedAt" />
-    <p>@Model.ExpectedValueRatioText <a href="@Model.ExpectedValueMethodologyPath">@Text["HowWeCalculate"]</a></p>
-  }
-  <p>@Text["DropStatusLabel"] <vc:badge text="@Model.DropStatusText" variant="@Model.DropStatusVariant" /></p>
-  @if (Model.PriceObservedAt is not null)
-  {
-    <vc:freshness-badge observed-at="@Model.PriceObservedAt.Value" />
-  }
-  <p>
-    @if (Model.HasCurrentPrice)
-    {
-      <a button-variant="Primary" href="@Model.CalculatorPath">@Text["OpenCalculator"]</a>
-    }
-    else
-    {
-      <a button-variant="Primary" href="#chart">@Text["ViewPriceHistory"]</a>
-    }
-  </p>
-</section>
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />
 <section class="page-section" aria-labelledby="case-marketplaces-heading">
   <h2 id="case-marketplaces-heading">@Text["MarketplacesHeading"]</h2>
