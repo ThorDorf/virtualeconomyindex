@@ -1,0 +1,19 @@
+{
+  "Jobs": {
+    "LinkGraphJob": {
+      "Enabled": true,
+      "DailyAtUtc": "01:30"
+    }
+  },
+  "LinkGraph": {
+    "BaseAddress": "https://virtualeconomyindex.com",
+    "PublicHost": "virtualeconomyindex.com",
+    "RequestsPerSecond": 10,
+    "RequestTimeoutSeconds": 10,
+    "MinimumInboundLinks": 5,
+    "MaximumClickDepth": 3,
+    "MaximumFailedRequestPercent": 1,
+    "CrawlBatchSize": 50,
+    "WriteBatchSize": 1000
+  }
+}

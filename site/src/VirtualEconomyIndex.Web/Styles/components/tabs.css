@@ -1,0 +1,51 @@
+/*
+  Tabs (design document section 4.5). Items are 40 pixels tall. The current item has accent text and a 2 pixel accent
+  bottom edge over a border under the whole row. The row scrolls horizontally and never wraps.
+*/
+
+.tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  overflow-x: auto;
+  white-space: nowrap;
+  border-bottom: var(--border-width) solid var(--color-border);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: var(--text-label--font-weight);
+}
+
+.tabs__item {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 calc(var(--spacing) * 4);
+  border-bottom: 2px solid transparent;
+  margin-bottom: calc(var(--border-width) * -1);
+  color: var(--color-ink-secondary);
+  text-decoration: none;
+  flex: none;
+}
+
+@media (hover: hover) {
+  .tabs__item:hover {
+    color: var(--color-ink);
+  }
+}
+
+[data-force-state="hover"] .tabs__item {
+  color: var(--color-ink);
+}
+
+.tabs__item[aria-current="page"] {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+/* The row scrolls, so an outer focus ring would be clipped: draw it inside the item. */
+.tabs__item:focus-visible,
+[data-force-state="focus"] .tabs__item {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
