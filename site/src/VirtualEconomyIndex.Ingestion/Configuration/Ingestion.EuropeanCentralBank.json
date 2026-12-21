@@ -1,7 +1,7 @@
 {
   "Connectors": {
     "EuropeanCentralBank": {
-      "Enabled": false,
+      "Enabled": true,
       "DisplayEnabled": true,
       "BaseAddress": "https://www.ecb.europa.eu/stats/eurofxref/",
       "PollingIntervalSeconds": 3600,

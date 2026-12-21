@@ -8,4 +8,12 @@ public interface IExchangeRateSource
 
     /// <summary>The rates of the last 90 days that the bank publishes, plus the euro itself with rate 1 for each date.</summary>
     Task<IReadOnlyList<EuroReferenceRate>> GetLast90DaysAsync(CancellationToken cancellationToken);
+
+    /// <summary>Every rate since 1999 that the bank publishes (<c>eurofxref-hist.xml</c>), plus the euro itself with rate 1 for each date.</summary>
+    /// <remarks>
+    /// Has a default body so that a source written before the history file was added (for example the fake of the
+    /// ExchangeRateImportJob tests) still compiles; <see cref="EuropeanCentralBankClient"/> overrides it.
+    /// </remarks>
+    Task<IReadOnlyList<EuroReferenceRate>> GetFullHistoryAsync(CancellationToken cancellationToken) =>
+        throw new NotSupportedException("This exchange-rate source does not provide the full history.");
 }

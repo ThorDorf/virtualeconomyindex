@@ -1,0 +1,238 @@
+/*
+  PriceChart (design document sections 4.2 and 6.1). The frame is 320 px tall (240 px below 48 rem) whether it holds
+  the plot or the empty state. The plot is stretched over the frame minus a 64 px gutter on the right for value labels
+  and a 24 px gutter at the bottom for time labels; axis labels are HTML so text never stretches.
+*/
+
+.price-chart {
+  --price-chart-gutter-right: 64px;
+  --price-chart-gutter-bottom: 24px;
+  --price-chart-frame-height: 320px;
+  --price-chart-last-left: 100;
+  --price-chart-last-top: 50;
+
+  margin: 0;
+  color: var(--color-ink);
+}
+
+.price-chart__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  margin-block-end: calc(var(--spacing) * 3);
+}
+
+.price-chart__title {
+  margin: 0;
+  font-size: var(--text-heading-4);
+  line-height: var(--text-heading-4--line-height);
+  font-weight: var(--text-heading-4--font-weight);
+  letter-spacing: var(--text-heading-4--letter-spacing);
+}
+
+/* Range links: 36 px tall buttons in a row that scrolls sideways on narrow screens. */
+
+.range-buttons {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  max-width: 100%;
+  padding-block: calc(var(--spacing) * 1);
+  overflow-x: auto;
+}
+
+.range-buttons a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  box-sizing: border-box;
+  height: 36px;
+  padding-inline: calc(var(--spacing) * 3);
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-small);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.range-buttons a:active {
+  background: var(--color-overlay);
+}
+
+.range-buttons a[aria-current="true"] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.range-buttons__locked {
+  color: var(--color-ink-muted);
+}
+
+@media (hover: hover) {
+  .range-buttons a:hover {
+    background: var(--color-raised);
+    text-decoration: none;
+  }
+}
+
+/* The frame and its layers. */
+
+.price-chart__frame {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--price-chart-frame-height);
+}
+
+.price-chart__plot {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: calc(100% - var(--price-chart-gutter-right));
+  height: calc(100% - var(--price-chart-gutter-bottom));
+  overflow: visible;
+}
+
+.price-chart__grid {
+  stroke: var(--color-border);
+  stroke-width: var(--border-width);
+  vector-effect: non-scaling-stroke;
+}
+
+.price-chart__line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.price-chart__area {
+  fill: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  stroke: none;
+}
+
+.price-chart__axis {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: var(--text-caption--font-weight);
+}
+
+.price-chart__axis li {
+  position: absolute;
+}
+
+.price-chart__axis--value {
+  inset-block: 0 var(--price-chart-gutter-bottom);
+  inset-inline-end: 0;
+  width: var(--price-chart-gutter-right);
+}
+
+.price-chart__axis--value li {
+  inset-inline-start: calc(var(--spacing) * 2);
+  transform: translateY(-50%);
+}
+
+.price-chart__axis--time {
+  inset-block-end: 0;
+  inset-inline: 0 var(--price-chart-gutter-right);
+  height: var(--price-chart-gutter-bottom);
+}
+
+.price-chart__axis--time li {
+  inset-block-start: calc(var(--spacing) * 1);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.price-chart__axis--time li:first-child {
+  transform: none;
+}
+
+.price-chart__axis--time li:last-child {
+  transform: translateX(-100%);
+}
+
+.price-chart__dot {
+  position: absolute;
+  inset-inline-start: calc((100% - var(--price-chart-gutter-right)) * var(--price-chart-last-left) / 100);
+  inset-block-start: calc((100% - var(--price-chart-gutter-bottom)) * var(--price-chart-last-top) / 100);
+  box-sizing: content-box;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  transform: translate(-50%, -50%);
+}
+
+.price-chart__last {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc((100% - var(--price-chart-gutter-bottom)) * var(--price-chart-last-top) / 100);
+  box-sizing: border-box;
+  max-width: var(--price-chart-gutter-right);
+  padding-inline: calc(var(--spacing) * 1);
+  border-radius: var(--radius-small);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: 500;
+  text-align: center;
+  transform: translateY(-50%);
+}
+
+.price-chart__frame[data-state="empty"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.price-chart__summary {
+  margin: calc(var(--spacing) * 3) 0 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  font-weight: var(--text-data--font-weight);
+}
+
+.price-chart__data {
+  margin-block-start: calc(var(--spacing) * 3);
+}
+
+.price-chart__data > summary {
+  width: fit-content;
+  color: var(--color-accent);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.price-chart__data[open] > summary {
+  margin-block-end: calc(var(--spacing) * 3);
+}
+
+@media (width < 48rem) {
+  .price-chart {
+    --price-chart-frame-height: 240px;
+  }
+
+  .price-chart__axis--time li:nth-child(2),
+  .price-chart__axis--time li:nth-child(4) {
+    display: none;
+  }
+}
