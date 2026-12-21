@@ -26,6 +26,10 @@ CONNECTION_STRING_NAME = "ConnectionStrings__VirtualEconomyIndex"
 OWNER_KEY_NAME = "Owner__Key"
 # Secrets whose names start with this prefix belong to the CS Arbitrage plan (decision REPO-1).
 RESERVED_SECRET_PREFIX = "ARBITRAGE_"
+# When the environment variable STDOUT_LOG is "true", the application's console output (including a startup exception)
+# is written to this folder; App_Data is the folder the suite lets the application write to.
+STDOUT_LOG_FILE = r".\App_Data\logs\stdout"
+
 REDIRECT_RULE_NAME = "Redirect www to apex domain"
 REDIRECT_HOST_PATTERN = r"^www\.virtualeconomyindex\.com$"
 # The URL a site-level rule matches has no leading slash, so the slash is written here.
@@ -147,12 +151,18 @@ def complete(web_config_path, environment):
     except ElementTree.ParseError as error:
         raise CompletionError(f"{web_config_path} is not valid XML: {error}") from None
     root = tree.getroot()
-    set_environment_variables(find_single(root, "aspNetCore"), variables)
+    asp_net_core = find_single(root, "aspNetCore")
+    set_environment_variables(asp_net_core, variables)
+    stdout_log = environment.get("STDOUT_LOG", "false") == "true"
+    asp_net_core.set("stdoutLogEnabled", "true" if stdout_log else "false")
+    if stdout_log:
+        asp_net_core.set("stdoutLogFile", STDOUT_LOG_FILE)
     set_redirect_rule(find_single(root, "system.webServer"))
     write_atomically(tree, web_config_path)
     print(f"Completed {web_config_path}")
     print('Set hostingModel="inprocess"')
     print(f"Set rewrite rule: {REDIRECT_RULE_NAME}")
+    print(f"Set stdoutLogEnabled=\"{'true' if stdout_log else 'false'}\"")
     for name in sorted(variables):
         print(f"Set environment variable: {name}")
 

@@ -4137,6 +4137,14 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasColumnType("decimal(18,4)")
                         .HasColumnName("high_price");
 
+                    b.Property<string>("HistoryBasis")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValue("Archive")
+                        .HasColumnName("history_basis");
+
                     b.Property<decimal>("ListedValue")
                         .HasPrecision(20, 4)
                         .HasColumnType("decimal(20,4)")
@@ -5432,6 +5440,115 @@ namespace VirtualEconomyIndex.Data.Migrations
                     b.ToTable("url_redirects", (string)null);
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.SourceHistory.SourcePriceDaily", b =>
+                {
+                    b.Property<int>("VariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("variant_identifier");
+
+                    b.Property<string>("SourceName")
+                        .HasMaxLength(50)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("source_name")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<DateOnly>("PriceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("price_date");
+
+                    b.Property<string>("PriceKind")
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("price_kind");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(true)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency_code")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("ImportedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("imported_at_utc");
+
+                    b.Property<decimal>("PriceAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("price_amount");
+
+                    b.Property<int?>("Volume")
+                        .HasColumnType("int")
+                        .HasColumnName("volume");
+
+                    b.HasKey("VariantIdentifier", "SourceName", "PriceDate", "PriceKind");
+
+                    b.HasIndex("SourceName", "PriceDate")
+                        .HasDatabaseName("ix_source_price_daily_source_name_price_date");
+
+                    b.ToTable("source_price_daily", (string)null);
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.SourceHistory.SourceSalesStatistic", b =>
+                {
+                    b.Property<int>("VariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("variant_identifier");
+
+                    b.Property<string>("SourceName")
+                        .HasMaxLength(50)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("source_name")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<short>("WindowDays")
+                        .HasColumnType("smallint")
+                        .HasColumnName("window_days");
+
+                    b.Property<decimal?>("AveragePrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("average_price");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(true)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency_code")
+                        .IsFixedLength();
+
+                    b.Property<decimal?>("MaximumPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("maximum_price");
+
+                    b.Property<decimal?>("MedianPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("median_price");
+
+                    b.Property<decimal?>("MinimumPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("minimum_price");
+
+                    b.Property<DateTime>("ObservedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("observed_at_utc");
+
+                    b.Property<int>("Volume")
+                        .HasColumnType("int")
+                        .HasColumnName("volume");
+
+                    b.HasKey("VariantIdentifier", "SourceName", "WindowDays");
+
+                    b.ToTable("source_sales_statistics", (string)null);
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Validation.ValidationEventCount", b =>
                 {
                     b.Property<DateOnly>("EventDate")
@@ -6357,6 +6474,26 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasForeignKey("GameIdentifier")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_search_documents_game_identifier");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.SourceHistory.SourcePriceDaily", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemVariant", null)
+                        .WithMany()
+                        .HasForeignKey("VariantIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_source_price_daily_variant_identifier");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.SourceHistory.SourceSalesStatistic", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemVariant", null)
+                        .WithMany()
+                        .HasForeignKey("VariantIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_source_sales_statistics_variant_identifier");
                 });
 
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Accounts.Alert", b =>

@@ -60,6 +60,10 @@ env:
   # deploy stays green. Set to "true" once a live run is clean, so any new broken link fails the deploy. Nothing is
   # ever reverted automatically either way.
   SMOKE_TEST_FAILS_DEPLOY: "false"
+  # "true" writes the application's console output to App_Data/logs/stdout*.log (web.config stdoutLogEnabled). When the
+  # health check fails, the newest log is fetched and printed with secrets removed. Diagnostic for the 500.30 of
+  # 2026-12-20; set back to "false" once the startup failure is understood.
+  STDOUT_LOG: "true"
 
 jobs:
   # The unit tests of the commit being published, so a broken merge never takes the site offline.
@@ -190,6 +194,14 @@ jobs:
           name: publish-output
           path: ${{ env.PUBLISH_FOLDER }}/
 
+      # The site runs in process under IIS and never serves HTTP/3, but Kestrel's defaults still ask MsQuic whether QUIC
+      # is supported when the application starts. On the server that check threw (Microsoft.Win32.Registry could not be
+      # loaded) and stopped every start with 500.30 on 2026-12-20. Without msquic.dll the check answers "not supported"
+      # before it reads the registry. The upload step also deletes the copy already on the server.
+      - name: Leave out msquic.dll (HTTP/3 is never used under IIS)
+        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
+        run: rm -f "$PUBLISH_FOLDER/msquic.dll"
+
       - name: Complete web.config
         if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
         env:
@@ -197,6 +209,7 @@ jobs:
           DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
           OWNER_KEY: ${{ secrets.OWNER_KEY }}
           ALL_SECRETS: ${{ toJSON(secrets) }}
+          STDOUT_LOG: ${{ env.STDOUT_LOG }}
         run: python3 infrastructure/publish/complete_web_config.py "$PUBLISH_FOLDER/web.config"
 
       - name: Install lftp
@@ -235,7 +248,24 @@ jobs:
           get "$SITE_FOLDER/App_Data/deploy-manifest.txt" -o "$previous_manifest"
           LFTP_COMMANDS
           fi
-          python3 infrastructure/publish/deploy_plan.py "$PUBLISH_FOLDER" "$RUNNER_TEMP/deploy-manifest.txt" "$RUNNER_TEMP/changed-files.txt" --previous-manifest "$previous_manifest" >> "$GITHUB_OUTPUT"
+          # A listing of the files on the server (name and size), so a file the manifest lists but the server lacks is
+          # uploaded again. Without a listing only the manifest decides.
+          server_listing="$RUNNER_TEMP/server-listing.txt"
+          rm -f "$server_listing"
+          lftp <<LFTP_COMMANDS || echo "The server could not be listed: only the manifest decides what is uploaded."
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ftp:ssl-protect-list true
+          set ssl:verify-certificate true
+          set ftp:passive-mode true
+          set net:max-retries 2
+          set net:timeout 30
+          open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
+          cd "$SITE_FOLDER"
+          find -l . > "$server_listing"
+          LFTP_COMMANDS
+          echo "The server listing has $(wc -l < "$server_listing" 2>/dev/null || echo 0) lines."
+          python3 infrastructure/publish/deploy_plan.py "$PUBLISH_FOLDER" "$RUNNER_TEMP/deploy-manifest.txt" "$RUNNER_TEMP/changed-files.txt" --previous-manifest "$previous_manifest" --server-listing "$server_listing" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
       - name: Take the site offline (app_offline.htm)
@@ -306,6 +336,27 @@ jobs:
           echo "The upload failed twice; the site is put back online by the next step." >&2
           exit 1
 
+      # Runs on every deploy, so the copy uploaded before msquic.dll was left out is deleted even when nothing changed.
+      # Nothing loads msquic.dll any more, so it is never locked; a missing file is not an error.
+      - name: Delete msquic.dll on the server
+        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
+        env:
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          lftp <<LFTP_COMMANDS || echo "msquic.dll could not be deleted on the server."
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ftp:ssl-protect-list true
+          set ssl:verify-certificate true
+          set ftp:passive-mode true
+          set net:max-retries 2
+          set net:timeout 30
+          open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
+          cd "$SITE_FOLDER"
+          rm -f msquic.dll
+          LFTP_COMMANDS
+
       - name: Put the site back online (remove app_offline.htm)
         if: always() && env.FTP_HOST != '' && steps.offline.conclusion != 'skipped'
         env:
@@ -353,6 +404,45 @@ jobs:
           echo "$health_url did not answer 200 within $HEALTH_CHECK_SECONDS seconds. Last response body:" >&2
           cat "$body_file" >&2
           exit 1
+
+      - name: Startup log after a failed health check (secrets removed)
+        if: always() && env.FTP_HOST != '' && steps.health.outcome == 'failure' && env.STDOUT_LOG == 'true'
+        env:
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          DATABASE_USER: ${{ secrets.DATABASE_USER }}
+          DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+          OWNER_KEY: ${{ secrets.OWNER_KEY }}
+          REDACT_VARIABLES: FTP_USER,LFTP_PASSWORD,DATABASE_USER,DATABASE_PASSWORD,OWNER_KEY,FTP_HOST
+        run: |
+          set -euo pipefail
+          logs_folder="$RUNNER_TEMP/startup-logs"
+          mkdir -p "$logs_folder"
+          lftp <<LFTP_COMMANDS || echo "The logs folder could not be read."
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ftp:ssl-protect-list true
+          set ssl:verify-certificate true
+          set ftp:passive-mode true
+          set net:max-retries 2
+          set net:timeout 30
+          open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
+          mirror "$SITE_FOLDER/App_Data/logs" "$logs_folder"
+          LFTP_COMMANDS
+          newest_log=$(ls -t "$logs_folder"/stdout* 2>/dev/null | head -n 1 || true)
+          if [ -z "$newest_log" ]; then
+            echo "No stdout log was written. The application may not have reached managed code."
+            echo "No stdout log in App_Data/logs." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "Newest log: $(basename "$newest_log") (last 200 lines, secrets removed)"
+          python3 infrastructure/publish/redact_log.py "$newest_log" --lines 200 | tee "$RUNNER_TEMP/startup-log.txt"
+          {
+            echo "## Startup log $(basename "$newest_log") (secrets removed)"
+            echo '```'
+            cat "$RUNNER_TEMP/startup-log.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Smoke test of the live site
         id: smoke
