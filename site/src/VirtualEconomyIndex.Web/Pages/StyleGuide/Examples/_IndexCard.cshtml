@@ -1,0 +1,35 @@
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="index-card--gain" data-style-guide-palette="change">
+  <h3>Gain</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("IndexCard", new { name = IndexCardFixtures.Name, url = IndexCardFixtures.Url, value = IndexCardFixtures.Value, changePercent = (decimal?)IndexCardFixtures.GainChangePercent, points = IndexCardFixtures.RisingPoints, observedAt = IndexCardFixtures.ObservedAt })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="index-card--loss" data-style-guide-palette="change">
+  <h3>Loss</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("IndexCard", new { name = IndexCardFixtures.Name, url = IndexCardFixtures.Url, value = IndexCardFixtures.Value, changePercent = (decimal?)IndexCardFixtures.LossChangePercent, points = IndexCardFixtures.FallingPoints, observedAt = IndexCardFixtures.ObservedAt })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="index-card--neutral">
+  <h3>Neutral</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("IndexCard", new { name = IndexCardFixtures.Name, url = IndexCardFixtures.Url, value = IndexCardFixtures.Value, changePercent = (decimal?)IndexCardFixtures.NeutralChangePercent, points = IndexCardFixtures.RisingPoints, observedAt = IndexCardFixtures.ObservedAt })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="index-card--focus">
+  <h3>Focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus">@await Component.InvokeAsync("IndexCard", new { name = IndexCardFixtures.Name, url = IndexCardFixtures.Url, value = IndexCardFixtures.Value, changePercent = (decimal?)IndexCardFixtures.GainChangePercent, points = IndexCardFixtures.RisingPoints, observedAt = IndexCardFixtures.ObservedAt })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="index-card--missing-change">
+  <h3>Missing change</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("IndexCard", new { name = IndexCardFixtures.Name, url = IndexCardFixtures.Url, value = IndexCardFixtures.Value, changePercent = (decimal?)null, points = IndexCardFixtures.RisingPoints, observedAt = IndexCardFixtures.ObservedAt })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="index-card--long-name">
+  <h3>Long name</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("IndexCard", new { name = IndexCardFixtures.LongName, url = IndexCardFixtures.Url, value = IndexCardFixtures.Value, changePercent = (decimal?)IndexCardFixtures.GainChangePercent, points = IndexCardFixtures.RisingPoints, observedAt = IndexCardFixtures.ObservedAt })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="index-card--grid-of-three">
+  <h3>Grid of three</h3>
+  <div class="style-guide-case__stage">
+    <div class="index-card-grid">
+      @await Component.InvokeAsync("IndexCard", new { name = IndexCardFixtures.Name, url = IndexCardFixtures.Url, value = IndexCardFixtures.Value, changePercent = (decimal?)IndexCardFixtures.GainChangePercent, points = IndexCardFixtures.RisingPoints, observedAt = IndexCardFixtures.ObservedAt })
+      @await Component.InvokeAsync("IndexCard", new { name = IndexCardFixtures.Name, url = IndexCardFixtures.Url, value = IndexCardFixtures.Value, changePercent = (decimal?)IndexCardFixtures.LossChangePercent, points = IndexCardFixtures.FallingPoints, observedAt = IndexCardFixtures.ObservedAt })
+      @await Component.InvokeAsync("IndexCard", new { name = IndexCardFixtures.Name, url = IndexCardFixtures.Url, value = IndexCardFixtures.Value, changePercent = (decimal?)null, points = IndexCardFixtures.RisingPoints, observedAt = IndexCardFixtures.ObservedAt })
+    </div>
+  </div>
+</section>
