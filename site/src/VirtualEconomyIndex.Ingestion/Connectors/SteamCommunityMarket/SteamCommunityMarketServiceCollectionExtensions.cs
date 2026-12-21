@@ -14,11 +14,6 @@ public static class SteamCommunityMarketServiceCollectionExtensions
 
         services.AddMarketplaceConnector<SteamCommunityMarketConnector>(configuration);
 
-        services.AddOptions<SteamCommunityMarketOptions>()
-            .Bind(configuration.GetSection(SteamCommunityMarketOptions.SectionName))
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
-
         // Steam sets session cookies on its pages; the crawler is anonymous and must never send one back.
         services.AddHttpClient(SteamCommunityMarketConnector.StaticConnectorName)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler

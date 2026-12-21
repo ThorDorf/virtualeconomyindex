@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -7,14 +8,13 @@ using VirtualEconomyIndex.Ingestion.Shared;
 namespace VirtualEconomyIndex.Ingestion.Connectors.SteamCommunityMarket;
 
 /// <summary>
-/// Slow, anonymous crawl of the public search endpoint (data sources section 2.10). The resume cursor is
-/// <c>&lt;offset&gt;|&lt;pass start&gt;</c>, or <c>done|&lt;pass start&gt;</c> once a pass has ended. A request never carries a
-/// cookie and never uses a Steam account.
+/// Slow, anonymous reading of the public price overview endpoint, one item per request (data sources section 2.10).
+/// The resume cursor is <c>&lt;number of names completed&gt;|&lt;pass start&gt;</c>, or <c>done|&lt;pass start&gt;</c> once
+/// a pass has ended. A request never carries a cookie and never uses a Steam account.
 /// </summary>
 public sealed partial class SteamCommunityMarketConnector(
     IHttpClientFactory httpClientFactory,
     IOptionsMonitor<ConnectorOptions> connectorOptions,
-    IOptionsMonitor<SteamCommunityMarketOptions> steamOptions,
     TimeProvider timeProvider,
     ILogger<SteamCommunityMarketConnector> logger) : IMarketplaceConnector, INamedConnector
 {
@@ -26,8 +26,12 @@ public sealed partial class SteamCommunityMarketConnector(
 
     public string ConnectorName => StaticConnectorName;
 
-    public ConnectorCapabilities Capabilities { get; } = new(ReturnsCompleteSnapshot: false, RequiresItemList: false);
+    public ConnectorCapabilities Capabilities { get; } = new(ReturnsCompleteSnapshot: false, RequiresItemList: true);
 
+    /// <summary>
+    /// Yields one observation for every requested name, with null prices when Steam has none, so the resume cursor
+    /// always moves on and a name without a price can never hold up a pass.
+    /// </summary>
     public async IAsyncEnumerable<MarketplaceObservation> FetchAsync(
         ConnectorFetchContext context,
         [EnumeratorCancellation] CancellationToken cancellationToken)
@@ -35,94 +39,77 @@ public sealed partial class SteamCommunityMarketConnector(
         ArgumentNullException.ThrowIfNull(context);
 
         ConnectorOptions options = connectorOptions.Get(ConnectorName);
-        SteamCommunityMarketOptions steam = steamOptions.CurrentValue;
         DateTime now = timeProvider.GetUtcNow().UtcDateTime;
 
-        (int offset, DateTime passStartedAtUtc) = ResolvePosition(context.ResumeCursor, now, options.PollingIntervalSeconds, out bool passIsFinished);
+        (int completedCount, DateTime passStartedAtUtc) = ResolvePosition(context.ResumeCursor, now, options.PollingIntervalSeconds, out bool passIsFinished);
         if (passIsFinished)
         {
             LogPassWaiting(passStartedAtUtc, options.PollingIntervalSeconds);
             yield break;
         }
 
+        IReadOnlyList<string> names = context.RequestedMarketHashNames;
+        if (completedCount >= names.Count)
+        {
+            // The list became shorter during the pass; the rest of it is done, so a new pass starts.
+            completedCount = 0;
+            passStartedAtUtc = now;
+        }
+
         string passStartText = passStartedAtUtc.ToString("O", CultureInfo.InvariantCulture);
         using HttpClient client = httpClientFactory.CreateClient(ConnectorName);
 
-        while (true)
+        for (int index = completedCount; index < names.Count; index++)
         {
-            SteamCommunityMarketPage? page = await FetchPageAsync(client, context.SourceGameKey, offset, steam.PageSize, cancellationToken).ConfigureAwait(false);
-            if (page is null)
+            string marketHashName = names[index];
+            SteamCommunityMarketPrice price = await RequestPriceAsync(client, context.SourceGameKey, marketHashName, cancellationToken).ConfigureAwait(false);
+            DateTime observedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
+            if (price.IsMalformed)
             {
-                yield break;
+                LogMalformedResponse(marketHashName);
             }
 
-            int nextOffset = offset + page.RawRowCount;
-            bool finished = nextOffset >= page.TotalCount!.Value;
-            if (page.RawRowCount == 0 && !finished)
-            {
-                LogEmptyPage(offset, page.TotalCount.Value);
-                yield break;
-            }
-
-            string nextCursor = finished
-                ? string.Concat(DoneMarker, CursorSeparator, passStartText)
-                : string.Concat(nextOffset.ToString(CultureInfo.InvariantCulture), CursorSeparator, passStartText);
-
-            LogPageRead(offset, page.Observations.Count, page.SkippedRowCount);
-            foreach (MarketplaceObservation observation in page.Observations)
-            {
-                yield return observation with { NextResumeCursor = nextCursor };
-            }
-
-            if (finished)
-            {
-                yield break;
-            }
-
-            offset = nextOffset;
+            int nextIndex = index + 1;
+            string position = nextIndex >= names.Count ? DoneMarker : nextIndex.ToString(CultureInfo.InvariantCulture);
+            yield return new MarketplaceObservation(
+                MarketHashName: marketHashName,
+                ExternalItemIdentifier: null,
+                LowestPrice: price.LowestPrice,
+                CurrencyCode: SteamCommunityMarketResponseParser.CurrencyCode,
+                Quantity: null,
+                MedianPrice: price.MedianPrice,
+                HighestBuyOrderPrice: null,
+                SalesCountLast24Hours: price.SalesCountLast24Hours,
+                ListingUrl: ListingUrlOf(options.BaseAddress, context.SourceGameKey, marketHashName),
+                ObservedAtUtc: observedAtUtc,
+                NextResumeCursor: string.Concat(position, CursorSeparator, passStartText));
         }
     }
 
-    /// <summary>
-    /// A page with fewer than <paramref name="pageSize"/> rows before the reported total is requested once more and
-    /// then accepted. Returns null when the run must end (<c>success</c> false or no total).
-    /// </summary>
-    private async Task<SteamCommunityMarketPage?> FetchPageAsync(HttpClient client, string appIdentifier, int offset, int pageSize, CancellationToken cancellationToken)
-    {
-        SteamCommunityMarketPage? page = await RequestPageAsync(client, appIdentifier, offset, pageSize, cancellationToken).ConfigureAwait(false);
-        if (page is { TotalCount: { } total } && page.RawRowCount < pageSize && offset + page.RawRowCount < total)
-        {
-            LogShortPage(offset, page.RawRowCount, total);
-            page = await RequestPageAsync(client, appIdentifier, offset, pageSize, cancellationToken).ConfigureAwait(false);
-        }
-
-        return page;
-    }
-
-    private async Task<SteamCommunityMarketPage?> RequestPageAsync(HttpClient client, string appIdentifier, int offset, int pageSize, CancellationToken cancellationToken)
+    private static async Task<SteamCommunityMarketPrice> RequestPriceAsync(HttpClient client, string appIdentifier, string marketHashName, CancellationToken cancellationToken)
     {
         string path = string.Create(
             CultureInfo.InvariantCulture,
-            $"market/search/render/?appid={Uri.EscapeDataString(appIdentifier)}&norender=1&start={offset}&count={pageSize}&sort_column=name&sort_dir=asc&currency=1");
+            $"market/priceoverview/?appid={Uri.EscapeDataString(appIdentifier)}&currency=1&market_hash_name={Uri.EscapeDataString(marketHashName)}");
 
         // HTTP 429 and 403 surface here as ConnectorPausedException from the shared pause handler; the cursor of the
-        // observations already yielded keeps the offset, so the next run resumes from it.
+        // observations already yielded keeps the position, so the next run resumes from it.
         using HttpResponseMessage response = await client.GetAsync(new Uri(path, UriKind.Relative), cancellationToken).ConfigureAwait(false);
-        response.EnsureSuccessStatusCode();
-        await using Stream stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-        DateTime observedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
-        SteamCommunityMarketPage page = await SteamCommunityMarketResponseParser.ParseAsync(stream, observedAtUtc, cancellationToken).ConfigureAwait(false);
-
-        if (!page.Success || page.TotalCount is null)
+        string body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.InternalServerError && SteamCommunityMarketResponseParser.Parse(body) == SteamCommunityMarketPrice.None)
         {
-            LogUnsuccessfulResponse(offset);
-            return null;
+            // Steam is reported to answer an unknown name with status 500 and {"success":false}: an answer, not an outage.
+            return SteamCommunityMarketPrice.None;
         }
 
-        return page;
+        response.EnsureSuccessStatusCode();
+        return SteamCommunityMarketResponseParser.Parse(body);
     }
 
-    private static (int Offset, DateTime PassStartedAtUtc) ResolvePosition(string? cursor, DateTime now, int passIntervalSeconds, out bool passIsFinished)
+    private static string ListingUrlOf(string baseAddress, string appIdentifier, string marketHashName) =>
+        $"{baseAddress.TrimEnd('/')}/market/listings/{Uri.EscapeDataString(appIdentifier)}/{Uri.EscapeDataString(marketHashName)}";
+
+    private static (int CompletedCount, DateTime PassStartedAtUtc) ResolvePosition(string? cursor, DateTime now, int passIntervalSeconds, out bool passIsFinished)
     {
         passIsFinished = false;
         if (cursor is not null && cursor.Split(CursorSeparator) is [string positionText, string startText]
@@ -136,9 +123,9 @@ public sealed partial class SteamCommunityMarketConnector(
                     return (0, passStart);
                 }
             }
-            else if (int.TryParse(positionText, NumberStyles.None, CultureInfo.InvariantCulture, out int offset))
+            else if (int.TryParse(positionText, NumberStyles.None, CultureInfo.InvariantCulture, out int completedCount))
             {
-                return (offset, passStart);
+                return (completedCount, passStart);
             }
         }
 
@@ -148,15 +135,6 @@ public sealed partial class SteamCommunityMarketConnector(
     [LoggerMessage(Level = LogLevel.Debug, Message = "Steam pass started at {PassStartedAtUtc:O} is younger than {PassIntervalSeconds} seconds; nothing requested.")]
     private partial void LogPassWaiting(DateTime passStartedAtUtc, int passIntervalSeconds);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Steam page at offset {Offset}: {ObservationCount} observations, {SkippedRowCount} rows skipped.")]
-    private partial void LogPageRead(int offset, int observationCount, int skippedRowCount);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Steam page at offset {Offset} had {RowCount} rows before the total {TotalCount}; requesting it once more.")]
-    private partial void LogShortPage(int offset, int rowCount, int totalCount);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Steam page at offset {Offset} was empty before the total {TotalCount}; the run ends and the offset is kept.")]
-    private partial void LogEmptyPage(int offset, int totalCount);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Steam response at offset {Offset} was not successful or had no total; the run ends and the offset is kept.")]
-    private partial void LogUnsuccessfulResponse(int offset);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The Steam price overview of {MarketHashName} could not be read as United States dollars; no price is recorded.")]
+    private partial void LogMalformedResponse(string marketHashName);
 }
