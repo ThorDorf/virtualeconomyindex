@@ -33,6 +33,20 @@ public sealed class EuropeanCentralBankClientTests
 
     [Fact]
     [Trait("Category", "Unit")]
+    public async Task FullHistoryCallReadsTheHistoryFileAndFindsTheRateOf2020March16()
+    {
+        using ExchangeRateTestContext context = new();
+
+        var rates = await context.Source.GetFullHistoryAsync(CancellationToken.None);
+
+        Assert.Equal(4, rates.Select(rate => rate.RateDate).Distinct().Count());
+        Assert.Contains(rates, rate => rate.RateDate == new DateOnly(2020, 3, 16) && rate.CurrencyCode == "USD" && rate.UnitsPerEuro == 1.1130m);
+        Assert.Contains(rates, rate => rate.RateDate == new DateOnly(1999, 1, 4) && rate.CurrencyCode == "EUR" && rate.UnitsPerEuro == 1m);
+        Assert.EndsWith("/stats/eurofxref/eurofxref-hist.xml", context.Handler.ReceivedRequests.Single().RequestUri!.AbsolutePath, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
     public async Task HttpTooManyRequestsPausesTheConnectorAfterOneRequest()
     {
         using ExchangeRateTestContext context = new(latestStatus: HttpStatusCode.TooManyRequests);
@@ -56,13 +70,13 @@ public sealed class EuropeanCentralBankClientTests
 
     [Fact]
     [Trait("Category", "Unit")]
-    public void ConnectorFragmentIsDisabledAndCarriesEveryRequiredKey()
+    public void ConnectorFragmentIsEnabledAndCarriesEveryRequiredKey()
     {
         string path = Path.Combine(AppContext.BaseDirectory, "Configuration", "Ingestion.EuropeanCentralBank.json");
         IConfiguration configuration = new ConfigurationBuilder().AddJsonFile(path, optional: false).Build();
 
         IConfigurationSection section = configuration.GetSection("Connectors:EuropeanCentralBank");
-        Assert.False(section.GetValue<bool>("Enabled"));
+        Assert.True(section.GetValue<bool>("Enabled"));
         Assert.True(section.GetValue<bool>("DisplayEnabled"));
         Assert.Equal("https://www.ecb.europa.eu/stats/eurofxref/", section["BaseAddress"]);
         Assert.Equal(3600, section.GetValue<int>("PollingIntervalSeconds"));
