@@ -1,0 +1,87 @@
+@page "/indexes/{indexSlug}/"
+@model VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexModel
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.ChartRendering
+@using VirtualEconomyIndex.Web.Pages.Games.Hub
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexModel> Text
+@{
+  var body = Model.Body;
+  var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+}
+@section Rail {
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
+<vc:breadcrumb trail="@trail" />
+<div class="page-header">
+  <h1>@Model.Heading</h1>
+  @if (body.ValueText is not null)
+  {
+    <p class="text-display numeric" data-index-value>@body.ValueText</p>
+  }
+  @if (body.CloseText is not null)
+  {
+    <p data-index-close>@body.CloseText</p>
+  }
+  @if (Model.Metadata.ContentModifiedAtUtc is { } updatedAt)
+  {
+    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="updatedAt" />
+  }
+</div>
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(body.Sections, 200, 300)" />
+<section class="page-section" aria-labelledby="chart-heading">
+  <h2 id="chart-heading">@Text["ChartHeading"]</h2>
+  @if (body.Unit == ChartUnit.IndexPoints)
+  {
+    <vc:index-chart series="@body.Chart.Points" title="@body.Name" summary="@body.Chart.Summary" range="@body.Chart.Range" constituents-url="#constituents" methodology-url="@body.MethodologyPath" base-statement="@body.BaseStatement" locked-ranges="@IndexChartDataFactory.LockedRanges" series-url="@body.Chart.SeriesUrl" />
+  }
+  else
+  {
+    <vc:price-chart series="@body.Chart.Points" title="@body.Name" summary="@body.Chart.Summary" range="@body.Chart.Range" unit="@body.Unit" locked-ranges="@IndexChartDataFactory.LockedRanges" series-url="@body.Chart.SeriesUrl" />
+  }
+</section>
+<dl class="statistic-grid page-section">
+  @foreach (var tile in body.Tiles)
+  {
+    <vc:statistic-tile label="@tile.Label" value="@tile.Value" methodology-url="@tile.MethodologyPath" note="@tile.Note" />
+  }
+</dl>
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+@if (body.Constituents is { } constituents)
+{
+  <partial name="~/Pages/Indexes/Index/_Constituents.cshtml" model="constituents" />
+}
+<section class="page-section" aria-labelledby="methodology-heading">
+  <h2 id="methodology-heading">@Text["MethodologyHeading"]</h2>
+  <p>@body.MethodologySummary</p>
+  <p><a href="@body.MethodologyPath">@Text["MethodologyLink"]</a></p>
+</section>
+@if (body.CitationText is not null)
+{
+  <section class="page-section" aria-labelledby="citation-heading">
+    <h2 id="citation-heading">@Text["CitationHeading"]</h2>
+    @{ Func<object?, IHtmlContent> citation = @<p data-citation>@body.CitationText</p>; }
+    @await Component.InvokeAsync("Callout", new { body = citation(null) })
+  </section>
+}
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(body.Sections, 700, 800)" />
+@if (body.DownloadUrl is not null)
+{
+  <p><a href="@body.DownloadUrl">@Text["DownloadLink"]</a></p>
+}
+@if (body.OtherIndexes.Count > 0)
+{
+  <section class="page-section" aria-labelledby="other-indexes-heading">
+    <h2 id="other-indexes-heading">@Text["OtherIndexesHeading"]</h2>
+    <ul>
+      @foreach (var other in body.OtherIndexes)
+      {
+        <li><a href="@other.Path">@other.Text</a></li>
+      }
+    </ul>
+  </section>
+}
+<vc:validation-slot name="index-page-footer" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
