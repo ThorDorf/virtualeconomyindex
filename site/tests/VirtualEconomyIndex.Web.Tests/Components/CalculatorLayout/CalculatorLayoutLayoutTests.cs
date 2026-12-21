@@ -28,7 +28,7 @@ public sealed class CalculatorLayoutLayoutTests : IClassFixture<CalculatorLayout
         var document = await LoadAsync(CalculatorLayoutProbePage.RoutePath);
         using var factory = new StyleGuideApplicationFactory();
         var example = await StyleGuideDocument.LoadAsync(factory, "calculator-layout");
-        var stage = example.Case("calculator-layout--desktop").QuerySelector(".style-guide-case__stage")!;
+        var stage = example.Case("calculator-layout--desktop");
 
         Assert.Equal(DescribeFrame(stage), DescribeFrame(document.QuerySelector("main")!));
     }
