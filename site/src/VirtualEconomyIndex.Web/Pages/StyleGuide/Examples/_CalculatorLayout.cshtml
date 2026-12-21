@@ -1,0 +1,47 @@
+@using Microsoft.AspNetCore.Mvc.ModelBinding
+@using VirtualEconomyIndex.Web.Components.FormField
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+@inject IDisplayFormatter Formatter
+@{
+    // The layout is a Razor layout, so this example repeats its frame with fixture content (convention C11).
+    var metadataProvider = ViewContext.HttpContext.RequestServices.GetRequiredService<IModelMetadataProvider>();
+    var content = CalculatorLayoutFixtures.Model;
+    var cases = new (string Name, string Title, string Property, string? ForceState, bool FormulaOpen)[]
+    {
+        ("desktop", "Desktop", CalculatorLayoutFixtures.Properties.Desktop, null, false),
+        ("mobile", "Mobile", CalculatorLayoutFixtures.Properties.Mobile, "mobile", false),
+        ("formula-open", "Formula open", CalculatorLayoutFixtures.Properties.FormulaOpen, null, true),
+    };
+}
+<require-script name="calculator" />
+<require-script name="copy-link" />
+@foreach (var example in cases)
+{
+    var amount = CalculatorLayoutFixtures.ReadAmount(Context.Request.Query[example.Property]);
+    <section class="style-guide-case" data-style-guide-case="calculator-layout--@example.Name">
+      <h3>@example.Title</h3>
+      <div class="style-guide-case__stage" data-force-state="@example.ForceState">
+        <h1>@content.Title</h1>
+        <p class="calculator__purpose">@content.Purpose</p>
+        <form class="calculator" method="get" data-enhance="calculator">
+          <div class="calculator__inputs">
+            @await Component.InvokeAsync("FormField", new { @for = CalculatorLayoutFixtures.Expression(metadataProvider, example.Property, amount), label = CalculatorLayoutFixtures.AmountLabel, type = FormFieldType.Number, required = true })
+            <button type="submit" button-variant="Primary" button-size="Large">Calculate</button>
+          </div>
+          <output class="calculator__results" aria-live="polite">
+            <h2 class="calculator__results-heading">@content.ResultsHeading</h2>
+            <dl class="statistic-grid">
+              <vc:statistic-tile label="@CalculatorLayoutFixtures.TenLabel" value="@Formatter.FormatPrice(amount * 10)" />
+              <vc:statistic-tile label="@CalculatorLayoutFixtures.HundredLabel" value="@Formatter.FormatPrice(amount * 100)" />
+            </dl>
+          </output>
+        </form>
+        <button type="button" button-variant="Tertiary" class="calculator__copy-link" data-enhance="copy-link" data-copied-text="Link copied" hidden>Copy link</button>
+        <details class="calculator__formula" open="@example.FormulaOpen">
+          <summary>How this is calculated</summary>
+          @CalculatorLayoutFixtures.Formula
+        </details>
+      </div>
+    </section>
+}
