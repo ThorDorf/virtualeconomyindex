@@ -64,7 +64,10 @@ public static class SiteGraphChecks
             .ToList();
     }
 
-    /// <summary>Every indexable page can be reached from the home page through links (section 6).</summary>
+    /// <summary>
+    /// Every indexable page can be reached from the home page through links (section 6). An address whose canonical is the
+    /// bare address is not a page of its own and is left out.
+    /// </summary>
     public static IReadOnlyList<CrawlFailure> Reachability(SiteCrawl crawl)
     {
         ArgumentNullException.ThrowIfNull(crawl);
@@ -83,7 +86,7 @@ public static class SiteGraphChecks
         }
 
         return crawl.HtmlPages
-            .Where(page => page.IsIndexable && !reached.Contains(page.Path))
+            .Where(page => page.IsIndexable && page.Path == page.ExpectedCanonicalPath && !reached.Contains(page.Path))
             .Select(page => new CrawlFailure(page.Path, nameof(Reachability), "no chain of links leads here from /"))
             .ToList();
     }

@@ -29,6 +29,11 @@ public sealed class SiteCrawler(DatabaseFixture fixture) : IAsyncLifetime
 
     private const string HomePath = "/";
 
+    /// <summary>The per-visitor page limit, raised so that the crawl is never answered 429: far more than three requests per address.</summary>
+    private const int PagePermitLimit = 100_000;
+
+    private const string PagePermitLimitKey = "RateLimiting:Pages:PermitLimit";
+
     private static readonly string[] SkippedPrefixes = ["/account/", "/search/", "/go/", "/share/", "/style-guide/"];
 
     private static readonly XNamespace Sitemap = SitemapXmlWriter.SitemapNamespace;
@@ -50,7 +55,9 @@ public sealed class SiteCrawler(DatabaseFixture fixture) : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await fixture.ResetAsync();
-        using var hostingFactory = new HostingWebApplicationFactory(fixture.ConnectionString);
+        using var hostingFactory = new HostingWebApplicationFactory(
+            fixture.ConnectionString,
+            new Dictionary<string, string?> { [PagePermitLimitKey] = PagePermitLimit.ToString(CultureInfo.InvariantCulture) });
         using var factory = hostingFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
             services.AddSingleton<TimeProvider>(new FakeTimeProvider(new DateTimeOffset(DatabaseFixture.SampleNowUtc)))));
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
@@ -110,6 +117,11 @@ public sealed class SiteCrawler(DatabaseFixture fixture) : IAsyncLifetime
     private async Task<CrawledPage> VisitAsync(HttpClient client, IServiceProvider services, string path)
     {
         using var response = await client.GetAsync(new Uri(path, UriKind.Relative));
+        if (response.StatusCode == HttpStatusCode.TooManyRequests)
+        {
+            throw new InvalidOperationException($"{path} answered 429: the crawl ran into the page rate limit, so its result means nothing.");
+        }
+
         var headers = response.Headers.NonValidated.Concat(response.Content.Headers.NonValidated)
             .ToDictionary(header => header.Key, header => string.Join(", ", header.Value), StringComparer.OrdinalIgnoreCase);
 
