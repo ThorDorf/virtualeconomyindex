@@ -542,6 +542,10 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 
 **Source facts.** Base `https://api.dmarket.com` (verified 2026-12-16 at https://docs.dmarket.com/v1/swagger.html). Best prices: `/marketplace-api/v1/market-depth` is announced as the replacement of `/price-aggregator/v1/aggregated-prices`; method, parameters, batch size and response fields are unverified. Game identifier `a8db` for Counter-Strike 2 is unverified. Limit: not published. Our limiter: 1 request per second; one full pass every 1800 seconds, spread over several `/jobs/run` steps (about 45 requests per step). Risk class 2. `ConnectorCapabilities(ReturnsCompleteSnapshot: false, RequiresItemList: true)` if the endpoint takes a list of titles; if the Swagger file shows the endpoint pages through all titles without a list, use `(true, false)` and record it.
 
+**Affiliate programme.** The owner's referral link is `https://dmarket.com?ref=8QMeTuYrAY`. The connector always sets a listing URL that has a query string, and `WebsiteUrl` gets one too (for example `https://dmarket.com/ingame-items/item-list/csgo-skins?gameId=a8db`; verify it opens), so the fragment can set `Marketplaces:DMarket:AffiliateEnabled` true and `AffiliateUrlTemplate` `{listingUrl}&ref=8QMeTuYrAY`. Terms read on 2026-12-21 at https://dmarket.com/terms-of-use/affiliate-program: 20 percent of DMarket's revenue on a trade, the visitor must log in within 7 days, paid to the DMarket balance.
+
+**Endpoint notes (read 2026-12-21).** DMarket's own posts disagree about the replacement of `/price-aggregator/v1/aggregated-prices`: https://dmarket.com/blog/new-endpoint-on-dmarket (2025-06-27) names `/marketplace-api/v1/market-depth`, the later https://dmarket.com/blog/dmarket-public-api-updates/ names `/marketplace-api/v1/aggregated-prices`. The Swagger file decides.
+
 **Headers (verified).** `X-Api-Key`: public key, lowercase hexadecimal. `X-Sign-Date`: Unix seconds, at most 2 minutes old. `X-Request-Sign`: the text `dmar ed25519 ` followed by the hexadecimal Ed25519 signature of the string method + path with query + body + timestamp. Secrets: `Connectors__DMarket__ApiKey` (public key) and `Connectors__DMarket__ApiSecret` (secret key); never in the fragment, fixtures or logs.
 
 **Field mapping (expected; take names from the fixture).** title to `MarketHashName`; best offer price to `LowestPrice`; offer count to `Quantity`; best order price to `HighestBuyOrderPrice`; `CurrencyCode` `USD`.
@@ -1881,11 +1885,11 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 **Goal.** Every registered `ISourceHistoryClient` is imported into `source_price_daily` and `source_sales_statistics` in 45-second steps, cohort pages first, so pages have history from launch day.
 
 **Steps.**
-1. Rule 3 files. Fragment: `Jobs:SourceHistoryImportJob` with `Enabled` true, `IntervalSeconds` 300, `RunAtStartup` true; `SourceHistoryImport` with `StatisticsRefreshHours` 6, `SeriesRefreshDays` 7, `VariantsPerStep` 50.
+1. Rule 3 files. Fragment: `Jobs:SourceHistoryImportJob` with `Enabled` true, `IntervalSeconds` 300, `RunAtStartup` true; `SourceHistoryImport` with `StatisticsRefreshHours` 6, `SeriesRefreshDays` 30, `VariantsPerStep` 50. Also set `Jobs:SourceHistoryImportJob:TimeoutSeconds` 45, so that a long import returns to the back of the runner's queue after each step and never holds a whole call.
 2. Step A, window statistics: for each client, at most once per `StatisticsRefreshHours`, call `GetWindowStatisticsAsync`, map names to variants with `GetVariantIdentifiersAsync`, and upsert. Log matched and unmatched counts.
-3. Step B, daily series: for each client with `SupportsPerItemSeries`, walk variants in this order and save the position in `SavedState` per client: variants of pages in the open cohort, then the next cohort (lowest `release_priority` first), then all other variants by `market_capitalisation` descending. A variant is skipped when its series from that source was imported less than `SeriesRefreshDays` ago. Each client is limited by its own rate limiter (ING-003), so a slow source never blocks a fast one: run clients one after the other within the step and stop at `context.DeadlineUtc`.
+3. Step B, daily series: for each client with `SupportsPerItemSeries`, walk variants in this order and save the position in `SavedState` per client: variants of pages in the open cohort, then the next cohort (lowest `release_priority` first), then all other variants by `market_capitalisation` descending. A variant is skipped when its series from that source was imported less than `SeriesRefreshDays` ago. Each client is limited by its own rate limiter (ING-003). Fetch from all clients **at the same time** within the step (one task per client) and write their results one after the other through one database context: the Steam client may send one request per 12 seconds, so clients that run in turn would let Steam use the whole step and CSFloat would never start. Before waiting for a permit that cannot be granted before `context.DeadlineUtc`, a client's task ends and keeps its position. A variant whose first import succeeded is refreshed only after every variant has been imported once.
 4. A `ConnectorPausedException` or a 404 for one variant skips that variant (logged) and continues; any other exception fails the step (rule 13 d).
-5. Rule 13 tests, plus: cohort variants are imported before others; a paused source does not stop another source; a second run within `SeriesRefreshDays` makes no request.
+5. Rule 13 tests, plus: cohort variants are imported before others; a paused source does not stop another source; a second run within `SeriesRefreshDays` makes no request; a client that waits on its limiter does not delay the other client (stub client with a delay, both make progress in one step).
 
 **Acceptance.**
 - [ ] No request is sent from a test (stub clients only).
@@ -2014,3 +2018,32 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - [ ] Rule 9 commands pass.
 
 **Out of scope.** Changing ING-035's formula.
+
+### ING-068 Steam Community Market live price from the price overview endpoint
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: connector:SteamCommunityMarketPriceOverview
+- Depends on: ING-014, ING-063
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/SteamCommunityMarket/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.SteamCommunityMarket.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/SteamCommunityMarket/`
+- Read first: `docs/08-data-sources-and-compliance.md` section 2.10; `docs/01-decisions.md` DATA-4, DATA-7, PROD-2; `docs/tasks/done/ING-014.md`; `docs/tasks/done/ING-063.md`; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** The most valuable Counter-Strike 2 variants have a live Steam price. The endpoint of ING-014, `market/search/render`, answers 404 since December 2026 (seen on 2026-12-16, and reported on 2026-12-10 at https://github.com/St0pfen/Steam-Market-REST-API-server/issues/30, which also reports that the price overview endpoint still works).
+
+**Source facts.** `GET https://steamcommunity.com/market/priceoverview/?appid=730&currency=1&market_hash_name=<name>`. Undocumented, public, no login (allowed by DATA-4). One item per call. Believed answer: `{ "success": true, "lowest_price": "$1,234.56", "volume": "1,234", "median_price": "$1,230.00" }`; `lowest_price` or `volume` can be missing. Community reports put the limit near 20 requests per minute per address, shared with the history client of ING-063 (5 per minute), so this client sends at most 10 per minute.
+
+**Steps.**
+1. Replace the search crawl: `ConnectorCapabilities(ReturnsCompleteSnapshot: false, RequiresItemList: true)`; one request per name of `context.RequestedMarketHashNames`, starting after `context.ResumeCursor`. The cursor is `<index of the last completed name>|<pass start, ISO 8601>`; keep the `done|<pass start>` behaviour of ING-014.
+2. Parser: remove the leading `$` and the thousands separators and parse with the invariant culture. Any other currency sign or format is a parse failure, counted and skipped, never guessed. `lowest_price` to `LowestPrice`, `CurrencyCode` `USD`, `Quantity` null (`volume` is sales in 24 hours, not listings). `success` false or no `lowest_price` skips the name.
+3. Fragment: `Enabled` **true**, `RateLimit` 1 token per 6 seconds, `MaximumItemsPerCycle` 500, `PollingIntervalSeconds` 21600, `Backoff:InitialPauseSeconds` 1800, `IncludeInReferencePrice` true (PROD-2), `Jobs:ConnectorPollingJob:SteamCommunityMarket` `IntervalSeconds` 300 and `TimeoutSeconds` 45. Remove `PageSize`. Delete the search parser, its classes and its fixtures.
+4. Fixtures by C3, built by hand from the shape above when the host cannot be reached; say so in the completion note.
+5. Tests: dollar text with and without thousands separators; a euro text is rejected; a missing `lowest_price` is skipped; the pass resumes after the cursor; a finished pass sends nothing until the interval has passed; HTTP 429 ends the run and keeps the cursor; no cookie is ever sent.
+
+**Acceptance.**
+- [ ] No reference to `search/render` remains in the folder outside the README's history note.
+- [ ] No request is sent from a test.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Daily history (ING-063). `itemordershistogram`, `pricehistory`, inventory calls and any logged-in endpoint.
