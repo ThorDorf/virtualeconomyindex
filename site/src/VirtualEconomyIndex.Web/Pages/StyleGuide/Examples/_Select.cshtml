@@ -1,0 +1,41 @@
+@using Microsoft.AspNetCore.Mvc.ModelBinding
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+@{
+    var metadataProvider = ViewContext.HttpContext.RequestServices.GetRequiredService<IModelMetadataProvider>();
+    ModelExpression Field(string propertyName) => SelectFixtures.Expression(metadataProvider, propertyName);
+}
+@* The error case writes into the ModelState of the page and clears it again before the next case. *@
+<section class="style-guide-case" data-style-guide-case="select--default">
+  <h3>Default</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Select", new { @for = Field(SelectFixtures.Properties.Default), label = SelectFixtures.Label, options = SelectFixtures.Options, required = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="select--selected">
+  <h3>Selected</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Select", new { @for = Field(SelectFixtures.Properties.Selected), label = SelectFixtures.Label, options = SelectFixtures.Options, required = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="select--with-help">
+  <h3>With help</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Select", new { @for = Field(SelectFixtures.Properties.WithHelp), label = SelectFixtures.Label, options = SelectFixtures.Options, help = SelectFixtures.Help, required = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="select--error">
+  <h3>Error</h3>
+  @{ ViewData.ModelState.AddModelError(SelectFixtures.Properties.Error, SelectFixtures.Error); }
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Select", new { @for = Field(SelectFixtures.Properties.Error), label = SelectFixtures.Label, options = SelectFixtures.Options, help = SelectFixtures.Help, required = true })</div>
+  @{ ViewData.ModelState.Clear(); }
+</section>
+<section class="style-guide-case" data-style-guide-case="select--disabled">
+  <h3>Disabled</h3>
+  <div class="style-guide-case__stage"><fieldset disabled>@await Component.InvokeAsync("Select", new { @for = Field(SelectFixtures.Properties.Disabled), label = SelectFixtures.Label, options = SelectFixtures.Options, required = true })</fieldset></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="select--hover">
+  <h3>Hover</h3>
+  <div class="style-guide-case__stage" data-force-state="hover">@await Component.InvokeAsync("Select", new { @for = Field(SelectFixtures.Properties.Hover), label = SelectFixtures.Label, options = SelectFixtures.Options, required = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="select--focus">
+  <h3>Focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus">@await Component.InvokeAsync("Select", new { @for = Field(SelectFixtures.Properties.Focus), label = SelectFixtures.Label, options = SelectFixtures.Options, required = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="select--long-option">
+  <h3>Longest realistic option</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Select", new { @for = Field(SelectFixtures.Properties.LongOption), label = SelectFixtures.Label, options = SelectFixtures.LongOptions, required = true })</div>
+</section>
