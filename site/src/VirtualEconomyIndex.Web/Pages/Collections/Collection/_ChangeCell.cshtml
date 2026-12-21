@@ -1,0 +1,16 @@
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.TagHelpers
+@model VirtualEconomyIndex.Web.Pages.Collections.Collection.ChangeCellModel
+@inject IDisplayFormatter Formatter
+@{
+  var direction = Formatter.GetChangeDirection(Model.ChangePercent);
+  var icon = direction == ChangeDirection.Gain ? IconNames.ArrowUp : direction == ChangeDirection.Loss ? IconNames.ArrowDown : null;
+}
+@if (direction == ChangeDirection.Missing)
+{
+  @Formatter.MissingValueHtml()
+}
+else
+{
+  <span class="price-display__change price-display__change--@direction.ToString().ToLowerInvariant() numeric">@if (icon is not null) {<icon name="@icon" size="16" />}@Formatter.FormatChangePercent(Model.ChangePercent)</span>
+}
