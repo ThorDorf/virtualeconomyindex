@@ -4,6 +4,7 @@ using AngleSharp.Html.Dom;
 using AngleSharp.Html.Parser;
 using Microsoft.AspNetCore.Mvc.Testing;
 using VirtualEconomyIndex.Web.Components.HeadScript;
+using VirtualEconomyIndex.Web.Seo.Head;
 
 namespace VirtualEconomyIndex.Web.Tests.Layout;
 
@@ -70,12 +71,12 @@ public sealed class LayoutRenderingTests : IClassFixture<LayoutRenderingTests.Ho
     }
 
     [Fact]
-    public async Task The_root_element_is_english_and_always_dark()
+    public async Task The_root_element_is_english_and_follows_the_device_theme()
     {
         var (_, document) = await LoadAsync(LayoutProbePage.RoutePath);
 
         Assert.Equal("en", document.DocumentElement.GetAttribute("lang"));
-        Assert.Equal("dark", document.DocumentElement.GetAttribute("data-theme"));
+        Assert.Equal("system", document.DocumentElement.GetAttribute("data-theme"));
     }
 
     [Fact]
@@ -112,11 +113,28 @@ public sealed class LayoutRenderingTests : IClassFixture<LayoutRenderingTests.Ho
     }
 
     [Fact]
-    public async Task The_head_renderer_writes_the_title_and_the_robots_directive()
+    public async Task A_page_with_a_public_page_model_renders_one_title_one_canonical_link_and_one_robots_meta_after_the_head_script()
+    {
+        var (_, document) = await LoadAsync(PublicLayoutProbePage.RoutePath);
+
+        Assert.Equal(PublicLayoutProbePage.Title, Assert.Single(document.QuerySelectorAll("title")).TextContent);
+        var canonical = Assert.Single(document.QuerySelectorAll("link[rel=canonical]"));
+        Assert.EndsWith("/testing/public-layout-probe/", canonical.GetAttribute("href"), StringComparison.Ordinal);
+        Assert.Equal(RobotsDirectiveResolver.IndexableDirective, Assert.Single(document.QuerySelectorAll("meta[name=robots]")).GetAttribute("content"));
+        Assert.Single(document.QuerySelectorAll("link[rel=stylesheet]"));
+
+        var head = document.Head!.Children.ToList();
+        var headScript = head.IndexOf(Assert.Single(head, element => element.LocalName == "script" && !element.HasAttribute("src")));
+        Assert.True(headScript < head.IndexOf(document.QuerySelector("title")!));
+        Assert.True(headScript < head.IndexOf(canonical));
+    }
+
+    [Fact]
+    public async Task A_page_without_a_public_page_model_takes_its_title_and_robots_directive_from_view_data()
     {
         var (_, document) = await LoadAsync(LayoutProbePage.RoutePath);
 
-        Assert.Equal("Layout probe | Virtual Economy Index", Assert.Single(document.QuerySelectorAll("title")).TextContent);
+        Assert.Equal(LayoutProbePage.Title, Assert.Single(document.QuerySelectorAll("title")).TextContent);
         Assert.Equal(LayoutProbePage.RobotsDirective, Assert.Single(document.QuerySelectorAll("meta[name=robots]")).GetAttribute("content"));
     }
 

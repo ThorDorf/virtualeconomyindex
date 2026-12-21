@@ -1,0 +1,33 @@
+{
+  "Jobs": {
+    "SitemapAssignmentJob": {
+      "Enabled": true,
+      "DailyAtUtc": "05:30"
+    }
+  },
+  "Sitemaps": {
+    "MaximumUrlsPerFile": 10000,
+    "AssignmentBatchSize": 1000,
+    "Sections": {
+      "Item": "{game}-items",
+      "Variant": "{game}-variants",
+      "Container": "{game}-cases",
+      "Collection": "{game}-collections",
+      "ItemList": "{game}-lists",
+      "Movers": "{game}-movers",
+      "Marketplace": "marketplaces",
+      "MarketplaceComparison": "marketplaces",
+      "Index": "indexes",
+      "Statistics": "statistics",
+      "Update": "{game}-updates",
+      "Tool": "{game}-tools",
+      "Static": "static"
+    },
+    "ContentSections": {
+      "Article": "learn",
+      "GlossaryTerm": "glossary",
+      "Methodology": "methodology"
+    },
+    "DefaultContentSection": "static"
+  }
+}

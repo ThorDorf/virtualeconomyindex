@@ -1,0 +1,17 @@
+{
+  "Connectors": {
+    "SkinportSalesHistory": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "BaseAddress": "https://api.skinport.com/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 300 },
+      "MaximumItemsPerCycle": 2000,
+      "IncludeInReferencePrice": false,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Sales statistics from Skinport",
+      "TermsUrl": "https://docs.skinport.com/sales/history",
+      "TermsReviewedOnDate": "2026-12-20"
+    }
+  }
+}

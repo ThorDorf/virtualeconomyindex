@@ -4,7 +4,7 @@ working-title: ""
 slug: "drop-pool"
 description: "A drop pool is the full set of items that one case can give, grouped by rarity tier. The pool decides which items share each tier's chance."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

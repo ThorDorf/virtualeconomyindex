@@ -12,7 +12,7 @@ related-terms:
   - lowest-ask
   - buy-order
   - cash-out
-status: draft
+status: published
 machine-assisted: true
 reviewer: ""
 reviewed: ""

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
-using VirtualEconomyIndex.Web.Components.Layout;
+using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Tests.Hosting;
@@ -30,7 +30,7 @@ public sealed class HomePageRenderingTests
             Article("three", new DateOnly(2026, 5, 1)),
             Article("four", new DateOnly(2026, 6, 1)),
         };
-        using var host = new Host(new FakeGameListQuery(CounterStrike), new FakeContentDocumentService(articles), descriptors);
+        using var host = new Host(new FakeGameListQuery(CounterStrike), new FakeContentDocumentService(articles), descriptors, "/cs2/");
 
         var document = await host.GetAsync("/");
 
@@ -48,7 +48,7 @@ public sealed class HomePageRenderingTests
     [Fact]
     public async Task The_json_ld_graph_holds_one_organization_and_one_website_and_no_breadcrumb_list()
     {
-        using var host = new Host(new FakeGameListQuery(CounterStrike), new FakeContentDocumentService(), []);
+        using var host = new Host(new FakeGameListQuery(CounterStrike), new FakeContentDocumentService(), [], "/cs2/");
 
         var document = await host.GetAsync("/");
 
@@ -63,7 +63,7 @@ public sealed class HomePageRenderingTests
     [Fact]
     public async Task With_no_article_and_no_tool_the_page_answers_200_and_has_no_empty_section()
     {
-        using var host = new Host(new FakeGameListQuery(CounterStrike), new FakeContentDocumentService(), []);
+        using var host = new Host(new FakeGameListQuery(CounterStrike), new FakeContentDocumentService(), [], "/cs2/");
 
         var document = await host.GetAsync("/");
 
@@ -73,6 +73,17 @@ public sealed class HomePageRenderingTests
         {
             Assert.NotEmpty(section.QuerySelectorAll("a"));
         }
+    }
+
+    [Fact]
+    public async Task While_the_game_hub_is_not_built_the_game_is_not_linked_and_the_games_section_is_omitted()
+    {
+        using var host = new Host(new FakeGameListQuery(CounterStrike), new FakeContentDocumentService(), []);
+
+        var document = await host.GetAsync("/");
+
+        Assert.Empty(document.QuerySelectorAll("main a[href='/cs2/']"));
+        Assert.Null(document.QuerySelector("#games-heading"));
     }
 
     [Fact]
@@ -94,7 +105,7 @@ public sealed class HomePageRenderingTests
         private readonly HostingWebApplicationFactory baseFactory = new();
         private readonly WebApplicationFactory<Program> factory;
 
-        public Host(IGameListQuery gameListQuery, IContentDocumentService contentDocumentService, IReadOnlyList<IToolDescriptor> descriptors)
+        public Host(IGameListQuery gameListQuery, IContentDocumentService contentDocumentService, IReadOnlyList<IToolDescriptor> descriptors, params string[] gameHubPaths)
         {
             factory = baseFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
             {
@@ -102,12 +113,13 @@ public sealed class HomePageRenderingTests
                 services.AddScoped(_ => gameListQuery);
                 services.RemoveAll<IContentDocumentService>();
                 services.AddScoped(_ => contentDocumentService);
-                services.Replace(ServiceDescriptor.Scoped<IPageHeadRenderer, SeoHeadPageHeadRenderer>());
                 services.RemoveAll<IToolDescriptor>();
                 foreach (var descriptor in descriptors)
                 {
                     services.AddSingleton(descriptor);
                 }
+
+                services.AddScoped<INavigationEntryProvider>(_ => new FakeGameHubNavigationEntryProvider(gameHubPaths));
             }));
         }
 

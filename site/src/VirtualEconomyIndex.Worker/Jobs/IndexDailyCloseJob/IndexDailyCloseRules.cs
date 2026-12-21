@@ -1,0 +1,61 @@
+using VirtualEconomyIndex.Domain.Indexes;
+
+namespace VirtualEconomyIndex.Worker.Jobs.IndexDailyCloseJob;
+
+/// <summary>The pure decisions of the daily close (task ING-036); every formula is a calculator call (rule 10).</summary>
+public static class IndexDailyCloseRules
+{
+    /// <summary>
+    /// The price of a constituent for the close of <paramref name="day"/>: its close of that day (fresh), else its newest earlier
+    /// close (carried, with the days since that close), else no price.
+    /// </summary>
+    public static ConstituentPrice ToConstituentPrice(ConstituentCloseRow row, DateOnly day)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        if (row.LatestClosePrice is not { } close || row.LatestCloseDate is not { } closeDate)
+        {
+            return new ConstituentPrice(row.VariantIdentifier, row.Units, row.Weight, null, false, 0);
+        }
+
+        var age = Math.Max(0, day.DayNumber - closeDate.DayNumber);
+        return new ConstituentPrice(row.VariantIdentifier, row.Units, row.Weight, close, age == 0, age);
+    }
+
+    /// <summary>
+    /// The quality gate of <c>Distribution:QualityGate</c>: coverage, live marketplaces, and the absolute change against the
+    /// previous final close (no previous final close passes). Returns whether it passed and the change percent.
+    /// </summary>
+    public static (bool Passed, decimal? ChangePercent) EvaluateGate(
+        decimal close,
+        decimal coveragePercent,
+        int liveMarketplaces,
+        decimal? previousFinalClose,
+        IndexDailyCloseJobOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        decimal? change = previousFinalClose is { } previous && previous > 0m
+            ? Math.Round((close - previous) / previous * 100m, 4, MidpointRounding.AwayFromZero)
+            : null;
+        var passed = coveragePercent >= options.MinimumPricedConstituentPercent
+            && liveMarketplaces >= options.MinimumLiveMarketplaces
+            && (change is null || Math.Abs(change.Value) <= options.MaximumAbsoluteDailyChangePercent);
+        return (passed, change);
+    }
+
+    /// <summary>
+    /// The weights of a rebalance through <see cref="IndexWeightingCalculator"/>: <c>Equal</c> gives equal weights; any other
+    /// weighting is proportional to the weighting values, capped at <paramref name="maximumWeightPercent"/> (the definition's
+    /// <c>Rule:MaximumWeightPercent</c>; no cap when absent).
+    /// </summary>
+    public static IReadOnlyList<decimal> Weights(string weighting, IReadOnlyList<decimal> weightingValues, decimal? maximumWeightPercent)
+    {
+        ArgumentNullException.ThrowIfNull(weightingValues);
+        if (string.Equals(weighting?.Trim(), "Equal", StringComparison.OrdinalIgnoreCase))
+        {
+            return IndexWeightingCalculator.EqualWeights(weightingValues.Count);
+        }
+
+        var cap = maximumWeightPercent is { } percent ? percent / 100m : 1m;
+        return IndexWeightingCalculator.CappedProportionalWeights(weightingValues, cap);
+    }
+}

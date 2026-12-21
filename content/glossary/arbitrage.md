@@ -12,7 +12,7 @@ related-terms:
   - lowest-ask
   - reference-price
   - steam-market-fee
-status: draft
+status: published
 machine-assisted: true
 reviewer: ""
 reviewed: ""

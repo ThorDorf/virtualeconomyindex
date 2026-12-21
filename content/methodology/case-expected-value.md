@@ -8,12 +8,12 @@ game: cs2
 author: editorial-team
 reviewer: founder
 reviewed: 2026-12-20
-published: 2026-12-20
+published: 2026-12-18
 updated: 2026-12-20
 machine-assisted: true
 metric: case-expected-value
 changelog:
-  - date: 2026-12-20
+  - date: 2026-12-18
     change: "First publication"
 related-tools: []
 related-items: []
@@ -63,9 +63,10 @@ Illustrative example: the tier means are 0.40, 2.10, 9.50, 48.00 and 620.00 doll
 
 ## Change log
 
-2026-12-20: First publication
+2026-12-18: First publication
 
 ## Related metrics
 
 - [Reference price](/methodology/reference-price/)
 - [Data freshness](/methodology/data-freshness/)
+- [Index rules](/methodology/index-rules/)

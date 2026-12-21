@@ -1,0 +1,31 @@
+@page "/{gameSlug:game}/all-items/"
+@model VirtualEconomyIndex.Web.Pages.AllItems.List.AllItemsModel
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@{
+    var trail = Model.Trail.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+}
+<vc:breadcrumb trail="@trail" />
+<div class="page-header">
+    <h1>@Model.Text["Heading"].Value</h1>
+    <p>@Model.TotalCountText</p>
+</div>
+<section class="page-section">
+@if (Model.Read!.TotalCount == 0)
+{
+    <vc:empty-state title="@Model.Text["EmptyTitle"].Value" text="@Model.Text["EmptyText"].Value" action-text="@Model.Text["EmptyActionText"].Value" action-url="@Model.GameHubPath" />
+}
+else
+{
+    foreach (var group in Model.Groups)
+    {
+        <h2 id="@group.AnchorIdentifier">@group.Letter</h2>
+        <ul>
+            @foreach (var item in group.Items)
+            {
+                <li><a href="@item.UrlPath">@item.Name</a></li>
+            }
+        </ul>
+    }
+    <vc:pagination current-page="@Model.Read.PageNumber" total-pages="@Model.Read.PageCount" base-url="@Model.BarePath" page-size="@Model.PageSize" />
+}
+</section>

@@ -11,9 +11,7 @@ public sealed record SiteFooterViewModel(
     string DataLineLinkText,
     string DataLineLinkPath,
     string Disclaimer,
-    string OperatorName,
-    string OperatorRegistration,
-    string OperatorAddress,
+    IReadOnlyList<string> OperatorDetails,
     string CopyrightText,
     string ChartsAttributionText,
     string ChartsAttributionUrl);

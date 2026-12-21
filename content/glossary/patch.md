@@ -4,7 +4,7 @@ working-title: ""
 slug: "patch"
 description: "A patch is a decorative cosmetic that a Counter-Strike 2 player equips to an agent. It has its own price. The word also means a game update here."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

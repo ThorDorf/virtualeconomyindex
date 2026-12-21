@@ -1,0 +1,31 @@
+@model VirtualEconomyIndex.Web.Components.FormField.FormFieldViewModel
+@using System.Text.Encodings.Web
+@using Microsoft.AspNetCore.Html
+@functions {
+    // A data attribute with no value must not be written at all; Razor writes an empty one.
+    private static IHtmlContent Attribute(string name, string? value) =>
+        value is null ? HtmlString.Empty : new HtmlString($"{name}=\"{HtmlEncoder.Default.Encode(value)}\"");
+}
+<require-script name="form-validation" />
+<div class="form-field" data-enhance="form-validation" @Attribute("data-state", Model.Error is null ? null : "error")>
+  <label class="form-field__label" for="@Model.Identifier">@Model.Label@if (Model.OptionalMarker is not null) { <text> </text><span class="form-field__optional">@Model.OptionalMarker</span> }</label>
+  @if (Model.Suffix is not null)
+  {
+    <div class="form-field__control">
+      <input class="form-field__input@(Model.IsNumber ? " numeric" : null)" id="@Model.Identifier" name="@Model.Name" type="@Model.InputType" value="@Model.Value" inputmode="@(Model.IsNumber ? "decimal" : null)" autocomplete="@Model.Autocomplete" required="@Model.Required" aria-describedby="@Model.DescribedBy" aria-invalid="@(Model.Error is null ? null : "true")" @Attribute("data-error-required", Model.RequiredMessage) @Attribute("data-error-format", Model.FormatMessage)>
+      <span class="form-field__suffix">@Model.Suffix</span>
+    </div>
+  }
+  else
+  {
+    <input class="form-field__input@(Model.IsNumber ? " numeric" : null)" id="@Model.Identifier" name="@Model.Name" type="@Model.InputType" value="@Model.Value" inputmode="@(Model.IsNumber ? "decimal" : null)" autocomplete="@Model.Autocomplete" required="@Model.Required" aria-describedby="@Model.DescribedBy" aria-invalid="@(Model.Error is null ? null : "true")" @Attribute("data-error-required", Model.RequiredMessage) @Attribute("data-error-format", Model.FormatMessage)>
+  }
+  @if (Model.Help is not null)
+  {
+    <p class="form-field__help" id="@Model.HelpIdentifier">@Model.Help</p>
+  }
+  @if (Model.Error is not null)
+  {
+    <p class="form-field__error" id="@Model.ErrorIdentifier"><icon name="alert-circle" size="16" /> @Model.Error</p>
+  }
+</div>

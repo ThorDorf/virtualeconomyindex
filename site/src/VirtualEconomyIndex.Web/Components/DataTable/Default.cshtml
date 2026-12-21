@@ -1,0 +1,93 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@model VirtualEconomyIndex.Web.Components.DataTable.DataTableViewModel
+@functions {
+  private static string? ClassAttribute(string value) => value.Length == 0 ? null : value;
+
+  // Razor always prints data- attributes, even with a null value, so the row start tag is written whole.
+  private static Microsoft.AspNetCore.Html.IHtmlContent RowStart(bool stale) =>
+      new Microsoft.AspNetCore.Html.HtmlString(stale ? "<tr data-state=\"stale\">" : "<tr>");
+}
+@if (Model.Filter is not null)
+{
+  <form class="data-table-filter" method="get">
+    @await Html.PartialAsync(Model.Filter)
+    <button type="submit" button-variant="Secondary">@Model.ApplyFiltersText</button>
+    <a class="data-table-filter__clear" href="@Model.BareUrl">@Model.ClearFiltersText</a>
+  </form>
+}
+<div class="data-table__scroll" tabindex="0" role="region" aria-labelledby="@Model.CaptionIdentifier">
+  <table class="@Model.TableClass">
+    <caption id="@Model.CaptionIdentifier" class="@(Model.CaptionHidden ? "data-table__caption visually-hidden" : "data-table__caption")">@Model.Caption</caption>
+    <thead>
+      <tr>
+        @foreach (var column in Model.Columns)
+        {
+          if (column.SortUrl is not null)
+          {
+            <th scope="col" class="@ClassAttribute(column.CellClass)" style="@column.WidthStyle" aria-sort="@column.AriaSort"><a href="@column.SortUrl">@column.Definition.Header@if (column.ActiveIcon is not null) {<text> </text><icon name="@column.ActiveIcon" size="16" />}</a></th>
+          }
+          else
+          {
+            <th scope="col" class="@ClassAttribute(column.CellClass)" style="@column.WidthStyle">@column.Definition.Header</th>
+          }
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @if (Model.Rows.Count == 0)
+      {
+        <tr class="data-table__empty-row" data-state="empty">
+          <td colspan="@Model.Columns.Count"><vc:empty-state title="@Model.EmptyTitle" text="@Model.EmptyText" /></td>
+        </tr>
+      }
+      @foreach (var row in Model.Rows)
+      {
+        @RowStart(row.Stale)
+          @for (var index = 0; index < Model.Columns.Count; index++)
+          {
+            var column = Model.Columns[index];
+            var cell = row.Cells.TryGetValue(column.Definition.Key, out var content) ? content : null;
+            var cellClass = column.Definition.Numeric ? (column.CellClass + " numeric") : column.CellClass;
+            if (index == 0)
+            {
+              <th scope="row" class="@ClassAttribute(cellClass)">@cell</th>
+            }
+            else
+            {
+              <td class="@ClassAttribute(cellClass)">@cell</td>
+            }
+          }
+        @Html.Raw("</tr>")
+      }
+    </tbody>
+    @if (Model.Footer is not null)
+    {
+      <tfoot>
+        @RowStart(Model.Footer.Stale)
+          @for (var index = 0; index < Model.Columns.Count; index++)
+          {
+            var column = Model.Columns[index];
+            var cell = Model.Footer.Cells.TryGetValue(column.Definition.Key, out var content) ? content : null;
+            var cellClass = column.Definition.Numeric ? (column.CellClass + " numeric") : column.CellClass;
+            if (index == 0)
+            {
+              <th scope="row" class="@ClassAttribute(cellClass)">@cell</th>
+            }
+            else
+            {
+              <td class="@ClassAttribute(cellClass)">@cell</td>
+            }
+          }
+        @Html.Raw("</tr>")
+      </tfoot>
+    }
+  </table>
+</div>
+@if (Model.AllColumnsUrl is not null)
+{
+  <p class="data-table__all-columns"><a href="@Model.AllColumnsUrl">@Model.ShowAllColumnsText</a></p>
+}
+@if (Model.Pagination is not null)
+{
+  <vc:pagination current-page="@Model.Pagination.CurrentPage" total-pages="@Model.Pagination.TotalPages" base-url="@Model.Pagination.BaseUrl" page-size="@Model.Pagination.PageSize" />
+}

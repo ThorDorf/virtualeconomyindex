@@ -2558,13 +2558,13 @@ Three capabilities were requested by other workstreams after the launch schema w
 - Provides: table:source-history
 - Depends on: DAT-085
 - Locks: schema
-- Owned paths: `site/src/VirtualEconomyIndex.Domain/SourceHistory/`, `site/src/VirtualEconomyIndex.Data/Configurations/SourceHistory/`, `site/src/VirtualEconomyIndex.Data/Migrations/*Dat088AddSourceHistory*`, `site/src/VirtualEconomyIndex.Data/Migrations/VirtualEconomyIndexDbContextModelSnapshot.cs`, `site/tests/VirtualEconomyIndex.Domain.Tests/SourceHistory/`, `site/tests/VirtualEconomyIndex.Data.Tests/Migrations/Dat088AddSourceHistory/`, `site/tests/VirtualEconomyIndex.Data.Tests/Migrations/LaunchSchema/ExpectedSchema.cs`
+- Owned paths: `site/src/VirtualEconomyIndex.Domain/SourceHistory/`, `site/src/VirtualEconomyIndex.Data/Configurations/SourceHistory/`, `site/src/VirtualEconomyIndex.Data/Migrations/*Dat088AddSourceHistory*`, `site/src/VirtualEconomyIndex.Data/Migrations/VirtualEconomyIndexDbContextModelSnapshot.cs`, `site/tests/VirtualEconomyIndex.Domain.Tests/SourceHistory/`, `site/tests/VirtualEconomyIndex.Data.Tests/Migrations/Dat088AddSourceHistory/`, `site/tests/VirtualEconomyIndex.Data.Tests/Migrations/LaunchSchema/ExpectedSchema.cs`, `site/src/VirtualEconomyIndex.Domain/Pricing/Entities/ReferencePriceDaily.cs`, `site/src/VirtualEconomyIndex.Data/Configurations/Pricing/ReferencePriceDailyConfiguration.cs`, `site/tests/VirtualEconomyIndex.Data.Tests/Configurations/Pricing/` (only to keep existing reference price daily tests passing)
 - Read first: `docs/01-decisions.md` DATA-1, DATA-5, DATA-10, PROD-5; `docs/07-data-model.md` sections 0, 2.2 (`reference_price_daily`) and 6; `docs/tasks/DAT-data-platform.md` section "Conventions for every task in this file"
 
 **Goal.** Backfilled history has its own storage, one row per source, and `reference_price_daily` records whether a day comes from our own archive or from a backcast (DATA-10), so imported history never mixes with our observations.
 
 **Steps.**
-1. Create, namespace `VirtualEconomyIndex.Domain.SourceHistory`: `SourcePriceDaily` (`long VariantIdentifier`, `string SourceName`, `DateOnly PriceDate`, `SourcePriceKind PriceKind`, `decimal PriceAmount`, `string CurrencyCode`, `int? Volume`, `DateTime ImportedAtUtc`), `SourceSalesStatistic` (`long VariantIdentifier`, `string SourceName`, `short WindowDays`, `decimal? MinimumPrice`, `decimal? MaximumPrice`, `decimal? AveragePrice`, `decimal? MedianPrice`, `int Volume`, `string CurrencyCode`, `DateTime ObservedAtUtc`) and the enumerations `SourcePriceKind` (`MedianSale`, `AverageSale`, `LowestAsk`) and `HistoryBasis` (`Archive`, `Backcast`), one file each.
+1. `VariantIdentifier` is `int` everywhere, like `ItemVariant.Identifier` (corrected 2026-12-20; the earlier text said `long`, which cannot be a foreign key to an `INT` key). This task text is the specification of both tables; `docs/07-data-model.md` will be updated by a later documentation change. Create, namespace `VirtualEconomyIndex.Domain.SourceHistory`: `SourcePriceDaily` (`int VariantIdentifier`, `string SourceName`, `DateOnly PriceDate`, `SourcePriceKind PriceKind`, `decimal PriceAmount`, `string CurrencyCode`, `int? Volume`, `DateTime ImportedAtUtc`), `SourceSalesStatistic` (`int VariantIdentifier`, `string SourceName`, `short WindowDays`, `decimal? MinimumPrice`, `decimal? MaximumPrice`, `decimal? AveragePrice`, `decimal? MedianPrice`, `int Volume`, `string CurrencyCode`, `DateTime ObservedAtUtc`) and the enumerations `SourcePriceKind` (`MedianSale`, `AverageSale`, `LowestAsk`) and `HistoryBasis` (`Archive`, `Backcast`), one file each.
 2. Configurations by convention 4. `source_price_daily`: primary key `(variant_identifier, source_name, price_date, price_kind)`, IX `(source_name, price_date)`, `source_name VARCHAR(50)`, `price_kind VARCHAR(16)`, `price_amount DECIMAL(18,4)`, `currency_code CHAR(3)`, foreign key to `item_variants` (restrict). `source_sales_statistics`: primary key `(variant_identifier, source_name, window_days)`, decimals `DECIMAL(18,4)`, `currency_code CHAR(3)`, foreign key to `item_variants` (restrict). Add to the existing `reference_price_daily` configuration the column `history_basis VARCHAR(16) NOT NULL DEFAULT 'Archive'` and the property `HistoryBasis HistoryBasis` on its entity; change nothing else in that file.
 3. Rebase on `main`, then `dotnet ef migrations add Dat088AddSourceHistory --project site/src/VirtualEconomyIndex.Data --startup-project site/src/VirtualEconomyIndex.Web`. Expand-only (data model section 6).
 4. Add the two tables to `ExpectedSchema.cs`.
@@ -2600,3 +2600,29 @@ Three capabilities were requested by other workstreams after the launch schema w
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
 
 **Out of scope.** Reading the tables for pages (WEB-059) and the backcast (ING-066).
+
+
+### DAT-090 Migration `Dat090AddInternalLinkCandidates`
+
+- Phase: 0
+- Size: S
+- Model: standard
+- Provides: table:internal-link-candidates
+- Depends on: DAT-088
+- Locks: schema
+- Owned paths: `site/src/VirtualEconomyIndex.Domain/Site/InternalLinkCandidate.cs`, `site/src/VirtualEconomyIndex.Data/Configurations/Site/InternalLinkCandidateConfiguration.cs`, `site/src/VirtualEconomyIndex.Data/Migrations/*Dat090AddInternalLinkCandidates*`, `site/src/VirtualEconomyIndex.Data/Migrations/VirtualEconomyIndexDbContextModelSnapshot.cs`, `site/tests/VirtualEconomyIndex.Data.Tests/Migrations/Dat090AddInternalLinkCandidates/`, `site/tests/VirtualEconomyIndex.Data.Tests/Migrations/LaunchSchema/ExpectedSchema.cs`
+- Read first: `docs/07-data-model.md` sections 0, 2.4 (`internal_links`) and 6; `docs/tasks/DAT-data-platform.md` section "Conventions for every task in this file"; ING-052 step 2
+
+**Goal.** The link graph job (ING-052) can write the links it finds during a run into a staging table under the run's identifier, and publish them to `internal_links` in its final step, so readers never see a half-built graph. Added 2026-12-20 because `internal_links` has no column for a run identifier and its primary key cannot hold two graphs side by side.
+
+**Steps.**
+1. Create `InternalLinkCandidate` (namespace `VirtualEconomyIndex.Domain.Site`) with the same properties as `InternalLink` plus `long JobRunIdentifier`.
+2. Configuration by convention 4: table `internal_link_candidates`, primary key `(job_run_identifier, source_page_identifier, target_url_path)`, the other columns typed exactly like `internal_links`, no foreign keys (rows are temporary). Change nothing in `internal_links`.
+3. `dotnet ef migrations add Dat090AddInternalLinkCandidates` (expand-only), and add the table to `ExpectedSchema.cs`.
+4. Integration tests (collection `MySqlContainerCollection.Name`): the table exists with its primary key; two runs can hold the same source and target.
+
+**Acceptance.**
+- [ ] Exactly one new migration; no pending model changes; no earlier migration changed.
+- [ ] Rule 9 build and unit tests pass locally; integration tests pass in CI.
+
+**Out of scope.** The job itself (ING-052) and any change to `internal_links` or its readers. Retention: ING-052 deletes a run's rows when it publishes them.

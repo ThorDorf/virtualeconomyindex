@@ -9,10 +9,13 @@
   gap: 8px;
   min-height: 40px;
   padding: 0 12px;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-small);
-  background: var(--color-surface);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-full);
+  background: transparent;
   color: var(--color-ink);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  letter-spacing: 0;
   cursor: pointer;
   list-style: none;
   user-select: none;
@@ -25,6 +28,12 @@
 
 .menu__trigger::-webkit-details-marker {
   display: none;
+}
+
+@media (hover: hover) {
+  .menu__trigger:hover {
+    background: var(--color-raised);
+  }
 }
 
 .menu__trigger:active {
@@ -52,6 +61,9 @@
   border-radius: var(--radius-medium);
   background: var(--color-overlay);
   box-shadow: var(--shadow-overlay);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  letter-spacing: 0;
 }
 
 .menu--align-end > .menu__panel {

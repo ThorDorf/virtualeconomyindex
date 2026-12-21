@@ -3,7 +3,7 @@ title: "Mil-Spec"  # H1 of the page, 30 to 60 characters
 slug: "mil-spec"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "Mil-Spec Grade is the most common rarity grade that weapon cases drop, shown in blue. Learn its published drop chance and what it means for case value."  # 120 to 155 characters
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

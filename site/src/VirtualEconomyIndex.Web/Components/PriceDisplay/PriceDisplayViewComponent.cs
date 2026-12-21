@@ -1,0 +1,80 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.TagHelpers;
+
+namespace VirtualEconomyIndex.Web.Components.PriceDisplay;
+
+/// <summary>
+/// The one component that prints a price (design document section 4.1), with optional change, source and observation
+/// time. Amounts are United States dollars (decision URL-3); <c>currency.js</c> converts <c>[data-currency-amount]</c>.
+/// Only the change is coloured; the price stays in an ink colour.
+/// </summary>
+public sealed class PriceDisplayViewComponent : ViewComponent
+{
+    private readonly IStringLocalizer<PriceDisplayViewComponent> localizer;
+    private readonly IDisplayFormatter formatter;
+    private readonly IDisplayClock clock;
+
+    public PriceDisplayViewComponent(
+        IStringLocalizer<PriceDisplayViewComponent> localizer,
+        IDisplayFormatter formatter,
+        IDisplayClock clock)
+    {
+        this.localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
+        this.formatter = formatter ?? throw new ArgumentNullException(nameof(formatter));
+        this.clock = clock ?? throw new ArgumentNullException(nameof(clock));
+    }
+
+    /// <summary>Builds the price.</summary>
+    /// <param name="amount">The price in United States dollars; null prints the missing value. Required.</param>
+    /// <param name="changePercent">The change in percent over <paramref name="changeWindow"/>; null prints no change.</param>
+    /// <param name="changeWindow">The window of the change, read out to screen readers.</param>
+    /// <param name="size">The size.</param>
+    /// <param name="observedAt">When the price was observed; at the stale level the price is muted and a freshness badge follows it.</param>
+    /// <param name="source">Where the price comes from, for the <c>title</c>.</param>
+    public IViewComponentResult Invoke(
+        decimal? amount,
+        decimal? changePercent = null,
+        string changeWindow = "24 hours",
+        PriceDisplaySize size = PriceDisplaySize.Medium,
+        DateTimeOffset? observedAt = null,
+        string? source = null)
+    {
+        var direction = formatter.GetChangeDirection(changePercent);
+        var hasChange = changePercent is not null && direction != ChangeDirection.Missing;
+
+        string? title = null;
+        if (amount is not null && (source is not null || observedAt is not null))
+        {
+            title = (source, observedAt) switch
+            {
+                (not null, not null) => source + ", " + formatter.FormatDateTime(observedAt.Value),
+                (not null, null) => source,
+                _ => formatter.FormatDateTime(observedAt!.Value),
+            };
+        }
+
+        var isStale = observedAt is not null && formatter.GetFreshnessLevel(observedAt.Value, clock.UtcNow) == FreshnessLevel.Stale;
+
+        var model = new PriceDisplayViewModel(
+            SizeClass: size.ToString().ToLowerInvariant(),
+            InvariantAmount: amount is null ? null : formatter.FormatInvariantAmount(amount.Value),
+            PriceText: amount is null ? null : formatter.FormatPrice(amount),
+            MissingValue: formatter.MissingValueHtml(),
+            Title: title,
+            StaleObservedAt: isStale ? observedAt : null,
+            ChangeText: hasChange ? formatter.FormatChangePercent(changePercent) : null,
+            ChangeClass: hasChange ? direction.ToString().ToLowerInvariant() : null,
+            ChangeIcon: hasChange ? direction switch
+            {
+                ChangeDirection.Gain => IconNames.ArrowUp,
+                ChangeDirection.Loss => IconNames.ArrowDown,
+                _ => null,
+            } : null,
+            ChangeWindowText: hasChange ? localizer["InWindow", changeWindow].Value : null);
+
+        // The explicit path: the Razor Pages view search does not look in Components/ by itself.
+        return View("/Components/PriceDisplay/Default.cshtml", model);
+    }
+}

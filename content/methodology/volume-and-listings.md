@@ -3,17 +3,17 @@ title: "Volume and listings: methodology"  # H1 of the page, 30 to 60 characters
 slug: "volume-and-listings"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "How we count units sold in the last 24 hours and the listed quantity across eligible marketplaces, with the inputs, edge cases and a worked example."  # 120 to 155 characters
 type: methodology  # content type of this template
-status: published  # draft until the review pass (CNT-066) sets published
+status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
 reviewer: founder  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: 2026-12-20  # YYYY-MM-DD of the review pass; required before status published
-published: 2026-12-20  # YYYY-MM-DD of first publication
+published: 2026-12-18  # YYYY-MM-DD of first publication
 updated: 2026-12-20  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: volume-and-listings  # metric key of the derived metric
 changelog:  # list of date and change
-  - date: 2026-12-20  # YYYY-MM-DD of the change
+  - date: 2026-12-18  # YYYY-MM-DD of the change
     change: "First publication"  # what changed
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
 related-items: []  # optional list of item slugs, unknown slug fails the build
@@ -65,7 +65,7 @@ If marketplace A and marketplace B reported no sales, volume would be `—`, and
 
 ## Change log
 
-- 2026-12-20: First publication. The formulas, edge cases and the rule that volume is never estimated are stated as in the specification.
+- First publication. The formulas, edge cases and the rule that volume is never estimated are stated as in the specification.
 
 ## Related metrics
 

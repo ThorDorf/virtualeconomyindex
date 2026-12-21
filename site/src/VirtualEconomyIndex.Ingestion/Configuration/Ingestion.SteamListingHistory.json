@@ -1,0 +1,18 @@
+{
+  "Connectors": {
+    "SteamListingHistory": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "BaseAddress": "https://steamcommunity.com/",
+      "PollingIntervalSeconds": 86400,
+      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 12 },
+      "MaximumItemsPerCycle": 2000,
+      "IncludeInReferencePrice": false,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Steam Community Market median sale prices. Not affiliated with Valve Corporation.",
+      "TermsUrl": "https://store.steampowered.com/subscriber_agreement/",
+      "TermsReviewedOnDate": "",
+      "Backoff": { "InitialPauseSeconds": 600, "MaximumPauseSeconds": 21600 }
+    }
+  }
+}

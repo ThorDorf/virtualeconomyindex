@@ -1,0 +1,21 @@
+@page "/glossary/{termSlug}/"
+@model VirtualEconomyIndex.Web.Pages.Glossary.Terms.GlossaryTermModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Pages.EditorialSupport
+@{
+    Layout = "_GlossaryTermLayout";
+}
+<partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Parts.Explanation, 0)" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+@section Example {
+    <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Parts.Example, 0)" />
+}
+@if (Model.Parts.LiveExample is not null)
+{
+    @section LiveExample {
+        <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Parts.LiveExample, 0)" />
+    }
+}
+@section AfterContent {
+    <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+}

@@ -206,15 +206,24 @@ public sealed class OwnerStatusIntegrationTests : IClassFixture<OwnerStatusInteg
         await command.ExecuteNonQueryAsync();
     }
 
+    /// <summary>
+    /// The SELECT statements run so far in this test's own database, from performance_schema. The server is shared by
+    /// every test of the process (TestMySqlServer), so the global Com_select counter would also count other tests'
+    /// statements. This query runs without a default database, so it does not count itself.
+    /// </summary>
     private async Task<long> ReadSelectCountAsync()
     {
-        await using var connection = new MySqlConnection(fixture.ConnectionString);
+        var builder = new MySqlConnectionStringBuilder(fixture.ConnectionString);
+        var databaseName = builder.Database;
+        builder.Database = string.Empty;
+        await using var connection = new MySqlConnection(builder.ConnectionString);
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
-        command.CommandText = "SHOW GLOBAL STATUS LIKE 'Com_select'";
-        await using var reader = await command.ExecuteReaderAsync();
-        await reader.ReadAsync();
-        return long.Parse(reader.GetString(1), CultureInfo.InvariantCulture);
+        command.CommandText =
+            "SELECT COALESCE(SUM(count_star), 0) FROM performance_schema.events_statements_summary_by_digest "
+            + "WHERE schema_name = @databaseName AND digest_text LIKE 'SELECT%'";
+        command.Parameters.AddWithValue("@databaseName", databaseName);
+        return Convert.ToInt64(await command.ExecuteScalarAsync(), CultureInfo.InvariantCulture);
     }
 
     /// <summary>Loads the sample data again when the class has finished, so the next class sees it unchanged.</summary>

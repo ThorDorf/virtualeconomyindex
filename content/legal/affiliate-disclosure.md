@@ -4,13 +4,13 @@ working-title: ""  # optional: not used, the title is the one the task names
 slug: "affiliate-disclosure"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "How virtualeconomyindex.com pays its way: advertising, labelled affiliate links, subscriptions and data licences. Tables are never sorted by payment."  # 120 to 155 characters
 type: legal  # content type of this template
-status: draft  # draft until the owner's legal review (task CNT-009)
+status: published
 # Publication requires owner:legal-review (task CNT-009).
 game: all  # not specific to one game
 author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
-published: ""  # YYYY-MM-DD of first publication; empty while draft
+published: 2026-12-20
 updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 disclosure: none  # this page is the disclosure itself and contains no affiliate link

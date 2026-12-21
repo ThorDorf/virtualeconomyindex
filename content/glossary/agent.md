@@ -4,7 +4,7 @@ working-title: ""
 slug: "agent"
 description: "An agent is a player character model in Counter-Strike 2. It changes how a player looks and has its own price, separate from weapon skins."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

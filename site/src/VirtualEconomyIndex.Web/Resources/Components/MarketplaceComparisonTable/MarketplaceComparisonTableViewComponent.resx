@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Caption" xml:space="preserve"><value>{0} prices by marketplace</value></data>
+  <data name="ColumnMarketplace" xml:space="preserve"><value>Marketplace</value></data>
+  <data name="ColumnLowestAsk" xml:space="preserve"><value>Lowest ask</value></data>
+  <data name="ColumnHighestBid" xml:space="preserve"><value>Highest bid</value></data>
+  <data name="ColumnAfterFees" xml:space="preserve"><value>After fees</value></data>
+  <data name="ColumnListings" xml:space="preserve"><value>Listings</value></data>
+  <data name="ColumnUpdated" xml:space="preserve"><value>Updated</value></data>
+  <data name="ColumnAction" xml:space="preserve"><value>Link</value></data>
+  <data name="Lowest" xml:space="preserve"><value>Lowest</value></data>
+  <data name="Sponsored" xml:space="preserve"><value>Sponsored</value></data>
+  <data name="AffiliateLabel" xml:space="preserve"><value>Affiliate link</value></data>
+  <data name="ViewOn" xml:space="preserve"><value>View on {0}</value></data>
+  <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
+  <data name="SummaryAfterFees" xml:space="preserve"><value>After fees {0}</value></data>
+  <data name="SummaryListings" xml:space="preserve"><value>{0} listings</value></data>
+  <data name="Methodology" xml:space="preserve"><value>How we calculate the price after fees</value></data>
+  <data name="Disclosure" xml:space="preserve"><value>Some links are affiliate links; they never change the order of this table.</value></data>
+  <data name="DisclosureLink" xml:space="preserve"><value>Read our affiliate disclosure</value></data>
+</root>

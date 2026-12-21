@@ -1,0 +1,101 @@
+/*
+  Pagination (design document section 4.3). Targets are 40 by 40 pixels with an 8 pixel gap. Below 48 rem only
+  Previous, the status text and Next are shown, and they wrap onto two rows.
+*/
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.pagination__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pagination__item {
+  display: inline-flex;
+}
+
+.pagination__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 40px;
+  min-width: 40px;
+  padding-inline: calc(var(--spacing) * 2);
+  border-radius: var(--radius-small);
+  color: var(--color-ink-secondary);
+  text-decoration: none;
+}
+
+.pagination__link--previous,
+.pagination__link--next {
+  padding-inline: calc(var(--spacing) * 3);
+  color: var(--color-ink);
+}
+
+.pagination__item--ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  color: var(--color-ink-muted);
+}
+
+@media (hover: hover) {
+  .pagination__link:hover {
+    color: var(--color-accent-hover);
+    text-decoration: underline;
+  }
+}
+
+[data-force-state="hover"] .pagination__link {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.pagination__link[aria-current="page"] {
+  color: var(--color-accent);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+
+.pagination__status {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: var(--text-caption--font-weight);
+  color: var(--color-ink-secondary);
+  white-space: nowrap;
+}
+
+@media (width < 48rem) {
+  .pagination__item--page,
+  .pagination__item--ellipsis {
+    display: none;
+  }
+
+  .pagination__list {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+
+  .pagination__status {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+}

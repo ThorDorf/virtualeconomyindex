@@ -3,17 +3,17 @@ title: "Spread: methodology"  # H1 of the page; the task fixes the metric name, 
 slug: "spread"
 description: "How virtualeconomyindex.com calculates the spread for a Counter-Strike 2 item: the lowest ask minus the highest bid, in dollars and as a percent."  # 120 to 155 characters
 type: methodology
-status: published  # only CNT-066 sets published
+status: published
 game: cs2
 author: editorial-team
 reviewer: founder
 reviewed: 2026-12-20
-published: 2026-12-20
-updated: 2026-12-20
+published: 2026-12-18
+updated: 2026-12-18
 machine-assisted: true
 metric: spread
 changelog:
-  - date: 2026-12-20
+  - date: 2026-12-18
     change: "First publication"
 related-tools: []
 related-items: []

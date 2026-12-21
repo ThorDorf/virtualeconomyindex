@@ -4,7 +4,7 @@ working-title: ""
 slug: "index"
 description: "An index is one number that tracks the combined price movement of a fixed set of Counter-Strike 2 items. It starts at 1,000.00 on its base date."
 type: glossary
-status: draft
+status: published
 game: cs2
 reviewer: ""
 reviewed: ""

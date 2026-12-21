@@ -1,0 +1,119 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Web.Pages.Support;
+using VirtualEconomyIndex.Web.Seo;
+using VirtualEconomyIndex.Web.Seo.Metadata;
+using VirtualEconomyIndex.Web.Seo.Patterns;
+using VirtualEconomyIndex.Web.Seo.StructuredData.Product;
+
+namespace VirtualEconomyIndex.Web.Pages.Items.Item;
+
+/// <summary>
+/// The item page <c>/{game}/items/{item}/</c> (task WEB-020; product specification section 3.4): sections 1 to 5 and the
+/// host of the later sections. The item page lists several variants, so it carries a <c>Product</c> node only when the item
+/// has exactly one variant (decision SEO-4).
+/// </summary>
+[OutputCache(PolicyName = OutputCachePolicyNames.ItemPage)]
+public sealed class ItemModel(
+    ItemPageContextFactory contextFactory,
+    ItemPageBodyBuilder bodyBuilder,
+    IPageSectionLoader<ItemPageContext> sectionLoader,
+    IPagePatternBuilder pagePatternBuilder,
+    IImageAlternativeTextBuilder imageAlternativeTextBuilder,
+    IProductNodeBuilder productNodeBuilder,
+    Features.Images.IItemImageUrlProvider imageUrlProvider,
+    Components.Formatting.IDisplayFormatter formatter,
+    IStringLocalizer<ItemModel> text,
+    IOptions<ItemPageOptions> options) : PublicPageModel
+{
+    public ItemPageBodyModel Body { get; private set; } = null!;
+
+    public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string? range, CancellationToken cancellationToken)
+    {
+        if (!ItemPageContextFactory.TryParseRange(range, out var chartRange))
+        {
+            return NotFound();
+        }
+
+        var context = await contextFactory.CreateAsync(gameSlug, itemSlug, chartRange, cancellationToken);
+        if (context is null)
+        {
+            return NotFound();
+        }
+
+        var item = context.Item;
+        var variant = context.SelectedVariant;
+        var path = ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug);
+        var values = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["item"] = item.Item.Name,
+            ["gameTag"] = item.Game.ShortName,
+            ["low"] = formatter.FormatPrice(variant?.LowestPrice?.Amount ?? variant?.ReferencePrice?.Amount),
+            ["marketplaceCount"] = (variant?.MarketplaceCount ?? 0).ToString(CultureInfo.InvariantCulture),
+            ["historyLength"] = options.Value.DescriptionHistoryLength,
+        };
+
+        var heading = pagePatternBuilder.BuildHeading(PagePatternType.Item, values);
+        var imageAlternativeText = imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name);
+        var sections = await sectionLoader.LoadAsync(context, cancellationToken);
+        Body = bodyBuilder.Build(context, sections, heading, imageAlternativeText);
+
+        this.SetPageType(WebPageTypes.Item);
+        this.SetGame(item.Game.Slug, item.Game.Identifier);
+        Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.Item, values);
+        Metadata.Description = pagePatternBuilder.BuildDescription(PagePatternType.Item, values);
+        Metadata.CanonicalPath = path;
+        Metadata.IndexState = item.IndexState;
+        Metadata.Breadcrumb = BuildBreadcrumb(item.Breadcrumb, item.Item.Name);
+        Metadata.CacheTags.Add(CacheTags.Item(item.Item.Identifier));
+        Metadata.CacheTags.Add(CacheTags.Prices(item.Game.Identifier));
+        Metadata.ContentModifiedAtUtc = Body.DataUpdatedAtUtc;
+        Metadata.OpenGraph.ImageAlternativeText = imageAlternativeText;
+
+        // The Product node needs an image path on this site; the structured data builder makes it absolute.
+        var productImagePath = imageUrlProvider.GetUrl(item.Item.ImageSourceUrl, options.Value.ProductImageWidthPixels);
+        var nodes = item.Variants.Count == 1 && variant is not null && productImagePath is not null && productImagePath.StartsWith('/')
+            ? productNodeBuilder.BuildProductNodes(Metadata, new ProductFacts(
+                Name: item.Item.Name,
+                Description: Metadata.Description,
+                ImagePath: productImagePath,
+                Path: path,
+                CategoryTrail: [item.Game.Name, .. item.Breadcrumb.Skip(1).Select(entry => entry.Name)],
+                Properties: item.Item.RarityName is null ? [] : [new KeyValuePair<string, string>(text["RarityProperty"].Value, item.Item.RarityName)],
+                LowestPrice: variant.LowestPrice?.Amount,
+                HighestPrice: null,
+                OfferCount: variant.TotalQuantity))
+            : productNodeBuilder.BuildForItemPage(Metadata, Metadata.Description);
+        foreach (var node in nodes)
+        {
+            Metadata.StructuredData.Add(node);
+        }
+
+        return Page();
+    }
+
+    private List<BreadcrumbEntry> BuildBreadcrumb(IReadOnlyList<BreadcrumbEntryReadModel> trail, string itemName)
+    {
+        var entries = new List<BreadcrumbEntry> { new(text["BreadcrumbHome"].Value, "/") };
+        foreach (var entry in trail)
+        {
+            entries.Add(new BreadcrumbEntry(entry.Name, entry.Path));
+        }
+
+        // The read model ends at the item; the last entry has no path (convention W2).
+        if (entries.Count > 1 && entries[^1].Text == itemName)
+        {
+            entries[^1] = entries[^1] with { Path = null };
+        }
+        else
+        {
+            entries.Add(new BreadcrumbEntry(itemName, null));
+        }
+
+        return entries;
+    }
+}

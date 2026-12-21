@@ -86,12 +86,14 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
     }
 
     [Fact]
-    public async Task The_operator_line_has_the_placeholders_the_year_and_the_charts_attribution()
+    public async Task The_operator_line_has_the_operator_the_contact_address_the_year_and_the_charts_attribution()
     {
         var document = await LoadAsync(host.Disabled);
 
         var line = document.QuerySelector("p.site-footer__operator")!;
-        Assert.Equal(3, line.TextContent.Split("TO BE SUPPLIED BY THE OWNER").Length - 1);
+        Assert.StartsWith("Virtual Economy Index · contact@virtualeconomyindex.com · © ", line.TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("TO BE SUPPLIED", line.TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("·  ·", line.TextContent, StringComparison.Ordinal);
         Assert.Contains("© " + DateTimeOffset.UtcNow.Year, line.TextContent, StringComparison.Ordinal);
         var attribution = line.QuerySelector("a")!;
         Assert.Equal("Charts by TradingView", attribution.TextContent);

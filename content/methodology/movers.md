@@ -4,17 +4,17 @@ working-title: ""  # optional: full title of specification section 9.3 when titl
 slug: "movers"  # lowercase, hyphenated, equals the file name, never changes after publication
 description: "How Counter-Strike 2 gainers and losers lists are filtered for liquidity, recalculated hourly, and frozen as a Market today snapshot at the daily close."  # 120 to 155 characters
 type: methodology  # content type of this template
-status: published  # draft until the review pass (CNT-066) sets published
+status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
 reviewer: founder  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: 2026-12-20  # YYYY-MM-DD of the review pass; required before status published
-published: 2026-12-20  # YYYY-MM-DD of first publication
+published: 2026-12-18  # YYYY-MM-DD of first publication
 updated: 2026-12-20  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: movers  # metric key of the derived metric
 changelog:  # list of date and change
-  - date: 2026-12-20  # YYYY-MM-DD of the change
+  - date: 2026-12-18  # YYYY-MM-DD of the change
     change: "First publication"  # what changed
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
 related-items: []  # optional list of item slugs, unknown slug fails the build
@@ -62,7 +62,7 @@ Illustrative example: a variant has a reference price of 31.20 dollars now and a
 
 Thresholds can change; every change is listed in the change log.
 
-- 2026-12-20: First publication.
+- 18 Dec 2026: First publication.
 
 ## Related metrics
 

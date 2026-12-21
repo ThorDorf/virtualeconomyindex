@@ -1,0 +1,16 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@model VirtualEconomyIndex.Web.Features.Validation.DemandTest.ValidationSlotViewModel
+<require-script name="validation" />
+@foreach (var experiment in Model.Experiments)
+{
+  <div class="validation-slot" data-validation-experiment="@experiment.ExperimentKey" data-validation-arms="@experiment.ArmsAttribute" data-validation-rule="@experiment.ArmRule">
+    @foreach (var form in experiment.ArmForms)
+    {
+      <template data-validation-arm="@form.ArmKey"><partial name="/Features/Validation/DemandTest/_DemandTestForm.cshtml" model="form" /></template>
+    }
+    @if (experiment.DefaultForm is not null)
+    {
+      <noscript><partial name="/Features/Validation/DemandTest/_DemandTestForm.cshtml" model="experiment.DefaultForm" /></noscript>
+    }
+  </div>
+}

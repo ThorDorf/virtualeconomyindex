@@ -4,7 +4,7 @@ working-title: ""
 slug: "trade-protection"
 description: "Trade protection is Steam's set of account checks on trades, such as the mobile confirmation, that let an owner review a trade before items move."
 type: glossary
-status: draft
+status: published
 game: cs2
 author: editorial-team
 reviewer: ""

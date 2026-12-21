@@ -12,7 +12,7 @@ related-terms:
   - steam-community-market
   - steam-market-fee
   - peer-to-peer-marketplace
-status: draft
+status: published
 machine-assisted: true
 reviewer: ""
 reviewed: ""

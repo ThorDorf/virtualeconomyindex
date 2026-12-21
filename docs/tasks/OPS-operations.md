@@ -158,3 +158,124 @@ Reserved for the CS Arbitrage plan (decision REPO-1) and never touched by this p
 - [ ] Verified facts: every line of the hosting probe, and the shortest interval the simply.com URL cron allows if the owner has set it up.
 
 **Out of scope.** Search Console (OWN-014 and workstream SEO). Real pages (workstreams DES and WEB).
+
+### OPS-023 Skip the .NET build for content-only and docs-only pull requests
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: operations:content-only-fast-path
+- Depends on: OPS-010
+- Locks: infrastructure
+- Owned paths: `.github/workflows/build-and-test.yml`
+- Read first: `docs/01-decisions.md` HOST-5, TECH-8; `.github/workflows/build-and-test.yml`; `docs/06-architecture.md` section 9.4
+
+**Goal.** A pull request that changes only `content/` or `docs/` is checked in a few minutes instead of 12 to 23, so planning and content batches merge faster.
+
+**Steps.**
+1. Add a first job `changes` that lists the changed files against the base (`git diff --name-only origin/$BASE...HEAD`) and outputs `code_changed` = false when every path starts with `content/` or `docs/`.
+2. When `code_changed` is false, skip the restore, build and full test steps, but still run the owned-path job and the content validation tests (`dotnet test` filtered to the content validation test class, or the existing content check step if one exists; if content validation needs the full build, build only that test project).
+3. `build-and-test-result` stays the one required check and passes when every job that ran passed and the skipped ones were skipped by this rule.
+4. Prove it on the pull request itself: one commit touching only `docs/` (skips) and one touching `site/` (full run); paste both run links in the completion note.
+
+**Acceptance.**
+- [ ] A docs-only pull request finishes `build-and-test-result` green without running the .NET build (run link).
+- [ ] A pull request touching `site/` still runs everything.
+
+**Out of scope.** Changes to `deploy.yml` (OPS-025, OPS-026).
+
+### OPS-024 Run unit and integration tests as parallel jobs
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: operations:parallel-test-jobs
+- Depends on: OPS-023
+- Locks: infrastructure
+- Owned paths: `.github/workflows/build-and-test.yml`
+- Read first: `.github/workflows/build-and-test.yml`; `CLAUDE.md` commands section
+
+**Goal.** Unit tests and integration tests (Testcontainers) run at the same time, so a pull request is checked in about the time of the slower half.
+
+**Steps.**
+1. Split the test step into two jobs that each restore and build: `unit-tests` (`--filter "Category!=Integration&Category!=EndToEnd"`) and `integration-tests` (`--filter "Category=Integration"`), both after the format check.
+2. Cache NuGet packages keyed on the `packages.lock.json` files in both jobs.
+3. `build-and-test-result` needs both.
+4. Record before and after durations (median of 3 runs each) in the completion note.
+
+**Acceptance.**
+- [ ] Both jobs run in parallel and the required check depends on both.
+
+**Out of scope.** End-to-end tests.
+
+### OPS-025 Build and test every push to main before deploy
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: operations:main-verified-before-deploy
+- Depends on: OPS-024
+- Locks: infrastructure
+- Owned paths: `.github/workflows/build-and-test.yml`, `.github/workflows/deploy.yml`
+- Read first: `docs/01-decisions.md` MIN-3, HOST-5; both workflows
+
+**Goal.** Two pull requests that pass alone but break `main` together are caught before the broken build is published.
+
+**Steps.**
+1. `build-and-test.yml` also runs on `push` to `main` (the owned-path job is skipped on push).
+2. `deploy.yml` runs on `workflow_run` of `build-and-test` with `branches: [main]` and `conclusion == 'success'`, checking out `github.event.workflow_run.head_sha`; keep `workflow_dispatch`. Concurrency stays `deploy`, no cancel.
+3. Document in the workflow header that a red `main` publishes nothing until a fix or revert is merged.
+
+**Acceptance.**
+- [ ] A merge to `main` publishes only after `build-and-test` passed on that commit (run links in the completion note).
+
+**Out of scope.** The offline window (OPS-026).
+
+### OPS-026 Shorten the publish offline window
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: operations:short-offline-window
+- Depends on: OPS-025
+- Locks: infrastructure
+- Owned paths: `.github/workflows/deploy.yml`, `infrastructure/publish/`
+- Read first: `.github/workflows/deploy.yml`; `docs/06-architecture.md` section 9.4; `docs/tasks/done/OPS-010.md`
+
+**Goal.** The site is offline for seconds instead of about 2.5 minutes per publish, so cron calls and crawlers stop getting 503 during publishes.
+
+**Steps.**
+1. Upload everything except the application binaries (`*.dll`, `*.exe`, `*.pdb`, `runtimes/`) and `web.config` while the site is online (static files, `wwwroot/`, configuration fragments, content).
+2. Then upload `app_offline.htm`, upload only the binaries and `web.config`, and remove `app_offline.htm`, keeping the existing health check after it.
+3. Keep `--no-perms` and never `--only-newer` (`docs/tasks/done/OPS-010.md` notes).
+4. Measure the time between raising and removing `app_offline.htm` on two publishes and record it in the completion note.
+
+**Acceptance.**
+- [ ] The offline window is under 60 seconds on a measured publish.
+
+**Out of scope.** Zero-downtime publishing with two folders (an upgrade, MIN-6).
+
+### OPS-027 Run-job workflow: rerun production jobs without the owner
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: operations:run-job-workflow
+- Depends on: OPS-010
+- Locks: infrastructure
+- Owned paths: `.github/workflows/run-job.yml`, `infrastructure/run-job-requests.txt`
+- Read first: `docs/01-decisions.md` SEO-2 (point 4), TECH-4; `docs/06-architecture.md` section 4.1 (`job=` parameter of `/jobs/run`); `.github/workflows/deploy.yml` (how the secrets are read)
+
+**Goal.** An agent can rerun any production job (for example `IndexStateEvaluationJob`, `SitemapAssignmentJob`, `CatalogueImportJob`) by merging a one-line change, with the `OWNER_KEY` secret, so no owner command or browser call is needed (decision SEO-2 of 2026-12-20).
+
+**Steps.**
+1. `infrastructure/run-job-requests.txt`: one job name per line, comments with `#`; ships with only a comment explaining the file.
+2. `.github/workflows/run-job.yml`, triggers: `push` to `main` with `paths: [infrastructure/run-job-requests.txt]`, `workflow_run` of `deploy` on `main` when `conclusion == 'success'` and the request file changed in that commit, and `workflow_dispatch` with an input `job`. For each requested job: `curl --fail --silent` `"$SITE_URL/jobs/run?key=$OWNER_KEY&job=<name>"` with the key from the secret (masked, never echoed), print the plain-text answer, and repeat while the answer reports remaining work, at most `RUN_JOB_MAXIMUM_CALLS` (60) calls with `RUN_JOB_PAUSE_SECONDS` (20) between them. Fail the run when a call fails or the limit is reached with work left.
+3. Concurrency group `run-job`, no cancel; it must not overlap a publish (`needs` or a `workflow_run` order that runs after `deploy`).
+4. Prove it in the pull request: a dispatch run of `ContentMetadataImportJob` (harmless) with its log link in the completion note.
+
+**Acceptance.**
+- [ ] The owner key never appears in a log (check the run log).
+- [ ] A merged one-line change of the request file reruns that job after the publish (run link).
+
+**Out of scope.** Any change to `deploy.yml` or `build-and-test.yml` (OPS-023 to OPS-026).

@@ -16,7 +16,7 @@
   display: none;
 }
 
-/* The moon shows in the dark theme (the default); the sun shows in the light theme. */
+/* The moon shows in the dark theme; the sun shows in the light theme, chosen or followed from the device. */
 .theme-switch__icon--moon {
   display: inline-flex;
 }
@@ -51,4 +51,14 @@
   display: flex;
   justify-content: flex-end;
   min-height: 18rem;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] .theme-switch__icon--moon {
+    display: none;
+  }
+
+  :root[data-theme="system"] .theme-switch__icon--sun {
+    display: inline-flex;
+  }
 }

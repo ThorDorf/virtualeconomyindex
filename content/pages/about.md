@@ -4,7 +4,7 @@ working-title: ""
 slug: "about"
 description: "Virtual Economy Index is an independent price index for virtual items. It sells nothing, owns no marketplace and says where every figure comes from."
 type: page
-status: draft
+status: published
 game: all
 author: editorial-team
 reviewer: ""
@@ -36,13 +36,12 @@ Every figure names the marketplace it came from and the time it was observed. Th
 
 ## Who runs it
 
-- Operator: [[OWNER: legal name]]
-- Address: [[OWNER: address]]
-- Registration number: [[OWNER: registration number]]
+- Operator: Virtual Economy Index
+- Contact: `contact@virtualeconomyindex.com`
 
 ## Authors
 
-Our texts are written by the [editorial team](/authors/editorial-team/) and by the [founder](/authors/founder/). Some texts are drafted with a language model from the site's own data, and a named person reviews each one before publication. Each author page says which.
+Our texts are written by the [editorial team](/authors/editorial-team/). Some texts are drafted with a language model from the site's own data, and a named person reviews each one before publication. Each author page says which.
 
 ## Contact
 

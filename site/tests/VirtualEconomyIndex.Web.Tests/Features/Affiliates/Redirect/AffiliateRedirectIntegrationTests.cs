@@ -1,8 +1,8 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
 using MySqlConnector;
-using Testcontainers.MySql;
 using VirtualEconomyIndex.Web.Tests.Hosting;
+using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.Affiliates.Redirect;
 
@@ -15,21 +15,16 @@ public sealed class AffiliateRedirectIntegrationTests : IAsyncLifetime
 {
     private const string Chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
-    private readonly MySqlContainer container = new MySqlBuilder("mysql:8.4")
-        .WithDatabase("virtualeconomyindex")
-        .WithUsername("root")
-        .WithPassword("affiliate-redirect")
-        .WithCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci")
-        .Build();
+    private string databaseConnectionString = string.Empty;
 
-    public Task InitializeAsync() => container.StartAsync();
+    public async Task InitializeAsync() => databaseConnectionString = await TestMySqlServer.CreateDatabaseAsync("affiliate_redirect_integration_tests");
 
-    public async Task DisposeAsync() => await container.DisposeAsync();
+    public async Task DisposeAsync() => await TestMySqlServer.DropDatabaseAsync(databaseConnectionString);
 
     [Fact]
     public async Task Clicks_are_stored_without_a_user_identifier_and_unknown_targets_return_404()
     {
-        using var host = new HostingWebApplicationFactory(container.GetConnectionString(), new Dictionary<string, string?>
+        using var host = new HostingWebApplicationFactory(databaseConnectionString, new Dictionary<string, string?>
         {
             ["Database:MigrateAtStart"] = "true",
             ["Marketplaces:Shown:AffiliateEnabled"] = "true",
@@ -110,7 +105,7 @@ public sealed class AffiliateRedirectIntegrationTests : IAsyncLifetime
 
     private async Task SeedAsync()
     {
-        await using var connection = new MySqlConnection(container.GetConnectionString());
+        await using var connection = new MySqlConnection(databaseConnectionString);
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
         command.CommandText = SeedSql;
@@ -119,7 +114,7 @@ public sealed class AffiliateRedirectIntegrationTests : IAsyncLifetime
 
     private async Task<List<StoredClick>> ReadClicksAsync()
     {
-        await using var connection = new MySqlConnection(container.GetConnectionString());
+        await using var connection = new MySqlConnection(databaseConnectionString);
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
         command.CommandText = """

@@ -8,12 +8,12 @@ game: cs2
 author: editorial-team
 reviewer: founder
 reviewed: 2026-12-20
-published: 2026-12-20
+published: 2026-12-18
 updated: 2026-12-20
 machine-assisted: true
 metric: market-capitalisation
 changelog:
-  - date: 2026-12-20
+  - date: 2026-12-18
     change: "First publication"
 related-tools: []
 related-items: []
@@ -45,6 +45,8 @@ The value of the game is the sum of the listed market capitalisation over all va
 
 Thresholds can change; every change is listed in the change log.
 
+The marketplaces that supply prices are listed on [Data sources](/methodology/data-sources/).
+
 ## Edge cases
 
 - **Items listed on two marketplaces.** An item listed on two marketplaces at once is counted twice, because the daily listings total adds the listings of every eligible marketplace. This is a known limit of the metric.
@@ -60,9 +62,10 @@ Illustrative example: a variant has a reference price of 31.20 dollars and a lis
 
 ## Change log
 
-- 2026-12-20: First publication.
+- 2026-12-18: First publication.
 
 ## Related metrics
 
 - [Reference price](/methodology/reference-price/): the price that the formula multiplies by listed supply.
 - [Volume and listings](/methodology/volume-and-listings/): the daily listings total from which listed supply is calculated.
+- [CS2 listed market capitalisation](/methodology/cs2-market-capitalisation/): the daily close of the value of the whole game, calculated with this formula.

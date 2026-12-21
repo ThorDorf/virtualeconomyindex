@@ -2,6 +2,7 @@
 @model VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Pages.Support
+@using VirtualEconomyIndex.Web.Pages.Home.Shell
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel> Text
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 200)" />
 <div class="page-header">
@@ -16,7 +17,7 @@
         <ul class="grid list-none grid-cols-1 gap-4 p-0 medium:grid-cols-3">
             @foreach (var game in Model.Games)
             {
-                <li><a href="/@game.Slug/">@game.Name</a></li>
+                <li><a href="@HomeModel.GameHubPath(game.Slug)">@game.Name</a></li>
             }
         </ul>
     </section>

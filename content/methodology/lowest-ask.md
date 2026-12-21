@@ -3,17 +3,17 @@ title: "Lowest ask: methodology"  # H1 of the page; the task fixes the metric na
 slug: "lowest-ask"
 description: "How virtualeconomyindex.com finds the lowest ask for a Counter-Strike 2 item: the cheapest current listing across eligible marketplaces, before buyer fees."  # 120 to 155 characters
 type: methodology
-status: published  # only CNT-066 sets published
+status: published
 game: cs2
 author: editorial-team
 reviewer: founder
 reviewed: 2026-12-20
-published: 2026-12-20
-updated: 2026-12-20
+published: 2026-12-18
+updated: 2026-12-18
 machine-assisted: true
 metric: lowest-ask
 changelog:
-  - date: 2026-12-20
+  - date: 2026-12-18
     change: "First publication"
 related-tools: []
 related-items: []
@@ -31,7 +31,7 @@ Each marketplace contributes one number: the price of its cheapest current listi
 
 ## Inputs and sources
 
-The input is the lowest listing price that each connected marketplace reports for a variant, with the time we last confirmed it. A marketplace is eligible for a variant when its connector is enabled, its price is current (confirmed within 6 hours), it has at least 1 listing, and the outlier filter does not reject it. The outlier filter compares each marketplace with the median of all current lowest asks. With at least 3 marketplaces present, a price below 0.5 times or above 2.0 times that median is rejected. Prices confirmed 6 to 72 hours ago are stale and are left out of every derived metric. Thresholds can change; every change is listed in the change log.
+The input is the lowest listing price that each connected marketplace reports for a variant, with the time we last confirmed it. A marketplace is eligible for a variant when its connector is enabled, its price is current (confirmed within 6 hours), it has at least 1 listing, and the outlier filter does not reject it. The outlier filter compares each marketplace with the median of all current lowest asks. With at least 3 marketplaces present, a price below 0.5 times or above 2.0 times that median is rejected. Prices confirmed 6 to 72 hours ago are stale and are left out of every derived metric. Thresholds can change; every change is listed in the change log. The full list of sources is on the [data sources page](/methodology/data-sources/).
 
 ## Edge cases
 

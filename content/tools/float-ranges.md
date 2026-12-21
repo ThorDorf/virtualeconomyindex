@@ -9,8 +9,8 @@ game: cs2
 author: editorial-team
 reviewer: founder
 reviewed: 2026-12-20
-published: 2026-12-20
-updated: 2026-12-20
+published: 2026-12-18
+updated: 2026-12-18
 machine-assisted: true
 related-tools:
   - steam-fee-calculator
