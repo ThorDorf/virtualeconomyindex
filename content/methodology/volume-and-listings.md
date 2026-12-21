@@ -6,10 +6,10 @@ type: methodology  # content type of this template
 status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
-reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
-reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
+reviewer: founder  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
+reviewed: 2026-12-20  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-20  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: volume-and-listings  # metric key of the derived metric
 changelog:  # list of date and change
@@ -39,7 +39,7 @@ Neither figure is averaged, weighted or estimated. Volume is a count of complete
 
 Volume uses the sales reported by each marketplace connector for the default variant of the item, over the last 24 hours. Listings uses the listed quantity that each eligible marketplace reports for the same variant at the time of observation. A marketplace is eligible when its price for the item is current, as defined on the data freshness page.
 
-Every figure carries the marketplace it came from and the time it was observed, in Coordinated Universal Time. The observation time of the data on any page is shown as {{as-of}}.
+Every figure carries the marketplace it came from and the time it was observed, in Coordinated Universal Time. The observation time of the data is shown on every page.
 
 The number of reporting marketplaces is shown beside every volume figure, so a reader can see how much of the market the figure covers.
 

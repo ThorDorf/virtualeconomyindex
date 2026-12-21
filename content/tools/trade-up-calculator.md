@@ -7,10 +7,10 @@ type: tool
 status: published
 game: cs2
 author: editorial-team
-reviewer: ""
-reviewed: ""
+reviewer: founder
+reviewed: 2026-12-20
 published: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-20
 machine-assisted: true
 related-tools:
   - float-ranges
@@ -36,7 +36,7 @@ The ten inputs must meet these rules:
 - none is a Souvenir;
 - the rarity is below Covert.
 
-Covert inputs (the 2025 rule that five Covert inputs give a knife or gloves) are rejected until that rule is verified, with an explanation on the page.
+The game also accepts a contract of exactly five Covert inputs, a rule added by the Counter-Strike 2 update of 22 October 2025: five Covert items produce one knife or one pair of gloves from the collection of one of the inputs, and five StatTrak Covert items produce one StatTrak knife.
 
 For each collection c, with n_c inputs and m_c items one rarity above, each of those items has the probability (n_c ÷ 10) × (1 ÷ m_c).
 
@@ -64,6 +64,6 @@ A trade-up contract takes inputs of one rarity and produces outputs one rarity h
 
 Only if the Steam fee switch is on. Each outcome price then has the exact Steam fee applied.
 
-### Why are Covert inputs rejected?
+### Can Covert items be traded up?
 
-The rule for Covert inputs is still being verified, so the calculator does not calculate them yet.
+Yes. Since the update of 22 October 2025, five Covert items can be traded for one knife or one pair of gloves from the collection of one of the inputs.

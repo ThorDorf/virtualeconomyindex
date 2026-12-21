@@ -7,10 +7,10 @@ type: methodology  # content type of this template
 status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
-reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
-reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
+reviewer: founder  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
+reviewed: 2026-12-20  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-20  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: data-freshness  # metric key of the derived metric
 changelog:  # list of date and change
@@ -42,7 +42,7 @@ The limits live in configuration and can change. Every change is listed in the c
 ## Inputs and sources
 
 - **Last confirmed:** the time of the last successful poll that saw the price. It is not the time of the last change. The site stores only changes to a price, so a price that stays the same for days remains current for as long as each poll confirms it.
-- **Observation time:** every number on a page carries its source marketplace and the time it was observed. A page shows that time as {{as-of}}, in Coordinated Universal Time.
+- **Observation time:** every number on a page carries its source marketplace and the time it was observed. A page shows that time in Coordinated Universal Time.
 - **Current time:** the age of each price is measured against the current time in Coordinated Universal Time, so every visitor sees the same states for the same moment.
 
 ## Edge cases

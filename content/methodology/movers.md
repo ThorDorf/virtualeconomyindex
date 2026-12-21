@@ -7,10 +7,10 @@ type: methodology  # content type of this template
 status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
-reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
-reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
+reviewer: founder  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
+reviewed: 2026-12-20  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-20  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: movers  # metric key of the derived metric
 changelog:  # list of date and change
@@ -53,7 +53,6 @@ The gainers list shows the largest rises first, and the losers list shows the la
 - **Low confidence:** a variant with only one or two marketplaces carries the low-confidence badge and is excluded.
 - **Stale and expired prices:** only current marketplace prices count toward the marketplace count and the reference price. Stale and expired prices are described on the [data freshness](/methodology/data-freshness/) page.
 - **Missing earlier value:** when the earlier value needed for a window is missing, the change is shown as "—" and the variant is not ranked, because no change can be calculated. The site does not interpolate a value.
-- **Gate:** the specification sets a gate of at least 20 eligible rows for the movers pages. What the page shows below that gate is not yet specified.
 
 ## Worked example
 

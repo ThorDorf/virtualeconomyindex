@@ -6,10 +6,10 @@ type: methodology
 status: published
 game: cs2
 author: editorial-team
-reviewer: ""
-reviewed: ""
+reviewer: founder
+reviewed: 2026-12-20
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-20
 machine-assisted: true
 metric: market-capitalisation
 changelog:
@@ -45,7 +45,7 @@ The value of the game is the sum of the listed market capitalisation over all va
 
 Thresholds can change; every change is listed in the change log.
 
-The marketplaces that supply prices are listed on [Data sources](/methodology/data-sources/). The current listed market capitalisation of the game is {{market-capitalisation:cs2}}, observed at {{as-of}}.
+The marketplaces that supply prices are listed on [Data sources](/methodology/data-sources/).
 
 ## Edge cases
 

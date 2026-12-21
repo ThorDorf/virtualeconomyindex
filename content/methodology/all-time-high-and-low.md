@@ -6,10 +6,10 @@ type: methodology  # content type of this template
 status: published
 game: cs2  # cs2 or all
 author: editorial-team  # slug of a file in content/authors/
-reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
-reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
+reviewer: founder  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
+reviewed: 2026-12-20  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-20  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: all-time-high-and-low  # metric key of the derived metric
 changelog:  # list of date and change
@@ -27,7 +27,7 @@ The all-time high and low of a Counter-Strike 2 item are the highest and the low
 
 - All-time high: the maximum daily close since our first observation, with the date on which it occurred.
 - All-time low: the minimum daily close since our first observation, with the date on which it occurred.
-- Both values are labelled "since {{first-observation-date}}".
+- Both values are labelled "since" followed by the date of our first observation.
 - A new extreme is recorded only when the low-confidence badge is absent on that daily close.
 
 ## Inputs and sources
