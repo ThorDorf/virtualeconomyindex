@@ -30,6 +30,18 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
     }
 
     [Fact]
+    public async Task The_hub_of_the_game_leads_to_every_list()
+    {
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>());
+        using var client = factory.CreateClient();
+
+        var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/osrs/", UriKind.Relative)));
+
+        Assert.Equal(5, document.QuerySelectorAll("main a[href^='/osrs/prices/']").Select(link => link.GetAttribute("href")).Distinct().Count());
+        Assert.DoesNotContain("$", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_page_shows_gold_on_the_colour_of_the_game_and_leads_to_the_list_of_the_item()
     {
         using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>());
@@ -44,12 +56,12 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
         Assert.Equal("/osrs/prices/prayer-training/", stage.QuerySelector(".item-stage__button")!.GetAttribute("href"));
         Assert.Equal(" gp", stage.QuerySelector(".stage-graph")!.GetAttribute("data-suffix"));
         Assert.Equal(["/osrs/items/big-bones/", "/osrs/items/hydra-bones/"], main.QuerySelectorAll(".item-graph-tile").Select(tile => tile.GetAttribute("href")!).Order(StringComparer.Ordinal));
-        Assert.Equal(5, main.QuerySelectorAll("a[href^='/osrs/prices/']").Select(link => link.GetAttribute("href")).Distinct().Count());
+        Assert.Equal(8, main.QuerySelectorAll("a[href^='/osrs/prices/']").Select(link => link.GetAttribute("href")).Distinct().Count());
 
         // Similar is from half to double, and an item with a tile above is not offered again.
         Assert.Equal(
             ["/osrs/items/maple-longbow/", "/osrs/items/rune-scimitar/"],
-            main.QuerySelectorAll("table a[href^='/osrs/items/']").Select(link => link.GetAttribute("href")!).Order(StringComparer.Ordinal));
+            main.QuerySelectorAll(".item-card a[href^='/osrs/items/']").Select(link => link.GetAttribute("href")!).Order(StringComparer.Ordinal));
 
         // The stored quantity is 1 because the exchange tells none; no listings are claimed.
         Assert.Contains(main.QuerySelectorAll("h2"), heading => heading.TextContent == "Price range");
@@ -76,7 +88,7 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
         var cards = document.QuerySelector("#categories-heading")!.ParentElement!;
         Assert.Equal("Price lists", document.QuerySelector("#categories-heading")!.TextContent);
         Assert.Equal(
-            ["/osrs/prices/most-traded/", "/osrs/prices/prayer-training/", "/osrs/prices/runes/", "/osrs/prices/raid-gear/", "/osrs/prices/herblore-supplies/"],
+            ["/osrs/prices/most-traded/", "/osrs/prices/prayer-training/", "/osrs/prices/herblore-training/", "/osrs/prices/construction-training/", "/osrs/prices/crafting-training/"],
             cards.QuerySelectorAll("li a").Select(link => link.GetAttribute("href")!).Take(5));
         Assert.Empty(cards.QuerySelectorAll("a[href='/osrs/cases/'], a[href='/osrs/collections/']"));
         Assert.Equal("Old School RuneScape item prices", document.QuerySelector("h1")!.TextContent);

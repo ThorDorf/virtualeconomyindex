@@ -3,7 +3,8 @@
     "GameTints": {
       "osrs": 3,
       "gw2": 1,
-      "warframe": 7
+      "warframe": 7,
+      "mtg": 9
     },
     "PriceSourceUrls": {
       "osrs": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",

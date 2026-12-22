@@ -11,4 +11,6 @@
   <data name="AuthorRole" xml:space="preserve"><value>Author</value></data>
   <data name="PublisherName" xml:space="preserve"><value>Virtual Economy Index</value></data>
   <data name="PublisherBiography" xml:space="preserve"><value>Virtual Economy Index publishes prices, price history and indexes of virtual items.</value></data>
+  <data name="ItemsHeading" xml:space="preserve"><value>Prices to look at</value></data>
+  <data name="NextHeading" xml:space="preserve"><value>Read next</value></data>
 </root>

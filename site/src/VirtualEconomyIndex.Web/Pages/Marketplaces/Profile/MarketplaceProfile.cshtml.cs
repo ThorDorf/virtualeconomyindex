@@ -4,13 +4,20 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
+using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemGrid;
+using VirtualEconomyIndex.Web.Components.ShareBars;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.Marketplaces.Comparison;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
+using VirtualEconomyIndex.Web.Seo.IndexStates;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
@@ -25,7 +32,9 @@ namespace VirtualEconomyIndex.Web.Pages.Marketplaces.Profile;
 [OutputCache(PolicyName = OutputCachePolicyNames.Marketplace)]
 public sealed class MarketplaceProfileModel(
     IMarketplacePageQuery marketplacePageQuery,
+    IMarketplaceListQuery marketplaceListQuery,
     IPageSectionLoader<MarketplaceProfileContext> sectionLoader,
+    IPageIndexStateResolver indexStates,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IOutboundMarketplaceLinkBuilder linkBuilder,
@@ -44,10 +53,18 @@ public sealed class MarketplaceProfileModel(
     /// <summary>The newest price observation the read model holds; <c>null</c> when it holds none.</summary>
     public DateTime? DataUpdatedAtUtc { get; private set; }
 
-    public IReadOnlyList<MarketplaceProfileTile> Tiles { get; private set; } = [];
+    /// <summary>The opening of the page; the view adds the button to the marketplace.</summary>
+    public StageContent Stage { get; private set; } = null!;
+
+    /// <summary>The other marketplaces by the share of items that are cheapest there; each leads to the comparison with this one.</summary>
+    public IReadOnlyList<ShareBar> Bars { get; private set; } = [];
+
+    /// <summary>Items that are cheapest here, with what they save against the next cheapest marketplace.</summary>
+    public IReadOnlyList<ItemGridEntry> CheapestItems { get; private set; } = [];
 
     public OutboundMarketplaceLink VisitLink { get; private set; } = null!;
 
+    /// <summary>Empty while no fee is confirmed.</summary>
     public IReadOnlyList<MarketplaceProfileFeeRow> FeeRows { get; private set; } = [];
 
     public string FeeMethodologyPath => options.Value.FeeMethodologyPath;
@@ -80,7 +97,6 @@ public sealed class MarketplaceProfileModel(
         DataUpdatedAtUtc = page.CheapestItems.Select(item => (DateTime?)item.Price.ObservedAtUtc)
             .Concat(page.CoverageByGame.Select(coverage => coverage.LastSeenAtUtc))
             .Max();
-        Tiles = BuildTiles(page);
         FeeRows = BuildFeeRows(page);
         PriceLevel = BuildPriceLevel(page, chartRange);
         CoverageRows = page.CoverageByGame
@@ -90,6 +106,9 @@ public sealed class MarketplaceProfileModel(
                 formatter.FormatCount(coverage.VariantCount, CountContext.Table)))
             .ToList();
         VisitLink = linkBuilder.Build(marketplace.Slug, null, null, AffiliatePlacement.MarketplaceProfile);
+        CheapestItems = BuildCheapestItems(page);
+        var others = (await marketplaceListQuery.GetAsync(cancellationToken)).Marketplaces.Where(other => other.MarketplaceIdentifier != marketplace.Identifier && other.ItemCoverage > 0);
+        Bars = await BuildBarsAsync(page, others, cancellationToken);
         Sections = await sectionLoader.LoadAsync(new MarketplaceProfileContext(page), cancellationToken);
 
         this.SetPageType(WebPageTypes.MarketplaceProfile);
@@ -107,52 +126,76 @@ public sealed class MarketplaceProfileModel(
         Metadata.CacheTags.Add(CacheTags.Marketplace(marketplace.Identifier));
         Metadata.ContentModifiedAtUtc = DataUpdatedAtUtc;
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata, description: Metadata.Description));
+        Stage = BuildStage(page);
 
         return Page();
     }
 
-    private List<MarketplaceProfileTile> BuildTiles(MarketplacePageReadModel page)
-    {
-        var tiles = new[]
-        {
-            FeeTile(page, "SellerFee", page.Fees.Schedule.SellerFeePercent),
-            FeeTile(page, "BuyerFee", page.Fees.Schedule.BuyerFeePercent),
-            FeeTile(page, "DepositFee", page.Fees.Schedule.DepositFeePercent),
-            FeeTile(page, "WithdrawalFee", page.Fees.Schedule.WithdrawalFeePercent),
-        }.ToList();
+    private StageContent BuildStage(MarketplacePageReadModel page) => new(
+        Heading,
+        Tint: options.Value.StageHue(page.Marketplace.Slug),
+        Number: page.CheapestShare > 0m ? formatter.FormatSharePercent(page.CheapestShare * Hundred) : null,
+        Note: text[page.CheapestShare > 0m ? "ShareNote" : "NoShareNote"].Value,
+        UpdatedAt: DataUpdatedAtUtc is { } updatedAt ? new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)) : null,
+        Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
 
-        var pricedCount = page.CoverageByGame.Sum(coverage => (long)coverage.PricedVariantCount);
-        tiles.Add(new MarketplaceProfileTile(
-            text["ItemsTracked"].Value,
-            formatter.FormatCount(pricedCount, CountContext.Tile),
-            formatter.FormatCount(pricedCount, CountContext.Table)));
-        return tiles;
+    /// <summary>The other marketplaces with current prices; each leads to its comparison with this one, once that page is served.</summary>
+    private async Task<IReadOnlyList<ShareBar>> BuildBarsAsync(
+        MarketplacePageReadModel page, IEnumerable<MarketplaceListEntryReadModel> others, CancellationToken cancellationToken)
+    {
+        var bars = new List<ShareBar>();
+        foreach (var other in others.OrderByDescending(other => other.CheapestShare).ThenBy(other => other.Name, StringComparer.Ordinal))
+        {
+            var path = MarketplaceComparisonModel.ComparisonPath(page.Marketplace.Slug, other.Slug);
+            var isServed = await indexStates.ResolveAsync(path, cancellationToken) != IndexState.Hidden;
+            bars.Add(new ShareBar(
+                other.Name,
+                other.CheapestShare * Hundred,
+                formatter.FormatSharePercent(other.CheapestShare * Hundred),
+                isServed ? path : null,
+                isServed ? text["CompareWith", page.Marketplace.Name].Value : null));
+        }
+
+        return bars;
     }
 
-    private MarketplaceProfileTile FeeTile(MarketplacePageReadModel page, string key, decimal? percent) =>
-        page.Fees.IsConfirmed && percent is { } known
-            ? new MarketplaceProfileTile(text[key].Value, formatter.FormatSharePercent(known))
-            : new MarketplaceProfileTile(text[key].Value, string.Empty, Note: text["NotConfirmed"].Value);
+    /// <summary>One card per item: the variant with the largest saving. An item without a picture would be an empty frame.</summary>
+    private List<ItemGridEntry> BuildCheapestItems(MarketplacePageReadModel page) => page.CheapestItems
+        .Where(item => item.SavingPercent > 0m && !string.IsNullOrEmpty(item.ImageSourceUrl))
+        .DistinctBy(item => item.ItemSlug)
+        .Take(options.Value.CheapestItemCount)
+        .Select(item => new ItemGridEntry(
+            string.IsNullOrWhiteSpace(item.VariantLabel) ? item.ItemName : text["ItemWithVariant", item.ItemName, item.VariantLabel].Value,
+            ItemPageBodyBuilder.ItemPath(item.GameSlug, item.ItemSlug),
+            item.ImageSourceUrl,
+            item.Price.Amount,
+            Note: text["Saving", formatter.FormatSharePercent(item.SavingPercent)].Value))
+        .ToList();
 
     private List<MarketplaceProfileFeeRow> BuildFeeRows(MarketplacePageReadModel page)
     {
         var fees = page.Fees;
+        if (!fees.IsConfirmed)
+        {
+            return [];
+        }
+
         var lastChecked = fees.VerifiedOn is { } date
             ? formatter.FormatDate(new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))
             : text["NotYetChecked"].Value;
 
-        MarketplaceProfileFeeRow Row(string key, decimal? percent) => new(
-            text[key].Value,
-            fees.IsConfirmed && percent is { } known ? formatter.FormatSharePercent(known) : text["NotConfirmed"].Value,
-            lastChecked);
-
-        return
-        [
-            Row("SellerFee", fees.Schedule.SellerFeePercent),
-            Row("BuyerFee", fees.Schedule.BuyerFeePercent),
-            Row("DepositFee", fees.Schedule.DepositFeePercent),
-            Row("WithdrawalFee", fees.Schedule.WithdrawalFeePercent),
-        ];
+        // A fee that is not known has no row: neither an amount nor a date would be true.
+        var rows = new (string Key, decimal? Percent)[]
+        {
+            ("SellerFee", fees.Schedule.SellerFeePercent),
+            ("BuyerFee", fees.Schedule.BuyerFeePercent),
+            ("DepositFee", fees.Schedule.DepositFeePercent),
+            ("WithdrawalFee", fees.Schedule.WithdrawalFeePercent),
+        };
+        return rows
+            .Where(row => row.Percent is not null)
+            .Select(row => new MarketplaceProfileFeeRow(text[row.Key].Value, formatter.FormatSharePercent(row.Percent!.Value), lastChecked))
+            .ToList();
     }
 
     private MarketplaceProfilePriceLevel? BuildPriceLevel(MarketplacePageReadModel page, ChartRange range)

@@ -22,10 +22,10 @@ namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 /// </summary>
 public sealed partial class ReferencePriceJob : IBackgroundJob
 {
-    /// <summary>A run that is not full starts this long before the previous successful run's start (ING-030 step 2).</summary>
     /// <summary>What the price columns hold. Some items cost less than a hundredth of a game's currency, and a price of 0.00 is none.</summary>
     private const int GameCurrencyPriceDecimals = 4;
 
+    /// <summary>A run that is not full starts this long before the previous successful run's start (ING-030 step 2).</summary>
     private static readonly TimeSpan ChangedSinceOverlap = TimeSpan.FromSeconds(60);
 
     private readonly IReferencePriceStore store;
@@ -70,6 +70,7 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
         var rule = new ReferencePriceRule(
             TimeSpan.FromMinutes(settings.MaximumAgeMinutes),
             settings.OutlierFactor,
+            settings.TwoAskFactor,
             settings.MinimumMarketplaces);
         var stepRecomputedCount = 0;
 

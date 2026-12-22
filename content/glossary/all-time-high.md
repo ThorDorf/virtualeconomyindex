@@ -14,7 +14,6 @@ machine-assisted: true
 term: "All-time high"
 short-definition: "The all-time high is the highest daily close of an item or index since the site's first price observation, shown with the date on which it occurred."
 related-tools: []
-related-items: []
 related-terms: ["daily-close", "reference-price", "index"]
 ---
 
@@ -22,7 +21,7 @@ The all-time high is the highest daily close of an item or index since the site'
 
 ## Explanation
 
-The all-time low works the same way, using the lowest daily close. Both are labelled "since" the date of the first observation, so the reader knows the period they cover. They are not records of the whole history of the market. Prices from before the first observation were not recorded by the site, and no earlier value is added.
+The all-time low works the same way, using the lowest daily close. Both are labelled "since" the date of the first observation, so the reader knows the period they cover. They are not records of the whole history of the market. Prices from before the first observation are calculated from other sources, and no high or low is taken from them.
 
 A new high or low needs a reference price without the low-confidence badge. A value calculated from one or two marketplaces can change sharply because of a single listing, so the site does not count such a value as a new extreme. This keeps a single cheap or expensive sale from creating a record.
 
@@ -32,7 +31,7 @@ The rules are on the [all-time high and low methodology page](/methodology/all-t
 
 ## Example
 
-The site's first price observation is dated {{first-observation-date}}. Every high and low on the site is measured from that date, and each one is shown with the date it occurred.
+Every high and low on the site is shown with the date it occurred. They are measured since our own records began on {{first-observation-date}}; earlier days are calculated.
 
 ## Related terms
 

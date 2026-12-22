@@ -24,4 +24,11 @@ public sealed class ContentSecurityPolicySourcesOptions
     public IList<string> AdditionalConnectSources { get; } = [];
 
     public IList<string> AdditionalFrameSources { get; } = [];
+
+    /// <summary>The <c>Analytics*Sources</c> lists are appended only when <c>Analytics:GoogleAnalyticsEnabled</c> is true.</summary>
+    public IList<string> AnalyticsScriptSources { get; } = [];
+
+    public IList<string> AnalyticsImageSources { get; } = [];
+
+    public IList<string> AnalyticsConnectSources { get; } = [];
 }

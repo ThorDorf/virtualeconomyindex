@@ -34,14 +34,14 @@ public sealed class WarframeMarketClient(IHttpClientFactory httpClientFactory, I
 
     private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
 
-    /// <summary>Every item with one price per rank. An item with other versions (a relic, a fish) is left out, because its price is not one price.</summary>
+    /// <summary>Every item with one price per rank. An item with other versions (a relic, a fish), stars or charges is left out, because its price is not one price.</summary>
     public async Task<IReadOnlyList<WarframeMarketItem>> GetItemsAsync(CancellationToken cancellationToken)
     {
         var items = await ReadAsync<Answer<List<ItemRow>>>(WarframeMarketConnector.StaticConnectorName, options.CurrentValue.ItemsPath, cancellationToken);
         return
         [
             .. (items?.Data ?? [])
-                .Where(item => !string.IsNullOrEmpty(item.Slug) && !string.IsNullOrWhiteSpace(item.Texts?.English?.Name) && item.Subtypes is not { Count: > 0 })
+                .Where(item => !string.IsNullOrEmpty(item.Slug) && !string.IsNullOrWhiteSpace(item.Texts?.English?.Name) && item is { Subtypes: not { Count: > 0 }, MaximumAmberStars: null, MaximumCyanStars: null, MaximumCharges: null })
                 .Select(item => new WarframeMarketItem(item.Slug!, item.Texts!.English!.Name!.Trim(), item.Tags ?? [], item.MaximumRank > 0 ? item.MaximumRank : null)),
         ];
     }
@@ -109,6 +109,9 @@ public sealed class WarframeMarketClient(IHttpClientFactory httpClientFactory, I
         List<string>? Tags,
         [property: JsonPropertyName("maxRank")] int? MaximumRank,
         List<string>? Subtypes,
+        [property: JsonPropertyName("maxAmberStars")] int? MaximumAmberStars,
+        [property: JsonPropertyName("maxCyanStars")] int? MaximumCyanStars,
+        [property: JsonPropertyName("maxCharges")] int? MaximumCharges,
         [property: JsonPropertyName("setRoot")] bool? IsSetRoot,
         int? QuantityInSet,
         [property: JsonPropertyName("i18n")] TextsRow? Texts)

@@ -1,0 +1,83 @@
+@page "/{gameSlug:game}/tools/float-ranges/"
+@model VirtualEconomyIndex.Web.Pages.Tools.FloatRanges.FloatRangesModel
+@using System.Globalization
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Domain.Calculators.FloatRange
+@using VirtualEconomyIndex.Domain.Catalogue
+@using VirtualEconomyIndex.Web.Components.CalculatorLayout
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.FormField
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Tools.FloatRanges
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<FloatRangesModel> Text
+@{
+    Layout = "_CalculatorLayout";
+    ViewData[CalculatorLayoutModel.ViewDataKey] = Model.BuildCalculatorLayout();
+    IHtmlContent Encoded(string value) => new HtmlContentBuilder().Append(value);
+    string Label(WearBand band) => ExteriorFloatBands.GetLabel(Enum.Parse<Exterior>(band.ToString()));
+    var columns = new List<ColumnDefinition>
+    {
+        new("exterior", Text["ExteriorColumn"].Value),
+        new("from", Text["FromColumn"].Value, Numeric: true),
+        new("to", Text["ToColumn"].Value, Numeric: true),
+    };
+    var resultColumns = columns.Append(new ColumnDefinition("share", Text["ShareColumn"].Value, Numeric: true)).ToList();
+    List<DataTableRow> Rows(IEnumerable<WearBandInterval> intervals) => intervals
+        .Select(interval => new DataTableRow(new Dictionary<string, IHtmlContent>
+        {
+            ["exterior"] = Encoded(Label(interval.WearBand)),
+            ["from"] = Encoded(Formatter.FormatFloatValue(interval.LowerFloat)),
+            ["to"] = Encoded(Formatter.FormatFloatValue(interval.UpperFloat)),
+            ["share"] = Encoded(interval.SharePercent.ToString("0.0", CultureInfo.InvariantCulture) + "%"),
+        }))
+        .ToList();
+    var standard = FloatRangeCalculator.GetIntervals(FloatRangeCalculator.MinimumFloat, FloatRangeCalculator.MaximumFloat);
+}
+@section Inputs {
+    @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("minimum", Model.Minimum), label = Text["MinimumLabel"].Value, type = FormFieldType.Number, autocomplete = "off", required = true })
+    @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("maximum", Model.Maximum), label = Text["MaximumLabel"].Value, type = FormFieldType.Number, autocomplete = "off", required = true })
+    @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("float", Model.FloatText), label = Text["FloatLabel"].Value, help = Text["FloatHelp"].Value, type = FormFieldType.Number, autocomplete = "off" })
+}
+@section Results {
+    <vc:form-error-summary />
+    @if (Model.Intervals.Count > 0)
+    {
+        // A float on the upper end of the range can belong to the next exterior, which has no interval here.
+        var band = Model.FloatValue is { } value ? FloatRangeCalculator.GetWearBand(value) : Model.Intervals.MaxBy(interval => interval.SharePercent)!.WearBand;
+        var shown = Model.Intervals.FirstOrDefault(interval => interval.WearBand == band);
+        <partial name="_CalculatorAnswer" model="@(new CalculatorAnswer(
+            Model.FloatValue is { } entered ? Text["FloatAnswerLabel", entered.ToString("0.0000##", CultureInfo.InvariantCulture)].Value : Text["WidestAnswerLabel"].Value,
+            Label(band),
+            [
+                new CalculatorFact(Text["FromColumn"].Value, shown is null ? null : Formatter.FormatFloatValue(shown.LowerFloat)),
+                new CalculatorFact(Text["ToColumn"].Value, shown is null ? null : Formatter.FormatFloatValue(shown.UpperFloat)),
+                new CalculatorFact(Text["ShareColumn"].Value, shown is null ? null : shown.SharePercent.ToString("0.0", CultureInfo.InvariantCulture) + "%"),
+            ]))" />
+    }
+}
+@section Details {
+    @if (Model.Intervals.Count > 0)
+    {
+        <vc:data-table caption="@Text["ResultCaption", Formatter.FormatFloatValue(Model.MinimumFloat), Formatter.FormatFloatValue(Model.MaximumFloat)].Value" columns="resultColumns" rows="Rows(Model.Intervals)" />
+        @if (Model.Intervals.Count < standard.Count)
+        {
+            var missing = standard.Select(interval => interval.WearBand).Except(Model.Intervals.Select(interval => interval.WearBand)).Select(Label);
+            <p>@Text["NotInRange", string.Join(", ", missing)]</p>
+        }
+    }
+}
+@section Formula {
+    <div class="prose">
+        <partial name="~/Pages/Tools/Shared/_ToolText.cshtml" model="@(Text["Formula"].Value)" />
+    </div>
+}
+<section class="page-section" aria-labelledby="standard-ranges-heading">
+    <h2 id="standard-ranges-heading">@Text["StandardHeading"]</h2>
+    <div class="prose">
+        <p>@Text["StandardIntro"]</p>
+        <vc:data-table caption="@Text["StandardCaption"].Value" columns="columns" rows="Rows(standard)" caption-hidden="true" />
+    </div>
+</section>
+<partial name="~/Pages/Tools/Shared/_ToolArticle.cshtml" model="Model" />

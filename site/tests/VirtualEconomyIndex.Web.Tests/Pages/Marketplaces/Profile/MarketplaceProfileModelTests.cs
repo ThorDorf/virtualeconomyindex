@@ -22,6 +22,7 @@ using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
 using VirtualEconomyIndex.Web.Tests.Hosting;
+using VirtualEconomyIndex.Web.Tests.Pages.Games.Hub;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Marketplaces.Profile;
 
@@ -46,6 +47,7 @@ public sealed class MarketplaceProfileModelTests : IDisposable
         new MarketplaceFeeSettings(
             name,
             new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, 12m, 0m, 2.5m),
+            MarketplaceFeeNotes.None,
             confirmed ? new DateOnly(2026, 12, 18) : null,
             confirmed ? "https://skinport.com/fees" : null,
             confirmed),
@@ -61,7 +63,9 @@ public sealed class MarketplaceProfileModelTests : IDisposable
         var services = factory.Services;
         var model = new MarketplaceProfileModel(
             new FakeQuery(readModel),
+            new FakeListQuery(),
             new PageSectionLoader<MarketplaceProfileContext>([], NullLogger<PageSectionLoader<MarketplaceProfileContext>>.Instance),
+            new FixedIndexStates("/marketplaces/hidden-vs-skinport/"),
             services.GetRequiredService<IPagePatternBuilder>(),
             services.GetRequiredService<IWebPageNodeBuilder>(),
             new FakeLinkBuilder(),
@@ -136,8 +140,7 @@ public sealed class MarketplaceProfileModelTests : IDisposable
         Assert.Equal(["Seller fee", "Buyer fee", "Deposit fee", "Withdrawal fee"], model.FeeRows.Select(row => row.Name));
         Assert.All(model.FeeRows, row => Assert.Equal("18 Dec 2026", row.LastChecked));
         Assert.Equal("12.0%", model.FeeRows[0].Amount);
-        Assert.Equal("12.0%", model.Tiles[0].Value);
-        Assert.Equal("1,200", model.Tiles[^1].Value);
+        Assert.Equal("1,200", Assert.Single(model.CoverageRows).PricedCount);
         Assert.Equal("/go/skinport/?placement=MarketplaceProfile", model.VisitLink.Url);
     }
 
@@ -148,16 +151,29 @@ public sealed class MarketplaceProfileModelTests : IDisposable
 
         await GetAsync(model);
 
-        Assert.All(model.FeeRows, row =>
-        {
-            Assert.Equal("Not confirmed", row.Amount);
-            Assert.Equal("Not yet checked", row.LastChecked);
-        });
-        Assert.All(model.Tiles.Take(4), tile =>
-        {
-            Assert.Empty(tile.Value);
-            Assert.Equal("Not confirmed", tile.Note);
-        });
+        Assert.Empty(model.FeeRows);
+    }
+
+    [Fact]
+    public async Task The_stage_shows_the_share_and_each_other_marketplace_with_prices_leads_to_its_comparison()
+    {
+        var model = CreateModel(Marketplace());
+
+        await GetAsync(model);
+
+        Assert.Equal("25.0%", model.Stage.Number);
+        Assert.Equal(["Waxpeer", "Hidden", "Alpha"], model.Bars.Select(bar => bar.Name));
+        Assert.Equal(["/marketplaces/skinport-vs-waxpeer/", null, "/marketplaces/alpha-vs-skinport/"], model.Bars.Select(bar => bar.Url));
+    }
+
+    [Fact]
+    public async Task Without_a_share_the_stage_has_no_number()
+    {
+        var model = CreateModel(Marketplace() with { CheapestShare = 0m });
+
+        await GetAsync(model);
+
+        Assert.Null(model.Stage.Number);
     }
 
     [Fact]
@@ -206,6 +222,31 @@ public sealed class MarketplaceProfileModelTests : IDisposable
         Assert.NotNull(model.PriceLevel);
         Assert.Equal(expectedPoints, model.PriceLevel.Points.Count);
         Assert.All(model.PriceLevel.Points, point => Assert.Equal(25m, point.Value));
+    }
+
+    private sealed class FakeListQuery : IMarketplaceListQuery
+    {
+        public Task<MarketplaceListReadModel> GetAsync(CancellationToken cancellationToken) => Task.FromResult(new MarketplaceListReadModel(
+        [
+            Entry(3, "Skinport", 100, 0.25m),
+            Entry(4, "Alpha", 100, 0.05m),
+            Entry(5, "Waxpeer", 100, 0.7m),
+            Entry(6, "Without prices", 0, 0m),
+            Entry(7, "Hidden", 100, 0.1m),
+        ]));
+
+        private static MarketplaceListEntryReadModel Entry(short identifier, string name, int coverage, decimal share) => new(
+            identifier,
+            name,
+            name,
+            name.ToLowerInvariant().Replace(' ', '-'),
+            "https://example.invalid/",
+            MarketplaceType.PeerToPeer,
+            new MarketplaceFeeSettings(name, new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, 0m, 0m, 0m), MarketplaceFeeNotes.None, null, null, false),
+            coverage,
+            0,
+            share,
+            ObservedAtUtc);
     }
 
     private sealed class FakeQuery(MarketplacePageReadModel? readModel) : IMarketplacePageQuery

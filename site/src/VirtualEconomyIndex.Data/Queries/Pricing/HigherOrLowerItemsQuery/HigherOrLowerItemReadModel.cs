@@ -1,0 +1,16 @@
+#pragma warning disable IDE0130 // The namespace is the project name plus the area folder (conventions of workstream DAT).
+namespace VirtualEconomyIndex.Data.Queries.Pricing;
+
+/// <param name="VariantIdentifier">The default variant of the item, whose price is used.</param>
+/// <param name="ItemName">The item name.</param>
+/// <param name="VariantLabel">The label of the variant, such as "Field-Tested".</param>
+/// <param name="ImageSourceUrl">The image key of the item; never empty.</param>
+/// <param name="ClosePrice">The closing reference price of the day, or the reference price of the hour, in United States dollars.</param>
+/// <param name="ItemPagePath">The path of the item page, or null while that page is hidden.</param>
+public sealed record HigherOrLowerItemReadModel(
+    int VariantIdentifier,
+    string ItemName,
+    string VariantLabel,
+    string ImageSourceUrl,
+    decimal ClosePrice,
+    string? ItemPagePath);

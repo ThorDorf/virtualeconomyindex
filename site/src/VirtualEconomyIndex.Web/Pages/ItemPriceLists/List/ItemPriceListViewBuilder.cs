@@ -5,13 +5,15 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 
-/// <summary>Turns a price list into its headline figures, chart and table. A training list is ordered by the cost of one point of experience.</summary>
+/// <summary>Turns a price list into its stage, figures, chart and table. A training list is ordered by the cost of one point of experience.</summary>
 public sealed class ItemPriceListViewBuilder(
     IDisplayFormatter formatter,
     IStringLocalizer<ItemPriceListModel> text,
@@ -25,52 +27,120 @@ public sealed class ItemPriceListViewBuilder(
 
         var game = options.Value.Games[gameSlug];
         var definition = game.Lists[listSlug];
+        var rows = OrderRows(definition, list);
+        var isTraining = IsTraining(definition);
+        var lead = FindLead(definition, rows, game.ExperienceForHighestLevel);
+        return new ItemPriceListView(
+            BuildStage(gameSlug, listSlug, list, rows, lead) with
+            {
+                Lead = text.ForGame(listSlug + ".Introduction", gameSlug),
+                ActionText = lead?.Row.UrlPath is null ? null : text["StageItemLink", lead.Row.Name].Value,
+                ActionUrl = lead?.Row.UrlPath,
+                Choices = [.. game.Lists
+                    .OrderBy(choice => choice.Value.SortOrder)
+                    .Select(choice => new ChoiceItem(text[choice.Key + ".Choice"].Value, ItemPriceListReader.PathOf(gameSlug, choice.Key), choice.Key == listSlug))],
+                ChoicesLabel = text["ChoicesLabel"].Value,
+            },
+            BuildTiles(rows, lead, isTraining, gameSlug),
+            BuildChart(list.Rows),
+            BuildColumns(isTraining, definition.Items.Count == 0, gameSlug),
+            [.. rows.Select(entry => BuildRow(entry.Row, entry.Experience, game.ExperienceForHighestLevel))]);
+    }
+
+    /// <summary>The stage of another list at the end of the page: its leading item, and the way there.</summary>
+    public StageContent BuildNextStage(string gameSlug, string listSlug, ItemPriceListReadModel list)
+    {
+        ArgumentNullException.ThrowIfNull(list);
+
+        var game = options.Value.Games[gameSlug];
+        var definition = game.Lists[listSlug];
+        var rows = OrderRows(definition, list);
+        return BuildStage(gameSlug, listSlug, list, rows, FindLead(definition, rows, game.ExperienceForHighestLevel)) with
+        {
+            Kind = null,
+            ActionText = text[listSlug + ".Action"].Value,
+            ActionUrl = ItemPriceListReader.PathOf(gameSlug, listSlug),
+        };
+    }
+
+    private static bool IsTraining(ItemPriceListDefinition definition) => definition.Items.Any(item => item.Experience is > 0m);
+
+    /// <summary>The rows with the experience of one item; a training list starts with the cheapest experience.</summary>
+    private static List<PricedRow> OrderRows(ItemPriceListDefinition definition, ItemPriceListReadModel list)
+    {
+        if (!IsTraining(definition))
+        {
+            return [.. list.Rows.Select(row => new PricedRow(row, 0m))];
+        }
+
+        // An item without an experience value has no place in a training list.
         var experiences = definition.Items
             .Where(item => item.Experience is > 0m)
             .ToDictionary(item => item.Name, item => item.Experience!.Value * definition.ExperienceMultiplier, StringComparer.OrdinalIgnoreCase);
-        var isTraining = experiences.Count > 0;
-
-        // An item without an experience value has no place in a training list.
-        var rows = list.Rows
-            .Where(row => !isTraining || experiences.ContainsKey(row.Name))
-            .Select(row => (Row: row, Experience: isTraining ? experiences[row.Name] : 0m))
-            .ToList();
-        if (isTraining)
-        {
-            rows = [.. rows.OrderBy(entry => entry.Row.Price / entry.Experience)];
-        }
-
-        return new ItemPriceListView(
-            BuildTiles(rows, isTraining, gameSlug),
-            BuildChart(list.Rows),
-            BuildColumns(isTraining, definition.Items.Count == 0, gameSlug),
-            [.. rows.Select(entry => BuildRow(entry.Row, entry.Experience, game.ExperienceForHighestLevel))],
-            [.. game.Lists
-                .Where(other => other.Key != listSlug)
-                .OrderBy(other => other.Value.SortOrder)
-                .Select(other => new ItemPriceListLink(text[other.Key + ".LinkText"].Value, ItemPriceListReader.PathOf(gameSlug, other.Key)))]);
+        return [.. list.Rows
+            .Where(row => experiences.ContainsKey(row.Name))
+            .Select(row => new PricedRow(row, experiences[row.Name]))
+            .OrderBy(entry => entry.Row.Price / entry.Experience)];
     }
 
-    private List<ItemPriceListTile> BuildTiles(List<(ItemPriceListRowReadModel Row, decimal Experience)> rows, bool isTraining, string gameSlug)
+    /// <summary>The first item of a ranking, or the cheapest of a training list that is traded enough; elsewhere the item that moved the most in a year among those
+    /// in the chart, because a rarely traded or very cheap item can double without meaning.</summary>
+    private PricedRow? FindLead(ItemPriceListDefinition definition, List<PricedRow> rows, int experienceForHighestLevel) =>
+        IsTraining(definition) ? rows.FirstOrDefault(entry => options.Value.IsTradedEnough(entry.Row.DailyVolume, Math.Ceiling(experienceForHighestLevel / entry.Experience))) ?? rows.FirstOrDefault()
+            : definition.Items.Count == 0 ? rows.FirstOrDefault()
+            : rows.Where(entry => entry.Row.Closes.Count >= SvgChartRenderer.MinimumPoints).Take(options.Value.ChartItemCount).MaxBy(entry => Math.Abs(entry.Row.ChangeYearPercent ?? 0m)) ?? rows.FirstOrDefault();
+
+    private StageContent BuildStage(string gameSlug, string listSlug, ItemPriceListReadModel list, List<PricedRow> rows, PricedRow? lead)
+    {
+        var game = options.Value.Games[gameSlug];
+        var stage = new StageContent(text[listSlug + ".LinkText"].Value, list.GameName, Tint: game.Tint);
+        if (lead is null)
+        {
+            return stage;
+        }
+
+        // The large number and the line are the same figure: the price, or the price of one point of experience.
+        var isTraining = lead.Experience > 0m;
+        var divisor = isTraining ? lead.Experience : 1m;
+        var decimals = isTraining ? 1 : 0;
+        var noteKey = isTraining ? listSlug + ".StageNote" : game.Lists[listSlug].Items.Count == 0 ? "StageNoteMostTraded" : "StageNoteMove";
+        var pageFormat = StageNumberFormat.ForPage(formatter.GameCurrencyCode);
+
+        // Gold is written out beside the number; every other currency is printed as on the item pages.
+        var isGold = isTraining || pageFormat == StageNumberFormat.Gold;
+        return stage with
+        {
+            Number = !isGold ? formatter.FormatPrice(lead.Row.Price) : (lead.Row.Price / divisor).ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),
+            Unit = !isGold ? null : text[isTraining ? "UnitPerExperience" : "UnitGold"].Value,
+            ChangePercent = lead.Row.ChangeYearPercent,
+            ChangeWindow = text["StageChangeWindow"].Value,
+            Note = noteKey == "StageNoteMove" && lead.Row.ChangeYearPercent is null ? lead.Row.Name : text.ForGame(noteKey, gameSlug, lead.Row.Name),
+            Points = [.. lead.Row.Closes.Select(close => new ChartPoint(close.Date, close.Price / divisor))],
+            PointFormat = isGold ? new StageNumberFormat("", decimals) : pageFormat,
+        };
+    }
+
+    /// <summary>What the stage does not say already.</summary>
+    private List<ItemPriceListTile> BuildTiles(List<PricedRow> rows, PricedRow? lead, bool isTraining, string gameSlug)
     {
         var tiles = new List<ItemPriceListTile>();
-        if (isTraining && rows.Count > 0)
+        if (lead is null)
         {
-            var (cheapest, experience) = rows[0];
-            tiles.Add(new ItemPriceListTile(text["TileCheapestExperience"].Value, FormatPerExperience(cheapest.Price / experience), cheapest.Name));
+            return tiles;
         }
-        else if (rows.Count > 0 && rows[0].Row.DailyValue is { } dailyValue)
+
+        if (!isTraining && rows[0].Row.DailyValue is { } dailyValue)
         {
             tiles.Add(new ItemPriceListTile(text.ForGame("TileMostTraded", gameSlug), formatter.FormatCompactPrice(dailyValue), rows[0].Row.Name));
         }
 
-        var changed = rows.Select(entry => entry.Row).Where(row => row.ChangeYearPercent is not null).ToList();
-        if (changed.MaxBy(row => row.ChangeYearPercent) is { ChangeYearPercent: > 0m } risen)
+        var changed = rows.Where(entry => entry != lead && entry.Row.ChangeYearPercent is not null).Select(entry => entry.Row).ToList();
+        if (changed.MaxBy(row => row.ChangeYearPercent) is { ChangeYearPercent: > 0m } risen && !(lead.Row.ChangeYearPercent > risen.ChangeYearPercent))
         {
             tiles.Add(new ItemPriceListTile(text["TileRise"].Value, formatter.FormatChangePercent(risen.ChangeYearPercent), risen.Name));
         }
 
-        if (changed.MinBy(row => row.ChangeYearPercent) is { ChangeYearPercent: < 0m } fallen)
+        if (changed.MinBy(row => row.ChangeYearPercent) is { ChangeYearPercent: < 0m } fallen && !(lead.Row.ChangeYearPercent < fallen.ChangeYearPercent))
         {
             tiles.Add(new ItemPriceListTile(text["TileFall"].Value, formatter.FormatChangePercent(fallen.ChangeYearPercent), fallen.Name));
         }
@@ -80,7 +150,7 @@ public sealed class ItemPriceListViewBuilder(
 
     private ComparisonChart? BuildChart(IReadOnlyList<ItemPriceListRowReadModel> rows)
     {
-        var charted = rows.Where(row => row.Closes.Count >= SvgChartRenderer.MinimumPoints).ToList();
+        var charted = rows.Where(row => row.Closes.Count >= SvgChartRenderer.MinimumPoints).Take(options.Value.ChartItemCount).ToList();
         var series = charted
             .Select((row, index) => new NamedSeries(
                 row.Name,
@@ -139,11 +209,14 @@ public sealed class ItemPriceListViewBuilder(
         {
             cells["perExperience"] = Encoded(FormatPerExperience(row.Price / experience));
             cells["experience"] = Encoded(experience.ToString("0.##", CultureInfo.InvariantCulture));
-            cells["highestLevel"] = Encoded(formatter.FormatCompactPrice(Math.Ceiling(experienceForHighestLevel / experience) * row.Price));
+            cells["highestLevel"] = Encoded(formatter.FormatCompactPrice(CostOfHighestLevel(new PricedRow(row, experience), experienceForHighestLevel)));
         }
 
         return new DataTableRow(cells);
     }
+
+    private static decimal CostOfHighestLevel(PricedRow entry, int experienceForHighestLevel) =>
+        Math.Ceiling(experienceForHighestLevel / entry.Experience) * entry.Row.Price;
 
     private string FormatPerExperience(decimal amount) => text["AmountPerExperience", amount.ToString("N1", CultureInfo.InvariantCulture)].Value;
 
@@ -180,4 +253,8 @@ public sealed class ItemPriceListViewBuilder(
     }
 
     private static HtmlString Encoded(string value) => new(System.Net.WebUtility.HtmlEncode(value));
+
+    /// <param name="Row">The item and its prices.</param>
+    /// <param name="Experience">What one item gives in the training method of the list; zero outside a training list.</param>
+    private sealed record PricedRow(ItemPriceListRowReadModel Row, decimal Experience);
 }

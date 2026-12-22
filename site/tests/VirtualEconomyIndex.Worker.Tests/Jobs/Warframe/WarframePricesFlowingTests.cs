@@ -55,6 +55,7 @@ public sealed class WarframePricesFlowingTests(DatabaseFixture fixture) : IAsync
         Answer("/v2/items", """
             {"data":[
              {"slug":"akjagara_prime_set","tags":["weapon","prime","set"],"i18n":{"en":{"name":"Akjagara Prime Set"}}},
+             {"slug":"ayatan_piv_sculpture","tags":["ayatan_sculpture"],"maxCyanStars":2,"i18n":{"en":{"name":"Ayatan Piv Sculpture"}}},
              {"slug":"akjagara_prime_barrel","tags":["component","weapon","prime"],"i18n":{"en":{"name":"Akjagara Prime Barrel"}}},
              {"slug":"arcane_energize","tags":["arcane_enhancement","legendary"],"maxRank":5,"i18n":{"en":{"name":"Arcane Energize"}}},
              {"slug":"never_traded","tags":[],"i18n":{"en":{"name":"Never Traded"}}}]}
@@ -103,12 +104,47 @@ public sealed class WarframePricesFlowingTests(DatabaseFixture fixture) : IAsync
         Assert.Null(await query.GetAsync((int)await ReadAsync("SELECT identifier FROM items WHERE source_key = 'arcane_energize'"), 35, CancellationToken.None));
     }
 
+    [Fact]
+    public async Task NewItemsJoinOnlyWhileThereIsRoomAndGetTheWholeHistory()
+    {
+        var today = DateOnly.FromDateTime(NowUtc);
+        const string Arcane = """{"slug":"arcane_energize","tags":["arcane_enhancement"],"maxRank":5,"i18n":{"en":{"name":"Arcane Energize"}}}""";
+        const string SetAndPart = """
+            {"slug":"akjagara_prime_set","tags":["prime","set"],"i18n":{"en":{"name":"Akjagara Prime Set"}}},
+            {"slug":"akjagara_prime_link","tags":["prime"],"i18n":{"en":{"name":"Akjagara Prime Link"}}}
+            """;
+        Answer("/v2/items", "{\"data\":[" + Arcane + "]}");
+        Trades(today.AddDays(-1), 118);
+        Trades(today.AddDays(-2), 118);
+        Trades(today.AddDays(-3), 118);
+        Answer(DayPath(today.AddDays(-4)), "<html>broken</html>");
+        await using var provider = CreateProvider(("Warframe:MinimumItems", "1"), ("Warframe:MaximumItems", "3"));
+
+        await RunAsync(provider, "MarketplaceConfigurationSyncJob");
+        await RunAsync(provider, "WarframeCatalogueImportJob");
+        Assert.Contains("6 daily prices stored, 1 days", (await RunAsync(provider, "WarframeHistoryImportJob")).Summary, StringComparison.Ordinal);
+
+        // The set brings its part, which nobody traded, and then the catalogue is full.
+        clock.Advance(TimeSpan.FromHours(1));
+        Answer("/v2/items", "{\"data\":[" + Arcane + "," + SetAndPart + "]}");
+        Assert.Contains("3 items listed, 2 added", (await RunAsync(provider, "WarframeCatalogueImportJob")).Summary, StringComparison.Ordinal);
+        Assert.Contains("9 daily prices stored, 1 days", (await RunAsync(provider, "WarframeHistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.Contains("0 daily prices stored, 0 days", (await RunAsync(provider, "WarframeHistoryImportJob")).Summary, StringComparison.Ordinal);
+
+        // An answer without parts is not kept, so the next run asks again.
+        Answer("/v2/item/akjagara_prime_set/set", """{"data":{"items":[{"slug":"akjagara_prime_set","setRoot":true}]}}""");
+        Assert.Contains("0 sets with their parts stored, 1 without", (await RunAsync(provider, "WarframeSetPartsImportJob")).Summary, StringComparison.Ordinal);
+        Answer("/v2/item/akjagara_prime_set/set", """{"data":{"items":[{"slug":"akjagara_prime_link","setRoot":false}]}}""");
+        Assert.Contains("1 sets", (await RunAsync(provider, "WarframeSetPartsImportJob")).Summary, StringComparison.Ordinal);
+    }
+
     private static string DayPath(DateOnly day) => "/history/price_history_" + day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ".json";
 
     private void Trades(DateOnly day, int price) => Answer(DayPath(day), string.Create(CultureInfo.InvariantCulture, $$"""
         {"Akjagara Prime Set":[{"volume":10,"wa_price":24,"order_type":"closed"},{"volume":10,"wa_price":900,"order_type":"sell"}],
          "Akjagara Prime Barrel":[{"volume":4,"wa_price":12.5,"order_type":"closed"}],
          "Arcane Energize":[{"volume":84,"wa_price":{{price}},"mod_rank":5,"order_type":"closed"},{"volume":237,"wa_price":7,"mod_rank":0,"order_type":"closed"}],
+         "Ayatan Piv Sculpture":[{"volume":900,"wa_price":15,"order_type":"closed"}],
          "Not In The Catalogue":[{"volume":1,"wa_price":5,"order_type":"closed"}]}
         """));
 
@@ -123,7 +159,7 @@ public sealed class WarframePricesFlowingTests(DatabaseFixture fixture) : IAsync
         handler.Map(HttpMethod.Get, path, file);
     }
 
-    private ServiceProvider CreateProvider()
+    private ServiceProvider CreateProvider(params (string Key, string Value)[] settings)
     {
         var builder = new ConfigurationBuilder();
         foreach (var name in new[]
@@ -145,6 +181,7 @@ public sealed class WarframePricesFlowingTests(DatabaseFixture fixture) : IAsync
                 ["Connectors:WarframeMarket:RateLimit:TokenLimit"] = "1000",
                 ["Connectors:RelicsRun:RateLimit:TokenLimit"] = "1000",
             })
+            .AddInMemoryCollection(settings.ToDictionary(setting => setting.Key, setting => (string?)setting.Value))
             .Build();
         return fixture.CreateServiceProvider(services =>
         {

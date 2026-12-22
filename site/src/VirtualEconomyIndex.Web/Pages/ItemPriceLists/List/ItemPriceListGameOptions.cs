@@ -1,3 +1,6 @@
+using System.ComponentModel.DataAnnotations;
+using VirtualEconomyIndex.Web.Components.ItemTint;
+
 namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 
 /// <summary>The price lists of one game.</summary>
@@ -9,8 +12,26 @@ public sealed class ItemPriceListGameOptions
     /// <summary>The sources in <c>source_price_daily</c> whose volumes count.</summary>
     public IList<string> VolumeSourceNames { get; } = [];
 
+    /// <summary>The colour of the game on its stages: a hue step of the design system.</summary>
+    [Range(0, ItemTintColour.HueCount - 1)]
+    public int Tint { get; set; }
+
     /// <summary>The experience a skill needs for its highest level.</summary>
     public int ExperienceForHighestLevel { get; set; }
+
+    /// <summary>The tax of the exchange on a sale, in percent.</summary>
+    [Range(0, 100)]
+    public decimal SaleTaxPercent { get; set; }
+
+    /// <summary>The price from which a sale is taxed.</summary>
+    public decimal SaleTaxStartPrice { get; set; }
+
+    /// <summary>The most tax on one item.</summary>
+    public decimal MaximumSaleTax { get; set; }
+
+    /// <summary>What a seller keeps of <paramref name="price"/>; the tax is rounded down to whole coins.</summary>
+    public decimal AfterSaleTax(decimal price) =>
+        price < SaleTaxStartPrice ? price : price - Math.Min(MaximumSaleTax, Math.Floor(price * SaleTaxPercent / 100m));
 
     /// <summary>The lists by slug. The slug is the last part of the address and the prefix of the texts of the list.</summary>
     public Dictionary<string, ItemPriceListDefinition> Lists { get; } = new(StringComparer.Ordinal);

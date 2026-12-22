@@ -1,5 +1,6 @@
 @page "/methodology/"
 @model VirtualEconomyIndex.Web.Pages.Methodology.Pages.MethodologyHubModel
+@using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Pages.EditorialSupport
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
 @{
@@ -12,3 +13,4 @@
 <div class="prose">
     <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Document.Body, 0)" />
 </div>
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Game, WhereNextPlace.Marketplaces })" />

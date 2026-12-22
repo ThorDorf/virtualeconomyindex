@@ -76,3 +76,10 @@ internal static class AllItemsTestSupport
             [new JsonObject { ["@type"] = "ItemList", ["numberOfItems"] = totalItemCount, ["firstPosition"] = firstPosition }];
     }
 }
+
+/// <summary>Answers an empty page with the given count: all a page asks that only wants to know whether the list has items.</summary>
+internal sealed class FixedAllItemsPageQuery(int totalCount) : IAllItemsPageQuery
+{
+    public Task<AllItemsPageReadModel?> GetAsync(string gameSlug, int pageNumber, CancellationToken cancellationToken) =>
+        Task.FromResult<AllItemsPageReadModel?>(AllItemsTestSupport.Page(pageNumber, 1, totalCount));
+}

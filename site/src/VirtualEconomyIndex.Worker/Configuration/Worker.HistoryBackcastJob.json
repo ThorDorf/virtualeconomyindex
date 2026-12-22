@@ -2,17 +2,20 @@
   "Jobs": {
     "HistoryBackcastJob": {
       "Enabled": true,
-      "IntervalSeconds": 3600,
+      "IntervalSeconds": 900,
       "RunAtStartup": true,
       "TimeoutSeconds": 20
     }
   },
   "HistoryBackcast": {
-    "SourcePriority": [ "SteamListingHistory", "CsFloatHistory", "RuneScapeWiki", "DataWars2", "RelicsRun" ],
+    "SourcePriority": [ "SteamListingHistory", "CsFloatHistory", "RuneScapeWiki", "PathOfExile", "PathOfExile2", "DataWars2", "RelicsRun" ],
     "MaximumDays": 365,
     "MaximumRateAgeDays": 10,
     "MaximumAnchorDistanceDays": 7,
     "MaximumScaleFactor": 5,
+    "MedianSaleWindowDays": 5,
+    "AverageSaleWindowDays": 15,
+    "MinimumShareOfDaysPercent": 50,
     "VariantsPerBatch": 20,
     "WriteBatchSize": 1000
   }

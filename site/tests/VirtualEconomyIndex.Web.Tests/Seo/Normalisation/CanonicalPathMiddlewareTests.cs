@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Web.Seo.Metadata;
 using VirtualEconomyIndex.Web.Seo.Normalisation;
 
 namespace VirtualEconomyIndex.Web.Tests.Seo.Normalisation;
@@ -37,7 +39,21 @@ public sealed class CanonicalPathMiddlewareTests
         Assert.Equal(200, context.Response.StatusCode);
     }
 
-    private static async Task<(HttpContext Context, Func<bool> NextWasCalled)> InvokeAsync(string method, string path, string query)
+    [Theory]
+    [InlineData("http", "virtualeconomyindex.com", "/cs2/", "https://virtualeconomyindex.com/cs2/?page=2")]
+    [InlineData("http", "virtualeconomyindex.com", "/CS2", "https://virtualeconomyindex.com/cs2/?page=2")]
+    [InlineData("https", "virtualeconomyindex.com", "/cs2/", null)]
+    [InlineData("http", "localhost", "/cs2/", null)]
+    [InlineData("http", "virtualeconomyindex.com", "/jobs/run", null)]
+    public async Task An_unencrypted_request_to_the_public_host_goes_to_the_encrypted_address(string scheme, string host, string path, string? location)
+    {
+        var (context, nextWasCalled) = await InvokeAsync("GET", path, "?page=2", scheme, host);
+
+        Assert.Equal(location is null, nextWasCalled());
+        Assert.Equal(location, context.Response.Headers.Location.SingleOrDefault());
+    }
+
+    private static async Task<(HttpContext Context, Func<bool> NextWasCalled)> InvokeAsync(string method, string path, string query, string scheme = "https", string host = "localhost")
     {
         var called = false;
         var middleware = new CanonicalPathMiddleware(
@@ -46,9 +62,12 @@ public sealed class CanonicalPathMiddlewareTests
                 called = true;
                 return Task.CompletedTask;
             },
-            new CanonicalPathResolver());
+            new CanonicalPathResolver(),
+            Options.Create(new SeoOptions { PublicOrigin = "https://virtualeconomyindex.com" }));
         var context = new DefaultHttpContext();
         context.Request.Method = method;
+        context.Request.Scheme = scheme;
+        context.Request.Host = new HostString(host);
         context.Request.Path = path;
         context.Request.QueryString = new QueryString(query);
 

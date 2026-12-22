@@ -45,11 +45,11 @@ public sealed class AllItemsModel(
     /// <summary>The total count of listed items, formatted for display.</summary>
     public string TotalCountText { get; private set; } = string.Empty;
 
-    /// <summary>The interface text of the page.</summary>
-    public IStringLocalizer<AllItemsModel> Text => text;
-
     /// <summary>The visible breadcrumb trail.</summary>
     public IReadOnlyList<BreadcrumbEntry> Trail => Metadata.Breadcrumb;
+
+    /// <summary>A text of the page in the words of the game; the arguments default to the name of the game.</summary>
+    public string TextOf(string key, string? argument = null) => text.ForGame(key, Read!.Game.Slug, argument ?? Read.Game.Name, Read.Game.ShortName);
 
     public async Task<IActionResult> OnGetAsync(string gameSlug, CancellationToken cancellationToken)
     {
@@ -70,34 +70,31 @@ public sealed class AllItemsModel(
         Groups = GroupByLetter(page.Items);
         TotalCountText = string.Format(
             CultureInfo.InvariantCulture,
-            text["TotalCountFormat"].Value,
+            TextOf("TotalCountFormat", "{0}"),
             displayFormatter.FormatCount(page.TotalCount, CountContext.Table));
 
         this.SetPageType(WebPageTypes.AllItems);
         this.SetGame(page.Game.Slug, page.Game.GameIdentifier);
         Metadata.CacheTags.Add(CacheTags.Catalogue(page.Game.GameIdentifier));
-        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(GameText("PageTitle"), pageNumber);
-        Metadata.Description = GameText("PageDescription");
+        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(TextOf("PageTitle"), pageNumber);
+        Metadata.Description = TextOf("PageDescription");
         Metadata.CanonicalPath = canonicalPathBuilder.Build(BarePath, Request.Query);
         Metadata.IndexState = IndexState.Indexable;
         Metadata.Breadcrumb =
         [
             new BreadcrumbEntry(text["BreadcrumbHome"].Value, "/"),
             new BreadcrumbEntry(page.Game.Name, GameHubPath),
-            new BreadcrumbEntry(text["BreadcrumbAllItems"].Value, null),
+            new BreadcrumbEntry(TextOf("BreadcrumbAllItems"), null),
         ];
         Metadata.ContentModifiedAtUtc = page.ContentModifiedAtUtc;
         var entries = page.Items.Select(item => new ItemListEntry(item.Name, item.UrlPath)).ToList();
-        foreach (var node in itemListNodeBuilder.Build(Metadata, GameText("Heading"), page.TotalCount, entries, ((pageNumber - 1) * PageSize) + 1))
+        foreach (var node in itemListNodeBuilder.Build(Metadata, TextOf("Heading"), page.TotalCount, entries, ((pageNumber - 1) * PageSize) + 1))
         {
             Metadata.StructuredData.Add(node);
         }
 
         return Page();
     }
-
-    /// <summary>A text that names the game of the page.</summary>
-    public string GameText(string key) => text[key, Read!.Game.Name, Read.Game.ShortName].Value;
 
     /// <summary>The first letter in upper case; names that start with no letter share <see cref="AllItemsLetterGroup.OtherLetter"/>.</summary>
     private static List<AllItemsLetterGroup> GroupByLetter(IEnumerable<AllItemsPageItemReadModel> items)

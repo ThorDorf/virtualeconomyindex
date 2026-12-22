@@ -15,7 +15,6 @@ machine-assisted: true
 term: "Lowest ask"
 short-definition: "The lowest ask is the cheapest current listing price for a Counter-Strike 2 variant across the tracked marketplaces, before any buyer fee."
 related-tools: []
-related-items: []
 related-terms:
   - buy-order
   - spread

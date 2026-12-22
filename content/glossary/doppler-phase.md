@@ -14,7 +14,8 @@ machine-assisted: true
 term: "Doppler phase"
 short-definition: "A Doppler phase is one of the named colour variations of a Doppler finish, such as Ruby, Sapphire or Black Pearl, each with its own look and its own price."
 related-tools: []
-related-items: []
+related-items:
+  - "karambit-doppler"
 related-terms:
   - finish
   - pattern-index

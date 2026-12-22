@@ -7,6 +7,7 @@ using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Items.Related;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
 using VirtualEconomyIndex.Web.Tests.Components.Formatting;
+using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 using static VirtualEconomyIndex.Web.Tests.Pages.Items.Variant.VariantTestSupport;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Items.Related;
@@ -84,11 +85,12 @@ public sealed class RelatedItemsSectionTests
         var section = new RelatedItemsSection(
             new LinkModuleBuilder(options, new AnchorTextRules(options), NullLogger<LinkModuleBuilder>.Instance),
             Localizer<RelatedItemsSection>(),
+            new FakeItemPictureColour(),
             DisplayFormatterFactory.Create(pageCurrency: pageCurrency),
             Options.Create(new ItemPageOptions()));
         var item = StandardItem() with
         {
-            Collections = [new ItemPageCollectionReadModel("The Phoenix Collection", "the-phoenix-collection")],
+            Collections = [new ItemPageCollectionReadModel("The Phoenix Collection", "the-phoenix-collection", true)],
             RelatedItems = related,
         };
 

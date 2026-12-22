@@ -31,11 +31,14 @@ internal sealed class SurpriseItemQuery(
         return slugs ?? [];
     }
 
-    private Task<string[]> ReadAsync(string gameSlug, CancellationToken cancellationToken)
+    private async Task<string[]> ReadAsync(string gameSlug, CancellationToken cancellationToken)
     {
         var expiredBeforeUtc = timeProvider.GetUtcNow().UtcDateTime.AddMinutes(-freshnessOptions.Value.ExpiredAfterMinutes);
 
-        return (
+        var gameHasPictures = await context.Set<Item>().AsNoTracking()
+            .AnyAsync(item => item.Game!.Slug == gameSlug && item.ImageSourceUrl != null && item.ImageSourceUrl != string.Empty, cancellationToken);
+
+        return await (
                 from item in context.Set<Item>().AsNoTracking()
                 join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
                     on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier
@@ -45,8 +48,7 @@ internal sealed class SurpriseItemQuery(
                 join state in context.Set<PageIndexState>().AsNoTracking()
                     on item.Identifier equals state.EntityIdentifier
                 where item.Game!.Slug == gameSlug
-                    && item.ImageSourceUrl != null
-                    && item.ImageSourceUrl != string.Empty
+                    && (!gameHasPictures || (item.ImageSourceUrl != null && item.ImageSourceUrl != string.Empty))
                     && referencePrice.Price != null
                     && summary.LastSeenAtUtc >= expiredBeforeUtc
                     && state.PageType == PageType.Item

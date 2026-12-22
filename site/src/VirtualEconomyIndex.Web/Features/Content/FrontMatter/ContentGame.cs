@@ -5,6 +5,9 @@ public enum ContentGame
 {
     Cs2,
     Osrs,
+    Poe,
+    Poe2,
+    Mtg,
     Gw2,
     Warframe,
     All,

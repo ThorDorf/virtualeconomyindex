@@ -1,7 +1,9 @@
 using System.Net;
 using AngleSharp.Html.Parser;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Tests.Hosting;
@@ -12,9 +14,18 @@ namespace VirtualEconomyIndex.Web.Tests.Components.ErrorPages;
 /// <summary>The 404 and 500 pages and the static 500 file (task DES-071). Cases: <c>not-found</c>, <c>server-error</c>.</summary>
 public sealed class ErrorPagesTests : IDisposable
 {
-    private readonly HostingWebApplicationFactory factory = new();
+    private readonly HostingWebApplicationFactory hostingFactory = new();
+    private readonly WebApplicationFactory<Program> factory;
 
-    public void Dispose() => factory.Dispose();
+    /// <summary>The site without its own tools, so that each test registers the ones it needs.</summary>
+    public ErrorPagesTests() => factory = hostingFactory.WithWebHostBuilder(builder =>
+        builder.ConfigureTestServices(services => services.RemoveAll<IToolDescriptor>()));
+
+    public void Dispose()
+    {
+        factory.Dispose();
+        hostingFactory.Dispose();
+    }
 
     [Fact]
     public async Task An_unknown_url_answers_404_with_the_page_body_and_one_heading()

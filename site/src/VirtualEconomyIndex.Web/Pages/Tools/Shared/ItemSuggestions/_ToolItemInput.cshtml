@@ -8,7 +8,7 @@
 }
 <div class="form-field" data-state="@(Model.ErrorMessage is null ? null : "error")">
     <label class="form-field__label" for="@Model.Name">@Model.Label</label>
-    <input class="form-field__input" type="text" id="@Model.Name" name="@Model.Name" value="@Model.Value" list="@suggestionsIdentifier" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" data-enhance="tool-item-suggestions" data-suggestions-url="@ToolItemSuggestionsEndpointModule.BuildPath(Model.GameSlug)" data-kind="@Model.Kind" aria-describedby="@(describedBy.Length == 0 ? null : describedBy)" aria-invalid="@(Model.ErrorMessage is null ? null : "true")" />
+    <input class="form-field__input" type="text" id="@Model.Name" name="@Model.Name" value="@Model.Value" list="@suggestionsIdentifier" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" data-enhance="tool-item-suggestions" data-suggestions-url="@ToolItemSuggestionsEndpointModule.BuildPath(Model.GameSlug)" data-kind="@Model.Kind" data-fill="@(Model.FillsName ? "name" : null)" aria-describedby="@(describedBy.Length == 0 ? null : describedBy)" aria-invalid="@(Model.ErrorMessage is null ? null : "true")" />
     <datalist id="@suggestionsIdentifier"></datalist>
     @if (Model.HelpText is not null)
     {

@@ -33,4 +33,15 @@ public interface IHistoryBackcastStore
     /// Upserts the days with <c>history_basis</c> <c>Backcast</c>. A stored row with basis <c>Archive</c> keeps every value.
     /// </summary>
     Task UpsertAsync(IReadOnlyList<BackcastDay> days, int batchSize, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Deletes the <c>Backcast</c> days of each variant from <paramref name="fromDate"/> to the day before its given first day: they came
+    /// from another source, at another level.
+    /// </summary>
+    Task DeleteEarlierBackcastAsync(IReadOnlyDictionary<int, DateOnly> firstDays, DateOnly fromDate, CancellationToken cancellationToken);
+
+    /// <summary>The rules all stored backcast days were calculated with; null before the first complete run.</summary>
+    Task<string?> ReadCalculationKeyAsync(CancellationToken cancellationToken);
+
+    Task WriteCalculationKeyAsync(string calculationKey, DateTime nowUtc, CancellationToken cancellationToken);
 }

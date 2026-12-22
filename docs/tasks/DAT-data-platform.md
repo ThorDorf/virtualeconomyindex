@@ -2626,3 +2626,53 @@ Three capabilities were requested by other workstreams after the launch schema w
 - [ ] Rule 9 build and unit tests pass locally; integration tests pass in CI.
 
 **Out of scope.** The job itself (ING-052) and any change to `internal_links` or its readers. Retention: ING-052 deletes a run's rows when it publishes them.
+
+### DAT-091 Read model `TradeUpContract`
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: read-model:TradeUpContractQuery
+- Depends on: milestone:launch-schema, DAT-035, DAT-036, read-model:GameListQuery
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Queries/Catalogue/TradeUpContractQuery/`, `site/tests/VirtualEconomyIndex.Data.Tests/Queries/Catalogue/TradeUpContractQuery/`
+- Read first: `docs/02-product-specification.md` section 5.6; `docs/07-data-model.md` sections 2.1 and 2.2; `docs/tasks/DAT-data-platform.md` sections "Conventions for every task in this file" and "Read-model conventions"
+
+**Goal.** Everything the trade-up calculator page (TLS-018) needs for ten inputs in a handful of statements. `VariantPageReadModel` has no rarity, collection or float range, and reading ten variants through it costs 30 or more statements. Added 2026-12-22.
+
+**Steps.**
+1. Create the files of the read-model conventions in area `Catalogue`. Signature: `GetAsync(string gameSlug, IReadOnlyCollection<string> variantReferences, CancellationToken cancellationToken)`. A reference is `{itemSlug}.{variantSlug}` or the exact market hash name. More than 10 references throw `ArgumentOutOfRangeException`; an unknown game gives `null`.
+2. `Inputs`, one per distinct reference: the reference, item name and slug, variant label and slug, collection, rarity name and rank (`rarities.sort_order`), StatTrak and Souvenir flags, exterior, float range and `ReferencePrice`. A reference that matches nothing, or an item without a rarity, a collection, an exterior or a float range, is left out. An item in several collections counts for the one with the lowest identifier.
+3. `Candidates`: every item exactly one rarity rank above an input, in the collection of that input and of the item class of the inputs, once per collection, with its float range and the exterior, StatTrak flag and `ReferencePrice` of each variant that is not a Souvenir.
+4. At most 3 statements besides the cached game list: inputs by slugs, inputs by market hash name, candidates.
+5. Cache: policy `Tool`, tags `CacheTags.Prices(gameId)` and `CacheTags.Catalogue(gameId)`; the key uses a SHA-256 hash of the sorted references.
+6. Tests: the sample Phoenix collection gives the Redline above the Sergeant and the Asiimov, but not the knife, above the Redline; a market hash name finds the same variant as its slugs; unknown references are left out; ten references stay within 3 statements and cost none the second time; 11 references throw. Unit tests cover the step from rows to the model.
+
+**Acceptance.**
+- [ ] `ITradeUpContractQuery` resolves after `AddTradeUpContractQuery`, and only the two owned folders changed.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Any probability or price arithmetic (`calculator:TradeUpContract`). Covert inputs for knives and gloves. Any migration.
+
+### DAT-092 Read model `HigherOrLowerItems`
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: read-model:HigherOrLowerItemsQuery
+- Depends on: DAT-035, DAT-036, DAT-088
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Queries/Pricing/HigherOrLowerItemsQuery/`, `site/tests/VirtualEconomyIndex.Data.Tests/Queries/Pricing/HigherOrLowerItemsQuery/`
+- Read first: `docs/01-decisions.md` DATA-3, DATA-10; `docs/07-data-model.md` section 2.2 (`reference_price_daily`); `docs/tasks/DAT-data-platform.md` section "Read-model conventions"
+
+**Goal.** The "Higher or lower" page (WEB-060) gets the items it can ask about, with the closing reference price of one finished day, so a round does not change while people play it. Added 2026-12-22 (project manager, growth plan "fun to browse", item 2).
+
+**Steps.**
+1. `IHigherOrLowerItemsQuery.GetAsync(HigherOrLowerItemsRequest, ...)`: the newest day in the requested range with `Archive` rows; the default variant of each item with a picture, a closing price, and at least the requested price, marketplace count and quantity; highest listed value first, at most the requested count. An item that lost its current price before the end of that day is left out, because the rollup carries its last price forward. The path of the item page is null while that page is `Hidden`.
+2. At most 3 statements, none when cached (policy `Tool`). Every limit is an input; the page's configuration owns the values.
+3. Integration tests: every limit, a day built from imported history is skipped, a hidden page, an unknown game, a range without prices, the statement count.
+
+**Acceptance.**
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** The rules of the game and the page (WEB-060).

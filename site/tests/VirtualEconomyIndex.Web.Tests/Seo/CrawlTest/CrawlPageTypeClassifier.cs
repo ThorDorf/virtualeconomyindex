@@ -49,7 +49,7 @@ public static class CrawlPageTypeClassifier
             "legal" => segments.Length == 2 ? CrawlPageType.Legal : CrawlPageType.Other,
             "authors" => segments.Length == 2 ? CrawlPageType.Company : CrawlPageType.Other,
             "about" or "press" or "contact" or "pricing" => segments.Length == 1 ? CrawlPageType.Company : CrawlPageType.Other,
-            "account" or "api" or "embed" or "errors" or "go" or "owner" or "profiles" or "search" or "share" or "sitemaps" or "style-guide" => CrawlPageType.Other,
+            "account" or "api" or "embed" or "errors" or "go" or "owner" or "play" or "profiles" or "search" or "share" or "sitemaps" or "style-guide" => CrawlPageType.Other,
 
             // Every other first segment is a game (decision URL-1: each game reuses the same templates).
             _ => ClassifyGamePath(segments),

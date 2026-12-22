@@ -6,13 +6,14 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewComponents;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Components.SiteFooter;
+using VirtualEconomyIndex.Web.Features.Consent;
 using VirtualEconomyIndex.Web.Tests.Components.Navigation;
 
 namespace VirtualEconomyIndex.Web.Tests.Layout.SiteFooter;
@@ -88,12 +89,15 @@ public sealed class SiteFooterViewComponentTests
         Assert.Equal(SiteFooterMarkupTests.DisclaimerText, unknownGame.Disclaimer);
     }
 
-    [Fact]
-    public async Task The_disclaimer_of_Old_School_RuneScape_names_the_owner_of_the_game()
+    [Theory]
+    [InlineData("osrs", "not affiliated with, endorsed by or sponsored by Jagex Limited")]
+    [InlineData("poe", "isn't affiliated with or endorsed by Grinding Gear Games in any way")]
+    [InlineData("poe2", "isn't affiliated with or endorsed by Grinding Gear Games in any way")]
+    public async Task The_disclaimer_of_another_game_names_its_owner(string gameSlug, string statement)
     {
-        var (model, _) = await InvokeAsync([], [], gameSlug: "osrs");
+        var (model, _) = await InvokeAsync([], [], gameSlug: gameSlug);
 
-        Assert.Contains("not affiliated with, endorsed by or sponsored by Jagex Limited", model.Disclaimer, StringComparison.Ordinal);
+        Assert.Contains(statement, model.Disclaimer, StringComparison.Ordinal);
         Assert.DoesNotContain("Valve", model.Disclaimer, StringComparison.Ordinal);
     }
 
@@ -152,7 +156,7 @@ public sealed class SiteFooterViewComponentTests
             new FakeLocalizerFactory(resources),
             new FakeLocalizer(resources),
             new FixedClock(new DateTimeOffset(2031, 3, 4, 5, 6, 7, TimeSpan.Zero)),
-            new ConfigurationBuilder().Build(),
+            Options.Create(new ConsentOptions()),
             logger);
 
         var httpContext = new DefaultHttpContext();

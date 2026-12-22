@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
 using VirtualEconomyIndex.Web.Seo.Patterns;
@@ -19,9 +20,10 @@ public sealed class GainersModel(
     IPagePatternBuilder pagePatternBuilder,
     IItemListNodeBuilder itemListNodeBuilder,
     IDisplayFormatter displayFormatter,
+    IItemPictureColour pictureColour,
     IOptions<MoversListOptions> options,
     IStringLocalizer<MoversPageModelBase> text)
-    : MoversPageModelBase(moversQuery, indexStateResolver, pagePatternBuilder, itemListNodeBuilder, displayFormatter, options, text)
+    : MoversPageModelBase(moversQuery, indexStateResolver, pagePatternBuilder, itemListNodeBuilder, displayFormatter, pictureColour, options, text)
 {
     protected override MoversDirection Direction => MoversDirection.Gainers;
 }

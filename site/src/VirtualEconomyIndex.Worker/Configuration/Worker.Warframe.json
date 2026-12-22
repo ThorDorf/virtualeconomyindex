@@ -3,18 +3,20 @@
     "WarframeCatalogueImportJob": {
       "Enabled": true,
       "IntervalSeconds": 604800,
-      "RunAtStartup": true
+      "RunAtStartup": true,
+      "TimeoutSeconds": 45
     },
     "WarframeSetPartsImportJob": {
       "Enabled": true,
       "IntervalSeconds": 86400,
-      "RunAtStartup": true
+      "RunAtStartup": true,
+      "TimeoutSeconds": 45
     },
     "WarframeHistoryImportJob": {
       "Enabled": true,
       "IntervalSeconds": 43200,
       "RunAtStartup": true,
-      "TimeoutSeconds": 60
+      "TimeoutSeconds": 45
     }
   },
   "Warframe": {
@@ -27,7 +29,6 @@
     "SourceName": "RelicsRun",
     "LaterDaysSourceName": "RelicsRunLaterDays",
     "MaximumDays": 365,
-    "DaysForNewItems": 35,
     "SecondsPerStep": 12
   }
 }

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -27,19 +28,20 @@ public sealed class ItemModel(
     IProductNodeBuilder productNodeBuilder,
     Features.Images.IItemImageUrlProvider imageUrlProvider,
     Components.Formatting.IDisplayFormatter formatter,
+    ShareCardLinks shareCardLinks,
     IStringLocalizer<ItemModel> text,
     IOptions<ItemPageOptions> options) : PublicPageModel
 {
     public ItemPageBodyModel Body { get; private set; } = null!;
 
-    public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string? range, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string? range, CancellationToken cancellationToken, [FromQuery(Name = ItemPageContextFactory.VariantParameter)] string? variantSlug = null)
     {
         if (!ItemPageContextFactory.TryParseRange(range, out var chartRange))
         {
             return NotFound();
         }
 
-        var context = await contextFactory.CreateAsync(gameSlug, itemSlug, chartRange, cancellationToken);
+        var context = await contextFactory.CreateAsync(gameSlug, itemSlug, chartRange, cancellationToken, variantSlug);
         if (context is null)
         {
             return NotFound();
@@ -60,7 +62,9 @@ public sealed class ItemModel(
 
         var pattern = formatter.PricesAreConvertible ? PagePatternType.Item : PagePatternType.ItemInGameCurrency;
         var heading = pagePatternBuilder.BuildHeading(pattern, values);
-        var imageAlternativeText = formatter.PricesAreConvertible ? imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name) : item.Item.Name;
+        var imageAlternativeText = formatter.PricesAreConvertible
+            ? imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name, variantSlug is null ? null : variant?.Label)
+            : item.Item.Name;
         var sections = await sectionLoader.LoadAsync(context, cancellationToken);
         Body = bodyBuilder.Build(context, sections, heading, imageAlternativeText);
 
@@ -75,6 +79,11 @@ public sealed class ItemModel(
         Metadata.CacheTags.Add(CacheTags.Prices(item.Game.Identifier));
         Metadata.ContentModifiedAtUtc = Body.DataUpdatedAtUtc;
         Metadata.OpenGraph.ImageAlternativeText = imageAlternativeText;
+        // The card shows the default variant.
+        if (variantSlug is null && variant?.ReferencePrice is not null)
+        {
+            Metadata.OpenGraph.ImagePath = shareCardLinks.ForItem(item.Game.Slug, item.Item.Slug);
+        }
 
         // The Product node needs an image path on this site; the structured data builder makes it absolute.
         var productImagePath = imageUrlProvider.GetUrl(item.Item.ImageSourceUrl, options.Value.ProductImageWidthPixels);

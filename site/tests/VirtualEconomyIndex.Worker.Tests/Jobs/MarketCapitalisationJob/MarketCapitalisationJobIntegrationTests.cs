@@ -59,7 +59,9 @@ public sealed class MarketCapitalisationJobIntegrationTests(DatabaseFixture fixt
 
         await RunJobAsync(SampleNow.AddMinutes(10));
 
-        Assert.Equal(before, await ReadRowsAsync(Midnight));
+        // A game without items gets its own empty row; the sample row stays.
+        var after = await ReadRowsAsync(Midnight);
+        Assert.All(before, row => Assert.Contains(row, after));
     }
 
     [Fact]
@@ -120,6 +122,11 @@ public sealed class MarketCapitalisationJobIntegrationTests(DatabaseFixture fixt
 
         // The current price is 99.00 and must not be used for the close.
         await InsertReferencePriceAsync(first.Identifier, 99.00m, marketplaceCount: 3, changedAtUtc: Midnight.AddMinutes(10));
+        await InsertReferencePriceAsync(second.Identifier, 21.00m, marketplaceCount: 2, changedAtUtc: Midnight.AddMinutes(10));
+        await InsertReferencePriceAsync(third.Identifier, 5.00m, marketplaceCount: 1, changedAtUtc: Midnight.AddMinutes(10));
+
+        // Nobody sells this one any more; the daily rollup still carries its last price forward.
+        await InsertDailyAsync(variants[3].Identifier, yesterday, 7, close: 145080.00m, marketplaceCount: 2);
 
         // An hourly row of 00:00 (is_daily_close 0) shares the primary key of the close; the close replaces it.
         await ExecuteAsync("DELETE FROM market_capitalisation_snapshots WHERE snapshot_at_utc = @snapshot", ("@snapshot", Midnight));

@@ -5,11 +5,7 @@
 @{
     var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 }
-<vc:breadcrumb trail="@trail" />
-<div class="page-header">
-    <h1>@Model.Heading</h1>
-    <p>@Model.Introduction</p>
-</div>
+<vc:stage content="@(Model.View.Stage with { Trail = trail })" />
 @if (Model.View.Rows.Count == 0)
 {
     <section class="page-section">
@@ -18,24 +14,67 @@
 }
 else
 {
-    <section class="page-section">
-        <dl class="statistic-grid">
-            @foreach (var tile in Model.View.Tiles)
-            {
-                <vc:statistic-tile label="@tile.Label" value="@tile.Value" note="@tile.ItemName" />
-            }
-        </dl>
-    </section>
-    <section class="page-section">
-        <h2>@Model.Text["TableHeading"].Value</h2>
-        <vc:data-table caption="@Model.Heading" columns="@Model.View.Columns" rows="@Model.View.Rows" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
-    </section>
+    @if (Model.Methods is { } methods)
+    {
+        <section class="page-section">
+            <h2>@Model.Text["MethodsHeading"].Value</h2>
+            <ol class="method-bars">
+                @foreach (var bar in methods.Bars)
+                {
+                    <li class="method-bars__item">
+                        <span class="method-bars__name">@bar.Name</span>
+                        <span class="method-bars__cost">@bar.CostText</span>
+                        @if (bar.LengthPercent > 0)
+                        {
+                            <svg class="method-bars__bar" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width="@bar.LengthPercent" height="1" /></svg>
+                        }
+                        <span class="method-bars__note">@bar.Note</span>
+                    </li>
+                }
+            </ol>
+            <p>@methods.Note</p>
+        </section>
+        @foreach (var table in methods.Tables)
+        {
+            <section class="page-section">
+                <h2>@table.Heading</h2>
+                <p class="method-introduction">@(table == methods.Tables[0] && methods.Example is not null ? methods.Example : table.Introduction)</p>
+                <vc:data-table caption="@table.Heading" columns="@table.Columns" rows="@table.Rows" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+            </section>
+        }
+        <section class="page-section">
+            <h2>@Model.Text["MethodsExplanationHeading"].Value</h2>
+            <div class="prose">
+                @foreach (var explanation in methods.Explanations)
+                {
+                    <h3>@explanation.Name</h3>
+                    <p>@explanation.Text <a href="@explanation.SourceUrl">@Model.Text["MethodSourceLink", explanation.Name].Value</a></p>
+                }
+            </div>
+        </section>
+    }
     @if (Model.View.Chart is not null)
     {
         <section class="page-section">
             <h2>@Model.Text["ChartHeading"].Value</h2>
             <partial name="~/Pages/ItemPriceLists/List/_ComparisonChart.cshtml" model="Model.View.Chart" />
             <p>@Model.Text.ForGame("ChartNote", Model.GameSlug)</p>
+        </section>
+    }
+    <section class="page-section">
+        <h2>@Model.TableHeading</h2>
+        <vc:data-table caption="@Model.Heading" columns="@Model.View.Columns" rows="@Model.View.Rows" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+    </section>
+    @if (Model.View.Tiles.Count > (Model.Methods is null ? 0 : 1))
+    {
+        <section class="page-section">
+            <h2>@Model.Text["FiguresHeading"].Value</h2>
+            <dl class="statistic-grid">
+                @foreach (var tile in Model.View.Tiles)
+                {
+                    <vc:statistic-tile label="@tile.Label" value="@tile.Value" note="@tile.ItemName" />
+                }
+            </dl>
         </section>
     }
     <section class="page-section">
@@ -49,15 +88,15 @@ else
         </div>
     </section>
 }
-@if (Model.View.OtherLists.Count > 0)
+@if (Model.NextStages.Count > 0)
 {
-    <nav class="page-section" aria-labelledby="other-lists">
-        <h2 id="other-lists">@Model.Text.ForGame("OtherListsHeading", Model.GameSlug)</h2>
-        <ul>
-            @foreach (var other in Model.View.OtherLists)
+    <section class="page-section">
+        <h2>@Model.Text.ForGame("OtherListsHeading", Model.GameSlug)</h2>
+        <div class="stage-pair">
+            @foreach (var next in Model.NextStages)
             {
-                <li><a href="@other.Path">@other.Text</a></li>
+                <vc:stage content="@next" heading-level="2" />
             }
-        </ul>
-    </nav>
+        </div>
+    </section>
 }

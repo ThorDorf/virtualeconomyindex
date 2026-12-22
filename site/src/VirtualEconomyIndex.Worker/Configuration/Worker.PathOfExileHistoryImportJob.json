@@ -1,0 +1,15 @@
+{
+  "Jobs": {
+    "PathOfExileHistoryImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 900
+    }
+  },
+  "HistoryImport": {
+    "PathOfExile": {
+      "MarketplaceSlug": "path-of-exile-currency-exchange",
+      "HourUtc": 19,
+      "DaysPerRun": 4
+    }
+  }
+}

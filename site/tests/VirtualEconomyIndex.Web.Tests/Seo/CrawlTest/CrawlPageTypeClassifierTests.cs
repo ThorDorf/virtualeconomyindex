@@ -30,6 +30,7 @@ public sealed class CrawlPageTypeClassifierTests
     [InlineData("/legal/terms/", CrawlPageType.Legal)]
     [InlineData("/robots.txt", CrawlPageType.Other)]
     [InlineData("/search/", CrawlPageType.Other)]
+    [InlineData("/play/higher-or-lower/", CrawlPageType.Other)]
     [InlineData("/cs2/items/a/b/c/", CrawlPageType.Other)]
     public void Classifies_a_path_by_the_url_scheme(string path, CrawlPageType expected)
     {

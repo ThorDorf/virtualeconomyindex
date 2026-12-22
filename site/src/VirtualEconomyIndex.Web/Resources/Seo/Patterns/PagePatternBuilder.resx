@@ -49,9 +49,15 @@
   <data name="Case.Title" xml:space="preserve"><value>{case} Price, Contents and Expected Value ({gameTag})</value></data>
   <data name="Case.TitleWithoutGameTag" xml:space="preserve"><value>{case} Price, Contents and Expected Value</value></data>
   <data name="Case.TitleShortest" xml:space="preserve"><value>{case} Price and Contents</value></data>
-  <data name="Case.Description" xml:space="preserve"><value>{case} costs {price}. It contains {count} skins; see each item's price, drop status and the computed expected value.</value></data>
+  <data name="Case.Description" xml:space="preserve"><value>{case} costs {price}. It contains {count} skins; see each item's price and the computed expected value.</value></data>
   <data name="Case.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Case.Heading" xml:space="preserve"><value>{case}</value></data>
+  <data name="CaseWithoutExpectedValue.Title" xml:space="preserve"><value>{case} Price and Contents ({gameTag})</value></data>
+  <data name="CaseWithoutExpectedValue.TitleWithoutGameTag" xml:space="preserve"><value>{case} Price and Contents</value></data>
+  <data name="CaseWithoutExpectedValue.TitleShortest" xml:space="preserve"><value>{case} Price</value></data>
+  <data name="CaseWithoutExpectedValue.Description" xml:space="preserve"><value>{case} costs {price}. It contains {count} skins; see every item by rarity with its current price.</value></data>
+  <data name="CaseWithoutExpectedValue.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="CaseWithoutExpectedValue.Heading" xml:space="preserve"><value>{case}</value></data>
   <data name="Collection.Title" xml:space="preserve"><value>{collection}: All Skins and Prices ({gameTag})</value></data>
   <data name="Collection.TitleWithoutGameTag" xml:space="preserve"><value>{collection}: All Skins and Prices</value></data>
   <data name="Collection.TitleShortest" xml:space="preserve"><value>{collection}: All Skins</value></data>
@@ -106,6 +112,19 @@
   <data name="Methodology.Description" xml:space="preserve"><value>{summary}</value></data>
   <data name="Methodology.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Methodology.Heading" xml:space="preserve"><value>How {metric} is calculated</value></data>
+  <data name="GameHub.Title.Magic" xml:space="preserve"><value>{gameName} Card Prices</value></data>
+  <data name="GameHub.TitleWithoutGameTag.Magic" xml:space="preserve"><value>Magic Card Prices</value></data>
+  <data name="GameHub.TitleShortest.Magic" xml:space="preserve"><value>Magic Card Prices</value></data>
+  <data name="GameHub.Description.Magic" xml:space="preserve"><value>Prices of the most played {gameName} cards in US dollars, updated once a day, with a price history for every card.</value></data>
+  <data name="GameHub.Heading.Magic" xml:space="preserve"><value>{gameName} card prices</value></data>
+  <data name="ItemList.Title.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Prices for {count} Cards</value></data>
+  <data name="ItemList.TitleWithoutGameTag.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Prices for {count} Cards</value></data>
+  <data name="ItemList.TitleShortest.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Card Prices</value></data>
+  <data name="ItemList.Description.Magic" xml:space="preserve"><value>{count} Magic: The Gathering cards of the group {weapon}, priced from {low} to {high}, with the 30-day change of each card.</value></data>
+  <data name="ItemList.Heading.Magic" xml:space="preserve"><value>{gameTag} {weapon}: card prices</value></data>
+  <data name="Item.Title.Magic" xml:space="preserve"><value>{item} Price and Chart ({gameTag} Card)</value></data>
+  <data name="Item.TitleWithoutGameTag.Magic" xml:space="preserve"><value>{item} Price and Chart</value></data>
+  <data name="Item.Description.Magic" xml:space="preserve"><value>{item}, a Magic: The Gathering card, costs {low}. See the price of the non-foil printing we follow and {historyLength} of price history.</value></data>
   <data name="BrandSuffix" xml:space="preserve"><value> - Virtual Economy Index</value></data>
   <data name="PageSuffix" xml:space="preserve"><value> - Page {pageNumber}</value></data>
 </root>

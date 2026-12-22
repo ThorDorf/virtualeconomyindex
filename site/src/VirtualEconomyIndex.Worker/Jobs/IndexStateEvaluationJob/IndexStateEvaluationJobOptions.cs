@@ -60,6 +60,12 @@ public sealed class IndexationGateRules
     public CollectionRule Collection { get; set; } = new();
 
     [Required]
+    public MarketplaceRule Marketplace { get; set; } = new();
+
+    [Required]
+    public MarketplaceComparisonRule MarketplaceComparison { get; set; } = new();
+
+    [Required]
     public IndexRule Index { get; set; } = new();
 
     [Required]
@@ -109,6 +115,30 @@ public sealed class CollectionRule
     public int MinimumPassingItemPercent { get; set; } = 70;
 }
 
+/// <summary><c>IndexationGate:Rules:Marketplace</c>.</summary>
+public sealed class MarketplaceRule
+{
+    /// <summary>Items with a current price a profile needs (default 500).</summary>
+    [Range(1, 1000000)]
+    public int MinimumPricedItems { get; set; } = 500;
+
+    /// <summary>The fees were checked against their source at most this many days ago (default 90).</summary>
+    [Range(1, 3650)]
+    public int MaximumFeeAgeDays { get; set; } = 90;
+}
+
+/// <summary><c>IndexationGate:Rules:MarketplaceComparison</c>.</summary>
+public sealed class MarketplaceComparisonRule
+{
+    /// <summary>Items with a current price on both marketplaces a comparison needs (default 100).</summary>
+    [Range(1, 1000000)]
+    public int MinimumSharedItems { get; set; } = 100;
+
+    /// <summary>The slugs of the marketplaces whose comparisons with each other may be indexed; none by default.</summary>
+    [Required]
+    public IReadOnlyList<string> Marketplaces { get; set; } = [];
+}
+
 /// <summary><c>IndexationGate:Rules:Index</c>.</summary>
 public sealed class IndexRule
 {
@@ -125,6 +155,7 @@ public sealed class MoversRule
 
 /// <summary>
 /// The thresholds of other sections that the job reads: <c>Freshness:StaleAfterMinutes</c> (360), <c>LinkGraph:MinimumInboundLinks</c>
-/// (5) and <c>Pruning:FailedDataQualityDays</c> (14). Built from configuration by the service collection extension.
+/// (5), <c>Pruning:FailedDataQualityDays</c> (14) and <c>IndexationGate:FirstInboundLinkCohort</c> (2: the pages of cohort 1 do not
+/// wait for the crawl that counts inbound links). Built from configuration by the service collection extension.
 /// </summary>
-public sealed record IndexStateEvaluationSharedThresholds(int StaleAfterMinutes, int MinimumInboundLinks, int FailedDataQualityDays);
+public sealed record IndexStateEvaluationSharedThresholds(int StaleAfterMinutes, int MinimumInboundLinks, int FailedDataQualityDays, int FirstInboundLinkCohort);

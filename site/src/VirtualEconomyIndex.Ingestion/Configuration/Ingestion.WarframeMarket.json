@@ -51,7 +51,8 @@
     "ConnectorPollingJob": {
       "WarframeMarket": {
         "Enabled": true,
-        "IntervalSeconds": 240
+        "IntervalSeconds": 240,
+        "TimeoutSeconds": 45
       }
     }
   }

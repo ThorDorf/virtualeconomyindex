@@ -1,12 +1,12 @@
 /* size-budget-bytes: 1536 */
 // Moving over the graph shows the price of that day in place of the current price; leaving it brings the current price back.
-for (const graph of document.querySelectorAll('[data-enhance="stage-graph"]')) {
+const enhance = (graph) => {
   const stage = graph.closest("[data-stage]");
   const price = stage?.querySelector(".price-display__value");
   const note = stage?.querySelector("[data-stage-note]");
   const dot = graph.querySelector("circle");
-  const rule = graph.querySelector("line");
-  if (!price || !note || !dot || !rule) continue;
+  const rule = graph.querySelector(".stage-graph__rule");
+  if (!price || !note || !dot || !rule) return;
 
   const values = graph.dataset.values.split(" ").map(Number);
   const firstDay = Date.parse(graph.dataset.firstDay);
@@ -54,4 +54,9 @@ for (const graph of document.querySelectorAll('[data-enhance="stage-graph"]')) {
     stage.toggleAttribute("data-reading", false);
     show(values.length - 1, ...current);
   });
-}
+};
+
+const enhanceIn = (root) => root.querySelectorAll('[data-enhance="stage-graph"]').forEach(enhance);
+enhanceIn(document);
+// The calculator replaces its answer, and the graph in it, without loading the page again.
+document.addEventListener("calculator-answer", (event) => enhanceIn(event.target));

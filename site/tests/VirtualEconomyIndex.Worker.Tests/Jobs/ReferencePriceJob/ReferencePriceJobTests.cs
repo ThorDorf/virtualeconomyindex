@@ -18,7 +18,7 @@ public sealed class ReferencePriceJobTests
 {
     private static readonly DateTime Now = new(2027, 1, 1, 12, 0, 30, DateTimeKind.Utc);
     private static readonly DateTime SeenAt = new(2027, 1, 1, 11, 55, 0, DateTimeKind.Utc);
-    private static readonly ReferencePriceRule Rule = new(TimeSpan.FromMinutes(360), 2.0m, 1);
+    private static readonly ReferencePriceRule Rule = new(TimeSpan.FromMinutes(360), 2.0m, 3.0m, 1);
 
     [Fact]
     public void A_run_without_a_previous_success_is_full()
@@ -137,12 +137,12 @@ public sealed class ReferencePriceJobTests
     }
 
     [Fact]
-    public void With_one_or_two_asks_the_previous_daily_close_is_the_outlier_centre()
+    public void With_one_ask_the_previous_daily_close_judges_it()
     {
-        var asks = new List<ReferencePriceAskRow> { Ask(1, 30.00m, 1), Ask(2, 31.00m, 1) };
+        var asks = new List<ReferencePriceAskRow> { Ask(1, 30.00m, 1) };
 
         Assert.Null(Job.Calculate(7, asks, Rule, Now, 10.00m).Price);
-        Assert.Equal(30.50m, Job.Calculate(7, asks, Rule, Now, null).Price);
+        Assert.Equal(30.00m, Job.Calculate(7, asks, Rule, Now, null).Price);
     }
 
     [Fact]
@@ -252,6 +252,7 @@ public sealed class ReferencePriceJobTests
         Assert.Equal(360, options.MaximumAgeMinutes);
         Assert.Equal(1, options.MinimumMarketplaces);
         Assert.Equal(2.0m, options.OutlierFactor);
+        Assert.Equal(3.0m, options.TwoAskFactor);
         Assert.Equal(30, options.FullRecalculationMinutes);
         Assert.Equal(1000, options.BatchSize);
         Assert.Equal("500", configuration["Caching:MaximumItemTagsPerRun"]);

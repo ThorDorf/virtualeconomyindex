@@ -19,7 +19,7 @@ public sealed class WarframeJobsOptions
     [Required]
     public string MarketplaceSlug { get; set; } = string.Empty;
 
-    /// <summary>Only this many items, those with the highest traded value of the last published day.</summary>
+    /// <summary>The most items the catalogue holds: every price costs one request, and all of them must be read again before a price is too old.</summary>
     [Range(1, 10000)]
     public int MaximumItems { get; set; }
 
@@ -41,13 +41,9 @@ public sealed class WarframeJobsOptions
     [StringLength(32)]
     public string LaterDaysSourceName { get; set; } = string.Empty;
 
-    /// <summary>Days of history read at the first import.</summary>
+    /// <summary>Days of history read at the first import, and again when items have joined the catalogue.</summary>
     [Range(1, 3650)]
     public int MaximumDays { get; set; }
-
-    /// <summary>Days read again when items have joined the catalogue, so that a new item gets a line at once.</summary>
-    [Range(1, 3650)]
-    public int DaysForNewItems { get; set; }
 
     /// <summary>A step starts no new request after this many seconds, so that other jobs of the call get their turn.</summary>
     [Range(1, 200)]

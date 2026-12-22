@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -58,12 +59,18 @@ public sealed partial class WarframeSetPartsImportJob(
 
             try
             {
-                var attributes = GameAttributeSerializer.Serialize(new WarframeVariant(Parts: await client.GetSetPartsAsync(set.SourceKey, cancellationToken)));
+                var parts = await client.GetSetPartsAsync(set.SourceKey, cancellationToken);
+                if (parts.Count == 0)
+                {
+                    throw new HttpRequestException("The answer names no parts.");
+                }
+
+                var attributes = GameAttributeSerializer.Serialize(new WarframeVariant(Parts: parts));
                 await database.Set<ItemVariant>().Where(variant => variant.Identifier == set.Identifier)
                     .ExecuteUpdateAsync(setters => setters.SetProperty(variant => variant.AttributesJson, attributes), cancellationToken);
                 stored++;
             }
-            catch (HttpRequestException exception)
+            catch (Exception exception) when (exception is HttpRequestException or JsonException)
             {
                 failed++;
                 LogFailed(exception, set.SourceKey);

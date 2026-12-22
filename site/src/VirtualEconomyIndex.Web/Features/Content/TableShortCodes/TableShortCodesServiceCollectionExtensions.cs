@@ -1,0 +1,40 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
+using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
+
+namespace VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
+
+public static class TableShortCodesServiceCollectionExtensions
+{
+    /// <summary>Binds <see cref="TableShortCodeOptions"/> and registers the resolvers and one source for each table key.</summary>
+    public static IServiceCollection AddContentTableShortCodes(this IServiceCollection services, IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        services
+            .AddOptions<TableShortCodeOptions>()
+            .Bind(configuration.GetSection(TableShortCodeOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddLocalization();
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddScoped<InlineValueHtml>();
+        services.TryAddScoped<CurrentPriceFilter>();
+        services.TryAddScoped<TableBlockFactory>();
+
+        services.AddScoped<IShortCodeResolver, TableShortCodeResolver>();
+        services.AddScoped<IShortCodeResolver, MarketplaceComparisonShortCodeResolver>();
+        services.AddScoped<IShortCodeResolver, PayingMarketplacesShortCodeResolver>();
+
+        services.AddScoped<ITableShortCodeSource, MarketplaceFeesTableSource>();
+        services.AddScoped<ITableShortCodeSource, MarketplacePriceLevelsTableSource>();
+        services.AddScoped<ITableShortCodeSource, CaseReturnsTableSource>();
+        services.AddScoped<ITableShortCodeSource, CasePricesTableSource>();
+        services.AddScoped<ITableShortCodeSource, MoversTableSource>();
+        services.AddScoped<ITableShortCodeSource, IndexConstituentsTableSource>();
+        services.AddScoped<ITableShortCodeSource, VariantPricesTableSource>();
+        services.AddScoped<ITableShortCodeSource, DataSourcesTableSource>();
+        return services;
+    }
+}

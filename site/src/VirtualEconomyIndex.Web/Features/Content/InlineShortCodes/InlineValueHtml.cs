@@ -51,6 +51,8 @@ public sealed class InlineValueHtml(IDisplayFormatter formatter, IStringLocalize
 
     public IHtmlContent SharePercent(decimal percent) => Encoded(formatter.FormatSharePercent(percent));
 
+    public IHtmlContent Text(string text) => Encoded(text);
+
     /// <summary>The words that stand where a fee is not known.</summary>
     public IHtmlContent NotConfirmed => Encoded(localizer["NotConfirmed"].Value);
 

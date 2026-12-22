@@ -9,11 +9,14 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.ItemGraphTile;
+using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Features.Content.Markdown;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Hosting;
+using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
 using VirtualEconomyIndex.Web.Seo.Patterns;
@@ -100,6 +103,19 @@ internal static class ArticleTestSupport
             Task.FromResult<IReadOnlyList<ContentSummary>>(contentType == ContentType.Article
                 ? summaries.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList()
                 : []);
+    }
+
+    /// <summary>Tiles for the paths it is given, and the given showcase for every document.</summary>
+    public sealed class FakeShowcaseBuilder(EditorialShowcase? showcase = null) : IEditorialShowcaseBuilder
+    {
+        public Task<EditorialShowcase> BuildAsync(ContentDocument document, CancellationToken cancellationToken) =>
+            Task.FromResult(showcase ?? EditorialShowcase.Empty);
+
+        public Task<IReadOnlyList<ItemGridEntry>> BuildItemsAsync(ContentDocument document, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<ItemGridEntry>>([]);
+
+        public Task<IReadOnlyList<EditorialTile>> BuildTilesAsync(IEnumerable<string> urlPaths, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<EditorialTile>>([.. urlPaths.Select(urlPath => new EditorialTile(new ItemGraphTileContent("Title", urlPath), "Description."))]);
     }
 
     public sealed class FakeWebPageNodeBuilder : IWebPageNodeBuilder

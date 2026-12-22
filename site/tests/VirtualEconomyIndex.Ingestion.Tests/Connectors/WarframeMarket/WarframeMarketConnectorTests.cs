@@ -82,6 +82,17 @@ public sealed class WarframeMarketConnectorTests : IDisposable
     }
 
     [Fact]
+    public async Task An_item_without_a_readable_answer_does_not_hold_up_the_others()
+    {
+        handler.MapStatus(HttpMethod.Get, "/v2/orders/item/a/top", HttpStatusCode.Forbidden);
+        Map("/v2/orders/item/b/top", "orders-2026-12-21.json");
+        Map("/v2/orders/item/c/top", "not-json-constructed.json");
+
+        Assert.Equal(["b"], (await PollAsync(null, "a", "b", "c")).Select(observation => observation.ExternalItemIdentifier));
+        await Assert.ThrowsAsync<HttpRequestException>(() => PollAsync(null, "c"));
+    }
+
+    [Fact]
     public async Task Too_many_requests_pauses_and_an_empty_list_asks_for_nothing()
     {
         Assert.Empty(await PollAsync(null));

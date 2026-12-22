@@ -18,6 +18,9 @@ public static class ItemGraphTileFixtures
 
     public static ItemGraphTileContent MissingPrice { get; } = Gain with { Price = null, ChangePercent = null, DailyCloses = null };
 
+    /// <summary>Something that is not priced in dollars, such as an index.</summary>
+    public static ItemGraphTileContent ValueText { get; } = MissingPicture with { Name = "CS2 100", Price = null, ValueText = "1,044.50" };
+
     public static ItemGraphTileContent LongName { get; } =
         Gain with { Name = "Sticker | Ninjas in Pyjamas (Holo) | Katowice 2014", Price = 12450m };
 

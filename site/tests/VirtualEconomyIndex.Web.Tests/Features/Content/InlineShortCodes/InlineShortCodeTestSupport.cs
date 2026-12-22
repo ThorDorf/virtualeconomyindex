@@ -132,7 +132,7 @@ internal static class InlineShortCodeTestSupport
         new(
             new MarketplacePageMarketplaceReadModel(1, name, name, slug, "https://example.test", MarketplaceType.PeerToPeer, PermissionStatus.Granted),
             IndexState.Indexable,
-            new MarketplaceFeeSettings(name, new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 2.5m, 15m, 1m, 3m), verifiedOn, null, verifiedOn is not null),
+            new MarketplaceFeeSettings(name, new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 2.5m, 15m, 1m, 3m), MarketplaceFeeNotes.None, verifiedOn, null, verifiedOn is not null),
             [],
             0.1m,
             [],

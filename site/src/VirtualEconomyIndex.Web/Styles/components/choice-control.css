@@ -41,6 +41,11 @@
   background: var(--color-ink);
 }
 
+/* A row that does not fit starts scrolled to the current choice; browsers without this start at the left. */
+.choice-control__link[aria-current] {
+  scroll-initial-target: nearest;
+}
+
 .choice-control__link:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;

@@ -8,7 +8,7 @@
   <data name="SetIsCheaper" xml:space="preserve"><value>The whole set costs {0}. Bought one by one, its parts cost {1}, which is {2} more.</value></data>
   <data name="PartsAreCheaper" xml:space="preserve"><value>The whole set costs {0}. Bought one by one, its parts cost {1}, which is {2} less.</value></data>
   <data name="Same" xml:space="preserve"><value>The whole set costs {0}, exactly what its parts cost one by one.</value></data>
-  <data name="Incomplete" xml:space="preserve"><value>Not every part has a price right now, so the set and its parts cannot be compared.</value></data>
+  <data name="Incomplete" xml:space="preserve"><value>We do not have a price for the set and all of its parts, so they cannot be compared.</value></data>
   <data name="Caption" xml:space="preserve"><value>{0} and its parts with their prices</value></data>
   <data name="ColumnPart" xml:space="preserve"><value>Part</value></data>
   <data name="ColumnQuantity" xml:space="preserve"><value>Needed</value></data>

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +17,9 @@ public sealed class SteamListingHistoryClientTests
     private const string ItemName = "AK-47 | Redline (Field-Tested)";
     private const string ListingPath = "/market/listings/730/AK-47%20%7C%20Redline%20%28Field-Tested%29";
 
+    /// <summary>A live answer of 22 December 2026, cut to five queries and a few days each.</summary>
+    private const string LivePage = "listing-page-2026-12-22.html";
+
     private static readonly string[] ConfigurationKeys =
     [
         "Enabled", "DisplayEnabled", "BaseAddress", "PollingIntervalSeconds", "RateLimit:TokenLimit",
@@ -29,35 +33,37 @@ public sealed class SteamListingHistoryClientTests
         Path.Combine(Path.GetDirectoryName(sourceFilePath)!, "Fixtures", name);
 
     [Fact]
-    public async Task FixtureGivesOnePointPerDayInDayOrder()
+    public async Task ARealPageGivesTheSeriesOfTheRequestedItemAndNotOfTheFirstOneOnThePage()
     {
         using TestContext context = TestContext.Create();
-        context.Handler.Map(HttpMethod.Get, ListingPath, FixtureFile("listing-page-hand-built.html"));
+        context.Handler.Map(HttpMethod.Get, ListingPath, FixtureFile(LivePage));
 
         IReadOnlyList<SourceDailyPoint> points = await context.Client.GetDailySeriesAsync("730", ItemName, CancellationToken.None);
 
         HttpRequestMessage request = Assert.Single(context.Handler.ReceivedRequests);
         Assert.Equal(ListingPath, request.RequestUri!.AbsolutePath);
+
+        // The Battle-Scarred history, 25.98 dollars on the first day, stands before this one. The December days are made of hourly points.
         Assert.Equal(
-            [new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 2), new DateOnly(2026, 10, 3), new DateOnly(2026, 12, 15), new DateOnly(2026, 12, 16)],
-            points.Select(point => point.Date).ToArray());
-        Assert.All(points, point => Assert.Equal("MedianSale", point.PriceKind));
-        Assert.All(points, point => Assert.Equal("EUR", point.CurrencyCode));
-        Assert.Equal(new SourceDailyPoint(new DateOnly(2026, 10, 1), "MedianSale", 10.5m, "EUR", 20), points[0]);
+            [(new DateOnly(2026, 11, 10), 33.15m, 67), (new DateOnly(2026, 11, 11), 32.49m, 60), (new DateOnly(2026, 11, 12), 35.24m, 58), (new DateOnly(2026, 12, 19), 28.03m, 70), (new DateOnly(2026, 12, 20), 27.21m, 90), (new DateOnly(2026, 12, 21), 29.90m, 35)],
+            points.Select(point => (point.Date, Math.Round(point.Price, 2), point.Volume!.Value)));
+        Assert.All(points, point => Assert.Equal(("MedianSale", "USD"), (point.PriceKind, point.CurrencyCode)));
     }
 
     [Fact]
-    public async Task HourlyPointsOfOneDayAreAggregated()
+    public async Task OnePageGivesTheSeriesOfEveryVersionOfTheItem()
     {
         using TestContext context = TestContext.Create();
-        context.Handler.Map(HttpMethod.Get, ListingPath, FixtureFile("listing-page-hand-built.html"));
+        context.Handler.Map(HttpMethod.Get, ListingPath, FixtureFile(LivePage));
 
-        IReadOnlyList<SourceDailyPoint> points = await context.Client.GetDailySeriesAsync("730", ItemName, CancellationToken.None);
+        IReadOnlyDictionary<string, IReadOnlyList<SourceDailyPoint>> series =
+            await context.Client.GetDailySeriesWithRelatedAsync("730", ItemName, CancellationToken.None);
 
-        // Prices 9 (1 purchase), 13 (2), 14 (10), 20 (1): half of 14 purchases is reached at 14.
-        SourceDailyPoint day = points.Single(point => point.Date == new DateOnly(2026, 12, 15));
-        Assert.Equal(14.0m, day.Price);
-        Assert.Equal(14, day.Volume);
+        Assert.Equal(
+            ["AK-47 | Redline (Battle-Scarred)", ItemName, "Souvenir AK-47 | Redline (Minimal Wear)", "StatTrak™ AK-47 | Redline (Field-Tested)"],
+            series.Keys);
+        Assert.Empty(series["Souvenir AK-47 | Redline (Minimal Wear)"]);
+        Assert.NotEmpty(series["StatTrak™ AK-47 | Redline (Field-Tested)"]);
     }
 
     [Fact]
@@ -93,38 +99,29 @@ public sealed class SteamListingHistoryClientTests
     [Fact]
     public void MalformedPointIsSkippedAndCounted()
     {
-        SteamListingHistoryParseResult result = SteamListingHistoryPageParser.Parse(File.ReadAllText(FixtureFile("listing-page-hand-built.html")));
+        SteamListingHistoryParseResult result = ParseQueries(
+            PriceHistory("Alpha", 3, """{"time":"bad","price_median":1,"purchases":1},{"time":1790812800,"price_median":"2.5","purchases":"3"}"""));
 
         Assert.Equal(1, result.SkippedPointCount);
-        Assert.Equal("EUR", result.CurrencyCode);
+        Assert.Equal(new SourceDailyPoint(new DateOnly(2026, 10, 1), "MedianSale", 2.5m, "EUR", 3), Assert.Single(result.SeriesByName["Alpha"]));
     }
 
     [Fact]
-    public async Task PageWithoutPricesArrayReturnsAnEmptyList()
+    public async Task AnItemThePageHasNoHistoryOfReturnsAnEmptyList()
     {
         using TestContext context = TestContext.Create();
-        context.Handler.Map(HttpMethod.Get, ListingPath, FixtureFile("listing-page-no-prices-array.html"));
+        context.Handler.Map(HttpMethod.Get, "/market/listings/730/Unknown", FixtureFile(LivePage));
 
-        Assert.Empty(await context.Client.GetDailySeriesAsync("730", ItemName, CancellationToken.None));
+        Assert.Empty(await context.Client.GetDailySeriesAsync("730", "Unknown", CancellationToken.None));
     }
 
-    [Fact]
-    public async Task ItemWithNoSalesReturnsAnEmptyList()
+    [Theory]
+    [InlineData("<html><body>Something else</body></html>")]
+    [InlineData("""<script>{"queryData":null}</script>""")]
+    [InlineData("""<script>{"queryData":"{\"mutations\":[]}"}</script>""")]
+    public void APageOfAnotherShapeIsAnErrorAndNotAnEmptyHistory(string page)
     {
-        using TestContext context = TestContext.Create();
-        context.Handler.Map(HttpMethod.Get, ListingPath, FixtureFile("listing-page-no-sales.html"));
-
-        Assert.Empty(await context.Client.GetDailySeriesAsync("730", ItemName, CancellationToken.None));
-    }
-
-    [Fact]
-    public void HtmlEscapedStateIsRead()
-    {
-        string page = """<div data-state="{&quot;eCurrency&quot;:1,&quot;prices&quot;:[{&quot;time&quot;:1790812800,&quot;price_median&quot;:2.5,&quot;purchases&quot;:3}]}"></div>""";
-
-        SteamListingHistoryParseResult result = SteamListingHistoryPageParser.Parse(page);
-
-        Assert.Equal(new SourceDailyPoint(new DateOnly(2026, 10, 1), "MedianSale", 2.5m, "USD", 3), Assert.Single(result.Points));
+        Assert.Throws<InvalidDataException>(() => SteamListingHistoryPageParser.Parse(Encoding.UTF8.GetBytes(page)));
     }
 
     [Theory]
@@ -133,17 +130,15 @@ public sealed class SteamListingHistoryClientTests
     [InlineData(2, "GBP")]
     public void CurrencyIdentifierIsMapped(int identifier, string expectedCode)
     {
-        string page = $$"""{"eCurrency":{{identifier}},"prices":[{"time":1790812800,"price_median":1,"purchases":1}]}""";
+        SteamListingHistoryParseResult result = ParseQueries(PriceHistory("Alpha", identifier, """{"time":1790812800,"price_median":1,"purchases":1}"""));
 
-        Assert.Equal(expectedCode, SteamListingHistoryPageParser.Parse(page).CurrencyCode);
+        Assert.Equal(expectedCode, Assert.Single(result.SeriesByName["Alpha"]).CurrencyCode);
     }
 
     [Fact]
-    public void UnknownCurrencyYieldsNoPoints()
+    public void UnknownCurrencyYieldsNoSeries()
     {
-        string page = """{"eCurrency":999,"prices":[{"time":1790812800,"price_median":1,"purchases":1}]}""";
-
-        Assert.Empty(SteamListingHistoryPageParser.Parse(page).Points);
+        Assert.Empty(ParseQueries(PriceHistory("Alpha", 999, """{"time":1790812800,"price_median":1,"purchases":1}""")).SeriesByName);
     }
 
     [Fact]
@@ -161,7 +156,7 @@ public sealed class SteamListingHistoryClientTests
     public async Task NoCookieIsEverSent()
     {
         using TestContext context = TestContext.Create();
-        context.Handler.Map(HttpMethod.Get, ListingPath, FixtureFile("listing-page-hand-built.html"));
+        context.Handler.Map(HttpMethod.Get, ListingPath, FixtureFile(LivePage));
 
         await context.Client.GetDailySeriesAsync("730", ItemName, CancellationToken.None);
 
@@ -212,6 +207,15 @@ public sealed class SteamListingHistoryClientTests
             "Steam Community Market median sale prices. Not affiliated with Valve Corporation.",
             connector.GetProperty("AttributionText").GetString());
         Assert.NotNull(context.Provider.GetRequiredService<IOptionsMonitor<ConnectorOptions>>().Get(SourceName));
+    }
+
+    private static string PriceHistory(string name, int currencyIdentifier, string points) =>
+        $$$"""{"state":{"data":{"ecurrency":{{{currencyIdentifier}}},"prices":[{{{points}}}]}},"queryKey":["market","pricehistory",730,"{{{name}}}"]}""";
+
+    private static SteamListingHistoryParseResult ParseQueries(string query)
+    {
+        string queryData = $$"""{"mutations":[],"queries":[{{query}}]}""";
+        return SteamListingHistoryPageParser.Parse(Encoding.UTF8.GetBytes($$$"""<script>window.SSR={"queryData":{{{JsonSerializer.Serialize(queryData)}}}};</script>"""));
     }
 
     private sealed class TestContext : IDisposable

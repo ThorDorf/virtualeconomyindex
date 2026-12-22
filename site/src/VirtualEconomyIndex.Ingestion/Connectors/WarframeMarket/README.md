@@ -8,9 +8,9 @@
 
 - `LowestPrice` is the lowest sell order among the best orders of players who are online, `HighestBuyOrderPrice` the highest buy order. The names of the players are never read out of a response.
 - A mod or an arcane has two prices: unranked and at its highest rank. The identifier of a rank is `arcane_energize:5`.
-- `WarframeCatalogueImportJob` lists the 1,000 items with the most platinum spent on them on the last published day. An item once listed stays. Items with several versions (relics, fish) are left out.
+- `WarframeCatalogueImportJob` fills the catalogue to 1,000 items: those with the most platinum spent on them on the last published day, and the parts of their sets. An item stays once it is in, and others join only while there is room, because more prices than about 1,700 could not be read within 6 hours. Items with several versions (relics, fish), stars or charges are left out.
 - `WarframeSetPartsImportJob` asks once for the parts of each set. The item page compares the set with the sum of its parts.
-- `WarframeHistoryImportJob` reads a year of days, one request each, and afterwards the new days.
+- `WarframeHistoryImportJob` reads a year of days, one request each, and afterwards the new days. When items have joined, it reads the year again. A day or an item without a readable answer is skipped and logged.
 - Switch everything off: `Connectors:WarframeMarket:Enabled` false.
 
 ## Fixtures
