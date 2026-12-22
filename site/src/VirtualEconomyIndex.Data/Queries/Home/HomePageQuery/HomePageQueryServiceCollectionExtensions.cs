@@ -13,6 +13,10 @@ public static class HomePageQueryServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddQueryInfrastructure(configuration);
+        services
+            .AddOptions<HomePageQueryOptions>()
+            .Bind(configuration.GetSection(HomePageQueryOptions.SectionName))
+            .Validate(options => options.TopItemClassKeys.Length > 0, "HomePage:TopItemClassKeys must name at least one item class.");
         services.TryAddScoped<IHomePageQuery, HomePageQuery>();
         return services;
     }

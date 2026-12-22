@@ -25,11 +25,15 @@ internal sealed partial class ObservationChangeWriter(
     ILogger<ObservationChangeWriter> logger) : IObservationChangeWriter
 {
     // One statement for any number of variants: the identifiers arrive as one JSON array parameter.
+    /// <summary>
+    /// Only a price that at least 2 marketplaces agree on may reject an observation: otherwise the one wrong price behind it
+    /// would keep every correct price out.
+    /// </summary>
     private const string ReferencePriceStatement =
         "SELECT reference_prices.variant_identifier, reference_prices.price "
         + "FROM JSON_TABLE(@variantIdentifiers, '$[*]' COLUMNS (variant_identifier INT PATH '$')) AS requested "
         + "JOIN reference_prices ON reference_prices.variant_identifier = requested.variant_identifier "
-        + "WHERE reference_prices.price IS NOT NULL";
+        + "WHERE reference_prices.price IS NOT NULL AND reference_prices.marketplace_count >= 2";
 
     public async Task<PollWriteResult> WriteAsync(PollBatch batch, CancellationToken cancellationToken)
     {

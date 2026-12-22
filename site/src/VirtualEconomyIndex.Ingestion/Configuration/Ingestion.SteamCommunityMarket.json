@@ -6,7 +6,7 @@
       "BaseAddress": "https://steamcommunity.com/",
       "PollingIntervalSeconds": 14400,
       "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 6 },
-      "MaximumItemsPerCycle": 200,
+      "MaximumItemsPerCycle": 800,
       "IncludeInReferencePrice": true,
       "PriceBasis": "BuyerPays",
       "Backoff": { "InitialPauseSeconds": 1800 },
@@ -38,7 +38,7 @@
   },
   "Jobs": {
     "ConnectorPollingJob": {
-      "SteamCommunityMarket": { "Enabled": true, "IntervalSeconds": 300, "TimeoutSeconds": 45 }
+      "SteamCommunityMarket": { "Enabled": true, "IntervalSeconds": 120, "TimeoutSeconds": 45 }
     }
   }
 }

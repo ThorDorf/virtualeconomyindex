@@ -34,3 +34,7 @@ Every other field is discarded by the parser. Null fields stay null. A row witho
 ## Kill switch
 
 `Connectors:WhiteMarket:Enabled` (false in the fragment). The connector sends no request while it is false. The polling job (ING-019) also honours it.
+
+## Rate limit
+
+`RateLimit:TokenLimit` is 4: one request and its three retries. With 1 token a retry waited 300 seconds for the next one, ran into the 30-second attempt timeout and hid the real answer of the first request (52 failures in a row until 2026-12-22).

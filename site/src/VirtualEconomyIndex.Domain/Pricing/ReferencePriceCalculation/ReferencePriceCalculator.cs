@@ -11,11 +11,15 @@ public static class ReferencePriceCalculator
     private const int PriceDecimals = 2;
     private const int MoneyDecimals = 4;
 
+    /// <summary>Asks under half a cent exist; rounded to $0.00 they would read as free and make every other price an outlier.</summary>
+    private const decimal LowestReferencePrice = 0.01m;
+
     /// <summary>Calculates the reference price of one variant.</summary>
     /// <param name="asks">The lowest ask of each marketplace.</param>
-    /// <param name="rule">Thresholds: maximum age (not negative), outlier factor (at least 1), minimum marketplaces (at least 1).</param>
+    /// <param name="rule">Thresholds: maximum age (not negative), outlier factor and two-ask factor (at least 1), minimum marketplaces (at least 1).</param>
     /// <param name="nowUtc">The time of the calculation.</param>
-    /// <param name="previousDailyClose">The last daily close, used as the outlier centre when only 1 or 2 asks are eligible; above 0 when given.</param>
+    /// <param name="previousDailyClose">The last daily close: with only 1 or 2 eligible asks, an ask far above it is excluded. An ask below it counts,
+    /// because it is an offer anyone can take and a wrong close must not block it. Above 0 when given.</param>
     public static ReferencePriceResult Calculate(
         IReadOnlyList<MarketplaceAsk> asks,
         ReferencePriceRule rule,
@@ -44,16 +48,23 @@ public static class ReferencePriceCalculator
             }
         }
 
-        decimal? outlierCentre = eligible.Count >= MinimumAsksForOwnMedian
-            ? Median(eligible)
-            : eligible.Count > 0 ? previousDailyClose : null;
+        bool hasOwnMedian = eligible.Count >= MinimumAsksForOwnMedian;
+        decimal? lowerBound = hasOwnMedian ? Median(eligible) / rule.OutlierFactor : null;
+        decimal? upperBound = hasOwnMedian ? Median(eligible) * rule.OutlierFactor : previousDailyClose * rule.OutlierFactor;
+
+        if (eligible.Count == 2)
+        {
+            // The middle of two asks that are far apart is a price nobody offers: the lower one counts.
+            decimal pairBound = eligible.Min(ask => ask.LowestPrice) * rule.TwoAskFactor;
+            upperBound = upperBound is decimal bound ? Math.Min(bound, pairBound) : pairBound;
+        }
 
         List<MarketplaceAsk> remaining = [];
         List<short> excluded = [];
 
         foreach (MarketplaceAsk ask in eligible)
         {
-            if (outlierCentre is decimal centre && IsOutlier(ask.LowestPrice, centre, rule.OutlierFactor))
+            if (ask.LowestPrice < lowerBound || ask.LowestPrice > upperBound)
             {
                 excluded.Add(ask.MarketplaceIdentifier);
             }
@@ -86,7 +97,7 @@ public static class ReferencePriceCalculator
         }
 
         return new ReferencePriceResult(
-            Price: Math.Round(Median(remaining), PriceDecimals, MidpointRounding.AwayFromZero),
+            Price: Math.Max(LowestReferencePrice, Math.Round(Median(remaining), PriceDecimals, MidpointRounding.AwayFromZero)),
             LowestPrice: cheapest.LowestPrice,
             HighestPrice: remaining.Max(ask => ask.LowestPrice),
             LowestMarketplaceIdentifier: cheapest.MarketplaceIdentifier,
@@ -109,6 +120,11 @@ public static class ReferencePriceCalculator
             throw new ArgumentOutOfRangeException(nameof(rule), rule.OutlierFactor, "The outlier factor must be at least 1.");
         }
 
+        if (rule.TwoAskFactor < 1m)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rule), rule.TwoAskFactor, "The two-ask factor must be at least 1.");
+        }
+
         if (rule.MinimumMarketplaces < 1)
         {
             throw new ArgumentOutOfRangeException(
@@ -121,9 +137,6 @@ public static class ReferencePriceCalculator
         && nowUtc - ask.LastSeenAtUtc <= rule.MaximumAge
         && ask.Quantity >= 1
         && ask.LowestPrice > 0m;
-
-    private static bool IsOutlier(decimal price, decimal centre, decimal factor) =>
-        price > factor * centre || price < centre / factor;
 
     private static decimal Median(List<MarketplaceAsk> asks)
     {

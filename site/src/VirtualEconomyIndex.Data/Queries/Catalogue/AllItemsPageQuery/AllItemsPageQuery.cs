@@ -55,8 +55,8 @@ internal sealed class AllItemsPageQuery(
 
     private async Task<AllItemsPageReadModel?> ReadPageAsync(AllItemsPageGameReadModel game, int pageNumber, CancellationToken cancellationToken)
     {
-        var indexableItems = IndexableItems(game.GameIdentifier);
-        var totalCount = await indexableItems.CountAsync(cancellationToken);
+        var servedItems = ServedItems(game.GameIdentifier);
+        var totalCount = await servedItems.CountAsync(cancellationToken);
         var pageCount = Math.Max(1, (totalCount + PageSize - 1) / PageSize);
 
         if (pageNumber > pageCount)
@@ -65,7 +65,7 @@ internal sealed class AllItemsPageQuery(
         }
 
         var offset = (pageNumber - 1) * PageSize;
-        var items = await indexableItems
+        var items = await servedItems
             // The star of knives and gloves is not part of the alphabet: "★ Karambit" stands under K.
             .OrderBy(row => row.Item.Name.Replace("★ ", string.Empty))
             .ThenBy(row => row.Item.Identifier)
@@ -77,15 +77,15 @@ internal sealed class AllItemsPageQuery(
         return new AllItemsPageReadModel(game, pageNumber, pageCount, totalCount, items);
     }
 
-    /// <summary>The item page states of the game that are <c>Indexable</c>, each joined to its item (one statement when executed).</summary>
-    private IQueryable<AllItemsPageIndexableItemRow> IndexableItems(short gameIdentifier)
+    /// <summary>The item page states of the game that are served, <c>NoIndex</c> included, each joined to its item (one statement when executed).</summary>
+    private IQueryable<AllItemsPageIndexableItemRow> ServedItems(short gameIdentifier)
     {
         return from state in context.Set<PageIndexState>().AsNoTracking()
                join item in context.Set<Item>().AsNoTracking()
                    on state.EntityIdentifier equals (int?)item.Identifier
                where state.GameIdentifier == gameIdentifier
                    && state.PageType == PageType.Item
-                   && state.State == IndexState.Indexable
+                   && state.State != IndexState.Hidden
                select new AllItemsPageIndexableItemRow { State = state, Item = item };
     }
 }

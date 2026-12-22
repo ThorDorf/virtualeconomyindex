@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Indexes;
@@ -10,11 +11,13 @@ namespace VirtualEconomyIndex.Data.Queries.Home;
 /// <summary>
 /// Reads the home page in at most 8 statements: the released games with their item counts, the newest two capitalisation
 /// snapshots of every game, the live indexes, the daily index values of the last 90 days, the movers of the last 24 hours,
-/// the top items, the latest articles and the displayed marketplaces.
+/// the top items, the latest articles and the displayed marketplaces with a current price.
 /// </summary>
 internal sealed class HomePageQuery(
     VirtualEconomyIndexDbContext context,
     ICachedQuery cachedQuery,
+    IOptions<HomePageQueryOptions> options,
+    IOptions<FreshnessOptions> freshnessOptions,
     TimeProvider timeProvider) : IHomePageQuery
 {
     internal const int SparklineDayCount = 90;
@@ -79,9 +82,14 @@ internal sealed class HomePageQuery(
         var movers = await ReadMoversAsync(cancellationToken);
         var topItems = await ReadTopItemsAsync(cancellationToken);
         var latestContent = await ReadLatestContentAsync(cancellationToken);
+        var currentSinceUtc = timeProvider.GetUtcNow().UtcDateTime.AddMinutes(-freshnessOptions.Value.StaleAfterMinutes);
         var marketplaceCount = await context.Set<Marketplace>()
             .AsNoTracking()
-            .CountAsync(marketplace => marketplace.IsDisplayed, cancellationToken);
+            .CountAsync(
+                marketplace => marketplace.IsDisplayed
+                    && context.Set<MarketplaceListingSummary>().Any(summary =>
+                        summary.MarketplaceIdentifier == marketplace.Identifier && summary.LastSeenAtUtc >= currentSinceUtc),
+                cancellationToken);
 
         return new HomePageReadModel(
             games,
@@ -223,13 +231,15 @@ internal sealed class HomePageQuery(
 
     private async Task<IReadOnlyList<HomePageTopItemReadModel>> ReadTopItemsAsync(CancellationToken cancellationToken)
     {
+        var classKeys = options.Value.TopItemClassKeys;
+        var minimumMarketplaces = options.Value.TopItemMinimumMarketplaces;
         var rows = await (
                 from item in context.Set<Item>().AsNoTracking()
                 join game in context.Set<Game>().AsNoTracking() on item.GameIdentifier equals game.Identifier
+                join itemClass in context.Set<ItemClass>().AsNoTracking() on item.ItemClassIdentifier equals itemClass.Identifier
                 join price in context.Set<ReferencePrice>().AsNoTracking() on item.DefaultVariantIdentifier equals (int?)price.VariantIdentifier
                 where game.IsReleased && item.Status == ItemStatus.Active && price.Price != null
-                // A case, capsule or package has its page under /cases/, not under the item address the home page links to.
-                where !context.Set<Container>().Any(container => container.ItemIdentifier == item.Identifier)
+                where price.MarketplaceCount >= minimumMarketplaces && classKeys.Contains(itemClass.ClassKey)
                 orderby price.ListedValue descending, item.Identifier
                 select new HomePageTopItemRow
                 {

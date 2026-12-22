@@ -9,10 +9,12 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-22  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: reference-price  # metric key of the derived metric
 changelog:  # list of date and change
+  - date: 2026-12-22
+    change: "With two marketplaces far apart, the lower ask counts"
   - date: 2026-12-18  # YYYY-MM-DD of the change
     change: "First publication"  # what changed
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
@@ -32,7 +34,7 @@ It is calculated for each variant separately:
 - Sort the lowest asks of the eligible marketplaces from lowest to highest.
 - With an odd count, the reference price is the middle value.
 - With an even count, the reference price is the mean of the two middle values.
-- The result is rounded to cents.
+- The result is rounded to cents, and is never below one cent.
 - Steam counts as one marketplace.
 
 ## Inputs and sources
@@ -50,7 +52,7 @@ Every lowest ask carries the name of its marketplace and the time it was last co
 
 **Outlier filter with three or more marketplaces.** Compute a preliminary median of the current lowest asks. Reject a marketplace whose lowest ask is below 0.5 times or above 2.0 times that median.
 
-**Outlier filter with fewer than three marketplaces.** Reject a lowest ask below 0.5 times or above 2.0 times the previous daily close.
+**Outlier filter with fewer than three marketplaces.** When exactly two lowest asks are more than 3.0 times apart, reject the higher one. Also reject a lowest ask above 2.0 times the previous daily close.
 
 **Hold on large moves.** If the reference price moves more than 50 percent from the previous hourly value, the previous value is kept until two consecutive hourly calculations confirm the move. A variant under hold is excluded from movers.
 
@@ -68,6 +70,7 @@ Illustrative example: five marketplaces show these lowest asks for one variant, 
 
 Thresholds can change; every change is listed in the change log.
 
+- 2026-12-22: With two marketplaces far apart, the lower ask counts. An ask below the previous daily close is no longer rejected when fewer than three marketplaces have a price.
 - 2026-12-18: First publication.
 
 ## Related metrics

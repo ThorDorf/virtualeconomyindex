@@ -790,7 +790,7 @@ Every page except the home page shows a breadcrumb that mirrors the URL hierarch
 
 ### 6.5 HTML sitemap pages
 
-`/cs2/all-items/` (section 5 of the decisions file) lists every `Indexable` item alphabetically, 500 links per page, self-canonical per page, linked from the game hub and footer. One such page set exists per game. It guarantees a crawl path independent of the modules.
+`/cs2/all-items/` (section 5 of the decisions file) lists every served item alphabetically, 500 links per page, self-canonical per page, linked from the game hub and footer. One such page set exists per game. It guarantees a crawl path independent of the modules.
 
 ### 6.6 New pages and orphan detection
 

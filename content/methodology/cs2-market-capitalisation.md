@@ -43,7 +43,7 @@ Variants with a reference price from fewer than 2 eligible marketplaces are left
 - **Reference price.** Calculated from the lowest asks of eligible marketplaces only. Steam Community Market counts as one marketplace. See [Reference price](/methodology/reference-price/).
 - **Daily listings total.** The sum of the listed quantity across eligible marketplaces, recorded for each day. See [Volume and listings](/methodology/volume-and-listings/).
 - **Eligible marketplace.** A marketplace whose connector is switched on, whose price is current, that has at least one listing and that passes the outlier filter. A price is current when it was confirmed within the last 6 hours. See [Data freshness](/methodology/data-freshness/).
-- **Outlier filter.** When at least 3 marketplaces are present, a lowest ask below 0.5 times or above 2.0 times the median of the lowest asks is rejected. With fewer than 3 marketplaces, a price below 0.5 times or above 2.0 times the previous daily close is rejected.
+- **Outlier filter.** When at least 3 marketplaces are present, a lowest ask below 0.5 times or above 2.0 times the median of the lowest asks is rejected. With fewer than 3 marketplaces, the higher of two asks more than 3.0 times apart is rejected, and so is a price above 2.0 times the previous daily close.
 - **Hold rule.** If the reference price moves more than 50 percent from its previous hourly value, the previous value is held until two consecutive hourly calculations confirm the move.
 
 Thresholds can change; every change is listed in the change log.
