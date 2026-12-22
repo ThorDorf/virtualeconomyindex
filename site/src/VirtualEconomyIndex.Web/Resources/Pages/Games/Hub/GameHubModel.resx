@@ -50,7 +50,7 @@ Everyone starts from nothing in a new league. Early prices swing widely, and the
 Virtual Economy Index sells no items and no currency, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
   <data name="Introduction.SkyBlock" xml:space="preserve"><value>All {0} prices on this site start here. The {1} links above lead to the price lists, and every item has a page of its own.
 
-Prices are in coins and come from the Bazaar, the market where SkyBlock players trade materials, enchanted books and shards in bulk. Each price is the cheapest offer at that moment, so it is what you pay if you buy at once. If you place a buy order instead, you usually pay less and wait. We read the public data of the server several times an hour. An item that nobody bought instantly in the last seven days has no price, because a single offer says little about it.
+Prices are in coins and come from the Bazaar, the market where SkyBlock players trade materials, enchanted books and shards in bulk. Each price is the cheapest offer at that moment, so it is what you pay if you buy at once. If you place a buy order instead, you usually pay less and wait. We read the public data of the server several times an hour. An item that players bought instantly fewer than 20 times in the last seven days has no price, because a single offer says little about it.
 
 Weapons, armour and pets are sold in the Auction House, where every piece can be different. They are not listed here.
 
