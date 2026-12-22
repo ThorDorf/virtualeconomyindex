@@ -1,0 +1,75 @@
+/* BudgetRow: items from the cheapest to the most expensive in a row that swipes; the slider moves it to a price. */
+
+.budget-row > h2 {
+  text-align: center;
+}
+
+.budget-row__items {
+  position: relative;
+  display: flex;
+  margin: calc(var(--spacing) * 8) calc(50% - 50vw) 0;
+  padding: 0 calc(50vw - var(--spacing) * 32);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.budget-row__items > li {
+  flex: none;
+  width: calc(var(--spacing) * 64);
+  scroll-snap-align: center;
+}
+
+.budget-row__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing);
+  color: var(--color-ink);
+  text-align: center;
+  text-decoration: none;
+  transition: transform var(--duration-base) var(--ease-standard), opacity var(--duration-base) var(--ease-standard);
+}
+
+.budget-row .budget-row__image {
+  width: 100%;
+  height: calc(var(--spacing) * 44);
+  background: transparent;
+  overflow: visible;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 14px rgb(0 0 0 / 0.22));
+}
+
+.budget-row__name {
+  font-weight: 600;
+}
+
+.budget-row__price {
+  color: var(--color-ink-secondary);
+}
+
+.budget-row__item:focus-visible,
+.budget-row__items:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* With the slider the chosen item stands large and its neighbours step back. */
+.budget-row[data-ready] li:not([data-current]) .budget-row__item {
+  transform: scale(0.78);
+  opacity: 0.5;
+}
+
+.budget-row__slider {
+  display: block;
+  width: min(100%, 36rem);
+  height: 44px;
+  margin: calc(var(--spacing) * 8) auto 0;
+  accent-color: var(--color-ink);
+  cursor: grab;
+}
+
+.budget-row__slider[hidden] {
+  display: none;
+}

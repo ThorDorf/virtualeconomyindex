@@ -1,0 +1,30 @@
+@* The market map: the more money is listed for an item, the larger its tile; the colour is its change over the chosen range. *@
+@model VirtualEconomyIndex.Web.Pages.Games.Hub.MarketMapModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.MarketMapBuilder> Text
+<section class="market-map" aria-labelledby="market-map-heading">
+  <div class="market-map__head">
+    <h2 id="market-map-heading">@Text["Heading"]</h2>
+    @if (Model.Ranges.Count > 0)
+    {
+      <vc:choice-control label="@Text["RangeLabel"].Value" items="@Model.Ranges" />
+    }
+  </div>
+  <ol class="market-map__tiles">
+    @foreach (var tile in Model.Tiles)
+    {
+      <li>
+        <a class="market-map__tile@(Model.HasChanges ? null : " market-map__tile--picture-colour")" href="@tile.Path" data-change-step="@tile.Step" data-item-tint="@tile.Tint">
+          <item-image class="market-map__image" image-key="@tile.ImageKey" alt="" size="256" />
+          <span class="market-map__text">
+            <span class="market-map__name"><item-name text="@tile.Name" /></span>
+            @if (tile.ChangeText is not null)
+            {
+              <span class="market-map__change numeric">@tile.ChangeText</span>
+            }
+          </span>
+        </a>
+      </li>
+    }
+  </ol>
+  <p class="market-map__caption">@(Model.HasChanges ? Text["Caption"] : Text["CaptionWithoutChanges"])</p>
+</section>

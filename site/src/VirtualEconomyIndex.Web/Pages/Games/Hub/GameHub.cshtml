@@ -2,20 +2,81 @@
 @model VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubModel
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.PictureNavigation
+@using VirtualEconomyIndex.Web.Components.Stage
 @using VirtualEconomyIndex.Web.Pages.Games.Hub
+@using VirtualEconomyIndex.Web.Pages.Items.Item
+@using VirtualEconomyIndex.Web.Pages.Items.Surprise
 @using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubModel> Text
+@functions {
+  /// <summary>The colour of the index stage, as on the home page.</summary>
+  private const int IndexTint = 7;
+
+  /// <summary>The colour of the "Surprise me" stage, as on the home page.</summary>
+  private const int SurpriseTint = 3;
+}
 @{
   var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 }
 <vc:breadcrumb trail="@trail" />
-<div class="page-header">
+<div class="page-header hub-header">
   <h1>@Model.Heading</h1>
   <vc:validation-slot name="hero-headline" />
   @if (Model.Metadata.ContentModifiedAtUtc is { } updatedAt)
   {
     <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="updatedAt" />
   }
+</div>
+<vc:picture-navigation label="@Text["CategoriesHeading"].Value" items="@Model.Categories.Select(category => new PictureNavigationItem(category.Name, category.Path, category.ImageKey)).ToList()" />
+@if (Model.MarketMap is not null)
+{
+  <partial name="_MarketMap" model="Model.MarketMap" />
+}
+@foreach (var (movers, headingKey, headingIdentifier) in new[] { (Model.Gainers, "GainersHeading", "gainers-heading"), (Model.Losers, "LosersHeading", "losers-heading") })
+{
+  if (movers.Count == 0)
+  {
+    continue;
+  }
+
+  <section class="page-section" aria-labelledby="@headingIdentifier">
+    <h2 id="@headingIdentifier">@Text[headingKey]</h2>
+    <ul class="item-grid item-grid--row-of-four">
+      @foreach (var mover in movers)
+      {
+        <li><vc:item-card name="@mover.ItemName" url="@ItemPageBodyBuilder.ItemPath(Model.GameSlug, mover.ItemSlug)" image-key="@mover.ImageSourceUrl" price="@mover.Price.Amount" change-percent="@mover.ChangePercent" change-window="@Text["Window24Hours"].Value" /></li>
+      }
+    </ul>
+  </section>
+}
+@if (Model.BudgetItems.Count > 0)
+{
+  <partial name="_BudgetRow" model="Model.BudgetItems" />
+}
+@if (Model.Chart is { ValueText: not null } chart)
+{
+  <div class="page-section hub-index">
+    <vc:stage heading-level="2" content="@(new StageContent(chart.Title, Lead: chart.BaseStatement, Tint: IndexTint, Number: chart.ValueText, ChangePercent: chart.ChangePercent, ChangeWindow: Text["Window" + chart.Data.Range].Value, Note: Text["IndexNote"].Value, Points: chart.Data.Points, PointFormat: new StageNumberFormat("", 2), ActionText: Text["IndexAction"].Value, ActionUrl: chart.Path))" />
+  </div>
+}
+@if (Model.NewestContainers.Count > 0)
+{
+  <section class="page-section" aria-labelledby="newest-heading">
+    <h2 id="newest-heading">@Text["NewestHeading"]</h2>
+    <ul class="item-grid item-grid--row-of-four">
+      @foreach (var container in Model.NewestContainers)
+      {
+        <li><vc:item-card name="@container.Name" url="@(GameHubPaths.Cases(Model.GameSlug) + container.Slug + "/")" image-key="@container.ImageSourceUrl" price="@container.ReferencePrice?.Amount" /></li>
+      }
+    </ul>
+  </section>
+}
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 400, 600)" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 600, 1000)" />
+<div class="page-section">
+  <vc:stage heading-level="2" content="@(new StageContent(Text["SurpriseHeading"].Value, Lead: Text["SurpriseLead"].Value, Tint: SurpriseTint, ActionText: Text["SurpriseAction"].Value, ActionUrl: SurpriseMeEndpointModule.PathFor(Model.GameSlug)))" />
 </div>
 @if (Model.Tiles.Count > 0)
 {
@@ -29,31 +90,6 @@
     </dl>
   </section>
 }
-@if (Model.Chart is { } chart)
-{
-  <div class="page-section">
-    <vc:index-chart series="@chart.Data.Points" title="@chart.Title" summary="@chart.Data.Summary" range="@chart.Data.Range" constituents-url="@chart.ConstituentsPath" methodology-url="@chart.MethodologyPath" base-statement="@chart.BaseStatement" locked-ranges="@IndexChartDataFactory.LockedRanges" series-url="@chart.Data.SeriesUrl" />
-  </div>
-}
-<section class="page-section" aria-labelledby="categories-heading">
-  <h2 id="categories-heading">@Text["CategoriesHeading"]</h2>
-  <ul class="grid list-none grid-cols-1 gap-4 p-0 medium:grid-cols-3">
-    @foreach (var category in Model.Categories)
-    {
-      <li>
-        <a href="@category.Path">@category.Name</a>
-        @if (category.ItemCountText is not null)
-        {
-          <p>@category.ItemCountText</p>
-        }
-      </li>
-    }
-  </ul>
-  <partial name="~/Pages/Items/Surprise/_SurpriseMeLink.cshtml" model="Model.GameSlug" />
-</section>
-<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 400, 600)" />
-<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
-<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 600, 1000)" />
 <section class="page-section" aria-labelledby="introduction-heading">
   <h2 id="introduction-heading">@Text["IntroductionHeading"]</h2>
   <div class="prose">

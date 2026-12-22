@@ -9,7 +9,7 @@ namespace VirtualEconomyIndex.EndToEnd.Games.Hub;
 public sealed class GameHubEndToEndTests(SiteFixture site)
 {
     [Fact]
-    public async Task The_hub_shows_the_heading_a_category_card_and_the_index_chart()
+    public async Task The_hub_shows_the_heading_a_category_and_the_line_of_the_index()
     {
         await SampleDataSeed.LoadAsync();
 
@@ -17,7 +17,7 @@ public sealed class GameHubEndToEndTests(SiteFixture site)
         {
             Assert.Equal("Counter-Strike 2 skin prices", (await page.Locator("h1").InnerTextAsync()).Trim());
             Assert.True(await page.Locator("main a[href='/cs2/rifles/']").CountAsync() >= 1, "The card that links to the rifles is missing.");
-            Assert.True(await page.Locator("main .index-chart svg").First.IsVisibleAsync(), "The index chart is not visible.");
+            Assert.True(await page.Locator("main .stage-graph svg").First.IsVisibleAsync(), "The line of the index is not visible.");
         });
     }
 }

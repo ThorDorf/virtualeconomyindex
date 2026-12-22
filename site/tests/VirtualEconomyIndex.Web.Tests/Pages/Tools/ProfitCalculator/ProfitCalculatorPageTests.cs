@@ -42,6 +42,7 @@ public sealed class ProfitCalculatorPageTests : IDisposable
 
         Assert.Equal(["$0.98"], document.ResultRow("Withdrawal fee"));
         Assert.Equal(["$97.02"], document.ResultRow("Proceeds"));
+        Assert.True(document.QuerySelector("#include-withdrawal")?.HasAttribute("checked"));
     }
 
     [Fact]
