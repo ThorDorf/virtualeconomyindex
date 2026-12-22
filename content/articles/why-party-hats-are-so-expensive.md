@@ -103,9 +103,3 @@ Be careful with people who sell in person. Trades outside the exchange are commo
 And check which game a price belongs to. [Old School RuneScape](/learn/old-school-bonds-explained/) has its own items and its own gold, and its prices say nothing about these.
 
 This is information, not financial advice.
-
-## Sources
-
-- RuneScape Wiki, Discontinued rares: which items were handed out and when, and the status of the golden party hat.
-- RuneScape Wiki, most expensive items: the prices in the table, read on 22 December 2026 and rounded.
-- RuneScape Wiki, real-time prices: the days on which a blue party hat was sold.

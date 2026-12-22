@@ -76,8 +76,3 @@ That can mean two things. Either the items are more in demand, or gold is worth 
 - **An outage.** If the source cannot be reached, prices stop changing. After 6 hours we no longer show them as current.
 
 If a price looks wrong to you, tell us through the [contact page](/contact/), with the name of the item and the time.
-
-## Sources
-
-- RuneScape Wiki, real-time prices: where the trades come from and how they are published.
-- RuneScape Wiki, Grand Exchange: how offers are matched and what sellers pay.

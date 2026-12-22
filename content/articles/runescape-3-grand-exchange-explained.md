@@ -105,11 +105,3 @@ If you look up a price, check first which game the page is about.
 - **Do not trust a tip.** Anybody who tells you to buy a certain item probably owns it.
 
 What a single number leaves out is the subject of [how reference prices are measured](/methodology/reference-price/) on this site.
-
-## Sources
-
-- RuneScape Wiki, Grand Exchange: slots, offers and the recent trading price.
-- RuneScape Wiki, history of the Grand Exchange: the date and size of the 2 percent charge.
-- Jagex, 4 January 2023: which sales are charged and why.
-- Jagex, 26 February 2026: how far the displayed price could be from real trades.
-- Jagex, 17 June 2026: the size of price steps and the new buy limits, as announced.

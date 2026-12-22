@@ -94,9 +94,3 @@ One day can mislead, so the list uses the average of 30 days.
 ## What is not counted?
 
 Only trades on the [Grand Exchange](/glossary/grand-exchange/) are counted. Trades between two players in person are not, and for the rarest items that is a real gap. How we handle the rest is described in [How we measure RuneScape 3 prices](/learn/how-we-measure-runescape-3-prices/).
-
-## Sources
-
-- RuneScape Wiki, real-time prices: prices and the numbers traded.
-- RuneScape Wiki, Runes: the runes of the game.
-- RuneScape Wiki, most expensive items: the level of prices for party hats and boss gear.

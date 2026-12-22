@@ -98,10 +98,3 @@ In one direction only. If a bond costs 9.99 dollars and sells for 140 million, t
 It does not work the other way. The rules do not allow you to sell gold for money, and people who do so can lose their account. This is why we show RuneScape prices in [gold pieces](/glossary/gold-piece/) and never next to a dollar sign.
 
 Players of the other RuneScape have a bond of their own, with its own price. It is described in [Old School bonds explained](/learn/old-school-bonds-explained/).
-
-## Sources
-
-- RuneScape Wiki, Bond: price in dollars, membership days, other uses, the 10 percent fee, and the buy limit.
-- RuneScape Wiki, Grand Exchange: offers and what sellers pay.
-- RuneScape Wiki, real-time prices: the price in gold, as daily averages from July to December 2026.
-- The hourly earnings are round numbers for illustration.
