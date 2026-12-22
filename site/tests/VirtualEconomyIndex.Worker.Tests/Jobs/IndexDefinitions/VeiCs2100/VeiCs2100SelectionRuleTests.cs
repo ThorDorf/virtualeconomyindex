@@ -212,16 +212,13 @@ public sealed class VeiCs2100SelectionRuleTests
     [Fact]
     public async Task The_first_rebalance_thresholds_apply_only_while_the_index_has_no_constituents()
     {
-        // 16 days of history, all with 3 marketplaces: eligible for the first rebalance (14 of 16), not for a later one (25 of 30).
+        // One day with 3 marketplaces: eligible for the first rebalance, not for a later one (25 of 30).
         var store = new FakeStore { HasConstituents = false };
         store.AddVariant(1, 1);
-        for (var offset = 0; offset < 16; offset++)
-        {
-            store.AddDay(1, AsOf.AddDays(-offset), 3, 10m, 100);
-        }
+        store.AddDay(1, AsOf, 3, 10m, 100);
 
         Assert.Single(await SelectAsync(store));
-        Assert.Equal(AsOf.AddDays(-15), store.LastFirstDate);
+        Assert.Equal(AsOf, store.LastFirstDate);
 
         store.HasConstituents = true;
 
@@ -230,10 +227,10 @@ public sealed class VeiCs2100SelectionRuleTests
     }
 
     [Fact]
-    public async Task The_first_rebalance_still_needs_fourteen_eligible_days()
+    public async Task The_first_rebalance_still_needs_enough_marketplaces_on_its_day()
     {
         var store = new FakeStore { HasConstituents = false };
-        store.Add(1, 1, price: 10m, quantity: 100, marketplaceCountOnDay: offset => offset < 13 ? 3 : 2);
+        store.Add(1, 1, price: 10m, quantity: 100, marketplaceCountOnDay: offset => offset == 0 ? 2 : 3);
 
         Assert.Empty(await SelectAsync(store));
     }

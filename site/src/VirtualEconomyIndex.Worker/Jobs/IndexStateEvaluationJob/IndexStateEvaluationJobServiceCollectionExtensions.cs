@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using VirtualEconomyIndex.Data.Fees;
 using VirtualEconomyIndex.Worker.CacheInvalidation;
 using VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Rules;
 using VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Steps;
@@ -11,7 +12,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob;
 public static class IndexStateEvaluationJobServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers <see cref="IndexStateEvaluationJob"/>, its three steps (100 page rows, 200 data quality, 900 states), the seven
+    /// Registers <see cref="IndexStateEvaluationJob"/>, its three steps (100 page rows, 200 data quality, 900 states), the nine
     /// data-quality rules of this task (scoped, as later tasks register theirs) and binds <c>IndexationGate</c>. The schedule is
     /// <c>Jobs:IndexStateEvaluationJob</c>. The shared thresholds come from <c>Freshness:StaleAfterMinutes</c>,
     /// <c>LinkGraph:MinimumInboundLinks</c>, <c>Pruning:FailedDataQualityDays</c> and <c>IndexationGate:FirstInboundLinkCohort</c>.
@@ -34,12 +35,15 @@ public static class IndexStateEvaluationJobServiceCollectionExtensions
             configuration.GetValue("IndexationGate:FirstInboundLinkCohort", 2)));
         services.TryAddSingleton(TimeProvider.System);
         services.AddCacheInvalidationEventWriter();
+        services.AddMarketplaceFees();
 
         services.AddScoped<IPageDataQualityRule, ItemDataQualityRule>();
         services.AddScoped<IPageDataQualityRule, VariantDataQualityRule>();
         services.AddScoped<IPageDataQualityRule, ContainerDataQualityRule>();
         services.AddScoped<IPageDataQualityRule, CollectionDataQualityRule>();
         services.AddScoped<IPageDataQualityRule, ItemListDataQualityRule>();
+        services.AddScoped<IPageDataQualityRule, MarketplaceDataQualityRule>();
+        services.AddScoped<IPageDataQualityRule, MarketplaceComparisonDataQualityRule>();
         services.AddScoped<IPageDataQualityRule, IndexDataQualityRule>();
         services.AddScoped<IPageDataQualityRule, MoversDataQualityRule>();
 

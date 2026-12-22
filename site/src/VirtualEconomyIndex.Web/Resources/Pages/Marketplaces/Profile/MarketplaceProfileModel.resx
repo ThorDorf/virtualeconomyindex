@@ -30,7 +30,7 @@
   <data name="CheapestHeading" xml:space="preserve"><value>Cheapest on {0} right now</value><comment>{0} the marketplace</comment></data>
   <data name="CheapestText" xml:space="preserve"><value>Compared with the next cheapest marketplace, for items that trade often.</value></data>
   <data name="FeesUnknown" xml:space="preserve"><value>We have not confirmed the fees of {0} yet.</value><comment>{0} the marketplace</comment></data>
-  <data name="CoverageHeading" xml:space="preserve"><value>Items with a price</value></data>
+  <data name="CoverageHeading" xml:space="preserve"><value>Prices we track</value></data>
   <data name="CoverageNote" xml:space="preserve"><value>of {0}</value><comment>{0} all items of the game</comment></data>
   <data name="ItemWithVariant" xml:space="preserve"><value>{0} ({1})</value><comment>{0} the item, {1} the variant, such as Field-Tested</comment></data>
   <data name="Saving" xml:space="preserve"><value>{0} below the next</value></data>

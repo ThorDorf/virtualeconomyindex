@@ -138,6 +138,17 @@ public sealed class IndexStateEvaluationStepTests
     }
 
     [Fact]
+    public void A_profile_and_a_comparison_carry_the_tags_of_their_marketplaces()
+    {
+        PageStateRow Row(string pageType, int entityIdentifier) =>
+            new(1, pageType, entityIdentifier, null, IndexState.Hidden, true, null, false, null, false, null, true, null);
+
+        Assert.Equal(
+            ["marketplace:3", "sitemap", "marketplace:7"],
+            StateStep.CacheTagsFor([Row("Marketplace", 3), Row("MarketplaceComparison", MarketplacePairIdentifier.Combine(7, 3))], 10));
+    }
+
+    [Fact]
     public async Task The_job_runs_batches_in_step_order_and_resumes_at_the_saved_position_when_the_budget_is_spent()
     {
         var start = new DateTime(2027, 1, 1, 5, 0, 0, DateTimeKind.Utc);
