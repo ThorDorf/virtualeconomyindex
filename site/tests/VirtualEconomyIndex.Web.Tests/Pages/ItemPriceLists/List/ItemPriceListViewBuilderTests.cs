@@ -22,7 +22,32 @@ public sealed class ItemPriceListViewBuilderTests
         // 13,034,431 / 52.5 is 248,275 bones, for 308 each.
         Assert.Contains("76.5M", view.Rows[0].Cells["highestLevel"].ToString(), StringComparison.Ordinal);
         Assert.Equal(["Big bones", "Dragon bones", "Superior dragon bones"], view.Tiles.Select(tile => tile.ItemName));
-        Assert.Equal(["5.9 gp", "+168%", "−17.4%"], view.Tiles.Select(tile => tile.Value));
+        Assert.Equal(["76.5M", "+168%", "−17.4%"], view.Tiles.Select(tile => tile.Value.TrimStart('$')));
+    }
+
+    [Fact]
+    public void The_stage_of_a_training_list_shows_the_cheapest_experience_and_its_line_in_the_same_unit()
+    {
+        var stage = Build("prayer-training", Row("Dragon bones", 3954m, 1474m), Row("Big bones", 308m, 299m)).Stage;
+
+        Assert.Equal("5.9", stage.Number);
+        Assert.Equal(5.87m, Math.Round(stage.Points![^1].Value, 2));
+        Assert.Equal(1, stage.PointFormat!.Decimals);
+        Assert.Contains("Big bones", stage.Note, StringComparison.Ordinal);
+        Assert.Equal("/osrs/prices/prayer-training/", Assert.Single(stage.Choices!, choice => choice.IsCurrent).Url);
+        Assert.Equal(5, stage.Choices!.Count);
+    }
+
+    [Fact]
+    public void The_stage_of_other_named_items_shows_the_largest_move_in_either_direction()
+    {
+        var view = Build("runes", Row("Fire rune", 5m, 5m), Row("Wrath rune", 600m, 500m), Row("Soul rune", 100m, 400m));
+
+        Assert.Equal("100", view.Stage.Number);
+        Assert.Equal(-75m, view.Stage.ChangePercent);
+
+        // The fall is on the stage, so it is not repeated below it.
+        Assert.Equal(["Wrath rune"], view.Tiles.Select(tile => tile.ItemName));
     }
 
     [Fact]
@@ -44,7 +69,8 @@ public sealed class ItemPriceListViewBuilderTests
         Assert.Null(view.Chart);
         Assert.Empty(view.Tiles);
         Assert.Empty(view.Rows);
-        Assert.Equal(4, view.OtherLists.Count);
+        Assert.Null(view.Stage.Number);
+        Assert.Equal(5, view.Stage.Choices!.Count);
     }
 
     private static ItemPriceListView Build(string listSlug, params ItemPriceListRowReadModel[] rows)
