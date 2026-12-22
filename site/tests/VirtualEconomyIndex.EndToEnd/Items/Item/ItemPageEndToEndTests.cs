@@ -34,6 +34,7 @@ public sealed class ItemPageEndToEndTests(SiteFixture site)
             Assert.NotNull(header);
             Assert.NotNull(firstRow);
             Assert.True(firstRow.Y >= header.Y + header.Height - 1, "The table header covers the first marketplace.");
+            Assert.True(await page.Locator("section[aria-labelledby=related-items-heading] a.item-card__link").CountAsync() >= 2, "The related items are missing.");
         });
     }
 
