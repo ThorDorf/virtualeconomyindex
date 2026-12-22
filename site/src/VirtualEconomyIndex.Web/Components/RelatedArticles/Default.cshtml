@@ -1,0 +1,9 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using Microsoft.Extensions.Localization
+@using VirtualEconomyIndex.Web.Components.RelatedArticles
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase.EditorialTile>
+@inject IStringLocalizer<RelatedArticlesViewComponent> Text
+<section class="page-section" aria-labelledby="related-articles-heading">
+    <h2 id="related-articles-heading">@Text["Heading"]</h2>
+    <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="Model" />
+</section>
