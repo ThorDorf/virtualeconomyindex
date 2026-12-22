@@ -199,6 +199,9 @@ internal sealed class ItemPageQuery(
                     ListedValue = (decimal?)referencePrice.ListedValue,
                     IsPageServed = context.Set<PageIndexState>().Any(state =>
                         state.PageType == PageType.Variant && state.EntityIdentifier == variant.Identifier && state.State != IndexState.Hidden),
+                    HistoryDays = context.Set<ReferencePriceDaily>().Count(daily => daily.VariantIdentifier == variant.Identifier && daily.ClosePrice != null),
+                    HistoryLowPrice = context.Set<ReferencePriceDaily>().Where(daily => daily.VariantIdentifier == variant.Identifier).Min(daily => daily.ClosePrice),
+                    HistoryHighPrice = context.Set<ReferencePriceDaily>().Where(daily => daily.VariantIdentifier == variant.Identifier).Max(daily => daily.ClosePrice),
                 })
             .ToListAsync(cancellationToken);
 
@@ -242,6 +245,9 @@ internal sealed class ItemPageQuery(
             row.HasReferencePriceRow ? row.ListedValue ?? 0m : 0m)
         {
             IsPageServed = row.IsPageServed,
+            HistoryDays = row.HistoryDays,
+            HistoryLowPrice = row.HistoryLowPrice,
+            HistoryHighPrice = row.HistoryHighPrice,
         };
     }
 
