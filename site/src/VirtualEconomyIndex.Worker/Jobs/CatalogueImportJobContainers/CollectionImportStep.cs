@@ -127,7 +127,7 @@ public sealed partial class CollectionImportStep(
                 source.SourceKey,
                 source.Name,
                 collection.Identifier,
-                source.ItemSourceKeys.Where(items.ContainsKey).Select(key => items[key].Identifier).Distinct().Order().ToList()));
+                source.ItemSourceKeys.Where(items.ContainsKey).Select(key => items[key].PricedIdentifier).Distinct().Order().ToList()));
         }
 
         LogCounts(logger, added, changed, unchanged, itemsAdded);
@@ -142,6 +142,11 @@ public sealed partial class CollectionImportStep(
         int batchSize,
         CancellationToken cancellationToken)
     {
+        var replacedIdentifiers = CatalogueItemLookup.ReplacedIdentifiers(items);
+        await database.Set<CollectionItem>()
+            .Where(row => replacedIdentifiers.Contains(row.ItemIdentifier))
+            .ExecuteDeleteAsync(cancellationToken);
+
         var stored = await database.Set<CollectionItem>()
             .AsNoTracking()
             .Where(row => row.Item!.GameIdentifier == gameIdentifier)
@@ -156,12 +161,12 @@ public sealed partial class CollectionImportStep(
             var collectionIdentifier = identifierBySourceKey[source.SourceKey];
             foreach (var itemSourceKey in source.ItemSourceKeys)
             {
-                if (!items.TryGetValue(itemSourceKey, out var item) || !known.Add((collectionIdentifier, item.Identifier)))
+                if (!items.TryGetValue(itemSourceKey, out var item) || !known.Add((collectionIdentifier, item.PricedIdentifier)))
                 {
                     continue;
                 }
 
-                database.Set<CollectionItem>().Add(new CollectionItem { CollectionIdentifier = collectionIdentifier, ItemIdentifier = item.Identifier });
+                database.Set<CollectionItem>().Add(new CollectionItem { CollectionIdentifier = collectionIdentifier, ItemIdentifier = item.PricedIdentifier });
                 itemsAdded++;
                 if (++pending >= batchSize)
                 {

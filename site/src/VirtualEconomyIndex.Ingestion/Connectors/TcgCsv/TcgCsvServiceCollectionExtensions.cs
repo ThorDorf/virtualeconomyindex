@@ -8,27 +8,41 @@ namespace VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
 
 public static class TcgCsvServiceCollectionExtensions
 {
-    /// <summary>Registers the connector, its snapshot and the archive client. The folder is resolved only when a poll runs, as for Scryfall.</summary>
-    public static IServiceCollection AddTcgCsvConnector(this IServiceCollection services, IConfiguration configuration)
+    /// <summary>Registers the connector of every card game and the archive they share.</summary>
+    public static IServiceCollection AddTcgCsvConnectors(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
-        services.AddOptions<TcgCsvOptions>()
-            .Bind(configuration.GetSection(TcgCsvOptions.SectionName))
+        services.AddCardConnector<TcgCsvConnector>(configuration);
+        services.AddCardConnector<TcgCsvYuGiOhConnector>(configuration);
+
+        services.AddOptions<TcgCsvArchiveOptions>()
+            .Bind(configuration.GetSection(TcgCsvArchiveOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
-        services.TryAddSingleton<TcgCsvSnapshot>();
         services.TryAddSingleton<ITcgCsvArchiveClient, TcgCsvArchiveClient>();
-        services.TryAddSingleton(serviceProvider => ActivatorUtilities.CreateInstance<TcgCsvConnector>(
-            serviceProvider,
-            new Lazy<TcgCsvSnapshot>(() => serviceProvider.GetRequiredService<TcgCsvSnapshot>())));
-        services.AddMarketplaceConnector<TcgCsvConnector>(configuration);
         services.AddHttpClient(TcgCsvArchiveClient.HttpClientName, (serviceProvider, client) =>
         {
-            client.BaseAddress = new Uri(serviceProvider.GetRequiredService<IOptionsMonitor<ConnectorOptions>>().Get(TcgCsvConnector.StaticConnectorName).BaseAddress, UriKind.Absolute);
+            client.BaseAddress = new Uri(serviceProvider.GetRequiredService<IOptions<TcgCsvArchiveOptions>>().Value.BaseAddress, UriKind.Absolute);
             client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", serviceProvider.GetRequiredService<IOptions<IngestionOptions>>().Value.UserAgent);
         });
         return services;
+    }
+
+    /// <summary>One card game: its options and its snapshot under the connector name. The folder is resolved only when a poll runs, as for Scryfall.</summary>
+    private static void AddCardConnector<TConnector>(this IServiceCollection services, IConfiguration configuration)
+        where TConnector : TcgCsvCardConnector, INamedConnector
+    {
+        string name = TConnector.StaticConnectorName;
+        services.AddOptions<TcgCsvOptions>(name)
+            .Bind(configuration.GetSection($"Connectors:{name}"))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.TryAddKeyedSingleton(name, (serviceProvider, _) => new TcgCsvSnapshot(name, serviceProvider.GetRequiredService<IConnectorDataDirectory>()));
+        services.TryAddSingleton(serviceProvider => ActivatorUtilities.CreateInstance<TConnector>(
+            serviceProvider,
+            new Lazy<TcgCsvSnapshot>(() => serviceProvider.GetRequiredKeyedService<TcgCsvSnapshot>(name))));
+        services.AddMarketplaceConnector<TConnector>(configuration);
     }
 }

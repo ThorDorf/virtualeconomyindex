@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Indexes;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
@@ -277,9 +278,9 @@ public sealed class IndexPageBodyBuilder(
         constituent.ReferencePrice is { } price ? new DateTimeOffset(price.ObservedAtUtc, TimeSpan.Zero) : null,
         formatter.FormatChangePercent(constituent.ChangePercent24Hours));
 
-    private string NameOf(IndexPageConstituentReadModel constituent) => string.IsNullOrWhiteSpace(constituent.VariantLabel)
-        ? constituent.ItemName
-        : text["ConstituentName", constituent.ItemName, constituent.VariantLabel].Value;
+    private string NameOf(IndexPageConstituentReadModel constituent) => VariantLabels.Shown(constituent.VariantLabel) is { } label
+        ? text["ConstituentName", constituent.ItemName, label].Value
+        : constituent.ItemName;
 
     /// <summary>The text of one index, or the general text when the resource has none for this index.</summary>
     private string TextByIndex(string key, string indexSlug)

@@ -36,6 +36,14 @@ public sealed class ContentFileParserTests
     }
 
     [Fact]
+    public void A_game_slug_with_a_hyphen_is_read()
+    {
+        var text = ContentFrontMatterFixtures.ReadTemplate("article").Replace("game: cs2", "game: hypixel-skyblock", StringComparison.Ordinal);
+
+        Assert.Equal(ContentGame.HypixelSkyblock, ContentFrontMatterFixtures.Parser.Parse(text).FrontMatter.Game);
+    }
+
+    [Fact]
     public void The_article_template_is_read_into_typed_values()
     {
         var frontMatter = ContentFrontMatterFixtures.Parser.Parse(ContentFrontMatterFixtures.ReadTemplate("article")).FrontMatter;

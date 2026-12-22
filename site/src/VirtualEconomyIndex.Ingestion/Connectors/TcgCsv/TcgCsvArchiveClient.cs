@@ -11,30 +11,32 @@ using VirtualEconomyIndex.Ingestion.Shared;
 namespace VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
 
 /// <summary>
-/// Downloads the 7-Zip file of a day into the connector folder, reads the prices of the card game from it and deletes it. The
+/// Downloads the 7-Zip file of a day into the connector folder, reads the prices of the wanted card games from it and deletes it. The
 /// files inside are <c>&lt;date&gt;/&lt;category&gt;/&lt;set&gt;/prices</c>.
 /// </summary>
 public sealed class TcgCsvArchiveClient(
     IHttpClientFactory httpClientFactory,
-    IOptionsMonitor<TcgCsvOptions> options,
+    IOptionsMonitor<TcgCsvArchiveOptions> options,
     IConnectorDataDirectory connectorDataDirectory) : ITcgCsvArchiveClient
 {
-    /// <summary>A client of its own: when the source refuses its archive, the connector with the daily prices is not paused.</summary>
+    /// <summary>A client of its own: when the source refuses its archive, the connectors with the daily prices are not paused.</summary>
     internal const string HttpClientName = "TcgCsvArchive";
 
     private const string PricesFileName = "prices";
     private const long BytesPerMegabyte = 1024 * 1024;
     private const int SignatureLength = 32;
 
-    public async Task<IReadOnlyList<TcgCsvPrice>?> GetPricesAsync(DateOnly day, CancellationToken cancellationToken)
+    public async Task<ILookup<int, TcgCsvPrice>?> GetPricesAsync(DateOnly day, IReadOnlyCollection<int> categories, CancellationToken cancellationToken)
     {
-        TcgCsvOptions settings = options.CurrentValue;
+        ArgumentNullException.ThrowIfNull(categories);
+
+        TcgCsvArchiveOptions settings = options.CurrentValue;
         string date = day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        string path = Path.Combine(connectorDataDirectory.GetDirectory(TcgCsvConnector.StaticConnectorName), "archive-" + date + ".7z.partial");
+        string path = Path.Combine(connectorDataDirectory.GetDirectory(HttpClientName), "archive-" + date + ".7z.partial");
         try
         {
             return await DownloadAsync(settings, date, path, cancellationToken)
-                ? await ReadAsync(path, date, settings, cancellationToken)
+                ? await ReadAsync(path, date, categories, settings, cancellationToken)
                 : null;
         }
         catch (Exception exception) when (exception is SharpCompressException or IndexOutOfRangeException or NullReferenceException or ArgumentException or InvalidOperationException or JsonException or EndOfStreamException or OverflowException)
@@ -48,10 +50,10 @@ public sealed class TcgCsvArchiveClient(
         }
     }
 
-    private async Task<bool> DownloadAsync(TcgCsvOptions settings, string date, string path, CancellationToken cancellationToken)
+    private async Task<bool> DownloadAsync(TcgCsvArchiveOptions settings, string date, string path, CancellationToken cancellationToken)
     {
         using HttpClient client = httpClientFactory.CreateClient(HttpClientName);
-        Uri uri = new(settings.ArchivePath.Replace("{0}", date, StringComparison.Ordinal), UriKind.Relative);
+        Uri uri = new(settings.Path.Replace("{0}", date, StringComparison.Ordinal), UriKind.Relative);
         using HttpResponseMessage response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         if (response.StatusCode == HttpStatusCode.NotFound)
         {
@@ -59,9 +61,9 @@ public sealed class TcgCsvArchiveClient(
         }
 
         response.EnsureSuccessStatusCode();
-        if (response.Content.Headers.ContentLength > settings.MaximumArchiveMegabytes * BytesPerMegabyte)
+        if (response.Content.Headers.ContentLength > settings.MaximumMegabytes * BytesPerMegabyte)
         {
-            throw new InvalidDataException($"The price archive of {date} is larger than {settings.MaximumArchiveMegabytes} MB.");
+            throw new InvalidDataException($"The price archive of {date} is larger than {settings.MaximumMegabytes} MB.");
         }
 
         await using FileStream file = File.Create(path);
@@ -73,9 +75,9 @@ public sealed class TcgCsvArchiveClient(
     /// The source writes seven bytes of PPMd settings where 7-Zip writes five, and SharpCompress then picks another PPMd variant
     /// and fails. So the library only reads the list of files; the packed data, one block after the signature, is unpacked here.
     /// </summary>
-    private static async Task<IReadOnlyList<TcgCsvPrice>> ReadAsync(string path, string date, TcgCsvOptions settings, CancellationToken cancellationToken)
+    private static async Task<ILookup<int, TcgCsvPrice>> ReadAsync(string path, string date, IReadOnlyCollection<int> categories, TcgCsvArchiveOptions settings, CancellationToken cancellationToken)
     {
-        string folder = string.Create(CultureInfo.InvariantCulture, $"{date}/{settings.CategoryIdentifier}/");
+        Dictionary<string, int> folders = categories.Distinct().ToDictionary(category => string.Create(CultureInfo.InvariantCulture, $"{date}/{category}/"), StringComparer.Ordinal);
         List<(string Name, int Size)> entries;
         await using (FileStream file = File.OpenRead(path))
         {
@@ -85,15 +87,15 @@ public sealed class TcgCsvArchiveClient(
                 .Select(entry => (entry.Key?.Replace('\\', '/') ?? string.Empty, checked((int)entry.Size)))];
         }
 
-        int remaining = entries.Count(IsWanted);
+        int remaining = entries.Count(entry => FindFolder(entry.Name) is not null);
         byte[] modelSettings = new byte[1 + sizeof(int)];
-        modelSettings[0] = (byte)settings.ArchiveModelOrder;
-        BinaryPrimitives.WriteInt32LittleEndian(modelSettings.AsSpan(1), settings.ArchiveModelMegabytes * (int)BytesPerMegabyte);
+        modelSettings[0] = (byte)settings.ModelOrder;
+        BinaryPrimitives.WriteInt32LittleEndian(modelSettings.AsSpan(1), settings.ModelMegabytes * (int)BytesPerMegabyte);
 
         await using FileStream packed = File.OpenRead(path);
         packed.Position = SignatureLength;
         await using PpmdStream unpacked = new(new PpmdProperties(modelSettings), packed, compress: false);
-        List<TcgCsvPrice> prices = [];
+        List<(int Category, TcgCsvPrice Price)> prices = [];
         byte[] buffer = [];
         foreach ((string Name, int Size) entry in entries)
         {
@@ -109,16 +111,17 @@ public sealed class TcgCsvArchiveClient(
             }
 
             unpacked.ReadExactly(buffer, 0, entry.Size);
-            if (IsWanted(entry))
+            if (FindFolder(entry.Name) is { } folder)
             {
                 remaining--;
-                prices.AddRange(await TcgCsvResponseParser.ParsePricesAsync(new MemoryStream(buffer, 0, entry.Size, writable: false), cancellationToken));
+                prices.AddRange((await TcgCsvResponseParser.ParsePricesAsync(new MemoryStream(buffer, 0, entry.Size, writable: false), cancellationToken)).Select(price => (folders[folder], price)));
             }
         }
 
-        return prices;
+        return prices.ToLookup(entry => entry.Category, entry => entry.Price);
 
-        bool IsWanted((string Name, int Size) entry) =>
-            entry.Name.StartsWith(folder, StringComparison.Ordinal) && entry.Name.EndsWith("/" + PricesFileName, StringComparison.Ordinal);
+        string? FindFolder(string name) => name.EndsWith("/" + PricesFileName, StringComparison.Ordinal)
+            ? folders.Keys.FirstOrDefault(folder => name.StartsWith(folder, StringComparison.Ordinal))
+            : null;
     }
 }

@@ -12,7 +12,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.CatalogueImportJobContainers;
 /// <summary>
 /// Step 500: upserts <c>containers</c> by <c>item_identifier</c>, inserts the missing <c>container_contents</c> rows and,
 /// for containers of type <c>Case</c>, upserts <c>container_rarity_odds</c> from <c>ContainerRarityOdds.json</c>. Runs in
-/// one transaction. Never deletes a row; a content row that left the source stays. The counts returned are those of
+/// one transaction. A content row that left the source stays; only the rows of an item whose name another item has the prices
+/// of are replaced (<see cref="CatalogueItemLookup"/>). The counts returned are those of
 /// <c>containers</c>; the counts of the other two tables are logged.
 /// </summary>
 public sealed partial class ContainerImportStep(
@@ -156,7 +157,7 @@ public sealed partial class ContainerImportStep(
     private static List<int> ContentItemIdentifiers(CatalogueContainer source, Dictionary<string, CatalogueItemLookup.Entry> items) =>
         source.Contents
             .Where(content => items.ContainsKey(content.ItemSourceKey))
-            .Select(content => items[content.ItemSourceKey].Identifier)
+            .Select(content => items[content.ItemSourceKey].PricedIdentifier)
             .Distinct()
             .Order()
             .ToList();
@@ -184,6 +185,11 @@ public sealed partial class ContainerImportStep(
                 .ExecuteUpdateAsync(setters => setters.SetProperty(content => content.RarityIdentifier, rareSpecialRarity), cancellationToken);
         }
 
+        var replacedIdentifiers = CatalogueItemLookup.ReplacedIdentifiers(items);
+        await database.Set<ContainerContent>()
+            .Where(content => replacedIdentifiers.Contains(content.ItemIdentifier))
+            .ExecuteDeleteAsync(cancellationToken);
+
         var stored = await database.Set<ContainerContent>()
             .AsNoTracking()
             .Where(content => content.Item!.GameIdentifier == gameIdentifier)
@@ -198,7 +204,7 @@ public sealed partial class ContainerImportStep(
             var containerIdentifier = containers[items[source.SourceKey].Identifier].Identifier;
             foreach (var content in source.Contents)
             {
-                if (!items.TryGetValue(content.ItemSourceKey, out var item) || !known.Add((containerIdentifier, item.Identifier)))
+                if (!items.TryGetValue(content.ItemSourceKey, out var item) || !known.Add((containerIdentifier, item.PricedIdentifier)))
                 {
                     continue;
                 }
@@ -206,7 +212,7 @@ public sealed partial class ContainerImportStep(
                 database.Set<ContainerContent>().Add(new ContainerContent
                 {
                     ContainerIdentifier = containerIdentifier,
-                    ItemIdentifier = item.Identifier,
+                    ItemIdentifier = item.PricedIdentifier,
                     RarityIdentifier = content.IsSpecialItem && source.ContainerType == CatalogueContainerType.Case
                         ? rareSpecialRarity ?? item.RarityIdentifier
                         : item.RarityIdentifier,

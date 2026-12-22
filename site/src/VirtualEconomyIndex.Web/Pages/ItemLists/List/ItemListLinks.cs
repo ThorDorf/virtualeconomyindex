@@ -37,7 +37,12 @@ public sealed class ItemListLinks(
             }
 
             var labelKey = (entry.Path == gamePath ? "LinkGameHub" : "LinkCategory") + textSuffix;
-            var label = text.ForGame(labelKey, list.Game.ShortName, entry.Name);
+            var categoryPath = entry.Path.Trim('/');
+            var label = text.ForGame(
+                labelKey,
+                list.Game.ShortName,
+                entry.Name,
+                ItemListNames.For(text, categoryPath[(categoryPath.IndexOf('/', StringComparison.Ordinal) + 1)..], entry.Name).SentenceStart);
             candidates.Add(new LinkCandidate(label, entry.Path, entry.Path == gamePath ? IndexState.Indexable : await indexStates.ResolveAsync(entry.Path, cancellationToken)));
         }
 

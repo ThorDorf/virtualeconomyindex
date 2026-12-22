@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
@@ -210,7 +211,7 @@ public abstract class MoversPageModelBase(
     public string NameOf(MoversRowReadModel row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        return row.VariantLabel.Length == 0 ? row.ItemName : text["VariantNameFormat", row.ItemName, row.VariantLabel].Value;
+        return VariantLabels.Shown(row.VariantLabel) is { } label ? text["VariantNameFormat", row.ItemName, label].Value : row.ItemName;
     }
 
     public string PathOf(MoversRowReadModel row)

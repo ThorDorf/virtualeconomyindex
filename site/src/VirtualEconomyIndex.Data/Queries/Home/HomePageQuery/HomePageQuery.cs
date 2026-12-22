@@ -88,7 +88,7 @@ internal sealed class HomePageQuery(
             .AsNoTracking()
             .CountAsync(
                 marketplace => marketplace.IsDisplayed
-                    && marketplace.MarketplaceType != MarketplaceType.InGameExchange
+                    && marketplace.MarketplaceType != MarketplaceType.InGameExchange && marketplace.MarketplaceType != MarketplaceType.PriceAggregator
                     && context.Set<MarketplaceListingSummary>().Any(summary =>
                         summary.MarketplaceIdentifier == marketplace.Identifier && summary.LastSeenAtUtc >= currentSinceUtc),
                 cancellationToken);
