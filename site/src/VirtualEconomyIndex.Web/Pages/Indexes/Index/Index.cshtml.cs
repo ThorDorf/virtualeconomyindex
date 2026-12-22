@@ -25,6 +25,7 @@ public sealed class IndexModel(
     IndexPageBodyBuilder bodyBuilder,
     IPagePatternBuilder pagePatternBuilder,
     IDatasetNodeBuilder datasetNodeBuilder,
+    ShareCardLinks shareCardLinks,
     IStringLocalizer<IndexModel> text) : PublicPageModel
 {
     private const string IndexListPath = "/indexes/";
@@ -88,7 +89,7 @@ public sealed class IndexModel(
         Metadata.ContentModifiedAtUtc = index.CurrentValueAtUtc;
         if (index.CurrentValue is not null)
         {
-            Metadata.OpenGraph.ImagePath = ShareCardPaths.ForIndex(index.Slug);
+            Metadata.OpenGraph.ImagePath = shareCardLinks.ForIndex(index.Slug);
             Metadata.OpenGraph.ImageAlternativeText = index.Name;
         }
 

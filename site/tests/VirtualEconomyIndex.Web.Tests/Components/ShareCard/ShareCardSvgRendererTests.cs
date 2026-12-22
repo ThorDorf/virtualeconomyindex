@@ -59,6 +59,7 @@ public sealed partial class ShareCardSvgRendererTests
 
     [Theory]
     [InlineData("★ Karambit | Doppler", "Karambit | Doppler")]
+    [InlineData("M4A4 | 龍王 (Dragon King)", "M4A4 | (Dragon King)")]
     [InlineData("Sticker | Natus Vincere (Holo) | Stockholm 2021", "Sticker | Natus Vincere (Holo) |", "Stockholm 2021")]
     [InlineData("Souvenir Package of the Grand Final between the Two Best Teams of the Whole World", "Souvenir Package of the Grand Final", "between the Two Best Teams of the W…")]
     public void A_long_name_takes_two_lines(string title, params string[] lines) =>
@@ -83,7 +84,8 @@ public sealed partial class ShareCardSvgRendererTests
     private static XElement Render(ShareCardModel model)
     {
         using var webRoot = new PhysicalFileProvider(Path.Combine(RepositoryPaths.SiteDirectory(), "src", "VirtualEconomyIndex.Web", "wwwroot"));
-        return XDocument.Parse(new ShareCardSvgRenderer(new TestWebHostEnvironment { WebRootFileProvider = webRoot }).Render(model)).Root!;
+        using var environment = new TestWebHostEnvironment { WebRootFileProvider = webRoot };
+        return XDocument.Parse(new ShareCardSvgRenderer(environment).Render(model)).Root!;
     }
 
     [GeneratedRegex(@"--([a-z-]+):\s*([0-9.]+);")]

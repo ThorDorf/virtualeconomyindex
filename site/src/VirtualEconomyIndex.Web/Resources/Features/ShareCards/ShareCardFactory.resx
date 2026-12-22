@@ -8,7 +8,7 @@
     <value>in 30 days</value>
   </data>
   <data name="IndexNote" xml:space="preserve">
-    <value>Updated every hour</value>
+    <value>Calculated from live prices</value>
   </data>
   <data name="PriceNote" xml:space="preserve">
     <value>Typical price across marketplaces</value>

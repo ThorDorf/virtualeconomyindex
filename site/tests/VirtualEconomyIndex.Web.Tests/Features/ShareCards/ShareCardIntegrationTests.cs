@@ -52,23 +52,46 @@ public sealed class ShareCardIntegrationTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task When_a_card_cannot_be_drawn_the_picture_of_the_site_is_shown()
+    public async Task A_card_that_could_not_be_drawn_is_the_picture_of_the_site_until_it_can()
     {
+        var rasteriser = new FailingOnceRasteriser();
         using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
-        using var broken = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
-            services.Replace(ServiceDescriptor.Singleton<ISvgRasteriser, BrokenRasteriser>())));
-        using var client = broken.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var replaced = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.Replace(ServiceDescriptor.Singleton<ISvgRasteriser>(rasteriser))));
+        using var client = replaced.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        const string Card = "/images/share-cards/cs2/items/ak-47-redline.png";
 
-        using var response = await client.GetAsync(new Uri("/images/share-cards/cs2/items/ak-47-redline.png", UriKind.Relative));
+        using var failed = await client.GetAsync(new Uri(Card, UriKind.Relative));
+        Assert.Equal(HttpStatusCode.Found, failed.StatusCode);
+        Assert.StartsWith("/images/", failed.Headers.Location!.OriginalString, StringComparison.Ordinal);
+        Assert.True(failed.Headers.CacheControl?.NoStore);
 
-        Assert.Equal(HttpStatusCode.Found, response.StatusCode);
-        Assert.StartsWith("/images/", response.Headers.Location!.OriginalString, StringComparison.Ordinal);
-        Assert.True(response.Headers.CacheControl?.NoStore);
+        foreach (var query in new[] { "", "", "?x=1", "?x=2" })
+        {
+            using var drawn = await client.GetAsync(new Uri(Card + query, UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, drawn.StatusCode);
+        }
+
+        Assert.Equal(2, rasteriser.Calls); // Failed once, drawn once, then served from the cache whatever the query string.
     }
 
-    private sealed class BrokenRasteriser : ISvgRasteriser
+    [Fact]
+    public async Task While_the_feature_is_off_pages_name_the_picture_of_the_site_and_there_are_no_cards()
     {
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
+        using var off = factory.WithWebHostBuilder(builder => builder.UseSetting("Features:ShareCards", "false"));
+        using var client = off.CreateClient();
+
+        Assert.DoesNotContain("/images/share-cards/", await client.GetStringAsync(new Uri("/cs2/items/ak-47-redline/", UriKind.Relative)), StringComparison.Ordinal);
+        using var response = await client.GetAsync(new Uri("/images/share-cards/cs2/items/ak-47-redline.png", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    private sealed class FailingOnceRasteriser : ISvgRasteriser
+    {
+        public int Calls { get; private set; }
+
         public Task<byte[]> RenderPngAsync(string svgDocument, int widthPixels, int heightPixels, CancellationToken cancellationToken) =>
-            throw new DllNotFoundException("libSkiaSharp");
+            ++Calls == 1 ? throw new DllNotFoundException("libSkiaSharp") : Task.FromResult<byte[]>([1]);
     }
 }

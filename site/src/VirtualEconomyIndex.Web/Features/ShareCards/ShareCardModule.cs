@@ -18,12 +18,17 @@ public sealed partial class ShareCardModule : IFeatureModule, IEndpointModule
     public void Register(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
         services.AddSingleton<IShareCardSvgRenderer, ShareCardSvgRenderer>();
+        services.AddSingleton<ShareCardLinks>();
         services.AddScoped<ShareCardFactory>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
         ArgumentNullException.ThrowIfNull(endpoints);
+        if (!endpoints.ServiceProvider.GetRequiredService<ShareCardLinks>().IsEnabled)
+        {
+            return;
+        }
 
         Map(endpoints, ShareCardPaths.ItemRoute, (string gameSlug, string itemSlug, HttpContext context, ShareCardFactory factory) =>
             AnswerAsync(context, factory.ForItemAsync(gameSlug, itemSlug, context.RequestAborted)));
@@ -36,9 +41,11 @@ public sealed partial class ShareCardModule : IFeatureModule, IEndpointModule
     private static void Map(IEndpointRouteBuilder endpoints, string route, Delegate handler) => endpoints
         .MapGet(route, handler)
         .AllowAnonymous()
-        .RequireRateLimiting(RateLimitingPolicyNames.ShareCard)
-        .CacheOutput(OutputCachePolicyNames.ShareCard)
+        .CacheOutput(new ShareCardCachePolicy(CachePolicy(endpoints.ServiceProvider)))
         .WithDisplayName("Share card");
+
+    private static CachePolicyOptions CachePolicy(IServiceProvider services) =>
+        services.GetRequiredService<IOptions<CachingOptions>>().Value.Policies[OutputCachePolicyNames.ShareCard];
 
     private static async Task<IResult> AnswerAsync(HttpContext context, Task<ShareCardModel?> reading)
     {
@@ -48,13 +55,20 @@ public sealed partial class ShareCardModule : IFeatureModule, IEndpointModule
             return Results.NotFound();
         }
 
+        // Cards that are already drawn come from the output cache and do not count against the limit.
         var services = context.RequestServices;
+        var address = context.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
+        if (!await services.GetRequiredService<IRateLimitGate>().TryAcquireAsync(RateLimitingPolicyNames.ShareCard, address, context.RequestAborted))
+        {
+            return Results.StatusCode(StatusCodes.Status429TooManyRequests);
+        }
+
         try
         {
             var svg = services.GetRequiredService<IShareCardSvgRenderer>().Render(card);
             var picture = await services.GetRequiredService<ISvgRasteriser>()
                 .RenderPngAsync(svg, ShareCardSvgRenderer.Width, ShareCardSvgRenderer.Height, context.RequestAborted);
-            var policy = services.GetRequiredService<IOptions<CachingOptions>>().Value.Policies[OutputCachePolicyNames.ShareCard];
+            var policy = CachePolicy(services);
             context.Response.Headers.CacheControl = $"public, max-age={policy.BrowserMaximumAgeSeconds}, s-maxage={policy.SharedMaximumAgeSeconds}";
             return Results.Bytes(picture, "image/png");
         }

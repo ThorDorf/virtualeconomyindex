@@ -19,6 +19,9 @@ public sealed class ShareCardSvgRenderer(IWebHostEnvironment environment) : ISha
     private const int LineTop = 400;
     private const int LineBottom = 540;
 
+    /// <summary>The embedded font holds the characters before this one and some punctuation.</summary>
+    private const char LastLatinCharacter = '\u0100';
+
     /// <summary>The empty edge <see cref="SparklineRenderer"/> leaves around a line.</summary>
     private const int LinePadding = 2;
 
@@ -49,10 +52,10 @@ public sealed class ShareCardSvgRenderer(IWebHostEnvironment environment) : ISha
         return svg.Append("</svg>").ToString();
     }
 
-    /// <summary>At most two lines, broken at a space; a longer name ends in an ellipsis. The star of knives and gloves is left out.</summary>
+    /// <summary>At most two lines, broken at a space; a longer name ends in an ellipsis. Characters the font lacks are left out: the star of knives and gloves and Chinese names, which have an English one beside them.</summary>
     internal static IReadOnlyList<string> BreakTitle(string title)
     {
-        var text = title.Replace("★", string.Empty, StringComparison.Ordinal).Trim();
+        var text = string.Join(' ', string.Concat(title.Where(IsInFont)).Split(' ', StringSplitOptions.RemoveEmptyEntries));
         if (text.Length <= TitleLineLength)
         {
             return [text];
@@ -63,6 +66,8 @@ public sealed class ShareCardSvgRenderer(IWebHostEnvironment environment) : ISha
         var second = text[first.Length..].TrimStart();
         return [first, second.Length <= TitleLineLength ? second : second[..(TitleLineLength - 1)].TrimEnd() + "…"];
     }
+
+    private static bool IsInFont(char character) => character is >= ' ' and < LastLatinCharacter or '™' or '’' or '–' or '…';
 
     private static void AppendChange(StringBuilder svg, ShareCardModel model, int valueBaseline)
     {

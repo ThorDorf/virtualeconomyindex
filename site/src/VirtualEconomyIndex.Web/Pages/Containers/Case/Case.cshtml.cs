@@ -30,6 +30,7 @@ public sealed class CaseModel(
     IProductNodeBuilder productNodeBuilder,
     Features.Images.IItemImageUrlProvider imageUrlProvider,
     Components.Formatting.IDisplayFormatter formatter,
+    ShareCardLinks shareCardLinks,
     IStringLocalizer<CaseModel> text,
     IOptions<CasePageOptions> options) : PublicPageModel
 {
@@ -86,7 +87,7 @@ public sealed class CaseModel(
         Metadata.OpenGraph.ImageAlternativeText = imageAlternativeText;
         if (page.ReferencePrice is not null)
         {
-            Metadata.OpenGraph.ImagePath = ShareCardPaths.ForCase(page.Game.Slug, page.Container.Slug);
+            Metadata.OpenGraph.ImagePath = shareCardLinks.ForCase(page.Game.Slug, page.Container.Slug);
         }
 
         // The Product node needs an image path on this site; the structured data builder makes it absolute. Its description

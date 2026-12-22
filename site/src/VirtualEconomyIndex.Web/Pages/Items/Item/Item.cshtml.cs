@@ -28,6 +28,7 @@ public sealed class ItemModel(
     IProductNodeBuilder productNodeBuilder,
     Features.Images.IItemImageUrlProvider imageUrlProvider,
     Components.Formatting.IDisplayFormatter formatter,
+    ShareCardLinks shareCardLinks,
     IStringLocalizer<ItemModel> text,
     IOptions<ItemPageOptions> options) : PublicPageModel
 {
@@ -74,9 +75,10 @@ public sealed class ItemModel(
         Metadata.CacheTags.Add(CacheTags.Prices(item.Game.Identifier));
         Metadata.ContentModifiedAtUtc = Body.DataUpdatedAtUtc;
         Metadata.OpenGraph.ImageAlternativeText = imageAlternativeText;
-        if (variant?.ReferencePrice is not null)
+        // The card shows the default variant.
+        if (variantSlug is null && variant?.ReferencePrice is not null)
         {
-            Metadata.OpenGraph.ImagePath = ShareCardPaths.ForItem(item.Game.Slug, item.Item.Slug);
+            Metadata.OpenGraph.ImagePath = shareCardLinks.ForItem(item.Game.Slug, item.Item.Slug);
         }
 
         // The Product node needs an image path on this site; the structured data builder makes it absolute.
