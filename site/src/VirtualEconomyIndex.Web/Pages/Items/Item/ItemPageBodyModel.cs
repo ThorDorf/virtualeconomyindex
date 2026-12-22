@@ -45,6 +45,7 @@ public sealed record ItemPageBodyModel(
     IReadOnlyList<ChoiceItem> Ranges,
     IReadOnlyList<ChoiceItem> Qualities,
     IReadOnlyList<ChoiceItem> Exteriors,
+    IReadOnlyList<ChoiceItem> Versions,
     bool IsNameFirst = false)
 {
     private const string Bar = " | ";

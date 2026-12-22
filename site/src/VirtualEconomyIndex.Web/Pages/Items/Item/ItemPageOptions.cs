@@ -16,7 +16,7 @@ public sealed class ItemPageOptions
 
     /// <summary>The games with one price source, which is not a shop: their pages have no marketplace comparison table.</summary>
     [Required]
-    public IReadOnlyList<string> GamesWithOnePriceSource { get; set; } = ["mtg"];
+    public IReadOnlyList<string> GamesWithOnePriceSource { get; set; } = ["mtg", "pokemon", "yu-gi-oh"];
 
     /// <summary>The methodology page of the price after fees, linked under the comparison table.</summary>
     [Required]

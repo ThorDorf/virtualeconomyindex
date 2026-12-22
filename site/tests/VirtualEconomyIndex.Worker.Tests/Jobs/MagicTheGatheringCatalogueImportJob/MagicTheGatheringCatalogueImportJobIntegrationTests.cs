@@ -94,7 +94,7 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
         Assert.Equal(variants.Single(variant => variant.ItemIdentifier == items["oracle-bolt"].Identifier).Identifier, items["oracle-bolt"].DefaultVariantIdentifier);
         var boltPrinting = GameAttributeSerializer.Deserialize<MagicTheGatheringPrinting>(
             variants.Single(variant => variant.ItemIdentifier == items["oracle-bolt"].Identifier).AttributesJson);
-        Assert.Equal(new MagicTheGatheringPrinting("card-bolt", "m10", "Magic 2010", "146", MagicTheGatheringFinish.NonFoil), boltPrinting);
+        Assert.Equal(new MagicTheGatheringPrinting("card-bolt", "m10", "Magic 2010", "146", MagicTheGatheringFinish.NonFoil, 200146), boltPrinting);
 
         var mappings = await database.Set<MarketplaceVariantMapping>().AsNoTracking().ToListAsync();
         Assert.Equal(["card-birds", "card-bolt", "card-sol-ring", "card-wrath"], mappings.Select(mapping => mapping.ExternalItemIdentifier).Order(StringComparer.Ordinal));
@@ -215,13 +215,13 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
     }
 
     [Fact]
-    public void TheFragmentSwitchesTheJobOnAndSetsTheGameAndTheNumbers()
+    public void TheFragmentLeavesTheJobOffAndSetsTheGameAndTheNumbers()
     {
         var configuration = new ConfigurationBuilder()
             .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Worker.MagicTheGatheringCatalogueImportJob.json"), optional: false)
             .Build();
 
-        Assert.Equal("true", configuration["Jobs:MagicTheGatheringCatalogueImportJob:Enabled"], ignoreCase: true);
+        Assert.Equal("false", configuration["Jobs:MagicTheGatheringCatalogueImportJob:Enabled"], ignoreCase: true);
         Assert.Equal("3600", configuration["Jobs:MagicTheGatheringCatalogueImportJob:IntervalSeconds"]);
         Assert.Equal("400", configuration["CatalogueImport:MagicTheGathering:MaximumCards"]);
         Assert.Equal("300", configuration["CatalogueImport:MagicTheGathering:MinimumCards"]);
@@ -246,7 +246,7 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
         string setCode = "set",
         string setName = "Set",
         string collectorNumber = "1") =>
-        new(identifier, oracleIdentifier, name, setCode, setName, collectorNumber, rarity, typeLine, "{R}", ["R"], rank);
+        new(identifier, oracleIdentifier, name, setCode, setName, collectorNumber, rarity, typeLine, "{R}", ["R"], rank, 200146);
 
     private static IConfiguration CreateConfiguration(string? gameSlug, int? batchSize, int? minimumCards)
     {
