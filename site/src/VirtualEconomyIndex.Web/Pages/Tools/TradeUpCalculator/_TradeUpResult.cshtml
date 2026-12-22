@@ -55,5 +55,8 @@
 {
   @await Component.InvokeAsync("Callout", new { body = Encoded(Text["Unpriced", result.UnpricedOutcomeCount].Value), variant = CalloutVariant.Information })
 }
-<vc:data-table caption="@Text["OutcomesCaption"].Value" columns="columns" rows="rows" show-all-columns="@(Context.Request.Query["columns"] == "all")" />
+@* The sticky header of DataTable would cover the first row inside this scroll container. *@
+<div class="[&_thead_th]:static">
+  <vc:data-table caption="@Text["OutcomesCaption"].Value" columns="columns" rows="rows" show-all-columns="@(Context.Request.Query["columns"] == "all")" />
+</div>
 <p class="form-field__help">@Text[Model.IsSteamFeeApplied ? "PriceNoteSteam" : "PriceNoteReference"]</p>

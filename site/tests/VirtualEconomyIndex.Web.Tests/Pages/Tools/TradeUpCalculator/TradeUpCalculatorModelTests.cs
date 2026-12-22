@@ -63,7 +63,7 @@ public sealed class TradeUpCalculatorModelTests
             "/cs2/tools/trade-up-calculator/?i1=named-input.field-tested:0.155555:1.8&i2=named-input.field-tested:0.2:1.8&i3=named-input.field-tested:0.2:1.8&",
             redirect.Url,
             StringComparison.Ordinal);
-        Assert.EndsWith("&i10=beta-input.field-tested:0.3:1.8&stattrak=0&steam-fee=1#trade-up-result", redirect.Url, StringComparison.Ordinal);
+        Assert.EndsWith("&i10=beta-input.field-tested:0.3:&stattrak=0&steam-fee=1#trade-up-result", redirect.Url, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -136,6 +136,16 @@ public sealed class TradeUpCalculatorModelTests
 
         var error = Assert.Single(model.ModelState.SelectMany(entry => entry.Value!.Errors));
         Assert.Equal("Covert items are not supported yet: the 2025 trade-up rule for knives and gloves is not confirmed.", error.ErrorMessage);
+    }
+
+    [Fact]
+    public async Task A_mistake_in_a_row_that_fills_the_others_is_named_once()
+    {
+        var model = CreateModel("?i1-variant=alpha-input.field-tested&i1-float=0.9&fill-rows=1");
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Equal("i1-float", Assert.Single(model.ModelState, entry => entry.Value!.Errors.Count > 0).Key);
     }
 
     [Fact]

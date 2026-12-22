@@ -67,7 +67,9 @@ public sealed class TradeUpCalculatorModel(
 
         Metadata.Title = text["Title"].Value;
         Metadata.Description = text["Description"].Value;
+        Metadata.ContentModifiedAtUtc = Descriptor!.LastModifiedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         ViewData[LayoutViewDataKeys.Title] = Metadata.Title;
+        ViewData[LayoutViewDataKeys.CurrentGameSlug] = GameSlug;
 
         var isFormSubmission = Enumerable.Range(1, RowCount).Any(number => Request.Query.ContainsKey(TradeUpRow.FieldName(number, "variant")));
         Rows = Enumerable.Range(1, RowCount).Select(number => ReadRow(number, isFormSubmission)).ToList();
@@ -150,7 +152,15 @@ public sealed class TradeUpCalculatorModel(
             ModelState.AddModelError(Rows.First(row => row.IsEmpty).VariantField, text["FillAllRows"].Value);
         }
 
-        var inputs = Rows.Where(row => !row.IsEmpty).Select(ReadInput).ToList();
+        // A row equal to the one above it has the same problem, which is named once.
+        var inputs = new List<TradeUpInput?>();
+        TradeUpRow? previous = null;
+        foreach (var row in Rows.Where(row => !row.IsEmpty))
+        {
+            inputs.Add(previous is not null && previous with { Number = row.Number } == row ? inputs[^1] : ReadInput(row));
+            previous = row;
+        }
+
         if (!ModelState.IsValid)
         {
             return;

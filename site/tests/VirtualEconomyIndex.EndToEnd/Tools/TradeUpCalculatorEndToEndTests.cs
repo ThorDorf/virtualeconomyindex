@@ -25,12 +25,13 @@ public sealed class TradeUpCalculatorEndToEndTests(SiteFixture site)
             await page.FillAsync("#i1-variant", "P90 | Trigon (Field-Tested)");
             await page.FillAsync("#i1-float", "0.20");
             await page.FillAsync("#i8-variant", "famas-sergeant.field-tested");
+            await page.FillAsync("#i8-float", "0.30");
             await page.FillAsync("#i8-price", "1.50");
             await page.FillAsync("#i1-price", "2.00");
             await page.ClickAsync("form.calculator button[type=submit]");
             await page.WaitForURLAsync("**?i1=p90-trigon.field-tested:0.20:2.00&**");
 
-            Assert.EndsWith("i10=famas-sergeant.field-tested:0.20:1.50&stattrak=0", page.Url.Split('#')[0], StringComparison.Ordinal);
+            Assert.EndsWith("i10=famas-sergeant.field-tested:0.30:1.50&stattrak=0", page.Url.Split('#')[0], StringComparison.Ordinal);
             var result = page.Locator("output.calculator__results");
             Assert.Equal("$18.50", (await result.Locator(".statistic-tile__value").First.InnerTextAsync()).Trim());
             Assert.Equal("AK-47 | Redline", (await result.Locator("table.data-table tbody th a").InnerTextAsync()).Trim());

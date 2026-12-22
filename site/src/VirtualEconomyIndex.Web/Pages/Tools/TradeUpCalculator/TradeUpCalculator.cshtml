@@ -1,6 +1,7 @@
 @page "/{gameSlug:game}/tools/trade-up-calculator/"
 @model VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator.TradeUpCalculatorModel
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.CalculatorLayout
 @using VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator
 @inject Microsoft.Extensions.Localization.IStringLocalizer<TradeUpCalculatorModel> Text
@@ -41,9 +42,12 @@
       <div class="form-error-summary">
         <p class="form-error-summary__title">@Text["ErrorHeading"]</p>
         <ul class="form-error-summary__list">
-          @foreach (var (fieldName, entry) in ViewData.ModelState.Where(pair => pair.Value!.Errors.Count > 0))
+          @foreach (var fieldName in Model.Rows.SelectMany(row => new[] { row.VariantField, row.FloatField, row.PriceField }))
           {
-            <li><a href="#@fieldName">@entry!.Errors[0].ErrorMessage</a></li>
+            if (Model.ErrorFor(fieldName) is { } message)
+            {
+              <li><a href="#@fieldName">@message</a></li>
+            }
           }
         </ul>
       </div>
@@ -57,9 +61,6 @@
     <p>@Text["FormulaValue"]</p>
     <p>@Text["FormulaProfitChance"]</p>
   </div>
-}
-@section Rail {
-  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
 }
 @if (!Model.IsBlank)
 {
@@ -82,4 +83,8 @@
   </div>
 </section>
 <partial name="~/Pages/Tools/Shared/_ToolRelatedLinks.cshtml" model="Model.Descriptor" />
-<partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
+<div class="page-section">
+  <partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
+  @* The calculator layout has no place for the breadcrumb above the heading. *@
+  <vc:breadcrumb trail="@Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList()" />
+</div>
