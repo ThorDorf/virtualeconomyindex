@@ -9,7 +9,7 @@ namespace VirtualEconomyIndex.Data.Queries.Pricing;
 /// <param name="PriceYearAgo">The close 365 days earlier, or null.</param>
 /// <param name="DailyVolume">The units traded per day, on average over the window, or null when none are known.</param>
 /// <param name="DailyValue">The value traded per day, on average over the window, or null when none is known.</param>
-/// <param name="Closes">The daily closes of the last year, oldest first; empty for a row that is not in the chart.</param>
+/// <param name="Closes">The daily closes from <paramref name="PriceYearAgo"/> on, oldest first; empty for a row that is not in the chart.</param>
 public sealed record ItemPriceListRowReadModel(
     string Name,
     string? UrlPath,

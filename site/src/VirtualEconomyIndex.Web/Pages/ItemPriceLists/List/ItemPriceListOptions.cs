@@ -19,7 +19,7 @@ public sealed class ItemPriceListOptions
     [Range(1, 365)]
     public int VolumeWindowDays { get; set; }
 
-    /// <summary>The days of the window an item needs trades on to be among the most traded.</summary>
+    /// <summary>The days of the window an item needs trades on before its trades count.</summary>
     [Range(1, 365)]
     public int MinimumTradedDays { get; set; }
 

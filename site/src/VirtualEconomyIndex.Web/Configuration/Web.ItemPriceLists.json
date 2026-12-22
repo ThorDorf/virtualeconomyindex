@@ -18,6 +18,7 @@
             "ExperienceMultiplier": 3.5,
             "Items": [
               { "Name": "Bones", "Experience": 4.5 },
+              { "Name": "Bat bones", "Experience": 5.3 },
               { "Name": "Big bones", "Experience": 15 },
               { "Name": "Jogre bones", "Experience": 15 },
               { "Name": "Zogre bones", "Experience": 22.5 },
@@ -55,6 +56,8 @@
               { "Name": "Blood rune" },
               { "Name": "Soul rune" },
               { "Name": "Wrath rune" },
+              { "Name": "Sunfire rune" },
+              { "Name": "Aether rune" },
               { "Name": "Mist rune" },
               { "Name": "Dust rune" },
               { "Name": "Mud rune" },

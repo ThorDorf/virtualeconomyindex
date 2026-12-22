@@ -8,7 +8,7 @@ namespace VirtualEconomyIndex.Data.Queries.Pricing;
 /// <param name="MaximumItems">The most rows returned.</param>
 /// <param name="VolumeSourceNames">The sources in <c>source_price_daily</c> whose volumes count.</param>
 /// <param name="VolumeWindowDays">The days the trades are averaged over.</param>
-/// <param name="MinimumTradedDays">The days of the window an item must have trades on to be among the most traded.</param>
+/// <param name="MinimumTradedDays">The days of the window an item needs trades on. With fewer it is not among the most traded, and a named item shows no trades instead of a figure that is too low.</param>
 /// <param name="ChangeToleranceDays">How far from the wanted day a close may be to stand for it.</param>
 /// <param name="ChartItemCount">The number of rows that carry their closes: the first ones with prices for the whole year.</param>
 public sealed record ItemPriceListRequest(

@@ -64,6 +64,26 @@ public sealed class ItemPriceListQueryTests(DatabaseFixture fixture) : IAsyncLif
     }
 
     [Fact]
+    public async Task The_chart_starts_at_the_close_the_yearly_change_is_measured_from()
+    {
+        await ExecuteAsync($"INSERT INTO reference_price_daily (variant_identifier, price_date, close_price, marketplace_count, total_quantity, listed_value) VALUES (900001, '{LastDate.AddDays(-370):yyyy-MM-dd}', 9999, 1, 0, 0)");
+
+        var row = (await GetAsync([]))!.Rows[0];
+
+        Assert.Equal(1500m, row.PriceYearAgo);
+        Assert.Equal(row.PriceYearAgo, row.Closes[0].Price);
+    }
+
+    [Fact]
+    public async Task A_named_item_with_too_few_days_of_trades_shows_none()
+    {
+        var list = await GetAsync(["Big bones"], minimumTradedDays: 3);
+
+        Assert.Null(Assert.Single(list!.Rows).DailyVolume);
+        Assert.Null(list.Rows[0].DailyValue);
+    }
+
+    [Fact]
     public async Task A_named_list_holds_the_named_items_that_have_a_recent_price()
     {
         var list = await GetAsync(["big bones", "Young bones", "Forgotten bones", "No such bones"]);
@@ -82,10 +102,10 @@ public sealed class ItemPriceListQueryTests(DatabaseFixture fixture) : IAsyncLif
     private static ItemPriceListRequest Request(IReadOnlyList<string> names, int chartItemCount) =>
         new("osrs", "test", names, 50, ["TestSource"], 10, 2, 7, chartItemCount);
 
-    private async Task<ItemPriceListReadModel?> GetAsync(IReadOnlyList<string> names, int chartItemCount = 5)
+    private async Task<ItemPriceListReadModel?> GetAsync(IReadOnlyList<string> names, int chartItemCount = 5, int minimumTradedDays = 2)
     {
         await using var provider = CreateProvider();
-        return await provider.GetRequiredService<IItemPriceListQuery>().GetAsync(Request(names, chartItemCount), CancellationToken.None);
+        return await provider.GetRequiredService<IItemPriceListQuery>().GetAsync(Request(names, chartItemCount) with { MinimumTradedDays = minimumTradedDays }, CancellationToken.None);
     }
 
     private ServiceProvider CreateProvider() =>
@@ -132,10 +152,15 @@ public sealed class ItemPriceListQueryTests(DatabaseFixture fixture) : IAsyncLif
                 """);
         }
 
+        await ExecuteAsync(statement.ToString());
+    }
+
+    private async Task ExecuteAsync(string statement)
+    {
         await using var connection = new MySqlConnection(fixture.ConnectionString);
         await connection.OpenAsync();
 #pragma warning disable CA2100 // Only constants of this test.
-        await using var command = new MySqlCommand(statement.ToString(), connection);
+        await using var command = new MySqlCommand(statement, connection);
 #pragma warning restore CA2100
         await command.ExecuteNonQueryAsync();
     }

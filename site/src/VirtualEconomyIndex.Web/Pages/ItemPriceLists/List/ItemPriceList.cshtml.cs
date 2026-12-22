@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
@@ -40,8 +41,6 @@ public sealed class ItemPriceListModel(
     /// <summary>True for <c>?columns=all</c>: a narrow screen shows every column and scrolls sideways.</summary>
     public bool ShowAllColumns { get; private set; }
 
-    public string GameHubPath { get; private set; } = string.Empty;
-
     public IStringLocalizer<ItemPriceListModel> Text => text;
 
     public async Task<IActionResult> OnGetAsync(string gameSlug, string listSlug, string? columns, CancellationToken cancellationToken)
@@ -56,9 +55,9 @@ public sealed class ItemPriceListModel(
         ShowAllColumns = columns == DataTableUrlBuilder.AllColumnsValue;
         Heading = text[listSlug + ".Heading"].Value;
         Introduction = text[listSlug + ".Introduction"].Value;
-        GameHubPath = $"/{gameSlug}/";
         var lastDate = new DateTimeOffset(list.LastDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-        var listNote = text[listSlug + ".Note"];
+        var game = options.Value.Games[gameSlug];
+        var listNote = text[listSlug + ".Note", game.Lists[listSlug].ExperienceMultiplier, game.ExperienceForHighestLevel.ToString("N0", CultureInfo.InvariantCulture)];
         Notes =
         [
             text["NotePrices", formatter.FormatDate(lastDate)].Value,
@@ -74,11 +73,10 @@ public sealed class ItemPriceListModel(
         Metadata.IndexState = list.Rows.Count > 0 ? IndexState.Indexable : IndexState.NoIndex;
         Metadata.ContentModifiedAtUtc = lastDate.UtcDateTime;
         Metadata.CacheTags.Add(CacheTags.Catalogue(list.GameIdentifier));
-        Metadata.CacheTags.Add(CacheTags.Prices(list.GameIdentifier));
         Metadata.Breadcrumb =
         [
             new BreadcrumbEntry(text["BreadcrumbHome"].Value, "/"),
-            new BreadcrumbEntry(list.GameName, GameHubPath),
+            new BreadcrumbEntry(list.GameName, $"/{gameSlug}/"),
             new BreadcrumbEntry(text[listSlug + ".LinkText"].Value, null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));

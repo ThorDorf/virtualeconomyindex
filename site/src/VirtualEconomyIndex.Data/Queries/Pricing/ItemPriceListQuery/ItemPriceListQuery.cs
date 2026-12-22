@@ -41,19 +41,20 @@ internal sealed class ItemPriceListQuery(
         return game is null
             ? null
             : await cachedQuery.GetOrCreateAsync(
+                // The daily data changes once a day, so a change of the current prices does not evict the list.
                 $"{CacheKeyPrefix}:{request.GameSlug}:{request.ListSlug}",
-                QueryCachePolicyNames.ItemList,
-                [CacheTags.Prices(game.Identifier), CacheTags.Catalogue(game.Identifier)],
+                QueryCachePolicyNames.Editorial,
+                [CacheTags.Catalogue(game.Identifier)],
                 token => ReadAsync(game, request, token),
                 cancellationToken);
     }
 
     /// <summary>The close nearest to <paramref name="date"/>, at most <paramref name="toleranceDays"/> away; the earlier of two equally near.</summary>
-    internal static decimal? CloseNear(IReadOnlyList<ItemPriceListCloseReadModel> closes, DateOnly date, int toleranceDays) => closes
+    private static ItemPriceListCloseReadModel? CloseNear(IReadOnlyList<ItemPriceListCloseReadModel> closes, DateOnly date, int toleranceDays) => closes
         .Where(close => Math.Abs(close.Date.DayNumber - date.DayNumber) <= toleranceDays)
         .OrderBy(close => Math.Abs(close.Date.DayNumber - date.DayNumber))
         .ThenBy(close => close.Date)
-        .FirstOrDefault()?.Price;
+        .FirstOrDefault();
 
     private async Task<ItemPriceListReadModel?> ReadAsync(ItemPriceListGame game, ItemPriceListRequest request, CancellationToken cancellationToken)
     {
@@ -88,24 +89,26 @@ internal sealed class ItemPriceListQuery(
         }
 
         var latest = closes[^1];
+        var yearAgo = CloseNear(closes, latest.Date.AddDays(-YearDays), toleranceDays);
         return new ItemPriceListRowReadModel(
             item.Name,
             item.UrlPath,
             latest.Price,
-            CloseNear(closes, latest.Date.AddDays(-MonthDays), toleranceDays),
-            CloseNear(closes, latest.Date.AddDays(-YearDays), toleranceDays),
+            CloseNear(closes, latest.Date.AddDays(-MonthDays), toleranceDays)?.Price,
+            yearAgo?.Price,
             item.DailyVolume,
             item.DailyValue,
-            closes);
+            yearAgo is null ? [] : [.. closes.Where(close => close.Date >= yearAgo.Date)]);
     }
 
     /// <summary>The last day before today with trades, so that a list does not shrink while a day is still missing; yesterday when there is none.</summary>
     private async Task<DateOnly> ReadLastDateAsync(ItemPriceListRequest request, CancellationToken cancellationToken)
     {
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+        var firstDate = today.AddDays(-request.VolumeWindowDays);
         var last = await context.Set<SourcePriceDaily>()
             .AsNoTracking()
-            .Where(daily => request.VolumeSourceNames.Contains(daily.SourceName) && daily.PriceDate < today)
+            .Where(daily => request.VolumeSourceNames.Contains(daily.SourceName) && daily.PriceDate < today && daily.PriceDate >= firstDate)
             .OrderByDescending(daily => daily.PriceDate)
             .Select(daily => new { daily.PriceDate.Year, daily.PriceDate.Month, daily.PriceDate.Day })
             .FirstOrDefaultAsync(cancellationToken);
@@ -125,30 +128,29 @@ internal sealed class ItemPriceListQuery(
             lastDate.AddDays(1 - request.VolumeWindowDays).ToDateTime(TimeOnly.MinValue),
             lastDate.ToDateTime(TimeOnly.MinValue),
             request.MaximumItems,
+            request.MinimumTradedDays,
         };
         var sources = AddParameters(parameters, request.VolumeSourceNames);
-        string filter;
-        if (request.ItemNames.Count == 0)
-        {
-            parameters.Add(request.MinimumTradedDays);
-            filter = Placeholder("traded.traded_days >= ", parameters.Count - 1);
-        }
-        else
-        {
-            filter = "item.name IN (" + AddParameters(parameters, request.ItemNames) + ")";
-        }
+
+        // Named items are few, so only their trades are read.
+        var names = request.ItemNames.Count == 0 ? null : AddParameters(parameters, request.ItemNames);
+        var filter = names is null ? "traded.traded_days >= {5}" : $"item.name IN ({names})";
+        var tradesFilter = names is null
+            ? string.Empty
+            : $"AND daily.variant_identifier IN (SELECT named.default_variant_identifier FROM items AS named WHERE named.game_identifier = {{0}} AND named.name IN ({names}))";
 
         // The text holds only fixed SQL and generated parameter numbers.
         var statement = $$"""
             SELECT item.default_variant_identifier AS VariantIdentifier, item.name AS Name, state.url_path AS UrlPath,
-                traded.traded_volume / {1} AS DailyVolume, traded.traded_value / {1} AS DailyValue
+                IF(traded.traded_days >= {5}, traded.traded_volume / {1}, NULL) AS DailyVolume,
+                IF(traded.traded_days >= {5}, traded.traded_value / {1}, NULL) AS DailyValue
             FROM items AS item
             LEFT JOIN (
                 SELECT day.variant_identifier, SUM(day.volume) AS traded_volume, SUM(day.traded_value) AS traded_value, COUNT(*) AS traded_days
                 FROM (
                     SELECT daily.variant_identifier, daily.price_date, MAX(daily.volume) AS volume, MAX(daily.price_amount * daily.volume) AS traded_value
                     FROM source_price_daily AS daily
-                    WHERE daily.source_name IN ({{sources}}) AND daily.price_date BETWEEN {2} AND {3} AND daily.volume > 0 AND daily.price_amount > 0
+                    WHERE daily.source_name IN ({{sources}}) AND daily.price_date BETWEEN {2} AND {3} AND daily.volume > 0 AND daily.price_amount > 0 {{tradesFilter}}
                     GROUP BY daily.variant_identifier, daily.price_date
                 ) AS day
                 GROUP BY day.variant_identifier
@@ -166,11 +168,8 @@ internal sealed class ItemPriceListQuery(
     {
         var first = parameters.Count;
         parameters.AddRange(values);
-        return string.Join(", ", values.Select((_, position) => Placeholder(string.Empty, first + position)));
+        return string.Join(", ", values.Select((_, position) => "{" + (first + position).ToString(CultureInfo.InvariantCulture) + "}"));
     }
-
-    private static string Placeholder(string prefix, int position) =>
-        prefix + "{" + position.ToString(CultureInfo.InvariantCulture) + "}";
 
     private async Task<ILookup<int, ItemPriceListCloseReadModel>> ReadClosesAsync(
         List<int> variantIdentifiers,

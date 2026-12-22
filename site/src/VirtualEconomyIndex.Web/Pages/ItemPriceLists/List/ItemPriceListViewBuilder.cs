@@ -105,7 +105,7 @@ public sealed class ItemPriceListViewBuilder(
         [
             new("name", text["ColumnItem"].Value),
             new("perExperience", text["ColumnPerExperience"].Value, Numeric: true),
-            new("price", text["ColumnPrice"].Value, Numeric: true),
+            new("price", text["ColumnPrice"].Value, Numeric: true, Priority: 2),
             new("experience", text["ColumnExperience"].Value, Numeric: true, Priority: 3),
             new("highestLevel", text["ColumnHighestLevel"].Value, Numeric: true, Priority: 2),
             new("month", text["ColumnMonth"].Value, Numeric: true, Priority: 2),

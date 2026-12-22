@@ -8,17 +8,17 @@
   <data name="most-traded.Heading" xml:space="preserve"><value>Most traded items in Old School RuneScape</value></data>
   <data name="most-traded.Introduction" xml:space="preserve"><value>Ranked by gold traded: the price of an item times the number that change hands on the Grand Exchange each day.</value></data>
   <data name="most-traded.PageTitle" xml:space="preserve"><value>Most Traded OSRS Items by Gold</value></data>
-  <data name="most-traded.PageDescription" xml:space="preserve"><value>The 50 Old School RuneScape items that move the most gold on the Grand Exchange each day, with prices and the change over a month and a year.</value></data>
+  <data name="most-traded.PageDescription" xml:space="preserve"><value>The Old School RuneScape items that move the most gold on the Grand Exchange each day, with their prices and the change over a month and a year.</value></data>
   <data name="most-traded.Note" xml:space="preserve"><value>Counted in units, runes and ammunition would lead this list. Counted in gold, one rare weapon can outweigh millions of runes.</value></data>
   <data name="prayer-training.LinkText" xml:space="preserve"><value>Prayer training costs</value></data>
   <data name="prayer-training.Heading" xml:space="preserve"><value>What Prayer training costs in Old School RuneScape</value></data>
   <data name="prayer-training.Introduction" xml:space="preserve"><value>The gold you pay for one point of Prayer experience with each type of bone, offered on a gilded altar with both burners lit.</value></data>
   <data name="prayer-training.PageTitle" xml:space="preserve"><value>OSRS Prayer Training Cost per XP</value></data>
-  <data name="prayer-training.PageDescription" xml:space="preserve"><value>What Prayer training costs in Old School RuneScape: gold per experience point for every bone, the price of level 99, and the change over a year.</value></data>
-  <data name="prayer-training.Note" xml:space="preserve"><value>A gilded altar with both burners lit gives 3.5 times the experience of burying a bone. The Chaos Temple altar in the Wilderness gives the same and uses up only half of the bones on average, so there the cost is about half, if you survive the trip. The cost of level 99 starts from zero: 13,034,431 experience.</value></data>
+  <data name="prayer-training.PageDescription" xml:space="preserve"><value>What Prayer training costs in Old School RuneScape: gold per experience point for each bone, the price of level 99, and the change over a year.</value></data>
+  <data name="prayer-training.Note" xml:space="preserve"><value>A gilded altar with both burners lit gives {0} times the experience of burying a bone. The Chaos Temple altar in the Wilderness gives the same and uses up only half of the bones on average, so there the cost is about half, if you survive the trip. The cost of level 99 starts from zero: {1} experience.</value></data>
   <data name="runes.LinkText" xml:space="preserve"><value>Rune prices</value></data>
   <data name="runes.Heading" xml:space="preserve"><value>Rune prices in Old School RuneScape</value></data>
-  <data name="runes.Introduction" xml:space="preserve"><value>Every rune on the Grand Exchange: what it costs, and whether that is more or less than a month and a year ago.</value></data>
+  <data name="runes.Introduction" xml:space="preserve"><value>What each rune costs on the Grand Exchange, and whether that is more or less than a month and a year ago.</value></data>
   <data name="runes.PageTitle" xml:space="preserve"><value>OSRS Rune Prices and Changes</value></data>
   <data name="runes.PageDescription" xml:space="preserve"><value>Current Old School RuneScape rune prices in gold, from air runes to wrath runes, with the change over a month and a year and the gold traded a day.</value></data>
   <data name="raid-gear.LinkText" xml:space="preserve"><value>Raid gear prices</value></data>
