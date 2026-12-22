@@ -11,6 +11,7 @@
     "GameSlug": "cs2",
     "StatisticsRefreshHours": 6,
     "SeriesRefreshDays": 30,
+    "WalkRestartDays": 2,
     "MaximumDays": 365,
     "MaximumDaysOfOtherVariants": 90,
     "FailuresBeforePause": 3,

@@ -27,7 +27,7 @@ public sealed class DemandScoreStore(MySqlDataSource dataSource) : IDemandScoreS
         GROUP BY summary.variant_identifier
         """;
 
-    /// <summary>Sales of the window that a source reports per variant (<c>source_sales_statistics</c>), when no marketplace reports its daily sales.</summary>
+    /// <summary>Sales of the window that a source reports per variant (<c>source_sales_statistics</c>).</summary>
     private const string ReportedSalesStatement = """
         SELECT statistic.variant_identifier, CAST(MAX(statistic.volume) AS DECIMAL(20, 0))
         FROM source_sales_statistics AS statistic
@@ -87,10 +87,11 @@ public sealed class DemandScoreStore(MySqlDataSource dataSource) : IDemandScoreS
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         var windowStart = today.AddDays(-windowDays);
 
-        var sales = await ReadSumsAsync(connection, SalesStatement, gameIdentifier, windowStart, today, cancellationToken).ConfigureAwait(false);
+        // The reported sales come first: they cover the whole game, while the daily counts exist for the few variants that a marketplace is asked about.
+        var sales = await ReadSumsAsync(connection, ReportedSalesStatement, gameIdentifier, windowStart, today, cancellationToken).ConfigureAwait(false);
         if (!sales.Values.Any(value => value > 0m))
         {
-            sales = await ReadSumsAsync(connection, ReportedSalesStatement, gameIdentifier, windowStart, today, cancellationToken).ConfigureAwait(false);
+            sales = await ReadSumsAsync(connection, SalesStatement, gameIdentifier, windowStart, today, cancellationToken).ConfigureAwait(false);
         }
 
         var usedProxy = !sales.Values.Any(value => value > 0m);

@@ -262,7 +262,7 @@ public sealed class SourceHistoryImportJobTests
         var options = configuration.GetSection(SourceHistoryImportJobOptions.SectionName).Get<SourceHistoryImportJobOptions>()!;
         Assert.Equal(("cs2", 6, 30, 50), (options.GameSlug, options.StatisticsRefreshHours, options.SeriesRefreshDays, options.VariantsPerStep));
         Assert.Equal((365, 90), (options.MaximumDays, options.MaximumDaysOfOtherVariants));
-        Assert.Equal(3, options.MinimumMarketplacesOfFirstVariants);
+        Assert.Equal((3, 2), (options.MinimumMarketplacesOfFirstVariants, options.WalkRestartDays));
     }
 
     private static SourceWindowStatistic Statistic(string name, short days) => new(name, days, 1m, 3m, 2m, 2m, 12, "USD");
@@ -284,7 +284,7 @@ public sealed class SourceHistoryImportJobTests
 
     private Task<JobStepResult> RunStepAsync(string? savedState, int seconds, int variantsPerStep, params StubClient[] clients)
     {
-        var options = new SourceHistoryImportJobOptions { GameSlug = "cs2", StatisticsRefreshHours = 6, SeriesRefreshDays = 7, VariantsPerStep = variantsPerStep, MinimumMarketplacesOfFirstVariants = 3, FailuresBeforePause = 3, FailurePauseMinutes = 60, MaximumDays = 365, MaximumDaysOfOtherVariants = 90 };
+        var options = new SourceHistoryImportJobOptions { GameSlug = "cs2", StatisticsRefreshHours = 6, SeriesRefreshDays = 7, WalkRestartDays = 7, VariantsPerStep = variantsPerStep, MinimumMarketplacesOfFirstVariants = 3, FailuresBeforePause = 3, FailurePauseMinutes = 60, MaximumDays = 365, MaximumDaysOfOtherVariants = 90 };
         var job = new Job(clients, store, writer, new StubConnectorOptions(), Options.Create(options), clock, NullLogger<Job>.Instance);
         var now = clock.GetUtcNow().UtcDateTime;
         return job.RunStepAsync(new JobStepContext(1, now, now.AddSeconds(seconds), now, null, savedState), CancellationToken.None);

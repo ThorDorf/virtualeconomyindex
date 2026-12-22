@@ -55,7 +55,7 @@ internal sealed class SourceProgress
     /// <summary>Start of the current or last walk over the variants; null before the first.</summary>
     public DateTime? WalkStartedAtUtc { get; set; }
 
-    /// <summary>True when the last walk reached the end; the next starts <c>SeriesRefreshDays</c> after its start.</summary>
+    /// <summary>True when the last walk reached the end; the next starts <c>WalkRestartDays</c> after its start.</summary>
     public bool IsWalkComplete { get; set; }
 
     /// <summary>The last variant the walk has dealt with; null at the start of a walk.</summary>
