@@ -3,7 +3,7 @@
     "InlineShortCodes": {
       "GameSlug": "cs2",
       "KeyPriceContainerSlug": null,
-      "FirstObservationDate": null,
+      "FirstObservationDate": "2026-12-20",
       "MarketCapitalisationLookbackDays": 7
     }
   }
