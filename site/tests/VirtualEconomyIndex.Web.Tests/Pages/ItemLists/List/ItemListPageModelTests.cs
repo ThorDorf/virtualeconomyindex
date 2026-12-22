@@ -50,6 +50,13 @@ public sealed class ItemListPageModelTests : IDisposable
         factory.Dispose();
     }
 
+    [Theory]
+    [InlineData("Umbreon VMAX 215/203 Evolving Skies", "Evolving Skies", "Umbreon VMAX 215/203")]
+    [InlineData("AK-47 | Redline", "AK-47", "AK-47 | Redline")]
+    [InlineData("Yew logs", null, "Yew logs")]
+    public void ATileLeavesOutTheNameOfItsPageAtTheEndOfAnItemName(string itemName, string? categoryName, string expected) =>
+        Assert.Equal(expected, ItemListPageModelBase.TileNameOf(itemName, categoryName));
+
     [Fact]
     public async Task A_weapon_list_has_its_title_description_canonical_structured_data_and_summary()
     {

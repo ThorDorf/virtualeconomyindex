@@ -157,9 +157,12 @@ public sealed class GameHubModel(
             null,
             new ItemListFilter(null, minimumPrice, null),
             ItemListSort.Change7DaysDescending,
-            new PagedRequest(1, options.Value.RisingItemCount + 1),
+            new PagedRequest(1, options.Value.RisingItemCount + 1 + options.Value.RisingItemSpareCount),
             cancellationToken);
-        var rising = (list?.Items ?? []).Where(item => item is { ReferencePrice: not null, ChangePercent7Days: > 0m }).ToList();
+        var rising = (list?.Items ?? [])
+            .Where(item => item is { ReferencePrice: not null, ChangePercent7Days: > 0m } && item.ChangePercent7Days <= options.Value.RisingItemMaximumChangePercent)
+            .Take(options.Value.RisingItemCount + 1)
+            .ToList();
         if (rising.Count == 0)
         {
             return;
