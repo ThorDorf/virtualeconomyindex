@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Domain.Calculators.MarketplaceProfit;
 using VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
 using static VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes.InlineShortCodeTestSupport;
 using static VirtualEconomyIndex.Web.Tests.Features.Content.TableShortCodes.TableShortCodeTestSupport;
@@ -20,6 +21,41 @@ public sealed class MarketplaceFeesTableSourceTests
         Assert.Contains("2026", table.Rows[1].Cell("CheckedOn"), StringComparison.Ordinal);
         Assert.DoesNotContain("2026", table.Rows[0].Cell("CheckedOn"), StringComparison.Ordinal);
         Assert.Contains("2026", table.SourceNote, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_note_is_printed_and_a_fee_with_neither_note_nor_number_is_not_confirmed()
+    {
+        var marketplace = Marketplace("Alpha", new DateOnly(2026, 12, 1));
+        marketplace = marketplace with
+        {
+            Fees = marketplace.Fees with
+            {
+                Schedule = new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, null, null, null),
+                Notes = new("8%, 6% on high-value items", null, null, "0% to 5%, by method"),
+            },
+        };
+
+        var row = (await BuildTableAsync(Source(marketplace))).Rows[0];
+
+        Assert.Equal("8%, 6% on high-value items", row.Cell("SellerFee"));
+        Assert.Equal(Formatter.FormatSharePercent(0m), row.Cell("BuyerFee"));
+        Assert.Equal("Not confirmed", row.Cell("DepositFee"));
+        Assert.Equal("0% to 5%, by method", row.Cell("WithdrawalFee"));
+    }
+
+    [Fact]
+    public async Task Each_note_is_printed_in_its_own_column()
+    {
+        var marketplace = Marketplace("Alpha", new DateOnly(2026, 12, 1));
+        marketplace = marketplace with { Fees = marketplace.Fees with { Notes = new("seller", "buyer", "deposit", "withdrawal") } };
+
+        var row = (await BuildTableAsync(Source(marketplace))).Rows[0];
+
+        Assert.Equal("seller", row.Cell("SellerFee"));
+        Assert.Equal("buyer", row.Cell("BuyerFee"));
+        Assert.Equal("deposit", row.Cell("DepositFee"));
+        Assert.Equal("withdrawal", row.Cell("WithdrawalFee"));
     }
 
     [Fact]

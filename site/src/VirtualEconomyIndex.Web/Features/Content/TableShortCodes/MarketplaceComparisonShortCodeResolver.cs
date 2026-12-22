@@ -59,7 +59,7 @@ public sealed class MarketplaceComparisonShortCodeResolver(
             LogoUrl: null,
             LowestAsk: row.ListedAsk.Amount,
             HighestBid: row.HighestBuyOrderPrice?.Amount,
-            TotalBuyerPrice: row.TotalBuyerPrice.Amount,
+            TotalBuyerPrice: row.TotalBuyerPrice?.Amount,
             Listings: row.Quantity,
             ObservedAt: new DateTimeOffset(DateTime.SpecifyKind(row.ListedAsk.ObservedAtUtc, DateTimeKind.Utc)),
             OutboundUrl: link.Url,

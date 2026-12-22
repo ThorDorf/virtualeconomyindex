@@ -27,9 +27,10 @@
         "BuyerFeePercent": null,
         "DepositFeePercent": null,
         "WithdrawalFeePercent": 0,
+        "SellerFeeNote": "8% (6% on high-value items, 2% on private sales)",
         "MinimumFeeAmount": null,
         "VerifiedOnDate": "2026-12-22",
-        "SourceUrl": "https://skinport.com/faq/payout-fees"
+        "SourceUrl": "https://skinport.com/faq"
       },
       "AffiliateUrlTemplate": "",
       "AffiliateEnabled": false

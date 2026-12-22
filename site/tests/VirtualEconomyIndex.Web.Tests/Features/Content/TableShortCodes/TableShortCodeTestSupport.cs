@@ -63,7 +63,9 @@ internal static class TableShortCodeTestSupport
         string name, DateOnly? verifiedOn = null, int itemCoverage = 0, int cheapestCount = 0, decimal cheapestShare = 0m) =>
         new(
             1, name, name, name.ToLowerInvariant(), "https://example.test", MarketplaceType.PeerToPeer,
-            new MarketplaceFeeSettings(name, new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 2.5m, 15m, 1m, 3m), verifiedOn, null, verifiedOn is not null),
+            new MarketplaceFeeSettings(name, verifiedOn is null
+                ? new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, null, null, null, null)
+                : new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 2.5m, 15m, 1m, 3m), MarketplaceFeeNotes.None, verifiedOn, null, verifiedOn is not null),
             itemCoverage, cheapestCount, cheapestShare, ObservedAtUtc);
 
     internal sealed class FakeMarketplaces(params MarketplaceListEntryReadModel[] marketplaces) : IMarketplaceListQuery
