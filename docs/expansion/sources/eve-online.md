@@ -22,4 +22,6 @@ Conditions:
 | History | `/latest/markets/{region}/history/?type_id=N`, up to 416 days with `average`, `highest`, `lowest`, `order_count`, `volume`; an unknown type answers 404 |
 | Market groups | 2,127; items carry their group, names come from `POST /latest/universe/names/` (1,000 at a time) |
 | Stations | 60003760 Jita, 60008494 Amarr, 60011866 Dodixie, 60004588 Rens, 60005686 Hek, confirmed with `/latest/universe/stations/{id}/` |
-| PLEX | traded in the region 19000001 for the whole game since 2025-07-07, so it is not among the orders of the hubs. Not read yet |
+| PLEX | traded in the region 19000001 for the whole game since 2025-07-07, so it is not among the orders of the hubs. Read with Jita (`EveSwaggerInterface:GlobalMarket`) |
+
+Seen on 2026-12-22: the market group 9 (Ship Equipment) is answered with an empty name, so the name stands in `EveSwaggerInterface:MarketGroupNames`. `POST /universe/names/` refuses a body without a length.

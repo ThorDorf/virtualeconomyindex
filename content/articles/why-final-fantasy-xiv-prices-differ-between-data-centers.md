@@ -91,9 +91,4 @@ We follow four data centers at the moment, one in each region: Aether for North 
 
 The main figure of an item is the median of those prices. One data center with a strange price does not move it much. If you want to know what you would pay, look at your own region and not at the main figure.
 
-## Sources
-
-- Final Fantasy XIV Online Wiki, Data Center: regions, data centers and the number of Worlds.
-- Final Fantasy XIV Online Wiki, Data Center Travel: what is possible in another data center, and the opening between North America and Europe in December 2026.
-- The Lodestone, World Visit System: the rules for visitors.
-- The prices in the examples are round numbers for illustration.
+The prices in the examples are round numbers for illustration.

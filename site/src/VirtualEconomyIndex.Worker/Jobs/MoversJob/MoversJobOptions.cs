@@ -27,4 +27,10 @@ public sealed class MoversJobOptions
     /// <summary><c>Movers:MinimumLiquidityScore</c>: the lowest liquidity score of an eligible variant (default 40).</summary>
     [Range(0, 100)]
     public int MinimumLiquidityScore { get; set; } = 40;
+
+    /// <summary>
+    /// <c>Movers:MinimumTradedDays:&lt;game slug&gt;</c>: for a game whose exchange publishes its trades, the days with trades an item needs in the last
+    /// 30. The offers of a rarely traded item jump by a thousand percent without any news in it.
+    /// </summary>
+    public Dictionary<string, int> MinimumTradedDays { get; } = new(StringComparer.Ordinal);
 }

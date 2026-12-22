@@ -38,6 +38,11 @@
       "SecondsPerStep": 60
     }
   },
+  "Movers": {
+    "MinimumTradedDays": {
+      "albion": 25
+    }
+  },
   "HistoryBackcast": {
     "SourcePriority": {
       "44": "AlbionOnlineTrades"

@@ -46,8 +46,10 @@ public sealed class EveItemClient(
             async (identifier, token) =>
             {
                 string path = string.Format(CultureInfo.InvariantCulture, options.MarketGroupPath, identifier);
-                readGroups[identifier] = await client.GetFromJsonAsync<MarketGroup>(new Uri(path, UriKind.Relative), token)
+                MarketGroup group = await client.GetFromJsonAsync<MarketGroup>(new Uri(path, UriKind.Relative), token)
                     ?? throw new HttpRequestException($"Market group {identifier} is empty.");
+                string? configuredName = options.MarketGroupNames.GetValueOrDefault(identifier.ToString(CultureInfo.InvariantCulture));
+                readGroups[identifier] = string.IsNullOrWhiteSpace(group.Name) && configuredName is not null ? group with { Name = configuredName } : group;
             });
 
         Dictionary<int, string> names = [];
@@ -75,7 +77,10 @@ public sealed class EveItemClient(
     public async Task<IReadOnlyList<SourceDailyPoint>> GetDailySeriesAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken)
     {
         EveSwaggerInterfaceOptions options = interfaceOptions.CurrentValue;
-        string path = string.Format(CultureInfo.InvariantCulture, options.HistoryPath, options.TradeHubs[connectorName].RegionIdentifier, itemIdentifier);
+        int region = options.GlobalMarket.ConnectorName == connectorName && options.GlobalMarket.ItemIdentifiers.Contains(itemIdentifier)
+            ? options.GlobalMarket.RegionIdentifier
+            : options.TradeHubs[connectorName].RegionIdentifier;
+        string path = string.Format(CultureInfo.InvariantCulture, options.HistoryPath, region, itemIdentifier);
         using HttpClient client = httpClientFactory.CreateClient(connectorName);
         using HttpResponseMessage response = await client.GetAsync(new Uri(path, UriKind.Relative), cancellationToken);
         if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.BadRequest)
@@ -90,8 +95,9 @@ public sealed class EveItemClient(
 
     private static MarketGroup FindTop(MarketGroup group, ConcurrentDictionary<int, MarketGroup> groups)
     {
+        // A group without a name cannot be a category, so the one below it is taken.
         // The number of steps is limited, so that a circle in the answer cannot hold the job.
-        for (int step = 0; step < groups.Count && group.ParentIdentifier is { } parent && groups.TryGetValue(parent, out MarketGroup? above); step++)
+        for (int step = 0; step < groups.Count && group.ParentIdentifier is { } parent && groups.TryGetValue(parent, out MarketGroup? above) && !string.IsNullOrWhiteSpace(above.Name); step++)
         {
             group = above;
         }

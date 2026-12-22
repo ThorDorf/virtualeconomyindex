@@ -38,6 +38,11 @@
       "SecondsPerStep": 60
     }
   },
+  "Movers": {
+    "MinimumTradedDays": {
+      "eve": 25
+    }
+  },
   "HistoryBackcast": {
     "SourcePriority": {
       "41": "EveJitaTrades"

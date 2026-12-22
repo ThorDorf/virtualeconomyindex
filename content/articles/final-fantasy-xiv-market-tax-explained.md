@@ -90,9 +90,4 @@ Players can trade in person, and those trades are not taxed. There is a limit of
 
 Trading gil or items for real money is another matter. It is forbidden, and accounts are closed for it.
 
-## Sources
-
-- Final Fantasy XIV Online Wiki, Market Board: both rates and the cities.
-- Final Fantasy XIV Online Wiki, Gil: where gil comes from and the limit for direct trades.
-- Final Fantasy XIV Online Wiki, Retainers: hiring retainers and their offers.
-- The prices in the examples are round numbers for illustration.
+The prices in the examples are round numbers for illustration.

@@ -93,8 +93,4 @@ Because it is calculated in gil, the index also shows whether gil itself is losi
 
 If you see a price that looks wrong, write to us through the [contact page](/contact/) and name the item, the data center and the time.
 
-## Sources
-
-- Universalis: how the prices are collected.
-- Final Fantasy XIV Online Wiki, Market Board: how items are offered and taxed.
-- FINAL FANTASY XIV © SQUARE ENIX CO., LTD. FINAL FANTASY is a registered trademark of Square Enix Holdings Co., Ltd. This site is not affiliated with Square Enix.
+FINAL FANTASY XIV © SQUARE ENIX CO., LTD. FINAL FANTASY is a registered trademark of Square Enix Holdings Co., Ltd. This site is not affiliated with Square Enix.

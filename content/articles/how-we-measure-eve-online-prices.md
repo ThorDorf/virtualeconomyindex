@@ -86,7 +86,6 @@ Since it is calculated in ISK, the index also reacts when ISK itself loses value
 
 ## What is missing?
 
-- **PLEX.** It has been traded in a separate market for the whole game since July 2025, which we do not read yet.
 - **Contracts.** Fitted ships, blueprint copies and very rare items are often sold by contract, outside the market.
 - **Stations of players.** Some large markets are in stations that players built, among them one next to Jita. We leave them out because access can be restricted.
 - **The time in between.** Orders change every second and we look every two hours. Before you spend billions, check the market in the game.
@@ -100,9 +99,4 @@ Since it is calculated in ISK, the index also reacts when ISK itself loses value
 
 If you see a price that looks wrong, write to us through the [contact page](/contact/) and name the item, the hub and the time.
 
-## Sources
-
-- CCP Games, EVE Swagger Interface: open orders and daily trades.
-- EVE University Wiki, Trade hubs: stations and regions.
-- EVE Online support: tax and fees.
-- © 2014 CCP hf. All rights reserved. "EVE", "EVE Online", "CCP", and all related logos and images are trademarks or registered trademarks of CCP hf. This site is not affiliated with CCP hf.
+© 2014 CCP hf. All rights reserved. "EVE", "EVE Online", "CCP", and all related logos and images are trademarks or registered trademarks of CCP hf. This site is not affiliated with CCP hf.

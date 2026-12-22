@@ -70,7 +70,7 @@ The second is items that change what a pilot can do, such as those that hold ski
 
 The third is ships and modules that experienced pilots use and lose regularly. An expensive module that is part of a popular fitting is needed again after every defeat.
 
-[PLEX](/glossary/plex/) would be near the top as well. It has had its own market for the whole game since July 2025, so it is not part of these figures.
+[PLEX](/glossary/plex/) would be near the top as well. It has had its own market for the whole game since July 2025, so it is not part of the figures of Jita.
 
 ## What does volume say about a price?
 
@@ -95,8 +95,4 @@ Trades by contract are not included. Players use contracts for things the market
 
 How we collect prices is described in [How we measure EVE Online prices](/learn/how-we-measure-eve-online-prices/).
 
-## Sources
-
-- CCP Games, EVE Swagger Interface: prices and volumes per region and day.
-- EVE University Wiki, Trading: orders and contracts.
-- The prices in the table of examples are round numbers for illustration.
+The prices in the table of examples are round numbers for illustration.

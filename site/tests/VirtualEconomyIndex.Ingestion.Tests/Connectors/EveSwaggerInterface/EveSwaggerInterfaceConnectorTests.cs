@@ -40,6 +40,20 @@ public sealed class EveSwaggerInterfaceConnectorTests
     }
 
     [Fact]
+    public async Task PlexComesFromTheMarketThatIsOpenEverywhere()
+    {
+        Dictionary<string, string> answers = new(TwoPages)
+        {
+            ["/latest/markets/19000001/orders/?order_type=all&page=1"] = """[{"type_id":44992,"location_id":60005686,"is_buy_order":false,"price":5200000,"volume_remain":30}]""",
+            ["/latest/markets/19000001/history/?type_id=44992"] = """[{"average":5130000,"date":"2026-12-20","volume":1000000}]""",
+        };
+        await using var provider = Create(answers, pageCount: 1, errorsLeft: 100);
+
+        Assert.Equal(5200000m, (await FetchAsync(provider)).Single(observation => observation.ExternalItemIdentifier == "44992").LowestPrice);
+        Assert.Single(await provider.GetRequiredService<IEveItemClient>().GetDailySeriesAsync("EveJita", 44992, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task ALastPageThatDisappearedIsTheEnd()
     {
         await using var provider = Create(TwoPages, pageCount: 3, errorsLeft: 100);
@@ -62,10 +76,11 @@ public sealed class EveSwaggerInterfaceConnectorTests
         await using var provider = Create(
             new()
             {
-                ["/latest/markets/groups/"] = "[4,5,1857]",
+                ["/latest/markets/groups/"] = "[4,5,9,1857]",
                 ["/latest/markets/groups/4/"] = """{"market_group_id":4,"name":"Ships","description":"","types":[]}""",
                 ["/latest/markets/groups/5/"] = """{"market_group_id":5,"name":"Standard Frigates","parent_group_id":4,"description":"","types":[587]}""",
-                ["/latest/markets/groups/1857/"] = """{"market_group_id":1857,"name":"Minerals","description":"","types":[34,35]}""",
+                ["/latest/markets/groups/9/"] = """{"market_group_id":9,"name":"","description":"","types":[]}""",
+                ["/latest/markets/groups/1857/"] = """{"market_group_id":1857,"name":"Minerals","parent_group_id":9,"description":"","types":[34,35]}""",
                 ["/latest/universe/names/"] = """[{"category":"inventory_type","id":34,"name":"Tritanium"},{"category":"inventory_type","id":587,"name":"Rifter"}]""",
             },
             pageCount: 1,
@@ -73,7 +88,7 @@ public sealed class EveSwaggerInterfaceConnectorTests
 
         var items = await provider.GetRequiredService<IEveItemClient>().GetItemsAsync(CancellationToken.None);
 
-        Assert.Equal([new EveItem(34, "Tritanium", "Minerals", "Minerals"), new EveItem(587, "Rifter", "Ships", "Standard Frigates")], items);
+        Assert.Equal([new EveItem(34, "Tritanium", "Ship Equipment", "Minerals"), new EveItem(587, "Rifter", "Ships", "Standard Frigates")], items);
     }
 
     [Fact]
