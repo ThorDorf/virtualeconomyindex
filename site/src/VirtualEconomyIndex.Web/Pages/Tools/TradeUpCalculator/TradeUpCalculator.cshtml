@@ -17,16 +17,22 @@
   {
     <p class="large:hidden"><a href="#@TradeUpCalculatorModel.ResultIdentifier">@Text["ErrorLink"]</a></p>
   }
-  <p class="form-field__help">@Text["Coverage"]</p>
+  <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpRow.cshtml" model="(Model, Model.Rows[0])" />
   <p class="form-field__help">@Text["InputHelp"]</p>
-  @foreach (var row in Model.Rows)
-  {
-    <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpRow.cshtml" model="(Model, row)" />
-  }
+  <details class="calculator__more" open="@Model.ShowsMoreRows">
+    <summary>@Text["MoreRows"]</summary>
+    <div class="flex flex-col gap-4">
+      @await Component.InvokeAsync("Checkbox", new { name = TradeUpCalculatorModel.FillRowsField, label = Text["FillRowsLabel"].Value, value = "1", isChecked = Model.FillRows })
+      @foreach (var row in Model.Rows.Skip(1))
+      {
+        <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpRow.cshtml" model="(Model, row)" />
+      }
+    </div>
+  </details>
   <div class="flex flex-col gap-2">
-    @await Component.InvokeAsync("Checkbox", new { name = TradeUpCalculatorModel.FillRowsField, label = Text["FillRowsLabel"].Value, value = "1", isChecked = Model.FillRows })
     @await Component.InvokeAsync("Checkbox", new { name = TradeUpCalculatorModel.SteamFeeField, label = Text["SteamFeeLabel"].Value, value = "1", isChecked = Model.IsSteamFeeApplied })
   </div>
+  <p class="form-field__help">@Text["Coverage"]</p>
 }
 @section Results {
   <div id="@TradeUpCalculatorModel.ResultIdentifier" class="scroll-mt-28">
@@ -34,7 +40,7 @@
     {
       var hasProfit = result.ProfitCents is not null;
       <partial name="_CalculatorAnswer" model="@(new CalculatorAnswer(
-        Text[hasProfit ? "ProfitLabel" : "CostLabel"].Value,
+        Model.IsBlank ? Text["ExampleLabel", Model.Rows[0].Item!.ItemName].Value : Text[hasProfit ? "ProfitLabel" : "CostLabel"].Value,
         hasProfit ? Formatter.FormatSignedAmount(result.ProfitCents!.Value / 100m) : Formatter.FormatPrice(result.CostCents / 100m),
         [
           new CalculatorFact(Text["CostLabel"].Value, hasProfit ? Formatter.FormatPrice(result.CostCents / 100m) : null),
@@ -78,12 +84,10 @@
     <p>@Text["FormulaFloat"]</p>
     <p>@Text["FormulaValue"]</p>
     <p>@Text["FormulaProfitChance"]</p>
+    <h2>@Text["ExampleHeading"]</h2>
+    <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpWorkedExample.cshtml" />
   </div>
 }
-<section class="page-section" aria-labelledby="worked-example-heading">
-  <h2 id="worked-example-heading">@Text["ExampleHeading"]</h2>
-  <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpWorkedExample.cshtml" />
-</section>
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
 <section class="page-section" aria-labelledby="questions-heading">
   <h2 id="questions-heading">@Text["QuestionsHeading"]</h2>

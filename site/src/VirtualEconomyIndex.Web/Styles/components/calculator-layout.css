@@ -210,7 +210,10 @@
   font-size: 3rem;
 }
 
-.calculator__copy-link {
+/* The text of the button lines up with the text around it. */
+.button.calculator__copy-link {
+  justify-self: start;
+  padding-inline: 0;
   margin-block-start: calc(var(--spacing) * 4);
 }
 
@@ -218,9 +221,17 @@
   margin-block-start: calc(var(--spacing) * 4);
 }
 
-.calculator__formula > summary {
+:is(.calculator__formula, .calculator__more) > summary {
   min-height: 44px;
   align-content: center;
   cursor: pointer;
   font-weight: 500;
+}
+
+.calculator__more > summary {
+  margin-block-end: calc(var(--spacing) * 2);
+}
+
+.tool-related {
+  margin-block-start: calc(var(--spacing) * 10);
 }

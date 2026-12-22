@@ -15,6 +15,8 @@ internal sealed class TradeUpContractRow
 
     public string ItemSlug { get; init; } = string.Empty;
 
+    public string? ItemImageSourceUrl { get; init; }
+
     public string? ItemAttributesJson { get; init; }
 
     public short ItemClassIdentifier { get; init; }

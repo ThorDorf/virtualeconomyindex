@@ -7,6 +7,12 @@ public sealed record TradeUpRow(int Number, string Variant, string FloatText, st
 {
     public TradeUpContractInputReadModel? Item { get; init; }
 
+    /// <summary>True when the catalogue has the item, also when it cannot go into a contract.</summary>
+    public bool IsKnown { get; init; }
+
+    /// <summary>The name of the found variant on the Steam market, or the text as entered.</summary>
+    public string DisplayName => Item?.MarketHashName ?? Variant;
+
     public bool IsEmpty => Variant.Length == 0 && FloatText.Length == 0 && Price.Length == 0;
 
     public string VariantField => FieldName(Number, "variant");

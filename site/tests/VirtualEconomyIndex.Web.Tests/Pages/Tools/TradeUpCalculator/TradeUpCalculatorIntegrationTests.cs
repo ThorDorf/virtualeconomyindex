@@ -51,6 +51,8 @@ public sealed class TradeUpCalculatorIntegrationTests
         var table = document.QuerySelector("table.data-table")!;
         Assert.Equal(["35.0%", "35.0%", "10.0%", "10.0%", "10.0%"], table.QuerySelectorAll("tbody tr").Select(row => row.Children[1].TextContent.Trim()));
         Assert.Equal("/cs2/items/alpha-one/", table.QuerySelector("tbody a")!.GetAttribute("href"));
+        Assert.Equal("35.0% chance, Minimal Wear", document.QuerySelectorAll(".item-card").Single(card => card.QuerySelector("a")!.GetAttribute("href") == "/cs2/items/alpha-one/").QuerySelector(".item-card__note")!.TextContent);
+        Assert.True(document.QuerySelector(".calculator__more")!.HasAttribute("open"));
         Assert.Contains("0.1405", table.TextContent, StringComparison.Ordinal);
         Assert.Contains("Minimal Wear, The Sample Collection 1", table.TextContent, StringComparison.Ordinal);
     }
@@ -65,6 +67,7 @@ public sealed class TradeUpCalculatorIntegrationTests
         var blank = new HtmlParser().ParseDocument(await client.GetStringAsync(Path));
         Assert.True(blank.QuerySelector("input[name=fill-rows]")!.HasAttribute("checked"));
         Assert.False(blank.QuerySelector("input[name=steam-fee]")!.HasAttribute("checked"));
+        Assert.False(blank.QuerySelector(".calculator__more")!.HasAttribute("open"));
 
         var asked = new HtmlParser().ParseDocument(await client.GetStringAsync(Path + "?i1-variant=nonsense&steam-fee=1"));
         Assert.False(asked.QuerySelector("input[name=fill-rows]")!.HasAttribute("checked"));

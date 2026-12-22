@@ -50,8 +50,12 @@ public sealed class TradeUpCalculatorModel(
 
     public bool FillRows { get; private set; } = true;
 
-    /// <summary>True when the request carries no row at all; the page then shows the worked example in place of a result.</summary>
+    /// <summary>True when the request carries no row at all; the page then opens with an example.</summary>
     public bool IsBlank { get; private set; }
+
+    /// <summary>True when the rows after the first need attention: they hold something of their own, or have a mistake.</summary>
+    public bool ShowsMoreRows => !FillRows || Rows.Skip(1).Any(row =>
+        !IsFilledFromAbove(row) || new[] { row.VariantField, row.FloatField, row.PriceField }.Any(name => ErrorFor(name) is not null));
 
     public TradeUpResult? Result { get; private set; }
 
@@ -73,7 +77,7 @@ public sealed class TradeUpCalculatorModel(
         IsBlank = !isFormSubmission && Rows.All(row => row.IsEmpty);
         if (IsBlank)
         {
-            return Page();
+            return await ShowExampleAsync(cancellationToken) ? Page() : NotFound();
         }
 
         if (FillRows)
@@ -90,9 +94,7 @@ public sealed class TradeUpCalculatorModel(
             return NotFound();
         }
 
-        Rows = Rows
-            .Select(row => row with { Item = contract.Inputs.FirstOrDefault(input => string.Equals(input.Reference, row.Variant, StringComparison.Ordinal)) })
-            .ToList();
+        Rows = FindItems(Rows, contract);
         Calculate(contract);
 
         return ModelState.IsValid && isFormSubmission ? Redirect(BuildCompactUrl()) : Page();
@@ -100,6 +102,59 @@ public sealed class TradeUpCalculatorModel(
 
     public string? ErrorFor(string fieldName) =>
         ModelState.TryGetValue(fieldName, out var entry) && entry.Errors.Count > 0 ? entry.Errors[0].ErrorMessage : null;
+
+    /// <summary>
+    /// True for a row that equals the one above it while empty rows are filled from above. The form shows it empty, so that a
+    /// change to the row above still reaches it.
+    /// </summary>
+    public bool IsFilledFromAbove(TradeUpRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return FillRows && row.Number > 1 && (row.IsEmpty || Rows[row.Number - 2] with { Number = row.Number } == row);
+    }
+
+    /// <summary>Fills the page with the first example that has a price for everything. False when the game is unknown.</summary>
+    private async Task<bool> ShowExampleAsync(CancellationToken cancellationToken)
+    {
+        var examples = options.Value.Examples;
+        var contract = await contractQuery.GetAsync(GameSlug, examples.Select(example => example.Name).ToList(), cancellationToken);
+        if (contract is null)
+        {
+            return false;
+        }
+
+        var emptyRows = Rows;
+        foreach (var example in examples)
+        {
+            Rows = FindItems([.. emptyRows.Select(row => row with { Variant = example.Name, FloatText = example.FloatValue })], contract);
+            Calculate(contract);
+            if (Result is { UnpricedOutcomeCount: 0 })
+            {
+                return true;
+            }
+
+            ModelState.Clear();
+            (Result, Outcomes, Rows) = (null, [], emptyRows);
+        }
+
+        return true;
+    }
+
+    /// <summary>A name without an exterior means the one its float falls in.</summary>
+    private static List<TradeUpRow> FindItems(IReadOnlyList<TradeUpRow> rows, TradeUpContractReadModel contract) => rows
+        .Select(row =>
+        {
+            var matches = contract.Inputs.Where(input => string.Equals(input.Reference, row.Variant, StringComparison.Ordinal)).ToList();
+            var byFloat = matches.Count > 1 && ToolInputReader.TryReadFloat(row.FloatText, out var value) && ExteriorFloatBands.FromFloat(value) is var exterior
+                ? matches.Find(input => input.Exterior == exterior)
+                : null;
+            return row with
+            {
+                Item = byFloat ?? matches.FirstOrDefault(),
+                IsKnown = matches.Count > 0 || contract.UnusableReferences.Contains(row.Variant, StringComparer.Ordinal),
+            };
+        })
+        .ToList();
 
     private TradeUpRow ReadRow(int number, bool isFormSubmission)
     {
@@ -204,7 +259,8 @@ public sealed class TradeUpCalculatorModel(
                 return new TradeUpOutcomeRow(
                     outcome,
                     candidate.CollectionName,
-                    outcome.PriceCents is null || price is null ? null : new DateTimeOffset(price.ObservedAtUtc));
+                    outcome.PriceCents is null || price is null ? null : new DateTimeOffset(price.ObservedAtUtc),
+                    candidate.ImageSourceUrl);
             })
             .ToList();
     }
@@ -215,7 +271,7 @@ public sealed class TradeUpCalculatorModel(
         var item = row.Item;
         if (item is null)
         {
-            AddRowError(row.VariantField, row.Variant.Length == 0 ? "ItemMissing" : "ItemUnknown", row.Number);
+            AddRowError(row.VariantField, row.Variant.Length == 0 ? "ItemMissing" : row.IsKnown ? "ItemUnusable" : "ItemUnknown", row.Number);
         }
 
         if (!ToolInputReader.TryReadFloat(row.FloatText, out var floatValue))
