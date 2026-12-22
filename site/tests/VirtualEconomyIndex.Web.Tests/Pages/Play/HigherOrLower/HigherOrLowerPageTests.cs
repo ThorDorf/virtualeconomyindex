@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
 using VirtualEconomyIndex.Web.Tests.Hosting;
@@ -107,6 +108,21 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         Assert.Equal("0", document.QuerySelector("[data-result]")!.GetAttribute("data-result"));
         Assert.Null(document.QuerySelector("textarea"));
         Assert.Contains(document.QuerySelectorAll("#play a"), link => link.GetAttribute("href")!.StartsWith($"{PagePath}?round=2026-12-21&game=", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task A_first_answer_counts_a_started_game_and_every_answer_a_question()
+    {
+        using var client = CreateClient();
+        client.DefaultRequestHeaders.TryAddWithoutValidation("Sec-Fetch-Mode", "navigate");
+        foreach (var queryString in new[] { "", "?round=2026-12-21", "?round=2026-12-21&answers=h", "?round=2026-12-21&answers=hh" })
+        {
+            await GetAsync(client, PagePath + queryString);
+        }
+
+        var store = factory.Services.GetRequiredService<PageViewCounterStore>();
+        Assert.Equal(1, store.Peek(new DateOnly(2026, 12, 22), VisitCounterKeys.GamesStarted));
+        Assert.Equal(2, store.Peek(new DateOnly(2026, 12, 22), VisitCounterKeys.QuestionsAnswered));
     }
 
     [Theory]

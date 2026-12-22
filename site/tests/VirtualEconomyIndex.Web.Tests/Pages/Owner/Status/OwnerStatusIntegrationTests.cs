@@ -49,7 +49,9 @@ public sealed class OwnerStatusIntegrationTests : IClassFixture<OwnerStatusInteg
             + "VALUES (@at, 'Error', 'Integration.Category', 'integration log message', 'integration exception text')",
             ("@at", NowUtc.AddMinutes(-3)));
         await ExecuteAsync(
-            "INSERT INTO visit_counters (visit_date, source_key, visit_count) VALUES (@today, 'AllPageViews', 1234), (@yesterday, 'AllPageViews', 567), (@today, 'Email', 99)",
+            "INSERT INTO visit_counters (visit_date, source_key, visit_count) VALUES (@today, 'AllPageViews', 1234), (@yesterday, 'AllPageViews', 567), (@today, 'Email', 99), "
+            + "(@today, 'VisitEntries', 40), (@today, 'VisitPages', 100), (@today, 'GamesStarted', 11), (@today, 'QuestionsAnswered', 88), "
+            + "(@today, 'VisitEntries:Item', 30), (@yesterday, 'VisitEntries:Item', 5), (@today, 'VisitPages:Item', 50), (@today, 'VisitOpenedFrom:Item', 20)",
             ("@today", NowUtc.Date),
             ("@yesterday", NowUtc.Date.AddDays(-1)));
         await ExecuteAsync(
@@ -70,7 +72,7 @@ public sealed class OwnerStatusIntegrationTests : IClassFixture<OwnerStatusInteg
         var document = await OwnerStatusTestHost.ParseAsync(response);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(9, document.QuerySelectorAll("section h2").Length);
+        Assert.Equal(10, document.QuerySelectorAll("section h2").Length);
         var text = document.Body!.TextContent;
 
         // Last call, jobs (a job with a state row and one with only run rows).
@@ -93,6 +95,11 @@ public sealed class OwnerStatusIntegrationTests : IClassFixture<OwnerStatusInteg
         Assert.Contains("1,234", pageViewRows[^1].TextContent, StringComparison.Ordinal);
         Assert.Contains("567", pageViewRows[^2].TextContent, StringComparison.Ordinal);
         Assert.DoesNotContain("99", pageViewRows[^1].TextContent, StringComparison.Ordinal);
+
+        Assert.Equal(["1,234", "40", "2.5", "11", "88"], pageViewRows[^1].QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()));
+        Assert.Equal(["567", "0", "none", "0", "0"], pageViewRows[^2].QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()));
+        var itemRow = document.QuerySelectorAll("#visit-page-types-heading ~ div tbody tr").Single(row => row.QuerySelector("th")!.TextContent.Trim() == "Items");
+        Assert.Equal(["35", "50", "40.0 percent"], itemRow.QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()));
 
         // Database size, facts, process.
         Assert.Contains("application_log", document.QuerySelector("#database-size-heading ~ div")!.TextContent, StringComparison.Ordinal);

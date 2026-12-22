@@ -81,4 +81,21 @@
   <data name="ColumnData" xml:space="preserve"><value>Data</value></data>
   <data name="ColumnIndexes" xml:space="preserve"><value>Indexes</value></data>
   <data name="ColumnTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="ColumnVisits" xml:space="preserve"><value>Visits (estimate)</value></data>
+  <data name="ColumnPagesPerVisit" xml:space="preserve"><value>Pages per visit (estimate)</value></data>
+  <data name="ColumnGamesStarted" xml:space="preserve"><value>Games started</value></data>
+  <data name="ColumnQuestionsAnswered" xml:space="preserve"><value>Questions answered</value></data>
+  <data name="VisitEstimateNote" xml:space="preserve"><value>Visits and pages per visit are an estimate. Nothing is stored on the visitor's device: a page that was not opened from this site counts as a new visit. Known crawlers and most scripts are left out. The next question of a game is not another page.</value></data>
+  <data name="VisitPageTypesHeading" xml:space="preserve"><value>Visits by kind of page, last {0} days (estimate)</value></data>
+  <data name="ColumnPageType" xml:space="preserve"><value>Kind of page</value></data>
+  <data name="ColumnVisitsStartedHere" xml:space="preserve"><value>Visits that started here</value></data>
+  <data name="ColumnPagesOpened" xml:space="preserve"><value>Pages opened</value></data>
+  <data name="ColumnLedOn" xml:space="preserve"><value>Led on to another page</value></data>
+  <data name="VisitPageTypeHome" xml:space="preserve"><value>Home page</value></data>
+  <data name="VisitPageTypeItem" xml:space="preserve"><value>Items</value></data>
+  <data name="VisitPageTypeCase" xml:space="preserve"><value>Cases</value></data>
+  <data name="VisitPageTypeTool" xml:space="preserve"><value>Tools</value></data>
+  <data name="VisitPageTypeGame" xml:space="preserve"><value>Games</value></data>
+  <data name="VisitPageTypeArticle" xml:space="preserve"><value>Articles, glossary and methodology</value></data>
+  <data name="VisitPageTypeOther" xml:space="preserve"><value>Everything else</value></data>
 </root>

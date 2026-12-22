@@ -5,7 +5,7 @@ namespace VirtualEconomyIndex.Web.Features.Analytics;
 
 /// <summary>
 /// Counts one page view per public HTML answer with status 200 to a <c>GET</c>, per Coordinated Universal Time day
-/// (HOST-7). It reads no cookie, sets no header and keeps nothing about the request.
+/// (HOST-7), and the visit estimate of <see cref="VisitEstimator"/> (WEB-061). It reads no cookie, sets no header and keeps nothing about the request.
 /// </summary>
 public sealed class PageViewCounterMiddleware(
     RequestDelegate next,
@@ -32,7 +32,13 @@ public sealed class PageViewCounterMiddleware(
             return;
         }
 
-        store.Add(DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime), 1);
+        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+        store.Add(today, PageViewCounterFlusher.SourceKey, 1);
+        foreach (var key in VisitEstimator.KeysOf(context))
+        {
+            store.Add(today, key, 1);
+        }
+
         flusher.NotifyViewCounted();
     }
 

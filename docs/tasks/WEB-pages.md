@@ -205,6 +205,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 | WEB-057 | First-party page-view counter | 1 | `feature:page-view-counter` |
 | WEB-058 | Owner status page | 0 | `page:owner-status` |
 | WEB-060 | "Higher or lower" price game | 1 | `page:higher-or-lower` |
+| WEB-061 | Visit estimate without storage on the device | 1 | `feature:visit-estimate` |
 
 ## Tasks
 
@@ -1871,3 +1872,28 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
 
 **Out of scope.** Styles (redesign) and the best streak kept on the visitor's device, which needs a script under `wwwroot/` (workstream DES).
+
+### WEB-061 Visit estimate without storage on the device
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: feature:visit-estimate
+- Depends on: feature:page-view-counter, page:owner-status, page:higher-or-lower
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Analytics/VisitEstimator.cs`, `site/src/VirtualEconomyIndex.Web/Features/Analytics/VisitCounterKeys.cs`, `site/src/VirtualEconomyIndex.Web/Features/Analytics/VisitPageType.cs`, `site/src/VirtualEconomyIndex.Web/Features/Analytics/VisitPageTypeMapper.cs`, `site/src/VirtualEconomyIndex.Web/Pages/Owner/Status/VisitPageTypeRow.cs`
+- Read first: `docs/01-decisions.md` HOST-2, HOST-7; `docs/07-data-model.md` section 2.8 (`visit_counters`); tasks WEB-057, WEB-058 and WEB-060
+
+**Goal.** The owner sees whether people stay: the estimated visits and pages per visit per day, which kind of page visits start on and how often it leads on to another page, and how much the game is played. Added 2026-12-22 (project manager). It extends the page-view counter (WEB-057) and the owner status page (WEB-058). The exact measurement with a session flag stays with WEB-052, switched off until the consent question is answered.
+
+**Steps.**
+1. For each page view the counter counts, `VisitEstimator` decides from the request alone which further keys get one. Only a page a browser opened (`Sec-Fetch-Mode: navigate`, no `Sec-Purpose`) takes part. A page opened from itself is not another page; a page not opened from this site is an entry.
+2. `VisitPageTypeMapper` reads the kind of page from the path. A page can add its own counter with `HttpContext.AddVisitEvent`; the game adds `GamesStarted` and `QuestionsAnswered`.
+3. The store and the flusher hold one total per day and key. The owner status page shows the numbers and calls them an estimate.
+4. Tests: a visit of several pages, a missing referrer, crawlers, scripts and pages fetched ahead, the kinds of page, the key lengths, the game's counters, the status page.
+
+**Acceptance.**
+- [ ] No cookie, script, device storage, address or identifier; `AllPageViews` counts as before.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** The visit beacon (WEB-052) and any analytics tag (workstream MON).

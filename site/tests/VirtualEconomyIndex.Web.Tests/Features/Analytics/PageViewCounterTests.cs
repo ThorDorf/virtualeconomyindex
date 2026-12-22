@@ -26,7 +26,7 @@ public sealed class PageViewCounterTests
 
         await fixture.Client.GetAsync("/cs2/");
 
-        Assert.Equal(1, fixture.Store.Peek(Today));
+        Assert.Equal(1, fixture.Store.Peek(Today, "AllPageViews"));
     }
 
     [Theory]
@@ -44,7 +44,7 @@ public sealed class PageViewCounterTests
 
         await fixture.Client.GetAsync(path);
 
-        Assert.Equal(0, fixture.Store.Peek(Today));
+        Assert.Equal(0, fixture.Store.Peek(Today, "AllPageViews"));
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class PageViewCounterTests
 
         await fixture.Client.PostAsync("/cs2/", content: null);
 
-        Assert.Equal(0, fixture.Store.Peek(Today));
+        Assert.Equal(0, fixture.Store.Peek(Today, "AllPageViews"));
     }
 
     [Fact]
@@ -63,10 +63,10 @@ public sealed class PageViewCounterTests
         await using var fixture = await Fixture.StartAsync();
 
         await fixture.Get("/cs2/", GooglebotUserAgent);
-        Assert.Equal(0, fixture.Store.Peek(Today));
+        Assert.Equal(0, fixture.Store.Peek(Today, "AllPageViews"));
 
         await fixture.Get("/cs2/", BrowserUserAgent);
-        Assert.Equal(1, fixture.Store.Peek(Today));
+        Assert.Equal(1, fixture.Store.Peek(Today, "AllPageViews"));
     }
 
     [Fact]
@@ -79,7 +79,76 @@ public sealed class PageViewCounterTests
         await fixture.Client.GetAsync("/cached/");
 
         Assert.Equal(1, fixture.HandlerCalls("/cached/"));
-        Assert.Equal(3, fixture.Store.Peek(Today));
+        Assert.Equal(3, fixture.Store.Peek(Today, "AllPageViews"));
+    }
+
+    [Fact]
+    public async Task A_visit_of_three_pages_adds_one_entry_and_three_pages()
+    {
+        await using var fixture = await Fixture.StartAsync();
+
+        await fixture.Open("/cs2/items/ak-47-redline/", "https://www.google.com/", "cross-site");
+        await fixture.Open("/play/higher-or-lower/", "http://localhost/cs2/items/ak-47-redline/", "same-origin");
+        await fixture.Open("/play/higher-or-lower/?round=2026-12-18&answers=h", "http://localhost/play/higher-or-lower/", "same-origin");
+        await fixture.Open("/play/higher-or-lower/?round=2026-12-18&answers=hl", "http://localhost/play/higher-or-lower/?round=2026-12-18&answers=h", "same-origin");
+        await fixture.Open("/cs2/cases/recoil-case/", "http://localhost/play/higher-or-lower/?round=2026-12-18&answers=hl", "same-origin");
+
+        Assert.Equal(
+            [
+                ("AllPageViews", 5L), ("VisitEntries", 1L), ("VisitEntries:Item", 1L), ("VisitOpenedFrom:Game", 1L), ("VisitOpenedFrom:Item", 1L),
+                ("VisitPages", 3L), ("VisitPages:Case", 1L), ("VisitPages:Game", 1L), ("VisitPages:Item", 1L),
+            ],
+            fixture.Store.Take().Select(total => (total.SourceKey, total.Count)));
+    }
+
+    [Fact]
+    public async Task A_page_opened_inside_the_site_without_a_referrer_is_no_new_visit_and_one_without_any_origin_is()
+    {
+        await using var fixture = await Fixture.StartAsync();
+
+        await fixture.Open("/cs2/", referrer: null, "same-origin");
+        Assert.Equal(0, fixture.Store.Peek(Today, VisitCounterKeys.Entries));
+
+        await fixture.Open("/cs2/", referrer: null, "none");
+        Assert.Equal(1, fixture.Store.Peek(Today, VisitCounterKeys.Entries));
+        Assert.Equal(2, fixture.Store.Peek(Today, VisitCounterKeys.Pages));
+    }
+
+    [Fact]
+    public async Task Scripts_crawlers_and_pages_fetched_ahead_are_not_part_of_the_estimate()
+    {
+        await using var fixture = await Fixture.StartAsync();
+
+        await fixture.Get("/cs2/", BrowserUserAgent);
+        await fixture.Open("/cs2/", referrer: null, "none", userAgent: GooglebotUserAgent);
+        await fixture.Open("/cs2/", referrer: null, "none", purpose: "prefetch");
+
+        Assert.Equal(0, fixture.Store.Peek(Today, VisitCounterKeys.Pages));
+        Assert.Equal(0, fixture.Store.Peek(Today, VisitCounterKeys.Entries));
+    }
+
+    [Theory]
+    [InlineData("/", VisitPageType.Home)]
+    [InlineData("/cs2/", VisitPageType.Other)]
+    [InlineData("/cs2/items/ak-47-redline/", VisitPageType.Item)]
+    [InlineData("/cs2/items/ak-47-redline/field-tested/", VisitPageType.Item)]
+    [InlineData("/cs2/cases/", VisitPageType.Other)]
+    [InlineData("/cs2/cases/recoil-case/", VisitPageType.Case)]
+    [InlineData("/cs2/tools/steam-market-fee/", VisitPageType.Tool)]
+    [InlineData("/play/higher-or-lower/", VisitPageType.Game)]
+    [InlineData("/glossary/float-value/", VisitPageType.Article)]
+    [InlineData("/marketplaces/skinport/", VisitPageType.Other)]
+    public void The_kind_of_a_page_follows_from_its_path(string path, VisitPageType expected)
+    {
+        Assert.Equal(expected, VisitPageTypeMapper.Map(path));
+    }
+
+    [Fact]
+    public void Every_key_fits_the_column()
+    {
+        Assert.All(Enum.GetValues<VisitPageType>(), type => Assert.All(
+            new[] { VisitCounterKeys.PagesOf(type), VisitCounterKeys.EntriesOn(type), VisitCounterKeys.OpenedFrom(type) },
+            key => Assert.InRange(key.Length, 1, 32)));
     }
 
     [Fact]
@@ -101,8 +170,8 @@ public sealed class PageViewCounterTests
         fixture.Time.SetUtcNow(Start.AddDays(1));
         await fixture.Client.GetAsync("/cs2/");
 
-        Assert.Equal(1, fixture.Store.Peek(Today));
-        Assert.Equal(1, fixture.Store.Peek(Today.AddDays(1)));
+        Assert.Equal(1, fixture.Store.Peek(Today, "AllPageViews"));
+        Assert.Equal(1, fixture.Store.Peek(Today.AddDays(1), "AllPageViews"));
     }
 
     [Fact]
@@ -118,7 +187,7 @@ public sealed class PageViewCounterTests
 
         var call = Assert.Single(fixture.Writer.Calls);
         Assert.Equal((Today, "AllPageViews", 10L), call);
-        Assert.Equal(0, fixture.Store.Peek(Today));
+        Assert.Equal(0, fixture.Store.Peek(Today, "AllPageViews"));
     }
 
     [Fact]
@@ -130,7 +199,7 @@ public sealed class PageViewCounterTests
         fixture.Writer.Throws = true;
 
         Assert.False(await fixture.Flusher.FlushAsync(CancellationToken.None));
-        Assert.Equal(2, fixture.Store.Peek(Today));
+        Assert.Equal(2, fixture.Store.Peek(Today, "AllPageViews"));
 
         fixture.Writer.Throws = false;
         await fixture.Client.GetAsync("/cs2/");
@@ -244,6 +313,26 @@ public sealed class PageViewCounterTests
         {
             var request = new HttpRequestMessage(HttpMethod.Get, path);
             request.Headers.TryAddWithoutValidation("User-Agent", userAgent);
+            return Client.SendAsync(request);
+        }
+
+        /// <summary>Opens a page the way a browser does.</summary>
+        public Task<HttpResponseMessage> Open(string address, string? referrer, string fetchSite, string? purpose = null, string userAgent = BrowserUserAgent)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Get, address);
+            request.Headers.TryAddWithoutValidation("User-Agent", userAgent);
+            request.Headers.TryAddWithoutValidation("Sec-Fetch-Mode", "navigate");
+            request.Headers.TryAddWithoutValidation("Sec-Fetch-Site", fetchSite);
+            if (referrer is not null)
+            {
+                request.Headers.TryAddWithoutValidation("Referer", referrer);
+            }
+
+            if (purpose is not null)
+            {
+                request.Headers.TryAddWithoutValidation("Sec-Purpose", purpose);
+            }
+
             return Client.SendAsync(request);
         }
 

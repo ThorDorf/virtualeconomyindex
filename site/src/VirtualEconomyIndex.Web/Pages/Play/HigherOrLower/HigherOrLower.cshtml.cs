@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -128,6 +129,15 @@ public sealed class HigherOrLowerModel(
         if (Progress is { IsFinished: true } && IsDaily)
         {
             ResultText = CreateResultText(Progress);
+        }
+
+        if (Progress is { AnswerCount: > 0 })
+        {
+            HttpContext.AddVisitEvent(VisitCounterKeys.QuestionsAnswered);
+            if (Progress.AnswerCount == 1)
+            {
+                HttpContext.AddVisitEvent(VisitCounterKeys.GamesStarted);
+            }
         }
 
         FillMetadata(isStart);
