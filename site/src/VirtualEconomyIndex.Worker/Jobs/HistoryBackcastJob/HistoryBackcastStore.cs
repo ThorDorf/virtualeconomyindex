@@ -1,0 +1,201 @@
+using System.Globalization;
+using System.Text;
+using MySqlConnector;
+using VirtualEconomyIndex.Domain.SourceHistory;
+
+namespace VirtualEconomyIndex.Worker.Jobs.HistoryBackcastJob;
+
+/// <summary><see cref="IHistoryBackcastStore"/> with parameterised statements through the singleton <see cref="MySqlDataSource"/> (rule 4).</summary>
+public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryBackcastStore
+{
+    private const string FirstArchiveDaysPrefix = """
+        SELECT variant_identifier, MIN(price_date)
+        FROM reference_price_daily
+        WHERE history_basis = 'Archive' AND variant_identifier IN (
+        """;
+
+    private const string SourcePointsPrefix = """
+        SELECT variant_identifier, source_name, price_date, price_kind, price_amount, currency_code, volume
+        FROM source_price_daily
+        WHERE price_date >= @fromDate AND variant_identifier IN (
+        """;
+
+    private const string ExchangeRatesStatement = """
+        SELECT currency.code, rate.rate_date, rate.units_per_united_states_dollar
+        FROM exchange_rates AS rate
+        JOIN currencies AS currency ON currency.identifier = rate.currency_identifier
+        WHERE rate.units_per_united_states_dollar > 0
+        ORDER BY currency.code, rate.rate_date
+        """;
+
+    private const string UpsertPrefix = """
+        INSERT INTO reference_price_daily
+            (variant_identifier, price_date, open_price, high_price, low_price, close_price, marketplace_count, total_quantity, listed_value, history_basis)
+        VALUES 
+        """;
+
+    /// <summary>Our own closes are never overwritten (decision DATA-10): every assignment keeps the stored value of an <c>Archive</c> row.</summary>
+    private const string UpsertSuffix = """
+         AS incoming
+        ON DUPLICATE KEY UPDATE
+            open_price = IF(reference_price_daily.history_basis = 'Backcast', incoming.open_price, reference_price_daily.open_price),
+            high_price = IF(reference_price_daily.history_basis = 'Backcast', incoming.high_price, reference_price_daily.high_price),
+            low_price = IF(reference_price_daily.history_basis = 'Backcast', incoming.low_price, reference_price_daily.low_price),
+            close_price = IF(reference_price_daily.history_basis = 'Backcast', incoming.close_price, reference_price_daily.close_price),
+            marketplace_count = IF(reference_price_daily.history_basis = 'Backcast', incoming.marketplace_count, reference_price_daily.marketplace_count),
+            total_quantity = IF(reference_price_daily.history_basis = 'Backcast', incoming.total_quantity, reference_price_daily.total_quantity)
+        """;
+
+    public async Task<IReadOnlyList<int>> ReadChangedVariantsAsync(
+        IReadOnlyList<string> sourceNames,
+        int afterVariantIdentifier,
+        DateTime? importedSinceUtc,
+        int batchSize,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(sourceNames);
+
+        // One primary-key lookup per variant and source: every import writes the whole series, so the newest day carries its time.
+        var statement = new StringBuilder("SELECT variant.identifier FROM item_variants AS variant WHERE variant.identifier > @afterVariantIdentifier AND (");
+        for (var index = 0; index < sourceNames.Count; index++)
+        {
+            statement
+                .Append(index == 0 ? string.Empty : " OR ")
+                .Append(CultureInfo.InvariantCulture, $"(SELECT daily.imported_at_utc FROM source_price_daily AS daily WHERE daily.variant_identifier = variant.identifier AND daily.source_name = @source{index} ORDER BY daily.price_date DESC LIMIT 1)")
+                .Append(importedSinceUtc is null ? " IS NOT NULL" : " >= @importedSinceUtc");
+        }
+
+        statement.Append(") ORDER BY variant.identifier LIMIT @batchSize");
+        return await ReadAsync(
+            statement.ToString(),
+            command =>
+            {
+                command.Parameters.AddWithValue("@afterVariantIdentifier", afterVariantIdentifier);
+                command.Parameters.AddWithValue("@batchSize", batchSize);
+                AddList(command, "source", sourceNames);
+                if (importedSinceUtc is { } since)
+                {
+                    command.Parameters.AddWithValue("@importedSinceUtc", since);
+                }
+            },
+            reader => reader.GetInt32(0),
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlyDictionary<int, DateOnly>> ReadFirstArchiveDaysAsync(IReadOnlyList<int> variantIdentifiers, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(variantIdentifiers);
+        var rows = await ReadAsync(
+            FirstArchiveDaysPrefix + ParameterNames("variant", variantIdentifiers.Count) + ") GROUP BY variant_identifier",
+            command => AddList(command, "variant", variantIdentifiers),
+            reader => (Variant: reader.GetInt32(0), Day: DateOnly.FromDateTime(reader.GetDateTime(1))),
+            cancellationToken).ConfigureAwait(false);
+        return rows.ToDictionary(row => row.Variant, row => row.Day);
+    }
+
+    public async Task<IReadOnlyList<BackcastSourcePoint>> ReadSourcePointsAsync(
+        IReadOnlyList<string> sourceNames,
+        IReadOnlyList<int> variantIdentifiers,
+        DateOnly fromDate,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(sourceNames);
+        ArgumentNullException.ThrowIfNull(variantIdentifiers);
+        return await ReadAsync(
+            SourcePointsPrefix + ParameterNames("variant", variantIdentifiers.Count) + ") AND source_name IN (" + ParameterNames("source", sourceNames.Count) + ")",
+            command =>
+            {
+                command.Parameters.AddWithValue("@fromDate", fromDate.ToDateTime(TimeOnly.MinValue));
+                AddList(command, "variant", variantIdentifiers);
+                AddList(command, "source", sourceNames);
+            },
+            reader => new BackcastSourcePoint(
+                reader.GetInt32(0),
+                reader.GetString(1),
+                DateOnly.FromDateTime(reader.GetDateTime(2)),
+                Enum.Parse<SourcePriceKind>(reader.GetString(3)),
+                reader.GetDecimal(4),
+                reader.GetString(5),
+                reader.IsDBNull(6) ? null : reader.GetInt32(6)),
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlyDictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>>> ReadExchangeRatesAsync(CancellationToken cancellationToken)
+    {
+        var rows = await ReadAsync(
+            ExchangeRatesStatement,
+            _ => { },
+            reader => (Code: reader.GetString(0), Date: DateOnly.FromDateTime(reader.GetDateTime(1)), Units: reader.GetDecimal(2)),
+            cancellationToken).ConfigureAwait(false);
+        return rows
+            .GroupBy(row => row.Code, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(
+                group => group.Key,
+                IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)> (group) => [.. group.Select(row => (row.Date, row.Units))],
+                StringComparer.OrdinalIgnoreCase);
+    }
+
+    public async Task UpsertAsync(IReadOnlyList<BackcastDay> days, int batchSize, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(days);
+        if (days.Count == 0)
+        {
+            return;
+        }
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var batch in days.Chunk(batchSize))
+        {
+            await using var command = connection.CreateCommand();
+            var statement = new StringBuilder(UpsertPrefix);
+            for (var index = 0; index < batch.Length; index++)
+            {
+                statement
+                    .Append(index == 0 ? string.Empty : ", ")
+                    .Append(CultureInfo.InvariantCulture, $"(@v{index}, @d{index}, @p{index}, @p{index}, @p{index}, @p{index}, 1, @q{index}, 0, 'Backcast')");
+                command.Parameters.AddWithValue(string.Create(CultureInfo.InvariantCulture, $"@v{index}"), batch[index].VariantIdentifier);
+                command.Parameters.AddWithValue(string.Create(CultureInfo.InvariantCulture, $"@d{index}"), batch[index].PriceDate.ToDateTime(TimeOnly.MinValue));
+                command.Parameters.AddWithValue(string.Create(CultureInfo.InvariantCulture, $"@p{index}"), batch[index].Price);
+                command.Parameters.AddWithValue(string.Create(CultureInfo.InvariantCulture, $"@q{index}"), batch[index].TotalQuantity);
+            }
+
+#pragma warning disable CA2100 // Fixed SQL and generated parameter names; every value is a parameter.
+            command.CommandText = statement.Append(UpsertSuffix).ToString();
+#pragma warning restore CA2100
+            await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static string ParameterNames(string name, int count) =>
+        string.Join(", ", Enumerable.Range(0, count).Select(index => string.Create(CultureInfo.InvariantCulture, $"@{name}{index}")));
+
+    private static void AddList<TValue>(MySqlCommand command, string name, IReadOnlyList<TValue> values)
+    {
+        for (var index = 0; index < values.Count; index++)
+        {
+            command.Parameters.AddWithValue(string.Create(CultureInfo.InvariantCulture, $"@{name}{index}"), values[index]);
+        }
+    }
+
+    private async Task<List<TRow>> ReadAsync<TRow>(
+        string statement,
+        Action<MySqlCommand> addParameters,
+        Func<MySqlDataReader, TRow> map,
+        CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+#pragma warning disable CA2100 // Constant statements of this class and lists of parameter names; every value is a parameter.
+        command.CommandText = statement;
+#pragma warning restore CA2100
+        addParameters(command);
+        var rows = new List<TRow>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            rows.Add(map(reader));
+        }
+
+        return rows;
+    }
+}
