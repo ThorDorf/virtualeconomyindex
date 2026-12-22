@@ -84,7 +84,9 @@ public sealed partial class TradedValueSelectionRule(
         }
 
         LogSelected(definition.Slug, asOfDate, candidates.Count);
-        return candidates;
+
+        // While the history is still being imported there are too few items. A basket of those would stay, so there is none yet.
+        return candidates.Count < definition.ConstituentCount ? [] : candidates;
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Index {IndexSlug} selection as of {AsOfDate:yyyy-MM-dd} by traded value: {SelectedCount} selected.")]

@@ -72,7 +72,7 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
         Answer("/api/v1/osrs/timeseries?timestep=24h&id=20011", string.Create(CultureInfo.InvariantCulture, $$"""
             {"data":[{"timestamp":{{today.AddDays(-2).ToUnixTimeSeconds()}},"avgHighPrice":8100000000,"highPriceVolume":2,"lowPriceVolume":1}]}
             """));
-        Answer("/api/v1/osrs/timeseries?timestep=24h&id=4151", """{"data":[]}""");
+        Answer("/api/v1/osrs/timeseries?timestep=24h&id=4151", """{"error":"Not today."}""");
         Answer("/api/v1/osrs/timeseries?timestep=24h&id=554", string.Create(CultureInfo.InvariantCulture, $$"""
             {"data":[{"timestamp":{{today.AddDays(-1).ToUnixTimeSeconds()}},"avgHighPrice":6,"highPriceVolume":2000}]}
             """));
@@ -93,10 +93,14 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
         Assert.Equal(8194000000m, await ReadAsync("SELECT MAX(facts.price) FROM reference_prices AS facts" + OfGame));
         Assert.Equal(5m, await ReadAsync("SELECT MIN(facts.price) FROM reference_prices AS facts" + OfGame));
 
-        // One item per run, the highest traded value first; an item without history is asked once.
+        // One item per run, the highest traded value first; an item without a usable answer is passed for a day, one without history for good.
         Assert.Contains("Item 20011: 1 days", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
-        Assert.Contains("Item 4151: 0 days", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.Contains("Item 4151: no usable answer", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
         Assert.Contains("Item 554: 1 days", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.StartsWith("Every item", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.Equal(1m, await ReadAsync("UPDATE job_state SET updated_at_utc = updated_at_utc - INTERVAL 2 DAY WHERE job_name = 'OldSchoolRuneScapeHistoryImportFailed'; SELECT ROW_COUNT()"));
+        Answer("/api/v1/osrs/timeseries?timestep=24h&id=4151", """{"data":[]}""");
+        Assert.Contains("Item 4151: 0 days", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
         Assert.StartsWith("Every item", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
 
         // 3rd age axe: the day of its trade, the day after and today; Fire rune: its day and today.
@@ -107,12 +111,15 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
         // The trades of the day are stored next to the imported ones, and both count for the index: 1 of 8194000000, 400 of 1500000, 15 of 5.
         await RunAsync(provider, "OldSchoolRuneScapeDailyVolumeJob");
         await RunAsync(provider, "OldSchoolRuneScapeDailyVolumeJob");
-        Assert.Equal(3m, await ReadAsync("SELECT COUNT(*) FROM source_price_daily AS facts" + OfGame + "WHERE facts.source_name = 'GrandExchangeDailyVolume' AND facts.currency_code = 'OSRSCOINS'"));
+        Assert.Equal(3m, await ReadAsync("SELECT COUNT(*) FROM source_price_daily AS facts" + OfGame + "WHERE facts.source_name = 'GrandExchangeDailyVolume' AND facts.currency_code = 'XXX'"));
         await using var scope = provider.CreateAsyncScope();
         var definition = IndexDefinitionOptions.Read(provider.GetRequiredService<IConfiguration>(), "osrs-100")!;
-        var selected = await scope.ServiceProvider.GetServices<IIndexSelectionRule>()
-            .Single(rule => rule.SelectionRuleName == definition.SelectionRule)
-            .SelectAsync(definition, 1, DateOnly.FromDateTime(NowUtc), CancellationToken.None);
+        var rule = scope.ServiceProvider.GetServices<IIndexSelectionRule>().Single(candidate => candidate.SelectionRuleName == definition.SelectionRule);
+
+        // Two of 100 items is no basket yet.
+        Assert.Empty(await rule.SelectAsync(definition, 1, DateOnly.FromDateTime(NowUtc), CancellationToken.None));
+        definition.ConstituentCount = 2;
+        var selected = await rule.SelectAsync(definition, 1, DateOnly.FromDateTime(NowUtc), CancellationToken.None);
         Assert.Equal([1083133333.3333m, 402.5m], selected.Select(candidate => Math.Round(candidate.WeightingValue, 4)));
     }
 

@@ -43,19 +43,19 @@ The first value is exactly 1,000.00 on the base date. The value is recalculated 
 
 The rules are:
 
-- **Traded value.** The average gold traded in an item per day over the last 30 days: the price of each day multiplied by the number traded on it. A day without trades counts as zero.
+- **Traded value.** The average gold traded in an item per day over the last 30 days: for each day, the instant-buy price at 23:50 Coordinated Universal Time multiplied by the number traded in the 24 hours before. For imported days it is the average price of the day. A day without trades counts as zero.
 - **Eligibility.** Trades on at least 25 of the last 30 days and at least 330 daily prices in the last year.
 - **Selection.** The top 100 by traded value.
 - **Weights.** Proportional to traded value, capped at 5 percent for each constituent. The excess is redistributed pro rata until no weight exceeds the cap.
 - **Rebalancing.** On the first day of each month at 00:00, using data up to the previous close.
 
-The formula, the daily close and its quality gate are shared by all indexes; see [index rules](/methodology/index-rules/). The live index is on the [index page](/indexes/osrs-100/).
+The formula and the daily close are those of the [index rules](/methodology/index-rules/), with two differences: one exchange is enough for a close, and calculated values are shown for days before the base date. The live index is on the [index page](/indexes/osrs-100/).
 
 ## Inputs and sources
 
 Prices and volumes: Prices from the RuneScape Wiki real-time prices ([source](https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices)). The price is the latest instant-buy price; see [prices in game gold](/methodology/prices-in-game-gold/).
 
-Values before the base date are calculated from the daily averages the same source publishes, with the constituents and weights of the first selection. They are marked as such on the chart. Because the items were chosen afterwards, those earlier values describe today's leading items and not the market as it was seen at the time.
+Values before the base date are calculated from the daily averages the same source publishes, with the constituents and weights of the first selection. Because the items were chosen afterwards, those earlier values describe today's leading items and not the market as it was seen at the time.
 
 The ten largest current constituents:
 

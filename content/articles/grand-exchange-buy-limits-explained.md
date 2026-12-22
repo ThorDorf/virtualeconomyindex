@@ -61,7 +61,16 @@ The rule closes a loophole. The doses can be combined, so without a shared limit
 
 ## How large are the limits?
 
-They differ by a factor of thousands. The pattern is easy to see even without a list:
+They run from fewer than ten to tens of thousands. Some examples, as of December 2026:
+
+| Item | Limit in four hours |
+|---|---:|
+| Air rune | 50,000 |
+| Astral rune | 25,000 |
+| Old School bond | 100 |
+| Abyssal whip | 70 |
+
+The [full list](https://oldschool.runescape.wiki/w/Grand_Exchange/Buying_limits) is on the Old School RuneScape Wiki. It follows a pattern:
 
 - **Supplies used in bulk** have the highest limits. Runes and ammunition are used up by the thousand, and a low limit would stop people from playing.
 - **Food, potions and materials** sit in the middle. A normal player rarely reaches the limit, while somebody who trains a skill quickly does.

@@ -13,6 +13,9 @@ public sealed class OldSchoolRuneScapeHistoryImportStore(MySqlDataSource dataSou
     /// <summary>The <c>job_state</c> row with the variants the source had no history for. It is not a job, so the runner never runs or changes it.</summary>
     internal const string ProgressName = "OldSchoolRuneScapeHistoryImportProgress";
 
+    /// <summary>The <c>job_state</c> row with the variants whose request failed; it counts until a day passed without a failure.</summary>
+    internal const string FailedName = "OldSchoolRuneScapeHistoryImportFailed";
+
     /// <summary>The items with the most traded value first; one that has a series, or for which the source had none, is passed.</summary>
     private const string NextItemStatement = """
         SELECT leading_item.variant_identifier, leading_item.external_item_identifier
@@ -32,7 +35,7 @@ public sealed class OldSchoolRuneScapeHistoryImportStore(MySqlDataSource dataSou
         LIMIT 1
         """;
 
-    private const string ReadProgressStatement = "SELECT saved_state FROM job_state WHERE job_name = @jobName AND saved_state IS NOT NULL";
+    private const string ReadProgressStatement = "SELECT saved_state FROM job_state WHERE job_name = @jobName AND saved_state IS NOT NULL AND updated_at_utc >= @updatedSinceUtc";
 
     private const string WriteProgressStatement = """
         INSERT INTO job_state (job_name, saved_state, has_pending_work, consecutive_failure_count, created_at_utc, updated_at_utc)
@@ -40,16 +43,17 @@ public sealed class OldSchoolRuneScapeHistoryImportStore(MySqlDataSource dataSou
         ON DUPLICATE KEY UPDATE saved_state = @progress, updated_at_utc = @nowUtc
         """;
 
-    public async Task<NextHistoryItem?> ReadNextAsync(string marketplaceSlug, int maximumItems, CancellationToken cancellationToken)
+    public async Task<NextHistoryItem?> ReadNextAsync(string marketplaceSlug, int maximumItems, DateTime nowUtc, CancellationToken cancellationToken)
     {
-        var withoutHistory = await ReadWithoutHistoryAsync(cancellationToken).ConfigureAwait(false);
+        var withoutHistory = await ReadListAsync(ProgressName, DateTime.UnixEpoch, cancellationToken).ConfigureAwait(false);
+        var failed = await ReadListAsync(FailedName, nowUtc.AddDays(-1), cancellationToken).ConfigureAwait(false);
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = NextItemStatement;
         command.Parameters.AddWithValue("@marketplaceSlug", marketplaceSlug);
         command.Parameters.AddWithValue("@maximumItems", maximumItems);
         command.Parameters.AddWithValue("@sourceName", RuneScapeWikiConnector.StaticConnectorName);
-        command.Parameters.AddWithValue("@withoutHistory", JsonSerializer.Serialize(withoutHistory));
+        command.Parameters.AddWithValue("@withoutHistory", JsonSerializer.Serialize(withoutHistory.Union(failed)));
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         return await reader.ReadAsync(cancellationToken).ConfigureAwait(false)
             ? new NextHistoryItem(reader.GetInt32(0), int.Parse(reader.GetString(1), System.Globalization.CultureInfo.InvariantCulture))
@@ -57,24 +61,32 @@ public sealed class OldSchoolRuneScapeHistoryImportStore(MySqlDataSource dataSou
     }
 
     /// <summary>Remembers that the source has no history of the variant, so that it is requested only once.</summary>
-    public async Task AddWithoutHistoryAsync(int variantIdentifier, DateTime nowUtc, CancellationToken cancellationToken)
+    public Task AddWithoutHistoryAsync(int variantIdentifier, DateTime nowUtc, CancellationToken cancellationToken) =>
+        AddToListAsync(ProgressName, DateTime.UnixEpoch, variantIdentifier, nowUtc, cancellationToken);
+
+    /// <summary>Passes the variant until a day went by without a failure.</summary>
+    public Task AddFailedAsync(int variantIdentifier, DateTime nowUtc, CancellationToken cancellationToken) =>
+        AddToListAsync(FailedName, nowUtc.AddDays(-1), variantIdentifier, nowUtc, cancellationToken);
+
+    private async Task AddToListAsync(string name, DateTime updatedSinceUtc, int variantIdentifier, DateTime nowUtc, CancellationToken cancellationToken)
     {
-        var withoutHistory = await ReadWithoutHistoryAsync(cancellationToken).ConfigureAwait(false);
+        var variants = await ReadListAsync(name, updatedSinceUtc, cancellationToken).ConfigureAwait(false);
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = WriteProgressStatement;
-        command.Parameters.AddWithValue("@jobName", ProgressName);
-        command.Parameters.AddWithValue("@progress", JsonSerializer.Serialize(withoutHistory.Append(variantIdentifier).Distinct()));
+        command.Parameters.AddWithValue("@jobName", name);
+        command.Parameters.AddWithValue("@progress", JsonSerializer.Serialize(variants.Append(variantIdentifier).Distinct()));
         command.Parameters.AddWithValue("@nowUtc", nowUtc);
         await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<IReadOnlyList<int>> ReadWithoutHistoryAsync(CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<int>> ReadListAsync(string name, DateTime updatedSinceUtc, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = ReadProgressStatement;
-        command.Parameters.AddWithValue("@jobName", ProgressName);
+        command.Parameters.AddWithValue("@jobName", name);
+        command.Parameters.AddWithValue("@updatedSinceUtc", updatedSinceUtc);
         return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is string progress
             ? JsonSerializer.Deserialize<List<int>>(progress) ?? []
             : [];

@@ -42,7 +42,7 @@ A bond has a short life with three steps:
 
 There is a way back from step three. An untradeable bond can be made tradeable again for a fee of 10 percent of its current market value. The fee is there to stop people from storing wealth in bonds or passing them around for profit: the price would have to rise by more than 10 percent before a second sale paid off.
 
-You can buy at most 100 bonds in four hours, which is that item's [buy limit](/glossary/buy-limit/). Bonds are kept when your character dies, and they cannot be dropped or sold to a shop by accident.
+Each offer on the exchange can hold only one bond, so three bonds take three offer slots. The [buy limit](/glossary/buy-limit/) is 100 in four hours. Bonds are kept when your character dies, and they cannot be dropped or sold to a shop by accident.
 
 ## What can you use a bond for?
 
@@ -93,7 +93,7 @@ For that reason this site shows Old School RuneScape prices in gold pieces only.
 
 - **The current price, and when it was last traded.** Bonds are traded constantly, so a price older than a few minutes is unusual.
 - **The last few weeks.** If the price is well above its usual level and you do not need membership today, waiting can save a few hours of work.
-- **How many you will redeem at once.** Three together give one day more than three single ones: 45 instead of 42.
+- **How many you will redeem at once.** Three together give three days more than three single ones: 45 instead of 42.
 
 How offers are matched, and why you sometimes pay less than you offered, is explained in [How the Old School RuneScape Grand Exchange works](/learn/how-the-grand-exchange-works/).
 

@@ -158,7 +158,7 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
             result.HighestPrice,
             result.LowestMarketplaceIdentifier,
             checked((byte)result.MarketplaceCount),
-            spread?.Percent,
+            PercentColumn.InRange(spread?.Percent),
             result.TotalQuantity,
             result.ListedValue,
             calculatedAtUtc);

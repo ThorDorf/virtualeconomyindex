@@ -21,17 +21,6 @@ namespace VirtualEconomyIndex.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AlterColumn<string>(
-                name: "currency_code",
-                table: "source_price_daily",
-                type: "varchar(10)",
-                maxLength: 10,
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "char(3)",
-                oldFixedLength: true,
-                oldMaxLength: 3);
-
             // The game and its currency name each other, so the game is inserted without it first.
             migrationBuilder.InsertData(
                 table: "games",
@@ -68,17 +57,6 @@ namespace VirtualEconomyIndex.Data.Migrations
             migrationBuilder.DeleteData(table: "currencies", keyColumn: "identifier", keyValue: CurrencyIdentifier);
             migrationBuilder.DeleteData(table: "item_classes", keyColumn: "identifier", keyValue: ItemClassIdentifier);
             migrationBuilder.DeleteData(table: "games", keyColumn: "identifier", keyValue: GameIdentifier);
-
-            migrationBuilder.AlterColumn<string>(
-                name: "currency_code",
-                table: "source_price_daily",
-                type: "char(3)",
-                fixedLength: true,
-                maxLength: 3,
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "varchar(10)",
-                oldMaxLength: 10);
         }
     }
 }

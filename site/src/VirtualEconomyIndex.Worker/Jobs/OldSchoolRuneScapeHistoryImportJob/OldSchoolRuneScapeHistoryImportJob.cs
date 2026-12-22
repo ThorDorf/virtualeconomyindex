@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Writers;
@@ -37,7 +38,7 @@ public sealed partial class OldSchoolRuneScapeHistoryImportJob(
             return JobStepResult.Completed(0, 0, "The connector is switched off.");
         }
 
-        if (await store.ReadNextAsync(settings.MarketplaceSlug, settings.MaximumItems, cancellationToken) is not { } next)
+        if (await store.ReadNextAsync(settings.MarketplaceSlug, settings.MaximumItems, timeProvider.GetUtcNow().UtcDateTime, cancellationToken) is not { } next)
         {
             return JobStepResult.Completed(0, 0, "Every item has its history, or no item has a price yet.");
         }
@@ -56,6 +57,13 @@ public sealed partial class OldSchoolRuneScapeHistoryImportJob(
         {
             points = [];
         }
+        catch (Exception exception) when (exception is HttpRequestException or JsonException)
+        {
+            // The next run takes another item, so that one bad answer does not hold back all others.
+            await store.AddFailedAsync(next.VariantIdentifier, nowUtc, cancellationToken);
+            LogFailed(exception, Name, next.ItemIdentifier);
+            return JobStepResult.Completed(0, 1, string.Create(CultureInfo.InvariantCulture, $"Item {next.ItemIdentifier}: no usable answer, tried again later."));
+        }
 
         var firstDay = DateOnly.FromDateTime(nowUtc).AddDays(-settings.MaximumDays);
         var importedAtUtc = new DateTime(nowUtc.Ticks - (nowUtc.Ticks % TimeSpan.TicksPerSecond), DateTimeKind.Utc);
@@ -68,7 +76,7 @@ public sealed partial class OldSchoolRuneScapeHistoryImportJob(
                 PriceDate = point.Date,
                 PriceKind = Enum.Parse<SourcePriceKind>(point.PriceKind),
                 PriceAmount = point.Price,
-                CurrencyCode = point.CurrencyCode,
+                CurrencyCode = SourcePriceDaily.GameCurrencyCode,
                 Volume = point.Volume,
                 ImportedAtUtc = importedAtUtc,
             })
@@ -85,4 +93,7 @@ public sealed partial class OldSchoolRuneScapeHistoryImportJob(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "{JobName}: item {ItemIdentifier}, {DayCount} days stored.")]
     private partial void LogImported(string jobName, int itemIdentifier, int dayCount);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "{JobName}: item {ItemIdentifier} had no usable answer.")]
+    private partial void LogFailed(Exception exception, string jobName, int itemIdentifier);
 }

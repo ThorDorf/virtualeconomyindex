@@ -37,7 +37,7 @@ It also creates gold. Every cast adds new coins, so the spell is one of the ways
 
 The spell pays 9,000 gold pieces for an item and the runes cost 150. If the item can be bought for 8,700, each cast leaves 150. Enough players doing that will raise the price until the gain is gone. The amounts are round numbers for illustration.
 
-Source: [Old School RuneScape Wiki, Grand Exchange](https://oldschool.runescape.wiki/w/Grand_Exchange).
+Source: [Old School RuneScape Wiki, High Level Alchemy](https://oldschool.runescape.wiki/w/High_Level_Alchemy).
 
 ## Related terms
 

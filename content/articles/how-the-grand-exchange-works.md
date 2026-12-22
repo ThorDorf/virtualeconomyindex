@@ -78,7 +78,7 @@ Three limits apply:
 
 It depends on how often the item is traded and how far your price is from the market.
 
-Runes, ammunition, food and potions change hands all day. An offer at the current instant-buy or instant-sell price is usually filled in seconds, and one in the middle of the two often fills within minutes. Rare equipment is another matter. If an item is traded a few times a day, the last price you see may be hours old and your offer may wait just as long.
+Runes, ammunition, food and potions change hands all day. An offer at the current instant-buy or instant-sell price is usually filled in seconds, and one in the middle of the two often fills within minutes. Rare equipment is another matter. If an item is traded a few times a day, the last price you see may be hours old and your offer may wait just as long. If you do not log in for several days, open offers pause until you do.
 
 Before you set a price, look at three things: the two latest prices, how old they are, and how many were traded over the last day. A large gap between the two prices with few trades means that the "current" price is little more than one player's guess. That is the same idea as [liquidity](/glossary/liquidity/) in any other market.
 

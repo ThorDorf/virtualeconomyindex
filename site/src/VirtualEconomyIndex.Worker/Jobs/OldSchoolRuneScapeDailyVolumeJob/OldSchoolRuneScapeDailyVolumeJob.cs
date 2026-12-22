@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.Options;
 using MySqlConnector;
+using VirtualEconomyIndex.Domain.SourceHistory;
 using VirtualEconomyIndex.Worker.Scheduling;
 
 namespace VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeDailyVolumeJob;
@@ -21,12 +22,9 @@ public sealed class OldSchoolRuneScapeDailyVolumeJob(
 
     private const string Statement = """
         INSERT INTO source_price_daily (variant_identifier, source_name, price_date, price_kind, price_amount, currency_code, volume, imported_at_utc)
-        SELECT summary.variant_identifier, @sourceName, @day, 'AverageSale', summary.lowest_price, currency.code, summary.sales_count_last_24_hours, @nowUtc
+        SELECT summary.variant_identifier, @sourceName, @day, 'AverageSale', summary.lowest_price, @currencyCode, summary.sales_count_last_24_hours, @nowUtc
         FROM marketplace_listing_summaries AS summary
         JOIN marketplaces AS marketplace ON marketplace.identifier = summary.marketplace_identifier AND marketplace.slug = @marketplaceSlug
-        JOIN item_variants AS variant ON variant.identifier = summary.variant_identifier
-        JOIN games AS game ON game.identifier = variant.game_identifier
-        JOIN currencies AS currency ON currency.identifier = game.native_currency_identifier
         WHERE summary.lowest_price > 0 AND summary.sales_count_last_24_hours > 0 AND summary.last_seen_at_utc >= @seenSinceUtc
         ORDER BY summary.lowest_price * summary.sales_count_last_24_hours DESC, summary.variant_identifier
         LIMIT @maximumItems
@@ -45,6 +43,7 @@ public sealed class OldSchoolRuneScapeDailyVolumeJob(
         command.CommandText = Statement;
         command.Parameters.AddWithValue("@sourceName", settings.SourceName);
         command.Parameters.AddWithValue("@day", day);
+        command.Parameters.AddWithValue("@currencyCode", SourcePriceDaily.GameCurrencyCode);
         command.Parameters.AddWithValue("@nowUtc", new DateTime(nowUtc.Ticks - (nowUtc.Ticks % TimeSpan.TicksPerSecond), DateTimeKind.Utc));
         command.Parameters.AddWithValue("@seenSinceUtc", nowUtc.AddDays(-1));
         command.Parameters.AddWithValue("@marketplaceSlug", settings.MarketplaceSlug);

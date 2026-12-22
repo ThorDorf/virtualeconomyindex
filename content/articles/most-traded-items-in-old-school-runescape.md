@@ -2,7 +2,7 @@
 title: "The most traded items in Old School RuneScape"
 working-title: ""
 slug: "most-traded-items-in-old-school-runescape"
-description: "Which Old School RuneScape items trade the most depends on whether you count items or gold. See the two lists behind the question and how to read them."
+description: "Which Old School RuneScape items trade the most depends on whether you count items or gold. See why the two answers differ and how to read them."
 type: article
 status: draft
 game: osrs
@@ -43,9 +43,9 @@ Imagine two items. The first costs 5 gold pieces and 10,000,000 are traded in a 
 
 In units, the rune is ahead by a very long way. In gold, the weapon is ahead by a factor of more than a thousand. Neither list is wrong. The first shows what players do all day, the second shows where the wealth of the game moves. The numbers in this table are round examples, not real data.
 
-On this site you find the current figures on the [Old School RuneScape page](/osrs/) and on the page of each item, where the number traded over the last 24 hours stands next to the price. The items with the most gold traded are also the ones in our [VEI OSRS 100 index](/indexes/osrs-100/).
+On this site you find current prices on the [Old School RuneScape page](/osrs/) and on the page of each item. The items with the most gold traded are also the ones in our [VEI OSRS 100 index](/indexes/osrs-100/).
 
-These are the ten largest at the moment, with their weight in the index, as of {{as-of}}:
+These are the ten largest items by gold traded, as chosen at the last monthly rebalance of the index:
 
 {{table:index-constituents:osrs-100:10}}
 
@@ -96,7 +96,7 @@ A single day can also mislead. We therefore select the items of our index by the
 
 ## What do these figures leave out?
 
-They count trades on the [Grand Exchange](/glossary/grand-exchange/) that players share with the source we use. Trades in person are not included, and neither are trades by players who do not share theirs. The order of the largest items is reliable, while the exact number of trades is a lower bound. More about that is in [How we measure Old School RuneScape prices](/learn/how-we-measure-old-school-runescape-prices/).
+They count trades on the [Grand Exchange](/glossary/grand-exchange/). Trades in person are not included. Figures from before 30 September 2026 are too low, because until then the source saw only players who used the RuneLite client. More about that is in [How we measure Old School RuneScape prices](/learn/how-we-measure-old-school-runescape-prices/).
 
 ## Sources
 

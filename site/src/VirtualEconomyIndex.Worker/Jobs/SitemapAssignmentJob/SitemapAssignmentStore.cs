@@ -18,7 +18,7 @@ public sealed class SitemapAssignmentStore(MySqlDataSource dataSource) : ISitema
         LEFT JOIN release_cohorts AS cohort ON cohort.identifier = page.cohort_identifier
         LEFT JOIN content_pages AS content ON page.page_type = 'Content' AND content.identifier = page.entity_identifier
         WHERE page.state = 'Indexable' AND page.sitemap_file_name IS NULL AND page.identifier > @afterIdentifier
-            AND (game.identifier IS NULL OR game.is_released = 1)
+            AND (game.identifier IS NULL OR game.is_released = 1 OR page.page_type = 'Content')
         ORDER BY page.identifier
         LIMIT @limit
         """;

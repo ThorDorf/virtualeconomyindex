@@ -40,15 +40,15 @@ There is no median of marketplaces as in the [reference price](/methodology/refe
 
 ## Inputs and sources
 
-Prices from the RuneScape Wiki real-time prices ([source](https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices)), read every five minutes with one request for all items. The number of items traded over the last 24 hours comes from the same source.
+Prices from the RuneScape Wiki real-time prices ([source](https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices)), read every five minutes for all items at once. The number of items traded over the last 24 hours comes from the same source.
 
-History before our first observation is the daily average published by that source, for up to 365 days, imported once for each item. It is marked as imported on every chart. All later days are our own daily closes.
+History before our first observation is the daily average published by that source, for up to 365 days, imported once for each of the 1,000 items with the most gold traded. All later days are our own daily closes.
 
 ## Edge cases
 
-- **Old trades.** A trade older than 72 hours is not a current price. The page shows the last known price with its date.
-- **Sudden moves.** A price that moves by more than 50 percent is held back until later prices confirm it.
-- **One source.** A missing answer from the source means no new prices. We never fill the gap from elsewhere.
+- **Old trades.** A trade older than 72 hours is not a current price. The page then shows no current price, and the last one is in the price history.
+- **Sudden moves.** A price more than twice the last daily close, or less than half of it, is not used.
+- **One source.** If the source cannot be reached, prices stop changing, and after 6 hours they are no longer shown as current. We never fill the gap from elsewhere.
 - **No dollars.** Gold pieces are never converted, because the game permits no market where they are sold for money. The currency selector does not change these prices, and they are never part of a total in dollars.
 - **Tax.** Prices are what the buyer pays. A seller on the Grand Exchange receives 2 percent less on most items.
 - **Whole numbers.** Prices are shown as whole gold pieces, as in the game. Calculations use the unrounded values.

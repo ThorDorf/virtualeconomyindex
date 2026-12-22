@@ -30,15 +30,15 @@ sources:
 disclosure: none
 ---
 
-Every Old School RuneScape price on this site is a recent trade on the Grand Exchange, shown in gold pieces. The main figure is the latest instant-buy price: what somebody paid to get the item without waiting. We ask for new prices every five minutes and show when each one was observed.
+Every Old School RuneScape price on this site is a recent trade on the Grand Exchange, shown in gold pieces. The main figure is the latest instant-buy price: what somebody paid to get the item without waiting. We read new prices every five minutes. The time next to a price is when we last read it; the trade itself can be up to 72 hours older.
 
 ## Where do the prices come from?
 
-They come from the real-time prices of the Old School RuneScape Wiki. Players who use the RuneLite client can share what their own offers traded for, and the wiki collects those trades and publishes the latest ones for every item. We read them with one request for all items, together with the number traded over the last 24 hours.
+They come from the real-time prices of the Old School RuneScape Wiki. Since 30 September 2026 the wiki has received the trades of all players from Jagex, the maker of the game, and it publishes the latest ones for every item. Older figures came only from players who used the RuneLite client. We also read how many of each item were traded over the last 24 hours.
 
 That makes our figures trades that really took place. They are not the [guide price](/glossary/guide-price/) the game suggests, which is calculated by Jagex and follows the market with a delay.
 
-It also means that we do not see everything. A trade between two players who do not share their data is missing, and so is every trade made directly between players outside the [Grand Exchange](/glossary/grand-exchange/). For items that are traded all day this hardly matters. For the rarest items the latest known trade can be some time ago.
+We still do not see everything. Trades made directly between players, outside the [Grand Exchange](/glossary/grand-exchange/), are missing. For items that are traded all day this hardly matters. For the rarest items the latest known trade can be some time ago.
 
 ## Which price do you see first?
 
@@ -46,7 +46,7 @@ For each item there are two latest trades. One is the [instant-buy price](/gloss
 
 We use the instant-buy price as the main figure, because it answers the question most visitors have: what does this item cost me now? The instant-sell price is shown as the highest offer from a buyer. If you want to know what you would receive, use that one and subtract the [tax of 2 percent](/glossary/grand-exchange-tax/).
 
-A trade older than 72 hours is not used as a current price. The item page then shows the last known price with its date, so you never mistake an old figure for a new one.
+A trade older than 72 hours is not used as a current price. The item page then shows no current price, and the last one is in its price history.
 
 ## Why are there no dollars?
 
@@ -54,11 +54,11 @@ Because the game has no permitted market where gold pieces are sold for money. A
 
 ## Where does the price history come from?
 
-From two sources, and the charts tell you which is which.
+It has two parts.
 
-For the days since we started following the game, the history is our own record: the closing price we observed on each day. For earlier days we use the daily averages that the same source publishes, going back up to one year. They are marked as imported history, because we did not observe them ourselves.
+For the days since we started following the game, the history is our own record: the closing price we observed on each day. For earlier days we use the daily averages that the same source publishes, going back up to one year. We did not observe those days ourselves.
 
-We import that history once for each item, slowly and with the most traded items first. An item that is rarely traded may therefore have a shorter chart. A day on which nobody traded the item has no price of its own, and the chart carries the last one forward.
+We import that history once for each of the 1,000 items with the most gold traded. The chart of any other item starts on the day we first saw its price. A day on which nobody traded the item has no price of its own, and the chart carries the last one forward.
 
 ## How does this differ from our Counter-Strike 2 prices?
 
@@ -83,11 +83,11 @@ An index in gold pieces shows one more thing: inflation. If almost everything be
 
 We would rather tell you than let you find out:
 
-- **One strange trade.** Somebody types one zero too many, and for a few minutes that is the latest price. We hold back a price that suddenly moves by more than half until later prices confirm it.
-- **Rare items.** With a handful of trades a week, two trades in a row can differ by many percent without anything having changed. Look at how many were traded.
+- **One strange trade.** Somebody types one zero too many, and for a few minutes that is the latest price. A price more than twice the last daily close, or less than half of it, is not used.
+- **Rare items.** With a handful of trades a week, two trades in a row can differ by many percent without anything having changed. Compare the price with its history before you trust it.
 - **Manipulated items.** A small group can move the price of an item that is hardly traded. A sudden rise with little volume is a warning, not a tip.
 - **Updates.** In the first hours after a game update prices move faster than any five-minute measurement.
-- **The source.** If the source cannot be reached, prices stop changing. The time next to each price shows it.
+- **The source.** If the source cannot be reached, prices stop changing, and after 6 hours we no longer show them as current.
 
 If you see a price that looks wrong, write to us through the [contact page](/contact/) and name the item and the time.
 
