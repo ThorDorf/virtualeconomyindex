@@ -20,7 +20,9 @@ public sealed class OtherVariantsSection(IDisplayFormatter formatter, IStringLoc
     public ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (!context.IsVariantPage)
+
+        // The item page of Counter-Strike 2 has the selector by exterior; other games lead to their variants with this table.
+        if (!context.IsVariantPage && (formatter.PricesAreConvertible || context.Item.Variants.Count < 2))
         {
             return ValueTask.FromResult<object?>(null);
         }
@@ -42,7 +44,7 @@ public sealed class OtherVariantsSection(IDisplayFormatter formatter, IStringLoc
                 LiquidityText: variant.LiquidityScore is { } score ? formatter.FormatCount(score, CountContext.Table) : null));
         }
 
-        ColumnDefinition[] columns =
+        List<ColumnDefinition> columns =
         [
             new("variant", text["ColumnVariant"].Value),
             new("price", text["ColumnPrice"].Value, Numeric: true),
@@ -50,6 +52,12 @@ public sealed class OtherVariantsSection(IDisplayFormatter formatter, IStringLoc
             new("listings", text["ColumnListings"].Value, Numeric: true, Priority: 2),
             new("liquidity", text["ColumnLiquidity"].Value, Numeric: true, Priority: 2),
         ];
+        if (item.Variants.All(variant => variant.TotalQuantity == 0))
+        {
+            // The source does not count the listings.
+            columns.RemoveAll(column => column.Key == "listings");
+        }
+
 
         object model = new OtherVariantsModel(
             text["Heading"].Value,

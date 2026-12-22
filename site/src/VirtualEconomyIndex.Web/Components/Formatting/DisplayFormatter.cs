@@ -3,6 +3,7 @@ using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Html;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Web.Components.Stage;
 
 namespace VirtualEconomyIndex.Web.Components.Formatting;
 
@@ -49,6 +50,8 @@ public sealed class DisplayFormatter : IDisplayFormatter
         ["SEK"] = new("kr", SymbolPlacement.BeforeWithSpace),
         ["NOK"] = new("kr", SymbolPlacement.BeforeWithSpace),
         ["OSRSCOINS"] = new("gp", SymbolPlacement.AfterWithSpace, HasDecimals: false),
+        ["FFXIVGIL"] = new("gil", SymbolPlacement.AfterWithSpace, HasDecimals: false),
+        ["EVEISK"] = new("ISK", SymbolPlacement.AfterWithSpace),
     };
 
     private readonly IStringLocalizer<DisplayFormatter> localizer;
@@ -66,6 +69,11 @@ public sealed class DisplayFormatter : IDisplayFormatter
     }
 
     public bool PricesAreConvertible => pageCurrency?.GameCurrencyCode is null;
+
+    public StageNumberFormat PageNumberFormat =>
+        pageCurrency?.GameCurrencyCode is { } code && CurrencyStyles.TryGetValue(code, out var style)
+            ? new StageNumberFormat(Decimals: style.HasDecimals ? 2 : 0, Suffix: " " + style.Symbol)
+            : StageNumberFormat.Dollars;
 
     public string FormatPrice(decimal? amount, string? currencyCode = null)
     {
