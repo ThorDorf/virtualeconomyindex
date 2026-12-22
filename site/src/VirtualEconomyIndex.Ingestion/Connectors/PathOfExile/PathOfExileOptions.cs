@@ -2,11 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VirtualEconomyIndex.Ingestion.Connectors.PathOfExile;
 
-/// <summary>The keys of <c>Connectors:PathOfExile</c> that only this connector reads.</summary>
+/// <summary>The keys of <c>Connectors:PathOfExile</c> and <c>Connectors:PathOfExile2</c> that only these connectors read; named options by connector name.</summary>
 public sealed class PathOfExileOptions
 {
-    public const string SectionName = "Connectors:PathOfExile";
-
     /// <summary>The trades of one hour, relative to the base address; <c>{0}</c> is the start of the hour in Unix seconds.</summary>
     [Required]
     [RegularExpression(@".*\{0\}.*")]
@@ -20,7 +18,7 @@ public sealed class PathOfExileOptions
     [Required]
     public DateOnly? LeagueStartsOn { get; set; }
 
-    /// <summary>The identifier of the currency all prices are in (Chaos Orb).</summary>
+    /// <summary>The identifier of the currency all prices are in (Chaos Orb, or Exalted Orb in Path of Exile 2).</summary>
     [Required]
     public string ReferenceItem { get; set; } = string.Empty;
 

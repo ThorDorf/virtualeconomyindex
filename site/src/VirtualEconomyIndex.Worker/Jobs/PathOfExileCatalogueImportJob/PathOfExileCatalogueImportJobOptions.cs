@@ -2,11 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VirtualEconomyIndex.Worker.Jobs.PathOfExileCatalogueImportJob;
 
-/// <summary>The settings of <see cref="PathOfExileCatalogueImportJob"/> outside its schedule, from the section <c>CatalogueImport:PathOfExile</c>.</summary>
+/// <summary>The settings of <see cref="PathOfExileCatalogueImportJobBase"/> outside its schedule, from the section <c>CatalogueImport:&lt;connector name&gt;</c>; named options by connector name.</summary>
 public sealed class PathOfExileCatalogueImportJobOptions : IValidatableObject
 {
-    public const string SectionName = "CatalogueImport:PathOfExile";
-
     /// <summary><c>games.slug</c> of the game.</summary>
     [Required]
     public string GameSlug { get; set; } = string.Empty;
@@ -29,7 +27,7 @@ public sealed class PathOfExileCatalogueImportJobOptions : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
         Items.Where(entry => string.IsNullOrWhiteSpace(entry.Value.Name) || string.IsNullOrWhiteSpace(entry.Value.Category))
-            .Select(entry => new ValidationResult($"{SectionName}:Items:{entry.Key} needs a Name and a Category.", [nameof(Items)]));
+            .Select(entry => new ValidationResult($"The listed item {entry.Key} needs a Name and a Category.", [nameof(Items)]));
 }
 
 /// <summary>One item of the list: the name players know it by, and its category on the site.</summary>

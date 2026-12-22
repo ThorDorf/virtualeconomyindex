@@ -43,7 +43,7 @@ Exit: `milestone:billing`, first revenue.
 
 ## Further economies: from phase 1, beside the Counter-Strike 2 core
 
-By the owner's decision of 2026-12-18 (POS-6) further economies no longer wait for phase 4. Their source verification, connectors, game rows and archiving run in the same task queue as the Counter-Strike 2 core, which keeps priority (at most four expansion tasks at a time). Each economy is released in its own cohort as soon as its pages pass the data-quality rule (30 days of archived history). Order: Old School RuneScape and RuneScape 3, Guild Wars 2, EVE Online, Rust, Dota 2 and Team Fortress 2, then Final Fantasy XIV, Warframe, the full Magic catalogue, Path of Exile and Pokémon cards. The game-currency board and the cross-game composite index follow in phase 2.
+By the owner's decision of 2026-12-18 (POS-6) further economies no longer wait for phase 4. Their source verification, connectors, game rows and archiving run in the same task queue as the Counter-Strike 2 core, which keeps priority (at most four expansion tasks at a time). Each economy is released in its own cohort as soon as its pages pass the data-quality rule (30 days of archived history). Order: Old School RuneScape and RuneScape 3, Guild Wars 2, EVE Online, Rust, Dota 2 and Team Fortress 2, then Final Fantasy XIV, Warframe, the full Magic catalogue, Path of Exile, Path of Exile 2 and Pokémon cards. The game-currency board and the cross-game composite index follow in phase 2.
 
 ## Phase 4: Languages (months 7 to 9)
 
