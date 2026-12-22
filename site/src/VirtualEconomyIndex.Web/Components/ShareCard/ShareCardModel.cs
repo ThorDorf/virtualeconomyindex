@@ -1,0 +1,22 @@
+namespace VirtualEconomyIndex.Web.Components.ShareCard;
+
+/// <summary>What a share card shows. It has no field for a person or an account.</summary>
+/// <param name="Title">The item, case or index.</param>
+/// <param name="ValueText">The price or index value, formatted.</param>
+/// <param name="ChangeText">The signed change, formatted; null leaves the line out.</param>
+/// <param name="ChangePercent">The change behind <paramref name="ChangeText"/>, for the arrow.</param>
+/// <param name="ChangeWindow">For example "in 30 days".</param>
+/// <param name="Closes">The daily closes, oldest first; fewer than two draw no line.</param>
+/// <param name="DateText">The day of the value.</param>
+/// <param name="SourceNote">What the value is.</param>
+/// <param name="HueStep">The background colour, 0 to 11 as in <c>item-tint.css</c>; null is neutral.</param>
+public sealed record ShareCardModel(
+    string Title,
+    string ValueText,
+    string? ChangeText,
+    decimal? ChangePercent,
+    string ChangeWindow,
+    IReadOnlyList<decimal> Closes,
+    string DateText,
+    string SourceNote,
+    int? HueStep);

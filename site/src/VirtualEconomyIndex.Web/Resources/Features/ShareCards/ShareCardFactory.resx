@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ChangeWindow" xml:space="preserve">
+    <value>in 30 days</value>
+  </data>
+  <data name="IndexNote" xml:space="preserve">
+    <value>Updated every hour</value>
+  </data>
+  <data name="PriceNote" xml:space="preserve">
+    <value>Typical price across marketplaces</value>
+  </data>
+  <data name="PriceNoteWithLabel" xml:space="preserve">
+    <value>Typical price, {0}</value>
+  </data>
+</root>

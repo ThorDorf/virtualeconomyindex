@@ -1,0 +1,73 @@
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Composition;
+using VirtualEconomyIndex.Data.Imaging;
+using VirtualEconomyIndex.Web.Components.ShareCard;
+using VirtualEconomyIndex.Web.Features.RateLimiting;
+using VirtualEconomyIndex.Web.Seo;
+using VirtualEconomyIndex.Web.Seo.Caching.Policies;
+using VirtualEconomyIndex.Web.Seo.Metadata;
+
+namespace VirtualEconomyIndex.Web.Features.ShareCards;
+
+/// <summary>
+/// The pictures a link to an item, a case or an index shows in Discord, on Reddit and elsewhere (architecture section 3.9).
+/// A card is drawn at most once a day per page. When it cannot be drawn, the picture of the whole site is shown instead.
+/// </summary>
+public sealed partial class ShareCardModule : IFeatureModule, IEndpointModule
+{
+    public void Register(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    {
+        services.AddSingleton<IShareCardSvgRenderer, ShareCardSvgRenderer>();
+        services.AddScoped<ShareCardFactory>();
+    }
+
+    public void MapEndpoints(IEndpointRouteBuilder endpoints)
+    {
+        ArgumentNullException.ThrowIfNull(endpoints);
+
+        Map(endpoints, ShareCardPaths.ItemRoute, (string gameSlug, string itemSlug, HttpContext context, ShareCardFactory factory) =>
+            AnswerAsync(context, factory.ForItemAsync(gameSlug, itemSlug, context.RequestAborted)));
+        Map(endpoints, ShareCardPaths.CaseRoute, (string gameSlug, string containerSlug, HttpContext context, ShareCardFactory factory) =>
+            AnswerAsync(context, factory.ForCaseAsync(gameSlug, containerSlug, context.RequestAborted)));
+        Map(endpoints, ShareCardPaths.IndexRoute, (string indexSlug, HttpContext context, ShareCardFactory factory) =>
+            AnswerAsync(context, factory.ForIndexAsync(indexSlug, context.RequestAborted)));
+    }
+
+    private static void Map(IEndpointRouteBuilder endpoints, string route, Delegate handler) => endpoints
+        .MapGet(route, handler)
+        .AllowAnonymous()
+        .RequireRateLimiting(RateLimitingPolicyNames.ShareCard)
+        .CacheOutput(OutputCachePolicyNames.ShareCard)
+        .WithDisplayName("Share card");
+
+    private static async Task<IResult> AnswerAsync(HttpContext context, Task<ShareCardModel?> reading)
+    {
+        var card = await reading;
+        if (card is null)
+        {
+            return Results.NotFound();
+        }
+
+        var services = context.RequestServices;
+        try
+        {
+            var svg = services.GetRequiredService<IShareCardSvgRenderer>().Render(card);
+            var picture = await services.GetRequiredService<ISvgRasteriser>()
+                .RenderPngAsync(svg, ShareCardSvgRenderer.Width, ShareCardSvgRenderer.Height, context.RequestAborted);
+            var policy = services.GetRequiredService<IOptions<CachingOptions>>().Value.Policies[OutputCachePolicyNames.ShareCard];
+            context.Response.Headers.CacheControl = $"public, max-age={policy.BrowserMaximumAgeSeconds}, s-maxage={policy.SharedMaximumAgeSeconds}";
+            return Results.Bytes(picture, "image/png");
+        }
+#pragma warning disable CA1031 // A server without the native drawing library, or a busy one, still answers with a picture.
+        catch (Exception exception) when (exception is not OperationCanceledException)
+#pragma warning restore CA1031
+        {
+            LogNotDrawn(services.GetRequiredService<ILogger<ShareCardModule>>(), exception, context.Request.Path);
+            context.Response.Headers.CacheControl = "no-store";
+            return Results.LocalRedirect(services.GetRequiredService<IOptions<SeoOptions>>().Value.DefaultSocialImagePath);
+        }
+    }
+
+    [LoggerMessage(EventId = 1, Level = LogLevel.Error, Message = "The share card {Path} could not be drawn.")]
+    private static partial void LogNotDrawn(ILogger logger, Exception exception, string path);
+}
