@@ -22,6 +22,10 @@ public sealed class EveSwaggerInterfaceOptions
     [RegularExpression(@".*\{0\}.*\{1\}.*")]
     public string HistoryPath { get; set; } = string.Empty;
 
+    /// <summary>How long an item list is reused. It takes two thousand requests, and an import of several steps asks for it in each step.</summary>
+    [Range(0, 24)]
+    public int ItemListLifetimeHours { get; set; }
+
     /// <summary>The identifiers of all market groups.</summary>
     [Required]
     public string MarketGroupsPath { get; set; } = string.Empty;

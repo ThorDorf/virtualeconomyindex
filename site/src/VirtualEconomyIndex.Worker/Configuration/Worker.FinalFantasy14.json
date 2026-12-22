@@ -3,7 +3,8 @@
     "FinalFantasy14CatalogueImportJob": {
       "Enabled": true,
       "IntervalSeconds": 86400,
-      "RunAtStartup": true
+      "RunAtStartup": true,
+      "TimeoutSeconds": 120
     },
     "FinalFantasy14HistoryImportJob": {
       "Enabled": true,
@@ -26,7 +27,7 @@
       "SourceName": "UniversalisSales",
       "LaterDaysSourceName": "UniversalisLaterSales",
       "MaximumDays": 90,
-      "ItemsPerRequest": 100,
+      "ItemsPerRequest": 50,
       "SecondsPerStep": 60
     }
   },

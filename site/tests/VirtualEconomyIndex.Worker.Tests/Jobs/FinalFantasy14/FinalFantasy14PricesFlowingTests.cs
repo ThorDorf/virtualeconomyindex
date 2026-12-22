@@ -78,7 +78,7 @@ public sealed class FinalFantasy14PricesFlowingTests(DatabaseFixture fixture) : 
                 body.Replace("PRICE", price, StringComparison.Ordinal).Replace("UPLOADED", now.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal));
         }
 
-        Answer("/api/v2/history/Light/2,5057?entriesWithin=7862400&entriesToReturn=99999", string.Create(CultureInfo.InvariantCulture, $$$"""
+        Answer("/api/v2/history/Light/2,5057?entriesWithin=7862400&entriesToReturn=9999", string.Create(CultureInfo.InvariantCulture, $$$"""
             {"items":{
              "2":{"itemID":2,"entries":[{"hq":false,"pricePerUnit":95,"quantity":400,"timestamp":{{{yesterday}}}},{"hq":false,"pricePerUnit":105,"quantity":600,"timestamp":{{{yesterday}}}}]},
              "5057":{"itemID":5057,"entries":[{"hq":true,"pricePerUnit":2000,"quantity":3,"timestamp":{{{yesterday}}}}]} } }

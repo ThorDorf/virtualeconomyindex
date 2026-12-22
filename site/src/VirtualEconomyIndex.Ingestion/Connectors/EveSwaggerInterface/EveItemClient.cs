@@ -9,12 +9,29 @@ using VirtualEconomyIndex.Ingestion.History.Contract;
 namespace VirtualEconomyIndex.Ingestion.Connectors.EveSwaggerInterface;
 
 /// <inheritdoc cref="IEveItemClient"/>
-public sealed class EveItemClient(IHttpClientFactory httpClientFactory, IOptionsMonitor<EveSwaggerInterfaceOptions> interfaceOptions) : IEveItemClient
+public sealed class EveItemClient(
+    IHttpClientFactory httpClientFactory,
+    IOptionsMonitor<EveSwaggerInterfaceOptions> interfaceOptions,
+    TimeProvider timeProvider) : IEveItemClient
 {
+    private (IReadOnlyList<EveItem> Items, DateTimeOffset ReadAt)? lastList;
+
     /// <summary>The source answers at most this many names per request.</summary>
     private const int NamesPerRequest = 1000;
 
     public async Task<IReadOnlyList<EveItem>> GetItemsAsync(CancellationToken cancellationToken)
+    {
+        if (lastList is { } last && timeProvider.GetUtcNow() - last.ReadAt < TimeSpan.FromHours(interfaceOptions.CurrentValue.ItemListLifetimeHours))
+        {
+            return last.Items;
+        }
+
+        IReadOnlyList<EveItem> items = await ReadItemsAsync(cancellationToken);
+        lastList = (items, timeProvider.GetUtcNow());
+        return items;
+    }
+
+    private async Task<IReadOnlyList<EveItem>> ReadItemsAsync(CancellationToken cancellationToken)
     {
         EveSwaggerInterfaceOptions options = interfaceOptions.CurrentValue;
         using HttpClient client = httpClientFactory.CreateClient(options.TradeHubs.Keys.Order(StringComparer.Ordinal).First());

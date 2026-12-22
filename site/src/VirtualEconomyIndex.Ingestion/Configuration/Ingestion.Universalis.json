@@ -8,9 +8,10 @@
     },
     "MarketableItemsPath": "api/v2/marketable",
     "PricesPath": "api/v2/aggregated/{0}/{1}",
-    "SalesPath": "api/v2/history/{0}/{1}?entriesWithin={2}&entriesToReturn=99999",
+    "SalesPath": "api/v2/history/{0}/{1}?entriesWithin={2}&entriesToReturn=9999",
     "ItemUrlTemplate": "https://universalis.app/market/{0}",
     "ItemsPerRequest": 100,
+    "ParallelRequests": 6,
     "CurrencyCode": "FFXIVGIL",
     "MaximumPriceAgeHours": 72
   },
@@ -20,10 +21,10 @@
       "DisplayEnabled": true,
       "GameSlug": "ffxiv",
       "BaseAddress": "https://universalis.app/",
-      "PollingIntervalSeconds": 3600,
+      "PollingIntervalSeconds": 7200,
       "RateLimit": {
-        "TokenLimit": 5,
-        "TokensPerPeriod": 5,
+        "TokenLimit": 6,
+        "TokensPerPeriod": 6,
         "PeriodSeconds": 1
       },
       "MaximumItemsPerCycle": 40000,
@@ -38,10 +39,10 @@
       "DisplayEnabled": true,
       "GameSlug": "ffxiv",
       "BaseAddress": "https://universalis.app/",
-      "PollingIntervalSeconds": 3600,
+      "PollingIntervalSeconds": 7200,
       "RateLimit": {
-        "TokenLimit": 5,
-        "TokensPerPeriod": 5,
+        "TokenLimit": 6,
+        "TokensPerPeriod": 6,
         "PeriodSeconds": 1
       },
       "MaximumItemsPerCycle": 40000,
@@ -56,10 +57,10 @@
       "DisplayEnabled": true,
       "GameSlug": "ffxiv",
       "BaseAddress": "https://universalis.app/",
-      "PollingIntervalSeconds": 3600,
+      "PollingIntervalSeconds": 7200,
       "RateLimit": {
-        "TokenLimit": 5,
-        "TokensPerPeriod": 5,
+        "TokenLimit": 6,
+        "TokensPerPeriod": 6,
         "PeriodSeconds": 1
       },
       "MaximumItemsPerCycle": 40000,
@@ -74,10 +75,10 @@
       "DisplayEnabled": true,
       "GameSlug": "ffxiv",
       "BaseAddress": "https://universalis.app/",
-      "PollingIntervalSeconds": 3600,
+      "PollingIntervalSeconds": 7200,
       "RateLimit": {
-        "TokenLimit": 5,
-        "TokensPerPeriod": 5,
+        "TokenLimit": 6,
+        "TokensPerPeriod": 6,
         "PeriodSeconds": 1
       },
       "MaximumItemsPerCycle": 40000,
@@ -94,8 +95,8 @@
       "BaseAddress": "https://v2.xivapi.com/",
       "PollingIntervalSeconds": 86400,
       "RateLimit": {
-        "TokenLimit": 5,
-        "TokensPerPeriod": 5,
+        "TokenLimit": 6,
+        "TokensPerPeriod": 6,
         "PeriodSeconds": 1
       },
       "IncludeInReferencePrice": false,
@@ -145,19 +146,19 @@
     "ConnectorPollingJob": {
       "UniversalisAether": {
         "Enabled": true,
-        "IntervalSeconds": 3600
+        "IntervalSeconds": 7200
       },
       "UniversalisLight": {
         "Enabled": true,
-        "IntervalSeconds": 3600
+        "IntervalSeconds": 7200
       },
       "UniversalisMana": {
         "Enabled": true,
-        "IntervalSeconds": 3600
+        "IntervalSeconds": 7200
       },
       "UniversalisMateria": {
         "Enabled": true,
-        "IntervalSeconds": 3600
+        "IntervalSeconds": 7200
       }
     }
   }

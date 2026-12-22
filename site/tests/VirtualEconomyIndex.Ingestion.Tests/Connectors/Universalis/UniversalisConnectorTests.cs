@@ -82,7 +82,7 @@ public sealed class UniversalisConnectorTests
     public async Task ADayOfSalesIsItsMedianPriceAndItsUnits()
     {
         using var provider = CreateProvider(handler =>
-            handler.Map(HttpMethod.Get, "/api/v2/history/Aether/5057,39727?entriesWithin=7776000&entriesToReturn=99999", Fixture("history-constructed.json")));
+            handler.Map(HttpMethod.Get, "/api/v2/history/Aether/5057,39727?entriesWithin=7776000&entriesToReturn=9999", Fixture("history-constructed.json")));
 
         var sales = await provider.GetRequiredService<IUniversalisItemClient>().GetDailySalesAsync("UniversalisAether", [5057, 39727], 90, CancellationToken.None);
 

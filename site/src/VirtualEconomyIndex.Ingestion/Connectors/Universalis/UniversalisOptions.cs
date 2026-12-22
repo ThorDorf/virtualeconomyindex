@@ -35,6 +35,10 @@ public sealed class UniversalisOptions
     [Range(1, 100)]
     public int ItemsPerRequest { get; set; }
 
+    /// <summary>Price requests at the same time. The source accepts at most 8 connections from one address.</summary>
+    [Range(1, 8)]
+    public int ParallelRequests { get; set; }
+
     /// <summary>The code of the game currency (<c>currencies.code</c>) the prices are in.</summary>
     [Required]
     [RegularExpression("[A-Z]{3,10}")]

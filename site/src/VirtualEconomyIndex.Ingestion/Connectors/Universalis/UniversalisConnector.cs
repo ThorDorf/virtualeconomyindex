@@ -40,13 +40,17 @@ public abstract partial class UniversalisConnector(
 
         int priceCount = 0;
         int oldCount = 0;
-        foreach (int[] batch in items.Chunk(options.ItemsPerRequest))
+        foreach (int[][] requests in items.Chunk(options.ItemsPerRequest).Chunk(options.ParallelRequests))
         {
-            string path = string.Format(CultureInfo.InvariantCulture, options.PricesPath, dataCentre, string.Join(',', batch));
-            IReadOnlyList<UniversalisPrice> prices = await ReadAsync(client, path, UniversalisResponseParser.ParsePricesAsync, cancellationToken);
+            // One answer takes about two seconds, so several are asked for at once.
+            IReadOnlyList<UniversalisPrice>[] answers = await Task.WhenAll(requests.Select(batch => ReadAsync(
+                client,
+                string.Format(CultureInfo.InvariantCulture, options.PricesPath, dataCentre, string.Join(',', batch)),
+                UniversalisResponseParser.ParsePricesAsync,
+                cancellationToken)));
             DateTime observedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
             DateTime oldestUploadUtc = observedAtUtc.AddHours(-options.MaximumPriceAgeHours);
-            foreach (UniversalisPrice price in prices)
+            foreach (UniversalisPrice price in answers.SelectMany(prices => prices))
             {
                 if (price.UploadedAtUtc is { } uploadedAtUtc && uploadedAtUtc < oldestUploadUtc)
                 {
