@@ -132,7 +132,7 @@ public sealed partial class WaxpeerCatalogueImportJob(
                     item.MarketHashName,
                     gameCategories.GetName(item) is { } categoryName ? categories[categoryName] : null,
                     ToPictureAddress(item.ImageUrl),
-                    string.IsNullOrWhiteSpace(item.Type) ? null : GameAttributeSerializer.Serialize(new SteamGameItem(item.Type))))
+                    string.IsNullOrWhiteSpace(item.Type) ? null : item.Type))
                 .ToList();
             var counts = await WriteBatchAsync(entries, game, classIdentifier, nowUtc, cancellationToken);
             added += counts.Added;
@@ -234,7 +234,7 @@ public sealed partial class WaxpeerCatalogueImportJob(
                     Name = entry.Name,
                     Slug = PlaceholderSlugPrefix + added.Count.ToString(CultureInfo.InvariantCulture),
                     ImageSourceUrl = entry.PictureAddress,
-                    AttributesJson = entry.AttributesJson,
+                    AttributesJson = entry.Kind is null ? null : GameAttributeSerializer.Serialize(new SteamGameItem(entry.Kind)),
                     Status = ItemStatus.Active,
                     UpdatedAtUtc = nowUtc,
                     CreatedAtUtc = nowUtc,
@@ -255,8 +255,9 @@ public sealed partial class WaxpeerCatalogueImportJob(
             // A list without the picture or the type for once does not take a stored one away.
             var category = entry.CategoryIdentifier ?? current.CategoryIdentifier;
             var picture = entry.PictureAddress ?? current.ImageSourceUrl;
-            var isSameKind = entry.AttributesJson is null
-                || Equals(GameAttributeSerializer.Deserialize<SteamGameItem>(current.AttributesJson), GameAttributeSerializer.Deserialize<SteamGameItem>(entry.AttributesJson));
+            var attributes = GameAttributeSerializer.Deserialize<SteamGameItem>(current.AttributesJson);
+            var isSameKind = entry.Kind is null || entry.Kind == attributes?.Kind;
+            var attributesJson = isSameKind ? current.AttributesJson : GameAttributeSerializer.Serialize((attributes ?? new SteamGameItem(entry.Kind!)) with { Kind = entry.Kind! });
             if (current.CategoryIdentifier != category || !string.Equals(current.ImageSourceUrl, picture, StringComparison.Ordinal) || !isSameKind)
             {
                 await database.Set<Item>()
@@ -265,7 +266,7 @@ public sealed partial class WaxpeerCatalogueImportJob(
                         setters => setters
                             .SetProperty(item => item.CategoryIdentifier, category)
                             .SetProperty(item => item.ImageSourceUrl, picture)
-                            .SetProperty(item => item.AttributesJson, entry.AttributesJson ?? current.AttributesJson)
+                            .SetProperty(item => item.AttributesJson, attributesJson)
                             .SetProperty(item => item.UpdatedAtUtc, nowUtc),
                         cancellationToken);
                 changedCount++;
@@ -315,5 +316,5 @@ public sealed partial class WaxpeerCatalogueImportJob(
 
     private sealed record GameImport(int Written, int? NextBatchIndex, string Summary, int Failed = 0);
 
-    private sealed record Entry(string SourceKey, string Name, int? CategoryIdentifier, string? PictureAddress, string? AttributesJson);
+    private sealed record Entry(string SourceKey, string Name, int? CategoryIdentifier, string? PictureAddress, string? Kind);
 }

@@ -1,3 +1,5 @@
+using VirtualEconomyIndex.Ingestion.History.Contract;
+
 namespace VirtualEconomyIndex.Worker.Jobs.SourceHistoryImportJob;
 
 /// <summary>The reads of <see cref="SourceHistoryImportJob"/> and its progress row; history rows go through the source history writer.</summary>
@@ -20,6 +22,9 @@ public interface ISourceHistoryImportStore
 
     /// <summary>Of the given variants, those whose newest day from the source was imported at or after the given time.</summary>
     Task<IReadOnlySet<int>> ReadFreshVariantsAsync(string sourceName, IReadOnlyList<int> variantIdentifiers, DateTime importedSinceUtc, CancellationToken cancellationToken);
+
+    /// <summary>Adds the hero and the set to the attributes of the variant's item; an item without attributes stays as it is.</summary>
+    Task WriteOutfitAsync(int variantIdentifier, SourceItemOutfit outfit, CancellationToken cancellationToken);
 
     /// <summary>The progress kept between runs; null before the first run ended.</summary>
     Task<string?> ReadProgressAsync(CancellationToken cancellationToken);

@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text;
 using MySqlConnector;
+using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Ingestion.History.Contract;
 
 namespace VirtualEconomyIndex.Worker.Jobs.SourceHistoryImportJob;
 
@@ -80,6 +82,13 @@ public sealed class SourceHistoryImportStore(MySqlDataSource dataSource) : ISour
         INSERT INTO job_state (job_name, saved_state, has_pending_work, consecutive_failure_count, created_at_utc, updated_at_utc)
         VALUES (@jobName, @progress, 0, 0, @nowUtc, @nowUtc)
         ON DUPLICATE KEY UPDATE saved_state = @progress, updated_at_utc = @nowUtc
+        """;
+
+    private const string WriteOutfitStatement = """
+        UPDATE items AS item
+        JOIN item_variants AS variant ON variant.item_identifier = item.identifier
+        SET item.attributes = JSON_MERGE_PATCH(item.attributes, @outfit)
+        WHERE variant.identifier = @variantIdentifier AND item.attributes IS NOT NULL
         """;
 
     public async Task<ImportGame?> ReadGameAsync(string gameSlug, CancellationToken cancellationToken)
@@ -185,6 +194,20 @@ public sealed class SourceHistoryImportStore(MySqlDataSource dataSource) : ISour
             reader => reader.GetInt32(0),
             cancellationToken).ConfigureAwait(false);
         return fresh.ToHashSet();
+    }
+
+    public async Task WriteOutfitAsync(int variantIdentifier, SourceItemOutfit outfit, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(outfit);
+
+        // The names are those of SteamGameItem. A null takes the old value away.
+        var patch = GameAttributeSerializer.Serialize(new { outfit.Hero, outfit.SetName, SetParts = outfit.SetParts.Count == 0 ? null : outfit.SetParts });
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = WriteOutfitStatement;
+        command.Parameters.AddWithValue("@outfit", patch);
+        command.Parameters.AddWithValue("@variantIdentifier", variantIdentifier);
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<string?> ReadProgressAsync(CancellationToken cancellationToken)

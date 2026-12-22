@@ -459,6 +459,14 @@ public sealed class SourceHistoryImportJobTests
         public Task<IReadOnlySet<int>> ReadFreshVariantsAsync(string sourceName, IReadOnlyList<int> variantIdentifiers, DateTime importedSinceUtc, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlySet<int>>(variantIdentifiers.Where(identifier => Fresh.Contains((sourceName, identifier))).ToHashSet());
 
+        public Dictionary<int, SourceItemOutfit> Outfits { get; } = [];
+
+        public Task WriteOutfitAsync(int variantIdentifier, SourceItemOutfit outfit, CancellationToken cancellationToken)
+        {
+            Outfits[variantIdentifier] = outfit;
+            return Task.CompletedTask;
+        }
+
         public Task<string?> ReadProgressAsync(CancellationToken cancellationToken) => Task.FromResult(Progress);
 
         public Task WriteProgressAsync(string progress, DateTime nowUtc, CancellationToken cancellationToken)

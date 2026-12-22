@@ -1,0 +1,122 @@
+/* HeroOutfits: the set of the chosen hero, one tile per part and what they cost together. */
+
+.hero-outfits__choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  margin: calc(var(--spacing) * 5) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.hero-outfits__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-outfits__hero {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: calc(var(--spacing) * 4);
+  border-radius: var(--radius-full);
+  background: var(--color-raised);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.hero-outfits__input:checked + .hero-outfits__hero {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.hero-outfits__input:focus-visible + .hero-outfits__hero {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.hero-outfits__outfit {
+  display: none;
+  order: 1;
+  width: 100%;
+  margin-block-start: calc(var(--spacing) * 4);
+}
+
+.hero-outfits__input:checked + .hero-outfits__hero + .hero-outfits__outfit {
+  display: block;
+}
+
+.hero-outfits__set {
+  margin: 0;
+}
+
+.hero-outfits__sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 calc(var(--spacing) * 3);
+  margin: 0;
+  color: var(--color-ink-secondary);
+}
+
+.hero-outfits__total {
+  color: var(--color-ink);
+  font-size: clamp(3rem, 12vw, 5rem);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+}
+
+.hero-outfits__parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-outfits__parts > li {
+  overflow: hidden;
+  border-radius: var(--radius-large);
+  background: var(--color-tint-stage);
+}
+
+.hero-outfits__part {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(var(--spacing) * 4);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.hero-outfits__part:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -4px;
+}
+
+.hero-outfits .hero-outfits__image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  margin-block-end: calc(var(--spacing) * 3);
+  background: transparent;
+  object-fit: contain;
+}
+
+.hero-outfits__name {
+  font-weight: 600;
+}
+
+.hero-outfits__offer {
+  margin-block-start: auto;
+}
+
+@media (width >= 48rem) {
+  .hero-outfits__parts {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+}

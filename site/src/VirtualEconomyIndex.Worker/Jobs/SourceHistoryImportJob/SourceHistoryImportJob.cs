@@ -341,10 +341,10 @@ public sealed partial class SourceHistoryImportJob(
         source.MainGameRequestCount = walk.IsMainGame ? source.MainGameRequestCount + 1 : 0;
         progress.LastRequestAtUtc = requestAtUtc;
 
-        IReadOnlyDictionary<string, IReadOnlyList<SourceDailyPoint>> seriesByName;
+        SourceItemHistory history;
         try
         {
-            seriesByName = await walk.Client.GetDailySeriesWithRelatedAsync(walk.Game.SourceGameKey, variant.MarketHashName, requestToken);
+            history = await walk.Client.GetItemHistoryAsync(walk.Game.SourceGameKey, variant.MarketHashName, requestToken);
         }
         catch (ConnectorPausedException paused)
         {
@@ -389,13 +389,18 @@ public sealed partial class SourceHistoryImportJob(
         progress.ConsecutiveFailureCount = 0;
 
         var importedAtUtc = WholeSeconds(UtcNow());
-        foreach (var (name, points) in seriesByName)
+        foreach (var (name, points) in history.SeriesByName)
         {
             if (walk.VariantsByName.TryGetValue(name, out var stored))
             {
                 await StoreSeriesAsync(stored, points, sourceName, importedAtUtc, cancellationToken);
                 walk.StoredVariants.Add(stored.VariantIdentifier);
             }
+        }
+
+        if (history.Outfit is { } outfit)
+        {
+            await store.WriteOutfitAsync(variant.VariantIdentifier, outfit, cancellationToken);
         }
 
         walk.MoveTo(next.Position);
