@@ -53,6 +53,11 @@
   line-height: 1.45;
 }
 
+/* A number and its unit stay in one row. */
+.item-stage__number {
+  white-space: nowrap;
+}
+
 .item-stage__unit {
   font-size: 0.45em;
   letter-spacing: -0.02em;
@@ -322,6 +327,15 @@
 
   min-height: 26rem;
   padding-inline: var(--page-gutter, 1.25rem);
+}
+
+/* Without a picture the name needs room above the line. */
+.stage-pair .item-stage--without-picture:has(.stage-graph) {
+  min-height: 35rem;
+}
+
+.stage-pair .item-stage .price-display--large {
+  font-size: clamp(2.25rem, 3.4vw, 3.5rem);
 }
 
 .stage-pair .item-stage .item-stage__image {

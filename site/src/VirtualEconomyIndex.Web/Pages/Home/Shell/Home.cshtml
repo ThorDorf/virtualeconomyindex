@@ -25,7 +25,7 @@
             Number: Format.FormatPrice(today.ReferencePrice.Amount, today.ReferencePrice.CurrencyCode),
             ChangePercent: today.ChangePercent24Hours,
             ChangeWindow: Text["Window24Hours"].Value,
-            Note: today.ItemName,
+            Note: Text["ItemOfTheDayNote", today.ItemName].Value,
             Points: Model.ItemOfTheDayPoints,
             PointFormat: StageNumberFormat.Dollars,
             ActionText: Text["ItemOfTheDayAction"].Value,

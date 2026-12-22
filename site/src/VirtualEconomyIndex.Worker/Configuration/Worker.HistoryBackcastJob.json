@@ -1,0 +1,17 @@
+{
+  "Jobs": {
+    "HistoryBackcastJob": {
+      "Enabled": false,
+      "IntervalSeconds": 3600,
+      "RunAtStartup": true,
+      "TimeoutSeconds": 20
+    }
+  },
+  "HistoryBackcast": {
+    "SourcePriority": [ "SteamListingHistory", "CsFloatHistory" ],
+    "MaximumDays": 365,
+    "MaximumRateAgeDays": 10,
+    "VariantsPerBatch": 20,
+    "WriteBatchSize": 1000
+  }
+}

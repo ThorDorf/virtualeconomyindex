@@ -13,7 +13,8 @@
   <data name="GameItemCount" xml:space="preserve"><value>{0:N0} items tracked</value></data>
   <data name="Lead" xml:space="preserve"><value>Live prices for {0} Counter-Strike 2 items, compared across {1} marketplaces.</value></data>
   <data name="Window24Hours" xml:space="preserve"><value>in 24 hours</value></data>
-  <data name="ItemOfTheDayAction" xml:space="preserve"><value>See the item of the day</value></data>
+  <data name="ItemOfTheDayNote" xml:space="preserve"><value>{0}, the item of the day</value></data>
+  <data name="ItemOfTheDayAction" xml:space="preserve"><value>See this item</value></data>
   <data name="GainersHeading" xml:space="preserve"><value>Rose most today</value></data>
   <data name="LosersHeading" xml:space="preserve"><value>Fell most today</value></data>
   <data name="IndexLead" xml:space="preserve"><value>The whole market in one number.</value></data>
