@@ -16,6 +16,10 @@ public static class KnownFailures
         new("/legal/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
         new("/methodology/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
 
+        // The sample data invents two articles; the real ones come from content/articles.
+        new("/learn/how-cs2-skin-prices-work/", nameof(SiteGraphChecks.InternalLinks), "name an article of content/articles in the sample data (follow-up for workstream DAT)"),
+        new("/learn/what-is-float-value/", nameof(SiteGraphChecks.InternalLinks), "name an article of content/articles in the sample data (follow-up for workstream DAT)"),
+
         // Pages that differ from the playbook.
         new("/$", nameof(CommonChecks.Freshness), "the home page shows no update time and sends no Last-Modified (WEB-008 follow-up)"),
         new("/learn/$", nameof(CommonChecks.Freshness), "the article hub shows no update time (WEB-041 follow-up)"),

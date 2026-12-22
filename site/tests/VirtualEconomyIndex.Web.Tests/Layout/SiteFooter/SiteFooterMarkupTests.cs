@@ -37,7 +37,7 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
         Assert.All(columns, column => Assert.True(column.HasAttribute("open")));
         Assert.Equal(["Privacy", "Terms"], columns.Select(column => column.QuerySelector("summary")!.TextContent.Trim()));
         Assert.Equal(
-            ["/cs2/cases/", "/cs2/movers/", "/tools/fees/"],
+            ["/cs2/sample/", "/cs2/movers/", "/tools/fees/"],
             navigation.QuerySelectorAll("a").Select(link => link.GetAttribute("href")));
     }
 

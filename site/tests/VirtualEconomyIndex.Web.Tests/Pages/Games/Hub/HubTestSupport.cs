@@ -110,7 +110,7 @@ internal static class HubSamples
         constituents ??
         [
             new IndexPageConstituentReadModel(1, 71, "Item One", "item-one", "Field-Tested", "field-tested", 0.05m, new PriceReadModel(31.2m, "USD", null, null, new DateTime(2026, 12, 20, 14, 0, 0, DateTimeKind.Utc)), -1.25m) { PagePath = "/sample-game/items/item-one/" },
-            new IndexPageConstituentReadModel(2, 72, "Item Two", "item-two", string.Empty, "default", 0.025m, null, null),
+            new IndexPageConstituentReadModel(2, 72, "Item Two", "item-two", string.Empty, "default", 0.025m, null, null) { PagePath = "/sample-game/cases/item-two/" },
         ],
         new IndexPageStatisticsReadModel(1.5m, null, null, 1100.25m, new DateOnly(2026, 11, 2), 980m, new DateOnly(2026, 10, 3), 2, new DateOnly(2026, 12, 1), 90),
         withClose ? close ?? new IndexPageCloseReadModel(1042.37m, new DateOnly(2026, 12, 19)) : null,
