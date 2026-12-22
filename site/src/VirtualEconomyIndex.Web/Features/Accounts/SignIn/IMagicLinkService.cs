@@ -6,14 +6,14 @@ namespace VirtualEconomyIndex.Web.Features.Accounts.SignIn;
 public interface IMagicLinkService
 {
     /// <summary>
-    /// Queues a link for this address and sends it as soon as the response is out. When the address asked too often nothing is
-    /// sent; the caller answers the same in every case, so nobody learns whether an address has an account.
+    /// Queues a link for this address and sends it as soon as the response is out. The result is
+    /// false when the address or the visitor asked too often; it is the same with and without an account, so it tells nothing about one.
     /// </summary>
     /// <param name="address">A valid email address.</param>
     /// <param name="returnPath">Where the link leads after signing in.</param>
     /// <param name="alertSummary">What the link confirms besides the sign-in, or null.</param>
     /// <param name="httpContext">The request; the email leaves after its response.</param>
-    Task RequestAsync(string address, string returnPath, string? alertSummary, HttpContext httpContext);
+    Task<bool> RequestAsync(string address, string returnPath, string? alertSummary, HttpContext httpContext);
 
     /// <summary>The address of a link that can still be used, or null. Using it is <see cref="ConsumeAsync"/>.</summary>
     Task<string?> FindAddressAsync(string? token, CancellationToken cancellationToken);

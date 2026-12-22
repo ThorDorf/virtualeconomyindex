@@ -49,8 +49,14 @@ public sealed class DeleteModel(
 
         if (!IsFresh)
         {
-            await magicLinkService.RequestAsync(address, AccountPaths.Delete, null, HttpContext);
-            return SeeOther(AccountPaths.SignInSent);
+            if (await magicLinkService.RequestAsync(address, AccountPaths.Delete, null, HttpContext))
+            {
+                return SeeOther(AccountPaths.SignInSent);
+            }
+
+            ModelState.AddModelError(string.Empty, text["TooManyLinks"].Value);
+            Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            return Page();
         }
 
         await deletionService.DeleteAsync(user.Id, AccountDeletionReason.UserRequest, cancellationToken);

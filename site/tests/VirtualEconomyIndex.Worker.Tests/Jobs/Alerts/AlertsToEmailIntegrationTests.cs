@@ -143,6 +143,7 @@ public sealed class AlertsToEmailIntegrationTests : IAsyncLifetime
         {
             await context.Set<MarketplaceListingSummary>().Where(summary => summary.VariantIdentifier == variantIdentifier)
                 .ExecuteUpdateAsync(update => update.SetProperty(summary => summary.LowestPrice, 1m).SetProperty(summary => summary.LastSeenAtUtc, DatabaseFixture.SampleNowUtc));
+            await context.Set<ReferencePrice>().Where(price => price.VariantIdentifier == variantIdentifier).ExecuteUpdateAsync(update => update.SetProperty(price => price.LowestPrice, 1m));
             await context.Set<Marketplace>().ExecuteUpdateAsync(update => update.SetProperty(marketplace => marketplace.IsDisplayed, false));
         });
         await RunAsync();
@@ -151,6 +152,22 @@ public sealed class AlertsToEmailIntegrationTests : IAsyncLifetime
         await ChangeAsync(context => context.Set<Marketplace>().ExecuteUpdateAsync(update => update.SetProperty(marketplace => marketplace.IsDisplayed, true)));
         await RunAsync();
         Assert.Single(sender.Messages);
+    }
+
+    [Fact]
+    public async Task AListingFarOutOfLineNeverFires()
+    {
+        await AddAlertAsync(AlertConditionType.PriceBelow, 20m, alert => alert.PriceBasis = AlertPriceBasis.LowestAsk);
+        await ChangeAsync(async context =>
+        {
+            await context.Set<ReferencePrice>().Where(price => price.VariantIdentifier == variantIdentifier).ExecuteUpdateAsync(update => update.SetProperty(price => price.LowestPrice, 25m));
+            await context.Set<MarketplaceListingSummary>().Where(summary => summary.VariantIdentifier == variantIdentifier)
+                .ExecuteUpdateAsync(update => update.SetProperty(summary => summary.LowestPrice, 4m).SetProperty(summary => summary.LastSeenAtUtc, DatabaseFixture.SampleNowUtc));
+        });
+
+        await RunAsync();
+
+        Assert.Empty(sender.Messages);
     }
 
     [Fact]
@@ -229,6 +246,20 @@ public sealed class AlertsToEmailIntegrationTests : IAsyncLifetime
         clock.Advance(TimeSpan.FromHours(1));
         await DispatchAsync();
         Assert.Equal(NotificationOutboxStatus.Sent, (await ReadMessageAsync("quota")).Status);
+    }
+
+    [Fact]
+    public async Task ASignInLinkSurvivesAShortRefusalOfTheProvider()
+    {
+        sender.Status = NotificationSendStatus.ProviderUnavailable;
+        await AddMessageAsync("link", NotificationTemplateNames.MagicLink, new MagicLinkPayload("/x", 15, clock.GetUtcNow().UtcDateTime.AddMinutes(15)));
+        await DispatchAsync();
+
+        sender.Status = NotificationSendStatus.Sent;
+        clock.Advance(TimeSpan.FromMinutes(5));
+        await DispatchAsync();
+
+        Assert.Equal(NotificationOutboxStatus.Sent, (await ReadMessageAsync("link")).Status);
     }
 
     [Fact]

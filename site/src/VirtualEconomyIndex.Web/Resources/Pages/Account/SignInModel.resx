@@ -10,4 +10,5 @@
   <data name="EmailLabel" xml:space="preserve"><value>Email address</value></data>
   <data name="EmailInvalid" xml:space="preserve"><value>Enter an email address, for example name@example.com.</value></data>
   <data name="Submit" xml:space="preserve"><value>Email me a link</value></data>
+  <data name="TooManyLinks" xml:space="preserve"><value>Too many links were sent. Use the newest one in your inbox, or try again in an hour.</value></data>
 </root>

@@ -14,7 +14,12 @@ internal sealed class AlertMarketReader(VirtualEconomyIndexDbContext context)
                 from summary in context.Set<MarketplaceListingSummary>().AsNoTracking()
                 where variantIdentifiers.Contains(summary.VariantIdentifier) && summary.LowestPrice > 0 && summary.LastSeenAtUtc >= askSeenAfterUtc
                 join marketplace in context.Set<Marketplace>().AsNoTracking() on summary.MarketplaceIdentifier equals marketplace.Identifier
-                where marketplace.IsEnabled && marketplace.IsDisplayed
+                join reference in context.Set<ReferencePrice>().AsNoTracking() on summary.VariantIdentifier equals reference.VariantIdentifier
+
+                // Below the lowest accepted price stand only listings that the typical price rejects as out of line.
+                where marketplace.IsEnabled && marketplace.IsDisplayed && marketplace.IncludesInReferencePrice
+                    && (summary.Quantity == null || summary.Quantity > 0)
+                    && summary.LowestPrice >= reference.LowestPrice
                 select new { summary.VariantIdentifier, Ask = new AlertAsk(marketplace.Identifier, marketplace.Name, summary.LowestPrice!.Value, summary.LastSeenAtUtc) })
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);

@@ -56,6 +56,7 @@ public sealed class AlertDraftTests
 
     [Theory]
     [InlineData(" Visitor+Games@Example.COM ", "visitor+games@example.com")]
+    [InlineData("victim@éxample.com", null)]
     [InlineData("a@b", null)]
     [InlineData("a b@example.com", null)]
     [InlineData("Name <a@example.com>", null)]

@@ -26,6 +26,10 @@ public sealed class NotificationDispatchJobOptions
     [Range(60, 86400)]
     public int ProviderPauseSeconds { get; set; }
 
+    /// <summary>The same for a sign-in link: short, because the link expires while it waits.</summary>
+    [Range(1, 900)]
+    public int SignInLinkPauseSeconds { get; set; }
+
     /// <summary>
     /// Alert emails a day for all accounts together. Kept below the daily quota of the provider, so that sign-in links always get
     /// through; the rest of the alerts goes out the next day.

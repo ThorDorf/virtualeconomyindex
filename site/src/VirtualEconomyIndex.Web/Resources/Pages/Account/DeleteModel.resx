@@ -9,6 +9,7 @@
   <data name="Lead" xml:space="preserve"><value>Your address and all your alerts are deleted right away. This cannot be undone.</value></data>
   <data name="LeadNotFresh" xml:space="preserve"><value>To be sure that it is you, we first send a new link to your email address. It brings you back here.</value></data>
   <data name="Submit" xml:space="preserve"><value>Delete my account</value></data>
+  <data name="TooManyLinks" xml:space="preserve"><value>Too many links were sent. Use the newest one in your inbox, or try again in an hour.</value></data>
   <data name="SendLink" xml:space="preserve"><value>Email me a link</value></data>
   <data name="Keep" xml:space="preserve"><value>Keep my account</value></data>
 </root>

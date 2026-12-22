@@ -41,6 +41,13 @@ internal sealed class AlertTriggerProcessor(
 
             if (alert is { State: AlertState.Active, IsArmed: true } && AlertRule.IsMet(alert.ConditionType, threshold, value))
             {
+                if (!await IsUnchangedAsync(alert, cancellationToken).ConfigureAwait(false))
+                {
+                    // Its owner changed it since it was read. The next call reads it again.
+                    context.Entry(alert).State = EntityState.Unchanged;
+                    return false;
+                }
+
                 hasFired = Fire(alert, market, threshold, value, nowUtc);
             }
         }
@@ -48,6 +55,17 @@ internal sealed class AlertTriggerProcessor(
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return hasFired;
     }
+
+    private Task<bool> IsUnchangedAsync(Alert alert, CancellationToken cancellationToken) =>
+        context.Set<Alert>().AsNoTracking().AnyAsync(
+            stored => stored.Identifier == alert.Identifier
+                && stored.IsEnabled
+                && (stored.State == AlertState.Active || stored.State == AlertState.CoolingDown)
+                && stored.ConditionType == alert.ConditionType
+                && stored.ThresholdValue == alert.ThresholdValue
+                && stored.PriceBasis == alert.PriceBasis
+                && stored.WindowKey == alert.WindowKey,
+            cancellationToken);
 
     private bool Fire(Alert alert, AlertMarketState market, decimal threshold, decimal value, DateTime nowUtc)
     {

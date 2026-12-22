@@ -31,7 +31,7 @@ public sealed class AlertTriggeredEmailTemplate(
     public NotificationMessage Render(string recipientAddress, JsonElement payload)
     {
         var values = NotificationPayload.Read<AlertTriggeredPayload>(payload);
-        var heading = text["Heading." + values.ConditionType, values.ItemName, values.ThresholdText].Value;
+        var heading = text[(values.PriceBasis == AlertPriceBasis.LowestAsk ? "HeadingLowest." : "Heading.") + values.ConditionType, values.ItemName, values.ThresholdText].Value;
         if (values.WindowKey is not null)
         {
             heading += text["Window." + values.WindowKey].Value;

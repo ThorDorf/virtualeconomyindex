@@ -24,7 +24,8 @@
   <data name="SubmitWithEmail" xml:space="preserve"><value>Turn on alert</value></data>
   <data name="EmailInvalid" xml:space="preserve"><value>Enter an email address, for example name@example.com.</value></data>
   <data name="ConditionInvalid" xml:space="preserve"><value>Choose when you want the email.</value></data>
-  <data name="PriceInvalid" xml:space="preserve"><value>Enter a price above 0, for example 25.50.</value></data>
+  <data name="TooManyLinks" xml:space="preserve"><value>Too many links were sent. Use the newest one in your inbox, or try again in an hour.</value></data>
+  <data name="PriceInvalid" xml:space="preserve"><value>Enter a price above 0, for example 25.50. Write thousands without a comma, for example 1500.</value></data>
   <data name="PercentageInvalid" xml:space="preserve"><value>Enter a percentage above 0, for example 10. A fall can be at most 99.</value></data>
   <data name="AlreadyBelow" xml:space="preserve"><value>The price is {0} now, so it is already there. Enter a lower price.</value></data>
   <data name="AlreadyAbove" xml:space="preserve"><value>The price is {0} now, so it is already there. Enter a higher price.</value></data>

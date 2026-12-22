@@ -2,13 +2,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.SignIn;
-using VirtualEconomyIndex.Web.Features.RateLimiting;
 
 namespace VirtualEconomyIndex.Web.Pages.Account;
 
 /// <summary><c>/account/sign-in/</c>: one field for the email address. The first sign-in creates the account.</summary>
 [AccountPage(AllowsSignedOut = true)]
-public sealed class SignInModel(IMagicLinkService magicLinkService, IRateLimitGate rateLimitGate, IStringLocalizer<SignInModel> text) : AccountPageModel
+public sealed class SignInModel(IMagicLinkService magicLinkService, IStringLocalizer<SignInModel> text) : AccountPageModel
 {
     public const string EmailField = "email";
 
@@ -35,12 +34,13 @@ public sealed class SignInModel(IMagicLinkService magicLinkService, IRateLimitGa
             return Page();
         }
 
-        if (!await rateLimitGate.TryAcquireAsync(RateLimitingPolicyNames.SignIn, RateLimitPartitionKeys.ForAddress(HttpContext), HttpContext.RequestAborted))
+        if (await magicLinkService.RequestAsync(address, ReturnPath, null, HttpContext))
         {
-            return AccountPageAttribute.TooManyRequests(HttpContext, RateLimitingPolicyNames.SignIn);
+            return SeeOther(AccountPaths.SignInSent);
         }
 
-        await magicLinkService.RequestAsync(address, ReturnPath, null, HttpContext);
-        return SeeOther(AccountPaths.SignInSent);
+        ModelState.AddModelError(EmailField, text["TooManyLinks"].Value);
+        Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        return Page();
     }
 }

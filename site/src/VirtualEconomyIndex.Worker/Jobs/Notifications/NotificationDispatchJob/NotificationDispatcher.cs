@@ -213,7 +213,8 @@ internal sealed partial class NotificationDispatcher(
                 return await FinishAsync(row, NotificationOutboxStatus.Sent, attempts, null, cancellationToken).ConfigureAwait(false);
             case NotificationSendStatus.ProviderUnavailable:
                 LogProviderUnavailable(logger, result.Error);
-                return await HoldAsync(row, Now.AddSeconds(settings.ProviderPauseSeconds), cancellationToken, result.Error).ConfigureAwait(false);
+                var pause = row.TemplateName == NotificationTemplateNames.MagicLink ? settings.SignInLinkPauseSeconds : settings.ProviderPauseSeconds;
+                return await HoldAsync(row, Now.AddSeconds(pause), cancellationToken, result.Error).ConfigureAwait(false);
             case NotificationSendStatus.TransientFailure when attempts < settings.MaximumAttempts:
                 var wait = settings.BackoffSeconds[Math.Min(attempts, settings.BackoffSeconds.Count) - 1];
                 await context.Set<NotificationOutboxMessage>().Where(stored => stored.Identifier == row.Identifier)

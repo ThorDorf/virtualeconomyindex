@@ -29,17 +29,20 @@ internal sealed partial class MagicLinkService(
     private const int TokenBytes = 32;
     private const int MaximumTokenLength = 100;
 
-    public async Task RequestAsync(string address, string returnPath, string? alertSummary, HttpContext httpContext)
+    public async Task<bool> RequestAsync(string address, string returnPath, string? alertSummary, HttpContext httpContext)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(address);
         ArgumentException.ThrowIfNullOrWhiteSpace(returnPath);
         ArgumentNullException.ThrowIfNull(httpContext);
 
         var cancellationToken = httpContext.RequestAborted;
-        if (!await rateLimitGate.TryAcquireAsync(RateLimitingPolicyNames.MagicLink, Hash(address), cancellationToken))
+        var visitor = RateLimitPartitionKeys.ForNetwork(httpContext);
+        if (!await rateLimitGate.TryAcquireAsync(RateLimitingPolicyNames.SignIn, visitor, cancellationToken)
+            || !await rateLimitGate.TryAcquireAsync(RateLimitingPolicyNames.MagicLinkNetwork, visitor, cancellationToken)
+            || !await rateLimitGate.TryAcquireAsync(RateLimitingPolicyNames.MagicLink, Hash(address), cancellationToken))
         {
             LogLimited(logger);
-            return;
+            return false;
         }
 
         var token = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(TokenBytes));
@@ -85,6 +88,7 @@ internal sealed partial class MagicLinkService(
                 LogNotSentAtOnce(logger, exception.GetType().Name);
             }
         });
+        return true;
     }
 
     public async Task<string?> FindAddressAsync(string? token, CancellationToken cancellationToken)
@@ -119,6 +123,12 @@ internal sealed partial class MagicLinkService(
         }
 
         var user = await userManager.FindByEmailAsync(address);
+        if (user is not null && !string.Equals(user.Email, address, StringComparison.OrdinalIgnoreCase))
+        {
+            // The database compares more loosely than addresses do. Never open the account of another address.
+            return null;
+        }
+
         if (user is null)
         {
             user = new ApplicationUser
@@ -169,7 +179,7 @@ internal sealed partial class MagicLinkService(
         }
     }
 
-    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "A sign-in link was not sent: the address asked too often.")]
+    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "A sign-in link was not sent: asked too often.")]
     private static partial void LogLimited(ILogger logger);
 
     [LoggerMessage(EventId = 2, Level = LogLevel.Warning, Message = "A sign-in link was not sent at once ({Reason}); the job sends it.")]

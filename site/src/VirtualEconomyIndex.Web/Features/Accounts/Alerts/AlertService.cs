@@ -125,7 +125,16 @@ internal sealed class AlertService(
         }
 
         var item = await AlertItemQuery.Build(context, [variantIdentifier]).SingleOrDefaultAsync(cancellationToken);
+        var hasFired = alert.State == AlertState.Triggered;
         Start(alert, item);
+
+        // An alert that did its job waits for the price to go back first; otherwise the same email came again at once.
+        var current = alert.PriceBasis == AlertPriceBasis.LowestAsk ? item?.LowestAsk : item?.ReferencePrice;
+        if (hasFired && !AlertRule.IsPercentage(alert.ConditionType) && current is { } price && AlertRule.IsMet(alert.ConditionType, alert.ThresholdValue ?? 0m, price))
+        {
+            alert.IsArmed = false;
+        }
+
         await context.SaveChangesAsync(cancellationToken);
     }
 

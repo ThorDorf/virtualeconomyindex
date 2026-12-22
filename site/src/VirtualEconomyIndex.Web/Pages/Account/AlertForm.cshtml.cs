@@ -9,7 +9,6 @@ using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
 using VirtualEconomyIndex.Web.Features.Accounts.SignIn;
 using VirtualEconomyIndex.Web.Features.Images;
-using VirtualEconomyIndex.Web.Features.RateLimiting;
 
 namespace VirtualEconomyIndex.Web.Pages.Account;
 
@@ -21,7 +20,6 @@ namespace VirtualEconomyIndex.Web.Pages.Account;
 public sealed class AlertFormModel(
     IAlertService alertService,
     IMagicLinkService magicLinkService,
-    IRateLimitGate rateLimitGate,
     IItemPictureColour pictureColour,
     AlertText alertText,
     IOptions<AlertsOptions> options,
@@ -140,13 +138,14 @@ public sealed class AlertFormModel(
             return Page();
         }
 
-        if (!await rateLimitGate.TryAcquireAsync(RateLimitingPolicyNames.SignIn, RateLimitPartitionKeys.ForAddress(HttpContext), cancellationToken))
+        if (await magicLinkService.RequestAsync(address, (Draft with { ItemPath = Item.Path }).ToPath(), alertText.Summary(Draft, Item), HttpContext))
         {
-            return AccountPageAttribute.TooManyRequests(HttpContext, RateLimitingPolicyNames.SignIn);
+            return SeeOther(AccountPaths.SignInSent);
         }
 
-        await magicLinkService.RequestAsync(address, (Draft with { ItemPath = Item.Path }).ToPath(), alertText.Summary(Draft, Item), HttpContext);
-        return SeeOther(AccountPaths.SignInSent);
+        ModelState.AddModelError(SignInModel.EmailField, text["TooManyLinks"].Value);
+        Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        return Page();
     }
 
     private async Task<IActionResult> SaveChangeAsync(long identifier, CancellationToken cancellationToken)

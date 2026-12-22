@@ -96,17 +96,52 @@ public sealed partial class AccountJourneyIntegrationTests(DatabaseFixture fixtu
     }
 
     [Fact]
-    public async Task TheAnswerDoesNotTellWhetherAnAddressHasAnAccountOrAskedTooOften()
+    public async Task TheAnswerIsTheSameWithAndWithoutAnAccount()
     {
         using var client = CreateClient(factory);
-        foreach (var address in new[] { "free@example.test", "nobody@example.test", "nobody@example.test", "nobody@example.test", "nobody@example.test" })
+        foreach (var address in new[] { "free@example.test", "nobody@example.test" })
         {
             using var answer = await PostAsync(client, "/account/sign-in/", "/account/sign-in/", ("email", address));
             Assert.Equal(HttpStatusCode.SeeOther, answer.StatusCode);
             Assert.Equal("/account/sign-in/sent/", Location(answer));
         }
 
-        Assert.Equal(3, Messages().Count(message => message.RecipientAddress == "nobody@example.test"));
+    }
+
+    [Fact]
+    public async Task TheFourthLinkInAnHourIsRefusedWithAnExplanation()
+    {
+        using var client = CreateClient(factory);
+        for (var number = 0; number < 3; number++)
+        {
+            using var sent = await PostAsync(client, "/account/sign-in/", "/account/sign-in/", ("email", Visitor));
+            Assert.Equal(HttpStatusCode.SeeOther, sent.StatusCode);
+        }
+
+        using var refused = await PostAsync(client, "/account/sign-in/", "/account/sign-in/", ("email", Visitor));
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
+        Assert.Contains("Too many links", await refused.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AFiredAlertThatIsTurnedOnAgainWaitsForThePriceToGoBack()
+    {
+        using var client = await SignInAsync(Visitor);
+        using var created = await PostAsync(client, $"{FormPath}?item={ItemPath}", FormPath, AlertFields("20"));
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>().Set<Alert>()
+                .Where(alert => alert.ThresholdValue == 20m)
+                .ExecuteUpdateAsync(update => update.SetProperty(alert => alert.State, AlertState.Triggered).SetProperty(alert => alert.ThresholdValue, 99m));
+        }
+
+        var identifier = Assert.Single(await AlertsOfAsync(Visitor)).Identifier.ToString(CultureInfo.InvariantCulture);
+        using var resumed = await PostAsync(client, "/account/alerts/", "/account/alerts/", ("alert", identifier), ("action", "resume"));
+
+        var stored = Assert.Single(await AlertsOfAsync(Visitor));
+        Assert.Equal(AlertState.Active, stored.State);
+        Assert.False(stored.IsArmed);
     }
 
     [Theory]

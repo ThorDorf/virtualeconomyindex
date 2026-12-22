@@ -61,11 +61,11 @@ public sealed class SignInConfirmModel(
 
     public async Task<IActionResult> OnPostAsync(
         [FromForm(Name = TokenParameter)] string? token,
-        [FromForm(Name = AccountPaths.ReturnParameter)] string? returnPath,
-        CancellationToken cancellationToken)
+        [FromForm(Name = AccountPaths.ReturnParameter)] string? returnPath)
     {
         ReturnPath = AccountPaths.ReturnPathOrDefault(returnPath);
-        if (await magicLinkService.ConsumeAsync(token, cancellationToken) is not { } user)
+        // A second click ends the first request. The link is used only once, so everything that hangs on it must still finish.
+        if (await magicLinkService.ConsumeAsync(token, CancellationToken.None) is not { } user)
         {
             return Page();
         }
@@ -78,7 +78,7 @@ public sealed class SignInConfirmModel(
         }
 
         // When it can no longer be saved, the form opens with the alert filled in and says why.
-        return await alertService.CreateAsync(user.Id, draft, cancellationToken) == AlertSaveStatus.Saved
+        return await alertService.CreateAsync(user.Id, draft, CancellationToken.None) == AlertSaveStatus.Saved
             ? SeeOther(AlertListModel.SavedPath)
             : SeeOther(draft.ToPath());
     }
