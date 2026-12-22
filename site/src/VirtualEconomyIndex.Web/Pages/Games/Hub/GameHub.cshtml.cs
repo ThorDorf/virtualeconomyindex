@@ -256,9 +256,9 @@ public sealed class GameHubModel(
     private List<GameHubTile> BuildTiles(GameHubReadModel hub, GameListEntryReadModel? listEntry)
     {
         var tiles = new List<GameHubTile>();
-        if (hub.CapitalisationSeries.Count > 0)
+        // A value of zero means that nothing has been counted yet.
+        if (hub.CapitalisationSeries is [.., { ListedValue: > 0 } newest])
         {
-            var newest = hub.CapitalisationSeries[^1];
             tiles.Add(new GameHubTile(
                 text["MarketCapitalisationLabel"].Value,
                 formatter.FormatMarketValue(newest.ListedValue),

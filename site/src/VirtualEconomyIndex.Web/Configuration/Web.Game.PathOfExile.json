@@ -1,0 +1,10 @@
+{
+  "ItemPage": {
+    "GameTints": {
+      "poe": 9
+    },
+    "PriceSourceUrls": {
+      "poe": "https://www.pathofexile.com/developer/docs/reference#currencyexchange"
+    }
+  }
+}

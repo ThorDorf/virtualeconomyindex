@@ -8,16 +8,15 @@ internal static class HistoryBackcastSeries
     /// <summary>The decimals of the price columns (<c>DECIMAL(18,4)</c>).</summary>
     private const int PriceDecimalPlaces = 4;
 
-    private const int AnchorPriceCount = 3;
-
     private const string DollarCode = "USD";
 
     /// <summary>
     /// One row per day from the first point to the day before the first own close, from one source: the first in the priority with
-    /// a price around the day of that close. The whole series is multiplied by own close / source price of that day. Sources sit
+    /// enough days and a price around the day of that close. Each price is the median of the days around it, because a single dear sale
+    /// moves a day. The whole series is multiplied by own close / source price of the day of that close. Sources sit
     /// at different levels (the Steam Community Market above the cash marketplaces), so raw prices, or two sources in turn, would show
     /// moves that never happened. A day without a point repeats the day before, as <c>reference_price_daily</c> does everywhere.
-    /// The history of a game's own exchange is not scaled, because it is the exchange our prices come from; it needs no own close and
+    /// The history of a game's own exchange is neither smoothed nor scaled, because it is the exchange our prices come from; it needs no own close and
     /// then runs to the day before <paramref name="today"/>. Empty when no source fits. <paramref name="unconvertedCount"/> counts the points of the read sources without an exchange rate.
     /// </summary>
     public static IReadOnlyList<BackcastDay> Create(
@@ -33,10 +32,12 @@ internal static class HistoryBackcastSeries
         ArgumentNullException.ThrowIfNull(options);
         unconvertedCount = 0;
         var pointsBySource = points.ToLookup(point => point.SourceName, StringComparer.Ordinal);
+        var pricesBySource = new List<(List<(DateOnly Date, decimal Price, int Volume)> Prices, bool IsOwnExchange)>();
         foreach (var sourceName in options.SourcePriority)
         {
             var isOwnExchange = pointsBySource[sourceName].Any() && pointsBySource[sourceName].All(point => point.CurrencyCode == SourcePriceDaily.GameCurrencyCode);
             var prices = new List<(DateOnly Date, decimal Price, int Volume)>();
+            var windowDays = options.MedianSaleWindowDays;
             foreach (var day in pointsBySource[sourceName].GroupBy(point => point.PriceDate).OrderBy(group => group.Key))
             {
                 var point = day.OrderBy(candidate => candidate.PriceKind).First();
@@ -47,9 +48,20 @@ internal static class HistoryBackcastSeries
                 else if (price > 0m)
                 {
                     prices.Add((day.Key, price, point.Volume ?? 0));
+                    if (point.PriceKind == SourcePriceKind.AverageSale)
+                    {
+                        windowDays = options.AverageSaleWindowDays;
+                    }
                 }
             }
 
+            // The averages of a game's own exchange are its real prices: neither smoothed nor scaled.
+            pricesBySource.Add((isOwnExchange ? prices : Smooth(prices, windowDays), isOwnExchange));
+        }
+
+        var mostDays = pricesBySource.Max(source => source.Prices.Count);
+        foreach (var (prices, isOwnExchange) in pricesBySource.OrderBy(source => source.Prices.Count * 100 < mostDays * options.MinimumShareOfDaysPercent))
+        {
             if ((isOwnExchange ? 1m : ScaleFactor(prices, firstOwnClose, options)) is not { } factor)
             {
                 continue;
@@ -74,9 +86,40 @@ internal static class HistoryBackcastSeries
         return [];
     }
 
+    /// <summary>The median of the prices at most half a window before or after each day; the volume stays that of the day.</summary>
+    private static List<(DateOnly Date, decimal Price, int Volume)> Smooth(List<(DateOnly Date, decimal Price, int Volume)> prices, int windowDays)
+    {
+        var reach = windowDays / 2;
+        if (reach == 0)
+        {
+            return prices;
+        }
+
+        var smoothed = new List<(DateOnly Date, decimal Price, int Volume)>(prices.Count);
+        var first = 0;
+        var end = 0;
+        foreach (var (date, _, volume) in prices)
+        {
+            while (prices[first].Date.DayNumber < date.DayNumber - reach)
+            {
+                first++;
+            }
+
+            while (end < prices.Count && prices[end].Date.DayNumber <= date.DayNumber + reach)
+            {
+                end++;
+            }
+
+            var window = prices[first..end].Select(price => price.Price).Order().ToList();
+            smoothed.Add((date, (window[(window.Count - 1) / 2] + window[window.Count / 2]) / 2m, volume));
+        }
+
+        return smoothed;
+    }
+
     /// <summary>
-    /// Own close / the median of the last three source prices up to its day, or of the first three after it when there is none before,
-    /// all at most <c>MaximumAnchorDistanceDays</c> away: one odd sale must not set the level of a whole history. Null without an own close or such a price, or when the two are so far apart that they cannot be the same item.
+    /// Own close / the last source price up to its day, or the first after it when there is none before, at most
+    /// <c>MaximumAnchorDistanceDays</c> away. Null without an own close or such a price, or when the two are so far apart that they cannot be the same item.
     /// </summary>
     private static decimal? ScaleFactor(List<(DateOnly Date, decimal Price, int Volume)> prices, FirstOwnClose? firstOwnClose, HistoryBackcastJobOptions options)
     {
@@ -91,10 +134,8 @@ internal static class HistoryBackcastSeries
             return null;
         }
 
-        var before = near.Where(price => price.Date <= firstOwnClose.Day).TakeLast(AnchorPriceCount).ToList();
-        var anchors = (before.Count > 0 ? before : [.. near.Take(AnchorPriceCount)]).Select(price => price.Price).Order().ToList();
-        var median = (anchors[(anchors.Count - 1) / 2] + anchors[anchors.Count / 2]) / 2m;
-        var factor = firstOwnClose.Price / median;
+        var before = near.Where(price => price.Date <= firstOwnClose.Day).ToList();
+        var factor = firstOwnClose.Price / (before.Count > 0 ? before[^1] : near[0]).Price;
         return factor <= options.MaximumScaleFactor && factor >= 1m / options.MaximumScaleFactor ? factor : null;
     }
 

@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 machine-assisted: true
 related-tools: []
 related-items: []
@@ -43,8 +43,8 @@ We collect only what is in this table. We do not collect your date of birth, you
 | Subscription status and the payment provider's customer identifier | Give access to paid features | Contract | Bookkeeping records: 5 years after the end of the financial year |
 | Server and security logs with IP address | Security, abuse prevention, debugging | Legitimate interest (article 6(1)(f)) | 30 days |
 | Affiliate click log (`/go/` redirect): time, marketplace, item, and a hash of your address made with a salt that changes daily and is never stored. No visitor identifier | Measure partnerships | Legitimate interest. Built this way it holds no personal data | 24 months |
-| Consent record: choice, time, banner version | Prove consent | Legal obligation and legitimate interest | Life of the consent plus 2 years |
-| Advertising and analytics cookies | Advertising, Google Analytics | Consent only | As set by the consent platform |
+| Your cookie choice: accepted or declined, the date and the version of the text. It is kept in your own browser, not on our server | Remember and prove your choice | Legal obligation and legitimate interest | 12 months |
+| Google Analytics: a random number for your browser, the address and title of the pages you open, what you click or scroll, the site you came from, your browser, device type and language, and your rough location | Count visits and see which pages people read | Consent only | Cookies: 12 months. Google keeps the data for each visitor for 14 months at most |
 
 Profiles, inventories and portfolios are private by default. A profile becomes public only when you turn on a clearly worded switch, which is off by default and is not part of sign-up. Public profile pages are hidden from search engines unless you turn on a second switch. We never build pages about Steam users who have not signed in.
 
@@ -63,7 +63,8 @@ We rely on legitimate interest, article 6(1)(f), for two things. The first is se
 | Transactional email provider (named here when accounts launch) | Processor | Email addresses, message content |
 | Merchant of record (named here when paid plans launch) | Independent controller for the sale | Billing data, which we never hold |
 | Valve (Steam sign-in; item images loaded from its network) | Independent controller | Your IP address reaches Valve's image hosts on every page with item images |
-| Google (sign-in; later advertising and analytics) | Independent or joint controller | Per your consent |
+| Google Analytics | Processor | Only after you accept: the data in the table above. Your IP address reaches Google, which says it does not store it |
+| Google (sign-in, when accounts launch) | Independent controller | That you signed in here |
 | Telegram and Discord | Independent controllers | Alert content sent to the channel you chose |
 
 Where a recipient is outside the European Economic Area, the transfer relies on the European Union–United States Data Privacy Framework or on standard contractual clauses We add a recipient to this table only when its service is switched on.

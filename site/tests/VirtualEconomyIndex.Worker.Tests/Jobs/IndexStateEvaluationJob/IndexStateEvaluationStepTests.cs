@@ -12,7 +12,7 @@ namespace VirtualEconomyIndex.Worker.Tests.Jobs.IndexStateEvaluationJob;
 public sealed class IndexStateEvaluationStepTests
 {
     private static readonly DateOnly Today = new(2027, 1, 1);
-    private static readonly IndexStateEvaluationSharedThresholds Thresholds = new(360, 5, 14);
+    private static readonly IndexStateEvaluationSharedThresholds Thresholds = new(360, 5, 14, 2);
 
     [Fact]
     public void A_page_without_any_data_that_was_never_released_is_hidden() =>
@@ -33,6 +33,12 @@ public sealed class IndexStateEvaluationStepTests
     [Fact]
     public void A_page_with_four_inbound_links_is_not_made_indexable() =>
         Assert.Equal(IndexState.NoIndex, Decide(Row() with { PassesDataQuality = true, WasReleased = true, CohortStatus = ReleaseCohortStatus.Open, InboundLinkCount = 4 }));
+
+    [Theory]
+    [InlineData(1, IndexState.Indexable)]
+    [InlineData(2, IndexState.NoIndex)]
+    public void The_first_cohort_does_not_wait_for_inbound_links(short cohortNumber, IndexState expected) =>
+        Assert.Equal(expected, Decide(Row() with { PassesDataQuality = true, WasReleased = true, CohortStatus = ReleaseCohortStatus.Open, InboundLinkCount = 4, CohortNumber = cohortNumber }));
 
     [Fact]
     public void A_pruned_page_stays_noindex() =>

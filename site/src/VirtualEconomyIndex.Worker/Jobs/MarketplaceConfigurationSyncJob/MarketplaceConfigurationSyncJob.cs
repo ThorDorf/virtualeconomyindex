@@ -82,12 +82,13 @@ public sealed partial class MarketplaceConfigurationSyncJob(
                 index.BaseDate.Year,
                 index.BaseDate.Month,
                 index.BaseDate.Day,
+                index.Status,
             })
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
         var existingIndexes = indexRows.ToDictionary(
             row => row.ConfigurationKey,
-            row => new ExistingIndex(row.Identifier, row.Slug, row.ConfigurationKey, row.Name, row.GameIdentifier, row.BaseValue, new DateOnly(row.Year, row.Month, row.Day)),
+            row => new ExistingIndex(row.Identifier, row.Slug, row.ConfigurationKey, row.Name, row.GameIdentifier, row.BaseValue, new DateOnly(row.Year, row.Month, row.Day), row.Status),
             StringComparer.OrdinalIgnoreCase);
 
         // Everything is checked before anything is written.
@@ -306,7 +307,8 @@ public sealed partial class MarketplaceConfigurationSyncJob(
                         changed = true;
                     }
 
-                    if (row.BaseDate != definition.BaseDate.Value)
+                    // The first constitution stores the day it happened, which may be later than the configured earliest date.
+                    if (row.Status == IndexStatus.Draft && row.BaseDate != definition.BaseDate.Value)
                     {
                         entry.Property(index => index.BaseDate).CurrentValue = definition.BaseDate.Value;
                         entry.Property(index => index.BaseDate).IsModified = true;
@@ -362,7 +364,7 @@ public sealed partial class MarketplaceConfigurationSyncJob(
         int indexesSkipped,
         int purgeEvents);
 
-    private sealed record ExistingIndex(short Identifier, string Slug, string ConfigurationKey, string Name, short? GameIdentifier, decimal BaseValue, DateOnly BaseDate);
+    private sealed record ExistingIndex(short Identifier, string Slug, string ConfigurationKey, string Name, short? GameIdentifier, decimal BaseValue, DateOnly BaseDate, IndexStatus Status);
 
     private sealed class RowCounts
     {

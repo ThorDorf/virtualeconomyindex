@@ -3,7 +3,10 @@
 <div class="index-chart">
   <vc:price-chart series="@Model.Series" title="@Model.Title" summary="@Model.Summary" range="@Model.Range" locked-ranges="@Model.LockedRanges" series-url="@Model.SeriesUrl" unit="IndexPoints" comparison-series="@Model.ComparisonSeries" table-open="@Model.TableOpen" />
   <p class="index-chart__footer">
-    <span class="index-chart__base">@Model.BaseStatement</span>
+    @if (Model.BaseStatement.Length > 0)
+    {
+      <span class="index-chart__base">@Model.BaseStatement</span>
+    }
     <a class="index-chart__link" href="@Model.ConstituentsUrl">@Model.ConstituentsText</a>
     <a class="index-chart__link" href="@Model.MethodologyUrl">@Model.MethodologyText</a>
   </p>

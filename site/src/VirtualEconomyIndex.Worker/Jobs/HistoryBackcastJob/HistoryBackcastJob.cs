@@ -9,7 +9,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.HistoryBackcastJob;
 /// Fills <c>reference_price_daily</c> with <c>history_basis</c> <c>Backcast</c> for the days before our archive's first daily
 /// close of a variant, from the best imported daily series, scaled to that close (task ING-066, decision DATA-10). The first run
 /// treats every variant with a series; later runs only those whose series was imported since the previous run started, or whose
-/// first own close is new or has become final since then. A variant without an own close waits for it. Rows with basis
+/// first own close is new or has become final since then. When a setting of the calculation changes, the next run treats every
+/// variant again, so that no days calculated in the old way stay behind. A variant without an own close waits for it, except on a game's own exchange. Rows with basis
 /// <c>Archive</c> are never changed.
 /// </summary>
 public sealed partial class HistoryBackcastJob(
@@ -18,6 +19,11 @@ public sealed partial class HistoryBackcastJob(
     TimeProvider timeProvider,
     ILogger<HistoryBackcastJob> logger) : IBackgroundJob
 {
+    /// <summary>Raise this when the code of <see cref="HistoryBackcastSeries"/> gives other prices with the same settings.</summary>
+    private const int CalculationVersion = 3;
+
+    private const char PositionSeparator = '|';
+
     public string Name => nameof(HistoryBackcastJob);
 
     public async Task<JobStepResult> RunStepAsync(JobStepContext context, CancellationToken cancellationToken)
@@ -27,14 +33,17 @@ public sealed partial class HistoryBackcastJob(
         var settings = options.Value;
         var sourceNames = settings.SourcePriority.ToList();
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        var afterVariantIdentifier = ParsePosition(context.SavedState);
+        var calculationKey = CalculationKey(settings);
+        var recalculatesAll = !string.Equals(await store.ReadCalculationKeyAsync(cancellationToken), calculationKey, StringComparison.Ordinal);
+        var afterVariantIdentifier = ParsePosition(context.SavedState, recalculatesAll ? calculationKey : null);
         // One second earlier, because job_state and the import times hold whole seconds.
-        var importedSinceUtc = context.PreviousSuccessStartedAtUtc?.AddSeconds(-1);
+        var importedSinceUtc = recalculatesAll ? null : context.PreviousSuccessStartedAtUtc?.AddSeconds(-1);
         IReadOnlyDictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>>? exchangeRates = null;
         var variantCount = 0;
         var dayCount = 0;
         var unconvertedCount = 0;
         var isComplete = false;
+        var fromDate = today.AddDays(-settings.MaximumDays);
         do
         {
             var variants = await store.ReadChangedVariantsAsync(
@@ -43,15 +52,22 @@ public sealed partial class HistoryBackcastJob(
             {
                 exchangeRates ??= await store.ReadExchangeRatesAsync(cancellationToken);
                 var firstOwnCloses = await store.ReadFirstOwnClosesAsync(variants, cancellationToken);
-                var points = (await store.ReadSourcePointsAsync(sourceNames, variants, today.AddDays(-settings.MaximumDays), cancellationToken))
+                var points = (await store.ReadSourcePointsAsync(sourceNames, variants, fromDate, cancellationToken))
                     .ToLookup(point => point.VariantIdentifier);
                 var days = new List<BackcastDay>();
+                var firstDays = new Dictionary<int, DateOnly>();
                 foreach (var variant in variants)
                 {
-                    days.AddRange(HistoryBackcastSeries.Create(variant, points[variant], firstOwnCloses.GetValueOrDefault(variant), today, exchangeRates, settings, out var unconverted));
+                    var series = HistoryBackcastSeries.Create(variant, points[variant], firstOwnCloses.GetValueOrDefault(variant), today, exchangeRates, settings, out var unconverted);
                     unconvertedCount += unconverted;
+                    if (series.Count > 0)
+                    {
+                        days.AddRange(series);
+                        firstDays[variant] = series[0].PriceDate;
+                    }
                 }
 
+                await store.DeleteEarlierBackcastAsync(firstDays, fromDate, cancellationToken);
                 await store.UpsertAsync(days, settings.WriteBatchSize, cancellationToken);
                 variantCount += variants.Count;
                 dayCount += days.Count;
@@ -61,6 +77,11 @@ public sealed partial class HistoryBackcastJob(
             isComplete = variants.Count < settings.VariantsPerBatch;
         }
         while (!isComplete && timeProvider.GetUtcNow().UtcDateTime < context.DeadlineUtc);
+
+        if (isComplete && recalculatesAll)
+        {
+            await store.WriteCalculationKeyAsync(calculationKey, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
+        }
 
         LogStep(Name, variantCount, dayCount);
         if (unconvertedCount > 0)
@@ -73,20 +94,35 @@ public sealed partial class HistoryBackcastJob(
             $"{variantCount} variants, {dayCount} backcast days written, {unconvertedCount} prices without an exchange rate.");
         return isComplete
             ? JobStepResult.Completed(variantCount, 0, summary)
-            : JobStepResult.Continue(afterVariantIdentifier.ToString(CultureInfo.InvariantCulture), variantCount, 0, null, summary);
+            : JobStepResult.Continue(FormatPosition(afterVariantIdentifier, recalculatesAll ? calculationKey : null), variantCount, 0, null, summary);
     }
 
-    /// <summary>The last variant of the previous step; 0 at the start of a run. Unreadable state is an error, not a silent restart.</summary>
-    private static int ParsePosition(string? savedState)
+    /// <summary>Everything that decides which prices a series gives.</summary>
+    private static string CalculationKey(HistoryBackcastJobOptions settings) => string.Create(
+        CultureInfo.InvariantCulture,
+        $"{CalculationVersion};{string.Join(',', settings.SourcePriority)};{settings.MedianSaleWindowDays};{settings.AverageSaleWindowDays};{settings.MinimumShareOfDaysPercent};{settings.MaximumRateAgeDays};{settings.MaximumAnchorDistanceDays};{settings.MaximumScaleFactor}");
+
+    private static string FormatPosition(int variantIdentifier, string? calculationKey) =>
+        variantIdentifier.ToString(CultureInfo.InvariantCulture) + (calculationKey is null ? string.Empty : PositionSeparator + calculationKey);
+
+    /// <summary>
+    /// The last variant of the previous step; 0 at the start of a run, and when a recalculation of every variant begins in the middle of
+    /// another run. Unreadable state is an error, not a silent restart.
+    /// </summary>
+    private static int ParsePosition(string? savedState, string? calculationKey)
     {
         if (string.IsNullOrWhiteSpace(savedState))
         {
             return 0;
         }
 
-        return int.TryParse(savedState, NumberStyles.None, CultureInfo.InvariantCulture, out var position)
-            ? position
-            : throw new InvalidOperationException("The saved state of HistoryBackcastJob is not a variant identifier.");
+        var parts = savedState.Split(PositionSeparator, 2);
+        if (!int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var position))
+        {
+            throw new InvalidOperationException("The saved state of HistoryBackcastJob is not a variant identifier.");
+        }
+
+        return calculationKey is null || (parts.Length == 2 && string.Equals(parts[1], calculationKey, StringComparison.Ordinal)) ? position : 0;
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "{JobName}: {VariantCount} variants, {DayCount} backcast days written.")]

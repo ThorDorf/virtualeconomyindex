@@ -49,7 +49,7 @@ public sealed class AllItemsModel(
     public IReadOnlyList<BreadcrumbEntry> Trail => Metadata.Breadcrumb;
 
     /// <summary>A text of the page in the words of the game; the arguments default to the name of the game.</summary>
-    public string TextOf(string key, string? argument = null) => text.ForGame(key, Read!.Game.Slug, argument ?? Read.Game.Name);
+    public string TextOf(string key, string? argument = null) => text.ForGame(key, Read!.Game.Slug, argument ?? Read.Game.Name, Read.Game.ShortName);
 
     public async Task<IActionResult> OnGetAsync(string gameSlug, CancellationToken cancellationToken)
     {
@@ -95,9 +95,6 @@ public sealed class AllItemsModel(
 
         return Page();
     }
-
-    /// <summary>A text that names the game of the page.</summary>
-    public string GameText(string key) => text[key, Read!.Game.Name, Read.Game.ShortName].Value;
 
     /// <summary>The first letter in upper case; names that start with no letter share <see cref="AllItemsLetterGroup.OtherLetter"/>.</summary>
     private static List<AllItemsLetterGroup> GroupByLetter(IEnumerable<AllItemsPageItemReadModel> items)

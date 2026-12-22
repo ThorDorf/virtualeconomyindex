@@ -31,6 +31,27 @@ public sealed class HistoryBackcastJobOptions
     [Range(1.0, 1000.0)]
     public decimal MaximumScaleFactor { get; set; }
 
+    /// <summary>
+    /// The price of a day is the median of the source's prices from this many days around it (an odd number, 1 for the day alone).
+    /// A source of daily medians needs few days: only a day with a handful of sales stands out.
+    /// </summary>
+    [Range(1, 61)]
+    public int MedianSaleWindowDays { get; set; } = 1;
+
+    /// <summary>
+    /// The same for a source of daily averages. It needs more days, because one item sold with rare stickers multiplies the average
+    /// of its day, and such days can follow each other.
+    /// </summary>
+    [Range(1, 61)]
+    public int AverageSaleWindowDays { get; set; } = 1;
+
+    /// <summary>
+    /// A source with a price on fewer days than this share of the days of the source that has the most is only used when no other
+    /// fits: Steam has no sales above its price limit and few just below it.
+    /// </summary>
+    [Range(0, 100)]
+    public int MinimumShareOfDaysPercent { get; set; }
+
     /// <summary>Variants read and written together; the deadline of the step is checked between batches.</summary>
     [Range(1, 1000)]
     public int VariantsPerBatch { get; set; }

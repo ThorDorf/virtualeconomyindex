@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -29,6 +30,7 @@ public sealed class CaseModel(
     IProductNodeBuilder productNodeBuilder,
     Features.Images.IItemImageUrlProvider imageUrlProvider,
     Components.Formatting.IDisplayFormatter formatter,
+    ShareCardLinks shareCardLinks,
     IStringLocalizer<CaseModel> text,
     IOptions<CasePageOptions> options) : PublicPageModel
 {
@@ -83,6 +85,10 @@ public sealed class CaseModel(
         Metadata.CacheTags.Add(CacheTags.Prices(page.Game.Identifier));
         Metadata.ContentModifiedAtUtc = Body.DataUpdatedAtUtc;
         Metadata.OpenGraph.ImageAlternativeText = imageAlternativeText;
+        if (page.ReferencePrice is not null)
+        {
+            Metadata.OpenGraph.ImagePath = shareCardLinks.ForCase(page.Game.Slug, page.Container.Slug);
+        }
 
         // The Product node needs an image path on this site; the structured data builder makes it absolute. Its description
         // is the neutral catalogue sentence of the .resx: no odds, return figure or gambling word (decision SEO-4).

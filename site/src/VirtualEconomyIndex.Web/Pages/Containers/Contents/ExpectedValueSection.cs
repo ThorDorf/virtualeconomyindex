@@ -22,6 +22,7 @@ namespace VirtualEconomyIndex.Web.Pages.Containers.Contents;
 public sealed class ExpectedValueSection(
     IDisplayFormatter formatter,
     ItemChanceFormatter chanceFormatter,
+    PricedCoverageText coverageText,
     ToolCatalogue tools,
     IStringLocalizer<ExpectedValueSection> text,
     IOptions<CasePageOptions> options,
@@ -67,7 +68,7 @@ public sealed class ExpectedValueSection(
             ExpectedValueText: formatter.FormatPrice(valuation.ExpectedValue),
             ReturnText: formatter.FormatChangePercent((valuation.ReturnRatio - 1m) * PercentFactor),
             ChanceOfProfitText: result?.ChanceOfProfit is { } chance ? chanceFormatter.Format(chance) : string.Empty,
-            CoverageText: CoverageText(container, valuation, result),
+            CoverageText: coverageText.Build(container, valuation.PricedContentShare, result?.ExpectedValue is null ? null : result.PricedTierShares),
             CalculatedAt: new DateTimeOffset(DateTime.SpecifyKind(valuation.CalculatedAtUtc, DateTimeKind.Utc)),
             MethodologyPath: options.Value.ExpectedValueMethodologyPath,
             CalculatorPath: CalculatorPath(container),
@@ -79,31 +80,6 @@ public sealed class ExpectedValueSection(
         tools.Find(container.Game.Slug, CasePageOptions.CalculatorToolSlug) is null
             ? null
             : string.Format(CultureInfo.InvariantCulture, options.Value.CalculatorPathFormat, container.Game.Slug, container.Container.Slug);
-
-    /// <summary>
-    /// How much of the contents has a price: the share of all openings, as stored with the value, and the rarity with the
-    /// fewest prices unless every one is complete.
-    /// </summary>
-    private string CoverageText(ContainerPageReadModel container, ContainerPageValuationReadModel valuation, CaseExpectedValueResult? result)
-    {
-        var overall = ShareText(valuation.PricedContentShare);
-        if (result?.ExpectedValue is null)
-        {
-            return text["Coverage", overall].Value;
-        }
-
-        var (rarityName, share) = container.Tiers
-            .Where(tier => tier.TierProbability is not null)
-            .Zip(result.PricedTierShares, (tier, tierShare) => (tier.RarityName, tierShare))
-            .MinBy(tier => tier.tierShare);
-        return share >= 1m
-            ? text["Coverage", overall].Value
-            : text["CoverageWithRarity", overall, rarityName, ShareText(share)].Value;
-    }
-
-    /// <summary>Rounded down, so that contents with a missing price never read as 100 percent.</summary>
-    private string ShareText(decimal share) =>
-        formatter.FormatSharePercent(Math.Floor(share * PercentFactor * 10m) / 10m);
 
     /// <summary>Every item of a rarity with known odds, the one that adds most first; the rarities are in the contents above.</summary>
     private List<ExpectedValueItem> BuildItems(ContainerPageReadModel container, CaseExpectedValueResult result)

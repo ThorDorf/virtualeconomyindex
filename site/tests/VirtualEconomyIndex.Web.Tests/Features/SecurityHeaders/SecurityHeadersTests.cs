@@ -26,7 +26,7 @@ public sealed class SecurityHeadersTests : IDisposable
         Assert.Equal("geolocation=(), camera=(), microphone=()", headers["Permissions-Policy"].ToString());
         var policy = headers["Content-Security-Policy"].ToString();
         Assert.StartsWith("default-src 'self'; script-src 'self'", policy, StringComparison.Ordinal);
-        Assert.Contains("img-src 'self' data: https://community.akamai.steamstatic.com https://community.cloudflare.steamstatic.com;", policy, StringComparison.Ordinal);
+        Assert.Contains("img-src 'self' data: https://community.akamai.steamstatic.com https://community.cloudflare.steamstatic.com ", policy, StringComparison.Ordinal);
         Assert.Contains("frame-ancestors 'none'", policy, StringComparison.Ordinal);
     }
 
@@ -70,7 +70,7 @@ public sealed class SecurityHeadersTests : IDisposable
             .Single(directive => directive.StartsWith("script-src ", StringComparison.Ordinal))
             .Split(' ');
         Assert.Equal("'self'", scriptSources[1]);
-        Assert.Equal("https://advertising.example", scriptSources[^1]);
+        Assert.Contains("https://advertising.example", scriptSources);
     }
 
     private Task<HttpContext> SendAsync(string path, IPAddress remoteAddress, string? forwardedProto)

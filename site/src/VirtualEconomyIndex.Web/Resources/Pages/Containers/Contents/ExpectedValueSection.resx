@@ -15,8 +15,6 @@
   <data name="ChanceOfProfit" xml:space="preserve"><value>Chance of profit</value></data>
   <data name="NoKeyNeeded" xml:space="preserve"><value>No key needed</value></data>
   <data name="Average" xml:space="preserve"><value>This is an average over many openings, not the result of a single one.</value></data>
-  <data name="Coverage" xml:space="preserve"><value>The prices we have cover {0} of openings.</value></data>
-  <data name="CoverageWithRarity" xml:space="preserve"><value>The prices we have cover {0} of openings. The rarity with the fewest prices is {1}, at {2}.</value></data>
   <data name="Calculated" xml:space="preserve"><value>Calculated</value></data>
   <data name="OpenCalculator" xml:space="preserve"><value>Try it with your own prices</value></data>
   <data name="ShowItems" xml:space="preserve"><value>Show what each item adds</value></data>

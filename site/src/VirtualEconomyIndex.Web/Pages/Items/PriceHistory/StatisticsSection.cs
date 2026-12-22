@@ -45,6 +45,7 @@ public sealed class StatisticsSection(
         var highestBid = page?.Marketplaces
             .Where(row => row.Freshness == PriceFreshness.Current)
             .Max(row => row.HighestBuyOrderPrice?.Amount);
+
         // The score compares marketplaces, so it says nothing about the one exchange inside a game.
         var score = formatter.PricesAreConvertible ? page?.LiquidityScore : null;
         var paths = options.Value;

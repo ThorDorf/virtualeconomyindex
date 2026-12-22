@@ -118,7 +118,8 @@ public sealed class ExpectedValueSectionTests : IDisposable
     {
         var section = ActivatorUtilities.CreateInstance<ExpectedValueSection>(
             factory.Services,
-            ActivatorUtilities.CreateInstance<ItemChanceFormatter>(factory.Services));
+            ActivatorUtilities.CreateInstance<ItemChanceFormatter>(factory.Services),
+            ActivatorUtilities.CreateInstance<PricedCoverageText>(factory.Services));
         var container = new ContainerPageReadModel(
             new ContainerPageGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),
             new ContainerPageContainerReadModel(

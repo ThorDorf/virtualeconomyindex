@@ -10,21 +10,22 @@ public static class ContentSecurityPolicyBuilder
 {
     private const string Self = "'self'";
 
-    public static string Build(SecurityHeadersOptions options, bool advertisingEnabled)
+    public static string Build(SecurityHeadersOptions options, bool advertisingEnabled, bool analyticsEnabled = false)
     {
         ArgumentNullException.ThrowIfNull(options);
 
         var sources = options.ContentSecurityPolicy;
         var additional = advertisingEnabled ? sources : new ContentSecurityPolicySourcesOptions();
+        var analytics = analyticsEnabled ? sources : new ContentSecurityPolicySourcesOptions();
         var scriptHashes = sources.ScriptHashes.Select(hash => "'" + hash.Trim('\'') + "'");
 
         var policy = new StringBuilder();
         AppendDirective(policy, "default-src", [Self]);
-        AppendDirective(policy, "script-src", [Self, .. scriptHashes, .. additional.AdditionalScriptSources]);
+        AppendDirective(policy, "script-src", [Self, .. scriptHashes, .. additional.AdditionalScriptSources, .. analytics.AnalyticsScriptSources]);
         AppendDirective(policy, "style-src", [Self, .. additional.AdditionalStyleSources]);
-        AppendDirective(policy, "img-src", [Self, "data:", .. options.ImageSources, .. additional.AdditionalImageSources]);
+        AppendDirective(policy, "img-src", [Self, "data:", .. options.ImageSources, .. additional.AdditionalImageSources, .. analytics.AnalyticsImageSources]);
         AppendDirective(policy, "font-src", [Self, .. additional.AdditionalFontSources]);
-        AppendDirective(policy, "connect-src", [Self, .. additional.AdditionalConnectSources]);
+        AppendDirective(policy, "connect-src", [Self, .. additional.AdditionalConnectSources, .. analytics.AnalyticsConnectSources]);
         if (additional.AdditionalFrameSources.Count > 0)
         {
             AppendDirective(policy, "frame-src", [Self, .. additional.AdditionalFrameSources]);
