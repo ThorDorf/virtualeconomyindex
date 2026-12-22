@@ -45,6 +45,20 @@ public sealed class MarketplaceFeesTableSourceTests
     }
 
     [Fact]
+    public async Task Each_note_is_printed_in_its_own_column()
+    {
+        var marketplace = Marketplace("Alpha", new DateOnly(2026, 12, 1));
+        marketplace = marketplace with { Fees = marketplace.Fees with { Notes = new("seller", "buyer", "deposit", "withdrawal") } };
+
+        var row = (await BuildTableAsync(Source(marketplace))).Rows[0];
+
+        Assert.Equal("seller", row.Cell("SellerFee"));
+        Assert.Equal("buyer", row.Cell("BuyerFee"));
+        Assert.Equal("deposit", row.Cell("DepositFee"));
+        Assert.Equal("withdrawal", row.Cell("WithdrawalFee"));
+    }
+
+    [Fact]
     public async Task An_argument_gives_no_table() => Assert.Null(await BuildAsync(Source(Marketplace("Alpha")), "extra"));
 
     [Fact]

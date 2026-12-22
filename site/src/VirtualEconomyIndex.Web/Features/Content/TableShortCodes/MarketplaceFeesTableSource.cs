@@ -25,10 +25,11 @@ public sealed class MarketplaceFeesTableSource(IMarketplaceListQuery marketplace
             table.Text("MarketplaceFeesCaption"),
             [
                 table.TextColumn("Marketplace"),
-                table.NumberColumn("SellerFee"),
-                table.NumberColumn("BuyerFee"),
-                table.NumberColumn("DepositFee", priority: 2),
-                table.NumberColumn("WithdrawalFee", priority: 2),
+                // Text columns, because a number column never wraps and a note needs to.
+                table.TextColumn("SellerFee"),
+                table.TextColumn("BuyerFee"),
+                table.TextColumn("DepositFee", priority: 2),
+                table.TextColumn("WithdrawalFee", priority: 2),
                 table.TextColumn("CheckedOn", priority: 3),
             ],
             [.. marketplaces.Select(marketplace =>

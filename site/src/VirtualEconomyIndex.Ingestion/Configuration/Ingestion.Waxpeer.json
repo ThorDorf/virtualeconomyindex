@@ -33,9 +33,9 @@
         "BuyerFeePercent": null,
         "DepositFeePercent": null,
         "WithdrawalFeePercent": null,
-        "SellerFeeNote": "6%, 2% with its mobile app",
-        "DepositFeeNote": "0% to 3.9% + $0.35, by method",
-        "WithdrawalFeeNote": "0% to 5%, by method, plus network fees",
+        "SellerFeeNote": "6%, or 2% with the Waxpeer app",
+        "DepositFeeNote": "0% to 3.9%, by method; card and bank add $0.35",
+        "WithdrawalFeeNote": "0% to 5%, by method; most crypto adds a network fee",
         "MinimumFeeAmount": null,
         "VerifiedOnDate": "2026-12-22",
         "SourceUrl": "https://faq.waxpeer.com/faq/fees-sell"
