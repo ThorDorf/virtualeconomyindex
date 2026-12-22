@@ -29,6 +29,7 @@
     <vc:statistic-tile label="@Text["ChanceOfProfit"].Value" value="@Model.ChanceOfProfitText" methodology-url="@Model.MethodologyPath" />
   </dl>
   <p>@Text["Average"] <time relative-to="@Model.CalculatedAt" relative-prefix="@Text["Calculated"].Value"></time></p>
+  <p>@Model.CoverageText</p>
   @if (Model.CalculatorPath is not null)
   {
     <p><a href="@Model.CalculatorPath">@Text["OpenCalculator"]</a></p>
