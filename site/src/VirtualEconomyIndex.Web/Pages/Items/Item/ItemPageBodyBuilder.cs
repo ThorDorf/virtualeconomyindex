@@ -9,7 +9,6 @@ using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
-using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
@@ -59,10 +58,11 @@ public sealed class ItemPageBodyBuilder(
 
         // Prices in a game's own currency come from the exchange inside the game: there is nothing to compare and no shop to send anyone to.
         var isOnlyOnOwnExchange = !formatter.PricesAreConvertible;
+        var itemWithGame = $"{item.Game.Slug}/{item.Item.Slug}";
         OutboundMarketplaceLink? cheapestLink = null;
         if (!isOnlyOnOwnExchange && hasCurrentPrice && lowest!.MarketplaceSlug is not null && variant is not null)
         {
-            cheapestLink = linkBuilder.Build(lowest.MarketplaceSlug, item.Item.Slug, variant.Slug, AffiliatePlacement.ItemSummary);
+            cheapestLink = linkBuilder.Build(lowest.MarketplaceSlug, itemWithGame, variant.Slug, AffiliatePlacement.ItemSummary);
         }
 
         string? lastKnownText = null;
@@ -74,7 +74,7 @@ public sealed class ItemPageBodyBuilder(
         var offers = new List<MarketplaceOffer>();
         foreach (var row in isOnlyOnOwnExchange ? [] : context.Comparison?.Rows ?? [])
         {
-            var link = linkBuilder.Build(row.MarketplaceSlug, item.Item.Slug, variant?.Slug, AffiliatePlacement.ComparisonTable);
+            var link = linkBuilder.Build(row.MarketplaceSlug, itemWithGame, variant?.Slug, AffiliatePlacement.ComparisonTable);
             offers.Add(new MarketplaceOffer(
                 Name: row.MarketplaceName,
                 // Marketplace profile pages are not built yet; the name stays plain text until they are (convention W3).
@@ -122,7 +122,7 @@ public sealed class ItemPageBodyBuilder(
             HasMarketplaceComparison: !hasOnePriceSource,
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath,
             Tint: ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug)),
-            HistoryFormat: StageNumberFormat.ForPage(formatter.GameCurrencyCode),
+            HistoryFormat: formatter.PageNumberFormat,
             History: history?.Series ?? [],
             Ranges: history is { Series.Count: >= SvgChartRenderer.MinimumPoints } ? BuildRanges(context) : [],
             Qualities: BuildQualityChoices(context, cells),

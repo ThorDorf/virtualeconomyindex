@@ -1,0 +1,10 @@
+{
+  "ItemPage": {
+    "GameTints": {
+      "eve": 5
+    },
+    "PriceSourceUrls": {
+      "eve": "https://developers.eveonline.com/"
+    }
+  }
+}

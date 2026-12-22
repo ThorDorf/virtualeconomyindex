@@ -64,14 +64,14 @@ public sealed partial class PriceListsSection(
                 row.UrlPath!,
                 TintHue: itemPageOptions.Value.GameTints.TryGetValue(gameSlug, out var tint) ? tint : null,
                 Price: row.Price,
-                ChangePercent: row.ChangeYearPercent,
+                ChangePercent: row.ChangeWindowPercent,
                 DailyCloses: [.. row.Closes.Select(close => close.Price)]))
             .ToList();
 
-        var links = lists.Select(slug => new ChoiceItem(text[slug + ".LinkText"].Value, ItemPriceListReader.PathOf(gameSlug, slug))).ToList();
+        var links = lists.Select(slug => new ChoiceItem(text.ForGame(slug + ".LinkText", gameSlug), ItemPriceListReader.PathOf(gameSlug, slug))).ToList();
         return new PriceListsSectionModel(
             items.Count > 0 ? links[0].Text : sectionText["HeadingWithoutItems"].Value,
-            sectionText["Note"].Value,
+            text.ForGame("ItemPageNote", gameSlug),
             items,
             text.ForGame("OtherListsHeading", gameSlug),
             links,

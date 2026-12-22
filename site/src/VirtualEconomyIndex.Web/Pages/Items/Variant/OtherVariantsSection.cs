@@ -55,7 +55,7 @@ public sealed class OtherVariantsSection(IDisplayFormatter formatter, IStringLoc
                     new("listings", text["ColumnListings"].Value, Numeric: true, Priority: 2),
                     new("liquidity", text["ColumnLiquidity"].Value, Numeric: true, Priority: 2),
                 ]
-                : [],
+                : [], // The exchange inside a game does not tell how many are for sale, and the score compares marketplaces.
         ];
 
         object model = new OtherVariantsModel(

@@ -3,6 +3,7 @@ using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Html;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Web.Components.Stage;
 
 namespace VirtualEconomyIndex.Web.Components.Formatting;
 
@@ -55,6 +56,9 @@ public sealed class DisplayFormatter : IDisplayFormatter
         ["SEK"] = new("kr", SymbolPlacement.BeforeWithSpace),
         ["NOK"] = new("kr", SymbolPlacement.BeforeWithSpace),
         ["OSRSCOINS"] = new("gp", SymbolPlacement.AfterWithSpace, HasDecimals: false),
+        ["RSCOINS"] = new("gp", SymbolPlacement.AfterWithSpace, HasDecimals: false),
+        ["FFXIVGIL"] = new("gil", SymbolPlacement.AfterWithSpace, HasDecimals: false),
+        ["EVEISK"] = new("ISK", SymbolPlacement.AfterWithSpace),
         ["PLATINUM"] = new("platinum", SymbolPlacement.AfterWithSpace, HasDecimals: false),
         ["POECHAOS"] = new("chaos", SymbolPlacement.AfterWithSpace),
         ["POEEXALTED"] = new("exalted", SymbolPlacement.AfterWithSpace),
@@ -77,6 +81,12 @@ public sealed class DisplayFormatter : IDisplayFormatter
     public string? GameCurrencyCode => pageCurrency?.GameCurrencyCode;
 
     public bool PricesAreConvertible => GameCurrencyCode is null;
+
+    public StageNumberFormat PageNumberFormat =>
+        GameCurrencyCode == CopperCode ? StageNumberFormat.Copper
+        : GameCurrencyCode is { } code && CurrencyStyles.TryGetValue(code, out var style)
+            ? new StageNumberFormat(Decimals: style.HasDecimals ? 2 : 0, Suffix: " " + style.Symbol)
+            : StageNumberFormat.Dollars;
 
     public string FormatPrice(decimal? amount, string? currencyCode = null)
     {

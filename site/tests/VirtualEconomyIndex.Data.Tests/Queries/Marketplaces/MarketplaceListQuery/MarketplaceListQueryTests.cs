@@ -97,6 +97,26 @@ public sealed class MarketplaceListQueryTests
     }
 
     [Fact]
+    public async Task ItemsOfAnotherGameDoNotCount()
+    {
+        var before = (await GetAsync()).Marketplaces.Single(entry => entry.Slug == "skinport");
+        await ExecuteAsync(
+            "UPDATE item_variants SET game_identifier = 30 WHERE identifier = (SELECT MIN(variant_identifier) FROM marketplace_listing_summaries WHERE marketplace_identifier = (SELECT identifier FROM marketplaces WHERE slug = 'skinport'))");
+
+        try
+        {
+            var list = await GetAsync();
+
+            Assert.Equal(before.ItemCoverage - 1, list.Marketplaces.Single(entry => entry.Slug == "skinport").ItemCoverage);
+            Assert.Equal(1m, list.Marketplaces.Sum(entry => entry.CheapestShare), 4);
+        }
+        finally
+        {
+            await fixture.ResetAsync();
+        }
+    }
+
+    [Fact]
     public async Task UncachedReadRunsAtMostThreeStatementsAndCachedReadNone()
     {
         await using var provider = CreateProvider();

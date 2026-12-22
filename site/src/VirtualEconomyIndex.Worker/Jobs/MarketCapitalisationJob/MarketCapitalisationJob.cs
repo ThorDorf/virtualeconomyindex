@@ -40,7 +40,7 @@ public sealed partial class MarketCapitalisationJob(
         var snapshotAtUtc = DateTime.SpecifyKind(state.SnapshotAtUtc, DateTimeKind.Utc);
         var today = DateOnly.FromDateTime(snapshotAtUtc);
         var midnightUtc = today.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        var games = await store.ReadGameIdentifiersAsync(cancellationToken).ConfigureAwait(false);
+        var games = await store.ReadGameIdentifiersAsync(settings.MinimumMarketplaces, cancellationToken).ConfigureAwait(false);
         var stepGameCount = 0;
 
         foreach (var game in games.Where(game => game > state.LastGameIdentifier))

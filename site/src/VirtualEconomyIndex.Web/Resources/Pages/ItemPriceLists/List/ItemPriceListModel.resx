@@ -111,6 +111,40 @@
   <data name="herblore-supplies.Introduction" xml:space="preserve"><value>What herbs and second ingredients cost, and how that moved in a month and a year.</value></data>
   <data name="herblore-supplies.PageTitle" xml:space="preserve"><value>OSRS Herb and Potion Supply Prices</value></data>
   <data name="herblore-supplies.PageDescription" xml:space="preserve"><value>Current Old School RuneScape prices for grimy herbs and the second ingredients of potions, with the change over a month and a year in game gold.</value></data>
+  <data name="rares.LinkText" xml:space="preserve"><value>Rare item prices</value></data>
+  <data name="rares.Choice" xml:space="preserve"><value>Rares</value></data>
+  <data name="rares.Action" xml:space="preserve"><value>See every rare</value></data>
+  <data name="boss-gear.LinkText" xml:space="preserve"><value>Boss gear prices</value></data>
+  <data name="boss-gear.Choice" xml:space="preserve"><value>Bosses</value></data>
+  <data name="boss-gear.Action" xml:space="preserve"><value>See all boss gear</value></data>
+  <data name="most-traded.Heading.rs3" xml:space="preserve"><value>Most traded items in RuneScape 3</value></data>
+  <data name="most-traded.PageTitle.rs3" xml:space="preserve"><value>Most Traded RS3 Items by Gold</value></data>
+  <data name="most-traded.PageDescription.rs3" xml:space="preserve"><value>The RuneScape 3 items that move the most gold on the Grand Exchange each day, with their prices and the change over one and three months.</value></data>
+  <data name="most-traded.Note.rs3" xml:space="preserve"><value>Counted in units, runes and other supplies would lead this list. Counted in gold, one party hat can outweigh millions of runes.</value></data>
+  <data name="rares.Heading.rs3" xml:space="preserve"><value>Party hat and rare item prices in RuneScape 3</value></data>
+  <data name="rares.Introduction.rs3" xml:space="preserve"><value>Most were handed out for a day or two in 2001 and 2002. This is what they sell for now.</value></data>
+  <data name="rares.PageTitle.rs3" xml:space="preserve"><value>RS3 Party Hat and Rare Prices</value></data>
+  <data name="rares.PageDescription.rs3" xml:space="preserve"><value>What the rare items of RuneScape 3 sell for: party hats, Christmas crackers, Santa hats and masks, with the change over one and three months.</value></data>
+  <data name="rares.Note.rs3" xml:space="preserve"><value>Rare items change hands only a few times a day, or less. The latest sale can be weeks old and far from the one before it, so look at the change over time and not only at the price.</value></data>
+  <data name="boss-gear.Heading.rs3" xml:space="preserve"><value>Boss gear prices in RuneScape 3</value></data>
+  <data name="boss-gear.Introduction.rs3" xml:space="preserve"><value>What the big weapons, armour and codices from RuneScape bosses sell for now.</value></data>
+  <data name="boss-gear.PageTitle.rs3" xml:space="preserve"><value>RS3 Boss Gear Prices</value></data>
+  <data name="boss-gear.PageDescription.rs3" xml:space="preserve"><value>What RuneScape 3 boss gear sells for: Ek-ZekKil, Bow of the Last Guardian, Fractured Staff of Armadyl and more, with the change over three months.</value></data>
+  <data name="prayer-training.Heading.rs3" xml:space="preserve"><value>What Prayer training costs in RuneScape 3</value></data>
+  <data name="prayer-training.PageTitle.rs3" xml:space="preserve"><value>RS3 Prayer Training Cost per XP</value></data>
+  <data name="prayer-training.PageDescription.rs3" xml:space="preserve"><value>What Prayer training costs in RuneScape 3: gold per experience point for each type of bone, the price of level 99, and the change over three months.</value></data>
+  <data name="prayer-training.Note.rs3" xml:space="preserve"><value>A gilded altar with both burners lit gives {0} times the experience of burying a bone. Boosts such as bonus experience are not counted. The cost of level 99 starts from zero: {1} experience.</value></data>
+  <data name="herblore-supplies.LinkText.rs3" xml:space="preserve"><value>Herb prices</value></data>
+  <data name="herblore-supplies.Choice.rs3" xml:space="preserve"><value>Herbs</value></data>
+  <data name="herblore-supplies.Action.rs3" xml:space="preserve"><value>See every herb</value></data>
+  <data name="herblore-supplies.Heading.rs3" xml:space="preserve"><value>Herb prices in RuneScape 3</value></data>
+  <data name="herblore-supplies.Introduction.rs3" xml:space="preserve"><value>What each grimy herb costs, and how that moved in one and three months.</value></data>
+  <data name="herblore-supplies.PageTitle.rs3" xml:space="preserve"><value>RS3 Herb Prices and Changes</value></data>
+  <data name="herblore-supplies.PageDescription.rs3" xml:space="preserve"><value>Current RuneScape 3 prices for every grimy herb, from guam to fellstalk, with the change over one and three months and the gold traded a day.</value></data>
+  <data name="runes.Heading.rs3" xml:space="preserve"><value>Rune prices in RuneScape 3</value></data>
+  <data name="runes.Introduction.rs3" xml:space="preserve"><value>What each rune costs, and whether that is more or less than one and three months ago.</value></data>
+  <data name="runes.PageTitle.rs3" xml:space="preserve"><value>RS3 Rune Prices and Changes</value></data>
+  <data name="runes.PageDescription.rs3" xml:space="preserve"><value>Current RuneScape 3 rune prices in gold, from air runes to necromancy runes, with the change over one and three months and the gold traded a day.</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="TableHeading" xml:space="preserve"><value>Prices</value></data>
   <data name="ColumnItem" xml:space="preserve"><value>Item</value></data>
@@ -131,7 +165,7 @@
   <data name="ChartNote" xml:space="preserve"><value>The items with the most gold traded on this page. Every line starts at 100, so a line at 200 means the price has doubled.</value></data>
   <data name="ChartSummary" xml:space="preserve"><value>Price change over a year: {0}.</value></data>
   <data name="NotesHeading" xml:space="preserve"><value>How we count</value></data>
-  <data name="NotePrices" xml:space="preserve"><value>Prices are in game gold, from the last daily close on {0}. The changes compare that close with the ones 30 and 365 days earlier.</value></data>
+  <data name="NotePrices" xml:space="preserve"><value>Prices are in game gold, from the last daily close on {0}. The changes compare that close with the ones 30 and {1} days earlier.</value></data>
   <data name="NoteTrades" xml:space="preserve"><value>The gold and units traded are daily averages over {0} days on the Grand Exchange. Trades between players in person are not counted.</value></data>
   <data name="SourceLink" xml:space="preserve"><value>Prices from the RuneScape Wiki real-time prices</value></data>
   <data name="OtherListsHeading" xml:space="preserve"><value>More RuneScape prices</value></data>
@@ -166,6 +200,14 @@
   <data name="StageNoteMove" xml:space="preserve"><value>Price of {0}, the biggest mover of the most traded here</value></data>
   <data name="UnitGold" xml:space="preserve"><value>gold</value></data>
   <data name="UnitPerExperience" xml:space="preserve"><value>gold per XP</value></data>
+  <data name="ColumnYear.rs3" xml:space="preserve"><value>90 days</value></data>
+  <data name="TileRise.rs3" xml:space="preserve"><value>Biggest rise in 90 days</value></data>
+  <data name="TileFall.rs3" xml:space="preserve"><value>Biggest fall in 90 days</value></data>
+  <data name="ChartHeading.rs3" xml:space="preserve"><value>The past 90 days</value></data>
+  <data name="ChartSummary.rs3" xml:space="preserve"><value>Price change over 90 days: {0}.</value></data>
+  <data name="StageChangeWindow.rs3" xml:space="preserve"><value>in 90 days</value></data>
+  <data name="ItemPageNote" xml:space="preserve"><value>Each line is the past year.</value></data>
+  <data name="ItemPageNote.rs3" xml:space="preserve"><value>Each line is the past 90 days.</value></data>
   <data name="ColumnUnits" xml:space="preserve"><value>Needed for level 99</value></data>
   <data name="MethodHardlyTraded" xml:space="preserve"><value>Fewer than that are traded in {0} days, as far as we know</value></data>
   <data name="MethodUnits" xml:space="preserve"><value>{0} × {1}</value></data>

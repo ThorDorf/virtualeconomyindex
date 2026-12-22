@@ -11,6 +11,7 @@ public sealed record OwnerStatusReport(
     IReadOnlyList<LogRow> FailedStepRows,
     IReadOnlyList<PageViewRow>? PageViews,
     IReadOnlyList<VisitPageTypeRow> VisitPageTypes,
+    IReadOnlyList<OutboundClickRow> OutboundClicks,
     IReadOnlyList<TableSizeRow> TableSizes,
     DatabaseFacts DatabaseFacts,
     ProcessFacts Process);

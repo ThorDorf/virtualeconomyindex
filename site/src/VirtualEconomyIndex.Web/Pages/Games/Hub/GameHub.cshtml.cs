@@ -144,7 +144,7 @@ public sealed class GameHubModel(
         FillMetadata(hub, listEntry, chartIndex);
         GameShortName = shortName;
         Tint = ItemTintColour.AttributeValue(pictureColour.GetHueStep(null, hub.Game.Slug));
-        if (hub.Indexes.Count == 0 && hub.CapitalisationSeries.Count == 0)
+        if (hub.Indexes.Count == 0)
         {
             await FillRisingItemsAsync(hub.Game, shortName, listEntry?.ItemCount, cancellationToken);
         }
@@ -159,7 +159,7 @@ public sealed class GameHubModel(
         var list = await itemListQuery.GetAsync(
             game.Slug,
             null,
-            new ItemListFilter(null, minimumPrice, null),
+            new ItemListFilter(null, minimumPrice, null, options.Value.RisingItemsFromMovers.Contains(game.Slug, StringComparer.Ordinal)),
             ItemListSort.Change7DaysDescending,
             new PagedRequest(1, options.Value.RisingItemCount + 1),
             cancellationToken);
@@ -182,7 +182,7 @@ public sealed class GameHubModel(
             Note: text["StageNote", first.Name].Value,
             UpdatedAt: new DateTimeOffset(DateTime.SpecifyKind(first.ReferencePrice.ObservedAtUtc, DateTimeKind.Utc)),
             Points: first.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
-            PointFormat: StageNumberFormat.ForPage(formatter.GameCurrencyCode),
+            PointFormat: formatter.PageNumberFormat,
             ActionText: text.ForGame("StageAction", shortName),
             ActionUrl: ItemPageBodyBuilder.ItemPath(game.Slug, first.Slug),
             Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
@@ -301,19 +301,20 @@ public sealed class GameHubModel(
             .Take(options.Value.CardCount)
             .ToList();
 
-    /// <summary>The picture of a category is that of its item with the highest listed value.</summary>
+    /// <summary>The picture of a category is that of its item with the highest listed value, or of any item when none of the map is in it.</summary>
     private List<GameHubCategoryCard> BuildCategories(
         GameHubReadModel hub, string shortName, IReadOnlyList<GameHubCategoryReadModel> linkable, IReadOnlyList<MarketMapItemReadModel> items)
     {
         var slug = hub.Game.Slug;
         var lists = priceListOptions.Value.Games.GetValueOrDefault(slug)?.Lists.OrderBy(list => list.Value.SortOrder).AsEnumerable() ?? [];
         var cards = lists
-            .Select(list => new GameHubCategoryCard(priceListText[list.Key + ".LinkText"].Value, ItemPriceListReader.PathOf(slug, list.Key), null))
+            .Select(list => new GameHubCategoryCard(priceListText.ForGame(list.Key + ".LinkText", slug), ItemPriceListReader.PathOf(slug, list.Key), null))
             .Concat(linkable.Select(category => new GameHubCategoryCard(
                 category.Name,
                 GameHubPaths.Category(slug, category.Path),
                 text.ForGame(category.ItemCount == 1 ? "ItemCountOne" : "ItemCount", shortName, formatter.FormatCount(category.ItemCount, CountContext.Table)),
-                items.FirstOrDefault(item => item.ImageSourceUrl is not null && IsWithin(item.CategoryPath, category.Path))?.ImageSourceUrl,
+                items.FirstOrDefault(item => item.ImageSourceUrl is not null && IsWithin(item.CategoryPath, category.Path))?.ImageSourceUrl
+                    ?? hub.Categories.FirstOrDefault(candidate => candidate.ImageSourceUrl is not null && IsWithin(candidate.Path, category.Path))?.ImageSourceUrl,
                 category.Path)))
             .ToList();
         if (options.Value.GamesWithCases.Contains(slug, StringComparer.Ordinal))

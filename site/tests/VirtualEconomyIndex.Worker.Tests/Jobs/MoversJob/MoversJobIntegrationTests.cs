@@ -52,6 +52,17 @@ public sealed class MoversJobIntegrationTests(DatabaseFixture fixture) : IAsyncL
     }
 
     [Fact]
+    public async Task An_item_that_is_rarely_traded_is_no_mover_where_the_game_publishes_its_trades()
+    {
+        var variants = await PrepareVariantsAsync();
+
+        // No item has trades on 31 of 30 days.
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)), new() { ["Movers:MinimumTradedDays:cs2"] = "31" });
+
+        Assert.Equal(0, await ScalarAsync($"SELECT COUNT(*) FROM movers_snapshots WHERE variant_identifier IN ({string.Join(',', variants)})"));
+    }
+
+    [Fact]
     public async Task A_failed_insert_leaves_the_previous_snapshot()
     {
         var variants = await PrepareVariantsAsync();
@@ -86,11 +97,12 @@ public sealed class MoversJobIntegrationTests(DatabaseFixture fixture) : IAsyncL
         return variants;
     }
 
-    private ServiceProvider CreateProvider(FakeTimeProvider clock)
+    private ServiceProvider CreateProvider(FakeTimeProvider clock, Dictionary<string, string?>? settings = null)
     {
         var configuration = new ConfigurationBuilder()
             .AddConfiguration(fixture.SampleConfiguration)
             .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Worker.MoversJob.json"), optional: false)
+            .AddInMemoryCollection(settings)
             .Build();
         return fixture.CreateServiceProvider(services =>
         {
@@ -100,9 +112,9 @@ public sealed class MoversJobIntegrationTests(DatabaseFixture fixture) : IAsyncL
         });
     }
 
-    private async Task RunJobAsync(FakeTimeProvider clock)
+    private async Task RunJobAsync(FakeTimeProvider clock, Dictionary<string, string?>? settings = null)
     {
-        await using var provider = CreateProvider(clock);
+        await using var provider = CreateProvider(clock, settings);
         await using var scope = provider.CreateAsyncScope();
         var job = scope.ServiceProvider.GetServices<IBackgroundJob>().OfType<Job>().Single();
         var now = clock.GetUtcNow().UtcDateTime;
