@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -71,6 +72,21 @@ public sealed class OutputCachePoliciesIntegrationTests
         await client.GetAsync(CachedPageEndpointModule.ErrorPath);
 
         Assert.Equal(before + 2, CachedPageCallCounter.Instance.Count);
+    }
+
+    [Fact]
+    public async Task A_missing_page_shows_the_not_found_page_every_time()
+    {
+        using var factory = new HostingWebApplicationFactory();
+        using var client = factory.CreateClient();
+
+        for (var visit = 0; visit < 3; visit++)
+        {
+            using var response = await client.GetAsync(CachedPageEndpointModule.MissingPath);
+
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+            Assert.Contains("<h1", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        }
     }
 
     [Fact]
