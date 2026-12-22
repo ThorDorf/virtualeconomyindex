@@ -1,7 +1,8 @@
 {
   "IndexationGate": {
     "SingleSourceGames": {
-      "osrs": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 90 }
+      "osrs": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 90 },
+      "pokemon": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 96 }
     }
   }
 }

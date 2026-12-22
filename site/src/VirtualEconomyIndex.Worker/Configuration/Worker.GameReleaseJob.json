@@ -16,6 +16,10 @@
           "Abyssal whip": { "Minimum": 200000, "Maximum": 10000000 },
           "Twisted bow": { "Minimum": 300000000, "Maximum": 5000000000 }
         }
+      },
+      "pokemon": {
+        "MinimumPricedItems": 500,
+        "MaximumPriceAgeMinutes": 360
       }
     }
   }

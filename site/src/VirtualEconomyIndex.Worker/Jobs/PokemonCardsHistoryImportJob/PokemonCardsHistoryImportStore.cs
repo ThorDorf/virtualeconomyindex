@@ -1,0 +1,74 @@
+using System.Text.Json;
+using MySqlConnector;
+
+namespace VirtualEconomyIndex.Worker.Jobs.PokemonCardsHistoryImportJob;
+
+/// <summary>Which days are imported.</summary>
+/// <param name="NextDay">The day to read next; the import goes back in time.</param>
+/// <param name="LastDay">The oldest day to read.</param>
+/// <param name="FailedAttempts">Runs in which the next day had no usable answer.</param>
+public sealed record HistoryImportProgress(DateOnly NextDay, DateOnly LastDay, int FailedAttempts);
+
+/// <summary>The reads and the progress row of <see cref="PokemonCardsHistoryImportJob"/>, with parameterised statements (rule 4).</summary>
+public sealed class PokemonCardsHistoryImportStore(MySqlDataSource dataSource)
+{
+    /// <summary>The <c>job_state</c> row with the progress. It is not a job, so the runner never runs or changes it.</summary>
+    internal const string ProgressName = "PokemonCardsHistoryImportProgress";
+
+    /// <summary>The main finish of every card; the other finishes collect their history from now on.</summary>
+    private const string MainVariantsStatement = """
+        SELECT mapping.external_item_identifier, mapping.variant_identifier
+        FROM items AS item
+        JOIN games AS game ON game.identifier = item.game_identifier AND game.slug = @gameSlug
+        JOIN marketplaces AS marketplace ON marketplace.slug = @marketplaceSlug
+        JOIN marketplace_variant_mappings AS mapping ON mapping.variant_identifier = item.default_variant_identifier
+            AND mapping.marketplace_identifier = marketplace.identifier
+        """;
+
+    private const string ReadProgressStatement = "SELECT saved_state FROM job_state WHERE job_name = @jobName AND saved_state IS NOT NULL";
+
+    private const string WriteProgressStatement = """
+        INSERT INTO job_state (job_name, saved_state, has_pending_work, consecutive_failure_count, created_at_utc, updated_at_utc)
+        VALUES (@jobName, @progress, 0, 0, @nowUtc, @nowUtc)
+        ON DUPLICATE KEY UPDATE saved_state = @progress, updated_at_utc = @nowUtc
+        """;
+
+    public async Task<IReadOnlyDictionary<string, int>> ReadMainVariantsAsync(string gameSlug, string marketplaceSlug, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = MainVariantsStatement;
+        command.Parameters.AddWithValue("@gameSlug", gameSlug);
+        command.Parameters.AddWithValue("@marketplaceSlug", marketplaceSlug);
+        var variants = new Dictionary<string, int>(StringComparer.Ordinal);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            variants[reader.GetString(0)] = reader.GetInt32(1);
+        }
+
+        return variants;
+    }
+
+    public async Task<HistoryImportProgress?> ReadProgressAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = ReadProgressStatement;
+        command.Parameters.AddWithValue("@jobName", ProgressName);
+        return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is string progress
+            ? JsonSerializer.Deserialize<HistoryImportProgress>(progress)
+            : null;
+    }
+
+    public async Task WriteProgressAsync(HistoryImportProgress progress, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = WriteProgressStatement;
+        command.Parameters.AddWithValue("@jobName", ProgressName);
+        command.Parameters.AddWithValue("@progress", JsonSerializer.Serialize(progress));
+        command.Parameters.AddWithValue("@nowUtc", nowUtc);
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+    }
+}
