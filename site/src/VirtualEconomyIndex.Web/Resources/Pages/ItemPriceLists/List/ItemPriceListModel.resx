@@ -147,6 +147,22 @@
   <data name="runes.PageDescription.rs3" xml:space="preserve"><value>Current RuneScape 3 rune prices in gold, from air runes to necromancy runes, with the change over one and three months and the gold traded a day.</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="TableHeading" xml:space="preserve"><value>Prices</value></data>
+  <data name="prayer-training.Goal" xml:space="preserve"><value>99 Prayer</value></data>
+  <data name="herblore-training.Goal" xml:space="preserve"><value>99 Herblore</value></data>
+  <data name="construction-training.Goal" xml:space="preserve"><value>99 Construction</value></data>
+  <data name="crafting-training.Goal" xml:space="preserve"><value>99 Crafting</value></data>
+  <data name="summoning-training.Goal" xml:space="preserve"><value>99 Summoning</value></data>
+  <data name="CardsHeadingTraining" xml:space="preserve"><value>What does 99 cost?</value></data>
+  <data name="CardsHeadingItems" xml:space="preserve"><value>How the big sellers moved</value></data>
+  <data name="CardNoteMove" xml:space="preserve"><value>{0} {1}</value><comment>{0} an item, {1} the period, such as "in a year".</comment></data>
+  <data name="MethodWithItem" xml:space="preserve"><value>{0} with {1}</value><comment>{0} a training method, {1} the item it uses.</comment></data>
+  <data name="LevelBarBest" xml:space="preserve"><value>Cheapest at your level</value></data>
+  <data name="LevelBarLabel" xml:space="preserve"><value>Your level</value></data>
+  <data name="LevelBarRemaining" xml:space="preserve"><value>{0} experience to go, {1} done</value><comment>Filled in by the script: {0} an amount, {1} a percentage.</comment></data>
+  <data name="BoardHeading" xml:space="preserve"><value>{0} changes hands every day</value><comment>{0} an amount of game gold.</comment></data>
+  <data name="BoardNote" xml:space="preserve"><value>The price of {0} items times the number traded, on an average day of the last {1}.</value></data>
+  <data name="BoardLink" xml:space="preserve"><value>See the {0} most traded items</value></data>
+  <data name="BoardColumnLine" xml:space="preserve"><value>Price over 30 days</value></data>
   <data name="ColumnItem" xml:space="preserve"><value>Item</value></data>
   <data name="ColumnPrice" xml:space="preserve"><value>Price</value></data>
   <data name="ColumnMonth" xml:space="preserve"><value>30 days</value></data>

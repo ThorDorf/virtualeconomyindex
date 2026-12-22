@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
 
@@ -60,7 +61,21 @@ public sealed class ItemPriceListMethodComparisonBuilder(
             [.. methods.Select(method => new ItemPriceListMethodExplanation(
                 MethodText(listSlug, method.Key),
                 MethodText(listSlug, method.Key + ".Text"),
-                method.Method.SourceUrl))]);
+                method.Method.SourceUrl))],
+            BuildLead(listSlug, methods));
+    }
+
+    /// <summary>The method of the first bar. Its line is the cost of the items, so a method that needs materials as well has none.</summary>
+    private ItemPriceListMethodLead BuildLead(string listSlug, List<PricedMethod> methods)
+    {
+        var (key, lead) = methods.Select(method => (method.Key, Lead: FindLead(method))).MinBy(method => method.Lead.Cost);
+        return new ItemPriceListMethodLead(
+            text["MethodWithItem", MethodText(listSlug, key), lead.Row.Name].Value,
+            lead.Group.RequiredLevel,
+            lead.Cost,
+            SellsProduct: false,
+            lead.Row,
+            lead.Group.Materials.Count > 0 ? [] : [.. lead.Row.Closes.Select(close => new ChartPoint(close.Date, close.Price * lead.Units))]);
     }
 
     /// <summary>The items of a method that have a price for themselves and for all their materials, the cheapest first.</summary>
@@ -106,7 +121,11 @@ public sealed class ItemPriceListMethodComparisonBuilder(
             MethodText(listSlug, method.Key),
             formatter.FormatCompactPrice(method.Lead.Cost),
             UnitsNote(listSlug, method.Key, method.Lead),
-            (int)Math.Round(method.Lead.Cost / leads[^1].Lead.Cost * 100m)))];
+            (int)Math.Round(method.Lead.Cost / leads[^1].Lead.Cost * 100m))
+        {
+            Cost = method.Lead.Cost,
+            Units = method.Lead.Units,
+        })];
     }
 
     /// <summary>What to buy, with a warning when it is hardly traded and the danger of the method when it has one.</summary>

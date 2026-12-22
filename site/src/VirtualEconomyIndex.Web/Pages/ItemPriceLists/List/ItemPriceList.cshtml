@@ -1,5 +1,6 @@
 @page "/{gameSlug:game}/prices/{listSlug}/"
 @model VirtualEconomyIndex.Web.Pages.ItemPriceLists.List.ItemPriceListModel
+@using System.Globalization
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
 @{
     var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
@@ -13,21 +14,33 @@
 }
 else
 {
+    @if (Model.Board is not null)
+    {
+        <partial name="~/Pages/ItemPriceLists/Board/_ExchangeBoard.cshtml" model="Model.Board" />
+    }
     @if (Model.Methods is { } methods)
     {
-        <section class="page-section">
+        <require-script name="level-bar" />
+        <section class="page-section" data-enhance="level-bar" data-experience="@Model.ExperienceForHighestLevel">
             <h2>@Model.Text["MethodsHeading"].Value</h2>
+            <div class="level-bar" hidden>
+                <output class="level-bar__level numeric" for="level-bar-input" aria-live="off">@(methods.Lead?.RequiredLevel ?? 1)</output>
+                <input class="level-bar__input" id="level-bar-input" type="range" min="1" max="@(ItemPriceListGameOptions.HighestLevel - 1)" value="@(methods.Lead?.RequiredLevel ?? 1)" aria-label="@Model.Text["LevelBarLabel"].Value" autocomplete="off">
+                <span class="level-bar__level numeric" aria-hidden="true">@ItemPriceListGameOptions.HighestLevel</span>
+                <p class="level-bar__remaining" data-text="@Model.Text["LevelBarRemaining", "{0}", "{1}"].Value"></p>
+            </div>
             <ol class="method-bars">
                 @foreach (var bar in methods.Bars)
                 {
-                    <li class="method-bars__item">
+                    <li class="method-bars__item" data-cost="@bar.Cost.ToString("0", CultureInfo.InvariantCulture)" data-units="@bar.Units.ToString("0", CultureInfo.InvariantCulture)" data-level="@bar.RequiredLevel">
                         <span class="method-bars__name">@bar.Name</span>
                         <span class="method-bars__cost">@bar.CostText</span>
-                        @if (bar.LengthPercent > 0)
+                        @if (bar.Cost > 0m)
                         {
                             <svg class="method-bars__bar" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width="@bar.LengthPercent" height="1" /></svg>
                         }
                         <span class="method-bars__note">@bar.Note</span>
+                        <span class="method-bars__best" hidden>@Model.Text["LevelBarBest"].Value</span>
                     </li>
                 }
             </ol>
@@ -60,10 +73,13 @@ else
             <p>@Model.Text["ChartNote"].Value</p>
         </section>
     }
-    <section class="page-section">
-        <h2>@Model.TableHeading</h2>
-        <vc:data-table caption="@Model.Heading" columns="@Model.View.Columns" rows="@Model.View.Rows" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
-    </section>
+    @if (Model.Board is null)
+    {
+        <section class="page-section">
+            <h2>@Model.TableHeading</h2>
+            <vc:data-table caption="@Model.Heading" columns="@Model.View.Columns" rows="@Model.View.Rows" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+        </section>
+    }
     @if (Model.View.Tiles.Count > (Model.Methods is null ? 0 : 1))
     {
         <section class="page-section">

@@ -35,6 +35,7 @@ else
     }
   </div>
 }
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 400)" />
 @if (Model.Categories.Any(category => category.ImageKey is not null))
 {
   <vc:picture-navigation label="@Model.CategoriesHeading" items="@Model.Categories.Select(category => new PictureNavigationItem(category.Name, category.Path, category.ImageKey)).ToList()" />
@@ -52,7 +53,7 @@ else
     </ul>
   </section>
 }
-@if (Model.Categories.All(category => category.ImageKey is null))
+@if (Model.Categories.Count > 0 && Model.Categories.All(category => category.ImageKey is null))
 {
   <section class="page-section" aria-labelledby="categories-heading">
     <h2 id="categories-heading">@Model.CategoriesHeading</h2>

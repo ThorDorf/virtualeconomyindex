@@ -6,6 +6,9 @@ namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 /// <summary>The price lists of one game.</summary>
 public sealed class ItemPriceListGameOptions
 {
+    /// <summary>The level the training lists count to. The experience of each level below it is a fixed formula of the games (level-bar.js).</summary>
+    public const int HighestLevel = 99;
+
     /// <summary>The sources in <c>source_price_daily</c> whose volumes count.</summary>
     public IList<string> VolumeSourceNames { get; } = [];
 

@@ -6,7 +6,7 @@ namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 /// <param name="Tables">One table for the methods that use the items of the list, and one for each method with items of its own.</param>
 /// <param name="Example">The question of the page answered with one item, or null when a price is missing.</param>
 /// <param name="Explanations">What each method needs.</param>
-/// <param name="Lead">The cheapest recipe for the stage, or null when the list has no recipes.</param>
+/// <param name="Lead">The cheapest method for the stage.</param>
 public sealed record ItemPriceListMethodComparison(
     IReadOnlyList<ItemPriceListMethodBar> Bars,
     string Note,

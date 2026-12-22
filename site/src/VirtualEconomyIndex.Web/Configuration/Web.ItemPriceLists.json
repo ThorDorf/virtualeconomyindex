@@ -1,6 +1,7 @@
 {
   "ItemPriceLists": {
     "MaximumItems": 50,
+    "BoardExcerptItems": 10,
     "ChartItemCount": 5,
     "VolumeWindowDays": 30,
     "MinimumTradedDays": 25,
@@ -26,6 +27,7 @@
           },
           "prayer-training": {
             "SortOrder": 2,
+            "Tint": 2,
             "ExperienceMultiplier": 3.5,
             "Items": [
               { "Name": "Bones", "Experience": 4.5 },
@@ -166,6 +168,7 @@
           },
           "herblore-training": {
             "SortOrder": 3,
+            "Tint": 4,
             "Items": [
               { "Name": "Ranarr potion (unf)" },
               { "Name": "Irit potion (unf)" },
@@ -414,6 +417,7 @@
           },
           "construction-training": {
             "SortOrder": 4,
+            "Tint": 1,
             "Items": [
               { "Name": "Plank" },
               { "Name": "Oak plank" },
@@ -518,6 +522,7 @@
           },
           "crafting-training": {
             "SortOrder": 5,
+            "Tint": 10,
             "Items": [
               { "Name": "Uncut sapphire" },
               { "Name": "Uncut emerald" },
@@ -769,6 +774,7 @@
           },
           "runes": {
             "SortOrder": 6,
+            "Tint": 8,
             "Items": [
               { "Name": "Air rune" },
               { "Name": "Water rune" },
@@ -799,6 +805,7 @@
           },
           "raid-gear": {
             "SortOrder": 7,
+            "Tint": 0,
             "Items": [
               { "Name": "Twisted bow" },
               { "Name": "Kodai insignia" },
@@ -834,6 +841,7 @@
           },
           "herblore-supplies": {
             "SortOrder": 8,
+            "Tint": 5,
             "Items": [
               { "Name": "Grimy guam leaf" },
               { "Name": "Grimy marrentill" },

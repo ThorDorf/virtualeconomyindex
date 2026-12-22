@@ -338,6 +338,7 @@
   }
 
   .item-stage__actions {
+    min-width: 0;
     justify-content: end;
     column-gap: calc(var(--spacing) * 8);
   }
