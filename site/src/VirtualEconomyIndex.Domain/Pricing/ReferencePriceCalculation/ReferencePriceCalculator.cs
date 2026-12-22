@@ -10,6 +10,9 @@ public static class ReferencePriceCalculator
     private const int MaximumAsksForLowConfidence = 2;
     private const int MoneyDecimals = 4;
 
+    /// <summary>The most the columns hold. Raw materials of a game are on sale by the billion, and one such item must not stop the calculation of all others.</summary>
+    private const decimal MaximumListedValue = 9_999_999_999_999_999m;
+
     /// <summary>Calculates the reference price of one variant.</summary>
     /// <param name="asks">The lowest ask of each marketplace.</param>
     /// <param name="rule">Thresholds: maximum age (not negative), outlier factor (at least 1), minimum marketplaces (at least 1).</param>
@@ -75,12 +78,12 @@ public static class ReferencePriceCalculator
             .ThenBy(ask => ask.MarketplaceIdentifier)
             .First();
 
-        int totalQuantity = 0;
+        long totalQuantity = 0;
         decimal listedValue = 0m;
 
         foreach (MarketplaceAsk ask in remaining)
         {
-            totalQuantity = checked(totalQuantity + ask.Quantity);
+            totalQuantity += ask.Quantity;
             listedValue += ask.LowestPrice * ask.Quantity;
         }
 
@@ -90,8 +93,8 @@ public static class ReferencePriceCalculator
             HighestPrice: remaining.Max(ask => ask.LowestPrice),
             LowestMarketplaceIdentifier: cheapest.MarketplaceIdentifier,
             MarketplaceCount: remaining.Count,
-            TotalQuantity: totalQuantity,
-            ListedValue: Math.Round(listedValue, MoneyDecimals, MidpointRounding.AwayFromZero),
+            TotalQuantity: (int)Math.Min(totalQuantity, int.MaxValue),
+            ListedValue: Math.Round(Math.Min(listedValue, MaximumListedValue), MoneyDecimals, MidpointRounding.AwayFromZero),
             IsLowConfidence: remaining.Count <= MaximumAsksForLowConfidence,
             ExcludedMarketplaceIdentifiers: excluded.AsReadOnly());
     }

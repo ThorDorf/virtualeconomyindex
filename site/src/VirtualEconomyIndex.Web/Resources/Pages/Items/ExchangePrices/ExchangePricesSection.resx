@@ -8,7 +8,7 @@
   <data name="Heading.eve" xml:space="preserve"><value>Price by trade hub</value></data>
   <data name="Note.ffxiv" xml:space="preserve"><value>The lowest price on any world of the data center, before the tax the buyer pays. You can travel to every data center of your own region, and buy there.</value></data>
   <data name="Note.eve" xml:space="preserve"><value>The lowest sell order and the highest buy order in the main station of each hub.</value></data>
-  <data name="ColumnMarket.ffxiv" xml:space="preserve"><value>Data centre</value></data>
+  <data name="ColumnMarket.ffxiv" xml:space="preserve"><value>Data center</value></data>
   <data name="ColumnMarket.eve" xml:space="preserve"><value>Trade hub</value></data>
   <data name="ColumnPrice" xml:space="preserve"><value>Lowest price</value></data>
   <data name="ColumnHighestBuyOrder" xml:space="preserve"><value>Highest buy order</value></data>

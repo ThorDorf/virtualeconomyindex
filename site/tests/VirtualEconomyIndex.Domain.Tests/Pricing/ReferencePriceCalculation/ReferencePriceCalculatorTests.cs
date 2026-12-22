@@ -223,6 +223,14 @@ public sealed class ReferencePriceCalculatorTests
             [], Rule with { MaximumAge = TimeSpan.FromMinutes(-1) }, NowUtc, null));
 
     [Fact]
+    public void Huge_quantities_end_at_what_the_columns_hold()
+    {
+        var result = Calculate([Ask(1, 90_000_000m, int.MaxValue), Ask(2, 90_000_000m, int.MaxValue)]);
+
+        Assert.Equal((90_000_000m, int.MaxValue, 9_999_999_999_999_999m), (result.Price, result.TotalQuantity, result.ListedValue));
+    }
+
+    [Fact]
     public void An_outlier_factor_below_1_is_out_of_range() =>
         Assert.Throws<ArgumentOutOfRangeException>(() => ReferencePriceCalculator.Calculate(
             [], Rule with { OutlierFactor = 0.5m }, NowUtc, null));

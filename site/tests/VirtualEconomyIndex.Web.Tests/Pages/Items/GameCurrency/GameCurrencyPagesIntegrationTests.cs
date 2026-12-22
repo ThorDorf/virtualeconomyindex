@@ -57,6 +57,20 @@ public sealed class GameCurrencyPagesIntegrationTests(DatabaseFixture fixture) :
         });
     }
 
+    [Fact]
+    public async Task The_item_page_lists_the_price_of_every_market_in_the_game_without_a_link_to_a_shop()
+    {
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+
+        var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/cs2/items/ak-47-redline/", UriKind.Relative)));
+        var section = document.QuerySelector("section[aria-labelledby='exchange-prices-heading']")!;
+
+        Assert.True(section.QuerySelectorAll("tbody tr").Length >= 2);
+        Assert.All(section.QuerySelectorAll("tbody tr"), row => Assert.Contains(" gp", row.TextContent, StringComparison.Ordinal));
+        Assert.Empty(section.QuerySelectorAll("a[href^='http']"));
+    }
+
     private async Task SetGameCurrencyAsync(string currency)
     {
         await using var connection = new MySqlConnection(fixture.ConnectionString);
