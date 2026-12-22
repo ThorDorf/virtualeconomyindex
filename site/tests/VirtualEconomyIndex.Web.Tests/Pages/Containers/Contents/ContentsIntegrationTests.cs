@@ -22,7 +22,7 @@ public sealed class ContentsIntegrationTests(DatabaseFixture fixture)
 
         Assert.Equal(
             ["Case price", "Key price", "Total cost", "Expected value", "Return on investment", "Chance of profit"],
-            section.QuerySelectorAll(".statistic-tile__label").Select(label => label.ChildNodes.First().TextContent.Trim()));
+            section.QuerySelectorAll(".statistic-tile__label").Select(label => label.TextContent.Trim()));
         Assert.All(section.QuerySelectorAll(".statistic-tile"), tile =>
         {
             Assert.NotEmpty(tile.QuerySelector(".statistic-tile__value")!.TextContent.Trim());

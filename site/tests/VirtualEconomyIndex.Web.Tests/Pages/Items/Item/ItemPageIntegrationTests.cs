@@ -33,6 +33,8 @@ public sealed class ItemPageIntegrationTests(DatabaseFixture fixture)
         Assert.Equal(document.QuerySelector(".affiliate-label") is not null, document.QuerySelector("p.affiliate-disclosure") is not null);
         Assert.Equal("Typical price, Field-Tested", document.QuerySelector("[data-stage-note]")!.TextContent);
         Assert.All(document.QuerySelectorAll("table.variant-selector"), table => Assert.Single(table.QuerySelectorAll("[aria-current='true']")));
+        // Field-Tested has no page of its own in the sample data, so its price stands without a link.
+        Assert.DoesNotContain(document.QuerySelectorAll(".variant-selector a"), link => link.GetAttribute("href") == "/cs2/items/ak-47-redline/field-tested/");
         Assert.All(document.QuerySelectorAll(".marketplace-comparison-table a.button"), link => Assert.StartsWith("/go/", link.GetAttribute("href"), StringComparison.Ordinal));
         Assert.DoesNotContain("\"Product\"", html, StringComparison.Ordinal);
     }

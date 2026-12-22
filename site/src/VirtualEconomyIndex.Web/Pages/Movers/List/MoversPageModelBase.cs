@@ -165,7 +165,7 @@ public abstract class MoversPageModelBase(
     public string PathOf(MoversRowReadModel row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        return MoversPaths.Variant(Read.Game.Slug, row.ItemSlug, row.VariantSlug);
+        return MoversPaths.Item(Read.Game.Slug, row.ItemSlug);
     }
 
     /// <summary>

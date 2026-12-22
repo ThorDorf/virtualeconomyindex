@@ -176,9 +176,6 @@ public sealed class HomeModel : PublicPageModel
     /// <summary>The page of an item, for example <c>/cs2/items/ak-47-redline/</c>.</summary>
     public static string ItemPath(string gameSlug, string itemSlug) => "/" + gameSlug + "/items/" + itemSlug + "/";
 
-    /// <summary>The page of a variant, for example <c>/cs2/items/ak-47-redline/field-tested/</c>.</summary>
-    public static string VariantPath(string gameSlug, string itemSlug, string variantSlug) => ItemPath(gameSlug, itemSlug) + variantSlug + "/";
-
     private List<HomeToolLink> BuildTools()
     {
         var links = new List<HomeToolLink>();

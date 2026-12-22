@@ -50,9 +50,15 @@ internal sealed class ItemListQuery(
             return null;
         }
 
+        // Visitors can type any price, so those lists are not cached: each would be an entry of its own.
+        if (filter.MinimumPrice is not null || filter.MaximumPrice is not null)
+        {
+            return await ReadAsync(scope, filter, sort, page, cancellationToken);
+        }
+
         var cacheKey = string.Create(
             CultureInfo.InvariantCulture,
-            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{filter.RarityKey}:{filter.MinimumPrice}:{filter.MaximumPrice}:{sort}:{page.PageNumber}:{page.PageSize}");
+            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{filter.RarityKey}:{sort}:{page.PageNumber}:{page.PageSize}");
 
         return await cachedQuery.GetOrCreateAsync(
             cacheKey,

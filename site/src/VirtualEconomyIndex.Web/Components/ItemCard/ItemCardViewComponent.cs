@@ -34,13 +34,15 @@ public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent
 
         return View("/Components/ItemCard/Default.cshtml", new ItemCardViewModel(
             name,
-            url,
+
+            // A tag helper passes a null text on as an empty one.
+            string.IsNullOrEmpty(url) ? null : url,
             imageKey,
             price,
             changePercent,
             changeWindow ?? localizer["DefaultChangeWindow"].Value,
             grade is { } known ? "item-card--" + RarityTokens.GetColourToken(known)[ColourTokenPrefix.Length..] : null,
             ItemTintColour.AttributeValue(pictureColour.GetHueStep(imageKey)),
-            note));
+            string.IsNullOrEmpty(note) ? null : note));
     }
 }

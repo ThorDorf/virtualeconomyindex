@@ -25,7 +25,7 @@ public sealed class CasePageIntegrationTests(DatabaseFixture fixture)
         PublicPageAssertions.AssertPublicPage(response, html, KilowattPath, "index, follow, max-image-preview:large", "public");
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("Kilowatt Case", document.QuerySelector("h1")!.TextContent.Trim());
-        Assert.NotNull(document.QuerySelector(".price-display--large data.price-display__value"));
+        Assert.NotNull(document.QuerySelector("[data-stage] .price-display--large .price-display__value"));
         Assert.NotEmpty(document.QuerySelectorAll(".marketplace-comparison-table tbody tr"));
         // The sentence stands with the label: always when a link earns a commission, never without one.
         Assert.Equal(document.QuerySelector(".affiliate-label") is not null, document.QuerySelector("p.affiliate-disclosure") is not null);

@@ -1,0 +1,24 @@
+@page "/pricing/"
+@model VirtualEconomyIndex.Web.Pages.Company.Pricing.PricingModel
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Company.Pricing.PricingModel> Text
+@{
+  var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+}
+<vc:breadcrumb trail="@trail" />
+<div class="page-header">
+  <h1>@Text["Heading"]</h1>
+  <p>@Text[Model.IsBillingEnabled ? "Introduction" : "IntroductionBeforeBilling"]</p>
+</div>
+@if (!Model.IsBillingEnabled)
+{
+  <section class="page-section">
+    <p>@Text["LongerHistory"]</p>
+    <vc:validation-slot name="pricing-plans" />
+  </section>
+}
+@foreach (var pageSection in Model.Sections)
+{
+  <partial name="@pageSection.PartialPath" model="pageSection.Model" />
+}
+<p><a href="/legal/terms/">@Text["TermsLink"]</a></p>

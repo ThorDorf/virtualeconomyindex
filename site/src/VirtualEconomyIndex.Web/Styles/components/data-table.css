@@ -58,7 +58,6 @@
   height: 36px;
 }
 
-/* Not sticky: the table scrolls sideways in its own box, where an offset for the site header covers the first row. */
 .data-table thead th {
   background-color: var(--color-canvas);
   color: var(--color-ink-secondary);

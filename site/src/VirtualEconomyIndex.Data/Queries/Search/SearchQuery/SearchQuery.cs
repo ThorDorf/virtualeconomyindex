@@ -9,7 +9,7 @@ namespace VirtualEconomyIndex.Data.Queries.Search;
 #pragma warning restore IDE0130
 
 /// <summary>
-/// Searches in at most 2 statements: the ranked documents (full-text index <c>ft_search_documents_title_search_text</c>
+/// Searches in at most 3 statements: the ranked documents (full-text index <c>ft_search_documents_title_search_text</c>
 /// or prefix index <c>ix_search_documents_title</c>), then the reference prices of the item and container results.
 /// Not cached: the search page is not cached (architecture section 3.3).
 /// </summary>
@@ -34,10 +34,12 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             (document.title LIKE {1}) AS IsPrefixMatch
         FROM search_documents AS document
         LEFT JOIN games AS game ON game.identifier = document.game_identifier
+        LEFT JOIN page_index_states AS page ON page.url_path = document.url_path
         WHERE (MATCH(document.title, document.search_text) AGAINST ({0} IN NATURAL LANGUAGE MODE) > 0
                 OR document.title LIKE {1})
             AND ({2} IS NULL OR document.document_type = {2})
             AND ({3} IS NULL OR game.slug = {3})
+            AND (document.document_type NOT IN ('Item', 'Container', 'Collection', 'Index') OR page.state <> 'Hidden')
         ORDER BY
             MATCH(document.title, document.search_text) AGAINST ({0} IN NATURAL LANGUAGE MODE) DESC,
             (document.title LIKE {1}) DESC,
@@ -115,8 +117,8 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
         .Replace("_", "\\_", StringComparison.Ordinal);
 
     /// <summary>
-    /// One statement for item and container results: items by primary key, containers through their item, each joined to the
-    /// reference price of the default variant. No statement runs when no result is an item or a container.
+    /// One statement for the item results and one for the container results, each by primary key and joined to the reference
+    /// price of the default variant. Neither runs without results of its kind.
     /// </summary>
     private async Task<Dictionary<(SearchDocumentType DocumentType, int EntityIdentifier), SearchPriceRow>> ReadPricesAsync(
         List<SearchResultRow> rows,
@@ -132,36 +134,47 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             .ToList();
 
         var prices = new Dictionary<(SearchDocumentType, int), SearchPriceRow>();
-        if (itemIdentifiers.Count == 0 && containerIdentifiers.Count == 0)
+        var items = context.Set<Item>().AsNoTracking();
+        if (itemIdentifiers.Count > 0)
         {
-            return prices;
+            var found = await (
+                    from item in items
+                    join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
+                        on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier
+                    where referencePrice.Price != null && itemIdentifiers.Contains(item.Identifier)
+                    select new SearchPriceRow
+                    {
+                        EntityIdentifier = item.Identifier,
+                        Price = referencePrice.Price!.Value,
+                        CalculatedAtUtc = referencePrice.CalculatedAtUtc,
+                        ChangePercent7Days = referencePrice.ChangePercent7Days,
+                    })
+                .ToListAsync(cancellationToken);
+            foreach (var row in found)
+            {
+                prices[(SearchDocumentType.Item, row.EntityIdentifier)] = row;
+            }
         }
 
-        var found = await (
-                from item in context.Set<Item>().AsNoTracking()
-                join container in context.Set<Container>().AsNoTracking() on item.Identifier equals container.ItemIdentifier into containers
-                from container in containers.DefaultIfEmpty()
-                join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
-                    on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier
-                where referencePrice.Price != null
-                    && (itemIdentifiers.Contains(item.Identifier)
-                        || (container != null && containerIdentifiers.Contains(container.Identifier)))
-                select new SearchPriceRow
-                {
-                    ItemIdentifier = item.Identifier,
-                    ContainerIdentifier = container == null ? null : (int?)container.Identifier,
-                    Price = referencePrice.Price!.Value,
-                    CalculatedAtUtc = referencePrice.CalculatedAtUtc,
-                    ChangePercent7Days = referencePrice.ChangePercent7Days,
-                })
-            .ToListAsync(cancellationToken);
-
-        foreach (var row in found)
+        if (containerIdentifiers.Count > 0)
         {
-            prices[(SearchDocumentType.Item, row.ItemIdentifier)] = row;
-            if (row.ContainerIdentifier is { } containerIdentifier)
+            var found = await (
+                    from container in context.Set<Container>().AsNoTracking()
+                    join item in items on container.ItemIdentifier equals item.Identifier
+                    join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
+                        on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier
+                    where referencePrice.Price != null && containerIdentifiers.Contains(container.Identifier)
+                    select new SearchPriceRow
+                    {
+                        EntityIdentifier = container.Identifier,
+                        Price = referencePrice.Price!.Value,
+                        CalculatedAtUtc = referencePrice.CalculatedAtUtc,
+                        ChangePercent7Days = referencePrice.ChangePercent7Days,
+                    })
+                .ToListAsync(cancellationToken);
+            foreach (var row in found)
             {
-                prices[(SearchDocumentType.Container, containerIdentifier)] = row;
+                prices[(SearchDocumentType.Container, row.EntityIdentifier)] = row;
             }
         }
 
