@@ -4,7 +4,7 @@ working-title: ""
 slug: "how-to-read-a-yu-gi-oh-card-price"
 description: "The same Yu-Gi-Oh! card can cost cents or hundreds of dollars. See how set code, rarity and edition decide the price, and what market price means."
 type: article
-status: published
+status: draft
 game: yu-gi-oh
 author: editorial-team
 reviewer: ""
