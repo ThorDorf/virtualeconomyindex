@@ -32,7 +32,7 @@ public sealed class ContentsIntegrationTests(DatabaseFixture fixture)
         var rows = section.QuerySelectorAll("table tbody tr");
         Assert.NotEmpty(rows);
         var shares = rows
-            .Select(row => row.Children[^1].TextContent.Trim())
+            .Select(row => row.Children[^1].LastChild!.TextContent.Trim())
             .Where(text => text.EndsWith('%'))
             .Select(text => decimal.Parse(text[..^1], CultureInfo.InvariantCulture))
             .ToList();

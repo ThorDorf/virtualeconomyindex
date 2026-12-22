@@ -8,8 +8,8 @@
 @{
   var columns = new List<ColumnDefinition>
   {
-    new("name", Text["NameColumn"].Value, Width: "40%"),
-    new("kind", Text["KindColumn"].Value, Priority: 2),
+    new("name", Text["NameColumn"].Value),
+    new("kind", Text["KindColumn"].Value),
     new("rarity", Text["RarityColumn"].Value),
     new("chance", Text["ChanceColumn"].Value, Numeric: true),
   };

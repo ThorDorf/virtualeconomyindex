@@ -37,13 +37,19 @@ public static class CaseExpectedValueCalculation
             .Where(candidate => candidate.Attributes is { IsSouvenir: false })
             .ToList();
 
+        // An item without exteriors (a vanilla knife) has no wear to draw: only StatTrak splits its probability. StatTrak
+        // counts only for an item that has it; gloves have none, so all of their probability is normal.
         // No importer sets a drop probability per item, so the items of a tier are equally likely (null).
+        var itemStatTrakProbability = variants.Any(candidate => candidate.Attributes!.IsStatTrak) ? statTrakProbability : 0m;
         if (variants.Count > 0 && variants.All(candidate => candidate.Attributes!.Exterior is null))
         {
             return new ContainerItem(
                 item.Identifier,
                 null,
-                variants.Select(candidate => new ContainerOutcome(candidate.Variant.Identifier, 1m / variants.Count, candidate.Variant.ReferencePriceAmount)).ToList());
+                variants.Select(candidate => new ContainerOutcome(
+                    candidate.Variant.Identifier,
+                    candidate.Attributes!.IsStatTrak ? itemStatTrakProbability : 1m - itemStatTrakProbability,
+                    candidate.Variant.ReferencePriceAmount)).ToList());
         }
 
         var itemAttributes = GameAttributeSerializer.Deserialize<CounterStrike2ItemAttributes>(item.AttributesJson);
@@ -59,7 +65,7 @@ public static class CaseExpectedValueCalculation
             item.Identifier,
             null,
             CounterStrike2OutcomeProbabilityBuilder
-                .Build(minimumFloat, maximumFloat, statTrakProbability, ExteriorDropBands.Default)
+                .Build(minimumFloat, maximumFloat, itemStatTrakProbability, ExteriorDropBands.Default)
                 .Select(outcome =>
                 {
                     var match = variants.FirstOrDefault(candidate =>

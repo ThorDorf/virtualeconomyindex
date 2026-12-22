@@ -52,9 +52,13 @@ public sealed partial class ContainerImportStep(
         }
 
         var odds = planned.Any(container => container.ContainerType == CatalogueContainerType.Case) ? oddsProvider.Load() : null;
-        var tierRarities = odds is null ? [] : await ReadTierRaritiesAsync(gameIdentifier, odds, settings, cancellationToken);
+        var itemsWithStatTrak = snapshot.Skins.Where(skin => skin.HasStatTrak).Select(skin => skin.SourceKey).ToHashSet(StringComparer.Ordinal);
 
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        short? specialRarityIdentifier = planned.Any(container => container.Contents.Any(content => content.IsSpecialItem))
+            ? await EnsureSpecialRarityAsync(gameIdentifier, settings, context.NowUtc, cancellationToken)
+            : null;
+        var tierRarities = odds is null ? [] : await ReadTierRaritiesAsync(gameIdentifier, odds, settings, cancellationToken);
 
         var existing = await database.Set<Container>()
             .Where(container => container.Item!.GameIdentifier == gameIdentifier)
@@ -68,6 +72,13 @@ public sealed partial class ContainerImportStep(
             var type = Enum.Parse<ContainerType>(source.ContainerType.ToString());
             int? keyItemIdentifier = source.KeySourceKey is not null && items.TryGetValue(source.KeySourceKey, out var key) ? key.Identifier : null;
 
+            // Only a case has published odds and the chance of StatTrak. Every case needs a key, also when the source names none.
+            var attributes = type == ContainerType.Case && odds is not null
+                ? new CounterStrike2ContainerAttributes(
+                    source.Contents.Any(content => itemsWithStatTrak.Contains(content.ItemSourceKey)) ? odds.StatTrakProbability : 0m,
+                    RequiresKey: true)
+                : null;
+
             if (!existing.TryGetValue(itemIdentifier, out var container))
             {
                 var created = new Container
@@ -75,6 +86,7 @@ public sealed partial class ContainerImportStep(
                     ItemIdentifier = itemIdentifier,
                     ContainerType = type,
                     KeyItemIdentifier = keyItemIdentifier,
+                    AttributesJson = attributes is null ? null : GameAttributeSerializer.Serialize(attributes),
                     CreatedAtUtc = context.NowUtc,
                 };
                 database.Set<Container>().Add(created);
@@ -97,6 +109,12 @@ public sealed partial class ContainerImportStep(
                 isChanged = true;
             }
 
+            if (attributes is not null && GameAttributeSerializer.Deserialize<CounterStrike2ContainerAttributes>(container.AttributesJson) != attributes)
+            {
+                container.AttributesJson = GameAttributeSerializer.Serialize(attributes);
+                isChanged = true;
+            }
+
             if (isChanged)
             {
                 changed++;
@@ -109,7 +127,8 @@ public sealed partial class ContainerImportStep(
 
         await database.SaveChangesAsync(cancellationToken);
 
-        var contentsAdded = await InsertMissingContentsAsync(planned, existing, items, gameIdentifier, settings.InsertBatchSize, cancellationToken);
+        var contentsAdded = await InsertMissingContentsAsync(planned, existing, items, specialRarityIdentifier, gameIdentifier, settings.InsertBatchSize, cancellationToken);
+        await CorrectSpecialRaritiesAsync(specialRarityIdentifier, gameIdentifier, cancellationToken);
         var (oddsAdded, oddsChanged) = odds is null
             ? (0, 0)
             : await UpsertOddsAsync(planned, existing, items, odds, tierRarities, gameIdentifier, cancellationToken);
@@ -143,6 +162,7 @@ public sealed partial class ContainerImportStep(
         List<CatalogueContainer> planned,
         Dictionary<int, Container> containers,
         Dictionary<string, CatalogueItemLookup.Entry> items,
+        short? specialRarityIdentifier,
         short gameIdentifier,
         int batchSize,
         CancellationToken cancellationToken)
@@ -170,7 +190,7 @@ public sealed partial class ContainerImportStep(
                 {
                     ContainerIdentifier = containerIdentifier,
                     ItemIdentifier = item.Identifier,
-                    RarityIdentifier = item.RarityIdentifier,
+                    RarityIdentifier = content.IsSpecialItem ? specialRarityIdentifier : item.RarityIdentifier,
                     IsSpecialItem = content.IsSpecialItem,
                 });
                 contentsAdded++;
@@ -184,6 +204,41 @@ public sealed partial class ContainerImportStep(
 
         await database.SaveChangesAsync(cancellationToken);
         return contentsAdded;
+    }
+
+    /// <summary>The identifier of the rarity of rare special items, which the source does not have.</summary>
+    private async Task<short> EnsureSpecialRarityAsync(
+        short gameIdentifier,
+        CatalogueContainerImportOptions settings,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
+    {
+        var rarity = await database.Set<Rarity>()
+            .FirstOrDefaultAsync(candidate => candidate.GameIdentifier == gameIdentifier && candidate.RarityKey == settings.SpecialItemRarityKey, cancellationToken);
+        if (rarity is null)
+        {
+            rarity = new Rarity { GameIdentifier = gameIdentifier, RarityKey = settings.SpecialItemRarityKey, CreatedAtUtc = nowUtc };
+            database.Set<Rarity>().Add(rarity);
+        }
+
+        rarity.Name = settings.SpecialItemRarityName;
+        rarity.ColourHex = settings.SpecialItemRarityColourHex;
+        rarity.SortOrder = (short)settings.SpecialItemRaritySortOrder;
+        await database.SaveChangesAsync(cancellationToken);
+        return rarity.Identifier;
+    }
+
+    /// <summary>Moves rows of earlier imports, which stored rare special items as Covert, to their own rarity.</summary>
+    private async Task CorrectSpecialRaritiesAsync(short? specialRarityIdentifier, short gameIdentifier, CancellationToken cancellationToken)
+    {
+        if (specialRarityIdentifier is not null)
+        {
+            await database.Set<ContainerContent>()
+                .Where(content => content.IsSpecialItem
+                    && content.RarityIdentifier != specialRarityIdentifier
+                    && database.Set<Item>().Any(item => item.Identifier == content.ItemIdentifier && item.GameIdentifier == gameIdentifier))
+                .ExecuteUpdateAsync(setters => setters.SetProperty(content => content.RarityIdentifier, specialRarityIdentifier), cancellationToken);
+        }
     }
 
     private async Task<(int Added, int Changed)> UpsertOddsAsync(

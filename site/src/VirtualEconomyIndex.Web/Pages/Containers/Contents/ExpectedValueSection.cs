@@ -55,6 +55,7 @@ public sealed class ExpectedValueSection(
             valuationOptions.Value.MinimumPricedSharePercent / PercentFactor);
 
         return ValueTask.FromResult<object?>(new ExpectedValueModel(
+            RequiresKey: attributes.RequiresKey,
             CasePriceText: casePrice > 0m ? formatter.FormatPrice(casePrice) : string.Empty,
             KeyPriceText: attributes.RequiresKey ? formatter.FormatPrice(keyPrice) : text["NoKeyNeeded"].Value,
             CostText: formatter.FormatPrice(valuation.OpeningCost),
@@ -63,25 +64,21 @@ public sealed class ExpectedValueSection(
             ChanceOfProfitText: result?.ChanceOfProfit is { } chance ? chanceFormatter.Format(chance) : string.Empty,
             CalculatedAt: new DateTimeOffset(DateTime.SpecifyKind(valuation.CalculatedAtUtc, DateTimeKind.Utc)),
             MethodologyPath: options.Value.ExpectedValueMethodologyPath,
-            Tiers: result?.ExpectedValue is null ? [] : BuildTiers(container, result)));
+            Items: result?.ExpectedValue is null ? [] : BuildItems(container, result)));
     }
 
-    private List<ExpectedValueTier> BuildTiers(ContainerPageReadModel container, CaseExpectedValueResult result)
+    /// <summary>Every item of a rarity with known odds, the one that adds most first; the rarities are in the contents above.</summary>
+    private List<ExpectedValueItem> BuildItems(ContainerPageReadModel container, CaseExpectedValueResult result)
     {
         var contributions = result.Contributions.ToDictionary(contribution => contribution.ItemIdentifier);
         var total = result.Contributions.Sum(contribution => contribution.Contribution);
 
         return container.Tiers
-            .Where(tier => tier.TierProbability is not null && tier.Items.Count > 0)
-            .Reverse()
-            .Select(tier => new ExpectedValueTier(
-                text["TierCaption", tier.RarityName, chanceFormatter.Format(tier.TierProbability!.Value)].Value,
-                tier.Items
-                    .Select(item => ToItem(container.Game.Slug, item, contributions[item.Identifier], total))
-                    .OrderByDescending(item => item.Contribution ?? -1m)
-                    .ThenBy(item => item.Name, StringComparer.Ordinal)
-                    .ToList(),
-                tier.Items.Count(item => contributions[item.Identifier].Value is null)))
+            .Where(tier => tier.TierProbability is not null)
+            .SelectMany(tier => tier.Items)
+            .Select(item => ToItem(container.Game.Slug, item, contributions[item.Identifier], total))
+            .OrderByDescending(item => item.Contribution ?? -1m)
+            .ThenBy(item => item.Name, StringComparer.Ordinal)
             .ToList();
     }
 
@@ -102,6 +99,7 @@ public sealed class ExpectedValueSection(
 
 /// <summary>The model of <c>_ExpectedValue.cshtml</c>; an empty text prints the missing value.</summary>
 public sealed record ExpectedValueModel(
+    bool RequiresKey,
     string CasePriceText,
     string KeyPriceText,
     string CostText,
@@ -110,10 +108,7 @@ public sealed record ExpectedValueModel(
     string ChanceOfProfitText,
     DateTimeOffset CalculatedAt,
     string MethodologyPath,
-    IReadOnlyList<ExpectedValueTier> Tiers);
-
-/// <summary>One rarity, the item that adds most first.</summary>
-public sealed record ExpectedValueTier(string Caption, IReadOnlyList<ExpectedValueItem> Items, int UnpricedItemCount);
+    IReadOnlyList<ExpectedValueItem> Items);
 
 /// <summary>What one item adds; the amounts are null when it has no price, <see cref="Path"/> when it has no page.</summary>
 public sealed record ExpectedValueItem(

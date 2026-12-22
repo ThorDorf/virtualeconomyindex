@@ -19,9 +19,7 @@ public sealed class CatalogueContainerImportOptions
 
     /// <summary>
     /// The <c>rarities.rarity_key</c> that stands for each tier of the odds file (<c>MilSpec</c>, <c>Restricted</c>,
-    /// <c>Classified</c>, <c>Covert</c>, <c>RareSpecial</c>). A tier with no entry is not stored: the source gives a case's
-    /// rare special items (knives, gloves) the rarity of Covert, and <c>container_rarity_odds</c> holds one row per rarity,
-    /// so the <c>RareSpecial</c> tier has no row of its own by default.
+    /// <c>Classified</c>, <c>Covert</c>, <c>RareSpecial</c>). A tier with no entry is not stored.
     /// </summary>
     public Dictionary<string, string> OddsTierRarityKeys { get; set; } = new(StringComparer.Ordinal)
     {
@@ -29,7 +27,25 @@ public sealed class CatalogueContainerImportOptions
         ["Restricted"] = "rarity_mythical_weapon",
         ["Classified"] = "rarity_legendary_weapon",
         ["Covert"] = "rarity_ancient_weapon",
+        ["RareSpecial"] = "RareSpecialItem",
     };
+
+    /// <summary>
+    /// The rarity of a case's rare special items (knives, gloves) as contents of that case. The source gives them the rarity
+    /// of Covert, but they have odds of their own, and <c>container_rarity_odds</c> holds one row per rarity.
+    /// </summary>
+    [Required]
+    public string SpecialItemRarityKey { get; set; } = "RareSpecialItem";
+
+    [Required]
+    public string SpecialItemRarityName { get; set; } = "Rare Special Item";
+
+    [Required]
+    public string SpecialItemRarityColourHex { get; set; } = "#ffd700";
+
+    /// <summary>Above every rarity of the source.</summary>
+    [Range(0, short.MaxValue)]
+    public int SpecialItemRaritySortOrder { get; set; } = 100;
 
     /// <summary>The odds of all tiers of the file must add up to 1 within this tolerance.</summary>
     [Range(0.0, 1.0)]

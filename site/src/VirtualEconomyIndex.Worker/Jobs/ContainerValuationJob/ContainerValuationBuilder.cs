@@ -177,17 +177,17 @@ public sealed class ContainerValuationBuilder(ContainerValuationJobOptions optio
             .Where(candidate => candidate.Attributes is { IsSouvenir: false })
             .ToList();
 
-        // An item without exteriors (a knife or a glove in the sample catalogue has one Standard variant) has no wear to draw:
-        // each of its variants is an outcome and they share the probability equally.
+        // An item without exteriors (a vanilla knife) has no wear to draw: only StatTrak splits its probability. StatTrak
+        // counts only for an item that has it; gloves have none, so all of their probability is normal.
+        var itemStatTrakProbability = variants.Any(candidate => candidate.Attributes!.IsStatTrak) ? statTrakProbability : 0m;
         if (variants.Count > 0 && variants.All(candidate => candidate.Attributes!.Exterior is null))
         {
-            var share = 1m / variants.Count;
             return new ContainerItem(
                 content.ItemIdentifier,
                 content.DropProbability,
                 [.. variants.Select(candidate => new ContainerOutcome(
                     candidate.Variant.VariantIdentifier,
-                    share,
+                    candidate.Attributes!.IsStatTrak ? itemStatTrakProbability : 1m - itemStatTrakProbability,
                     pricesByVariant[candidate.Variant.VariantIdentifier]))]);
         }
 
@@ -200,7 +200,7 @@ public sealed class ContainerValuationBuilder(ContainerValuationJobOptions optio
         }
 
         var outcomes = new List<ContainerOutcome>();
-        foreach (var probability in CounterStrike2OutcomeProbabilityBuilder.Build(minimumFloat, maximumFloat, statTrakProbability, ExteriorDropBands.Default))
+        foreach (var probability in CounterStrike2OutcomeProbabilityBuilder.Build(minimumFloat, maximumFloat, itemStatTrakProbability, ExteriorDropBands.Default))
         {
             var match = variants.FirstOrDefault(candidate =>
                 candidate.Attributes!.Exterior == probability.Exterior && candidate.Attributes.IsStatTrak == probability.IsStatTrak);

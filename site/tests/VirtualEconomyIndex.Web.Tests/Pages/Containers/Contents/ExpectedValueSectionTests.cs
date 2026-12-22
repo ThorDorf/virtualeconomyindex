@@ -42,7 +42,7 @@ public sealed class ExpectedValueSectionTests : IDisposable
     }
 
     [Fact]
-    public async Task Each_item_shows_its_chance_and_what_it_adds_the_rarest_tier_first()
+    public async Task Each_item_shows_its_chance_and_what_it_adds_the_largest_first()
     {
         var model = await BuildAsync(
             Valuation(1.9m, 2.90m),
@@ -50,29 +50,27 @@ public sealed class ExpectedValueSectionTests : IDisposable
             Tier("Mil-Spec", 0.9m, Item(1, "Cheap", 1m), Item(2, "Dear", 3m)),
             Tier("Covert", 0.1m, Item(3, "Rare", 10m)));
 
-        Assert.Equal(["Covert: 10.0% of openings", "Mil-Spec: 90.0% of openings"], model!.Tiers.Select(tier => tier.Caption));
-        var items = model.Tiers[1].Items;
-        Assert.Equal(["Dear", "Cheap"], items.Select(item => item.Name));
+        var items = model!.Items;
+        Assert.Equal(["Dear", "Rare", "Cheap"], items.Select(item => item.Name));
         Assert.Equal("45.0%", items[0].ChanceText);
         Assert.Equal(1.35m, items[0].Contribution);
         Assert.Equal("/cs2/items/dear/", items[0].Path);
-        Assert.Equal(100m, model.Tiers.SelectMany(tier => tier.Items).Sum(item => item.ContributionPercent)!.Value, 6);
+        Assert.Equal(100m, items.Sum(item => item.ContributionPercent)!.Value, 6);
 
         // Only "Dear" and "Rare" are worth more than the $2.90 one opening costs.
         Assert.Equal("55.0%", model.ChanceOfProfitText);
     }
 
     [Fact]
-    public async Task An_item_without_a_price_is_counted_and_has_no_link()
+    public async Task An_item_without_a_price_comes_last_without_a_link()
     {
         var priced = Enumerable.Range(1, 19).Select(number => Item(number, "Priced " + number, 1m));
         var model = await BuildAsync(Valuation(1m, 2.90m), 2.50m, Tier("Mil-Spec", 1m, [.. priced, Item(20, "Unpriced", null)]));
 
-        var tier = Assert.Single(model!.Tiers);
-        Assert.Equal(1, tier.UnpricedItemCount);
-        Assert.Equal("Unpriced", tier.Items[^1].Name);
-        Assert.Null(tier.Items[^1].Path);
-        Assert.Null(tier.Items[^1].Contribution);
+        var item = model!.Items[^1];
+        Assert.Equal("Unpriced", item.Name);
+        Assert.Null(item.Path);
+        Assert.Null(item.Contribution);
     }
 
     [Fact]
@@ -80,7 +78,7 @@ public sealed class ExpectedValueSectionTests : IDisposable
     {
         var model = await BuildAsync(Valuation(1m, 2.90m), 2.50m, Tier("Mil-Spec", 1m, Item(1, "Priced", 1m), Item(2, "Unpriced", null)));
 
-        Assert.Empty(model!.Tiers);
+        Assert.Empty(model!.Items);
         Assert.Empty(model.ChanceOfProfitText);
         Assert.Equal("$1.00", model.ExpectedValueText);
     }
