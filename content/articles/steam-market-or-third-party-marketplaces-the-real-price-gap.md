@@ -35,7 +35,7 @@ sources:
 disclosure: none
 ---
 
-Most third-party marketplaces list Counter-Strike 2 (CS2) skins below the Steam Community Market. Steam pays sellers in Steam Wallet balance, which cannot be withdrawn as money, so skins that can be cashed out elsewhere are priced against that difference. The table below shows the gap by marketplace.
+Most third-party marketplaces list Counter-Strike 2 (CS2) skins below the Steam Community Market. Steam pays sellers in Steam Wallet balance, which cannot be withdrawn as money, so skins that can be cashed out elsewhere are priced against that difference. The tables below show how often each marketplace is cheapest, and what one item costs on each.
 
 ## How large is the price difference today?
 
