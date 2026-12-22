@@ -1,0 +1,9 @@
+{
+  "Affiliates": {
+    "Featured": {
+      "_comment": "At most three Partners, each with MarketplaceSlug, CopyResourceKey, DiscountCode, StartsOn and EndsOn (yyyy-MM-dd, both days included). None may be listed in Advertising:BlockedAdvertiserDomains (decision POS-5).",
+      "Enabled": false,
+      "Partners": []
+    }
+  }
+}
