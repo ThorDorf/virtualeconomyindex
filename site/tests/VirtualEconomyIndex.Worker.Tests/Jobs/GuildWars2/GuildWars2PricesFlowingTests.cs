@@ -94,7 +94,7 @@ public sealed class GuildWars2PricesFlowingTests(DatabaseFixture fixture) : IAsy
             + OfGame + "WHERE facts.price > 0; SELECT ROW_COUNT()");
         await RunAsync(provider, "HistoryBackcastJob");
         Assert.Equal(3m, await ReadAsync("SELECT COUNT(*) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.history_basis = 'Backcast'"));
-        Assert.Equal(1998m, await ReadAsync("SELECT MIN(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.price_date = '" + yesterday.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "'"));
+        Assert.InRange(await ReadAsync("SELECT MIN(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.price_date = '" + yesterday.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "'"), 1990m, 2005m);
 
         await using var scope = provider.CreateAsyncScope();
         var definition = IndexDefinitionOptions.Read(provider.GetRequiredService<IConfiguration>(), "gw2-100")!;

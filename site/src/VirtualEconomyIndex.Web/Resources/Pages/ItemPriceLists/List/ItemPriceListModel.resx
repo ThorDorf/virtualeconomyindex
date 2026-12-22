@@ -57,4 +57,13 @@
   <data name="OtherListsHeading" xml:space="preserve"><value>More RuneScape prices</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No prices yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>The prices for this list are still being collected. Please come back later.</value></data>
+  <data name="most-traded.Heading.gw2" xml:space="preserve"><value>Most traded items in Guild Wars 2</value></data>
+  <data name="most-traded.Introduction.gw2" xml:space="preserve"><value>Ranked by gold spent: what players pay for an item in a day, added up over everything they buy of it on the trading post.</value></data>
+  <data name="most-traded.PageTitle.gw2" xml:space="preserve"><value>Most Traded GW2 Items by Gold</value></data>
+  <data name="most-traded.PageDescription.gw2" xml:space="preserve"><value>The Guild Wars 2 items players spend the most gold on at the trading post each day, with their prices and the change over a month and a year.</value></data>
+  <data name="most-traded.Note.gw2" xml:space="preserve"><value>Only purchases from a sell offer count. A player who sells straight into a buy order is not in these figures.</value></data>
+  <data name="NotePrices.gw2" xml:space="preserve"><value>Prices are the lowest sell offer in game gold, from the last daily close on {0}. The changes compare that close with the ones 30 and 365 days earlier.</value></data>
+  <data name="NoteTrades.gw2" xml:space="preserve"><value>The gold and units traded are daily averages over {0} days. The game does not publish its sales, so DataWars2 works them out from how the offers on the trading post change. Read them as good estimates.</value></data>
+  <data name="SourceLink.gw2" xml:space="preserve"><value>Sales and price history from DataWars2</value></data>
+  <data name="OtherListsHeading.gw2" xml:space="preserve"><value>More Guild Wars 2 prices</value></data>
 </root>

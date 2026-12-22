@@ -14,7 +14,10 @@ public abstract class PriceFilterDefinition(IStringLocalizer<ItemListText> text,
 
     public ItemListFilterControl Control => ItemListFilterControl.PriceRange;
 
-    public string Label => text[formatter.PricesAreConvertible ? LabelKey : LabelKey + ItemListText.InGameCurrencySuffix].Value;
+    /// <summary>The label names the unit, so a game with several coins has its own (<c>PriceFromLabel.gwcopper</c>).</summary>
+    public string Label => formatter.GameCurrencyCode is { } currency && text[LabelKey + "." + currency.ToLowerInvariant()] is { ResourceNotFound: false } ofCurrency
+        ? ofCurrency.Value
+        : text[formatter.PricesAreConvertible ? LabelKey : LabelKey + ItemListText.InGameCurrencySuffix].Value;
 
     public IReadOnlyList<string> AllowedValues => [];
 
@@ -33,7 +36,8 @@ public abstract class PriceFilterDefinition(IStringLocalizer<ItemListText> text,
             return false;
         }
 
-        updated = Apply(filter, amount);
+        // Copper is how the prices are stored; nobody thinks of 250 gold as 2,500,000 copper.
+        updated = Apply(filter, formatter.GameCurrencyCode == DisplayFormatter.CopperCode ? amount * DisplayFormatter.CopperPerGold : amount);
         return true;
     }
 

@@ -61,7 +61,7 @@ public sealed partial class PriceListsSection(
             items.Count > 0 ? links[0].Text : sectionText["HeadingWithoutItems"].Value,
             sectionText["Note"].Value,
             items,
-            text["OtherListsHeading"].Value,
+            text.ForGame("OtherListsHeading", gameSlug),
             links,
             list is { Rows.Count: > 0 } ? links[0] : null);
     }

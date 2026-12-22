@@ -38,9 +38,9 @@ public sealed class DisplayFormatter : IDisplayFormatter
     private const int DaysBeforeDateIsShown = 7;
 
     /// <summary>The prices of Guild Wars 2 are stored in copper: 100 copper are 1 silver, 100 silver are 1 gold.</summary>
-    private const string CopperCode = "GWCOPPER";
+    internal const string CopperCode = "GWCOPPER";
     private const decimal CopperPerSilver = 100m;
-    private const decimal CopperPerGold = 10_000m;
+    internal const decimal CopperPerGold = 10_000m;
     private const decimal GoldOnlyStart = 100m;
 
     private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("en-US");
@@ -100,9 +100,10 @@ public sealed class DisplayFormatter : IDisplayFormatter
 
         if (CodeOrPageCurrency(currencyCode) == CopperCode)
         {
-            return absolute < CopperPerGold * CompactPriceStart
+            // "2.5M gold" and never "2.5Mg", which reads as a weight.
+            return absolute < CopperPerGold * Million
                 ? FormatPrice(amount, currencyCode)
-                : (amount < 0m ? MinusSign : string.Empty) + FormatCompact(absolute / CopperPerGold, 1) + "g";
+                : (amount < 0m ? MinusSign : string.Empty) + FormatCompact(absolute / CopperPerGold, 1) + " gold";
         }
 
         return WithCurrency(amount, FormatCompact(absolute, 1), currencyCode);

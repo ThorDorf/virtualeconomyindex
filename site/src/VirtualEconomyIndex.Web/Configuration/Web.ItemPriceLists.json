@@ -7,7 +7,17 @@
     "ChangeToleranceDays": 7,
     "ItemPageTimeLimitMilliseconds": 2000,
     "Games": {
+      "gw2": {
+        "SourceUrl": "https://datawars2.ie/",
+        "VolumeSourceNames": [ "DataWars2", "DataWars2LaterDays" ],
+        "Lists": {
+          "most-traded": {
+            "SortOrder": 1
+          }
+        }
+      },
       "osrs": {
+        "SourceUrl": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
         "VolumeSourceNames": [ "RuneScapeWiki", "GrandExchangeDailyVolume" ],
         "ExperienceForHighestLevel": 13034431,
         "Lists": {
