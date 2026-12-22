@@ -1,0 +1,32 @@
+{
+  "aggregatedPrices": [
+    {
+      "title": "AK-47 | Redline (Field-Tested)",
+      "orderBestPrice": { "Currency": "USD", "Amount": "2810" },
+      "orderCount": "14",
+      "offerBestPrice": { "Currency": "USD", "Amount": "3045" },
+      "offerCount": "212"
+    },
+    {
+      "title": "AWP | Asiimov (Field-Tested)",
+      "orderBestPrice": { "Currency": "USD", "Amount": "9900" },
+      "orderCount": "3",
+      "offerBestPrice": { "Currency": "USD", "Amount": "0" },
+      "offerCount": "0"
+    },
+    {
+      "title": "Glove Case",
+      "orderBestPrice": { "Currency": "USD", "Amount": "twelve" },
+      "orderCount": "1",
+      "offerBestPrice": { "Currency": "USD", "Amount": "1300" },
+      "offerCount": "8"
+    },
+    {
+      "title": "P250 | Sand Dune (Field-Tested)",
+      "orderCount": "0",
+      "offerBestPrice": { "Currency": "EUR", "Amount": "4" },
+      "offerCount": "51"
+    }
+  ],
+  "nextCursor": ""
+}
