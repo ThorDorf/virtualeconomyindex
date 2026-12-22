@@ -1,0 +1,36 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@model VirtualEconomyIndex.Web.Components.SearchResults.SearchResultsViewModel
+@{
+  var rows = new List<DataTableRow>();
+  foreach (var result in Model.Rows)
+  {
+    Func<object?, IHtmlContent> nameCell =
+      @<span class="search-results__name"><item-image image-key="@result.ImageKey" alt="" size="64" /><a href="@result.Url">@result.Name</a></span>;
+    rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+    {
+      ["name"] = nameCell(null),
+      ["type"] = new StringHtmlContent(result.TypeLabel),
+      ["price"] = await Component.InvokeAsync("PriceDisplay", new { amount = result.Price, size = PriceDisplaySize.Small, observedAt = result.ObservedAt, source = Model.PriceSource }),
+      ["change"] = await Html.PartialAsync("~/Pages/ItemLists/List/_ItemListChangeCell.cshtml", result.ChangePercent),
+    }));
+  }
+}
+<div class="search-results">
+  <h1 class="search-results__title">@Model.Title</h1>
+  @if (Model.Tabs.Count > 0)
+  {
+    <vc:tabs items="@Model.Tabs" label="@Model.TabsLabel" />
+  }
+  @if (rows.Count == 0)
+  {
+    <vc:empty-state title="@Model.EmptyTitle" text="@Model.EmptyText" />
+    <partial name="~/Components/SearchResults/_Suggestions.cshtml" model="Model.Suggestions" />
+  }
+  else
+  {
+    <vc:data-table caption="@Model.Caption" columns="@Model.Columns" rows="@rows" pagination="@Model.Pagination" caption-hidden="true" />
+  }
+</div>
