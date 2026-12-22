@@ -1,0 +1,103 @@
+@page "/marketplaces/{marketplaceSlug}/"
+@model VirtualEconomyIndex.Web.Pages.Marketplaces.Profile.MarketplaceProfileModel
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.ChartRendering
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Marketplaces.Profile.MarketplaceProfileModel> Text
+@{
+  var name = Model.Marketplace.Marketplace.Name;
+  var trail = new List<BreadcrumbItem>
+  {
+    new(Text["BreadcrumbHome"].Value, "/"),
+    new(Text["BreadcrumbMarketplaces"].Value, VirtualEconomyIndex.Web.Pages.Marketplaces.Profile.MarketplaceProfileModel.MarketplaceListPath),
+    new(name, null),
+  };
+  IHtmlContent Cell(string value) => new HtmlContentBuilder().Append(value);
+}
+@section Rail {
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
+<vc:breadcrumb trail="@trail" />
+<div class="page-header">
+  <h1>@Model.Heading</h1>
+  @if (Model.DataUpdatedAtUtc is not null)
+  {
+    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.DataUpdatedAtUtc.Value" />
+  }
+</div>
+<section class="page-section" aria-labelledby="marketplace-summary-heading">
+  <h2 id="marketplace-summary-heading" class="visually-hidden">@Text["SummaryHeading"]</h2>
+  <dl class="statistic-grid">
+    @foreach (var tile in Model.Tiles)
+    {
+      <vc:statistic-tile label="@tile.Label" value="@tile.Value" full-value="@tile.FullValue" note="@tile.Note" />
+    }
+  </dl>
+  <p>
+    <a button-variant="Primary" href="@Model.VisitLink.Url" rel="@Model.VisitLink.Rel">@Text["Visit", name]</a>
+    @if (Model.VisitLink.LabelText is not null)
+    {
+      <span class="affiliate-label">@Model.VisitLink.LabelText</span>
+    }
+  </p>
+</section>
+<section class="page-section" aria-labelledby="marketplace-fees-heading">
+  <h2 id="marketplace-fees-heading">@Text["FeesHeading"]</h2>
+  @{
+    var feeColumns = new List<ColumnDefinition>
+    {
+      new("fee", Text["ColumnFee"].Value),
+      new("amount", Text["ColumnAmount"].Value, Numeric: true),
+      new("checked", Text["ColumnLastChecked"].Value),
+    };
+    var feeRows = Model.FeeRows
+      .Select(row => new DataTableRow(new Dictionary<string, IHtmlContent>
+      {
+        ["fee"] = Cell(row.Name),
+        ["amount"] = Cell(row.Amount),
+        ["checked"] = Cell(row.LastChecked),
+      }))
+      .ToList();
+  }
+  <vc:data-table caption="@Text["FeeTableCaption", name].Value" columns="@feeColumns" rows="@feeRows" caption-hidden="true" />
+  <p><a href="@Model.FeeMethodologyPath">@Text["HowWeCalculate"]</a></p>
+</section>
+@if (Model.PriceLevel is { } priceLevel)
+{
+  <section class="page-section" aria-labelledby="marketplace-price-level-heading">
+    <h2 id="marketplace-price-level-heading">@Text["PriceLevelHeading"]</h2>
+    @{
+      var lockedRanges = new List<ChartRange> { ChartRange.OneYear, ChartRange.All };
+    }
+    <vc:price-chart series="@priceLevel.Points" title="@priceLevel.Title" summary="@priceLevel.Summary" range="@priceLevel.Range" locked-ranges="@lockedRanges" unit="Percent" />
+  </section>
+}
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+@if (Model.CoverageRows.Count > 0)
+{
+  <section class="page-section" aria-labelledby="marketplace-coverage-heading">
+    <h2 id="marketplace-coverage-heading">@Text["CoverageHeading"]</h2>
+    @{
+      var coverageColumns = new List<ColumnDefinition>
+      {
+        new("game", Text["ColumnGame"].Value),
+        new("priced", Text["ColumnPriced"].Value, Numeric: true),
+        new("total", Text["ColumnTotal"].Value, Numeric: true),
+      };
+      var coverageRows = Model.CoverageRows
+        .Select(row => new DataTableRow(new Dictionary<string, IHtmlContent>
+        {
+          ["game"] = Cell(row.Game),
+          ["priced"] = Cell(row.PricedCount),
+          ["total"] = Cell(row.TotalCount),
+        }))
+        .ToList();
+    }
+    <vc:data-table caption="@Text["CoverageTableCaption", name].Value" columns="@coverageColumns" rows="@coverageRows" caption-hidden="true" />
+  </section>
+}
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 400, int.MaxValue)" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
