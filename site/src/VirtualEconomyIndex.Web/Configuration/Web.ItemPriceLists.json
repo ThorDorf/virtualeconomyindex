@@ -8,6 +8,7 @@
     "Games": {
       "osrs": {
         "VolumeSourceNames": [ "RuneScapeWiki", "GrandExchangeDailyVolume" ],
+        "Tint": 3,
         "ExperienceForHighestLevel": 13034431,
         "Lists": {
           "most-traded": {

@@ -55,7 +55,7 @@ public sealed class ItemPriceListIntegrationTests(DatabaseFixture fixture) : IAs
         Assert.DoesNotContain("$", main.TextContent, StringComparison.Ordinal);
         Assert.Null(main.QuerySelector("img"));
         Assert.Empty(main.QuerySelectorAll("[style]"));
-        Assert.Contains(PrayerPath, await client.GetStringAsync(new Uri("/sitemaps/static-1.xml", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.Contains(PrayerPath, await client.GetStringAsync(new Uri("/sitemaps/pages-1.xml", UriKind.Relative)), StringComparison.Ordinal);
 
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(new Uri("/osrs/prices/no-such-list/", UriKind.Relative))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(new Uri("/cs2/prices/runes/", UriKind.Relative))).StatusCode);
