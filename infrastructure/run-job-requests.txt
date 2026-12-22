@@ -1,0 +1,7 @@
+# Jobs to run once in production after the next publish (.github/workflows/run-job.yml, task OPS-027).
+#
+# One job name per line, for example ContentMetadataImportJob. Replace the names of the last request with yours: every
+# name in this file runs again whenever a merge changes the file. To repeat the same request, change its comment line,
+# for example the date below.
+#
+# Last request: none
