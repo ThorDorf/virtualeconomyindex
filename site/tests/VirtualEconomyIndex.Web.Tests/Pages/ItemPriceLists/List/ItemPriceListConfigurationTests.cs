@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
+using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.ItemPriceLists.List;
@@ -11,27 +12,37 @@ public sealed class ItemPriceListConfigurationTests
 {
     private static readonly string[] RequiredTexts = ["LinkText", "Choice", "Action", "Heading", "Introduction", "PageTitle", "PageDescription"];
 
-    [Fact]
-    public void Every_list_has_its_texts_and_no_item_twice()
+    [Theory]
+    [InlineData("osrs", "most-traded", "prayer-training", "herblore-training", "construction-training", "crafting-training", "runes", "raid-gear", "herblore-supplies")]
+    [InlineData("rs3", "most-traded", "rares", "boss-gear", "prayer-training", "herblore-supplies", "runes")]
+    public void Every_list_has_its_texts_and_no_item_twice(string gameSlug, params string[] listSlugs)
     {
         using var factory = new HostingWebApplicationFactory();
         using var scope = factory.Services.CreateScope();
         var text = scope.ServiceProvider.GetRequiredService<IStringLocalizer<ItemPriceListModel>>();
-        var lists = scope.ServiceProvider.GetRequiredService<IOptions<ItemPriceListOptions>>().Value.Games["osrs"].Lists;
+        var lists = scope.ServiceProvider.GetRequiredService<IOptions<ItemPriceListOptions>>().Value.Games[gameSlug].Lists;
 
-        Assert.Equal(["most-traded", "prayer-training", "herblore-training", "construction-training", "crafting-training", "runes", "raid-gear", "herblore-supplies"], lists.OrderBy(list => list.Value.SortOrder).Select(list => list.Key));
+        Assert.Equal(listSlugs, lists.OrderBy(list => list.Value.SortOrder).Select(list => list.Key));
         foreach (var (slug, list) in lists)
         {
             Assert.All(
                 RequiredTexts,
-                key => Assert.False(text[slug + "." + key].ResourceNotFound, slug + "." + key));
-            Assert.InRange(text[slug + ".PageDescription"].Value.Length, 120, 155);
+                key => Assert.NotEqual(slug + "." + key, text.ForGame(slug + "." + key, gameSlug)));
+            Assert.InRange(text.ForGame(slug + ".PageDescription", gameSlug).Length, 120, 155);
+            Assert.Equal(gameSlug == "rs3", text.ForGame(slug + ".Heading", gameSlug).EndsWith("RuneScape 3", StringComparison.Ordinal));
             Assert.Equal(list.Items.Count, list.Items.Select(item => item.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
         }
 
         Assert.All(lists["prayer-training"].Items, item => Assert.True(item.Experience > 0m, item.Name));
 
         var methods = lists["prayer-training"].Methods;
+        if (gameSlug == "rs3")
+        {
+            // The methods and recipes compared so far belong to Old School RuneScape.
+            Assert.All(lists.Values, list => Assert.Empty(list.Methods));
+            return;
+        }
+
         Assert.Equal(["gilded-altar", "bone-shards", "chaos-altar", "ensouled-heads"], methods.OrderBy(method => method.Value.SortOrder).Select(method => method.Key));
         foreach (var (key, method) in methods)
         {

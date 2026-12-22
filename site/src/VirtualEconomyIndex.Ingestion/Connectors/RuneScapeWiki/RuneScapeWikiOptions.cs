@@ -2,11 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VirtualEconomyIndex.Ingestion.Connectors.RuneScapeWiki;
 
-/// <summary>The keys of <c>Connectors:RuneScapeWiki</c> that only this connector reads. The paths are relative to the base address.</summary>
+/// <summary>The keys of <c>Connectors:RuneScapeWiki</c> and <c>Connectors:RuneScape3Wiki</c> that only these connectors read; the options carry the name of the connector. The paths are relative to the base address.</summary>
 public sealed class RuneScapeWikiOptions
 {
-    public const string SectionName = "Connectors:RuneScapeWiki";
-
     /// <summary>The newest instant-buy and instant-sell price of every item.</summary>
     [Required]
     public string LatestPath { get; set; } = string.Empty;

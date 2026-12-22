@@ -27,7 +27,7 @@ public sealed class GameHubOptions
     public int RisingItemCount { get; set; } = 9;
 
     /// <summary>The lowest price of those items in the currency of the game, by game slug, so that a move of one coin is not the news of the week. 1 for a game not named.</summary>
-    public Dictionary<string, int> RisingItemMinimumPrices { get; } = new(StringComparer.Ordinal) { ["osrs"] = 1000 };
+    public Dictionary<string, int> RisingItemMinimumPrices { get; } = new(StringComparer.Ordinal) { ["osrs"] = 1000, ["rs3"] = 1000 };
 
     /// <summary>The methodology page of the market capitalisation tile.</summary>
     [Required]

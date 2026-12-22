@@ -38,12 +38,12 @@ public sealed class ItemPriceListViewBuilder(
                 ActionUrl = lead?.Row.UrlPath,
                 Choices = [.. game.Lists
                     .OrderBy(choice => choice.Value.SortOrder)
-                    .Select(choice => new ChoiceItem(text[choice.Key + ".Choice"].Value, ItemPriceListReader.PathOf(gameSlug, choice.Key), choice.Key == listSlug))],
+                    .Select(choice => new ChoiceItem(text.ForGame(choice.Key + ".Choice", gameSlug), ItemPriceListReader.PathOf(gameSlug, choice.Key), choice.Key == listSlug))],
                 ChoicesLabel = text["ChoicesLabel"].Value,
             },
-            BuildTiles(rows, lead, isTraining, gameSlug),
-            BuildChart(list.Rows),
-            BuildColumns(isTraining, definition.Items.Count == 0, gameSlug),
+            BuildTiles(gameSlug, rows, lead, isTraining),
+            BuildChart(gameSlug, list.Rows),
+            BuildColumns(gameSlug, isTraining, definition.Items.Count == 0),
             [.. rows.Select(entry => BuildRow(entry.Row, entry.Experience, game.ExperienceForHighestLevel))]);
     }
 
@@ -58,7 +58,7 @@ public sealed class ItemPriceListViewBuilder(
         return BuildStage(gameSlug, listSlug, list, rows, FindLead(definition, rows, game.ExperienceForHighestLevel)) with
         {
             Kind = null,
-            ActionText = text[listSlug + ".Action"].Value,
+            ActionText = text.ForGame(listSlug + ".Action", gameSlug),
             ActionUrl = ItemPriceListReader.PathOf(gameSlug, listSlug),
         };
     }
@@ -83,17 +83,17 @@ public sealed class ItemPriceListViewBuilder(
             .OrderBy(entry => entry.Row.Price / entry.Experience)];
     }
 
-    /// <summary>The first item of a ranking, or the cheapest of a training list that is traded enough; elsewhere the item that moved the most in a year among those
+    /// <summary>The first item of a ranking, or the cheapest of a training list that is traded enough; elsewhere the item that moved the most over the change window among those
     /// in the chart, because a rarely traded or very cheap item can double without meaning.</summary>
     private PricedRow? FindLead(ItemPriceListDefinition definition, List<PricedRow> rows, int experienceForHighestLevel) =>
         IsTraining(definition) ? rows.FirstOrDefault(entry => options.Value.IsTradedEnough(entry.Row.DailyVolume, Math.Ceiling(experienceForHighestLevel / entry.Experience))) ?? rows.FirstOrDefault()
             : definition.Items.Count == 0 ? rows.FirstOrDefault()
-            : rows.Where(entry => entry.Row.Closes.Count >= SvgChartRenderer.MinimumPoints).Take(options.Value.ChartItemCount).MaxBy(entry => Math.Abs(entry.Row.ChangeYearPercent ?? 0m)) ?? rows.FirstOrDefault();
+            : rows.Where(entry => entry.Row.Closes.Count >= SvgChartRenderer.MinimumPoints).Take(options.Value.ChartItemCount).MaxBy(entry => Math.Abs(entry.Row.ChangeWindowPercent ?? 0m)) ?? rows.FirstOrDefault();
 
     private StageContent BuildStage(string gameSlug, string listSlug, ItemPriceListReadModel list, List<PricedRow> rows, PricedRow? lead)
     {
         var game = options.Value.Games[gameSlug];
-        var stage = new StageContent(text[listSlug + ".LinkText"].Value, list.GameName, Tint: game.Tint);
+        var stage = new StageContent(text.ForGame(listSlug + ".LinkText", gameSlug), list.GameName, Tint: game.Tint);
         if (lead is null)
         {
             return stage;
@@ -112,16 +112,16 @@ public sealed class ItemPriceListViewBuilder(
         {
             Number = !isGold ? formatter.FormatPrice(lead.Row.Price) : (lead.Row.Price / divisor).ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),
             Unit = !isGold ? null : text[isTraining ? "UnitPerExperience" : "UnitGold"].Value,
-            ChangePercent = lead.Row.ChangeYearPercent,
-            ChangeWindow = text["StageChangeWindow"].Value,
-            Note = noteKey == "StageNoteMove" && lead.Row.ChangeYearPercent is null ? lead.Row.Name : text.ForGame(noteKey, gameSlug, lead.Row.Name),
+            ChangePercent = lead.Row.ChangeWindowPercent,
+            ChangeWindow = text.ForGame("StageChangeWindow", gameSlug),
+            Note = noteKey == "StageNoteMove" && lead.Row.ChangeWindowPercent is null ? lead.Row.Name : text.ForGame(noteKey, gameSlug, lead.Row.Name),
             Points = [.. lead.Row.Closes.Select(close => new ChartPoint(close.Date, close.Price / divisor))],
             PointFormat = isGold ? new StageNumberFormat("", decimals) : pageFormat,
         };
     }
 
     /// <summary>What the stage does not say already.</summary>
-    private List<ItemPriceListTile> BuildTiles(List<PricedRow> rows, PricedRow? lead, bool isTraining, string gameSlug)
+    private List<ItemPriceListTile> BuildTiles(string gameSlug, List<PricedRow> rows, PricedRow? lead, bool isTraining)
     {
         var tiles = new List<ItemPriceListTile>();
         if (lead is null)
@@ -134,21 +134,21 @@ public sealed class ItemPriceListViewBuilder(
             tiles.Add(new ItemPriceListTile(text.ForGame("TileMostTraded", gameSlug), formatter.FormatCompactPrice(dailyValue), rows[0].Row.Name));
         }
 
-        var changed = rows.Where(entry => entry != lead && entry.Row.ChangeYearPercent is not null).Select(entry => entry.Row).ToList();
-        if (changed.MaxBy(row => row.ChangeYearPercent) is { ChangeYearPercent: > 0m } risen && !(lead.Row.ChangeYearPercent > risen.ChangeYearPercent))
+        var changed = rows.Where(entry => entry != lead && entry.Row.ChangeWindowPercent is not null).Select(entry => entry.Row).ToList();
+        if (changed.MaxBy(row => row.ChangeWindowPercent) is { ChangeWindowPercent: > 0m } risen && !(lead.Row.ChangeWindowPercent > risen.ChangeWindowPercent))
         {
-            tiles.Add(new ItemPriceListTile(text["TileRise"].Value, formatter.FormatChangePercent(risen.ChangeYearPercent), risen.Name));
+            tiles.Add(new ItemPriceListTile(text.ForGame("TileRise", gameSlug), formatter.FormatChangePercent(risen.ChangeWindowPercent), risen.Name));
         }
 
-        if (changed.MinBy(row => row.ChangeYearPercent) is { ChangeYearPercent: < 0m } fallen && !(lead.Row.ChangeYearPercent < fallen.ChangeYearPercent))
+        if (changed.MinBy(row => row.ChangeWindowPercent) is { ChangeWindowPercent: < 0m } fallen && !(lead.Row.ChangeWindowPercent < fallen.ChangeWindowPercent))
         {
-            tiles.Add(new ItemPriceListTile(text["TileFall"].Value, formatter.FormatChangePercent(fallen.ChangeYearPercent), fallen.Name));
+            tiles.Add(new ItemPriceListTile(text.ForGame("TileFall", gameSlug), formatter.FormatChangePercent(fallen.ChangeWindowPercent), fallen.Name));
         }
 
         return tiles;
     }
 
-    private ComparisonChart? BuildChart(IReadOnlyList<ItemPriceListRowReadModel> rows)
+    private ComparisonChart? BuildChart(string gameSlug, IReadOnlyList<ItemPriceListRowReadModel> rows)
     {
         var charted = rows.Where(row => row.Closes.Count >= SvgChartRenderer.MinimumPoints).Take(options.Value.ChartItemCount).ToList();
         var series = charted
@@ -167,11 +167,11 @@ public sealed class ItemPriceListViewBuilder(
         var legend = series
             .Select(line => new ComparisonChartLegendEntry(line.Slot, line.Name, formatter.FormatChangePercent(line.Points[^1].Value - ChartStart)))
             .ToList();
-        var summary = text["ChartSummary", string.Join(", ", legend.Select(entry => entry.Name + " " + entry.ChangeText))].Value;
+        var summary = text.ForGame("ChartSummary", gameSlug, string.Join(", ", legend.Select(entry => entry.Name + " " + entry.ChangeText)));
         return new ComparisonChart(rendering, legend, summary);
     }
 
-    private List<ColumnDefinition> BuildColumns(bool isTraining, bool isRankedByValue, string gameSlug) => isTraining
+    private List<ColumnDefinition> BuildColumns(string gameSlug, bool isTraining, bool isRankedByValue) => isTraining
         ?
         [
             new("name", text["ColumnItem"].Value),
@@ -180,14 +180,14 @@ public sealed class ItemPriceListViewBuilder(
             new("experience", text["ColumnExperience"].Value, Numeric: true, Priority: 3),
             new("highestLevel", text["ColumnHighestLevel"].Value, Numeric: true, Priority: 2),
             new("month", text["ColumnMonth"].Value, Numeric: true, Priority: 2),
-            new("year", text["ColumnYear"].Value, Numeric: true),
+            new("year", text.ForGame("ColumnYear", gameSlug), Numeric: true),
         ]
         :
         [
             new("name", text["ColumnItem"].Value),
             new("price", text["ColumnPrice"].Value, Numeric: true, Priority: isRankedByValue ? 2 : 1),
             new("month", text["ColumnMonth"].Value, Numeric: true, Priority: 2),
-            new("year", text["ColumnYear"].Value, Numeric: true),
+            new("year", text.ForGame("ColumnYear", gameSlug), Numeric: true),
             new("value", text.ForGame("ColumnDailyValue", gameSlug), Numeric: true, Priority: isRankedByValue ? 1 : 2),
             new("volume", text["ColumnDailyVolume"].Value, Numeric: true, Priority: 3),
         ];
@@ -199,7 +199,7 @@ public sealed class ItemPriceListViewBuilder(
             ["name"] = Name(row),
             ["price"] = Encoded(formatter.FormatCompactPrice(row.Price)),
             ["month"] = Change(row.ChangeMonthPercent),
-            ["year"] = Change(row.ChangeYearPercent),
+            ["year"] = Change(row.ChangeWindowPercent),
             ["value"] = row.DailyValue is { } value ? Encoded(formatter.FormatCompactPrice(value)) : formatter.MissingValueHtml(),
             ["volume"] = row.DailyVolume is { } volume
                 ? Encoded(formatter.FormatCount((long)Math.Round(volume, MidpointRounding.AwayFromZero), CountContext.Table))

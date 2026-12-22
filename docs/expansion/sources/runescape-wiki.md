@@ -43,6 +43,8 @@ Also listed, not used: `/api/v2/osrs-hc` (Hardcore Worlds) and the v1 API ("may 
 
 **Addition of 2026-12-22 (EXP-009).** The connector uses version 1, `https://prices.runescape.wiki/api/v1/osrs`: `latest`, `24h`, `mapping` and `timeseries?timestep=24h&id=`. The last three answered a manual check on 2026-12-20; no response was kept. Version 2 was not called. The addresses are configuration.
 
+**Live check of 2026-12-22 (RuneScape 3).** Version 1 has no RuneScape 3: `api/v1/rs/*` answers 404. Version 2 answers with the same shapes as version 1 of Old School RuneScape: `api/v2/rs/latest`, `24h`, `mapping` and `timeseries?lookback=1y&id=`. The mapping has the fields of the table above and 7,402 items; 5,882 of them had a trade in the last 72 hours. A series also carries `timestep`, 86400 for a year, and the connector refuses any other. **The RuneScape 3 history starts on 2026-07-23**, so a year of it exists only from July 2027. Old School RuneScape answers on both versions.
+
 ## Conditions (step 3)
 
 - **Attribution.** The API page requests none. We use this wording until the maintainers give another: `Prices from the RuneScape Wiki real-time prices`, with a link to the wiki's page for the item (template 7.2 offers credit and an item link). Not answered by the maintainers.

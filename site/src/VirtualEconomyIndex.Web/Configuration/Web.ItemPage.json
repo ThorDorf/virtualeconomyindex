@@ -3,11 +3,13 @@
     "GameTints": {
       "osrs": 3,
       "gw2": 1,
+      "rs3": 7,
       "mtg": 9
     },
     "PriceSourceUrls": {
       "osrs": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
-      "gw2": "https://wiki.guildwars2.com/wiki/API:2/commerce/prices"
+      "gw2": "https://wiki.guildwars2.com/wiki/API:2/commerce/prices",
+      "rs3": "https://runescape.wiki/w/RuneScape:Real-time_Prices"
     },
     "SimilarPriceMaximumRatio": 2
   }

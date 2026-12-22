@@ -50,9 +50,10 @@ public sealed class ItemPriceListModel(
     /// <summary>How the figures are made, in short paragraphs.</summary>
     public IReadOnlyList<string> Notes { get; private set; } = [];
 
+    /// <summary>The game, by which the texts are chosen.</summary>
     public string GameSlug { get; private set; } = string.Empty;
 
-    /// <summary>The page about the source of the prices.</summary>
+    /// <summary>The page of the source of the prices.</summary>
     public string SourceUrl { get; private set; } = string.Empty;
 
     /// <summary>True for <c>?columns=all</c>: a narrow screen shows every column and scrolls sideways.</summary>
@@ -92,7 +93,7 @@ public sealed class ItemPriceListModel(
         SourceUrl = game.SourceUrl;
         Notes =
         [
-            text.ForGame("NotePrices", gameSlug, formatter.FormatDate(lastDate)),
+            text.ForGame("NotePrices", gameSlug, formatter.FormatDate(lastDate), game.ChangeWindowDays),
             text.ForGame("NoteTrades", gameSlug, options.Value.VolumeWindowDays),
             .. listNote == listSlug + ".Note" ? Array.Empty<string>() : [listNote],
         ];

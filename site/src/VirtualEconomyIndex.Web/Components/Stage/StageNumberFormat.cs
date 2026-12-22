@@ -10,7 +10,7 @@ public sealed record StageNumberFormat(string Prefix = "", int Decimals = 0, str
     /// <summary>US dollars, without cents from ten thousand, as the display formatter prints prices.</summary>
     public static StageNumberFormat Dollars { get; } = new("$", 2);
 
-    /// <summary>The coins of Old School RuneScape, as the display formatter prints them.</summary>
+    /// <summary>The coins of the RuneScape games, as the display formatter prints them.</summary>
     public static StageNumberFormat Gold { get; } = new(Suffix: " gp");
 
     /// <summary>Copper, printed as "2g 9s 99c".</summary>

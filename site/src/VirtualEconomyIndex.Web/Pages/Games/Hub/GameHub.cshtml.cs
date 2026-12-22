@@ -301,7 +301,7 @@ public sealed class GameHubModel(
         var slug = hub.Game.Slug;
         var lists = priceListOptions.Value.Games.GetValueOrDefault(slug)?.Lists.OrderBy(list => list.Value.SortOrder).AsEnumerable() ?? [];
         var cards = lists
-            .Select(list => new GameHubCategoryCard(priceListText[list.Key + ".LinkText"].Value, ItemPriceListReader.PathOf(slug, list.Key), null))
+            .Select(list => new GameHubCategoryCard(priceListText.ForGame(list.Key + ".LinkText", slug), ItemPriceListReader.PathOf(slug, list.Key), null))
             .Concat(linkable.Select(category => new GameHubCategoryCard(
                 category.Name,
                 GameHubPaths.Category(slug, category.Path),

@@ -8,6 +8,7 @@
   },
   "CatalogueImport": {
     "OldSchoolRuneScape": {
+      "ConnectorName": "RuneScapeWiki",
       "GameSlug": "osrs",
       "ItemClassKey": "Item",
       "MarketplaceSlug": "grand-exchange",

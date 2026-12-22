@@ -56,7 +56,7 @@ else
     @if (Model.View.Chart is not null)
     {
         <section class="page-section">
-            <h2>@Model.Text["ChartHeading"].Value</h2>
+            <h2>@Model.Text.ForGame("ChartHeading", Model.GameSlug)</h2>
             <partial name="~/Pages/ItemPriceLists/List/_ComparisonChart.cshtml" model="Model.View.Chart" />
             <p>@Model.Text.ForGame("ChartNote", Model.GameSlug)</p>
         </section>
