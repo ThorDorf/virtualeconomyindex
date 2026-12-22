@@ -111,7 +111,8 @@ public sealed class WarframePricesFlowingTests(DatabaseFixture fixture) : IAsync
         const string Arcane = """{"slug":"arcane_energize","tags":["arcane_enhancement"],"maxRank":5,"i18n":{"en":{"name":"Arcane Energize"}}}""";
         const string SetAndPart = """
             {"slug":"akjagara_prime_set","tags":["prime","set"],"i18n":{"en":{"name":"Akjagara Prime Set"}}},
-            {"slug":"akjagara_prime_link","tags":["prime"],"i18n":{"en":{"name":"Akjagara Prime Link"}}}
+            {"slug":"akjagara_prime_link","tags":["prime"],"i18n":{"en":{"name":"Akjagara Prime Link"}}},
+            {"slug":"akjagara_other","tags":[],"i18n":{"en":{"name":"Akjagara Prime Barrel"}}}
             """;
         Answer("/v2/items", "{\"data\":[" + Arcane + "]}");
         Trades(today.AddDays(-1), 118);
@@ -127,7 +128,9 @@ public sealed class WarframePricesFlowingTests(DatabaseFixture fixture) : IAsync
         // The set brings its part, which nobody traded, and then the catalogue is full.
         clock.Advance(TimeSpan.FromHours(1));
         Answer("/v2/items", "{\"data\":[" + Arcane + "," + SetAndPart + "]}");
-        Assert.Contains("3 items listed, 2 added", (await RunAsync(provider, "WarframeCatalogueImportJob")).Summary, StringComparison.Ordinal);
+        await RunAsync(provider, "WarframeCatalogueImportJob");
+        Assert.Equal(3m, await ReadAsync("SELECT COUNT(*) FROM items WHERE source_key IN ('arcane_energize', 'akjagara_prime_set', 'akjagara_prime_link')"));
+        Assert.Equal(0m, await ReadAsync("SELECT COUNT(*) FROM items WHERE source_key = 'akjagara_other'"));
         Assert.Contains("9 daily prices stored, 1 days", (await RunAsync(provider, "WarframeHistoryImportJob")).Summary, StringComparison.Ordinal);
         Assert.Contains("0 daily prices stored, 0 days", (await RunAsync(provider, "WarframeHistoryImportJob")).Summary, StringComparison.Ordinal);
 
