@@ -204,6 +204,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 | WEB-056 | "Get this chart" embed snippet on item and index pages | 3 | `feature:embed-snippet` |
 | WEB-057 | First-party page-view counter | 1 | `feature:page-view-counter` |
 | WEB-058 | Owner status page | 0 | `page:owner-status` |
+| WEB-060 | "Higher or lower" price game | 1 | `page:higher-or-lower` |
 
 ## Tasks
 
@@ -1843,3 +1844,30 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
 
 **Out of scope.** Index chart captions (they follow the same rule in a later task if needed).
+
+### WEB-060 "Higher or lower" price game
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: page:higher-or-lower
+- Depends on: read-model:HigherOrLowerItemsQuery, contract:IItemImageUrlProvider, contract:WebPageTypes, component:PriceDisplay
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Play/HigherOrLower/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Play/HigherOrLower/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.HigherOrLower.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Play/HigherOrLower/`, `site/tests/VirtualEconomyIndex.EndToEnd/Play/HigherOrLower/`
+- Read first: `docs/01-decisions.md` HOST-2, POS-5, DATA-3 and section 5; `docs/tasks/WEB-pages.md` section "Conventions for every WEB task"
+
+**Goal.** A visitor who only came for one price stays to play: two items, one price shown, does the other cost more or less? Added 2026-12-22 (project manager, growth plan "fun to browse", item 2). No stakes, prizes or virtual money (POS-5).
+
+**Steps.**
+1. `/play/higher-or-lower/` starts the daily round: ten questions, the same for everybody, drawn from the closing prices of the newest finished day by a fixed calculation seeded with that day. Free games use the same prices and another number, and end at the first mistake.
+2. Neighbouring items differ by at least `MinimumPriceDifferencePercent` and, while possible, by at most `MaximumPriceRatio` times. Every limit is in `Web.HigherOrLower.json`.
+3. No cookie, POST form or stored state (HOST-2): a `GET` form carries `round` (the day of the prices), `game` (free games) and `answers`. The page never contains the price or the page link of the item it asks about. Positions are `noindex` and are not stored in the output cache; an impossible position is 404; a round that is over redirects to the bare page.
+4. The finished daily round shows a plain-text result without the items, and every finished round lists its items with links to their pages.
+5. Footer entry under `/cs2/`; sitemap entry only while there is a round.
+6. Tests: the draw, the rules, the whole round played through the form, impossible addresses, too few items, one integration test and one smoke test.
+
+**Acceptance.**
+- [ ] The daily round can be played to its result with JavaScript off.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Styles (redesign) and the best streak kept on the visitor's device, which needs a script under `wwwroot/` (workstream DES).
