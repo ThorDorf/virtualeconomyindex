@@ -8,7 +8,7 @@ namespace VirtualEconomyIndex.Worker.Tests.Jobs.HistoryBackcastJob;
 public sealed class HistoryBackcastSeriesTests
 {
     private static readonly DateOnly Friday = new(2026, 11, 6);
-    private static readonly string[] Priority = ["SteamListingHistory", "CsFloatHistory", "RuneScapeWiki"];
+    private static readonly string[] Priority = ["SteamListingHistory", "CsFloatHistory", "RuneScapeWiki", "RuneScape3Wiki"];
 
     private static readonly Dictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>> Rates = new()
     {

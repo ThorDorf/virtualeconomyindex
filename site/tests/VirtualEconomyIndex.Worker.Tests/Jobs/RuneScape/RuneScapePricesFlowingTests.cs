@@ -139,16 +139,17 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
     [Fact]
     public async Task A_paused_source_and_a_missing_game_fail_so_the_import_is_tried_again()
     {
+        (gameSlug, gameName, connectorName) = ("osrs", "OldSchoolRuneScape", "RuneScapeWiki");
         await using var provider = CreateProvider();
         await RunAsync(provider, "MarketplaceConfigurationSyncJob");
         await using var scope = provider.CreateAsyncScope();
         var context = new JobStepContext(1, NowUtc, NowUtc.AddSeconds(200), NowUtc, null, null);
 
-        var paused = ActivatorUtilities.CreateInstance<RuneScapeCatalogueImportJob>(scope.ServiceProvider, "OldSchoolRuneScape", new PausedItemClient());
+        var paused = ActivatorUtilities.CreateInstance<RuneScapeCatalogueImportJob>(scope.ServiceProvider, gameName, new PausedItemClient());
         await Assert.ThrowsAsync<ConnectorPausedException>(() => paused.RunStepAsync(context, CancellationToken.None));
 
-        scope.ServiceProvider.GetRequiredService<IOptionsMonitor<RuneScapeCatalogueImportJobOptions>>().Get("OldSchoolRuneScape").GameSlug = "unknown";
-        var withoutGame = ActivatorUtilities.CreateInstance<RuneScapeCatalogueImportJob>(scope.ServiceProvider, "OldSchoolRuneScape", new PausedItemClient());
+        scope.ServiceProvider.GetRequiredService<IOptionsMonitor<RuneScapeCatalogueImportJobOptions>>().Get(gameName).GameSlug = "unknown";
+        var withoutGame = ActivatorUtilities.CreateInstance<RuneScapeCatalogueImportJob>(scope.ServiceProvider, gameName, new PausedItemClient());
         await Assert.ThrowsAsync<CatalogueImportException>(() => withoutGame.RunStepAsync(context, CancellationToken.None));
     }
 

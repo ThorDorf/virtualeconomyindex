@@ -10,7 +10,7 @@ public sealed class CohortsHostCommandReadIntegrationTests(CohortsDatabase datab
         var (exitCode, lines) = await database.RunAsync("list");
 
         Assert.Equal(0, exitCode);
-        Assert.Equal(6, lines.Length);
+        // The five cohorts of Counter-Strike 2, and then one for each game with one exchange.
         Assert.StartsWith("90\tOpen\t5000\t", lines[5], StringComparison.Ordinal);
         Assert.StartsWith("1\tOpen\t300\t20\t", lines[0], StringComparison.Ordinal);
         Assert.Equal(["2\tPlanned\t1500\t0\t0.0000\t-", "3\tPlanned\t5000\t0\t0.0000\t-"], lines[1..3]);

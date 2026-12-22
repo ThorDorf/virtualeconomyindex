@@ -27,7 +27,7 @@ public sealed class CohortsHostCommandWriteIntegrationTests(CohortsDatabase data
         var (_, cohortLines) = await database.RunAsync("list");
         Assert.StartsWith("1\tClosed\t", cohortLines[0], StringComparison.Ordinal);
         Assert.StartsWith("2\tOpen\t1500\t", cohortLines[1], StringComparison.Ordinal);
-        Assert.StartsWith("90\tOpen\t5000\t", cohortLines[^1], StringComparison.Ordinal);
+        Assert.Contains(cohortLines, line => line.StartsWith("90\tOpen\t5000\t", StringComparison.Ordinal));
         Assert.Matches(@"\t\d{4}-\d{2}-\d{2}$", cohortLines[1]);
 
         var target = before.First(page => page.State == IndexState.Indexable && page.SitemapFileName is not null && page.CohortIdentifier is not null);

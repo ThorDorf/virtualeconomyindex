@@ -205,7 +205,11 @@ public sealed class RuneScapeWikiConnectorTests
         services.AddLogging();
         services.AddSingleton<TimeProvider>(new FakeTimeProvider(ConnectorTestHarness.StartTime));
         services.AddRuneScapeWikiConnector(configuration);
-        services.AddHttpClient("RuneScapeWiki").ConfigurePrimaryHttpMessageHandler(() => recorded);
+        foreach (var connectorName in new[] { "RuneScapeWiki", "RuneScape3Wiki" })
+        {
+            services.AddHttpClient(connectorName).ConfigurePrimaryHttpMessageHandler(() => recorded);
+        }
+
         return services.BuildServiceProvider();
     }
 }
