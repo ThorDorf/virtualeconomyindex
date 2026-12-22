@@ -76,7 +76,7 @@ public sealed class MethodologyPagesIntegrationTests : IClassFixture<Methodology
         Assert.Contains(document.QuerySelectorAll("a"), link => link.GetAttribute("href") == "/glossary/lowest-ask/");
         Assert.Contains("Last updated", document.QuerySelector(".page-header")!.TextContent, StringComparison.Ordinal);
         Assert.Contains("Article", html, StringComparison.Ordinal);
-        Assert.Equal("article", document.QuerySelector("meta[property='og:type']")?.GetAttribute("content"));
+        Assert.Equal("website", document.QuerySelector("meta[property='og:type']")?.GetAttribute("content"));
     }
 
     [Fact]

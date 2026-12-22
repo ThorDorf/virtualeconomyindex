@@ -15,8 +15,8 @@ namespace VirtualEconomyIndex.Data.Queries.Catalogue;
 /// </summary>
 /// <remarks>
 /// Related items, up to <see cref="RelatedItemCount"/>, never the item itself and never an item whose page is
-/// <c>Hidden</c>: first up to 4 of the same deepest category, then up to 2 of the same collection, then up to 2 nearest in
-/// reference price within the item class (product specification section 3.4, section 12). Inside the first two groups
+/// <c>Hidden</c>: first up to 8 of the same collection, then up to 6 of the same deepest category (a weapon), then up to 6
+/// nearest in reference price within the item class (search playbook section 6.2, row Item). Inside the first two groups
 /// the items nearest in reference price come first, items without a price last, then by name.
 /// </remarks>
 internal sealed class ItemPageQuery(
@@ -25,14 +25,11 @@ internal sealed class ItemPageQuery(
     TimeProvider timeProvider,
     IOptions<FreshnessOptions> freshnessOptions) : IItemPageQuery
 {
-    internal const int RelatedItemCount = 8;
-    internal const int SameCategoryCount = 4;
-    internal const int SameCollectionCount = 2;
-    internal const int NearestPriceCount = 2;
+    internal const int SameCollectionCount = 8;
+    internal const int SameCategoryCount = 6;
+    internal const int NearestPriceCount = 6;
+    internal const int RelatedItemCount = SameCollectionCount + SameCategoryCount + NearestPriceCount;
 
-    private const int SameCategoryGroup = 1;
-    private const int SameCollectionGroup = 2;
-    private const int NearestPriceGroup = 3;
     private const int DropProbabilityDecimals = 10;
     private const string CacheKeyPrefix = "ItemPage";
     private const string IdentifiersCacheKeyPrefix = "ItemPageIdentifiers";
@@ -200,6 +197,8 @@ internal sealed class ItemPageQuery(
                     LiquidityScore = (int?)referencePrice.LiquidityScore,
                     TotalQuantity = (int?)referencePrice.TotalQuantity,
                     ListedValue = (decimal?)referencePrice.ListedValue,
+                    IsPageServed = context.Set<PageIndexState>().Any(state =>
+                        state.PageType == PageType.Variant && state.EntityIdentifier == variant.Identifier && state.State != IndexState.Hidden),
                 })
             .ToListAsync(cancellationToken);
 
@@ -240,7 +239,10 @@ internal sealed class ItemPageQuery(
             row.ChangePercent30Days,
             row.LiquidityScore,
             row.HasReferencePriceRow ? row.TotalQuantity ?? 0 : 0,
-            row.HasReferencePriceRow ? row.ListedValue ?? 0m : 0m);
+            row.HasReferencePriceRow ? row.ListedValue ?? 0m : 0m)
+        {
+            IsPageServed = row.IsPageServed,
+        };
     }
 
     private async Task<IReadOnlyList<ItemPageCollectionReadModel>> ReadCollectionsAsync(int itemIdentifier, CancellationToken cancellationToken)
@@ -322,37 +324,37 @@ internal sealed class ItemPageQuery(
         var itemIdentifier = header.ItemIdentifier;
         IQueryable<ItemPageRelatedItemRow>? query = null;
 
-        if (header.CategoryIdentifier is { } categoryIdentifier)
-        {
-            query = Append(query, OrderByNearestPrice(
-                    Candidates(header, SameCategoryGroup).Where(candidate => candidate.CategoryIdentifier == categoryIdentifier),
-                    referencePrice)
-                .Take(SameCategoryCount)
-                .Select(candidate => candidate.Row));
-        }
-
         if (hasCollection)
         {
             query = Append(query, OrderByNearestPrice(
-                    Candidates(header, SameCollectionGroup).Where(candidate => context.Set<CollectionItem>().Any(collectionItem =>
+                    Candidates(header, ItemPageRelatedItemGroup.SameCollection).Where(candidate => context.Set<CollectionItem>().Any(collectionItem =>
                         collectionItem.ItemIdentifier == candidate.Row.Identifier
                         && context.Set<CollectionItem>().Any(own =>
                             own.ItemIdentifier == itemIdentifier && own.CollectionIdentifier == collectionItem.CollectionIdentifier))),
                     referencePrice)
-                .Take(SameCategoryCount + SameCollectionCount)
+                .Take(SameCollectionCount)
+                .Select(candidate => candidate.Row));
+        }
+
+        if (header.CategoryIdentifier is { } categoryIdentifier)
+        {
+            query = Append(query, OrderByNearestPrice(
+                    Candidates(header, ItemPageRelatedItemGroup.SameCategory).Where(candidate => candidate.CategoryIdentifier == categoryIdentifier),
+                    referencePrice)
+                .Take(SameCollectionCount + SameCategoryCount)
                 .Select(candidate => candidate.Row));
         }
 
         if (referencePrice is { } price)
         {
             var itemClassIdentifier = header.ItemClassIdentifier;
-            query = Append(query, Candidates(header, NearestPriceGroup)
+            query = Append(query, Candidates(header, ItemPageRelatedItemGroup.NearestPrice)
                 .Where(candidate => candidate.ItemClassIdentifier == itemClassIdentifier && candidate.Row.ReferencePrice != null)
                 .OrderBy(candidate => candidate.Row.ReferencePrice > price
                     ? candidate.Row.ReferencePrice - price
                     : price - candidate.Row.ReferencePrice)
                 .ThenBy(candidate => candidate.Row.Identifier)
-                .Take(SameCategoryCount + SameCollectionCount + NearestPriceCount)
+                .Take(RelatedItemCount)
                 .Select(candidate => candidate.Row));
         }
 
@@ -373,9 +375,9 @@ internal sealed class ItemPageQuery(
 
         foreach (var (group, count) in new[]
                  {
-                     (SameCategoryGroup, SameCategoryCount),
-                     (SameCollectionGroup, SameCollectionCount),
-                     (NearestPriceGroup, NearestPriceCount),
+                     (ItemPageRelatedItemGroup.SameCollection, SameCollectionCount),
+                     (ItemPageRelatedItemGroup.SameCategory, SameCategoryCount),
+                     (ItemPageRelatedItemGroup.NearestPrice, NearestPriceCount),
                  })
         {
             var taken = 0;
@@ -396,6 +398,7 @@ internal sealed class ItemPageQuery(
 
         return selected
             .Select(row => new ItemPageRelatedItemReadModel(
+                row.Group,
                 row.Identifier,
                 row.Name,
                 row.Slug,
@@ -403,7 +406,9 @@ internal sealed class ItemPageQuery(
                 row.ImageFileName,
                 row is { ReferencePrice: { } amount, CalculatedAtUtc: { } calculatedAtUtc }
                     ? new PriceReadModel(amount, ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
-                    : null))
+                    : null,
+                row.ChangePercent7Days,
+                row.RarityName))
             .ToList();
     }
 
@@ -411,7 +416,7 @@ internal sealed class ItemPageQuery(
         query is null ? next : query.Concat(next);
 
     /// <summary>Items of the same game with a page that is not <c>Hidden</c>, the item itself excluded.</summary>
-    private IQueryable<RelatedCandidate> Candidates(ItemPageHeaderRow header, int groupNumber)
+    private IQueryable<RelatedCandidate> Candidates(ItemPageHeaderRow header, ItemPageRelatedItemGroup relatedGroup)
     {
         var gameIdentifier = header.GameIdentifier;
         var itemIdentifier = header.ItemIdentifier;
@@ -433,7 +438,7 @@ internal sealed class ItemPageQuery(
                 ItemClassIdentifier = item.ItemClassIdentifier,
                 Row = new ItemPageRelatedItemRow
                 {
-                    Group = groupNumber,
+                    Group = relatedGroup,
                     Identifier = item.Identifier,
                     Name = item.Name,
                     Slug = item.Slug,
@@ -441,6 +446,8 @@ internal sealed class ItemPageQuery(
                     ImageFileName = item.ImageFileName,
                     ReferencePrice = referencePrice!.Price,
                     CalculatedAtUtc = (DateTime?)referencePrice.CalculatedAtUtc,
+                    ChangePercent7Days = referencePrice.ChangePercent7Days,
+                    RarityName = item.Rarity!.Name,
                 },
             };
     }

@@ -103,7 +103,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var summary = facts is null || request.IsFiltered
             ? []
             : services.Summaries.Build(ItemListFacts.StableIdentifier(barePath), facts, minimumSentences: 2, maximumSentences: 4).Sentences;
-        var parentListPath = list.Breadcrumb.Count > 1 ? list.Breadcrumb[^2].Path : "/" + list.Game.Slug + "/";
+        var parentListPath = (list.Breadcrumb.Count > 1 ? list.Breadcrumb[^2].Path : null) ?? "/" + list.Game.Slug + "/";
 
         Body = new ItemListBodyModel(
             request,

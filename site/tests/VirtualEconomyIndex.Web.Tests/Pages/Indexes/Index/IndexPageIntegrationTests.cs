@@ -33,7 +33,7 @@ public sealed class IndexPageIntegrationTests(DatabaseFixture fixture)
             Assert.Equal(index.Name, document.QuerySelector("h1")!.TextContent.Trim());
             Assert.Matches(@"^[\d,]+\.\d{2}$", document.QuerySelector("[data-index-value]")!.TextContent);
             Assert.NotEmpty(document.QuerySelectorAll("main .index-chart .price-chart__data tbody tr"));
-            Assert.StartsWith("/cs2/items/", document.QuerySelector("#constituents tbody a")!.GetAttribute("href"), StringComparison.Ordinal);
+            Assert.Matches("^/cs2/(items|cases)/", document.QuerySelector("#constituents tbody a")!.GetAttribute("href"));
             Assert.StartsWith($"Virtual Economy Index, {index.Name}, close of ", document.QuerySelector("[data-citation]")!.TextContent, StringComparison.Ordinal);
         }
     }

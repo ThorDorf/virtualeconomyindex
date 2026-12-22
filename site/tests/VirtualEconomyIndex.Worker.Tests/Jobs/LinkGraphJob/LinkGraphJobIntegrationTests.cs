@@ -64,12 +64,12 @@ public sealed class LinkGraphJobIntegrationTests(DatabaseFixture fixture) : IAsy
 
         Assert.Equal(8, result.ProcessedCount);
         Assert.Equal(
-            ["/ 1 0", "/a/ 2 1", "/b/ 2 1", "/c/ 1 2", "/d/ 1 3", "/hidden/ 1 2", "/no-index/ 0 2"],
+            ["/ 1 0", "/a/ 3 1", "/b/ 2 1", "/c/ 2 2", "/d/ 2 3", "/hidden/ 1 2", "/no-index/ 1 2"],
             await ColumnAsync("SELECT CONCAT(url_path, ' ', inbound_link_count, ' ', click_depth) FROM page_index_states ORDER BY url_path"));
         Assert.Equal(7, await ScalarAsync("SELECT COUNT(*) FROM page_index_states WHERE links_checked_at_utc = '2027-01-02 01:30:00'"));
 
         // Crawled, indexable, below 2 inbound links, deeper than 2, to hidden, to redirects, to missing, unlinked sitemap URLs.
-        Assert.Equal("8 5 3 1 1 1 1 1 0", await ReportAsync("2027-01-02"));
+        Assert.Equal("8 5 1 1 1 1 1 1 0", await ReportAsync("2027-01-02"));
         Assert.Equal(
             ["/a/ Available 2", "/b/ Available 3", "/c/ Available 4", "/hidden/ Hidden 7", "/missing/ NotFound -", "/old/ Redirect -"],
             await ColumnAsync("SELECT CONCAT(target_url_path, ' ', target_status, ' ', COALESCE(target_page_identifier, '-')) FROM internal_links WHERE source_page_identifier IN (2, 3) ORDER BY target_url_path"));
@@ -97,7 +97,7 @@ public sealed class LinkGraphJobIntegrationTests(DatabaseFixture fixture) : IAsy
     }
 
     [Fact]
-    public async Task ACrawlOverManyStepsShowsNothingUntilTheLastOneAndGivesTheSameGraph()
+    public async Task ACrawlOverManyStepsShowsNothingUntilItIsDoneAndGivesTheSameGraph()
     {
         using (var oneStepHandler = CreateSite())
         {
@@ -118,7 +118,12 @@ public sealed class LinkGraphJobIntegrationTests(DatabaseFixture fixture) : IAsy
         string? savedState = null;
         do
         {
-            Assert.Equal(["1 /previous/"], await ColumnAsync("SELECT CONCAT(source_page_identifier, ' ', target_url_path) FROM internal_links"));
+            if (savedState?.Contains("\"Links\"", StringComparison.Ordinal) != true && savedState?.Contains("\"Cleanup\"", StringComparison.Ordinal) != true)
+            {
+                Assert.Equal(["1 /previous/"], await ColumnAsync("SELECT CONCAT(source_page_identifier, ' ', target_url_path) FROM internal_links"));
+                Assert.Equal(0, await ScalarAsync("SELECT COUNT(*) FROM link_graph_reports"));
+            }
+
             result = await RunStepAsync(handler, savedState, budgetSeconds: 5);
             savedState = result.SavedState;
             steps++;
@@ -143,12 +148,12 @@ public sealed class LinkGraphJobIntegrationTests(DatabaseFixture fixture) : IAsy
 
         await RunAsync(handler, first.SavedState);
 
-        Assert.Equal("8 5 3 1 1 1 1 1 0", await ReportAsync("2027-01-02"));
+        Assert.Equal("8 5 1 1 1 1 1 1 0", await ReportAsync("2027-01-02"));
         Assert.Equal(14, await ScalarAsync("SELECT COUNT(*) FROM internal_links"));
     }
 
     [Fact]
-    public async Task AFailureInTheFinalStepLeavesThePreviousGraphAndTheNextStepPublishes()
+    public async Task AFailureWhilePublishingLeavesThePreviousGraphAndTheNextStepPublishes()
     {
         await ExecuteAsync("INSERT INTO internal_links (source_page_identifier, target_url_path, target_page_identifier, target_status, link_count) VALUES (1, '/previous/', NULL, 'NotFound', 1)");
         using var handler = CreateSite();
@@ -173,6 +178,40 @@ public sealed class LinkGraphJobIntegrationTests(DatabaseFixture fixture) : IAsy
 
         await RunAsync(handler, crawled.SavedState);
         Assert.Equal(14, await ScalarAsync("SELECT COUNT(*) FROM internal_links"));
+    }
+
+    [Fact]
+    public async Task TheLinksFollowInBatchesAndARepeatedStepLosesNone()
+    {
+        using var handler = CreateSite();
+        var crawled = await RunStepAsync(handler, null);
+        var published = await RunStepAsync(handler, crawled.SavedState);
+        Assert.Equal("8 5 1 1 1 1 1 1 0", await ReportAsync("2027-01-02"));
+
+        // A step copies one batch of three pages. Its result is dropped, as when the process stops.
+        var firstBatch = await RunStepAsync(handler, published.SavedState);
+        Assert.Equal(3, await ScalarAsync("SELECT COUNT(DISTINCT source_page_identifier) FROM internal_links"));
+        await RunStepAsync(handler, firstBatch.SavedState);
+
+        await RunAsync(handler, published.SavedState);
+
+        Assert.Equal(14, await ScalarAsync("SELECT COUNT(*) FROM internal_links"));
+        Assert.Equal(0, await ScalarAsync("SELECT COUNT(*) FROM internal_link_candidates"));
+    }
+
+    [Fact]
+    public async Task ATargetThatIsOnlyLinkedIsAvailableWhenItAnswers()
+    {
+        using var handler = CreateSite();
+        handler.Pages["/a/"] = "<a href='/b/'>b</a><a href='/c/'>c</a><a href='/unlisted/'>u</a><a href='/missing/'>m</a>";
+        handler.Pages["/unlisted/"] = "<p>not in the sitemap</p>";
+
+        var result = await RunAsync(handler);
+
+        Assert.Equal(
+            ["/missing/ NotFound", "/unlisted/ Available"],
+            await ColumnAsync("SELECT CONCAT(target_url_path, ' ', target_status) FROM internal_links WHERE target_url_path IN ('/missing/', '/unlisted/') ORDER BY target_url_path"));
+        Assert.Contains("missing pages 1;", result.Summary, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -212,7 +251,7 @@ public sealed class LinkGraphJobIntegrationTests(DatabaseFixture fixture) : IAsy
         Assert.Equal(0, first.FailedCount);
         Assert.Equal(3, first.ProcessedCount);
         await RunAsync(handler, first.SavedState);
-        Assert.Equal("8 5 3 1 1 1 1 1 0", await ReportAsync("2027-01-02"));
+        Assert.Equal("8 5 1 1 1 1 1 1 0", await ReportAsync("2027-01-02"));
     }
 
     [Fact]
@@ -240,7 +279,7 @@ public sealed class LinkGraphJobIntegrationTests(DatabaseFixture fixture) : IAsy
         clock.Advance(TimeSpan.FromHours(3));
         await RunAsync(handler);
         Assert.Equal(1, await ScalarAsync("SELECT COUNT(*) FROM link_graph_reports"));
-        Assert.Equal("8 5 3 1 0 0 0 1 0", await ReportAsync("2027-01-02"));
+        Assert.Equal("8 5 1 1 0 0 0 1 0", await ReportAsync("2027-01-02"));
     }
 
     private StubSiteHandler CreateSite()
@@ -262,7 +301,7 @@ public sealed class LinkGraphJobIntegrationTests(DatabaseFixture fixture) : IAsy
     private async Task<JobStepResult> RunAsync(StubSiteHandler handler, string? savedState = null)
     {
         var result = await RunStepAsync(handler, savedState);
-        for (var step = 0; !result.IsComplete && step < 20; step++)
+        for (var step = 0; !result.IsComplete && step < 60; step++)
         {
             result = await RunStepAsync(handler, result.SavedState);
         }

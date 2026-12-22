@@ -12,7 +12,7 @@ using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.QueryParameters;
-using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
+using VirtualEconomyIndex.Web.Seo.StructuredData.ItemList;
 
 namespace VirtualEconomyIndex.Web.Pages.AllItems.List;
 
@@ -22,7 +22,7 @@ public sealed class AllItemsModel(
     IAllItemsPageQuery allItemsPageQuery,
     IPagePatternBuilder pagePatternBuilder,
     ICanonicalPathBuilder canonicalPathBuilder,
-    IWebPageNodeBuilder webPageNodeBuilder,
+    IItemListNodeBuilder itemListNodeBuilder,
     IDisplayFormatter displayFormatter,
     IOptions<AllItemsListOptions> options,
     IStringLocalizer<AllItemsModel> text) : PublicPageModel
@@ -86,7 +86,12 @@ public sealed class AllItemsModel(
             new BreadcrumbEntry(page.Game.Name, GameHubPath),
             new BreadcrumbEntry(text["BreadcrumbAllItems"].Value, null),
         ];
-        Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
+        Metadata.ContentModifiedAtUtc = page.ContentModifiedAtUtc;
+        var entries = page.Items.Select(item => new ItemListEntry(item.Name, item.UrlPath)).ToList();
+        foreach (var node in itemListNodeBuilder.Build(Metadata, text["Heading"].Value, page.TotalCount, entries, ((pageNumber - 1) * PageSize) + 1))
+        {
+            Metadata.StructuredData.Add(node);
+        }
 
         return Page();
     }
@@ -102,7 +107,9 @@ public sealed class AllItemsModel(
 
     private static string LetterOf(string name)
     {
-        var first = name.Length > 0 ? name[0] : ' ';
+        // The star of knives and gloves is not part of the alphabet.
+        var letters = name.TrimStart('★', ' ');
+        var first = letters.Length > 0 ? letters[0] : ' ';
         return char.IsLetter(first)
             ? char.ToUpperInvariant(first).ToString()
             : AllItemsLetterGroup.OtherLetter;

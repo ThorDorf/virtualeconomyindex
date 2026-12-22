@@ -24,7 +24,7 @@ public sealed class MoversListTests(SiteFixture site, MoversListTests.SampleData
             Assert.Equal("1", (await firstRow.Locator("th").InnerTextAsync()).Trim());
 
             // The cells after the rank: image, name, reference price, change.
-            Assert.StartsWith("\u25b2 +", (await firstRow.Locator("td").Nth(3).InnerTextAsync()).Trim(), StringComparison.Ordinal);
+            Assert.StartsWith("+", (await firstRow.Locator("td").Nth(3).InnerTextAsync()).Trim(), StringComparison.Ordinal);
 
             await page.Locator(".tabs a", new PageLocatorOptions { HasTextString = "7 days" }).ClickAsync();
             await page.WaitForURLAsync("**/cs2/movers/gainers/?window=7-days");

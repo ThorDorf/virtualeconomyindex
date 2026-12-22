@@ -27,6 +27,15 @@ internal static class PricesSampleSettings
     /// <summary>Gainers and losers per movers window.</summary>
     public const int MoversListSize = 10;
 
+    /// <summary>The lowest price of a mover, like <c>Movers:MinimumPrice</c> of the job, so that a local page shows what a visitor sees.</summary>
+    public const decimal MoversMinimumPrice = 1.00m;
+
+    /// <summary>The fewest marketplaces behind the price of a mover, like <c>Movers:MinimumMarketplaces</c>.</summary>
+    public const int MoversMinimumMarketplaces = 3;
+
+    /// <summary>The lowest liquidity score of a mover, like <c>Movers:MinimumLiquidityScore</c>.</summary>
+    public const int MoversMinimumLiquidityScore = 40;
+
     /// <summary>Largest relative move of a price level from one day to the next (data model section 5: at most 2 percent per day).</summary>
     public const decimal MaximumDailyStep = 0.02m;
 

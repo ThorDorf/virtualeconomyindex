@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PageTitle" xml:space="preserve"><value>{0} Collections: All Skins and Prices by Collection</value></data>
+  <data name="Heading" xml:space="preserve"><value>{0} collections</value></data>
+  <data name="Description" xml:space="preserve"><value>Every {0} collection with its release date, number of items and the price of one of each. Open a collection for every skin.</value></data>
+  <data name="Introduction" xml:space="preserve"><value>A collection is a set of skins released together. The total adds the current price of one of each item in the collection that has a price.</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="BreadcrumbCollections" xml:space="preserve"><value>Collections</value></data>
+  <data name="ListHeading" xml:space="preserve"><value>All collections</value></data>
+  <data name="SortLabel" xml:space="preserve"><value>Sort by</value></data>
+  <data name="SortReleased" xml:space="preserve"><value>Newest first</value></data>
+  <data name="SortName" xml:space="preserve"><value>Name</value></data>
+  <data name="SortItems" xml:space="preserve"><value>Most items</value></data>
+  <data name="SortValue" xml:space="preserve"><value>Value: high to low</value></data>
+  <data name="ColumnName" xml:space="preserve"><value>Collection</value></data>
+  <data name="ColumnReleased" xml:space="preserve"><value>Released</value></data>
+  <data name="ColumnItems" xml:space="preserve"><value>Items</value></data>
+  <data name="ColumnValue" xml:space="preserve"><value>One of each</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No collections yet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Collections appear here once the catalogue has been imported.</value></data>
+</root>

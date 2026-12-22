@@ -10,7 +10,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJobCohortRelease;
 /// <summary>
 /// Step 300 of <c>IndexStateEvaluationJob</c> (task ING-050, decision SEO-2): opens cohorts, admits release-day pages and fills the
 /// open cohort in the order of <c>release_priority</c>. Its batches are, in order: the opening, one game update each
-/// (<c>ReleaseDay:{identifier}</c>), and fill transactions of <c>IndexationGate:CohortFillBatchSize</c> pages (<c>Fill</c>). A cohort
+/// (<c>ReleaseDay:{identifier}</c>), and one fill per cohort (<c>Fill</c>). A cohort
 /// that a fill completes is closed and the next one opened, and the fill goes on with that one.
 /// <para>Cohort membership never changes once given: every statement here that sets <c>cohort_identifier</c> requires it to be null.</para>
 /// </summary>
@@ -78,13 +78,14 @@ internal sealed partial class CohortReleaseStep(
 
     /// <summary>
     /// Opens cohort 1 when no cohort was ever opened and <c>OpenFirstCohort</c> is true, or replaces a full open cohort by the next
-    /// planned one. The last cohort stays open when it is full, so that release-day pages still have a cohort. Returns the rows changed.
+    /// planned one. Only the next number follows, so a pilot cohort outside the sequence (number 90, data model section 5) never opens
+    /// here. The last cohort stays open when it is full, so that release-day pages still have a cohort. Returns the rows changed.
     /// </summary>
     private async Task<int> OpenAsync(MySqlConnection connection, MySqlTransaction transaction, DateTime nowUtc, CancellationToken cancellationToken)
     {
         var cohorts = await ReadCohortsAsync(connection, transaction, cancellationToken).ConfigureAwait(false);
         var open = cohorts.FirstOrDefault(cohort => cohort.Status == ReleaseCohortStatus.Open);
-        var next = cohorts.FirstOrDefault(cohort => cohort.Status == ReleaseCohortStatus.Planned && (open is null || cohort.Number > open.Number));
+        var next = cohorts.FirstOrDefault(cohort => cohort.Status == ReleaseCohortStatus.Planned && cohort.Number == (open?.Number ?? 0) + 1);
         if (next is null)
         {
             return 0;
@@ -218,43 +219,62 @@ internal sealed partial class CohortReleaseStep(
         return new IndexStateStepBatch(released, ReleaseDayPosition(updateIdentifier));
     }
 
-    /// <summary>One transaction: up to <c>CohortFillBatchSize</c> pages enter the open cohort, and a cohort that is full gives way to the next.</summary>
+    /// <summary>
+    /// Fills the free places of the open cohort. The candidates are read once per fill, because the median condition of variant pages
+    /// reads the daily closes of every waiting variant; they enter in transactions of <c>CohortFillBatchSize</c> pages. A cohort that
+    /// is full gives way to the next.
+    /// </summary>
     private async Task<IndexStateStepBatch> FillAsync(MySqlConnection connection, DateTime nowUtc, CancellationToken cancellationToken)
     {
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
-        var cohort = (await ReadCohortsAsync(connection, transaction, cancellationToken).ConfigureAwait(false))
-            .FirstOrDefault(candidate => candidate.Status == ReleaseCohortStatus.Open);
-        var free = cohort is null ? 0 : cohort.SizeLimit - cohort.PageCount;
-        if (cohort is null || free <= 0)
+        CohortRow? cohort;
+        int free;
+        List<CandidatePage> candidates;
+        List<CandidatePage> pages;
+        await using (var reading = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false))
         {
-            return new IndexStateStepBatch(0, null);
+            cohort = (await ReadCohortsAsync(connection, reading, cancellationToken).ConfigureAwait(false))
+                .FirstOrDefault(candidate => candidate.Status == ReleaseCohortStatus.Open);
+            free = cohort is null ? 0 : cohort.SizeLimit - cohort.PageCount;
+            if (cohort is null || free <= 0)
+            {
+                return new IndexStateStepBatch(0, null);
+            }
+
+            var quotas = await ReadRemainingQuotasAsync(connection, reading, cohort, cancellationToken).ConfigureAwait(false);
+            candidates = await ReadFillCandidatesAsync(connection, reading, cohort, quotas, free, nowUtc, cancellationToken).ConfigureAwait(false);
+            pages = ApplyQuotas(candidates, quotas);
         }
 
-        var quotas = await ReadRemainingQuotasAsync(connection, transaction, cohort, cancellationToken).ConfigureAwait(false);
-        var candidates = await ReadFillCandidatesAsync(connection, transaction, cohort, quotas, Math.Min(free, options.Value.CohortFillBatchSize), nowUtc, cancellationToken).ConfigureAwait(false);
-        var pages = ApplyQuotas(candidates, quotas);
         if (pages.Count == 0)
         {
             return new IndexStateStepBatch(0, null);
         }
 
-        var released = await ReleaseAsync(connection, transaction, cohort.Identifier, pages, null, nowUtc, cancellationToken).ConfigureAwait(false);
-        await using (var count = CreateCommand(connection, transaction, "UPDATE release_cohorts SET page_count = page_count + @released WHERE identifier = @cohortIdentifier"))
+        var released = 0;
+        foreach (var batch in pages.Chunk(options.Value.CohortFillBatchSize))
         {
-            count.Parameters.AddWithValue("@released", released);
+            await using var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+            var added = await ReleaseAsync(connection, transaction, cohort.Identifier, batch, null, nowUtc, cancellationToken).ConfigureAwait(false);
+            await using var count = CreateCommand(connection, transaction, "UPDATE release_cohorts SET page_count = page_count + @released WHERE identifier = @cohortIdentifier");
+            count.Parameters.AddWithValue("@released", added);
             count.Parameters.AddWithValue("@cohortIdentifier", cohort.Identifier);
             await count.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            released += added;
         }
 
-        var opened = await OpenAsync(connection, transaction, nowUtc, cancellationToken).ConfigureAwait(false);
-        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        await using var opening = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        var opened = await OpenAsync(connection, opening, nowUtc, cancellationToken).ConfigureAwait(false);
+        await opening.CommitAsync(cancellationToken).ConfigureAwait(false);
 
         var typeCounts = string.Join(", ", pages
             .GroupBy(page => page.PageType)
             .OrderBy(group => group.Key)
             .Select(group => string.Create(CultureInfo.InvariantCulture, $"{group.Key} {group.Count()}")));
         LogFilled(logger, cohort.Number, cohort.PageCount + released, cohort.SizeLimit, typeCounts);
-        return new IndexStateStepBatch(released + opened, FillPosition);
+
+        // Fewer candidates than free places means that no page is left for this cohort.
+        return new IndexStateStepBatch(released + opened, candidates.Count == free ? FillPosition : null);
     }
 
     /// <summary>
@@ -359,7 +379,7 @@ internal sealed partial class CohortReleaseStep(
         MySqlConnection connection,
         MySqlTransaction transaction,
         short cohortIdentifier,
-        List<CandidatePage> pages,
+        IReadOnlyList<CandidatePage> pages,
         int? gameUpdateIdentifier,
         DateTime nowUtc,
         CancellationToken cancellationToken)

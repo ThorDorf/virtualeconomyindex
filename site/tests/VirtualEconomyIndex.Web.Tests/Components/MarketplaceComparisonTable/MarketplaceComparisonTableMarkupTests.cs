@@ -91,7 +91,8 @@ public sealed class MarketplaceComparisonTableMarkupTests : IDisposable
         {
             Assert.Equal("_blank", link.GetAttribute("target"));
             Assert.Equal(" (opens in a new tab)", link.QuerySelector(".visually-hidden")!.TextContent);
-            Assert.StartsWith("View on ", link.TextContent, StringComparison.Ordinal);
+            Assert.Equal("true", link.QuerySelector(".marketplace-comparison-table__action-short")!.GetAttribute("aria-hidden"));
+            Assert.StartsWith("View on ", link.QuerySelector(".marketplace-comparison-table__action-text")!.TextContent, StringComparison.Ordinal);
             Assert.Contains("button--secondary", link.ClassList);
             Assert.Contains("button--small", link.ClassList);
         });
@@ -126,10 +127,26 @@ public sealed class MarketplaceComparisonTableMarkupTests : IDisposable
     {
         var document = await StyleGuideDocument.LoadAsync(factory, Page);
 
-        var row = document.Case(Page + "--missing-bid").QuerySelectorAll("tbody tr")[1];
+        var rowWithoutBid = document.Case(Page + "--eight-offers").QuerySelectorAll("tbody tr")[1];
+        var rowWithoutListings = document.Case(Page + "--missing-bid").QuerySelectorAll("tbody tr")[1];
 
-        Assert.Contains("No data", row.Children[2].TextContent, StringComparison.Ordinal);
-        Assert.Contains("No data", row.Children[4].TextContent, StringComparison.Ordinal);
+        Assert.Contains("No data", rowWithoutBid.Children[2].TextContent, StringComparison.Ordinal);
+        Assert.Contains("No data", rowWithoutListings.Children[3].TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_column_that_says_nothing_new_is_left_out()
+    {
+        var document = await StyleGuideDocument.LoadAsync(factory, Page);
+
+        // One offer whose marketplace adds no buyer fee; two offers without any bid.
+        var withoutFees = document.Case(Page + "--one-offer");
+        var withoutBids = document.Case(Page + "--missing-bid");
+
+        Assert.DoesNotContain(withoutFees.QuerySelectorAll("thead th"), header => header.TextContent.Trim() == "After fees");
+        Assert.Null(withoutFees.QuerySelector(".marketplace-comparison-table__note"));
+        Assert.DoesNotContain(withoutBids.QuerySelectorAll("thead th"), header => header.TextContent.Trim() == "Highest bid");
+        Assert.Contains(withoutBids.QuerySelectorAll("thead th"), header => header.TextContent.Trim() == "After fees");
     }
 
     [Fact]
@@ -137,20 +154,19 @@ public sealed class MarketplaceComparisonTableMarkupTests : IDisposable
     {
         var document = await StyleGuideDocument.LoadAsync(factory, Page);
 
-        var summary = document.Case(Page + "--one-offer").QuerySelector(".marketplace-comparison-table__summary")!;
+        var summary = document.Case(Page + "--eight-offers").QuerySelector(".marketplace-comparison-table__summary")!;
 
         Assert.StartsWith("After fees $31.20 · 1,204 listings · ", summary.TextContent, StringComparison.Ordinal);
         Assert.NotNull(summary.QuerySelector("time.relative-time"));
     }
 
     [Fact]
-    public async Task Below_the_table_a_sentence_links_to_the_affiliate_disclosure()
+    public async Task Below_the_table_a_link_explains_the_price_after_fees()
     {
         var document = await StyleGuideDocument.LoadAsync(factory, Page);
 
         var stage = document.Case(Page + "--eight-offers");
 
-        Assert.Contains(stage.QuerySelectorAll(".marketplace-comparison-table__note a"), link => link.GetAttribute("href") == "/legal/affiliate-disclosure/");
         Assert.Contains(stage.QuerySelectorAll(".marketplace-comparison-table__note a"), link => link.GetAttribute("href") == "/methodology/price/");
     }
 

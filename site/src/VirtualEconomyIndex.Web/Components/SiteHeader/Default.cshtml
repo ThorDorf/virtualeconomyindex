@@ -15,7 +15,7 @@
         </ul>
       </nav>
   }
-  <div class="site-header__search">@await Component.InvokeAsync("SearchBox")</div>
+  <div class="site-header__search">@await Component.InvokeAsync("SearchBox", new { shortPlaceholder = true })</div>
   <div class="site-header__preferences">
     @if (Model.ShowCurrencySelector)
     {

@@ -17,7 +17,7 @@ public sealed class DemandScoreCalculatorTests
         var schedule = JobScheduleReader.Read(configuration, "DemandScoreJob");
         var options = configuration.GetSection(DemandScoreJobOptions.SectionName).Get<DemandScoreJobOptions>()!;
 
-        Assert.True(schedule.Enabled);
+        Assert.False(schedule.Enabled); // Off until index states are evaluated: there is nothing to score before that.
         Assert.Equal(new TimeOnly(4, 45), schedule.DailyAtUtc);
         Assert.Null(schedule.IntervalSeconds);
         Assert.Equal((0.40m, 0.25m, 0.20m, 0.15m), (options.Weights.TradingVolume, options.Weights.ListingCount, options.Weights.MedianPrice, options.Weights.Recency));

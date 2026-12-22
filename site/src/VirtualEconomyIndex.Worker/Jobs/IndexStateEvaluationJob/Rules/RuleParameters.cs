@@ -13,7 +13,7 @@ internal static class BatchParameters
 }
 
 /// <summary>The parameter values of <see cref="DataQualitySql"/> for one evaluation.</summary>
-internal sealed record RuleParameters(DateTime NowUtc, DateOnly Today, DateTime CurrentSinceUtc, DateOnly HistoryWindowStart, DateTime ReleaseSinceUtc, int AfterEntityIdentifier, int BatchSize)
+internal sealed record RuleParameters(DateTime NowUtc, DateOnly Today, DateTime CurrentSinceUtc, DateOnly HistoryWindowStart, int MinimumHistoryDays, DateTime ReleaseSinceUtc, int AfterEntityIdentifier, int BatchSize)
 {
     public static RuleParameters Create(
         DateTime nowUtc,
@@ -31,6 +31,7 @@ internal sealed record RuleParameters(DateTime NowUtc, DateOnly Today, DateTime 
             today,
             nowUtc.AddMinutes(-thresholds.StaleAfterMinutes),
             DataQualityCriteria.HistoryWindowStart(today, minimumHistoryDays, options.MaximumHistoryGapDays),
+            minimumHistoryDays,
             nowUtc.AddDays(-options.ReleaseHistoryExceptionDays),
             afterEntityIdentifier,
             batchSize);
@@ -43,6 +44,7 @@ internal sealed record RuleParameters(DateTime NowUtc, DateOnly Today, DateTime 
         command.Parameters.AddWithValue("@today", Today.ToDateTime(TimeOnly.MinValue));
         command.Parameters.AddWithValue("@currentSinceUtc", CurrentSinceUtc);
         command.Parameters.AddWithValue("@historyWindowStart", HistoryWindowStart.ToDateTime(TimeOnly.MinValue));
+        command.Parameters.AddWithValue("@minimumHistoryDays", MinimumHistoryDays);
         command.Parameters.AddWithValue("@releaseSinceUtc", ReleaseSinceUtc);
         command.Parameters.AddWithValue("@historyWindowEnd", Today.AddDays(-1).ToDateTime(TimeOnly.MinValue));
         command.Parameters.AddWithValue("@afterEntityIdentifier", AfterEntityIdentifier);

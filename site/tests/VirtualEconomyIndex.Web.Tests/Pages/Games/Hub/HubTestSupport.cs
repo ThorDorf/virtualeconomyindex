@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Seo.IndexStates;
 using VirtualEconomyIndex.Web.Seo.Routing;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
@@ -19,6 +20,13 @@ internal sealed class FakeGameHubQuery(params GameHubReadModel[] hubs) : IGameHu
 {
     public Task<GameHubReadModel?> GetAsync(string gameSlug, CancellationToken cancellationToken) =>
         Task.FromResult(hubs.FirstOrDefault(hub => hub.Game.Slug == gameSlug));
+}
+
+/// <summary>Every page is Indexable except the given Hidden paths.</summary>
+internal sealed class FixedIndexStates(params string[] hiddenPaths) : IPageIndexStateResolver
+{
+    public Task<IndexState> ResolveAsync(string urlPath, CancellationToken cancellationToken) =>
+        Task.FromResult(hiddenPaths.Contains(urlPath, StringComparer.Ordinal) ? IndexState.Hidden : IndexState.Indexable);
 }
 
 internal sealed class FailingGameListQuery : IGameListQuery
@@ -101,8 +109,8 @@ internal static class HubSamples
         state,
         constituents ??
         [
-            new IndexPageConstituentReadModel(1, 71, "Item One", "item-one", "Field-Tested", "field-tested", 0.05m, new PriceReadModel(31.2m, "USD", null, null, new DateTime(2026, 12, 20, 14, 0, 0, DateTimeKind.Utc)), -1.25m),
-            new IndexPageConstituentReadModel(2, 72, "Item Two", "item-two", string.Empty, "default", 0.025m, null, null),
+            new IndexPageConstituentReadModel(1, 71, "Item One", "item-one", "Field-Tested", "field-tested", 0.05m, new PriceReadModel(31.2m, "USD", null, null, new DateTime(2026, 12, 20, 14, 0, 0, DateTimeKind.Utc)), -1.25m) { PagePath = "/sample-game/items/item-one/" },
+            new IndexPageConstituentReadModel(2, 72, "Item Two", "item-two", string.Empty, "default", 0.025m, null, null) { PagePath = "/sample-game/cases/item-two/" },
         ],
         new IndexPageStatisticsReadModel(1.5m, null, null, 1100.25m, new DateOnly(2026, 11, 2), 980m, new DateOnly(2026, 10, 3), 2, new DateOnly(2026, 12, 1), 90),
         withClose ? close ?? new IndexPageCloseReadModel(1042.37m, new DateOnly(2026, 12, 19)) : null,
@@ -131,6 +139,8 @@ internal sealed class HubTestHost : IDisposable
             services.AddSingleton<IGameSlugCache>(new FixedGameSlugCache());
             services.RemoveAll<IGameHubQuery>();
             services.AddScoped<IGameHubQuery>(_ => hub is null ? new FakeGameHubQuery() : new FakeGameHubQuery(hub));
+            services.RemoveAll<IPageIndexStateResolver>();
+            services.AddScoped<IPageIndexStateResolver>(_ => new FixedIndexStates());
             services.RemoveAll<IIndexPageQuery>();
             services.AddScoped<IIndexPageQuery>(_ => indexPage is null ? new FakeIndexPageQuery() : new FakeIndexPageQuery(indexPage));
             services.RemoveAll<IIndexValuesQuery>();

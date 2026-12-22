@@ -29,7 +29,7 @@ public sealed class ToolsHubIntegrationTests
         AssertPublicResponse(response, html, EditorialCacheControlPrefix);
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("Counter-Strike 2 tools", document.QuerySelector("h1")?.TextContent.Trim());
-        var links = document.QuerySelectorAll("main h3 a[href]")
+        var links = document.QuerySelectorAll("main a.feature-card[href]")
             .Select(anchor => anchor.GetAttribute("href"))
             .ToList();
         Assert.Equal(["/cs2/tools/first-tool/", "/cs2/tools/second-tool/"], links);
