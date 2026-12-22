@@ -1,11 +1,12 @@
 using System.Globalization;
 using System.Text;
+using VirtualEconomyIndex.Worker.Scheduling.Hosting;
 
 namespace VirtualEconomyIndex.Web.Seo.Normalisation;
 
 /// <summary>
-/// Lower-cases the path, collapses repeated slashes, adds the trailing slash (except for file-like paths and health paths)
-/// and removes <c>page=1</c>, keeping every other parameter in its original order.
+/// Lower-cases the path, collapses repeated slashes, adds the trailing slash (except for file-like paths, health paths and
+/// <c>/jobs/run</c>, because the simply.com URL cron does not follow redirects) and removes <c>page=1</c>, keeping every other parameter in its original order.
 /// </summary>
 public sealed class CanonicalPathResolver : ICanonicalPathResolver
 {
@@ -57,7 +58,9 @@ public sealed class CanonicalPathResolver : ICanonicalPathResolver
         }
 
         var collapsed = builder.ToString();
-        if (collapsed.EndsWith('/') || collapsed.StartsWith(HealthPathPrefix, StringComparison.Ordinal))
+        if (collapsed.EndsWith('/')
+            || collapsed.StartsWith(HealthPathPrefix, StringComparison.Ordinal)
+            || string.Equals(collapsed, JobRunEndpointModule.Path, StringComparison.Ordinal))
         {
             return collapsed;
         }
