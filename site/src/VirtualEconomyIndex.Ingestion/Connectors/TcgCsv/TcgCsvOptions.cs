@@ -67,4 +67,12 @@ public sealed class TcgCsvOptions
     /// <summary>A daily archive larger than this is refused.</summary>
     [Range(1, 200)]
     public int MaximumArchiveMegabytes { get; set; } = 30;
+
+    /// <summary>The order of the PPMd model the source packs its archive with.</summary>
+    [Range(2, 32)]
+    public int ArchiveModelOrder { get; set; } = 8;
+
+    /// <summary>The memory of that model, which reading a day needs as well.</summary>
+    [Range(1, 256)]
+    public int ArchiveModelMegabytes { get; set; } = 16;
 }

@@ -30,7 +30,9 @@
       "MaximumAttemptsPerSet": 3,
       "MaximumPassedSets": 10,
       "MaximumBuildAgeDays": 3,
-      "MaximumArchiveMegabytes": 30
+      "MaximumArchiveMegabytes": 30,
+      "ArchiveModelOrder": 8,
+      "ArchiveModelMegabytes": 16
     }
   },
   "Marketplaces": {

@@ -1,15 +1,15 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
 
 /// <summary>Reads the responses of TCGCSV (<c>docs/expansion/sources/pokemon-cards.md</c>). An answer without <c>results</c> is an error.</summary>
-internal static class TcgCsvResponseParser
+internal static partial class TcgCsvResponseParser
 {
     private const string NumberField = "Number";
     private const string RarityField = "Rarity";
     private const string CardTypeField = "Card Type";
-    private const string SeriesSeparator = ": ";
 
     public static async Task<IReadOnlyList<TcgCsvSet>> ParseSetsAsync(Stream body, CancellationToken cancellationToken)
     {
@@ -92,20 +92,31 @@ internal static class TcgCsvResponseParser
         return prices;
     }
 
-    /// <summary>"SWSH07: Evolving Skies" is shown as "Evolving Skies".</summary>
-    internal static string GetDisplayName(string setName)
+    /// <summary>
+    /// "SWSH07: Evolving Skies" is shown as "Evolving Skies" and "SM - Team Up" as "Team Up". Only a series code is removed:
+    /// "Hidden Fates: Shiny Vault" and "Shining Fates: Shiny Vault" are two sets.
+    /// </summary>
+    internal static string GetDisplayName(string setName) => SeriesCodePattern().Replace(setName.Trim(), string.Empty);
+
+    /// <summary>
+    /// Many names repeat the number, with or without its zeros: "Charizard ex - 199/165", "Pikachu - 6/12" for 006/012,
+    /// "Umbreon (H29)" for H29/H32 and "Lugia EX (134 Full Art)". The page shows the number once.
+    /// </summary>
+    internal static string RemoveNumber(string name, string number)
     {
-        int separator = setName.IndexOf(SeriesSeparator, StringComparison.Ordinal);
-        return separator > 0 && separator + SeriesSeparator.Length < setName.Length ? setName[(separator + SeriesSeparator.Length)..].Trim() : setName.Trim();
+        string position = Regex.Escape(number.Split('/')[0].TrimStart('0'));
+        if (position.Length == 0)
+        {
+            return name.Trim();
+        }
+
+        string cleaned = Regex.Replace(name, $@" - 0*{position}(/\w+)?(?=\s|$)| \(#?0*{position}(/\w+)?\)", string.Empty, RegexOptions.CultureInvariant);
+        cleaned = Regex.Replace(cleaned, $@"\(#?0*{position}(/\w+)? ", "(", RegexOptions.CultureInvariant).Trim();
+        return cleaned.Length == 0 ? name.Trim() : cleaned;
     }
 
-    /// <summary>Some names repeat the number after a dash: "Charizard ex - 199/165".</summary>
-    private static string RemoveNumber(string name, string number)
-    {
-        string suffix = " - " + number;
-        int position = name.IndexOf(suffix, StringComparison.Ordinal);
-        return position > 0 ? name.Remove(position, suffix.Length).Trim() : name.Trim();
-    }
+    [GeneratedRegex(@"^(?:[A-Z]{2,4}[0-9]{0,2}: |(?:SM|XY) - )", RegexOptions.CultureInvariant)]
+    private static partial Regex SeriesCodePattern();
 
     private static JsonElement ReadResults(JsonDocument document) =>
         document.RootElement.ValueKind == JsonValueKind.Object
