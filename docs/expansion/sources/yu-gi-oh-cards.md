@@ -22,19 +22,20 @@ Limits of JustTCG to keep: the right to use stored prices ends with the subscrip
 
 ## How this record was made
 
-- Search results and stored copies of pages, read on 2026-12-22. Nothing was read from tcgcsv.com itself.
+- Search results and stored copies of pages, read on 2026-12-22. tcgcsv.com was read live the same day.
 - Nothing was guessed: what could not be read is marked "not verified".
 
 ## Verify results for TCGCSV
 
 | Item | Result |
 |---|---|
-| Endpoint needs no key | Not verified live. Other projects read `/tcgplayer/<category>/groups` and `/tcgplayer/<category>/<group>/prices` without one |
-| Category of Yu-Gi-Oh! | 2, not verified live |
-| Price unit | United States dollars, not verified live |
-| History (DATA-10) | One 7z file per day under `/archive/tcgplayer/`, about 4 MB, for all games together; first day 2024-02-08, not verified live |
+| Endpoint needs no key | Verified live: `/tcgplayer/2/groups`, `/tcgplayer/2/<group>/products` and `/tcgplayer/2/<group>/prices` answer 200 |
+| Category of Yu-Gi-Oh! | 2, verified live: 662 groups. A group with a future `publishedOn` is an announced set |
+| Fields | Product: `extendedData` holds `Number` (`LOB-027`) and `Rarity`. Price: one row per edition in `subTypeName` (`Unlimited`, `1st Edition`), with `marketPrice` |
+| Example | Aqua Madoor LOB-027: Unlimited 0.54, 1st Edition 13.02. Not compared with tcgplayer.com yet, so the unit (United States dollars) is not verified |
+| History (DATA-10) | Verified live: `/archive/tcgplayer/prices-<date>.ppmd.7z` answers for 2024-02-08 (2.1 MB) and 2026-12-20 (4.3 MB), all card games together |
 | Reliability of the history | The archive answered 403 from September 2026 ("temporarily removed due to rising server costs and its growing moderation burden") and was found working again on 2026-11-01, with files up to 2026-10-30. The daily addresses kept working. Sources: `https://github.com/mtgban/mtgban-website/pull/672`, `https://github.com/mtgban/mtgban-website/issues/1226` |
-| Permission | The site's questions page is reported to say that permission is implicit and to advise care when seeking profit. Not read by this task |
+| Permission | Its questions page: "Permission is implicit." and "You must be very careful in this space if you are seeking to profit." This does not settle TCGplayer's own terms |
 | Pictures and names | Not used. Names are used as plain words; no publisher logo, no claim of endorsement |
 
 ## Conditions if TCGCSV is used
@@ -47,4 +48,4 @@ Limits of JustTCG to keep: the right to use stored prices ends with the subscrip
 
 ## Before the game is published from TCGCSV
 
-Read the live groups, products and prices of category 2, compare one card with tcgplayer.com, and read one archive day. Then correct the lines marked "not verified live".
+Compare one card with tcgplayer.com and unpack one archive day.
