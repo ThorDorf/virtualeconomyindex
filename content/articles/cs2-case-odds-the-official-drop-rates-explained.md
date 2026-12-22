@@ -10,7 +10,7 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # filled by the review pass
 reviewed: ""  # filled by the review pass
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-22  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text
 takeaways:  # exactly 3 strings
   - "Valve publishes one chance per rarity tier for each case opening, and the chance of the rarest tier, a rare special item, is a fraction of one percent."
@@ -84,10 +84,3 @@ To try different prices, such as a key price you have found elsewhere, use the [
 Expected value also leaves out some things. It uses the reference price, which is a median across marketplaces, and what you could receive depends on the marketplace and its fees. Items that a case drops go into your inventory, and selling them is a separate step with its own cost. None of this is advice to open or not to open a case; it is a description of how the published odds combine with current prices.
 
 This is information, not financial advice.
-
-## Sources
-
-- Counter-Strike probability disclosure, csgo.com.cn, 11 September 2017: the five tier chances and the StatTrak ratio.
-- Counter-Strike 2 on Steam: the game's store page.
-- Dot Esports, "CS:GO cases, wear and grade odds": a secondary source that cites the disclosure and reports a community count of openings.
-- Our own data: the case table above, calculated from reference prices at the time shown.

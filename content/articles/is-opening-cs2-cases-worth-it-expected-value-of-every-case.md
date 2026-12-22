@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 machine-assisted: true
 takeaways:
   - "Expected value is a long-run average: for most cases it is below the cost of the case plus the key, so most openings return less than the cost."
@@ -96,12 +96,3 @@ It also leaves things out:
 - **Wear and rare variants.** The exterior probabilities are our model, not a published figure. Rare patterns and special floats that sell above the normal price are not modelled.
 - **Missing prices.** A variant without a current price uses its last daily close if that is recent, and is otherwise excluded. The methodology page lists these rules.
 - **The future.** Prices change. A past or present expected value says nothing about the next one.
-
-The reviewer of this page checks every figure shown against the site's data and every external fact against its source before publication.
-
-## Sources
-
-- Valve, published odds of Counter-Strike 2 cases: the chance of each rarity tier. Primary source for the tier odds used here.
-- Virtual Economy Index, case expected value and return methodology: formula, inputs, edge cases and worked example.
-- Virtual Economy Index, reference price methodology: how each price in the calculation is formed.
-- The data short codes on this page are filled from the site's own database and carry the time of the data.

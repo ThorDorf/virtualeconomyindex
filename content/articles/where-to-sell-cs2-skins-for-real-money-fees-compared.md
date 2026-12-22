@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-22
 machine-assisted: true
 takeaways:
   - "You can sell Counter-Strike 2 skins for real money on third-party marketplaces, but a sale on the Steam Community Market pays into the Steam Wallet, which cannot be withdrawn."
@@ -146,17 +146,10 @@ The tables in this guide include only marketplaces for which we can use a permit
 
 There are two reasons a site is missing.
 
-**We refuse money and traffic from gambling.** Sites that let people gamble with skins, open cases for a chance at items or bet on matches are not listed, linked or promoted, in any form. This site takes no advertising, affiliate commission or sponsorship from them (decision POS-5).
+**We refuse money and traffic from gambling.** Sites that let people gamble with skins, open cases for a chance at items or bet on matches are not listed, linked or promoted, in any form. This site takes no advertising, affiliate commission or sponsorship from them.
 
-**We use only permitted data.** We read prices only from documented public endpoints within their published limits. We do not scrape sites that have no API, and we do not use logged-in Steam endpoints (decision DATA-4). If a marketplace has no permitted source, or asks us to stop, it is not in our data, and so not in the tables. A marketplace missing from the table is not a judgement on it.
+**We use only permitted data.** We read prices only from documented public endpoints within their published limits. We do not scrape sites that have no API, and we do not use logged-in Steam endpoints. If a marketplace has no permitted source, or asks us to stop, it is not in our data, and so not in the tables. A marketplace missing from the table is not a judgement on it.
 
 If you know of a marketplace we do not track, you can tell us through the contact page.
 
 This is information, not financial advice.
-
-## Sources
-
-- Steam Support, Community Market FAQ: how the Steam Community Market works and where the proceeds go. Primary source for the statement that Steam Community Market proceeds are paid into the Steam Wallet.
-- Steam Subscriber Agreement: the terms that apply to Steam Wallet funds and to items in a Steam account.
-- Virtual Economy Index, marketplace fees methodology: how each fee is read from the marketplace's own page, stored in configuration and dated.
-- Every fee, price level and count in this guide comes from the site's own data and is shown with its observation time.
