@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -24,6 +25,7 @@ public sealed class IndexModel(
     IndexPageBodyBuilder bodyBuilder,
     IPagePatternBuilder pagePatternBuilder,
     IDatasetNodeBuilder datasetNodeBuilder,
+    ShareCardLinks shareCardLinks,
     IStringLocalizer<IndexModel> text) : PublicPageModel
 {
     private const string IndexListPath = "/indexes/";
@@ -85,6 +87,11 @@ public sealed class IndexModel(
         ];
         Metadata.CacheTags.Add(CacheTags.Index(index.Identifier));
         Metadata.ContentModifiedAtUtc = index.CurrentValueAtUtc;
+        if (index.CurrentValue is not null)
+        {
+            Metadata.OpenGraph.ImagePath = shareCardLinks.ForIndex(index.Slug);
+            Metadata.OpenGraph.ImageAlternativeText = index.Name;
+        }
 
         var facts = new DatasetFacts(
             Name: index.Name,
