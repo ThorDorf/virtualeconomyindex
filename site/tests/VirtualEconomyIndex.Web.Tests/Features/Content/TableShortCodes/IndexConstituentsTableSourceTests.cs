@@ -13,7 +13,10 @@ public sealed class IndexConstituentsTableSourceTests
             new FakeIndexPageQuery(IndexPage() with
             {
                 Constituents = [.. Enumerable.Range(0, count).Select(number => new IndexPageConstituentReadModel(
-                    number + 1, number, "Item " + number, "item-" + number, "Field-Tested", "field-tested", 0.05m, number == 0 ? Price(10m) : null, null))],
+                    number + 1, number, "Item " + number, "item-" + number, "Field-Tested", "field-tested", 0.05m, number == 0 ? Price(10m) : null, null)
+                {
+                    PagePath = number == 0 ? "/cs2/cases/item-0/" : null,
+                })],
             }),
             Table());
 
@@ -24,7 +27,8 @@ public sealed class IndexConstituentsTableSourceTests
 
         Assert.Contains("VEI CS2 100", table.Caption, StringComparison.Ordinal);
         Assert.Equal(2, table.Rows.Count);
-        Assert.Contains("href=\"/cs2/items/item-0/\"", table.Rows[0].Cell("Item"), StringComparison.Ordinal);
+        Assert.Contains("href=\"/cs2/cases/item-0/\"", table.Rows[0].Cell("Item"), StringComparison.Ordinal);
+        Assert.DoesNotContain("href", table.Rows[1].Cell("Item"), StringComparison.Ordinal);
         Assert.Equal(Formatter.FormatSharePercent(5m), table.Rows[0].Cell("Weight"));
         Assert.Contains("$10.00", table.Rows[0].Cell("ReferencePrice"), StringComparison.Ordinal);
         Assert.DoesNotContain("$", table.Rows[1].Cell("ReferencePrice"), StringComparison.Ordinal);

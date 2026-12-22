@@ -1,6 +1,5 @@
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
-using VirtualEconomyIndex.Web.Pages.Items.Item;
 
 namespace VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
 
@@ -22,7 +21,6 @@ public sealed class IndexConstituentsTableSource(IIndexPageQuery indexPageQuery,
             return null;
         }
 
-        var gameSlug = index.Index.GameSlug ?? table.GameSlug(context);
         var constituents = index.Constituents.Take(count).ToList();
         return new TableBlockViewModel(
             table.Text("IndexConstituentsCaption", index.Index.Name),
@@ -34,7 +32,7 @@ public sealed class IndexConstituentsTableSource(IIndexPageQuery indexPageQuery,
             ],
             [.. constituents.Select(constituent => TableBlockFactory.Row(
                 table.IsStale(constituent.ReferencePrice),
-                ("Item", table.Link(table.Text("ItemWithVariant", constituent.ItemName, constituent.VariantLabel), ItemPageBodyBuilder.ItemPath(gameSlug, constituent.ItemSlug))),
+                ("Item", table.Link(table.Text("ItemWithVariant", constituent.ItemName, constituent.VariantLabel), constituent.PagePath)),
                 ("Weight", table.Ratio(constituent.Weight)),
                 ("ReferencePrice", table.Money(constituent.ReferencePrice)),
                 ("Change24Hours", table.Change(constituent.ChangePercent24Hours))))],

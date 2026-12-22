@@ -2,6 +2,18 @@
   "Content": {
     "RootDirectory": "content",
     "ShowDrafts": false,
-    "ListPageSize": 50
+    "ListPageSize": 50,
+    "UnpublishedPaths": [
+      "/cs2/tools/case-expected-value/",
+      "/cs2/tools/float-ranges/",
+      "/cs2/tools/inventory-value/",
+      "/cs2/tools/profit-calculator/",
+      "/cs2/tools/steam-fee-calculator/",
+      "/cs2/tools/trade-up-calculator/",
+      "/indexes/cs2-market-capitalisation/",
+      "/marketplaces/csfloat/",
+      "/press/",
+      "/statistics/"
+    ]
   }
 }

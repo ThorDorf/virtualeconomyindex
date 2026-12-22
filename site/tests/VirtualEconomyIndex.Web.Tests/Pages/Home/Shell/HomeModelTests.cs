@@ -171,7 +171,7 @@ public sealed class HomeModelTests
     [Fact]
     public async Task Before_the_first_snapshot_the_market_parts_are_empty()
     {
-        var model = CreateModel(out _);
+        var model = CreateModel(out _, gameHubPaths: []);
 
         await model.OnGetAsync(CancellationToken.None);
 
