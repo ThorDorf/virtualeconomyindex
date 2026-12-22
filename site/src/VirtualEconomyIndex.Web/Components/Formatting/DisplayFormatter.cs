@@ -49,6 +49,7 @@ public sealed class DisplayFormatter : IDisplayFormatter
         ["SEK"] = new("kr", SymbolPlacement.BeforeWithSpace),
         ["NOK"] = new("kr", SymbolPlacement.BeforeWithSpace),
         ["OSRSCOINS"] = new("gp", SymbolPlacement.AfterWithSpace, HasDecimals: false),
+        ["RSCOINS"] = new("gp", SymbolPlacement.AfterWithSpace, HasDecimals: false),
         ["POECHAOS"] = new("chaos", SymbolPlacement.AfterWithSpace),
         ["POEEXALTED"] = new("exalted", SymbolPlacement.AfterWithSpace),
     };

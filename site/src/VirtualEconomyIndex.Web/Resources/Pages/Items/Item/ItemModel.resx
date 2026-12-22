@@ -35,8 +35,11 @@
   <data name="PriceSourceName.poe" xml:space="preserve"><value>pathofexile.com</value></data>
   <data name="PriceSourceName.poe2" xml:space="preserve"><value>pathofexile.com</value></data>
   <data name="PriceBasis.osrs" xml:space="preserve"><value>Grand Exchange price</value></data>
+  <data name="PriceBasis.rs3" xml:space="preserve"><value>Grand Exchange price</value></data>
   <data name="PriceSourceLead.osrs" xml:space="preserve"><value>From the</value></data>
+  <data name="PriceSourceLead.rs3" xml:space="preserve"><value>From the</value></data>
   <data name="PriceSourceName.osrs" xml:space="preserve"><value>RuneScape Wiki</value></data>
+  <data name="PriceSourceName.rs3" xml:space="preserve"><value>RuneScape Wiki</value></data>
   <data name="PriceBasisVariant" xml:space="preserve"><value>Typical price, {0}</value></data>
   <data name="QualityLabel" xml:space="preserve"><value>Quality</value></data>
   <data name="ExteriorLabel" xml:space="preserve"><value>Wear</value></data>

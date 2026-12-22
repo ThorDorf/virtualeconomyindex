@@ -10,9 +10,9 @@ namespace VirtualEconomyIndex.Ingestion.Connectors.RuneScapeWiki;
 /// <summary>
 /// Old School RuneScape prices of the RuneScape wiki (EXP-009): two keyless requests per poll, all items each, one
 /// observation per item. The instant-buy price is what a buyer pays now, so it is the lowest price; the instant-sell price is
-/// the highest buy order. Prices stay in the game's own currency. The kill switch is <c>Connectors:RuneScapeWiki:Enabled</c>.
+/// the highest buy order. RuneScape 3 is <see cref="RuneScape3WikiConnector"/>. Prices stay in the game's own currency. The kill switch is <c>Connectors:RuneScapeWiki:Enabled</c>.
 /// </summary>
-public sealed partial class RuneScapeWikiConnector(
+public partial class RuneScapeWikiConnector(
     IHttpClientFactory httpClientFactory,
     IOptionsMonitor<ConnectorOptions> connectorOptions,
     IOptionsMonitor<RuneScapeWikiOptions> runeScapeWikiOptions,
@@ -21,7 +21,7 @@ public sealed partial class RuneScapeWikiConnector(
 {
     public static string StaticConnectorName => "RuneScapeWiki";
 
-    public string ConnectorName => StaticConnectorName;
+    public virtual string ConnectorName => StaticConnectorName;
 
     public ConnectorCapabilities Capabilities { get; } = new(ReturnsCompleteSnapshot: true, RequiresItemList: false);
 
@@ -37,7 +37,7 @@ public sealed partial class RuneScapeWikiConnector(
             yield break;
         }
 
-        RuneScapeWikiOptions options = runeScapeWikiOptions.CurrentValue;
+        RuneScapeWikiOptions options = runeScapeWikiOptions.Get(ConnectorName);
         using HttpClient client = httpClientFactory.CreateClient(ConnectorName);
         IReadOnlyDictionary<int, RuneScapeWikiLatestPrice> prices = await ReadAsync(client, options.LatestPath, RuneScapeWikiResponseParser.ParseLatestAsync, cancellationToken);
         IReadOnlyDictionary<int, int>? volumes = await ReadVolumesAsync(client, options.DailyVolumePath, cancellationToken);
@@ -52,7 +52,7 @@ public sealed partial class RuneScapeWikiConnector(
             yield return new MarketplaceObservation(
 
                 // The price list has no names. Items are matched by identifier; this name only appears in logs.
-                MarketHashName: $"Old School RuneScape item {externalIdentifier}",
+                MarketHashName: $"{ConnectorName} item {externalIdentifier}",
                 ExternalItemIdentifier: externalIdentifier,
                 LowestPrice: price.HighTimeUtc >= oldestTradeUtc ? price.High : null,
                 CurrencyCode: options.CurrencyCode,

@@ -5,6 +5,7 @@ public enum ContentGame
 {
     Cs2,
     Osrs,
+    Rs3,
     Mtg,
     Pokemon,
     Poe,

@@ -13,6 +13,8 @@
     "Games": {
       "osrs": {
         "VolumeSourceNames": [ "RuneScapeWiki", "GrandExchangeDailyVolume" ],
+        "SourceUrl": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
+        "ChangeWindowDays": 365,
         "Tint": 3,
         "SaleTaxPercent": 2,
         "SaleTaxStartPrice": 50,
@@ -868,6 +870,156 @@
               { "Name": "Nihil dust" },
               { "Name": "Ancient essence" },
               { "Name": "Aldarium" }
+            ]
+          }
+        }
+      },
+      "rs3": {
+        "VolumeSourceNames": [ "RuneScape3Wiki", "GrandExchangeDailyVolume" ],
+        "SourceUrl": "https://runescape.wiki/w/RuneScape:Real-time_Prices",
+        "ChangeWindowDays": 90,
+        "Tint": 7,
+        "ExperienceForHighestLevel": 13034431,
+        "Lists": {
+          "most-traded": {
+            "SortOrder": 1
+          },
+          "rares": {
+            "SortOrder": 2,
+            "Items": [
+              { "Name": "Christmas cracker" },
+              { "Name": "Blue partyhat" },
+              { "Name": "White partyhat" },
+              { "Name": "Red partyhat" },
+              { "Name": "Purple partyhat" },
+              { "Name": "Yellow partyhat" },
+              { "Name": "Green partyhat" },
+              { "Name": "Black partyhat" },
+              { "Name": "Black Santa hat" },
+              { "Name": "Santa hat" },
+              { "Name": "Half full wine jug" },
+              { "Name": "Holly wreath" },
+              { "Name": "Disk of returning" },
+              { "Name": "Red hallowe'en mask" },
+              { "Name": "Blue hallowe'en mask" },
+              { "Name": "Green hallowe'en mask" },
+              { "Name": "Yellow hallowe'en mask" },
+              { "Name": "Pumpkin" },
+              { "Name": "Easter egg" },
+              { "Name": "Christmas scythe" },
+              { "Name": "Solid Gold Easter egg" }
+            ]
+          },
+          "boss-gear": {
+            "SortOrder": 3,
+            "Items": [
+              { "Name": "Tumeken's Light" },
+              { "Name": "Ek-ZekKil" },
+              { "Name": "Bow of the Last Guardian" },
+              { "Name": "Fractured Staff of Armadyl" },
+              { "Name": "Eldritch crossbow" },
+              { "Name": "Seren godbow" },
+              { "Name": "Obsidian blade" },
+              { "Name": "Magma core" },
+              { "Name": "Ancient hilt" },
+              { "Name": "Shard of Genesis Essence" },
+              { "Name": "Dark Shard of Leng" },
+              { "Name": "Dark Sliver of Leng" },
+              { "Name": "Praesul codex" },
+              { "Name": "Hazelmere's signet ring" },
+              { "Name": "Abomination cape" },
+              { "Name": "Croesus foultorch" },
+              { "Name": "Croesus sporehammer" },
+              { "Name": "Robe top of Tumeken's resplendence" },
+              { "Name": "Robe bottom of Tumeken's resplendence" },
+              { "Name": "Elite sirenic hauberk" },
+              { "Name": "Dark Facet of Grace" },
+              { "Name": "Dark Facet of Luck" },
+              { "Name": "Cryptbloom top" },
+              { "Name": "Cryptbloom bottoms" },
+              { "Name": "Scripture of Ful" },
+              { "Name": "Scripture of Bik" }
+            ]
+          },
+          "prayer-training": {
+            "SortOrder": 4,
+            "ExperienceMultiplier": 3.5,
+            "Items": [
+              { "Name": "Bones", "Experience": 4.5 },
+              { "Name": "Bat bones", "Experience": 5.3 },
+              { "Name": "Big bones", "Experience": 15 },
+              { "Name": "Jogre bones", "Experience": 15 },
+              { "Name": "Zogre bones", "Experience": 22.5 },
+              { "Name": "Baby dragon bones", "Experience": 30 },
+              { "Name": "Wyvern bones", "Experience": 50 },
+              { "Name": "Dragon bones", "Experience": 72 },
+              { "Name": "Fayrg bones", "Experience": 84 },
+              { "Name": "Raurg bones", "Experience": 96 },
+              { "Name": "Dagannoth bones", "Experience": 125 },
+              { "Name": "Airut bones", "Experience": 132.5 },
+              { "Name": "Ourg bones", "Experience": 140 },
+              { "Name": "Hardened dragon bones", "Experience": 144 },
+              { "Name": "Dragonkin bones", "Experience": 160 },
+              { "Name": "Dinosaur bones", "Experience": 170 },
+              { "Name": "Frost dragon bones", "Experience": 180 },
+              { "Name": "Reinforced dragon bones", "Experience": 190 }
+            ]
+          },
+          "herblore-supplies": {
+            "SortOrder": 5,
+            "Items": [
+              { "Name": "Grimy guam" },
+              { "Name": "Grimy tarromin" },
+              { "Name": "Grimy marrentill" },
+              { "Name": "Grimy harralander" },
+              { "Name": "Grimy ranarr" },
+              { "Name": "Grimy toadflax" },
+              { "Name": "Grimy spirit weed" },
+              { "Name": "Grimy irit" },
+              { "Name": "Grimy wergali" },
+              { "Name": "Grimy avantoe" },
+              { "Name": "Grimy kwuarm" },
+              { "Name": "Grimy bloodweed" },
+              { "Name": "Grimy snapdragon" },
+              { "Name": "Grimy cadantine" },
+              { "Name": "Grimy lantadyme" },
+              { "Name": "Grimy dwarf weed" },
+              { "Name": "Grimy torstol" },
+              { "Name": "Grimy arbuck" },
+              { "Name": "Grimy fellstalk" }
+            ]
+          },
+          "runes": {
+            "SortOrder": 6,
+            "Items": [
+              { "Name": "Air rune" },
+              { "Name": "Water rune" },
+              { "Name": "Earth rune" },
+              { "Name": "Fire rune" },
+              { "Name": "Mind rune" },
+              { "Name": "Body rune" },
+              { "Name": "Cosmic rune" },
+              { "Name": "Chaos rune" },
+              { "Name": "Astral rune" },
+              { "Name": "Nature rune" },
+              { "Name": "Law rune" },
+              { "Name": "Death rune" },
+              { "Name": "Blood rune" },
+              { "Name": "Soul rune" },
+              { "Name": "Time rune" },
+              { "Name": "Armadyl rune" },
+              { "Name": "Spirit rune" },
+              { "Name": "Bone rune" },
+              { "Name": "Flesh rune" },
+              { "Name": "Miasma rune" },
+              { "Name": "Mist rune" },
+              { "Name": "Dust rune" },
+              { "Name": "Mud rune" },
+              { "Name": "Smoke rune" },
+              { "Name": "Steam rune" },
+              { "Name": "Lava rune" },
+              { "Name": "Rune essence" },
+              { "Name": "Pure essence" }
             ]
           }
         }
