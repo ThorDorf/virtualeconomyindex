@@ -121,6 +121,7 @@ Lowercase, hyphenated, trailing slash, no file extensions, no query parameters o
 /statistics/{topic}/                           citation-ready statistics pages
 /learn/  /learn/{slug}/                        articles
 /glossary/  /glossary/{term}/
+/play/{game}/                                  games with market prices, for example /play/higher-or-lower/; rounds use query parameters and are noindex
 /methodology/  /methodology/{metric}/
 /pricing/  /about/  /press/  /contact/  /authors/{name}/
 /legal/{privacy|terms|cookies|affiliate-disclosure|accessibility}/
