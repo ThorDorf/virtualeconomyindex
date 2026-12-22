@@ -81,7 +81,10 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             ["gameTag"] = list.Game.ShortName,
         };
         var isInGameCurrency = !services.Formatter.PricesAreConvertible;
-        var pattern = isInGameCurrency ? PagePatternType.ItemListInGameCurrency : PagePatternType.ItemList;
+
+        // "AK-47 skins" is right for a weapon. A whole category holds stickers, keys or rifles, which "skins" does not fit.
+        var isWholeCategory = !list.Category.Path.Contains('/', StringComparison.Ordinal);
+        var pattern = isInGameCurrency || isWholeCategory ? PagePatternType.ItemListInGameCurrency : PagePatternType.ItemList;
         var textSuffix = isInGameCurrency ? ItemListText.InGameCurrencySuffix : string.Empty;
         var heading = services.Patterns.BuildHeading(pattern, values);
         var introduction = lowest is not null && highest is not null

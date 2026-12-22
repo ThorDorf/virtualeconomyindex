@@ -122,6 +122,11 @@
   <data name="ItemList.TitleShortest.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Card Prices</value></data>
   <data name="ItemList.Description.Magic" xml:space="preserve"><value>{count} Magic: The Gathering cards of the group {weapon}, priced from {low} to {high}, with the 30-day change of each card.</value></data>
   <data name="ItemList.Heading.Magic" xml:space="preserve"><value>{gameTag} {weapon}: card prices</value></data>
+  <data name="ItemListInGameCurrency.Title.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Prices for {count} Cards</value></data>
+  <data name="ItemListInGameCurrency.TitleWithoutGameTag.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Prices for {count} Cards</value></data>
+  <data name="ItemListInGameCurrency.TitleShortest.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Card Prices</value></data>
+  <data name="ItemListInGameCurrency.Description.Magic" xml:space="preserve"><value>{count} Magic: The Gathering cards of the group {weapon}, priced from {low} to {high}, with the 30-day change of each card.</value></data>
+  <data name="ItemListInGameCurrency.Heading.Magic" xml:space="preserve"><value>{gameTag} {weapon}: card prices</value></data>
   <data name="Item.Title.Magic" xml:space="preserve"><value>{item} Price and Chart ({gameTag} Card)</value></data>
   <data name="Item.TitleWithoutGameTag.Magic" xml:space="preserve"><value>{item} Price and Chart</value></data>
   <data name="Item.Description.Magic" xml:space="preserve"><value>{item}, a Magic: The Gathering card, costs {low}. See the price of the non-foil printing we follow and {historyLength} of price history.</value></data>
