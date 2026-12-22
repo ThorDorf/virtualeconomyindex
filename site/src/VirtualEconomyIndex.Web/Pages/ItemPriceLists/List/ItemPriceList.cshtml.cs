@@ -1,0 +1,85 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.DataTable;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Pages.Support;
+using VirtualEconomyIndex.Web.Seo;
+using VirtualEconomyIndex.Web.Seo.Metadata;
+using VirtualEconomyIndex.Web.Seo.Patterns;
+using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
+
+namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
+
+/// <summary>
+/// <c>/{game}/prices/{list}/</c>: the most traded items of a game, or the prices of a group of items such as the bones that train
+/// Prayer. All lists share one table and one chart; the lists are configuration. A game that is not released has no pages.
+/// </summary>
+[OutputCache(PolicyName = OutputCachePolicyNames.ItemList)]
+public sealed class ItemPriceListModel(
+    ItemPriceListReader reader,
+    ItemPriceListViewBuilder viewBuilder,
+    IPagePatternBuilder pagePatternBuilder,
+    IWebPageNodeBuilder webPageNodeBuilder,
+    IDisplayFormatter formatter,
+    IOptions<ItemPriceListOptions> options,
+    IStringLocalizer<ItemPriceListModel> text) : PublicPageModel
+{
+    public ItemPriceListView View { get; private set; } = null!;
+
+    public string Heading { get; private set; } = string.Empty;
+
+    public string Introduction { get; private set; } = string.Empty;
+
+    /// <summary>How the figures are made, in short paragraphs.</summary>
+    public IReadOnlyList<string> Notes { get; private set; } = [];
+
+    /// <summary>True for <c>?columns=all</c>: a narrow screen shows every column and scrolls sideways.</summary>
+    public bool ShowAllColumns { get; private set; }
+
+    public IStringLocalizer<ItemPriceListModel> Text => text;
+
+    public async Task<IActionResult> OnGetAsync(string gameSlug, string listSlug, string? columns, CancellationToken cancellationToken)
+    {
+        var list = await reader.ReadAsync(gameSlug, listSlug, cancellationToken);
+        if (list is null)
+        {
+            return NotFound();
+        }
+
+        View = viewBuilder.Build(gameSlug, listSlug, list);
+        ShowAllColumns = columns == DataTableUrlBuilder.AllColumnsValue;
+        Heading = text[listSlug + ".Heading"].Value;
+        Introduction = text[listSlug + ".Introduction"].Value;
+        var lastDate = new DateTimeOffset(list.LastDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+        var game = options.Value.Games[gameSlug];
+        var listNote = text[listSlug + ".Note", game.Lists[listSlug].ExperienceMultiplier, game.ExperienceForHighestLevel.ToString("N0", CultureInfo.InvariantCulture)];
+        Notes =
+        [
+            text["NotePrices", formatter.FormatDate(lastDate)].Value,
+            text["NoteTrades", options.Value.VolumeWindowDays].Value,
+            .. listNote.ResourceNotFound ? Array.Empty<string>() : [listNote.Value],
+        ];
+
+        this.SetPageType(WebPageTypes.ItemList);
+        this.SetGame(gameSlug, list.GameIdentifier);
+        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text[listSlug + ".PageTitle"].Value);
+        Metadata.Description = text[listSlug + ".PageDescription"].Value;
+        Metadata.CanonicalPath = ItemPriceListReader.PathOf(gameSlug, listSlug);
+        Metadata.IndexState = list.Rows.Count > 0 ? IndexState.Indexable : IndexState.NoIndex;
+        Metadata.ContentModifiedAtUtc = lastDate.UtcDateTime;
+        Metadata.CacheTags.Add(CacheTags.Catalogue(list.GameIdentifier));
+        Metadata.Breadcrumb =
+        [
+            new BreadcrumbEntry(text["BreadcrumbHome"].Value, "/"),
+            new BreadcrumbEntry(list.GameName, $"/{gameSlug}/"),
+            new BreadcrumbEntry(text[listSlug + ".LinkText"].Value, null),
+        ];
+        Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
+        return Page();
+    }
+}

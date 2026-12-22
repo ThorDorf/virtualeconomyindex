@@ -1,0 +1,62 @@
+@page "/{gameSlug:game}/prices/{listSlug}/"
+@model VirtualEconomyIndex.Web.Pages.ItemPriceLists.List.ItemPriceListModel
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@{
+    var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+}
+<vc:breadcrumb trail="@trail" />
+<div class="page-header">
+    <h1>@Model.Heading</h1>
+    <p>@Model.Introduction</p>
+</div>
+@if (Model.View.Rows.Count == 0)
+{
+    <section class="page-section">
+        <vc:empty-state title="@Model.Text["EmptyTitle"].Value" text="@Model.Text["EmptyText"].Value" />
+    </section>
+}
+else
+{
+    <section class="page-section">
+        <dl class="statistic-grid">
+            @foreach (var tile in Model.View.Tiles)
+            {
+                <vc:statistic-tile label="@tile.Label" value="@tile.Value" note="@tile.ItemName" />
+            }
+        </dl>
+    </section>
+    <section class="page-section">
+        <h2>@Model.Text["TableHeading"].Value</h2>
+        <vc:data-table caption="@Model.Heading" columns="@Model.View.Columns" rows="@Model.View.Rows" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+    </section>
+    @if (Model.View.Chart is not null)
+    {
+        <section class="page-section">
+            <h2>@Model.Text["ChartHeading"].Value</h2>
+            <partial name="~/Pages/ItemPriceLists/List/_ComparisonChart.cshtml" model="Model.View.Chart" />
+            <p>@Model.Text["ChartNote"].Value</p>
+        </section>
+    }
+    <section class="page-section">
+        <h2>@Model.Text["NotesHeading"].Value</h2>
+        <div class="prose">
+            @foreach (var note in Model.Notes)
+            {
+                <p>@note</p>
+            }
+            <p><a href="https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices">@Model.Text["SourceLink"].Value</a></p>
+        </div>
+    </section>
+}
+@if (Model.View.OtherLists.Count > 0)
+{
+    <nav class="page-section" aria-labelledby="other-lists">
+        <h2 id="other-lists">@Model.Text["OtherListsHeading"].Value</h2>
+        <ul>
+            @foreach (var other in Model.View.OtherLists)
+            {
+                <li><a href="@other.Path">@other.Text</a></li>
+            }
+        </ul>
+    </nav>
+}

@@ -1,0 +1,150 @@
+{
+  "ItemPriceLists": {
+    "MaximumItems": 50,
+    "ChartItemCount": 5,
+    "VolumeWindowDays": 30,
+    "MinimumTradedDays": 25,
+    "ChangeToleranceDays": 7,
+    "Games": {
+      "osrs": {
+        "VolumeSourceNames": [ "RuneScapeWiki", "GrandExchangeDailyVolume" ],
+        "ExperienceForHighestLevel": 13034431,
+        "Lists": {
+          "most-traded": {
+            "SortOrder": 1
+          },
+          "prayer-training": {
+            "SortOrder": 2,
+            "ExperienceMultiplier": 3.5,
+            "Items": [
+              { "Name": "Bones", "Experience": 4.5 },
+              { "Name": "Bat bones", "Experience": 5.3 },
+              { "Name": "Big bones", "Experience": 15 },
+              { "Name": "Jogre bones", "Experience": 15 },
+              { "Name": "Zogre bones", "Experience": 22.5 },
+              { "Name": "Babydragon bones", "Experience": 30 },
+              { "Name": "Wyrm bones", "Experience": 50 },
+              { "Name": "Strykewyrm bones", "Experience": 60 },
+              { "Name": "Wyvern bones", "Experience": 72 },
+              { "Name": "Dragon bones", "Experience": 72 },
+              { "Name": "Drake bones", "Experience": 80 },
+              { "Name": "Fayrg bones", "Experience": 84 },
+              { "Name": "Lava dragon bones", "Experience": 85 },
+              { "Name": "Raurg bones", "Experience": 96 },
+              { "Name": "Frost dragon bones", "Experience": 100 },
+              { "Name": "Hydra bones", "Experience": 110 },
+              { "Name": "Dagannoth bones", "Experience": 125 },
+              { "Name": "Ourg bones", "Experience": 140 },
+              { "Name": "Superior dragon bones", "Experience": 150 }
+            ]
+          },
+          "runes": {
+            "SortOrder": 3,
+            "Items": [
+              { "Name": "Air rune" },
+              { "Name": "Water rune" },
+              { "Name": "Earth rune" },
+              { "Name": "Fire rune" },
+              { "Name": "Mind rune" },
+              { "Name": "Body rune" },
+              { "Name": "Cosmic rune" },
+              { "Name": "Chaos rune" },
+              { "Name": "Astral rune" },
+              { "Name": "Nature rune" },
+              { "Name": "Law rune" },
+              { "Name": "Death rune" },
+              { "Name": "Blood rune" },
+              { "Name": "Soul rune" },
+              { "Name": "Wrath rune" },
+              { "Name": "Sunfire rune" },
+              { "Name": "Aether rune" },
+              { "Name": "Mist rune" },
+              { "Name": "Dust rune" },
+              { "Name": "Mud rune" },
+              { "Name": "Smoke rune" },
+              { "Name": "Steam rune" },
+              { "Name": "Lava rune" },
+              { "Name": "Rune essence" },
+              { "Name": "Pure essence" }
+            ]
+          },
+          "raid-gear": {
+            "SortOrder": 4,
+            "Items": [
+              { "Name": "Twisted bow" },
+              { "Name": "Kodai insignia" },
+              { "Name": "Kodai wand" },
+              { "Name": "Elder maul" },
+              { "Name": "Ancestral hat" },
+              { "Name": "Ancestral robe top" },
+              { "Name": "Ancestral robe bottom" },
+              { "Name": "Dragon claws" },
+              { "Name": "Dragon hunter crossbow" },
+              { "Name": "Dinh's bulwark" },
+              { "Name": "Twisted buckler" },
+              { "Name": "Dexterous prayer scroll" },
+              { "Name": "Arcane prayer scroll" },
+              { "Name": "Scythe of vitur (uncharged)" },
+              { "Name": "Ghrazi rapier" },
+              { "Name": "Sanguinesti staff (uncharged)" },
+              { "Name": "Avernic defender hilt" },
+              { "Name": "Justiciar faceguard" },
+              { "Name": "Justiciar chestguard" },
+              { "Name": "Justiciar legguards" },
+              { "Name": "Tumeken's shadow (uncharged)" },
+              { "Name": "Osmumten's fang" },
+              { "Name": "Elidinis' ward" },
+              { "Name": "Lightbearer" },
+              { "Name": "Masori mask" },
+              { "Name": "Masori body" },
+              { "Name": "Masori chaps" },
+              { "Name": "Masori mask (f)" },
+              { "Name": "Masori body (f)" },
+              { "Name": "Masori chaps (f)" }
+            ]
+          },
+          "herblore-supplies": {
+            "SortOrder": 5,
+            "Items": [
+              { "Name": "Grimy guam leaf" },
+              { "Name": "Grimy marrentill" },
+              { "Name": "Grimy tarromin" },
+              { "Name": "Grimy harralander" },
+              { "Name": "Grimy ranarr weed" },
+              { "Name": "Grimy toadflax" },
+              { "Name": "Grimy irit leaf" },
+              { "Name": "Grimy avantoe" },
+              { "Name": "Grimy kwuarm" },
+              { "Name": "Grimy huasca" },
+              { "Name": "Grimy snapdragon" },
+              { "Name": "Grimy cadantine" },
+              { "Name": "Grimy lantadyme" },
+              { "Name": "Grimy dwarf weed" },
+              { "Name": "Grimy torstol" },
+              { "Name": "Eye of newt" },
+              { "Name": "Unicorn horn dust" },
+              { "Name": "Limpwurt root" },
+              { "Name": "Red spiders' eggs" },
+              { "Name": "White berries" },
+              { "Name": "Toad's legs" },
+              { "Name": "Goat horn dust" },
+              { "Name": "Snape grass" },
+              { "Name": "Mort myre fungus" },
+              { "Name": "Dragon scale dust" },
+              { "Name": "Wine of zamorak" },
+              { "Name": "Potato cactus" },
+              { "Name": "Crushed nest" },
+              { "Name": "Amylase crystal" },
+              { "Name": "Lava scale shard" },
+              { "Name": "Zulrah's scales" },
+              { "Name": "Crushed superior dragon bones" },
+              { "Name": "Nihil dust" },
+              { "Name": "Ancient essence" },
+              { "Name": "Aldarium" }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
