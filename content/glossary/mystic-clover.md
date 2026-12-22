@@ -27,7 +27,7 @@ A Mystic Clover is an account bound material in Guild Wars 2 that goes into lege
 
 ## Explanation
 
-There are three ways to get clovers. The Mystic Forge makes them with a chance of around 30 percent, and an attempt that fails gives you other materials. Vendors sell a limited number each week for a fixed price in Mystic Coins, Globs of Ectoplasm and Spirit Shards. Some reward tracks simply include them.
+There are three ways to get clovers. The Mystic Forge makes them with a chance of around 30 percent, and an attempt that fails gives you other materials. Vendors sell a limited number each week for a fixed price in Mystic Coins, Globs of Ectoplasm, Spirit Shards and a reward from their own part of the game. Some reward tracks simply include them.
 
 Clovers cannot be traded, so they have no price of their own. Their cost shows up in the price of the coins and globs that go into them.
 
@@ -35,7 +35,7 @@ The vendors are the way without luck. The forge is faster, and its result can be
 
 ## Example
 
-A legendary weapon of the first generation needs 77 clovers. Bought from the weekly vendors, they cost about 154 Mystic Coins, 154 Globs of Ectoplasm and 154 Spirit Shards.
+A legendary weapon of the first generation needs 77 clovers. Bought from the weekly vendors, they cost 154 Mystic Coins, 154 Globs of Ectoplasm and 154 Spirit Shards, plus a reward from raids, fractals or another part of the game.
 
 Source: [Guild Wars 2 Wiki, Mystic Clover](https://wiki.guildwars2.com/wiki/Mystic_Clover).
 

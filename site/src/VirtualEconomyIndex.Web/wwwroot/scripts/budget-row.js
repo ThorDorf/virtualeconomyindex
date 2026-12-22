@@ -9,7 +9,7 @@ for (const section of document.querySelectorAll('[data-enhance="budget-row"]')) 
 
   const show = (index) => {
     items.forEach((item, position) => item.toggleAttribute("data-current", position === index));
-    choices.forEach((choice) => choice.toggleAttribute("data-current", Number(choice.dataset.position) === index));
+    choices.forEach((choice) => choice.setAttribute("aria-current", Number(choice.dataset.position) === index));
     // The price is copied with its drawn coins.
     const price = items[index].querySelector(".budget-row__price").cloneNode(true);
     const [before, after] = section.dataset.heading.split("{0}");

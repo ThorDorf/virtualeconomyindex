@@ -6,7 +6,7 @@
   <h2 id="budget-heading">@Model.Heading</h2>
   @if (Model.QuickChoices.Count > 1)
   {
-    <ul class="budget-row__choices" aria-label="@Text["BudgetLabel"]">
+    <ul class="budget-row__choices" aria-label="@Text["BudgetChoicesLabel"]">
       @foreach (var choice in Model.QuickChoices)
       {
         <li><a class="budget-row__choice" href="#budget-@choice.Position" data-position="@choice.Position"><span class="numeric">@choice.PriceText</span></a></li>

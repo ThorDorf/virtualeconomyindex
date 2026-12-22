@@ -68,7 +68,7 @@ Look at the gap. Suppose an item is offered at 1 gold and the highest buy order 
 
 On the buying side patience saves a fifth. On the selling side it earns 17 silver, a quarter more than selling at once.
 
-For a material that trades all day, the gap is a few percent and hardly worth the wait for a small stack. For an expensive skin that sells twice a week, it can be dozens of gold.
+For a [material](/gw2/crafting-materials/) that trades all day, the gap is a few percent and hardly worth the wait for a small stack. For an expensive skin that sells twice a week, it can be dozens of gold.
 
 ## Why did your listing not sell?
 
@@ -91,7 +91,7 @@ A free account can trade only the items on a short list.
 
 Players do: they buy with orders, list what they get and live from the spread. The fee decides whether it works. Because 15 percent goes to the trading post, the price you list at has to be almost 18 percent above the price you paid before you earn a single copper.
 
-That rules out most busy items, where the gap is smaller than that. Where the gap is wide, there is a reason: few people trade the item, and you may sit on it for weeks. A wide gap is a payment for waiting and for the risk that the price falls while you do.
+That rules out most of the [busiest items](/gw2/prices/most-traded/), where the gap is smaller than that. Where the gap is wide, there is a reason: few people trade the item, and you may sit on it for weeks. A wide gap is a payment for waiting and for the risk that the price falls while you do.
 
 ## Which price do we show?
 

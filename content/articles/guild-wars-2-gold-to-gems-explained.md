@@ -76,7 +76,6 @@ On single days something else matters: a new skin or a sale. When the store offe
 
 ## What are the limits?
 
-- One exchange moves at most 999 gold or 9,999 gems.
 - A new account has to wait 72 hours before it can use the exchange.
 - A free account can change gems into gold, but not gold into gems.
 - Very small amounts can be poor value, because the exchange rounds.
@@ -87,6 +86,6 @@ Gems stay on your account. You cannot list them on the trading post, and other p
 
 More than you might think. Someone who pays with money buys gems, changes them into gold and spends the gold on the trading post. Someone who wants a skin sells items on the trading post and changes the gold into gems. The two groups need each other, and the exchange is the door between them.
 
-So when you look at an item price in gold, you are also looking at a price in time and, indirectly, in dollars. Our [Guild Wars 2 pages](/gw2/) show prices only in gold, silver and copper, because that is what you pay. If you plan to raise gold for gems, start with what sells every day: the [most traded items](/gw2/prices/most-traded/) and the [crafting materials](/gw2/crafting-materials/). Remember that the trading post keeps 15 percent as well, as we explain in [trading post fees](/learn/guild-wars-2-trading-post-fees-explained/).
+So when you look at an item price in gold, you are also looking at a price in time and, indirectly, in dollars. Our [Guild Wars 2 pages](/gw2/) show prices only in gold, silver and copper, because that is what you pay. If you plan to raise gold for gems, start with what sells every day: the [most traded items](/gw2/prices/most-traded/) and the [crafting materials](/gw2/crafting-materials/). The [Glob of Ectoplasm](/gw2/items/glob-of-ectoplasm/) and the [Mystic Coin](/gw2/items/mystic-coin/) are two that many players sell. Remember that the trading post keeps 15 percent as well, as we explain in [trading post fees](/learn/guild-wars-2-trading-post-fees-explained/).
 
 Put together, 100 gold of sales leaves you 85 gold, and the exchange turns that into gems worth about 72. Now you know where the rest went.

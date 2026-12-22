@@ -115,7 +115,7 @@
   text-decoration: none;
 }
 
-.budget-row__choice[data-current] {
+.budget-row__choice[aria-current="true"] {
   background: color-mix(in oklch, var(--color-ink) 14%, transparent);
 }
 

@@ -15,7 +15,7 @@ machine-assisted: true
 takeaways:
   - "Legendary weapons of the first and third generation can be bought. Those of the second must be crafted by you."
   - "The largest parts of a first generation weapon are its precursor, 77 Mystic Clovers and 250 Globs of Ectoplasm."
-  - "Selling a crafted weapon costs 15 percent, so its materials must stay below 85 percent of its price."
+  - "Selling a crafted weapon costs 15 percent, so what you spend on it must stay below 85 percent of its price."
 related-tools: []
 related-items: []
 related-terms:
@@ -63,13 +63,13 @@ Four things are put into the Mystic Forge together:
 1. **The precursor**, an exotic weapon of level 80 that belongs to that legendary.
 2. **The Gift of Fortune**, with 77 Mystic Clovers, 250 Globs of Ectoplasm, and two gifts made of 250 pieces each of eight high-level materials.
 3. **The Gift of Mastery**, which you earn by playing. It includes exploring the map, and gold cannot replace it.
-4. **The gift of the weapon itself**, with about 100 gold for 100 Icy Runestones, a sigil and materials that differ from weapon to weapon.
+4. **The gift of the weapon itself**, with about 100 gold for 100 Icy Runestones, a sigil and materials that differ from weapon to weapon. Many of these are [crafting materials](/gw2/crafting-materials/) that anyone can buy.
 
 Two of those can be followed on our pages. A [Glob of Ectoplasm](/gw2/items/glob-of-ectoplasm/) costs {{price:glob-of-ectoplasm}} at the moment. A [Mystic Coin](/gw2/items/mystic-coin/), which the clovers need, costs {{price:mystic-coin}} at the moment.
 
 ## How do the clovers change the sum?
 
-[Mystic Clovers](/glossary/mystic-clover/) cannot be bought from other players. In the Mystic Forge an attempt succeeds about one time in three, so luck decides how much you spend. Weekly vendors sell them for a fixed price instead. For 77 clovers those vendors take about 154 Mystic Coins, 154 Globs of Ectoplasm and 154 Spirit Shards in total, and they limit how many you can take each week.
+[Mystic Clovers](/glossary/mystic-clover/) cannot be bought from other players. In the Mystic Forge an attempt succeeds about one time in three, so luck decides how much you spend. Weekly vendors sell them for a fixed price instead. For 77 clovers those vendors take 154 Mystic Coins, 154 Globs of Ectoplasm and 154 Spirit Shards in total, plus a reward from the part of the game they belong to, such as raids or fractals. They also limit how many you can take each week.
 
 So there is a slow way with a known price and a fast way with an unknown one. If you plan months ahead, take the clovers from vendors and reward tracks and let the forge rest.
 
@@ -81,9 +81,9 @@ The trading post is the calm answer. Compare its price with the materials for th
 
 ## When does crafting to sell make sense?
 
-Some players make legendary weapons to sell them. The fee decides: from a weapon that sells for 2,000 gold you receive 1,700. So everything that went into it, at the price you could have sold it for, has to stay below 1,700.
+Some players make legendary weapons to sell them. The fee decides: from a weapon that sells for 2,000 gold you receive 1,700. So everything that went into it has to stay below 1,700.
 
-Count your own materials at their market price. The 250 globs in your bank are not free, because you could have sold them. After the 15 percent fee they would have brought you 85 percent of their price, and that is the honest figure to use.
+Count what you buy at the price you pay. Count what you already own at 85 percent of its market price. The 250 globs in your bank are not free, because you could have sold them, and 85 percent is what would have reached you after the fee.
 
 The Gift of Mastery is what you are really paid for. It cannot be bought, and that is why the finished weapon can cost more than its parts.
 

@@ -43,5 +43,6 @@ for (const section of document.querySelectorAll('[data-enhance="set-ring"]')) {
       : (difference < 0 ? partsCheaper : difference > 0 ? setCheaper : same).replace("{0}", print(Math.abs(difference)));
     count(left);
   };
+  boxes.forEach((box) => { box.disabled = false; });
   section.addEventListener("change", update);
 }

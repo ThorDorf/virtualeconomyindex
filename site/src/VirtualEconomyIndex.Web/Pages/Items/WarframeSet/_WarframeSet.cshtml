@@ -1,6 +1,5 @@
 @using Microsoft.AspNetCore.Html
 @using VirtualEconomyIndex.Web.Components.DataTable
-@using VirtualEconomyIndex.Web.Components.ItemTint
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.WarframeSet.WarframeSetSection> Text
 @model VirtualEconomyIndex.Web.Pages.Items.WarframeSet.WarframeSetSectionModel
 @{
@@ -22,7 +21,7 @@
 @if (Model.Ring is { } ring)
 {
   <require-script name="set-ring" />
-  <section class="item-stage set-ring" data-item-tint="@ItemTintColour.AttributeValue(null)" aria-labelledby="warframe-set-heading" data-enhance="set-ring" data-set-price="@ring.SetPrice" data-parts-cheaper="@ring.PartsAreCheaper" data-set-cheaper="@ring.SetIsCheaper" data-same="@ring.Same" data-complete="@ring.Complete">
+  <section class="item-stage set-ring" data-item-tint="@ring.Tint" aria-labelledby="warframe-set-heading" data-enhance="set-ring" data-set-price="@ring.SetPrice" data-parts-cheaper="@ring.PartsAreCheaper" data-set-cheaper="@ring.SetIsCheaper" data-same="@ring.Same" data-complete="@ring.Complete">
     <div class="item-stage__ground"></div>
     <div class="set-ring__picture">
       <svg class="set-ring__circle" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
@@ -36,10 +35,10 @@
     <div class="set-ring__words">
       <h2 id="warframe-set-heading">@Model.Heading</h2>
       <p class="set-ring__comparison" role="status">@Model.Comparison</p>
-      <ul class="set-ring__parts">
+      <ul class="set-ring__parts" aria-label="@Text["PartsLabel"]">
         @foreach (var piece in ring.Pieces)
         {
-          <li><label class="set-ring__part"><input class="set-ring__box" type="checkbox" autocomplete="off" value="@piece.Amount"><span class="set-ring__name">@piece.Name</span><span class="numeric">@piece.PriceText</span></label></li>
+          <li><label class="set-ring__part"><input class="set-ring__box" type="checkbox" autocomplete="off" disabled value="@piece.Amount"><span class="set-ring__name">@piece.Name</span><span class="numeric">@piece.PriceText</span></label></li>
         }
       </ul>
       <p class="set-ring__hint">@Text["Hint"]</p>

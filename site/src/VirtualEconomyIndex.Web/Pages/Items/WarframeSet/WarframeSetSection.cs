@@ -3,6 +3,8 @@ using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemTint;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 
@@ -13,7 +15,7 @@ namespace VirtualEconomyIndex.Web.Pages.Items.WarframeSet;
 /// Shown on the page of the set and on the page of each part, directly below its opening. When every part has a price, a ring
 /// divides their sum among them and the visitor ticks the parts they own.
 /// </summary>
-public sealed class WarframeSetSection(IWarframeSetQuery query, IDisplayFormatter formatter, IStringLocalizer<WarframeSetSection> text) : IPageSection<ItemPageContext>
+public sealed class WarframeSetSection(IWarframeSetQuery query, IDisplayFormatter formatter, IItemPictureColour pictureColour, IStringLocalizer<WarframeSetSection> text) : IPageSection<ItemPageContext>
 {
     private const string GameSlug = "warframe";
 
@@ -44,7 +46,7 @@ public sealed class WarframeSetSection(IWarframeSetQuery query, IDisplayFormatte
             text["Heading"].Value,
             text["TableHeading"].Value,
             Compare(model.Set, sum),
-            sum > 0m ? BuildRing(model, sum.Value) : null,
+            sum > 0m ? BuildRing(model, sum.Value, ItemTintColour.AttributeValue(pictureColour.GetHueStep(context.Item.Item.ImageSourceUrl, GameSlug))) : null,
             text["Caption", model.Set.Name].Value,
             [
                 new ColumnDefinition("part", text["ColumnPart"].Value),
@@ -58,7 +60,7 @@ public sealed class WarframeSetSection(IWarframeSetQuery query, IDisplayFormatte
     }
 
     /// <summary>The parts from the most to the least expensive, each with its share of the ring.</summary>
-    private WarframeSetRing BuildRing(WarframeSetReadModel model, decimal sum)
+    private WarframeSetRing BuildRing(WarframeSetReadModel model, decimal sum, string tint)
     {
         var parts = model.Parts
             .Select(part => (Name: ShortName(part.Name, model.Set.Name), part.Quantity, Amount: part.Price!.Value * part.Quantity))
@@ -83,6 +85,7 @@ public sealed class WarframeSetSection(IWarframeSetQuery query, IDisplayFormatte
         var set = formatter.FormatPrice(model.Set.Price);
         var unit = text["Unit"].Value;
         return new WarframeSetRing(
+            tint,
             pieces,
             Math.Round(sum, 0, MidpointRounding.AwayFromZero).ToString("N0", CultureInfo.InvariantCulture),
             unit,
@@ -140,6 +143,7 @@ public sealed record WarframeSetSectionModel(
     IReadOnlyList<WarframeSetRow> Rows);
 
 /// <summary>The ring of parts and the sentences its script chooses from once a part is ticked.</summary>
+/// <param name="Tint">The colour of the item, as on its opening.</param>
 /// <param name="Pieces">The parts from the most to the least expensive.</param>
 /// <param name="TotalText">The price of all parts, without the unit.</param>
 /// <param name="Unit">The unit of the prices.</param>
@@ -149,6 +153,7 @@ public sealed record WarframeSetSectionModel(
 /// <param name="Same">The missing parts cost what the set costs.</param>
 /// <param name="Complete">Every part is ticked.</param>
 public sealed record WarframeSetRing(
+    string Tint,
     IReadOnlyList<WarframeSetPiece> Pieces,
     string TotalText,
     string Unit,

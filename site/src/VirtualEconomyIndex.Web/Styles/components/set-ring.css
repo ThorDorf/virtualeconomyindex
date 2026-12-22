@@ -27,7 +27,7 @@
 
 .set-ring__piece {
   fill: none;
-  stroke: var(--set-ring-colour, var(--color-ink));
+  stroke: var(--set-ring-colour, var(--color-tint-step-6));
   stroke-width: 22;
   transition: stroke-width var(--duration-slow) var(--ease-standard), opacity var(--duration-slow) var(--ease-standard);
 }
@@ -37,18 +37,19 @@
   opacity: 0.45;
 }
 
+/* Steps of the colour of the item, the largest part the strongest, so that the ring stays one object. */
 .set-ring__piece:nth-child(1),
-.set-ring__parts > :nth-child(1) { --set-ring-colour: var(--color-series-1); }
+.set-ring__parts > :nth-child(1) { --set-ring-colour: var(--color-tint-step-1); }
 .set-ring__piece:nth-child(2),
-.set-ring__parts > :nth-child(2) { --set-ring-colour: var(--color-series-2); }
+.set-ring__parts > :nth-child(2) { --set-ring-colour: var(--color-tint-step-2); }
 .set-ring__piece:nth-child(3),
-.set-ring__parts > :nth-child(3) { --set-ring-colour: var(--color-series-3); }
+.set-ring__parts > :nth-child(3) { --set-ring-colour: var(--color-tint-step-3); }
 .set-ring__piece:nth-child(4),
-.set-ring__parts > :nth-child(4) { --set-ring-colour: var(--color-series-4); }
+.set-ring__parts > :nth-child(4) { --set-ring-colour: var(--color-tint-step-4); }
 .set-ring__piece:nth-child(5),
-.set-ring__parts > :nth-child(5) { --set-ring-colour: var(--color-series-5); }
+.set-ring__parts > :nth-child(5) { --set-ring-colour: var(--color-tint-step-5); }
 .set-ring__piece:nth-child(6),
-.set-ring__parts > :nth-child(6) { --set-ring-colour: var(--color-series-6); }
+.set-ring__parts > :nth-child(6) { --set-ring-colour: var(--color-tint-step-6); }
 
 .set-ring__total {
   position: absolute;
@@ -92,8 +93,11 @@
   align-items: center;
   gap: calc(var(--spacing) * 3);
   min-height: 48px;
-  cursor: pointer;
   font-weight: 600;
+}
+
+.set-ring__part:has(:enabled) {
+  cursor: pointer;
 }
 
 .set-ring__part > .numeric {
@@ -124,9 +128,9 @@
   height: 24px;
   margin: 0;
   appearance: none;
-  border: 2px solid var(--set-ring-colour, var(--color-ink));
+  border: 2px solid var(--set-ring-colour, var(--color-tint-step-6));
   border-radius: var(--radius-full);
-  background: var(--set-ring-colour, var(--color-ink));
+  background: var(--set-ring-colour, var(--color-tint-step-6));
   cursor: inherit;
 }
 

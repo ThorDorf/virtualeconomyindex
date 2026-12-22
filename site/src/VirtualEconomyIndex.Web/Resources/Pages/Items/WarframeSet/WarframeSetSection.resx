@@ -22,4 +22,5 @@
   <data name="SameNow" xml:space="preserve"><value>The missing parts cost exactly as much as the whole set at {0}.</value></data>
   <data name="Complete" xml:space="preserve"><value>You have every part. The whole set sells for {0}.</value></data>
   <data name="CompleteWithoutPrice" xml:space="preserve"><value>You have every part.</value></data>
+  <data name="PartsLabel" xml:space="preserve"><value>Parts: tick the ones you already own</value></data>
 </root>
