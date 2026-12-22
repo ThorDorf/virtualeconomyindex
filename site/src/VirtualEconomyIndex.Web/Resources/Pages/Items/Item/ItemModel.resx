@@ -58,4 +58,6 @@
   <data name="PriceBasis.yu-gi-oh" xml:space="preserve"><value>Market price, ungraded</value></data>
   <data name="PriceSourceLead.yu-gi-oh" xml:space="preserve"><value>From</value></data>
   <data name="PriceSourceName.yu-gi-oh" xml:space="preserve"><value>TCGplayer</value></data>
+  <data name="PriceBasisVariant.pokemon" xml:space="preserve"><value>Market price, {0}</value></data>
+  <data name="PriceBasisVariant.yu-gi-oh" xml:space="preserve"><value>Market price, {0}</value></data>
 </root>

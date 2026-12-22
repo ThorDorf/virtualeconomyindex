@@ -147,6 +147,7 @@ public sealed class TradingCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
         var exodia = await ReadPageAsync(releasedClient, "/yu-gi-oh/items/exodia-the-forbidden-one-lob-124/");
         Assert.Contains("$63.36", exodia, StringComparison.Ordinal);
         Assert.Contains("1st Edition", exodia, StringComparison.Ordinal);
+        Assert.Contains("Market price, Unlimited", exodia, StringComparison.Ordinal);
         Assert.Contains("Set code: LOB-124", exodia, StringComparison.Ordinal);
         Assert.DoesNotContain("Pokémon", exodia, StringComparison.Ordinal);
         Assert.DoesNotContain("item-marketplaces-heading", exodia, StringComparison.Ordinal);

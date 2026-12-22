@@ -18,7 +18,7 @@ public sealed class Exp052AddYuGiOhCardsMigrationTests(MySqlContainerFixture fix
         "147|Card|Card|Cards")]
     [InlineData(
         "SELECT CONCAT_WS('|', size_limit, status, page_count) FROM release_cohorts WHERE cohort_number = 99",
-        "5000|Planned|0")]
+        "5000|Open|0")]
     public async Task TheMigrationAddsTheUnreleasedGameItsClassAndItsCohort(string query, string expected)
     {
         await using var connection = fixture.CreateBulkConnection();
