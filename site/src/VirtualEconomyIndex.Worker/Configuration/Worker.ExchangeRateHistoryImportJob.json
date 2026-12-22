@@ -1,0 +1,12 @@
+{
+  "Jobs": {
+    "ExchangeRateHistoryImportJob": {
+      "Enabled": true,
+      "DailyAtUtc": "16:30",
+      "RunAtStartup": true
+    }
+  },
+  "ExchangeRateHistory": {
+    "BatchRowCount": 1000
+  }
+}
