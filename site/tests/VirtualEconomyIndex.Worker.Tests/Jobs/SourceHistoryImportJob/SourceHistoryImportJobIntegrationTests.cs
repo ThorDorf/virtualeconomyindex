@@ -141,7 +141,7 @@ public sealed class SourceHistoryImportJobIntegrationTests(DatabaseFixture fixtu
         await RunToEndAsync(new StubClient { Outfit = new SourceItemOutfit("Sand King", "Tunnel Raider", ["Arms", "Raider's Back"]) });
 
         Assert.Equal(1, await ScalarAsync(
-            $"SELECT {attributes} = CAST('{{\"kind\":\"Wearable\",\"hero\":\"Sand King\",\"setName\":\"Tunnel Raider\",\"setParts\":[\"Arms\",\"Raider\'s Back\"]}}' AS JSON)"));
+            $"SELECT {attributes} = CAST('{{\"kind\":\"Wearable\",\"hero\":\"Sand King\",\"setName\":\"Tunnel Raider\",\"setParts\":[\"Arms\",\"Raider''s Back\"]}}' AS JSON)"));
 
         await store.WriteOutfitAsync((int)variant, new SourceItemOutfit("Lifestealer", null, []), CancellationToken.None);
 
