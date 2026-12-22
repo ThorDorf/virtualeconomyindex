@@ -10,7 +10,7 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-19  # YYYY-MM-DD of first publication
-updated: 2026-12-19  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-22  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 takeaways:  # exactly 3 strings
   - "The market is measured as listed market capitalisation: the reference price of every variant multiplied by the number of copies listed for sale."
@@ -88,9 +88,5 @@ You will find several different totals for the CS2 market, and most of the gaps 
 - **Different dates.** The market moves daily. Two figures written a week apart are not comparable, which is why every figure here carries the time it was observed.
 
 When you compare two numbers, first check what each one counts, which price it uses and when it was taken. Our own figure is always shown with its method and time, so you can place it next to any other. To see how a single inventory fits into the whole, the [inventory value tool](/cs2/tools/inventory-value/) values a public Steam inventory at the same reference prices.
-
-## Sources
-
-The description of how skins are traded comes from the Steam Community Market and the Counter-Strike 2 page on Steam, both listed in the front matter of this article. Every figure on this page is written as a data code, so it is read from the site's own data and is never typed by hand. The calculation is described on the [market capitalisation methodology page](/methodology/market-capitalisation/).
 
 This is information, not financial advice.

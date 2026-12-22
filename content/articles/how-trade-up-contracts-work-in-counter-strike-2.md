@@ -10,7 +10,7 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # filled by the review pass
 reviewed: ""  # filled by the review pass
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-22  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text
 takeaways:  # exactly 3 strings
   - "A trade-up contract exchanges ten skins of one rarity grade for one skin of the next grade, and the result can only come from the collections of the skins you put in."
@@ -165,11 +165,3 @@ A contract can end badly even when the arithmetic looked fine. These are the com
 - **No undo.** Once confirmed, the inputs are gone.
 
 This page describes how the mechanism works. It does not tell you what to do, and it makes no claim about what any price will do next.
-
-## Sources
-
-The rules of the contract and the October 2025 change come from Valve's own update notes and the game's store page. The formulas for odds and float are the ones used by the site's calculator, described in its specification. Prices on this page are the site's own reference prices, written as data embeds that show the time of the data. Read [the reference price method](/methodology/reference-price/) for how they are built.
-
-- Counter-Strike 2 update notes of October 2025, Valve, Steam News.
-- Counter-Strike 2 on Steam, Valve.
-- Counter-Strike 2 update notes, Valve.

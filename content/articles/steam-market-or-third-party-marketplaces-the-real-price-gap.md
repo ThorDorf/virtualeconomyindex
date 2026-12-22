@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-22
 machine-assisted: true
 takeaways:
   - "Most third-party marketplaces list Counter-Strike 2 skins below the Steam Community Market, because Steam sales pay into the Steam Wallet, which cannot be withdrawn, and buyers on other sites pay for the ability to cash out."
@@ -120,11 +120,3 @@ Some limits apply:
 - **We describe, we do not predict.** Nothing in this article says where prices are going.
 
 This is information, not financial advice.
-
-## Sources
-
-- Steam Support, Community Market FAQ: how the Steam Community Market works and where the proceeds go. Primary source for the statement that Steam Community Market proceeds are paid into the Steam Wallet.
-- Steam Subscriber Agreement: the terms that apply to Steam Wallet funds and to items in a Steam account.
-- Virtual Economy Index, reference price methodology: how the reference price of an item is calculated.
-- Virtual Economy Index, marketplace fees methodology: how each fee is read from the marketplace's own page, stored in configuration and dated.
-- Every price level, comparison and fee in this article comes from the site's own data and is shown with its observation time.
