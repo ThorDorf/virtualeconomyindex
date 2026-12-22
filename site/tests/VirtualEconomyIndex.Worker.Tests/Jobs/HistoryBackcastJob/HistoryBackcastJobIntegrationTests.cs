@@ -23,6 +23,7 @@ public sealed class HistoryBackcastJobIntegrationTests(DatabaseFixture fixture) 
         await fixture.ResetAsync();
         variant = await ScalarAsync("SELECT MIN(variant_identifier) FROM reference_price_daily WHERE price_date = '2026-12-25'");
         await ExecuteAsync($"DELETE FROM reference_price_daily WHERE variant_identifier = {variant} AND price_date < '2026-12-20'");
+        await ExecuteAsync($"UPDATE reference_price_daily SET close_price = 38.5 WHERE variant_identifier = {variant} AND price_date = '2026-12-20'");
         await ExecuteAsync("DELETE FROM exchange_rates");
         await ExecuteAsync(
             "INSERT INTO exchange_rates (currency_identifier, rate_date, units_per_united_states_dollar, source_name, imported_at_utc) "
@@ -47,7 +48,7 @@ public sealed class HistoryBackcastJobIntegrationTests(DatabaseFixture fixture) 
         Assert.True(result.IsComplete);
         Assert.Equal(archive, await ArchiveRowsAsync());
         Assert.Equal(
-            ["2026-12-16 12.5000 1 4", "2026-12-17 20.0000 1 5", "2026-12-18 21.0000 1 7", "2026-12-19 21.0000 1 7"],
+            ["2026-12-16 6.2500 1 4", "2026-12-17 10.0000 1 5", "2026-12-18 10.0000 1 5", "2026-12-19 10.0000 1 5"],
             await ListAsync(
                 "SELECT CONCAT_WS(' ', price_date, close_price, marketplace_count, total_quantity) FROM reference_price_daily "
                 + $"WHERE variant_identifier = {variant} AND history_basis = 'Backcast' AND open_price = close_price AND high_price = close_price AND low_price = close_price ORDER BY price_date"));
@@ -69,7 +70,7 @@ public sealed class HistoryBackcastJobIntegrationTests(DatabaseFixture fixture) 
     public async Task A_later_run_reads_only_series_imported_since_the_previous_run()
     {
         await RunAsync(null);
-        await ExecuteAsync($"UPDATE source_price_daily SET price_amount = 30 WHERE variant_identifier = {variant} AND price_date = '2026-12-18'");
+        await ExecuteAsync($"UPDATE source_price_daily SET price_amount = 30 WHERE variant_identifier = {variant} AND price_date = '2026-12-17' AND source_name = 'SteamListingHistory'");
 
         var unchanged = await RunAsync(new DateTime(2027, 1, 1, 11, 0, 0, DateTimeKind.Utc));
         await ExecuteAsync($"UPDATE source_price_daily SET imported_at_utc = '2027-01-01 11:30:00' WHERE variant_identifier = {variant}");
@@ -94,17 +95,45 @@ public sealed class HistoryBackcastJobIntegrationTests(DatabaseFixture fixture) 
     }
 
     [Fact]
-    public async Task A_variant_without_own_closes_is_backcast_up_to_today_and_a_passed_deadline_continues_later()
+    public async Task A_variant_waits_for_its_first_own_close_and_is_scaled_again_when_that_day_has_ended()
     {
+        // The clock stands at 2027-01-01 12:00.
         await ExecuteAsync($"DELETE FROM reference_price_daily WHERE variant_identifier = {variant}");
+        await ExecuteAsync($"UPDATE source_price_daily SET price_date = '2026-12-30' WHERE variant_identifier = {variant} AND price_date = '2026-12-20'");
+        await RunAsync(null);
+        Assert.Equal(0, await ScalarAsync($"SELECT COUNT(*) FROM reference_price_daily WHERE variant_identifier = {variant}"));
 
+        var sameDay = new DateTime(2027, 1, 1, 11, 0, 0, DateTimeKind.Utc);
+        await AddOwnCloseAsync("2027-01-01", 154m);
+        Assert.Equal(1, (await RunAsync(sameDay)).ProcessedCount);
+        Assert.Equal(["154.0000"], await CloseAsync("2026-12-31"));
+
+        // Once done, the rest of the day has nothing to do.
+        Assert.Equal(0, (await RunAsync(sameDay)).ProcessedCount);
+
+        // The first run after the day has ended uses its final close.
+        await ExecuteAsync($"DELETE FROM reference_price_daily WHERE variant_identifier = {variant} AND price_date >= '2026-12-31'");
+        await AddOwnCloseAsync("2026-12-31", 77m);
+        Assert.Equal(1, (await RunAsync(new DateTime(2026, 12, 31, 23, 30, 0, DateTimeKind.Utc))).ProcessedCount);
+        Assert.Equal(["77.0000"], await CloseAsync("2026-12-30"));
+        Assert.Equal(0, (await RunAsync(sameDay)).ProcessedCount);
+    }
+
+    [Fact]
+    public async Task A_passed_deadline_continues_later()
+    {
         var first = await RunAsync(null, variantsPerBatch: 1, secondsToDeadline: -1);
         var second = await RunAsync(null, variantsPerBatch: 1, savedState: first.SavedState);
 
         Assert.Equal(variant.ToString(CultureInfo.InvariantCulture), first.SavedState);
         Assert.True(second.IsComplete);
-        Assert.Equal(["2027-01-01 77.0000"], await ListAsync($"SELECT CONCAT_WS(' ', price_date, close_price) FROM reference_price_daily WHERE variant_identifier = {variant} ORDER BY price_date DESC LIMIT 1"));
     }
+
+    private Task AddOwnCloseAsync(string day, decimal price) => ExecuteAsync(string.Create(
+        CultureInfo.InvariantCulture,
+        $"INSERT INTO reference_price_daily (variant_identifier, price_date, open_price, high_price, low_price, close_price, marketplace_count, total_quantity, listed_value, history_basis) VALUES ({variant}, '{day}', {price}, {price}, {price}, {price}, 3, 1, 0, 'Archive')"));
+
+    private Task<List<string>> CloseAsync(string day) => ListAsync($"SELECT close_price FROM reference_price_daily WHERE variant_identifier = {variant} AND price_date = '{day}'");
 
     private async Task<JobStepResult> RunAsync(DateTime? previousSuccess, int variantsPerBatch = 20, int secondsToDeadline = 45, string? savedState = null)
     {

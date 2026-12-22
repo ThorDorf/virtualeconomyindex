@@ -64,6 +64,9 @@ internal sealed class SourceProgress
     /// <summary>No request before this time, because the source paused the connector.</summary>
     public DateTime? PausedUntilUtc { get; set; }
 
+    /// <summary>Requests without a usable answer since the last good one.</summary>
+    public int ConsecutiveFailureCount { get; set; }
+
     /// <summary>When the source's rate limit allows its next request.</summary>
     public DateTime? NextRequestAtUtc { get; set; }
 

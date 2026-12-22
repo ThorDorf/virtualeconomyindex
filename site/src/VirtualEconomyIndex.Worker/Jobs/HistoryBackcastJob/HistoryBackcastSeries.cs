@@ -9,50 +9,80 @@ internal static class HistoryBackcastSeries
     private const string DollarCode = "USD";
 
     /// <summary>
-    /// One row per day from the first usable point to <paramref name="lastDay"/>: the price of the first source in
-    /// <paramref name="sourcePriority"/> that has a point on the day and a rate to convert it with. A day without one repeats the
-    /// day before, as <c>reference_price_daily</c> does everywhere. <paramref name="unconvertedCount"/> counts the points left out
-    /// because no exchange rate fits.
+    /// One row per day from the first point to the day before the first own close, from one source: the first in the priority with
+    /// a price around the day of that close. The whole series is multiplied by own close / source price of that day. Sources sit
+    /// at different levels (the Steam Community Market above the cash marketplaces), so raw prices, or two sources in turn, would show
+    /// moves that never happened. A day without a point repeats the day before, as <c>reference_price_daily</c> does everywhere.
+    /// Empty when no source fits. <paramref name="unconvertedCount"/> counts the points of the read sources without an exchange rate.
     /// </summary>
     public static IReadOnlyList<BackcastDay> Create(
         int variantIdentifier,
         IEnumerable<BackcastSourcePoint> points,
-        IList<string> sourcePriority,
+        FirstOwnClose firstOwnClose,
         IReadOnlyDictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>> exchangeRates,
-        int maximumRateAgeDays,
-        DateOnly lastDay,
+        HistoryBackcastJobOptions options,
         out int unconvertedCount)
     {
         ArgumentNullException.ThrowIfNull(points);
+        ArgumentNullException.ThrowIfNull(firstOwnClose);
+        ArgumentNullException.ThrowIfNull(options);
         unconvertedCount = 0;
-        var days = new List<BackcastDay>();
-        var pointsByDay = points
-            .Where(point => point.PriceDate <= lastDay)
-            .GroupBy(point => point.PriceDate)
-            .OrderBy(group => group.Key);
-        foreach (var group in pointsByDay)
+        var pointsBySource = points.ToLookup(point => point.SourceName, StringComparer.Ordinal);
+        foreach (var sourceName in options.SourcePriority)
         {
-            foreach (var point in group.OrderBy(point => sourcePriority.IndexOf(point.SourceName)).ThenBy(point => point.PriceKind))
+            var prices = new List<(DateOnly Date, decimal Price, int Volume)>();
+            foreach (var day in pointsBySource[sourceName].GroupBy(point => point.PriceDate).OrderBy(group => group.Key))
             {
-                if (ToDollars(point, exchangeRates, maximumRateAgeDays) is not { } price)
+                var point = day.OrderBy(candidate => candidate.PriceKind).First();
+                if (ToDollars(point, exchangeRates, options.MaximumRateAgeDays) is not { } price)
                 {
                     unconvertedCount++;
-                    continue;
                 }
-
-                if (price <= 0m)
+                else if (price > 0m)
                 {
-                    continue;
+                    prices.Add((day.Key, price, point.Volume ?? 0));
                 }
-
-                CarryForward(days, group.Key.AddDays(-1));
-                days.Add(new BackcastDay(variantIdentifier, group.Key, price, point.Volume ?? 0));
-                break;
             }
+
+            if (ScaleFactor(prices, firstOwnClose, options) is not { } factor)
+            {
+                continue;
+            }
+
+            var lastDay = firstOwnClose.Day.AddDays(-1);
+            var days = new List<BackcastDay>();
+            foreach (var (date, price, volume) in prices.Where(price => price.Date <= lastDay))
+            {
+                var scaled = Math.Round(price * factor, PriceDecimalPlaces, MidpointRounding.AwayFromZero);
+                if (scaled > 0m)
+                {
+                    CarryForward(days, date.AddDays(-1));
+                    days.Add(new BackcastDay(variantIdentifier, date, scaled, volume));
+                }
+            }
+
+            CarryForward(days, lastDay);
+            return days;
         }
 
-        CarryForward(days, lastDay);
-        return days;
+        return [];
+    }
+
+    /// <summary>
+    /// Own close / source price of the same day, else of the last day before it, else of the first day after it, each at most
+    /// <c>MaximumAnchorDistanceDays</c> away. Null without such a price, or when the two are so far apart that they cannot be the same item.
+    /// </summary>
+    private static decimal? ScaleFactor(List<(DateOnly Date, decimal Price, int Volume)> prices, FirstOwnClose firstOwnClose, HistoryBackcastJobOptions options)
+    {
+        var near = prices.Where(price => Math.Abs(price.Date.DayNumber - firstOwnClose.Day.DayNumber) <= options.MaximumAnchorDistanceDays).ToList();
+        if (near.Count == 0)
+        {
+            return null;
+        }
+
+        var before = near.FindLastIndex(price => price.Date <= firstOwnClose.Day);
+        var factor = firstOwnClose.Price / near[Math.Max(before, 0)].Price;
+        return factor <= options.MaximumScaleFactor && factor >= 1m / options.MaximumScaleFactor ? factor : null;
     }
 
     private static void CarryForward(List<BackcastDay> days, DateOnly lastDay)
