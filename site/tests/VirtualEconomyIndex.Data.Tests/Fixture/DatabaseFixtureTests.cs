@@ -86,7 +86,7 @@ public sealed class DatabaseFixtureTests
             await fixture.ResetAsync();
 
             Assert.Equal(40L, await ScalarAsync("SELECT COUNT(*) FROM items"));
-            Assert.Equal(1L, await ScalarAsync("SELECT COUNT(*) FROM games"));
+            Assert.Equal(1L, await ScalarAsync("SELECT COUNT(*) FROM games WHERE is_released = 1"));
         }
         finally
         {

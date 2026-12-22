@@ -19,6 +19,6 @@ public interface IIndexBackcastStore
         DateOnly toDay,
         CancellationToken cancellationToken);
 
-    /// <summary>Inserts final <c>Daily</c> values. A stored value of the same day is kept.</summary>
-    Task InsertAsync(short indexIdentifier, IReadOnlyList<BackcastIndexValue> values, CancellationToken cancellationToken);
+    /// <summary>Inserts final <c>Daily</c> values. A stored value is replaced only when its day is before <paramref name="constitutionDay"/>.</summary>
+    Task InsertAsync(short indexIdentifier, IReadOnlyList<BackcastIndexValue> values, DateOnly constitutionDay, CancellationToken cancellationToken);
 }

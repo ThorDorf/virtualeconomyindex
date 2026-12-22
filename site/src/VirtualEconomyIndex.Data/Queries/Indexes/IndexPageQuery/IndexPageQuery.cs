@@ -93,6 +93,10 @@ internal sealed class IndexPageQuery(
                     .Where(game => game.Identifier == index.GameIdentifier)
                     .Select(game => game.Slug)
                     .FirstOrDefault(),
+                NativeCurrencyCode = (from game in context.Set<Game>()
+                                      join currency in context.Set<Currency>() on game.NativeCurrencyIdentifier equals currency.Identifier
+                                      where game.Identifier == index.GameIdentifier
+                                      select currency.Code).FirstOrDefault(),
                 IndexState = context.Set<PageIndexState>()
                     .Where(state => state.PageType == PageType.Index && state.EntityIdentifier == index.Identifier)
                     .Select(state => (IndexState?)state.State)
@@ -178,7 +182,7 @@ internal sealed class IndexPageQuery(
                 row.VariantSlug,
                 row.Weight,
                 row is { Price: { } amount, CalculatedAtUtc: { } calculatedAtUtc }
-                    ? new PriceReadModel(amount, ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
+                    ? new PriceReadModel(amount, header.NativeCurrencyCode ?? ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
                     : null,
                 row.Change24Hours)
             {

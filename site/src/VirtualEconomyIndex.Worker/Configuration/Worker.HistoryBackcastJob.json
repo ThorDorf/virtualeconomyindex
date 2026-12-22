@@ -1,16 +1,18 @@
 {
   "Jobs": {
     "HistoryBackcastJob": {
-      "Enabled": false,
+      "Enabled": true,
       "IntervalSeconds": 3600,
       "RunAtStartup": true,
       "TimeoutSeconds": 20
     }
   },
   "HistoryBackcast": {
-    "SourcePriority": [ "SteamListingHistory", "CsFloatHistory" ],
+    "SourcePriority": [ "SteamListingHistory", "CsFloatHistory", "RuneScapeWiki" ],
     "MaximumDays": 365,
     "MaximumRateAgeDays": 10,
+    "MaximumAnchorDistanceDays": 7,
+    "MaximumScaleFactor": 5,
     "VariantsPerBatch": 20,
     "WriteBatchSize": 1000
   }

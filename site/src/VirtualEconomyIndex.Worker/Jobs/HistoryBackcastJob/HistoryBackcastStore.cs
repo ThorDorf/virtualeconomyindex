@@ -8,10 +8,34 @@ namespace VirtualEconomyIndex.Worker.Jobs.HistoryBackcastJob;
 /// <summary><see cref="IHistoryBackcastStore"/> with parameterised statements through the singleton <see cref="MySqlDataSource"/> (rule 4).</summary>
 public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryBackcastStore
 {
-    private const string FirstArchiveDaysPrefix = """
-        SELECT variant_identifier, MIN(price_date)
-        FROM reference_price_daily
-        WHERE history_basis = 'Archive' AND variant_identifier IN (
+    private const string FirstOwnClosesPrefix = """
+        SELECT first_close.variant_identifier, first_close.price_date, daily.close_price
+        FROM (
+            SELECT variant_identifier, MIN(price_date) AS price_date
+            FROM reference_price_daily
+            WHERE history_basis = 'Archive' AND close_price > 0 AND variant_identifier IN (
+        """;
+
+    private const string FirstOwnClosesSuffix = """
+        )
+            GROUP BY variant_identifier
+        ) AS first_close
+        JOIN reference_price_daily AS daily ON daily.variant_identifier = first_close.variant_identifier AND daily.price_date = first_close.price_date
+        """;
+
+    /// <summary>
+    /// The first own close is new (no backcast before it yet), or it has become final since the previous run: the rollup still writes
+    /// a day during the day after it. Every lookup is by primary key.
+    /// </summary>
+    private const string OwnCloseChanged = """
+        (SELECT IF(first_row.history_basis = 'Archive' AND first_row.price_date >= @previousDay, 1, 0) FROM reference_price_daily AS first_row
+            WHERE first_row.variant_identifier = variant.identifier ORDER BY first_row.price_date LIMIT 1) = 1
+        OR EXISTS (
+            SELECT 1 FROM reference_price_daily AS ended
+            WHERE ended.variant_identifier = variant.identifier AND ended.price_date >= @previousDay AND ended.price_date < @lastOpenDay AND ended.history_basis = 'Archive'
+                AND NOT EXISTS (
+                    SELECT 1 FROM reference_price_daily AS earlier
+                    WHERE earlier.variant_identifier = ended.variant_identifier AND earlier.price_date = DATE_SUB(ended.price_date, INTERVAL 1 DAY) AND earlier.history_basis = 'Archive'))
         """;
 
     private const string SourcePointsPrefix = """
@@ -50,22 +74,31 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
         IReadOnlyList<string> sourceNames,
         int afterVariantIdentifier,
         DateTime? importedSinceUtc,
+        DateOnly today,
         int batchSize,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(sourceNames);
 
         // One primary-key lookup per variant and source: every import writes the whole series, so the newest day carries its time.
-        var statement = new StringBuilder("SELECT variant.identifier FROM item_variants AS variant WHERE variant.identifier > @afterVariantIdentifier AND (");
-        for (var index = 0; index < sourceNames.Count; index++)
+        var newestImports = Enumerable.Range(0, sourceNames.Count)
+            .Select(index => string.Create(CultureInfo.InvariantCulture, $"(SELECT daily.imported_at_utc FROM source_price_daily AS daily WHERE daily.variant_identifier = variant.identifier AND daily.source_name = @source{index} ORDER BY daily.price_date DESC LIMIT 1)"))
+            .ToList();
+        var hasSeries = string.Join(" OR ", newestImports.Select(newest => newest + " IS NOT NULL"));
+        var statement = new StringBuilder("SELECT variant.identifier FROM item_variants AS variant WHERE variant.identifier > @afterVariantIdentifier AND (")
+            .Append(hasSeries)
+            .Append(')');
+        if (importedSinceUtc is not null)
         {
             statement
-                .Append(index == 0 ? string.Empty : " OR ")
-                .Append(CultureInfo.InvariantCulture, $"(SELECT daily.imported_at_utc FROM source_price_daily AS daily WHERE daily.variant_identifier = variant.identifier AND daily.source_name = @source{index} ORDER BY daily.price_date DESC LIMIT 1)")
-                .Append(importedSinceUtc is null ? " IS NOT NULL" : " >= @importedSinceUtc");
+                .Append(" AND (")
+                .AppendJoin(" OR ", newestImports.Select(newest => newest + " >= @importedSinceUtc"))
+                .Append(" OR ")
+                .Append(OwnCloseChanged)
+                .Append(')');
         }
 
-        statement.Append(") ORDER BY variant.identifier LIMIT @batchSize");
+        statement.Append(" ORDER BY variant.identifier LIMIT @batchSize");
         return await ReadAsync(
             statement.ToString(),
             command =>
@@ -76,21 +109,23 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
                 if (importedSinceUtc is { } since)
                 {
                     command.Parameters.AddWithValue("@importedSinceUtc", since);
+                    command.Parameters.AddWithValue("@previousDay", since.Date.AddDays(-1));
+                    command.Parameters.AddWithValue("@lastOpenDay", today.AddDays(-1).ToDateTime(TimeOnly.MinValue));
                 }
             },
             reader => reader.GetInt32(0),
             cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<IReadOnlyDictionary<int, DateOnly>> ReadFirstArchiveDaysAsync(IReadOnlyList<int> variantIdentifiers, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<int, FirstOwnClose>> ReadFirstOwnClosesAsync(IReadOnlyList<int> variantIdentifiers, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(variantIdentifiers);
         var rows = await ReadAsync(
-            FirstArchiveDaysPrefix + ParameterNames("variant", variantIdentifiers.Count) + ") GROUP BY variant_identifier",
+            FirstOwnClosesPrefix + ParameterNames("variant", variantIdentifiers.Count) + FirstOwnClosesSuffix,
             command => AddList(command, "variant", variantIdentifiers),
-            reader => (Variant: reader.GetInt32(0), Day: DateOnly.FromDateTime(reader.GetDateTime(1))),
+            reader => (Variant: reader.GetInt32(0), Close: new FirstOwnClose(DateOnly.FromDateTime(reader.GetDateTime(1)), reader.GetDecimal(2))),
             cancellationToken).ConfigureAwait(false);
-        return rows.ToDictionary(row => row.Variant, row => row.Day);
+        return rows.ToDictionary(row => row.Variant, row => row.Close);
     }
 
     public async Task<IReadOnlyList<BackcastSourcePoint>> ReadSourcePointsAsync(
@@ -127,12 +162,14 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
             _ => { },
             reader => (Code: reader.GetString(0), Date: DateOnly.FromDateTime(reader.GetDateTime(1)), Units: reader.GetDecimal(2)),
             cancellationToken).ConfigureAwait(false);
-        return rows
+        var ratesByCode = rows
             .GroupBy(row => row.Code, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(
                 group => group.Key,
                 IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)> (group) => [.. group.Select(row => (row.Date, row.Units))],
                 StringComparer.OrdinalIgnoreCase);
+        ratesByCode[SourcePriceDaily.GameCurrencyCode] = [];
+        return ratesByCode;
     }
 
     public async Task UpsertAsync(IReadOnlyList<BackcastDay> days, int batchSize, CancellationToken cancellationToken)

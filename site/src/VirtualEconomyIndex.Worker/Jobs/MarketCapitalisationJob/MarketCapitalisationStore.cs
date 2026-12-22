@@ -11,7 +11,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.MarketCapitalisationJob;
 /// </summary>
 internal sealed class MarketCapitalisationStore(MySqlDataSource dataSource) : IMarketCapitalisationStore
 {
-    private const string GamesStatement = "SELECT identifier FROM games ORDER BY identifier";
+    /// <summary>A game with its own currency has no market value in dollars, and its exchange publishes no listings (decision URL-3).</summary>
+    private const string GamesStatement = "SELECT identifier FROM games WHERE native_currency_identifier IS NULL ORDER BY identifier";
 
     private const string ItemClassesStatement = """
         SELECT identifier FROM item_classes WHERE game_identifier = @gameIdentifier ORDER BY identifier
