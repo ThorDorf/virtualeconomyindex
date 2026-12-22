@@ -1,5 +1,6 @@
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Collections.Collection;
@@ -59,5 +60,18 @@ internal static class CollectionTestSupport
     {
         public Task<CollectionListReadModel?> GetAsync(string gameSlug, CancellationToken cancellationToken) =>
             Task.FromResult<CollectionListReadModel?>(new CollectionListReadModel(new CollectionListGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"), collections));
+    }
+
+    public sealed class FakeContainerListQuery : IContainerListQuery
+    {
+        public Task<ContainerListReadModel?> GetAsync(string gameSlug, ContainerListSort sort, PagedRequest page, CancellationToken cancellationToken) =>
+            Task.FromResult<ContainerListReadModel?>(new ContainerListReadModel(
+                new ContainerListGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),
+                [
+                    new ContainerListContainerReadModel(
+                        1, ContainerType.Case, "Kilowatt Case", "kilowatt-case", null, null, new DateOnly(2025, 2, 6), ItemStatus.Active,
+                        new PriceReadModel(0.9m, "USD", null, null, ObservedAtUtc), 1.2m, null, 10, 0.8m, 3.39m, 0.236m, null, []),
+                ],
+                1));
     }
 }

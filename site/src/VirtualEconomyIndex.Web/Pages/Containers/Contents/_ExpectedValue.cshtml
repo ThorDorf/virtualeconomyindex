@@ -20,7 +20,7 @@
 <section class="page-section" aria-labelledby="case-expected-value-heading">
   <h2 id="case-expected-value-heading">@Text["Heading"]</h2>
   <p>@Text[Model.RequiresKey ? "Introduction" : "IntroductionWithoutKey", Model.ExpectedValueText, Model.CostText]</p>
-  <dl class="statistic-grid large:grid-cols-3">
+  <dl class="statistic-grid">
     <vc:statistic-tile label="@Text["CasePrice"].Value" value="@Model.CasePriceText" methodology-url="@Model.MethodologyPath" />
     <vc:statistic-tile label="@Text["KeyPrice"].Value" value="@Model.KeyPriceText" methodology-url="@Model.MethodologyPath" />
     <vc:statistic-tile label="@Text["TotalCost"].Value" value="@Model.CostText" methodology-url="@Model.MethodologyPath" />
@@ -29,6 +29,10 @@
     <vc:statistic-tile label="@Text["ChanceOfProfit"].Value" value="@Model.ChanceOfProfitText" methodology-url="@Model.MethodologyPath" />
   </dl>
   <p>@Text["Average"] <time relative-to="@Model.CalculatedAt" relative-prefix="@Text["Calculated"].Value"></time></p>
+  @if (Model.CalculatorPath is not null)
+  {
+    <p><a href="@Model.CalculatorPath">@Text["OpenCalculator"]</a></p>
+  }
   @if (Model.Items.Count > 0)
   {
     var rows = new List<DataTableRow>();

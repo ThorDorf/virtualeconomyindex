@@ -1,25 +1,33 @@
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
-using VirtualEconomyIndex.Web.Components.Badge;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
+using VirtualEconomyIndex.Web.Components.PriceChart;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
+using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Containers.Case;
 
 /// <summary>
-/// Turns a <see cref="CasePageContext"/> into the values the body prints: the headline, the drop status and the comparison
-/// offers with links from <see cref="IOutboundMarketplaceLinkBuilder"/> (convention W17). Nothing is computed that the read
+/// Turns a <see cref="CasePageContext"/> into the values the body prints: the stage and the comparison offers
+/// with links from <see cref="IOutboundMarketplaceLinkBuilder"/> (convention W17). Nothing is computed that the read
 /// models do not hold (convention W10).
 /// </summary>
 public sealed class CasePageBodyBuilder(
     IOutboundMarketplaceLinkBuilder linkBuilder,
     IDisplayFormatter formatter,
     IStringLocalizer<CaseModel> text,
-    IOptions<CasePageOptions> options)
+    IOptions<CasePageOptions> options,
+    IItemPictureColour pictureColour)
 {
     /// <summary>The path of the case page.</summary>
     public static string CasePath(string gameSlug, string containerSlug) => "/" + gameSlug + "/cases/" + containerSlug + "/";
@@ -39,7 +47,6 @@ public sealed class CasePageBodyBuilder(
 
         DateTime? dataUpdated = new[] { reference?.ObservedAtUtc, valuation?.CalculatedAtUtc }.Max();
 
-        string? lastKnownText = null;
         var offers = new List<MarketplaceOffer>();
         foreach (var row in context.Comparison?.Rows ?? [])
         {
@@ -59,43 +66,85 @@ public sealed class CasePageBodyBuilder(
                 IsSponsored: false));
         }
 
-        var hasCurrentPrice = offers.Count > 0 && reference is not null;
-        if (!hasCurrentPrice && reference is not null)
-        {
-            lastKnownText = text["LastKnownPrice", formatter.FormatDate(AsUtc(reference.ObservedAtUtc))].Value;
-        }
-
-        var (statusText, statusVariant) = container.Container.Status switch
-        {
-            ItemStatus.Active => (text["DropStatusActive"].Value, BadgeVariant.Gain),
-            ItemStatus.Discontinued => (text["DropStatusDiscontinued"].Value, BadgeVariant.Neutral),
-            _ => (text["DropStatusUntradable"].Value, BadgeVariant.Warning),
-        };
-
-        string? ratioText = valuation is null
-            ? null
-            : text["ExpectedValueRatio", formatter.FormatSharePercent(valuation.ReturnRatio * 100m), formatter.FormatPrice(valuation.OpeningCost)].Value;
-
+        var cheapest = offers.Count > 0 ? context.Comparison!.Rows[0] : null;
         return new CasePageBodyModel(
             Context: context,
             Sections: sections,
-            Heading: heading,
-            ImageAlternativeText: imageAlternativeText,
-            HasCurrentPrice: hasCurrentPrice,
-            PriceAmount: reference?.Amount,
-            PriceObservedAt: reference is null ? null : AsUtc(reference.ObservedAtUtc),
-            PriceSource: reference?.MarketplaceName,
-            LastKnownPriceText: lastKnownText,
-            ExpectedValueAmount: valuation?.ExpectedValue,
-            ExpectedValueCalculatedAt: valuation is null ? null : AsUtc(valuation.CalculatedAtUtc),
-            ExpectedValueRatioText: ratioText,
-            DropStatusText: statusText,
-            DropStatusVariant: statusVariant,
+            Stage: BuildStage(context, sections, heading, imageAlternativeText, hasCurrentPrice: offers.Count > 0 && reference is not null),
+            CheapestOffer: offers.FirstOrDefault(),
+            CheapestLink: cheapest is null
+                ? null
+                : linkBuilder.Build(cheapest.MarketplaceSlug, container.Container.Slug, context.VariantSlug, AffiliatePlacement.ItemSummary),
             DataUpdatedAtUtc: dataUpdated,
-            CalculatorPath: string.Format(System.Globalization.CultureInfo.InvariantCulture, options.Value.CalculatorPathFormat, container.Game.Slug, container.Container.Slug),
             Offers: offers,
-            AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath,
-            ExpectedValueMethodologyPath: options.Value.ExpectedValueMethodologyPath);
+            AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath);
+    }
+
+    private StageContent BuildStage(
+        CasePageContext context,
+        IReadOnlyList<RenderedPageSection> sections,
+        string heading,
+        string imageAlternativeText,
+        bool hasCurrentPrice)
+    {
+        var container = context.Container;
+        var reference = container.ReferencePrice;
+        var history = sections.Select(section => section.Model).OfType<PriceHistoryModel>().FirstOrDefault();
+        var hasLine = history is { Series.Count: >= SvgChartRenderer.MinimumPoints };
+        var note = reference is null
+            ? text["NoPrice"].Value
+            : hasCurrentPrice ? text["PriceBasis"].Value : text["LastKnownPrice", formatter.FormatDate(AsUtc(reference.ObservedAtUtc))].Value;
+
+        return new StageContent(
+            Name: heading,
+            Lead: BuildLead(container),
+            ImageKey: container.Container.ImageSourceUrl,
+            ImageAlternativeText: imageAlternativeText,
+            Tint: pictureColour.GetHueStep(container.Container.ImageSourceUrl),
+            Number: reference is null ? null : formatter.FormatPrice(reference.Amount),
+            ChangePercent: hasCurrentPrice ? context.ChangePercent24Hours : null,
+            ChangeWindow: text["Window24Hours"].Value,
+            Note: note,
+            UpdatedAt: hasCurrentPrice ? AsUtc(reference!.ObservedAtUtc) : null,
+            Points: hasLine ? history!.Series : null,
+            PointFormat: StageNumberFormat.Dollars,
+            Choices: hasLine ? BuildRanges(context) : null,
+            ChoicesLabel: text["RangeLabel"].Value,
+            Identifier: "chart",
+            Trail:
+            [
+                new BreadcrumbItem(text["BreadcrumbHome"].Value, "/"),
+                new BreadcrumbItem(container.Game.Name, "/" + container.Game.Slug + "/"),
+                new BreadcrumbItem(text["BreadcrumbCases"].Value, "/" + container.Game.Slug + "/cases/"),
+                new BreadcrumbItem(container.Container.Name, null),
+            ]);
+    }
+
+    /// <summary>What is inside on average next to what opening costs, then whether the case still drops. Facts only (decision POS-5).</summary>
+    private string BuildLead(ContainerPageReadModel container)
+    {
+        var status = container.Container.Status switch
+        {
+            ItemStatus.Active => text["DropStatusActive"].Value,
+            ItemStatus.Discontinued => text["DropStatusDiscontinued"].Value,
+            _ => text["DropStatusUntradable"].Value,
+        };
+
+        return container.Valuation is { } valuation
+            ? text["LeadValue", formatter.FormatPrice(valuation.ExpectedValue), formatter.FormatPrice(valuation.OpeningCost)].Value + " " + status
+            : status;
+    }
+
+    /// <summary>The open ranges as plain links to the same page; the default range is the bare address.</summary>
+    private List<ChoiceItem> BuildRanges(CasePageContext context)
+    {
+        var path = CasePath(context.Container.Game.Slug, context.Container.Container.Slug);
+        return new[] { ChartRange.SevenDays, ChartRange.ThirtyDays, ChartRange.NinetyDays }
+            .Select(range => new ChoiceItem(
+                text["Range" + range].Value,
+                range == ChartRangeLinks.Default ? path : path + "?" + ChartRangeLinks.RangeParameter + "=" + ChartRangeLinks.Value(range),
+                range == context.Range))
+            .ToList();
     }
 
     private static DateTimeOffset AsUtc(DateTime value) => new(DateTime.SpecifyKind(value, DateTimeKind.Utc));

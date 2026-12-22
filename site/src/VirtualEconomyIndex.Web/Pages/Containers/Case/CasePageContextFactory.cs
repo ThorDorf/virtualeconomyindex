@@ -30,6 +30,6 @@ public sealed class CasePageContextFactory(
             ? null
             : await comparisonQuery.GetAsync(variant.Identifier, cancellationToken).ConfigureAwait(false);
 
-        return new CasePageContext(container, comparison, range, variant?.Slug, variant?.ChangePercent24Hours);
+        return new CasePageContext(container, comparison, range, variant?.Slug, variant?.ChangePercent24Hours, variant?.ChangePercent30Days);
     }
 }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
@@ -7,6 +8,7 @@ using VirtualEconomyIndex.Web.Pages.Containers.Case;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.CaseExpectedValue;
+using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Worker.Jobs.ContainerValuationJob;
 
 namespace VirtualEconomyIndex.Web.Pages.Containers.Contents;
@@ -20,13 +22,15 @@ namespace VirtualEconomyIndex.Web.Pages.Containers.Contents;
 public sealed class ExpectedValueSection(
     IDisplayFormatter formatter,
     ItemChanceFormatter chanceFormatter,
+    ToolCatalogue tools,
     IStringLocalizer<ExpectedValueSection> text,
     IOptions<CasePageOptions> options,
     IOptions<ContainerValuationJobOptions> valuationOptions) : IPageSection<CasePageContext>
 {
     private const decimal PercentFactor = 100m;
 
-    public int Order => 800;
+    /// <summary>Directly under the contents that make up the value.</summary>
+    public int Order => 350;
 
     public string PartialPath => "~/Pages/Containers/Contents/_ExpectedValue.cshtml";
 
@@ -64,8 +68,15 @@ public sealed class ExpectedValueSection(
             ChanceOfProfitText: result?.ChanceOfProfit is { } chance ? chanceFormatter.Format(chance) : string.Empty,
             CalculatedAt: new DateTimeOffset(DateTime.SpecifyKind(valuation.CalculatedAtUtc, DateTimeKind.Utc)),
             MethodologyPath: options.Value.ExpectedValueMethodologyPath,
+            CalculatorPath: CalculatorPath(container),
             Items: result?.ExpectedValue is null ? [] : BuildItems(container, result)));
     }
+
+    /// <summary>The calculator with this case filled in, or null while no calculator is registered.</summary>
+    private string? CalculatorPath(ContainerPageReadModel container) =>
+        tools.Find(container.Game.Slug, CasePageOptions.CalculatorToolSlug) is null
+            ? null
+            : string.Format(CultureInfo.InvariantCulture, options.Value.CalculatorPathFormat, container.Game.Slug, container.Container.Slug);
 
     /// <summary>Every item of a rarity with known odds, the one that adds most first; the rarities are in the contents above.</summary>
     private List<ExpectedValueItem> BuildItems(ContainerPageReadModel container, CaseExpectedValueResult result)
@@ -108,6 +119,7 @@ public sealed record ExpectedValueModel(
     string ChanceOfProfitText,
     DateTimeOffset CalculatedAt,
     string MethodologyPath,
+    string? CalculatorPath,
     IReadOnlyList<ExpectedValueItem> Items);
 
 /// <summary>What one item adds; the amounts are null when it has no price, <see cref="Path"/> when it has no page.</summary>

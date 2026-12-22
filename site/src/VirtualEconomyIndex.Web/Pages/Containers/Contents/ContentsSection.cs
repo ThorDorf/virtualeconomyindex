@@ -2,6 +2,8 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemGrid;
+using VirtualEconomyIndex.Web.Components.RarityBadge;
 using VirtualEconomyIndex.Web.Pages.Containers.Case;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -32,10 +34,11 @@ public sealed class ContentsSection(IDisplayFormatter formatter, ItemChanceForma
 
     private ContentsTier ToTier(string gameSlug, ContainerPageTierReadModel tier)
     {
+        var grade = ItemPageBodyBuilder.ParseRarity(tier.RarityName);
         var items = tier.Items
             .OrderByDescending(item => item.HighestVariantPrice?.Amount ?? -1)
             .ThenBy(item => item.Name, StringComparer.Ordinal)
-            .Select(item => ToItem(gameSlug, item))
+            .Select(item => ToCard(gameSlug, grade, item))
             .ToList();
         return new ContentsTier(
             tier.RarityName,
@@ -44,18 +47,25 @@ public sealed class ContentsSection(IDisplayFormatter formatter, ItemChanceForma
             items.Skip(options.Value.ContentsShownPerRarity).ToList());
     }
 
-    private ContentsItem ToItem(string gameSlug, ContainerPageItemReadModel item)
+    /// <summary>The card shows the lowest price of the item; its note holds the highest one and the chance.</summary>
+    private ItemGridEntry ToCard(string gameSlug, RarityGrade? grade, ContainerPageItemReadModel item)
     {
-        string? priceText = null;
-        if (item is { LowestVariantPrice: { } lowest, HighestVariantPrice: { } highest })
+        var lowest = item.LowestVariantPrice?.Amount;
+        var highest = item.HighestVariantPrice?.Amount;
+        var notes = new[]
         {
-            priceText = lowest.Amount == highest.Amount
-                ? formatter.FormatPrice(lowest.Amount)
-                : text["PriceRange", formatter.FormatPrice(lowest.Amount), formatter.FormatPrice(highest.Amount)].Value;
-        }
+            highest > lowest ? text["UpTo", formatter.FormatPrice(highest)].Value : null,
+            item.ItemProbability is { } probability ? text["ItemChance", chanceFormatter.Format(probability)].Value : null,
+        };
 
         // An item without any price has no page (state Hidden), so it gets no link.
-        return new ContentsItem(item.Name, priceText is null ? null : ItemPageBodyBuilder.ItemPath(gameSlug, item.Slug), item.ImageSourceUrl, priceText, item.ItemProbability is { } probability ? text["ItemChance", chanceFormatter.Format(probability)].Value : null);
+        return new ItemGridEntry(
+            item.Name,
+            lowest is null ? null : ItemPageBodyBuilder.ItemPath(gameSlug, item.Slug),
+            item.ImageSourceUrl,
+            lowest,
+            Grade: grade,
+            Note: notes.Any(note => note is not null) ? string.Join(" · ", notes.Where(note => note is not null)) : null);
     }
 }
 
@@ -63,7 +73,4 @@ public sealed class ContentsSection(IDisplayFormatter formatter, ItemChanceForma
 public sealed record ContentsModel(IReadOnlyList<ContentsTier> Tiers);
 
 /// <summary>One rarity with its most valuable items; the rest is behind a link.</summary>
-public sealed record ContentsTier(string Name, string? ChanceText, IReadOnlyList<ContentsItem> Items, IReadOnlyList<ContentsItem> MoreItems);
-
-/// <summary>One item of the case; <see cref="Path"/> and <see cref="PriceText"/> are null when it has no price, <see cref="ChanceText"/> when its chance is not known.</summary>
-public sealed record ContentsItem(string Name, string? Path, string? ImageSourceUrl, string? PriceText, string? ChanceText);
+public sealed record ContentsTier(string Name, string? ChanceText, IReadOnlyList<ItemGridEntry> Items, IReadOnlyList<ItemGridEntry> MoreItems);

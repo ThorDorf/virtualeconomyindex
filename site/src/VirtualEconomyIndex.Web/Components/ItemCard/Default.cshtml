@@ -1,8 +1,15 @@
 @addTagHelper *, VirtualEconomyIndex.Web
 @using VirtualEconomyIndex.Web.Components.PriceDisplay
 @model VirtualEconomyIndex.Web.Components.ItemCard.ItemCardViewModel
+@{
+  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> name = @<text>@if (Model.Kind is not null) {<span class="item-card__kind">@Model.Kind<span class="visually-hidden"> | </span></span>}@Model.Finish</text>;
+}
 <article class="item-card @Model.EdgeClass" data-item-tint="@Model.Tint">
   <item-image image-key="@Model.ImageKey" alt="" size="256" />
-  <p class="item-card__name"><a class="item-card__link" href="@Model.Url">@if (Model.Kind is not null) {<span class="item-card__kind">@Model.Kind<span class="visually-hidden"> | </span></span>}@Model.Finish</a></p>
+  <p class="item-card__name">@if (Model.Url is null) {<span class="item-card__title">@name(null)</span>} else {<a class="item-card__link" href="@Model.Url">@name(null)</a>}</p>
   <vc:price-display amount="@Model.Price" change-percent="@Model.ChangePercent" change-window="@Model.ChangeWindow" size="Small" />
+  @if (Model.Note is not null)
+  {
+    <p class="item-card__note numeric">@Model.Note</p>
+  }
 </article>

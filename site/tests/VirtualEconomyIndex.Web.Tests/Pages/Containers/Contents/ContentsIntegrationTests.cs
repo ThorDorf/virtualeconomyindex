@@ -38,7 +38,7 @@ public sealed class ContentsIntegrationTests(DatabaseFixture fixture)
             .ToList();
         Assert.InRange(shares.Sum(), 100m - (0.05m * shares.Count), 100m + (0.05m * shares.Count));
 
-        var links = section.QuerySelectorAll("table tbody a").Concat(document.QuerySelectorAll(".case-contents a.item-gallery__card"))
+        var links = section.QuerySelectorAll("table tbody a").Concat(document.QuerySelectorAll(".case-contents a.item-card__link"))
             .Select(link => link.GetAttribute("href")!)
             .Distinct()
             .ToList();
@@ -49,6 +49,6 @@ public sealed class ContentsIntegrationTests(DatabaseFixture fixture)
             Assert.True(response.StatusCode == HttpStatusCode.OK, $"{link} answered {response.StatusCode}.");
         }
 
-        Assert.All(document.QuerySelectorAll(".case-contents a.item-gallery__card"), card => Assert.Contains("chance", card.TextContent, StringComparison.Ordinal));
+        Assert.All(document.QuerySelectorAll(".case-contents .item-card"), card => Assert.Contains("chance", card.TextContent, StringComparison.Ordinal));
     }
 }
