@@ -129,9 +129,9 @@ public sealed class MarketplaceProfileModel(
         return tiles;
     }
 
-    private MarketplaceProfileTile FeeTile(MarketplacePageReadModel page, string key, decimal percent) =>
-        page.Fees.IsConfirmed
-            ? new MarketplaceProfileTile(text[key].Value, formatter.FormatSharePercent(percent))
+    private MarketplaceProfileTile FeeTile(MarketplacePageReadModel page, string key, decimal? percent) =>
+        page.Fees.IsConfirmed && percent is { } known
+            ? new MarketplaceProfileTile(text[key].Value, formatter.FormatSharePercent(known))
             : new MarketplaceProfileTile(text[key].Value, string.Empty, Note: text["NotConfirmed"].Value);
 
     private List<MarketplaceProfileFeeRow> BuildFeeRows(MarketplacePageReadModel page)
@@ -141,9 +141,9 @@ public sealed class MarketplaceProfileModel(
             ? formatter.FormatDate(new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))
             : text["NotYetChecked"].Value;
 
-        MarketplaceProfileFeeRow Row(string key, decimal percent) => new(
+        MarketplaceProfileFeeRow Row(string key, decimal? percent) => new(
             text[key].Value,
-            fees.IsConfirmed ? formatter.FormatSharePercent(percent) : text["NotConfirmed"].Value,
+            fees.IsConfirmed && percent is { } known ? formatter.FormatSharePercent(known) : text["NotConfirmed"].Value,
             lastChecked);
 
         return

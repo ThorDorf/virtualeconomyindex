@@ -21,8 +21,8 @@
     new("updated", Text["ColumnUpdated"].Value, Priority: 3),
   };
 
-  IHtmlContent Fee(MarketplaceListRow row, decimal percent) => new StringHtmlContent(
-    row.Marketplace.Fees.IsConfirmed ? Formatter.FormatSharePercent(percent) : Text["NotConfirmed"].Value);
+  IHtmlContent Fee(MarketplaceListRow row, decimal? percent) => new StringHtmlContent(
+    row.Marketplace.Fees.IsConfirmed && percent is { } known ? Formatter.FormatSharePercent(known) : Text["NotConfirmed"].Value);
 
   var rows = new List<DataTableRow>();
   foreach (var row in Model.Rows)

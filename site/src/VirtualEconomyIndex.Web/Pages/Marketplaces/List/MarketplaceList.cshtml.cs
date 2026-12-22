@@ -63,7 +63,7 @@ public sealed class MarketplaceListModel(
         // The read model is ordered by name, and these orders are stable.
         var ordered = sort.Current.Sort switch
         {
-            "seller-fee" => read.Marketplaces.OrderBy(entry => !entry.Fees.IsConfirmed).ThenBy(entry => entry.Fees.Schedule.SellerFeePercent).ToList(),
+            "seller-fee" => read.Marketplaces.OrderBy(entry => !entry.Fees.IsConfirmed || entry.Fees.Schedule.SellerFeePercent is null).ThenBy(entry => entry.Fees.Schedule.SellerFeePercent).ToList(),
             "items" => read.Marketplaces.OrderByDescending(entry => entry.ItemCoverage).ToList(),
             "cheapest" => read.Marketplaces.OrderByDescending(entry => entry.CheapestShare).ToList(),
             _ => read.Marketplaces,
