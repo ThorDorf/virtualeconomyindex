@@ -1,6 +1,6 @@
 /*
-  ItemStage (decision TECH-15): the opening of a page about one item. The item stands on its own price graph, on a flat ground in
-  its own colour that reaches both edges of the window. The name is the largest text, the price the second largest.
+  Stage (decision TECH-15): the opening of a page. One thing stands on its own line, on a flat ground in its own colour that
+  reaches both edges of the window. The name is the largest text, the number the second largest.
 */
 
 .item-stage {
@@ -38,7 +38,7 @@
   margin-block-start: calc(var(--spacing) * 4);
 }
 
-.item-stage h1 {
+.item-stage :is(h1, h2) {
   font-size: clamp(2.5rem, 11vw, 3rem);
   line-height: 1;
   font-weight: 650;
@@ -46,12 +46,24 @@
   overflow-wrap: anywhere;
 }
 
+.item-stage__lead {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+
+.item-stage__unit {
+  font-size: 0.45em;
+  letter-spacing: -0.02em;
+}
+
 .item-stage__kind {
   display: block;
   color: var(--color-ink-secondary);
 }
 
-.item-stage h1.item-stage__long-name {
+.item-stage .item-stage__long-name {
   font-size: clamp(2rem, 8vw, 2.25rem);
 }
 
@@ -232,11 +244,11 @@
     margin-block-start: calc(var(--spacing) * 6);
   }
 
-  .item-stage h1 {
+  .item-stage :is(h1, h2) {
     font-size: clamp(3rem, 6vw, 5.5rem);
   }
 
-  .item-stage h1.item-stage__long-name {
+  .item-stage .item-stage__long-name {
     font-size: clamp(2.5rem, 4.2vw, 3.75rem);
   }
 
@@ -272,6 +284,10 @@
     flex: 0 0 auto;
   }
 
+  .item-stage--without-picture {
+    min-height: 36rem;
+  }
+
   .item-stage--without-picture .item-stage__heading {
     max-width: none;
   }
@@ -285,5 +301,55 @@
 
   .page--with-rail:has(.page__rail > *):has(.item-stage) .page__rail {
     margin-block-start: 52rem;
+  }
+}
+
+/* Neither picture nor line: only as tall as its words. */
+.item-stage--without-picture:not(:has(.stage-graph)) {
+  gap: calc(var(--spacing) * 10);
+  min-height: 0;
+  padding-block-end: calc(var(--spacing) * 12);
+}
+
+/* Two stages side by side from 48 rem, one below the other on a phone. Each keeps its own colour up to the middle. */
+.stage-pair {
+  display: grid;
+  margin-inline: calc(50% - 50vw);
+}
+
+.stage-pair .item-stage {
+  --stage-bleed: 0px;
+
+  min-height: 26rem;
+  padding-inline: var(--page-gutter, 1.25rem);
+}
+
+.stage-pair .item-stage .item-stage__image {
+  min-height: 9rem;
+}
+
+@media (width >= 48rem) {
+  .stage-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stage-pair .item-stage {
+    min-height: clamp(34rem, calc(100vh - 9rem), 44rem);
+    padding-inline: calc(var(--spacing) * 10);
+  }
+
+  .stage-pair .item-stage__heading {
+    max-width: none;
+  }
+
+  .stage-pair .item-stage :is(h1, h2) {
+    font-size: clamp(2.25rem, 3.6vw, 3.5rem);
+  }
+
+  .stage-pair .item-stage .item-stage__image {
+    position: static;
+    width: 100%;
+    height: 0;
+    margin-block: calc(var(--spacing) * 4) 7rem;
   }
 }
