@@ -19,15 +19,19 @@ public sealed class HomeShellOptions
     [Range(1, 12)]
     public int LatestArticleCount { get; set; } = 3;
 
-    /// <summary>The number of top items shown large in the opening showcase.</summary>
-    [Range(1, 3)]
-    public int ShowcaseItemCount { get; set; } = 3;
+    /// <summary>The item of the day is one of this many most expensive top items with a picture; each day takes the next one.</summary>
+    [Range(1, 50)]
+    public int ItemOfTheDayCandidateCount { get; set; } = 30;
 
-    /// <summary>The number of item cards of the "Most valuable items" gallery.</summary>
+    /// <summary>The number of days the line of the item of the day shows.</summary>
+    [Range(2, 365)]
+    public int ItemOfTheDayHistoryDays { get; set; } = 90;
+
+    /// <summary>The number of item cards of "The most valuable items".</summary>
     [Range(0, 24)]
-    public int GalleryItemCount { get; set; } = 8;
+    public int ValuableItemCount { get; set; } = 6;
 
-    /// <summary>The number of rows of each movers list.</summary>
-    [Range(0, 10)]
-    public int MoverCount { get; set; } = 5;
+    /// <summary>The number of item cards of each movers section.</summary>
+    [Range(0, 5)]
+    public int MoverCount { get; set; } = 3;
 }

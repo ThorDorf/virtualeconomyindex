@@ -15,7 +15,6 @@ public static class MoversPaths
     /// <summary>The losers page of a game.</summary>
     public static string Losers(string gameSlug) => "/" + gameSlug + "/movers/losers/";
 
-    /// <summary>The page of one variant; the item page when the variant has no slug of its own.</summary>
-    public static string Variant(string gameSlug, string itemSlug, string variantSlug) =>
-        "/" + gameSlug + "/items/" + itemSlug + "/" + (variantSlug.Length == 0 ? string.Empty : variantSlug + "/");
+    /// <summary>The item page of a mover; most variants have no page of their own yet.</summary>
+    public static string Item(string gameSlug, string itemSlug) => "/" + gameSlug + "/items/" + itemSlug + "/";
 }
