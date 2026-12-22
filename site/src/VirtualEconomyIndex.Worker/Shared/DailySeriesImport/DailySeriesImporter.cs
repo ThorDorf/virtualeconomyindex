@@ -64,12 +64,14 @@ public sealed partial class DailySeriesImporter(
             }
 
             var missing = batch.Where(item => item.NewestDay is null || item.NewestDay < lastDay).ToList();
-            if (missing.Count > 0)
+
+            // Items without any day are asked for on their own. Otherwise one that is never traded makes the source send the whole history of the others every day.
+            foreach (var group in missing.GroupBy(item => item.NewestDay is null).Select(group => group.ToList()))
             {
                 try
                 {
-                    days += await ImportAsync(options, readSeries, missing, lastDay, startedAtUtc, cancellationToken).ConfigureAwait(false);
-                    items += missing.Count;
+                    days += await ImportAsync(options, readSeries, group, lastDay, startedAtUtc, cancellationToken).ConfigureAwait(false);
+                    items += group.Count;
                 }
                 catch (ConnectorPausedException paused)
                 {
@@ -77,8 +79,8 @@ public sealed partial class DailySeriesImporter(
                 }
                 catch (Exception exception) when (exception is HttpRequestException or ExecutionRejectedException or JsonException)
                 {
-                    failed += missing.Count;
-                    LogFailed(exception, options.SourceName, missing[0].ExternalItemIdentifier);
+                    failed += group.Count;
+                    LogFailed(exception, options.SourceName, group[0].ExternalItemIdentifier);
                 }
             }
 
