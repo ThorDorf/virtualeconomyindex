@@ -13,7 +13,7 @@
 }
 @if (Model.IsEmailStopped)
 {
-  <form class="alert-list__notice" method="post" action="@AccountPaths.Alerts">
+  <form class="alert-list__notice" method="post" asp-antiforgery="true" action="@AccountPaths.Alerts">
     <p>@Text["EmailStopped"]</p>
     <input type="hidden" name="alert" value="0">
     <button type="submit" name="action" value="restart-email" button-variant="Secondary">@Text["RestartEmail"]</button>
@@ -43,7 +43,7 @@ else
           <p class="alert-list__condition">@Model.Condition(entry) <vc:badge text="@Model.StateText(entry.Alert)" variant="@VirtualEconomyIndex.Web.Pages.Account.AlertListModel.StateVariant(entry.Alert)" /></p>
           <p class="alert-list__detail numeric">@Model.Detail(entry)</p>
         </div>
-        <form class="alert-list__actions" method="post" action="@AccountPaths.Alerts">
+        <form class="alert-list__actions" method="post" asp-antiforgery="true" action="@AccountPaths.Alerts">
           <input type="hidden" name="alert" value="@entry.Alert.Identifier">
           @if (entry.Item is not null)
           {

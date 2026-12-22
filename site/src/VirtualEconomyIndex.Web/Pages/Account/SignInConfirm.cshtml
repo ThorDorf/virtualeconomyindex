@@ -17,7 +17,7 @@
       <h1>@Text[Model.AlertSummary is null ? "Heading" : "AlertHeading"]</h1>
       <p>@(Model.AlertSummary ?? Text["Lead", Model.Address].Value)</p>
     </header>
-    <form class="account-form" method="post" action="@AccountPaths.SignInConfirm">
+    <form class="account-form" method="post" asp-antiforgery="true" action="@AccountPaths.SignInConfirm">
       <input type="hidden" name="@VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel.TokenParameter" value="@Model.Token">
       <input type="hidden" name="@AccountPaths.ReturnParameter" value="@Model.ReturnPath">
       <button type="submit" button-variant="Primary" button-size="Large">@Text[Model.AlertSummary is null ? "Submit" : "AlertSubmit"]</button>

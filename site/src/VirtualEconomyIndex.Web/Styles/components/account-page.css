@@ -18,6 +18,8 @@
 
 .account-page__small a {
   color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .account-form {
@@ -58,7 +60,6 @@
 
 .alert-form__item {
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
   align-items: center;
   column-gap: calc(var(--spacing) * 4);
   padding: calc(var(--spacing) * 5);
@@ -66,8 +67,11 @@
   background: var(--color-tint-stage);
 }
 
-.alert-form__item > picture,
-.alert-form__item > img {
+.alert-form__item:has(> picture, > img) {
+  grid-template-columns: 7rem minmax(0, 1fr);
+}
+
+.alert-form__item .item-image {
   grid-row: span 2;
   background: transparent;
 }
@@ -109,8 +113,11 @@
     flex-direction: column;
     align-items: flex-start;
     justify-content: end;
-    min-height: 34rem;
     padding: calc(var(--spacing) * 9);
+  }
+
+  .alert-form__item:has(> picture, > img) {
+    min-height: 34rem;
   }
 
   .alert-form__item > picture,
@@ -163,7 +170,9 @@
   background: var(--color-tint-stage);
 }
 
-.alert-list__picture > * {
+.alert-list__picture .item-image {
+  width: 100%;
+  height: auto;
   background: transparent;
 }
 

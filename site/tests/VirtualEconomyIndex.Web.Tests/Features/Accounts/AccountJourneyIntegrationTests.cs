@@ -1,0 +1,357 @@
+using System.Globalization;
+using System.Net;
+using System.Text.RegularExpressions;
+using AngleSharp;
+using AngleSharp.Dom;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using VirtualEconomyIndex.Data.Context;
+using VirtualEconomyIndex.Data.Identity;
+using VirtualEconomyIndex.Domain.Accounts;
+using VirtualEconomyIndex.Notifications.Channels.Email;
+using VirtualEconomyIndex.Testing;
+using VirtualEconomyIndex.Web.Tests.Hosting;
+
+namespace VirtualEconomyIndex.Web.Tests.Features.Accounts;
+
+/// <summary>The account and alert pages through the real host and database; the email transport keeps the messages in memory.</summary>
+[Collection(DatabaseCollection.Name)]
+[Trait("Category", "Integration")]
+public sealed partial class AccountJourneyIntegrationTests(DatabaseFixture fixture) : IAsyncLifetime
+{
+    private const string ItemPath = "/cs2/items/ak-47-redline/";
+    private const string SessionCookieName = "__Secure-virtualeconomyindex-session";
+    private const string FormPath = "/account/alerts/create/";
+    private const string Visitor = "visitor@example.test";
+
+    private static readonly string[] DifferentPrices = ["20", "19", "18", "17"];
+
+    private HostingWebApplicationFactory factory = null!;
+    private int readMessages;
+
+    public async Task InitializeAsync()
+    {
+        await fixture.ResetAsync();
+        factory = CreateFactory();
+    }
+
+    public async Task DisposeAsync()
+    {
+        await factory.DisposeAsync();
+        await fixture.ResetAsync();
+    }
+
+    [Fact]
+    public async Task AVisitorWithoutAnAccountGetsAnAlertWithOneFormAndOneLink()
+    {
+        using var client = CreateClient(factory);
+        using (var item = await client.GetAsync(new Uri(ItemPath, UriKind.Relative)))
+        {
+            Assert.Contains($"href=\"{FormPath}?item=", await item.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        }
+
+        using var sent = await PostAsync(client, $"{FormPath}?item={ItemPath}", FormPath, AlertFields("25,50", ("email", Visitor)));
+        Assert.Equal("/account/sign-in/sent/", Location(sent));
+
+        var link = ReadLink();
+        using (var opened = await client.GetAsync(new Uri(link, UriKind.Relative)))
+        {
+            Assert.Contains("Falls to $25.50", await opened.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        }
+
+        Assert.Equal(0, await CountAsync<ApplicationUser>(user => user.Email == Visitor));
+
+        using var confirmed = await PostHiddenAsync(client, link);
+        Assert.Equal("/account/alerts/?saved=true", Location(confirmed));
+        var cookie = Assert.Single(confirmed.Headers.GetValues("Set-Cookie"), value => value.StartsWith(SessionCookieName, StringComparison.Ordinal));
+        foreach (var attribute in new[] { "path=/account", "secure", "httponly", "samesite=lax" })
+        {
+            Assert.Contains(attribute, cookie, StringComparison.OrdinalIgnoreCase);
+        }
+
+        var list = await client.GetStringAsync(new Uri("/account/alerts/", UriKind.Relative));
+        Assert.Contains("AK-47 | Redline (Field-Tested)", WebUtility.HtmlDecode(list), StringComparison.Ordinal);
+        Assert.Contains("Falls to $25.50", list, StringComparison.Ordinal);
+
+        var alert = Assert.Single(await AlertsOfAsync(Visitor));
+        Assert.Equal(25.5m, alert.ThresholdValue);
+        Assert.Equal(AlertConditionType.PriceBelow, alert.ConditionType);
+        Assert.Single(alert.NotificationChannels);
+    }
+
+    [Fact]
+    public async Task ALinkWorksOnce()
+    {
+        using var client = CreateClient(factory);
+        using var sent = await PostAsync(client, "/account/sign-in/", "/account/sign-in/", ("email", Visitor));
+        var link = ReadLink();
+        var (first, second) = (CreateClient(factory), CreateClient(factory));
+
+        var answers = await Task.WhenAll(PostHiddenAsync(first, link), PostHiddenAsync(second, link));
+
+        Assert.Single(answers, answer => answer.StatusCode == HttpStatusCode.SeeOther);
+        Assert.Equal(1, await CountAsync<ApplicationUser>(user => user.Email == Visitor));
+        Assert.Contains("no longer works", await client.GetStringAsync(new Uri(link, UriKind.Relative)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TheAnswerDoesNotTellWhetherAnAddressHasAnAccountOrAskedTooOften()
+    {
+        using var client = CreateClient(factory);
+        foreach (var address in new[] { "free@example.test", "nobody@example.test", "nobody@example.test", "nobody@example.test", "nobody@example.test" })
+        {
+            using var answer = await PostAsync(client, "/account/sign-in/", "/account/sign-in/", ("email", address));
+            Assert.Equal(HttpStatusCode.SeeOther, answer.StatusCode);
+            Assert.Equal("/account/sign-in/sent/", Location(answer));
+        }
+
+        Assert.Equal(3, Messages().Count(message => message.RecipientAddress == "nobody@example.test"));
+    }
+
+    [Theory]
+    [InlineData("/account/")]
+    [InlineData("/account/sign-in/")]
+    [InlineData("/account/sign-in/sent/")]
+    [InlineData("/account/sign-in/confirm/")]
+    [InlineData("/account/alerts/")]
+    [InlineData(FormPath)]
+    [InlineData("/account/settings/")]
+    [InlineData("/account/delete/")]
+    public async Task NoAccountPageExistsWhileAccountsAreSwitchedOff(string path)
+    {
+        await using var switchedOff = CreateFactory(accounts: false);
+        using var client = CreateClient(switchedOff);
+
+        using var read = await client.GetAsync(new Uri(path, UriKind.Relative));
+        using var written = await client.PostAsync(new Uri(path, UriKind.Relative), new FormUrlEncodedContent([]));
+
+        Assert.Equal(HttpStatusCode.NotFound, read.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, written.StatusCode);
+    }
+
+    [Fact]
+    public async Task ThePublicPagesShowNothingWhileSwitchedOffAndNothingPersonalWhenOn()
+    {
+        await using var switchedOff = CreateFactory(accounts: false);
+        using var client = CreateClient(switchedOff);
+        Assert.DoesNotContain("/account/", await client.GetStringAsync(new Uri(ItemPath, UriKind.Relative)), StringComparison.Ordinal);
+
+        using var visitor = await SignInAsync(Visitor);
+        using var page = await visitor.GetAsync(new Uri(ItemPath, UriKind.Relative));
+        Assert.DoesNotContain(Visitor, await page.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.False(page.Headers.Contains("Set-Cookie"));
+    }
+
+    [Theory]
+    [InlineData("/account/")]
+    [InlineData("/account/alerts/")]
+    [InlineData("/account/settings/")]
+    [InlineData("/account/delete/")]
+    public async Task APageOfAnAccountAsksForASignIn(string path)
+    {
+        using var client = CreateClient(factory);
+
+        using var answer = await client.GetAsync(new Uri(path, UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.SeeOther, answer.StatusCode);
+        Assert.Equal("/account/sign-in/?return=" + Uri.EscapeDataString(path), Location(answer));
+        Assert.Equal("no-store, private", string.Join(", ", answer.Headers.CacheControl!.ToString().Split(", ").Order()));
+        Assert.Contains("noindex", answer.Headers.GetValues("X-Robots-Tag").Single(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task APostWithoutTheFormTokenIsRefused()
+    {
+        using var client = await SignInAsync(Visitor);
+
+        using var answer = await client.PostAsync(new Uri("/account/delete/", UriKind.Relative), new FormUrlEncodedContent([]));
+
+        Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
+        Assert.Equal(1, await CountAsync<ApplicationUser>(user => user.Email == Visitor));
+    }
+
+    [Fact]
+    public async Task NobodyCanReadOrChangeTheAlertOfSomebodyElse()
+    {
+        using var owner = await SignInAsync(Visitor);
+        using var created = await PostAsync(owner, $"{FormPath}?item={ItemPath}", FormPath, AlertFields("20"));
+        var alert = Assert.Single(await AlertsOfAsync(Visitor));
+        using var other = await SignInAsync("other@example.test");
+        var identifier = alert.Identifier.ToString(CultureInfo.InvariantCulture);
+        using var ownAlert = await PostAsync(other, $"{FormPath}?item={ItemPath}", FormPath, AlertFields("21"));
+
+        using var read = await other.GetAsync(new Uri($"{FormPath}?alert={identifier}", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.NotFound, read.StatusCode);
+        foreach (var action in new[] { "pause", "delete" })
+        {
+            using var answer = await PostAsync(other, "/account/alerts/", "/account/alerts/", ("alert", identifier), ("action", action));
+            Assert.Equal(HttpStatusCode.SeeOther, answer.StatusCode);
+        }
+
+        using var changed = await PostAsync(other, $"{FormPath}?item={ItemPath}", FormPath, [.. AlertFields("1"), ("alert", identifier)]);
+        Assert.Equal(HttpStatusCode.NotFound, changed.StatusCode);
+        var untouched = Assert.Single(await AlertsOfAsync(Visitor));
+        Assert.Equal(AlertState.Active, untouched.State);
+        Assert.Equal(20m, untouched.ThresholdValue);
+    }
+
+    [Fact]
+    public async Task AnAlertCanBePausedTurnedOnChangedAndDeleted()
+    {
+        using var client = await SignInAsync(Visitor);
+        using var created = await PostAsync(client, $"{FormPath}?item={ItemPath}", FormPath, AlertFields("20"));
+        using var twice = await PostAsync(client, $"{FormPath}?item={ItemPath}", FormPath, AlertFields("20"));
+        var identifier = Assert.Single(await AlertsOfAsync(Visitor)).Identifier.ToString(CultureInfo.InvariantCulture);
+
+        using var paused = await PostAsync(client, "/account/alerts/", "/account/alerts/", ("alert", identifier), ("action", "pause"));
+        Assert.Equal(AlertState.Paused, Assert.Single(await AlertsOfAsync(Visitor)).State);
+        using var resumed = await PostAsync(client, "/account/alerts/", "/account/alerts/", ("alert", identifier), ("action", "resume"));
+        Assert.Equal(AlertState.Active, Assert.Single(await AlertsOfAsync(Visitor)).State);
+
+        using var changed = await PostAsync(client, $"{FormPath}?alert={identifier}", FormPath, [.. AlertFields("15", ("repeat", "true")), ("alert", identifier)]);
+        Assert.Equal("/account/alerts/?saved=true", Location(changed));
+        var alert = Assert.Single(await AlertsOfAsync(Visitor));
+        Assert.Equal(15m, alert.ThresholdValue);
+        Assert.True(alert.IsRepeating);
+
+        using var deleted = await PostAsync(client, "/account/alerts/", "/account/alerts/", ("alert", identifier), ("action", "delete"));
+        Assert.Empty(await AlertsOfAsync(Visitor));
+    }
+
+    [Fact]
+    public async Task APriceThatIsAlreadyThereIsExplained()
+    {
+        using var client = CreateClient(factory);
+
+        using var answer = await PostAsync(client, $"{FormPath}?item={ItemPath}", FormPath, AlertFields("99", ("email", Visitor)));
+
+        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+        Assert.Contains("already there", await answer.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Empty(Messages());
+    }
+
+    [Fact]
+    public async Task TheLimitHoldsForRequestsAtTheSameTime()
+    {
+        await using var limited = CreateFactory(maximumAlerts: 1);
+        using var client = await SignInAsync(Visitor, limited);
+
+        var answers = await Task.WhenAll(DifferentPrices.Select(value => PostAsync(client, $"{FormPath}?item={ItemPath}", FormPath, AlertFields(value))));
+
+        Assert.Single(answers, answer => answer.StatusCode == HttpStatusCode.SeeOther);
+        Assert.Single(await AlertsOfAsync(Visitor));
+    }
+
+    [Fact]
+    public async Task SigningOutEverywhereEndsTheSessionAndDownloadingGivesTheData()
+    {
+        using var client = await SignInAsync(Visitor);
+        using var created = await PostAsync(client, $"{FormPath}?item={ItemPath}", FormPath, AlertFields("20"));
+
+        using var download = await PostAsync(client, "/account/settings/", "/account/settings/", ("action", "download"));
+        var data = await download.Content.ReadAsStringAsync();
+        Assert.Equal("application/json", download.Content.Headers.ContentType!.MediaType);
+        Assert.Contains(Visitor, data, StringComparison.Ordinal);
+        Assert.Contains("Falls to $20.00", data, StringComparison.Ordinal);
+
+        using var left = await PostAsync(client, "/account/settings/", "/account/settings/", ("action", "sign-out-everywhere"));
+        Assert.Equal("/", Location(left));
+        using var after = await client.GetAsync(new Uri("/account/settings/", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.SeeOther, after.StatusCode);
+    }
+
+    [Fact]
+    public async Task DeletingTheAccountRemovesItAndEndsTheSession()
+    {
+        using var client = await SignInAsync(Visitor);
+        using var created = await PostAsync(client, $"{FormPath}?item={ItemPath}", FormPath, AlertFields("20"));
+
+        using var deleted = await PostAsync(client, "/account/delete/", "/account/delete/");
+
+        Assert.Equal("/", Location(deleted));
+        Assert.Equal(0, await CountAsync<ApplicationUser>(user => user.Email == Visitor));
+        Assert.Equal(0, await CountAsync<MagicLinkToken>(token => token.Email == Visitor));
+        using var after = await client.GetAsync(new Uri("/account/", UriKind.Relative));
+        Assert.StartsWith("/account/sign-in/", Location(after), StringComparison.Ordinal);
+    }
+
+    private static (string Name, string Value)[] AlertFields(string value, params (string Name, string Value)[] more) =>
+        [("item", ItemPath), ("when", "price-falls-to"), ("value", value), ("basis", "typical"), .. more];
+
+    private static HttpClient CreateClient(HostingWebApplicationFactory host) =>
+        host.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
+
+    private static string? Location(HttpResponseMessage answer) => answer.Headers.Location?.ToString();
+
+    private static async Task<HttpResponseMessage> PostAsync(HttpClient client, string formPage, string action, params (string Name, string Value)[] fields)
+    {
+        var form = await ReadFormAsync(client, formPage);
+        var token = form.QuerySelector("input[name='__RequestVerificationToken']")!.GetAttribute("value")!;
+        return await client.PostAsync(
+            new Uri(action, UriKind.Relative),
+            new FormUrlEncodedContent([new("__RequestVerificationToken", token), .. fields.Select(field => new KeyValuePair<string, string>(field.Name, field.Value))]));
+    }
+
+    /// <summary>Presses the button of the page of a sign-in link.</summary>
+    private static async Task<HttpResponseMessage> PostHiddenAsync(HttpClient client, string link)
+    {
+        var form = await ReadFormAsync(client, link);
+        var fields = form.QuerySelectorAll("form.account-form input[type='hidden']")
+            .Select(input => new KeyValuePair<string, string>(input.GetAttribute("name")!, input.GetAttribute("value")!));
+        return await client.PostAsync(new Uri("/account/sign-in/confirm/", UriKind.Relative), new FormUrlEncodedContent(fields.ToList()));
+    }
+
+    private static async Task<IDocument> ReadFormAsync(HttpClient client, string page)
+    {
+        var html = await client.GetStringAsync(new Uri(page, UriKind.Relative));
+        return await BrowsingContext.New(Configuration.Default).OpenAsync(request => request.Content(html));
+    }
+
+    [GeneratedRegex(@"https://virtualeconomyindex\.com(/account/sign-in/confirm/\S+)")]
+    private static partial Regex LinkPattern();
+
+    private HostingWebApplicationFactory CreateFactory(bool accounts = true, int maximumAlerts = 50) =>
+        new(fixture.ConnectionString, new Dictionary<string, string?>
+        {
+            ["Features:Accounts"] = accounts ? "true" : "false",
+            ["Features:Alerts"] = accounts ? "true" : "false",
+            ["Notifications:Channels:Email:Enabled"] = "true",
+            ["Plans:Free:MaximumAlerts"] = maximumAlerts.ToString(CultureInfo.InvariantCulture),
+        });
+
+    private async Task<HttpClient> SignInAsync(string address, HostingWebApplicationFactory? host = null)
+    {
+        var client = CreateClient(host ?? factory);
+        using var sent = await PostAsync(client, "/account/sign-in/", "/account/sign-in/", ("email", address));
+        using var confirmed = await PostHiddenAsync(client, ReadLink(host));
+        Assert.Equal(HttpStatusCode.SeeOther, confirmed.StatusCode);
+        return client;
+    }
+
+    private IReadOnlyList<VirtualEconomyIndex.Notifications.Delivery.NotificationMessage> Messages(HostingWebApplicationFactory? host = null) =>
+        (host ?? factory).Services.GetRequiredService<LogEmailTransport>().Messages;
+
+    /// <summary>The link of the newest email. It leaves right after the response, so it can take a moment.</summary>
+    private string ReadLink(HostingWebApplicationFactory? host = null)
+    {
+        Assert.True(SpinWait.SpinUntil(() => Messages(host).Count > readMessages, TimeSpan.FromSeconds(10)), "No email was sent.");
+        readMessages = Messages(host).Count;
+        return LinkPattern().Match(Messages(host)[^1].TextBody).Groups[1].Value;
+    }
+
+    private async Task<int> CountAsync<TEntity>(System.Linq.Expressions.Expression<Func<TEntity, bool>> condition)
+        where TEntity : class
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>().Set<TEntity>().CountAsync(condition);
+    }
+
+    private async Task<List<Alert>> AlertsOfAsync(string address)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>();
+        var user = await context.Set<ApplicationUser>().Where(candidate => candidate.Email == address).Select(candidate => candidate.Id).SingleAsync();
+        return await context.Set<Alert>().AsNoTracking().Include(alert => alert.NotificationChannels).Where(alert => alert.UserIdentifier == user).ToListAsync();
+    }
+}

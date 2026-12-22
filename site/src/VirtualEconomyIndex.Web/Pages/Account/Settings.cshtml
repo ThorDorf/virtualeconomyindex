@@ -7,7 +7,7 @@
     <h1>@Text["Heading"]</h1>
     <p>@Text["Lead", Model.Address ?? string.Empty]</p>
   </header>
-  <form class="account-form account-form--actions" method="post" action="@AccountPaths.Settings">
+  <form class="account-form account-form--actions" method="post" asp-antiforgery="true" action="@AccountPaths.Settings">
     <button type="submit" name="action" value="sign-out" button-variant="Primary" button-size="Large">@Text["SignOut"]</button>
     <button type="submit" name="action" value="sign-out-everywhere" button-variant="Secondary" button-size="Large">@Text["SignOutEverywhere"]</button>
     <button type="submit" name="action" value="download" button-variant="Secondary" button-size="Large">@Text["Download"]</button>

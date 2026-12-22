@@ -27,7 +27,7 @@
   </div>
   <div class="alert-form__main">
     <h1>@Text[Model.AlertIdentifier is null ? "Heading" : "HeadingChange"]</h1>
-    <form class="account-form" method="post" action="@AccountPaths.AlertForm">
+    <form class="account-form" method="post" asp-antiforgery="true" action="@AccountPaths.AlertForm">
       <vc:form-error-summary />
       @if (Model.AlertIdentifier is not null)
       {

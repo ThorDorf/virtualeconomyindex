@@ -43,9 +43,10 @@ internal sealed partial class NotificationDispatcher(
         FOR UPDATE SKIP LOCKED
         """;
 
+    /// <summary>A new message is due whatever its time says: the column rounds to whole seconds, so it can lie half a second ahead.</summary>
     private const string SelectOneStatement = """
         SELECT identifier FROM notification_outbox
-        WHERE deduplication_key = @deduplicationKey AND status = 'Pending' AND next_attempt_at_utc <= @now
+        WHERE deduplication_key = @deduplicationKey AND status = 'Pending' AND attempt_count = 0
         FOR UPDATE SKIP LOCKED
         """;
 
