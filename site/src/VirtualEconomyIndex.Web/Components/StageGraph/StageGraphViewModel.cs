@@ -5,7 +5,9 @@ public sealed record StageGraphViewModel(
     string LinePoints,
     string GroundPoints,
     string ViewBox,
-    string DotLeft,
     string DotTop,
     string FirstDay,
-    string Values);
+    string Values,
+    string Prefix,
+    string Suffix,
+    int Decimals);

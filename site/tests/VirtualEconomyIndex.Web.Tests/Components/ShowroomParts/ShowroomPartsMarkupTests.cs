@@ -7,6 +7,23 @@ namespace VirtualEconomyIndex.Web.Tests.Components.ShowroomParts;
 public sealed class ShowroomPartsMarkupTests
 {
     [Fact]
+    public async Task A_stage_leaves_out_what_the_page_does_not_have()
+    {
+        using var factory = new StyleGuideApplicationFactory();
+        var document = await StyleGuideDocument.LoadAsync(factory, "stage");
+
+        var full = document.Case("stage--picture").QuerySelector("[data-stage]")!;
+        Assert.Equal("AK-47 | Redline", full.QuerySelector("h2")!.TextContent.Trim());
+        Assert.Equal("1", full.GetAttribute("data-item-tint"));
+        Assert.NotNull(full.QuerySelector("img"));
+        Assert.Equal("$", full.QuerySelector(".stage-graph")!.GetAttribute("data-prefix"));
+
+        var nameOnly = document.Case("stage--name-only").QuerySelector("[data-stage]")!;
+        Assert.Empty(nameOnly.QuerySelectorAll("img, svg, .price-display, a, nav, [data-stage-note]"));
+        Assert.Equal(2, document.Case("stage--pair").QuerySelectorAll(".stage-pair > [data-stage]").Length);
+    }
+
+    [Fact]
     public async Task Choices_are_plain_links_and_only_the_chosen_one_is_marked()
     {
         using var factory = new StyleGuideApplicationFactory();

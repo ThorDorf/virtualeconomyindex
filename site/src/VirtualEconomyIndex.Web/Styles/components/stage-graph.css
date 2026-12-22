@@ -48,12 +48,17 @@
   paint-order: stroke;
 }
 
-.stage-graph__rule {
-  stroke: var(--color-ink);
-  stroke-width: 1.5;
+/* The line runs off the edge of the page; the dot appears where the pointer reads a day. */
+.stage-graph__marker {
   opacity: 0;
 }
 
-[data-reading] .stage-graph__rule {
+[data-reading] .stage-graph__marker {
+  opacity: 1;
+}
+
+.stage-graph__rule {
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
   opacity: 0.35;
 }
