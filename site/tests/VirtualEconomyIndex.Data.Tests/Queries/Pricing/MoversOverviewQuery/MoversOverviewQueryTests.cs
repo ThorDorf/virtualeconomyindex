@@ -11,7 +11,12 @@ public sealed class MoversOverviewQueryTests(DatabaseFixture fixture) : IAsyncLi
 {
     private const int ItemsPerDirection = 4;
 
-    public Task InitializeAsync() => fixture.ResetAsync();
+    /// <summary>The items that moved in the sample data have hidden pages; here every item page is served.</summary>
+    public async Task InitializeAsync()
+    {
+        await fixture.ResetAsync();
+        await ExecuteAsync("UPDATE page_index_states SET state = 'NoIndex' WHERE page_type = 'Item'");
+    }
 
     public Task DisposeAsync() => fixture.ResetAsync();
 
@@ -49,9 +54,16 @@ public sealed class MoversOverviewQueryTests(DatabaseFixture fixture) : IAsyncLi
     [Fact]
     public async Task A_game_that_is_not_released_is_left_out()
     {
-        await ExecuteAsync("UPDATE games SET is_released = 0");
-
-        Assert.Empty((await GetAsync()).Games);
+        // The games come from the migrations, so a reset does not bring this value back.
+        await ExecuteAsync("UPDATE games SET is_released = 0 WHERE slug = 'cs2'");
+        try
+        {
+            Assert.Empty((await GetAsync()).Games);
+        }
+        finally
+        {
+            await ExecuteAsync("UPDATE games SET is_released = 1 WHERE slug = 'cs2'");
+        }
     }
 
     [Fact]

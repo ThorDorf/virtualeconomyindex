@@ -12,6 +12,7 @@ using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
+using VirtualEconomyIndex.Web.Seo.Routing;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.Pages.Support;
@@ -37,6 +38,7 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         {
             services.AddScoped<IHigherOrLowerItemsQuery>(_ => query);
             services.AddScoped<IGameListQuery>(_ => games);
+            services.AddSingleton<IGameSlugCache>(new ListedGames(games));
             services.AddSingleton<TimeProvider>(timeProvider);
         }));
     }
@@ -321,6 +323,11 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         }
 
         return paths;
+    }
+
+    private sealed class ListedGames(FakeGameListQuery games) : IGameSlugCache
+    {
+        public bool Contains(string slug) => games.Slugs.Contains(slug);
     }
 
     private sealed class FakeItemsQuery : IHigherOrLowerItemsQuery

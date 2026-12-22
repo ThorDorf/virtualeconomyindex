@@ -66,7 +66,7 @@ public sealed class MoversOverviewModel(
     }
 
     private static string PathOf(MoversOverviewGameReadModel game, MoversOverviewItemReadModel item) =>
-        item.ContainerPagePath ?? ItemPageBodyBuilder.ItemPathShowing(game.Slug, item.ItemSlug, item.VariantSlug);
+        item.ContainerPagePath ?? ItemPageBodyBuilder.ItemPath(game.Slug, item.ItemSlug);
 
     private ItemGridEntry CardOf(MoversOverviewGameReadModel game, MoversOverviewItemReadModel item) => new(
         item.ItemName,
