@@ -33,7 +33,7 @@ public sealed class FinalFantasy14PricesFlowingTests(DatabaseFixture fixture) : 
 {
     private const string OfGame = " JOIN item_variants AS variant ON variant.identifier = facts.variant_identifier JOIN games AS game ON game.identifier = variant.game_identifier AND game.slug = 'ffxiv' ";
 
-    private const string ItemSheet = "/api/sheet/Item?fields=Name,CanBeHq,LevelItem@as(raw),ItemSearchCategory.Name,ItemSearchCategory.Category&limit=500&after=";
+    private const string ItemSheet = "/api/sheet/Item?fields=Name,CanBeHq,LevelItem@as(raw),ItemSearchCategory.Name,ItemSearchCategory.Category,AdditionalData.Color,AdditionalData.IsMetallic&limit=500&after=";
 
     private static readonly string[] ClientNames = ["XivApi", "UniversalisAether", "UniversalisLight", "UniversalisMana", "UniversalisMateria"];
 

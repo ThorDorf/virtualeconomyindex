@@ -32,6 +32,16 @@ public sealed class GameHubOptions
     /// <summary>The games whose items come from the calculated list of gainers, because their offers for rarely traded items jump without any news in it.</summary>
     public IReadOnlyList<string> RisingItemsFromMovers { get; set; } = ["ffxiv", "eve", "albion"];
 
+    /// <summary>
+    /// The games whose category cards name the dearest item of the category, with the days with trades that item needs in the
+    /// last 30 (<see cref="VirtualEconomyIndex.Data.Queries.Catalogue.ICategoryShowpieceQuery"/>).
+    /// </summary>
+    public Dictionary<string, int> ShowpieceMinimumTradedDays { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The cards of a hub whose categories name their dearest item: the dearest categories; the others stand folded below.</summary>
+    [Range(1, 60)]
+    public int ShowpieceCategoryCount { get; set; } = 12;
+
     /// <summary>The methodology page of the market capitalisation tile.</summary>
     [Required]
     public string MarketCapitalisationMethodologyPath { get; set; } = "/methodology/market-capitalisation/";

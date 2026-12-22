@@ -149,7 +149,8 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             summary,
             await services.Links.BuildRelatedGroupsAsync(list, barePath, cancellationToken),
             services.Links.BuildTools(list.Game.Slug, barePath),
-            parentListPath);
+            parentListPath,
+            request.IsFiltered || request.PageNumber > 1 ? null : await services.ColourWalls.ReadForCategoryAsync(list.Game.Slug, list.Category.Path, cancellationToken));
 
         return Page();
     }

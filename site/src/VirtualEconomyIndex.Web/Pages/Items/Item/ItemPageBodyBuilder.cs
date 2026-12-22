@@ -4,6 +4,7 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
+using VirtualEconomyIndex.Web.Components.ColourWall;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
@@ -131,7 +132,8 @@ public sealed class ItemPageBodyBuilder(
             Ranges: history is { Series.Count: >= SvgChartRenderer.MinimumPoints } ? BuildRanges(context) : [],
             Qualities: BuildQualityChoices(context, cells),
             Exteriors: BuildExteriorChoices(context, cells),
-            IsNameFirst: item.Breadcrumb.Any(entry => options.Value.NameFirstCategories.Contains(entry.Name)));
+            IsNameFirst: item.Breadcrumb.Any(entry => options.Value.NameFirstCategories.Contains(entry.Name)),
+            Colour: ItemColour.From(GameAttributeSerializer.Deserialize<ItemColourAttributes>(item.Item.AttributesJson)));
     }
 
     /// <summary>Takes the items of the price list tiles out of the related items, so no item is offered twice.</summary>
@@ -181,10 +183,6 @@ public sealed class ItemPageBodyBuilder(
             cell.Url is null && !isDefault ? cell.Slug : null,
             context.Range);
     }
-
-    /// <summary>The item page showing the price of one variant, for a link beside that price.</summary>
-    public static string ItemPathShowing(string gameSlug, string itemSlug, string variantSlug) =>
-        WithParameters(ItemPath(gameSlug, itemSlug), variantSlug, ChartRangeLinks.Default);
 
     private static string WithParameters(string path, string? variantSlug, ChartRange range)
     {

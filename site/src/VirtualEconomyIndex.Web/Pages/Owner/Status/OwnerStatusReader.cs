@@ -18,7 +18,7 @@ public sealed class OwnerStatusReader(
     TimeProvider timeProvider) : IOwnerStatusReader
 {
     /// <summary>The budget of statements per read; a test counts them.</summary>
-    public const int MaximumStatementCount = 10;
+    public const int MaximumStatementCount = 11;
 
     /// <summary>The reserved <c>job_state</c> row that holds the last call of <c>/jobs/run</c>.</summary>
     public const string JobRunEndpointName = "JobRunEndpoint";
@@ -56,6 +56,11 @@ public sealed class OwnerStatusReader(
     private const string PageViewStatement =
         "SELECT visit_date, source_key, visit_count FROM visit_counters WHERE visit_date >= @sinceDate";
 
+    private const string OutboundClickStatement =
+        "SELECT m.name, COUNT(*), COALESCE(SUM(c.is_affiliate_link), 0) FROM affiliate_clicks c "
+        + "JOIN marketplaces m ON m.identifier = c.marketplace_identifier WHERE c.clicked_at_utc >= @sinceDate "
+        + "GROUP BY m.identifier, m.name ORDER BY COUNT(*) DESC, m.name";
+
     private const string DatabaseFactsStatement =
         "SELECT VERSION(), @@local_infile, @@max_connections, @@max_user_connections";
 
@@ -81,6 +86,7 @@ public sealed class OwnerStatusReader(
         var visitCounts = tableSizes.Any(table => string.Equals(table.TableName, VisitCountersTableName, StringComparison.Ordinal))
             ? await ReadVisitCountsAsync(connection, firstDay, cancellationToken).ConfigureAwait(false)
             : null;
+        var outboundClicks = await ReadOutboundClicksAsync(connection, firstDay, cancellationToken).ConfigureAwait(false);
         var facts = await ReadDatabaseFactsAsync(connection, cancellationToken).ConfigureAwait(false);
 
         var endpointState = jobStates.FirstOrDefault(state => string.Equals(state.JobName, JobRunEndpointName, StringComparison.Ordinal));
@@ -96,6 +102,7 @@ public sealed class OwnerStatusReader(
             failedSteps,
             visitCounts is null ? null : BuildPageViewRows(visitCounts, firstDay, settings.PageViewDays),
             visitCounts is null ? [] : BuildVisitPageTypeRows(visitCounts),
+            outboundClicks,
             tableSizes,
             facts,
             ReadProcessFacts());
@@ -275,6 +282,23 @@ public sealed class OwnerStatusReader(
                 totals.GetValueOrDefault(VisitCounterKeys.PagesOf(type)),
                 totals.GetValueOrDefault(VisitCounterKeys.OpenedFrom(type))))
             .ToList();
+    }
+
+    private static async Task<IReadOnlyList<OutboundClickRow>> ReadOutboundClicksAsync(MySqlConnection connection, DateOnly sinceDate, CancellationToken cancellationToken)
+    {
+        var rows = new List<OutboundClickRow>();
+        await using var command = CreateCommand(connection, OutboundClickStatement);
+        command.Parameters.AddWithValue("@sinceDate", sinceDate.ToDateTime(TimeOnly.MinValue));
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            rows.Add(new OutboundClickRow(
+                reader.GetString(0),
+                reader.GetInt64(1),
+                Convert.ToInt64(reader.GetValue(2), CultureInfo.InvariantCulture)));
+        }
+
+        return rows;
     }
 
     private static async Task<DatabaseFacts> ReadDatabaseFactsAsync(MySqlConnection connection, CancellationToken cancellationToken)

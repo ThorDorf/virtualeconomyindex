@@ -24,8 +24,9 @@
     trail.Add(new BreadcrumbItem(item.Item.Name, null));
   }
 }
-<div class="item-stage@(Model.HasPicture ? null : " item-stage--without-picture")@(Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 ? " item-stage--with-variants" : null)" id="chart" data-stage data-item-tint="@Model.Tint">
-  <div class="item-stage__ground"><vc:stage-graph points="@Model.History" format="@Model.HistoryFormat" /></div>
+<div class="item-stage@(Model.HasPicture ? null : " item-stage--without-picture")@(Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 ? " item-stage--with-variants" : null)" id="chart" data-stage data-item-tint="@Model.Tint" data-colour-ink="@Model.Colour?.Ink">
+  <div class="item-stage__ground">@if (Model.Colour is not null)
+    {<svg class="item-stage__colour" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="@Model.Colour.Hex" /></svg>}<vc:stage-graph points="@Model.History" format="@Model.HistoryFormat" /></div>
   <vc:breadcrumb trail="@trail" />
   <div class="item-stage__heading">
     <h1 class="@(Model.Heading.Length > LongNameLength ? "item-stage__long-name" : null)">@if (Model.HeadingKind is null)

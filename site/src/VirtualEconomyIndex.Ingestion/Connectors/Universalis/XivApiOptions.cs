@@ -13,4 +13,7 @@ public sealed class XivApiOptions
     [Required]
     [RegularExpression(@".*\{0\}.*")]
     public string ItemsPath { get; set; } = string.Empty;
+
+    /// <summary>The dyes that give a choice of colours: the sheet names one of them, which is not the colour of the item.</summary>
+    public IReadOnlyList<int> ItemsOfManyColours { get; set; } = [];
 }

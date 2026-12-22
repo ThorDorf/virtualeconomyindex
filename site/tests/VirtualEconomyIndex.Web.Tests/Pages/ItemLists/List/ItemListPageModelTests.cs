@@ -11,6 +11,7 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Pages.ColourWalls;
 using VirtualEconomyIndex.Web.Pages.ItemLists.List;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Seo.DescriptiveText.Engine;
@@ -337,6 +338,7 @@ public sealed class ItemListPageModelTests : IDisposable
                 new FixedAllItemsPageQuery(totalCount: 1)),
             formatter,
             new FakeItemPictureColour(),
+            provider.GetRequiredService<ColourWallReader>(),
             text,
             provider.GetRequiredService<IOptions<ItemListOptions>>(),
             Options.Create(new ItemPageOptions()));

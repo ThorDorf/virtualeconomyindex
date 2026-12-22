@@ -3,7 +3,6 @@
     "MinimumSentences": 2,
     "ItemMaximumSentences": 6,
     "VariantMaximumSentences": 2,
-    "SimilarPriceMaximumRatio": 2,
     "MethodologyPaths": [
       "/methodology/reference-price/",
       "/methodology/spread/",
