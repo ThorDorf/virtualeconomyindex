@@ -31,7 +31,7 @@ public interface IIndexDailyCloseStore
     /// <summary>
     /// In one transaction: ends the current rows of <paramref name="endedVariants"/> with <c>effective_to_date</c> = <paramref name="day"/>,
     /// updates units, weight and position of <paramref name="updated"/> current rows, inserts <paramref name="inserted"/>, sets
-    /// the divisor and, when <paramref name="makeLive"/>, <c>status</c> <c>Live</c>.
+    /// the divisor and, when <paramref name="makeLive"/>, <c>status</c> <c>Live</c> and <c>base_date</c> the day after <paramref name="day"/>.
     /// </summary>
     Task ChangeConstituentsAsync(
         short indexIdentifier,

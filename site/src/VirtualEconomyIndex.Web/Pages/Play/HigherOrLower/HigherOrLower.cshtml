@@ -142,7 +142,7 @@ else
                 }
             </ol>
         }
-        <p class="my-6 text-caption text-ink-muted">@text["PriceNote", Model.PriceDateText]</p>
+        <p class="my-6 text-caption text-ink-muted">@Model.PriceNoteText</p>
     </section>
 }
 <partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Indexes, WhereNextPlace.Marketplaces })" />

@@ -22,6 +22,8 @@
   <data name="Lower" xml:space="preserve"><value>Lower</value></data>
   <data name="PriceSource" xml:space="preserve"><value>Closing reference price of {0}</value></data>
   <data name="PriceNote" xml:space="preserve"><value>All prices are our closing reference prices of {0}.</value></data>
+  <data name="PriceSourceFirstRound" xml:space="preserve"><value>Reference price on {0}</value></data>
+  <data name="PriceNoteFirstRound" xml:space="preserve"><value>All prices are our reference prices of one hour on {0}.</value></data>
   <data name="NextDaily" xml:space="preserve"><value>A new daily round starts every day at {0} UTC. Free games never run out.</value></data>
   <data name="PlayFree" xml:space="preserve"><value>Play a free game</value></data>
   <data name="PlayFreeAgain" xml:space="preserve"><value>Play again</value></data>

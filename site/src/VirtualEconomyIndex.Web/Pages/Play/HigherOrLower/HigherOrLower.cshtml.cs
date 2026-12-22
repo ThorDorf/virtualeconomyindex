@@ -79,6 +79,9 @@ public sealed class HigherOrLowerModel(
     /// <summary>Where the prices come from, for the title of each price.</summary>
     public string PriceSourceText { get; private set; } = string.Empty;
 
+    /// <summary>Where all prices of the round come from, below the round.</summary>
+    public string PriceNoteText { get; private set; } = string.Empty;
+
     /// <summary>The daily round of the day before, offered after a finished daily round; null when there is none.</summary>
     public string? PreviousRoundPath { get; private set; }
 
@@ -140,20 +143,22 @@ public sealed class HigherOrLowerModel(
             FreeGameNumber = freeGameNumber;
         }
 
-        if (requestedPriceDate < roundReader.OldestPriceDate || requestedPriceDate > roundReader.NewestPriceDate)
+        var isPlayable = requestedPriceDate is null
+            || (requestedPriceDate >= roundReader.OldestPriceDate && requestedPriceDate <= roundReader.FirstRoundDate);
+        var round = isPlayable ? await roundReader.ReadAsync(requestedPriceDate, FreeGameNumber, cancellationToken) : null;
+        if (!isPlayable || (round is null && requestedPriceDate == roundReader.FirstRoundDate))
         {
-            // An old link to a round that is over: play the newest round.
+            // An old link to a round that is over, or a day that has no round yet: play the newest round.
             Response.Headers.CacheControl = "no-store";
             return Redirect(PagePath);
         }
 
-        var round = await roundReader.ReadAsync(requestedPriceDate, FreeGameNumber, cancellationToken);
         if (round is not null)
         {
             var answers = Request.Query[AnswersParameter].ToString();
             Progress = HigherOrLowerProgress.Create(round.Items, answers, endsAtFirstMistake: !IsDaily);
             IsOlderRound = round.PriceDate < roundReader.NewestPriceDate && await HasNewerRoundAsync(round.PriceDate, cancellationToken);
-            SetPriceDate(round.PriceDate);
+            SetPriceDate(round);
         }
 
         if (Progress is null && !isStart)
@@ -270,11 +275,12 @@ public sealed class HigherOrLowerModel(
         return true;
     }
 
-    private void SetPriceDate(DateOnly priceDate)
+    private void SetPriceDate(HigherOrLowerDrawnRound round)
     {
-        Round = priceDate.ToString(RoundFormat, CultureInfo.InvariantCulture);
-        PriceDateText = FormatDay(priceDate);
-        PriceSourceText = text["PriceSource", PriceDateText].Value;
+        Round = round.PriceDate.ToString(RoundFormat, CultureInfo.InvariantCulture);
+        PriceDateText = FormatDay(round.PriceDate);
+        PriceSourceText = text[round.HasClosingPrices ? "PriceSource" : "PriceSourceFirstRound", PriceDateText].Value;
+        PriceNoteText = text[round.HasClosingPrices ? "PriceNote" : "PriceNoteFirstRound", PriceDateText].Value;
         var nextGameNumber = Random.Shared.Next(1, int.MaxValue).ToString(CultureInfo.InvariantCulture);
         FreeGamePath = $"{PagePath}?{RoundParameter}={Round}&{GameParameter}={nextGameNumber}";
     }

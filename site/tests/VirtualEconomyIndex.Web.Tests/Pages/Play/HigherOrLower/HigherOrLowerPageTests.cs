@@ -211,6 +211,23 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
     }
 
     [Fact]
+    public async Task Without_a_finished_day_the_first_round_uses_the_prices_of_today()
+    {
+        query.ItemCount = 5;
+        query.FirstHourItemCount = 60;
+        using var client = CreateClient();
+        var (start, html) = await GetAsync(client, PagePath);
+        var (next, _) = await GetAsync(client, SubmitAddress(start, 0));
+
+        Assert.Contains("Question 1 of 10", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("losing reference price", html, StringComparison.Ordinal);
+        Assert.Equal("2026-12-22", start.QuerySelector("input[name='round']")!.GetAttribute("value"));
+        Assert.Equal("2026-12-22", next.QuerySelector("input[name='round']")!.GetAttribute("value"));
+        Assert.Equal(new DateTime(2026, 12, 22, 12, 0, 0, DateTimeKind.Utc), query.LastBeforeHourUtc);
+        Assert.Equal([PagePath], await SitemapPathsAsync());
+    }
+
+    [Fact]
     public async Task The_page_is_in_the_sitemap_and_in_the_footer()
     {
         Assert.Equal([PagePath], await SitemapPathsAsync());
@@ -273,7 +290,21 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
 
         public IReadOnlyList<HigherOrLowerItemReadModel> Items => HigherOrLowerTestItems.Many(ItemCount);
 
+        public int FirstHourItemCount { get; set; }
+
         public HigherOrLowerItemsRequest? LastRequest { get; private set; }
+
+        public DateTime? LastBeforeHourUtc { get; private set; }
+
+        public Task<HigherOrLowerItemsReadModel?> GetOfFirstHourAsync(
+            HigherOrLowerItemsRequest request,
+            DateTime beforeHourUtc,
+            int minimumItemCount,
+            CancellationToken cancellationToken)
+        {
+            LastBeforeHourUtc = beforeHourUtc;
+            return Task.FromResult(FirstHourItemCount == 0 ? null : HigherOrLowerTestItems.ReadModel(request.NewestPriceDate, FirstHourItemCount));
+        }
 
         public Task<HigherOrLowerItemsReadModel?> GetAsync(HigherOrLowerItemsRequest request, CancellationToken cancellationToken)
         {
