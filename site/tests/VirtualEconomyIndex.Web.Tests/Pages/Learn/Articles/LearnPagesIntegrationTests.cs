@@ -91,6 +91,7 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("Learn", document.QuerySelector("main h1")!.TextContent.Trim());
         Assert.NotNull(document.QuerySelector($"main a[href='{ArticlePath}']"));
+        Assert.Equal(response.Content.Headers.LastModified!.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), document.QuerySelector(".page-header time")!.GetAttribute("datetime"));
     }
 
     [Theory]
