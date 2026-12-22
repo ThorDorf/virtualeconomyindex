@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Search;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Pages.Search.Results;
+using VirtualEconomyIndex.Web.Tests.Components.Formatting;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Search.Results;
 
@@ -107,6 +108,16 @@ public sealed class SearchModelTests
         price is null ? null : new PriceReadModel(price.Value, "USD", null, null, Observed),
         null);
 
+    [Fact]
+    public async Task A_price_in_the_currency_of_a_game_is_never_shown_in_dollars()
+    {
+        var (model, _, _) = await GetAsync("?q=dragon bones", results: [Results[0] with { ReferencePrice = new PriceReadModel(1830m, "OSRSCOINS", null, null, Observed) }]);
+
+        var row = Assert.Single(model.Rows);
+        Assert.Null(row.Price);
+        Assert.EndsWith(", 1,830 gp", row.TypeLabel, StringComparison.Ordinal);
+    }
+
     private static async Task<(SearchModel Model, FakeSearchQuery Query, IActionResult Result)> GetAsync(
         string queryString,
         string? type = null,
@@ -118,7 +129,8 @@ public sealed class SearchModelTests
         var model = new SearchModel(
             query,
             services.GetRequiredService<IStringLocalizer<SearchModel>>(),
-            Options.Create(new SearchPageOptions { PageSize = pageSize }));
+            Options.Create(new SearchPageOptions { PageSize = pageSize }),
+            DisplayFormatterFactory.Create());
         var httpContext = new DefaultHttpContext { Request = { QueryString = new QueryString(queryString) } };
         model.PageContext = new PageContext
         {
