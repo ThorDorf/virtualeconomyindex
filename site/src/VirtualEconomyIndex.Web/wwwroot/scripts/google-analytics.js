@@ -26,8 +26,8 @@ const load = () => {
     ad_personalization: "denied",
     analytics_storage: "granted",
   });
-  gtag("js", new Date());
-  gtag("config", identifier, {
+  // Not in "config": the live tag ignores them there and sends the full address.
+  gtag("set", {
     page_location: pageAddress(),
     page_title: pageTitle(),
     page_referrer: referrer(),
@@ -36,6 +36,8 @@ const load = () => {
     cookie_expires: cookieDays * 86400,
     cookie_update: false,
   });
+  gtag("js", new Date());
+  gtag("config", identifier);
   const tag = document.createElement("script");
   tag.async = true;
   tag.src = `https://www.googletagmanager.com/gtag/js?id=${identifier}`;
