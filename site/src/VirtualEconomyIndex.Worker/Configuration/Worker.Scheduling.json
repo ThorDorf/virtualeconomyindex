@@ -2,9 +2,25 @@
   "Jobs": {
     "Enabled": true,
     "StepBudgetSeconds": 240,
+    "StepSeconds": 45,
     "MinimumStepSeconds": 10,
     "AbandonedStepGraceSeconds": 120,
     "CallIntervalSeconds": 300,
-    "RateLimitPolicyName": "SignIn"
+    "RateLimitPolicyName": "SignIn",
+    "EarlyStartSeconds": 120,
+    "FirstJobs": [
+      "MarketplaceConfigurationSyncJob",
+      "ExchangeRate*",
+      "ConnectorPollingJob:*",
+      "ReferencePriceJob",
+      "HourlyRollupJob"
+    ],
+    "LastJobs": [
+      "ConnectorPollingJob:SteamCommunityMarket",
+      "*HistoryImportJob",
+      "*BackcastJob",
+      "LinkGraphJob"
+    ],
+    "LastJobMaximumWaitSeconds": 900
   }
 }

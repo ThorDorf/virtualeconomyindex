@@ -53,6 +53,39 @@ public sealed class JobRunnerTests
     }
 
     [Fact]
+    public async Task A_long_download_lets_the_other_prices_and_the_other_jobs_go_first()
+    {
+        var order = new List<string>();
+        var download = new ScriptedJob("ConnectorPollingJob:Alpha", (context, _) =>
+        {
+            order.Add("download");
+            return Task.FromResult(context.SavedState is null ? JobStepResult.Continue("set=2", 1, 0, 1, "first sets") : JobStepResult.Completed(1, 0, "rest"));
+        });
+        var prices = new ScriptedJob("ReferencePriceJob", (_, _) =>
+        {
+            order.Add("prices");
+            return Task.FromResult(JobStepResult.Completed(1, 0, "done"));
+        });
+        var other = new ScriptedJob("OtherJob", (_, _) =>
+        {
+            order.Add("other");
+            return Task.FromResult(JobStepResult.Completed(1, 0, "done"));
+        });
+        var last = new ScriptedJob("HistoryImportJob", (_, _) =>
+        {
+            order.Add("history");
+            return Task.FromResult(JobStepResult.Completed(1, 0, "done"));
+        });
+        await using var harness = new JobRunnerHarness(
+            [download, last, other, prices],
+            new Dictionary<string, string?> { ["Jobs:FirstJobs:0"] = "ConnectorPollingJob:*", ["Jobs:FirstJobs:1"] = "ReferencePriceJob", ["Jobs:LastJobs:0"] = "HistoryImportJob" });
+
+        await harness.Runner.RunCallAsync(null, CancellationToken.None);
+
+        Assert.Equal(["download", "prices", "other", "download", "history"], order);
+    }
+
+    [Fact]
     public async Task A_continued_run_that_is_cut_by_the_budget_keeps_its_state_for_the_next_call()
     {
         var harnessHolder = new List<JobRunnerHarness>();
@@ -97,14 +130,19 @@ public sealed class JobRunnerTests
     }
 
     [Theory]
-    [InlineData(600, 45)]
-    [InlineData(20, 20)]
-    public async Task DeadlineUtc_is_the_earlier_of_the_budget_end_and_the_job_timeout(int timeoutSeconds, int expectedSeconds)
+    [InlineData(600, 600, 45)]
+    [InlineData(20, 600, 20)]
+    [InlineData(600, 30, 30)]
+    public async Task DeadlineUtc_is_the_earliest_of_the_budget_end_the_job_timeout_and_the_step_length(int timeoutSeconds, int stepSeconds, int expectedSeconds)
     {
         var job = ScriptedJob.Completing("AlphaJob");
         await using var harness = new JobRunnerHarness(
             [job],
-            new Dictionary<string, string?> { ["Jobs:AlphaJob:TimeoutSeconds"] = timeoutSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+            new Dictionary<string, string?>
+            {
+                ["Jobs:AlphaJob:TimeoutSeconds"] = timeoutSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["Jobs:StepSeconds"] = stepSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            });
 
         await harness.Runner.RunCallAsync(null, CancellationToken.None);
 
@@ -136,7 +174,7 @@ public sealed class JobRunnerTests
         Assert.Equal(JobRunStatusNames.Failed, step.Status);
         var row = Assert.Single(harness.Recorder.Rows);
         Assert.Equal(JobRunStatusNames.Failed, row.Status);
-        Assert.Contains("cancelled 5 seconds after its deadline", row.Summary, StringComparison.Ordinal);
+        Assert.Contains("cancelled 5 seconds after its latest end", row.Summary, StringComparison.Ordinal);
         Assert.NotNull(row.ErrorText);
     }
 

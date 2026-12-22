@@ -27,7 +27,7 @@ public sealed partial class JobRunner(
     /// <summary>From this many failures in a row a failed step is logged at <c>Critical</c> (architecture section 4.1 step 6).</summary>
     public const int CriticalConsecutiveFailureCount = 3;
 
-    /// <summary>A step's token is cancelled this long after its <see cref="JobStepContext.DeadlineUtc"/> (architecture section 4.1 step 6).</summary>
+    /// <summary>A step's token is cancelled this long after its timeout or the end of the call (architecture section 4.1 step 6).</summary>
     public static readonly TimeSpan CancellationGrace = TimeSpan.FromSeconds(5);
 
     /// <summary>
@@ -65,22 +65,27 @@ public sealed partial class JobRunner(
         try
         {
             var states = await PrepareAsync(settings, callStartedAtUtc, callToken).ConfigureAwait(false);
-            var queue = new Queue<string>(onlyJobName is not null
-                ? [onlyJobName]
-                : scheduler
-                    .GetDueJobs(states.ToDictionary(pair => pair.Key, pair => pair.Value.ToSnapshot(), StringComparer.Ordinal), UtcNow())
-                    .Select(job => job.JobName));
+            IReadOnlyList<DueJob> dueJobs = onlyJobName is not null
+                ? [new DueJob(onlyJobName, callStartedAtUtc, 0, IsOverdue: false)]
+                : scheduler.GetDueJobs(states.ToDictionary(pair => pair.Key, pair => pair.Value.ToSnapshot(), StringComparer.Ordinal), UtcNow());
+
+            // Jobs with the same place take turns. A first job that has more to do takes turns with the jobs that are neither
+            // first nor last, so that a long download keeps neither the other prices nor those jobs waiting.
+            var otherPosition = settings.FirstJobs.Count;
+            var turn = 0;
+            var queue = new PriorityQueue<DueJob, (int Position, int Turn)>(dueJobs.Select(job => (job, (job.IsOverdue ? -1 : job.Position, turn++))));
 
             while (queue.Count > 0 && !callToken.IsCancellationRequested && budgetEndUtc - UtcNow() >= settings.MinimumStep)
             {
-                var jobName = queue.Dequeue();
+                var job = queue.Dequeue();
+                var jobName = job.JobName;
                 var (step, state) = await RunStepAsync(jobName, states[jobName], budgetEndUtc, callToken).ConfigureAwait(false);
                 states[jobName] = state;
                 steps.Add(step);
                 await NotifyHandlersAsync(new JobStepCompletion(jobName, step.Status, UtcNow()), callToken).ConfigureAwait(false);
                 if (step.Status == JobRunStatusNames.Succeeded && !step.IsComplete)
                 {
-                    queue.Enqueue(jobName);
+                    queue.Enqueue(job, (Math.Max(job.Position, otherPosition), turn++));
                 }
             }
 
@@ -206,7 +211,9 @@ public sealed partial class JobRunner(
         var isContinuing = state.HasPendingWork;
         var runStartedAtUtc = isContinuing ? state.CurrentRunStartedAtUtc ?? stepStartedAtUtc : stepStartedAtUtc;
         var timeoutEndUtc = stepStartedAtUtc.AddSeconds(schedule.TimeoutSeconds);
-        var deadlineUtc = timeoutEndUtc < budgetEndUtc ? timeoutEndUtc : budgetEndUtc;
+        var latestEndUtc = timeoutEndUtc < budgetEndUtc ? timeoutEndUtc : budgetEndUtc;
+        var stepEndUtc = stepStartedAtUtc.AddSeconds(options.CurrentValue.StepSeconds);
+        var deadlineUtc = stepEndUtc < latestEndUtc ? stepEndUtc : latestEndUtc;
 
         // The step's writes after it ends use no token: a step that was cancelled is still recorded.
         var runIdentifier = await recorder.StartAsync(jobName, stepStartedAtUtc, CancellationToken.None).ConfigureAwait(false);
@@ -228,7 +235,7 @@ public sealed partial class JobRunner(
 
         JobStepResult? result = null;
         Exception? failure = null;
-        var cancelAfter = deadlineUtc + CancellationGrace - stepStartedAtUtc;
+        var cancelAfter = latestEndUtc + CancellationGrace - stepStartedAtUtc;
         using var deadlineSource = new CancellationTokenSource(cancelAfter > TimeSpan.Zero ? cancelAfter : TimeSpan.FromMilliseconds(1), timeProvider);
         using var stepSource = CancellationTokenSource.CreateLinkedTokenSource(deadlineSource.Token, callToken);
         try
@@ -243,7 +250,7 @@ public sealed partial class JobRunner(
 #pragma warning restore CA1031
         {
             failure = deadlineSource.IsCancellationRequested && exception is OperationCanceledException
-                ? new TimeoutException($"The step was cancelled {CancellationGrace.TotalSeconds:0} seconds after its deadline {deadlineUtc:O}.", exception)
+                ? new TimeoutException($"The step was cancelled {CancellationGrace.TotalSeconds:0} seconds after its latest end {latestEndUtc:O}.", exception)
                 : exception;
         }
 
