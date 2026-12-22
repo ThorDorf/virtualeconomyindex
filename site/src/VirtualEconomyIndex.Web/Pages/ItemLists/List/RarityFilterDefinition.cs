@@ -5,8 +5,9 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
 
-/// <summary>The <c>rarity</c> filter.</summary>
-public sealed class RarityFilterDefinition(IOptions<ItemListOptions> options, IStringLocalizer<ItemListText> text, IDisplayFormatter formatter) : IItemListFilterDefinition
+/// <summary>The <c>rarity</c> filter. A game priced in its own currency has no skin rarities, so it is not offered there.</summary>
+public sealed class RarityFilterDefinition(IOptions<ItemListOptions> options, IStringLocalizer<ItemListText> text, IDisplayFormatter formatter)
+    : IItemListFilterDefinition
 {
     public string ParameterName => "rarity";
 
@@ -27,14 +28,8 @@ public sealed class RarityFilterDefinition(IOptions<ItemListOptions> options, IS
     public bool AppliesTo(string categoryPath)
     {
         ArgumentNullException.ThrowIfNull(categoryPath);
-        if (!formatter.PricesAreConvertible)
-        {
-            // The rarities are those of Counter-Strike 2.
-            return false;
-        }
-
         var topCategory = categoryPath.Split('/')[0];
-        return !options.Value.CategoriesWithoutRarityFilter.Contains(topCategory, StringComparer.Ordinal);
+        return formatter.PricesAreConvertible && !options.Value.CategoriesWithoutRarityFilter.Contains(topCategory, StringComparer.Ordinal);
     }
 
     public bool TryApply(string value, ItemListFilter filter, out ItemListFilter updated)

@@ -46,6 +46,14 @@ public sealed class ReferencePriceCalculatorTests
     }
 
     [Fact]
+    public void A_price_below_a_cent_keeps_the_decimals_of_the_rule()
+    {
+        ReferencePriceResult result = ReferencePriceCalculator.Calculate([Ask(1, 0.0042m)], Rule with { PriceDecimals = 4 }, NowUtc, null);
+
+        Assert.Equal(0.0042m, result.Price);
+    }
+
+    [Fact]
     public void One_marketplace_has_low_confidence()
     {
         ReferencePriceResult result = Calculate([Ask(1, 30.00m)]);

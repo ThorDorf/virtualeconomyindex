@@ -103,7 +103,9 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             Metadata.StructuredData.Add(node);
         }
 
-        var summary = facts is null || request.IsFiltered
+
+        // The sentences of the summary are written in United States dollars.
+        var summary = facts is null || request.IsFiltered || isInGameCurrency
             ? []
             : services.Summaries.Build(ItemListFacts.StableIdentifier(barePath), facts, minimumSentences: 2, maximumSentences: 4).Sentences;
         var parentListPath = (list.Breadcrumb.Count > 1 ? list.Breadcrumb[^2].Path : null) ?? "/" + list.Game.Slug + "/";
