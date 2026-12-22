@@ -175,6 +175,8 @@ public sealed class CollectionModelTests
     private sealed class NeutralPictureColour : IItemPictureColour
     {
         public int? GetHueStep(string? imageSourceUrl) => null;
+
+        public bool HasClearColour(string? imageSourceUrl) => false;
     }
 
     private sealed class FakeItemListNodeBuilder : IItemListNodeBuilder

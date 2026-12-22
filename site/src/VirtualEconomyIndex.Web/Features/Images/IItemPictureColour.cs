@@ -4,8 +4,15 @@ namespace VirtualEconomyIndex.Web.Features.Images;
 public interface IItemPictureColour
 {
     /// <summary>
-    /// The hue step 0 to 11 of the picture: step k is the OKLCH hue 30 times k degrees. <c>null</c> means neutral: a grey,
-    /// black, white or many-coloured picture, or one that was not measured yet.
+    /// The hue step 0 to 11 of the picture: step k is the OKLCH hue 30 times k degrees. A picture without a clear colour of
+    /// its own (<see cref="HasClearColour"/>) gets a step that follows from its address, so it is the same on every page.
+    /// <c>null</c> means that there is no picture.
     /// </summary>
     int? GetHueStep(string? imageSourceUrl);
+
+    /// <summary>
+    /// Whether the picture was measured and has one colour that stands out; false for a grey, black, white or many-coloured
+    /// picture, or one that was not measured yet.
+    /// </summary>
+    bool HasClearColour(string? imageSourceUrl);
 }

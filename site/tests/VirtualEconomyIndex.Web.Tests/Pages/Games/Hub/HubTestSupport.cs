@@ -116,9 +116,6 @@ internal static class HubSamples
         [],
         []);
 
-    private static IndexListEntryReadModel ListEntry(short identifier, string slug, string name, decimal? currentValue) => new(
-        identifier, slug, name, GameSlug, currentValue, new DateTime(2026, 12, 20, 14, 0, 0, DateTimeKind.Utc), null, null, null, null, []);
-
     /// <summary>An item of the market map whose price and listed value follow its rank.</summary>
     public static MarketMapItemReadModel MarketItem(int rank, decimal? change7 = null, decimal? change30 = null, decimal? change90 = null) => new(
         "Rifle | Finish " + rank,
@@ -134,6 +131,9 @@ internal static class HubSamples
         change90,
         null,
         "rifles/long");
+
+    private static IndexListEntryReadModel ListEntry(short identifier, string slug, string name, decimal? currentValue) => new(
+        identifier, slug, name, GameSlug, currentValue, new DateTime(2026, 12, 20, 14, 0, 0, DateTimeKind.Utc), null, null, null, null, []);
 
     public static IndexPageReadModel IndexPage(
         string slug = IndexSlug,
