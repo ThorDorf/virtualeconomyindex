@@ -102,7 +102,9 @@ public sealed class VariantModel(
             Path: path,
             CategoryTrail: [item.Game.Name, .. item.Breadcrumb.Skip(1).Select(entry => entry.Name)],
             Properties: item.Item.RarityName is null ? [] : [new KeyValuePair<string, string>(text["RarityProperty"].Value, item.Item.RarityName)],
-            LowestPrice: includePrice ? lowest!.Amount : null,
+
+            // An offer needs an international currency; a price in a game's own currency is not one.
+            LowestPrice: includePrice && formatter.PricesAreConvertible ? lowest!.Amount : null,
             HighestPrice: includePrice ? (context.Comparison?.Rows.Max(row => (decimal?)row.ListedAsk.Amount) ?? lowest!.Amount) : null,
             OfferCount: includePrice ? variant.TotalQuantity : 0);
         foreach (var node in productNodeBuilder.BuildForVariantPage(Metadata, facts))

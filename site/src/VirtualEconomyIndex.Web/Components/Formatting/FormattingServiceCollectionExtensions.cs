@@ -1,4 +1,7 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Web.Seo.Routing;
 
 namespace VirtualEconomyIndex.Web.Components.Formatting;
 
@@ -17,7 +20,12 @@ public static class FormattingServiceCollectionExtensions
         services.AddLocalization();
         services.AddHttpContextAccessor();
         services.TryAddSingleton(TimeProvider.System);
-        services.AddSingleton<IDisplayFormatter, DisplayFormatter>();
+        services.AddSingleton<IDisplayFormatter>(serviceProvider => new DisplayFormatter(
+            serviceProvider.GetRequiredService<IStringLocalizer<DisplayFormatter>>(),
+            serviceProvider.GetRequiredService<IOptions<FreshnessOptions>>(),
+            serviceProvider.GetService<IGameSlugCache>() is { } gameSlugCache
+                ? new PageCurrency(serviceProvider.GetRequiredService<IHttpContextAccessor>(), gameSlugCache)
+                : null));
         services.AddScoped<IDisplayClock, DisplayClock>();
         return services;
     }

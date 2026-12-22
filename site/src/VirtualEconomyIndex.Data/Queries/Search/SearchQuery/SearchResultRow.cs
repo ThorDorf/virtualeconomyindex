@@ -17,5 +17,7 @@ internal sealed class SearchResultRow
 
     public string? GameSlug { get; init; }
 
+    public string? NativeCurrencyCode { get; init; }
+
     public bool IsPrefixMatch { get; init; }
 }
