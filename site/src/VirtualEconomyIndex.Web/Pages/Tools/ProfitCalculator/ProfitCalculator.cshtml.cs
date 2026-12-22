@@ -222,7 +222,7 @@ public sealed class ProfitCalculatorModel(
         PricedVariant = variant;
         if (Metadata.ContentModifiedAtUtc is null || ask.ObservedAtUtc > Metadata.ContentModifiedAtUtc)
         {
-            Metadata.ContentModifiedAtUtc = ask.ObservedAtUtc;
+            DescribePage(ask.ObservedAtUtc);
         }
 
         // The field shows the text of the request unless it is forgotten.
