@@ -19,6 +19,19 @@
   outline-offset: 2px;
 }
 
+.style-guide-sentence {
+  font-size: var(--text-heading-1);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: var(--text-heading-1--letter-spacing);
+}
+
+.style-guide-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: calc(var(--spacing) * 4);
+}
+
 .style-guide-shadow-raised {
   box-shadow: var(--shadow-raised);
 }

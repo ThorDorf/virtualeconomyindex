@@ -189,11 +189,14 @@ internal sealed class HomePageQuery(
                     GameSortOrder = game.SortOrder,
                     ItemName = item.Name,
                     ItemSlug = item.Slug,
+                    ImageSourceUrl = item.ImageSourceUrl,
                     VariantLabel = variant.Label,
                     VariantSlug = variant.Slug,
                     Price = mover.Price,
                     ChangePercent = mover.ChangePercent,
                     CalculatedAtUtc = mover.CalculatedAtUtc,
+                    IsVariantPageServed = context.Set<PageIndexState>().Any(state =>
+                        state.PageType == PageType.Variant && state.EntityIdentifier == variant.Identifier && state.State != IndexState.Hidden),
                 })
             .ToListAsync(cancellationToken);
     }
@@ -217,7 +220,9 @@ internal sealed class HomePageQuery(
                 row.VariantLabel,
                 row.VariantSlug,
                 new PriceReadModel(row.Price, ReferenceCurrencyCode, null, null, AsUtc(row.CalculatedAtUtc)),
-                row.ChangePercent))
+                row.ChangePercent,
+                row.IsVariantPageServed,
+                row.ImageSourceUrl))
             .ToList();
     }
 
@@ -242,6 +247,7 @@ internal sealed class HomePageQuery(
                     ChangePercent30Days = price.ChangePercent30Days,
                     ListedValue = price.ListedValue,
                     CalculatedAtUtc = price.CalculatedAtUtc,
+                    VariantIdentifier = price.VariantIdentifier,
                 })
             .Take(TopItemCount)
             .ToListAsync(cancellationToken);
@@ -258,7 +264,8 @@ internal sealed class HomePageQuery(
                 row.ChangePercent24Hours,
                 row.ChangePercent7Days,
                 row.ChangePercent30Days,
-                row.ListedValue))
+                row.ListedValue,
+                row.VariantIdentifier))
             .ToList();
     }
 
