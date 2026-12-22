@@ -18,11 +18,38 @@ public sealed class WhatIfPurchaseTests(SiteFixture site, MethodologyPagesTests.
         {
             await page.FillAsync("#item", "AK-47 | Redline");
             await page.FillAsync("#amount", "200");
-            await page.ClickAsync("form.calculator button[type=submit]");
+            await page.ClickAsync(".what-if__form button[type=submit]");
 
-            await page.Locator("output", new() { HasText = "$200.00 spent on AK-47 | Redline" }).WaitForAsync();
+            await page.Locator("output", new() { HasText = "$200.00 spent on" }).First.WaitForAsync();
+            Assert.Contains("AK-47 | Redline", await page.Locator("h1").InnerTextAsync(), StringComparison.Ordinal);
             Assert.Contains("amount=200", page.Url, StringComparison.Ordinal);
-            Assert.True(await page.Locator("output .price-chart__line").CountAsync() > 0);
+            Assert.True(await page.Locator("output .stage-graph__line").CountAsync() > 0);
         });
+    }
+
+    [Fact]
+    public async Task A_wrong_field_gets_its_message_while_typing_and_the_answer_stays()
+    {
+        Assert.True(sampleDataLoaded.Loaded, sampleDataLoaded.Output);
+
+        var page = await site.NewPageAsync();
+        await page.GotoAsync("/cs2/tools/what-if-you-had-bought/");
+        await page.FillAsync("#item", "AK-47 | Redline");
+        await page.Locator("h1", new() { HasText = "Redline" }).WaitForAsync();
+
+        await page.FillAsync("#amount", "abc");
+        await page.Locator("#amount-error").WaitForAsync();
+        Assert.Equal("true", await page.GetAttributeAsync("#amount", "aria-invalid"));
+        Assert.Contains("amount-error", await page.GetAttributeAsync("#amount", "aria-describedby"), StringComparison.Ordinal);
+        Assert.Contains("Redline", await page.InnerTextAsync("h1"), StringComparison.Ordinal);
+
+        await page.FillAsync("#amount", "300");
+        await page.Locator(".item-stage__lead", new() { HasText = "$300.00 spent on" }).WaitForAsync();
+        Assert.Equal(0, await page.Locator("#amount-error").CountAsync());
+        Assert.Null(await page.GetAttributeAsync("#amount", "aria-invalid"));
+
+        // The new graph answers the pointer as the first one did.
+        await page.Locator(".stage-graph").HoverAsync(new() { Force = true });
+        await page.Locator("[data-stage][data-reading]").WaitForAsync();
     }
 }

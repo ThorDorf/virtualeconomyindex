@@ -40,12 +40,12 @@ public sealed class WhatIfPurchasePageTests : IDisposable
     {
         var document = await GetAsync(string.Empty, "index, follow, max-image-preview:large");
 
-        var links = document.QuerySelectorAll("section a").Select(link => link.GetAttribute("href")!).ToArray();
+        var links = document.QuerySelectorAll(".item-card a").Select(link => link.GetAttribute("href")!).ToArray();
         Assert.Equal(
             ["?item=riser.standard&date=2026-11-22&amount=100.00", "?item=faller.standard&date=2026-11-22&amount=100.00"],
             links);
         Assert.Contains("a gain of $50.00", Results(document), StringComparison.Ordinal);
-        Assert.Equal("riser.standard", document.QuerySelector("#item")!.GetAttribute("value"));
+        Assert.Equal("Riser", document.QuerySelector("#item")!.GetAttribute("value"));
         Assert.Equal("2026-11-22", document.QuerySelector("#date")!.GetAttribute("value"));
         Assert.Equal("2025-12-22", document.QuerySelector("#date")!.GetAttribute("min"));
         Assert.Equal("2026-12-21", document.QuerySelector("#date")!.GetAttribute("max"));
@@ -56,8 +56,8 @@ public sealed class WhatIfPurchasePageTests : IDisposable
     {
         var document = await GetAsync(string.Empty, "index, follow, max-image-preview:large", hasMovers: false);
 
-        Assert.Contains("Choose an item to see the answer.", Results(document), StringComparison.Ordinal);
-        Assert.Empty(document.QuerySelectorAll("section h3, [role=alert]"));
+        Assert.Equal("What if you had bought it?", document.QuerySelector("h1")!.TextContent);
+        Assert.Empty(document.QuerySelectorAll(".item-card, .stage-graph, [role=alert]"));
         Assert.Equal("100.00", document.QuerySelector("#amount")!.GetAttribute("value"));
     }
 
@@ -65,6 +65,7 @@ public sealed class WhatIfPurchasePageTests : IDisposable
     [InlineData("ak-47-redline.factory-new", "$150.00", "+50.0%", "a gain of $50.00")]
     [InlineData("ak-47-redline.field-tested", "$75.00", "−25.0%", "a loss of $25.00")]
     [InlineData("AK-47 | Redline", "$150.00", "+50.0%", "a gain of $50.00")]
+    [InlineData("AK-47 | Redline, field-tested", "$75.00", "−25.0%", "a loss of $25.00")]
     public async Task An_answer_shows_a_gain_and_a_loss_alike_and_is_not_indexed(string item, string worth, string change, string sentence)
     {
         var document = await GetAsync($"?item={Uri.EscapeDataString(item)}&date=2026-11-22&amount=100", "noindex, follow");
@@ -72,12 +73,15 @@ public sealed class WhatIfPurchasePageTests : IDisposable
 
         Assert.Equal(worth, document.QuerySelector("output .price-display__value")!.TextContent);
         Assert.Contains(change, document.QuerySelector("output .price-display__change")!.TextContent, StringComparison.Ordinal);
-        Assert.Contains(sentence, document.QuerySelector("output strong")!.TextContent, StringComparison.Ordinal);
-        Assert.Contains("Selling fees are not included", results, StringComparison.Ordinal);
+        Assert.Contains(sentence, document.QuerySelector("output .item-stage__lead")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains("before selling fees", results, StringComparison.Ordinal);
         Assert.Contains("That is 9 of these 30 days", results, StringComparison.Ordinal);
         Assert.Contains("Prices before 2 Dec 2026 are estimates", results, StringComparison.Ordinal);
         Assert.Equal(30, document.QuerySelectorAll("output table tbody tr").Length);
-        Assert.NotEmpty(document.QuerySelectorAll("output .price-chart__line"));
+        Assert.NotEmpty(document.QuerySelectorAll("output .stage-graph__line"));
+        Assert.Equal("Prices before 2 Dec 2026 are estimates", document.QuerySelector("[data-stage-note]")!.TextContent);
+        Assert.StartsWith("AK-47 | Redline, ", document.QuerySelector("#item")!.GetAttribute("value"), StringComparison.Ordinal);
+        Assert.Equal(2, document.QuerySelectorAll(".item-card").Length);
         Assert.StartsWith("What if you had spent $100.00 on AK-47 | Redline", document.Title, StringComparison.Ordinal);
     }
 
@@ -89,7 +93,9 @@ public sealed class WhatIfPurchasePageTests : IDisposable
         var links = document.QuerySelectorAll("output a").Select(link => link.GetAttribute("href")).ToArray();
         Assert.Contains("/cs2/items/ak-47-redline/", links);
         Assert.Contains("?item=ak-47-redline.field-tested&date=2026-11-22&amount=250.00", links);
-        Assert.DoesNotContain("?item=ak-47-redline.factory-new&date=2026-11-22&amount=250.00", links);
+        Assert.Equal("Factory New", document.QuerySelector("output .choice-control [aria-current=true]")!.TextContent);
+        // Every version but the one without a current price.
+        Assert.Equal(3, document.QuerySelectorAll("output .choice-control a").Length);
     }
 
     [Fact]
@@ -122,11 +128,11 @@ public sealed class WhatIfPurchasePageTests : IDisposable
 
         Assert.Equal([field], document.QuerySelectorAll("[aria-invalid=true]").Select(input => input.Id));
         Assert.Contains(message, document.QuerySelector($"#{field}-error")!.TextContent, StringComparison.Ordinal);
-        Assert.Contains(message, document.QuerySelector("output [role=alert]")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains(message, document.QuerySelector("output[aria-live=polite] [role=alert]")!.TextContent, StringComparison.Ordinal);
         Assert.Empty(document.QuerySelectorAll("output .price-display"));
     }
 
-    private static string Results(IHtmlDocument document) => document.QuerySelector("output")!.TextContent;
+    private static string Results(IHtmlDocument document) => string.Concat(document.QuerySelectorAll("output").Select(output => output.TextContent));
 
     private async Task<IHtmlDocument> GetAsync(string query, string robots, bool hasMovers = true, IndexState itemState = IndexState.Indexable)
     {

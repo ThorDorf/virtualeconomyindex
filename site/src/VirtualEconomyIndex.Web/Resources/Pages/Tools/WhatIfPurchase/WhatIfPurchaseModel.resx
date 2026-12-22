@@ -10,7 +10,6 @@
   <data name="Purpose" xml:space="preserve"><value>Pick an item, a day and an amount, and see what the money would be worth now.</value></data>
   <data name="ResultTitle" xml:space="preserve"><value>What if you had spent {0} on {1}?</value></data>
   <data name="ResultDescription" xml:space="preserve"><value>{0} spent on {1} on {2} was worth {3} on {4}, before selling fees.</value></data>
-  <data name="ItemWithVariant" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="ItemLabel" xml:space="preserve"><value>Item</value></data>
   <data name="ItemHelp" xml:space="preserve"><value>Type a name, such as AK-47 | Redline.</value></data>
   <data name="DateLabel" xml:space="preserve"><value>Bought on</value></data>
@@ -27,16 +26,7 @@
   <data name="DateBeforeFirst" xml:space="preserve"><value>Our prices for this item start on {0}. Choose that day or a later one.</value></data>
   <data name="DateAfterLast" xml:space="preserve"><value>The last day you can choose for this item is {0}.</value></data>
   <data name="DateWithoutPrice" xml:space="preserve"><value>We have no price for this item on {0}. The nearest days with one are {1} and {2}.</value></data>
-  <data name="NothingAsked" xml:space="preserve"><value>Choose an item to see the answer.</value></data>
-  <data name="Question" xml:space="preserve"><value>{0} spent on {1} on {2} became:</value></data>
-  <data name="GainSentence" xml:space="preserve"><value>It was worth {0} on {1}, a gain of {2}.</value></data>
-  <data name="LossSentence" xml:space="preserve"><value>It was worth {0} on {1}, a loss of {2}.</value></data>
-  <data name="SameSentence" xml:space="preserve"><value>It was worth {0} on {1}, the same as you paid.</value></data>
-  <data name="SinceDate" xml:space="preserve"><value>the days since {0}</value></data>
   <data name="PriceOnDay" xml:space="preserve"><value>Price of one on {0}</value></data>
-  <data name="QuantityLabel" xml:space="preserve"><value>How many the money bought</value></data>
-  <data name="ChartTitle" xml:space="preserve"><value>{0} of {1}</value></data>
-  <data name="ChartSummary" xml:space="preserve"><value>Lowest {0} on {1}, highest {2} on {3}.</value></data>
   <data name="ShowDays" xml:space="preserve"><value>Show every day</value></data>
   <data name="ColumnDate" xml:space="preserve"><value>Date</value></data>
   <data name="ColumnPrice" xml:space="preserve"><value>Price of one</value></data>
@@ -49,13 +39,27 @@
   <data name="SomeReconstructedPrices" xml:space="preserve"><value>Prices before {2} are estimates: sales on the Steam Community Market or CSFloat, scaled to our own price. That is {0} of these {1} days.</value></data>
   <data name="FeesNotIncluded" xml:space="preserve"><value>Selling fees are not included, so a sale would have left less. This shows what happened, not what will happen, and it is not advice.</value></data>
   <data name="ItemPageLink" xml:space="preserve"><value>See today's prices for {0}</value></data>
-  <data name="OtherVariantsHeading" xml:space="preserve"><value>The same money on another version</value></data>
   <data name="FormulaText" xml:space="preserve"><value>Worth = amount × latest price ÷ price on the day you choose. You can only buy whole items; the calculation ignores that, so an amount smaller than one item still gets an answer.</value></data>
   <data name="FormulaPrices" xml:space="preserve"><value>Our own prices are the closing reference price of the day; today's can still change. Prices from before we started are estimates and marked so. Days without a price cannot be chosen.</value></data>
-  <data name="ExamplesHeading" xml:space="preserve"><value>Strongest moves of the last 30 days</value></data>
-  <data name="ExamplesText" xml:space="preserve"><value>Taken from the prices, not picked by us: the items that rose most and the items that fell most.</value></data>
-  <data name="RisenHeading" xml:space="preserve"><value>Rose most</value></data>
-  <data name="FallenHeading" xml:space="preserve"><value>Fell most</value></data>
-  <data name="ExampleQuestion" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="ItemWithoutPrice" xml:space="preserve"><value>No marketplace we follow has a current price for this item, so there is nothing to compare with.</value></data>
+  <data name="StageKind" xml:space="preserve"><value>What if you had bought</value></data>
+  <data name="GainSentence" xml:space="preserve"><value>{0} spent on {1} was worth {2} on {3}. That is a gain of {4}, before selling fees.</value></data>
+  <data name="LossSentence" xml:space="preserve"><value>{0} spent on {1} was worth {2} on {3}. That is a loss of {4}, before selling fees.</value></data>
+  <data name="SameSentence" xml:space="preserve"><value>{0} spent on {1} was worth {2} on {3}, the same as you paid, before selling fees.</value></data>
+  <data name="SinceDate" xml:space="preserve"><value>since {0}</value></data>
+  <data name="NoteEstimates" xml:space="preserve"><value>Prices before {0} are estimates</value></data>
+  <data name="NoteAllEstimates" xml:space="preserve"><value>All prices are estimates</value></data>
+  <data name="NoteOwnPrices" xml:space="preserve"><value>At our price on {0}</value></data>
+  <data name="TryAnother" xml:space="preserve"><value>Try another item</value></data>
+  <data name="FormHeading" xml:space="preserve"><value>Now try yours</value></data>
+  <data name="NumbersHeading" xml:space="preserve"><value>How this is calculated</value></data>
+  <data name="QuantityLabel" xml:space="preserve"><value>Items for the money</value></data>
+  <data name="LowestWorth" xml:space="preserve"><value>Lowest it was worth</value></data>
+  <data name="HighestWorth" xml:space="preserve"><value>Highest it was worth</value></data>
+  <data name="DaysCaption" xml:space="preserve"><value>{0} of {1}, day by day</value></data>
+  <data name="VariantsHeading" xml:space="preserve"><value>The same money on another version</value></data>
+  <data name="ExamplesHeading" xml:space="preserve"><value>{0} a month ago</value></data>
+  <data name="ExamplesText" xml:space="preserve"><value>What it is worth now if you had picked one of these. They are the strongest moves of the last 30 days, taken from the prices and not picked by us.</value></data>
+  <data name="RisenHeading" xml:space="preserve"><value>Worth more now</value></data>
+  <data name="FallenHeading" xml:space="preserve"><value>Worth less now</value></data>
 </root>

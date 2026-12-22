@@ -11,6 +11,7 @@ using VirtualEconomyIndex.Domain.Calculators.WhatIfPurchase;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Domain.Slugs;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
@@ -42,6 +43,9 @@ public sealed class WhatIfPurchaseModel(
     private const string DateFormat = "yyyy-MM-dd";
     private const int MaximumItemTextLength = 120;
 
+    /// <summary>Stands between item and variant in a name, and is read back when the form sends that name.</summary>
+    private const string VariantSeparator = ", ";
+
     /// <summary>The examples follow the movers of this window, so their purchase lies as many days back.</summary>
     private const string ExampleWindowKey = MoversWindowKeys.Days30;
     private const int ExampleDays = 30;
@@ -64,6 +68,9 @@ public sealed class WhatIfPurchaseModel(
 
     public int MaximumDays => options.Value.MaximumDays;
 
+    /// <summary>The amount of the examples, in dollars.</summary>
+    public decimal DefaultAmount => options.Value.DefaultAmountCents / 100m;
+
     public string EarliestDate { get; private set; } = string.Empty;
 
     public string LatestDate { get; private set; } = string.Empty;
@@ -71,7 +78,8 @@ public sealed class WhatIfPurchaseModel(
     /// <summary>The answer, or null when a field is wrong or nothing is asked and there is no example.</summary>
     public WhatIfPurchaseOutcome? Outcome { get; private set; }
 
-    public IReadOnlyList<WhatIfPurchaseVariantLink> OtherVariants { get; private set; } = [];
+    /// <summary>The same question for every version of the item that has a price, the asked one included.</summary>
+    public IReadOnlyList<ChoiceItem> Variants { get; private set; } = [];
 
     /// <summary>The items whose price rose most, strongest first.</summary>
     public IReadOnlyList<WhatIfPurchaseOutcome> RisenExamples { get; private set; } = [];
@@ -93,9 +101,11 @@ public sealed class WhatIfPurchaseModel(
         Metadata.Title = text["Title"].Value;
         Metadata.Description = text["Description"].Value;
 
+        RisenExamples = await LoadExamplesAsync(MoversDirection.Gainers, firstDay, cancellationToken);
+        FallenExamples = await LoadExamplesAsync(MoversDirection.Losers, firstDay, cancellationToken);
         if (!Request.Query.ContainsKey(ItemField) && !Request.Query.ContainsKey(DateField) && !Request.Query.ContainsKey(AmountField))
         {
-            await ShowExamplesAsync(firstDay, today, cancellationToken);
+            ShowStrongestExample(today);
         }
         else
         {
@@ -109,17 +119,14 @@ public sealed class WhatIfPurchaseModel(
 
     public static DateTimeOffset AsMoment(DateOnly date) => new(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
 
-    private async Task ShowExamplesAsync(DateOnly firstDay, DateOnly today, CancellationToken cancellationToken)
+    private void ShowStrongestExample(DateOnly today)
     {
-        RisenExamples = await LoadExamplesAsync(MoversDirection.Gainers, firstDay, cancellationToken);
-        FallenExamples = await LoadExamplesAsync(MoversDirection.Losers, firstDay, cancellationToken);
-
         // The form starts with the strongest move, whether it went up or down.
         Outcome = RisenExamples.Concat(FallenExamples).MaxBy(example => Math.Abs(example.Result.ChangePercent));
         if (Outcome is not null)
         {
             var question = QueryHelpers.ParseQuery(Outcome.Address);
-            Item = question[ItemField];
+            Item = Outcome.ItemName;
             Date = question[DateField];
             Amount = question[AmountField];
         }
@@ -150,6 +157,7 @@ public sealed class WhatIfPurchaseModel(
             var days = await purchaseHistoryQuery.GetAsync(movers.Game.Identifier, row.VariantIdentifier, firstDay, cancellationToken);
             var outcome = Calculate(
                 NameOf(row.ItemName, row.VariantLabel),
+                row.ImageSourceUrl,
                 itemUrl: null,
                 BuildAddress(row.ItemSlug, row.VariantSlug, date, options.Value.DefaultAmountCents),
                 options.Value.DefaultAmountCents,
@@ -209,6 +217,7 @@ public sealed class WhatIfPurchaseModel(
         var days = await purchaseHistoryQuery.GetAsync(item!.Game.Identifier, variant!.Identifier, firstDay, cancellationToken);
         Outcome = Calculate(
             NameOf(item.Item.Name, variant.Label),
+            item.Item.ImageSourceUrl,
             item.IndexState == IndexState.Hidden ? null : $"/{GameSlug}/items/{item.Item.Slug}/",
             BuildAddress(item.Item.Slug, variant.Slug, date, amountCents),
             amountCents,
@@ -220,9 +229,11 @@ public sealed class WhatIfPurchaseModel(
             return;
         }
 
-        OtherVariants = item.Variants
-            .Where(candidate => candidate.Identifier != variant.Identifier && candidate.ReferencePrice is not null)
-            .Select(candidate => new WhatIfPurchaseVariantLink(candidate.Label, BuildAddress(item.Item.Slug, candidate.Slug, date, amountCents)))
+        // The field reads as a name again, whichever way the question was put.
+        Item = Outcome.ItemName;
+        Variants = item.Variants
+            .Where(candidate => candidate.ReferencePrice is not null)
+            .Select(candidate => new ChoiceItem(candidate.Label, BuildAddress(item.Item.Slug, candidate.Slug, date, amountCents), candidate.Identifier == variant.Identifier))
             .ToList();
         Metadata.Title = text["ResultTitle", formatter.FormatPrice(amountCents / 100m), Outcome.ItemName].Value;
         Metadata.Description = text[
@@ -235,8 +246,8 @@ public sealed class WhatIfPurchaseModel(
     }
 
     /// <summary>
-    /// Finds the variant of <c>item-slug.variant-slug</c>, which the suggestions fill in, or the default variant of an item slug
-    /// or item name, which a visitor without the script types.
+    /// Finds the variant of <c>item-slug.variant-slug</c>, which the suggestions fill in, or of "item name, variant", which the
+    /// form starts with, or the default variant of an item slug or item name, which a visitor types.
     /// </summary>
     private async Task<(ItemPageReadModel? Item, ItemPageVariantReadModel? Variant)> FindVariantAsync(CancellationToken cancellationToken)
     {
@@ -253,10 +264,20 @@ public sealed class WhatIfPurchaseModel(
             return (exact, exact?.Variants.FirstOrDefault(variant => string.Equals(variant.Slug, variantSlug, StringComparison.Ordinal)));
         }
 
-        var item = await itemPageQuery.GetAsync(GameSlug, SlugGenerator.Generate(typed, nameof(Item), 0).Value, cancellationToken);
+        var item = await FindItemByNameAsync(typed, cancellationToken);
+        if (item is null && typed.LastIndexOf(VariantSeparator, StringComparison.Ordinal) is > 0 and var separator)
+        {
+            var label = typed[(separator + VariantSeparator.Length)..];
+            var named = await FindItemByNameAsync(typed[..separator], cancellationToken);
+            return (named, named?.Variants.FirstOrDefault(variant => string.Equals(variant.Label, label, StringComparison.OrdinalIgnoreCase)));
+        }
+
         var variants = item?.Variants ?? [];
         return (item, variants.FirstOrDefault(variant => variant.Identifier == item!.DefaultVariantIdentifier) ?? (variants.Count > 0 ? variants[0] : null));
     }
+
+    private Task<ItemPageReadModel?> FindItemByNameAsync(string name, CancellationToken cancellationToken) =>
+        itemPageQuery.GetAsync(GameSlug, SlugGenerator.Generate(name, nameof(Item), 0).Value, cancellationToken);
 
     private void ExplainMissingDay(DateOnly date, IReadOnlyList<PurchaseHistoryDayReadModel> days)
     {
@@ -279,6 +300,7 @@ public sealed class WhatIfPurchaseModel(
 
     private static WhatIfPurchaseOutcome? Calculate(
         string itemName,
+        string? imageKey,
         string? itemUrl,
         string address,
         long amountCents,
@@ -288,7 +310,7 @@ public sealed class WhatIfPurchaseModel(
         var held = days.SkipWhile(day => day.Date < date).ToList();
         return held.Count < 2 || held[0].Date != date
             ? null
-            : new WhatIfPurchaseOutcome(itemName, itemUrl, address, amountCents, held, WhatIfPurchaseCalculator.Calculate(amountCents, held[0].Close, held[^1].Close));
+            : new WhatIfPurchaseOutcome(itemName, imageKey, itemUrl, address, amountCents, held, WhatIfPurchaseCalculator.Calculate(amountCents, held[0].Close, held[^1].Close));
     }
 
     private static string BuildAddress(string itemSlug, string variantSlug, DateOnly date, long amountCents) =>
@@ -299,8 +321,8 @@ public sealed class WhatIfPurchaseModel(
             [AmountField] = FormatAmount(amountCents),
         });
 
-    private string NameOf(string itemName, string variantLabel) =>
-        string.IsNullOrEmpty(variantLabel) || string.Equals(itemName, variantLabel, StringComparison.Ordinal) ? itemName : text["ItemWithVariant", itemName, variantLabel].Value;
+    private static string NameOf(string itemName, string variantLabel) =>
+        string.IsNullOrEmpty(variantLabel) || string.Equals(itemName, variantLabel, StringComparison.Ordinal) ? itemName : itemName + VariantSeparator + variantLabel;
 
     private string FormatDate(DateOnly date) => formatter.FormatDate(AsMoment(date));
 

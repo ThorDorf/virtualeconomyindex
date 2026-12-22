@@ -2,13 +2,19 @@
 @model VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase.WhatIfPurchaseModel
 @using VirtualEconomyIndex.Web.Components.CalculatorLayout
 @using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.ItemGrid
+@using VirtualEconomyIndex.Web.Components.Stage
 @using VirtualEconomyIndex.Web.Pages.Tools.Shared.ItemSuggestions
 @using VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase
 @inject IDisplayFormatter Formatter
 @inject Microsoft.Extensions.Localization.IStringLocalizer<WhatIfPurchaseModel> Text
+@inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
+@functions {
+    private const string FormIdentifier = "what-if-form";
+    private const int CardColumns = 4;
+}
 @{
-    Layout = "_CalculatorLayout";
-    ViewData[CalculatorLayoutModel.ViewDataKey] = new CalculatorLayoutModel(Text["Heading"].Value, Text["Purpose"].Value);
+    var calculatorText = CalculatorLayoutText.Create(LoggerFactory);
     var itemInput = new ToolItemInputModel(
         Model.GameSlug,
         WhatIfPurchaseModel.ItemField,
@@ -33,53 +39,77 @@
         Model.Amount,
         Text["AmountHelp"].Value,
         Model.Errors.GetValueOrDefault(WhatIfPurchaseModel.AmountField));
+
+    IReadOnlyList<ItemGridEntry> Cards(IReadOnlyList<WhatIfPurchaseOutcome> examples) => examples
+        .Select(example => new ItemGridEntry(
+            example.ItemName,
+            example.Address,
+            example.ImageKey,
+            example.Result.WorthCents / 100m,
+            example.Result.ChangePercent,
+            Text["SinceDate", Formatter.FormatDate(WhatIfPurchaseModel.AsMoment(example.Purchase.Date))].Value))
+        .ToList();
 }
-@section Inputs {
-    <partial name="~/Pages/Tools/Shared/ItemSuggestions/_ToolItemInput.cshtml" model="itemInput" />
-    <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseField.cshtml" model="dateInput" />
-    <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseField.cshtml" model="amountInput" />
-}
-@section Results {
-    @if (Model.Outcome is { } outcome)
+<require-script name="calculator" />
+<require-script name="copy-link" />
+<output class="what-if__answer" form="@FormIdentifier" aria-live="polite">
+    @if (Model.Outcome is { } answer)
     {
-        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseOutcome.cshtml" model="outcome" />
-        @if (Model.OtherVariants.Count > 0)
+        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseAnswer.cshtml" model="answer" />
+    }
+    else
+    {
+        <vc:stage content="@(new StageContent(Text["Heading"].Value, Lead: Text["Purpose"].Value))" />
+        @if (Model.Errors.Count > 0)
         {
-            <h3>@Text["OtherVariantsHeading"]</h3>
-            <ul>
-                @foreach (var variant in Model.OtherVariants)
+            <ul class="what-if__errors" role="alert">
+                @foreach (var error in Model.Errors)
                 {
-                    <li><a href="@variant.Address" rel="nofollow">@variant.Label</a></li>
+                    <li><a href="#@error.Key">@error.Value</a></li>
                 }
             </ul>
         }
     }
-    else if (Model.Errors.Count > 0)
-    {
-        <ul role="alert">
-            @foreach (var error in Model.Errors)
-            {
-                <li><a href="#@error.Key">@error.Value</a></li>
-            }
-        </ul>
-    }
-    else
-    {
-        <p>@Text["NothingAsked"]</p>
-    }
-}
-@section Formula {
-    <p>@Text["FormulaText"]</p>
-    <p>@Text["FormulaPrices"]</p>
-}
+</output>
+<section class="page-section" aria-labelledby="form-heading">
+    <h2 id="form-heading">@Text["FormHeading"]</h2>
+    <form class="what-if__form" id="@FormIdentifier" method="get" data-enhance="calculator" data-keep-answer>
+        <partial name="~/Pages/Tools/Shared/ItemSuggestions/_ToolItemInput.cshtml" model="itemInput" />
+        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseField.cshtml" model="dateInput" />
+        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseField.cshtml" model="amountInput" />
+        <div class="what-if__buttons">
+            <button type="submit" button-variant="Primary" button-size="Large">@calculatorText["CalculateButton"]</button>
+            <button type="button" button-variant="Tertiary" data-enhance="copy-link" data-copied-text="@calculatorText["LinkCopied"]" hidden>@calculatorText["CopyLinkButton"]</button>
+        </div>
+    </form>
+</section>
 @if (Model.RisenExamples.Count + Model.FallenExamples.Count > 0)
 {
     <section class="page-section" aria-labelledby="examples-heading">
-        <h2 id="examples-heading">@Text["ExamplesHeading"]</h2>
+        <h2 id="examples-heading">@Text["ExamplesHeading", Formatter.FormatPrice(Model.DefaultAmount)]</h2>
         <p>@Text["ExamplesText"]</p>
-        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseExamples.cshtml" model='("RisenHeading", Model.RisenExamples)' />
-        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseExamples.cshtml" model='("FallenHeading", Model.FallenExamples)' />
+        <vc:item-grid items="Cards(Model.RisenExamples)" heading="@Text["RisenHeading"].Value" heading-level="3" maximum-columns="CardColumns" />
+        <vc:item-grid items="Cards(Model.FallenExamples)" heading="@Text["FallenHeading"].Value" heading-level="3" maximum-columns="CardColumns" />
     </section>
 }
+<section class="page-section" aria-labelledby="numbers-heading">
+    <h2 id="numbers-heading">@Text["NumbersHeading"]</h2>
+    <output class="what-if__numbers" form="@FormIdentifier" aria-live="off">
+        @if (Model.Outcome is { } outcome)
+        {
+            <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseNumbers.cshtml" model="outcome" />
+            @if (Model.Variants.Count > 1)
+            {
+                <h3>@Text["VariantsHeading"]</h3>
+                <vc:choice-control label="@Text["VariantsHeading"].Value" items="@Model.Variants" />
+            }
+        }
+    </output>
+    <div class="what-if__explanation">
+        <p>@Text["FeesNotIncluded"]</p>
+        <p>@Text["FormulaText"]</p>
+        <p>@Text["FormulaPrices"]</p>
+        <partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
+    </div>
+</section>
 <partial name="~/Pages/Tools/Shared/_ToolRelatedLinks.cshtml" model="Model.Descriptor" />
-<partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
