@@ -1,0 +1,146 @@
+@page "/{gameSlug:game}/tools/profit-calculator/"
+@model VirtualEconomyIndex.Web.Pages.Tools.ProfitCalculator.ProfitCalculatorModel
+@using System.Globalization
+@using Microsoft.AspNetCore.Html
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using VirtualEconomyIndex.Domain.Calculators.MarketplaceProfit
+@using VirtualEconomyIndex.Web.Components.CalculatorLayout
+@using VirtualEconomyIndex.Web.Components.Callout
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.FormField
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Tools.ProfitCalculator
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared.ItemSuggestions
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared.MarketplaceFees
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProfitCalculatorModel> Text
+@{
+    Layout = "_CalculatorLayout";
+    ViewData[CalculatorLayoutModel.ViewDataKey] = new CalculatorLayoutModel(Text["Heading"].Value, Text["Purpose"].Value);
+    var marketplaces = Model.Marketplaces.Select(marketplace => new SelectListItem(marketplace.Name, marketplace.Slug)).ToList();
+    var itemInput = new ToolItemInputModel(
+        Model.GameSlug,
+        "item",
+        Text["ItemLabel"].Value,
+        Model.Item,
+        ToolItemSuggestionKind.Items,
+        Model.FieldErrors.GetValueOrDefault("item"),
+        Text["ItemHelp"].Value);
+    string Dollars(long cents) => Formatter.FormatPrice(cents / 100m);
+    string Percent(decimal percent) => percent.ToString("0.##", CultureInfo.InvariantCulture);
+    IHtmlContent Encoded(string value) => new HtmlContentBuilder().Append(value);
+
+    ProfitLine Fee(string labelKey, long cents, decimal percent, ToolMarketplaceFee marketplace) =>
+        // The rate of a fee nobody has confirmed is unknown when the configuration holds none.
+        new(labelKey, cents, percent == 0m && !marketplace.IsConfirmed ? null : Text["Rate", Percent(percent)].Value, marketplace);
+}
+@section Inputs {
+    @if (Model.Marketplaces.Count == 0)
+    {
+        <vc:empty-state title="@Text["NoMarketplacesTitle"].Value" text="@Text["NoMarketplacesText"].Value" />
+    }
+    else
+    {
+        @await Component.InvokeAsync("Select", new { @for = ToolFieldExpression.For("buy", Model.Buy), label = Text["BuyLabel"].Value, options = marketplaces, required = true })
+        @await Component.InvokeAsync("Select", new { @for = ToolFieldExpression.For("sell", Model.Sell), label = Text["SellLabel"].Value, options = marketplaces, required = true })
+        <partial name="~/Pages/Tools/Shared/ItemSuggestions/_ToolItemInput.cshtml" model="@itemInput" />
+        @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("buy-price", Model.BuyPrice), label = Text["BuyPriceLabel"].Value, help = Text["PriceHelp"].Value, type = FormFieldType.Number, autocomplete = "off" })
+        @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("sell-price", Model.SellPrice), label = Text["SellPriceLabel"].Value, help = Text["PriceHelp"].Value, type = FormFieldType.Number, autocomplete = "off" })
+        @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("quantity", Model.Quantity), label = Text["QuantityLabel"].Value, type = FormFieldType.Number, autocomplete = "off", required = true })
+        @await Component.InvokeAsync("Checkbox", new { name = "include-withdrawal", label = Text["WithdrawalLabel"].Value, value = "1", @checked = Model.IncludeWithdrawal })
+    }
+}
+@section Results {
+    <vc:form-error-summary />
+    @if (Model.Result is { } result)
+    {
+        var buy = Model.BuyMarketplace!;
+        var sell = Model.SellMarketplace!;
+        var quantity = Model.Input!.Quantity;
+        var lines = new List<ProfitLine>
+        {
+            new("BuyPriceLine", Model.Input.BuyPriceCents),
+            Fee("BuyerFeeLine", result.BuyerFeeCents, buy.Schedule.BuyerFeePercent, buy),
+            Fee("DepositFeeLine", result.DepositFeeCents, buy.Schedule.DepositFeePercent, buy),
+            new("CostLine", result.CostCents),
+            new("SellPriceLine", Model.Input.SellPriceCents),
+            result.ProceedsAreSteamWalletBalance
+                ? new ProfitLine("SellerFeeLine", result.SellerFeeCents, Text["SteamRate", Percent(Model.SteamRates.SteamFeePercent), Percent(Model.SteamRates.PublisherFeePercent)].Value, sell)
+                : Fee("SellerFeeLine", result.SellerFeeCents, sell.Schedule.SellerFeePercent, sell),
+        };
+        if (buy.Schedule.FeeModel == MarketplaceFeeModel.SteamExact)
+        {
+            // The Steam buyer price already contains every fee.
+            lines.RemoveRange(1, 2);
+        }
+
+        if (Model.IncludeWithdrawal && !result.ProceedsAreSteamWalletBalance)
+        {
+            lines.Add(Fee("WithdrawalFeeLine", result.WithdrawalFeeCents, sell.Schedule.WithdrawalFeePercent, sell));
+        }
+
+        lines.Add(new ProfitLine("ProceedsLine", result.ProceedsCents));
+
+        var columns = new List<ColumnDefinition>
+        {
+            new("line", Text["LineColumn"].Value),
+            new("item", Text["PerItemColumn"].Value, Numeric: true),
+        };
+        if (quantity > 1)
+        {
+            columns.Add(new ColumnDefinition("total", Text["TotalColumn", quantity.ToString("N0", CultureInfo.InvariantCulture)].Value, Numeric: true));
+        }
+
+        var rows = new List<DataTableRow>();
+        foreach (var line in lines)
+        {
+            rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+            {
+                ["line"] = await Html.PartialAsync("~/Pages/Tools/ProfitCalculator/_ProfitLineLabel.cshtml", line),
+                ["item"] = Encoded(Dollars(line.Cents)),
+                ["total"] = Encoded(Dollars(line.Cents * quantity)),
+            }));
+        }
+
+        var profitRow = new DataTableRow(new Dictionary<string, IHtmlContent>
+        {
+            ["line"] = Encoded(Text["ProfitLine"].Value),
+            ["item"] = Encoded(Formatter.FormatSignedAmount(result.ProfitCents / 100m)),
+            ["total"] = Encoded(Formatter.FormatSignedAmount(result.TotalProfitCents / 100m)),
+        });
+        var unconfirmed = new[] { buy, sell }
+            .Where(marketplace => !marketplace.IsConfirmed && marketplace.Schedule.FeeModel == MarketplaceFeeModel.Percentage)
+            .Select(marketplace => marketplace.Name)
+            .Distinct()
+            .ToList();
+        @if (Model.PricedVariant is { } variant)
+        {
+            <p>@Text["ItemPrices", variant.ItemName, variant.VariantLabel]</p>
+        }
+        <dl class="statistic-grid large:grid-cols-3">
+            <vc:statistic-tile label="@Text["ProfitTile"].Value" value="@Formatter.FormatSignedAmount(result.ProfitCents / 100m)" change-percent="result.ReturnOnInvestmentPercent" />
+            <vc:statistic-tile label="@Text["ReturnTile"].Value" value="@Formatter.FormatChangePercent(result.ReturnOnInvestmentPercent)" />
+            <vc:statistic-tile label="@Text["BreakEvenTile"].Value" value="@(result.BreakEvenSellPriceCents is { } breakEven ? Dollars(breakEven) : string.Empty)" />
+        </dl>
+        @if (unconfirmed.Count > 0)
+        {
+            <vc:callout body="@Encoded(Text["UnconfirmedNote", string.Join(Text["NameJoiner"].Value, unconfirmed)].Value)" variant="Warning" />
+        }
+        @if (result.ProceedsAreSteamWalletBalance)
+        {
+            <vc:callout body="@Encoded(Text["WalletNote"].Value)" variant="Warning" />
+        }
+        <vc:data-table caption="@Text["TableCaption"].Value" columns="columns" rows="rows" footer="profitRow" caption-hidden="true" />
+        @if (result.BuyerFeeCents > 0)
+        {
+            <p>@Text["BuyerFeeNote", Percent(buy.Schedule.BuyerFeePercent)]</p>
+        }
+    }
+}
+@section Formula {
+    <div class="prose">
+        <partial name="~/Pages/Tools/Shared/_ToolText.cshtml" model="@(Text["Formula"].Value)" />
+    </div>
+}
+<partial name="~/Pages/Tools/Shared/_ToolArticle.cshtml" model="Model" />

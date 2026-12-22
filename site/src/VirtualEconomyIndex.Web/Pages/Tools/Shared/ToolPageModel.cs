@@ -1,7 +1,9 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 
@@ -75,10 +77,23 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
     }
 
     /// <summary>
+    /// Sets what the head and the layout need after <see cref="PrepareToolPageAsync"/>: title and description (keys
+    /// <c>Title</c> and <c>Description</c> of the tool's resource file), the current game and the change date of the tool.
+    /// </summary>
+    protected void DescribePage()
+    {
+        Metadata.Title = toolLocalizer!["Title"].Value;
+        Metadata.Description = toolLocalizer["Description"].Value;
+        Metadata.ContentModifiedAtUtc = Descriptor!.LastModifiedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        ViewData[LayoutViewDataKeys.Title] = Metadata.Title;
+        ViewData[LayoutViewDataKeys.CurrentGameSlug] = GameSlug;
+    }
+
+    /// <summary>
     /// Records a message beside the input <paramref name="fieldName"/>. The text is read from the resource file of the tool
     /// (and from <c>ToolShared.resx</c> when the tool's file has no such key).
     /// </summary>
-    protected void AddFieldError(string fieldName, string resourceKey)
+    protected void AddFieldError(string fieldName, string resourceKey, params object[] arguments)
     {
         ArgumentException.ThrowIfNullOrEmpty(fieldName);
         ArgumentException.ThrowIfNullOrEmpty(resourceKey);
@@ -89,6 +104,10 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
             message = Context.SharedLocalizer[resourceKey];
         }
 
-        fieldErrors[fieldName] = message.Value;
+        var text = arguments.Length == 0 ? message.Value : string.Format(CultureInfo.InvariantCulture, message.Value, arguments);
+        fieldErrors[fieldName] = text;
+
+        // The form components read the message and the entered text from the model state.
+        ModelState.AddModelError(fieldName, text);
     }
 }

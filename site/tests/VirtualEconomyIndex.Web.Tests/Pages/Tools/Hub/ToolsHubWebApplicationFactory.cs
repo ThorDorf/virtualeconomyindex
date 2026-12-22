@@ -20,6 +20,7 @@ public sealed class ToolsHubWebApplicationFactory : IDisposable
     {
         Factory = hostingFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
+            services.RemoveAll<IToolDescriptor>();
             services.AddSingleton<IGameListQuery>(new ToolsHubGameListQuery("cs2", "Counter-Strike 2"));
             services.RemoveAll<IToolDescriptor>();
             services.AddSingleton<IToolDescriptor>(new FakeToolDescriptor("cs2", "second-tool", 2));

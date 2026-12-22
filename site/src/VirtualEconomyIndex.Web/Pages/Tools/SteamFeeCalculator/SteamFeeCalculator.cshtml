@@ -1,0 +1,75 @@
+@page "/{gameSlug:game}/tools/steam-fee-calculator/"
+@model VirtualEconomyIndex.Web.Pages.Tools.SteamFeeCalculator.SteamFeeCalculatorModel
+@using System.Globalization
+@using Microsoft.AspNetCore.Html
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using VirtualEconomyIndex.Web.Components.CalculatorLayout
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.FormField
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@using VirtualEconomyIndex.Web.Pages.Tools.SteamFeeCalculator
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SteamFeeCalculatorModel> Text
+@{
+    Layout = "_CalculatorLayout";
+    ViewData[CalculatorLayoutModel.ViewDataKey] = new CalculatorLayoutModel(Text["Heading"].Value, Text["Purpose"].Value);
+    var modes = new List<SelectListItem>
+    {
+        new(Text["ModeBuyerPays"].Value, SteamFeeCalculatorModel.BuyerPaysMode),
+        new(Text["ModeSellerReceives"].Value, SteamFeeCalculatorModel.SellerReceivesMode),
+    };
+    string Dollars(long cents) => Formatter.FormatPrice(cents / 100m);
+    string Rate(decimal percent) => percent.ToString("0.##", CultureInfo.InvariantCulture);
+    IHtmlContent Encoded(string value) => new HtmlContentBuilder().Append(value);
+}
+@section Inputs {
+    @await Component.InvokeAsync("Select", new { @for = ToolFieldExpression.For("mode", Model.Mode), label = Text["ModeLabel"].Value, options = modes, required = true })
+    @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("amount", Model.Amount), label = Text["AmountLabel"].Value, help = Text["AmountHelp"].Value, type = FormFieldType.Number, autocomplete = "off", required = true })
+    @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("quantity", Model.Quantity), label = Text["QuantityLabel"].Value, help = Text["QuantityHelp"].Value, type = FormFieldType.Number, autocomplete = "off", required = true })
+}
+@section Results {
+    <vc:form-error-summary />
+    @if (Model.Result is { } result)
+    {
+        var columns = new List<ColumnDefinition>
+        {
+            new("line", Text["LineColumn"].Value),
+            new("item", Text["PerItemColumn"].Value, Numeric: true),
+        };
+        if (result.Quantity > 1)
+        {
+            columns.Add(new ColumnDefinition("total", Text["TotalColumn", result.Quantity.ToString("N0", CultureInfo.InvariantCulture)].Value, Numeric: true));
+        }
+
+        DataTableRow Row(string label, long perItem, long total) => new(new Dictionary<string, IHtmlContent>
+        {
+            ["line"] = Encoded(label),
+            ["item"] = Encoded(Dollars(perItem)),
+            ["total"] = Encoded(Dollars(total)),
+        });
+        var rows = new List<DataTableRow>
+        {
+            Row(Text["SellerReceives"].Value, result.PerItem.SellerReceivesCents, result.Total.SellerReceivesCents),
+            Row(Text["SteamFee", Rate(Model.Rates.SteamFeePercent)].Value, result.PerItem.SteamFeeCents, result.Total.SteamFeeCents),
+            Row(Text["PublisherFee", Rate(Model.Rates.PublisherFeePercent)].Value, result.PerItem.PublisherFeeCents, result.Total.PublisherFeeCents),
+            Row(Text[result.UnreachableBuyerPriceCents is null ? "BuyerPays" : "ActualBuyerPrice"].Value, result.PerItem.BuyerPaysCents, result.Total.BuyerPaysCents),
+        };
+        <dl class="statistic-grid large:grid-cols-3">
+            <vc:statistic-tile label="@Text["SellerReceives"].Value" value="@Dollars(result.PerItem.SellerReceivesCents)" />
+            <vc:statistic-tile label="@Text["BuyerPays"].Value" value="@Dollars(result.PerItem.BuyerPaysCents)" />
+            <vc:statistic-tile label="@Text["EffectiveFee"].Value" value="@(result.PerItem.EffectiveFeePercent.ToString("0.0", CultureInfo.InvariantCulture) + "%")" />
+        </dl>
+        @if (result.UnreachableBuyerPriceCents is { } entered)
+        {
+            <vc:callout body="@Encoded(Text["Unreachable", Dollars(entered), Dollars(result.PerItem.BuyerPaysCents)].Value)" />
+        }
+        <vc:data-table caption="@Text["TableCaption"].Value" columns="columns" rows="rows" caption-hidden="true" />
+    }
+}
+@section Formula {
+    <div class="prose">
+        <partial name="~/Pages/Tools/Shared/_ToolText.cshtml" model="@(Text["Formula"].Value)" />
+    </div>
+}
+<partial name="~/Pages/Tools/Shared/_ToolArticle.cshtml" model="Model" />

@@ -13,7 +13,6 @@ public static class KnownFailures
         new("/cs2/cases/$", nameof(SiteGraphChecks.InternalLinks), "WEB-026 adds the case list page"),
         new("/cs2/rifles/", nameof(SiteGraphChecks.InternalLinks), "WEB-019 adds the item list pages"),
         new("/cs2/knives/$", nameof(SiteGraphChecks.InternalLinks), "WEB-019 adds the item list pages; the sample data also has no index state for this path"),
-        new("/cs2/tools/case-expected-value/", nameof(SiteGraphChecks.InternalLinks), "TLS-014 adds the case expected value page"),
         new("/learn/", nameof(SiteGraphChecks.InternalLinks), "WEB-041 adds the article pages"),
         new("/cs2/rifles/", nameof(SiteGraphChecks.SitemapEntries), "WEB-019 adds the item list pages"),
         new("/cs2/collections/", nameof(SiteGraphChecks.SitemapEntries), "WEB-031 adds the collection page"),

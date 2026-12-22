@@ -13,6 +13,8 @@ internal sealed class ContainerPageContentRow
 
     public string? ImageFileName { get; init; }
 
+    public string? AttributesJson { get; init; }
+
     public bool IsSpecialItem { get; init; }
 
     public decimal? DropProbability { get; init; }
