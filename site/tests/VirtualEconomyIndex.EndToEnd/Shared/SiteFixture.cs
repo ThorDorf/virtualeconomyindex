@@ -51,10 +51,14 @@ public sealed class SiteFixture : IAsyncLifetime
         }
         else
         {
-            StartApplication();
+            applicationProcess = StartApplication("--urls", DefaultBaseAddress);
         }
 
         await WaitUntilHealthyAsync();
+        if (applicationProcess is not null)
+        {
+            await ImportContentAsync();
+        }
 
         playwright = await Playwright.CreateAsync();
         try
@@ -69,7 +73,18 @@ public sealed class SiteFixture : IAsyncLifetime
         }
     }
 
-    private void StartApplication()
+    /// <summary>Content pages answer 404 until the import job has read the files of <c>content/</c>.</summary>
+    private static async Task ImportContentAsync()
+    {
+        using var import = StartApplication("--", "--run-job", "ContentMetadataImportJob");
+        await import.WaitForExitAsync();
+        if (import.ExitCode != 0)
+        {
+            throw new InvalidOperationException($"The content import stopped with exit code {import.ExitCode}.");
+        }
+    }
+
+    private static Process StartApplication(params string[] lastArguments)
     {
         var siteFolder = FindSiteFolder();
         var startInformation = new ProcessStartInfo("dotnet")
@@ -79,10 +94,8 @@ public sealed class SiteFixture : IAsyncLifetime
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
-        foreach (var argument in new[]
-        {
-            "run", "--project", "src/VirtualEconomyIndex.Web", "--no-build", "--no-launch-profile", "--urls", DefaultBaseAddress,
-        })
+        string[] arguments = ["run", "--project", "src/VirtualEconomyIndex.Web", "--no-build", "--no-launch-profile", .. lastArguments];
+        foreach (var argument in arguments)
         {
             startInformation.ArgumentList.Add(argument);
         }
@@ -93,14 +106,15 @@ public sealed class SiteFixture : IAsyncLifetime
         // 429 once the suite loads more pages than that; the tests measure pages, not the limiter.
         startInformation.Environment["RateLimiting__Pages__PermitLimit"] = "100000";
         startInformation.Environment["Analytics__GoogleAnalyticsHostName"] = new Uri(DefaultBaseAddress).Host;
-        applicationProcess = Process.Start(startInformation)
+        var process = Process.Start(startInformation)
             ?? throw new InvalidOperationException("The application process did not start.");
 
         // Unread redirected output would fill the pipe and block the application.
-        applicationProcess.OutputDataReceived += static (_, _) => { };
-        applicationProcess.ErrorDataReceived += static (_, _) => { };
-        applicationProcess.BeginOutputReadLine();
-        applicationProcess.BeginErrorReadLine();
+        process.OutputDataReceived += static (_, _) => { };
+        process.ErrorDataReceived += static (_, _) => { };
+        process.BeginOutputReadLine();
+        process.BeginErrorReadLine();
+        return process;
     }
 
     private async Task WaitUntilHealthyAsync()
