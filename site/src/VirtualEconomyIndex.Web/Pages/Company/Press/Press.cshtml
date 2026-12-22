@@ -1,0 +1,44 @@
+@page "/press/"
+@model VirtualEconomyIndex.Web.Pages.Company.Press.PressModel
+@using VirtualEconomyIndex.Web.Features.Embeds
+@using VirtualEconomyIndex.Web.Pages.Company.Press
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Company.Press.PressModel> Text
+@functions {
+  private const string LogoFolder = "/images/brand/virtual-economy-index-";
+}
+<vc:stage content="@Model.Stage" />
+@if (Model.Indexes.Count > 0)
+{
+  <section class="page-section" aria-labelledby="indexes-heading">
+    <h2 id="indexes-heading">@Text["IndexesHeading"]</h2>
+    <p>@Text["IndexesText"]</p>
+    <dl class="statistic-grid">
+      @foreach (var index in Model.Indexes)
+      {
+        <vc:statistic-tile label="@index.Name" value="@index.Value" change-percent="@index.Change30DaysPercent" methodology-url="@index.Path" />
+      }
+    </dl>
+  </section>
+}
+<div class="prose page-section">
+  <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyModel" />
+</div>
+@if (Model.ChartOffer is not null)
+{
+  <partial name="@EmbedCitation.PartialPath" model="Model.ChartOffer" />
+}
+<section class="page-section press-logos" id="@PressModel.LogosAnchor" aria-labelledby="logos-heading">
+  <h2 id="logos-heading">@Text["LogosHeading"]</h2>
+  <p>@Text["LogosText"]</p>
+  <ul class="press-logos__list">
+    @foreach (var (ground, file) in new[] { ("light", "logo-for-light"), ("dark", "logo-for-dark"), ("light", "mark") })
+    {
+      <li>
+        <div class="press-logos__ground press-logos__ground--@ground"><img src="@(LogoFolder + file).svg" alt="@Text["Logo." + file]" height="32" loading="lazy" /></div>
+        <p>@Text["Logo." + file]: <a href="@(LogoFolder + file).svg" download>SVG</a>, <a href="@(LogoFolder + file).png" download>PNG</a></p>
+      </li>
+    }
+  </ul>
+</section>
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Indexes, WhereNextPlace.Marketplaces })" />

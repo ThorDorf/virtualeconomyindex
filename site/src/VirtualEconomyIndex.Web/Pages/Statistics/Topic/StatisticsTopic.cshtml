@@ -1,0 +1,44 @@
+@page "/statistics/{topicSlug}/"
+@model VirtualEconomyIndex.Web.Pages.Statistics.Topic.StatisticsTopicModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Features.Embeds
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Statistics.Topic.StatisticsTopicModel> Text
+@{
+  Layout = "_ArticleLayout";
+}
+<require-script name="copy-text" />
+@if (Model.Tiles.Count > 0)
+{
+  <dl class="statistic-grid statistic-grid--two-columns">
+    @foreach (var tile in Model.Tiles)
+    {
+      <vc:statistic-tile label="@tile.Label" value="@tile.Value" methodology-url="@Model.MethodologyPath" />
+    }
+  </dl>
+}
+<partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyView" />
+<h2 id="cite">@Text["CiteHeading"]</h2>
+<p>@Text["CiteText"]</p>
+<p id="page-citation" data-citation>@Model.Citation</p>
+<p><button type="button" button-variant="Secondary" data-enhance="copy-text" data-copies="page-citation" data-copied-text="@Text["Copied"]" hidden>@Text["Copy"]</button></p>
+@section Next {
+  @if (Model.ChartOffer is not null)
+  {
+    <partial name="@EmbedCitation.PartialPath" model="Model.ChartOffer" />
+  }
+  @if (Model.OtherTopics.Count > 0)
+  {
+    <section class="page-section" aria-labelledby="more-statistics-heading">
+      <h2 id="more-statistics-heading">@Text["OtherTopicsHeading"]</h2>
+      <ul class="headline-list">
+        @foreach (var other in Model.OtherTopics)
+        {
+          <li><a class="headline-list__link" href="@other.UrlPath"><span class="headline-list__title">@other.Title</span><span class="headline-list__text">@other.Description</span></a></li>
+        }
+      </ul>
+    </section>
+  }
+}
+@section AfterContent {
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+}

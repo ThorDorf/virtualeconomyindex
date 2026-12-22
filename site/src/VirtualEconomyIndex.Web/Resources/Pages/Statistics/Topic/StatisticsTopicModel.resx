@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Home" xml:space="preserve"><value>Home</value></data>
+  <data name="CiteAction" xml:space="preserve"><value>Cite this page</value></data>
+  <data name="CiteHeading" xml:space="preserve"><value>Cite this page</value></data>
+  <data name="CiteText" xml:space="preserve"><value>You may quote every figure on this page. Please name the source and link to this page, because the figures change with the market.</value></data>
+  <data name="Citation" xml:space="preserve"><value>{0}, {1}, figures of {2}. {3}</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="OtherTopicsHeading" xml:space="preserve"><value>More statistics</value></data>
+  <data name="AuthorRole" xml:space="preserve"><value>Author</value></data>
+  <data name="PublisherBiography" xml:space="preserve"><value>Virtual Economy Index publishes prices, price history and indexes of virtual items.</value></data>
+  <data name="LeadingItem" xml:space="preserve"><value>Typical price of the {0}</value></data>
+  <data name="LeadingItemVersion" xml:space="preserve"><value>Typical price of the {0}, {1}</value></data>
+  <data name="Note.median-case-price" xml:space="preserve"><value>Median price of a case</value></data>
+  <data name="Note.top-price" xml:space="preserve"><value>Highest typical price</value></data>
+  <data name="Note.median-seller-fee" xml:space="preserve"><value>Median seller fee</value></data>
+  <data name="Note.losers-share-30-days" xml:space="preserve"><value>Skins that lost value in 30 days</value></data>
+  <data name="Label.median-case-price" xml:space="preserve"><value>Median case</value></data>
+  <data name="Label.cheapest-case-price" xml:space="preserve"><value>Cheapest case</value></data>
+  <data name="Label.most-expensive-case-price" xml:space="preserve"><value>Most expensive case</value></data>
+  <data name="Label.cases-down-30-days" xml:space="preserve"><value>Cases down in 30 days</value></data>
+  <data name="Label.items-above-100" xml:space="preserve"><value>Skins above $100</value></data>
+  <data name="Label.items-above-1000" xml:space="preserve"><value>Skins above $1,000</value></data>
+  <data name="Label.items-above-10000" xml:space="preserve"><value>Skins above $10,000</value></data>
+  <data name="Label.lowest-seller-fee" xml:space="preserve"><value>Lowest seller fee</value></data>
+  <data name="Label.highest-seller-fee" xml:space="preserve"><value>Highest seller fee</value></data>
+  <data name="Label.marketplaces-tracked" xml:space="preserve"><value>Marketplaces followed</value></data>
+  <data name="Label.fees-confirmed" xml:space="preserve"><value>Seller fees confirmed</value></data>
+  <data name="Label.gainers-share-30-days" xml:space="preserve"><value>Prices up in 30 days</value></data>
+  <data name="Label.losers-share-30-days" xml:space="preserve"><value>Prices down in 30 days</value></data>
+  <data name="Label.cs2-100-value" xml:space="preserve"><value>VEI CS2 100</value></data>
+  <data name="Label.cs2-100-change-30-days" xml:space="preserve"><value>Index in 30 days</value></data>
+  <data name="Measured.cs2-case-prices" xml:space="preserve"><value>Price of a case in United States dollars</value></data>
+  <data name="Measured.most-expensive-cs2-skins" xml:space="preserve"><value>Price of an item in United States dollars</value></data>
+  <data name="Measured.cs2-marketplace-fees" xml:space="preserve"><value>Seller fee in percent</value></data>
+  <data name="Measured.cs2-skin-price-trends" xml:space="preserve"><value>Price change in percent</value></data>
+</root>

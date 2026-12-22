@@ -22,8 +22,16 @@
   }
 }
 
+/* In a column of text there is room for two. */
+@media (width >= 64rem) {
+  .statistic-grid--two-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .page-section > p + .statistic-grid,
 .page-section > .statistic-grid + p,
+.prose > .statistic-grid + p,
 .page-section .data-table__scroll + p {
   margin-block-start: calc(var(--spacing) * 4);
 }

@@ -20,7 +20,7 @@ public sealed class InlineValueHtml(IDisplayFormatter formatter, IStringLocalize
     public IHtmlContent Money(PriceReadModel price)
     {
         ArgumentNullException.ThrowIfNull(price);
-        var source = price.MarketplaceName ?? localizer["ReferencePriceSource"].Value;
+        var source = price.MarketplaceName ?? ReferencePriceSource;
         return Money(price.Amount, price.CurrencyCode, source, price.ObservedAtUtc);
     }
 
@@ -42,6 +42,8 @@ public sealed class InlineValueHtml(IDisplayFormatter formatter, IStringLocalize
     /// <summary>A market value such as <c>$4.21B</c>.</summary>
     public IHtmlContent MarketValue(decimal amount, string currencyCode, string source, DateTime observedAtUtc) =>
         MoneyElement(amount, currencyCode, formatter.FormatMarketValue(amount, currencyCode), source, observedAtUtc);
+
+    public string ReferencePriceSource => localizer["ReferencePriceSource"].Value;
 
     public string CaseValuationSource => localizer["CaseValuationSource"].Value;
 

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Lead" xml:space="preserve"><value>Figures, charts and logos to use in your article, video or stream, and where to ask when something is missing.</value></data>
+  <data name="LogosAction" xml:space="preserve"><value>Get the logos</value></data>
+  <data name="IndexesHeading" xml:space="preserve"><value>Our indexes right now</value></data>
+  <data name="IndexesText" xml:space="preserve"><value>The value of today and the change over 30 days. Each name leads to the page to link to, with the last daily close and a sentence to cite.</value></data>
+  <data name="LogosHeading" xml:space="preserve"><value>Logos</value></data>
+  <data name="LogosText" xml:space="preserve"><value>Please leave the logo as it is and give it some room. Write the name in full, Virtual Economy Index. The short form VEI is used only in the names of our indexes, such as VEI CS2 100.</value></data>
+  <data name="Logo.logo-for-light" xml:space="preserve"><value>Logo for a light background</value></data>
+  <data name="Logo.logo-for-dark" xml:space="preserve"><value>Logo for a dark background</value></data>
+  <data name="Logo.mark" xml:space="preserve"><value>The mark alone</value></data>
+</root>
