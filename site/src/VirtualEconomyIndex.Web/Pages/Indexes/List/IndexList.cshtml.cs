@@ -5,8 +5,9 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
-using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Pages.Indexes.Index;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -28,13 +29,20 @@ public sealed class IndexListModel(
     IndexPageBodyBuilder indexPageBodyBuilder,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
-    IDisplayFormatter formatter,
     IOptions<IndexPageOptions> indexOptions,
     IStringLocalizer<IndexListModel> text) : PublicPageModel
 {
     private const string ListPath = "/indexes/";
 
     public IReadOnlyList<IndexListRow> Rows { get; private set; } = [];
+
+    /// <summary>The first index with a value, on its own line; <c>null</c> without one.</summary>
+    public IndexStageModel? Stage { get; private set; }
+
+    /// <summary>The indexes that do not stand on the stage.</summary>
+    public IReadOnlyList<ItemGraphTileContent> Tiles { get; private set; } = [];
+
+    public IReadOnlyList<BreadcrumbItem> Trail => Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 
     public string MethodologyPath => indexOptions.Value.IndexMethodologyPath;
 
@@ -46,11 +54,7 @@ public sealed class IndexListModel(
         {
             var path = IndexPageBodyBuilder.IndexPath(index.Slug);
             var state = await indexStates.ResolveAsync(path, cancellationToken);
-            var value = index.CurrentValue is not { } current
-                ? null
-                : indexPageBodyBuilder.UnitOf(index.Slug) == ChartUnit.Currency
-                    ? formatter.FormatMarketValue(current)
-                    : formatter.FormatIndexValue(current);
+            var value = index.CurrentValue is { } current ? indexPageBodyBuilder.FormatValue(index.Slug, current) : null;
             rows.Add(new IndexListRow(index, state == IndexState.Hidden ? null : path, value, indexPageBodyBuilder.Definition(index.Slug)));
             Metadata.CacheTags.Add(CacheTags.Index(index.Identifier));
         }
@@ -70,6 +74,31 @@ public sealed class IndexListModel(
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata, description: Metadata.Description));
 
+        var headline = rows.FirstOrDefault(row => row.ValueText is not null);
+        Stage = headline is null ? null : BuildStage(headline);
+        Tiles = indexPageBodyBuilder.BuildTilesOf(read.Indexes.Where(index => index.Identifier != headline?.Index.Identifier));
+
         return Page();
+    }
+
+    private IndexStageModel BuildStage(IndexListRow row)
+    {
+        var index = row.Index;
+        var closes = index.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList();
+
+        return new IndexStageModel(
+            Trail,
+            text["Heading"].Value,
+            IndexPageBodyBuilder.Sentence(row.Definition),
+            indexPageBodyBuilder.StageHue(index.Slug),
+            IndexPageBodyBuilder.EndAtCurrentValue(closes, index.CurrentValue, index.CurrentValueAtUtc),
+            indexPageBodyBuilder.ValuePrefix(index.Slug),
+            row.ValueText,
+            index.Change24HoursPercent,
+            text["StageNote", index.Name].Value,
+            index.CurrentValueAtUtc,
+            [],
+            row.Path is null ? null : text["StageButton"].Value,
+            row.Path);
     }
 }

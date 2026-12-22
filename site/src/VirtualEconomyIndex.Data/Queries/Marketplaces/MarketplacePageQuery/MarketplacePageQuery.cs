@@ -18,6 +18,11 @@ namespace VirtualEconomyIndex.Data.Queries.Marketplaces;
 internal sealed class MarketplacePageQuery : IMarketplacePageQuery
 {
     internal const int CheapestItemCount = 20;
+    internal const int MinimumCheapestItemLiquidityScore = 50;
+
+    /// <summary>Below this price one cent is a large percentage, so the largest savings would all be items worth cents.</summary>
+    internal const decimal MinimumCheapestItemPrice = 1m;
+
     internal const int PercentDecimals = 4;
 
     private const string CacheKeyPrefix = "MarketplacePage";
@@ -210,6 +215,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
                 from summary in context.Set<MarketplaceListingSummary>().AsNoTracking()
                 join variant in context.Set<ItemVariant>().AsNoTracking() on summary.VariantIdentifier equals variant.Identifier
                 join item in context.Set<Item>().AsNoTracking() on variant.ItemIdentifier equals item.Identifier
+                join referencePrice in context.Set<ReferencePrice>().AsNoTracking() on summary.VariantIdentifier equals referencePrice.VariantIdentifier
                 let secondLowestPrice = otherPrices
                     .Where(other => other.VariantIdentifier == summary.VariantIdentifier)
                     .Min(other => other.LowestPrice)
@@ -218,11 +224,14 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
                     && summary.LowestPrice != null
                     && secondLowestPrice != null
                     && summary.LowestPrice <= secondLowestPrice
+                    && referencePrice.LiquidityScore >= MinimumCheapestItemLiquidityScore
+                    && referencePrice.Price >= MinimumCheapestItemPrice
                 orderby (secondLowestPrice - summary.LowestPrice) / secondLowestPrice descending, variant.Identifier
                 select new
                 {
                     ItemName = item.Name,
                     ItemSlug = item.Slug,
+                    item.ImageSourceUrl,
                     VariantLabel = variant.Label,
                     VariantSlug = variant.Slug,
                     Price = summary.LowestPrice!.Value,
@@ -240,7 +249,10 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
                 row.VariantSlug,
                 CreatePrice(row.Price, currencyCode, marketplaceName, marketplaceSlug, row.LastSeenAtUtc),
                 CreatePrice(row.SecondLowestPrice, currencyCode, null, null, row.LastSeenAtUtc),
-                decimal.Round((row.SecondLowestPrice - row.Price) / row.SecondLowestPrice * Hundred, PercentDecimals, MidpointRounding.AwayFromZero)))
+                decimal.Round((row.SecondLowestPrice - row.Price) / row.SecondLowestPrice * Hundred, PercentDecimals, MidpointRounding.AwayFromZero))
+            {
+                ImageSourceUrl = row.ImageSourceUrl,
+            })
             .ToList();
     }
 

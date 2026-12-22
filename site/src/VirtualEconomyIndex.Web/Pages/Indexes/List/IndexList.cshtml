@@ -1,15 +1,14 @@
 @page "/indexes/"
 @model VirtualEconomyIndex.Web.Pages.Indexes.List.IndexListModel
 @using Microsoft.AspNetCore.Html
-@using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Pages.Collections.Collection
 @using VirtualEconomyIndex.Web.Pages.Indexes.List
+@using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<IndexListModel> Text
 @inject IDisplayFormatter Formatter
 @{
-  var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
   var showAllColumns = HttpContext.Request.Query[DataTableUrlBuilder.ColumnsParameter] == DataTableUrlBuilder.AllColumnsValue;
   var columns = new ColumnDefinition[]
   {
@@ -18,7 +17,6 @@
     new("change-24-hours", Text["ColumnChange24Hours"].Value, Numeric: true),
     new("change-7-days", Text["ColumnChange7Days"].Value, Numeric: true, Priority: 2),
     new("change-30-days", Text["ColumnChange30Days"].Value, Numeric: true, Priority: 2),
-    new("trend", Text["ColumnTrend"].Value, Priority: 3),
     new("definition", Text["ColumnDefinition"].Value, Priority: 2),
   };
 
@@ -41,30 +39,43 @@
       ["change-24-hours"] = await Html.PartialAsync("~/Pages/Collections/Collection/_ChangeCell.cshtml", new ChangeCellModel(row.Index.Change24HoursPercent)),
       ["change-7-days"] = await Html.PartialAsync("~/Pages/Collections/Collection/_ChangeCell.cshtml", new ChangeCellModel(row.Index.Change7DaysPercent)),
       ["change-30-days"] = await Html.PartialAsync("~/Pages/Collections/Collection/_ChangeCell.cshtml", new ChangeCellModel(row.Index.Change30DaysPercent)),
-      ["trend"] = await Component.InvokeAsync("Sparkline", new { points = row.Index.Sparkline.Select(point => point.Value).ToList() }),
       ["definition"] = new StringHtmlContent(row.Definition),
     }));
   }
 }
-<vc:breadcrumb trail="@trail" />
-<div class="page-header">
-  <h1>@Text["Heading"]</h1>
-  @if (Model.Metadata.ContentModifiedAtUtc is { } updatedAt)
-  {
-    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="updatedAt" />
-  }
-</div>
-<div class="page-section">
+@if (Model.Stage is { } stage)
+{
+  <partial name="~/Pages/Indexes/Index/_IndexStage.cshtml" model="stage" />
+}
+else
+{
+  <vc:breadcrumb trail="@Model.Trail" />
+  <div class="page-header">
+    <h1>@Text["Heading"]</h1>
+  </div>
+}
+<section class="page-section" aria-labelledby="every-index-heading">
+  <h2 id="every-index-heading">@Text["EveryIndexHeading"]</h2>
   @if (rows.Count == 0)
   {
     <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" />
   }
   else
   {
-    <vc:data-table caption="@Text["Heading"].Value" columns="@columns" rows="@rows" show-all-columns="@showAllColumns" caption-hidden="true" />
+    <ul class="m-0 mb-8 grid list-none grid-cols-[repeat(auto-fit,minmax(18rem,1fr))] gap-4 p-0">
+      @foreach (var tile in Model.Tiles)
+      {
+        <li><vc:item-graph-tile content="@tile" /></li>
+      }
+    </ul>
+    <vc:data-table caption="@Text["EveryIndexHeading"].Value" columns="@columns" rows="@rows" show-all-columns="@showAllColumns" caption-hidden="true" />
   }
-</div>
-<div class="page-section prose">
-  <p>@Text["DailyClose"]</p>
-  <p><a href="@Model.MethodologyPath">@Text["MethodologyLink"]</a></p>
-</div>
+</section>
+<section class="page-section" aria-labelledby="daily-close-heading">
+  <h2 id="daily-close-heading">@Text["DailyCloseHeading"]</h2>
+  <div class="prose">
+    <p>@Text["DailyClose"]</p>
+    <p><a href="@Model.MethodologyPath">@Text["MethodologyLink"]</a></p>
+  </div>
+</section>
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Marketplaces, WhereNextPlace.Game })" />

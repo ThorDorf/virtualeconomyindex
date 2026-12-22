@@ -2,8 +2,13 @@ using System.Globalization;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Indexes;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemGraphTile;
+using VirtualEconomyIndex.Web.Components.ItemGrid;
+using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -23,6 +28,7 @@ public sealed class IndexPageBodyBuilder(
 
     private const string DateOnlyFormat = "yyyy-MM-dd";
     private const string DefaultKeySuffix = "Default";
+    private const string DollarSign = "$";
     private const decimal Hundred = 100m;
 
     public static string IndexPath(string indexSlug) => $"/indexes/{indexSlug}/";
@@ -36,7 +42,61 @@ public sealed class IndexPageBodyBuilder(
         ? $"{options.Value.ApiOrigin.TrimEnd('/')}/v1/indexes/{indexSlug}/history.csv"
         : null;
 
-    public IndexPageBodyModel Build(IndexPageReadModel page, IndexChartData chart, IReadOnlyList<RenderedPageSection> sections)
+    /// <summary>Points or dollars, as the index is quoted.</summary>
+    public string FormatValue(string indexSlug, decimal value) =>
+        IsMarketCapitalisation(indexSlug) ? formatter.FormatMarketValue(value) : formatter.FormatIndexValue(value);
+
+    /// <summary>The background hue of the index, 0 to 11.</summary>
+    public int StageHue(string indexSlug) => options.Value.StageHues.TryGetValue(indexSlug, out var hue) ? hue : options.Value.DefaultStageHue;
+
+    public string ValuePrefix(string indexSlug) => IsMarketCapitalisation(indexSlug) ? DollarSign : string.Empty;
+
+    /// <summary>The other indexes as tiles; an index without a value has no tile.</summary>
+    public IReadOnlyList<ItemGraphTileContent> BuildTilesOf(IEnumerable<IndexListEntryReadModel> indexes)
+    {
+        ArgumentNullException.ThrowIfNull(indexes);
+
+        return indexes
+            .Where(index => index.CurrentValue is not null)
+            .Select(index => new ItemGraphTileContent(
+                index.Name,
+                IndexPath(index.Slug),
+                TintHue: StageHue(index.Slug),
+                ChangePercent: index.Change24HoursPercent,
+                DailyCloses: index.Sparkline.Select(point => point.Value).ToList())
+            {
+                ValueText = FormatValue(index.Slug, index.CurrentValue!.Value),
+            })
+            .ToList();
+    }
+
+    /// <summary>The daily values with the current value as the last point, so that the line ends at the number printed large.</summary>
+    public static IReadOnlyList<ChartPoint> EndAtCurrentValue(IReadOnlyList<ChartPoint> closes, decimal? currentValue, DateTime? currentValueAtUtc)
+    {
+        ArgumentNullException.ThrowIfNull(closes);
+
+        if (closes.Count == 0 || currentValue is not { } value || currentValueAtUtc is not { } atUtc)
+        {
+            return closes;
+        }
+
+        var today = DateOnly.FromDateTime(atUtc);
+        return closes[^1].Date > today ? closes : [.. closes.Where(point => point.Date < today), new ChartPoint(today, value)];
+    }
+
+    /// <param name="page">The index.</param>
+    /// <param name="chart">Its daily values over the chosen range.</param>
+    /// <param name="sections">The hosted sections.</param>
+    /// <param name="otherIndexes">The other live indexes with their line.</param>
+    /// <param name="heading">The page heading.</param>
+    /// <param name="trail">The breadcrumb.</param>
+    public IndexPageBodyModel Build(
+        IndexPageReadModel page,
+        IndexChartData chart,
+        IReadOnlyList<RenderedPageSection> sections,
+        IEnumerable<IndexListEntryReadModel> otherIndexes,
+        string heading,
+        IReadOnlyList<BreadcrumbItem> trail)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(chart);
@@ -49,13 +109,25 @@ public sealed class IndexPageBodyBuilder(
 
         return new IndexPageBodyModel(
             Name: index.Name,
-            ValueText: currentValue,
+            Stage: new IndexStageModel(
+                trail,
+                heading,
+                Sentence(Definition(index.Slug)),
+                StageHue(index.Slug),
+                EndAtCurrentValue(chart.Points, index.CurrentValue, index.CurrentValueAtUtc),
+                ValuePrefix(index.Slug),
+                currentValue,
+                ChangePercent(index.CurrentValue, index.PreviousCloseValue),
+                text[index.CurrentValue is null ? "NoteClose" : IsMarketCapitalisation(index.Slug) ? "NoteDollars" : "NotePoints"].Value,
+                index.CurrentValueAtUtc,
+                chart.Points.Count < SvgChartRenderer.MinimumPoints ? [] : BuildRanges(index.Slug, chart.Range)),
             CloseText: close is null ? null : text["LastDailyClose", closeValue!, FormatDate(close.Date)].Value,
             Unit: UnitOf(index.Slug),
             Chart: chart,
             BaseStatement: text["BaseStatement", formatter.FormatIndexValue(index.BaseValue), FormatDate(index.BaseDate)].Value,
             MethodologyPath: page.MethodologyPath ?? options.Value.IndexMethodologyPath,
             Tiles: BuildTiles(page),
+            Movers: BuildMovers(page),
             Constituents: BuildConstituents(page),
             MethodologySummary: TextByIndex("MethodologySummary", index.Slug),
             CitationText: close is null
@@ -67,9 +139,41 @@ public sealed class IndexPageBodyBuilder(
                     closeValue!,
                     absoluteUrlBuilder.Build(IndexPath(index.Slug))].Value,
             DownloadUrl: DownloadUrl(index.Slug),
-            OtherIndexes: page.OtherIndexes.Select(other => new IndexPageLink(other.Name, IndexPath(other.Slug))).ToList(),
+            OtherIndexes: BuildTilesOf(otherIndexes),
             Sections: sections);
     }
+
+    private static decimal? ChangePercent(decimal? current, decimal? previous) =>
+        current is { } now && previous is { } before && before != 0m ? (now - before) / before * Hundred : null;
+
+    /// <summary>A definition as a sentence of its own.</summary>
+    public static string Sentence(string definition) => char.ToUpperInvariant(definition[0]) + definition[1..] + ".";
+
+    /// <summary>The open ranges as plain links to the same page; the default range is the bare address.</summary>
+    private List<ChoiceItem> BuildRanges(string indexSlug, ChartRange current) =>
+        new[] { ChartRange.SevenDays, ChartRange.ThirtyDays, ChartRange.NinetyDays }
+            .Select(range => new ChoiceItem(
+                text["Range" + range].Value,
+                range == ChartRangeLinks.Default
+                    ? IndexPath(indexSlug)
+                    : IndexPath(indexSlug) + "?" + ChartRangeLinks.RangeParameter + "=" + ChartRangeLinks.Value(range),
+                range == current))
+            .ToList();
+
+    /// <summary>The pull of an item is its weight times its change. Only items with a page are shown: every card is a link.</summary>
+    private List<ItemGridEntry> BuildMovers(IndexPageReadModel page) => page.Constituents
+        .Where(constituent => constituent is { PagePath: not null, ReferencePrice: not null, ChangePercent24Hours: not (null or 0m) })
+        .OrderByDescending(constituent => Math.Abs(constituent.Weight * constituent.ChangePercent24Hours!.Value))
+        .ThenBy(constituent => constituent.Position)
+        .Take(options.Value.MoverCount)
+        .Select(constituent => new ItemGridEntry(
+            constituent.ItemName,
+            constituent.PagePath!,
+            constituent.ImageSourceUrl,
+            constituent.ReferencePrice!.Amount,
+            constituent.ChangePercent24Hours,
+            text["Window24Hours"].Value))
+        .ToList();
 
     private List<IndexPageTile> BuildTiles(IndexPageReadModel page)
     {
@@ -121,7 +225,8 @@ public sealed class IndexPageBodyBuilder(
                 new("price", text["ColumnReferencePrice"].Value, Numeric: true),
                 new("change", text["ColumnChange"].Value, Numeric: true, Priority: 2),
             ],
-            page.Constituents.Select(BuildRow).ToList());
+            page.Constituents.Select(BuildRow).ToList(),
+            options.Value.OpenConstituentCount);
     }
 
     private IndexPageConstituentRow BuildRow(IndexPageConstituentReadModel constituent) => new(
@@ -144,9 +249,6 @@ public sealed class IndexPageBodyBuilder(
 
     private bool IsMarketCapitalisation(string indexSlug) =>
         string.Equals(indexSlug, options.Value.MarketCapitalisationIndexSlug, StringComparison.Ordinal);
-
-    private string FormatValue(string indexSlug, decimal value) =>
-        IsMarketCapitalisation(indexSlug) ? formatter.FormatMarketValue(value) : formatter.FormatIndexValue(value);
 
     private string FormatOptionalValue(string indexSlug, decimal? value) => value is { } known ? FormatValue(indexSlug, known) : string.Empty;
 

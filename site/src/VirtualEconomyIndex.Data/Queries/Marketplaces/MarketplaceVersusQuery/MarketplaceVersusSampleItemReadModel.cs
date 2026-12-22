@@ -14,4 +14,8 @@ public sealed record MarketplaceVersusSampleItemReadModel(
     string VariantLabel,
     PriceReadModel FirstPrice,
     PriceReadModel SecondPrice,
-    decimal DifferencePercent);
+    decimal DifferencePercent)
+{
+    /// <summary>The catalogue's image key of the item, or null without a picture.</summary>
+    public string? ImageSourceUrl { get; init; }
+}

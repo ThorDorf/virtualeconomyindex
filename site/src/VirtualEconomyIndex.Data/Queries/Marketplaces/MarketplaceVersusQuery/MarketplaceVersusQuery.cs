@@ -18,6 +18,10 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
 {
     internal const int SampleItemCount = 50;
     internal const int MinimumSampleLiquidityScore = 50;
+
+    /// <summary>Below this price one cent is a large percentage, so the largest differences would all be items worth cents.</summary>
+    internal const decimal MinimumSamplePrice = 1m;
+
     internal const int PercentDecimals = 4;
 
     private const string CacheKeyPrefix = "MarketplaceVersus";
@@ -173,12 +177,14 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
                     && second.LastSeenAtUtc >= currentAfterUtc
                     && second.LowestPrice != null
                     && referencePrice.LiquidityScore >= MinimumSampleLiquidityScore
+                    && referencePrice.Price >= MinimumSamplePrice
                 let difference = (second.LowestPrice!.Value - first.LowestPrice!.Value) / first.LowestPrice!.Value
                 orderby (difference < 0m ? -difference : difference) descending, variant.Identifier
                 select new
                 {
                     ItemName = item.Name,
                     ItemSlug = item.Slug,
+                    item.ImageSourceUrl,
                     VariantLabel = variant.Label,
                     FirstPrice = first.LowestPrice!.Value,
                     FirstObservedAtUtc = first.LastSeenAtUtc,
@@ -197,7 +203,10 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
                 row.VariantLabel,
                 new PriceReadModel(row.FirstPrice, row.CurrencyCode, scope.First.Name, scope.First.Slug, DateTime.SpecifyKind(row.FirstObservedAtUtc, DateTimeKind.Utc)),
                 new PriceReadModel(row.SecondPrice, row.SecondCurrencyCode, scope.Second.Name, scope.Second.Slug, DateTime.SpecifyKind(row.SecondObservedAtUtc, DateTimeKind.Utc)),
-                Round((row.SecondPrice - row.FirstPrice) / row.FirstPrice * Hundred)))
+                Round((row.SecondPrice - row.FirstPrice) / row.FirstPrice * Hundred))
+            {
+                ImageSourceUrl = row.ImageSourceUrl,
+            })
             .ToList();
     }
 

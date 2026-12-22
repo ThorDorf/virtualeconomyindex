@@ -2,6 +2,7 @@
 @using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Components.PriceDisplay
 @model VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexPageConstituentsModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexModel> Text
 @{
   var tableRows = new List<DataTableRow>();
   foreach (var row in Model.Rows)
@@ -20,5 +21,12 @@
 }
 <section class="page-section" id="constituents" aria-labelledby="constituents-heading">
   <h2 id="constituents-heading">@Model.Heading</h2>
-  @await Component.InvokeAsync("DataTable", new { caption = Model.Caption, columns = Model.Columns, rows = tableRows, captionHidden = true })
+  @await Component.InvokeAsync("DataTable", new { caption = Model.Caption, columns = Model.Columns, rows = tableRows.Take(Model.OpenCount).ToList(), captionHidden = true })
+  @if (tableRows.Count > Model.OpenCount)
+  {
+    <details class="price-chart__data">
+      <summary>@Text["ShowAllConstituents", tableRows.Count - Model.OpenCount]<icon name="chevron-down" size="16" /></summary>
+      @await Component.InvokeAsync("DataTable", new { caption = Model.Caption, columns = Model.Columns, rows = tableRows.Skip(Model.OpenCount).ToList(), captionHidden = true })
+    </details>
+  }
 </section>
