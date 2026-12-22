@@ -859,7 +859,7 @@
           "VirtualEconomyIndex.Data": "[1.0.0, )",
           "VirtualEconomyIndex.Domain": "[1.0.0, )",
           "VirtualEconomyIndex.Worker": "[1.0.0, )",
-          "YamlDotNet": "[18.1.1, )"
+          "YamlDotNet": "[18.1.2, )"
         }
       },
       "virtualeconomyindex.worker": {
@@ -870,7 +870,7 @@
           "VirtualEconomyIndex.Domain": "[1.0.0, )",
           "VirtualEconomyIndex.Ingestion": "[1.0.0, )",
           "VirtualEconomyIndex.Notifications": "[1.0.0, )",
-          "YamlDotNet": "[18.1.1, )"
+          "YamlDotNet": "[18.1.2, )"
         }
       },
       "HtmlSanitizer": {
@@ -1003,9 +1003,9 @@
       },
       "YamlDotNet": {
         "type": "CentralTransitive",
-        "requested": "[18.1.1, )",
-        "resolved": "18.1.1",
-        "contentHash": "K/mJp2XLo+4WXQqCIQmY1wBg5rUOq/sNcVUqF5jukMswYKVVzOPMVMDTBfTCOvyLIk9CXSVemJBaIMu2aDHQIg=="
+        "requested": "[18.1.2, )",
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
       }
     }
   }

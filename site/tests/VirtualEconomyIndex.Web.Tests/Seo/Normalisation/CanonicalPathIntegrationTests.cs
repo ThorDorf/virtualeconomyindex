@@ -22,4 +22,19 @@ public sealed class CanonicalPathIntegrationTests
         Assert.NotEqual(HttpStatusCode.Found, second.StatusCode);
         Assert.False(second.Headers.Contains("Location"));
     }
+
+    /// <summary>The URL cron does not follow redirects, so a redirect here would stop every job. The answer without a key is 404.</summary>
+    [Theory]
+    [InlineData("/jobs/run")]
+    [InlineData("/jobs/run/")]
+    public async Task The_job_run_endpoint_answers_without_a_redirect(string path)
+    {
+        using var factory = new HostingWebApplicationFactory();
+        using var client = factory.CreateClient(new() { AllowAutoRedirect = false });
+
+        using var response = await client.GetAsync(path);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.False(response.Headers.Contains("Location"));
+    }
 }

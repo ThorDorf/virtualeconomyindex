@@ -7,7 +7,8 @@ namespace VirtualEconomyIndex.Web.Components.Navigation;
 
 /// <summary>
 /// Asks <see cref="IContentDocumentService"/> from a new scope whether a document is served at a path, and remembers the
-/// answer for <see cref="NavigationOptions.CacheSeconds"/>, like the merged navigation entries.
+/// answer for <see cref="NavigationOptions.CacheSeconds"/>, like the merged navigation entries. After a failed lookup it asks
+/// nothing for <see cref="NavigationOptions.FailurePauseSeconds"/>.
 /// </summary>
 public sealed partial class NavigationTargetAvailability(
     IServiceScopeFactory scopeFactory,
@@ -16,6 +17,9 @@ public sealed partial class NavigationTargetAvailability(
     ILogger<NavigationTargetAvailability> logger) : INavigationTargetAvailability
 {
     internal const string CacheKeyPrefix = "VirtualEconomyIndex.Navigation.ContentAvailable:";
+    internal const string PausedCacheKey = "VirtualEconomyIndex.Navigation.ContentLookupPaused";
+
+    public bool IsPausedAfterFailure => memoryCache.TryGetValue(PausedCacheKey, out _);
 
     public async ValueTask<bool> IsContentAvailableAsync(string path, CancellationToken cancellationToken)
     {
@@ -27,6 +31,11 @@ public sealed partial class NavigationTargetAvailability(
             return cached;
         }
 
+        if (IsPausedAfterFailure)
+        {
+            return false;
+        }
+
         bool available;
         try
         {
@@ -36,6 +45,7 @@ public sealed partial class NavigationTargetAvailability(
         }
         catch (DbException exception)
         {
+            memoryCache.Set(PausedCacheKey, true, TimeSpan.FromSeconds(options.Value.FailurePauseSeconds));
             LogLookupFailed(logger, path, exception.Message);
             return false;
         }
