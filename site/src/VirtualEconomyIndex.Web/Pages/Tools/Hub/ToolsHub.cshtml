@@ -8,12 +8,14 @@
 </div>
 <section class="page-section" aria-labelledby="tools-list-heading">
     <h2 id="tools-list-heading">@Text["ListHeading"]</h2>
-    <ul>
+    <ul class="feature-cards">
         @foreach (var card in Model.Cards)
         {
             <li>
-                <h3><a href="@card.Url">@card.Title</a></h3>
-                <p>@card.Summary</p>
+                <a class="feature-card" href="@card.Url">
+                    <h3 class="feature-card__title">@card.Title</h3>
+                    <span class="feature-card__text">@card.Summary</span>
+                </a>
             </li>
         }
     </ul>

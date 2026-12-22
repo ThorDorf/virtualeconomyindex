@@ -187,7 +187,7 @@
     align-items: center;
     justify-content: flex-end;
     box-sizing: border-box;
-    width: 104px;
+    min-width: 72px;
   }
 
   .site-header__menu-button {

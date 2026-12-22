@@ -526,7 +526,12 @@ internal sealed class PricesSampleDataPart : ISampleDataPart
         var rows = new List<MoversSnapshot>();
         foreach (var (key, change, earlier) in windows)
         {
-            var candidates = references.Where(entry => change(entry) is not null && earlier(entry) is not null).ToList();
+            var candidates = references
+                .Where(entry => change(entry) is not null && earlier(entry) is not null)
+                .Where(entry => entry.Row.Price >= PricesSampleSettings.MoversMinimumPrice)
+                .Where(entry => entry.Row.MarketplaceCount >= PricesSampleSettings.MoversMinimumMarketplaces)
+                .Where(entry => entry.Row.LiquidityScore >= PricesSampleSettings.MoversMinimumLiquidityScore)
+                .ToList();
             foreach (var (direction, ordered) in new[]
             {
                 (MoversDirection.Gainers, candidates.OrderByDescending(entry => change(entry)).ThenBy(entry => entry.Row.VariantIdentifier)),

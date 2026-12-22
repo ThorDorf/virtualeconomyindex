@@ -1,0 +1,25 @@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Containers.Contents.ContentsItem>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Containers.Contents.ContentsSection> Text
+<ul class="item-gallery">
+  @foreach (var item in Model)
+  {
+    <li>
+      @if (item.Path is not null)
+      {
+        <a class="item-gallery__card" href="@item.Path">
+          <span class="item-gallery__stage"><item-image class="item-gallery__image" image-key="@item.ImageSourceUrl" alt="" size="256" /></span>
+          <span class="item-gallery__name"><item-name text="@item.Name" /></span>
+          <span class="item-gallery__price numeric">@item.PriceText</span>
+        </a>
+      }
+      else
+      {
+        <div class="item-gallery__card">
+          <span class="item-gallery__stage"><item-image class="item-gallery__image" image-key="@item.ImageSourceUrl" alt="" size="256" /></span>
+          <span class="item-gallery__name"><item-name text="@item.Name" /></span>
+          <span class="item-gallery__period">@Text["NoPrice"]</span>
+        </div>
+      }
+    </li>
+  }
+</ul>
