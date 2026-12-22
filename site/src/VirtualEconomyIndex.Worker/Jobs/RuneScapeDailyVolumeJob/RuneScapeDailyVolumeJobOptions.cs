@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
+using VirtualEconomyIndex.Worker.Jobs.RuneScape;
 
-namespace VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeDailyVolumeJob;
+namespace VirtualEconomyIndex.Worker.Jobs.RuneScapeDailyVolumeJob;
 
-/// <summary>The settings of <see cref="OldSchoolRuneScapeDailyVolumeJob"/> outside its schedule, from the section <c>DailyVolume:OldSchoolRuneScape</c>.</summary>
-public sealed class OldSchoolRuneScapeDailyVolumeJobOptions
+/// <summary>The settings of <see cref="RuneScapeDailyVolumeJob"/> outside its schedule, from the section <c>DailyVolume:&lt;game&gt;</c> of each game in <see cref="RuneScapeGames"/>.</summary>
+public sealed class RuneScapeDailyVolumeJobOptions
 {
-    public const string SectionName = "DailyVolume:OldSchoolRuneScape";
+    public const string SectionName = "DailyVolume";
 
     /// <summary><c>marketplaces.slug</c> of the exchange.</summary>
     [Required]

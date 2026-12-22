@@ -14,23 +14,24 @@ using VirtualEconomyIndex.Worker.CacheInvalidation;
 using VirtualEconomyIndex.Worker.Jobs.CatalogueImportJob;
 using VirtualEconomyIndex.Worker.Scheduling;
 
-namespace VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeCatalogueImportJob;
+namespace VirtualEconomyIndex.Worker.Jobs.RuneScapeCatalogueImportJob;
 
 /// <summary>
-/// Creates and updates the catalogue of Old School RuneScape from the item list of the RuneScape wiki (EXP-010; the pattern
+/// Creates and updates the catalogue of a RuneScape game from the item list of the RuneScape wiki (EXP-010; the pattern
 /// of <see cref="CatalogueImportJob.CatalogueImportJob"/>): the two categories, then per item its one <c>standard</c> variant
 /// and the mapping to the item identifier of the game, by which prices are matched. Never deletes a row, never changes a slug.
 /// While the game or the exchange is missing, or the connector is switched off, it does nothing.
 /// </summary>
-public sealed partial class OldSchoolRuneScapeCatalogueImportJob(
+public sealed partial class RuneScapeCatalogueImportJob(
+    string gameName,
     VirtualEconomyIndexDbContext database,
     IRuneScapeWikiItemClient itemClient,
     ISlugAllocator slugAllocator,
     ICacheInvalidationEventWriter cacheInvalidationEventWriter,
     IOptionsMonitor<ConnectorOptions> connectorOptions,
-    IOptions<OldSchoolRuneScapeCatalogueImportJobOptions> options,
+    IOptionsMonitor<RuneScapeCatalogueImportJobOptions> options,
     TimeProvider timeProvider,
-    ILogger<OldSchoolRuneScapeCatalogueImportJob> logger) : IBackgroundJob
+    ILogger<RuneScapeCatalogueImportJob> logger) : IBackgroundJob
 {
     private const string ItemEntityType = "Item";
     private const string CategoryEntityType = "ItemCategory";
@@ -40,14 +41,14 @@ public sealed partial class OldSchoolRuneScapeCatalogueImportJob(
     /// <summary>Starts the placeholder of a new row's slug; a generated slug never contains it (data model section 4, rule 4).</summary>
     private const string PlaceholderSlugPrefix = "~";
 
-    public string Name => nameof(OldSchoolRuneScapeCatalogueImportJob);
+    public string Name => gameName + "CatalogueImportJob";
 
     public async Task<JobStepResult> RunStepAsync(JobStepContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var settings = options.Value;
-        if (!connectorOptions.Get(RuneScapeWikiConnector.StaticConnectorName).Enabled)
+        var settings = options.Get(gameName);
+        if (!connectorOptions.Get(settings.ConnectorName).Enabled)
         {
             return JobStepResult.Completed(0, 0, "The connector is switched off.");
         }
@@ -64,7 +65,7 @@ public sealed partial class OldSchoolRuneScapeCatalogueImportJob(
         IReadOnlyList<RuneScapeWikiItem> items;
         try
         {
-            items = await itemClient.GetItemsAsync(cancellationToken);
+            items = await itemClient.GetItemsAsync(settings.ConnectorName, cancellationToken);
         }
         catch (ConnectorPausedException paused)
         {
@@ -118,9 +119,9 @@ public sealed partial class OldSchoolRuneScapeCatalogueImportJob(
         var categories = await database.Set<ItemCategory>()
             .Where(category => category.GameIdentifier == game && category.ParentCategoryIdentifier == null)
             .ToDictionaryAsync(category => category.Name, StringComparer.Ordinal, cancellationToken);
-        for (short index = 0; index < OldSchoolRuneScapeCategories.Names.Count; index++)
+        for (short index = 0; index < RuneScapeCategories.Names.Count; index++)
         {
-            var name = OldSchoolRuneScapeCategories.Names[index];
+            var name = RuneScapeCategories.Names[index];
             if (categories.ContainsKey(name))
             {
                 continue;
@@ -152,12 +153,12 @@ public sealed partial class OldSchoolRuneScapeCatalogueImportJob(
 
     private async Task<short> ReadItemClassIdentifierAsync(short game, CancellationToken cancellationToken)
     {
-        var classKey = options.Value.ItemClassKey;
+        var classKey = options.Get(gameName).ItemClassKey;
         return await database.Set<ItemClass>()
             .Where(itemClass => itemClass.GameIdentifier == game && itemClass.ClassKey == classKey)
             .Select(itemClass => (short?)itemClass.Identifier)
             .SingleOrDefaultAsync(cancellationToken)
-            ?? throw new CatalogueImportException($"The game has no item_classes row with the class key '{classKey}' (CatalogueImport:OldSchoolRuneScape:ItemClassKey).");
+            ?? throw new CatalogueImportException($"The game has no item_classes row with the class key '{classKey}' (CatalogueImport:{gameName}:ItemClassKey).");
     }
 
     private async Task<(int Added, int Changed)> WriteBatchAsync(
@@ -173,7 +174,7 @@ public sealed partial class OldSchoolRuneScapeCatalogueImportJob(
             .Select(item => (
                 SourceKey: item.Identifier.ToString(CultureInfo.InvariantCulture),
                 item.Name,
-                Attributes: new OldSchoolRuneScapeItem(item.Identifier, item.IsMembersOnly, item.BuyLimit, item.LowAlchemyValue, item.HighAlchemyValue, item.StoreValue)))
+                Attributes: new RuneScapeItem(item.Identifier, item.IsMembersOnly, item.BuyLimit, item.LowAlchemyValue, item.HighAlchemyValue, item.StoreValue)))
             .ToList();
         var sourceKeys = entries.Select(entry => entry.SourceKey).ToList();
 
@@ -189,7 +190,7 @@ public sealed partial class OldSchoolRuneScapeCatalogueImportJob(
         var changedCount = 0;
         foreach (var (sourceKey, name, attributes) in entries)
         {
-            int? category = categories[OldSchoolRuneScapeCategories.GetCategoryName(attributes)];
+            int? category = categories[RuneScapeCategories.GetCategoryName(attributes)];
             if (!stored.TryGetValue(sourceKey, out var current))
             {
                 var item = new Item
@@ -218,7 +219,7 @@ public sealed partial class OldSchoolRuneScapeCatalogueImportJob(
             }
             else if (!string.Equals(current.Name, name, StringComparison.Ordinal)
                 || current.CategoryIdentifier != category
-                || !Equals(GameAttributeSerializer.Deserialize<OldSchoolRuneScapeItem>(current.AttributesJson), attributes))
+                || !Equals(GameAttributeSerializer.Deserialize<RuneScapeItem>(current.AttributesJson), attributes))
             {
                 var attributesJson = GameAttributeSerializer.Serialize(attributes);
                 await database.Set<Item>()

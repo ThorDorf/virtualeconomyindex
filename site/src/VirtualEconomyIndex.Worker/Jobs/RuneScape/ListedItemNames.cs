@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 
-namespace VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeHistoryImportJob;
+namespace VirtualEconomyIndex.Worker.Jobs.RuneScape;
 
 /// <summary>
 /// The items named on the price list pages of the game (<c>&lt;section&gt;:&lt;list&gt;:Items:&lt;n&gt;:Name</c>). They get their history first and

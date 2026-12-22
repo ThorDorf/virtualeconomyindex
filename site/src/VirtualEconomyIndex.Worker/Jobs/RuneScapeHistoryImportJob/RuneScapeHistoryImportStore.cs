@@ -1,20 +1,19 @@
 using System.Text.Json;
 using MySqlConnector;
-using VirtualEconomyIndex.Ingestion.Connectors.RuneScapeWiki;
 
-namespace VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeHistoryImportJob;
+namespace VirtualEconomyIndex.Worker.Jobs.RuneScapeHistoryImportJob;
 
 /// <summary>The item whose history is imported next.</summary>
 public sealed record NextHistoryItem(int VariantIdentifier, int ItemIdentifier);
 
-/// <summary>The reads and the progress row of <see cref="OldSchoolRuneScapeHistoryImportJob"/>, with parameterised statements (rule 4).</summary>
-public sealed class OldSchoolRuneScapeHistoryImportStore(MySqlDataSource dataSource)
+/// <summary>The reads and the progress row of <see cref="RuneScapeHistoryImportJob"/>, with parameterised statements (rule 4).</summary>
+public sealed class RuneScapeHistoryImportStore(MySqlDataSource dataSource)
 {
-    /// <summary>The <c>job_state</c> row with the variants the source had no history for. It is not a job, so the runner never runs or changes it.</summary>
-    internal const string ProgressName = "OldSchoolRuneScapeHistoryImportProgress";
+    /// <summary>After the name of the game: the <c>job_state</c> row with the variants the source had no history for. It is not a job, so the runner never runs or changes it.</summary>
+    internal const string ProgressNameEnding = "HistoryImportProgress";
 
-    /// <summary>The <c>job_state</c> row with the variants whose request failed; it counts until a day passed without a failure.</summary>
-    internal const string FailedName = "OldSchoolRuneScapeHistoryImportFailed";
+    /// <summary>After the name of the game: the <c>job_state</c> row with the variants whose request failed; it counts until a day passed without a failure.</summary>
+    internal const string FailedNameEnding = "HistoryImportFailed";
 
     /// <summary>The items on the price list pages first, then those with the most traded value; one that has a series, or for which the source had none, is passed.</summary>
     private const string NextItemStatement = """
@@ -46,17 +45,17 @@ public sealed class OldSchoolRuneScapeHistoryImportStore(MySqlDataSource dataSou
         ON DUPLICATE KEY UPDATE saved_state = @progress, updated_at_utc = @nowUtc
         """;
 
-    public async Task<NextHistoryItem?> ReadNextAsync(string marketplaceSlug, int maximumItems, string listedNames, DateTime nowUtc, CancellationToken cancellationToken)
+    public async Task<NextHistoryItem?> ReadNextAsync(string gameName, string sourceName, string marketplaceSlug, int maximumItems, string listedNames, DateTime nowUtc, CancellationToken cancellationToken)
     {
-        var withoutHistory = await ReadListAsync(ProgressName, DateTime.UnixEpoch, cancellationToken).ConfigureAwait(false);
-        var failed = await ReadListAsync(FailedName, nowUtc.AddDays(-1), cancellationToken).ConfigureAwait(false);
+        var withoutHistory = await ReadListAsync(gameName + ProgressNameEnding, DateTime.UnixEpoch, cancellationToken).ConfigureAwait(false);
+        var failed = await ReadListAsync(gameName + FailedNameEnding, nowUtc.AddDays(-1), cancellationToken).ConfigureAwait(false);
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = NextItemStatement;
         command.Parameters.AddWithValue("@marketplaceSlug", marketplaceSlug);
         command.Parameters.AddWithValue("@maximumItems", maximumItems);
         command.Parameters.AddWithValue("@listedNames", listedNames);
-        command.Parameters.AddWithValue("@sourceName", RuneScapeWikiConnector.StaticConnectorName);
+        command.Parameters.AddWithValue("@sourceName", sourceName);
         command.Parameters.AddWithValue("@withoutHistory", JsonSerializer.Serialize(withoutHistory.Union(failed)));
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         return await reader.ReadAsync(cancellationToken).ConfigureAwait(false)
@@ -65,12 +64,12 @@ public sealed class OldSchoolRuneScapeHistoryImportStore(MySqlDataSource dataSou
     }
 
     /// <summary>Remembers that the source has no history of the variant, so that it is requested only once.</summary>
-    public Task AddWithoutHistoryAsync(int variantIdentifier, DateTime nowUtc, CancellationToken cancellationToken) =>
-        AddToListAsync(ProgressName, DateTime.UnixEpoch, variantIdentifier, nowUtc, cancellationToken);
+    public Task AddWithoutHistoryAsync(string gameName, int variantIdentifier, DateTime nowUtc, CancellationToken cancellationToken) =>
+        AddToListAsync(gameName + ProgressNameEnding, DateTime.UnixEpoch, variantIdentifier, nowUtc, cancellationToken);
 
     /// <summary>Passes the variant until a day went by without a failure.</summary>
-    public Task AddFailedAsync(int variantIdentifier, DateTime nowUtc, CancellationToken cancellationToken) =>
-        AddToListAsync(FailedName, nowUtc.AddDays(-1), variantIdentifier, nowUtc, cancellationToken);
+    public Task AddFailedAsync(string gameName, int variantIdentifier, DateTime nowUtc, CancellationToken cancellationToken) =>
+        AddToListAsync(gameName + FailedNameEnding, nowUtc.AddDays(-1), variantIdentifier, nowUtc, cancellationToken);
 
     private async Task AddToListAsync(string name, DateTime updatedSinceUtc, int variantIdentifier, DateTime nowUtc, CancellationToken cancellationToken)
     {

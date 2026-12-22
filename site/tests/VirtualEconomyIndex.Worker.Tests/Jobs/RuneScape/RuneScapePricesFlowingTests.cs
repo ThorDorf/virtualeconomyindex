@@ -23,7 +23,7 @@ using VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeHistoryImportJob;
 using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 using VirtualEconomyIndex.Worker.Scheduling;
 
-namespace VirtualEconomyIndex.Worker.Tests.Jobs.OldSchoolRuneScape;
+namespace VirtualEconomyIndex.Worker.Tests.Jobs.RuneScape;
 
 /// <summary>
 /// Old School RuneScape from the item list to the reference price and the backcast history, through the real connector and

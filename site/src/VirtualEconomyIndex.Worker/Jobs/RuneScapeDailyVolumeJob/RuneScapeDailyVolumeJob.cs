@@ -3,21 +3,22 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using MySqlConnector;
 using VirtualEconomyIndex.Domain.SourceHistory;
-using VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeHistoryImportJob;
+using VirtualEconomyIndex.Worker.Jobs.RuneScape;
 using VirtualEconomyIndex.Worker.Scheduling;
 
-namespace VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeDailyVolumeJob;
+namespace VirtualEconomyIndex.Worker.Jobs.RuneScapeDailyVolumeJob;
 
 /// <summary>
-/// Keeps the price and the trades of the day of the most traded Old School RuneScape items in <c>source_price_daily</c>, at the end
+/// Keeps the price and the trades of the day of the most traded items of a RuneScape game in <c>source_price_daily</c>, at the end
 /// of every day and from the stored summaries, so without a request. The published history is imported once per item; these
 /// rows carry its volumes on, and the monthly rebalance of the index <c>osrs-100</c> selects by them. They have a source name of
 /// their own, which the backcast does not read: the daily closes of the site come from the prices themselves.
 /// </summary>
-public sealed class OldSchoolRuneScapeDailyVolumeJob(
+public sealed class RuneScapeDailyVolumeJob(
+    string gameName,
     MySqlDataSource dataSource,
     IConfiguration configuration,
-    IOptions<OldSchoolRuneScapeDailyVolumeJobOptions> options,
+    IOptionsMonitor<RuneScapeDailyVolumeJobOptions> options,
     TimeProvider timeProvider) : IBackgroundJob
 {
     /// <summary>A run that starts a little after midnight still belongs to the day that ended.</summary>
@@ -36,11 +37,11 @@ public sealed class OldSchoolRuneScapeDailyVolumeJob(
         ON DUPLICATE KEY UPDATE price_amount = VALUES(price_amount), volume = VALUES(volume), imported_at_utc = VALUES(imported_at_utc)
         """;
 
-    public string Name => nameof(OldSchoolRuneScapeDailyVolumeJob);
+    public string Name => gameName + "DailyVolumeJob";
 
     public async Task<JobStepResult> RunStepAsync(JobStepContext context, CancellationToken cancellationToken)
     {
-        var settings = options.Value;
+        var settings = options.Get(gameName);
         var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
         var day = (nowUtc - DayTolerance).Date;
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);

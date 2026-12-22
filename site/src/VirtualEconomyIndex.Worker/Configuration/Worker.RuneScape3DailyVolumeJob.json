@@ -1,0 +1,16 @@
+{
+  "Jobs": {
+    "RuneScape3DailyVolumeJob": {
+      "Enabled": true,
+      "DailyAtUtc": "23:52"
+    }
+  },
+  "DailyVolume": {
+    "RuneScape3": {
+      "MarketplaceSlug": "runescape-3-grand-exchange",
+      "SourceName": "GrandExchangeDailyVolume",
+      "MaximumItems": 1000,
+      "ListedItemsSection": "ItemPriceLists:Games:rs3:Lists"
+    }
+  }
+}

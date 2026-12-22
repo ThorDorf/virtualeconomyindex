@@ -10,33 +10,35 @@ using VirtualEconomyIndex.Domain.SourceHistory;
 using VirtualEconomyIndex.Ingestion.Connectors.RuneScapeWiki;
 using VirtualEconomyIndex.Ingestion.History.Contract;
 using VirtualEconomyIndex.Ingestion.Shared;
+using VirtualEconomyIndex.Worker.Jobs.RuneScape;
 using VirtualEconomyIndex.Worker.Scheduling;
 
-namespace VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeHistoryImportJob;
+namespace VirtualEconomyIndex.Worker.Jobs.RuneScapeHistoryImportJob;
 
 /// <summary>
-/// Imports the published daily prices of the most traded Old School RuneScape items into <c>source_price_daily</c> (decision
+/// Imports the published daily prices of the most traded items of a RuneScape game into <c>source_price_daily</c> (decision
 /// DATA-10), from where <see cref="HistoryBackcastJob.HistoryBackcastJob"/> takes them. Every item is requested once, a few per run
 /// with a pause between them: the source sets no limit but asks not to be loaded (<c>docs/expansion/sources/runescape-wiki.md</c>).
 /// </summary>
-public sealed partial class OldSchoolRuneScapeHistoryImportJob(
+public sealed partial class RuneScapeHistoryImportJob(
+    string gameName,
     IRuneScapeWikiItemClient itemClient,
-    OldSchoolRuneScapeHistoryImportStore store,
+    RuneScapeHistoryImportStore store,
     ISourceHistoryWriter writer,
     IOptionsMonitor<ConnectorOptions> connectorOptions,
-    IOptions<OldSchoolRuneScapeHistoryImportJobOptions> options,
+    IOptionsMonitor<RuneScapeHistoryImportJobOptions> options,
     IConfiguration configuration,
     TimeProvider timeProvider,
-    ILogger<OldSchoolRuneScapeHistoryImportJob> logger) : IBackgroundJob
+    ILogger<RuneScapeHistoryImportJob> logger) : IBackgroundJob
 {
-    public string Name => nameof(OldSchoolRuneScapeHistoryImportJob);
+    public string Name => gameName + "HistoryImportJob";
 
     public async Task<JobStepResult> RunStepAsync(JobStepContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var settings = options.Value;
-        if (!connectorOptions.Get(RuneScapeWikiConnector.StaticConnectorName).Enabled)
+        var settings = options.Get(gameName);
+        if (!connectorOptions.Get(settings.ConnectorName).Enabled)
         {
             return JobStepResult.Completed(0, 0, "The connector is switched off.");
         }
@@ -61,9 +63,9 @@ public sealed partial class OldSchoolRuneScapeHistoryImportJob(
     }
 
     /// <summary>Requests one item. The run ends when nothing is left or the source gives no usable answer.</summary>
-    private async Task<(string Result, bool CanContinue)> ImportNextAsync(OldSchoolRuneScapeHistoryImportJobOptions settings, CancellationToken cancellationToken)
+    private async Task<(string Result, bool CanContinue)> ImportNextAsync(RuneScapeHistoryImportJobOptions settings, CancellationToken cancellationToken)
     {
-        if (await store.ReadNextAsync(settings.MarketplaceSlug, settings.MaximumItems, ListedItemNames.ReadAsJson(configuration, settings.ListedItemsSection), timeProvider.GetUtcNow().UtcDateTime, cancellationToken) is not { } next)
+        if (await store.ReadNextAsync(gameName, settings.ConnectorName, settings.MarketplaceSlug, settings.MaximumItems, ListedItemNames.ReadAsJson(configuration, settings.ListedItemsSection), timeProvider.GetUtcNow().UtcDateTime, cancellationToken) is not { } next)
         {
             return ("Every item has its history, or no item has a price yet.", false);
         }
@@ -72,7 +74,7 @@ public sealed partial class OldSchoolRuneScapeHistoryImportJob(
         IReadOnlyList<SourceDailyPoint> points;
         try
         {
-            points = await itemClient.GetDailySeriesAsync(next.ItemIdentifier, cancellationToken);
+            points = await itemClient.GetDailySeriesAsync(settings.ConnectorName, next.ItemIdentifier, cancellationToken);
         }
         catch (ConnectorPausedException paused)
         {
@@ -85,7 +87,7 @@ public sealed partial class OldSchoolRuneScapeHistoryImportJob(
         catch (Exception exception) when (exception is HttpRequestException or ExecutionRejectedException or JsonException)
         {
             // The next run takes another item, so that one bad answer does not hold back all others.
-            await store.AddFailedAsync(next.VariantIdentifier, nowUtc, cancellationToken);
+            await store.AddFailedAsync(gameName, next.VariantIdentifier, nowUtc, cancellationToken);
             LogFailed(exception, Name, next.ItemIdentifier);
             return (string.Create(CultureInfo.InvariantCulture, $"Item {next.ItemIdentifier}: no usable answer, tried again later."), false);
         }
@@ -97,7 +99,7 @@ public sealed partial class OldSchoolRuneScapeHistoryImportJob(
             .Select(point => new SourcePriceDaily
             {
                 VariantIdentifier = next.VariantIdentifier,
-                SourceName = RuneScapeWikiConnector.StaticConnectorName,
+                SourceName = settings.ConnectorName,
                 PriceDate = point.Date,
                 PriceKind = Enum.Parse<SourcePriceKind>(point.PriceKind),
                 PriceAmount = point.Price,
@@ -108,7 +110,7 @@ public sealed partial class OldSchoolRuneScapeHistoryImportJob(
             .ToList();
         if (rows.Count == 0)
         {
-            await store.AddWithoutHistoryAsync(next.VariantIdentifier, importedAtUtc, cancellationToken);
+            await store.AddWithoutHistoryAsync(gameName, next.VariantIdentifier, importedAtUtc, cancellationToken);
         }
 
         await writer.UpsertDailyAsync(rows, cancellationToken);

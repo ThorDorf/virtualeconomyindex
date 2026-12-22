@@ -1,11 +1,16 @@
 using System.ComponentModel.DataAnnotations;
+using VirtualEconomyIndex.Worker.Jobs.RuneScape;
 
-namespace VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeCatalogueImportJob;
+namespace VirtualEconomyIndex.Worker.Jobs.RuneScapeCatalogueImportJob;
 
-/// <summary>The settings of <see cref="OldSchoolRuneScapeCatalogueImportJob"/> outside its schedule, from the section <c>CatalogueImport:OldSchoolRuneScape</c>.</summary>
-public sealed class OldSchoolRuneScapeCatalogueImportJobOptions
+/// <summary>The settings of <see cref="RuneScapeCatalogueImportJob"/> outside its schedule, from the section <c>CatalogueImport:&lt;game&gt;</c> of each game in <see cref="RuneScapeGames"/>.</summary>
+public sealed class RuneScapeCatalogueImportJobOptions
 {
-    public const string SectionName = "CatalogueImport:OldSchoolRuneScape";
+    public const string SectionName = "CatalogueImport";
+
+    /// <summary>The connector whose source lists the items of the game.</summary>
+    [Required]
+    public string ConnectorName { get; set; } = string.Empty;
 
     /// <summary><c>games.slug</c> of the game.</summary>
     [Required]
