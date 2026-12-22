@@ -6,7 +6,7 @@
       "BaseAddress": "https://steamcommunity.com/",
       "PollingIntervalSeconds": 14400,
       "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 6 },
-      "MaximumItemsPerCycle": 200,
+      "MaximumItemsPerCycle": 800,
       "IncludeInReferencePrice": true,
       "PriceBasis": "BuyerPays",
       "Backoff": { "InitialPauseSeconds": 1800 },
@@ -28,6 +28,7 @@
         "BuyerFeePercent": null,
         "DepositFeePercent": null,
         "WithdrawalFeePercent": null,
+        "WithdrawalFeeNote": "cannot be withdrawn",
         "MinimumFeeAmount": null,
         "VerifiedOnDate": "2026-12-22",
         "SourceUrl": "https://help.steampowered.com/en/faqs/view/61F0-72B7-9A18-C70B"

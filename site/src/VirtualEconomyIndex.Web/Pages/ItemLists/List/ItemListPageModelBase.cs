@@ -4,9 +4,15 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemGraphTile;
+using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.Pagination;
+using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -22,13 +28,15 @@ namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
 /// </summary>
 public abstract class ItemListPageModelBase(ItemListPageServices services) : PublicPageModel
 {
+    private const string NoFollow = "nofollow";
+
     public ItemListBodyModel Body { get; private set; } = null!;
 
     protected async Task<IActionResult> HandleAsync(string gameSlug, string categoryPath, CancellationToken cancellationToken)
     {
         var options = services.Options.Value;
         var text = services.Text;
-        var request = ItemListRequest.Parse(Request.Query, categoryPath, services.Filters);
+        var request = ItemListRequest.Parse(Request.Query, categoryPath, FiltersOf(gameSlug));
         if (request is null)
         {
             return NotFound();
@@ -77,8 +85,8 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var textSuffix = isInGameCurrency ? ItemListText.InGameCurrencySuffix : string.Empty;
         var heading = services.Patterns.BuildHeading(pattern, values);
         var introduction = lowest is not null && highest is not null
-            ? text["IntroductionWithRange" + textSuffix, count, list.Category.Name, lowest, highest].Value
-            : text["Introduction" + textSuffix, count, list.Category.Name].Value;
+            ? text.ForGame("IntroductionWithRange" + textSuffix, list.Game.ShortName, count, list.Category.Name, lowest, highest)
+            : text.ForGame("Introduction" + textSuffix, list.Game.ShortName, count, list.Category.Name);
         DateTime? dataUpdated = list.Items.Max(item => item.ReferencePrice?.ObservedAtUtc);
 
         this.SetPageType(WebPageTypes.ItemList);
@@ -103,22 +111,40 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             Metadata.StructuredData.Add(node);
         }
 
-
-        // The sentences of the summary are written in United States dollars.
+        // The sentences are written in dollars.
         var summary = facts is null || request.IsFiltered || isInGameCurrency
             ? []
             : services.Summaries.Build(ItemListFacts.StableIdentifier(barePath), facts, minimumSentences: 2, maximumSentences: 4).Sentences;
         var parentListPath = (list.Breadcrumb.Count > 1 ? list.Breadcrumb[^2].Path : null) ?? "/" + list.Game.Slug + "/";
 
+        // Items without pictures stand on their own 30 day line instead, so the change is that of the same days.
+        var hasPictures = rows.Any(row => !string.IsNullOrWhiteSpace(row.ImageSourceUrl));
+        var isWeekShown = request.Sort.Order == ItemListSort.Change7DaysDescending;
         Body = new ItemListBodyModel(
             request,
             barePath,
-            Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList(),
             heading,
-            introduction,
-            dataUpdated,
+            BuildStage(list, heading, introduction, dataUpdated, showMove: !request.IsFiltered && request.PageNumber == 1, isWholeList: facts is not null),
+            ItemListSortChoice.All
+                .Select(choice => new ChoiceItem(text[choice.LabelKey].Value, request.BuildUrl(barePath, choice), choice == request.Sort, NoFollow))
+                .ToList(),
+            [
+                new ChoiceItem(text[hasPictures ? "ViewPictures" : "ViewLines"].Value, (request with { ShowAllColumns = false }).BuildUrl(barePath, request.Sort), !request.ShowAllColumns, NoFollow),
+                new ChoiceItem(text["ViewTable"].Value, (request with { ShowAllColumns = true }).BuildUrl(barePath, request.Sort), request.ShowAllColumns, NoFollow),
+            ],
             rows,
-            BuildColumns(isInGameCurrency),
+            rows.Select(row => new ItemGridEntry(
+                row.Name,
+                ItemPath(list.Game.Slug, row.Slug),
+                row.ImageSourceUrl,
+                row.ReferencePrice?.Amount,
+                isWeekShown ? row.ChangePercent7Days : row.ChangePercent24Hours,
+                text[isWeekShown ? "CardWindow7Days" : "CardWindow24Hours"].Value,
+                ItemPageBodyBuilder.ParseRarity(row.RarityName),
+                Tint: services.PictureColour.GetHueStep(row.ImageSourceUrl, list.Game.Slug))).ToList(),
+            hasPictures ? [] : rows.Select(row => ItemGraphTileOf(list.Game.Slug, row)).ToList(),
+            text[!hasPictures ? "CardPeriod30Days" : isWeekShown ? "CardPeriod7Days" : "CardPeriod24Hours"].Value,
+            BuildColumns(list.Game.Slug, isInGameCurrency),
             new PaginationModel(window.CurrentPage, window.TotalPages, request.BuildUrl(barePath, request.Sort), options.PageSize),
             summary,
             await services.Links.BuildRelatedGroupsAsync(list, barePath, cancellationToken),
@@ -131,6 +157,57 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
     /// <summary>The path of an item page (decision URL-2).</summary>
     public static string ItemPath(string gameSlug, string itemSlug) => "/" + gameSlug + "/items/" + itemSlug + "/";
 
+    private ItemGraphTileContent ItemGraphTileOf(string gameSlug, ItemListItemReadModel item) => new(
+        item.Name,
+        ItemPath(gameSlug, item.Slug),
+        TintHue: services.PictureColour.GetHueStep(null, gameSlug),
+        Price: item.ReferencePrice?.Amount,
+        ChangePercent: item.ChangePercent30Days,
+        DailyCloses: item.Sparkline.Select(point => point.Value).ToList());
+
+    private IEnumerable<IItemListFilterDefinition> FiltersOf(string gameSlug) =>
+        services.Options.Value.GamesWithRarityFilter.Contains(gameSlug, StringComparer.Ordinal)
+            ? services.Filters
+            : services.Filters.Where(filter => filter is not RarityFilterDefinition);
+
+    /// <summary>The opening of the page: the heading beside the item that moved most in 24 hours, on its own line.</summary>
+    private StageContent BuildStage(ItemListReadModel list, string heading, string introduction, DateTime? dataUpdated, bool showMove, bool isWholeList)
+    {
+        var stage = new StageContent(
+            heading,
+            Lead: introduction,
+            Tint: services.PictureColour.GetHueStep(null, list.Game.Slug),
+            UpdatedAt: dataUpdated is { } updated ? new DateTimeOffset(DateTime.SpecifyKind(updated, DateTimeKind.Utc)) : null,
+            Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
+        var movers = showMove
+            ? list.Items
+                .Where(item => item is { ReferencePrice: not null, ChangePercent24Hours: not null and not 0m })
+                .OrderByDescending(item => Math.Abs(item.ChangePercent24Hours!.Value))
+                .ToList()
+            : [];
+        var mover = movers.FirstOrDefault(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl)) ?? movers.FirstOrDefault();
+        if (mover is null)
+        {
+            return stage;
+        }
+
+        var text = services.Text;
+        return stage with
+        {
+            ImageKey = mover.ImageSourceUrl,
+            ImageAlternativeText = mover.Name,
+            Tint = services.PictureColour.GetHueStep(mover.ImageSourceUrl, list.Game.Slug),
+            Number = services.Formatter.FormatPrice(mover.ReferencePrice!.Amount),
+            ChangePercent = mover.ChangePercent24Hours,
+            ChangeWindow = text["StageWindow"].Value,
+            Note = text[isWholeList && mover == movers[0] ? "StageNoteLargest" : "StageNote", mover.Name].Value,
+            Points = mover.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
+            PointFormat = StageNumberFormat.ForPage(services.Formatter.GameCurrencyCode),
+            ActionText = text.ForGame("StageAction", list.Game.ShortName),
+            ActionUrl = ItemPath(list.Game.Slug, mover.Slug),
+        };
+    }
+
     private List<BreadcrumbEntry> BuildBreadcrumb(ItemListReadModel list)
     {
         var trail = new List<BreadcrumbEntry> { new(services.Text["BreadcrumbHome"].Value, "/") };
@@ -139,7 +216,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         return trail;
     }
 
-    private List<ColumnDefinition> BuildColumns(bool isInGameCurrency)
+    private List<ColumnDefinition> BuildColumns(string gameSlug, bool isInGameCurrency)
     {
         var text = services.Text;
         List<ColumnDefinition> columns =
@@ -155,6 +232,14 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         ];
 
         // The exchange inside a game counts no listings, and its items have no rarity.
-        return isInGameCurrency ? columns.Where(column => column.Key is not ("rarity" or "listings")).ToList() : columns;
+        if (isInGameCurrency)
+        {
+            return columns.Where(column => column.Key is not ("rarity" or "listings")).ToList();
+        }
+
+        // A price source that is not a shop has no listings either.
+        return services.ItemPageOptions.Value.GamesWithOnePriceSource.Contains(gameSlug, StringComparer.Ordinal)
+            ? columns.Where(column => column.Key != "listings").ToList()
+            : columns;
     }
 }

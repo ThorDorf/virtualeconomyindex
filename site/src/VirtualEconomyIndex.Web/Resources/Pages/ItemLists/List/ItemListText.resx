@@ -27,7 +27,7 @@
   <data name="Rarity.rarity_contraband_weapon" xml:space="preserve"><value>Contraband</value></data>
   <data name="ItemsHeading" xml:space="preserve"><value>Items</value></data>
   <data name="SummaryHeading" xml:space="preserve"><value>Group summary</value></data>
-  <data name="RelatedHeading" xml:space="preserve"><value>Related groups</value></data>
+  <data name="RelatedHeading" xml:space="preserve"><value>Where to go next</value></data>
   <data name="SortLabel" xml:space="preserve"><value>Sort by</value></data>
   <data name="SortMarketCapitalisation" xml:space="preserve"><value>Market value</value></data>
   <data name="SortPriceAscending" xml:space="preserve"><value>Price: low to high</value></data>
@@ -49,8 +49,27 @@
   <data name="LinkCategory" xml:space="preserve"><value>{0} skins</value></data>
   <data name="LinkCategoryInGameCurrency" xml:space="preserve"><value>{0}</value></data>
   <data name="LinkGameHub" xml:space="preserve"><value>{0} skin prices</value></data>
+  <data name="LinkCategory.Magic" xml:space="preserve"><value>{0}</value></data>
+  <data name="LinkGameHub.Magic" xml:space="preserve"><value>{0} card prices</value></data>
+  <data name="Introduction.Magic" xml:space="preserve"><value>{1}: {0} cards with prices.</value></data>
+  <data name="IntroductionWithRange.Magic" xml:space="preserve"><value>{1}: {0} cards, priced from {2} to {3}.</value></data>
   <data name="LinkGameHubInGameCurrency" xml:space="preserve"><value>{0} item prices</value></data>
   <data name="LinkAllItems" xml:space="preserve"><value>All {0} items</value></data>
   <data name="PriceFromLabel.gwcopper" xml:space="preserve"><value>Price from (gold)</value></data>
   <data name="PriceToLabel.gwcopper" xml:space="preserve"><value>Price to (gold)</value></data>
+  <data name="ViewLabel" xml:space="preserve"><value>View</value></data>
+  <data name="ViewPictures" xml:space="preserve"><value>Pictures</value></data>
+  <data name="ViewTable" xml:space="preserve"><value>Table</value></data>
+  <data name="StageWindow" xml:space="preserve"><value>in 24 hours</value></data>
+  <data name="StageNote" xml:space="preserve"><value>{0}</value></data>
+  <data name="StageNoteLargest" xml:space="preserve"><value>{0}, the largest move of this list today</value></data>
+  <data name="StageAction" xml:space="preserve"><value>See this item</value></data>
+  <data name="CardWindow24Hours" xml:space="preserve"><value>24 hours</value></data>
+  <data name="CardWindow7Days" xml:space="preserve"><value>7 days</value></data>
+  <data name="CardPeriod24Hours" xml:space="preserve"><value>Change in 24 hours</value></data>
+  <data name="CardPeriod7Days" xml:space="preserve"><value>Change in 7 days</value></data>
+  <data name="ViewLines" xml:space="preserve"><value>Price lines</value></data>
+  <data name="CardPeriod30Days" xml:space="preserve"><value>Change in 30 days</value></data>
+  <data name="StageAction.Magic" xml:space="preserve"><value>See this card</value></data>
+  <data name="LinkAllItems.Magic" xml:space="preserve"><value>All {0} cards</value></data>
 </root>

@@ -18,6 +18,7 @@ public static class ItemPriceListServiceCollectionExtensions
             .ValidateOnStart();
         services.TryAddScoped<ItemPriceListReader>();
         services.TryAddScoped<ItemPriceListViewBuilder>();
+        services.TryAddScoped<ItemPriceListMethodComparisonBuilder>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IStaticSitemapPathSource, ItemPriceListSitemapPathSource>());
         return services;
     }

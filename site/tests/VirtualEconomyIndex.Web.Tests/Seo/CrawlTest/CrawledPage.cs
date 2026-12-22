@@ -24,6 +24,12 @@ public sealed record CrawledPage(
 
     public CrawlPageType PageType { get; } = CrawlPageTypeClassifier.Classify(Path);
 
+    /// <summary>
+    /// The answer of "What if you had bought it?" to the question in its address: served and shared, never indexed. The other
+    /// calculators stay indexable with a query, and their canonical names the page without one.
+    /// </summary>
+    public bool IsToolAnswer => BarePath.EndsWith("/tools/what-if-you-had-bought/", StringComparison.Ordinal) && Path != BarePath;
+
     /// <summary>The state stored for <see cref="BarePath"/>; <c>null</c> when the path has no row.</summary>
     public IndexState? StoredState { get; init; }
 

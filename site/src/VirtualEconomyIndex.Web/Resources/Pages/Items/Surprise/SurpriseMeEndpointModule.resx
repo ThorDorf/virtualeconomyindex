@@ -5,5 +5,5 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="LinkText" xml:space="preserve"><value>Surprise me</value></data>
-  <data name="Explanation" xml:space="preserve"><value>Opens a random item with a current price.</value></data>
+  <data name="Explanation" xml:space="preserve"><value>Opens something random with a current price.</value></data>
 </root>

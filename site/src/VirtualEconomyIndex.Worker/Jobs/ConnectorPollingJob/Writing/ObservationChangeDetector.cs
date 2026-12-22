@@ -18,7 +18,7 @@ internal static class ObservationChangeDetector
     /// <param name="batch">The poll.</param>
     /// <param name="summaries">Price and quantity of every stored summary of the marketplace, by variant (rule a).</param>
     /// <param name="unitsPerUnitedStatesDollarByCurrencyCode">The newest exchange rate per currency code (rule b); 1 for a game currency, whose prices are not converted.</param>
-    /// <param name="referencePrices">The non-null reference price of the variants of the batch, by variant (rule b).</param>
+    /// <param name="referencePrices">The reference price of the variants of the batch that at least 2 marketplaces agree on, by variant (rule b).</param>
     /// <param name="outlierRejectionFactor"><c>Ingestion:OutlierRejectionFactor</c> (rule d).</param>
     public static ObservationChangeDetection Detect(
         PollBatch batch,

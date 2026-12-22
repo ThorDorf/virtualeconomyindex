@@ -37,6 +37,10 @@ public sealed class RelatedItemsIntegrationTests(DatabaseFixture fixture) : IAsy
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
 
+        var sentences = document.QuerySelector("section[aria-labelledby=data-summary-heading] p.data-summary")!.TextContent;
+        Assert.Contains("AK-47 | Redline (Field-Tested)", sentences, StringComparison.Ordinal);
+        Assert.Contains("days", sentences, StringComparison.Ordinal);
+
         var surprise = document.QuerySelector(".surprise-me a")!;
         Assert.Equal("nofollow", surprise.GetAttribute("rel"));
         using var redirect = await client.GetAsync(new Uri(surprise.GetAttribute("href")!, UriKind.Relative));

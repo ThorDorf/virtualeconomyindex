@@ -7,4 +7,5 @@ namespace VirtualEconomyIndex.Web.Components.VariantSelector;
 /// <param name="Url">The path of the variant page; <c>null</c> when it is not served, and the price is then printed without a link.</param>
 /// <param name="Available">Whether the variant can currently be bought; an unavailable variant is printed as a dash.</param>
 /// <param name="Shown">Whether this is the variant whose price the page shows; it is marked also when it has no page of its own.</param>
-public sealed record VariantCell(VariantQuality Quality, VariantExterior Exterior, decimal? Price, string? Url, bool Available, bool Shown = false);
+/// <param name="Slug">The address part of the variant, such as "field-tested".</param>
+public sealed record VariantCell(VariantQuality Quality, VariantExterior Exterior, decimal? Price, string? Url, bool Available, bool Shown = false, string? Slug = null);

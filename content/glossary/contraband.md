@@ -15,7 +15,8 @@ machine-assisted: true
 term: "Contraband"
 short-definition: "Contraband is the name players use for the rarest Counter-Strike 2 item grade, which shares its colour with rare special items."
 related-tools: []
-related-items: []
+related-items:
+  - "m4a4-howl"
 related-terms:
   - rare-special-item
   - rarity-grade

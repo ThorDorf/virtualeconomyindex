@@ -15,7 +15,7 @@
 @{
   var request = Model.Request;
   var rows = new List<DataTableRow>();
-  foreach (var item in Model.Rows)
+  foreach (var item in request.ShowAllColumns ? Model.Rows : [])
   {
     var rarity = ItemPageBodyBuilder.ParseRarity(item.RarityName);
     var cells = new Dictionary<string, IHtmlContent>
@@ -42,18 +42,15 @@
     rows.Add(new DataTableRow(cells));
   }
 }
-<vc:breadcrumb trail="@Model.Breadcrumb" />
-<div class="page-header">
-  <h1>@Model.Heading</h1>
-  <p>@Model.Introduction</p>
-  @if (Model.DataUpdatedAtUtc is not null)
+<vc:stage content="@Model.Stage" />
+<div class="page-section item-list-controls">
+  @if (Model.Rows.Count > 0)
   {
-    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.DataUpdatedAtUtc.Value" />
+    <vc:choice-control label="@Text["SortLabel"].Value" items="@Model.SortChoices" />
+    <vc:choice-control label="@Text["ViewLabel"].Value" items="@Model.ViewChoices" />
   }
-</div>
-<div class="page-section">
-  <details class="medium:[&::details-content]:block medium:[&::details-content]:[content-visibility:visible]" open="@request.IsFiltered">
-    <summary class="medium:supports-[selector(::details-content)]:hidden">@Text["FiltersSummary"]</summary>
+  <details class="item-list-controls__filters" open="@request.IsFiltered">
+    <summary>@Text["FiltersSummary"]</summary>
     <form class="flex flex-wrap items-end gap-4" method="get" action="@Model.BarePath">
       @foreach (var filter in request.Filters)
       {
@@ -85,32 +82,35 @@
       {
         <input type="hidden" name="columns" value="all">
       }
-      <button type="submit" button-variant="Primary">@Text["ApplyFilters"]</button>
+      <button type="submit" button-variant="Secondary">@Text["ApplyFilters"]</button>
       <a href="@Model.BarePath" rel="nofollow">@Text["ClearFilters"]</a>
     </form>
   </details>
 </div>
-<section class="page-section" aria-labelledby="item-list-items-heading">
-  <h2 id="item-list-items-heading">@Text["ItemsHeading"]</h2>
-  @if (rows.Count == 0)
+<section aria-labelledby="item-list-items-heading">
+  <h2 class="visually-hidden" id="item-list-items-heading">@Text["ItemsHeading"]</h2>
+  @if (Model.Rows.Count == 0)
   {
     <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" action-text="@Text["EmptyActionText"].Value" action-url="@Model.ParentListPath" />
   }
+  else if (!request.ShowAllColumns)
+  {
+    <p class="item-grid-period">@Model.CardPeriod</p>
+    <ul class="item-grid item-grid--four-columns">
+      @foreach (var tile in Model.GraphTiles)
+      {
+        <li><vc:item-graph-tile content="@tile" /></li>
+      }
+      @foreach (var card in Model.GraphTiles.Count > 0 ? [] : Model.Cards)
+      {
+        <li><vc:item-card name="@card.Name" url="@card.Url" image-key="@card.ImageKey" price="@card.Price" change-percent="@card.ChangePercent" change-window="@card.ChangeWindow" grade="@card.Grade" /></li>
+      }
+    </ul>
+    <vc:pagination current-page="@Model.Pagination.CurrentPage" total-pages="@Model.Pagination.TotalPages" base-url="@Model.Pagination.BaseUrl" page-size="@Model.Pagination.PageSize" />
+  }
   else
   {
-    <nav aria-label="@Text["SortLabel"].Value">
-      <ul class="flex flex-wrap gap-x-4 gap-y-2">
-        <li>@Text["SortLabel"]</li>
-        @foreach (var choice in ItemListSortChoice.All)
-        {
-          <li><a href="@request.BuildUrl(Model.BarePath, choice)" rel="nofollow" aria-current="@(choice == request.Sort ? "true" : null)">@Text[choice.LabelKey]</a></li>
-        }
-      </ul>
-    </nav>
-    @* The table's sticky header is offset inside its own scroll box and would cover the first row, so it is static here. *@
-    <div class="[&_thead_th]:static!">
-      <vc:data-table caption="@Model.Heading" columns="@Model.Columns" rows="@rows" pagination="@Model.Pagination" show-all-columns="@request.ShowAllColumns" caption-hidden="true" />
-    </div>
+    <vc:data-table caption="@Model.Heading" columns="@Model.Columns" rows="@rows" pagination="@Model.Pagination" show-all-columns="true" caption-hidden="true" />
   }
 </section>
 @if (Model.Summary.Count > 0)

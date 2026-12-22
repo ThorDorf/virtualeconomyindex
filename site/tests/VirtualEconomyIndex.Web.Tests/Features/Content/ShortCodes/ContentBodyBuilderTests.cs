@@ -1,6 +1,8 @@
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Html;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.Markdown;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Tests.Components.Formatting;
@@ -145,7 +147,7 @@ public sealed class ContentBodyBuilderTests
         Assert.Equal(3, body.Segments.Count);
         Assert.Equal([false, true, false], body.Segments.Cast<HtmlContentSegment>().Select(segment => segment.IsParagraph));
         Assert.Equal("Why prices move", Assert.Single(body.Headings).Text);
-        Assert.Equal(new MarkdownRenderer().Render("## Why prices move\n\nOne paragraph here.\n\n- a list").WordCount, body.WordCount);
+        Assert.Equal(new MarkdownRenderer(Options.Create(new ContentOptions())).Render("## Why prices move\n\nOne paragraph here.\n\n- a list").WordCount, body.WordCount);
         Assert.Empty(body.UnresolvedCodes);
         Assert.Empty(resolver.Resolved);
         Assert.Empty(logger.Entries);
@@ -213,7 +215,7 @@ public sealed class ContentBodyBuilderTests
     }
 
     private ContentBodyBuilder CreateBuilder(params IShortCodeResolver[] resolvers) =>
-        new(new MarkdownRenderer(), resolvers, DisplayFormatterFactory.Create(), logger);
+        new(new MarkdownRenderer(Options.Create(new ContentOptions())), resolvers, DisplayFormatterFactory.Create(), logger);
 
     private static FakeShortCodeResolver Price(string text) => new("price", _ => Inline(text));
 

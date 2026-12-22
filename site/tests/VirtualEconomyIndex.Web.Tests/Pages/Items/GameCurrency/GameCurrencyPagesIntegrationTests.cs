@@ -33,6 +33,7 @@ public sealed class GameCurrencyPagesIntegrationTests(DatabaseFixture fixture) :
     }
 
     [Theory]
+    [InlineData("/cs2/rifles/")]
     [InlineData("/cs2/items/ak-47-redline/")]
     [InlineData("/cs2/items/ak-47-redline/field-tested/")]
     public async Task No_dollar_is_on_the_page_and_no_price_can_be_converted(string path)

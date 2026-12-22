@@ -2,6 +2,8 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Seo.DescriptiveText.Engine;
 using VirtualEconomyIndex.Web.Seo.DescriptiveText.Group;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
@@ -22,5 +24,7 @@ public sealed record ItemListPageServices(
     IDataSummaryBuilder<GroupSummaryFacts> Summaries,
     ItemListLinks Links,
     IDisplayFormatter Formatter,
+    IItemPictureColour PictureColour,
     IStringLocalizer<ItemListText> Text,
-    IOptions<ItemListOptions> Options);
+    IOptions<ItemListOptions> Options,
+    IOptions<ItemPageOptions> ItemPageOptions);

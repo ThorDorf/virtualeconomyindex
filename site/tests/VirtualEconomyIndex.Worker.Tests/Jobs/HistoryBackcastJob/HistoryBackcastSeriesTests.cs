@@ -98,7 +98,7 @@ public sealed class HistoryBackcastSeriesTests
 
         var schedule = JobScheduleReader.Read(configuration, "HistoryBackcastJob");
         Assert.True(schedule.Enabled);
-        Assert.Equal(3600, schedule.IntervalSeconds);
+        Assert.Equal(900, schedule.IntervalSeconds);
         var options = configuration.GetSection(HistoryBackcastJobOptions.SectionName).Get<HistoryBackcastJobOptions>()!;
         Assert.Equal(Priority, options.SourcePriority);
         Assert.Equal(365, options.MaximumDays);

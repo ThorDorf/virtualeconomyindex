@@ -36,7 +36,8 @@ public sealed class PilotCardSelector(PilotCardSelectionOptions options)
     {
         ArgumentNullException.ThrowIfNull(card);
 
-        return string.Equals(card.Language, EnglishLanguage, StringComparison.Ordinal)
+        return card.OracleIdentifier.Length > 0
+            && string.Equals(card.Language, EnglishLanguage, StringComparison.Ordinal)
             && card.Games.Contains(PaperGame, StringComparer.Ordinal)
             && card.Finishes.Contains(NonFoilFinish, StringComparer.Ordinal)
             && !ExcludedLayouts.Contains(card.Layout)

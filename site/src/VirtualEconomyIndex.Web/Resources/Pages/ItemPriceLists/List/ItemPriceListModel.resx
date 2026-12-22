@@ -5,30 +5,61 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="most-traded.LinkText" xml:space="preserve"><value>Most traded items</value></data>
+  <data name="most-traded.Choice" xml:space="preserve"><value>Top</value></data>
+  <data name="most-traded.Action" xml:space="preserve"><value>See the most traded items</value></data>
   <data name="most-traded.Heading" xml:space="preserve"><value>Most traded items in Old School RuneScape</value></data>
-  <data name="most-traded.Introduction" xml:space="preserve"><value>Ranked by gold traded: the price of an item times the number that change hands on the Grand Exchange each day.</value></data>
+  <data name="most-traded.Introduction" xml:space="preserve"><value>Ranked by gold: the price of an item times the number traded on the Grand Exchange each day.</value></data>
   <data name="most-traded.PageTitle" xml:space="preserve"><value>Most Traded OSRS Items by Gold</value></data>
   <data name="most-traded.PageDescription" xml:space="preserve"><value>The Old School RuneScape items that move the most gold on the Grand Exchange each day, with their prices and the change over a month and a year.</value></data>
   <data name="most-traded.Note" xml:space="preserve"><value>Counted in units, runes and ammunition would lead this list. Counted in gold, one rare weapon can outweigh millions of runes.</value></data>
   <data name="prayer-training.LinkText" xml:space="preserve"><value>Prayer training costs</value></data>
+  <data name="prayer-training.Choice" xml:space="preserve"><value>Prayer</value></data>
+  <data name="prayer-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
   <data name="prayer-training.Heading" xml:space="preserve"><value>What Prayer training costs in Old School RuneScape</value></data>
-  <data name="prayer-training.Introduction" xml:space="preserve"><value>The gold you pay for one point of Prayer experience with each type of bone, offered on a gilded altar with both burners lit.</value></data>
-  <data name="prayer-training.PageTitle" xml:space="preserve"><value>OSRS Prayer Training Cost per XP</value></data>
-  <data name="prayer-training.PageDescription" xml:space="preserve"><value>What Prayer training costs in Old School RuneScape: gold per experience point for each bone, the price of level 99, and the change over a year.</value></data>
-  <data name="prayer-training.Note" xml:space="preserve"><value>A gilded altar with both burners lit gives {0} times the experience of burying a bone. The Chaos Temple altar in the Wilderness gives the same and uses up only half of the bones on average, so there the cost is about half, if you survive the trip. The cost of level 99 starts from zero: {1} experience.</value></data>
+  <data name="prayer-training.Introduction" xml:space="preserve"><value>What level 99 costs with each method.</value></data>
+  <data name="prayer-training.PageTitle" xml:space="preserve"><value>Cheapest Way to 99 Prayer in OSRS</value></data>
+  <data name="prayer-training.PageDescription" xml:space="preserve"><value>What 99 Prayer costs in Old School RuneScape: gilded altar, bone shards, chaos altar and ensouled heads compared, with the price of every bone.</value></data>
+  <data name="prayer-training.Note" xml:space="preserve"><value>A gilded altar gives {0} times the experience of burying a bone. The cost of level 99 starts from zero: {1} experience. If you already have some, you pay less.</value></data>
+  <data name="prayer-training.StageNote" xml:space="preserve"><value>{0} on a gilded altar</value></data>
+  <data name="prayer-training.TableHeading" xml:space="preserve"><value>Every bone on a gilded altar</value></data>
+  <data name="prayer-training.MethodsTableHeading" xml:space="preserve"><value>Is the gilded altar still worth it?</value></data>
+  <data name="prayer-training.MethodsTableText" xml:space="preserve"><value>What level 99 costs in gold with each bone.</value></data>
+  <data name="prayer-training.MethodsExample" xml:space="preserve"><value>{0} to level 99 cost {1} on a gilded altar, {2} as bone shards and {3} at the chaos altar. The gilded altar costs {4} more than the chaos altar. You would have to lose half of the bones you bring to player killers before it became the cheaper of the two. And if safety is what you pay for, compare it with bone shards first: they keep you out of the Wilderness as well. The table shows the cost in gold for every bone.</value></data>
+  <data name="prayer-training.ColumnMaterials" xml:space="preserve"><value>Runes per head</value></data>
+  <data name="prayer-training.ColumnRequiredLevel" xml:space="preserve"><value>Magic level</value></data>
+  <data name="prayer-training.Method.gilded-altar" xml:space="preserve"><value>Gilded altar</value></data>
+  <data name="prayer-training.Method.gilded-altar.Column" xml:space="preserve"><value>Gilded</value></data>
+  <data name="prayer-training.Method.gilded-altar.Text" xml:space="preserve"><value>An altar in a player-owned house with both burners lit gives 3.5 times the experience of burying a bone. The marrentill for the burners is not counted. Superior dragon bones need level 70 Prayer here and at the chaos altar.</value></data>
+  <data name="prayer-training.Method.bone-shards" xml:space="preserve"><value>Bone shards</value></data>
+  <data name="prayer-training.Method.bone-shards.Column" xml:space="preserve"><value>Shards</value></data>
+  <data name="prayer-training.Method.bone-shards.Text" xml:space="preserve"><value>Bless the bones, break them into shards and offer the shards with blessed wine. We count blessed sunfire wine: 6 experience a shard, and one jug for every 400 shards, made from a jug of wine and two sunfire splinters. With plain blessed wine a shard gives 5. It takes level 30 Prayer, and level 70 to bless superior dragon bones.</value></data>
+  <data name="prayer-training.Method.chaos-altar" xml:space="preserve"><value>Chaos altar</value></data>
+  <data name="prayer-training.Method.chaos-altar.Danger" xml:space="preserve"><value>In the Wilderness, where other players can kill you</value></data>
+  <data name="prayer-training.Method.chaos-altar.Column" xml:space="preserve"><value>Chaos</value></data>
+  <data name="prayer-training.Method.chaos-altar.Text" xml:space="preserve"><value>The Chaos Temple altar in level 38 Wilderness also gives 3.5 times the experience, and every bone has a 50% chance not to be used up. On average a bone is worth seven times the experience of burying it. What player killers take from you is not counted, nor the 50 gold a bone if you have your bones unnoted there.</value></data>
+  <data name="prayer-training.Method.ensouled-heads" xml:space="preserve"><value>Ensouled heads</value></data>
+  <data name="prayer-training.Method.ensouled-heads.Text" xml:space="preserve"><value>A spell of the Arceuus spellbook turns the head into a monster, and killing it gives the experience. We count the head and the runes of the spell, but not the food, potions or time for the fights. The best heads need level 90 Magic.</value></data>
+  <data name="prayer-training.Method.ensouled-heads.TableHeading" xml:space="preserve"><value>Every ensouled head</value></data>
+  <data name="prayer-training.Method.ensouled-heads.TableText" xml:space="preserve"><value>The cost of level 99 includes the runes. Look at the units traded a day too: a cheap head that hardly anyone sells will not get you there. Heads from the Grand Exchange can only be used near the Dark Altar.</value></data>
   <data name="runes.LinkText" xml:space="preserve"><value>Rune prices</value></data>
+  <data name="runes.Choice" xml:space="preserve"><value>Runes</value></data>
+  <data name="runes.Action" xml:space="preserve"><value>See every rune</value></data>
   <data name="runes.Heading" xml:space="preserve"><value>Rune prices in Old School RuneScape</value></data>
-  <data name="runes.Introduction" xml:space="preserve"><value>What each rune costs on the Grand Exchange, and whether that is more or less than a month and a year ago.</value></data>
+  <data name="runes.Introduction" xml:space="preserve"><value>What each rune costs, and whether that is more or less than a month and a year ago.</value></data>
   <data name="runes.PageTitle" xml:space="preserve"><value>OSRS Rune Prices and Changes</value></data>
   <data name="runes.PageDescription" xml:space="preserve"><value>Current Old School RuneScape rune prices in gold, from air runes to wrath runes, with the change over a month and a year and the gold traded a day.</value></data>
   <data name="raid-gear.LinkText" xml:space="preserve"><value>Raid gear prices</value></data>
+  <data name="raid-gear.Choice" xml:space="preserve"><value>Raids</value></data>
+  <data name="raid-gear.Action" xml:space="preserve"><value>See all raid gear</value></data>
   <data name="raid-gear.Heading" xml:space="preserve"><value>Raid gear prices in Old School RuneScape</value></data>
-  <data name="raid-gear.Introduction" xml:space="preserve"><value>The big drops from the Chambers of Xeric, the Theatre of Blood and the Tombs of Amascut, and what they sell for now.</value></data>
+  <data name="raid-gear.Introduction" xml:space="preserve"><value>What the big drops from Xeric, the Theatre of Blood and Amascut sell for now.</value></data>
   <data name="raid-gear.PageTitle" xml:space="preserve"><value>OSRS Raid Gear Prices</value></data>
   <data name="raid-gear.PageDescription" xml:space="preserve"><value>What Old School RuneScape raid gear sells for: twisted bow, scythe of vitur, Tumeken's shadow and more, with the change over a month and a year.</value></data>
   <data name="herblore-supplies.LinkText" xml:space="preserve"><value>Herblore supply prices</value></data>
+  <data name="herblore-supplies.Choice" xml:space="preserve"><value>Herblore</value></data>
+  <data name="herblore-supplies.Action" xml:space="preserve"><value>See all supplies</value></data>
   <data name="herblore-supplies.Heading" xml:space="preserve"><value>Herblore supply prices in Old School RuneScape</value></data>
-  <data name="herblore-supplies.Introduction" xml:space="preserve"><value>Herbs and second ingredients for potions: what they cost, and how that has moved in a month and a year.</value></data>
+  <data name="herblore-supplies.Introduction" xml:space="preserve"><value>What herbs and second ingredients cost, and how that moved in a month and a year.</value></data>
   <data name="herblore-supplies.PageTitle" xml:space="preserve"><value>OSRS Herb and Potion Supply Prices</value></data>
   <data name="herblore-supplies.PageDescription" xml:space="preserve"><value>Current Old School RuneScape prices for grimy herbs and the second ingredients of potions, with the change over a month and a year in game gold.</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
@@ -43,10 +74,10 @@
   <data name="ColumnExperience" xml:space="preserve"><value>XP each</value></data>
   <data name="ColumnHighestLevel" xml:space="preserve"><value>Cost of level 99</value></data>
   <data name="AmountPerExperience" xml:space="preserve"><value>{0} gp</value></data>
-  <data name="TileCheapestExperience" xml:space="preserve"><value>Cheapest experience</value></data>
   <data name="TileMostTraded" xml:space="preserve"><value>Most gold traded a day</value></data>
   <data name="TileRise" xml:space="preserve"><value>Biggest rise in a year</value></data>
   <data name="TileFall" xml:space="preserve"><value>Biggest fall in a year</value></data>
+  <data name="FiguresHeading" xml:space="preserve"><value>Worth knowing</value></data>
   <data name="ChartHeading" xml:space="preserve"><value>The past year</value></data>
   <data name="ChartNote" xml:space="preserve"><value>The items with the most gold traded on this page. Every line starts at 100, so a line at 200 means the price has doubled.</value></data>
   <data name="ChartSummary" xml:space="preserve"><value>Price change over a year: {0}.</value></data>
@@ -66,4 +97,18 @@
   <data name="NoteTrades.gw2" xml:space="preserve"><value>The gold and units traded are daily averages over {0} days. The game does not publish its sales, so DataWars2 works them out from how the offers on the trading post change. Read them as good estimates.</value></data>
   <data name="SourceLink.gw2" xml:space="preserve"><value>Sales and price history from DataWars2</value></data>
   <data name="OtherListsHeading.gw2" xml:space="preserve"><value>More Guild Wars 2 prices</value></data>
+  <data name="ChoicesLabel" xml:space="preserve"><value>Price list</value></data>
+  <data name="StageItemLink" xml:space="preserve"><value>See {0}</value></data>
+  <data name="StageChangeWindow" xml:space="preserve"><value>in a year</value></data>
+  <data name="StageNoteMostTraded" xml:space="preserve"><value>Price of {0}, which moves the most gold a day</value></data>
+  <data name="StageNoteMove" xml:space="preserve"><value>Price of {0}, the biggest mover of the most traded here</value></data>
+  <data name="UnitGold" xml:space="preserve"><value>gold</value></data>
+  <data name="UnitPerExperience" xml:space="preserve"><value>gold per XP</value></data>
+  <data name="ColumnUnits" xml:space="preserve"><value>Needed for level 99</value></data>
+  <data name="MethodHardlyTraded" xml:space="preserve"><value>Fewer than that are traded in {0} days, as far as we know</value></data>
+  <data name="MethodUnits" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="MethodsHeading" xml:space="preserve"><value>The cheapest way to level 99</value></data>
+  <data name="MethodsNote" xml:space="preserve"><value>The cheapest choice for each way, among items of which that many are traded within {0} days.</value></data>
+  <data name="MethodsExplanationHeading" xml:space="preserve"><value>What each way takes</value></data>
+  <data name="MethodSourceLink" xml:space="preserve"><value>{0} on the RuneScape Wiki</value></data>
 </root>

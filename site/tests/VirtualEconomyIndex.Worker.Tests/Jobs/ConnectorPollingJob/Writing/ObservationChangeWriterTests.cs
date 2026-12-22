@@ -99,7 +99,7 @@ public sealed class ObservationChangeWriterTests : IClassFixture<ObservationChan
         {
             VariantIdentifier = variantIdentifiers[0],
             Price = ReferencePriceOfFirstVariant,
-            MarketplaceCount = 1,
+            MarketplaceCount = 2,
             PriceChangedAtUtc = DatabaseFixture.SampleNowUtc,
             CalculatedAtUtc = DatabaseFixture.SampleNowUtc,
         });
@@ -235,11 +235,24 @@ public sealed class ObservationChangeWriterTests : IClassFixture<ObservationChan
     }
 
     [Fact]
+    public async Task AReferencePriceOfOneMarketplaceRejectsNothing()
+    {
+        await ExecuteAsync(
+            "UPDATE reference_prices SET marketplace_count = 1 WHERE variant_identifier = @variant",
+            command => command.Parameters.AddWithValue("@variant", variantIdentifiers[0]));
+
+        var result = await WriteAsync(Batch(FirstPollUtc, [Observation(0, ReferencePriceOfFirstVariant / 11, 2, FirstPollUtc)]));
+
+        Assert.Equal(0, result.Rejected);
+        Assert.Equal(1, result.Changed);
+    }
+
+    [Fact]
     public async Task OnlyTheFirstTwentyRejectionsAreLogged()
     {
         await ExecuteAsync(
             "INSERT INTO reference_prices (variant_identifier, price, marketplace_count, total_quantity, listed_value, price_changed_at_utc, calculated_at_utc) "
-            + "SELECT identifier, 1, 1, 0, 0, @now, @now FROM item_variants WHERE identifier IN (" + string.Join(", ", variantIdentifiers.Skip(1)) + ")",
+            + "SELECT identifier, 1, 2, 0, 0, @now, @now FROM item_variants WHERE identifier IN (" + string.Join(", ", variantIdentifiers.Skip(1)) + ")",
             command => command.Parameters.AddWithValue("@now", DatabaseFixture.SampleNowUtc));
 
         var result = await WriteAsync(Batch(FirstPollUtc, Enumerable.Range(1, 25).Select(index => Observation(index, 100m, 1, FirstPollUtc))));

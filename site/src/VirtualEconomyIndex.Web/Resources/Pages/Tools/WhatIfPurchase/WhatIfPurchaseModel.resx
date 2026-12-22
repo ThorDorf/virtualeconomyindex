@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>What If You Had Bought It? CS2 Item Calculator</value></data>
+  <data name="Description" xml:space="preserve"><value>Pick a Counter-Strike 2 item, a day and an amount, and see what that money would be worth now, with the graph. Losses are shown as clearly as gains.</value></data>
+  <data name="Heading" xml:space="preserve"><value>What if you had bought it?</value></data>
+  <data name="Purpose" xml:space="preserve"><value>Pick an item, a day and an amount, and see what the money would be worth now.</value></data>
+  <data name="ResultTitle" xml:space="preserve"><value>What if you had spent {0} on {1}?</value></data>
+  <data name="ResultDescription" xml:space="preserve"><value>{0} spent on {1} on {2} was worth {3} on {4}, before selling fees.</value></data>
+  <data name="ItemLabel" xml:space="preserve"><value>Item</value></data>
+  <data name="ItemHelp" xml:space="preserve"><value>Type a name, such as AK-47 | Redline.</value></data>
+  <data name="DateLabel" xml:space="preserve"><value>Bought on</value></data>
+  <data name="DateHelp" xml:space="preserve"><value>Any day in the last {0} days that has a price.</value></data>
+  <data name="AmountLabel" xml:space="preserve"><value>Amount in dollars</value></data>
+  <data name="AmountHelp" xml:space="preserve"><value>For example 100 or 24.50.</value></data>
+  <data name="ItemMissing" xml:space="preserve"><value>Choose an item.</value></data>
+  <data name="ItemUnknown" xml:space="preserve"><value>We do not know this item. Type the name as it is in the game, such as AK-47 | Redline.</value></data>
+  <data name="ItemWithoutHistory" xml:space="preserve"><value>We have no price history for this item yet.</value></data>
+  <data name="AmountInvalid" xml:space="preserve"><value>Enter an amount from {0} to {1}.</value></data>
+  <data name="DateInvalid" xml:space="preserve"><value>Enter a date, such as 2026-10-31.</value></data>
+  <data name="DateTooEarly" xml:space="preserve"><value>Choose {0} or a later day.</value></data>
+  <data name="DateNotPast" xml:space="preserve"><value>Choose a day before today.</value></data>
+  <data name="DateBeforeFirst" xml:space="preserve"><value>Our prices for this item start on {0}. Choose that day or a later one.</value></data>
+  <data name="DateAfterLast" xml:space="preserve"><value>The last day you can choose for this item is {0}.</value></data>
+  <data name="DateWithoutPrice" xml:space="preserve"><value>We have no price for this item on {0}. The nearest days with one are {1} and {2}.</value></data>
+  <data name="PriceOnDay" xml:space="preserve"><value>Price of one on {0}</value></data>
+  <data name="ShowDays" xml:space="preserve"><value>Show every day</value></data>
+  <data name="ColumnDate" xml:space="preserve"><value>Date</value></data>
+  <data name="ColumnPrice" xml:space="preserve"><value>Price of one</value></data>
+  <data name="ColumnWorth" xml:space="preserve"><value>Worth</value></data>
+  <data name="ColumnSource" xml:space="preserve"><value>Source</value></data>
+  <data name="SourceOwn" xml:space="preserve"><value>Our reference price</value></data>
+  <data name="SourceReconstructed" xml:space="preserve"><value>Estimate from sales</value></data>
+  <data name="AllOwnPrices" xml:space="preserve"><value>All prices are our own reference prices, calculated from the marketplaces we follow.</value></data>
+  <data name="AllReconstructedPrices" xml:space="preserve"><value>All these prices are estimates from sales on the Steam Community Market or CSFloat.</value></data>
+  <data name="SomeReconstructedPrices" xml:space="preserve"><value>Prices before {2} are estimates: sales on the Steam Community Market or CSFloat, scaled to our own price. That is {0} of these {1} days.</value></data>
+  <data name="FeesNotIncluded" xml:space="preserve"><value>Selling fees are not included, so a sale would have left less. This shows what happened, not what will happen, and it is not advice.</value></data>
+  <data name="ItemPageLink" xml:space="preserve"><value>See today's prices for {0}</value></data>
+  <data name="FormulaText" xml:space="preserve"><value>Worth = amount × latest price ÷ price on the day you choose. You can only buy whole items; the calculation ignores that, so an amount smaller than one item still gets an answer.</value></data>
+  <data name="FormulaPrices" xml:space="preserve"><value>Our own prices are the closing reference price of the day; today's can still change. Prices from before we started are estimates and marked so. Days without a price cannot be chosen.</value></data>
+  <data name="ItemWithoutPrice" xml:space="preserve"><value>No marketplace we follow has a current price for this item, so there is nothing to compare with.</value></data>
+  <data name="StageKind" xml:space="preserve"><value>What if you had bought</value></data>
+  <data name="GainSentence" xml:space="preserve"><value>{0} spent on {1} was worth {2} on {3}. That is a gain of {4}, before selling fees.</value></data>
+  <data name="LossSentence" xml:space="preserve"><value>{0} spent on {1} was worth {2} on {3}. That is a loss of {4}, before selling fees.</value></data>
+  <data name="SameSentence" xml:space="preserve"><value>{0} spent on {1} was worth {2} on {3}, the same as you paid, before selling fees.</value></data>
+  <data name="SinceDate" xml:space="preserve"><value>since {0}</value></data>
+  <data name="NoteOwnPrices" xml:space="preserve"><value>At our price on {0}</value></data>
+  <data name="TryAnother" xml:space="preserve"><value>Try another item</value></data>
+  <data name="FormHeading" xml:space="preserve"><value>Now try yours</value></data>
+  <data name="NumbersHeading" xml:space="preserve"><value>How this is calculated</value></data>
+  <data name="QuantityLabel" xml:space="preserve"><value>Items for the money</value></data>
+  <data name="LowestWorth" xml:space="preserve"><value>Lowest it was worth</value></data>
+  <data name="HighestWorth" xml:space="preserve"><value>Highest it was worth</value></data>
+  <data name="DaysCaption" xml:space="preserve"><value>{0} of {1}, day by day</value></data>
+  <data name="VariantsHeading" xml:space="preserve"><value>The same money on another version</value></data>
+  <data name="ExamplesHeading" xml:space="preserve"><value>{0} a month ago</value></data>
+  <data name="ExamplesText" xml:space="preserve"><value>What it is worth now if you had picked one of these. They are the strongest moves of the last 30 days, taken from the prices and not picked by us.</value></data>
+  <data name="RisenHeading" xml:space="preserve"><value>Worth more now</value></data>
+  <data name="FallenHeading" xml:space="preserve"><value>Worth less now</value></data>
+  <data name="LeadExample" xml:space="preserve"><value>For example:</value></data>
+  <data name="LeadEstimates" xml:space="preserve"><value>Prices before {0} are estimates.</value></data>
+  <data name="LeadAllEstimates" xml:space="preserve"><value>All these prices are estimates.</value></data>
+  <data name="MoreMoney" xml:space="preserve"><value>or {0} more</value></data>
+  <data name="LessMoney" xml:space="preserve"><value>or {0} less</value></data>
+</root>

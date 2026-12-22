@@ -1,3 +1,6 @@
+using System.ComponentModel.DataAnnotations;
+using VirtualEconomyIndex.Web.Components.ItemTint;
+
 namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 
 /// <summary>The price lists of one game.</summary>
@@ -8,6 +11,10 @@ public sealed class ItemPriceListGameOptions
 
     /// <summary>The sources in <c>source_price_daily</c> whose volumes count.</summary>
     public IList<string> VolumeSourceNames { get; } = [];
+
+    /// <summary>The colour of the game on its stages: a hue step of the design system.</summary>
+    [Range(0, ItemTintColour.HueCount - 1)]
+    public int Tint { get; set; }
 
     /// <summary>The experience a skill needs for its highest level.</summary>
     public int ExperienceForHighestLevel { get; set; }

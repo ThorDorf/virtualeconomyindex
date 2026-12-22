@@ -27,7 +27,7 @@
       ["marketplace"] = marketplaceCell(null),
       ["lowest-ask"] = lowestAsk,
       ["highest-bid"] = highestBid,
-      ["after-fees"] = row.FeeNotConfirmedText is null ? afterFees : new HtmlContentBuilder().Append(row.FeeNotConfirmedText),
+      ["after-fees"] = afterFees,
       ["listings"] = listingsCell,
       ["updated"] = updated,
       ["action"] = actionCell(null),
@@ -36,6 +36,10 @@
 }
 <div class="marketplace-comparison-table">
   @await Component.InvokeAsync("DataTable", new { caption = Model.Caption, columns = Model.Columns, rows = tableRows, sort = Model.Sort, captionHidden = true })
+  @if (Model.UnconfirmedFeesText is not null)
+  {
+    <p class="marketplace-comparison-table__note">@Model.UnconfirmedFeesText</p>
+  }
   @if (Model.HasBuyerFees)
   {
     <p class="marketplace-comparison-table__note"><a href="@Model.MethodologyUrl">@Model.MethodologyText</a></p>

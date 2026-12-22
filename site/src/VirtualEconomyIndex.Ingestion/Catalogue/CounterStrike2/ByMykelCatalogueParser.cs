@@ -44,10 +44,10 @@ internal static class ByMykelCatalogueParser
 
         Dictionary<string, int> recordCounts = [];
 
-        List<RawSkin> rawSkins = ReadArray<RawSkin>(filesByName, ByMykelCatalogueFiles.Skins, recordCounts);
-        List<RawVariant> rawVariants = ReadArray<RawVariant>(filesByName, ByMykelCatalogueFiles.Variants, recordCounts);
-        List<RawCrate> rawCrates = ReadArray<RawCrate>(filesByName, ByMykelCatalogueFiles.Containers, recordCounts);
-        List<RawCollection> rawCollections = ReadArray<RawCollection>(filesByName, ByMykelCatalogueFiles.Collections, recordCounts);
+        // Each file is mapped before the next one is read, so that only one file's raw records are in memory at a time.
+        List<CatalogueSkin> skins = [.. ReadArray<RawSkin>(filesByName, ByMykelCatalogueFiles.Skins, recordCounts).Select(MapSkin)];
+        List<CatalogueVariant> variants = [.. ReadArray<RawVariant>(filesByName, ByMykelCatalogueFiles.Variants, recordCounts).Select(MapVariant)];
+        List<CatalogueCollection> collections = [.. ReadArray<RawCollection>(filesByName, ByMykelCatalogueFiles.Collections, recordCounts).Select(MapCollection)];
 
         List<CatalogueSimpleItem> simpleItems = [];
         Dictionary<string, string> keyByContainer = new(StringComparer.Ordinal);
@@ -66,13 +66,9 @@ internal static class ByMykelCatalogueParser
             }
         }
 
-        return new ParsedCatalogue(
-            [.. rawSkins.Select(MapSkin)],
-            [.. rawVariants.Select(MapVariant)],
-            [.. rawCrates.Select(raw => MapContainer(raw, keyByContainer))],
-            [.. rawCollections.Select(MapCollection)],
-            simpleItems,
-            recordCounts);
+        List<CatalogueContainer> containers =
+            [.. ReadArray<RawCrate>(filesByName, ByMykelCatalogueFiles.Containers, recordCounts).Select(raw => MapContainer(raw, keyByContainer))];
+        return new ParsedCatalogue(skins, variants, containers, collections, simpleItems, recordCounts);
     }
 
     /// <summary>
@@ -171,7 +167,7 @@ internal static class ByMykelCatalogueParser
         }
 
         recordCounts[fileName] = records.Count;
-        return [.. records.Select(record => record!)];
+        return records!;
     }
 
     private static List<string> Keys(IEnumerable<RawNamedReference?>? references) =>

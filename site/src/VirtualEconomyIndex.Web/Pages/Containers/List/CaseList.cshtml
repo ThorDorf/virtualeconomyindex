@@ -1,9 +1,7 @@
 @page "/{gameSlug:game}/cases/"
 @model VirtualEconomyIndex.Web.Pages.Containers.List.CaseListModel
 @using Microsoft.AspNetCore.Html
-@using VirtualEconomyIndex.Domain.Catalogue
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
-@using VirtualEconomyIndex.Web.Components.Badge
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Components.Formatting
@@ -20,7 +18,6 @@
   {
     new("name", Text["ColumnName"].Value),
     new("released", Text["ColumnReleased"].Value, Priority: 3),
-    new("status", Text["ColumnStatus"].Value, Priority: 3),
     new("price", Text["ColumnPrice"].Value, Numeric: true),
     new("change-7-days", Text["ColumnChange7Days"].Value, Numeric: true, Priority: 2),
     new("change-30-days", Text["ColumnChange30Days"].Value, Numeric: true, Priority: 2),
@@ -34,19 +31,12 @@
   foreach (var container in read.Containers)
   {
     var price = container.ReferencePrice;
-    var (status, variant) = container.Status switch
-    {
-      ItemStatus.Active => (Text["StatusActive"].Value, BadgeVariant.Gain),
-      ItemStatus.Discontinued => (Text["StatusDiscontinued"].Value, BadgeVariant.Neutral),
-      _ => (Text["StatusUntradable"].Value, BadgeVariant.Warning),
-    };
     rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
     {
       ["name"] = await Html.PartialAsync("~/Pages/Collections/Collection/_ItemNameCell.cshtml", new ItemNameCellModel(container.ItemName, CaseListModel.CasePath(read.Game.Slug, container.Slug), container.ImageSourceUrl)),
       ["released"] = container.ReleasedOn is { } releasedOn
         ? new StringHtmlContent(Formatter.FormatDate(new DateTimeOffset(releasedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc))))
         : Formatter.MissingValueHtml(),
-      ["status"] = await Component.InvokeAsync("Badge", new { text = status, variant }),
       ["price"] = await Component.InvokeAsync("PriceDisplay", new
       {
         amount = price?.Amount,

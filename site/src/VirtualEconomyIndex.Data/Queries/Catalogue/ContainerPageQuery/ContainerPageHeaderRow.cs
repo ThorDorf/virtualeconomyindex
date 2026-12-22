@@ -42,6 +42,14 @@ internal sealed class ContainerPageHeaderRow
 
     public ItemStatus Status { get; init; }
 
+    public int? VariantIdentifier { get; init; }
+
+    public string? VariantSlug { get; init; }
+
+    public decimal? ChangePercent24Hours { get; init; }
+
+    public decimal? ChangePercent30Days { get; init; }
+
     public decimal? ReferencePrice { get; init; }
 
     public DateTime? ReferenceCalculatedAtUtc { get; init; }

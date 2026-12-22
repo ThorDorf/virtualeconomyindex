@@ -269,7 +269,7 @@ public sealed class SteamCommunityMarketConnectorTests : IDisposable
         Assert.True(connector.GetValue<bool>("DisplayEnabled"));
         Assert.True(connector.GetValue<bool>("IncludeInReferencePrice"));
         Assert.Equal("BuyerPays", connector["PriceBasis"]);
-        Assert.Equal(200, connector.GetValue<int>("MaximumItemsPerCycle"));
+        Assert.Equal(800, connector.GetValue<int>("MaximumItemsPerCycle"));
         Assert.Equal(14400, connector.GetValue<int>("PollingIntervalSeconds"));
         Assert.Equal(1, connector.GetValue<int>("RateLimit:TokensPerPeriod"));
         Assert.Equal(6, connector.GetValue<int>("RateLimit:PeriodSeconds"));

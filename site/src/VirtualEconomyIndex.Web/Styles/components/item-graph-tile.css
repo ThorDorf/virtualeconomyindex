@@ -95,3 +95,38 @@
     transform: translateY(-6px) scale(1.05);
   }
 }
+
+/* Without a picture the line comes up to the name, so a list of names and lines stays compact. */
+.item-graph-tile:not(:has(.item-graph-tile__image)) {
+  height: calc(var(--spacing) * 56);
+}
+
+.item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__graph {
+  height: calc(var(--spacing) * 36);
+}
+
+@media (width < 48rem) {
+  .item-graph-tile:not(:has(.item-graph-tile__image)) {
+    padding: calc(var(--spacing) * 4);
+  }
+
+  .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__graph {
+    height: calc(var(--spacing) * 40);
+  }
+
+  .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__figures {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__name {
+    font-size: var(--text-body);
+  }
+}
+
+/* On a phone a last single tile takes the whole row instead of leaving a hole. */
+@media (width < 40rem) {
+  .item-grid > li:nth-child(odd):last-child:has(.item-graph-tile:not(:has(.item-graph-tile__image))) {
+    grid-column: 1 / -1;
+  }
+}

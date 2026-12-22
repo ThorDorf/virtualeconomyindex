@@ -17,6 +17,8 @@ sources:
     url: "https://csgoskins.gg/blog/csgo-case-odds-the-official-numbers-published-by-valve"
 related-tools:
   - "case-expected-value"
+related-items:
+  - "ump-45-roadblock"
 related-terms:
   - "rarity-grade"
   - "industrial-grade"

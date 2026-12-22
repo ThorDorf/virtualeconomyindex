@@ -58,6 +58,17 @@ public sealed class SurpriseItemQueryTests(DatabaseFixture fixture) : IAsyncLife
     }
 
     [Fact]
+    public async Task AGameWithoutAnyPictureStillHasItems()
+    {
+        await using (var context = fixture.CreateContext())
+        {
+            await context.Set<Item>().ExecuteUpdateAsync(setters => setters.SetProperty(item => item.ImageSourceUrl, (string?)null));
+        }
+
+        Assert.Contains(RedlineSlug, await GetAsync("cs2"));
+    }
+
+    [Fact]
     public async Task AnItemWhoseListingsExpiredIsLeftOut()
     {
         await using (var context = fixture.CreateContext())

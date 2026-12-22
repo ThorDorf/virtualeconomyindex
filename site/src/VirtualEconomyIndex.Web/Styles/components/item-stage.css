@@ -43,6 +43,7 @@
   line-height: 1;
   font-weight: 650;
   letter-spacing: -0.035em;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
@@ -176,6 +177,7 @@
 }
 
 .item-stage__actions .choice-control {
+  max-width: calc(100% + var(--spacing) * 2);
   margin-inline-start: calc(var(--spacing) * -2);
 }
 
@@ -188,6 +190,26 @@
   background: color-mix(in oklch, var(--color-ink) 14%, transparent);
 }
 
+/* The wear beside the price it changes. */
+.item-stage--with-variants {
+  --stage-graph-foot: 22.5rem;
+}
+
+.item-stage__variants {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(var(--spacing) * 6);
+  margin: 0 0 calc(var(--spacing) * 3) calc(var(--spacing) * -2);
+}
+
+.item-stage__variants .choice-control__link {
+  color: var(--color-ink);
+}
+
+.item-stage__variants .choice-control__link[aria-current] {
+  color: var(--color-canvas);
+}
+
 .item-stage__button {
   display: flex;
   flex: 1 1 auto;
@@ -195,6 +217,8 @@
   justify-content: center;
   min-height: 48px;
   padding-inline: calc(var(--spacing) * 6);
+  border: 0;
+  cursor: pointer;
   border-radius: var(--radius-full);
   background: var(--color-ink);
   color: var(--color-canvas);
@@ -204,7 +228,18 @@
   text-decoration: none;
 }
 
-.item-stage__button:focus-visible {
+/* A second way on beside the button: words only. */
+.item-stage__more {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+
+.item-stage__button:focus-visible,
+.item-stage__more:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -214,23 +249,28 @@
   min-height: 40rem;
 }
 
-/* The page after the stage: wide steps, large headings. */
-.item-stage ~ .page-section {
+/* Without a picture the words push the line down instead of running into it. */
+.item-stage--without-picture:has(.stage-graph) .item-stage__heading {
+  margin-block-end: calc(var(--stage-graph-height, 7.5rem) + var(--spacing) * 20);
+}
+
+/* The page after the stage, or after the element that holds it: wide steps, large headings. */
+:is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section {
   margin-block-start: calc(var(--spacing) * 16);
 }
 
-.item-stage ~ .page-section > h2 {
+:is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section > h2 {
   font-size: 2rem;
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
 
 @media (width >= 48rem) {
-  .item-stage ~ .page-section {
+  :is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section {
     margin-block-start: calc(var(--spacing) * 26);
   }
 
-  .item-stage ~ .page-section > h2 {
+  :is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section > h2 {
     font-size: 2.75rem;
   }
 
@@ -240,6 +280,10 @@
 
     min-height: clamp(36rem, calc(100vh - 5rem), 47rem);
     padding-block-end: calc(var(--spacing) * 8);
+  }
+
+  .item-stage--with-variants {
+    --stage-graph-foot: 15rem;
   }
 
   .item-stage .price-display__change {
@@ -299,8 +343,15 @@
     min-height: 36rem;
   }
 
+  /* The heading is as wide as its text: the graph answers to the pointer beside it. */
   .item-stage--without-picture .item-stage__heading {
+    align-self: flex-start;
     max-width: none;
+  }
+
+  /* Without a picture a long name needs room above the line. */
+  .item-stage--without-picture:has(.stage-graph) {
+    min-height: 44rem;
   }
 }
 
@@ -325,6 +376,7 @@
 /* Two stages side by side from 48 rem, one below the other on a phone. Each keeps its own colour up to the middle. */
 .stage-pair {
   display: grid;
+  gap: 2px;
   margin-inline: calc(50% - 50vw);
 }
 
@@ -371,5 +423,71 @@
     width: 100%;
     height: 0;
     margin-block: calc(var(--spacing) * 4) 7rem;
+  }
+}
+
+/* The room below the picture is for the line; without one the picture takes it. */
+.stage-pair .item-stage:not(:has(.stage-graph)) .item-stage__image {
+  margin-block-end: calc(var(--spacing) * 6);
+}
+
+/* A pair that is the whole page, such as a game: both halves fit one phone screen, without scrolling. */
+@media (width < 48rem) {
+  .stage-pair--screen .item-stage {
+    min-height: max(13.5rem, calc((100svh - 11rem) / 2));
+    padding-block: calc(var(--spacing) * 4);
+  }
+
+  .stage-pair--screen .item-stage__heading {
+    position: relative;
+    z-index: 1;
+    max-width: 48%;
+    margin-block-start: 0;
+  }
+
+  .stage-pair--screen .item-stage :is(h1, h2) {
+    font-size: 1.5rem;
+    line-height: 1.08;
+  }
+
+  /* The picture fills the right side of its half; the words stand left of it and below. */
+  .stage-pair--screen .item-stage:not(:has(.stage-graph)) .item-stage__image {
+    position: absolute;
+    inset-block: calc(var(--spacing) * 2) 5.5rem;
+    inset-inline-end: calc(var(--spacing) * 3);
+    width: 50%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .stage-pair--screen .item-stage picture.item-stage__image > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .stage-pair--screen .item-stage .price-display--large {
+    font-size: 2.25rem;
+  }
+
+  .stage-pair--screen .item-stage__foot {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  }
+
+  .stage-pair--screen .item-stage__actions:has(form) {
+    width: 100%;
+  }
+}
+
+/* A tall phone has room below the name: the picture gets the width instead. */
+@media (width < 48rem) and (height >= 46rem) {
+  .stage-pair--screen .item-stage:not(:has(.stage-graph)) .item-stage__image {
+    inset-block: 5rem 5.5rem;
+    width: 68%;
   }
 }

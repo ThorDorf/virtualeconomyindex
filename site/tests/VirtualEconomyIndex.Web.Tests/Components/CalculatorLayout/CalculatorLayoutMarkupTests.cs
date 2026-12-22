@@ -19,7 +19,7 @@ public sealed class CalculatorLayoutMarkupTests
 
         var form = Assert.Single(example.QuerySelectorAll("form.calculator[method=get][data-enhance=calculator]"));
         Assert.Equal("2.50", form.QuerySelector($"input[name={fieldName}]")!.GetAttribute("value"));
-        Assert.Equal(["$25.00", "$250.00"], form.QuerySelectorAll("output .statistic-tile__value").Select(value => value.TextContent.Trim()).ToArray());
+        Assert.Equal(["$25.00", "$250.00"], form.QuerySelectorAll("output .calculator__answer-value, output .calculator__facts dd").Select(value => value.TextContent.Trim()).ToArray());
         Assert.Equal(formulaOpen, example.QuerySelector("details.calculator__formula")!.HasAttribute("open"));
         Assert.True(example.QuerySelector("button[data-enhance=copy-link]")!.HasAttribute("hidden"));
     }

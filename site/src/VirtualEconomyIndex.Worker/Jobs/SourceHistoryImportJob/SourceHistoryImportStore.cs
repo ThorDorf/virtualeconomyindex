@@ -15,11 +15,25 @@ public sealed class SourceHistoryImportStore(MySqlDataSource dataSource) : ISour
     private const string VariantsStatement = """
         SELECT variant.identifier, variant.item_identifier, variant.market_hash_name,
             variant.identifier <=> item.default_variant_identifier, container.identifier, COALESCE(reference_price.listed_value, 0),
-            EXISTS (SELECT 1 FROM index_constituents AS constituent WHERE constituent.variant_identifier = variant.identifier)
+            EXISTS (SELECT 1 FROM index_constituents AS constituent WHERE constituent.variant_identifier = variant.identifier),
+            COALESCE(listed.marketplace_count, 0), COALESCE(sold.traded_value, 0)
         FROM item_variants AS variant
         JOIN items AS item ON item.identifier = variant.item_identifier
         LEFT JOIN containers AS container ON container.item_identifier = item.identifier
         LEFT JOIN reference_prices AS reference_price ON reference_price.variant_identifier = variant.identifier
+        LEFT JOIN (
+            SELECT summary.variant_identifier, COUNT(*) AS marketplace_count
+            FROM marketplace_listing_summaries AS summary
+            JOIN marketplaces AS marketplace ON marketplace.identifier = summary.marketplace_identifier AND marketplace.is_displayed = 1
+            WHERE summary.lowest_price IS NOT NULL
+            GROUP BY summary.variant_identifier
+        ) AS listed ON listed.variant_identifier = variant.identifier
+        LEFT JOIN (
+            SELECT statistic.variant_identifier, MAX(statistic.volume * statistic.average_price) AS traded_value
+            FROM source_sales_statistics AS statistic
+            WHERE statistic.window_days = 30
+            GROUP BY statistic.variant_identifier
+        ) AS sold ON sold.variant_identifier = variant.identifier
         WHERE variant.game_identifier = @gameIdentifier AND variant.market_hash_name IS NOT NULL
         """;
 
@@ -43,6 +57,7 @@ public sealed class SourceHistoryImportStore(MySqlDataSource dataSource) : ISour
         FROM page_index_states AS page
         WHERE page.game_identifier = @gameIdentifier AND page.page_type IN ('Item', 'Variant', 'Container')
             AND page.entity_identifier IS NOT NULL AND page.cohort_identifier IS NULL AND page.pruned_at_utc IS NULL
+            AND page.release_priority > 0
         ORDER BY page.release_priority DESC, page.identifier
         LIMIT @sizeLimit
         """;
@@ -76,7 +91,9 @@ public sealed class SourceHistoryImportStore(MySqlDataSource dataSource) : ISour
                 Convert.ToInt32(reader.GetValue(3), CultureInfo.InvariantCulture) != 0,
                 reader.IsDBNull(4) ? null : reader.GetInt32(4),
                 reader.GetDecimal(5),
-                Convert.ToInt32(reader.GetValue(6), CultureInfo.InvariantCulture) != 0),
+                Convert.ToInt32(reader.GetValue(6), CultureInfo.InvariantCulture) != 0,
+                reader.GetInt32(7),
+                reader.GetDecimal(8)),
             cancellationToken).ConfigureAwait(false);
 
     public async Task<CohortPages> ReadCohortPagesAsync(short gameIdentifier, CancellationToken cancellationToken)
@@ -95,9 +112,10 @@ public sealed class SourceHistoryImportStore(MySqlDataSource dataSource) : ISour
             pages.AddRange(await ReadPagesAsync(NextPagesStatement, gameIdentifier, next[0].SizeLimit, isInOpenCohort: false, cancellationToken).ConfigureAwait(false));
         }
 
+        // The first part names the walk order: a new name starts every walk again, and series imported recently are passed.
         var key = string.Create(
             CultureInfo.InvariantCulture,
-            $"open:{string.Join(',', open.Select(cohort => cohort.Identifier))};next:{string.Join(',', next.Select(cohort => cohort.Identifier))}");
+            $"order:traded-value;open:{string.Join(',', open.Select(cohort => cohort.Identifier))};next:{string.Join(',', next.Select(cohort => cohort.Identifier))}");
         return new CohortPages(key, pages);
     }
 

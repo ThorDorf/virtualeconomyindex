@@ -1,0 +1,10 @@
+@model VirtualEconomyIndex.Web.Pages.Items.Related.MethodologyLinksModel
+<section class="page-section" aria-labelledby="methodology-links-heading">
+  <h2 id="methodology-links-heading">@Model.Heading</h2>
+  <ul>
+    @foreach (var link in Model.Links)
+    {
+      <li><a href="@link.Path">@link.Title</a></li>
+    }
+  </ul>
+</section>
