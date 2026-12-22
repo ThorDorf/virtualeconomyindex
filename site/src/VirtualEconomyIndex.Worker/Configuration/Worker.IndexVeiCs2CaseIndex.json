@@ -1,0 +1,21 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "cs2-case-index": {
+        "Name": "VEI CS2 Case Index",
+        "GameSlug": "cs2",
+        "SelectionRule": "VeiCs2CaseIndex",
+        "ConstituentCount": 0,
+        "MinimumFirstConstituents": 20,
+        "Weighting": "Equal",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "MinimumMarketplaces": 3,
+          "MinimumHistoryDays": 14
+        }
+      }
+    }
+  }
+}
