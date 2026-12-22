@@ -3,6 +3,7 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Polly;
 using VirtualEconomyIndex.Data.Writers;
 using VirtualEconomyIndex.Domain.SourceHistory;
 using VirtualEconomyIndex.Ingestion.Connectors.RuneScapeWiki;
@@ -14,8 +15,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeHistoryImportJob;
 
 /// <summary>
 /// Imports the published daily prices of the most traded Old School RuneScape items into <c>source_price_daily</c> (decision
-/// DATA-10), from where <see cref="HistoryBackcastJob.HistoryBackcastJob"/> takes them. One item per run and each item once: that
-/// is the request rate the source was told (<c>docs/expansion/sources/runescape-wiki.md</c>), so 288 items a day at a run every 5 minutes.
+/// DATA-10), from where <see cref="HistoryBackcastJob.HistoryBackcastJob"/> takes them. Every item is requested once, a few per run
+/// with a pause between them: the source sets no limit but asks not to be loaded (<c>docs/expansion/sources/runescape-wiki.md</c>).
 /// </summary>
 public sealed partial class OldSchoolRuneScapeHistoryImportJob(
     IRuneScapeWikiItemClient itemClient,
@@ -38,9 +39,31 @@ public sealed partial class OldSchoolRuneScapeHistoryImportJob(
             return JobStepResult.Completed(0, 0, "The connector is switched off.");
         }
 
+        var results = new List<string>();
+        for (var count = 1; count <= settings.ItemsPerRun && timeProvider.GetUtcNow().UtcDateTime < context.DeadlineUtc; count++)
+        {
+            if (count > 1)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(settings.SecondsBetweenItems), timeProvider, cancellationToken);
+            }
+
+            var (result, canContinue) = await ImportNextAsync(settings, cancellationToken);
+            results.Add(result);
+            if (!canContinue)
+            {
+                break;
+            }
+        }
+
+        return JobStepResult.Completed(results.Count, 0, string.Join(" ", results));
+    }
+
+    /// <summary>Requests one item. The run ends when nothing is left or the source gives no usable answer.</summary>
+    private async Task<(string Result, bool CanContinue)> ImportNextAsync(OldSchoolRuneScapeHistoryImportJobOptions settings, CancellationToken cancellationToken)
+    {
         if (await store.ReadNextAsync(settings.MarketplaceSlug, settings.MaximumItems, timeProvider.GetUtcNow().UtcDateTime, cancellationToken) is not { } next)
         {
-            return JobStepResult.Completed(0, 0, "Every item has its history, or no item has a price yet.");
+            return ("Every item has its history, or no item has a price yet.", false);
         }
 
         var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
@@ -51,18 +74,18 @@ public sealed partial class OldSchoolRuneScapeHistoryImportJob(
         }
         catch (ConnectorPausedException paused)
         {
-            return JobStepResult.Completed(0, 1, string.Create(CultureInfo.InvariantCulture, $"The source is paused until {paused.ResumeAtUtc:O}."));
+            return (string.Create(CultureInfo.InvariantCulture, $"The source is paused until {paused.ResumeAtUtc:O}."), false);
         }
         catch (HttpRequestException exception) when (exception.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.BadRequest)
         {
             points = [];
         }
-        catch (Exception exception) when (exception is HttpRequestException or JsonException)
+        catch (Exception exception) when (exception is HttpRequestException or ExecutionRejectedException or JsonException)
         {
             // The next run takes another item, so that one bad answer does not hold back all others.
             await store.AddFailedAsync(next.VariantIdentifier, nowUtc, cancellationToken);
             LogFailed(exception, Name, next.ItemIdentifier);
-            return JobStepResult.Completed(0, 1, string.Create(CultureInfo.InvariantCulture, $"Item {next.ItemIdentifier}: no usable answer, tried again later."));
+            return (string.Create(CultureInfo.InvariantCulture, $"Item {next.ItemIdentifier}: no usable answer, tried again later."), false);
         }
 
         var firstDay = DateOnly.FromDateTime(nowUtc).AddDays(-settings.MaximumDays);
@@ -88,7 +111,7 @@ public sealed partial class OldSchoolRuneScapeHistoryImportJob(
 
         await writer.UpsertDailyAsync(rows, cancellationToken);
         LogImported(Name, next.ItemIdentifier, rows.Count);
-        return JobStepResult.Completed(1, 0, string.Create(CultureInfo.InvariantCulture, $"Item {next.ItemIdentifier}: {rows.Count} days."));
+        return (string.Create(CultureInfo.InvariantCulture, $"Item {next.ItemIdentifier}: {rows.Count} days."), true);
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "{JobName}: item {ItemIdentifier}, {DayCount} days stored.")]

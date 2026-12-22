@@ -27,6 +27,13 @@ public sealed class ItemPageEndToEndTests(SiteFixture site)
             Assert.True(await page.Locator("table.variant-selector").CountAsync() >= 1, "The variant selector is missing.");
             var rowCount = await page.Locator(".marketplace-comparison-table tbody tr").CountAsync();
             Assert.True(rowCount >= 1, "The marketplace comparison has no row.");
+
+            // The sticky header must not lie over the first row: that row is the cheapest offer.
+            var header = await page.Locator(".marketplace-comparison-table thead").BoundingBoxAsync();
+            var firstRow = await page.Locator(".marketplace-comparison-table tbody tr").First.BoundingBoxAsync();
+            Assert.NotNull(header);
+            Assert.NotNull(firstRow);
+            Assert.True(firstRow.Y >= header.Y + header.Height - 1, "The table header covers the first marketplace.");
         });
     }
 

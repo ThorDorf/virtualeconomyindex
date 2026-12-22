@@ -419,7 +419,7 @@ Notes:
 ### 4.6 Sitemap index
 
 - `/sitemap.xml` is a sitemap index. Child files live under `/sitemaps/`.
-- File naming: `/sitemaps/{section}-cohort-{nn}-{part}.xml` for gated pages, for example `/sitemaps/cs2-items-cohort-01-1.xml`, `/sitemaps/cs2-cases-cohort-02-1.xml`. Ungated sections use `/sitemaps/{section}-{part}.xml`: `static`, `cs2-tools`, `learn`, `glossary`, `methodology`, `cs2-updates`.
+- File naming: `/sitemaps/{section}-cohort-{nn}-{part}.xml` for gated pages, for example `/sitemaps/cs2-items-cohort-01-1.xml`, `/sitemaps/cs2-cases-cohort-02-1.xml`. Ungated sections use `/sitemaps/{section}-{part}.xml`: `pages` (pages without a row in `page_index_states`), `static`, `cs2-tools`, `learn`, `glossary`, `methodology`, `cs2-updates`.
 - At most 10,000 URLs per file (SEO-5). A URL stays in the same file for life, so per-file coverage is comparable over time; new parts are appended.
 - Included: only `Indexable` pages that return 200 and are self-canonical. Excluded: `NoIndex`, `Hidden`, variant pages not yet released, URLs with parameters, redirects.
 - Each `<url>` has `<loc>` and `<lastmod>` only. `priority` and `changefreq` are not emitted.

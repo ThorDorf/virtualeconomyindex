@@ -5,17 +5,19 @@ public interface IHistoryBackcastStore
 {
     /// <summary>
     /// The next variants, in identifier order, whose newest day from one of the sources was imported at or after
-    /// <paramref name="importedSinceUtc"/>; every variant with a series when that is null.
+    /// <paramref name="importedSinceUtc"/>, or whose first own close is new or has become final since that day; every variant with a
+    /// series when it is null.
     /// </summary>
     Task<IReadOnlyList<int>> ReadChangedVariantsAsync(
         IReadOnlyList<string> sourceNames,
         int afterVariantIdentifier,
         DateTime? importedSinceUtc,
+        DateOnly today,
         int batchSize,
         CancellationToken cancellationToken);
 
-    /// <summary>The day of the first <c>Archive</c> row of each variant that has one.</summary>
-    Task<IReadOnlyDictionary<int, DateOnly>> ReadFirstArchiveDaysAsync(IReadOnlyList<int> variantIdentifiers, CancellationToken cancellationToken);
+    /// <summary>The first <c>Archive</c> close of each variant that has one.</summary>
+    Task<IReadOnlyDictionary<int, FirstOwnClose>> ReadFirstOwnClosesAsync(IReadOnlyList<int> variantIdentifiers, CancellationToken cancellationToken);
 
     /// <summary>The imported prices of the variants from <paramref name="fromDate"/> on.</summary>
     Task<IReadOnlyList<BackcastSourcePoint>> ReadSourcePointsAsync(

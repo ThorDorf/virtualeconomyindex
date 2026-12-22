@@ -27,13 +27,13 @@
       "QuoteCurrencyCode": "USD",
       "Fees": {
         "FeeModel": "Percentage",
-        "SellerFeePercent": null,
-        "BuyerFeePercent": null,
+        "SellerFeePercent": 5,
+        "BuyerFeePercent": 0,
         "DepositFeePercent": null,
         "WithdrawalFeePercent": null,
         "MinimumFeeAmount": null,
-        "VerifiedOnDate": "",
-        "SourceUrl": ""
+        "VerifiedOnDate": "2026-12-22",
+        "SourceUrl": "https://white.market/faq"
       },
       "AffiliateUrlTemplate": "",
       "AffiliateEnabled": false

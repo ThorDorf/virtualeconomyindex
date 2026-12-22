@@ -1,0 +1,21 @@
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="author-box--default">
+  <h3>Default</h3>
+  <div class="style-guide-case__stage"><vc:author-box name="@AuthorBoxFixtures.Name" role="@AuthorBoxFixtures.Role" biography="@AuthorBoxFixtures.Biography" profile-url="@AuthorBoxFixtures.ProfileUrl" portrait-url="@AuthorBoxFixtures.PortraitUrl" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="author-box--without-portrait">
+  <h3>Without portrait</h3>
+  <div class="style-guide-case__stage"><vc:author-box name="@AuthorBoxFixtures.Name" role="@AuthorBoxFixtures.Role" biography="@AuthorBoxFixtures.Biography" profile-url="@AuthorBoxFixtures.ProfileUrl" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="author-box--long-biography">
+  <h3>Long biography</h3>
+  <div class="style-guide-case__stage"><vc:author-box name="@AuthorBoxFixtures.Name" role="@AuthorBoxFixtures.Role" biography="@AuthorBoxFixtures.LongBiography" profile-url="@AuthorBoxFixtures.ProfileUrl" portrait-url="@AuthorBoxFixtures.PortraitUrl" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="author-box--hover">
+  <h3>Hover</h3>
+  <div class="style-guide-case__stage" data-force-state="hover"><vc:author-box name="@AuthorBoxFixtures.Name" role="@AuthorBoxFixtures.Role" biography="@AuthorBoxFixtures.Biography" profile-url="@AuthorBoxFixtures.ProfileUrl" portrait-url="@AuthorBoxFixtures.PortraitUrl" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="author-box--focus">
+  <h3>Focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus"><vc:author-box name="@AuthorBoxFixtures.Name" role="@AuthorBoxFixtures.Role" biography="@AuthorBoxFixtures.Biography" profile-url="@AuthorBoxFixtures.ProfileUrl" portrait-url="@AuthorBoxFixtures.PortraitUrl" /></div>
+</section>

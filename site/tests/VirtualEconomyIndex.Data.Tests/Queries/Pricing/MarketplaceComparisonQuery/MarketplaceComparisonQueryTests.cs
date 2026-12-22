@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MySqlConnector;
 using VirtualEconomyIndex.Data.Queries.Pricing;
@@ -45,7 +46,7 @@ public sealed class MarketplaceComparisonQueryTests : IClassFixture<MarketplaceC
             ["skinport", "waxpeer", "bitskins", "steam-community-market"],
             comparison.Rows.Select(row => row.MarketplaceSlug).ToArray());
         Assert.Equal([31.20m, 30.85m, 32.10m, 35.40m], comparison.Rows.Select(row => row.ListedAsk.Amount).ToArray());
-        Assert.Equal([31.20m, 31.47m, 32.10m, 35.40m], comparison.Rows.Select(row => row.TotalBuyerPrice.Amount).ToArray());
+        Assert.Equal([31.20m, 31.47m, 32.10m, 35.40m], comparison.Rows.Select(row => row.TotalBuyerPrice!.Amount).ToArray());
         Assert.Equal([28.70m, 29.00m, 28.89m, 30.79m], comparison.Rows.Select(row => row.SellerProceeds!.Amount).ToArray());
         Assert.Equal([0m, 2m, 0m, 0m], comparison.Rows.Select(row => row.BuyerFeePercent).ToArray());
         Assert.Equal([12, 5, 8, 140], comparison.Rows.Select(row => row.Quantity).ToArray());
@@ -55,7 +56,7 @@ public sealed class MarketplaceComparisonQueryTests : IClassFixture<MarketplaceC
             Assert.True(row.IsFeeConfirmed);
             Assert.Equal("USD", row.ListedAsk.CurrencyCode);
             Assert.Equal(row.MarketplaceName, row.ListedAsk.MarketplaceName);
-            Assert.Equal(row.MarketplaceSlug, row.TotalBuyerPrice.MarketplaceSlug);
+            Assert.Equal(row.MarketplaceSlug, row.TotalBuyerPrice!.MarketplaceSlug);
             Assert.Equal(ConfirmedAtUtc, row.ListedAsk.ObservedAtUtc);
             Assert.Equal(DateTimeKind.Utc, row.ListedAsk.ObservedAtUtc.Kind);
         });
@@ -65,6 +66,28 @@ public sealed class MarketplaceComparisonQueryTests : IClassFixture<MarketplaceC
         Assert.Equal(MarketplaceType.CommunityMarket, steam.MarketplaceType);
         Assert.Equal(29.50m, steam.HighestBuyOrderPrice!.Amount);
         Assert.Null(comparison.Rows[0].HighestBuyOrderPrice);
+    }
+
+    [Fact]
+    public async Task AMarketplaceWithoutAConfirmedFeeHasNoTotalAndIsPlacedByItsListedAsk()
+    {
+        var variantIdentifier = await FindVariantIdentifierAsync(PinnedItemSlug, PinnedVariantSlug);
+        var configuration = new ConfigurationBuilder()
+            .AddConfiguration(fixture.SampleConfiguration)
+            .AddInMemoryCollection([new("Marketplaces:Waxpeer:Fees:SourceUrl", string.Empty)])
+            .Build();
+        await using var provider = fixture.CreateServiceProvider(services =>
+            services.AddSingleton<IConfiguration>(configuration).AddMarketplaceComparisonQuery(configuration));
+
+        var comparison = await provider.GetRequiredService<IMarketplaceComparisonQuery>().GetAsync(variantIdentifier, CancellationToken.None);
+
+        Assert.Equal(["waxpeer", "skinport", "bitskins", "steam-community-market"], comparison!.Rows.Select(row => row.MarketplaceSlug).ToArray());
+        var waxpeer = comparison.Rows[0];
+        Assert.Equal(30.85m, waxpeer.ListedAsk.Amount);
+        Assert.False(waxpeer.IsFeeConfirmed);
+        Assert.Null(waxpeer.BuyerFeePercent);
+        Assert.Null(waxpeer.TotalBuyerPrice);
+        Assert.Null(waxpeer.SellerProceeds);
     }
 
     [Fact]
@@ -170,8 +193,8 @@ public sealed class MarketplaceComparisonQueryTests : IClassFixture<MarketplaceC
         Assert.True(statementsOfFirstCall <= 1, $"The query ran {statementsOfFirstCall} statements.");
         Assert.NotNull(second);
         Assert.Equal(
-            first.Rows.Select(row => row.TotalBuyerPrice.Amount).ToArray(),
-            second.Rows.Select(row => row.TotalBuyerPrice.Amount).ToArray());
+            first.Rows.Select(row => row.TotalBuyerPrice!.Amount).ToArray(),
+            second.Rows.Select(row => row.TotalBuyerPrice!.Amount).ToArray());
         Assert.Equal(statementsOfFirstCall, fixture.StatementCounter.Count);
     }
 

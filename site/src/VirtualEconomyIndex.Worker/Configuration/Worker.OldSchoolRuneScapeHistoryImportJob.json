@@ -2,14 +2,17 @@
   "Jobs": {
     "OldSchoolRuneScapeHistoryImportJob": {
       "Enabled": true,
-      "IntervalSeconds": 240
+      "IntervalSeconds": 240,
+      "TimeoutSeconds": 60
     }
   },
   "HistoryImport": {
     "OldSchoolRuneScape": {
       "MarketplaceSlug": "grand-exchange",
       "MaximumItems": 1000,
-      "MaximumDays": 365
+      "MaximumDays": 365,
+      "ItemsPerRun": 10,
+      "SecondsBetweenItems": 2
     }
   }
 }

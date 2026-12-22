@@ -61,12 +61,26 @@ public sealed class IndexBackcastJobIntegrationTests(DatabaseFixture fixture) : 
         Assert.Equal(eventCount, await ListAsync("SELECT COUNT(*) FROM cache_invalidation_events WHERE tag = 'index:3'"));
     }
 
-    private async Task<JobStepResult> RunAsync()
+    [Fact]
+    public async Task Soon_after_the_constitution_the_days_before_it_are_written_again()
+    {
+        await RunAsync();
+        await ExecuteAsync("UPDATE reference_price_daily SET close_price = 16 WHERE price_date = '2026-12-17' AND history_basis = 'Backcast' AND close_price = 8");
+
+        await RunAsync(settlingDays: 60);
+
+        Assert.Equal(
+            ["2026-12-17 1600.0000", "2026-12-18 900.0000", "2026-12-19 1000.0000", "2026-12-20 1111.0000"],
+            await ListAsync("SELECT CONCAT_WS(' ', DATE(period_start_utc), value) FROM index_values WHERE index_identifier = 3 AND granularity = 'Daily' ORDER BY period_start_utc"));
+    }
+
+    private async Task<JobStepResult> RunAsync(int settlingDays = 3)
     {
         var configuration = new ConfigurationBuilder()
             .AddConfiguration(fixture.SampleConfiguration)
             .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Worker.IndexCalculationJob.json"), optional: false)
             .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Worker.IndexBackcastJob.json"), optional: false)
+            .AddInMemoryCollection([new("IndexBackcast:SettlingDays", settlingDays.ToString(CultureInfo.InvariantCulture))])
             .Build();
         await using var provider = fixture.CreateServiceProvider(services => services.AddIndexBackcastJob(configuration));
         await using var scope = provider.CreateAsyncScope();

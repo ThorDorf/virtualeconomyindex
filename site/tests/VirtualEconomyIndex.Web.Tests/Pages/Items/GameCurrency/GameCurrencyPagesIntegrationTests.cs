@@ -21,15 +21,16 @@ public sealed class GameCurrencyPagesIntegrationTests(DatabaseFixture fixture) :
 {
     public async Task InitializeAsync()
     {
-        await using var connection = new MySqlConnection(fixture.ConnectionString);
-        await connection.OpenAsync();
-        await using var command = new MySqlCommand(
-            "UPDATE games SET native_currency_identifier = (SELECT identifier FROM currencies WHERE code = 'OSRSCOINS') WHERE slug = 'cs2'", connection);
-        Assert.Equal(1, await command.ExecuteNonQueryAsync());
+        await SetGameCurrencyAsync("(SELECT identifier FROM currencies WHERE code = 'OSRSCOINS')");
         await SetVariantStateAsync("field-tested", IndexState.Indexable);
     }
 
-    public Task DisposeAsync() => fixture.ResetAsync();
+    public async Task DisposeAsync()
+    {
+        // The reset of the fixture leaves the games as they are.
+        await SetGameCurrencyAsync("NULL");
+        await fixture.ResetAsync();
+    }
 
     [Theory]
     [InlineData("/cs2/items/ak-47-redline/")]
@@ -54,6 +55,16 @@ public sealed class GameCurrencyPagesIntegrationTests(DatabaseFixture fixture) :
             Assert.DoesNotContain("USD", text, StringComparison.Ordinal);
             Assert.DoesNotContain("dollar", text, StringComparison.OrdinalIgnoreCase);
         });
+    }
+
+    private async Task SetGameCurrencyAsync(string currency)
+    {
+        await using var connection = new MySqlConnection(fixture.ConnectionString);
+        await connection.OpenAsync();
+#pragma warning disable CA2100 // The value is a constant of this class.
+        await using var command = new MySqlCommand($"UPDATE games SET native_currency_identifier = {currency} WHERE slug = 'cs2'", connection);
+#pragma warning restore CA2100
+        Assert.Equal(1, await command.ExecuteNonQueryAsync());
     }
 
     private async Task SetVariantStateAsync(string variantSlug, IndexState state)

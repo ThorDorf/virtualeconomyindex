@@ -92,23 +92,24 @@ public sealed class ConfigurationToolMarketplaceFeeProvider(IConfiguration confi
 
         var sourceUrl = feesSection["SourceUrl"];
         sourceUrl = string.IsNullOrWhiteSpace(sourceUrl) ? null : sourceUrl.Trim();
+        var isConfirmed = verifiedOn is not null && sourceUrl is not null;
 
         return new ToolMarketplaceFee(
             configurationName,
             string.IsNullOrWhiteSpace(name) ? configurationName : name.Trim(),
             slug.Trim(),
-            schedule,
+            isConfirmed ? schedule : new MarketplaceFeeSchedule(feeModel, null, null, null, null),
             verifiedOn,
             sourceUrl,
-            IsConfirmed: verifiedOn is not null && sourceUrl is not null);
+            isConfirmed);
     }
 
-    private static decimal ReadPercent(IConfigurationSection feesSection, string keyName)
+    private static decimal? ReadPercent(IConfigurationSection feesSection, string keyName)
     {
         var text = feesSection[keyName];
         if (string.IsNullOrWhiteSpace(text))
         {
-            return 0m;
+            return null;
         }
 
         var key = $"{feesSection.Path}:{keyName}";

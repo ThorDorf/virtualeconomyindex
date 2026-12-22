@@ -53,12 +53,28 @@ public sealed class NavigationDrawerLayoutTests : IDisposable
         Assert.Empty(document.QuerySelectorAll("dialog.navigation-drawer .currency-selector"));
     }
 
-    private async Task<AngleSharp.Html.Dom.IHtmlDocument> LoadAsync(bool currencyEnabled)
+    [Fact]
+    public async Task The_sign_in_link_follows_the_accounts_flag()
+    {
+        var withoutAccounts = await LoadAsync(currencyEnabled: false);
+        var withAccounts = await LoadAsync(currencyEnabled: false, accountsEnabled: true);
+
+        Assert.Empty(withoutAccounts.QuerySelectorAll("dialog.navigation-drawer [data-sign-in-link]"));
+        var account = withAccounts.QuerySelector("dialog.navigation-drawer .navigation-drawer__account")!;
+        Assert.True(account.HasAttribute("data-account-region"));
+        Assert.Equal("/account/sign-in/", account.QuerySelector("a[data-sign-in-link]")!.GetAttribute("href"));
+    }
+
+    private async Task<AngleSharp.Html.Dom.IHtmlDocument> LoadAsync(bool currencyEnabled, bool accountsEnabled = false)
     {
         using var factory = layout.Factory.WithWebHostBuilder(builder =>
         {
             builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(
-                new Dictionary<string, string?> { ["Features:CurrencySelector"] = currencyEnabled ? "true" : "false" }));
+                new Dictionary<string, string?>
+                {
+                    ["Features:CurrencySelector"] = currencyEnabled ? "true" : "false",
+                    ["Features:Accounts"] = accountsEnabled ? "true" : "false",
+                }));
             builder.ConfigureTestServices(services => services.AddScoped<INavigationEntryProvider, HeaderProvider>());
         });
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });

@@ -43,8 +43,8 @@ public sealed class ComparisonOrderNeutralityTests
                 withoutAffiliate[index].Rows.Select(row => row.MarketplaceSlug).ToArray(),
                 withAffiliate[index].Rows.Select(row => row.MarketplaceSlug).ToArray());
             Assert.Equal(
-                withoutAffiliate[index].Rows.Select(row => row.TotalBuyerPrice.Amount).ToArray(),
-                withAffiliate[index].Rows.Select(row => row.TotalBuyerPrice.Amount).ToArray());
+                withoutAffiliate[index].Rows.Select(row => row.TotalBuyerPrice!.Amount).ToArray(),
+                withAffiliate[index].Rows.Select(row => row.TotalBuyerPrice!.Amount).ToArray());
         }
     }
 
@@ -63,9 +63,9 @@ public sealed class ComparisonOrderNeutralityTests
                 var current = comparison.Rows[index];
 
                 Assert.True(
-                    previous.TotalBuyerPrice.Amount <= current.TotalBuyerPrice.Amount,
+                    previous.TotalBuyerPrice!.Amount <= current.TotalBuyerPrice!.Amount,
                     $"Variant {comparison.VariantIdentifier}: {previous.MarketplaceSlug} is listed before {current.MarketplaceSlug} but costs more.");
-                if (previous.TotalBuyerPrice.Amount == current.TotalBuyerPrice.Amount)
+                if (previous.TotalBuyerPrice!.Amount == current.TotalBuyerPrice!.Amount)
                 {
                     Assert.True(
                         previous.ListedAsk.ObservedAtUtc >= current.ListedAsk.ObservedAtUtc,

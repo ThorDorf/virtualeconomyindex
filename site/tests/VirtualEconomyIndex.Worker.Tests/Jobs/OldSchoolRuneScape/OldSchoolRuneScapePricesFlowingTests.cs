@@ -103,10 +103,13 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
         Assert.Contains("Item 4151: 0 days", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
         Assert.StartsWith("Every item", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
 
-        // 3rd age axe: the day of its trade, the day after and today; Fire rune: its day and today.
-        Assert.StartsWith("2 variants, 5 backcast days written, 0 prices without", (await RunAsync(provider, "HistoryBackcastJob")).Summary, StringComparison.Ordinal);
-        Assert.Equal(8100000000m, await ReadAsync("SELECT MAX(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.history_basis = 'Backcast'"));
-        Assert.Equal(6m, await ReadAsync("SELECT MIN(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.history_basis = 'Backcast'"));
+        // Our own closes of today, as the daily rollup writes them. The past is scaled to them: 8100000000 becomes 8194000000, 6 becomes 5.
+        await ReadAsync("INSERT INTO reference_price_daily (variant_identifier, price_date, open_price, high_price, low_price, close_price, marketplace_count, total_quantity, listed_value, history_basis) "
+            + string.Create(CultureInfo.InvariantCulture, $"SELECT facts.variant_identifier, '{today:yyyy-MM-dd}', facts.price, facts.price, facts.price, facts.price, 1, 1, 0, 'Archive' FROM reference_prices AS facts")
+            + OfGame + "WHERE facts.price > 0; SELECT ROW_COUNT()");
+        Assert.StartsWith("2 variants, 3 backcast days written, 0 prices without", (await RunAsync(provider, "HistoryBackcastJob")).Summary, StringComparison.Ordinal);
+        Assert.Equal(8194000000m, await ReadAsync("SELECT MAX(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.history_basis = 'Backcast'"));
+        Assert.Equal(5m, await ReadAsync("SELECT MIN(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.history_basis = 'Backcast'"));
 
         // The trades of the day are stored next to the imported ones, and both count for the index: 1 of 8194000000, 400 of 1500000, 15 of 5.
         await RunAsync(provider, "OldSchoolRuneScapeDailyVolumeJob");
@@ -152,6 +155,7 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
                 ["Indexes:Definitions:osrs-100:Rule:MinimumTradedDays"] = "2",
                 ["Indexes:Definitions:osrs-100:Rule:MinimumHistoryDays"] = "2",
                 ["Connectors:RuneScapeWiki:RateLimit:TokenLimit"] = "1000",
+                ["HistoryImport:OldSchoolRuneScape:ItemsPerRun"] = "1",
             })
             .Build();
         return fixture.CreateServiceProvider(services =>

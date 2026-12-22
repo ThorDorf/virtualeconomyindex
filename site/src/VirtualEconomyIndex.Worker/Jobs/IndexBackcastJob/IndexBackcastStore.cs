@@ -16,6 +16,18 @@ public sealed class IndexBackcastStore(MySqlDataSource dataSource) : IIndexBackc
         ORDER BY market_index.identifier
         """;
 
+    /// <summary>Only days before the constitution are written again; from that day on the values are the closes of the index itself.</summary>
+    private const string UpdateSuffix = """
+         AS incoming
+        ON DUPLICATE KEY UPDATE
+            value = IF(index_values.period_start_utc < @constitutionDay, incoming.value, index_values.value),
+            open_value = IF(index_values.period_start_utc < @constitutionDay, incoming.open_value, index_values.open_value),
+            high_value = IF(index_values.period_start_utc < @constitutionDay, incoming.high_value, index_values.high_value),
+            low_value = IF(index_values.period_start_utc < @constitutionDay, incoming.low_value, index_values.low_value),
+            coverage_percent = IF(index_values.period_start_utc < @constitutionDay, incoming.coverage_percent, index_values.coverage_percent),
+            constituent_count = IF(index_values.period_start_utc < @constitutionDay, incoming.constituent_count, index_values.constituent_count)
+        """;
+
     private const string FirstConstituentsStatement = """
         SELECT constituent.variant_identifier, constituent.effective_from_date, constituent.effective_to_date IS NULL, constituent.units, constituent.weight
         FROM index_constituents AS constituent
@@ -93,7 +105,7 @@ public sealed class IndexBackcastStore(MySqlDataSource dataSource) : IIndexBackc
             cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task InsertAsync(short indexIdentifier, IReadOnlyList<BackcastIndexValue> values, CancellationToken cancellationToken)
+    public async Task InsertAsync(short indexIdentifier, IReadOnlyList<BackcastIndexValue> values, DateOnly constitutionDay, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(values);
         if (values.Count == 0)
@@ -106,6 +118,7 @@ public sealed class IndexBackcastStore(MySqlDataSource dataSource) : IIndexBackc
         var statement = new StringBuilder(
             "INSERT INTO index_values (index_identifier, granularity, period_start_utc, value, open_value, high_value, low_value, coverage_percent, constituent_count, is_final) VALUES ");
         command.Parameters.AddWithValue("@indexIdentifier", indexIdentifier);
+        command.Parameters.AddWithValue("@constitutionDay", constitutionDay.ToDateTime(TimeOnly.MinValue));
         for (var index = 0; index < values.Count; index++)
         {
             statement
@@ -118,7 +131,7 @@ public sealed class IndexBackcastStore(MySqlDataSource dataSource) : IIndexBackc
         }
 
 #pragma warning disable CA2100 // Fixed SQL and generated parameter names; every value is a parameter.
-        command.CommandText = statement.Append(" ON DUPLICATE KEY UPDATE index_identifier = index_values.index_identifier").ToString();
+        command.CommandText = statement.Append(UpdateSuffix).ToString();
 #pragma warning restore CA2100
         await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }

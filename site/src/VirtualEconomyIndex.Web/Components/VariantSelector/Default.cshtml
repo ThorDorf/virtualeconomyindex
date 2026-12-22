@@ -1,8 +1,5 @@
 @addTagHelper *, VirtualEconomyIndex.Web
 @model VirtualEconomyIndex.Web.Components.VariantSelector.VariantSelectorViewModel
-@functions {
-  private static string? CurrentAttribute(VirtualEconomyIndex.Web.Components.VariantSelector.VariantSelectorCellModel cell) => cell.IsCurrent ? "page" : null;
-}
 <table class="variant-selector">
   <caption class="variant-selector__caption">@Model.Caption</caption>
   <thead>
@@ -23,7 +20,7 @@
         {
           if (cell.IsLink)
           {
-            <td class="variant-selector__cell"><a href="@cell.Url" aria-current="@CurrentAttribute(cell)">@if (cell.PriceText is null) { @Model.MissingValue } else { <span class="numeric">@cell.PriceText</span> }</a></td>
+            <td class="variant-selector__cell"><a href="@cell.Url" aria-current="@(cell.IsCurrent ? Model.CurrentValue : null)">@if (cell.PriceText is null) { @Model.MissingValue } else { <span class="numeric">@cell.PriceText</span> }</a></td>
           }
           else
           {
@@ -54,7 +51,7 @@
         {
           if (cell.IsLink)
           {
-            <td class="variant-selector__cell"><a href="@cell.Url" aria-current="@CurrentAttribute(cell)">@if (cell.PriceText is null) { @Model.MissingValue } else { <span class="numeric">@cell.PriceText</span> }</a></td>
+            <td class="variant-selector__cell"><a href="@cell.Url" aria-current="@(cell.IsCurrent ? Model.CurrentValue : null)">@if (cell.PriceText is null) { @Model.MissingValue } else { <span class="numeric">@cell.PriceText</span> }</a></td>
           }
           else
           {

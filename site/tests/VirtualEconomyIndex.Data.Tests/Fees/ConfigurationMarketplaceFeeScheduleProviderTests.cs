@@ -14,6 +14,13 @@ public sealed class ConfigurationMarketplaceFeeScheduleProviderTests
             .Build();
     }
 
+    private static IConfiguration Confirmed(params (string Key, string? Value)[] values) => Configure(
+        [
+            ("Marketplaces:Example:Fees:VerifiedOnDate", "2026-12-01"),
+            ("Marketplaces:Example:Fees:SourceUrl", "https://example.test/fees"),
+            .. values,
+        ]);
+
     private static IMarketplaceFeeScheduleProvider CreateProvider(IConfiguration configuration)
     {
         return new ServiceCollection()
@@ -48,18 +55,40 @@ public sealed class ConfigurationMarketplaceFeeScheduleProviderTests
     }
 
     [Fact]
-    public void MissingSectionGivesZerosAndIsUnconfirmed()
+    public void MissingSectionGivesNoFeesAndIsUnconfirmed()
     {
         MarketplaceFeeSettings settings = CreateProvider(Configure()).Get("Unknown");
 
         Assert.Equal(MarketplaceFeeModel.Percentage, settings.Schedule.FeeModel);
-        Assert.Equal(0m, settings.Schedule.BuyerFeePercent);
-        Assert.Equal(0m, settings.Schedule.SellerFeePercent);
-        Assert.Equal(0m, settings.Schedule.DepositFeePercent);
-        Assert.Equal(0m, settings.Schedule.WithdrawalFeePercent);
+        Assert.Null(settings.Schedule.BuyerFeePercent);
+        Assert.Null(settings.Schedule.SellerFeePercent);
+        Assert.Null(settings.Schedule.DepositFeePercent);
+        Assert.Null(settings.Schedule.WithdrawalFeePercent);
         Assert.Null(settings.VerifiedOn);
         Assert.Null(settings.SourceUrl);
         Assert.False(settings.IsConfirmed);
+    }
+
+    [Fact]
+    public void AnEmptyFeeOfAConfirmedMarketplaceIsUnknownAndZeroIsZero()
+    {
+        MarketplaceFeeSchedule schedule = CreateProvider(Confirmed(
+            ("Marketplaces:Example:Fees:BuyerFeePercent", "0"),
+            ("Marketplaces:Example:Fees:DepositFeePercent", ""))).Get("Example").Schedule;
+
+        Assert.Equal(0m, schedule.BuyerFeePercent);
+        Assert.Null(schedule.DepositFeePercent);
+        Assert.Null(schedule.SellerFeePercent);
+    }
+
+    [Theory]
+    [InlineData("Marketplaces:Example:Fees:VerifiedOnDate", "2026-12-01")]
+    [InlineData("Marketplaces:Example:Fees:SourceUrl", "https://example.test/fees")]
+    public void AFeeWithoutBothDateAndSourceIsUnknown(string key, string value)
+    {
+        MarketplaceFeeSettings settings = CreateProvider(Configure((key, value), ("Marketplaces:Example:Fees:SellerFeePercent", "8"))).Get("Example");
+
+        Assert.Null(settings.Schedule.SellerFeePercent);
     }
 
     [Fact]
@@ -100,10 +129,10 @@ public sealed class ConfigurationMarketplaceFeeScheduleProviderTests
     [Fact]
     public void ChangedConfigurationIsReadOnTheNextCall()
     {
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection().Build();
+        IConfiguration configuration = Confirmed();
         IMarketplaceFeeScheduleProvider provider = CreateProvider(configuration);
 
-        Assert.Equal(0m, provider.Get("Example").Schedule.SellerFeePercent);
+        Assert.Null(provider.Get("Example").Schedule.SellerFeePercent);
         configuration["Marketplaces:Example:Fees:SellerFeePercent"] = "8";
 
         Assert.Equal(8m, provider.Get("Example").Schedule.SellerFeePercent);
