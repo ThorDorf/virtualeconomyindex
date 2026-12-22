@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-21
 machine-assisted: true
 ---
 
@@ -41,7 +41,7 @@ Every figure names the marketplace it came from and the time it was observed. Th
 
 ## Authors
 
-Our texts are written by the [editorial team](/authors/editorial-team/). Some texts are drafted with a language model from the site's own data, and a named person reviews each one before publication. Each author page says which.
+Our texts are written by the [editorial team](/authors/editorial-team/). Some texts are drafted with a language model from the site's own data. Those texts pass automated checks before publication and are reviewed afterwards. Each author page says which.
 
 ## Contact
 

@@ -2,7 +2,7 @@
 title: "Founder and editor, Virtual Economy Index"
 working-title: ""
 slug: "founder"
-description: "The founder and editor of Virtual Economy Index. Explains the role, how the site's data is produced and how drafted texts are reviewed before publication."
+description: "The founder and editor of Virtual Economy Index. Explains the role, how the site's data is produced and how drafted texts are checked and reviewed."
 type: author
 status: draft
 game: all
@@ -17,7 +17,7 @@ Role: Founder and editor.
 
 [[OWNER: full name]] founded Virtual Economy Index and edits its texts. [[OWNER: biography, two sentences]]
 
-Some texts under this site's author names are drafted with a language model from the site's own data, and a named person reviews each one before publication. Figures are filled in from the site's database when a page is built, so no number in a text is typed by hand.
+Some texts under this site's author names are drafted with a language model from the site's own data. Those texts pass automated checks before publication and are reviewed afterwards. Figures are filled in from the site's database when a page is built, so no number in a text is typed by hand.
 
 The site's data is produced as follows. Prices are collected from marketplaces through their public interfaces, within the limits those marketplaces publish. The reference price of an item is the median of the lowest asks across the marketplaces that show a current price. The method for every figure is on the [methodology pages](/methodology/).
 
