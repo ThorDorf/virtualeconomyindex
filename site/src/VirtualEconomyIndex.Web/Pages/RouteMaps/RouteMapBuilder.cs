@@ -8,19 +8,24 @@ namespace VirtualEconomyIndex.Web.Pages.RouteMaps;
 
 /// <summary>
 /// Builds the map of the markets inside a game. A trip buys for the lowest offer of one market and sells to the highest buy order
-/// of another: both stand now, so only the sales tax is due and no broker fee.
+/// of another: both stand now, so only the sales tax is due and no broker fee. In a game whose source knows few buy orders it sells
+/// with an offer at the lowest price of the other market instead (<see cref="RouteMapGameOptions.SellsByOffer"/>).
 /// </summary>
 public sealed class RouteMapBuilder(
     ITradeRouteQuery routeQuery,
     IMarketplaceComparisonQuery comparisonQuery,
     IDisplayFormatter formatter,
     IStringLocalizer<RouteMapBuilder> text,
-    IOptions<RouteMapOptions> options)
+    IOptions<RouteMapOptions> options,
+    TimeProvider timeProvider)
 {
     private const int MinimumHubs = 2;
 
     /// <summary>The map for one item, or null when the game has no map or fewer than two markets have a price.</summary>
-    public RouteMapContent? Build(string gameSlug, IReadOnlyList<MarketplaceComparisonRowReadModel> rows)
+    /// <param name="gameSlug">The slug of the game.</param>
+    /// <param name="rows">The prices of the item in every market.</param>
+    /// <param name="referencePrice">The reference price of the item, which tells odd offers apart.</param>
+    public RouteMapContent? Build(string gameSlug, IReadOnlyList<MarketplaceComparisonRowReadModel> rows, decimal? referencePrice = null)
     {
         ArgumentNullException.ThrowIfNull(rows);
         if (options.Value.Games.GetValueOrDefault(gameSlug) is not { } game)
@@ -41,8 +46,10 @@ public sealed class RouteMapBuilder(
                 game.Hubs[row.MarketplaceConnectorName].X,
                 game.Hubs[row.MarketplaceConnectorName].Y,
                 row.ListedAsk.Amount,
-                row.HighestBuyOrderPrice?.Amount,
-                formatter.FormatMarketValue(row.ListedAsk.Amount)),
+                game.SellsByOffer ? row.ListedAsk.Amount : row.HighestBuyOrderPrice?.Amount,
+                formatter.FormatMarketValue(row.ListedAsk.Amount),
+                AgeText(row.ReportedAtUtc),
+                Age(row.ReportedAtUtc) > TimeSpan.FromMinutes(game.FaintAfterMinutes)),
             StringComparer.Ordinal);
         var map = new RouteMapContent(
             gameSlug,
@@ -53,10 +60,13 @@ public sealed class RouteMapBuilder(
             game.Height,
             game.SaleTaxPercent,
             Jumps(game, hubs),
-            " " + game.Currency);
+            " " + game.Currency,
+            FractionDigits: game.FractionDigits);
 
-        var trips = hubs.Values
-            .SelectMany(from => hubs.Values.Where(to => to != from && to.Bid is not null).Select(to => (From: from, To: to, Profit: Profit(from.Ask, to.Bid!.Value, game))))
+        var sources = hubs.Values.Where(hub => !IsTooLow(hub.Ask, referencePrice, game)).ToList();
+        var targets = hubs.Values.Where(hub => !IsTooHigh(hub.Bid, referencePrice, game)).ToList();
+        var trips = sources
+            .SelectMany(from => targets.Where(to => to != from && to.Bid is not null).Select(to => (From: from, To: to, Profit: Profit(from.Ask, to.Bid!.Value, game))))
             .OrderByDescending(trip => trip.Profit)
             .ToList();
         if (trips.Count > 0 && trips[0] is { Profit: > 0m } best)
@@ -77,8 +87,8 @@ public sealed class RouteMapBuilder(
             };
         }
 
-        var cheapest = hubs.Values.MinBy(hub => hub.Ask)!;
-        var buyer = hubs.Values.Where(hub => hub != cheapest && hub.Bid is not null).MaxBy(hub => hub.Bid);
+        var cheapest = (sources.Count > 0 ? sources : [.. hubs.Values]).MinBy(hub => hub.Ask)!;
+        var buyer = targets.Where(hub => hub != cheapest && hub.Bid is not null).MaxBy(hub => hub.Bid);
         return map with
         {
             Lead = buyer is null
@@ -95,10 +105,10 @@ public sealed class RouteMapBuilder(
             return null;
         }
 
-        var routes = await routeQuery.GetBestAsync(gameSlug, game.SaleTaxPercent, game.MinimumQuantity, options.Value.MoreTripCount + 1, cancellationToken);
+        var routes = await routeQuery.GetBestAsync(gameSlug, game.SaleTaxPercent, game.MinimumQuantity, new TradeRouteRules(game.SellsByOffer, game.MaximumPriceRatio, game.MinimumTradedDays), options.Value.MoreTripCount + 1, cancellationToken);
         if (routes.Count == 0
             || await comparisonQuery.GetAsync(routes[0].VariantIdentifier, cancellationToken) is not { } comparison
-            || Build(gameSlug, comparison.Rows) is not { From: not null } map)
+            || Build(gameSlug, comparison.Rows, routes[0].ReferencePrice) is not { From: not null } map)
         {
             return null;
         }
@@ -119,6 +129,21 @@ public sealed class RouteMapBuilder(
     /// <summary>The key of a pair of places, the same in both directions; the script builds it the same way.</summary>
     internal static string JumpKey(string first, string second) =>
         string.CompareOrdinal(first, second) < 0 ? first + "|" + second : second + "|" + first;
+
+    private static bool IsTooLow(decimal price, decimal? referencePrice, RouteMapGameOptions game) =>
+        game.MaximumPriceRatio > 0m && referencePrice is { } reference && price * game.MaximumPriceRatio < reference;
+
+    private static bool IsTooHigh(decimal? price, decimal? referencePrice, RouteMapGameOptions game) =>
+        game.MaximumPriceRatio > 0m && referencePrice is { } reference && price > reference * game.MaximumPriceRatio;
+
+    private TimeSpan? Age(DateTime? reportedAtUtc) => reportedAtUtc is { } reported ? timeProvider.GetUtcNow().UtcDateTime - reported : null;
+
+    private string? AgeText(DateTime? reportedAtUtc) => Age(reportedAtUtc) switch
+    {
+        null => null,
+        { TotalHours: < 1 } => text["SeenThisHour"].Value,
+        { } age => text["SeenHoursAgo", (int)age.TotalHours].Value,
+    };
 
     private static decimal Profit(decimal ask, decimal bid, RouteMapGameOptions game) => bid * (1m - game.SaleTaxPercent / 100m) - ask;
 

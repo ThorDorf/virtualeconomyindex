@@ -15,6 +15,7 @@ namespace VirtualEconomyIndex.Web.Components.RouteMap;
 /// <param name="From">The hub to buy in when a trip pays.</param>
 /// <param name="To">The hub to sell in when a trip pays.</param>
 /// <param name="ProfitText">What is left of the trip as printed.</param>
+/// <param name="FractionDigits">The digits after the point in the numbers the script writes.</param>
 public sealed record RouteMapContent(
     string GameSlug,
     string Heading,
@@ -29,4 +30,5 @@ public sealed record RouteMapContent(
     string? ItemUrl = null,
     RouteMapHub? From = null,
     RouteMapHub? To = null,
-    string? ProfitText = null);
+    string? ProfitText = null,
+    int FractionDigits = 2);

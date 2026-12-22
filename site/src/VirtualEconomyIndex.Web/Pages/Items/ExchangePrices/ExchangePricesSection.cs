@@ -51,7 +51,7 @@ public sealed class ExchangePricesSection(IDisplayFormatter formatter, IStringLo
         }
 
         columns.Add(new("updated", text["ColumnUpdated"].Value, Numeric: true, Priority: 2));
-        return ValueTask.FromResult<object?>(new ExchangePricesSectionModel(text["Heading." + gameSlug].Value, text["Note." + gameSlug].Value, columns, rows, routeMaps.Build(gameSlug, comparison.Rows)));
+        return ValueTask.FromResult<object?>(new ExchangePricesSectionModel(text["Heading." + gameSlug].Value, text["Note." + gameSlug].Value, columns, rows, routeMaps.Build(gameSlug, comparison.Rows, context.SelectedVariant?.ReferencePrice?.Amount)));
     }
 }
 

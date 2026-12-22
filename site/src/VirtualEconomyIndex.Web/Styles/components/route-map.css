@@ -131,7 +131,8 @@
 
 /* The words cut the lines behind them. */
 .route-map__name,
-.route-map__price {
+.route-map__price,
+.route-map__age {
   fill: var(--color-ink);
   stroke: var(--color-night-behind-text);
   stroke-width: 8;
@@ -146,6 +147,21 @@
 
 .route-map__price {
   font-size: 1.625rem;
+}
+
+.route-map__age {
+  font-size: 1.375rem;
+}
+
+/* Seen long ago: the star is an outline. The words stay readable. */
+.route-map__hub[data-faint="true"] .route-map__star {
+  fill: var(--color-night);
+  stroke: var(--color-ink);
+  stroke-width: 2;
+}
+
+.route-map__hub[data-faint="true"][data-lit="true"] .route-map__star {
+  stroke: var(--color-route);
 }
 
 .route-map__hub[role="button"] {
@@ -224,5 +240,9 @@
 
   .route-map__price {
     font-size: 1.25rem;
+  }
+
+  .route-map__age {
+    font-size: 1.0625rem;
   }
 }

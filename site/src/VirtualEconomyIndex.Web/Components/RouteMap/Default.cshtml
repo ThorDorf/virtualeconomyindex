@@ -8,7 +8,7 @@
 }
 <require-script name="route-map" />
 <section class="page-section route-map" aria-labelledby="@heading" data-enhance="route-map" data-colour-ink="light"
-         data-tax="@Number(Model.SaleTaxPercent)" data-currency="@Model.CurrencyText" data-jumps="@System.Text.Json.JsonSerializer.Serialize(Model.Jumps)"
+         data-tax="@Number(Model.SaleTaxPercent)" data-currency="@Model.CurrencyText" data-digits="@Model.FractionDigits" data-jumps="@System.Text.Json.JsonSerializer.Serialize(Model.Jumps)"
          data-text-gain="@Text["HeadingChosen." + Model.GameSlug]" data-text-loss="@Text["HeadingChosenLoss." + Model.GameSlug]" data-text-none="@Text["HeadingChosenNone." + Model.GameSlug]" data-text-trip="@Text["Trip." + Model.GameSlug]">
   <div class="route-map__words" aria-live="polite">
     <h2 id="@heading">@Model.Heading</h2>
@@ -38,12 +38,12 @@
     }
     @foreach (var hub in Model.Hubs)
     {
-      <g class="route-map__hub" data-name="@hub.Name" data-ask="@Number(hub.Ask)" data-bid="@Number(hub.Bid)" data-lit="@(hub == Model.From || hub == Model.To ? "true" : "false")">
-        <rect class="route-map__touch" x="@(hub.X - 40)" y="@(hub.Y - 46)" width="280" height="92" rx="20" />
+      <g class="route-map__hub" data-name="@hub.Name" data-ask="@Number(hub.Ask)" data-bid="@Number(hub.Bid)" data-faint="@(hub.IsFaint ? "true" : "false")" data-lit="@(hub == Model.From || hub == Model.To ? "true" : "false")">
+        <rect class="route-map__touch" x="@(hub.X - 40)" y="@(hub.Y - 46)" width="280" height="@(hub.AgeText is null ? 92 : 116)" rx="20" />
         <circle class="route-map__glow" cx="@hub.X" cy="@hub.Y" r="26" />
         <circle class="route-map__star" cx="@hub.X" cy="@hub.Y" r="9" />
-        @{ var words = new { x = hub.X + 34, name = hub.Y - 4, price = hub.Y + 26 }; }
-        @Html.Raw($"<text class=\"route-map__name\" x=\"{words.x}\" y=\"{words.name}\">{System.Net.WebUtility.HtmlEncode(hub.Name)}</text><text class=\"route-map__price\" x=\"{words.x}\" y=\"{words.price}\">{System.Net.WebUtility.HtmlEncode(hub.AskText)}</text>")
+        @{ var words = new { x = hub.X + 34, name = hub.Y - 4, price = hub.Y + 26, age = hub.Y + 54 }; }
+        @Html.Raw($"<text class=\"route-map__name\" x=\"{words.x}\" y=\"{words.name}\">{System.Net.WebUtility.HtmlEncode(hub.Name)}</text><text class=\"route-map__price\" x=\"{words.x}\" y=\"{words.price}\">{System.Net.WebUtility.HtmlEncode(hub.AskText)}</text>" + (hub.AgeText is null ? string.Empty : $"<text class=\"route-map__age\" x=\"{words.x}\" y=\"{words.age}\">{System.Net.WebUtility.HtmlEncode(hub.AgeText)}</text>"))
       </g>
     }
   </svg>

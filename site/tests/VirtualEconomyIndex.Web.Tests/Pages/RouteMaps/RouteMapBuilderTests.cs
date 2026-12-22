@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Pricing;
@@ -58,27 +59,65 @@ public sealed class RouteMapBuilderTests : IDisposable
         Assert.All(game.Hubs.Values.SelectMany(hub => hub.Jumps.Keys), name => Assert.Contains(name, game.Hubs.Keys));
     }
 
-    private RouteMapBuilder Builder() => new(
-        new NoRoutes(),
-        new NoComparison(),
-        DisplayFormatterFactory.Create(pageCurrency: new EveCurrency()),
-        factory.Services.GetRequiredService<IStringLocalizer<RouteMapBuilder>>(),
-        factory.Services.GetRequiredService<IOptions<RouteMapOptions>>());
-
-    private static MarketplaceComparisonRowReadModel Row(string connector, string name, decimal ask, decimal? bid)
+    [Fact]
+    public void Where_trips_sell_by_offer_the_dearest_city_counts_and_an_odd_offer_does_not()
     {
-        PriceReadModel Price(decimal amount) => new(amount, "EVEISK", name, connector, new DateTime(2026, 12, 22, 12, 0, 0, DateTimeKind.Utc));
-        return new(1, connector, name, connector, default, Price(ask), null, null, 10, bid is { } amount ? Price(amount) : null, null, false, null, PriceFreshness.Current);
+        // 1,300 x 0.895 - 1,000 = 163.5. The 9,000 in Lymhurst and the 100 in Martlock are more than 1.5 times off the usual 1,100.
+        var map = Builder("ALBSILVER").Build(
+            "albion",
+            [Row("AlbionThetford", "Thetford", 1000m, null), Row("AlbionCaerleon", "Caerleon", 1300m, 5m), Row("AlbionLymhurst", "Lymhurst", 9000m, null), Row("AlbionMartlock", "Martlock", 100m, null)],
+            1100m)!;
+
+        Assert.Equal(("Thetford", "Caerleon"), (map.From!.Name, map.To!.Name));
+        Assert.StartsWith("Buy in Thetford for 1,000 silver and offer it in Caerleon for 1,300 silver", map.Lead, StringComparison.Ordinal);
+        Assert.Equal(4, map.Hubs.Count);
     }
 
-    private sealed class EveCurrency : IPageCurrency
+    [Theory]
+    [InlineData(20, "seen this hour", false)]
+    [InlineData(200, "seen 3 h ago", false)]
+    [InlineData(900, "seen 15 h ago", true)]
+    public void A_reported_price_says_how_old_it_is(int minutes, string expected, bool isFaint)
     {
-        public string? GameCurrencyCode => "EVEISK";
+        var map = Builder().Build("albion", [Row("AlbionThetford", "Thetford", 1000m, null, Now.AddMinutes(-minutes)), Row("AlbionCaerleon", "Caerleon", 1300m, null)])!;
+
+        Assert.Equal((expected, isFaint), (map.Hubs[0].AgeText, map.Hubs[0].IsFaint));
+        Assert.Equal((null, false), (map.Hubs[1].AgeText, map.Hubs[1].IsFaint));
+    }
+
+    [Fact]
+    public void Every_place_of_every_map_is_inside_the_drawing()
+    {
+        Assert.All(
+            factory.Services.GetRequiredService<IOptions<RouteMapOptions>>().Value.Games.Values,
+            game => Assert.All(game.Hubs.Values, hub => Assert.True(hub.X > 0 && hub.X < game.Width && hub.Y > 0 && hub.Y < game.Height)));
+        Assert.Equal(7, factory.Services.GetRequiredService<IOptions<RouteMapOptions>>().Value.Games["albion"].Hubs.Count);
+    }
+
+    private static readonly DateTime Now = new(2026, 12, 22, 12, 0, 0, DateTimeKind.Utc);
+
+    private RouteMapBuilder Builder(string currency = "EVEISK") => new(
+        new NoRoutes(),
+        new NoComparison(),
+        DisplayFormatterFactory.Create(pageCurrency: new GameCurrency(currency)),
+        factory.Services.GetRequiredService<IStringLocalizer<RouteMapBuilder>>(),
+        factory.Services.GetRequiredService<IOptions<RouteMapOptions>>(),
+        new FakeTimeProvider(new DateTimeOffset(Now)));
+
+    private static MarketplaceComparisonRowReadModel Row(string connector, string name, decimal ask, decimal? bid, DateTime? reportedAtUtc = null)
+    {
+        PriceReadModel Price(decimal amount) => new(amount, "EVEISK", name, connector, new DateTime(2026, 12, 22, 12, 0, 0, DateTimeKind.Utc));
+        return new(1, connector, name, connector, default, Price(ask), null, null, 10, bid is { } amount ? Price(amount) : null, null, false, null, PriceFreshness.Current, reportedAtUtc);
+    }
+
+    private sealed class GameCurrency(string code) : IPageCurrency
+    {
+        public string? GameCurrencyCode => code;
     }
 
     private sealed class NoRoutes : ITradeRouteQuery
     {
-        public Task<IReadOnlyList<TradeRouteReadModel>> GetBestAsync(string gameSlug, decimal saleTaxPercent, int minimumQuantity, int count, CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<TradeRouteReadModel>> GetBestAsync(string gameSlug, decimal saleTaxPercent, int minimumQuantity, TradeRouteRules rules, int count, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<TradeRouteReadModel>>([]);
     }
 
