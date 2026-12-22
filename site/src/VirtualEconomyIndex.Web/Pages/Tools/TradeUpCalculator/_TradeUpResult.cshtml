@@ -3,11 +3,16 @@
 @using VirtualEconomyIndex.Domain.Catalogue
 @using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.ItemGrid
 @using VirtualEconomyIndex.Web.Components.PriceDisplay
 @using VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator
 @model TradeUpCalculatorModel
 @inject IDisplayFormatter Formatter
 @inject Microsoft.Extensions.Localization.IStringLocalizer<TradeUpCalculatorModel> Text
+@functions {
+  private const int CardColumns = 4;
+  private const int MaximumCards = 2 * CardColumns;
+}
 @{
   var result = Model.Result!;
   var groups = Model.Rows.GroupBy(row => (row.Item!.ItemSlug, row.Item.VariantSlug)).Select(group => (Count: group.Count(), Item: group.First().Item!));
@@ -21,6 +26,17 @@
     new("price", Text["ColumnPrice"].Value, Numeric: true),
     new("difference", Text["ColumnDifference"].Value, Numeric: true, Priority: 2),
   };
+  // The most valuable results as pictures; the table below names every one.
+  var cards = Model.Outcomes
+    .OrderByDescending(row => row.Outcome.PriceCents)
+    .Take(MaximumCards)
+    .Select(row => new ItemGridEntry(
+      row.Outcome.Name,
+      $"/{Model.GameSlug}/items/{row.Outcome.ItemKey}/",
+      row.ImageKey,
+      row.Outcome.PriceCents / 100m,
+      Note: Text["CardNote", Formatter.FormatSharePercent(row.Outcome.ProbabilityPercent), ExteriorFloatBands.GetLabel((Exterior)row.Outcome.WearBand)].Value))
+    .ToList();
   var rows = new List<DataTableRow>();
   foreach (var row in Model.Outcomes)
   {
@@ -35,6 +51,7 @@
     }));
   }
 }
+<vc:item-grid items="cards" heading="@Text[Model.Outcomes.Count > MaximumCards ? "CardsHeadingCut" : "CardsHeading", MaximumCards].Value" maximum-columns="CardColumns" />
 <ul class="m-0 list-none p-0">
   @foreach (var (count, item) in groups)
   {

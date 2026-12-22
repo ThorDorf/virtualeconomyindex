@@ -35,6 +35,7 @@ public sealed class StageGraphViewComponent : ViewComponent
 
         var viewWidth = LineWidth - 2 * RendererPadding;
         var viewHeight = LineHeight;
+        var startTop = line.PolylinePoints.Split(' ', 2)[0].Split(',')[1];
         var lastTop = decimal.Parse(line.PolylinePoints[(line.PolylinePoints.LastIndexOf(',') + 1)..], CultureInfo.InvariantCulture);
         var right = RendererPadding + viewWidth;
 
@@ -42,6 +43,7 @@ public sealed class StageGraphViewComponent : ViewComponent
             line.PolylinePoints,
             Text($"{line.PolylinePoints} {right},{lastTop} {right},{viewHeight} {RendererPadding},{viewHeight}"),
             Text($"{RendererPadding} 0 {viewWidth} {viewHeight}"),
+            startTop,
             Percent(lastTop / viewHeight),
             points[0].Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             string.Join(' ', closes.Select(close => close.ToString("0.####", CultureInfo.InvariantCulture))),

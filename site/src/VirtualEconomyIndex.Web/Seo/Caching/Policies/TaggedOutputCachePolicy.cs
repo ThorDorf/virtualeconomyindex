@@ -4,7 +4,9 @@ namespace VirtualEconomyIndex.Web.Seo.Caching.Policies;
 
 /// <summary>
 /// The one output cache policy of every public page: caches <c>GET</c> and <c>HEAD</c> for the configured duration,
-/// varies by the full query string, and never stores a response with status 500 or above or one that sets a cookie.
+/// varies by the full query string, and never stores an error response or one that sets a cookie. The page of an
+/// error is written after this cache has run, so a stored 404 would be served without its page, and would outlive the
+/// publication of the address.
 /// Tags are added by <see cref="CacheTagPageFilter"/>.
 /// </summary>
 public sealed class TaggedOutputCachePolicy : IOutputCachePolicy
@@ -49,7 +51,7 @@ public sealed class TaggedOutputCachePolicy : IOutputCachePolicy
         ArgumentNullException.ThrowIfNull(context);
 
         var response = context.HttpContext.Response;
-        if (response.StatusCode >= StatusCodes.Status500InternalServerError || response.Headers.ContainsKey("Set-Cookie"))
+        if (response.StatusCode >= StatusCodes.Status400BadRequest || response.Headers.ContainsKey("Set-Cookie"))
         {
             context.AllowCacheStorage = false;
         }

@@ -17,8 +17,10 @@ public sealed class ItemPriceListDefinition
     /// <summary>The training methods the page compares, by key; the key is part of the names of their texts. Usually empty.</summary>
     public Dictionary<string, ItemPriceListMethod> Methods { get; } = new(StringComparer.Ordinal);
 
-    /// <summary>True when the page has a row for the item, in the list or in a training method.</summary>
+    /// <summary>True when the page has a row for the item, in the list or in a training method, or uses it in a recipe.</summary>
     public bool Contains(string itemName) => Items
         .Concat(Methods.Values.SelectMany(method => method.Groups).SelectMany(group => group.Items))
-        .Any(item => string.Equals(item.Name, itemName, StringComparison.OrdinalIgnoreCase));
+        .Select(item => item.Name)
+        .Concat(Methods.Values.SelectMany(method => method.Recipes).SelectMany(recipe => recipe.Parts).Select(part => part.Name))
+        .Contains(itemName, StringComparer.OrdinalIgnoreCase);
 }

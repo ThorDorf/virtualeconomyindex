@@ -16,6 +16,7 @@ namespace VirtualEconomyIndex.Domain.Catalogue;
 /// <param name="ReleasedOn">The release date of the printing (<c>released_at</c>), or null.</param>
 /// <param name="SetCode">The set code (<c>set</c>).</param>
 /// <param name="SetName">The set name (<c>set_name</c>).</param>
+/// <param name="SetType">The kind of set (<c>set_type</c>), for example <c>expansion</c>, <c>commander</c> or <c>box</c>.</param>
 /// <param name="CollectorNumber">The collector number, which is text (<c>146</c>, <c>146a</c>, <c>★12</c>).</param>
 /// <param name="Rarity">The rarity key (<c>common</c>, <c>uncommon</c>, <c>rare</c>, <c>mythic</c>, ...).</param>
 /// <param name="TypeLine">The type line, for example <c>Legendary Creature — Elf Druid</c>.</param>
@@ -34,6 +35,7 @@ public sealed record ScryfallCard(
     DateOnly? ReleasedOn,
     string SetCode,
     string SetName,
+    string SetType,
     string CollectorNumber,
     string Rarity,
     string TypeLine,

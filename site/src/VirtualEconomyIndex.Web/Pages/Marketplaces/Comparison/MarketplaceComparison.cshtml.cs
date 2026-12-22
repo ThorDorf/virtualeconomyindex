@@ -101,15 +101,14 @@ public sealed class MarketplaceComparisonModel(
             return NotFound();
         }
 
-        var firstState = await indexStates.ResolveAsync(ProfilePath(firstSlug), cancellationToken);
-        var secondState = await indexStates.ResolveAsync(ProfilePath(secondSlug), cancellationToken);
-        if (firstState == IndexState.Hidden || secondState == IndexState.Hidden)
+        var indexState = await indexStates.ResolveAsync(ComparisonPath(firstSlug, secondSlug), cancellationToken);
+        if (indexState == IndexState.Hidden)
         {
             return NotFound();
         }
 
         Comparison = comparison;
-        var marketplaces = await ServedAsync((await marketplaceListQuery.GetAsync(cancellationToken)).Marketplaces, indexStates, cancellationToken);
+        var marketplaces = (await marketplaceListQuery.GetAsync(cancellationToken)).Marketplaces;
         FirstCoverage = CoverageOf(marketplaces, comparison.First);
         SecondCoverage = CoverageOf(marketplaces, comparison.Second);
         FirstVisit = VisitOf(comparison.First);
@@ -118,7 +117,7 @@ public sealed class MarketplaceComparisonModel(
         CheaperOnFirst = BuildCards(comparison, cheaperOnFirst: true);
         CheaperOnSecond = BuildCards(comparison, cheaperOnFirst: false);
         FeeRows = BuildFeeRows(comparison);
-        OtherComparisons = BuildOtherComparisons(marketplaces, comparison);
+        OtherComparisons = await BuildOtherComparisonsAsync(marketplaces, comparison, cancellationToken);
         var updatedAtUtc = marketplaces
             .Where(marketplace => IsOneOf(comparison, marketplace.MarketplaceIdentifier))
             .Max(marketplace => marketplace.LastSeenAtUtc);
@@ -127,32 +126,8 @@ public sealed class MarketplaceComparisonModel(
         FirstStage = BuildStage(comparison, comparison.First, comparison.CheaperCountFirst, CheaperOnFirst is [var firstGap, ..] ? firstGap : null, firstHue);
         SecondStage = BuildStage(comparison, comparison.Second, comparison.CheaperCountSecond, CheaperOnSecond is [var secondGap, ..] ? secondGap : null, secondHue == firstHue ? null : secondHue);
 
-        // The gate of playbook section 2.2: both profiles indexable and enough items priced on both. No job stores a state for
-        // a pair yet, so the page applies the gate itself. A pair that does not pass is served but kept out of search engines.
-        var isIndexable = comparison.OverlapCount >= options.Value.MinimumSharedItemCount
-            && firstState == IndexState.Indexable
-            && secondState == IndexState.Indexable;
-        FillMetadata(comparison, updatedAtUtc, isIndexable ? IndexState.Indexable : IndexState.NoIndex);
+        FillMetadata(comparison, updatedAtUtc, indexState);
         return Page();
-    }
-
-    /// <summary>The marketplaces whose profile page answers: a link to any other comparison would lead to a 404.</summary>
-    public static async Task<IReadOnlyList<MarketplaceListEntryReadModel>> ServedAsync(
-        IEnumerable<MarketplaceListEntryReadModel> marketplaces, IPageIndexStateResolver indexStates, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(marketplaces);
-        ArgumentNullException.ThrowIfNull(indexStates);
-
-        var served = new List<MarketplaceListEntryReadModel>();
-        foreach (var marketplace in marketplaces)
-        {
-            if (await indexStates.ResolveAsync(ProfilePath(marketplace.Slug), cancellationToken) != IndexState.Hidden)
-            {
-                served.Add(marketplace);
-            }
-        }
-
-        return served;
     }
 
     private static int? CoverageOf(IReadOnlyList<MarketplaceListEntryReadModel> marketplaces, MarketplaceVersusMarketplaceReadModel marketplace) =>
@@ -269,20 +244,34 @@ public sealed class MarketplaceComparisonModel(
             .ToList();
     }
 
-    private List<(string Text, string Path)> BuildOtherComparisons(IReadOnlyList<MarketplaceListEntryReadModel> marketplaces, MarketplaceVersusReadModel comparison)
+    /// <summary>The comparisons that are served and share a marketplace with this one: the indexed ones first, then those with the most items.</summary>
+    private async Task<IReadOnlyList<(string Text, string Path)>> BuildOtherComparisonsAsync(
+        IReadOnlyList<MarketplaceListEntryReadModel> marketplaces, MarketplaceVersusReadModel comparison, CancellationToken cancellationToken)
     {
-        const int MaximumLinks = 4;
-
-        return marketplaces
+        var candidates = marketplaces
             .Where(other => !IsOneOf(comparison, other.MarketplaceIdentifier) && other.ItemCoverage > 0)
             .OrderByDescending(other => other.ItemCoverage)
             .ThenBy(other => other.Slug, StringComparer.Ordinal)
             .SelectMany(other => new[] { comparison.First, comparison.Second }.Select(side =>
             {
                 var sideComesFirst = string.CompareOrdinal(side.Slug, other.Slug) < 0;
-                return (text["Pair", sideComesFirst ? side.Name : other.Name, sideComesFirst ? other.Name : side.Name].Value, ComparisonPath(side.Slug, other.Slug));
-            }))
-            .Take(MaximumLinks)
+                return (Text: text["Pair", sideComesFirst ? side.Name : other.Name, sideComesFirst ? other.Name : side.Name].Value, Path: ComparisonPath(side.Slug, other.Slug));
+            }));
+
+        var served = new List<(string Text, string Path, IndexState State)>();
+        foreach (var candidate in candidates)
+        {
+            var state = await indexStates.ResolveAsync(candidate.Path, cancellationToken);
+            if (state != IndexState.Hidden)
+            {
+                served.Add((candidate.Text, candidate.Path, state));
+            }
+        }
+
+        return served
+            .OrderByDescending(candidate => candidate.State == IndexState.Indexable)
+            .Take(options.Value.OtherComparisonLinkCount)
+            .Select(candidate => (candidate.Text, candidate.Path))
             .ToList();
     }
 }

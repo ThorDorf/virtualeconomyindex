@@ -110,6 +110,19 @@ public sealed class HistoryBackcastSeriesTests
     }
 
     [Fact]
+    public void The_averages_of_a_games_own_exchange_keep_every_move()
+    {
+        var rates = new Dictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>> { [SourcePriceDaily.GameCurrencyCode] = [] };
+        decimal[] prices = [62m, 80m, 311m, 290m, 300m];
+        var points = prices.Select((price, index) =>
+            new BackcastSourcePoint(1, "PathOfExile", Friday.AddDays(index), SourcePriceKind.AverageSale, price, SourcePriceDaily.GameCurrencyCode, null));
+
+        var days = HistoryBackcastSeries.Create(1, points, new FirstOwnClose(Friday.AddDays(4), 300m), rates, Options, out _);
+
+        Assert.Equal([62m, 80m, 311m, 290m], days.Select(day => day.Price));
+    }
+
+    [Fact]
     public void A_source_with_few_days_gives_way_to_one_with_many_but_is_used_when_no_other_fits()
     {
         var options = CreateOptions();

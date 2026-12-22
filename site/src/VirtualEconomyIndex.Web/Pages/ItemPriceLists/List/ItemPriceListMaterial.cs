@@ -1,11 +1,11 @@
 namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 
-/// <summary>Something that is used up beside the item itself, such as runes.</summary>
+/// <summary>A number of one item that a training method uses up or makes.</summary>
 public sealed class ItemPriceListMaterial
 {
     /// <summary>The name in the catalogue.</summary>
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>The number in one set of materials.</summary>
-    public int Quantity { get; set; }
+    /// <summary>The number each time; three doses of a potion are 0.75 of one with four.</summary>
+    public decimal Quantity { get; set; }
 }

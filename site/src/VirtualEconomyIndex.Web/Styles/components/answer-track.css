@@ -1,0 +1,87 @@
+/* The questions of a round in one row: answered right, answered wrong, or still to come. The sign says it, not the colour alone. */
+.answer-track {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.answer-track__step {
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing) * 3.5);
+  height: calc(var(--spacing) * 3.5);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+.answer-track__step > svg {
+  width: 80%;
+  height: 80%;
+}
+
+.answer-track__step--current {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+
+.answer-track__step--right {
+  background: var(--color-gain-tint);
+  color: var(--color-gain);
+}
+
+.answer-track__step--wrong {
+  background: var(--color-loss-tint);
+  color: var(--color-loss);
+}
+
+.answer-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  font-size: var(--text-heading-3);
+  line-height: var(--text-heading-3--line-height);
+  font-weight: 650;
+}
+
+.answer-track__count {
+  margin: 0;
+}
+
+/* A phone has room for the row alone; the number stays for those who listen. */
+@media (width < 48rem) {
+  .answer-track__count {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The way on stays in the first view. */
+  .answer-result .item-stage {
+    min-height: max(32rem, calc(100svh - 12rem));
+  }
+}
+
+@media (width >= 48rem) {
+  .answer-track__step {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .answer-outcome,
+  .answer-track__step--newest {
+    animation: answer-arrives 320ms var(--ease-standard);
+  }
+}
+
+@keyframes answer-arrives {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}

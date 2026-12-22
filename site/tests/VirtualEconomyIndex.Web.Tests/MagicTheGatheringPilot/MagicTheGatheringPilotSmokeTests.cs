@@ -72,8 +72,8 @@ public sealed class MagicTheGatheringPilotSmokeTests(DatabaseFixture fixture) : 
         // The order in which production runs them by itself: the poll prepares the file, the import reads it, the next poll writes prices.
         await RunJobAsync(factory.Services, clock, "MarketplaceConfigurationSyncJob");
         Assert.Equal("skipped: no item variants yet for game mtg", await RunJobAsync(factory.Services, clock, PollingJob));
-        Assert.Contains("items: 50 added", await RunJobAsync(factory.Services, clock, ImportJob), StringComparison.Ordinal);
-        Assert.Contains("matched=50", await RunJobAsync(factory.Services, clock, PollingJob), StringComparison.Ordinal);
+        Assert.Contains("items: 49 added", await RunJobAsync(factory.Services, clock, ImportJob), StringComparison.Ordinal);
+        Assert.Contains("matched=49", await RunJobAsync(factory.Services, clock, PollingJob), StringComparison.Ordinal);
         foreach (var job in new[] { "ReferencePriceJob", "HourlyRollupJob", "DailyRollupJob", "IndexStateEvaluationJob" })
         {
             await RunJobAsync(factory.Services, clock, job);
@@ -94,12 +94,12 @@ public sealed class MagicTheGatheringPilotSmokeTests(DatabaseFixture fixture) : 
 
         var card = await ReadPageAsync(releasedClient, "/mtg/items/birds-of-paradise/");
         Assert.Contains("noindex", card, StringComparison.Ordinal);
-        Assert.Contains("$26.24", card, StringComparison.Ordinal);
+        Assert.Contains("$13.83", card, StringComparison.Ordinal);
         Assert.Contains("Scryfall", card, StringComparison.Ordinal);
         Assert.Contains("<time", card, StringComparison.Ordinal);
         Assert.Contains("id=\"chart\"", card, StringComparison.Ordinal);
         Assert.DoesNotContain("item-marketplaces-heading", card, StringComparison.Ordinal);
-        Assert.Contains("Magic 2010, collector number", card, StringComparison.Ordinal);
+        Assert.Contains("Dominaria United, collector number", card, StringComparison.Ordinal);
         Assert.Contains("Mana cost: 1G<", card, StringComparison.Ordinal);
         Assert.Contains("data-item-tint=\"9\"", card, StringComparison.Ordinal);
         Assert.DoesNotContain("Low confidence", card, StringComparison.Ordinal);

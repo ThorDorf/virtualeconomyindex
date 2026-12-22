@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Seo;
@@ -222,6 +223,17 @@ public sealed class HomeModel : PublicPageModel
 
     /// <summary>The page of a variant, for example <c>/cs2/items/ak-47-redline/field-tested/</c>.</summary>
     public static string VariantPath(string gameSlug, string itemSlug, string variantSlug) => ItemPath(gameSlug, itemSlug) + variantSlug + "/";
+
+    /// <summary>
+    /// The page that shows the price of a mover: its variant page while that is served, else the item page on that variant.
+    /// </summary>
+    public static string MoverPath(HomePageMoverReadModel mover)
+    {
+        ArgumentNullException.ThrowIfNull(mover);
+        return mover.IsVariantPageServed
+            ? VariantPath(mover.GameSlug, mover.ItemSlug, mover.VariantSlug)
+            : ItemPageBodyBuilder.ItemPath(mover.GameSlug, mover.ItemSlug);
+    }
 
     private List<HomeToolLink> BuildTools()
     {

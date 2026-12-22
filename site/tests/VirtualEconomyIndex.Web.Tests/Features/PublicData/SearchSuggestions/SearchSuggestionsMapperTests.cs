@@ -93,7 +93,19 @@ public sealed class SearchSuggestionsMapperTests
     }
 
     [Fact]
-    public void The_image_address_comes_from_the_provider_at_64_pixels_and_the_price_from_the_formatter()
+    public void The_picture_of_the_catalogue_goes_before_the_stored_file_name()
+    {
+        var result = Result(SearchDocumentType.Item, 1, "AK-47 | Redline", "/cs2/items/ak-47-redline/", imageFileName: "stored")
+            with
+        { ImageSourceUrl = "https://community.akamai.steamstatic.com/economy/image/catalogue" };
+
+        var option = CreateMapper().Map([result], 8).Groups[0].Options[0];
+
+        Assert.Equal(ImageBaseUrl + "catalogue/128fx96f", option.ImageUrl);
+    }
+
+    [Fact]
+    public void The_image_address_comes_from_the_provider_at_128_pixels_and_the_price_from_the_formatter()
     {
         var result = Result(
             SearchDocumentType.Item,
@@ -105,7 +117,7 @@ public sealed class SearchSuggestionsMapperTests
 
         var option = CreateMapper().Map([result], 8).Groups.Single().Options.Single();
 
-        Assert.Equal(ImageBaseUrl + "economy/item-key/64fx48f", option.ImageUrl);
+        Assert.Equal(ImageBaseUrl + "economy/item-key/128fx96f", option.ImageUrl);
         Assert.Equal(Formatter.FormatPrice(31.2m, "USD"), option.PriceText);
     }
 

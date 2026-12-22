@@ -31,6 +31,18 @@ public sealed class ItemPriceListOptions
     [Range(1, 3650)]
     public int MaximumDaysToBuyMethodItems { get; set; }
 
+    /// <summary>The most recipes drawn as bars; the table has them all.</summary>
+    [Range(2, 20)]
+    public int MaximumRecipeBars { get; set; }
+
+    /// <summary>The days the prices of a recipe are averaged over.</summary>
+    [Range(1, 31)]
+    public int RecipeAverageDays { get; set; }
+
+    /// <summary>The highest level a recipe may need to open the page: a page about level 99 should not start at level 90.</summary>
+    [Range(1, 99)]
+    public int MaximumLeadLevel { get; set; }
+
     /// <summary>How long an item page waits for the list it shows; after that the page comes without it.</summary>
     [Range(100, 30000)]
     public int ItemPageTimeLimitMilliseconds { get; set; }

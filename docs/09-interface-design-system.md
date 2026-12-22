@@ -25,6 +25,7 @@ A neutral, trustworthy index that looks and feels like a premium consumer produc
 
 - Hierarchy first. Each view has one headline, one lead line and at most one primary action; everything else is quieter. Size, weight and white space carry the hierarchy, not colour or boxes.
 - Fills, not outlines. Cards and tiles are a surface one step away from the canvas, radius 12 or 18 px, no border, no shadow. Hairline dividers separate rows and footer groups. Buttons are pills.
+- The stage leads (TECH-15, 2026-12-22). A page opens with one thing on a flat ground in the main colour of its own picture, from edge to edge: name, one large number, its line, one button. Item cards and tiles use the same colour. Text on a coloured ground is ink; a rise or fall is its sign and arrow. Everything below the stage is quiet: white ground, large headings, hairlines.
 - Flat surfaces, no gradients, no glows, no textures, no stock illustration, no game artwork as decoration, no mascots, no emoji. The only images are item renders, marketplace logos and author portraits. The header's translucent backdrop blur is the one material effect.
 - One accent colour (blue). Green and red are reserved for gain and loss; amber for warnings; rarity colours appear only in rarity badges and card edges.
 - Prose and page furniture are generous (17 px body, large tight headings); data stays dense where it is compared: 14 px table text, 40 px rows, tabular figures.
@@ -476,6 +477,14 @@ Every image address comes from `IItemImageUrlProvider` (`docs/08-data-sources-an
 
 **ItemCard** and **ItemGrid** (`<vc:item-card>`, `<vc:item-grid>`). Card parameters: `Name*`, `Url*`, `ImageKey*`, `Price*: decimal?`, `ChangePercent: decimal?`, `ChangeWindow = "7 days"`, `Grade: RarityGrade?`. Structure: `<article class="item-card">` with 3 px left edge in the rarity colour, ItemImage 128, name as the only link (`item-card__link`, stretched over the card with `::after`), PriceDisplay Small. Fixed height 208 px. Grid parameters: `Items*` (6 to 12), `Heading*`. `<ul class="item-grid">`: 2 columns mobile, 3 at 640, 4 at 1024, 6 at 1280 without a rail; gap 16.
 
+**Stage** (`<vc:stage content="@stage">`, model `StageContent`). The opening of a page, or a second subject further down (`heading-level="2"`; two side by side in `.stage-pair`). Every part but the name is optional and left out when null: kind, lead, picture, colour (`Tint`, 0 to 11, null is neutral; `IItemPictureColour.GetHueStep` gives that of a picture), number and unit, change, note, update time, line, range choices, one button. The change printed beside a line covers the days the line draws: leave `ChangePercent` out and the stage works it out (`PeriodChange`). A dotted line marks the starting price; moving over the ground reads the price of a day. The scale of the line is that of its own lowest and highest value.
+
+**Market map** (`Pages/Games/Hub/_MarketMap.cshtml`). The items with the highest listed value as tiles; the place in the order gives the size (5 large, 6 wide, 16 small; a phone leaves the small ones out), the change over the chosen range gives one of three depths of green or red. A tile is a link to its item. With JavaScript it opens the **item panel** instead: the stage of the item's own page in a dialog, at the right edge from 48 rem and from the bottom on a phone, with the previous and the next tile and a link to the full page. A click with a modifier key or a failed request goes to the page.
+
+**Budget row** (`Pages/Games/Hub/_BudgetRow.cshtml`). Items from the cheapest to the most expensive in a row that swipes; the script adds a slider that starts at `GameHub:BudgetStartPrice`.
+
+**Picture navigation**, **item graph tile**, **choice control** and **sentence menu**: pictures as categories, an item with its line, links that change the view, and a choice inside a sentence for long lists. Examples: `/style-guide/{name}/`. A card whose price is that of one variant names it in `note`.
+
 **MoversList** (`<vc:movers-list>`). Parameters: `Direction*: Gainers|Losers`, `Window*: TwentyFourHours|SevenDays|ThirtyDays`, `Items*` (5 or 10), `FullListUrl*`. A card with heading ("Top gainers, 24 hours"), an `<ol>` of rows (ItemImage 64, name link, price, change), and a footer link "See all gainers". Row height 56 px. Window choice is a row of links, same style as range buttons. Empty: "No items passed the liquidity filter in this window."
 
 ### 4.5 Navigation
@@ -625,7 +634,7 @@ All formatting happens on the server through one service (`IDisplayFormatter` in
 
 ### 5.2 Percentages
 
-One decimal place below 100 in absolute value, none from 100; always a sign for changes (`+4.1%`, `−12.3%`, `0.0%`); values above 999 show `>+999%`. No space before `%`. Shares and odds (not changes) have no sign; odds below 1 percent show two decimals (`0.26%`).
+One decimal place below 100 in absolute value, none from 100; always a sign for changes (`+4.1%`, `−12.3%`, `0.0%`); values above 999 show `>+999%`. No space before `%`. Shares and odds (not changes) have no sign; odds below 1 percent show two decimals (`0.26%`), and exactly zero shows `0%`.
 
 ### 5.3 Large numbers and units
 

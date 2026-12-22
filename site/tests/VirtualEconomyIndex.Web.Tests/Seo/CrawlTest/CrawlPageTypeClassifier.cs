@@ -7,8 +7,7 @@ public static class CrawlPageTypeClassifier
 
     /// <summary>
     /// Page types whose pages are programmatic and so always have a stored index state (playbook section 2.1). Every other
-    /// type is cohort 0: indexable when published. A marketplace comparison has no stored state either: the page applies the
-    /// gate of playbook section 2.2 itself (task WEB-038), and its own tests cover that.
+    /// type is cohort 0: indexable when published.
     /// </summary>
     private static readonly HashSet<CrawlPageType> ProgrammaticTypes =
     [
@@ -18,6 +17,7 @@ public static class CrawlPageTypeClassifier
         CrawlPageType.Collection,
         CrawlPageType.ItemList,
         CrawlPageType.Marketplace,
+        CrawlPageType.Comparison,
         CrawlPageType.Index,
         CrawlPageType.Movers,
         CrawlPageType.Statistics,

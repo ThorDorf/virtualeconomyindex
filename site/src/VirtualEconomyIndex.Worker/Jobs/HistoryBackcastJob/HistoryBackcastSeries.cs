@@ -13,7 +13,7 @@ internal static class HistoryBackcastSeries
     /// <summary>
     /// One row per day from the first point to the day before the first own close, from one source: the first in the priority with
     /// enough days and a price around the day of that close. Each price is the median of the days around it, because a single dear sale
-    /// moves a day. The whole series is multiplied by own close / source price of the day of that close. Sources sit
+    /// moves a day; a price of a game's own exchange is the average of all its trades and stays as it is. The whole series is multiplied by own close / source price of the day of that close. Sources sit
     /// at different levels (the Steam Community Market above the cash marketplaces), so raw prices, or two sources in turn, would show
     /// moves that never happened. A day without a point repeats the day before, as <c>reference_price_daily</c> does everywhere.
     /// Empty when no source fits. <paramref name="unconvertedCount"/> counts the points of the read sources without an exchange rate.
@@ -46,7 +46,11 @@ internal static class HistoryBackcastSeries
                 else if (price > 0m)
                 {
                     prices.Add((day.Key, price, point.Volume ?? 0));
-                    if (point.PriceKind == SourcePriceKind.AverageSale)
+                    if (IsInGameCurrency(point, exchangeRates))
+                    {
+                        windowDays = 1;
+                    }
+                    else if (point.PriceKind == SourcePriceKind.AverageSale)
                     {
                         windowDays = options.AverageSaleWindowDays;
                     }
@@ -138,6 +142,12 @@ internal static class HistoryBackcastSeries
             days.Add(days[^1] with { PriceDate = days[^1].PriceDate.AddDays(1) });
         }
     }
+
+    /// <summary>A game's own currency is listed without any rate.</summary>
+    private static bool IsInGameCurrency(
+        BackcastSourcePoint point,
+        IReadOnlyDictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>> exchangeRates) =>
+        exchangeRates.TryGetValue(point.CurrencyCode, out var rates) && rates.Count == 0;
 
     private static decimal? ToDollars(
         BackcastSourcePoint point,

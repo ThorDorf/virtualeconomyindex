@@ -18,7 +18,7 @@ public sealed partial class HigherOrLowerSitemapPathSource(
             var round = await roundReader.ReadAsync(null, null, cancellationToken);
             return round is null
                 ? []
-                : [new SitemapUrl(HigherOrLowerModel.PagePath, round.PriceDate.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc))];
+                : [new SitemapUrl(HigherOrLowerModel.PagePath, (round.HasClosingPrices ? round.PriceDate.AddDays(1) : round.PriceDate).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc))];
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
