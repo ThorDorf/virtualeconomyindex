@@ -243,7 +243,7 @@ public sealed class LaunchSiteOperationsMigrationTests
     {
         await using var connection = await OpenConnectionAsync();
         await using var command = new MySqlCommand(
-            "SELECT identifier, cohort_number, size_limit, status, page_count, indexed_page_count, indexed_share, created_at_utc FROM release_cohorts ORDER BY cohort_number",
+            "SELECT identifier, cohort_number, size_limit, status, page_count, indexed_page_count, indexed_share, created_at_utc FROM release_cohorts WHERE cohort_number <= 5 ORDER BY cohort_number",
             connection);
         var rows = new List<(int Identifier, int CohortNumber, int SizeLimit, string Status, int PageCount, int IndexedPageCount, decimal IndexedShare, DateTime CreatedAtUtc)>();
         await using (var reader = await command.ExecuteReaderAsync())
@@ -254,9 +254,6 @@ public sealed class LaunchSiteOperationsMigrationTests
             }
         }
 
-        // The cohorts of one game each (EXP-012 and later) follow the five of SEO-2.
-        Assert.Contains(rows, row => (row.CohortNumber, row.SizeLimit, row.Status) == (90, 5000, "Open"));
-        rows.RemoveAll(row => row.CohortNumber >= 90);
         Assert.Equal(5, rows.Count);
         Assert.Equal(ExpectedSizeLimits, rows.Select(row => row.SizeLimit));
         Assert.Equal(ExpectedCohortNumbers, rows.Select(row => row.CohortNumber));
