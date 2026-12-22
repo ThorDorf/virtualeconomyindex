@@ -23,7 +23,9 @@
         "chart",
         "table",
         "cookie-register",
-        "user-agent"
+        "user-agent",
+        "stattrak",
+        "training"
       ]
     }
   }

@@ -53,6 +53,29 @@
   width: var(--data-table-column-width, auto);
 }
 
+/* On a phone every pixel between the columns is one that a column at the end does not have. */
+@media (width < 48rem) {
+  .data-table th,
+  .data-table td {
+    padding-block: calc(var(--spacing) * 1);
+    padding-inline: calc(var(--spacing) * 1.5);
+  }
+
+  .data-table th:first-child,
+  .data-table td:first-child {
+    padding-inline-start: 0;
+  }
+
+  .data-table th:last-child,
+  .data-table td:last-child {
+    padding-inline-end: 0;
+  }
+
+  .data-table thead th {
+    white-space: normal;
+  }
+}
+
 .data-table--compact th,
 .data-table--compact td {
   height: 36px;
