@@ -8,4 +8,13 @@
   <data name="Placeholder" xml:space="preserve"><value>Search items and cases</value></data>
   <data name="SubmitLabel" xml:space="preserve"><value>Search</value></data>
   <data name="PlaceholderShort" xml:space="preserve"><value>Search</value></data>
+  <data name="SuggestionsLabel" xml:space="preserve"><value>Suggestions</value></data>
+  <data name="GroupItems" xml:space="preserve"><value>Items</value></data>
+  <data name="GroupCases" xml:space="preserve"><value>Cases</value></data>
+  <data name="GroupCollections" xml:space="preserve"><value>Collections</value></data>
+  <data name="GroupMarketplaces" xml:space="preserve"><value>Marketplaces</value></data>
+  <data name="GroupArticles" xml:space="preserve"><value>Articles</value></data>
+  <data name="ChangeWindow" xml:space="preserve"><value>in 7 days</value></data>
+  <data name="SeeAllResults" xml:space="preserve"><value>See all results for '{0}'</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>No matches. Press Enter to search everything.</value></data>
 </root>

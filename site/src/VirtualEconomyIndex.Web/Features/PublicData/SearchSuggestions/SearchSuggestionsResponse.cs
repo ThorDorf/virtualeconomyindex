@@ -6,5 +6,15 @@ public sealed record SearchSuggestionsResponse(IReadOnlyList<SearchSuggestionGro
 /// <summary>One group of suggestions. <see cref="Type"/> is one of <c>items</c>, <c>cases</c>, <c>collections</c>, <c>marketplaces</c>, <c>articles</c>.</summary>
 public sealed record SearchSuggestionGroup(string Type, IReadOnlyList<SearchSuggestionOption> Options);
 
-/// <summary>One suggestion. <see cref="ImageUrl"/> and <see cref="PriceText"/> are <c>null</c> when there is none.</summary>
-public sealed record SearchSuggestionOption(string Name, string Url, string? ImageUrl, string? PriceText);
+/// <summary>
+/// One suggestion. <see cref="ImageUrl"/> and <see cref="PriceText"/> are <c>null</c> when there is none.
+/// <see cref="ChangeText"/> is the change over 7 days and <see cref="ChangeDirection"/> one of <c>up</c>, <c>down</c>, <c>flat</c>;
+/// both are <c>null</c> without a price or a change.
+/// </summary>
+public sealed record SearchSuggestionOption(
+    string Name,
+    string Url,
+    string? ImageUrl,
+    string? PriceText,
+    string? ChangeText = null,
+    string? ChangeDirection = null);
