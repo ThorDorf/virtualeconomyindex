@@ -1,4 +1,8 @@
 @model VirtualEconomyIndex.Web.Pages.Items.PriceHistory.PriceHistoryModel
 <section class="page-section" aria-label="@Model.Title">
   <vc:price-chart series="@Model.Series" title="@Model.Title" summary="@Model.Summary" range="@Model.Range" locked-ranges="@Model.LockedRanges" series-url="@Model.SeriesUrl" />
+  @if (Model.ImportedText is not null)
+  {
+    <p class="price-chart__summary">@Model.ImportedText</p>
+  }
 </section>
