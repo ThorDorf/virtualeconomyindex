@@ -57,11 +57,11 @@
 <output class="what-if__answer" form="@FormIdentifier" aria-live="off">
     @if (Model.Outcome is { } answer)
     {
-        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseAnswer.cshtml" model="(answer, Model.IsExample)" />
+        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseAnswer.cshtml" model="(answer, Model.IsExample, Model.Trail)" />
     }
     else
     {
-        <vc:stage content="@(new StageContent(Text["Heading"].Value, Lead: Text["Purpose"].Value))" />
+        <vc:stage content="@(new StageContent(Text["Heading"].Value, Lead: Text["Purpose"].Value, Trail: Model.Trail))" />
         @if (Model.Errors.Count > 0)
         {
             <ul class="what-if__errors" role="alert">

@@ -16,6 +16,15 @@ public static class KnownFailures
         new("/learn/how-cs2-skin-prices-work/", nameof(SiteGraphChecks.InternalLinks), "name an article of content/articles in the sample data (follow-up for workstream DAT)"),
         new("/learn/what-is-float-value/", nameof(SiteGraphChecks.InternalLinks), "name an article of content/articles in the sample data (follow-up for workstream DAT)"),
 
+        // The sample prices do not fill a round of the game: the page then says so and stays out of search engines.
+        new("/play/higher-or-lower/", nameof(CommonChecks.Robots), "give the sample data enough items with a picture and a daily close (follow-up for workstream DAT); HigherOrLowerPageTests cover the full page"),
+        new("/play/higher-or-lower/", nameof(CommonChecks.Freshness), "the same: without a round there is no price date"),
+
+        // An answer of this calculator is not indexed: only the page without a question is.
+        new("/cs2/tools/what-if-you-had-bought/?", nameof(CommonChecks.Robots), "answers are noindex on purpose (TLS-021); a page without a stored state is expected to be indexable"),
+        new("/cs2/tools/what-if-you-had-bought/?", nameof(CommonChecks.Title), "the title of an answer names the item and is not shown in search results"),
+        new("/cs2/tools/what-if-you-had-bought/?", nameof(CommonChecks.Description), "the same for the description"),
+
         // Pages that differ from the playbook.
         new("/pricing/$", nameof(CommonChecks.Robots), "not indexed while billing is off (WEB-053); a page without a stored state is expected to be indexable"),
         new("/pricing/$", nameof(CommonChecks.Freshness), "the pricing page has no data and so no update time"),

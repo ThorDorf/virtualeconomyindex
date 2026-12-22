@@ -73,7 +73,7 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         var (document, html) = await GetAsync(client, PagePath);
         for (var question = 1; question <= 10; question++)
         {
-            var hiddenName = document.QuerySelector("[data-card='hidden'] h3")!.TextContent.Trim();
+            var hiddenName = NameOf(document, "hidden");
             var hiddenItem = query.Items.Single(item => $"{item.ItemName} ({item.VariantLabel})" == hiddenName);
             var amounts = AmountPattern().Matches(document.QuerySelector("main")!.OuterHtml).Select(match => decimal.Parse(match.Value, CultureInfo.InvariantCulture)).ToList();
             Assert.NotEmpty(amounts);
@@ -144,11 +144,12 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
     }
 
     [Theory]
-    [InlineData("2026-12-20", true)]
-    [InlineData("2026-12-21", false)]
-    public async Task Only_a_finished_older_daily_round_leads_on_to_the_newest_one(string round, bool isExpected)
+    [InlineData("2026-12-20", "2026-12-21", true)]
+    [InlineData("2026-12-21", "2026-12-21", false)]
+    [InlineData("2026-12-20", "2026-12-20", false)]
+    public async Task Only_a_finished_older_daily_round_leads_on_to_the_newest_one(string round, string newestWithPrices, bool isExpected)
     {
-        query.PriceDate = DateOnly.Parse(round, CultureInfo.InvariantCulture);
+        query.PriceDate = DateOnly.Parse(newestWithPrices, CultureInfo.InvariantCulture);
         using var client = CreateClient();
         var (document, _) = await GetAsync(client, $"{PagePath}?round={round}&answers=hhhhhhhhhh");
 
@@ -212,9 +213,12 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         return form.GetAttribute("action")!.Split('#')[0] + "?" + string.Join('&', fields);
     }
 
+    /// <summary>The heading of the card: the name with its condition.</summary>
+    private static string NameOf(IDocument document, string card) => document.QuerySelector($"[data-card='{card}'] h2")!.TextContent.Trim();
+
     private decimal PriceOf(IDocument document, string card)
     {
-        var name = document.QuerySelector($"[data-card='{card}'] h3")!.TextContent.Trim();
+        var name = NameOf(document, card);
         return query.Items.Single(item => $"{item.ItemName} ({item.VariantLabel})" == name).ClosePrice;
     }
 
@@ -233,6 +237,7 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
 
     private sealed class FakeItemsQuery : IHigherOrLowerItemsQuery
     {
+        /// <summary>The newest day with prices; a request for one day gets that day.</summary>
         public DateOnly PriceDate { get; set; } = new(2026, 12, 21);
 
         public int ItemCount { get; set; } = 60;
@@ -244,7 +249,8 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         public Task<HigherOrLowerItemsReadModel?> GetAsync(HigherOrLowerItemsRequest request, CancellationToken cancellationToken)
         {
             LastRequest = request;
-            return Task.FromResult<HigherOrLowerItemsReadModel?>(HigherOrLowerTestItems.ReadModel(PriceDate, ItemCount));
+            var priceDate = request.OldestPriceDate == request.NewestPriceDate ? request.NewestPriceDate : PriceDate;
+            return Task.FromResult<HigherOrLowerItemsReadModel?>(HigherOrLowerTestItems.ReadModel(priceDate, ItemCount));
         }
     }
 }

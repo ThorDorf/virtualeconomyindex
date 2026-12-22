@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Domain.Calculators.Shared;
 using VirtualEconomyIndex.Domain.Calculators.WhatIfPurchase;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Domain.Slugs;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
@@ -89,6 +90,9 @@ public sealed class WhatIfPurchaseModel(
 
     /// <summary>The items whose price fell most, strongest first.</summary>
     public IReadOnlyList<WhatIfPurchaseOutcome> FallenExamples { get; private set; } = [];
+
+    /// <summary>The visible trail; the same entries feed structured data.</summary>
+    public IReadOnlyList<BreadcrumbItem> Trail => Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {

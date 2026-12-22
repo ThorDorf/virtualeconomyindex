@@ -35,8 +35,8 @@ public sealed class CasePageIntegrationTests(DatabaseFixture fixture)
             document.QuerySelectorAll(".case-contents__tier h3").Select(heading => heading.TextContent.Trim()));
         Assert.NotEmpty(document.QuerySelectorAll(".case-contents a.item-card__link[href^='/cs2/items/']"));
         Assert.All(document.QuerySelectorAll(".marketplace-comparison-table a.button"), link => Assert.StartsWith("/go/", link.GetAttribute("href"), StringComparison.Ordinal));
-        // The calculator page is not built, so nothing links to it; the button leads to the cheapest offer.
-        Assert.DoesNotContain("/tools/case-expected-value/", html, StringComparison.Ordinal);
+        // The button leads to the cheapest offer; the calculator is a link further down.
+        Assert.Contains("/cs2/tools/case-expected-value/?case=", html, StringComparison.Ordinal);
         Assert.StartsWith("/go/", document.QuerySelector("a.item-stage__button")!.GetAttribute("href"), StringComparison.Ordinal);
         Assert.NotNull(document.QuerySelector("[data-stage] .stage-graph"));
         Assert.NotEmpty(document.QuerySelectorAll("section[aria-labelledby=related-cases-heading] a.item-card__link[href^='/cs2/cases/']"));

@@ -17,4 +17,8 @@ public sealed record ItemGraphTileContent(
     decimal? Price = null,
     decimal? ChangePercent = null,
     IReadOnlyList<decimal>? DailyCloses = null,
-    string? Caption = null);
+    string? Caption = null)
+{
+    /// <summary>The value as text for something that is not priced in dollars, such as an index; it is printed instead of <see cref="Price"/>.</summary>
+    public string? ValueText { get; init; }
+}

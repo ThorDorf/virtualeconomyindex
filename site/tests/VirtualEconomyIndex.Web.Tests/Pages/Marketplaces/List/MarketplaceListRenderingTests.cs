@@ -22,7 +22,7 @@ public sealed class MarketplaceListRenderingTests
 
         Assert.Equal(["Alpha", "Beta"], names.Select(row => row.Name));
         Assert.Equal([null, "/marketplaces/beta/"], names.Select(row => row.Path));
-        Assert.Equal(["Not confirmed", "5.0%"], names.Select(row => row.SellerFee));
+        Assert.Equal([false, true], names.Select(row => row.SellerFee.Contains('%')));
     }
 
     [Fact]

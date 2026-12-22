@@ -16,4 +16,11 @@ public sealed record MarketplacePageCheapestItemReadModel(
     string VariantSlug,
     PriceReadModel Price,
     PriceReadModel SecondLowestPrice,
-    decimal SavingPercent);
+    decimal SavingPercent)
+{
+    /// <summary>The slug of the game, the first part of the item page address.</summary>
+    public string GameSlug { get; init; } = string.Empty;
+
+    /// <summary>The catalogue's image key of the item, or null without a picture.</summary>
+    public string? ImageSourceUrl { get; init; }
+}

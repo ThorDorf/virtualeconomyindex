@@ -1,9 +1,10 @@
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.ChartRendering
 @using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Components.Stage
 @using VirtualEconomyIndex.Web.Features.Images
 @using VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase
-@model (WhatIfPurchaseOutcome Outcome, bool IsExample)
+@model (WhatIfPurchaseOutcome Outcome, bool IsExample, IReadOnlyList<BreadcrumbItem> Trail)
 @inject IDisplayFormatter Formatter
 @inject IItemPictureColour PictureColour
 @inject Microsoft.Extensions.Localization.IStringLocalizer<WhatIfPurchaseModel> Text
@@ -42,6 +43,7 @@
         Points: outcome.Days.Select(day => new ChartPoint(day.Date, outcome.WorthOn(day), false)).ToList(),
         PointFormat: StageNumberFormat.Dollars,
         ActionText: Text["TryAnother"].Value,
-        ActionUrl: "#" + WhatIfPurchaseModel.ItemField);
+        ActionUrl: "#" + WhatIfPurchaseModel.ItemField,
+        Trail: Model.Trail);
 }
 <vc:stage content="@stage" />
