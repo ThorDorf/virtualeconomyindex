@@ -256,7 +256,7 @@ Pruned pages keep their URL (URL-5) and their internal links. A pruned page may 
 
 | Page type | Above the fold | H2 sections, in order |
 |---|---|---|
-| Item | Cross-market reference price; 7-day and 30-day change; cheapest marketplace with price; spread between cheapest and dearest marketplace; server-drawn sparkline | Price by marketplace; Price history; Variants; Data summary; Liquidity and volume; Contained in; Related items; Tools for this item |
+| Item | Cross-market reference price; 7-day and 30-day change; cheapest marketplace with price; spread between cheapest and dearest marketplace; server-drawn sparkline | Price by marketplace; Price history; Variants; Data summary; Liquidity and volume; Contained in; Tools for this item; Related items |
 | Variant | Same as item, for the variant, plus a link to the parent item | Price by marketplace; Price history; Other variants; Data summary |
 | Case | Case price; computed expected value and its ratio to price; drop status; 30-day change | Contents by rarity; Expected value; Price history; Price by marketplace; Data summary; Related cases |
 | Collection, list | Count of items; median price; 30-day change of the group; cheapest and most expensive item | Items (table); Group summary; Related groups |

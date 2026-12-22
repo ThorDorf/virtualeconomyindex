@@ -19,6 +19,13 @@ public sealed class SourceHistoryImportJobOptions
     [Range(1, 365)]
     public int SeriesRefreshDays { get; set; }
 
+    /// <summary>
+    /// A finished walk over all variants starts again this many days after it started. It passes the recent series, so it only asks for
+    /// those that are missing or old.
+    /// </summary>
+    [Range(1, 365)]
+    public int WalkRestartDays { get; set; }
+
     /// <summary>The days of a daily series kept for an item's default variant, the one item and container pages show,
     /// and for the variants of an index, whose history starts where the shortest one does.</summary>
     [Range(1, 3650)]
@@ -39,4 +46,11 @@ public sealed class SourceHistoryImportJobOptions
     /// <summary>The most series one step requests, over all sources.</summary>
     [Range(1, 1000)]
     public int VariantsPerStep { get; set; }
+
+    /// <summary>
+    /// A default variant that this many marketplaces list comes before the variants of no cohort page: its item page then only
+    /// waits for history. Keep it equal to <c>IndexationGate:Rules:Item:MinimumMarketplaces</c>.
+    /// </summary>
+    [Range(1, 50)]
+    public int MinimumMarketplacesOfFirstVariants { get; set; }
 }

@@ -18,8 +18,9 @@ internal static class DataQualitySql
 
     /// <summary>
     /// The days of history of the variant in <paramref name="variantColumn"/>: the days in the history window with a close, or
-    /// <c>@minimumHistoryDays</c> when no daily series was imported yet and a source
-    /// recently reported sales over a window at least that long (decision PROD-5).
+    /// <c>@minimumHistoryDays</c> when no imported daily series is part of the history yet and a source
+    /// recently reported sales over a window at least that long (decision PROD-5). A series that waits for its backcast, or that cannot be scaled to
+    /// our own price, changes nothing.
     /// </summary>
     public static string HistoryDays(string variantColumn) => $"""
         GREATEST(
@@ -29,7 +30,8 @@ internal static class DataQualitySql
             IF(EXISTS (SELECT 1 FROM source_sales_statistics AS statistic
                 WHERE statistic.variant_identifier = {variantColumn} AND statistic.window_days >= @minimumHistoryDays
                     AND statistic.volume > 0 AND statistic.observed_at_utc >= @historyWindowStart)
-                AND NOT EXISTS (SELECT 1 FROM source_price_daily AS series WHERE series.variant_identifier = {variantColumn}),
+                AND COALESCE((SELECT first_day.history_basis FROM reference_price_daily AS first_day
+                    WHERE first_day.variant_identifier = {variantColumn} ORDER BY first_day.price_date LIMIT 1), 'Archive') <> 'Backcast',
                 @minimumHistoryDays, 0))
         """;
 

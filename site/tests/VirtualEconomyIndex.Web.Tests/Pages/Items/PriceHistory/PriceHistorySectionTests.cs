@@ -99,6 +99,16 @@ public sealed class PriceHistorySectionTests
     }
 
     [Fact]
+    public async Task Imported_days_are_marked_and_named_with_their_source()
+    {
+        var model = await BuildAsync(Create(new FakePriceHistoryQuery(Point(2, 29m) with { IsImported = true }, Point(1, 30m), Point(0, 31m))));
+
+        Assert.Equal([true, false, false], model.Series.Select(point => point.Imported));
+        Assert.Equal("Before 15 Dec 2026: sale prices from the Steam Community Market or CSFloat, scaled to our own price.", model.ImportedText);
+        Assert.Null((await BuildAsync(Create(new FakePriceHistoryQuery(Point(1, 30m), Point(0, 31m))))).ImportedText);
+    }
+
+    [Fact]
     public async Task An_item_without_a_variant_has_no_chart()
     {
         var context = new ItemPageContext(MakeItem(), null, false, null, ChartRange.NinetyDays);

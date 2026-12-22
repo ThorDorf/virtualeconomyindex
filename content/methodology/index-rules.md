@@ -9,10 +9,12 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 machine-assisted: true
 metric: index-rules
 changelog:
+  - date: 2026-12-22
+    change: "An index starts on the first day with its full constituent set instead of after 14 days of our own prices"
   - date: 2026-12-18
     change: "First publication"
 related-tools: []
@@ -37,7 +39,7 @@ Between two rebalances the value of an index is:
 - `P_i(t)` is the reference price of constituent i at time t.
 - `P_i(r)` is the reference price of constituent i at the last rebalance.
 
-The reference price is the median of the lowest asks across marketplaces with a current price; see [reference price](/methodology/reference-price/). The first value is exactly 1,000.00 on the base date. The base date is the first day the index has its full constituent set with 14 days of history. Each index page shows its own base date, and no values are published for earlier dates.
+The reference price is the median of the lowest asks across marketplaces with a current price; see [reference price](/methodology/reference-price/). The first value is exactly 1,000.00 on the base date. The base date is the first day after a daily close at which the index has its full constituent set. Each index page shows its own base date. Values before it are what the first constituents were worth on each earlier day, calculated from imported price history.
 
 ## Inputs and sources
 

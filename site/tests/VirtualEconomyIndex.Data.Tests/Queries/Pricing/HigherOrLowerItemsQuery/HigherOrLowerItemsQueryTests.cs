@@ -89,6 +89,27 @@ public sealed class HigherOrLowerItemsQueryTests(DatabaseFixture fixture) : IAsy
     }
 
     [Fact]
+    public async Task The_first_hour_with_enough_items_gives_its_prices_and_later_hours_do_not_change_them()
+    {
+        var day = Yesterday;
+        var firstHour = day.ToDateTime(new TimeOnly(5, 0), DateTimeKind.Utc);
+        await ExecuteAsync($"DELETE FROM reference_price_hourly WHERE bucket_start_utc < '{firstHour:yyyy-MM-dd HH:mm:ss}'");
+        await ExecuteAsync("UPDATE reference_price_hourly SET marketplace_count = 3, total_quantity = 50");
+
+        var first = await GetOfFirstHourAsync(day, firstHour.AddHours(1), 10);
+        await ExecuteAsync($"UPDATE reference_price_hourly SET price = price * 2 WHERE bucket_start_utc > '{firstHour:yyyy-MM-dd HH:mm:ss}'");
+        var later = await GetOfFirstHourAsync(day, firstHour.AddHours(9), 10);
+
+        Assert.NotNull(first);
+        Assert.Equal(day, first.PriceDate);
+        Assert.True(first.Items.Count > 10, $"Only {first.Items.Count} items.");
+        Assert.All(first.Items, item => Assert.True(item.ClosePrice >= 1m));
+        Assert.Equal(first.Items, later!.Items);
+        Assert.Null(await GetOfFirstHourAsync(day, firstHour, 10));
+        Assert.Null(await GetOfFirstHourAsync(day, firstHour.AddHours(9), 100_000));
+    }
+
+    [Fact]
     public async Task Runs_at_most_three_statements_and_none_when_cached()
     {
         await using var provider = CreateProvider();
@@ -110,6 +131,13 @@ public sealed class HigherOrLowerItemsQueryTests(DatabaseFixture fixture) : IAsy
     {
         await using var provider = CreateProvider();
         return await provider.GetRequiredService<IHigherOrLowerItemsQuery>().GetAsync(request, CancellationToken.None);
+    }
+
+    private async Task<HigherOrLowerItemsReadModel?> GetOfFirstHourAsync(DateOnly day, DateTime beforeHourUtc, int minimumItemCount)
+    {
+        await using var provider = CreateProvider();
+        return await provider.GetRequiredService<IHigherOrLowerItemsQuery>().GetOfFirstHourAsync(
+            Request with { OldestPriceDate = day, NewestPriceDate = day }, beforeHourUtc, minimumItemCount, CancellationToken.None);
     }
 
     private async Task ExecuteAsync(string statement)

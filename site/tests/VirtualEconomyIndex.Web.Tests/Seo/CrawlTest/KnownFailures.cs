@@ -19,9 +19,10 @@ public static class KnownFailures
         new("/play/higher-or-lower/", nameof(CommonChecks.Robots), "give the sample data enough items with a picture and a daily close (follow-up for workstream DAT); HigherOrLowerPageTests cover the full page"),
         new("/play/higher-or-lower/", nameof(CommonChecks.Freshness), "the same: without a round there is no price date"),
 
+
         // Pages that differ from the playbook.
         new("/$", nameof(CommonChecks.Freshness), "the home page shows no update time and sends no Last-Modified (WEB-008 follow-up)"),
-        new("/learn/$", nameof(CommonChecks.Freshness), "the article hub shows no update time (WEB-041 follow-up)"),
+        new("/learn/$", nameof(CommonChecks.Freshness), "the sample articles have no text, so the hub is empty and has no update time (follow-up for workstream DAT)"),
         new("/glossary/", nameof(CommonChecks.Freshness), "the glossary hub and term pages show no update time (WEB-042 follow-up)"),
     ];
 

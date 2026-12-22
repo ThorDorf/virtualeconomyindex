@@ -35,6 +35,13 @@ public sealed class HigherOrLowerOptions
     [Range(2, 5000)]
     public int MaximumItemCount { get; set; } = 400;
 
+    /// <summary>
+    /// While no finished day has enough prices, a round starts on the first hour of the day with this many items
+    /// (<see cref="HigherOrLowerRoundReader.FirstRoundDate"/>).
+    /// </summary>
+    [Range(2, 5000)]
+    public int FirstRoundMinimumItemCount { get; set; } = 100;
+
     /// <summary>How much dearer the dearer item of a pair must be than the cheaper one.</summary>
     [Range(1, 1000)]
     public decimal MinimumPriceDifferencePercent { get; set; } = 15m;

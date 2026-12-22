@@ -46,6 +46,14 @@ internal sealed partial class CohortReleaseStep(
                 WHERE ranked.row_position IN (FLOOR((ranked.row_count + 1) / 2), CEIL((ranked.row_count + 1) / 2))) > @variantMinimumMedianPrice)
         """;
 
+    /// <summary>A comparison is indexable only beside two indexable profiles, so before that it would hold a place for nothing.</summary>
+    private static readonly string ComparisonCondition = $"""
+        (page.page_type <> 'MarketplaceComparison'
+            OR (SELECT COUNT(*) FROM page_index_states AS profile_page
+                WHERE profile_page.page_type = 'Marketplace' AND profile_page.state = 'Indexable'
+                    AND profile_page.entity_identifier IN (page.entity_identifier DIV {MarketplacePairIdentifier.Factor}, page.entity_identifier MOD {MarketplacePairIdentifier.Factor})) = 2)
+        """;
+
     public int Order => 300;
 
     public async Task<IndexStateStepBatch> ExecuteBatchAsync(DateTime nowUtc, string? position, CancellationToken cancellationToken)
@@ -358,6 +366,7 @@ internal sealed partial class CohortReleaseStep(
                 AND page.inbound_link_count >= @minimumInboundLinks
                 AND page.page_type NOT IN ({excludedNames})
                 AND {(takesVariants ? VariantCondition : "TRUE")}
+                AND {ComparisonCondition}
             ORDER BY page.release_priority DESC, page.identifier
             LIMIT @limit
             """;

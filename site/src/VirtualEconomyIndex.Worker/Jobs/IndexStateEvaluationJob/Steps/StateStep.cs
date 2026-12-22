@@ -13,8 +13,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Steps;
 /// Step 900: recomputes <c>state</c> of every row whose page type has a registered <see cref="IPageDataQualityRule"/> through
 /// <see cref="PageStateDecider"/>; rows of other types (<c>Content</c>, <c>Tool</c>, <c>Static</c>, <c>Update</c>,
 /// <c>Statistics</c>) are never touched. On a change it sets <c>content_changed_at_utc</c> and writes the page's entity tag with
-/// <c>purgesEdge</c> true: <c>item:{id}</c> for item, variant and case pages, <c>index:{id}</c> for index pages and
-/// <c>prices:{game}</c> otherwise, or the game's price tag in place of item tags when more than
+/// <c>purgesEdge</c> true: <c>item:{id}</c> for item, variant and case pages, <c>index:{id}</c> for index pages, <c>marketplace:{id}</c> for profiles and
+/// comparisons, and <c>prices:{game}</c> otherwise, or the game's price tag in place of item tags when more than
 /// <c>IndexationGate:MaximumEntityCacheTags</c> item pages changed. Never writes <c>cohort_identifier</c> or <c>released_at_utc</c>.
 /// </summary>
 internal sealed partial class StateStep(
@@ -25,6 +25,10 @@ internal sealed partial class StateStep(
     ICacheInvalidationEventWriter cacheInvalidationEventWriter,
     ILogger<StateStep> logger) : IIndexStateEvaluationStep
 {
+    private static readonly string FirstOfPair = $"(page.entity_identifier DIV {MarketplacePairIdentifier.Factor})";
+
+    private static readonly string SecondOfPair = $"(page.entity_identifier MOD {MarketplacePairIdentifier.Factor})";
+
     private static readonly string Statement = BuildStatement();
 
     private static string BuildStatement() => $"""
@@ -45,6 +49,10 @@ internal sealed partial class StateStep(
                     OR EXISTS (SELECT 1 FROM item_categories AS data_category
                         JOIN items AS data_item ON data_item.category_identifier = data_category.identifier
                         WHERE data_category.parent_category_identifier = page.entity_identifier AND {ItemHasData("data_item.identifier")})
+                WHEN 'MarketplaceComparison' THEN EXISTS (SELECT 1 FROM marketplace_listing_summaries AS first_summary
+                    JOIN marketplace_listing_summaries AS second_summary ON second_summary.variant_identifier = first_summary.variant_identifier
+                    WHERE first_summary.marketplace_identifier = {FirstOfPair} AND second_summary.marketplace_identifier = {SecondOfPair}
+                        AND first_summary.lowest_price IS NOT NULL AND second_summary.lowest_price IS NOT NULL)
                 WHEN 'Index' THEN EXISTS (SELECT 1 FROM index_values AS data_value WHERE data_value.index_identifier = page.entity_identifier)
                 WHEN 'Movers' THEN EXISTS (SELECT 1 FROM movers_snapshots AS data_snapshot WHERE data_snapshot.game_identifier = page.entity_identifier)
                 ELSE 1
@@ -59,7 +67,16 @@ internal sealed partial class StateStep(
                 WHEN 'Variant' THEN EXISTS (SELECT 1 FROM item_variants AS parent_variant
                     JOIN page_index_states AS parent_page ON parent_page.page_type = 'Item' AND parent_page.entity_identifier = parent_variant.item_identifier
                     WHERE parent_variant.identifier = page.entity_identifier AND parent_page.state = 'Indexable')
+                WHEN 'MarketplaceComparison' THEN (SELECT COUNT(*) FROM page_index_states AS profile_page
+                    WHERE profile_page.page_type = 'Marketplace' AND profile_page.state = 'Indexable'
+                        AND profile_page.entity_identifier IN ({FirstOfPair}, {SecondOfPair})) = 2
                 ELSE 1
+            END,
+            CASE page.page_type
+                WHEN 'Marketplace' THEN EXISTS (SELECT 1 FROM marketplaces AS shown WHERE shown.identifier = page.entity_identifier AND shown.is_displayed = 0)
+                WHEN 'MarketplaceComparison' THEN EXISTS (SELECT 1 FROM marketplaces AS shown
+                    WHERE shown.identifier IN ({FirstOfPair}, {SecondOfPair}) AND shown.is_displayed = 0)
+                ELSE 0
             END
         FROM page_index_states AS page
         LEFT JOIN release_cohorts AS cohort ON cohort.identifier = page.cohort_identifier
@@ -159,6 +176,19 @@ internal sealed partial class StateStep(
             {
                 tags.Add(CacheTags.Index(checked((short)indexIdentifier)));
             }
+            // The pages read the stored states through a cache with the sitemap tag, and link by them.
+            else if (row.PageType == nameof(PageType.Marketplace) && row.EntityIdentifier is { } marketplaceIdentifier)
+            {
+                tags.Add(CacheTags.Marketplace(checked((short)marketplaceIdentifier)));
+                tags.Add(CacheTags.Sitemap);
+            }
+            else if (row.PageType == nameof(PageType.MarketplaceComparison) && row.EntityIdentifier is { } pairIdentifier)
+            {
+                var (first, second) = MarketplacePairIdentifier.Split(pairIdentifier);
+                tags.Add(CacheTags.Marketplace(first));
+                tags.Add(CacheTags.Marketplace(second));
+                tags.Add(CacheTags.Sitemap);
+            }
             else if (row.GameIdentifier is { } gameIdentifier)
             {
                 tags.Add(CacheTags.Prices(gameIdentifier));
@@ -199,7 +229,8 @@ internal sealed partial class StateStep(
                 reader.IsDBNull(10) ? null : reader.GetInt32(10),
                 RuleReader.ReadBoolean(reader, 11),
                 reader.IsDBNull(12) ? null : RuleReader.ReadInt(reader, 12),
-                RuleReader.ReadBoolean(reader, 13)));
+                RuleReader.ReadBoolean(reader, 13),
+                RuleReader.ReadBoolean(reader, 14)));
         }
 
         return rows;

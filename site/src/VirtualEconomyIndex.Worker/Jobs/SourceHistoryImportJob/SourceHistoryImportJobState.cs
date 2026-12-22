@@ -55,7 +55,7 @@ internal sealed class SourceProgress
     /// <summary>Start of the current or last walk over the variants; null before the first.</summary>
     public DateTime? WalkStartedAtUtc { get; set; }
 
-    /// <summary>True when the last walk reached the end; the next starts <c>SeriesRefreshDays</c> after its start.</summary>
+    /// <summary>True when the last walk reached the end; the next starts <c>WalkRestartDays</c> after its start.</summary>
     public bool IsWalkComplete { get; set; }
 
     /// <summary>The last variant the walk has dealt with; null at the start of a walk.</summary>
@@ -84,7 +84,7 @@ internal sealed class SourceProgress
 
 /// <summary>
 /// The place of a variant in the walk, compared field by field. Group 0 holds the variants of pages in the open cohort, group 1
-/// those of the next cohort, group 2 all others.
+/// those of the next cohort, group 2 the default variants that enough marketplaces list, group 3 all others.
 /// </summary>
 internal sealed record VariantPosition(int Group, bool IsSecondary, decimal Rank, int VariantIdentifier) : IComparable<VariantPosition>
 {

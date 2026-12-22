@@ -182,6 +182,29 @@ public sealed class IndexDailyCloseJobIntegrationTests(DatabaseFixture fixture) 
         Assert.Equal("Every index has a final close of 2026-12-31.", afterFinal.Summary);
     }
 
+    [Theory]
+    [InlineData(4, "NoCandidates", "Draft", 0, "2026-12-01")]
+    [InlineData(3, "Constituted", "Live", 3, "2026-12-31")]
+    public async Task A_new_index_starts_on_the_first_day_with_its_full_constituent_set(
+        int constituentCount, string expectedOutcome, string expectedStatus, int expectedConstituents, string expectedBaseDate)
+    {
+        await AddTestIndexAsync();
+        await ExecuteAsync($"DELETE FROM index_constituents WHERE index_identifier = {TestIndex}");
+        await ExecuteAsync($"UPDATE indexes SET status = 'Draft' WHERE identifier = {TestIndex}");
+
+        var result = await CloseTestIndexAsync(new Dictionary<string, string?>
+        {
+            ["Indexes:Definitions:test-three:Name"] = "Test three",
+            ["Indexes:Definitions:test-three:SelectionRule"] = TestSelectionRule.Name,
+            ["Indexes:Definitions:test-three:Weighting"] = "Equal",
+            ["Indexes:Definitions:test-three:ConstituentCount"] = constituentCount.ToString(CultureInfo.InvariantCulture),
+        });
+
+        Assert.Equal(expectedOutcome, result.Outcome);
+        Assert.Equal(expectedConstituents, await ScalarAsync($"SELECT COUNT(*) FROM index_constituents WHERE index_identifier = {TestIndex}"));
+        Assert.Equal(1, await ScalarAsync($"SELECT COUNT(*) FROM indexes WHERE identifier = {TestIndex} AND status = '{expectedStatus}' AND base_date = '{expectedBaseDate}'"));
+    }
+
     private async Task AddTestIndexAsync()
     {
         await ExecuteAsync(

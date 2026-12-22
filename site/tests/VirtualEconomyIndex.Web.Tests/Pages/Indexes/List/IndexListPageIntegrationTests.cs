@@ -35,5 +35,8 @@ public sealed class IndexListPageIntegrationTests(DatabaseFixture fixture) : IAs
         }
 
         Assert.NotNull(document.QuerySelector("a[href='/methodology/index-rules/']"));
+
+        // The change beside the number covers the same days as the line behind it.
+        Assert.Contains("in 90 days", document.QuerySelector(".item-stage")!.TextContent, StringComparison.Ordinal);
     }
 }

@@ -4,8 +4,8 @@ using VirtualEconomyIndex.Domain.Catalogue;
 namespace VirtualEconomyIndex.Web.Pages.Tools.CaseExpectedValue;
 
 /// <summary>
-/// Turns the contents of a container into the input of <see cref="CaseExpectedValueCalculator"/>, by the same rules as the
-/// nightly <c>ContainerValuationJob</c>, and calculates against the cost the visitor asks about.
+/// Turns the contents of a container into the input of <see cref="CaseExpectedValueCalculator"/>, by the same odds as the
+/// nightly <c>ContainerValuationJob</c> but with reference prices only, and calculates against the cost the visitor asks about.
 /// </summary>
 public static class CaseExpectedValueCalculation
 {
@@ -31,14 +31,12 @@ public static class CaseExpectedValueCalculation
             : null;
     }
 
-    /// <summary>
-    /// No importer sets a drop probability per item, so the items of a tier are equally likely (null). A float range that
-    /// cannot be right leaves the item without a price instead of a wrong one.
-    /// </summary>
+    // No importer sets a drop probability per item, so the items of a tier are equally likely (null). A float range that
+    // cannot be right leaves the item without a price instead of a wrong one.
     private static ContainerItem BuildItem(ContainerPageItemReadModel item, decimal statTrakProbability) =>
         CounterStrike2ContainerItemBuilder.Build(
             item.Identifier,
-            dropProbability: null,
+            null,
             item.AttributesJson,
             item.Variants.Select(variant => new CounterStrike2ContainerVariant(variant.Identifier, variant.AttributesJson, variant.ReferencePriceAmount)),
             statTrakProbability)

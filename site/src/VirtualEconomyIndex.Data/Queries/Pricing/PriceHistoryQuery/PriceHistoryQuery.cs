@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Pricing;
+using VirtualEconomyIndex.Domain.SourceHistory;
 
 namespace VirtualEconomyIndex.Data.Queries.Pricing;
 
@@ -123,16 +124,16 @@ internal sealed class PriceHistoryQuery : IPriceHistoryQuery
         var rows = await table
             .Where(row => row.PriceDate >= firstDate && row.PriceDate <= lastDate)
             .OrderBy(row => row.PriceDate)
-            .Select(row => new { Year = row.PriceDate.Year, Month = row.PriceDate.Month, Day = row.PriceDate.Day, row.OpenPrice, row.HighPrice, row.LowPrice, row.ClosePrice, row.TotalQuantity })
+            .Select(row => new { Year = row.PriceDate.Year, Month = row.PriceDate.Month, Day = row.PriceDate.Day, row.OpenPrice, row.HighPrice, row.LowPrice, row.ClosePrice, row.TotalQuantity, IsImported = row.HistoryBasis == HistoryBasis.Backcast })
             .ToListAsync(cancellationToken);
         var previous = await table
             .Where(row => row.PriceDate < firstDate)
             .OrderByDescending(row => row.PriceDate)
-            .Select(row => new { Year = row.PriceDate.Year, Month = row.PriceDate.Month, Day = row.PriceDate.Day, row.OpenPrice, row.HighPrice, row.LowPrice, row.ClosePrice, row.TotalQuantity })
+            .Select(row => new { Year = row.PriceDate.Year, Month = row.PriceDate.Month, Day = row.PriceDate.Day, row.OpenPrice, row.HighPrice, row.LowPrice, row.ClosePrice, row.TotalQuantity, IsImported = row.HistoryBasis == HistoryBasis.Backcast })
             .FirstOrDefaultAsync(cancellationToken);
 
         return (
-            rows.Select(row => new PriceHistorySourceRow(ToUtc(row.Year, row.Month, row.Day), row.OpenPrice, row.HighPrice, row.LowPrice, row.ClosePrice, row.TotalQuantity)).ToList(),
+            rows.Select(row => new PriceHistorySourceRow(ToUtc(row.Year, row.Month, row.Day), row.OpenPrice, row.HighPrice, row.LowPrice, row.ClosePrice, row.TotalQuantity, row.IsImported)).ToList(),
             previous is null ? null : new PriceHistorySourceRow(ToUtc(previous.Year, previous.Month, previous.Day), previous.OpenPrice, previous.HighPrice, previous.LowPrice, previous.ClosePrice, previous.TotalQuantity));
     }
 

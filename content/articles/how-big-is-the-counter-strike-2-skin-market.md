@@ -70,7 +70,7 @@ A single number says little without a history. The chart shows the listed market
 
 The chart shows the listed market capitalisation of CS2 items for the last 90 days, as of {{as-of}}.
 
-Two forces move this line. Prices change, and so does the number of copies listed. A game update that adds a new case or changes how items are obtained can shift both at once. The line describes what has already happened and says nothing about what comes next. Our history starts on {{first-observation-date}}, the day of our first price observation, and the site does not fill earlier dates with estimates.
+Two forces move this line. Prices change, and so does the number of copies listed. A game update that adds a new case or changes how items are obtained can shift both at once. The line describes what has already happened and says nothing about what comes next.
 
 If you would rather follow the market through a basket of items than through its total, the [CS2 100 index](/indexes/cs2-100/) tracks the largest items by value and is built from the same prices.
 

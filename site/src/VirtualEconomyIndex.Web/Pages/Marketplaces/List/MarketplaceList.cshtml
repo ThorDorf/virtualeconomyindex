@@ -9,18 +9,34 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<MarketplaceListModel> Text
 @inject IDisplayFormatter Formatter
 @{
-  var columns = new ColumnDefinition[]
+  // A fee column appears with its first confirmed value: a column of dashes says nothing.
+  var hasSellerFee = Model.Rows.Any(row => row.Marketplace.Fees is { IsConfirmed: true, Schedule.SellerFeePercent: not null });
+  var hasBuyerFee = Model.Rows.Any(row => row.Marketplace.Fees is { IsConfirmed: true, Schedule.BuyerFeePercent: not null });
+  var columns = new List<ColumnDefinition>
   {
     new("name", Text["ColumnName"].Value, Sortable: true),
     new("type", Text["ColumnType"].Value, Priority: 3),
-    new("seller-fee", Text["ColumnSellerFee"].Value, Numeric: true, Sortable: true),
-    new("buyer-fee", Text["ColumnBuyerFee"].Value, Numeric: true, Priority: 2),
+  };
+  if (hasSellerFee)
+  {
+    columns.Add(new("seller-fee", Text["ColumnSellerFee"].Value, Numeric: true, Sortable: true));
+  }
+
+  if (hasBuyerFee)
+  {
+    columns.Add(new("buyer-fee", Text["ColumnBuyerFee"].Value, Numeric: true, Priority: 2));
+  }
+
+  columns.AddRange(
+  [
     new("items", Text["ColumnItems"].Value, Numeric: true, Sortable: true),
     new("cheapest", Text["ColumnCheapest"].Value, Numeric: true, Sortable: true, Priority: 2),
     new("updated", Text["ColumnUpdated"].Value, Priority: 3),
-  };
+  ]);
 
-  var hasUnknownFee = Model.Rows.Any(row => !row.Marketplace.Fees.IsConfirmed || row.Marketplace.Fees.Schedule.SellerFeePercent is null || row.Marketplace.Fees.Schedule.BuyerFeePercent is null);
+  var hasUnknownFee = Model.Rows.Any(row =>
+    (hasSellerFee && row.Marketplace.Fees is not { IsConfirmed: true, Schedule.SellerFeePercent: not null })
+    || (hasBuyerFee && row.Marketplace.Fees is not { IsConfirmed: true, Schedule.BuyerFeePercent: not null }));
   IHtmlContent Fee(MarketplaceListRow row, decimal? percent) =>
     row.Marketplace.Fees.IsConfirmed && percent is { } known ? new StringHtmlContent(Formatter.FormatSharePercent(known)) : Formatter.MissingValueHtml();
 
