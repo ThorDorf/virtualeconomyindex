@@ -21,6 +21,8 @@ internal sealed class FakeNavigationTargetAvailability : INavigationTargetAvaila
     /// <summary>Only the given paths are available.</summary>
     public static FakeNavigationTargetAvailability Only(params string[] paths) => new(new HashSet<string>(paths, StringComparer.Ordinal));
 
+    public bool IsPausedAfterFailure { get; init; }
+
     public ValueTask<bool> IsContentAvailableAsync(string path, CancellationToken cancellationToken) =>
         ValueTask.FromResult(availablePaths is null || availablePaths.Contains(path));
 }
