@@ -69,7 +69,7 @@ public sealed class CasePageBodyBuilderTests : IDisposable
         Assert.Equal("Kilowatt Case", body.Stage.Name);
         Assert.Equal("$0.90", body.Stage.Number);
         Assert.Equal(1.5m, body.Stage.ChangePercent);
-        Assert.Equal("What is inside is worth $0.80 on average. Opening one costs $3.39. It is in the active drop pool.", body.Stage.Lead);
+        Assert.Equal("What is inside is worth $0.80 on average. Opening one costs $3.39.", body.Stage.Lead);
         Assert.Equal("Skinport", body.CheapestOffer!.Name);
         Assert.Equal("/go/skinport/kilowatt-case/kilowatt-case/ItemSummary/", body.CheapestLink!.Url);
         Assert.Equal(ObservedAtUtc, body.DataUpdatedAtUtc);
@@ -116,10 +116,10 @@ public sealed class CasePageBodyBuilderTests : IDisposable
     }
 
     [Theory]
-    [InlineData(ItemStatus.Active, "It is in the active drop pool.")]
+    [InlineData(ItemStatus.Active, null)]
     [InlineData(ItemStatus.Discontinued, "It no longer drops in the game.")]
     [InlineData(ItemStatus.Untradable, "It cannot be traded.")]
-    public void Without_a_valuation_and_a_price_the_stage_only_tells_the_drop_status(ItemStatus status, string expectedLead)
+    public void Without_a_valuation_and_a_price_the_stage_only_tells_the_drop_status(ItemStatus status, string? expectedLead)
     {
         var body = CreateBuilder().Build(Context(Container(status)), [], "h", "alt");
 
@@ -132,8 +132,7 @@ public sealed class CasePageBodyBuilderTests : IDisposable
     {
         var comparison = new FakeComparisonQuery();
         var factoryUnderTest = new CasePageContextFactory(
-            new FakeContainerQuery(Container(reference: Price(0.90m))),
-            new FakeItemQuery(hasVariant: true),
+            new FakeContainerQuery(Container(reference: Price(0.90m)) with { DefaultVariant = new ContainerPageDefaultVariantReadModel(3, "kilowatt-case", 1.5m, -2m) }),
             comparison);
 
         var context = await factoryUnderTest.CreateAsync("cs2", "kilowatt-case", ChartRange.NinetyDays, CancellationToken.None);
@@ -141,15 +140,17 @@ public sealed class CasePageBodyBuilderTests : IDisposable
         Assert.NotNull(context);
         Assert.Equal(3, comparison.RequestedVariantIdentifier);
         Assert.Equal("kilowatt-case", context.VariantSlug);
+        Assert.Equal(1.5m, context.ChangePercent24Hours);
+        Assert.Equal(-2m, context.ChangePercent30Days);
     }
 
     [Fact]
     public async Task An_unknown_container_has_no_context_and_a_container_without_a_variant_has_no_comparison()
     {
-        var unknown = new CasePageContextFactory(new FakeContainerQuery(null), new FakeItemQuery(hasVariant: true), new FakeComparisonQuery());
+        var unknown = new CasePageContextFactory(new FakeContainerQuery(null), new FakeComparisonQuery());
         Assert.Null(await unknown.CreateAsync("cs2", "nothing", ChartRange.NinetyDays, CancellationToken.None));
 
-        var withoutVariant = new CasePageContextFactory(new FakeContainerQuery(Container()), new FakeItemQuery(hasVariant: false), new FakeComparisonQuery());
+        var withoutVariant = new CasePageContextFactory(new FakeContainerQuery(Container()), new FakeComparisonQuery());
         var context = await withoutVariant.CreateAsync("cs2", "kilowatt-case", ChartRange.NinetyDays, CancellationToken.None);
         Assert.NotNull(context);
         Assert.Null(context.Comparison);
@@ -158,27 +159,6 @@ public sealed class CasePageBodyBuilderTests : IDisposable
     private sealed class FakeContainerQuery(ContainerPageReadModel? result) : IContainerPageQuery
     {
         public Task<ContainerPageReadModel?> GetAsync(string gameSlug, string containerSlug, CancellationToken cancellationToken) => Task.FromResult(result);
-    }
-
-    private sealed class FakeItemQuery(bool hasVariant) : IItemPageQuery
-    {
-        public Task<ItemPageReadModel?> GetAsync(string gameSlug, string itemSlug, CancellationToken cancellationToken)
-        {
-            var variants = hasVariant
-                ? new[] { new ItemPageVariantReadModel(3, "kilowatt-case", "kilowatt-case", null, Price(0.90m), null, 4, null, null, null, null, null, 100, 90m) }
-                : [];
-            return Task.FromResult<ItemPageReadModel?>(new ItemPageReadModel(
-                new ItemPageGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),
-                new ItemPageItemReadModel(9, "Kilowatt Case", "kilowatt-case", null, null, null, null, ItemStatus.Active, "container", ItemClassTemplate.Item, null, null, null),
-                IndexState.Indexable,
-                [],
-                hasVariant ? 3 : null,
-                variants,
-                [],
-                [],
-                [],
-                []));
-        }
     }
 
     private sealed class FakeComparisonQuery : IMarketplaceComparisonQuery

@@ -64,7 +64,7 @@ internal static class CollectionTestSupport
 
     public sealed class FakeContainerListQuery : IContainerListQuery
     {
-        public Task<ContainerListReadModel?> GetAsync(string gameSlug, ContainerListSort sort, PagedRequest page, CancellationToken cancellationToken) =>
+        public Task<ContainerListReadModel?> GetAsync(string gameSlug, ContainerType? containerType, ContainerListSort sort, PagedRequest page, CancellationToken cancellationToken) =>
             Task.FromResult<ContainerListReadModel?>(new ContainerListReadModel(
                 new ContainerListGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),
                 [

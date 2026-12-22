@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
-using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Web.Pages.Containers.Case;
 using VirtualEconomyIndex.Web.Pages.Items.Related;
@@ -43,6 +42,7 @@ public sealed class CaseSummarySection(
             .OrderBy(row => row.ListedAsk.Amount)
             .ToList();
 
+        // The drop pool is left out: the catalogue stores every item as active and does not know which cases still drop.
         // The expected value is left out: its sentence states the return before the key cost, which reads as a profit where
         // there is none. The opening of the page and "Expected value" name it next to the full cost (decision POS-5).
         // Without a current listing the price is only the last known one, and no sentence may call it today's.
@@ -50,7 +50,6 @@ public sealed class CaseSummarySection(
         return new CaseSummaryFacts(
             CaseName: page.Container.Name,
             CasePrice: price,
-            IsInActiveDropPool: page.Container.Status == ItemStatus.Active,
             ThirtyDayChangePercent: context.ChangePercent30Days,
             MarketplaceCount: asks.Count,
             CheapestMarketplaceName: asks.FirstOrDefault()?.MarketplaceName,

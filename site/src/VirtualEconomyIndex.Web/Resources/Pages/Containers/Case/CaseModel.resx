@@ -7,7 +7,6 @@
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="BreadcrumbCases" xml:space="preserve"><value>Cases</value></data>
   <data name="LastKnownPrice" xml:space="preserve"><value>Last known price, {0}</value></data>
-  <data name="DropStatusActive" xml:space="preserve"><value>It is in the active drop pool.</value></data>
   <data name="DropStatusDiscontinued" xml:space="preserve"><value>It no longer drops in the game.</value></data>
   <data name="DropStatusUntradable" xml:space="preserve"><value>It cannot be traded.</value></data>
   <data name="MarketplacesHeading" xml:space="preserve"><value>Price by marketplace</value></data>

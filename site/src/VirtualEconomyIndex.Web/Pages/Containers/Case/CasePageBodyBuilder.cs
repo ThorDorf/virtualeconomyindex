@@ -108,7 +108,8 @@ public sealed class CasePageBodyBuilder(
             UpdatedAt: hasCurrentPrice ? AsUtc(reference!.ObservedAtUtc) : null,
             Points: hasLine ? history!.Series : null,
             PointFormat: StageNumberFormat.Dollars,
-            Choices: hasLine ? BuildRanges(context) : null,
+            // Another range than the default always shows the choice, so that there is a way back.
+            Choices: hasLine || context.Range != ChartRangeLinks.Default ? BuildRanges(context) : null,
             ChoicesLabel: text["RangeLabel"].Value,
             Identifier: "chart",
             Trail:
@@ -120,19 +121,26 @@ public sealed class CasePageBodyBuilder(
             ]);
     }
 
-    /// <summary>What is inside on average next to what opening costs, then whether the case still drops. Facts only (decision POS-5).</summary>
-    private string BuildLead(ContainerPageReadModel container)
+    /// <summary>
+    /// What is inside on average next to what opening costs. Facts only (decision POS-5). An active case says nothing about
+    /// the drop pool: the catalogue stores every item as active, so it does not know which cases still drop.
+    /// </summary>
+    private string? BuildLead(ContainerPageReadModel container)
     {
-        var status = container.Container.Status switch
+        var sentences = new[]
         {
-            ItemStatus.Active => text["DropStatusActive"].Value,
-            ItemStatus.Discontinued => text["DropStatusDiscontinued"].Value,
-            _ => text["DropStatusUntradable"].Value,
+            container.Valuation is { } valuation
+                ? text["LeadValue", formatter.FormatPrice(valuation.ExpectedValue), formatter.FormatPrice(valuation.OpeningCost)].Value
+                : null,
+            container.Container.Status switch
+            {
+                ItemStatus.Discontinued => text["DropStatusDiscontinued"].Value,
+                ItemStatus.Untradable => text["DropStatusUntradable"].Value,
+                _ => null,
+            },
         };
-
-        return container.Valuation is { } valuation
-            ? text["LeadValue", formatter.FormatPrice(valuation.ExpectedValue), formatter.FormatPrice(valuation.OpeningCost)].Value + " " + status
-            : status;
+        var lead = string.Join(' ', sentences.OfType<string>());
+        return lead.Length == 0 ? null : lead;
     }
 
     /// <summary>The open ranges as plain links to the same page; the default range is the bare address.</summary>

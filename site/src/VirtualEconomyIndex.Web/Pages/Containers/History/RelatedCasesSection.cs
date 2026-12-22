@@ -36,13 +36,14 @@ public sealed class RelatedCasesSection(
         var page = context.Container;
         var list = await containerListQuery.GetAsync(
             page.Game.Slug,
+            page.Container.ContainerType,
             ContainerListSort.ReleasedOnDescending,
             new PagedRequest(1, options.Value.RelatedCaseCandidates),
             cancellationToken);
 
         // A case without a price has no page yet, so it is not offered.
         var candidates = (list?.Containers ?? [])
-            .Where(candidate => candidate.ReferencePrice is not null && candidate.ContainerType == page.Container.ContainerType)
+            .Where(candidate => candidate.ReferencePrice is not null)
             .ToDictionary(candidate => CasePageBodyBuilder.CasePath(page.Game.Slug, candidate.Slug), StringComparer.Ordinal);
 
         var links = linkModules.Build(

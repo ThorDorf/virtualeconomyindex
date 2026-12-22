@@ -31,6 +31,9 @@ public sealed class CollectionPageOptions
     [Range(1, 500)]
     public int CaseCandidates { get; set; } = 100;
 
+    /// <summary>The rarity keys no trade-up leads to or from.</summary>
+    public IReadOnlyList<string> RaritiesWithoutTradeUp { get; set; } = ["rarity_contraband_weapon"];
+
     /// <summary>The group summary is omitted with fewer sentences than this (playbook section 3.4).</summary>
     [Range(1, 10)]
     public int MinimumSummarySentences { get; set; } = 2;

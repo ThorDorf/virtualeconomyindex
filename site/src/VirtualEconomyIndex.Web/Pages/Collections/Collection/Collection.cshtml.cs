@@ -106,7 +106,7 @@ public sealed class CollectionModel(
             .ToList();
         PricedItemCount = prices.Count;
         DataUpdatedAtUtc = prices.Count == 0 ? null : prices.Max(price => price.ObservedAtUtc);
-        TradeUpPaths = TradeUpPathBuilder.Build(page.Tiers);
+        TradeUpPaths = TradeUpPathBuilder.Build([.. page.Tiers.Where(tier => !options.Value.RaritiesWithoutTradeUp.Contains(tier.RarityKey))]);
         if (toolCatalogue.Find(page.Game.Slug, options.Value.TradeUpToolSlug) is { } tool)
         {
             TradeUpCalculatorPath = "/" + page.Game.Slug + "/tools/" + tool.ToolSlug + "/";
@@ -305,6 +305,7 @@ public sealed class CollectionModel(
 
         var list = await containerListQuery.GetAsync(
             page.Game.Slug,
+            ContainerType.Case,
             ContainerListSort.ReleasedOnDescending,
             new PagedRequest(1, options.Value.CaseCandidates),
             cancellationToken);
@@ -313,7 +314,9 @@ public sealed class CollectionModel(
             .Select(container => (Container: container, Listed: cases.GetValueOrDefault(container.Slug)))
             .Select(pair => new ItemGridEntry(
                 pair.Container.Name,
-                CasePath(page.Game.Slug, pair.Container.Slug),
+
+                // A case without a price has no page yet, so it gets no link.
+                pair.Listed?.ReferencePrice is null ? null : CasePath(page.Game.Slug, pair.Container.Slug),
                 pair.Listed?.ImageSourceUrl,
                 pair.Listed?.ReferencePrice?.Amount,
                 pair.Listed?.ChangePercent7Days,
