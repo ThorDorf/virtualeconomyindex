@@ -40,7 +40,11 @@ public sealed class PilotCardListStore(
         }
 
         var settings = options.Value;
-        var selector = new PilotCardSelector(new PilotCardSelectionOptions(settings.MinimumPriceUnitedStatesDollars, settings.MaximumCards, settings.MinimumCards));
+        var selector = new PilotCardSelector(new PilotCardSelectionOptions(
+            settings.MinimumPriceUnitedStatesDollars,
+            settings.MaximumCards,
+            settings.MinimumCards,
+            settings.ExcludedSetTypes));
         await using (var file = File.OpenRead(bulkFilePath))
         await using (var decompressed = new GZipStream(file, CompressionMode.Decompress))
         using (var reader = new StreamReader(decompressed, Encoding.UTF8))

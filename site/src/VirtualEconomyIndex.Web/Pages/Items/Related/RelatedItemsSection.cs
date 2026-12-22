@@ -19,7 +19,7 @@ public sealed class RelatedItemsSection(
     ILinkModuleBuilder linkModules,
     IStringLocalizer<RelatedItemsSection> text,
     IItemPictureColour pictureColour,
-    IOptions<ItemsRelatedOptions> options) : IPageSection<ItemPageContext>
+    IOptions<ItemPageOptions> options) : IPageSection<ItemPageContext>
 {
     private const string LinkModulePageType = "Item";
 
@@ -66,12 +66,12 @@ public sealed class RelatedItemsSection(
         return links is null ? null : new RelatedItemsGroup(heading, [.. links.Entries.Select(entry => ToCard(item.Game.Slug, entry, related[entry.Path]))]);
     }
 
-    /// <summary>The nearest price can be many times higher in a small game, and where prices run from 1 to billions; then it is not similar.</summary>
-    private bool IsSimilarPrice(ItemPageRelatedItemReadModel candidate, decimal? price)
-    {
-        var ratio = options.Value.SimilarPriceMaximumRatio;
-        return candidate.ReferencePrice?.Amount is not { } other || price is not { } own || (other <= own * ratio && own <= other * ratio);
-    }
+    /// <summary>The nearest price can be many times higher: a small game has few prices, and those of one exchange run from 1 to billions.</summary>
+    private bool IsSimilarPrice(ItemPageRelatedItemReadModel candidate, decimal? price) =>
+        candidate.ReferencePrice?.Amount is { } other
+        && price is { } own
+        && other <= own * options.Value.SimilarPriceMaximumRatio
+        && own <= other * options.Value.SimilarPriceMaximumRatio;
 
     private ItemGridEntry ToCard(string gameSlug, LinkModuleEntry entry, ItemPageRelatedItemReadModel related) => new(
         entry.Text,

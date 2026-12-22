@@ -67,6 +67,9 @@
   <data name="ColumnRejected" xml:space="preserve"><value>Rejected</value></data>
   <data name="ColumnLastError" xml:space="preserve"><value>Last error</value></data>
   <data name="ColumnMarketplace" xml:space="preserve"><value>Marketplace</value></data>
+  <data name="OutboundClicksHeading" xml:space="preserve"><value>Clicks to marketplaces, last {0} days</value></data>
+  <data name="ColumnClicks" xml:space="preserve"><value>Clicks</value></data>
+  <data name="ColumnAffiliateClicks" xml:space="preserve"><value>With our referral code</value></data>
   <data name="ColumnFreshShare" xml:space="preserve"><value>Fresh share</value></data>
   <data name="ColumnFresh" xml:space="preserve"><value>Fresh</value></data>
   <data name="ColumnSummaries" xml:space="preserve"><value>Summaries</value></data>
