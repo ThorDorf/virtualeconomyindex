@@ -15,9 +15,9 @@ public sealed class IndexationDashboardQueryTests : IAsyncLifetime
 
     private static readonly short[] ExpectedStatusCodes = [200, 404];
     private static readonly string[] ExpectedCrawlerNames = ["Bingbot", "Googlebot"];
-    private static readonly short[] ExpectedCohortNumbers = [1, 2, 3, 4, 5, 90];
+    private static readonly short[] ExpectedCohortNumbers = [1, 2, 3, 4, 5];
 
-    private static readonly int[] ExpectedSizeLimits = [300, 1500, 5000, 10000, 20000, 5000];
+    private static readonly int[] ExpectedSizeLimits = [300, 1500, 5000, 10000, 20000];
 
     private readonly DatabaseFixture fixture;
 
@@ -35,8 +35,11 @@ public sealed class IndexationDashboardQueryTests : IAsyncLifetime
     {
         var dashboard = await ReadAsync();
 
-        Assert.Equal(ExpectedCohortNumbers, dashboard.Cohorts.Select(cohort => cohort.CohortNumber).ToArray());
-        Assert.Equal(ExpectedSizeLimits, dashboard.Cohorts.Select(cohort => cohort.SizeLimit).ToArray());
+        // Numbers from 90 on are cohorts of one game each and grow with the games.
+        var numbers = dashboard.Cohorts.Select(cohort => cohort.CohortNumber).ToArray();
+        Assert.Equal(numbers.Order(), numbers);
+        Assert.Equal(ExpectedCohortNumbers, numbers.Where(number => number < 90));
+        Assert.Equal(ExpectedSizeLimits, dashboard.Cohorts.Where(cohort => cohort.CohortNumber < 90).Select(cohort => cohort.SizeLimit).ToArray());
 
         var first = dashboard.Cohorts[0];
         Assert.Equal(ReleaseCohortStatus.Open, first.Status);

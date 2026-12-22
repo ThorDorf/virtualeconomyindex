@@ -43,7 +43,9 @@ public sealed class StatisticsSection(
             .Where(row => row.Freshness == PriceFreshness.Current)
             .Max(row => row.HighestBuyOrderPrice?.Amount);
         var spread = page?.SpreadPercent;
-        var score = page?.LiquidityScore;
+
+        // The score compares marketplaces, so it says nothing about the one exchange inside a game.
+        var score = formatter.PricesAreConvertible ? page?.LiquidityScore : null;
         var paths = options.Value;
 
         var tiles = new List<StatisticModel>

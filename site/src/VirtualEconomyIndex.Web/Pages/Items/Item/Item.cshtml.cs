@@ -60,7 +60,7 @@ public sealed class ItemModel(
 
         var pattern = formatter.PricesAreConvertible ? PagePatternType.Item : PagePatternType.ItemInGameCurrency;
         var heading = pagePatternBuilder.BuildHeading(pattern, values);
-        var imageAlternativeText = imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name);
+        var imageAlternativeText = formatter.PricesAreConvertible ? imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name) : item.Item.Name;
         var sections = await sectionLoader.LoadAsync(context, cancellationToken);
         Body = bodyBuilder.Build(context, sections, heading, imageAlternativeText);
 

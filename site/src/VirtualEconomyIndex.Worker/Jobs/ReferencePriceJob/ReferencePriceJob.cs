@@ -23,6 +23,9 @@ namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 public sealed partial class ReferencePriceJob : IBackgroundJob
 {
     /// <summary>A run that is not full starts this long before the previous successful run's start (ING-030 step 2).</summary>
+    /// <summary>What the price columns hold. Some items cost less than a hundredth of a game's currency, and a price of 0.00 is none.</summary>
+    private const int GameCurrencyPriceDecimals = 4;
+
     private static readonly TimeSpan ChangedSinceOverlap = TimeSpan.FromSeconds(60);
 
     private readonly IReferencePriceStore store;
@@ -147,7 +150,8 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
         var asks = eligibleRows
             .Select(row => new MarketplaceAsk(row.MarketplaceIdentifier, row.LowestPrice, row.Quantity ?? 1, row.LastSeenAtUtc, true))
             .ToList();
-        var result = ReferencePriceCalculator.Calculate(asks, rule, calculatedAtUtc, previousDailyClose);
+        var ownRule = eligibleRows.Any(row => row.IsInGameExchange) ? rule with { PriceDecimals = GameCurrencyPriceDecimals } : rule;
+        var result = ReferencePriceCalculator.Calculate(asks, ownRule, calculatedAtUtc, previousDailyClose);
         var highestBid = SpreadCalculator.HighestBid(eligibleRows.Select(row => row.HighestBuyOrderPrice));
         var spread = SpreadCalculator.Calculate(result.LowestPrice, highestBid);
 

@@ -13,7 +13,7 @@
   <data name="GameHubInGameCurrency.Title" xml:space="preserve"><value>{gameTag} Item Prices and Price History</value></data>
   <data name="GameHubInGameCurrency.TitleWithoutGameTag" xml:space="preserve"><value>Item Prices and Price History</value></data>
   <data name="GameHubInGameCurrency.TitleShortest" xml:space="preserve"><value>Item Prices</value></data>
-  <data name="GameHubInGameCurrency.Description" xml:space="preserve"><value>{gameName} item prices in game gold, with daily price history, what moved today and price lists for the items that are traded most.</value></data>
+  <data name="GameHubInGameCurrency.Description" xml:space="preserve"><value>{gameName} item prices in the game's own currency, with daily price history and a chart for every item we follow.</value></data>
   <data name="GameHubInGameCurrency.DescriptionExtension" xml:space="preserve"><value>Updated through the day.</value></data>
   <data name="GameHubInGameCurrency.Heading" xml:space="preserve"><value>{gameName} item prices</value></data>
   <data name="ItemList.Title" xml:space="preserve"><value>{weapon} Skins: Prices for All {count} Skins ({gameTag})</value></data>
@@ -27,7 +27,7 @@
   <data name="ItemListInGameCurrency.TitleShortest" xml:space="preserve"><value>{weapon}: Prices</value></data>
   <data name="ItemListInGameCurrency.Description" xml:space="preserve"><value>{weapon} in {gameTag}: {count} prices from {low} to {high}, each with its change over a day, a week and a month.</value></data>
   <data name="ItemListInGameCurrency.DescriptionExtension" xml:space="preserve"><value>Updated through the day.</value></data>
-  <data name="ItemListInGameCurrency.Heading" xml:space="preserve"><value>{weapon} and their prices</value></data>
+  <data name="ItemListInGameCurrency.Heading" xml:space="preserve"><value>{weapon}: prices</value></data>
   <data name="Item.Title" xml:space="preserve"><value>{item} Price, Chart and Markets ({gameTag})</value></data>
   <data name="Item.TitleWithoutGameTag" xml:space="preserve"><value>{item} Price, Chart and Markets</value></data>
   <data name="Item.TitleShortest" xml:space="preserve"><value>{item} Price and Chart</value></data>
