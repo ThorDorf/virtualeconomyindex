@@ -5,6 +5,7 @@
     "VolumeWindowDays": 30,
     "MinimumTradedDays": 25,
     "ChangeToleranceDays": 7,
+    "ItemPageTimeLimitMilliseconds": 2000,
     "Games": {
       "osrs": {
         "VolumeSourceNames": [ "RuneScapeWiki", "GrandExchangeDailyVolume" ],

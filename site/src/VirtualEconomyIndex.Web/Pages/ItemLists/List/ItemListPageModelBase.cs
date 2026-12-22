@@ -72,21 +72,24 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             ["count"] = list.TotalCount.ToString(CultureInfo.InvariantCulture),
             ["gameTag"] = list.Game.ShortName,
         };
-        var heading = services.Patterns.BuildHeading(PagePatternType.ItemList, values);
+        var isInGameCurrency = !services.Formatter.PricesAreConvertible;
+        var pattern = isInGameCurrency ? PagePatternType.ItemListInGameCurrency : PagePatternType.ItemList;
+        var textSuffix = isInGameCurrency ? ItemListText.InGameCurrencySuffix : string.Empty;
+        var heading = services.Patterns.BuildHeading(pattern, values);
         var introduction = lowest is not null && highest is not null
-            ? text["IntroductionWithRange", count, list.Category.Name, lowest, highest].Value
-            : text["Introduction", count, list.Category.Name].Value;
+            ? text["IntroductionWithRange" + textSuffix, count, list.Category.Name, lowest, highest].Value
+            : text["Introduction" + textSuffix, count, list.Category.Name].Value;
         DateTime? dataUpdated = list.Items.Max(item => item.ReferencePrice?.ObservedAtUtc);
 
         this.SetPageType(WebPageTypes.ItemList);
         this.SetGame(list.Game.Slug, list.Game.Identifier);
         Metadata.CacheTags.Add(CacheTags.Catalogue(list.Game.Identifier));
-        Metadata.Title = services.Patterns.BuildTitle(PagePatternType.ItemList, values, request.PageNumber);
+        Metadata.Title = services.Patterns.BuildTitle(pattern, values, request.PageNumber);
         if (!request.IsFiltered && lowest is not null && highest is not null)
         {
             values["low"] = lowest;
             values["high"] = highest;
-            Metadata.Description = services.Patterns.BuildDescription(PagePatternType.ItemList, values);
+            Metadata.Description = services.Patterns.BuildDescription(pattern, values);
         }
 
         Metadata.CanonicalPath = services.CanonicalPaths.Build(barePath, Request.Query);
@@ -100,7 +103,9 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             Metadata.StructuredData.Add(node);
         }
 
-        var summary = facts is null || request.IsFiltered
+
+        // The sentences of the summary are written in United States dollars.
+        var summary = facts is null || request.IsFiltered || isInGameCurrency
             ? []
             : services.Summaries.Build(ItemListFacts.StableIdentifier(barePath), facts, minimumSentences: 2, maximumSentences: 4).Sentences;
         var parentListPath = (list.Breadcrumb.Count > 1 ? list.Breadcrumb[^2].Path : null) ?? "/" + list.Game.Slug + "/";
@@ -113,7 +118,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             introduction,
             dataUpdated,
             rows,
-            BuildColumns(),
+            BuildColumns(isInGameCurrency),
             new PaginationModel(window.CurrentPage, window.TotalPages, request.BuildUrl(barePath, request.Sort), options.PageSize),
             summary,
             await services.Links.BuildRelatedGroupsAsync(list, barePath, cancellationToken),
@@ -134,10 +139,10 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         return trail;
     }
 
-    private List<ColumnDefinition> BuildColumns()
+    private List<ColumnDefinition> BuildColumns(bool isInGameCurrency)
     {
         var text = services.Text;
-        return
+        List<ColumnDefinition> columns =
         [
             new("name", text["ColumnName"].Value),
             new("rarity", text["ColumnRarity"].Value, Priority: 2),
@@ -148,5 +153,8 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             new("listings", text["ColumnListings"].Value, Numeric: true, Priority: 3),
             new("trend", text["ColumnTrend"].Value, Priority: 3),
         ];
+
+        // The exchange inside a game counts no listings, and its items have no rarity.
+        return isInGameCurrency ? columns.Where(column => column.Key is not ("rarity" or "listings")).ToList() : columns;
     }
 }

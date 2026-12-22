@@ -47,4 +47,8 @@ public sealed class UniversalisOptions
     /// <summary>Players upload the prices. One uploaded longer ago than this many hours is not a current price (decision PROD-5).</summary>
     [Range(1, 8760)]
     public int MaximumPriceAgeHours { get; set; }
+
+    /// <summary>How long an item list is reused, because an import of several steps asks for it in each step.</summary>
+    [Range(0, 24)]
+    public int ItemListLifetimeHours { get; set; }
 }

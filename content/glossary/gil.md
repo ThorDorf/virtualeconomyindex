@@ -35,7 +35,7 @@ Selling gil for real money is against the rules of the game, so there is no perm
 
 ## Example
 
-A player sells a stack of ore to another player for 20,000 gil. With a tax of 5 percent, 1,000 gil are gone for good and 19,000 arrive with the seller's retainer.
+A player sells a stack of ore to another player for 20,000 gil. With a tax of 5 percent, 1,000 of the seller's gil are gone for good and 19,000 arrive with the seller's retainer.
 
 Source: [Final Fantasy XIV Online Wiki, Gil](https://ffxiv.consolegameswiki.com/wiki/Gil).
 

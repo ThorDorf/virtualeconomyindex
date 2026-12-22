@@ -89,7 +89,7 @@ Many players do. Take goods that cost 500,000,000 ISK in Jita and sell for 570,0
 - the [sales tax](/glossary/eve-online-sales-tax/), 7.5 percent of 570,000,000 or 42,750,000 without skills;
 - the [broker fee](/glossary/broker-fee/), 3 percent or 17,100,000.
 
-What remains is 10,150,000 ISK, for the flight, the waiting and the risk of losing everything on the way. With the best trading skills the two charges together are about 25,000,000 and 45,000,000 remain. The same trip is a waste of time for a beginner and a decent evening's work for a trained trader.
+What remains is 10,150,000 ISK, for the flight, the waiting and the risk of losing everything on the way. With the best trading skills and a good reputation the two charges together are about 25,000,000 and 45,000,000 remain. The same trip is a waste of time for a beginner and a decent evening's work for a trained trader.
 
 The goods should also be small, because a ship only holds so much, and they should sell every day. Otherwise the profit exists on paper for a month while your ISK is stuck in the goods.
 

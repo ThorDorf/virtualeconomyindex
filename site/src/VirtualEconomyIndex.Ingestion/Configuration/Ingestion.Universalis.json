@@ -13,7 +13,8 @@
     "ItemsPerRequest": 50,
     "ParallelRequests": 6,
     "CurrencyCode": "FFXIVGIL",
-    "MaximumPriceAgeHours": 72
+    "MaximumPriceAgeHours": 72,
+    "ItemListLifetimeHours": 2
   },
   "Connectors": {
     "UniversalisAether": {
@@ -21,13 +22,13 @@
       "DisplayEnabled": true,
       "GameSlug": "ffxiv",
       "BaseAddress": "https://universalis.app/",
-      "PollingIntervalSeconds": 7200,
+      "PollingIntervalSeconds": 2400,
       "RateLimit": {
         "TokenLimit": 6,
         "TokensPerPeriod": 6,
         "PeriodSeconds": 1
       },
-      "MaximumItemsPerCycle": 40000,
+      "MaximumItemsPerCycle": 6000,
       "IncludeInReferencePrice": true,
       "PriceBasis": "BeforeBuyerFee",
       "AttributionText": "Prices from Universalis, uploaded by players",
@@ -39,13 +40,13 @@
       "DisplayEnabled": true,
       "GameSlug": "ffxiv",
       "BaseAddress": "https://universalis.app/",
-      "PollingIntervalSeconds": 7200,
+      "PollingIntervalSeconds": 2400,
       "RateLimit": {
         "TokenLimit": 6,
         "TokensPerPeriod": 6,
         "PeriodSeconds": 1
       },
-      "MaximumItemsPerCycle": 40000,
+      "MaximumItemsPerCycle": 6000,
       "IncludeInReferencePrice": true,
       "PriceBasis": "BeforeBuyerFee",
       "AttributionText": "Prices from Universalis, uploaded by players",
@@ -57,13 +58,13 @@
       "DisplayEnabled": true,
       "GameSlug": "ffxiv",
       "BaseAddress": "https://universalis.app/",
-      "PollingIntervalSeconds": 7200,
+      "PollingIntervalSeconds": 2400,
       "RateLimit": {
         "TokenLimit": 6,
         "TokensPerPeriod": 6,
         "PeriodSeconds": 1
       },
-      "MaximumItemsPerCycle": 40000,
+      "MaximumItemsPerCycle": 6000,
       "IncludeInReferencePrice": true,
       "PriceBasis": "BeforeBuyerFee",
       "AttributionText": "Prices from Universalis, uploaded by players",
@@ -75,13 +76,13 @@
       "DisplayEnabled": true,
       "GameSlug": "ffxiv",
       "BaseAddress": "https://universalis.app/",
-      "PollingIntervalSeconds": 7200,
+      "PollingIntervalSeconds": 2400,
       "RateLimit": {
         "TokenLimit": 6,
         "TokensPerPeriod": 6,
         "PeriodSeconds": 1
       },
-      "MaximumItemsPerCycle": 40000,
+      "MaximumItemsPerCycle": 6000,
       "IncludeInReferencePrice": true,
       "PriceBasis": "BeforeBuyerFee",
       "AttributionText": "Prices from Universalis, uploaded by players",
@@ -146,23 +147,23 @@
     "ConnectorPollingJob": {
       "UniversalisAether": {
         "Enabled": true,
-        "IntervalSeconds": 7200,
-        "TimeoutSeconds": 200
+        "IntervalSeconds": 2400,
+        "TimeoutSeconds": 120
       },
       "UniversalisLight": {
         "Enabled": true,
-        "IntervalSeconds": 7200,
-        "TimeoutSeconds": 200
+        "IntervalSeconds": 2400,
+        "TimeoutSeconds": 120
       },
       "UniversalisMana": {
         "Enabled": true,
-        "IntervalSeconds": 7200,
-        "TimeoutSeconds": 200
+        "IntervalSeconds": 2400,
+        "TimeoutSeconds": 120
       },
       "UniversalisMateria": {
         "Enabled": true,
-        "IntervalSeconds": 7200,
-        "TimeoutSeconds": 200
+        "IntervalSeconds": 2400,
+        "TimeoutSeconds": 120
       }
     }
   }

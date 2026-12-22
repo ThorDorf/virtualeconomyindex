@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
@@ -17,13 +18,15 @@ public sealed class ItemListLinks(
     IPageIndexStateResolver indexStates,
     ToolCatalogue toolCatalogue,
     IStringLocalizerFactory localizerFactory,
-    IStringLocalizer<ItemListText> text)
+    IStringLocalizer<ItemListText> text,
+    IDisplayFormatter formatter)
 {
     public async Task<LinkModule?> BuildRelatedGroupsAsync(ItemListReadModel list, string currentPath, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(list);
 
         var candidates = new List<LinkCandidate>();
+        var textSuffix = formatter.PricesAreConvertible ? string.Empty : ItemListText.InGameCurrencySuffix;
         var gamePath = "/" + list.Game.Slug + "/";
         foreach (var entry in list.Breadcrumb.SkipLast(1).Reverse())
         {
@@ -32,7 +35,7 @@ public sealed class ItemListLinks(
                 continue;
             }
 
-            var label = entry.Path == gamePath ? text["LinkGameHub", entry.Name].Value : text["LinkCategory", entry.Name].Value;
+            var label = entry.Path == gamePath ? text["LinkGameHub" + textSuffix, entry.Name].Value : text["LinkCategory" + textSuffix, entry.Name].Value;
             candidates.Add(new LinkCandidate(label, entry.Path, await indexStates.ResolveAsync(entry.Path, cancellationToken)));
         }
 

@@ -9,8 +9,8 @@ namespace VirtualEconomyIndex.Ingestion.Connectors.Universalis;
 
 /// <summary>
 /// Final Fantasy XIV prices of one data centre from Universalis (EXP-030): the list of marketable items, then the lowest price of
-/// each item and quality, 100 items per request. An item nobody sells is returned without a price. A poll that is cut short goes on
-/// where it stopped, because the source is slow at times. Prices stay in gil. Every data centre is a connector and a marketplace of its own.
+/// each item and quality, many items per request. An item nobody sells is returned without a price. The source is slow at times, so a
+/// poll reads a part of the list and the next one goes on behind it, from the start again after the last item. Prices stay in gil. Every data centre is a connector and a marketplace of its own.
 /// </summary>
 public abstract partial class UniversalisConnector(
     string connectorName,
@@ -30,7 +30,8 @@ public abstract partial class UniversalisConnector(
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (!connectorOptions.Get(ConnectorName).Enabled)
+        ConnectorOptions settings = connectorOptions.Get(ConnectorName);
+        if (!settings.Enabled)
         {
             yield break;
         }
@@ -43,13 +44,15 @@ public abstract partial class UniversalisConnector(
 
         if (int.TryParse(context.ResumeCursor, NumberStyles.None, CultureInfo.InvariantCulture, out int lastItem))
         {
-            items.RemoveAll(item => item <= lastItem);
+            items = [.. items.Where(item => item > lastItem), .. items.Where(item => item <= lastItem)];
         }
 
+        int itemCount = Math.Min(items.Count, settings.MaximumItemsPerCycle);
+        int askedCount = 0;
         int priceCount = 0;
         int oldCount = 0;
         string? resumeCursor = context.ResumeCursor;
-        foreach (int[][] requests in items.Chunk(options.ItemsPerRequest).Chunk(options.ParallelRequests))
+        foreach (int[][] requests in items.Take(settings.MaximumItemsPerCycle).Chunk(options.ItemsPerRequest).Chunk(options.ParallelRequests))
         {
             // One answer takes about two seconds, so several are asked for at once.
             IReadOnlyList<UniversalisPrice>?[] answers = await Task.WhenAll(requests.Select(batch => ReadPricesAsync(client, options, dataCentre, batch, cancellationToken)));
@@ -59,7 +62,8 @@ public abstract partial class UniversalisConnector(
             }
 
             DateTime observedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
-            bool isLast = requests[^1][^1] == items[^1];
+            string lastOfRound = requests[^1][^1].ToString(CultureInfo.InvariantCulture);
+            bool isLastRound = (askedCount += requests.Sum(batch => batch.Length)) >= itemCount;
             DateTime oldestUploadUtc = observedAtUtc.AddHours(-options.MaximumPriceAgeHours);
             foreach (UniversalisPrice price in answers.SelectMany(answer => answer ?? []))
             {
@@ -79,13 +83,13 @@ public abstract partial class UniversalisConnector(
                     SalesCountLast24Hours: price.UnitsSoldPerDay is { } units ? (int)Math.Clamp(Math.Round(units), 0m, int.MaxValue) : null,
                     ListingUrl: string.Format(CultureInfo.InvariantCulture, options.ItemUrlTemplate, price.Key.ItemIdentifier),
                     ObservedAtUtc: observedAtUtc,
-                    NextResumeCursor: isLast ? null : resumeCursor);
+                    NextResumeCursor: isLastRound ? lastOfRound : resumeCursor);
             }
 
-            resumeCursor = requests[^1][^1].ToString(CultureInfo.InvariantCulture);
+            resumeCursor = lastOfRound;
         }
 
-        LogPollParsed(logger, dataCentre, items.Count, priceCount, oldCount);
+        LogPollParsed(logger, dataCentre, itemCount, priceCount, oldCount);
     }
 
     /// <summary>

@@ -43,7 +43,9 @@ public sealed class StatisticsSection(
             .Where(row => row.Freshness == PriceFreshness.Current)
             .Max(row => row.HighestBuyOrderPrice?.Amount);
         var spread = page?.SpreadPercent;
-        var score = page?.LiquidityScore;
+
+        // The score compares marketplaces, so it says nothing about the one exchange inside a game.
+        var score = formatter.PricesAreConvertible ? page?.LiquidityScore : null;
         var paths = options.Value;
 
         var tiles = new List<StatisticModel>
@@ -59,7 +61,9 @@ public sealed class StatisticsSection(
             Tile("AllTimeHigh", string.Empty, paths.AllTimeHighAndLowMethodologyPath),
             Tile("AllTimeLow", string.Empty, paths.AllTimeHighAndLowMethodologyPath),
             Tile("Volume24Hours", string.Empty, paths.VolumeAndListingsMethodologyPath),
-            Count("Listings", variant.TotalQuantity, paths.VolumeAndListingsMethodologyPath),
+
+            // The exchange inside a game does not tell how many are for sale.
+            Count("Listings", formatter.PricesAreConvertible ? variant.TotalQuantity : 0, paths.VolumeAndListingsMethodologyPath),
             Tile(
                 "LiquidityScore",
                 score is { } value ? formatter.FormatCount(value, CountContext.Tile) : string.Empty,
@@ -71,7 +75,7 @@ public sealed class StatisticsSection(
         // The lowest price and the marketplaces are in the comparison above. A number that is not known yet is left out, and without a price there is nothing to tell.
         return variant.LowestPrice is null
             ? null
-            : new StatisticsModel(text["Heading"].Value, tiles.Where(tile => tile.Value.Length > 0).ToList());
+            : new StatisticsModel(text[formatter.PricesAreConvertible ? "Heading" : "HeadingInGameCurrency"].Value, tiles.Where(tile => tile.Value.Length > 0).ToList());
     }
 
     private string Price(decimal? amount) => amount is null ? string.Empty : formatter.FormatPrice(amount);

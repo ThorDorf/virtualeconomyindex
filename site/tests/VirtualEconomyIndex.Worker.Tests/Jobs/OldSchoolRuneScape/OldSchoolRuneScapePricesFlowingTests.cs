@@ -2,13 +2,16 @@ using System.Globalization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using MySqlConnector;
 using VirtualEconomyIndex.Data.Writers;
 using VirtualEconomyIndex.Ingestion.Connectors.RuneScapeWiki;
+using VirtualEconomyIndex.Ingestion.History.Contract;
 using VirtualEconomyIndex.Ingestion.Shared;
 using VirtualEconomyIndex.Testing;
 using VirtualEconomyIndex.Worker.CacheInvalidation;
+using VirtualEconomyIndex.Worker.Jobs.CatalogueImportJob;
 using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Health;
 using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Matching;
 using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Polling;
@@ -126,6 +129,22 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
         Assert.Equal([1083133333.3333m, 402.5m], selected.Select(candidate => Math.Round(candidate.WeightingValue, 4)));
     }
 
+    [Fact]
+    public async Task A_paused_source_and_a_missing_game_fail_so_the_import_is_tried_again()
+    {
+        await using var provider = CreateProvider();
+        await RunAsync(provider, "MarketplaceConfigurationSyncJob");
+        await using var scope = provider.CreateAsyncScope();
+        var context = new JobStepContext(1, NowUtc, NowUtc.AddSeconds(200), NowUtc, null, null);
+
+        var paused = ActivatorUtilities.CreateInstance<OldSchoolRuneScapeCatalogueImportJob>(scope.ServiceProvider, new PausedItemClient());
+        await Assert.ThrowsAsync<ConnectorPausedException>(() => paused.RunStepAsync(context, CancellationToken.None));
+
+        var withoutGame = ActivatorUtilities.CreateInstance<OldSchoolRuneScapeCatalogueImportJob>(
+            scope.ServiceProvider, new PausedItemClient(), Options.Create(new OldSchoolRuneScapeCatalogueImportJobOptions { GameSlug = "unknown" }));
+        await Assert.ThrowsAsync<CatalogueImportException>(() => withoutGame.RunStepAsync(context, CancellationToken.None));
+    }
+
     private void Answer(string path, string body)
     {
         var file = Path.Combine(folder, Guid.NewGuid().ToString("N") + ".json");
@@ -212,6 +231,15 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
         await using var command = new MySqlCommand(statement, connection);
 #pragma warning restore CA2100
         return Convert.ToDecimal(await command.ExecuteScalarAsync(), CultureInfo.InvariantCulture);
+    }
+
+    private sealed class PausedItemClient : IRuneScapeWikiItemClient
+    {
+        public Task<IReadOnlyList<RuneScapeWikiItem>> GetItemsAsync(CancellationToken cancellationToken) =>
+            throw new ConnectorPausedException("RuneScapeWiki", NowUtc.AddMinutes(10), 429);
+
+        public Task<IReadOnlyList<SourceDailyPoint>> GetDailySeriesAsync(int itemIdentifier, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 
     private sealed class UnusedLifetime : IHostApplicationLifetime

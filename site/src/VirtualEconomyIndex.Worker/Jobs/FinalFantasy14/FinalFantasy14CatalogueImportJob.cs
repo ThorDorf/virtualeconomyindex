@@ -2,7 +2,6 @@ using System.Globalization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Ingestion.Connectors.Universalis;
-using VirtualEconomyIndex.Ingestion.Shared;
 using VirtualEconomyIndex.Worker.ExchangeCatalogue;
 using VirtualEconomyIndex.Worker.Jobs.CatalogueImportJob;
 using VirtualEconomyIndex.Worker.Scheduling;
@@ -36,15 +35,7 @@ public sealed class FinalFantasy14CatalogueImportJob(
             return JobStepResult.Completed(0, 0, "The game or one of its data centres does not exist yet.");
         }
 
-        IReadOnlyList<UniversalisItem> items;
-        try
-        {
-            items = await itemClient.GetItemsAsync(cancellationToken);
-        }
-        catch (ConnectorPausedException paused)
-        {
-            return JobStepResult.Completed(0, 1, string.Create(CultureInfo.InvariantCulture, $"The source is paused until {paused.ResumeAtUtc:O}."));
-        }
+        IReadOnlyList<UniversalisItem> items = await itemClient.GetItemsAsync(cancellationToken);
 
         if (items.Count < settings.MinimumItems)
         {

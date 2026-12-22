@@ -52,11 +52,11 @@ There are two charges, and which of them you pay depends on how you sell.
 |---|---:|---:|
 | Into a waiting buy order | 7.5 percent | none |
 | With your own sell order | 7.5 percent | 3 percent |
-| With your own sell order and the best skills | about 3.4 percent | 1 percent |
+| With your own sell order and the best skills and reputation | about 3.4 percent | 1 percent |
 
 The [sales tax](/glossary/eve-online-sales-tax/) is taken when the goods are sold. The [broker fee](/glossary/broker-fee/) is due as soon as the order is placed, even if nobody ever buys. Those who post a buy order pay a broker fee too.
 
-An example: you sell goods for 20,000,000 ISK with your own order and without trading skills. The broker takes 600,000 and the tax 1,500,000. You keep 17,900,000. With the best skills it would be about 19,130,000. For anybody who trades regularly, training those skills pays off faster than most other things.
+An example: you sell goods for 20,000,000 ISK with your own order and without trading skills. The broker takes 600,000 and the tax 1,500,000. You keep 17,900,000. With the best skills and a good reputation it would be about 19,130,000. For anybody who trades regularly, working on both pays off faster than most other things.
 
 Changing the price of an order costs a fee as well. It is smaller than placing a new one, but whoever changes a price twenty times a day will notice it.
 

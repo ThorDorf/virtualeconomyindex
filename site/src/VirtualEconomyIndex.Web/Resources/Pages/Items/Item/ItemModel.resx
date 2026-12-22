@@ -25,5 +25,14 @@
   <data name="NoPrice" xml:space="preserve"><value>No price yet</value></data>
   <data name="NoPriceDetail" xml:space="preserve"><value>It appears here as soon as a marketplace lists this item.</value></data>
   <data name="PriceBasis" xml:space="preserve"><value>Typical price</value></data>
+  <data name="PriceBasis.osrs" xml:space="preserve"><value>Grand Exchange price</value></data>
+  <data name="PriceSourceLead.osrs" xml:space="preserve"><value>From the</value></data>
+  <data name="PriceSourceName.osrs" xml:space="preserve"><value>RuneScape Wiki</value></data>
+  <data name="PriceBasis.ffxiv" xml:space="preserve"><value>Middle of the lowest prices in four data centers</value></data>
+  <data name="PriceSourceLead.ffxiv" xml:space="preserve"><value>From</value></data>
+  <data name="PriceSourceName.ffxiv" xml:space="preserve"><value>Universalis</value></data>
+  <data name="PriceBasis.eve" xml:space="preserve"><value>Middle of the lowest prices in five trade hubs</value></data>
+  <data name="PriceSourceLead.eve" xml:space="preserve"><value>From the</value></data>
+  <data name="PriceSourceName.eve" xml:space="preserve"><value>EVE Online interface</value></data>
   <data name="PriceBasisVariant" xml:space="preserve"><value>Typical price, {0}</value></data>
 </root>

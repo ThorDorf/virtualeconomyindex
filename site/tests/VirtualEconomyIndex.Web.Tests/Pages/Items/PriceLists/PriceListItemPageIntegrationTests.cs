@@ -16,6 +16,9 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
         await AddItemAsync(900001, "Dragon bones", "dragon-bones", 1474, 3954);
         await AddItemAsync(900002, "Big bones", "big-bones", 299, 308);
         await AddItemAsync(900003, "Hydra bones", "hydra-bones", 7050, 7744);
+        await AddItemAsync(900004, "Maple longbow", "maple-longbow", 3000, 3000);
+        await AddItemAsync(900005, "Rune scimitar", "rune-scimitar", 5000, 5000);
+        await AddItemAsync(900006, "Bronze dagger", "bronze-dagger", 12, 12);
         await ExecuteAsync("UPDATE games SET is_released = 1 WHERE slug = 'osrs'");
     }
 
@@ -32,7 +35,8 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
         using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>());
         using var client = factory.CreateClient();
 
-        var main = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/osrs/items/dragon-bones/", UriKind.Relative))).QuerySelector("main")!;
+        var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/osrs/items/dragon-bones/", UriKind.Relative)));
+        var main = document.QuerySelector("main")!;
 
         var stage = main.QuerySelector(".item-stage")!;
         Assert.Equal("3", stage.GetAttribute("data-item-tint"));
@@ -41,11 +45,42 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
         Assert.Equal(" gp", stage.QuerySelector(".stage-graph")!.GetAttribute("data-suffix"));
         Assert.Equal(["/osrs/items/big-bones/", "/osrs/items/hydra-bones/"], main.QuerySelectorAll(".item-graph-tile").Select(tile => tile.GetAttribute("href")!).Order(StringComparer.Ordinal));
         Assert.Equal(5, main.QuerySelectorAll("a[href^='/osrs/prices/']").Select(link => link.GetAttribute("href")).Distinct().Count());
-        Assert.Equal(2, main.QuerySelectorAll("table a[href^='/osrs/items/']").Length);
+
+        // Similar is from half to double, and an item with a tile above is not offered again.
+        Assert.Equal(
+            ["/osrs/items/maple-longbow/", "/osrs/items/rune-scimitar/"],
+            main.QuerySelectorAll("table a[href^='/osrs/items/']").Select(link => link.GetAttribute("href")!).Order(StringComparer.Ordinal));
+
+        // The stored quantity is 1 because the exchange tells none; no listings are claimed.
+        Assert.Contains(main.QuerySelectorAll("h2"), heading => heading.TextContent == "Price range");
+        Assert.DoesNotContain("Listings", main.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Grand Exchange price", stage.QuerySelector(".item-stage__note")!.TextContent, StringComparison.Ordinal);
+        Assert.Equal("RuneScape Wiki", stage.QuerySelector(".item-stage__note a[href^='https://oldschool.runescape.wiki/']")!.TextContent);
+        Assert.Equal("Dragon bones Price and History (OSRS)", document.Title);
+        Assert.Contains("Dragon bones costs 3,954 gp", document.QuerySelector("meta[name=description]")!.GetAttribute("content")!, StringComparison.Ordinal);
+        Assert.Contains("Jagex", document.QuerySelector(".footer__disclaimer")!.TextContent, StringComparison.Ordinal);
         Assert.Null(main.QuerySelector("img"));
         Assert.Null(main.QuerySelector("#item-marketplaces-heading"));
         Assert.DoesNotContain("$", main.TextContent, StringComparison.Ordinal);
         Assert.Empty(main.QuerySelectorAll("[style]"));
+    }
+
+    [Fact]
+    public async Task The_hub_leads_to_the_price_lists_and_speaks_of_items()
+    {
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>());
+        using var client = factory.CreateClient();
+
+        var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/osrs/", UriKind.Relative)));
+
+        var cards = document.QuerySelector("#categories-heading")!.ParentElement!;
+        Assert.Equal("Price lists", document.QuerySelector("#categories-heading")!.TextContent);
+        Assert.Equal(
+            ["/osrs/prices/most-traded/", "/osrs/prices/prayer-training/", "/osrs/prices/runes/", "/osrs/prices/raid-gear/", "/osrs/prices/herblore-supplies/"],
+            cards.QuerySelectorAll("li a").Select(link => link.GetAttribute("href")!).Take(5));
+        Assert.Empty(cards.QuerySelectorAll("a[href='/osrs/cases/'], a[href='/osrs/collections/']"));
+        Assert.Equal("Old School RuneScape item prices", document.QuerySelector("h1")!.TextContent);
+        Assert.DoesNotContain("skin", document.Title + document.QuerySelector("meta[name=description]")!.GetAttribute("content") + document.QuerySelector("main")!.TextContent, StringComparison.OrdinalIgnoreCase);
     }
 
     private Task AddItemAsync(int identifier, string name, string slug, int yearAgo, int price) => ExecuteAsync(string.Create(CultureInfo.InvariantCulture, $"""
@@ -59,7 +94,9 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
                 ({identifier}, DATE_SUB(DATE(UTC_TIMESTAMP()), INTERVAL 2 DAY), {price}, 1, 0, 0, 'Backcast'),
                 ({identifier}, DATE_SUB(DATE(UTC_TIMESTAMP()), INTERVAL 1 DAY), {price}, 1, 0, 0, 'Archive');
         INSERT INTO reference_prices (variant_identifier, price, lowest_price, lowest_marketplace_identifier, marketplace_count, total_quantity, listed_value, price_changed_at_utc, calculated_at_utc)
-            SELECT {identifier}, {price}, {price}, MIN(identifier), 1, 0, 0, UTC_TIMESTAMP(), UTC_TIMESTAMP() FROM marketplaces;
+            SELECT {identifier}, {price}, {price}, MIN(identifier), 1, 1, {price}, UTC_TIMESTAMP(), UTC_TIMESTAMP() FROM marketplaces;
+        INSERT INTO marketplace_listing_summaries (variant_identifier, marketplace_identifier, lowest_price, last_changed_at_utc, last_seen_at_utc)
+            SELECT {identifier}, MIN(identifier), {price}, UTC_TIMESTAMP(), UTC_TIMESTAMP() FROM marketplaces;
         INSERT INTO page_index_states (identifier, created_at_utc, page_type, game_identifier, entity_identifier, url_path, state, passes_data_quality, release_priority, content_changed_at_utc)
             VALUES ({identifier}, UTC_TIMESTAMP(), 'Item', 20, {identifier}, '/osrs/items/{slug}/', 'Indexable', 1, 0, UTC_TIMESTAMP());
         """));

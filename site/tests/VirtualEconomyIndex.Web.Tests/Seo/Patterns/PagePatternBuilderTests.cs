@@ -16,6 +16,18 @@ public sealed class PagePatternBuilderTests
             "CS2 Skin Prices and Market Indexes",
             "Live Counter-Strike 2 skin prices from 12 marketplaces, the VEI CS2 100 index, today's movers and free trading calculators.",
             "Counter-Strike 2 skin prices" },
+        { PagePatternType.GameHubInGameCurrency, ["gameTag=OSRS", "gameName=Old School RuneScape"],
+            "OSRS Item Prices and Price History",
+            "Old School RuneScape item prices in the game's own currency, with daily price history and a chart for every item we follow.",
+            "Old School RuneScape item prices" },
+        { PagePatternType.ItemListInGameCurrency, ["weapon=Members items", "count=3400", "gameTag=OSRS", "low=1 gp", "high=1,500,000,000 gp"],
+            "OSRS Members items: Prices for All 3400",
+            "Members items in OSRS: 3400 prices from 1 gp to 1,500,000,000 gp, each with its change over a day, a week and a month.",
+            "Members items: prices" },
+        { PagePatternType.ItemInGameCurrency, ["item=Dragon bones", "gameTag=OSRS", "gameName=Old School RuneScape", "low=3,954 gp"],
+            "Dragon bones Price and History (OSRS)",
+            "Dragon bones costs 3,954 gp in Old School RuneScape. See how the price moved over a week, a month and three months, and compare similar items.",
+            "Dragon bones" },
         { PagePatternType.ItemList, ["weapon=AK-47", "count=62", "gameTag=CS2", "low=$1.20", "high=$9,800"],
             "AK-47 Skins: Prices for All 62 Skins (CS2)",
             "All 62 AK-47 skins from $1.20 to $9,800, with 30-day change, cheapest marketplace and liquidity for each.",
@@ -82,7 +94,9 @@ public sealed class PagePatternBuilderTests
 
         Assert.Equal(expectedHeading, builder.BuildHeading(type, values));
         var expectedWithExtension = expectedDescription.Length < 120
-            ? expectedDescription + " Updated daily from live market data."
+            ? expectedDescription + (type is PagePatternType.GameHubInGameCurrency or PagePatternType.ItemListInGameCurrency or PagePatternType.ItemInGameCurrency
+                ? " Updated through the day."
+                : " Updated daily from live market data.")
             : expectedDescription;
         Assert.Equal(expectedWithExtension, builder.BuildDescription(type, values));
         var title = builder.BuildTitle(type, values);
@@ -252,7 +266,7 @@ public sealed class PagePatternBuilderTests
             var value = data.Element("value")!.Value;
             foreach (var token in numericTokens.Where(token => value.Contains("{" + token + "}", StringComparison.Ordinal)))
             {
-                var allowed = (token == "count" && name.StartsWith("ItemList.", StringComparison.Ordinal))
+                var allowed = (token == "count" && name.StartsWith("ItemList", StringComparison.Ordinal))
                     || (token == "year" && name.StartsWith("Statistics.", StringComparison.Ordinal));
                 Assert.True(allowed, $"{name} uses the numeric token {token}.");
             }

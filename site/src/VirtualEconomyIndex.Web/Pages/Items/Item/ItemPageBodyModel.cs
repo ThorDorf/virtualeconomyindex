@@ -34,6 +34,7 @@ public sealed record ItemPageBodyModel(
     string? ShownVariantUrl,
     string? ShownVariantLabel,
     ChoiceItem? PriceListLink,
+    string? PriceSourceUrl,
     IReadOnlyList<MarketplaceOffer> Offers,
     string AfterFeesMethodologyPath,
     string Tint,

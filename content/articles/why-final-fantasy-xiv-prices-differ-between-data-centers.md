@@ -36,7 +36,7 @@ Final Fantasy XIV is one game with many separate markets. Each World has its own
 
 ## How is the game divided?
 
-There are four regions with ten data centers between them:
+There are four regions with eleven data centers between them:
 
 | Region | Data centers |
 |---|---|

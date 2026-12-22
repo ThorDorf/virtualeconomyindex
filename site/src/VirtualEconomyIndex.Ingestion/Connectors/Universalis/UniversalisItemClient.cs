@@ -11,9 +11,16 @@ public sealed class UniversalisItemClient(
     IOptionsMonitor<XivApiOptions> xivApiOptions,
     TimeProvider timeProvider) : IUniversalisItemClient
 {
+    private (IReadOnlyList<UniversalisItem> Items, DateTimeOffset ReadAt)? lastList;
+
     public async Task<IReadOnlyList<UniversalisItem>> GetItemsAsync(CancellationToken cancellationToken)
     {
         UniversalisOptions options = universalisOptions.CurrentValue;
+        if (lastList is { } last && timeProvider.GetUtcNow() - last.ReadAt < TimeSpan.FromHours(options.ItemListLifetimeHours))
+        {
+            return last.Items;
+        }
+
         await using Stream marketableBody = await GetAsync(options.DataCentres.Keys.Order(StringComparer.Ordinal).First(), options.MarketableItemsPath, cancellationToken);
         HashSet<int> marketable = [.. await UniversalisResponseParser.ParseMarketableItemsAsync(marketableBody, cancellationToken)];
 
@@ -31,6 +38,7 @@ public sealed class UniversalisItemClient(
             }
         }
 
+        lastList = (items, timeProvider.GetUtcNow());
         return items;
     }
 

@@ -16,6 +16,9 @@ public sealed class EveItemClient(
 {
     private (IReadOnlyList<EveItem> Items, DateTimeOffset ReadAt)? lastList;
 
+    /// <summary>The groups read so far. There are about two thousand, so a step that is cut short leaves them to the next one.</summary>
+    private readonly ConcurrentDictionary<int, MarketGroup> readGroups = [];
+
     /// <summary>The source answers at most this many names per request.</summary>
     private const int NamesPerRequest = 1000;
 
@@ -28,6 +31,7 @@ public sealed class EveItemClient(
 
         IReadOnlyList<EveItem> items = await ReadItemsAsync(cancellationToken);
         lastList = (items, timeProvider.GetUtcNow());
+        readGroups.Clear();
         return items;
     }
 
@@ -36,21 +40,23 @@ public sealed class EveItemClient(
         EveSwaggerInterfaceOptions options = interfaceOptions.CurrentValue;
         using HttpClient client = httpClientFactory.CreateClient(options.TradeHubs.Keys.Order(StringComparer.Ordinal).First());
         int[] groupIdentifiers = await client.GetFromJsonAsync<int[]>(new Uri(options.MarketGroupsPath, UriKind.Relative), cancellationToken) ?? [];
-        ConcurrentDictionary<int, MarketGroup> groups = [];
         await Parallel.ForEachAsync(
-            groupIdentifiers,
+            groupIdentifiers.Where(identifier => !readGroups.ContainsKey(identifier)),
             new ParallelOptions { MaxDegreeOfParallelism = options.ParallelRequests, CancellationToken = cancellationToken },
             async (identifier, token) =>
             {
                 string path = string.Format(CultureInfo.InvariantCulture, options.MarketGroupPath, identifier);
-                groups[identifier] = await client.GetFromJsonAsync<MarketGroup>(new Uri(path, UriKind.Relative), token)
+                readGroups[identifier] = await client.GetFromJsonAsync<MarketGroup>(new Uri(path, UriKind.Relative), token)
                     ?? throw new HttpRequestException($"Market group {identifier} is empty.");
             });
 
         Dictionary<int, string> names = [];
-        foreach (int[] batch in groups.Values.SelectMany(group => group.Types).Distinct().Order().Chunk(NamesPerRequest))
+        foreach (int[] batch in readGroups.Values.SelectMany(group => group.Types).Distinct().Order().Chunk(NamesPerRequest))
         {
-            using HttpResponseMessage response = await client.PostAsJsonAsync(new Uri(options.NamesPath, UriKind.Relative), batch, cancellationToken);
+            // The source refuses a body without a length, which is how a JSON body is sent unless it is written first.
+            using JsonContent content = JsonContent.Create(batch);
+            await content.LoadIntoBufferAsync(cancellationToken);
+            using HttpResponseMessage response = await client.PostAsync(new Uri(options.NamesPath, UriKind.Relative), content, cancellationToken);
             response.EnsureSuccessStatusCode();
             foreach (EntityName name in await response.Content.ReadFromJsonAsync<EntityName[]>(cancellationToken) ?? [])
             {
@@ -58,12 +64,12 @@ public sealed class EveItemClient(
             }
         }
 
-        return [.. groups.Values
+        return [.. readGroups.Values
             .SelectMany(group => group.Types.Select(type => (Type: type, Group: group)))
             .Where(entry => names.ContainsKey(entry.Type))
             .DistinctBy(entry => entry.Type)
             .OrderBy(entry => entry.Type)
-            .Select(entry => new EveItem(entry.Type, names[entry.Type].Trim(), FindTop(entry.Group, groups).Name.Trim(), entry.Group.Name.Trim()))];
+            .Select(entry => new EveItem(entry.Type, names[entry.Type].Trim(), FindTop(entry.Group, readGroups).Name.Trim(), entry.Group.Name.Trim()))];
     }
 
     public async Task<IReadOnlyList<SourceDailyPoint>> GetDailySeriesAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken)

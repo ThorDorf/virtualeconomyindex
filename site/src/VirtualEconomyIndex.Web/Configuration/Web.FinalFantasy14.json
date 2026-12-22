@@ -2,6 +2,9 @@
   "ItemPage": {
     "GameTints": {
       "ffxiv": 7
+    },
+    "PriceSourceUrls": {
+      "ffxiv": "https://universalis.app/"
     }
   }
 }

@@ -12,6 +12,7 @@
   <data name="SincePreviousClose" xml:space="preserve"><value>Change since the previous close</value></data>
   <data name="BaseStatement" xml:space="preserve"><value>Base {0} on {1}.</value><comment>{0} the base value, {1} the base date</comment></data>
   <data name="CategoriesHeading" xml:space="preserve"><value>Categories</value></data>
+  <data name="PriceListsHeading" xml:space="preserve"><value>Price lists</value></data>
   <data name="ItemCount" xml:space="preserve"><value>{0} items</value><comment>{0} the number of items of the category, more than one</comment></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value><comment>{0} is 1</comment></data>
   <data name="CasesCard" xml:space="preserve"><value>Cases</value></data>
@@ -24,6 +25,27 @@ Every price comes from public marketplace listings. We collect the lowest ask of
 The indexes follow a fixed group of items over time. Each index starts at the same base value, so a later value shows how far the group has moved. Values are recalculated during the day and closed once a day at midnight, Coordinated Universal Time. Market capitalisation is the value of listed supply, not of every item that exists.
 
 Virtual Economy Index sells no items and owns no marketplace. A comparison table is ordered by what the buyer pays in total, and an affiliate link never changes that order. Nothing here is advice to buy or sell. Each figure links to a page that explains how it is calculated, so you can check it yourself.</value><comment>{0} the game, {1} the number of category cards. An empty line starts a new paragraph. 150 to 250 words.</comment></data>
+  <data name="Introduction.osrs" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
+
+Prices are in game gold, as items trade on the Grand Exchange. They come from the real-time prices of the RuneScape Wiki, and we keep the time of each one. Every day closes with one price per item, and those closes draw the graphs and the changes over a week, a month and a year.
+
+An index follows a fixed group of items over time. It starts at a round base value, so a later value shows how far the group has moved.
+
+Virtual Economy Index sells no items and no gold, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
+  <data name="Introduction.ffxiv" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
+
+Prices are in gil, as items stand on the market board. We read one data center in each region: Aether, Light, Mana and Materia. The prices come from Universalis, where players upload what they see on the market board. Normal and high quality have prices of their own.
+
+An index follows a fixed group of items over time. It starts at a round base value, so a later value shows how far the group has moved.
+
+Virtual Economy Index sells no items and no gil, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
+  <data name="Introduction.eve" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
+
+Prices are in ISK, as items stand on the regional market. We read the sell orders in the five big trade hubs: Jita, Amarr, Dodixie, Rens and Hek. They come from the interface that CCP, the developer of the game, offers for this.
+
+An index follows a fixed group of items over time. It starts at a round base value, so a later value shows how far the group has moved.
+
+Virtual Economy Index sells no items and no ISK, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
   <data name="AllItemsLink" xml:space="preserve"><value>All items, listed alphabetically</value></data>
   <data name="MarketplaceCountInWords" xml:space="preserve"><value>several</value><comment>Takes the place of the number in "from {n} marketplaces" of the page description.</comment></data>
 </root>

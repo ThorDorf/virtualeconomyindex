@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -40,14 +41,33 @@ public sealed class UniversalisConnectorTests
             harness.Handler.Map(HttpMethod.Get, $"/api/v2/aggregated/Aether/{item}", Fixture("aggregated-constructed.json"));
         }
 
-        // The cursor is the last item of the round before; the last round has none, so that the next poll starts at the beginning.
+        // The cursor is the last item of the round before, because a round may be cut short; only the last round names its own.
         var whole = await harness.FetchAllAsync();
-        Assert.Equal([null, "2", "5057", null], whole.Select(observation => observation.NextResumeCursor).Chunk(5).Select(round => round[0]));
+        Assert.Equal([null, "2", "5057", "44162"], whole.Select(observation => observation.NextResumeCursor).Chunk(5).Select(round => round[0]));
 
-        var requests = harness.Handler.ReceivedRequests.Count;
-        var rest = await harness.FetchAllAsync(new ConnectorFetchContext("ffxiv", "ffxiv", harness.TimeProvider.GetUtcNow().UtcDateTime, [], "5057"));
-        Assert.Equal(["5057", null], rest.Select(observation => observation.NextResumeCursor).Chunk(5).Select(round => round[0]));
-        Assert.Equal(3, harness.Handler.ReceivedRequests.Count - requests);
+        // The next poll starts again at the beginning, and a cursor in the middle goes round the end of the list.
+        Assert.Equal([2, 5057, 39727, 44162], await PollAfterAsync(harness, "44162"));
+        Assert.Equal([39727, 44162, 2, 5057], await PollAfterAsync(harness, "5057"));
+    }
+
+    [Fact]
+    public async Task APollReadsAtMostTheConfiguredNumberOfItems()
+    {
+        using var harness = CreateHarness(new()
+        {
+            ["Universalis:ItemsPerRequest"] = "1",
+            ["Universalis:ParallelRequests"] = "2",
+            ["Connectors:UniversalisAether:MaximumItemsPerCycle"] = "3",
+        });
+        harness.Handler.Map(HttpMethod.Get, MarketablePath, Fixture("marketable-constructed.json"));
+        foreach (var item in new[] { 2, 5057, 39727, 44162 })
+        {
+            harness.Handler.Map(HttpMethod.Get, $"/api/v2/aggregated/Aether/{item}", Fixture("aggregated-constructed.json"));
+        }
+
+        var observations = await harness.FetchAllAsync();
+        Assert.Equal("39727", observations[^1].NextResumeCursor);
+        Assert.Equal([2, 5057, 44162], (await PollAfterAsync(harness, "39727")).Order());
     }
 
     [Fact]
@@ -124,6 +144,13 @@ public sealed class UniversalisConnectorTests
         Assert.Equal(new UniversalisItemKey(identifier, isHighQuality), key);
         Assert.Equal(text, key.ToString());
         Assert.False(UniversalisItemKey.TryParse("hq", out _));
+    }
+
+    private static async Task<IEnumerable<int>> PollAfterAsync(ConnectorTestHarness<UniversalisAetherConnector> harness, string cursor)
+    {
+        var before = harness.Handler.ReceivedRequests.Count;
+        await harness.FetchAllAsync(new ConnectorFetchContext("ffxiv", "ffxiv", harness.TimeProvider.GetUtcNow().UtcDateTime, [], cursor));
+        return harness.Handler.ReceivedRequests.Skip(before + 1).Select(request => int.Parse(request.RequestUri!.Segments[^1], CultureInfo.InvariantCulture)).ToList();
     }
 
     private static string ItemSheetPath(int after) =>

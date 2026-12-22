@@ -8,7 +8,6 @@ public static class ReferencePriceCalculator
 {
     private const int MinimumAsksForOwnMedian = 3;
     private const int MaximumAsksForLowConfidence = 2;
-    private const int PriceDecimals = 2;
     private const int MoneyDecimals = 4;
 
     /// <summary>Calculates the reference price of one variant.</summary>
@@ -86,7 +85,7 @@ public static class ReferencePriceCalculator
         }
 
         return new ReferencePriceResult(
-            Price: Math.Round(Median(remaining), PriceDecimals, MidpointRounding.AwayFromZero),
+            Price: Math.Round(Median(remaining), rule.PriceDecimals, MidpointRounding.AwayFromZero),
             LowestPrice: cheapest.LowestPrice,
             HighestPrice: remaining.Max(ask => ask.LowestPrice),
             LowestMarketplaceIdentifier: cheapest.MarketplaceIdentifier,
