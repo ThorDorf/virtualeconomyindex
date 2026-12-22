@@ -119,3 +119,10 @@
     transition: none;
   }
 }
+
+/* Two cards on a phone: the change always has its own line, so that neighbours line up. */
+@media (width < 40rem) {
+  .item-card .price-display__change {
+    flex-basis: 100%;
+  }
+}

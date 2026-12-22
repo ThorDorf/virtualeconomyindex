@@ -57,12 +57,16 @@ public sealed class MarketMapBuilder(
             .DistinctBy(item => item.Price.Amount)
             .ToList();
         var count = Math.Min(priced.Count, options.Value.BudgetItemCount);
-        return count < options.Value.BudgetMinimumItemCount
-            ? []
-            : Enumerable.Range(0, count)
-                .Select(position => priced[position * (priced.Count - 1) / (count - 1)])
-                .Select(item => new BudgetItem(item.Name, item.PagePath, item.ImageSourceUrl!, formatter.FormatPrice(item.Price.Amount)))
-                .ToList();
+        if (count < options.Value.BudgetMinimumItemCount)
+        {
+            return [];
+        }
+
+        var row = Enumerable.Range(0, count).Select(position => priced[position * (priced.Count - 1) / (count - 1)]).ToList();
+        var start = row.MinBy(item => Math.Abs(item.Price.Amount - options.Value.BudgetStartPrice));
+        return row
+            .Select(item => new BudgetItem(item.Name, item.PagePath, item.ImageSourceUrl!, formatter.FormatPrice(item.Price.Amount), IsStart: ReferenceEquals(item, start)))
+            .ToList();
     }
 
     private static decimal? Change(MarketMapItemReadModel item, ChartRange range) => range switch

@@ -18,13 +18,13 @@
   <data name="CasesCard" xml:space="preserve"><value>Cases</value></data>
   <data name="CollectionsCard" xml:space="preserve"><value>Collections</value></data>
   <data name="IntroductionHeading" xml:space="preserve"><value>About these prices</value></data>
-  <data name="Introduction" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. It brings together the market as a whole, the named indexes and every group of items we follow. The {1} cards above lead to the price lists.
+  <data name="Introduction" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. It brings together the market as a whole, the named indexes and every group of items we follow. The pictures at the top lead to the price lists.
 
 Every price comes from public marketplace listings. We collect the lowest ask of each marketplace and keep the time we saw it. The reference price of an item is the median of those asks. One marketplace with an unusual price therefore moves it very little. Prices older than a few hours are marked as stale and leave the calculation.
 
 The indexes follow a fixed group of items over time. Each index starts at the same base value, so a later value shows how far the group has moved. Values are recalculated during the day and closed once a day at midnight, Coordinated Universal Time. Market capitalisation is the value of listed supply, not of every item that exists.
 
-Virtual Economy Index sells no items and owns no marketplace. A comparison table is ordered by what the buyer pays in total, and an affiliate link never changes that order. Nothing here is advice to buy or sell. Each figure links to a page that explains how it is calculated, so you can check it yourself.</value><comment>{0} the game, {1} the number of category cards. An empty line starts a new paragraph. 150 to 250 words.</comment></data>
+Virtual Economy Index sells no items and owns no marketplace. A comparison table starts with the lowest price and says so when a buyer fee is not included. An affiliate link never changes that order. Nothing here is advice to buy or sell. Each figure links to a page that explains how it is calculated, so you can check it yourself.</value><comment>{0} the game. An empty line starts a new paragraph. 150 to 250 words.</comment></data>
   <data name="Introduction.Magic" xml:space="preserve"><value>This page is the starting point for {0} card prices on Virtual Economy Index. We follow several hundred of the most played cards, and the groups above lead to their price lists.
 
 Every price comes from Scryfall, a card database. It is the TCGplayer market price in United States dollars of one printing of the card: the newest English, non-foil, paper printing that had a price when we chose the cards. The card page names the set and the collector number. Other printings, foil cards and played copies have other prices.
@@ -87,7 +87,7 @@ The history before we started is the average price of the trades that players re
   <data name="RisingItemsPeriod" xml:space="preserve"><value>Change in 7 days. Prices from {0}.</value></data>
   <data name="GainersHeading" xml:space="preserve"><value>Rose most today</value></data>
   <data name="LosersHeading" xml:space="preserve"><value>Fell most today</value></data>
-  <data name="Window24Hours" xml:space="preserve"><value>in 24 hours</value></data>
+  <data name="CardWindow24Hours" xml:space="preserve"><value>24 hours</value><comment>The card reads "in {0}" to screen readers.</comment></data>
   <data name="WindowSevenDays" xml:space="preserve"><value>in 7 days</value></data>
   <data name="WindowThirtyDays" xml:space="preserve"><value>in 30 days</value></data>
   <data name="WindowNinetyDays" xml:space="preserve"><value>in 90 days</value></data>

@@ -2,7 +2,6 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
-using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
@@ -20,7 +19,6 @@ public sealed class RelatedItemsSection(
     ILinkModuleBuilder linkModules,
     IStringLocalizer<RelatedItemsSection> text,
     IItemPictureColour pictureColour,
-    IDisplayFormatter formatter,
     IOptions<ItemPageOptions> options) : IPageSection<ItemPageContext>
 {
     private const string LinkModulePageType = "Item";
@@ -67,13 +65,12 @@ public sealed class RelatedItemsSection(
         return links is null ? null : new RelatedItemsGroup(heading, [.. links.Entries.Select(entry => ToCard(item.Game.Slug, entry, related[entry.Path]))]);
     }
 
-    /// <summary>In a game with one exchange the nearest price can be many times higher, because prices run from 1 to billions.</summary>
+    /// <summary>The nearest price can be many times higher: a small game has few prices, and those of one exchange run from 1 to billions.</summary>
     private bool IsSimilarPrice(ItemPageRelatedItemReadModel candidate, decimal? price) =>
-        formatter.PricesAreConvertible
-        || (candidate.ReferencePrice?.Amount is { } other
-            && price is { } own
-            && other <= own * options.Value.SimilarPriceMaximumRatio
-            && own <= other * options.Value.SimilarPriceMaximumRatio);
+        candidate.ReferencePrice?.Amount is { } other
+        && price is { } own
+        && other <= own * options.Value.SimilarPriceMaximumRatio
+        && own <= other * options.Value.SimilarPriceMaximumRatio;
 
     private ItemGridEntry ToCard(string gameSlug, LinkModuleEntry entry, ItemPageRelatedItemReadModel related) => new(
         entry.Text,

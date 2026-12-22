@@ -149,7 +149,7 @@ public sealed class CaseListModel(
         return stage with
         {
             Number = formatter.FormatIndexValue(value.Value),
-            ChangePercent = page.Statistics.ChangePercent7Days,
+            ChangePercent = data.Points.Count < SvgChartRenderer.MinimumPoints ? page.Statistics.ChangePercent7Days : null,
             ChangeWindow = text["StageWindow"].Value,
             Note = index.Name,
             Points = IndexPageBodyBuilder.EndAtCurrentValue(data.Points, index.CurrentValue, index.CurrentValueAtUtc),
