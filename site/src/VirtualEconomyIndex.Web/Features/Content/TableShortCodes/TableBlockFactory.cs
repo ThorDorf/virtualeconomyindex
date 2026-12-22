@@ -67,6 +67,9 @@ public sealed class TableBlockFactory(
 
     public IHtmlContent Ratio(decimal? ratio) => ratio is null ? formatter.MissingValueHtml() : values.SharePercent(ratio.Value * PercentPerRatio);
 
+    /// <summary>The stored return ratio is value divided by cost; the return on investment is that minus 1 (case expected value methodology).</summary>
+    public IHtmlContent ReturnOnInvestment(decimal? returnRatio) => Change((returnRatio - 1m) * PercentPerRatio);
+
     public IHtmlContent Count(long count) => Plain(formatter.FormatCount(count, CountContext.Table));
 
     public IHtmlContent Date(DateOnly? date) => date is null ? formatter.MissingValueHtml() : values.Date(date.Value);

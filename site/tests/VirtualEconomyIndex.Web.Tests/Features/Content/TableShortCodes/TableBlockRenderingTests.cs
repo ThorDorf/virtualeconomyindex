@@ -69,6 +69,16 @@ public sealed class TableBlockRenderingTests : IDisposable
     }
 
     [Fact]
+    public async Task The_link_to_every_column_shows_every_column()
+    {
+        var model = await BuildTableAsync(new MarketplaceFeesTableSource(new FakeMarketplaces(Marketplace("Alpha")), Table()));
+
+        using var document = await RenderAsync("~/Pages/EditorialBlocks/Tables/_TableBlock.cshtml", model, "?columns=all");
+
+        Assert.Contains("data-table--all-columns", document.QuerySelector("table")!.ClassName, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_comparison_block_shows_the_affiliate_disclosure_before_the_table()
     {
         var offer = new MarketplaceOffer("Alpha", null, null, 10m, null, 10m, 4, new DateTimeOffset(ObservedAtUtc, TimeSpan.Zero), "/go/alpha/", true, false);
@@ -89,11 +99,12 @@ public sealed class TableBlockRenderingTests : IDisposable
         Assert.Single(document.QuerySelectorAll(".paying-marketplace-list, .paying-marketplace-list-empty"));
     }
 
-    private async Task<IHtmlDocument> RenderAsync(string path, object model)
+    private async Task<IHtmlDocument> RenderAsync(string path, object model, string query = "")
     {
         using var scope = factory.Services.CreateScope();
         var services = scope.ServiceProvider;
         var actionContext = new ActionContext(new DefaultHttpContext { RequestServices = services }, new RouteData(), new ActionDescriptor());
+        actionContext.HttpContext.Request.QueryString = new QueryString(query);
         var view = services.GetRequiredService<IRazorViewEngine>().GetView(null, path, isMainPage: false).EnsureSuccessful([]).View!;
         var viewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary()) { Model = model };
         var temporaryData = services.GetRequiredService<ITempDataDictionaryFactory>().GetTempData(actionContext.HttpContext);

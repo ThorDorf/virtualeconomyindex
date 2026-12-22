@@ -8,7 +8,7 @@
   <data name="MarketplaceFeesSource" xml:space="preserve"><value>Source: the fee page of each marketplace. Last fee check: {0}. A fee nobody has checked yet reads “Not confirmed”.</value></data>
   <data name="MarketplacePriceLevelsCaption" xml:space="preserve"><value>Items priced and lowest prices by marketplace</value></data>
   <data name="MarketplacePriceLevelsSource" xml:space="preserve"><value>Source: the lowest asks collected by this site. Last collected {0}.</value></data>
-  <data name="CaseReturnsCaption" xml:space="preserve"><value>Expected value and return of every case</value></data>
+  <data name="CaseReturnsCaption" xml:space="preserve"><value>Expected value and return on investment by case</value></data>
   <data name="CaseReturnsSource" xml:space="preserve"><value>Source: this site’s case valuation, from the official odds and current reference prices. Calculated {0}.</value></data>
   <data name="CasePricesCaption" xml:space="preserve"><value>Case prices</value></data>
   <data name="ReferencePriceSource" xml:space="preserve"><value>Source: this site’s reference price across marketplaces. Last updated {0}.</value></data>
@@ -35,7 +35,7 @@
   <data name="ColumnCase" xml:space="preserve"><value>Case</value></data>
   <data name="ColumnExpectedValue" xml:space="preserve"><value>Expected value</value></data>
   <data name="ColumnOpeningCost" xml:space="preserve"><value>Cost to open</value></data>
-  <data name="ColumnReturn" xml:space="preserve"><value>Return</value></data>
+  <data name="ColumnReturnOnInvestment" xml:space="preserve"><value>Return on investment</value></data>
   <data name="ColumnReferencePrice" xml:space="preserve"><value>Reference price</value></data>
   <data name="ColumnLowestPrice" xml:space="preserve"><value>Lowest price</value></data>
   <data name="ColumnChange7Days" xml:space="preserve"><value>7 days</value></data>

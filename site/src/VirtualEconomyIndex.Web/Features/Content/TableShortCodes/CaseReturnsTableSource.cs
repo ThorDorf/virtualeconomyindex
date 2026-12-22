@@ -6,7 +6,7 @@ using VirtualEconomyIndex.Web.Pages.Containers.Case;
 
 namespace VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
 
-/// <summary><c>{{table:case-returns}}</c>: expected value, opening cost and return of every valued case, highest return first.</summary>
+/// <summary><c>{{table:case-returns}}</c>: expected value, opening cost and return on investment of every valued case, highest first.</summary>
 public sealed class CaseReturnsTableSource(IContainerListQuery containerListQuery, TableBlockFactory table) : ITableShortCodeSource
 {
     /// <summary>The list also holds capsules and packages, so the largest page is read and the cases are kept.</summary>
@@ -23,8 +23,14 @@ public sealed class CaseReturnsTableSource(IContainerListQuery containerListQuer
 
         var gameSlug = table.GameSlug(context);
         var list = await containerListQuery.GetAsync(gameSlug, ContainerListSort.ReturnRatioDescending, new PagedRequest(1, ContainerPageSize), cancellationToken);
-        var cases = (list?.Containers ?? [])
+        var valued = (list?.Containers ?? [])
             .Where(container => container.ContainerType == ContainerType.Case && container.ReturnRatio is not null)
+            .ToList();
+
+        // The job leaves the last valuation of a case it can no longer value, so an old one is not shown among the current ones.
+        var oldestDate = valued.Max(container => container.ValuationDate)?.AddDays(-table.Options.MaximumCaseValuationLagDays);
+        var cases = valued
+            .Where(container => container.ValuationDate >= oldestDate)
             .Take(table.Options.MaximumRowCount)
             .ToList();
         return new TableBlockViewModel(
@@ -33,14 +39,14 @@ public sealed class CaseReturnsTableSource(IContainerListQuery containerListQuer
                 table.TextColumn("Case"),
                 table.NumberColumn("ExpectedValue"),
                 table.NumberColumn("OpeningCost", priority: 2),
-                table.NumberColumn("Return"),
+                table.NumberColumn("ReturnOnInvestment"),
             ],
             [.. cases.Select(container => TableBlockFactory.Row(
                 false,
                 ("Case", table.Link(container.ItemName, CasePageBodyBuilder.CasePath(gameSlug, container.Slug))),
                 ("ExpectedValue", table.Money(container.ExpectedValue)),
                 ("OpeningCost", table.Money(container.OpeningCost)),
-                ("Return", table.Ratio(container.ReturnRatio))))],
+                ("ReturnOnInvestment", table.ReturnOnInvestment(container.ReturnRatio))))],
             table.SourceNote("CaseReturnsSource", cases.Max(container => container.ValuationDate)));
     }
 }

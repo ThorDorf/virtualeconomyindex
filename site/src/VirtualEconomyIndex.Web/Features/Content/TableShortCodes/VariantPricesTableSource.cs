@@ -3,7 +3,7 @@ using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 
 namespace VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
 
-/// <summary><c>{{table:variant-prices:item}}</c>: the price of every priced variant of an item.</summary>
+/// <summary><c>{{table:variant-prices:item}}</c>: the price of every variant of an item; a variant without a price has a dash.</summary>
 public sealed class VariantPricesTableSource(IItemPageQuery itemPageQuery, TableBlockFactory table) : ITableShortCodeSource
 {
     public string Key => "variant-prices";
@@ -16,12 +16,12 @@ public sealed class VariantPricesTableSource(IItemPageQuery itemPageQuery, Table
         }
 
         var item = await itemPageQuery.GetAsync(table.GameSlug(context), arguments[0], cancellationToken);
-        if (item is null)
+        if (item is null || item.Variants.All(variant => variant.ReferencePrice is null))
         {
             return null;
         }
 
-        var variants = item.Variants.Where(variant => variant.ReferencePrice is not null).Take(table.Options.MaximumRowCount).ToList();
+        var variants = item.Variants.Take(table.Options.MaximumRowCount).ToList();
         return new TableBlockViewModel(
             table.Text("VariantPricesCaption", item.Item.Name),
             [

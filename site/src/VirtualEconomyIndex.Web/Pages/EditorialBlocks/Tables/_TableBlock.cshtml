@@ -1,4 +1,4 @@
 @using VirtualEconomyIndex.Web.Features.Content.TableShortCodes
 @model TableBlockViewModel
-<vc:data-table caption="@Model.Caption" columns="@Model.Columns" rows="@Model.Rows" density="Compact" />
+<vc:data-table caption="@Model.Caption" columns="@Model.Columns" rows="@Model.Rows" density="Compact" show-all-columns="@(Context.Request.Query["columns"] == "all")" />
 <p><small>@Model.SourceNote</small></p>

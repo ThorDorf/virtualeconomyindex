@@ -15,20 +15,23 @@ public sealed class CaseTableSourcesTests
         ContainerType type = ContainerType.Case,
         ItemStatus status = ItemStatus.Active,
         PriceReadModel? price = null,
-        decimal? returnRatio = null) =>
-        new(1, type, name, name.ToLowerInvariant(), null, null, null, status, price, 1.5m, -2m, 0, 1.25m, 2.5m, returnRatio, new DateOnly(2026, 12, 18), []);
+        decimal? returnRatio = null,
+        int valuationDay = 18) =>
+        new(1, type, name, name.ToLowerInvariant(), null, null, null, status, price, 1.5m, -2m, 0, 1.25m, 2.5m, returnRatio, new DateOnly(2026, 12, valuationDay), []);
 
     [Fact]
     public async Task Case_returns_lists_valued_cases_in_the_order_of_the_query()
     {
         var query = new FakeContainerListQuery(
-            Container("First", returnRatio: 0.7m), Container("Capsule", ContainerType.Capsule, returnRatio: 0.6m), Container("Unvalued"), Container("Second", returnRatio: 0.5m));
+            Container("First", returnRatio: 0.7m), Container("Capsule", ContainerType.Capsule, returnRatio: 0.6m), Container("Unvalued"),
+            Container("ValuedLongAgo", returnRatio: 0.6m, valuationDay: 1), Container("Second", returnRatio: 1.25m, valuationDay: 17));
 
         var table = await BuildTableAsync(new CaseReturnsTableSource(query, Table()));
 
         Assert.Equal(ContainerListSort.ReturnRatioDescending, query.Sort);
         Assert.Equal(["<a href=\"/cs2/cases/first/\">First</a>", "<a href=\"/cs2/cases/second/\">Second</a>"], table.Cells("Case"));
-        Assert.Equal(Formatter.FormatSharePercent(70m), table.Rows[0].Cell("Return"));
+        Assert.Equal(Formatter.FormatChangePercent(-30m), table.Rows[0].Cell("ReturnOnInvestment"));
+        Assert.Equal(Formatter.FormatChangePercent(25m), table.Rows[1].Cell("ReturnOnInvestment"));
         Assert.Equal("$1.25", table.Rows[0].Cell("ExpectedValue"));
         Assert.Equal("$2.50", table.Rows[0].Cell("OpeningCost"));
         Assert.Contains("18 Dec 2026", table.SourceNote, StringComparison.Ordinal);

@@ -16,6 +16,10 @@ public sealed class TableShortCodeOptions
     [Range(1, 500)]
     public int MaximumRowCount { get; set; } = 50;
 
+    /// <summary>How many days older than the newest case valuation a valuation may be and still be listed.</summary>
+    [Range(0, 30)]
+    public int MaximumCaseValuationLagDays { get; set; } = 1;
+
     /// <summary>The page that explains the price after fees.</summary>
     [Required]
     [MinLength(1)]
