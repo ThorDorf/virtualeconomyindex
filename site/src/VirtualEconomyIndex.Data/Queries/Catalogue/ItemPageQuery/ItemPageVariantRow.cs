@@ -42,4 +42,10 @@ internal sealed class ItemPageVariantRow
     public int? TotalQuantity { get; init; }
 
     public decimal? ListedValue { get; init; }
+
+    public int HistoryDays { get; init; }
+
+    public decimal? HistoryLowPrice { get; init; }
+
+    public decimal? HistoryHighPrice { get; init; }
 }

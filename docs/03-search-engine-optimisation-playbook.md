@@ -279,9 +279,9 @@ Tables and numbers are the content. Prose exists only where there is something t
 
 Example families for an item page:
 
-1. Trend (condition: 30-day change beyond ±3 percent): "Over the last 30 days the {item} has {risen|fallen} {x} percent, from ${a} to ${b}."
-2. Trend, flat (condition: within ±3 percent): "The price has held within {x} percent of ${b} for 30 days, which makes it one of the steadier {weapon} skins."
-3. Cheapest marketplace (condition: 2 or more marketplaces): "{Marketplace} currently has the lowest price at ${low}, {x} percent below the dearest listing on {other marketplace}."
+1. Trend (condition: 30-day change beyond ±3 percent): "Over the last 30 days the reference price of the {item} has {risen|fallen} {x} percent, from ${a} to ${b}."
+2. Trend, flat (condition: within ±3 percent): "The reference price of the {item} is ${b}, {x} percent away from where it stood 30 days ago."
+3. Cheapest marketplace (condition: 2 or more marketplaces): "{Marketplace} currently has the lowest ask for the {item} at ${low}, {x} percent below the lowest ask on {other marketplace}."
 4. Position in group (condition: collection has 5 or more priced items): "It is the {ordinal} most expensive of the {n} skins in {collection}, and costs {x} times the collection median."
 5. Liquidity (condition: volume known): "About {n} units changed hands in the past week, placing it in the top {p} percent of CS2 skins by trading volume."
 

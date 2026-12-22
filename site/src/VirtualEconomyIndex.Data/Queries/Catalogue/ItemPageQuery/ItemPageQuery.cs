@@ -197,6 +197,9 @@ internal sealed class ItemPageQuery(
                     LiquidityScore = (int?)referencePrice.LiquidityScore,
                     TotalQuantity = (int?)referencePrice.TotalQuantity,
                     ListedValue = (decimal?)referencePrice.ListedValue,
+                    HistoryDays = context.Set<ReferencePriceDaily>().Count(daily => daily.VariantIdentifier == variant.Identifier && daily.ClosePrice != null),
+                    HistoryLowPrice = context.Set<ReferencePriceDaily>().Where(daily => daily.VariantIdentifier == variant.Identifier).Min(daily => daily.ClosePrice),
+                    HistoryHighPrice = context.Set<ReferencePriceDaily>().Where(daily => daily.VariantIdentifier == variant.Identifier).Max(daily => daily.ClosePrice),
                 })
             .ToListAsync(cancellationToken);
 
@@ -237,7 +240,12 @@ internal sealed class ItemPageQuery(
             row.ChangePercent30Days,
             row.LiquidityScore,
             row.HasReferencePriceRow ? row.TotalQuantity ?? 0 : 0,
-            row.HasReferencePriceRow ? row.ListedValue ?? 0m : 0m);
+            row.HasReferencePriceRow ? row.ListedValue ?? 0m : 0m)
+        {
+            HistoryDays = row.HistoryDays,
+            HistoryLowPrice = row.HistoryLowPrice,
+            HistoryHighPrice = row.HistoryHighPrice,
+        };
     }
 
     private async Task<IReadOnlyList<ItemPageCollectionReadModel>> ReadCollectionsAsync(int itemIdentifier, CancellationToken cancellationToken)

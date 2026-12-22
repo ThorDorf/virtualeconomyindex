@@ -1,6 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Testing;
 
@@ -87,6 +89,24 @@ public sealed class ItemPageQueryTests
         Assert.False(container.IsSpecialItem);
         Assert.NotNull(container.DropProbability);
         Assert.InRange(container.DropProbability.Value, 0.0000000001m, 0.0320m);
+    }
+
+    [Fact]
+    public async Task RedlineHasItsStoredHistory()
+    {
+        var page = await GetAsync(GameSlug, RedlineSlug);
+
+        Assert.NotNull(page);
+        await using var context = fixture.CreateContext();
+        var variant = Assert.Single(page.Variants, candidate => candidate.Identifier == page.DefaultVariantIdentifier);
+        var closes = await context.Set<ReferencePriceDaily>()
+            .Where(daily => daily.VariantIdentifier == variant.Identifier && daily.ClosePrice != null)
+            .Select(daily => daily.ClosePrice)
+            .ToListAsync();
+        Assert.NotEmpty(closes);
+        Assert.Equal(closes.Count, variant.HistoryDays);
+        Assert.Equal(closes.Min(), variant.HistoryLowPrice);
+        Assert.Equal(closes.Max(), variant.HistoryHighPrice);
     }
 
     [Fact]

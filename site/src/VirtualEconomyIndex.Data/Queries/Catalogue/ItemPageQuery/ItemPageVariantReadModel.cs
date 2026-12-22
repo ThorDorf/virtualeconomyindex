@@ -19,4 +19,14 @@ public sealed record ItemPageVariantReadModel(
     decimal? ChangePercent30Days,
     int? LiquidityScore,
     int TotalQuantity,
-    decimal ListedValue);
+    decimal ListedValue)
+{
+    /// <summary>The number of days with a stored reference price.</summary>
+    public int HistoryDays { get; init; }
+
+    /// <summary>The lowest daily close of the stored history; <c>null</c> without history.</summary>
+    public decimal? HistoryLowPrice { get; init; }
+
+    /// <summary>The highest daily close of the stored history; <c>null</c> without history.</summary>
+    public decimal? HistoryHighPrice { get; init; }
+}

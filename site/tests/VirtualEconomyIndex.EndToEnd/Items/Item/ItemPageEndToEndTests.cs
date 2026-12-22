@@ -28,6 +28,8 @@ public sealed class ItemPageEndToEndTests(SiteFixture site)
             var rowCount = await page.Locator(".marketplace-comparison-table tbody tr").CountAsync();
             Assert.True(rowCount >= 1, "The marketplace comparison has no row.");
             Assert.True(await page.Locator("section[aria-labelledby=related-items-heading] a.item-card__link").CountAsync() >= 2, "The related items are missing.");
+            var summary = await page.Locator("section[aria-labelledby=data-summary-heading] p.data-summary").InnerTextAsync();
+            Assert.True(summary.Split(". ").Length >= 3, $"The data summary has fewer than 3 sentences: {summary}");
         });
     }
 
