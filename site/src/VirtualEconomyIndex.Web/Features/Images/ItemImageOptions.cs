@@ -17,7 +17,4 @@ public sealed class ItemImageOptions
 
     [Required(AllowEmptyStrings = false)]
     public string SelfHostedBasePath { get; set; } = string.Empty;
-
-    /// <summary>The background colour of the games whose items have no picture: the game slug and a hue step 0 to 11.</summary>
-    public Dictionary<string, int> HueStepsOfGamesWithoutPictures { get; } = new(StringComparer.Ordinal);
 }

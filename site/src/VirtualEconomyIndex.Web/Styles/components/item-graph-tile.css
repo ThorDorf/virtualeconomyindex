@@ -102,12 +102,16 @@
 }
 
 .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__graph {
-  height: calc(var(--spacing) * 32);
+  height: calc(var(--spacing) * 36);
 }
 
 @media (width < 48rem) {
   .item-graph-tile:not(:has(.item-graph-tile__image)) {
     padding: calc(var(--spacing) * 4);
+  }
+
+  .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__graph {
+    height: calc(var(--spacing) * 40);
   }
 
   .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__figures {

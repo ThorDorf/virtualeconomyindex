@@ -35,8 +35,8 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             (document.title LIKE {1}) AS IsPrefixMatch
         FROM search_documents AS document
         LEFT JOIN games AS game ON game.identifier = document.game_identifier
-        LEFT JOIN page_index_states AS page ON page.url_path = document.url_path
         LEFT JOIN currencies AS native_currency ON native_currency.identifier = game.native_currency_identifier
+        LEFT JOIN page_index_states AS page ON page.url_path = document.url_path
         WHERE (game.identifier IS NULL OR game.is_released = 1 OR document.document_type = 'Content')
             AND (MATCH(document.title, document.search_text) AGAINST ({0} IN NATURAL LANGUAGE MODE) > 0
                 OR document.title LIKE {1})

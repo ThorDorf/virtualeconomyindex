@@ -131,14 +131,14 @@ internal sealed partial class CohortReleaseStep(
             """
             SELECT COUNT(*)
             FROM release_cohorts AS cohort
-            WHERE (cohort.identifier = @cohortIdentifier OR cohort.status = 'Closed') AND cohort.cohort_number < @firstGameCohort
+            WHERE (cohort.identifier = @cohortIdentifier OR cohort.status = 'Closed') AND cohort.cohort_number < @firstPilotCohort
                 AND NOT EXISTS (SELECT 1 FROM indexation_checks AS newest
                     WHERE newest.cohort_identifier = cohort.identifier
                         AND newest.check_date = (SELECT MAX(other.check_date) FROM indexation_checks AS other WHERE other.cohort_identifier = cohort.identifier)
                         AND newest.decision = 'OpenNextCohort' AND newest.check_date > @openedAtUtc)
             """);
         command.Parameters.AddWithValue("@cohortIdentifier", open.Identifier);
-        command.Parameters.AddWithValue("@firstGameCohort", options.Value.FirstGameCohort);
+        command.Parameters.AddWithValue("@firstPilotCohort", options.Value.FirstPilotCohort);
         command.Parameters.AddWithValue("@openedAtUtc", open.OpenedAtUtc ?? (object)DBNull.Value);
         return Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), CultureInfo.InvariantCulture) == 0;
     }
@@ -407,14 +407,14 @@ internal sealed partial class CohortReleaseStep(
         return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>The cohorts of the sequence (below <c>FirstGameCohort</c>) in the order of their number, locked until the transaction ends.</summary>
+    /// <summary>The cohorts of the sequence in the order of their number, without the pilot cohorts of single games, locked until the transaction ends.</summary>
     private async Task<List<CohortRow>> ReadCohortsAsync(MySqlConnection connection, MySqlTransaction transaction, CancellationToken cancellationToken)
     {
         await using var command = CreateCommand(
             connection,
             transaction,
-            "SELECT identifier, cohort_number, status, opened_at_utc, page_count, size_limit FROM release_cohorts WHERE cohort_number < @firstGameCohort ORDER BY cohort_number FOR UPDATE");
-        command.Parameters.AddWithValue("@firstGameCohort", options.Value.FirstGameCohort);
+            "SELECT identifier, cohort_number, status, opened_at_utc, page_count, size_limit FROM release_cohorts WHERE cohort_number < @firstPilotCohort ORDER BY cohort_number FOR UPDATE");
+        command.Parameters.AddWithValue("@firstPilotCohort", options.Value.FirstPilotCohort);
         var cohorts = new List<CohortRow>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))

@@ -20,6 +20,7 @@ using VirtualEconomyIndex.Web.Seo.LinkModules;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.QueryParameters;
 using VirtualEconomyIndex.Web.Seo.StructuredData.ItemList;
+using VirtualEconomyIndex.Web.Tests.Components.Formatting;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.ItemLists.List;
@@ -268,6 +269,20 @@ public sealed class ItemListPageModelTests : IDisposable
         Assert.Equal("rifles", query.LastCategoryPath);
     }
 
+    [Fact]
+    public async Task A_list_in_the_currency_of_a_game_has_no_listings_no_rarity_and_no_skins()
+    {
+        var model = new CategoryListModel(CreateServices(new FixedPageCurrency()));
+        Prepare(model, string.Empty);
+
+        await model.OnGetAsync("cs2", "rifles", CancellationToken.None);
+
+        Assert.Equal(["name", "price", "change-24-hours", "change-7-days", "change-30-days", "trend"], model.Body.Columns.Select(column => column.Key));
+        Assert.Equal("3 items, priced from 3 gp to 110 gp.", model.Body.Stage.Lead);
+        Assert.DoesNotContain("skin", model.Metadata.Title + model.Metadata.Description + model.Body.Heading, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(model.Body.RelatedGroups!.Entries, entry => entry.Text.Contains("skin", StringComparison.OrdinalIgnoreCase));
+    }
+
     private static ItemListItemReadModel Item(string finish, decimal? price) => new(
         "AK-47 | " + finish,
         "ak-47-" + finish.ToLowerInvariant().Replace(' ', '-'),
@@ -284,10 +299,11 @@ public sealed class ItemListPageModelTests : IDisposable
         price * 10 ?? 0m,
         []);
 
-    private ItemListPageServices CreateServices()
+    private ItemListPageServices CreateServices(IPageCurrency? pageCurrency = null)
     {
         var provider = scope.ServiceProvider;
         var text = provider.GetRequiredService<IStringLocalizer<ItemListText>>();
+        var formatter = DisplayFormatterFactory.Create(pageCurrency: pageCurrency);
         return new ItemListPageServices(
             query,
             provider.GetServices<IItemListFilterDefinition>(),
@@ -301,8 +317,9 @@ public sealed class ItemListPageModelTests : IDisposable
                 indexStates,
                 provider.GetRequiredService<ToolCatalogue>(),
                 provider.GetRequiredService<IStringLocalizerFactory>(),
-                text),
-            provider.GetRequiredService<IDisplayFormatter>(),
+                text,
+                formatter),
+            formatter,
             new FakeItemPictureColour(),
             text,
             provider.GetRequiredService<IOptions<ItemListOptions>>());

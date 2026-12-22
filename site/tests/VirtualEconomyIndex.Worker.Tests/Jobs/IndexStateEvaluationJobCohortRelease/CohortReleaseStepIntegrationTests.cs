@@ -141,23 +141,33 @@ public sealed class CohortReleaseStepIntegrationTests(DatabaseFixture fixture) :
     }
 
     [Fact]
-    public async Task APilotCohortOutsideTheSequenceIsNeverOpened()
+    public async Task ACohortOutsideTheSequenceIsNeverOpened()
     {
-        // Cohort 90 comes from the migration of the Magic: The Gathering pilot; cohort 3 leaves the sequence.
         await ExecuteAsync("UPDATE release_cohorts SET size_limit = 1");
-        await ExecuteAsync("UPDATE release_cohorts SET cohort_number = 91 WHERE cohort_number = 3");
+        await ExecuteAsync("UPDATE release_cohorts SET cohort_number = 80 WHERE cohort_number = 3");
         try
         {
             await InsertPagesAsync("Item", 5);
 
             await RunAsync();
 
-            Assert.Equal(["1 Closed 1", "2 Open 1", "4 Planned 0", "5 Planned 0", "90 Planned 0", "91 Planned 0"], await CohortsAsync(6));
+            Assert.Equal(["1 Closed 1", "2 Open 1", "4 Planned 0", "5 Planned 0", "80 Planned 0"], await CohortsAsync(5));
         }
         finally
         {
-            await ExecuteAsync("UPDATE release_cohorts SET cohort_number = 3 WHERE cohort_number = 91");
+            await ExecuteAsync("UPDATE release_cohorts SET cohort_number = 3 WHERE cohort_number = 80");
         }
+    }
+
+    [Fact]
+    public async Task ThePilotCohortOfOneGameNeitherTakesPagesNorCountsAsTheOpenOne()
+    {
+        await ExecuteAsync("UPDATE release_cohorts SET status = 'Open' WHERE cohort_number = 90");
+        await InsertPagesAsync("Item", 5);
+
+        await RunAsync();
+
+        Assert.Equal(["1 Open 5", "90 Open 0"], (await CohortsAsync(6)).Where(cohort => cohort.Contains("Open", StringComparison.Ordinal)));
     }
 
     [Fact]

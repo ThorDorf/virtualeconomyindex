@@ -3,7 +3,6 @@
     "Mode": "SteamHotLink",
     "SteamBaseUrl": "https://community.akamai.steamstatic.com/economy/image/",
     "Sizes": [ 64, 128, 256, 512 ],
-    "SelfHostedBasePath": "/images/items/",
-    "HueStepsOfGamesWithoutPictures": { "osrs": 3, "mtg": 9 }
+    "SelfHostedBasePath": "/images/items/"
   }
 }

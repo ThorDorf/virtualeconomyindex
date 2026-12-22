@@ -37,7 +37,7 @@ else
 }
 @if (Model.Categories.Any(category => category.ImageKey is not null))
 {
-  <vc:picture-navigation label="@Text["CategoriesHeading"].Value" items="@Model.Categories.Select(category => new PictureNavigationItem(category.Name, category.Path, category.ImageKey)).ToList()" />
+  <vc:picture-navigation label="@Model.CategoriesHeading" items="@Model.Categories.Select(category => new PictureNavigationItem(category.Name, category.Path, category.ImageKey)).ToList()" />
 }
 @if (Model.RisingItems.Count > 0)
 {
@@ -55,7 +55,7 @@ else
 @if (Model.Categories.All(category => category.ImageKey is null))
 {
   <section class="page-section" aria-labelledby="categories-heading">
-    <h2 id="categories-heading">@Text["CategoriesHeading"]</h2>
+    <h2 id="categories-heading">@Model.CategoriesHeading</h2>
     <ul class="item-grid item-grid--four-columns">
       @foreach (var category in Model.Categories)
       {

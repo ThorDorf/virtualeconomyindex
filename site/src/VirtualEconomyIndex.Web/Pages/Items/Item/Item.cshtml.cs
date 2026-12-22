@@ -52,20 +52,22 @@ public sealed class ItemModel(
         {
             ["item"] = item.Item.Name,
             ["gameTag"] = item.Game.ShortName,
+            ["gameName"] = item.Game.Name,
             ["low"] = formatter.FormatPrice(variant?.LowestPrice?.Amount ?? variant?.ReferencePrice?.Amount),
             ["marketplaceCount"] = (variant?.MarketplaceCount ?? 0).ToString(CultureInfo.InvariantCulture),
             ["historyLength"] = options.Value.DescriptionHistoryLength,
         };
 
-        var heading = pagePatternBuilder.BuildHeading(PagePatternType.Item, values);
+        var pattern = formatter.PricesAreConvertible ? PagePatternType.Item : PagePatternType.ItemInGameCurrency;
+        var heading = pagePatternBuilder.BuildHeading(pattern, values);
         var imageAlternativeText = imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name, variantSlug is null ? null : variant?.Label);
         var sections = await sectionLoader.LoadAsync(context, cancellationToken);
         Body = bodyBuilder.Build(context, sections, heading, imageAlternativeText);
 
         this.SetPageType(WebPageTypes.Item);
         this.SetGame(item.Game.Slug, item.Game.Identifier);
-        Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.Item, values);
-        Metadata.Description = pagePatternBuilder.BuildDescription(PagePatternType.Item, values);
+        Metadata.Title = pagePatternBuilder.BuildTitle(pattern, values);
+        Metadata.Description = pagePatternBuilder.BuildDescription(pattern, values);
         Metadata.CanonicalPath = path;
         Metadata.IndexState = item.IndexState;
         Metadata.Breadcrumb = BuildBreadcrumb(item.Breadcrumb, item.Item.Name);

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.Images;
 
@@ -12,7 +13,7 @@ public sealed class ItemPictureColourTests
     /// <summary>MP7 | Whiteout: a white weapon.</summary>
     private const string WhitePictureKey = "i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8jsHf7i1k-PqnfKFiNeSsAm6Xyfo4teU9Hirmx0gh4GXdy9atInqfOAcgCscmRrNetxewl9HjP7_jsgfei5UFk3u-0OOK7w";
 
-    private readonly ItemPictureColour colour = new(Options.Create(new ItemImageOptions { HueStepsOfGamesWithoutPictures = { ["mtg"] = 9 } }));
+    private readonly ItemPictureColour colour = new(Options.Create(new ItemPageOptions { GameTints = { ["mtg"] = 9 } }));
 
     [Theory]
     [InlineData("https://community.akamai.steamstatic.com/economy/image/")]

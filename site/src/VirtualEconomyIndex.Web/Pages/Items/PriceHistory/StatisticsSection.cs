@@ -20,6 +20,8 @@ public sealed class StatisticsSection(
     IOptions<ItemPriceHistoryOptions> options,
     IOptions<ItemPageOptions> itemPageOptions) : IPageSection<ItemPageContext>
 {
+    private const int HighAndLowPeriodDays = 30;
+
     public int Order => 700;
 
     public string PartialPath => "~/Pages/Items/PriceHistory/_Statistics.cshtml";
@@ -36,6 +38,9 @@ public sealed class StatisticsSection(
         var item = context.Item;
         var page = await variantPageQuery.GetAsync(item.Game.Slug, item.Item.Slug, variant.Slug, cancellationToken);
 
+        // How far the price went says the most where nothing tells how easily an item sells: in a game with its own currency.
+        var period = formatter.PricesAreConvertible ? null : page?.Statistics.FirstOrDefault(candidate => candidate.Days == HighAndLowPeriodDays);
+
         // The highest buy order of the current rows; a stale row counts toward no metric (product specification section 2.3).
         var highestBid = page?.Marketplaces
             .Where(row => row.Freshness == PriceFreshness.Current)
@@ -45,8 +50,11 @@ public sealed class StatisticsSection(
 
         var tiles = new List<StatisticModel>
         {
-            Count("Listings", variant.TotalQuantity, paths.VolumeAndListingsMethodologyPath),
+            // The exchange inside a game does not tell how many are for sale.
+            Count("Listings", formatter.PricesAreConvertible ? variant.TotalQuantity : 0, paths.VolumeAndListingsMethodologyPath),
             Tile("HighestBid", Price(highestBid), paths.HighestBidMethodologyPath),
+            Tile("HighThirtyDays", Price(period?.High), paths.ReferencePriceMethodologyPath),
+            Tile("LowThirtyDays", Price(period?.Low), paths.ReferencePriceMethodologyPath),
             Tile(
                 "LiquidityScore",
                 score is { } value ? formatter.FormatCount(value, CountContext.Tile) : string.Empty,
@@ -57,7 +65,7 @@ public sealed class StatisticsSection(
         // Without a price there is nothing to tell.
         return variant.LowestPrice is null
             ? null
-            : new StatisticsModel(text["Heading"].Value, tiles.Where(tile => tile.Value.Length > 0).ToList());
+            : new StatisticsModel(text[formatter.PricesAreConvertible ? "Heading" : "HeadingInGameCurrency"].Value, tiles.Where(tile => tile.Value.Length > 0).ToList());
     }
 
     private string Price(decimal? amount) => amount is null ? string.Empty : formatter.FormatPrice(amount);
@@ -69,6 +77,6 @@ public sealed class StatisticsSection(
     {
         var shown = formatter.FormatCount(count, CountContext.Tile);
         var full = formatter.FormatCount(count, CountContext.Table);
-        return new(text[key].Value, shown, shown == full ? null : full, methodologyPath, null);
+        return new(text[key].Value, count == 0 ? string.Empty : shown, shown == full ? null : full, methodologyPath, null);
     }
 }

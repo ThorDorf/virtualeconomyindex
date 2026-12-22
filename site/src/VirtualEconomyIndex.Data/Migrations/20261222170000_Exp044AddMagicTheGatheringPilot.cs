@@ -6,14 +6,14 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace VirtualEconomyIndex.Data.Migrations
 {
     /// <summary>
-    /// The pilot game Magic: The Gathering, not released, with its item class and release cohort 90 (EXP-044). The identifiers follow
+    /// The pilot game Magic: The Gathering, not released, with its item class and release cohort 94 (EXP-044). The identifiers follow
     /// those of Old School RuneScape, whose migration came first.
     /// </summary>
     public partial class Exp044AddMagicTheGatheringPilot : Migration
     {
         private const short GameIdentifier = 21;
         private const short ItemClassIdentifier = 61;
-        private const short CohortNumber = 90;
+        private const short CohortNumber = 94;
 
         private static readonly DateTime CreatedAtUtc = new(2026, 12, 22, 0, 0, 0, DateTimeKind.Utc);
 

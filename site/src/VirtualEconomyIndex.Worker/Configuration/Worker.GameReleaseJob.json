@@ -1,0 +1,22 @@
+{
+  "Jobs": {
+    "GameReleaseJob": {
+      "Enabled": true,
+      "IntervalSeconds": 240
+    }
+  },
+  "GameRelease": {
+    "Games": {
+      "osrs": {
+        "MinimumPricedItems": 100,
+        "MaximumPriceAgeMinutes": 120,
+        "PlausiblePrices": {
+          "Nature rune": { "Minimum": 20, "Maximum": 1000 },
+          "Dragon bones": { "Minimum": 500, "Maximum": 20000 },
+          "Abyssal whip": { "Minimum": 200000, "Maximum": 10000000 },
+          "Twisted bow": { "Minimum": 300000000, "Maximum": 5000000000 }
+        }
+      }
+    }
+  }
+}

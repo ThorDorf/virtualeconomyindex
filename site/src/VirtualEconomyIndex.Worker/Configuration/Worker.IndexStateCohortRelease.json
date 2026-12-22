@@ -7,7 +7,7 @@
     "MaximumReleaseDayPages": 60,
     "ReleaseDayWindowDays": 30,
     "FirstVariantCohort": 4,
-    "FirstGameCohort": 90,
+    "FirstPilotCohort": 90,
     "VariantMinimumMedianPrice": 500,
     "VariantMedianPriceDays": 30,
     "CohortFillBatchSize": 500,

@@ -19,5 +19,6 @@
   <data name="ColumnClose" xml:space="preserve"><value>Close</value></data>
   <data name="ColumnSource" xml:space="preserve"><value>Source</value></data>
   <data name="SourceObserved" xml:space="preserve"><value>Observed</value></data>
+  <data name="SourceImported" xml:space="preserve"><value>Imported</value></data>
   <data name="SourceCarriedForward" xml:space="preserve"><value>Carried forward</value></data>
 </root>

@@ -11,9 +11,10 @@ public sealed class CohortsHostCommandReadIntegrationTests(CohortsDatabase datab
 
         Assert.Equal(0, exitCode);
 
-        // The five of the release order and the pilot of Magic: The Gathering.
-        Assert.Equal(6, lines.Length);
-        Assert.StartsWith("90\tPlanned\t500\t0\t", lines[5], StringComparison.Ordinal);
+        // The five of the release order, Old School RuneScape and Magic: The Gathering.
+        Assert.Equal(7, lines.Length);
+        Assert.StartsWith("90\tOpen\t5000\t", lines[5], StringComparison.Ordinal);
+        Assert.StartsWith("94\tPlanned\t500\t0\t", lines[6], StringComparison.Ordinal);
         Assert.StartsWith("1\tOpen\t300\t20\t", lines[0], StringComparison.Ordinal);
         Assert.Equal(["2\tPlanned\t1500\t0\t0.0000\t-", "3\tPlanned\t5000\t0\t0.0000\t-"], lines[1..3]);
     }

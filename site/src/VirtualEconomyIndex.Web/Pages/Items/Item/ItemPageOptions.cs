@@ -29,4 +29,17 @@ public sealed class ItemPageOptions
     /// <summary>The history length named in the description pattern, matching the default chart range.</summary>
     [Required]
     public string DescriptionHistoryLength { get; set; } = "90 days";
+
+    /// <summary>The background colour (hue step 0 to 11) by game slug, for games whose items have no pictures to take one from.</summary>
+    public Dictionary<string, int> GameTints { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Where the prices come from, by game slug, for games with one source. The texts <c>PriceBasis.&lt;slug&gt;</c>,
+    /// <c>PriceSourceLead.&lt;slug&gt;</c> and <c>PriceSourceName.&lt;slug&gt;</c> go with it.
+    /// </summary>
+    public Dictionary<string, string> PriceSourceUrls { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>An item has a similar price when it costs at most this many times as much, and at least that part; only for games with their own currency.</summary>
+    [Range(1.0, 100.0)]
+    public decimal SimilarPriceMaximumRatio { get; set; } = 2m;
 }
