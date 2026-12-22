@@ -2,6 +2,7 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
 using VirtualEconomyIndex.Domain.Indexes;
+using VirtualEconomyIndex.Web.Seo.Routing;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes;
 
@@ -70,4 +71,12 @@ internal sealed class FakeMarketCapitalisationQuery(MarketCapitalisationReadMode
         Requested = (scopeType, scopeIdentifier);
         return Task.FromResult(result);
     }
+}
+
+/// <summary>Guild Wars 2 is the only game whose prices are in its own currency.</summary>
+internal sealed class FakeGameSlugCache : IGameSlugCache
+{
+    public bool Contains(string slug) => true;
+
+    public string? GetCurrencyCode(string slug) => slug == "gw2" ? "GWCOPPER" : null;
 }

@@ -32,10 +32,13 @@ public sealed partial class CoinTagHelper(IDisplayFormatter formatter) : TagHelp
         }
 
         var content = (await output.GetChildContentAsync()).GetContent();
-        output.Content.SetHtmlContent(Coin().Replace(
-            content,
-            match => match.Groups["count"].Value + $"<span class=\"coin coin--{Metal(match.Groups["coin"].Value)}\">{match.Groups["coin"].Value}</span>"));
+        output.Content.SetHtmlContent(Draw(content));
     }
+
+    /// <summary>The markup with a coin in place of every letter that directly follows a number.</summary>
+    internal static string Draw(string html) => Coin().Replace(
+        html,
+        match => match.Groups["count"].Value + $"<span class=\"coin coin--{Metal(match.Groups["coin"].Value)}\">{match.Groups["coin"].Value}</span>");
 
     private static string Metal(string letter) => letter switch
     {
