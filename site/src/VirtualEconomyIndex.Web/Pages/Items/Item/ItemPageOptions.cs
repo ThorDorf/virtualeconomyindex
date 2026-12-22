@@ -14,6 +14,10 @@ public sealed class ItemPageOptions
     /// <summary>The categories whose items carry their own name before the bar and their group after it, such as "Sir Bloody Miami Darryl | The Professionals".</summary>
     public IList<string> NameFirstCategories { get; } = ["Agents"];
 
+    /// <summary>The games with one price source, which is not a shop: their pages have no marketplace comparison table.</summary>
+    [Required]
+    public IReadOnlyList<string> GamesWithOnePriceSource { get; set; } = ["mtg"];
+
     /// <summary>The methodology page of the price after fees, linked under the comparison table.</summary>
     [Required]
     public string AfterFeesMethodologyPath { get; set; } = "/methodology/marketplace-fees/";

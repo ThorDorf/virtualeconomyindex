@@ -5,7 +5,7 @@ namespace VirtualEconomyIndex.Domain.Catalogue;
 /// catalogue import read. One printing of one card.
 /// </summary>
 /// <param name="ScryfallIdentifier">The Scryfall card identifier (<c>id</c>).</param>
-/// <param name="OracleIdentifier">The identifier shared by every printing of one card (<c>oracle_id</c>).</param>
+/// <param name="OracleIdentifier">The identifier shared by every printing of one card (<c>oracle_id</c>); empty for a <c>reversible_card</c>, which carries it on its faces only.</param>
 /// <param name="Name">The card name.</param>
 /// <param name="Language">The language code (<c>lang</c>), for example <c>en</c>.</param>
 /// <param name="Games">The games the printing exists in (<c>games</c>), for example <c>paper</c>.</param>

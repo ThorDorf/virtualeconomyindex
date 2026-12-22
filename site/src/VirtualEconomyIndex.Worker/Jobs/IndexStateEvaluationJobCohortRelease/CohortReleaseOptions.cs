@@ -26,6 +26,13 @@ public sealed class CohortReleaseOptions : IValidatableObject
     [Range(1, 1000)]
     public int FirstVariantCohort { get; set; } = 4;
 
+    /// <summary>
+    /// <c>IndexationGate:FirstGameCohort</c>: cohorts from this number on belong to one game each (default 90, the Magic pilot). They
+    /// are outside the sequence of SEO-2, so this step neither opens, fills nor waits for them.
+    /// </summary>
+    [Range(1, 1000)]
+    public int FirstGameCohort { get; set; } = 90;
+
     /// <summary><c>IndexationGate:VariantMinimumMedianPrice</c>: a variant that is no knife or glove needs a higher median price, in United States dollars (default 500).</summary>
     [Range(0, 1000000)]
     public decimal VariantMinimumMedianPrice { get; set; } = 500m;

@@ -33,6 +33,7 @@ public sealed record ItemPageBodyModel(
     string? ShownVariantUrl,
     string? ShownVariantLabel,
     IReadOnlyList<MarketplaceOffer> Offers,
+    bool HasMarketplaceComparison,
     string AfterFeesMethodologyPath,
     string Tint,
     IReadOnlyList<ChartPoint> History,

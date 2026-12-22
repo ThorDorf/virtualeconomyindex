@@ -81,8 +81,8 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         };
         var heading = services.Patterns.BuildHeading(PagePatternType.ItemList, values);
         var introduction = lowest is not null && highest is not null
-            ? text["IntroductionWithRange", count, list.Category.Name, lowest, highest].Value
-            : text["Introduction", count, list.Category.Name].Value;
+            ? text.ForGame("IntroductionWithRange", list.Game.ShortName, count, list.Category.Name, lowest, highest)
+            : text.ForGame("Introduction", list.Game.ShortName, count, list.Category.Name);
         DateTime? dataUpdated = list.Items.Max(item => item.ReferencePrice?.ObservedAtUtc);
 
         this.SetPageType(WebPageTypes.ItemList);

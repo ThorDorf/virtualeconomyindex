@@ -89,7 +89,7 @@
   </div>
 </div>
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />
-@if (Model.Offers.Count > 0)
+@if (Model.HasMarketplaceComparison && Model.Offers.Count > 0)
 {
   <section class="page-section" aria-labelledby="item-marketplaces-heading">
     <h2 id="item-marketplaces-heading">@Text["MarketplacesHeading"]</h2>

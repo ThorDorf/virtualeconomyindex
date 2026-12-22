@@ -3,6 +3,7 @@
     "Scryfall": {
       "Enabled": false,
       "DisplayEnabled": false,
+      "GameSlug": "mtg",
       "BaseAddress": "https://api.scryfall.com/",
       "PollingIntervalSeconds": 10800,
       "RateLimit": {

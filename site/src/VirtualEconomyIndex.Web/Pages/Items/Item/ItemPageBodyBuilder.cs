@@ -111,6 +111,7 @@ public sealed class ItemPageBodyBuilder(
             ShownVariantUrl: variant is null ? null : VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
             ShownVariantLabel: item.Variants.Count > 1 ? variant?.Label : null,
             Offers: offers,
+            HasMarketplaceComparison: !options.Value.GamesWithOnePriceSource.Contains(item.Game.Slug, StringComparer.Ordinal),
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath,
             Tint: ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.Item.ImageSourceUrl)),
             History: history?.Series ?? [],
