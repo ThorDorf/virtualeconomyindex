@@ -14,7 +14,7 @@ namespace VirtualEconomyIndex.Data.Queries.Pricing;
 /// <param name="MarketplaceType">The kind of marketplace.</param>
 /// <param name="ListedAsk">The lowest ask as listed on the marketplace.</param>
 /// <param name="BuyerFeePercent">The confirmed buyer fee of <c>Marketplaces:&lt;Name&gt;:Fees</c>, or <c>null</c>.</param>
-/// <param name="TotalBuyerPrice">What the buyer pays: the listed ask plus the buyer fee (PROD-1); <c>null</c> when the buyer fee is not confirmed.</param>
+/// <param name="TotalBuyerPrice">What the buyer pays: the listed ask plus the buyer fee (PROD-1); <c>null</c> when the buyer fee is not confirmed. A Steam price already includes the fees, so it always has a total.</param>
 /// <param name="Quantity">Listings available, when the marketplace gives it.</param>
 /// <param name="HighestBuyOrderPrice">The highest buy order, when the marketplace gives it.</param>
 /// <param name="SellerProceeds">What a seller receives for the listed ask after the seller fee; <c>null</c> below the Steam minimum or when the seller fee is not confirmed.</param>

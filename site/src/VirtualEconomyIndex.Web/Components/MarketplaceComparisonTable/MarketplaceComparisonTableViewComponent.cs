@@ -47,19 +47,15 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
         ArgumentException.ThrowIfNullOrWhiteSpace(itemName);
         ArgumentException.ThrowIfNullOrWhiteSpace(methodologyUrl);
 
-        var lowestIndex = -1;
-        for (var index = 0; index < offers.Count; index++)
-        {
-            ArgumentNullException.ThrowIfNull(offers[index]);
-            var price = KnownPrice(offers[index]);
-            if (price is not null && (lowestIndex < 0 || price < KnownPrice(offers[lowestIndex])))
-            {
-                lowestIndex = index;
-            }
-        }
+        // On a tie a known total goes before an ask whose buyer fee is not confirmed.
+        var lowestOffer = offers
+            .Where(offer => KnownPrice(offer) is not null)
+            .OrderBy(KnownPrice)
+            .ThenBy(offer => offer.TotalBuyerPrice is null)
+            .FirstOrDefault();
 
         var now = clock.UtcNow;
-        var rows = offers.Select((offer, index) =>
+        var rows = offers.Select(offer =>
         {
             var listingsText = offer.Listings is null ? null : formatter.FormatCount(offer.Listings.Value, CountContext.Table);
             var afterFeesSummary = offer.TotalBuyerPrice is null
@@ -73,7 +69,7 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
 
             return new MarketplaceComparisonRowModel(
                 Offer: offer,
-                IsLowest: index == lowestIndex && offer.TotalBuyerPrice is not null,
+                IsLowest: ReferenceEquals(offer, lowestOffer) && offer.TotalBuyerPrice is not null,
                 IsStale: formatter.GetFreshnessLevel(offer.ObservedAt, now) == FreshnessLevel.Stale,
                 Rel: offer.IsAffiliate ? AffiliateRel : PlainRel,
                 ActionText: localizer["ViewOn", offer.Name].Value,

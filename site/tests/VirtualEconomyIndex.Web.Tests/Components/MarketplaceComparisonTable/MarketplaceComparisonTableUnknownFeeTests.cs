@@ -44,6 +44,16 @@ public sealed class MarketplaceComparisonTableUnknownFeeTests : IDisposable
         Assert.False(rows[1].IsLowest);
     }
 
+    [Fact]
+    public void An_equal_ask_with_an_unknown_fee_does_not_take_the_badge_away()
+    {
+        var known = MarketplaceComparisonTableFixtures.EightOffers[0];
+
+        var rows = Rows(known with { LowestAsk = known.TotalBuyerPrice, TotalBuyerPrice = null }, known);
+
+        Assert.True(rows[1].IsLowest);
+    }
+
     private IReadOnlyList<MarketplaceComparisonRowModel> Rows(params MarketplaceOffer[] offers)
     {
         using var scope = factory.Services.CreateScope();
