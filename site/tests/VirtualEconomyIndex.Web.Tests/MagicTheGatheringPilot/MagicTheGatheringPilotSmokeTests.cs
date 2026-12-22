@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using MySqlConnector;
+using VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
 using VirtualEconomyIndex.Testing;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Worker.Scheduling;
@@ -29,6 +30,8 @@ public sealed class MagicTheGatheringPilotSmokeTests(DatabaseFixture fixture) : 
     private const string PollingJob = "ConnectorPollingJob:Scryfall";
 
     private const string ImportJob = "MagicTheGatheringCatalogueImportJob";
+
+    private const string HistoryJob = "TradingCardsHistoryImportJob";
 
     /// <summary>Words of Counter-Strike 2 that no page of a card game may show.</summary>
     private static readonly string[] CounterStrikeWords = ["exterior", "StatTrak", "float", "skin", "Factory New", "weapon"];
@@ -59,11 +62,15 @@ public sealed class MagicTheGatheringPilotSmokeTests(DatabaseFixture fixture) : 
             ["Connectors:Scryfall:DisplayEnabled"] = "true",
             ["CatalogueImport:MagicTheGathering:MinimumCards"] = "40",
             ["IndexationGate:SingleSourceGames:mtg:RequiresImage"] = "false",
+            ["HistoryImport:TradingCards:Games:mtg:MinimumCards"] = "40",
+            ["HistoryImport:TradingCards:MaximumDays"] = "2",
+            ["HistoryImport:TradingCards:SecondsBetweenDays"] = "0",
         });
         using var factory = hosting.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(clock);
             services.AddHttpClient("Scryfall").ConfigurePrimaryHttpMessageHandler(() => new ListingHandler());
+            services.AddSingleton<ITcgCsvArchiveClient, ArchiveWithOneCard>();
         }));
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
@@ -74,6 +81,11 @@ public sealed class MagicTheGatheringPilotSmokeTests(DatabaseFixture fixture) : 
         Assert.Equal("skipped: no item variants yet for game mtg", await RunJobAsync(factory.Services, clock, PollingJob));
         Assert.Contains("items: 49 added", await RunJobAsync(factory.Services, clock, ImportJob), StringComparison.Ordinal);
         Assert.Contains("matched=49", await RunJobAsync(factory.Services, clock, PollingJob), StringComparison.Ordinal);
+
+        // Past prices come by the TCGplayer product of the printing, and only for the finish without foil.
+        await ExecuteAsync("INSERT INTO job_state (job_name, has_pending_work, consecutive_failure_count, last_completed_at_utc, created_at_utc, updated_at_utc) VALUES ('MagicTheGatheringCatalogueImportJob', 0, 0, '2027-01-01', '2027-01-01', '2027-01-01')");
+        Assert.Contains("2 days read", await RunJobAsync(factory.Services, clock, HistoryJob), StringComparison.Ordinal);
+        Assert.Equal([12.50m, 12.50m], await ReadImportedPricesAsync("birds-of-paradise"));
         foreach (var job in new[] { "ReferencePriceJob", "HourlyRollupJob", "DailyRollupJob", "IndexStateEvaluationJob" })
         {
             await RunJobAsync(factory.Services, clock, job);
@@ -174,6 +186,35 @@ public sealed class MagicTheGatheringPilotSmokeTests(DatabaseFixture fixture) : 
         await using var command = new MySqlCommand(statement, connection);
 #pragma warning restore CA2100
         await command.ExecuteNonQueryAsync();
+    }
+
+    private async Task<List<decimal>> ReadImportedPricesAsync(string slug)
+    {
+        await using var connection = fixture.CreateBulkConnection();
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand(
+            "SELECT price.price_amount FROM source_price_daily AS price JOIN items AS item ON item.default_variant_identifier = price.variant_identifier WHERE item.slug = @slug",
+            connection);
+        command.Parameters.AddWithValue("@slug", slug);
+        List<decimal> prices = [];
+        await using var reader = await command.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+        {
+            prices.Add(reader.GetDecimal(0));
+        }
+
+        return prices;
+    }
+
+    /// <summary>An archive with one card of Magic, "Birds of Paradise" from Dominaria United, in two finishes.</summary>
+    private sealed class ArchiveWithOneCard : ITcgCsvArchiveClient
+    {
+        public Task<ILookup<int, TcgCsvPrice>?> GetPricesAsync(DateOnly day, IReadOnlyCollection<int> categories, CancellationToken cancellationToken)
+        {
+            Assert.Equal([1], categories);
+            TcgCsvPrice[] prices = [new(200058, "Normal", 12.50m), new(200058, "Foil", 40m)];
+            return Task.FromResult<ILookup<int, TcgCsvPrice>?>(prices.ToLookup(_ => 1));
+        }
     }
 
     /// <summary>Answers the bulk-data listing with the file that is already prepared, and refuses every other request.</summary>

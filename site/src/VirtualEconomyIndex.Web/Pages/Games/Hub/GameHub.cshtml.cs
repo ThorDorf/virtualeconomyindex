@@ -14,6 +14,7 @@ using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.ItemLists.List;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -36,10 +37,10 @@ public sealed class GameHubModel(
     IIndexPageQuery indexPageQuery,
     IItemListQuery itemListQuery,
     IAllItemsPageQuery allItemsPageQuery,
+    IMostValuableItemQuery mostValuableItemQuery,
     IndexChartDataFactory chartDataFactory,
     IMarketMapQuery marketMapQuery,
     MarketMapBuilder marketMapBuilder,
-    IDearestItemQuery dearestItemQuery,
     IPageIndexStateResolver indexStates,
     IPageSectionLoader<GameHubContext> sectionLoader,
     IPagePatternBuilder pagePatternBuilder,
@@ -88,6 +89,9 @@ public sealed class GameHubModel(
     /// <summary>The background colour of the category cards.</summary>
     public string Tint { get; private set; } = string.Empty;
 
+    /// <summary>This many categories are cards; the others are named in one list.</summary>
+    public int CategoryCardCount => options.Value.CategoryCardCount;
+
     /// <summary>The heading over <see cref="Categories"/>.</summary>
     public string CategoriesHeading { get; private set; } = string.Empty;
 
@@ -128,12 +132,12 @@ public sealed class GameHubModel(
         Losers = SelectMovers(hub.Losers, Gainers);
         NewestContainers = hub.NewestContainers.Where(container => container.ImageSourceUrl is not null).Take(options.Value.CardCount).ToList();
         Categories = BuildCategories(hub, shortName, await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken), items);
-        if (Categories.All(category => category.ImageKey is null) && Categories.Any(category => category.CategoryPath is not null))
+        if (Categories.All(category => category.ImageKey is null))
         {
-            Categories = AddDearestItems(Categories, await dearestItemQuery.GetAsync(hub.Game.Identifier, cancellationToken));
+            Categories = await AddTopItemsAsync(hub.Game.Slug, Categories, cancellationToken);
         }
 
-        CategoriesHeading = text[priceListOptions.Value.Games.ContainsKey(hub.Game.Slug) ? "PriceListsHeading" : "CategoriesHeading"].Value;
+        CategoriesHeading = text.ForGame(priceListOptions.Value.Games.ContainsKey(hub.Game.Slug) ? "PriceListsHeading" : "CategoriesHeading", shortName);
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
         // The list of all items is empty until the first item page is released.
         AllItemsPath = (await allItemsPageQuery.GetAsync(hub.Game.Slug, 1, cancellationToken))?.TotalCount > 0 ? GameHubPaths.AllItems(hub.Game.Slug) : null;
@@ -161,9 +165,12 @@ public sealed class GameHubModel(
             null,
             new ItemListFilter(null, minimumPrice, null, options.Value.RisingItemsFromMovers.Contains(game.Slug, StringComparer.Ordinal)),
             ItemListSort.Change7DaysDescending,
-            new PagedRequest(1, options.Value.RisingItemCount + 1),
+            new PagedRequest(1, options.Value.RisingItemCount + 1 + options.Value.RisingItemSpareCount),
             cancellationToken);
-        var rising = (list?.Items ?? []).Where(item => item is { ReferencePrice: not null, ChangePercent7Days: > 0m }).ToList();
+        var rising = (list?.Items ?? [])
+            .Where(item => item is { ReferencePrice: not null, ChangePercent7Days: > 0m } && item.ChangePercent7Days <= options.Value.RisingItemMaximumChangePercent)
+            .Take(options.Value.RisingItemCount + 1)
+            .ToList();
         if (rising.Count == 0)
         {
             return;
@@ -314,8 +321,7 @@ public sealed class GameHubModel(
                 GameHubPaths.Category(slug, category.Path),
                 text.ForGame(category.ItemCount == 1 ? "ItemCountOne" : "ItemCount", shortName, formatter.FormatCount(category.ItemCount, CountContext.Table)),
                 items.FirstOrDefault(item => item.ImageSourceUrl is not null && IsWithin(item.CategoryPath, category.Path))?.ImageSourceUrl
-                    ?? hub.Categories.FirstOrDefault(candidate => candidate.ImageSourceUrl is not null && IsWithin(candidate.Path, category.Path))?.ImageSourceUrl,
-                category.Path)))
+                    ?? hub.Categories.FirstOrDefault(candidate => candidate.ImageSourceUrl is not null && IsWithin(candidate.Path, category.Path))?.ImageSourceUrl)))
             .ToList();
         if (options.Value.GamesWithCases.Contains(slug, StringComparer.Ordinal))
         {
@@ -328,13 +334,15 @@ public sealed class GameHubModel(
         return cards;
     }
 
-    /// <summary>A card without a picture shows what the most expensive item of its category costs.</summary>
-    private List<GameHubCategoryCard> AddDearestItems(IReadOnlyList<GameHubCategoryCard> cards, IReadOnlyDictionary<string, DearestItemReadModel> dearest) =>
-        cards
-            .Select(card => card.CategoryPath is not null && dearest.TryGetValue(card.CategoryPath, out var item)
-                ? card with { DearestItemName = item.Name, DearestPriceText = formatter.FormatPrice(item.Price) }
-                : card)
-            .ToList();
+    /// <summary>A category without a picture shows its most valuable item instead, without the name of the category at its end.</summary>
+    private async Task<IReadOnlyList<GameHubCategoryCard>> AddTopItemsAsync(string gameSlug, IReadOnlyList<GameHubCategoryCard> categories, CancellationToken cancellationToken)
+    {
+        var topItems = (await mostValuableItemQuery.GetAsync(gameSlug, cancellationToken))
+            .ToDictionary(entry => GameHubPaths.Category(gameSlug, entry.Key), entry => entry.Value, StringComparer.Ordinal);
+        return [.. categories.Select(category => topItems.GetValueOrDefault(category.Path) is { } top
+            ? category with { TopItemName = ItemListPageModelBase.TileNameOf(top.Name, category.Name), TopItemPriceText = formatter.FormatPrice(top.Price) }
+            : category)];
+    }
 
     private static bool IsWithin(string? path, string categoryPath) =>
         path is not null && (path == categoryPath || path.StartsWith(categoryPath + "/", StringComparison.Ordinal));

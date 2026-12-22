@@ -127,6 +127,7 @@ public sealed class ItemPageBodyBuilder(
             Ranges: history is { Series.Count: >= SvgChartRenderer.MinimumPoints } ? BuildRanges(context) : [],
             Qualities: BuildQualityChoices(context, cells),
             Exteriors: BuildExteriorChoices(context, cells),
+            Versions: cells.Count == 0 ? BuildVersionChoices(context) : [],
             IsNameFirst: item.Breadcrumb.Any(entry => options.Value.NameFirstCategories.Contains(entry.Name)));
     }
 
@@ -167,14 +168,26 @@ public sealed class ItemPageBodyBuilder(
             : exteriors.Select(cell => new ChoiceItem(text["Exterior" + cell.Exterior].Value, ChoicePath(context, cell), cell.Shown)).ToList();
     }
 
+    /// <summary>The versions of an item of a game without exteriors, such as the finishes of a card; empty when there is only one.</summary>
+    private static List<ChoiceItem> BuildVersionChoices(ItemPageContext context) => context.Item.Variants.Count < 2
+        ? []
+        : context.Item.Variants
+            .Select(variant => new ChoiceItem(
+                variant.Label,
+                ChoicePath(context, variant.Slug, variant.IsPageServed),
+                variant.Identifier == context.SelectedVariant?.Identifier))
+            .ToList();
+
     /// <summary>The page of a variant where it is served, else the item page showing that variant, with the chosen range kept.</summary>
-    private static string ChoicePath(ItemPageContext context, VariantCell cell)
+    private static string ChoicePath(ItemPageContext context, VariantCell cell) => ChoicePath(context, cell.Slug ?? string.Empty, cell.Url is not null);
+
+    private static string ChoicePath(ItemPageContext context, string variantSlug, bool isPageServed)
     {
         var item = context.Item;
-        var isDefault = item.Variants.Any(variant => variant.Identifier == item.DefaultVariantIdentifier && variant.Slug == cell.Slug);
+        var isDefault = item.Variants.Any(variant => variant.Identifier == item.DefaultVariantIdentifier && variant.Slug == variantSlug);
         return WithParameters(
-            cell.Url ?? ItemPath(item.Game.Slug, item.Item.Slug),
-            cell.Url is null && !isDefault ? cell.Slug : null,
+            isPageServed ? VariantPath(item.Game.Slug, item.Item.Slug, variantSlug) : ItemPath(item.Game.Slug, item.Item.Slug),
+            !isPageServed && !isDefault ? variantSlug : null,
             context.Range);
     }
 

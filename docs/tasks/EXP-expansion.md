@@ -18,7 +18,7 @@ The tasks of phases 4 and 5 are coarser than in other workstreams. Most are size
 - **E2. Connectors.** Follow the checklist of `docs/06-architecture.md` section 5.3 and the "Connector procedure" in `docs/tasks/ING-ingestion-and-calculation.md`. Every connector ships with `Enabled: false`, its own kill switch, fixtures without keys or personal data, and tests that never use the network.
 - **E3. Paid tier.** Pages built on section 4 sources stay free. Paid features on them are limited to our own alerts and our own computed history until the terms record of the verification task says otherwise (decision DATA-5).
 - **E4. Game rows.** A `games` row arrives only by migration (`docs/07-data-model.md` section 5), so tasks that add or release a game hold the `schema` lock. Migrations are named `<TaskIdentifierWithoutHyphen><Description>`. A game is inserted with `is_released = 0`.
-- **E5. Slugs are permanent** (decision URL-5). The game slugs fixed here are `rust`, `dota2`, `tf2`, `osrs`, `rs3`, `eve`, `gw2`, `ffxiv`, `poe`, `poe2`, `warframe`, `mtg` and `pokemon`. The owner confirms them in the pull request of EXP-001; after a game's release task they never change.
+- **E5. Slugs are permanent** (decision URL-5). The game slugs fixed here are `rust`, `dota2`, `tf2`, `osrs`, `rs3`, `eve`, `gw2`, `ffxiv`, `poe`, `poe2`, `hypixel-skyblock`, `warframe`, `mtg` and `pokemon`. The owner confirms them in the pull request of EXP-001; after a game's release task they never change.
 - **E6. Release.** A game is released only when its hub and item pages pass their data-quality rules (at least 30 days of archived history; for a game with one price source the rule of `docs/02-product-specification.md` section 2.7, built by EXP-045), its content batch is merged, and the weekly indexation check allows it. New games enter the open cohort in the order hubs, containers, items by demand score (`docs/03-search-engine-optimisation-playbook.md` section 2.4).
 - **E7. No path twice.** Each connector folder, content folder, configuration fragment and migration is owned by exactly one task in this file.
 - **E9. Translation waits for its test** (decision EVD-3). The language waves EXP-022 to EXP-025 and EXP-040 depend on `feature:validation-german-passed` (VAL-E14, the German test of 50 pages). The localisation mechanism EXP-021 does not, because that test needs it.
@@ -78,6 +78,7 @@ The tasks of phases 4 and 5 are coarser than in other workstreams. Most are size
 | EXP-048 | Guild Wars 2: source verification record | 1 | `operations:source-verified-guild-wars-2` |
 | EXP-049 | Universalis: source verification record | 1 | `operations:source-verified-universalis` |
 | EXP-050 | warframe.market: source verification record | 1 | `operations:source-verified-warframe-market` |
+| EXP-051 | Hypixel SkyBlock: source, connector, game row, catalogue and content | 1 | `page:hypixel-skyblock-game-hub`, `content:hypixel-skyblock-batch-1` |
 
 ## Phase 1: second-vertical pilot (POS-6)
 
@@ -1405,3 +1406,22 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 - [ ] The legal answer is cited in the pull request.
 
 **Out of scope.** VK and press outreach (owner). Chinese, Spanish and Danish (not planned).
+
+### EXP-051 Hypixel SkyBlock: source, connector, game row, catalogue and content
+
+- Phase: 1
+- Size: L
+- Model: standard
+- Provides: page:hypixel-skyblock-game-hub, content:hypixel-skyblock-batch-1
+- Depends on: EXP-033, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
+- Locks: schema
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/HypixelSkyBlock/**`, `site/src/VirtualEconomyIndex.Worker/Jobs/HypixelSkyBlockCatalogueImportJob/**`, `docs/expansion/sources/hypixel-skyblock.md`
+- Read first: `docs/expansion/how-to-add-a-game.md`; decision POS-6 (owner decision of 2026-12-22)
+
+**Goal.** Every product of the SkyBlock Bazaar has a page with its price in coins.
+
+**Acceptance.**
+- [x] The source record has the terms, the date and the verdict.
+- [x] The game shows itself once its prices have arrived, without a second migration.
+
+**Out of scope.** The Auction House; older prices from other sites.

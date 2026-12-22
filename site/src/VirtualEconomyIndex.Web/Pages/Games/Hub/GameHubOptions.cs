@@ -11,6 +11,10 @@ public sealed class GameHubOptions
     [Required]
     public string HeaderGameSlug { get; set; } = "cs2";
 
+    /// <summary>The hub shows this many categories as cards and names the others in one list below them.</summary>
+    [Range(1, 200)]
+    public int CategoryCardCount { get; set; } = 24;
+
     /// <summary>The games that have cases and collections, whose hubs link to those two lists.</summary>
     [Required]
     public IReadOnlyList<string> GamesWithCases { get; set; } = ["cs2"];
@@ -27,10 +31,18 @@ public sealed class GameHubOptions
     public int RisingItemCount { get; set; } = 9;
 
     /// <summary>The lowest price of those items in the currency of the game, by game slug, so that a move of one coin is not the news of the week. 1 for a game not named.</summary>
-    public Dictionary<string, int> RisingItemMinimumPrices { get; } = new(StringComparer.Ordinal) { ["osrs"] = 1000, ["rs3"] = 1000 };
+    public Dictionary<string, int> RisingItemMinimumPrices { get; } = new(StringComparer.Ordinal) { ["osrs"] = 1000, ["rs3"] = 1000, ["pokemon"] = 10, ["yu-gi-oh"] = 10 };
 
     /// <summary>The games whose items come from the calculated list of gainers, because their offers for rarely traded items jump without any news in it.</summary>
     public IReadOnlyList<string> RisingItemsFromMovers { get; set; } = ["ffxiv", "eve"];
+
+    /// <summary>A larger rise in a week comes from a single odd sale of a thinly traded item, not from the market, so it is not shown among them.</summary>
+    [Range(1, 10000)]
+    public decimal RisingItemMaximumChangePercent { get; set; } = 60;
+
+    /// <summary>The number of items read beyond the shown ones, to replace those with a larger rise.</summary>
+    [Range(0, 100)]
+    public int RisingItemSpareCount { get; set; } = 20;
 
     /// <summary>The methodology page of the market capitalisation tile.</summary>
     [Required]

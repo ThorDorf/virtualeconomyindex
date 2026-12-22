@@ -38,6 +38,6 @@ public sealed record CounterStrike2VariantAttributes(Exterior? Exterior, bool Is
         var quality = IsSouvenir ? "Souvenir" : IsStatTrak ? "StatTrak" : null;
         string? exteriorLabel = Exterior.HasValue ? ExteriorFloatBands.GetLabel(Exterior.Value) : null;
         var label = string.Join(" ", new[] { quality, exteriorLabel }.Where(part => part is not null));
-        return label.Length == 0 ? "Standard" : label;
+        return label.Length == 0 ? VariantLabels.Only : label;
     }
 }

@@ -1,0 +1,15 @@
+{
+  "EditorialShowcase": {
+    "GameTints": {
+      "yugioh": 7
+    }
+  },
+  "ItemPage": {
+    "GameTints": {
+      "yu-gi-oh": 7
+    },
+    "PriceSourceUrls": {
+      "yu-gi-oh": "https://www.tcgplayer.com/"
+    }
+  }
+}

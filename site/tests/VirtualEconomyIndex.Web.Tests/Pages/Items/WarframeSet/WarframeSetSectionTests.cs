@@ -76,7 +76,7 @@ public sealed class WarframeSetSectionTests
                 new WarframeSetItemReadModel(item.Item.Identifier, "Akjagara Prime Barrel", "akjagara-prime-barrel", 2, barrel),
                 new WarframeSetItemReadModel(null, "Akjagara Prime Blueprint", null, 1, 5m),
             ]));
-        var section = new WarframeSetSection(query, Formatter, Localizer<WarframeSetSection>());
+        var section = new WarframeSetSection(query, Formatter, new VirtualEconomyIndex.Web.Tests.Pages.Items.Variant.FakeItemPictureColour(), Localizer<WarframeSetSection>());
         return (WarframeSetSectionModel?)await section.BuildModelAsync(Context(item, 1, isVariantPage: false), CancellationToken.None);
     }
 

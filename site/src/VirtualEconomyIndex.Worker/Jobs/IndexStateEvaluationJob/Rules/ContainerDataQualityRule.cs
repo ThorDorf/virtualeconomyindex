@@ -8,7 +8,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Rules;
 /// <c>IndexationGate:Rules:Container:MinimumMarketplaces</c> marketplaces with a current price and <c>MinimumHistoryDays</c> days of
 /// history, the contents list is not empty, and today's valuation (<c>ContainerValuationJob</c>) has at least
 /// <c>MinimumPricedContentPercent</c> percent of content variants priced. That job writes no row for today below its own threshold,
-/// so a missing row fails.
+/// so a missing row fails. A container without published odds (capsules, packages) has no expected value to compute and is never
+/// valued; there the same share of its items needs a price.
 /// </summary>
 internal sealed class ContainerDataQualityRule(
     MySqlDataSource dataSource,
@@ -22,7 +23,13 @@ internal sealed class ContainerDataQualityRule(
             release_update.published_at_utc,
             {DataQualitySql.ClosesSinceRelease("item.default_variant_identifier")},
             EXISTS (SELECT 1 FROM container_contents AS content WHERE content.container_identifier = container.identifier),
-            valuation.priced_content_share
+            CASE WHEN EXISTS (SELECT 1 FROM container_rarity_odds AS odds WHERE odds.container_identifier = container.identifier)
+                THEN valuation.priced_content_share
+                ELSE (SELECT AVG(EXISTS (SELECT 1 FROM item_variants AS variant
+                        JOIN reference_prices AS price ON price.variant_identifier = variant.identifier AND price.price IS NOT NULL
+                        WHERE variant.item_identifier = content.item_identifier))
+                    FROM container_contents AS content WHERE content.container_identifier = container.identifier)
+            END
         FROM containers AS container
         JOIN items AS item ON item.identifier = container.item_identifier
         LEFT JOIN container_valuation_daily AS valuation ON valuation.container_identifier = container.identifier

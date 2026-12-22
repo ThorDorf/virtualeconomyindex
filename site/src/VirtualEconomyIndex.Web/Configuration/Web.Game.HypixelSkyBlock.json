@@ -1,0 +1,15 @@
+{
+  "ItemPage": {
+    "GameTints": {
+      "hypixel-skyblock": 2
+    },
+    "PriceSourceUrls": {
+      "hypixel-skyblock": "https://api.hypixel.net/"
+    }
+  },
+  "EditorialShowcase": {
+    "GameTints": {
+      "hypixelskyblock": 2
+    }
+  }
+}

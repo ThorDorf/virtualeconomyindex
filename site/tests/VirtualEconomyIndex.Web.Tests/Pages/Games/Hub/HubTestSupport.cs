@@ -41,6 +41,12 @@ internal sealed class FixedGameListQuery(params GameListEntryReadModel[] games) 
 }
 
 /// <summary>Answers the given items, whatever is asked.</summary>
+internal sealed class FakeMostValuableItemQuery : IMostValuableItemQuery
+{
+    public Task<IReadOnlyDictionary<string, MostValuableItemReadModel>> GetAsync(string gameSlug, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyDictionary<string, MostValuableItemReadModel>>(new Dictionary<string, MostValuableItemReadModel>(StringComparer.Ordinal));
+}
+
 internal sealed class FixedItemListQuery(IReadOnlyList<ItemListItemReadModel> items) : IItemListQuery
 {
     public Task<ItemListReadModel?> GetAsync(
@@ -88,15 +94,6 @@ internal sealed class FakeMarketMapQuery(params MarketMapItemReadModel[] items) 
 {
     public Task<IReadOnlyList<MarketMapItemReadModel>> GetAsync(string gameSlug, int maximumItemCount, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<MarketMapItemReadModel>>(items);
-}
-
-internal sealed class FakeDearestItemQuery : IDearestItemQuery
-{
-    public Task<IReadOnlyDictionary<string, DearestItemReadModel>> GetAsync(short gameIdentifier, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyDictionary<string, DearestItemReadModel>>(new Dictionary<string, DearestItemReadModel>(StringComparer.Ordinal)
-        {
-            ["rifles"] = new("Rifle | Gold Finish", 1234m),
-        });
 }
 
 internal static class HubSamples
@@ -201,8 +198,8 @@ internal sealed class HubTestHost : IDisposable
             services.AddScoped<IAllItemsPageQuery>(_ => new FixedAllItemsPageQuery(totalCount: 1));
             services.RemoveAll<IItemListQuery>();
             services.AddScoped<IItemListQuery>(_ => new FixedItemListQuery(items ?? []));
-            services.RemoveAll<IDearestItemQuery>();
-            services.AddScoped<IDearestItemQuery, FakeDearestItemQuery>();
+            services.RemoveAll<IMostValuableItemQuery>();
+            services.AddScoped<IMostValuableItemQuery, FakeMostValuableItemQuery>();
             services.RemoveAll<IMarketMapQuery>();
             services.AddScoped<IMarketMapQuery>(_ => new FakeMarketMapQuery(marketItems ?? []));
             services.RemoveAll<IPageIndexStateResolver>();
