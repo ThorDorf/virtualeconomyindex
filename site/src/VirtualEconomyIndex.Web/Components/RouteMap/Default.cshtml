@@ -36,6 +36,13 @@
     {
       <line class="route-map__route" />
     }
+    @foreach (var place in Model.EmptyPlaces ?? [])
+    {
+      <g class="route-map__empty">
+        <circle cx="@place.X" cy="@place.Y" r="6" />
+        @Html.Raw($"<text x=\"{place.X + 34}\" y=\"{place.Y + 8}\">{System.Net.WebUtility.HtmlEncode(place.Name)}</text>")
+      </g>
+    }
     @foreach (var hub in Model.Hubs)
     {
       <g class="route-map__hub" data-name="@hub.Name" data-ask="@Number(hub.Ask)" data-bid="@Number(hub.Bid)" data-faint="@(hub.IsFaint ? "true" : "false")" data-lit="@(hub == Model.From || hub == Model.To ? "true" : "false")">

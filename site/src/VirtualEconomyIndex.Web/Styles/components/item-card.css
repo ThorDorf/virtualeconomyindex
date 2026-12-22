@@ -138,7 +138,7 @@
 
 .item-card__showpiece > .numeric {
   color: var(--color-ink);
-  font-size: 1.75rem;
+  font-size: clamp(1.25rem, 5.5vw, 1.75rem);
   line-height: 1.15;
   font-weight: 650;
   letter-spacing: -0.03em;

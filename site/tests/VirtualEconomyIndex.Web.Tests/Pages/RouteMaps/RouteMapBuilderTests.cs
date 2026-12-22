@@ -71,6 +71,7 @@ public sealed class RouteMapBuilderTests : IDisposable
         Assert.Equal(("Thetford", "Caerleon"), (map.From!.Name, map.To!.Name));
         Assert.StartsWith("Buy in Thetford for 1,000 silver and offer it in Caerleon for 1,300 silver", map.Lead, StringComparison.Ordinal);
         Assert.Equal(4, map.Hubs.Count);
+        Assert.Equal(["Brecilien", "Bridgewatch", "Fort Sterling"], map.EmptyPlaces!.Select(place => place.Name).Order(StringComparer.Ordinal));
     }
 
     [Theory]

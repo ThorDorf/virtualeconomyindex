@@ -27,30 +27,37 @@
         "Height": 720,
         "Hubs": {
           "AlbionThetford": {
+            "Name": "Thetford",
             "X": 165,
             "Y": 60
           },
           "AlbionFortSterling": {
+            "Name": "Fort Sterling",
             "X": 409,
             "Y": 123
           },
           "AlbionLymhurst": {
+            "Name": "Lymhurst",
             "X": 563,
             "Y": 427
           },
           "AlbionBridgewatch": {
+            "Name": "Bridgewatch",
             "X": 261,
             "Y": 592
           },
           "AlbionMartlock": {
+            "Name": "Martlock",
             "X": 60,
             "Y": 330
           },
           "AlbionCaerleon": {
+            "Name": "Caerleon",
             "X": 294,
             "Y": 355
           },
           "AlbionBrecilien": {
+            "Name": "Brecilien",
             "X": 563,
             "Y": 640
           }

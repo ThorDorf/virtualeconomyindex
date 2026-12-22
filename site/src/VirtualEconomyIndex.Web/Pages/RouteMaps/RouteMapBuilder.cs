@@ -62,7 +62,8 @@ public sealed class RouteMapBuilder(
             game.SaleTaxPercent,
             Jumps(game, hubs),
             " " + game.Currency,
-            FractionDigits: game.FractionDigits);
+            FractionDigits: game.FractionDigits,
+            EmptyPlaces: [.. game.Hubs.Where(place => place.Value.Name is not null && !hubs.ContainsKey(place.Key)).Select(place => new RouteMapEmptyPlace(place.Value.Name!, place.Value.X, place.Value.Y))]);
 
         var sources = hubs.Values.Where(hub => !(onlyRecent && hub.IsFaint) && !IsTooLow(hub.Ask, referencePrice, game)).ToList();
         var targets = hubs.Values.Where(hub => !(onlyRecent && hub.IsFaint) && !IsTooHigh(hub.Bid, referencePrice, game)).ToList();
