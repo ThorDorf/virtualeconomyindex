@@ -59,7 +59,7 @@ Three things decide how much you actually end up with:
 - **The fees**: a seller fee on the sale, sometimes a buyer fee, and often a fee when you withdraw.
 - **The route out**: some marketplaces pay out only by certain methods, in certain countries, or after a verification step.
 
-This guide is about the second and third points. It sets out what each marketplace charges, how the kinds of marketplace differ and how to work out your own result. It does not tell you where to sell, and it does not rank any marketplace above another except by the stated fee. Your item, your country and your payment method change the answer.
+This guide is about the second and third points. It sets out what each marketplace charges, how the kinds of marketplace differ and how to work out your own result. It does not tell you where to sell, and it does not rank any marketplace above another. Your item, your country and your payment method change the answer.
 
 ## What does each marketplace charge?
 
@@ -71,7 +71,7 @@ The table above shows the fees of each tracked marketplace as of {{as-of}}.
 
 Read it with these points in mind:
 
-- **Seller fee.** The share of the sale price the marketplace keeps when your item sells. This is the number most people look at first.
+- **Seller fee.** The share of the sale price the marketplace keeps when your item sells. This is the number most people look at first. Steam's percentage is counted on the amount you receive, not on the sale price.
 - **Buyer fee.** A fee that the buyer pays on top of the listed price. It does not reduce what you receive, but it makes your item more expensive for the buyer, which can affect whether it sells at your price.
 - **Deposit fee.** A fee for putting money into your balance. It matters to buyers, and to sellers who reuse their balance.
 - **Withdrawal fee.** A fee for taking money out. It is the step that turns a marketplace balance into real money, so it belongs in any honest comparison.
