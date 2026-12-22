@@ -152,7 +152,7 @@ public sealed class GameHubModel(
         var list = await itemListQuery.GetAsync(
             game.Slug,
             null,
-            new ItemListFilter(null, minimumPrice, null),
+            new ItemListFilter(null, minimumPrice, null, options.Value.RisingItemsFromMovers.Contains(game.Slug, StringComparer.Ordinal)),
             ItemListSort.Change7DaysDescending,
             new PagedRequest(1, options.Value.RisingItemCount + 1),
             cancellationToken);
