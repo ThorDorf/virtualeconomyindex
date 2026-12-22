@@ -25,4 +25,8 @@ internal sealed class HomePageMoverRow
     public decimal ChangePercent { get; init; }
 
     public DateTime CalculatedAtUtc { get; init; }
+
+    public bool IsVariantPageServed { get; init; }
+
+    public string? ImageSourceUrl { get; init; }
 }

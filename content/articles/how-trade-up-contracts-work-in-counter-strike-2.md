@@ -18,7 +18,7 @@ takeaways:  # exactly 3 strings
   - "Check the odds, the output float and the price of every outcome first: the contract cannot be undone, and the result may be worth less than the inputs."
 related-tools:  # optional list of tool slugs, unknown slug fails the build
   - float-ranges
-related-items: []  # optional list of item slugs, unknown slug fails the build
+related-items: [m4a4-neo-noir, ak-47-vulcan, m4a1-s-cyrex]  # optional list of item slugs, unknown slug fails the build
 related-terms:  # optional list of glossary slugs, unknown slug fails the build
   - trade-up-contract
   - float-value

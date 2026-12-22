@@ -14,7 +14,8 @@ machine-assisted: true
 term: "Agent"
 short-definition: "An agent is a player character model in Counter-Strike 2 that changes how a player looks, sold as an item with one variant and its own price."
 related-tools: []
-related-items: []
+related-items:
+  - "special-agent-ava-fbi"
 related-terms:
   - charm
   - sticker

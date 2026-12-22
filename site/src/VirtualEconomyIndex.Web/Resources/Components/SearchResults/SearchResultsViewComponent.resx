@@ -8,14 +8,10 @@
   <data name="TabsLabel" xml:space="preserve"><value>Result types</value></data>
   <data name="TabText" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="Caption" xml:space="preserve"><value>Search results</value></data>
-  <data name="PriceSource" xml:space="preserve"><value>Reference price</value></data>
-  <data name="ColumnName" xml:space="preserve"><value>Name</value></data>
-  <data name="ColumnType" xml:space="preserve"><value>Type</value></data>
-  <data name="ColumnPrice" xml:space="preserve"><value>Price</value></data>
-  <data name="ColumnSevenDays" xml:space="preserve"><value>7 days</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No results for '{0}'</value></data>
   <data name="EmptyText" xml:space="preserve"><value>Check the spelling, or start from one of these pages.</value></data>
   <data name="SuggestionGame" xml:space="preserve"><value>Counter-Strike 2 overview</value></data>
   <data name="SuggestionAllItems" xml:space="preserve"><value>All items</value></data>
   <data name="SuggestionCases" xml:space="preserve"><value>Cases</value></data>
+  <data name="CardPeriod" xml:space="preserve"><value>Change in 7 days</value></data>
 </root>

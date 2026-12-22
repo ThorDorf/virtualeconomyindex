@@ -32,14 +32,14 @@ public sealed class ItemModel(
 {
     public ItemPageBodyModel Body { get; private set; } = null!;
 
-    public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string? range, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string? range, CancellationToken cancellationToken, [FromQuery(Name = ItemPageContextFactory.VariantParameter)] string? variantSlug = null)
     {
         if (!ItemPageContextFactory.TryParseRange(range, out var chartRange))
         {
             return NotFound();
         }
 
-        var context = await contextFactory.CreateAsync(gameSlug, itemSlug, chartRange, cancellationToken);
+        var context = await contextFactory.CreateAsync(gameSlug, itemSlug, chartRange, cancellationToken, variantSlug);
         if (context is null)
         {
             return NotFound();
@@ -58,7 +58,7 @@ public sealed class ItemModel(
         };
 
         var heading = pagePatternBuilder.BuildHeading(PagePatternType.Item, values);
-        var imageAlternativeText = imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name);
+        var imageAlternativeText = imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name, variantSlug is null ? null : variant?.Label);
         var sections = await sectionLoader.LoadAsync(context, cancellationToken);
         Body = bodyBuilder.Build(context, sections, heading, imageAlternativeText);
 

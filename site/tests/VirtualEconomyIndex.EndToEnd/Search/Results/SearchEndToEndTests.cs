@@ -19,8 +19,8 @@ public sealed class SearchEndToEndTests(SiteFixture site)
         await page.Locator("header form.search-box input[name=q]").First.PressAsync("Enter");
 
         await page.WaitForURLAsync("**/search/?q=redline");
-        await page.Locator("table").GetByRole(AriaRole.Link, new() { Name = "AK-47 | Redline" }).First.WaitForAsync();
-        Assert.StartsWith("All (", await page.Locator("main .tabs [aria-current=page]").InnerTextAsync(), StringComparison.Ordinal);
+        await page.Locator("main .item-card").GetByRole(AriaRole.Link, new() { Name = "AK-47 | Redline" }).First.WaitForAsync();
+        Assert.StartsWith("All (", await page.Locator("main .choice-control__link[aria-current]").InnerTextAsync(), StringComparison.Ordinal);
         await page.Context.CloseAsync();
     }
 

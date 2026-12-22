@@ -52,6 +52,20 @@ public sealed class PriceHistoryQueryTests : IClassFixture<PriceHistoryQueryData
     }
 
     [Fact]
+    public async Task DaysOfImportedHistoryAreMarked()
+    {
+        var variantIdentifier = await FindPinnedVariantIdentifierAsync();
+        await ExecuteAsync(
+            "UPDATE reference_price_daily SET history_basis = 'Backcast' WHERE variant_identifier = @variantIdentifier AND price_date < '2026-12-20'",
+            new MySqlParameter("@variantIdentifier", variantIdentifier));
+        var nowUtc = DatabaseFixture.SampleNowUtc;
+
+        var history = await GetAsync(variantIdentifier, null, nowUtc.AddDays(-30), nowUtc, PriceHistoryGranularity.Daily);
+
+        Assert.All(history!.Points, point => Assert.Equal(point.PeriodStartUtc < new DateTime(2026, 12, 20), point.IsImported));
+    }
+
+    [Fact]
     public async Task HourlyReferenceHistoryShowsDeletedHoursCarriedForward()
     {
         var variantIdentifier = await FindPinnedVariantIdentifierAsync();

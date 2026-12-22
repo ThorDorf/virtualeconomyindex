@@ -70,7 +70,7 @@ public sealed class ChartSummaryBuilderTests
 
         var summary = builder.Build("Spread", points, ChartUnit.Percent, ChartRange.OneYear, "Skinport", formatter);
 
-        Assert.Equal("Spread: 2.5%, range 0.00% to 2.5% over 1 year. Source: Skinport.", summary);
+        Assert.Equal("Spread: 2.5%, range 0% to 2.5% over 1 year. Source: Skinport.", summary);
     }
 
     [Fact]

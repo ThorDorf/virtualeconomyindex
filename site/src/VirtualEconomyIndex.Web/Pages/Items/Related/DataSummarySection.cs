@@ -18,7 +18,8 @@ public sealed class DataSummarySection(
     IOptions<ItemsRelatedOptions> options,
     IStringLocalizer<DataSummarySection> text) : IPageSection<ItemPageContext>
 {
-    public int Order => 1300;
+    /// <summary>After the variants (750) and before the statistics (760), as playbook section 3.3 orders them.</summary>
+    public int Order => 755;
 
     public string PartialPath => "~/Pages/Items/Related/_DataSummary.cshtml";
 

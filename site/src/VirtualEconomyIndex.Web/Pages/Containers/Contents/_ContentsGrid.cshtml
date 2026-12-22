@@ -1,25 +1,7 @@
-@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Containers.Contents.ContentsItem>
-@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Containers.Contents.ContentsSection> Text
-<ul class="item-gallery">
+@model IReadOnlyList<VirtualEconomyIndex.Web.Components.ItemGrid.ItemGridEntry>
+<ul class="item-grid item-grid--four-columns">
   @foreach (var item in Model)
   {
-    <li>
-      @if (item.Path is not null)
-      {
-        <a class="item-gallery__card" href="@item.Path">
-          <span class="item-gallery__stage"><item-image class="item-gallery__image" image-key="@item.ImageSourceUrl" alt="" size="256" /></span>
-          <span class="item-gallery__name"><item-name text="@item.Name" /></span>
-          <span class="item-gallery__price numeric">@item.PriceText</span>
-        </a>
-      }
-      else
-      {
-        <div class="item-gallery__card">
-          <span class="item-gallery__stage"><item-image class="item-gallery__image" image-key="@item.ImageSourceUrl" alt="" size="256" /></span>
-          <span class="item-gallery__name"><item-name text="@item.Name" /></span>
-          <span class="item-gallery__period">@Text["NoPrice"]</span>
-        </div>
-      }
-    </li>
+    <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@item.ChangeWindow" grade="@item.Grade" note="@item.Note" /></li>
   }
 </ul>

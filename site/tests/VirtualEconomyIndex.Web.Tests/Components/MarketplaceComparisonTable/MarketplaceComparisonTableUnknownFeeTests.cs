@@ -6,7 +6,7 @@ using VirtualEconomyIndex.Web.Tests.Hosting;
 
 namespace VirtualEconomyIndex.Web.Tests.Components.MarketplaceComparisonTable;
 
-/// <summary>An offer whose buyer fee is not confirmed says so, and stops a "Lowest" badge that it could prove wrong.</summary>
+/// <summary>An offer whose buyer fee is not confirmed is named once below the table, and stops a "Lowest" badge that it could prove wrong.</summary>
 public sealed class MarketplaceComparisonTableUnknownFeeTests : IDisposable
 {
     private readonly HostingWebApplicationFactory factory = new();
@@ -14,13 +14,16 @@ public sealed class MarketplaceComparisonTableUnknownFeeTests : IDisposable
     public void Dispose() => factory.Dispose();
 
     [Fact]
-    public void An_unknown_fee_is_named_in_the_cell_and_in_the_mobile_line()
+    public void An_unknown_fee_is_named_once_below_the_table()
     {
-        var rows = Rows(MarketplaceComparisonTableFixtures.EightOffers[0] with { TotalBuyerPrice = null });
+        var offer = MarketplaceComparisonTableFixtures.EightOffers[0] with { TotalBuyerPrice = null };
 
-        Assert.Equal("Fee not confirmed", rows[0].FeeNotConfirmedText);
-        Assert.StartsWith("Fee not confirmed · ", rows[0].SummaryText, StringComparison.Ordinal);
-        Assert.False(rows[0].IsLowest);
+        var model = Build(offer);
+
+        Assert.Equal($"Prices before buyer fees at {offer.Name}: we have not confirmed those fees yet.", model.UnconfirmedFeesText);
+        Assert.DoesNotContain("confirmed", model.Rows[0].SummaryText, StringComparison.Ordinal);
+        Assert.False(model.Rows[0].IsLowest);
+        Assert.Null(Build(MarketplaceComparisonTableFixtures.EightOffers[0]).UnconfirmedFeesText);
     }
 
     [Fact]
@@ -54,11 +57,13 @@ public sealed class MarketplaceComparisonTableUnknownFeeTests : IDisposable
         Assert.True(rows[1].IsLowest);
     }
 
-    private IReadOnlyList<MarketplaceComparisonRowModel> Rows(params MarketplaceOffer[] offers)
+    private IReadOnlyList<MarketplaceComparisonRowModel> Rows(params MarketplaceOffer[] offers) => Build(offers).Rows;
+
+    private MarketplaceComparisonTableViewModel Build(params MarketplaceOffer[] offers)
     {
         using var scope = factory.Services.CreateScope();
         var component = ActivatorUtilities.CreateInstance<MarketplaceComparisonTableViewComponent>(scope.ServiceProvider);
         var result = Assert.IsType<ViewViewComponentResult>(component.Invoke(offers, "Item", "/methodology/marketplace-fees/"));
-        return Assert.IsType<MarketplaceComparisonTableViewModel>(result.ViewData!.Model).Rows;
+        return Assert.IsType<MarketplaceComparisonTableViewModel>(result.ViewData!.Model);
     }
 }

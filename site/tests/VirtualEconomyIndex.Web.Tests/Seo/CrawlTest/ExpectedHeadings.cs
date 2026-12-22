@@ -10,7 +10,7 @@ public static class ExpectedHeadings
         {
             [CrawlPageType.Item] =
             [
-                "Price by marketplace", "Price history", "Variants", "Data summary", "Liquidity and volume", "Contained in",
+                "Price by marketplace", "Price history", "Variants", "Data summary", "How easily it sells", "Contained in",
                 "Related items", "Tools for this item",
             ],
             [CrawlPageType.Variant] = ["Price by marketplace", "Price history", "Other variants", "Data summary"],

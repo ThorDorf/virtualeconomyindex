@@ -248,6 +248,13 @@ public sealed partial class IndexDailyCloseCalculator(
             return false;
         }
 
+        // An index starts with its full constituent set or not at all (product specification section 4.2); the next day tries again.
+        if (makeLive && priced.Count < definition.ConstituentCount)
+        {
+            LogTooFewCandidates(logger, index.Slug, priced.Count, definition.ConstituentCount, day);
+            return false;
+        }
+
         var maximumWeightPercent = configuration.GetValue<decimal?>($"{IndexDefinitionOptions.SectionPath(definition.Slug)}:Rule:MaximumWeightPercent");
         var weights = IndexDailyCloseRules.Weights(definition.Weighting, [.. priced.Select(candidate => candidate.WeightingValue)], maximumWeightPercent);
         var rebalance = IndexWeightingCalculator.Rebalance(
@@ -290,6 +297,9 @@ public sealed partial class IndexDailyCloseCalculator(
 
     [LoggerMessage(EventId = 7, Level = LogLevel.Warning, Message = "Index {IndexSlug}: no close of {Day:yyyy-MM-dd} to rebalance at.")]
     private static partial void LogNoCloseForRebalance(ILogger logger, string indexSlug, DateOnly day);
+
+    [LoggerMessage(EventId = 9, Level = LogLevel.Warning, Message = "Index {IndexSlug}: {CandidateCount} of {ConstituentCount} constituents with a close on {Day:yyyy-MM-dd}; the index does not start yet.")]
+    private static partial void LogTooFewCandidates(ILogger logger, string indexSlug, int candidateCount, int constituentCount, DateOnly day);
 
     [LoggerMessage(EventId = 8, Level = LogLevel.Critical, Message = "Index {IndexSlug}: the daily close of {Day:yyyy-MM-dd} failed.")]
     private static partial void LogFailed(ILogger logger, Exception exception, string indexSlug, DateOnly day);

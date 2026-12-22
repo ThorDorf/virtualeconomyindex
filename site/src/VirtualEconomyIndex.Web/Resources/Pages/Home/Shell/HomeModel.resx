@@ -11,23 +11,18 @@
   <data name="ToolsHeading" xml:space="preserve"><value>Tools</value></data>
   <data name="ArticlesHeading" xml:space="preserve"><value>Latest articles</value></data>
   <data name="GameItemCount" xml:space="preserve"><value>{0:N0} items tracked</value></data>
-  <data name="GameAction" xml:space="preserve"><value>See prices</value></data>
-  <data name="ShowcaseHeading" xml:space="preserve"><value>Most valuable right now</value></data>
-  <data name="ShowcaseChange" xml:space="preserve"><value>{0} in 24 hours</value></data>
-  <data name="MarketHeading" xml:space="preserve"><value>Markets today</value></data>
-  <data name="MarketValueLabel" xml:space="preserve"><value>{0} market value</value></data>
-  <data name="MarketValueNote" xml:space="preserve"><value>in 24 hours</value></data>
-  <data name="ItemsTrackedLabel" xml:space="preserve"><value>items tracked</value></data>
-  <data name="MarketplacesLabel" xml:space="preserve"><value>marketplaces compared</value></data>
-  <data name="IndexChartLabel" xml:space="preserve"><value>{0}, daily close from {1} to {2}, between {3} and {4}</value></data>
-  <data name="IndexChartMethod" xml:space="preserve"><value>How we calculate this</value></data>
-  <data name="GalleryHeading" xml:space="preserve"><value>The most valuable items</value></data>
-  <data name="GalleryChange" xml:space="preserve"><value>7 days</value></data>
-  <data name="GainersHeading" xml:space="preserve"><value>Biggest gainers today</value></data>
-  <data name="LosersHeading" xml:space="preserve"><value>Biggest losers today</value></data>
-  <data name="HeroBrowseLink" xml:space="preserve"><value>Browse items</value></data>
-  <data name="HeroMethodLink" xml:space="preserve"><value>How prices are calculated</value></data>
-  <data name="ShowcaseAction" xml:space="preserve"><value>See prices</value></data>
-  <data name="GallerySeeAll" xml:space="preserve"><value>Browse items</value></data>
-  <data name="IndexChartNow" xml:space="preserve"><value>Now</value></data>
+  <data name="Lead" xml:space="preserve"><value>Live prices for {0} Counter-Strike 2 items, compared across {1} marketplaces.</value></data>
+  <data name="Window24Hours" xml:space="preserve"><value>in 24 hours</value></data>
+  <data name="ItemOfTheDayNote" xml:space="preserve"><value>{0}, the item of the day</value></data>
+  <data name="ItemOfTheDayAction" xml:space="preserve"><value>See this item</value></data>
+  <data name="GainersHeading" xml:space="preserve"><value>Rose most today</value></data>
+  <data name="LosersHeading" xml:space="preserve"><value>Fell most today</value></data>
+  <data name="IndexLead" xml:space="preserve"><value>The whole market in one number.</value></data>
+  <data name="IndexNote" xml:space="preserve"><value>Daily close, last 90 days</value></data>
+  <data name="IndexAction" xml:space="preserve"><value>See the index</value></data>
+  <data name="ValuableHeading" xml:space="preserve"><value>Most valuable</value></data>
+  <data name="BrowseEveryItem" xml:space="preserve"><value>Browse every item</value></data>
+  <data name="SurpriseHeading" xml:space="preserve"><value>Not sure what to look for?</value></data>
+  <data name="SurpriseLead" xml:space="preserve"><value>Open a random item and see what it is worth.</value></data>
+  <data name="SurpriseAction" xml:space="preserve"><value>Surprise me</value></data>
 </root>

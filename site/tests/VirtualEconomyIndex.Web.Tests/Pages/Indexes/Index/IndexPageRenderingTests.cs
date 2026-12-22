@@ -18,18 +18,20 @@ public sealed class IndexPageRenderingTests
         var document = await host.GetAsync(Path);
 
         Assert.Equal("Sample Index", Assert.Single(document.QuerySelectorAll("h1")).TextContent.Trim());
-        Assert.Equal("1,044.50", document.QuerySelector("[data-index-value]")!.TextContent);
+        Assert.Equal("1,044.50", document.QuerySelector("[data-stage] .price-display__value")!.TextContent);
         Assert.Equal("Last daily close: 1,042.37 on 19 Dec 2026", document.QuerySelector("[data-index-close]")!.TextContent);
         Assert.Equal(
-            ["Chart", "Constituents", "Methodology summary", "Cite this index", "Other indexes"],
+            ["What moves it today", "In numbers", "What is in it", "How it is calculated", "Quote it", "The other indexes"],
             document.QuerySelectorAll("main h2[id]").Select(Text).ToList());
-        Assert.Single(document.QuerySelectorAll("main .index-chart"));
-        Assert.Equal(10, document.QuerySelectorAll("main .index-chart .price-chart__data tbody tr").Length);
+        Assert.NotNull(document.QuerySelector("[data-stage] svg"));
+        Assert.Equal(10, document.QuerySelectorAll("#figures-heading ~ .price-history-table tbody tr").Length);
+        var mover = Assert.Single(document.QuerySelectorAll("#movers-heading ~ ul > li"));
+        Assert.Equal("/sample-game/items/item-one/", mover.QuerySelector("a")!.GetAttribute("href"));
         Assert.Equal(
-            ["7 day change", "30 day change", "1 year change", "All-time high", "All-time low", "Constituents", "Base date", "Last rebalance"],
+            ["7 day change", "All-time high", "All-time low", "Constituents", "Base date", "Last rebalance"],
             document.QuerySelectorAll("main dl.statistic-grid dt").Select(Label).ToList());
         Assert.Contains("2 Nov 2026", document.QuerySelector("main dl.statistic-grid")!.TextContent, StringComparison.Ordinal);
-        Assert.Equal("/indexes/other-index/", document.QuerySelector("#other-indexes-heading ~ ul a")!.GetAttribute("href"));
+        Assert.Equal("/indexes/other-index/", Assert.Single(document.QuerySelectorAll("#other-indexes-heading ~ ul a")).GetAttribute("href"));
     }
 
     [Fact]
@@ -52,7 +54,7 @@ public sealed class IndexPageRenderingTests
 
         var document = await host.GetAsync(Path);
 
-        Assert.Equal("1,042.37", document.QuerySelector("[data-index-value]")!.TextContent);
+        Assert.Equal("1,042.37", document.QuerySelector("[data-stage] .price-display__value")!.TextContent);
     }
 
     [Fact]
@@ -96,13 +98,12 @@ public sealed class IndexPageRenderingTests
 
         var document = await host.GetAsync($"/indexes/{HubSamples.MarketCapitalisationSlug}/");
 
-        Assert.Equal("$4.21B", document.QuerySelector("[data-index-value]")!.TextContent);
+        Assert.Equal("$4.21B", document.QuerySelector("[data-stage] .price-display__value")!.TextContent);
         Assert.Contains("close of 2026-12-19: $4.20B.", document.QuerySelector("[data-citation]")!.TextContent, StringComparison.Ordinal);
-        Assert.Empty(document.QuerySelectorAll("main .index-chart"));
-        Assert.Single(document.QuerySelectorAll("main .price-chart"));
+        Assert.Equal("$", document.QuerySelector("[data-stage] .stage-graph")!.GetAttribute("data-prefix"));
         Assert.Null(document.QuerySelector("#constituents"));
         Assert.DoesNotContain("Base date", document.QuerySelectorAll("main dl.statistic-grid dt").Select(Label));
-        Assert.DoesNotContain("points", document.QuerySelector("main .price-chart")!.TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("points", document.QuerySelector("[data-stage]")!.TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -158,7 +159,7 @@ public sealed class IndexPageRenderingTests
     }
 
     /// <summary>The label of a tile without its methodology link.</summary>
-    private static string Label(IElement term) => term.FirstChild!.TextContent.Trim();
+    private static string Label(IElement term) => term.TextContent.Trim();
 
     private static string Text(IElement element) => element.TextContent.Trim();
 

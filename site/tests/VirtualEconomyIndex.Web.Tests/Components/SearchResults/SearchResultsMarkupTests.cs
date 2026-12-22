@@ -20,15 +20,15 @@ public sealed class SearchResultsMarkupTests
     }
 
     [Fact]
-    public async Task Results_show_the_tabs_with_counts_the_table_and_the_pagination()
+    public async Task Results_show_the_types_with_counts_the_cards_and_the_pagination()
     {
         var stage = await LoadCaseAsync("search-results--results");
 
-        var tabs = stage.QuerySelectorAll("a.tabs__item").Select(tab => tab.TextContent.Trim()).ToList();
+        var tabs = stage.QuerySelectorAll("a.choice-control__link").Select(tab => tab.TextContent.Trim()).ToList();
         Assert.Equal(["All (42)", "Items (40)", "Articles (2)"], tabs);
-        Assert.Equal("All (42)", stage.QuerySelector("a[aria-current='page'].tabs__item")?.TextContent.Trim());
-        Assert.Equal(3, stage.QuerySelectorAll("table tbody tr").Length);
-        Assert.Equal("/cs2/items/ak-47-redline/", stage.QuerySelector("tbody th a")?.GetAttribute("href"));
+        Assert.Equal("All (42)", stage.QuerySelector("a[aria-current='true'].choice-control__link")?.TextContent.Trim());
+        Assert.Equal(3, stage.QuerySelectorAll(".item-grid > li, .headline-list > li").Length);
+        Assert.Equal("/cs2/items/ak-47-redline/", stage.QuerySelector(".item-card a")?.GetAttribute("href"));
         Assert.NotEmpty(stage.QuerySelectorAll("nav a[href*='page=2']"));
     }
 
@@ -37,11 +37,11 @@ public sealed class SearchResultsMarkupTests
     {
         var stage = await LoadCaseAsync("search-results--filtered-by-type");
 
-        Assert.Equal("Items (40)", stage.QuerySelector("a[aria-current='page'].tabs__item")?.TextContent.Trim());
+        Assert.Equal("Items (40)", stage.QuerySelector("a[aria-current='true'].choice-control__link")?.TextContent.Trim());
     }
 
     [Fact]
-    public async Task Nothing_found_shows_three_suggestions_and_no_table()
+    public async Task Nothing_found_shows_three_suggestions_and_no_results()
     {
         var stage = await LoadCaseAsync("search-results--empty");
 
@@ -49,7 +49,7 @@ public sealed class SearchResultsMarkupTests
         Assert.Equal(
             ["/cs2/", "/cs2/all-items/", "/cs2/cases/"],
             stage.QuerySelectorAll(".search-results__suggestions a").Select(link => link.GetAttribute("href")).ToList());
-        Assert.Empty(stage.QuerySelectorAll("table, .tabs"));
+        Assert.Empty(stage.QuerySelectorAll(".item-grid, .choice-control"));
     }
 
     [Fact]

@@ -7,7 +7,6 @@
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="BreadcrumbIndexes" xml:space="preserve"><value>Indexes</value></data>
   <data name="LastDailyClose" xml:space="preserve"><value>Last daily close: {0} on {1}</value><comment>{0} the value, {1} the date</comment></data>
-  <data name="ChartHeading" xml:space="preserve"><value>Chart</value></data>
   <data name="BaseStatement" xml:space="preserve"><value>Base {0} on {1}.</value><comment>{0} the base value, {1} the base date</comment></data>
   <data name="ChangeSevenDays" xml:space="preserve"><value>7 day change</value></data>
   <data name="ChangeThirtyDays" xml:space="preserve"><value>30 day change</value></data>
@@ -17,7 +16,6 @@
   <data name="ConstituentCount" xml:space="preserve"><value>Constituents</value></data>
   <data name="BaseDate" xml:space="preserve"><value>Base date</value></data>
   <data name="LastRebalance" xml:space="preserve"><value>Last rebalance</value></data>
-  <data name="ConstituentsHeading" xml:space="preserve"><value>Constituents</value></data>
   <data name="ConstituentsCaption" xml:space="preserve"><value>Constituents of {0}</value><comment>{0} the name of the index</comment></data>
   <data name="ConstituentName" xml:space="preserve"><value>{0} ({1})</value><comment>{0} the item, {1} the variant, such as Field-Tested</comment></data>
   <data name="ColumnRank" xml:space="preserve"><value>Rank</value></data>
@@ -25,12 +23,9 @@
   <data name="ColumnWeight" xml:space="preserve"><value>Weight</value></data>
   <data name="ColumnReferencePrice" xml:space="preserve"><value>Reference price</value></data>
   <data name="ColumnChange" xml:space="preserve"><value>24 hour change</value></data>
-  <data name="MethodologyHeading" xml:space="preserve"><value>Methodology summary</value></data>
   <data name="MethodologyLink" xml:space="preserve"><value>Read the full methodology</value></data>
-  <data name="CitationHeading" xml:space="preserve"><value>Cite this index</value></data>
   <data name="Citation" xml:space="preserve"><value>Virtual Economy Index, {0}, close of {1}: {2}. {3} (Creative Commons Attribution 4.0)</value><comment>{0} the index, {1} the date of the close, {2} the value, {3} the address of this page</comment></data>
   <data name="DownloadLink" xml:space="preserve"><value>Daily closes (CSV)</value></data>
-  <data name="OtherIndexesHeading" xml:space="preserve"><value>Other indexes</value></data>
   <data name="Definition.cs2-100" xml:space="preserve"><value>the 100 largest Counter-Strike 2 skins, knives and gloves</value></data>
   <data name="Definition.cs2-case-index" xml:space="preserve"><value>the price of every established Counter-Strike 2 weapon case</value></data>
   <data name="Definition.cs2-market-capitalisation" xml:space="preserve"><value>the total value of Counter-Strike 2 items listed for sale</value></data>
@@ -39,4 +34,26 @@
   <data name="MethodologySummary.cs2-case-index" xml:space="preserve"><value>The index follows every Counter-Strike 2 weapon case that has a price on at least three marketplaces and 14 days of price history. Sticker capsules, Souvenir packages, graffiti boxes and music kit boxes are left out. Every case has the same weight, so a cheap case counts as much as an expensive one. Weights are reset on the first day of each month, and a new case enters at the first reset after it qualifies. Prices are reference prices: the median of the lowest asks across marketplaces. The value is recalculated every hour and closed at midnight, Coordinated Universal Time. The index started at 1,000.</value></data>
   <data name="MethodologySummary.cs2-market-capitalisation" xml:space="preserve"><value>This figure is the value of all Counter-Strike 2 items listed for sale, in dollars. For each variant, the reference price is multiplied by the listed supply, and the results are added up. The reference price is the median of the lowest asks across marketplaces. Listed supply is the median of the daily number of listings over the last seven days. Only variants with a price from at least two marketplaces count. It measures what is listed, not every item that exists, and an item listed on two marketplaces is counted twice. The value is recalculated every hour and closed at midnight, Coordinated Universal Time.</value></data>
   <data name="MethodologySummary.Default" xml:space="preserve"><value>The index follows the reference prices of a fixed group of items. A reference price is the median of the lowest asks across marketplaces with a current price. Each constituent has a weight that is set when the index is rebalanced, on the first day of each month. Between two rebalances the value moves with the weighted average of the price changes. The value is recalculated every hour and closed at midnight, Coordinated Universal Time. A close that fails a quality check stays provisional until it is approved, and a final close is changed only by a dated correction.</value></data>
+  <data name="StageLabel" xml:space="preserve"><value>Current value</value></data>
+  <data name="NoValue" xml:space="preserve"><value>No value yet</value></data>
+  <data name="ChangeWindow" xml:space="preserve"><value>in 24 hours</value></data>
+  <data name="ChangeWindowDays" xml:space="preserve"><value>in {0} days</value><comment>{0} the number of days the graph covers, 2 or more</comment></data>
+  <data name="Window24Hours" xml:space="preserve"><value>24 hours</value></data>
+  <data name="UpdatedPrefix" xml:space="preserve"><value>Updated</value></data>
+  <data name="NotePoints" xml:space="preserve"><value>Index points</value></data>
+  <data name="NoteDollars" xml:space="preserve"><value>US dollars</value></data>
+  <data name="NoteClose" xml:space="preserve"><value>Last daily close</value></data>
+  <data name="RangeLabel" xml:space="preserve"><value>Time range</value></data>
+  <data name="RangeSevenDays" xml:space="preserve"><value>1W</value></data>
+  <data name="RangeThirtyDays" xml:space="preserve"><value>1M</value></data>
+  <data name="RangeNinetyDays" xml:space="preserve"><value>3M</value></data>
+  <data name="MoversHeading" xml:space="preserve"><value>What moves it today</value></data>
+  <data name="MoversText" xml:space="preserve"><value>The items that pull hardest on the index: a large weight, a large change in 24 hours, or both.</value></data>
+  <data name="FiguresHeading" xml:space="preserve"><value>In numbers</value></data>
+  <data name="ConstituentsHeading" xml:space="preserve"><value>What is in it</value></data>
+  <data name="ShowAllConstituents" xml:space="preserve"><value>Show the other {0}</value><comment>{0} the number of folded constituents</comment></data>
+  <data name="MethodologyHeading" xml:space="preserve"><value>How it is calculated</value></data>
+  <data name="CitationHeading" xml:space="preserve"><value>Quote it</value></data>
+  <data name="OtherIndexesHeading" xml:space="preserve"><value>The other indexes</value></data>
+  <data name="AllDailyCloses" xml:space="preserve"><value>All daily closes of this range</value></data>
 </root>

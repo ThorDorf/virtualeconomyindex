@@ -14,6 +14,7 @@ using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Items.Item;
@@ -31,7 +32,8 @@ public sealed class ItemPageBodyBuilderTests : IDisposable
         linkBuilder,
         factory.Services.GetRequiredService<IDisplayFormatter>(),
         factory.Services.GetRequiredService<IStringLocalizer<ItemModel>>(),
-        Options.Create(new ItemPageOptions()));
+        Options.Create(new ItemPageOptions()),
+        new FakeItemPictureColour());
 
     private static PriceReadModel Price(decimal amount, string? marketplace = null) =>
         new(amount, "USD", marketplace, marketplace?.ToLowerInvariant(), ObservedAtUtc);
@@ -128,8 +130,8 @@ public sealed class ItemPageBodyBuilderTests : IDisposable
 
         Assert.Equal(
             [
-                new VariantCell(VariantQuality.Normal, VariantExterior.FieldTested, 31.20m, "/cs2/items/ak-47-redline/field-tested/", true),
-                new VariantCell(VariantQuality.StatTrak, VariantExterior.FieldTested, 31.20m, "/cs2/items/ak-47-redline/stattrak-field-tested/", true),
+                new VariantCell(VariantQuality.Normal, VariantExterior.FieldTested, 31.20m, "/cs2/items/ak-47-redline/field-tested/", true, Slug: "field-tested"),
+                new VariantCell(VariantQuality.StatTrak, VariantExterior.FieldTested, 31.20m, "/cs2/items/ak-47-redline/stattrak-field-tested/", true, Slug: "stattrak-field-tested"),
             ],
             cells);
     }
@@ -140,7 +142,7 @@ public sealed class ItemPageBodyBuilderTests : IDisposable
         var item = Item(Variant(1, "field-tested", FieldTested, Price(31.20m, "Skinport")) with { IsPageServed = false });
 
         Assert.Equal(
-            new VariantCell(VariantQuality.Normal, VariantExterior.FieldTested, 31.20m, null, true),
+            new VariantCell(VariantQuality.Normal, VariantExterior.FieldTested, 31.20m, null, true, Slug: "field-tested"),
             Assert.Single(ItemPageBodyBuilder.BuildVariantCells(item)));
     }
 

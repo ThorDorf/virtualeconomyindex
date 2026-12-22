@@ -87,6 +87,18 @@ public sealed class CommonChecksTests
     }
 
     [Theory]
+    [InlineData("noindex, follow", true)]
+    [InlineData("index, follow, max-image-preview:large", true)]
+    [InlineData("noindex, nofollow", false)]
+    public void The_answer_of_a_tool_may_be_kept_out_of_search_results(string robots, bool isAccepted)
+    {
+        const string toolPath = "/cs2/tools/what-if-you-had-bought/";
+        var page = CrawlPageFixture.Page(toolPath + "?item=ak-47-redline", CrawlPageFixture.Html(toolPath, robots));
+
+        Assert.Equal(isAccepted, CommonChecks.Robots(page).Count == 0);
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData(IndexState.Hidden)]
     [InlineData(IndexState.NoIndex)]

@@ -18,14 +18,14 @@ public sealed class ItemListPageEndToEndTests(SiteFixture site)
 
         await PageSmoke.RunAsync(site, ListPath, async page =>
         {
-            var firstRow = page.Locator("table.data-table tbody tr").First;
-            Assert.True(await page.Locator("table.data-table").GetByText("AK-47 | Redline").CountAsync() >= 1, "Redline is not listed.");
-            var before = await firstRow.Locator("th a").InnerTextAsync();
+            var firstRow = page.Locator(".item-grid > li").First;
+            Assert.True(await page.Locator(".item-grid a[href='/cs2/items/ak-47-redline/']").CountAsync() >= 1, "Redline is not listed.");
+            var before = await firstRow.Locator("a").InnerTextAsync();
 
             await page.GetByRole(Microsoft.Playwright.AriaRole.Link, new() { Name = "Price: low to high" }).ClickAsync();
             await page.WaitForURLAsync("**sort=price**");
 
-            Assert.NotEqual(before, await firstRow.Locator("th a").InnerTextAsync());
+            Assert.NotEqual(before, await firstRow.Locator("a").InnerTextAsync());
             var missing = await page.APIRequest.GetAsync(new Uri(new Uri(page.Url), ListPath + "?page=99").ToString());
             Assert.Equal(404, missing.Status);
         });

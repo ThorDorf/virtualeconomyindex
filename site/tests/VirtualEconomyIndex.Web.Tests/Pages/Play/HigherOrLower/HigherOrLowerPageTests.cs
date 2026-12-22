@@ -73,7 +73,7 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         var (document, html) = await GetAsync(client, PagePath);
         for (var question = 1; question <= 10; question++)
         {
-            var hiddenName = document.QuerySelector("[data-card='hidden'] h3")!.TextContent.Trim();
+            var hiddenName = NameOf(document, "hidden");
             var hiddenItem = query.Items.Single(item => $"{item.ItemName} ({item.VariantLabel})" == hiddenName);
             var amounts = AmountPattern().Matches(document.QuerySelector("main")!.OuterHtml).Select(match => decimal.Parse(match.Value, CultureInfo.InvariantCulture)).ToList();
             Assert.NotEmpty(amounts);
@@ -92,6 +92,35 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         Assert.EndsWith(PagePath, result, StringComparison.Ordinal);
         Assert.DoesNotContain("Item ", result, StringComparison.Ordinal);
         Assert.Equal(11, document.QuerySelectorAll("#play ol > li").Length);
+        Assert.Equal("Play the round of 20 Dec 2026", document.QuerySelector("[data-result] .item-stage__button")!.TextContent);
+        Assert.Contains(document.QuerySelectorAll("[data-result] .item-stage__more"), link => link.TextContent == "See this item");
+    }
+
+    [Fact]
+    public async Task After_an_answer_the_price_moves_on_from_the_last_one_and_the_answers_stand_in_a_row()
+    {
+        using var client = CreateClient();
+        var (start, startHtml) = await GetAsync(client, $"{PagePath}?round=2026-12-21");
+        Assert.DoesNotContain("count-up", startHtml, StringComparison.Ordinal);
+        Assert.Equal(10, start.QuerySelectorAll(".answer-track__step").Length);
+
+        var (document, html) = await GetAsync(client, $"{PagePath}?round=2026-12-21&answers=h");
+
+        var card = document.QuerySelector("[data-card='known'][data-enhance='count-up']")!;
+        Assert.Equal(PriceOf(start, "known"), decimal.Parse(card.GetAttribute("data-count-from")!, CultureInfo.InvariantCulture));
+        Assert.Equal(PriceOf(document, "known"), decimal.Parse(card.GetAttribute("data-count-to")!, CultureInfo.InvariantCulture));
+        Assert.Contains("/scripts/count-up.js", html, StringComparison.Ordinal);
+        Assert.Single(document.QuerySelectorAll(".answer-track__step--right, .answer-track__step--wrong"));
+    }
+
+    [Fact]
+    public async Task The_oldest_daily_round_leads_on_to_the_newest_round_and_a_free_game()
+    {
+        using var client = CreateClient();
+        var (document, _) = await GetAsync(client, $"{PagePath}?round=2026-12-08&answers=hhhhhhhhhh");
+
+        Assert.Equal("Play a free game", document.QuerySelector("[data-result] .item-stage__button")!.TextContent);
+        Assert.Contains(document.QuerySelectorAll("[data-result] .item-stage__more"), link => link.GetAttribute("href") == $"{PagePath}#play");
     }
 
     [Fact]
@@ -144,11 +173,12 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
     }
 
     [Theory]
-    [InlineData("2026-12-20", true)]
-    [InlineData("2026-12-21", false)]
-    public async Task Only_a_finished_older_daily_round_leads_on_to_the_newest_one(string round, bool isExpected)
+    [InlineData("2026-12-20", "2026-12-21", true)]
+    [InlineData("2026-12-21", "2026-12-21", false)]
+    [InlineData("2026-12-20", "2026-12-20", false)]
+    public async Task Only_a_finished_older_daily_round_leads_on_to_the_newest_one(string round, string newestWithPrices, bool isExpected)
     {
-        query.PriceDate = DateOnly.Parse(round, CultureInfo.InvariantCulture);
+        query.PriceDate = DateOnly.Parse(newestWithPrices, CultureInfo.InvariantCulture);
         using var client = CreateClient();
         var (document, _) = await GetAsync(client, $"{PagePath}?round={round}&answers=hhhhhhhhhh");
 
@@ -178,6 +208,23 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         Assert.Equal("noindex, follow", document.QuerySelector("meta[name='robots']")!.GetAttribute("content"));
         Assert.Null(document.QuerySelector("main form"));
         Assert.Empty(await SitemapPathsAsync());
+    }
+
+    [Fact]
+    public async Task Without_a_finished_day_the_first_round_uses_the_prices_of_today()
+    {
+        query.ItemCount = 5;
+        query.FirstHourItemCount = 60;
+        using var client = CreateClient();
+        var (start, html) = await GetAsync(client, PagePath);
+        var (next, _) = await GetAsync(client, SubmitAddress(start, 0));
+
+        Assert.Contains("Question 1 of 10", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("losing reference price", html, StringComparison.Ordinal);
+        Assert.Equal("2026-12-22", start.QuerySelector("input[name='round']")!.GetAttribute("value"));
+        Assert.Equal("2026-12-22", next.QuerySelector("input[name='round']")!.GetAttribute("value"));
+        Assert.Equal(new DateTime(2026, 12, 22, 12, 0, 0, DateTimeKind.Utc), query.LastBeforeHourUtc);
+        Assert.Equal([PagePath], await SitemapPathsAsync());
     }
 
     [Fact]
@@ -212,9 +259,12 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         return form.GetAttribute("action")!.Split('#')[0] + "?" + string.Join('&', fields);
     }
 
+    /// <summary>The heading of the card: the name with its condition.</summary>
+    private static string NameOf(IDocument document, string card) => document.QuerySelector($"[data-card='{card}'] h2")!.TextContent.Trim();
+
     private decimal PriceOf(IDocument document, string card)
     {
-        var name = document.QuerySelector($"[data-card='{card}'] h3")!.TextContent.Trim();
+        var name = NameOf(document, card);
         return query.Items.Single(item => $"{item.ItemName} ({item.VariantLabel})" == name).ClosePrice;
     }
 
@@ -233,18 +283,34 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
 
     private sealed class FakeItemsQuery : IHigherOrLowerItemsQuery
     {
+        /// <summary>The newest day with prices; a request for one day gets that day.</summary>
         public DateOnly PriceDate { get; set; } = new(2026, 12, 21);
 
         public int ItemCount { get; set; } = 60;
 
         public IReadOnlyList<HigherOrLowerItemReadModel> Items => HigherOrLowerTestItems.Many(ItemCount);
 
+        public int FirstHourItemCount { get; set; }
+
         public HigherOrLowerItemsRequest? LastRequest { get; private set; }
+
+        public DateTime? LastBeforeHourUtc { get; private set; }
+
+        public Task<HigherOrLowerItemsReadModel?> GetOfFirstHourAsync(
+            HigherOrLowerItemsRequest request,
+            DateTime beforeHourUtc,
+            int minimumItemCount,
+            CancellationToken cancellationToken)
+        {
+            LastBeforeHourUtc = beforeHourUtc;
+            return Task.FromResult(FirstHourItemCount == 0 ? null : HigherOrLowerTestItems.ReadModel(request.NewestPriceDate, FirstHourItemCount));
+        }
 
         public Task<HigherOrLowerItemsReadModel?> GetAsync(HigherOrLowerItemsRequest request, CancellationToken cancellationToken)
         {
             LastRequest = request;
-            return Task.FromResult<HigherOrLowerItemsReadModel?>(HigherOrLowerTestItems.ReadModel(PriceDate, ItemCount));
+            var priceDate = request.OldestPriceDate == request.NewestPriceDate ? request.NewestPriceDate : PriceDate;
+            return Task.FromResult<HigherOrLowerItemsReadModel?>(HigherOrLowerTestItems.ReadModel(priceDate, ItemCount));
         }
     }
 }

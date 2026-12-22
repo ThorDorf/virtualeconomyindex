@@ -1,0 +1,78 @@
+@page "/{gameSlug:game}/tools/case-expected-value/"
+@model VirtualEconomyIndex.Web.Pages.Tools.CaseExpectedValue.CaseExpectedValueModel
+@using System.Globalization
+@using Microsoft.AspNetCore.Html
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using VirtualEconomyIndex.Web.Components.CalculatorLayout
+@using VirtualEconomyIndex.Web.Components.FormField
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Tools.CaseExpectedValue
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<CaseExpectedValueModel> Text
+@{
+    Layout = "_CalculatorLayout";
+    ViewData[CalculatorLayoutModel.ViewDataKey] = Model.BuildCalculatorLayout();
+    var cases = Model.Cases.Select(entry => new SelectListItem(entry.Name, entry.Slug)).ToList();
+    IHtmlContent Encoded(string value) => new HtmlContentBuilder().Append(value);
+}
+@section Inputs {
+    @await Component.InvokeAsync("Select", new { @for = ToolFieldExpression.For("case", Model.CaseSlug), label = Text["CaseLabel"].Value, options = cases, required = true })
+    @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("case-price", Model.CasePriceText), label = Text["CasePriceLabel"].Value, help = Text["CasePriceHelp"].Value, type = FormFieldType.Number, autocomplete = "off" })
+    @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("key-price", Model.KeyPriceText), label = Text["KeyPriceLabel"].Value, help = Text["KeyPriceHelp"].Value, type = FormFieldType.Number, autocomplete = "off" })
+    @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("quantity", Model.QuantityText), label = Text["QuantityLabel"].Value, type = FormFieldType.Number, autocomplete = "off", required = true })
+}
+@section Results {
+    <vc:form-error-summary />
+    @if (Model.CaseSlug is null)
+    {
+        <p>@Text["NoCases"]</p>
+    }
+    else if (Model.Container is { } container && !Model.HasFieldErrors)
+    {
+        @if (Model.Result is not { } result)
+        {
+            <vc:callout body="@Encoded(Text["NoOdds"].Value)" />
+        }
+        else if (result.ExpectedValue is not { } expectedValue)
+        {
+            <vc:callout body="@Encoded(Text["NotAvailable"].Value)" />
+        }
+        else if (Model.CasePrice is not { } casePrice)
+        {
+            <vc:callout body="@Encoded(Text["NoCasePrice"].Value)" />
+        }
+        else
+        {
+            var costNote = Model.RequiresKey || Model.KeyPrice > 0m
+                ? Text["CostNote", Formatter.FormatPrice(casePrice), Formatter.FormatPrice(Model.KeyPrice)].Value
+                : Text["CostNoteWithoutKey"].Value;
+            var expectedResult = Formatter.FormatSignedAmount(Model.Quantity * (expectedValue - result.Cost));
+            var resultText = Model.Quantity == 1
+                ? Text["ExpectedResultOne", expectedResult].Value
+                : Text["ExpectedResult", Model.Quantity.ToString("N0", CultureInfo.InvariantCulture), expectedResult].Value;
+            <partial name="_CalculatorAnswer" model="@(new CalculatorAnswer(
+                Text["ExpectedValueTile"].Value,
+                Formatter.FormatPrice(expectedValue),
+                [
+                    new CalculatorFact(Text["CostTile"].Value, Formatter.FormatPrice(result.Cost), costNote),
+                    new CalculatorFact(Text["ReturnTile"].Value, result.ReturnOnInvestment is { } share ? Formatter.FormatChangePercent(share * 100m) : null),
+                    new CalculatorFact(Text["ChanceTile"].Value, result.ChanceOfProfit is { } chance ? Formatter.FormatSharePercent(chance * 100m) : null),
+                ],
+                resultText))" />
+        }
+    }
+}
+@section Details {
+    @if (Model.Container is not null && !Model.HasFieldErrors)
+    {
+        <p>@Text["LongRunAverage"]</p>
+        <partial name="~/Pages/Tools/CaseExpectedValue/_CaseContents.cshtml" model="Model" />
+    }
+}
+@section Formula {
+    <div class="prose">
+        <partial name="~/Pages/Tools/Shared/_ToolText.cshtml" model="@(Text["Formula"].Value)" />
+    </div>
+}
+<partial name="~/Pages/Tools/Shared/_ToolArticle.cshtml" model="Model" />

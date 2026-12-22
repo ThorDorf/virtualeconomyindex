@@ -1,4 +1,5 @@
 @model VirtualEconomyIndex.Web.Pages.Company.About.CompanyPageModel
+@using VirtualEconomyIndex.Web.Pages.Support
 <vc:breadcrumb trail="@Model.Trail" />
 <article>
   <header class="page-header">
@@ -8,3 +9,4 @@
     <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyModel" />
   </div>
 </article>
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Game, WhereNextPlace.Marketplaces })" />

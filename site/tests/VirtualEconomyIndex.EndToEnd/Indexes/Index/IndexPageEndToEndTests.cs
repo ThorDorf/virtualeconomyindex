@@ -20,9 +20,9 @@ public sealed class IndexPageEndToEndTests(SiteFixture site)
 
         await PageSmoke.RunAsync(site, path, async page =>
         {
-            Assert.Matches(@"^[\d,]+\.\d{2}$", (await page.Locator("[data-index-value]").InnerTextAsync()).Trim());
-            Assert.True(await page.Locator("main .index-chart svg").First.IsVisibleAsync(), "The index chart is not visible.");
-            Assert.True(await page.Locator("main .index-chart .price-chart__data tbody tr").CountAsync() >= 2, "The chart has no data table.");
+            Assert.Matches(@"^[\d,]+\.\d{2}$", (await page.Locator("[data-stage] .price-display__value").InnerTextAsync()).Trim());
+            Assert.True(await page.Locator("[data-stage] svg").First.IsVisibleAsync(), "The index chart is not visible.");
+            Assert.True(await page.Locator("#figures-heading ~ .price-history-table tbody tr").CountAsync() >= 2, "The chart has no data table.");
             Assert.True(await page.Locator("#constituents tbody a[href*='/items/']").CountAsync() >= 1, "No constituent links to an item.");
             Assert.StartsWith("Virtual Economy Index, ", await page.Locator("[data-citation]").InnerTextAsync(), StringComparison.Ordinal);
         });
@@ -34,7 +34,7 @@ public sealed class IndexPageEndToEndTests(SiteFixture site)
         try
         {
             await page.GotoAsync("/cs2/");
-            var address = await page.Locator("main .index-chart__footer a[href^='/indexes/']").First.GetAttributeAsync("href");
+            var address = await page.Locator("main a.item-stage__button[href^='/indexes/']").First.GetAttributeAsync("href");
             Assert.False(string.IsNullOrEmpty(address), "The game hub links to no index.");
             return address!.Split('#')[0];
         }

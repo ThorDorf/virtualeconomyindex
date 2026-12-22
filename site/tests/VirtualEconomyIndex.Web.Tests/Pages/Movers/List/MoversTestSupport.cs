@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -63,14 +64,14 @@ internal static class MoversTestSupport
     public static GainersModel Gainers(IMoversQuery query, IndexState state = IndexState.Indexable, string queryString = "", int listSize = 50) =>
         Create(
             (movers, resolver, patterns, nodes, options) => new GainersModel(
-                movers, resolver, patterns, nodes, DisplayFormatterFactory.Create(), options,
+                movers, resolver, patterns, nodes, DisplayFormatterFactory.Create(), new FakeItemPictureColour(), options,
                 Services.GetRequiredService<IStringLocalizer<MoversPageModelBase>>()),
             query, state, queryString, listSize);
 
     public static LosersModel Losers(IMoversQuery query) =>
         Create(
             (movers, resolver, patterns, nodes, options) => new LosersModel(
-                movers, resolver, patterns, nodes, DisplayFormatterFactory.Create(), options,
+                movers, resolver, patterns, nodes, DisplayFormatterFactory.Create(), new FakeItemPictureColour(), options,
                 Services.GetRequiredService<IStringLocalizer<MoversPageModelBase>>()),
             query);
 

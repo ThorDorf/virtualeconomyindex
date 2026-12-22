@@ -3,19 +3,26 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
-using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemGrid;
+using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.Containers.Contents;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
-using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.DescriptiveText.Engine;
 using VirtualEconomyIndex.Web.Seo.DescriptiveText.Group;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.ItemList;
+using VirtualEconomyIndex.Web.Seo;
 
 namespace VirtualEconomyIndex.Web.Pages.Collections.Collection;
 
@@ -32,6 +39,8 @@ public sealed class CollectionModel(
     IItemListNodeBuilder itemListNodeBuilder,
     IDataSummaryBuilder<GroupSummaryFacts> dataSummaryBuilder,
     ILinkModuleBuilder linkModuleBuilder,
+    IContainerListQuery containerListQuery,
+    IItemPictureColour pictureColour,
     ToolCatalogue toolCatalogue,
     IDisplayFormatter formatter,
     IStringLocalizer<CollectionModel> text,
@@ -60,6 +69,18 @@ public sealed class CollectionModel(
 
     public LinkModule? SiblingCollections { get; private set; }
 
+    /// <summary>The opening of the page: the dearest item, the cost of one of each and the price range.</summary>
+    public StageContent Stage { get; private set; } = null!;
+
+    /// <summary>The items as cards, the rarest first and within a rarity the dearest first.</summary>
+    public IReadOnlyList<ContentsTier> Tiers { get; private set; } = [];
+
+    /// <summary>The cases that hold an item of the collection, as cards.</summary>
+    public IReadOnlyList<ItemGridEntry> CaseCards { get; private set; } = [];
+
+    /// <summary><see cref="SiblingCollections"/> as cards.</summary>
+    public IReadOnlyList<ItemGridEntry> SiblingCards { get; private set; } = [];
+
     public string ReferencePriceMethodologyPath => options.Value.ReferencePriceMethodologyPath;
 
     public string PriceChangeMethodologyPath => options.Value.PriceChangeMethodologyPath;
@@ -85,14 +106,16 @@ public sealed class CollectionModel(
             .ToList();
         PricedItemCount = prices.Count;
         DataUpdatedAtUtc = prices.Count == 0 ? null : prices.Max(price => price.ObservedAtUtc);
-        TradeUpPaths = TradeUpPathBuilder.Build(page.Tiers);
+        TradeUpPaths = TradeUpPathBuilder.Build([.. page.Tiers.Where(tier => !options.Value.RaritiesWithoutTradeUp.Contains(tier.RarityKey))]);
         if (toolCatalogue.Find(page.Game.Slug, options.Value.TradeUpToolSlug) is { } tool)
         {
             TradeUpCalculatorPath = "/" + page.Game.Slug + "/tools/" + tool.ToolSlug + "/";
         }
 
         SummarySentences = BuildSummary(page, prices);
-        SiblingCollections = await BuildSiblingCollectionsAsync(page, path, cancellationToken);
+        Tiers = page.Tiers.Where(tier => tier.Items.Count > 0).Select(tier => ToTier(page.Game.Slug, tier)).ToList();
+        CaseCards = await BuildCaseCardsAsync(page, cancellationToken);
+        await BuildSiblingCollectionsAsync(page, path, cancellationToken);
 
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -119,6 +142,8 @@ public sealed class CollectionModel(
             new BreadcrumbEntry(text["BreadcrumbCollections"].Value, CollectionListPath),
             new BreadcrumbEntry(name, null),
         ];
+
+        Stage = BuildStage(page, items);
 
         // Every item shown is handed over; the builder describes at most as many rows as the playbook allows (section 5.1).
         var entries = items
@@ -167,20 +192,135 @@ public sealed class CollectionModel(
     /// The other collections of the game with at least one priced item (a page with data is served, decision SEO-2),
     /// nearest release date first. The link module cuts the list to its configured maximum.
     /// </summary>
-    private async Task<LinkModule?> BuildSiblingCollectionsAsync(CollectionPageReadModel page, string path, CancellationToken cancellationToken)
+    private async Task BuildSiblingCollectionsAsync(CollectionPageReadModel page, string path, CancellationToken cancellationToken)
     {
         var list = await collectionListQuery.GetAsync(page.Game.Slug, cancellationToken);
         if (list is null)
         {
-            return null;
+            return;
         }
 
         var releasedOn = page.Collection.ReleasedOn?.DayNumber;
-        var candidates = list.Collections
+        var siblings = list.Collections
             .Where(collection => collection.CollectionIdentifier != page.Collection.Identifier && collection.TotalValue is not null)
             .OrderBy(collection => releasedOn is { } day && collection.ReleasedOn is { } other ? Math.Abs(other.DayNumber - day) : int.MaxValue)
             .ThenBy(collection => collection.Name, StringComparer.Ordinal)
-            .Select(collection => new LinkCandidate(collection.Name, CollectionPath(page.Game.Slug, collection.Slug), IndexState.NoIndex));
-        return linkModuleBuilder.Build(WebPageTypes.Collection, LinkModuleName, path, candidates);
+            .ToList();
+        SiblingCollections = linkModuleBuilder.Build(
+            WebPageTypes.Collection,
+            LinkModuleName,
+            path,
+            siblings.Select(collection => new LinkCandidate(collection.Name, CollectionPath(page.Game.Slug, collection.Slug), IndexState.NoIndex)));
+        SiblingCards = (SiblingCollections?.Entries ?? [])
+            .Select(entry => (Entry: entry, Collection: siblings.First(collection => CollectionPath(page.Game.Slug, collection.Slug) == entry.Path)))
+            .Select(pair => new ItemGridEntry(
+                pair.Entry.Text,
+                pair.Entry.Path,
+                pair.Collection.ImageSourceUrl,
+                pair.Collection.TotalValue,
+                Note: text["SiblingNote", pair.Collection.ItemCount].Value))
+            .ToList();
+    }
+
+    private StageContent BuildStage(CollectionPageReadModel page, List<CollectionPageItemReadModel> items)
+    {
+        var dearest = page.MostExpensiveItem is { } most ? items.FirstOrDefault(item => item.Slug == most.Slug) : null;
+        var lead = new[]
+        {
+            page is { CheapestItem: { } low, MostExpensiveItem: { } high }
+                ? text["LeadRange", page.ItemCount, formatter.FormatPrice(low.Price.Amount), formatter.FormatPrice(high.Price.Amount)].Value
+                : text["LeadCount", page.ItemCount].Value,
+            page.Collection.ReleasedOn is { } releasedOn
+                ? text["LeadReleased", formatter.FormatDate(new DateTimeOffset(releasedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc)))].Value
+                : null,
+        };
+
+        return new StageContent(
+            Name: Heading,
+            Lead: string.Join(' ', lead.OfType<string>()),
+            ImageKey: dearest?.ImageSourceUrl,
+            ImageAlternativeText: dearest?.Name ?? string.Empty,
+            Tint: pictureColour.GetHueStep(dearest?.ImageSourceUrl),
+            Number: page.TotalValue is null ? null : formatter.FormatPrice(page.TotalValue),
+            Note: page.TotalValue is null
+                ? null
+                : PricedItemCount < page.ItemCount
+                    ? text["TotalValueOfPriced", PricedItemCount, page.ItemCount].Value
+                    : text["TotalValue"].Value,
+            UpdatedAt: DataUpdatedAtUtc is { } updatedAt ? new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)) : null,
+            ActionText: TradeUpCalculatorPath is null ? null : text["OpenTradeUpCalculator"].Value,
+            ActionUrl: TradeUpCalculatorPath,
+            Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
+    }
+
+    private ContentsTier ToTier(string gameSlug, CollectionPageTierReadModel tier)
+    {
+        var grade = ItemPageBodyBuilder.ParseRarity(tier.RarityName);
+        var cards = tier.Items
+            .OrderByDescending(item => item.ReferencePrice?.Amount ?? -1m)
+            .ThenBy(item => item.Name, StringComparer.Ordinal)
+            .Select(item => new ItemGridEntry(
+                item.Name,
+
+                // An item without a price has no page (state Hidden), so it gets no link.
+                item.ReferencePrice is null ? null : ItemPath(gameSlug, item.Slug),
+                item.ImageSourceUrl,
+                item.ReferencePrice?.Amount,
+                item.ChangePercent30Days,
+                text["Window30Days"].Value,
+                grade,
+                FloatRange(item.AttributesJson)))
+            .ToList();
+        return new ContentsTier(
+            tier.RarityName,
+            ChanceText: null,
+            cards.Take(options.Value.ItemsShownPerRarity).ToList(),
+            cards.Skip(options.Value.ItemsShownPerRarity).ToList());
+    }
+
+    private string? FloatRange(string? attributesJson)
+    {
+        CounterStrike2ItemAttributes? attributes = null;
+        try
+        {
+            attributes = GameAttributeSerializer.Deserialize<CounterStrike2ItemAttributes>(attributesJson);
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // Attributes of another shape have no float range.
+        }
+
+        return attributes is { MinimumFloat: { } minimum, MaximumFloat: { } maximum }
+            ? text["FloatRange", formatter.FormatFloatValue(minimum), formatter.FormatFloatValue(maximum)].Value
+            : null;
+    }
+
+    /// <summary>The picture and price of a case come from the case list, because the collection read model has only its name.</summary>
+    private async Task<IReadOnlyList<ItemGridEntry>> BuildCaseCardsAsync(CollectionPageReadModel page, CancellationToken cancellationToken)
+    {
+        if (page.Containers.Count == 0)
+        {
+            return [];
+        }
+
+        var list = await containerListQuery.GetAsync(
+            page.Game.Slug,
+            ContainerType.Case,
+            ContainerListSort.ReleasedOnDescending,
+            new PagedRequest(1, options.Value.CaseCandidates),
+            cancellationToken);
+        var cases = (list?.Containers ?? []).ToDictionary(container => container.Slug, StringComparer.Ordinal);
+        return page.Containers
+            .Select(container => (Container: container, Listed: cases.GetValueOrDefault(container.Slug)))
+            .Select(pair => new ItemGridEntry(
+                pair.Container.Name,
+
+                // A case without a price has no page yet, so it gets no link.
+                pair.Listed?.ReferencePrice is null ? null : CasePath(page.Game.Slug, pair.Container.Slug),
+                pair.Listed?.ImageSourceUrl,
+                pair.Listed?.ReferencePrice?.Amount,
+                pair.Listed?.ChangePercent7Days,
+                Note: pair.Listed?.ExpectedValue is { } value ? text["CaseNote", formatter.FormatPrice(value)].Value : null))
+            .ToList();
     }
 }

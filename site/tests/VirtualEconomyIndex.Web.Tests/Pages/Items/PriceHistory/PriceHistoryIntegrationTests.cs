@@ -14,7 +14,7 @@ public sealed class PriceHistoryIntegrationTests(DatabaseFixture fixture)
     private const string RedlinePath = "/cs2/items/ak-47-redline/";
 
     [Fact]
-    public async Task The_item_page_has_the_chart_with_its_data_table_and_a_methodology_link_on_every_tile()
+    public async Task The_item_page_stands_on_its_price_graph_and_has_the_data_table_and_a_methodology_link_on_every_number()
     {
         using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
@@ -24,12 +24,17 @@ public sealed class PriceHistoryIntegrationTests(DatabaseFixture fixture)
 
         PublicPageAssertions.AssertPublicPage(response, html, RedlinePath, "index, follow, max-image-preview:large", "public");
         var document = new HtmlParser().ParseDocument(html);
-        var chart = document.QuerySelector("figure.price-chart#chart")!;
-        Assert.Equal("Price history", chart.QuerySelector("h2")!.TextContent.Trim());
-        Assert.NotEmpty(chart.QuerySelectorAll("details table tbody tr"));
-        Assert.Equal(2, chart.QuerySelectorAll("a.range-buttons__locked[href='/pricing/']").Length);
-        var tiles = document.QuerySelectorAll("dl.statistic-grid .statistic-tile");
-        Assert.Equal(12, tiles.Length);
+        var stage = document.QuerySelector(".item-stage#chart")!;
+        var dataTableRows = document.QuerySelectorAll("[aria-label='Price history'] details table tbody tr");
+        Assert.NotEmpty(dataTableRows);
+        Assert.InRange(dataTableRows.Length, 2, stage.QuerySelector(".stage-graph")!.GetAttribute("data-values")!.Split(' ').Length);
+        Assert.Equal(
+            [RedlinePath + "?range=7-days", RedlinePath + "?range=30-days", RedlinePath],
+            stage.QuerySelectorAll(".item-stage__actions .choice-control a").Select(link => link.GetAttribute("href")!));
+        // The wear range is a fact of the catalogue, not a number that is calculated here.
+        var tiles = document.QuerySelectorAll("section:not([aria-labelledby=wear-range-heading]) > dl.statistic-grid .statistic-tile");
+        Assert.NotEmpty(tiles);
+        Assert.All(tiles, tile => Assert.NotEmpty(tile.QuerySelector("dd")!.TextContent.Trim()));
         Assert.All(tiles, tile => Assert.StartsWith("/methodology/", tile.QuerySelector("dt a")!.GetAttribute("href"), StringComparison.Ordinal));
     }
 

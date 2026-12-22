@@ -41,6 +41,7 @@ public sealed class PriceChartViewComponent : ViewComponent
     /// <param name="unit">What the values are.</param>
     /// <param name="comparisonSeries">More series, at most five; accepted and ignored until the comparison task.</param>
     /// <param name="tableOpen">Shows the data table open (binding addition, for the style guide).</param>
+    /// <param name="tableOnly">Leaves the plot and the range links out, for a page whose stage already draws them.</param>
     public IViewComponentResult Invoke(
         IReadOnlyList<ChartPoint> series,
         string title,
@@ -50,7 +51,8 @@ public sealed class PriceChartViewComponent : ViewComponent
         string? seriesUrl = null,
         ChartUnit unit = ChartUnit.Currency,
         IReadOnlyList<NamedSeries>? comparisonSeries = null,
-        bool tableOpen = false)
+        bool tableOpen = false,
+        bool tableOnly = false)
     {
         ArgumentNullException.ThrowIfNull(series);
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
@@ -93,6 +95,7 @@ public sealed class PriceChartViewComponent : ViewComponent
                 .ToList(),
             DataSummaryText: localizer["ShowDataTable"].Value,
             DataCaption: localizer["DataCaption", title].Value,
+            TableOnly: tableOnly,
             DataTableOpen: tableOpen,
             DataColumns: BuildColumns(),
             DataRows: rendering.IsEmpty ? [] : BuildRows(named, unit));
@@ -130,7 +133,7 @@ public sealed class PriceChartViewComponent : ViewComponent
                 IHtmlContent close = cell.Close is null
                     ? formatter.MissingValueHtml()
                     : new HtmlString(System.Net.WebUtility.HtmlEncode(FormatValue(cell.Close.Value, unit)));
-                var source = localizer[cell.CarriedForward ? "SourceCarriedForward" : "SourceObserved"].Value;
+                var source = localizer[cell.Imported ? "SourceImported" : cell.CarriedForward ? "SourceCarriedForward" : "SourceObserved"].Value;
 
                 return new DataTableRow(new Dictionary<string, IHtmlContent>
                 {
