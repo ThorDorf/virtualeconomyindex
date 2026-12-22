@@ -17,7 +17,7 @@ The host cannot be reached from the build environment. The fixtures (`*-construc
 - One poll is two requests: the latest trades of all items, and the volumes of the last 24 hours. A missing volume answer does not stop the prices.
 - The latest instant-buy price is `LowestPrice`, the latest instant-sell price is `HighestBuyOrderPrice`. A trade older than `MaximumPriceAgeHours` (72) gives no price.
 - Prices are in game coins (`OSRSCOINS`) and are never converted (decision URL-3).
-- `OldSchoolRuneScapeCatalogueImportJob` reads the item list once a day. `OldSchoolRuneScapeHistoryImportJob` reads the published daily series of one item per run and each item once, the most traded first: at most 288 requests a day, 1,000 items in about 3.5 days.
-- Request rate promised to the source: at most one request per address every 5 minutes, except that each of the up to 1,000 series is read once, spread out as above.
+- `OldSchoolRuneScapeCatalogueImportJob` reads the item list once a day. `OldSchoolRuneScapeHistoryImportJob` reads the published daily series, each item once and the most traded first: 10 items per run, 2 seconds apart, so 150 items in about 75 minutes and 1,000 in about 9 hours. Both numbers are configuration (`HistoryImport:OldSchoolRuneScape`).
+- Request rate: the source sets no limit and asks not to be loaded with several large requests per second. The prices are read every 5 minutes with two requests.
 - Switch everything off: `Connectors:RuneScapeWiki:Enabled` false.
 - RuneScape 3 is served by the same host (`api/v1/rs/...`) and is not built.

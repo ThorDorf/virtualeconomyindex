@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Tests.Components.Navigation;
 
 namespace VirtualEconomyIndex.Web.Tests.Layout.SiteFooter;
 
@@ -65,6 +66,16 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
         Assert.Equal(
             ["Privacy", "Terms", "Cookies", "Affiliate disclosure", "Accessibility"],
             links.Select(link => link.TextContent));
+    }
+
+    [Fact]
+    public async Task Without_served_pages_the_legal_row_and_the_data_line_have_no_links()
+    {
+        var document = await LoadAsync(host.NothingServed);
+
+        Assert.Empty(document.QuerySelectorAll(".site-footer__legal a"));
+        Assert.Null(document.QuerySelector("p.site-footer__data-line a"));
+        Assert.StartsWith("Prices come from the marketplaces named beside each price.", document.QuerySelector("p.site-footer__data-line")!.TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -148,21 +159,31 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
 
         public Host()
         {
-            Disabled = Create(false);
-            Enabled = Create(true);
+            Disabled = Create(false, FakeNavigationTargetAvailability.All);
+            Enabled = Create(true, FakeNavigationTargetAvailability.All);
+            NothingServed = Create(false, FakeNavigationTargetAvailability.None);
         }
 
+        /// <summary>Consent off; every link target answers.</summary>
         public WebApplicationFactory<Program> Disabled { get; }
 
+        /// <summary>Consent on; every link target answers.</summary>
         public WebApplicationFactory<Program> Enabled { get; }
+
+        /// <summary>Consent off; no content page is served.</summary>
+        public WebApplicationFactory<Program> NothingServed { get; }
 
         public void Dispose() => layout.Dispose();
 
-        private WebApplicationFactory<Program> Create(bool consentEnabled) => layout.Factory.WithWebHostBuilder(builder =>
+        private WebApplicationFactory<Program> Create(bool consentEnabled, INavigationTargetAvailability availability) => layout.Factory.WithWebHostBuilder(builder =>
         {
             builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(
                 new Dictionary<string, string?> { ["Consent:Enabled"] = consentEnabled ? "true" : "false" }));
-            builder.ConfigureTestServices(services => services.AddScoped<INavigationEntryProvider, FooterProvider>());
+            builder.ConfigureTestServices(services =>
+            {
+                services.AddScoped<INavigationEntryProvider, FooterProvider>();
+                services.AddSingleton(availability);
+            });
         });
     }
 

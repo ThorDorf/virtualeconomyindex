@@ -1,4 +1,4 @@
-/* DataTable (design document section 4.3): rows 40 px (compact 36 px), sticky header under the 56 px site header,
+/* DataTable (design document section 4.3): rows 40 px (compact 36 px), the header row stays at the top while the table itself scrolls,
    numeric columns right-aligned, priority 2 hidden below 48 rem and priority 3 below 64 rem unless every column is shown. */
 
 .data-table-filter {
@@ -17,6 +17,8 @@
 }
 
 .data-table__scroll {
+  /* Holds the visually hidden texts inside the table, which would otherwise widen the page. */
+  position: relative;
   max-width: 100%;
   overflow-x: auto;
 }
@@ -58,9 +60,10 @@
 
 .data-table thead th {
   position: sticky;
-  top: 56px;
+  /* The scroll container around the table is the frame of reference, not the page: any offset here would cover the first row. */
+  top: 0;
   z-index: var(--layer-sticky);
-  background-color: var(--color-raised);
+  background-color: var(--color-canvas);
   color: var(--color-ink-secondary);
   font-size: var(--text-label);
   line-height: var(--text-label--line-height);
@@ -126,7 +129,7 @@
 @media (hover: hover) {
   .data-table tbody tr:hover th,
   .data-table tbody tr:hover td {
-    background-color: var(--color-raised);
+    background-color: var(--color-surface);
   }
 
   .data-table thead th a:hover,
@@ -140,6 +143,13 @@
 [data-force-state="hover"] .data-table tbody tr:first-child th,
 [data-force-state="hover"] .data-table tbody tr:first-child td {
   background-color: var(--color-raised);
+}
+
+/* From 64 rem every column is shown already. */
+@media (width >= 64rem) {
+  .data-table__all-columns {
+    display: none;
+  }
 }
 
 @media (width < 64rem) {
@@ -158,10 +168,10 @@
   position: sticky;
   left: 0;
   z-index: var(--layer-sticky);
-  background-color: var(--color-surface);
+  background-color: var(--color-canvas);
   box-shadow: var(--shadow-raised);
 }
 
 .data-table--sticky-first-column thead tr > :first-child {
-  background-color: var(--color-raised);
+  background-color: var(--color-canvas);
 }

@@ -8,9 +8,11 @@ public sealed class PlaceholderHomePageSmokeTests(SiteFixture site)
 {
     private const string SiteName = "Virtual Economy Index";
 
+    private const string Headline = "The index of virtual economies.";
+
     /// <summary>
-    /// The real home page (WEB-008, route order 0) has replaced the placeholder at <c>/</c>; it keeps the site name as
-    /// its H1 and at the start of its title.
+    /// The real home page (WEB-008, route order 0) has replaced the placeholder at <c>/</c>; it keeps the site name at the
+    /// start of its title, and its H1 is the headline of decision TECH-15.
     /// </summary>
     [Theory]
     [InlineData(true)]
@@ -22,7 +24,7 @@ public sealed class PlaceholderHomePageSmokeTests(SiteFixture site)
 
         Assert.Equal(200, response!.Status);
         Assert.StartsWith(SiteName, await page.TitleAsync(), StringComparison.Ordinal);
-        Assert.Equal(SiteName, await page.Locator("h1").InnerTextAsync());
+        Assert.Equal(Headline, await page.Locator("h1").InnerTextAsync());
     }
 
     [Fact]

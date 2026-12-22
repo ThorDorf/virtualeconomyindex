@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Site;
 
 namespace VirtualEconomyIndex.Web.Seo.Sitemaps.ProgrammaticPages;
@@ -10,6 +11,7 @@ namespace VirtualEconomyIndex.Web.Seo.Sitemaps.ProgrammaticPages;
 public sealed partial class ProgrammaticPagesSitemapProvider(
     ISitemapFilesQuery sitemapFilesQuery,
     ISitemapUrlsQuery sitemapUrlsQuery,
+    IOptions<SitemapOptions> options,
     ILogger<ProgrammaticPagesSitemapProvider> logger) : ISitemapSectionProvider
 {
     private const string Section = "programmatic";
@@ -21,8 +23,7 @@ public sealed partial class ProgrammaticPagesSitemapProvider(
 
     public async Task<IReadOnlyList<SitemapFile>> GetFilesAsync(CancellationToken cancellationToken)
     {
-        var files = await sitemapFilesQuery.GetAsync(cancellationToken);
-        return files.Files
+        return (await ReadServedFilesAsync(cancellationToken))
             .Select(file => new SitemapFile(FileNameWithExtension(file.FileName), file.LastModifiedUtc))
             .ToList();
     }
@@ -67,10 +68,16 @@ public sealed partial class ProgrammaticPagesSitemapProvider(
     private static string FileNameWithExtension(string storedFileName) =>
         Path.HasExtension(storedFileName) ? storedFileName : storedFileName + XmlExtension;
 
-    private async Task<string?> FindStoredFileNameAsync(string fileName, CancellationToken cancellationToken)
+    private async Task<IEnumerable<SitemapFileReadModel>> ReadServedFilesAsync(CancellationToken cancellationToken)
     {
         var files = await sitemapFilesQuery.GetAsync(cancellationToken);
-        foreach (var file in files.Files)
+        return files.Files.Where(file =>
+            !options.Value.OmittedFilePrefixes.Any(prefix => file.FileName.StartsWith(prefix, StringComparison.Ordinal)));
+    }
+
+    private async Task<string?> FindStoredFileNameAsync(string fileName, CancellationToken cancellationToken)
+    {
+        foreach (var file in await ReadServedFilesAsync(cancellationToken))
         {
             if (string.Equals(FileNameWithExtension(file.FileName), fileName, StringComparison.Ordinal))
             {

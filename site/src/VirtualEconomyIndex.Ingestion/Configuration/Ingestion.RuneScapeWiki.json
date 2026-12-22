@@ -7,8 +7,8 @@
       "BaseAddress": "https://prices.runescape.wiki/",
       "PollingIntervalSeconds": 300,
       "RateLimit": {
-        "TokenLimit": 6,
-        "TokensPerPeriod": 6,
+        "TokenLimit": 20,
+        "TokensPerPeriod": 20,
         "PeriodSeconds": 300
       },
       "MaximumItemsPerCycle": 10000,

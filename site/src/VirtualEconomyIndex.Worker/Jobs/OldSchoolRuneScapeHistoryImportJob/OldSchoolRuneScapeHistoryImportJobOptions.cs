@@ -18,4 +18,12 @@ public sealed class OldSchoolRuneScapeHistoryImportJobOptions
     /// <summary>Days of history kept; rarely traded items reach further back.</summary>
     [Range(1, 3650)]
     public int MaximumDays { get; set; }
+
+    /// <summary>Items requested by one run, one after another. <c>Connectors:RuneScapeWiki:RateLimit</c> must allow them.</summary>
+    [Range(1, 100)]
+    public int ItemsPerRun { get; set; }
+
+    /// <summary>The pause between two of these requests. The source asks for no sustained load, and names no number.</summary>
+    [Range(0, 60)]
+    public int SecondsBetweenItems { get; set; }
 }

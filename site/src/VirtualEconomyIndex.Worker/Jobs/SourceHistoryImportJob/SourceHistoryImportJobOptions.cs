@@ -28,6 +28,14 @@ public sealed class SourceHistoryImportJobOptions
     [Range(1, 3650)]
     public int MaximumDaysOfOtherVariants { get; set; }
 
+    /// <summary>After this many requests in a row without a usable answer a source rests; the other sources go on.</summary>
+    [Range(1, 100)]
+    public int FailuresBeforePause { get; set; }
+
+    /// <summary>How long such a source rests.</summary>
+    [Range(1, 1440)]
+    public int FailurePauseMinutes { get; set; }
+
     /// <summary>The most series one step requests, over all sources.</summary>
     [Range(1, 1000)]
     public int VariantsPerStep { get; set; }

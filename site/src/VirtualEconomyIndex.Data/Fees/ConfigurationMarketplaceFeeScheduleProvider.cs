@@ -26,10 +26,10 @@ internal sealed class ConfigurationMarketplaceFeeScheduleProvider : IMarketplace
         IConfigurationSection fees = configuration.GetSection(prefix);
 
         MarketplaceFeeModel feeModel = ReadFeeModel(fees, prefix);
-        decimal buyerFeePercent = ReadPercent(fees, prefix, "BuyerFeePercent");
-        decimal sellerFeePercent = ReadPercent(fees, prefix, "SellerFeePercent");
-        decimal depositFeePercent = ReadPercent(fees, prefix, "DepositFeePercent");
-        decimal withdrawalFeePercent = ReadPercent(fees, prefix, "WithdrawalFeePercent");
+        decimal? buyerFeePercent = ReadPercent(fees, prefix, "BuyerFeePercent");
+        decimal? sellerFeePercent = ReadPercent(fees, prefix, "SellerFeePercent");
+        decimal? depositFeePercent = ReadPercent(fees, prefix, "DepositFeePercent");
+        decimal? withdrawalFeePercent = ReadPercent(fees, prefix, "WithdrawalFeePercent");
         DateOnly? verifiedOn = ReadDate(fees, prefix, "VerifiedOnDate");
         string? sourceUrl = fees["SourceUrl"];
         if (string.IsNullOrWhiteSpace(sourceUrl))
@@ -37,8 +37,11 @@ internal sealed class ConfigurationMarketplaceFeeScheduleProvider : IMarketplace
             sourceUrl = null;
         }
 
-        var schedule = new MarketplaceFeeSchedule(feeModel, buyerFeePercent, sellerFeePercent, depositFeePercent, withdrawalFeePercent);
-        return new MarketplaceFeeSettings(connectorName, schedule, verifiedOn, sourceUrl, verifiedOn.HasValue && sourceUrl is not null);
+        bool isConfirmed = verifiedOn.HasValue && sourceUrl is not null;
+        MarketplaceFeeSchedule schedule = isConfirmed
+            ? new(feeModel, buyerFeePercent, sellerFeePercent, depositFeePercent, withdrawalFeePercent)
+            : new(feeModel, null, null, null, null);
+        return new MarketplaceFeeSettings(connectorName, schedule, verifiedOn, sourceUrl, isConfirmed);
     }
 
     public IReadOnlyList<MarketplaceFeeSettings> GetAll()
@@ -68,12 +71,12 @@ internal sealed class ConfigurationMarketplaceFeeScheduleProvider : IMarketplace
         return feeModel;
     }
 
-    private static decimal ReadPercent(IConfigurationSection fees, string prefix, string key)
+    private static decimal? ReadPercent(IConfigurationSection fees, string prefix, string key)
     {
         string? text = fees[key];
         if (string.IsNullOrWhiteSpace(text))
         {
-            return 0m;
+            return null;
         }
 
         if (!decimal.TryParse(text.Trim(), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal percent)

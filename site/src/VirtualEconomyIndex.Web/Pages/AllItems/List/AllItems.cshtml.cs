@@ -102,7 +102,9 @@ public sealed class AllItemsModel(
 
     private static string LetterOf(string name)
     {
-        var first = name.Length > 0 ? name[0] : ' ';
+        // The star of knives and gloves is not part of the alphabet.
+        var letters = name.TrimStart('★', ' ');
+        var first = letters.Length > 0 ? letters[0] : ' ';
         return char.IsLetter(first)
             ? char.ToUpperInvariant(first).ToString()
             : AllItemsLetterGroup.OtherLetter;

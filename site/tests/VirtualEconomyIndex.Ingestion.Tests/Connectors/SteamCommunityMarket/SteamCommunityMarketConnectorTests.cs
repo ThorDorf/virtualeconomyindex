@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Net;
-using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using VirtualEconomyIndex.Ingestion.Connectors.SteamCommunityMarket;
 using VirtualEconomyIndex.Ingestion.Shared;
@@ -11,10 +10,13 @@ namespace VirtualEconomyIndex.Ingestion.Tests.Connectors.SteamCommunityMarket;
 public sealed class SteamCommunityMarketConnectorTests : IDisposable
 {
     private const string ConnectorName = "SteamCommunityMarket";
-    private const string PagePrefix = "/market/search/render/?appid=730&norender=1&start=";
-    private const string PageFixture = "search-render-page-documentation-example.json";
-    private const string ShortPageFixture = "search-render-short-page-documentation-example.json";
-    private const string LastPageFixture = "search-render-last-page-documentation-example.json";
+    private const string OverviewPrefix = "/market/priceoverview/?appid=730&currency=1&market_hash_name=";
+    private const string PricedFixture = "price-overview-documentation-example.json";
+    private const string NothingListedFixture = "price-overview-nothing-listed-documentation-example.json";
+    private const string EuroFixture = "price-overview-euro-documentation-example.json";
+    private const string Redline = "AK-47 | Redline (Field-Tested)";
+    private const string Knife = "★ StatTrak™ Butterfly Knife | Fade (Factory New)";
+    private const string Asiimov = "AWP | Asiimov (Field-Tested)";
 
     private readonly string temporaryFolder = Directory.CreateTempSubdirectory("steam-fixtures-").FullName;
     private readonly List<IDisposable> disposables = [];
@@ -30,211 +32,224 @@ public sealed class SteamCommunityMarketConnectorTests : IDisposable
     }
 
     [Fact]
-    public async Task NormalResponseYieldsOneObservationPerRowWithTheNextCursor()
+    public async Task EveryRequestedNameIsAskedOnceAndYieldsOneObservation()
     {
-        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness(pageSize: 50);
-        harness.Handler.Map(HttpMethod.Get, $"{PagePrefix}0&", Fixture(PageFixture));
+        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
+        harness.Handler.Map(HttpMethod.Get, OverviewPrefix, Fixture(PricedFixture));
 
-        List<MarketplaceObservation> observations = await TakeAsync(harness, count: 50);
+        List<MarketplaceObservation> observations = await harness.FetchAllAsync(Context(harness, null, Redline, Knife));
 
-        Assert.Equal(50, observations.Count);
+        Assert.Equal([Redline, Knife], observations.Select(observation => observation.MarketHashName));
         Assert.All(observations, observation =>
         {
             Assert.Equal("USD", observation.CurrencyCode);
-            Assert.Equal(ConnectorTestHarness.StartTime.UtcDateTime, observation.ObservedAtUtc);
-            Assert.Equal(DateTimeKind.Utc, observation.ObservedAtUtc.Kind);
+            Assert.Null(observation.Quantity);
             Assert.Null(observation.HighestBuyOrderPrice);
-            Assert.Null(observation.MedianPrice);
-            Assert.Null(observation.ExternalItemIdentifier);
-            Assert.StartsWith("50|2027-01-01T12:00:00.0000000Z", observation.NextResumeCursor, StringComparison.Ordinal);
+            Assert.Equal(1234, observation.SalesCountLast24Hours);
+            Assert.Equal(ConnectorTestHarness.StartTime.UtcDateTime, observation.ObservedAtUtc);
             Assert.True(MarketplaceObservationValidator.IsValid(observation, out _));
         });
-        Assert.Contains(observations, observation => observation.MarketHashName == "★ StatTrak™ Butterfly Knife | Fade (Factory New)");
-        MarketplaceObservation nothingListed = observations[3];
-        Assert.Null(nothingListed.LowestPrice);
-        Assert.Equal(0, nothingListed.Quantity);
-        Assert.Single(harness.Handler.ReceivedRequests);
-        Assert.Contains("count=50&sort_column=name&sort_dir=asc&currency=1", harness.Handler.ReceivedRequests[0].RequestUri!.Query, StringComparison.Ordinal);
+        Assert.Equal("1|2027-01-01T12:00:00.0000000Z", observations[0].NextResumeCursor);
+        Assert.Equal("done|2027-01-01T12:00:00.0000000Z", observations[1].NextResumeCursor);
+        Assert.Equal(2, harness.Handler.ReceivedRequests.Count);
+        Assert.EndsWith(Uri.EscapeDataString(Knife), harness.Handler.ReceivedRequests[1].RequestUri!.AbsoluteUri, StringComparison.Ordinal);
+        Assert.Equal($"https://steamcommunity.com/market/listings/730/{Uri.EscapeDataString(Redline)}", observations[0].ListingUrl);
     }
 
     [Fact]
-    public async Task EmptyResponseYieldsNothing()
+    public async Task DollarTextWithThousandsSeparatorsIsPinnedToItsPrice()
     {
         ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
-        harness.Handler.Map(HttpMethod.Get, $"{PagePrefix}0&", WriteTemporary("empty.json", """{"success":true,"start":0,"pagesize":100,"total_count":0,"results":[]}"""));
+        harness.Handler.Map(HttpMethod.Get, OverviewPrefix, Fixture(PricedFixture));
 
-        List<MarketplaceObservation> observations = await harness.FetchAllAsync();
+        MarketplaceObservation observation = Assert.Single(await harness.FetchAllAsync(Context(harness, null, Knife)));
 
-        Assert.Empty(observations);
-        Assert.Single(harness.Handler.ReceivedRequests);
+        Assert.Equal(1234.56m, observation.LowestPrice);
+        Assert.Equal(1230.00m, observation.MedianPrice);
     }
 
-    [Fact]
-    public async Task MalformedRowsAreSkippedAndCounted()
+    [Theory]
+    [InlineData("$0.03", "0.03")]
+    [InlineData("$1,234.56", "1234.56")]
+    [InlineData("$12.10 USD", "12.10")]
+    public void DollarTextIsRead(string text, string expected)
     {
-        const string body = """
-            {"success":true,"start":0,"pagesize":100,"total_count":6,"results":[
-              {"hash_name":"AK-47 | Redline (Field-Tested)","sell_listings":10,"sell_price":1234},
-              {"hash_name":"","sell_listings":1,"sell_price":100},
-              {"hash_name":"No Price Item","sell_listings":3,"sell_price":null},
-              {"hash_name":"Text Price Item","sell_listings":3,"sell_price":"12,34"},
-              {"hash_name":"Negative Listings","sell_listings":-1,"sell_price":100},
-              {"hash_name":"Sold Out Item","sell_listings":0,"sell_price":0}
-            ]}
-            """;
-        string path = WriteTemporary("malformed.json", body);
-
-        await using FileStream stream = File.OpenRead(path);
-        SteamCommunityMarketPage page = await SteamCommunityMarketResponseParser.ParseAsync(stream, ConnectorTestHarness.StartTime.UtcDateTime, CancellationToken.None);
-
-        Assert.Equal(6, page.RawRowCount);
-        Assert.Equal(4, page.SkippedRowCount);
-        Assert.Equal(["AK-47 | Redline (Field-Tested)", "Sold Out Item"], page.Observations.Select(observation => observation.MarketHashName));
-        Assert.Null(page.Observations[1].LowestPrice);
-
-        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
-        harness.Handler.Map(HttpMethod.Get, $"{PagePrefix}0&", path);
-        Assert.Equal(2, (await harness.FetchAllAsync()).Count);
+        Assert.True(SteamCommunityMarketResponseParser.TryReadDollars(text, out decimal? amount));
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), amount);
     }
 
-    [Fact]
-    public async Task DuplicateNamesKeepTheLowestPriceAndSumTheQuantities()
+    [Theory]
+    [InlineData("12,34€")]
+    [InlineData("CDN$ 12.34")]
+    [InlineData("A$ 12.34")]
+    [InlineData("12.34")]
+    [InlineData("$")]
+    [InlineData("$0.00")]
+    [InlineData("$-1.00")]
+    [InlineData("USD")]
+    public void AnyOtherTextIsRejected(string text)
     {
-        const string body = """
-            {"success":true,"start":0,"pagesize":100,"total_count":2,"results":[
-              {"hash_name":"Twice","sell_listings":2,"sell_price":500},
-              {"hash_name":"Twice","sell_listings":3,"sell_price":400}
-            ]}
-            """;
-        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
-        harness.Handler.Map(HttpMethod.Get, $"{PagePrefix}0&", WriteTemporary("duplicate.json", body));
-
-        MarketplaceObservation observation = Assert.Single(await harness.FetchAllAsync());
-
-        Assert.Equal(4.00m, observation.LowestPrice);
-        Assert.Equal(5, observation.Quantity);
+        Assert.False(SteamCommunityMarketResponseParser.TryReadDollars(text, out decimal? amount));
+        Assert.Null(amount);
     }
 
     [Fact]
-    public async Task TooManyRequestsSendsOneRequestAndThrowsConnectorPausedException()
+    public async Task AnItemWithNothingListedHasANullPrice()
     {
         ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
-        harness.Handler.MapStatus(HttpMethod.Get, PagePrefix, HttpStatusCode.TooManyRequests);
+        harness.Handler.Map(HttpMethod.Get, OverviewPrefix, Fixture(NothingListedFixture));
 
-        ConnectorPausedException exception = await Assert.ThrowsAsync<ConnectorPausedException>(() => harness.FetchAllAsync());
+        MarketplaceObservation observation = Assert.Single(await harness.FetchAllAsync(Context(harness, null, Redline)));
 
-        Assert.Equal(ConnectorName, exception.ConnectorName);
-        Assert.Equal(429, exception.StatusCode);
-        Assert.Equal(harness.TimeProvider.GetUtcNow().UtcDateTime.AddSeconds(1800), exception.ResumeAtUtc);
-        Assert.Single(harness.Handler.ReceivedRequests);
+        Assert.Equal(Redline, observation.MarketHashName);
+        Assert.Null(observation.LowestPrice);
+        Assert.True(MarketplaceObservationValidator.IsValid(observation, out _));
     }
 
     [Fact]
-    public async Task TooManyRequestsEndsTheRunAndKeepsTheOffset()
+    public async Task FailedAndUnreadableAnswersAreDroppedByTheJobAndKeepThePassMoving()
     {
-        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness(pageSize: 50);
+        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
         harness.Handler
-            .Map(HttpMethod.Get, $"{PagePrefix}0&", Fixture(PageFixture))
-            .MapStatus(HttpMethod.Get, $"{PagePrefix}50&", HttpStatusCode.TooManyRequests);
+            .Map(HttpMethod.Get, OverviewPrefix + Uri.EscapeDataString(Redline), Fixture(PricedFixture))
+            .Map(HttpMethod.Get, OverviewPrefix + Uri.EscapeDataString(Asiimov), WriteTemporary("failed.json", """{"success":false}"""))
+            .Map(HttpMethod.Get, OverviewPrefix + Uri.EscapeDataString(Knife), Fixture(EuroFixture));
+
+        List<MarketplaceObservation> observations = await harness.FetchAllAsync(Context(harness, null, Redline, Knife, Asiimov));
+
+        Assert.Equal([true, false, false], observations.Select(observation => MarketplaceObservationValidator.IsValid(observation, out _)));
+        Assert.StartsWith("done|", observations[^1].NextResumeCursor, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ResponsesAreReadAsAPriceAFailureOrMalformed()
+    {
+        Assert.Same(SteamCommunityMarketPrice.Malformed, SteamCommunityMarketResponseParser.Parse("<html>"));
+        Assert.Same(SteamCommunityMarketPrice.Malformed, SteamCommunityMarketResponseParser.Parse("null"));
+        Assert.Same(SteamCommunityMarketPrice.Malformed, SteamCommunityMarketResponseParser.Parse("""{"success":true,"lowest_price":"12,34€"}"""));
+        Assert.Same(SteamCommunityMarketPrice.Malformed, SteamCommunityMarketResponseParser.Parse("""{"success":true,"lowest_price":"$1.00","volume":"many"}"""));
+        Assert.Same(SteamCommunityMarketPrice.Unsuccessful, SteamCommunityMarketResponseParser.Parse("""{"success":false}"""));
+    }
+
+    [Fact]
+    public async Task UnknownNamesAnsweredWithStatus500AreNotRetriedAndDoNotStopTheOthers()
+    {
+        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
+        string[] unknown = ["C 1", "C 2", "C 3", "C 4", "C 5", "C 6"];
+        harness.Handler
+            .Map(HttpMethod.Get, OverviewPrefix + "C", WriteTemporary("unknown.json", """{"success":false}"""), HttpStatusCode.InternalServerError)
+            .Map(HttpMethod.Get, OverviewPrefix + "Z", Fixture(PricedFixture));
+
+        List<MarketplaceObservation> observations = await harness.FetchAllAsync(Context(harness, null, [.. unknown, "Z 1"]));
+
+        Assert.Equal(7, harness.Handler.ReceivedRequests.Count);
+        Assert.Equal(1234.56m, observations[^1].LowestPrice);
+        Assert.StartsWith("done|", observations[^1].NextResumeCursor, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TheCursorKeepsItsPlaceWhenTheJobOrdersTheNamesDifferently()
+    {
+        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
+        harness.Handler.Map(HttpMethod.Get, OverviewPrefix, Fixture(PricedFixture));
+
+        List<MarketplaceObservation> observations = await harness.FetchAllAsync(Context(harness, $"1|{TimeText(harness, TimeSpan.FromHours(-1))}", Asiimov, Knife, Redline));
+
+        Assert.Equal([Asiimov, Knife], observations.Select(observation => observation.MarketHashName));
+    }
+
+    [Fact]
+    public async Task OutageFailsTheRunInsteadOfErasingPrices()
+    {
+        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
+        harness.Handler.Map(HttpMethod.Get, OverviewPrefix, WriteTemporary("outage.html", "<html>Service error</html>"), HttpStatusCode.InternalServerError);
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => AdvanceUntilDoneAsync(harness, harness.FetchAllAsync(Context(harness, null, Redline))));
+    }
+
+    [Fact]
+    public async Task PassResumesAfterTheCursor()
+    {
+        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
+        harness.Handler.Map(HttpMethod.Get, OverviewPrefix, Fixture(PricedFixture));
+        string passStart = TimeText(harness, TimeSpan.FromHours(-2));
+
+        List<MarketplaceObservation> observations = await harness.FetchAllAsync(Context(harness, $"2|{passStart}", Redline, Knife, Asiimov));
+
+        MarketplaceObservation observation = Assert.Single(observations);
+        Assert.Equal(Knife, observation.MarketHashName);
+        Assert.Equal($"done|{passStart}", observation.NextResumeCursor);
+    }
+
+    [Fact]
+    public async Task CursorBeyondAShorterListStartsANewPass()
+    {
+        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
+        harness.Handler.Map(HttpMethod.Get, OverviewPrefix, Fixture(PricedFixture));
+
+        List<MarketplaceObservation> observations = await harness.FetchAllAsync(Context(harness, $"5|{TimeText(harness, TimeSpan.FromHours(-2))}", Redline));
+
+        Assert.Equal($"done|{TimeText(harness, TimeSpan.Zero)}", Assert.Single(observations).NextResumeCursor);
+    }
+
+    [Fact]
+    public async Task FinishedPassSendsNothingUntilTheIntervalHasPassed()
+    {
+        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
+        harness.Handler.Map(HttpMethod.Get, OverviewPrefix, Fixture(PricedFixture));
+
+        Assert.Empty(await harness.FetchAllAsync(Context(harness, $"done|{TimeText(harness, TimeSpan.FromSeconds(-14399))}", Redline)));
+        Assert.Empty(harness.Handler.ReceivedRequests);
+
+        Assert.Single(await harness.FetchAllAsync(Context(harness, $"done|{TimeText(harness, TimeSpan.FromSeconds(-14400))}", Redline)));
+        Assert.Single(harness.Handler.ReceivedRequests);
+    }
+
+    [Fact]
+    public async Task EmptyListSendsNothing()
+    {
+        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
+
+        Assert.Empty(await harness.FetchAllAsync());
+        Assert.Empty(harness.Handler.ReceivedRequests);
+    }
+
+    [Fact]
+    public async Task TooManyRequestsEndsTheRunAndKeepsTheCursor()
+    {
+        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
+        harness.Handler
+            .Map(HttpMethod.Get, OverviewPrefix + Uri.EscapeDataString(Redline), Fixture(PricedFixture))
+            .MapStatus(HttpMethod.Get, OverviewPrefix + Uri.EscapeDataString(Knife), HttpStatusCode.TooManyRequests);
 
         List<MarketplaceObservation> observations = [];
-        await Assert.ThrowsAsync<ConnectorPausedException>(async () =>
+        ConnectorPausedException exception = await Assert.ThrowsAsync<ConnectorPausedException>(async () =>
         {
-            await foreach (MarketplaceObservation observation in harness.Connector.FetchAsync(DefaultContext(harness, resumeCursor: null), CancellationToken.None))
+            await foreach (MarketplaceObservation observation in harness.Connector.FetchAsync(Context(harness, null, Redline, Knife), CancellationToken.None))
             {
                 observations.Add(observation);
             }
         });
 
-        Assert.Equal(50, observations.Count);
-        string lastCursor = observations[^1].NextResumeCursor!;
-        Assert.StartsWith("50|", lastCursor, StringComparison.Ordinal);
+        Assert.Equal(429, exception.StatusCode);
+        Assert.Equal(harness.TimeProvider.GetUtcNow().UtcDateTime.AddSeconds(1800), exception.ResumeAtUtc);
+        string cursor = Assert.Single(observations).NextResumeCursor!;
+        Assert.StartsWith("1|", cursor, StringComparison.Ordinal);
         Assert.Equal(2, harness.Handler.ReceivedRequests.Count);
 
-        // While paused, the next run sends nothing; the cursor still points at offset 50.
-        await Assert.ThrowsAsync<ConnectorPausedException>(() => harness.FetchAllAsync(DefaultContext(harness, lastCursor)));
+        // While paused, the next run sends nothing.
+        await Assert.ThrowsAsync<ConnectorPausedException>(() => harness.FetchAllAsync(Context(harness, cursor, Redline, Knife)));
         Assert.Equal(2, harness.Handler.ReceivedRequests.Count);
-    }
-
-    [Fact]
-    public async Task PassResumesFromTheCursorOffset()
-    {
-        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
-        harness.Handler.Map(HttpMethod.Get, $"{PagePrefix}14960&", Fixture(LastPageFixture));
-        string passStart = harness.TimeProvider.GetUtcNow().UtcDateTime.AddHours(-2).ToString("O", CultureInfo.InvariantCulture);
-
-        List<MarketplaceObservation> observations = await harness.FetchAllAsync(DefaultContext(harness, $"14960|{passStart}"));
-
-        Assert.Equal(40, observations.Count);
-        Assert.Single(harness.Handler.ReceivedRequests);
-        Assert.Contains("start=14960&", harness.Handler.ReceivedRequests[0].RequestUri!.Query, StringComparison.Ordinal);
-        Assert.All(observations, observation => Assert.Equal($"done|{passStart}", observation.NextResumeCursor));
-    }
-
-    [Fact]
-    public async Task FinishedPassYieldsNothingUntilTheIntervalHasPassed()
-    {
-        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
-        harness.Handler.Map(HttpMethod.Get, $"{PagePrefix}0&", WriteTemporary("empty-total.json", """{"success":true,"start":0,"pagesize":100,"total_count":0,"results":[]}"""));
-        DateTime now = harness.TimeProvider.GetUtcNow().UtcDateTime;
-
-        string recent = now.AddSeconds(-21599).ToString("O", CultureInfo.InvariantCulture);
-        Assert.Empty(await harness.FetchAllAsync(DefaultContext(harness, $"done|{recent}")));
-        Assert.Empty(harness.Handler.ReceivedRequests);
-
-        string old = now.AddSeconds(-21600).ToString("O", CultureInfo.InvariantCulture);
-        await harness.FetchAllAsync(DefaultContext(harness, $"done|{old}"));
-        Assert.Single(harness.Handler.ReceivedRequests);
-        Assert.Contains("start=0&", harness.Handler.ReceivedRequests[0].RequestUri!.Query, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task ShortPageIsRetriedOnceThenAccepted()
-    {
-        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
-        harness.Handler.Map(HttpMethod.Get, $"{PagePrefix}0&", Fixture(ShortPageFixture));
-
-        List<MarketplaceObservation> observations = await TakeAsync(harness, count: 37);
-
-        Assert.Equal(37, observations.Count);
-        Assert.Equal(2, harness.Handler.ReceivedRequests.Count);
-        Assert.All(harness.Handler.ReceivedRequests, request => Assert.Contains("start=0&", request.RequestUri!.Query, StringComparison.Ordinal));
-        Assert.StartsWith("37|", observations[0].NextResumeCursor, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task LastPageBelowThePageSizeIsNotRetried()
-    {
-        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
-        harness.Handler.Map(HttpMethod.Get, $"{PagePrefix}14960&", Fixture(LastPageFixture));
-        string passStart = harness.TimeProvider.GetUtcNow().UtcDateTime.ToString("O", CultureInfo.InvariantCulture);
-
-        await harness.FetchAllAsync(DefaultContext(harness, $"14960|{passStart}"));
-
-        Assert.Single(harness.Handler.ReceivedRequests);
-    }
-
-    [Fact]
-    public async Task UnsuccessfulResponseEndsTheRunQuietly()
-    {
-        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
-        harness.Handler.Map(HttpMethod.Get, $"{PagePrefix}0&", WriteTemporary("failed.json", """{"success":false}"""));
-
-        Assert.Empty(await harness.FetchAllAsync());
-        Assert.Single(harness.Handler.ReceivedRequests);
     }
 
     [Fact]
     public async Task NoCookieHeaderIsEverSent()
     {
-        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness(pageSize: 50);
-        harness.Handler
-            .Map(HttpMethod.Get, $"{PagePrefix}0&", Fixture(PageFixture))
-            .Map(HttpMethod.Get, $"{PagePrefix}50&", Fixture(LastPageFixture));
+        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
+        harness.Handler.Map(HttpMethod.Get, OverviewPrefix, Fixture(PricedFixture));
 
-        await TakeAsync(harness, count: 51);
+        await harness.FetchAllAsync(Context(harness, null, Redline, Knife));
 
-        Assert.True(harness.Handler.ReceivedRequests.Count >= 2);
         Assert.All(harness.Handler.ReceivedRequests, request =>
         {
             Assert.False(request.Headers.Contains("Cookie"));
@@ -244,122 +259,63 @@ public sealed class SteamCommunityMarketConnectorTests : IDisposable
     }
 
     [Fact]
-    public async Task CentsAreDividedByOneHundred()
-    {
-        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness(pageSize: 50);
-        harness.Handler.Map(HttpMethod.Get, $"{PagePrefix}0&", Fixture(PageFixture));
-
-        List<MarketplaceObservation> observations = await TakeAsync(harness, count: 50);
-
-        MarketplaceObservation asiimov = observations.Single(observation => observation.MarketHashName == "AWP | Asiimov (Field-Tested)");
-        Assert.Equal(13.99m, asiimov.LowestPrice);
-        Assert.Equal(43, asiimov.Quantity);
-        Assert.Equal("USD", asiimov.CurrencyCode);
-    }
-
-    [Fact]
-    public async Task PriceTextInAnotherCurrencyIsNeverReadAndNothingIsConverted()
-    {
-        const string body = """
-            {"success":true,"start":0,"pagesize":100,"total_count":1,"results":[
-              {"hash_name":"AK-47 | Redline (Field-Tested)","sell_listings":4,"sell_price":2000,"sell_price_text":"17,00€"}
-            ]}
-            """;
-        ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
-        harness.Handler.Map(HttpMethod.Get, $"{PagePrefix}0&", WriteTemporary("euro-text.json", body));
-
-        MarketplaceObservation observation = Assert.Single(await harness.FetchAllAsync());
-
-        Assert.Equal(20.00m, observation.LowestPrice);
-        Assert.Equal("USD", observation.CurrencyCode);
-    }
-
-    [Fact]
-    public void FragmentHasEnabledFalseAndIncludeInReferencePriceTrue()
+    public void FragmentIsSwitchedOnAtASlowRate()
     {
         string path = Path.Combine(AppContext.BaseDirectory, "Configuration", $"Ingestion.{ConnectorName}.json");
         IConfiguration configuration = new ConfigurationBuilder().AddJsonFile(path, optional: false).Build();
         IConfigurationSection connector = configuration.GetSection($"Connectors:{ConnectorName}");
 
-        Assert.False(connector.GetValue<bool>("Enabled"));
+        Assert.True(connector.GetValue<bool>("Enabled"));
         Assert.True(connector.GetValue<bool>("DisplayEnabled"));
         Assert.True(connector.GetValue<bool>("IncludeInReferencePrice"));
+        Assert.Equal("BuyerPays", connector["PriceBasis"]);
+        Assert.Equal(200, connector.GetValue<int>("MaximumItemsPerCycle"));
+        Assert.Equal(14400, connector.GetValue<int>("PollingIntervalSeconds"));
+        Assert.Equal(1, connector.GetValue<int>("RateLimit:TokensPerPeriod"));
+        Assert.Equal(6, connector.GetValue<int>("RateLimit:PeriodSeconds"));
+        Assert.Equal(1800, connector.GetValue<int>("Backoff:InitialPauseSeconds"));
+        Assert.All(["BaseAddress", "AttributionText", "TermsUrl", "TermsReviewedOnDate"], key => Assert.False(string.IsNullOrEmpty(connector[key]), key));
 
-        string[] connectorKeys =
-        [
-            "Enabled", "DisplayEnabled", "BaseAddress", "PollingIntervalSeconds", "RateLimit:TokenLimit", "RateLimit:TokensPerPeriod",
-            "RateLimit:PeriodSeconds", "MaximumItemsPerCycle", "IncludeInReferencePrice", "PriceBasis", "AttributionText", "TermsUrl",
-            "TermsReviewedOnDate", "PageSize", "ResumeAfterTooManyRequestsSeconds", "Backoff:InitialPauseSeconds",
-        ];
-        Assert.All(connectorKeys, key => Assert.True(connector.GetSection(key).Exists(), $"Connectors:{ConnectorName}:{key} is missing."));
-
-        string[] marketplaceKeys =
-        [
-            "Name", "Slug", "WebsiteUrl", "MarketplaceType", "QuoteCurrencyCode", "Fees:FeeModel", "Fees:SellerFeePercent", "Fees:BuyerFeePercent",
-            "Fees:DepositFeePercent", "Fees:WithdrawalFeePercent", "Fees:MinimumFeeAmount", "Fees:VerifiedOnDate", "Fees:SourceUrl",
-            "AffiliateUrlTemplate", "AffiliateEnabled",
-        ];
         IConfigurationSection marketplace = configuration.GetSection($"Marketplaces:{ConnectorName}");
-        Assert.All(marketplaceKeys, key => Assert.True(marketplace.GetSection(key).Exists() || IsNullValued(path, key), $"Marketplaces:{ConnectorName}:{key} is missing."));
+        Assert.All(["Name", "Slug", "WebsiteUrl", "MarketplaceType", "QuoteCurrencyCode"], key => Assert.False(string.IsNullOrEmpty(marketplace[key]), key));
         Assert.Equal("SteamExact", marketplace["Fees:FeeModel"]);
         Assert.Equal(15m, marketplace.GetValue<decimal>("Fees:SellerFeePercent"));
+        Assert.False(marketplace.GetValue<bool>("AffiliateEnabled"));
 
-        Assert.Equal(300, configuration.GetValue<int>($"Jobs:ConnectorPollingJob:{ConnectorName}:IntervalSeconds"));
-        Assert.True(configuration.GetValue<bool>($"Jobs:ConnectorPollingJob:{ConnectorName}:Enabled"));
-
-        Assert.Equal(21600, connector.GetValue<int>("PollingIntervalSeconds"));
-        Assert.Equal(15, connector.GetValue<int>("RateLimit:PeriodSeconds"));
-        Assert.Equal(1800, connector.GetValue<int>("Backoff:InitialPauseSeconds"));
+        IConfigurationSection job = configuration.GetSection($"Jobs:ConnectorPollingJob:{ConnectorName}");
+        Assert.True(job.GetValue<bool>("Enabled"));
+        Assert.Equal(300, job.GetValue<int>("IntervalSeconds"));
+        Assert.Equal(45, job.GetValue<int>("TimeoutSeconds"));
     }
 
-    [Fact]
-    public void FragmentBindsAsConnectorOptionsAndSteamOptions()
+    private ConnectorTestHarness<SteamCommunityMarketConnector> CreateHarness()
     {
-        string path = Path.Combine(AppContext.BaseDirectory, "Configuration", $"Ingestion.{ConnectorName}.json");
-        IConfigurationSection section = new ConfigurationBuilder().AddJsonFile(path, optional: false).Build().GetSection($"Connectors:{ConnectorName}");
-
-        SteamCommunityMarketOptions steam = section.Get<SteamCommunityMarketOptions>()!;
-        ConnectorOptions connector = section.Get<ConnectorOptions>()!;
-
-        Assert.Equal(100, steam.PageSize);
-        Assert.Equal(1800, steam.ResumeAfterTooManyRequestsSeconds);
-        Assert.Equal(PriceBasis.BuyerPays, connector.PriceBasis);
-        Assert.Equal(1, connector.RateLimit.TokenLimit);
-        Assert.Equal(1800, connector.Backoff.InitialPauseSeconds);
-    }
-
-    private static bool IsNullValued(string path, string key)
-    {
-        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
-        JsonElement element = document.RootElement.GetProperty("Marketplaces").GetProperty(ConnectorName);
-        foreach (string part in key.Split(':'))
-        {
-            if (!element.TryGetProperty(part, out element))
-            {
-                return false;
-            }
-        }
-
-        return element.ValueKind == JsonValueKind.Null;
-    }
-
-    private ConnectorTestHarness<SteamCommunityMarketConnector> CreateHarness(int? pageSize = null)
-    {
-        Dictionary<string, string?> overrides = [];
-        if (pageSize is { } size)
-        {
-            overrides[$"Connectors:{ConnectorName}:PageSize"] = size.ToString(CultureInfo.InvariantCulture);
-        }
-
         ConnectorTestHarness<SteamCommunityMarketConnector> harness = ConnectorTestHarness.Create<SteamCommunityMarketConnector>(
             (services, configuration) => services.AddSteamCommunityMarketConnector(configuration),
-            overrides);
+            new Dictionary<string, string?>());
         disposables.Add(harness);
         return harness;
     }
 
-    private static ConnectorFetchContext DefaultContext(ConnectorTestHarness<SteamCommunityMarketConnector> harness, string? resumeCursor) =>
-        new("cs2", "730", harness.TimeProvider.GetUtcNow().UtcDateTime, [], resumeCursor);
+    /// <summary>The retry delay runs on the fake clock, so a test of a failing response moves the clock while it waits.</summary>
+    private static async Task<List<MarketplaceObservation>> AdvanceUntilDoneAsync(
+        ConnectorTestHarness<SteamCommunityMarketConnector> harness,
+        Task<List<MarketplaceObservation>> fetching)
+    {
+        for (int step = 0; step < 1000 && !fetching.IsCompleted; step++)
+        {
+            harness.TimeProvider.Advance(TimeSpan.FromMilliseconds(500));
+            await Task.Delay(1);
+        }
+
+        return await fetching.WaitAsync(TimeSpan.FromSeconds(10));
+    }
+
+    private static ConnectorFetchContext Context(ConnectorTestHarness<SteamCommunityMarketConnector> harness, string? resumeCursor, params string[] marketHashNames) =>
+        new("cs2", "730", harness.TimeProvider.GetUtcNow().UtcDateTime, marketHashNames, resumeCursor);
+
+    private static string TimeText(ConnectorTestHarness<SteamCommunityMarketConnector> harness, TimeSpan offset) =>
+        harness.TimeProvider.GetUtcNow().UtcDateTime.Add(offset).ToString("O", CultureInfo.InvariantCulture);
 
     private static string Fixture(string fileName) => FixturePath.For(ConnectorName, fileName);
 
@@ -368,21 +324,5 @@ public sealed class SteamCommunityMarketConnectorTests : IDisposable
         string path = Path.Combine(temporaryFolder, fileName);
         File.WriteAllText(path, content);
         return path;
-    }
-
-    /// <summary>Reads the first <paramref name="count"/> observations and stops, as the polling job does when its step budget ends.</summary>
-    private static async Task<List<MarketplaceObservation>> TakeAsync(ConnectorTestHarness<SteamCommunityMarketConnector> harness, int count)
-    {
-        List<MarketplaceObservation> observations = [];
-        await foreach (MarketplaceObservation observation in harness.Connector.FetchAsync(DefaultContext(harness, resumeCursor: null), CancellationToken.None))
-        {
-            observations.Add(observation);
-            if (observations.Count == count)
-            {
-                break;
-            }
-        }
-
-        return observations;
     }
 }

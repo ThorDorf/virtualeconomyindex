@@ -151,7 +151,7 @@ public sealed class IndexBackcastJobTests
         public Task<IReadOnlyList<VariantClose>> ReadClosesAsync(IReadOnlyList<int> variantIdentifiers, DateOnly fromDay, DateOnly toDay, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<VariantClose>>([.. Closes.Where(close => close.PriceDate >= fromDay && close.PriceDate <= toDay)]);
 
-        public Task InsertAsync(short indexIdentifier, IReadOnlyList<BackcastIndexValue> values, CancellationToken cancellationToken)
+        public Task InsertAsync(short indexIdentifier, IReadOnlyList<BackcastIndexValue> values, DateOnly constitutionDay, CancellationToken cancellationToken)
         {
             Written.AddRange(values);
             return Task.CompletedTask;

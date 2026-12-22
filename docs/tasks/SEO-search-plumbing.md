@@ -430,12 +430,12 @@ SEO-036 to SEO-039 were added after the numbering of SEO-001 to SEO-035 was fixe
 
 **Steps.**
 1. Create `Seo/Sitemaps/StaticPages/IStaticSitemapPathSource.cs`: `IAsyncEnumerable<SitemapUrl> GetUrlsAsync(CancellationToken cancellationToken);`. Page tasks implement it in their own folder and register it as a scoped service in their module.
-2. Create `Seo/Sitemaps/StaticPages/StaticPagesSitemapProvider.cs` implementing `ISitemapSectionProvider` with `SectionName` `static`. `GetFilesAsync` gathers the URLs of every `IStaticSitemapPathSource`, removes duplicates by path (ordinal), removes every path for which `IPageIndexStateQuery.GetAsync(path)` returns a row (those pages belong to SEO-013), sorts by path, and returns files `static-1.xml`, `static-2.xml`, … of at most `SitemapOptions.MaximumUrlsPerFile` URLs, each with `LastModifiedUtc` equal to the newest URL in it. `GetUrlsAsync(fileName)` returns that file's slice.
+2. Create `Seo/Sitemaps/StaticPages/StaticPagesSitemapProvider.cs` implementing `ISitemapSectionProvider` with `SectionName` `static`. `GetFilesAsync` gathers the URLs of every `IStaticSitemapPathSource`, removes duplicates by path (ordinal), removes every path for which `IPageIndexStateQuery.GetAsync(path)` returns a row (those pages belong to SEO-013), sorts by path, and returns files `pages-1.xml`, `pages-2.xml`, … (not `static-*`, the name the sitemap assignment job stores for content pages) of at most `SitemapOptions.MaximumUrlsPerFile` URLs, each with `LastModifiedUtc` equal to the newest URL in it. `GetUrlsAsync(fileName)` returns that file's slice.
 3. Create `StaticPagesSitemapServiceCollectionExtensions.cs` (`AddStaticPagesSitemap`) and `StaticPagesSitemapModule.cs`.
 4. Tests: `StaticPagesSitemapProviderTests` with two fake sources: union, duplicate removed, a path with an index-state row removed, split at the limit (set the limit to 2), no sources gives no files.
 
 **Acceptance.**
-- [ ] With one fake source returning `/` and `/about/`, `/sitemaps/static-1.xml` lists both.
+- [ ] With one fake source returning `/` and `/about/`, `/sitemaps/pages-1.xml` lists both.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
 **Out of scope.** Implementing sources for real pages (each page task does its own).

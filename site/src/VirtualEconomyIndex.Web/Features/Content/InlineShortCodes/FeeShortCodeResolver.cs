@@ -4,7 +4,7 @@ using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 
 namespace VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
 
-/// <summary><c>{{fee:marketplace:seller|buyer|deposit|withdrawal}}</c>: the configured fee of that kind.</summary>
+/// <summary><c>{{fee:marketplace:seller|buyer|deposit|withdrawal}}</c>: the configured fee of that kind, or "not confirmed".</summary>
 public sealed class FeeShortCodeResolver(IMarketplacePageQuery marketplacePageQuery, InlineValueHtml values) : InlineShortCodeResolver("fee")
 {
     internal const string Seller = "seller";
@@ -33,6 +33,6 @@ public sealed class FeeShortCodeResolver(IMarketplacePageQuery marketplacePageQu
             Deposit => schedule.DepositFeePercent,
             _ => schedule.WithdrawalFeePercent,
         };
-        return values.SharePercent(percent);
+        return percent is { } confirmedPercent ? values.SharePercent(confirmedPercent) : values.NotConfirmed;
     }
 }
