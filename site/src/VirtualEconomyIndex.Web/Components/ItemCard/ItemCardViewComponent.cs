@@ -19,6 +19,7 @@ public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent
     /// <param name="changePercent">The change in percent; null prints none.</param>
     /// <param name="changeWindow">The window of the change, read out to screen readers; null means 7 days.</param>
     /// <param name="grade">The rarity grade that colours the edge, or null.</param>
+    /// <param name="note">One short line below the price for a comparison that is not a change over time, or null.</param>
     public IViewComponentResult Invoke(
         string name,
         string url,
@@ -26,7 +27,8 @@ public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent
         decimal? price,
         decimal? changePercent = null,
         string? changeWindow = null,
-        RarityGrade? grade = null)
+        RarityGrade? grade = null,
+        string? note = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(url);
@@ -39,6 +41,7 @@ public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent
             changePercent,
             changeWindow ?? localizer["DefaultChangeWindow"].Value,
             grade is { } known ? "item-card--" + RarityTokens.GetColourToken(known)[ColourTokenPrefix.Length..] : null,
-            ItemTintColour.AttributeValue(pictureColour.GetHueStep(imageKey))));
+            ItemTintColour.AttributeValue(pictureColour.GetHueStep(imageKey)),
+            note));
     }
 }

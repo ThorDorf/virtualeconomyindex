@@ -5,4 +5,8 @@
   <item-image image-key="@Model.ImageKey" alt="" size="256" />
   <p class="item-card__name"><a class="item-card__link" href="@Model.Url">@if (Model.Kind is not null) {<span class="item-card__kind">@Model.Kind<span class="visually-hidden"> | </span></span>}@Model.Finish</a></p>
   <vc:price-display amount="@Model.Price" change-percent="@Model.ChangePercent" change-window="@Model.ChangeWindow" size="Small" />
+  @if (Model.Note is not null)
+  {
+    <p class="item-card__note">@Model.Note</p>
+  }
 </article>

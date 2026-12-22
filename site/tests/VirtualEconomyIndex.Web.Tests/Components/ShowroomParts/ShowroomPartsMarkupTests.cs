@@ -20,7 +20,20 @@ public sealed class ShowroomPartsMarkupTests
 
         var nameOnly = document.Case("stage--name-only").QuerySelector("[data-stage]")!;
         Assert.Empty(nameOnly.QuerySelectorAll("img, svg, .price-display, a, nav, [data-stage-note]"));
+        Assert.Equal(["Home", "Indexes", "CS2 100"], document.Case("stage--trail").QuerySelectorAll("[data-stage] nav li").Select(entry => entry.TextContent.Trim()));
         Assert.Equal(2, document.Case("stage--pair").QuerySelectorAll(".stage-pair > [data-stage]").Length);
+    }
+
+    [Fact]
+    public async Task A_share_bar_is_as_wide_as_its_share_and_a_link_only_with_an_address()
+    {
+        using var factory = new StyleGuideApplicationFactory();
+        var document = await StyleGuideDocument.LoadAsync(factory, "share-bars");
+
+        var links = document.Case("share-bars--links");
+        Assert.Equal(["46.2%", "31.5%", "0%"], links.QuerySelectorAll("rect").Select(bar => bar.GetAttribute("width")));
+        Assert.Equal(3, links.QuerySelectorAll("a[href]").Length);
+        Assert.Empty(document.Case("share-bars--without-links").QuerySelectorAll("a, [style]"));
     }
 
     [Fact]
@@ -65,6 +78,7 @@ public sealed class ShowroomPartsMarkupTests
     [Theory]
     [InlineData("item-graph-tile--gain", "$32.10", "▲ +2.9%", 1, 1)]
     [InlineData("item-graph-tile--missing-picture", "$32.10", "▲ +2.9%", 0, 1)]
+    [InlineData("item-graph-tile--value-text", "1,044.50", "▲ +2.9%", 0, 1)]
     [InlineData("item-graph-tile--missing-graph", "$32.10", "", 1, 0)]
     [InlineData("item-graph-tile--missing-price", "No price yet", "", 1, 0)]
     public async Task A_tile_leaves_out_what_is_missing(string caseName, string price, string change, int pictures, int graphs)

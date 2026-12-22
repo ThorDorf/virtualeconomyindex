@@ -1,0 +1,256 @@
+using System.Globalization;
+using System.Net;
+using System.Text.RegularExpressions;
+using AngleSharp.Dom;
+using AngleSharp.Html.Parser;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Features.Analytics;
+using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
+using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
+using VirtualEconomyIndex.Web.Tests.Hosting;
+using VirtualEconomyIndex.Web.Tests.Pages.Support;
+
+namespace VirtualEconomyIndex.Web.Tests.Pages.Play.HigherOrLower;
+
+/// <summary>The page in the real host with fixed items instead of the database.</summary>
+public sealed partial class HigherOrLowerPageTests : IDisposable
+{
+    private const string PagePath = "/play/higher-or-lower/";
+    private const string IndexableRobots = "index, follow, max-image-preview:large";
+
+    private readonly HostingWebApplicationFactory baseFactory = new();
+    private readonly WebApplicationFactory<Program> factory;
+    private readonly FakeItemsQuery query = new();
+    private readonly FakeTimeProvider timeProvider = new(new DateTimeOffset(2026, 12, 22, 12, 0, 0, TimeSpan.Zero));
+
+    public HigherOrLowerPageTests()
+    {
+        factory = baseFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.AddScoped<IHigherOrLowerItemsQuery>(_ => query);
+            services.AddSingleton<TimeProvider>(timeProvider);
+        }));
+    }
+
+    public void Dispose()
+    {
+        factory.Dispose();
+        baseFactory.Dispose();
+    }
+
+    [Fact]
+    public async Task The_bare_page_is_indexable_and_starts_the_daily_round()
+    {
+        using var client = CreateClient();
+        using var response = await client.GetAsync(new Uri(PagePath, UriKind.Relative));
+        var html = await response.Content.ReadAsStringAsync();
+
+        PublicPageAssertions.AssertPublicPage(response, html, PagePath, IndexableRobots, "public");
+        Assert.Equal(new DateOnly(2026, 12, 21), query.LastRequest!.NewestPriceDate);
+        Assert.Equal(new DateOnly(2026, 12, 8), query.LastRequest.OldestPriceDate);
+        Assert.Contains("Question 1 of 10", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Before_the_configured_hour_the_prices_of_the_day_before_yesterday_are_used()
+    {
+        timeProvider.SetUtcNow(new DateTimeOffset(2026, 12, 23, 2, 59, 0, TimeSpan.Zero));
+        using var client = CreateClient();
+        using var response = await client.GetAsync(new Uri(PagePath, UriKind.Relative));
+
+        Assert.Equal(new DateOnly(2026, 12, 21), query.LastRequest!.NewestPriceDate);
+    }
+
+    [Fact]
+    public async Task The_whole_daily_round_is_played_with_the_form_and_no_page_holds_the_price_or_the_link_of_the_hidden_item()
+    {
+        using var client = CreateClient();
+        var (document, html) = await GetAsync(client, PagePath);
+        for (var question = 1; question <= 10; question++)
+        {
+            var hiddenName = NameOf(document, "hidden");
+            var hiddenItem = query.Items.Single(item => $"{item.ItemName} ({item.VariantLabel})" == hiddenName);
+            var amounts = AmountPattern().Matches(document.QuerySelector("main")!.OuterHtml).Select(match => decimal.Parse(match.Value, CultureInfo.InvariantCulture)).ToList();
+            Assert.NotEmpty(amounts);
+            Assert.DoesNotContain(hiddenItem.ClosePrice, amounts);
+            Assert.DoesNotContain(hiddenItem.ItemPagePath!, html, StringComparison.Ordinal);
+
+            (document, html) = await GetAsync(client, SubmitAddress(document, question % 2));
+            Assert.Equal("noindex, follow", document.QuerySelector("meta[name='robots']")!.GetAttribute("content"));
+            Assert.Contains(hiddenItem.ItemPagePath!, html, StringComparison.Ordinal);
+        }
+
+        Assert.Null(document.QuerySelector("[data-card='hidden']"));
+        var correctCount = document.QuerySelector("[data-result]")!.GetAttribute("data-result");
+        var result = document.QuerySelector("textarea[readonly]")!.TextContent;
+        Assert.StartsWith($"Higher or lower, prices of 21 Dec 2026: {correctCount} of 10\n", result, StringComparison.Ordinal);
+        Assert.EndsWith(PagePath, result, StringComparison.Ordinal);
+        Assert.DoesNotContain("Item ", result, StringComparison.Ordinal);
+        Assert.Equal(11, document.QuerySelectorAll("#play ol > li").Length);
+    }
+
+    [Fact]
+    public async Task A_free_game_ends_at_the_first_mistake_and_offers_another()
+    {
+        using var client = CreateClient();
+        var address = $"{PagePath}?round=2026-12-21&game=7";
+        var (document, _) = await GetAsync(client, address);
+        var known = PriceOf(document, "known");
+        var hidden = PriceOf(document, "hidden");
+
+        (document, _) = await GetAsync(client, $"{address}&answers={(hidden > known ? "l" : "h")}");
+
+        Assert.Equal("0", document.QuerySelector("[data-result]")!.GetAttribute("data-result"));
+        Assert.Null(document.QuerySelector("textarea"));
+        Assert.Contains(document.QuerySelectorAll("#play a"), link => link.GetAttribute("href")!.StartsWith($"{PagePath}?round=2026-12-21&game=", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task A_first_answer_counts_a_started_game_and_every_answer_a_question()
+    {
+        using var client = CreateClient();
+        client.DefaultRequestHeaders.TryAddWithoutValidation("Sec-Fetch-Mode", "navigate");
+        client.DefaultRequestHeaders.TryAddWithoutValidation("Sec-Fetch-Dest", "document");
+        foreach (var queryString in new[] { "", "?round=2026-12-21", "?round=2026-12-21&answers=h", "?round=2026-12-21&answers=hh" })
+        {
+            await GetAsync(client, PagePath + queryString);
+        }
+
+        var store = factory.Services.GetRequiredService<PageViewCounterStore>();
+        Assert.Equal(1, store.Peek(new DateOnly(2026, 12, 22), VisitCounterKeys.GamesStarted));
+        Assert.Equal(2, store.Peek(new DateOnly(2026, 12, 22), VisitCounterKeys.QuestionsAnswered));
+    }
+
+    [Theory]
+    [InlineData("?answers=h")]
+    [InlineData("?game=7")]
+    [InlineData("?round=yesterday")]
+    [InlineData("?round=2026-12-21&answers=x")]
+    [InlineData("?round=2026-12-21&answers=hhhhhhhhhhh")]
+    [InlineData("?round=2026-12-21&answers=h&answers=h")]
+    [InlineData("?round=2026-12-21&game=0")]
+    [InlineData("?round=2026-12-21&game=99999999999")]
+    public async Task An_address_that_is_no_position_in_a_round_is_not_found(string queryString)
+    {
+        using var client = CreateClient();
+        using var response = await client.GetAsync(new Uri(PagePath + queryString, UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("2026-12-20", "2026-12-21", true)]
+    [InlineData("2026-12-21", "2026-12-21", false)]
+    [InlineData("2026-12-20", "2026-12-20", false)]
+    public async Task Only_a_finished_older_daily_round_leads_on_to_the_newest_one(string round, string newestWithPrices, bool isExpected)
+    {
+        query.PriceDate = DateOnly.Parse(newestWithPrices, CultureInfo.InvariantCulture);
+        using var client = CreateClient();
+        var (document, _) = await GetAsync(client, $"{PagePath}?round={round}&answers=hhhhhhhhhh");
+
+        Assert.Equal(isExpected, document.QuerySelectorAll("#play a").Any(link => link.GetAttribute("href") == PagePath + "#play"));
+    }
+
+    [Theory]
+    [InlineData("2026-12-01")]
+    [InlineData("2026-12-22")]
+    public async Task A_round_outside_the_allowed_days_leads_to_the_newest_round(string round)
+    {
+        using var client = CreateClient();
+        using var response = await client.GetAsync(new Uri($"{PagePath}?round={round}&answers=h", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(PagePath, response.Headers.Location!.OriginalString);
+        Assert.True(response.Headers.CacheControl!.NoStore);
+    }
+
+    [Fact]
+    public async Task Without_enough_items_the_page_says_so_and_is_not_indexable_or_in_the_sitemap()
+    {
+        query.ItemCount = 5;
+        using var client = CreateClient();
+        var (document, _) = await GetAsync(client, PagePath);
+
+        Assert.Equal("noindex, follow", document.QuerySelector("meta[name='robots']")!.GetAttribute("content"));
+        Assert.Null(document.QuerySelector("main form"));
+        Assert.Empty(await SitemapPathsAsync());
+    }
+
+    [Fact]
+    public async Task The_page_is_in_the_sitemap_and_in_the_footer()
+    {
+        Assert.Equal([PagePath], await SitemapPathsAsync());
+
+        var entry = Assert.Single(await new HigherOrLowerNavigationEntryProvider().GetEntriesAsync(CancellationToken.None));
+        Assert.Equal((NavigationArea.Footer, PagePath, "/learn/"), (entry.Area, entry.Path, entry.ParentPath));
+    }
+
+    [GeneratedRegex(@"\d+\.\d+")]
+    private static partial Regex AmountPattern();
+
+    private HttpClient CreateClient() => factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+    private static async Task<(IDocument Document, string Html)> GetAsync(HttpClient client, string address)
+    {
+        using var response = await client.GetAsync(new Uri(address, UriKind.Relative));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        return (new HtmlParser().ParseDocument(html), html);
+    }
+
+    /// <summary>The address a browser requests when the button at <paramref name="buttonPosition"/> is pressed.</summary>
+    private static string SubmitAddress(IDocument document, int buttonPosition)
+    {
+        var form = document.QuerySelector("#play form")!;
+        var button = form.QuerySelectorAll("button")[buttonPosition];
+        var fields = form.QuerySelectorAll("input[type='hidden']").Append(button)
+            .Select(field => $"{field.GetAttribute("name")}={field.GetAttribute("value")}");
+        return form.GetAttribute("action")!.Split('#')[0] + "?" + string.Join('&', fields);
+    }
+
+    /// <summary>The heading of the card: the name with its condition.</summary>
+    private static string NameOf(IDocument document, string card) => document.QuerySelector($"[data-card='{card}'] h2")!.TextContent.Trim();
+
+    private decimal PriceOf(IDocument document, string card)
+    {
+        var name = NameOf(document, card);
+        return query.Items.Single(item => $"{item.ItemName} ({item.VariantLabel})" == name).ClosePrice;
+    }
+
+    private async Task<List<string>> SitemapPathsAsync()
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var source = scope.ServiceProvider.GetServices<IStaticSitemapPathSource>().OfType<HigherOrLowerSitemapPathSource>().Single();
+        var paths = new List<string>();
+        await foreach (var url in source.GetUrlsAsync(CancellationToken.None))
+        {
+            paths.Add(url.Path);
+        }
+
+        return paths;
+    }
+
+    private sealed class FakeItemsQuery : IHigherOrLowerItemsQuery
+    {
+        /// <summary>The newest day with prices; a request for one day gets that day.</summary>
+        public DateOnly PriceDate { get; set; } = new(2026, 12, 21);
+
+        public int ItemCount { get; set; } = 60;
+
+        public IReadOnlyList<HigherOrLowerItemReadModel> Items => HigherOrLowerTestItems.Many(ItemCount);
+
+        public HigherOrLowerItemsRequest? LastRequest { get; private set; }
+
+        public Task<HigherOrLowerItemsReadModel?> GetAsync(HigherOrLowerItemsRequest request, CancellationToken cancellationToken)
+        {
+            LastRequest = request;
+            var priceDate = request.OldestPriceDate == request.NewestPriceDate ? request.NewestPriceDate : PriceDate;
+            return Task.FromResult<HigherOrLowerItemsReadModel?>(HigherOrLowerTestItems.ReadModel(priceDate, ItemCount));
+        }
+    }
+}

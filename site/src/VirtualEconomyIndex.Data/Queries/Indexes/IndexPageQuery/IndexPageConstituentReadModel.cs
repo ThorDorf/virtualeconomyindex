@@ -15,4 +15,7 @@ public sealed record IndexPageConstituentReadModel(
 {
     /// <summary>The served page of the item: the case page for a case, otherwise the item page. Null when neither is served, so nothing may link to it.</summary>
     public string? PagePath { get; init; }
+
+    /// <summary>The catalogue's image key of the item, or null without a picture.</summary>
+    public string? ImageSourceUrl { get; init; }
 }

@@ -2626,3 +2626,26 @@ Three capabilities were requested by other workstreams after the launch schema w
 - [ ] Rule 9 build and unit tests pass locally; integration tests pass in CI.
 
 **Out of scope.** The job itself (ING-052) and any change to `internal_links` or its readers. Retention: ING-052 deletes a run's rows when it publishes them.
+
+### DAT-092 Read model `HigherOrLowerItems`
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: read-model:HigherOrLowerItemsQuery
+- Depends on: DAT-035, DAT-036, DAT-088
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Queries/Pricing/HigherOrLowerItemsQuery/`, `site/tests/VirtualEconomyIndex.Data.Tests/Queries/Pricing/HigherOrLowerItemsQuery/`
+- Read first: `docs/01-decisions.md` DATA-3, DATA-10; `docs/07-data-model.md` section 2.2 (`reference_price_daily`); `docs/tasks/DAT-data-platform.md` section "Read-model conventions"
+
+**Goal.** The "Higher or lower" page (WEB-060) gets the items it can ask about, with the closing reference price of one finished day, so a round does not change while people play it. Added 2026-12-22 (project manager, growth plan "fun to browse", item 2).
+
+**Steps.**
+1. `IHigherOrLowerItemsQuery.GetAsync(HigherOrLowerItemsRequest, ...)`: the newest day in the requested range with `Archive` rows; the default variant of each item with a picture, a closing price, and at least the requested price, marketplace count and quantity; highest listed value first, at most the requested count. An item that lost its current price before the end of that day is left out, because the rollup carries its last price forward. The path of the item page is null while that page is `Hidden`.
+2. At most 3 statements, none when cached (policy `Tool`). Every limit is an input; the page's configuration owns the values.
+3. Integration tests: every limit, a day built from imported history is skipped, a hidden page, an unknown game, a range without prices, the statement count.
+
+**Acceptance.**
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** The rules of the game and the page (WEB-060).

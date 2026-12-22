@@ -30,4 +30,19 @@ public sealed class IndexPageOptions
     /// <summary>The methodology page of an index that has no page of its own.</summary>
     [Required]
     public string IndexMethodologyPath { get; set; } = "/methodology/index-rules/";
+
+    /// <summary>The background hue of an index, 0 to 11 (<c>ItemTintColour</c>), by slug.</summary>
+    public Dictionary<string, int> StageHues { get; set; } = [];
+
+    /// <summary>The hue of an index without a hue of its own.</summary>
+    [Range(0, 11)]
+    public int DefaultStageHue { get; set; } = 8;
+
+    /// <summary>How many items "What moves it" shows.</summary>
+    [Range(1, 24)]
+    public int MoverCount { get; set; } = 6;
+
+    /// <summary>How many constituents stand open; the rest is folded.</summary>
+    [Range(1, 100)]
+    public int OpenConstituentCount { get; set; } = 10;
 }
