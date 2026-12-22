@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Components.SiteFooter;
 
@@ -155,10 +156,15 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
         {
             builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(
                 new Dictionary<string, string?> { ["Features:CurrencySelector"] = currencyEnabled ? "true" : "false" }));
-            if (withProvider)
+            builder.ConfigureTestServices(services =>
             {
-                builder.ConfigureTestServices(services => services.AddScoped<INavigationEntryProvider, HeaderProvider>());
-            }
+                // The site's own pages register entries too; without them these tests do not change when a page is added.
+                services.RemoveAll<INavigationEntryProvider>();
+                if (withProvider)
+                {
+                    services.AddScoped<INavigationEntryProvider, HeaderProvider>();
+                }
+            });
         });
     }
 

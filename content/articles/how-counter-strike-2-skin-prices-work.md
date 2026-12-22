@@ -10,7 +10,7 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-22  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 takeaways:  # exactly 3 strings
   - "A skin has no single price: each marketplace has its own, so the site shows a reference price, the median of the lowest asks."
@@ -89,9 +89,5 @@ The chart shows the reference price of AK-47 | Redline over the last 90 days, as
 For the whole market at once, the [biggest gainers](/cs2/movers/gainers/) page lists items whose reference price rose the most over a chosen period, and a matching page lists the losers. These lists describe what already happened. They say nothing about what comes next.
 
 Our collection started on a given day, so a history never reaches further back than that. The site does not guess earlier values.
-
-## Sources
-
-The description of how skins are traded comes from the Steam Community Market and the Counter-Strike 2 page on Steam, both listed in the front matter of this article. All prices on this page are written as data codes, so they are read from the site's own data and are never typed by hand. The method behind the reference price is on the [methodology page](/methodology/reference-price/).
 
 This is information, not financial advice.

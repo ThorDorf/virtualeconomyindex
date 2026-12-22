@@ -10,7 +10,7 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-19  # YYYY-MM-DD of first publication
-updated: 2026-12-19  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-22  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 takeaways:  # exactly 3 strings
   - "The float value is a number from 0 to 1 that sets how worn a skin looks, and it decides which of the five wear names the skin carries."
@@ -94,7 +94,3 @@ No. The float value of a skin is fixed when the skin is created, and playing wit
 What can happen is that a new skin is made. A trade-up contract takes input skins and gives you a new one, and the new skin gets its own float value, which depends on the float values of the inputs. That is a new item, not a change to an old one. The article on [how trade-up contracts work](/learn/how-trade-up-contracts-work-in-counter-strike-2/) explains how the output float value is worked out.
 
 If you want to know the float value of a skin you already own, the game shows it when you inspect the skin. This site does not read the float value of single copies from your inventory.
-
-## Sources
-
-The wear names, the five intervals and the way each wear is listed as its own item come from the Counter-Strike 2 skin system on the Steam Community Market and the Counter-Strike 2 page on Steam, both listed in the front matter. The intervals are the ones the float range lookup applies. The rule that a skin's float value stays the same when it is used is stated here as general knowledge of the game and is marked for the reviewer to check against Valve's own notes. All prices on this page are written as data codes, so they are read from the site's own data and are never typed by hand.
