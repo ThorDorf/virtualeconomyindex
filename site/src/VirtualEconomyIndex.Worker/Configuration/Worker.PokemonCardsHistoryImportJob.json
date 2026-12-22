@@ -1,0 +1,21 @@
+{
+  "Jobs": {
+    "PokemonCardsHistoryImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 240,
+      "TimeoutSeconds": 120
+    }
+  },
+  "HistoryImport": {
+    "PokemonCards": {
+      "GameSlug": "pokemon",
+      "MarketplaceSlug": "tcgplayer",
+      "MinimumCards": 500,
+      "MaximumDays": 365,
+      "DaysPerRun": 10,
+      "SecondsBetweenDays": 1,
+      "HoursAfterRefusal": 24,
+      "MaximumAttemptsPerDay": 3
+    }
+  }
+}
