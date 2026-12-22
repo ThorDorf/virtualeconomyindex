@@ -2,7 +2,7 @@
 
 Task: EXP-052. Date of the record: 2026-12-22. Decisions applied: POS-6, DATA-1, DATA-3, DATA-5, DATA-10.
 
-**Verdict: TCGCSV blocked until the owner decides.** It passes on TCGplayer market prices, and TCGplayer's terms are reported to forbid commercial use of its prices, also when they come through a third party (`docs/expansion/sources/pokemon-cards.md`, commit 4a3b5051). Prices stay switched off until the owner decides. The best alternative found is JustTCG, a paid source that licenses public display in writing.
+**Verdict: TCGCSV is used, chosen by the owner on 2026-12-22** with its risk known: it passes on TCGplayer market prices, and TCGplayer's terms are reported to forbid commercial use of its prices, also when they come through a third party (`docs/expansion/sources/pokemon-cards.md`). TCGplayer may ask us to stop. One setting switches the prices off without a new build: `Connectors:TcgCsvYuGiOh:Enabled` and `DisplayEnabled`. If that happens, JustTCG is the best alternative found: a paid source that licenses public display in writing.
 
 ## Sources compared
 
@@ -38,14 +38,18 @@ Limits of JustTCG to keep: the right to use stored prices ends with the subscrip
 | Permission | Its questions page: "Permission is implicit." and "You must be very careful in this space if you are seeking to profit." This does not settle TCGplayer's own terms |
 | Pictures and names | Not used. Names are used as plain words; no publisher logo, no claim of endorsement |
 
-## Conditions if TCGCSV is used
+## Conditions
 
 1. A 403 on an archive day pauses the history import only. Daily prices and the release of the game never wait for it.
-2. Each archive day is downloaded once and read for every card game we follow.
+2. Each archive day is downloaded once and read for every card game that still waits for it. A game added after another has finished its history needs its days again.
 3. No card pictures.
 4. Every price names its source (DATA-3). The raw price list is never offered as a download (DATA-5).
-5. Switch off on a complaint: `Connectors:TcgCsv:Enabled` and `DisplayEnabled`.
+5. Switch off on a complaint: `Connectors:TcgCsvYuGiOh:Enabled` and `DisplayEnabled`.
 
-## Before the game is published from TCGCSV
+## Limits of use
 
-Compare one card with tcgplayer.com and unpack one archive day.
+The source asks for an identifiable `User-Agent`, about 100 milliseconds between requests and at most 10,000 requests in 24 hours, and it updates once a day. A price list of Yu-Gi-Oh! takes about 1,320 requests, four a second, once per build.
+
+## Still to check
+
+One price against the page of the same card on tcgplayer.com, by eye. That site cannot be opened from the build environment.
