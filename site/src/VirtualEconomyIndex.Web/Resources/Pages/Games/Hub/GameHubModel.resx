@@ -14,6 +14,7 @@
   <data name="CategoriesHeading" xml:space="preserve"><value>Categories</value></data>
   <data name="PriceListsHeading" xml:space="preserve"><value>Price lists</value></data>
   <data name="ItemCount" xml:space="preserve"><value>{0} items</value><comment>{0} the number of items of the category, more than one</comment></data>
+  <data name="TopItem" xml:space="preserve"><value>{0}, {1}</value><comment>{0} the most expensive item of the category, {1} its price</comment></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value><comment>{0} is 1</comment></data>
   <data name="CasesCard" xml:space="preserve"><value>Cases</value></data>
   <data name="CollectionsCard" xml:space="preserve"><value>Collections</value></data>

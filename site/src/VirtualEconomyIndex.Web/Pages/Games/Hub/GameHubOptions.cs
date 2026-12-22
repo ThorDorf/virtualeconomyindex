@@ -29,6 +29,13 @@ public sealed class GameHubOptions
     /// <summary>The lowest price of those items in the currency of the game, by game slug, so that a move of one coin is not the news of the week. 1 for a game not named.</summary>
     public Dictionary<string, int> RisingItemMinimumPrices { get; } = new(StringComparer.Ordinal) { ["osrs"] = 1000 };
 
+    /// <summary>The games whose category cards name the most expensive item. Only for games where every price comes from real trades, so that a dreamt-up offer never leads.</summary>
+    public IReadOnlyList<string> GamesWithTopItems { get; set; } = ["poe", "poe2"];
+
+    /// <summary>The number of items read to find them; more than any of those games has.</summary>
+    [Range(1, 1000)]
+    public int TopItemReadCount { get; set; } = 1000;
+
     /// <summary>The methodology page of the market capitalisation tile.</summary>
     [Required]
     public string MarketCapitalisationMethodologyPath { get; set; } = "/methodology/market-capitalisation/";

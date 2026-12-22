@@ -29,6 +29,8 @@
   <data name="PriceBasis.Magic" xml:space="preserve"><value>Market price, non-foil</value></data>
   <data name="PriceBasis" xml:space="preserve"><value>Typical price</value></data>
   <data name="PriceBasis.poe" xml:space="preserve"><value>Currency Exchange price</value></data>
+  <data name="SeasonDay.poe" xml:space="preserve"><value>Day {0} of the league</value></data>
+  <data name="SeasonDay.poe2" xml:space="preserve"><value>Day {0} of the league</value></data>
   <data name="PriceBasis.poe2" xml:space="preserve"><value>Currency Exchange price</value></data>
   <data name="PriceSourceLead.poe" xml:space="preserve"><value>From the public data of</value></data>
   <data name="PriceSourceLead.poe2" xml:space="preserve"><value>From the public data of</value></data>

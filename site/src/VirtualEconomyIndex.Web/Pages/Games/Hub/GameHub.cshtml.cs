@@ -125,7 +125,10 @@ public sealed class GameHubModel(
         Gainers = SelectMovers(hub.Gainers, []);
         Losers = SelectMovers(hub.Losers, Gainers);
         NewestContainers = hub.NewestContainers.Where(container => container.ImageSourceUrl is not null).Take(options.Value.CardCount).ToList();
-        Categories = BuildCategories(hub, shortName, await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken), items);
+        var topItems = options.Value.GamesWithTopItems.Contains(hub.Game.Slug, StringComparer.Ordinal)
+            ? (await marketMapQuery.GetAsync(hub.Game.Slug, options.Value.TopItemReadCount, cancellationToken)).OrderByDescending(item => item.Price.Amount).ToList()
+            : [];
+        Categories = BuildCategories(hub, shortName, await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken), items, topItems);
         CategoriesHeading = text[priceListOptions.Value.Games.ContainsKey(hub.Game.Slug) ? "PriceListsHeading" : "CategoriesHeading"].Value;
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
         // The list of all items is empty until the first item page is released.
@@ -296,7 +299,7 @@ public sealed class GameHubModel(
 
     /// <summary>The picture of a category is that of its item with the highest listed value.</summary>
     private List<GameHubCategoryCard> BuildCategories(
-        GameHubReadModel hub, string shortName, IReadOnlyList<GameHubCategoryReadModel> linkable, IReadOnlyList<MarketMapItemReadModel> items)
+        GameHubReadModel hub, string shortName, IReadOnlyList<GameHubCategoryReadModel> linkable, IReadOnlyList<MarketMapItemReadModel> items, IReadOnlyList<MarketMapItemReadModel> topItems)
     {
         var slug = hub.Game.Slug;
         var lists = priceListOptions.Value.Games.GetValueOrDefault(slug)?.Lists.OrderBy(list => list.Value.SortOrder).AsEnumerable() ?? [];
@@ -306,7 +309,8 @@ public sealed class GameHubModel(
                 category.Name,
                 GameHubPaths.Category(slug, category.Path),
                 text.ForGame(category.ItemCount == 1 ? "ItemCountOne" : "ItemCount", shortName, formatter.FormatCount(category.ItemCount, CountContext.Table)),
-                items.FirstOrDefault(item => item.ImageSourceUrl is not null && IsWithin(item.CategoryPath, category.Path))?.ImageSourceUrl)))
+                items.FirstOrDefault(item => item.ImageSourceUrl is not null && IsWithin(item.CategoryPath, category.Path))?.ImageSourceUrl,
+                topItems.FirstOrDefault(item => IsWithin(item.CategoryPath, category.Path)) is { } top ? text["TopItem", top.Name, formatter.FormatPrice(top.Price.Amount)].Value : null)))
             .ToList();
         if (options.Value.GamesWithCases.Contains(slug, StringComparer.Ordinal))
         {

@@ -69,6 +69,10 @@
           {
             <span>@Text["PriceSourceLead." + item.Game.Slug] <a href="@Model.PriceSourceUrl">@Text["PriceSourceName." + item.Game.Slug]</a></span>
           }
+          @if (Model.SeasonDay is not null)
+          {
+            <span>@Text["SeasonDay." + item.Game.Slug, Model.SeasonDay]</span>
+          }
           @if (Model.DataUpdatedAtUtc is not null)
           {
             <time relative-prefix="@Text["UpdatedPrefix"].Value" relative-to="@(new DateTimeOffset(DateTime.SpecifyKind(Model.DataUpdatedAtUtc.Value, DateTimeKind.Utc)))"></time>

@@ -5,6 +5,35 @@
     },
     "PriceSourceUrls": {
       "poe2": "https://www.pathofexile.com/developer/docs/reference#currencyexchange"
+    },
+    "SeasonStarts": {
+      "poe2": "2026-12-12"
+    }
+  },
+  "CurrencyLadder": {
+    "Games": {
+      "poe2": {
+        "Unit": "Exalted Orb",
+        "ComparedWith": "Divine Orb",
+        "Plurals": {
+          "Mirror of Kalandra": "Mirrors of Kalandra",
+          "Hinekora's Lock": "Hinekora's Locks",
+          "Perfect Chaos Orb": "Perfect Chaos Orbs",
+          "Fracturing Orb": "Fracturing Orbs",
+          "Divine Orb": "Divine Orbs",
+          "Perfect Jeweller's Orb": "Perfect Jeweller's Orbs",
+          "Orb of Annulment": "Orbs of Annulment",
+          "Greater Chaos Orb": "Greater Chaos Orbs",
+          "Orb of Chance": "Orbs of Chance",
+          "Chaos Orb": "Chaos Orbs",
+          "Vaal Orb": "Vaal Orbs",
+          "Greater Regal Orb": "Greater Regal Orbs",
+          "Exalted Orb": "Exalted Orbs",
+          "Orb of Transmutation": "Orbs of Transmutation",
+          "Lesser Jeweller's Orb": "Lesser Jeweller's Orbs",
+          "Scroll of Wisdom": "Scrolls of Wisdom"
+        }
+      }
     }
   }
 }
