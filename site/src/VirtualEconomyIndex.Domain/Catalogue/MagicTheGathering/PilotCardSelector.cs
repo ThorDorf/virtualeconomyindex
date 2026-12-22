@@ -5,10 +5,10 @@ namespace VirtualEconomyIndex.Domain.Catalogue;
 /// <summary>
 /// The rule that chooses the pilot cards (EXP-043 step 1). Feed it every card object of the bulk file one at a time with
 /// <see cref="Add"/>, then call <see cref="Select"/>. Candidates are English paper printings with a non-foil finish, a
-/// United States dollar price of at least the minimum, a popularity rank, and a layout that is not a token, double-faced
-/// token, emblem or art-series card. One printing per <c>oracle_id</c>: the newest <c>released_at</c>, the lower collector
-/// number breaking a tie. The cards are ordered by popularity rank, lowest first, and the first
-/// <see cref="PilotCardSelectionOptions.MaximumCards"/> are taken. The selector holds one printing per card, not the file.
+/// United States dollar price, a popularity rank, a kind of set that is not excluded, and a layout that is not a token,
+/// double-faced token, emblem or art-series card. One printing per <c>oracle_id</c>: the cheapest, then the newest
+/// <c>released_at</c>, then the lower collector number. Cards whose cheapest printing costs less than the minimum are left
+/// out. The rest are ordered by popularity rank, lowest first, and the first <see cref="PilotCardSelectionOptions.MaximumCards"/> are taken. The selector holds one printing per card, not the file.
 /// </summary>
 public sealed class PilotCardSelector(PilotCardSelectionOptions options)
 {
@@ -31,7 +31,7 @@ public sealed class PilotCardSelector(PilotCardSelectionOptions options)
     /// <summary>The number of cards that passed the candidate conditions and are the best printing so far.</summary>
     public int CandidateCount => bestPrintingByOracleIdentifier.Count;
 
-    /// <summary>True when the printing meets every candidate condition (printing conditions, minimum price and rank).</summary>
+    /// <summary>True when the printing meets every candidate condition (printing conditions, a price and a rank).</summary>
     public bool IsCandidate(ScryfallCard card)
     {
         ArgumentNullException.ThrowIfNull(card);
@@ -41,8 +41,8 @@ public sealed class PilotCardSelector(PilotCardSelectionOptions options)
             && card.Games.Contains(PaperGame, StringComparer.Ordinal)
             && card.Finishes.Contains(NonFoilFinish, StringComparer.Ordinal)
             && !ExcludedLayouts.Contains(card.Layout)
-            && card.UnitedStatesDollarPrice is { } price
-            && price >= options.MinimumPriceUnitedStatesDollars
+            && !options.ExcludedSetTypes.Contains(card.SetType, StringComparer.Ordinal)
+            && card.UnitedStatesDollarPrice is not null
             && card.PopularityRank is not null;
     }
 
@@ -67,6 +67,7 @@ public sealed class PilotCardSelector(PilotCardSelectionOptions options)
     public IReadOnlyList<PilotCard> Select()
     {
         var selected = bestPrintingByOracleIdentifier.Values
+            .Where(card => card.UnitedStatesDollarPrice >= options.MinimumPriceUnitedStatesDollars)
             .OrderBy(card => card.PopularityRank!.Value)
             .ThenBy(card => card.OracleIdentifier, StringComparer.Ordinal)
             .Take(options.MaximumCards)
@@ -94,9 +95,15 @@ public sealed class PilotCardSelector(PilotCardSelectionOptions options)
         return selected;
     }
 
-    /// <summary>The newer release wins; on equal dates the lower collector number (numeric part first, then text) wins.</summary>
+    /// <summary>The cheaper printing wins, then the newer release; on equal dates the lower collector number (numeric part first, then text) wins.</summary>
     internal static bool IsBetterPrinting(ScryfallCard candidate, ScryfallCard current)
     {
+        var byPrice = Nullable.Compare(candidate.UnitedStatesDollarPrice, current.UnitedStatesDollarPrice);
+        if (byPrice != 0)
+        {
+            return byPrice < 0;
+        }
+
         var byDate = Nullable.Compare(candidate.ReleasedOn, current.ReleasedOn);
         if (byDate != 0)
         {

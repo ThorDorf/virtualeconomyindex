@@ -1,7 +1,7 @@
 {
   "Connectors": {
     "Scryfall": {
-      "Enabled": false,
+      "Enabled": true,
       "DisplayEnabled": false,
       "GameSlug": "mtg",
       "BaseAddress": "https://api.scryfall.com/",
