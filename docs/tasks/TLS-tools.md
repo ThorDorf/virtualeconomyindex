@@ -671,9 +671,9 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 **Steps.**
 1. `WhatIfPurchaseCalculator`: worth = amount × latest price ÷ price on the day. Proportional, without fees.
 2. `IPurchaseHistoryQuery`: the days of `reference_price_daily` with a close, and whether each day is reconstructed (`history_basis`).
-3. The page `/{gameSlug}/tools/what-if-you-had-bought/`: a GET form with `item` (`item-slug.variant-slug`, an item slug or an item name), `date` and `amount`. Only days with a price are accepted; a message names the nearest ones. The answer says which prices are reconstructed, warns when the two prices it compares are of different kinds (a sale price and our reference price), that selling fees are not included, and that it is no advice.
-4. Without a question the page is indexable and shows the items that rose most and fell most in the 30-day movers, or the 7-day movers while no 30-day move has both prices of one kind. With a question it is `noindex, follow` and its canonical is the bare address.
-5. The oldest day is `Tools:WhatIfPurchase:MaximumDays` back, 90 because of MON-1.
+3. The page `/{gameSlug}/tools/what-if-you-had-bought/`: a GET form with `item` (`item-slug.variant-slug`, an item slug or an item name), `date` and `amount`. Only days with a price are accepted; a message names the nearest ones. The answer says which prices are reconstructed, that selling fees are not included, and that it is no advice.
+4. Without a question the page is indexable and shows the items that rose most and fell most in the 30-day movers. With a question it is `noindex, follow` and its canonical is the bare address.
+5. The oldest day is `Tools:WhatIfPurchase:MaximumDays` back: 365, the exception of MON-1 for this tool.
 
 **Acceptance.**
 - [ ] A gain, a loss, every wrong input and a day without a price are tested, and the form works with JavaScript disabled.

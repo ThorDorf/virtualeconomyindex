@@ -18,7 +18,7 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.Tools.WhatIfPurchase;
 /// <summary>
 /// The page of task TLS-021 with fake queries. Today is 22 December 2026. Variant 1 rises from $20 to $30 and variant 2 falls
 /// from $40 to $30, both from 22 November, with no price on 1 December; variant 3 has no history and variant 4 no current price.
-/// The days before 1 December are reconstructed, except in the example items (variants 11 and 12).
+/// The days before 1 December are reconstructed, except for the example items (variants 11 and 12).
 /// </summary>
 public sealed class WhatIfPurchasePageTests : IDisposable
 {
@@ -45,10 +45,9 @@ public sealed class WhatIfPurchasePageTests : IDisposable
             ["?item=riser.standard&date=2026-11-22&amount=100.00", "?item=faller.standard&date=2026-11-22&amount=100.00"],
             links);
         Assert.Contains("a gain of $50.00", Results(document), StringComparison.Ordinal);
-        Assert.Empty(document.QuerySelectorAll("output [role=note]"));
         Assert.Equal("riser.standard", document.QuerySelector("#item")!.GetAttribute("value"));
         Assert.Equal("2026-11-22", document.QuerySelector("#date")!.GetAttribute("value"));
-        Assert.Equal("2026-09-23", document.QuerySelector("#date")!.GetAttribute("min"));
+        Assert.Equal("2025-12-22", document.QuerySelector("#date")!.GetAttribute("min"));
         Assert.Equal("2026-12-21", document.QuerySelector("#date")!.GetAttribute("max"));
     }
 
@@ -75,9 +74,8 @@ public sealed class WhatIfPurchasePageTests : IDisposable
         Assert.Contains(change, document.QuerySelector("output .price-display__change")!.TextContent, StringComparison.Ordinal);
         Assert.Contains(sentence, document.QuerySelector("output strong")!.TextContent, StringComparison.Ordinal);
         Assert.Contains("Selling fees are not included", results, StringComparison.Ordinal);
-        Assert.Contains("9 of these 30 days are reconstructed", results, StringComparison.Ordinal);
-        Assert.Contains("start on 2 Dec 2026", results, StringComparison.Ordinal);
-        Assert.Contains("what buyers paid, the price on 22 Dec 2026 is what sellers ask now", results, StringComparison.Ordinal);
+        Assert.Contains("That is 9 of these 30 days", results, StringComparison.Ordinal);
+        Assert.Contains("Prices before 2 Dec 2026 are estimates", results, StringComparison.Ordinal);
         Assert.Equal(30, document.QuerySelectorAll("output table tbody tr").Length);
         Assert.NotEmpty(document.QuerySelectorAll("output .price-chart__line"));
         Assert.StartsWith("What if you had spent $100.00 on AK-47 | Redline", document.Title, StringComparison.Ordinal);
@@ -112,7 +110,7 @@ public sealed class WhatIfPurchasePageTests : IDisposable
     [InlineData("item=ak-47-redline&date=&amount=1", "date", "Enter a date")]
     [InlineData("item=ak-47-redline&date=2026-11-22&amount=", "amount", "Enter an amount")]
     [InlineData("item=ak-47-redline&date=22/11&amount=1", "date", "Enter a date")]
-    [InlineData("item=ak-47-redline&date=2026-09-22&amount=1", "date", "Choose 23 Sep 2026 or a later day")]
+    [InlineData("item=ak-47-redline&date=2025-12-21&amount=1", "date", "Choose 22 Dec 2025 or a later day")]
     [InlineData("item=ak-47-redline&date=2026-12-22&amount=1", "date", "before today")]
     [InlineData("item=ak-47-redline&date=2026-10-01&amount=1", "date", "start on 22 Nov 2026")]
     [InlineData("item=ak-47-redline&date=2026-12-01&amount=1", "date", "nearest days with one are 30 Nov 2026 and 2 Dec 2026")]
@@ -192,11 +190,10 @@ public sealed class WhatIfPurchasePageTests : IDisposable
     {
         public Task<MoversReadModel?> GetAsync(string gameSlug, string windowKey, MoversDirection direction, CancellationToken cancellationToken)
         {
-            // No example: a move between two kinds of price, a move the other way in the daily closes, and an item without history.
+            // No example: a move the other way in the daily closes, and an item without history.
             var isGainers = direction == MoversDirection.Gainers;
             MoversRowReadModel[] rows =
             [
-                Row(1, isGainers ? 1 : 2, "Mixed prices"),
                 Row(2, isGainers ? 12 : 11, "Wrong way"),
                 Row(3, 3, "New item"),
                 Row(4, isGainers ? 11 : 12, isGainers ? "Riser" : "Faller"),

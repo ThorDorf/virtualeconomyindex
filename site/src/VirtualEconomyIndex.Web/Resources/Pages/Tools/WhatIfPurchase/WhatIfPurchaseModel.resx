@@ -14,7 +14,7 @@
   <data name="ItemLabel" xml:space="preserve"><value>Item</value></data>
   <data name="ItemHelp" xml:space="preserve"><value>Type a name, such as AK-47 | Redline.</value></data>
   <data name="DateLabel" xml:space="preserve"><value>Bought on</value></data>
-  <data name="DateHelp" xml:space="preserve"><value>The free price history goes back {0} days.</value></data>
+  <data name="DateHelp" xml:space="preserve"><value>Any day in the last {0} days that has a price.</value></data>
   <data name="AmountLabel" xml:space="preserve"><value>Amount in dollars</value></data>
   <data name="AmountHelp" xml:space="preserve"><value>For example 100 or 24.50.</value></data>
   <data name="ItemMissing" xml:space="preserve"><value>Choose an item.</value></data>
@@ -43,20 +43,19 @@
   <data name="ColumnWorth" xml:space="preserve"><value>Worth</value></data>
   <data name="ColumnSource" xml:space="preserve"><value>Source</value></data>
   <data name="SourceOwn" xml:space="preserve"><value>Our reference price</value></data>
-  <data name="SourceReconstructed" xml:space="preserve"><value>Reconstructed</value></data>
+  <data name="SourceReconstructed" xml:space="preserve"><value>Estimate from sales</value></data>
   <data name="AllOwnPrices" xml:space="preserve"><value>All prices are our own reference prices, calculated from the marketplaces we follow.</value></data>
-  <data name="AllReconstructedPrices" xml:space="preserve"><value>All prices are reconstructed: what buyers paid on the Steam Community Market, or on CSFloat where Steam has no price.</value></data>
-  <data name="SomeReconstructedPrices" xml:space="preserve"><value>{0} of these {1} days are reconstructed: what buyers paid on the Steam Community Market, or on CSFloat where Steam has no price. Our own reference prices start on {2}.</value></data>
+  <data name="AllReconstructedPrices" xml:space="preserve"><value>All these prices are estimates from sales on the Steam Community Market or CSFloat.</value></data>
+  <data name="SomeReconstructedPrices" xml:space="preserve"><value>Prices before {2} are estimates: sales on the Steam Community Market or CSFloat, scaled to our own price. That is {0} of these {1} days.</value></data>
   <data name="FeesNotIncluded" xml:space="preserve"><value>Selling fees are not included, so a sale would have left less. This shows what happened, not what will happen, and it is not advice.</value></data>
   <data name="ItemPageLink" xml:space="preserve"><value>See today's prices for {0}</value></data>
   <data name="OtherVariantsHeading" xml:space="preserve"><value>The same money on another version</value></data>
   <data name="FormulaText" xml:space="preserve"><value>Worth = amount × latest price ÷ price on the day you choose. You can only buy whole items; the calculation ignores that, so an amount smaller than one item still gets an answer.</value></data>
-  <data name="FormulaPrices" xml:space="preserve"><value>Our own prices are the closing reference price of the day; today's can still change. Older prices are reconstructed from published sales and marked so. Days without a price cannot be chosen.</value></data>
-  <data name="ExamplesHeading" xml:space="preserve"><value>Strongest moves of the last {0} days</value></data>
+  <data name="FormulaPrices" xml:space="preserve"><value>Our own prices are the closing reference price of the day; today's can still change. Prices from before we started are estimates and marked so. Days without a price cannot be chosen.</value></data>
+  <data name="ExamplesHeading" xml:space="preserve"><value>Strongest moves of the last 30 days</value></data>
   <data name="ExamplesText" xml:space="preserve"><value>Taken from the prices, not picked by us: the items that rose most and the items that fell most.</value></data>
   <data name="RisenHeading" xml:space="preserve"><value>Rose most</value></data>
   <data name="FallenHeading" xml:space="preserve"><value>Fell most</value></data>
   <data name="ExampleQuestion" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="ItemWithoutPrice" xml:space="preserve"><value>No marketplace we follow has a current price for this item, so there is nothing to compare with.</value></data>
-  <data name="MixedPrices" xml:space="preserve"><value>Read this one with care: the price on {0} is what buyers paid, the price on {1} is what sellers ask now. Part of the difference can come from that.</value></data>
 </root>

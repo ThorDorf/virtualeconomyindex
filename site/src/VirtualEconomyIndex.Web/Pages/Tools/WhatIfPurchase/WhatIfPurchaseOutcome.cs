@@ -21,10 +21,4 @@ public sealed record WhatIfPurchaseOutcome(
     public PurchaseHistoryDayReadModel Purchase => Days[0];
 
     public PurchaseHistoryDayReadModel Latest => Days[^1];
-
-    /// <summary>
-    /// True when one price is a reconstructed sale price and the other our own reference price of current offers. The two are
-    /// measured differently, so part of the change can come from that.
-    /// </summary>
-    public bool HasMixedPrices => Purchase.IsReconstructed != Latest.IsReconstructed;
 }

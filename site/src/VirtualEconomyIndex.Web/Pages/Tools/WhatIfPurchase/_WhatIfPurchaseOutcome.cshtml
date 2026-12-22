@@ -58,10 +58,6 @@
 <p>@Text["Question", amountText, Model.ItemName, Day(Model.Purchase.Date)]</p>
 <p><vc:price-display amount="@(result.WorthCents / 100m)" change-percent="@result.ChangePercent" change-window="@Text["SinceDate", Day(Model.Purchase.Date)].Value" size="@PriceDisplaySize.Large" /></p>
 <p><strong>@Text[changeKey, worthText, Day(Model.Latest.Date), changeText]</strong></p>
-@if (Model.HasMixedPrices)
-{
-    <p role="note">@Text["MixedPrices", Day(Model.Purchase.Date), Day(Model.Latest.Date)]</p>
-}
 <dl>
     <div><dt>@Text["PriceOnDay", Day(Model.Purchase.Date)]</dt><dd class="numeric">@Formatter.FormatPrice(Model.Purchase.Close)</dd></div>
     <div><dt>@Text["PriceOnDay", Day(Model.Latest.Date)]</dt><dd class="numeric">@Formatter.FormatPrice(Model.Latest.Close)</dd></div>

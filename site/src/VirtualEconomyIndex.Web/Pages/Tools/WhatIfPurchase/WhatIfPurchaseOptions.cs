@@ -7,7 +7,7 @@ public sealed class WhatIfPurchaseOptions
 {
     public const string SectionName = "Tools:WhatIfPurchase";
 
-    /// <summary>How many days back a purchase can lie. The free history is 90 days (decision MON-1).</summary>
+    /// <summary>How many days back a purchase can lie. The free history is 90 days, and a year in this tool (decision MON-1).</summary>
     [Range(30, 3650)]
     public int MaximumDays { get; set; }
 

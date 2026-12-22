@@ -75,7 +75,7 @@
 @if (Model.RisenExamples.Count + Model.FallenExamples.Count > 0)
 {
     <section class="page-section" aria-labelledby="examples-heading">
-        <h2 id="examples-heading">@Text["ExamplesHeading", Model.ExampleDays]</h2>
+        <h2 id="examples-heading">@Text["ExamplesHeading"]</h2>
         <p>@Text["ExamplesText"]</p>
         <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseExamples.cshtml" model='("RisenHeading", Model.RisenExamples)' />
         <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseExamples.cshtml" model='("FallenHeading", Model.FallenExamples)' />

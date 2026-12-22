@@ -42,14 +42,9 @@ public sealed class WhatIfPurchaseModel(
     private const string DateFormat = "yyyy-MM-dd";
     private const int MaximumItemTextLength = 120;
 
-    /// <summary>How many days back the form starts when only an item is given.</summary>
-    private const int DefaultDays = 30;
-
-    /// <summary>
-    /// The movers windows the examples can come from, and how many days back each one starts. The shorter one is used while no
-    /// 30-day example has both its prices from one kind of source.
-    /// </summary>
-    private static readonly (string WindowKey, int Days)[] ExampleWindows = [(MoversWindowKeys.Days30, 30), (MoversWindowKeys.Days7, 7)];
+    /// <summary>The examples follow the movers of this window, so their purchase lies as many days back.</summary>
+    private const string ExampleWindowKey = MoversWindowKeys.Days30;
+    private const int ExampleDays = 30;
 
     private readonly Dictionary<string, string> errors = new(StringComparer.Ordinal);
 
@@ -77,9 +72,6 @@ public sealed class WhatIfPurchaseModel(
     public WhatIfPurchaseOutcome? Outcome { get; private set; }
 
     public IReadOnlyList<WhatIfPurchaseVariantLink> OtherVariants { get; private set; } = [];
-
-    /// <summary>How many days the examples go back.</summary>
-    public int ExampleDays { get; private set; }
 
     /// <summary>The items whose price rose most, strongest first.</summary>
     public IReadOnlyList<WhatIfPurchaseOutcome> RisenExamples { get; private set; } = [];
@@ -119,16 +111,8 @@ public sealed class WhatIfPurchaseModel(
 
     private async Task ShowExamplesAsync(DateOnly firstDay, DateOnly today, CancellationToken cancellationToken)
     {
-        foreach (var (windowKey, days) in ExampleWindows)
-        {
-            ExampleDays = days;
-            RisenExamples = await LoadExamplesAsync(windowKey, MoversDirection.Gainers, firstDay, cancellationToken);
-            FallenExamples = await LoadExamplesAsync(windowKey, MoversDirection.Losers, firstDay, cancellationToken);
-            if (RisenExamples.Count + FallenExamples.Count > 0)
-            {
-                break;
-            }
-        }
+        RisenExamples = await LoadExamplesAsync(MoversDirection.Gainers, firstDay, cancellationToken);
+        FallenExamples = await LoadExamplesAsync(MoversDirection.Losers, firstDay, cancellationToken);
 
         // The form starts with the strongest move, whether it went up or down.
         Outcome = RisenExamples.Concat(FallenExamples).MaxBy(example => Math.Abs(example.Result.ChangePercent));
@@ -141,14 +125,14 @@ public sealed class WhatIfPurchaseModel(
         }
         else
         {
-            Date = FormatField(today.AddDays(-DefaultDays));
+            Date = FormatField(today.AddDays(-ExampleDays));
             Amount = FormatAmount(options.Value.DefaultAmountCents);
         }
     }
 
-    private async Task<IReadOnlyList<WhatIfPurchaseOutcome>> LoadExamplesAsync(string windowKey, MoversDirection direction, DateOnly firstDay, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<WhatIfPurchaseOutcome>> LoadExamplesAsync(MoversDirection direction, DateOnly firstDay, CancellationToken cancellationToken)
     {
-        var movers = await moversQuery.GetAsync(GameSlug, windowKey, direction, cancellationToken);
+        var movers = await moversQuery.GetAsync(GameSlug, ExampleWindowKey, direction, cancellationToken);
         if (movers?.CalculatedAtUtc is not { } calculatedAtUtc)
         {
             return [];
@@ -172,9 +156,8 @@ public sealed class WhatIfPurchaseModel(
                 date,
                 days);
 
-            // The daily closes decide: an item they show moving the other way is no example of this direction, and a move between
-            // two kinds of price may be no move at all.
-            if (outcome is { HasMixedPrices: false } && (direction == MoversDirection.Gainers ? outcome.Result.ChangeCents > 0 : outcome.Result.ChangeCents < 0))
+            // The daily closes decide: an item they show moving the other way is no example of this direction.
+            if (outcome is not null && (direction == MoversDirection.Gainers ? outcome.Result.ChangeCents > 0 : outcome.Result.ChangeCents < 0))
             {
                 examples.Add(outcome);
             }
@@ -186,7 +169,7 @@ public sealed class WhatIfPurchaseModel(
     private async Task AnswerAsync(DateOnly firstDay, DateOnly today, CancellationToken cancellationToken)
     {
         // A field left empty arrives as null and is an error; only a field the address does not have gets a default.
-        Date ??= Request.Query.ContainsKey(DateField) ? string.Empty : FormatField(today.AddDays(-DefaultDays));
+        Date ??= Request.Query.ContainsKey(DateField) ? string.Empty : FormatField(today.AddDays(-ExampleDays));
         Amount ??= Request.Query.ContainsKey(AmountField) ? string.Empty : FormatAmount(options.Value.DefaultAmountCents);
 
         if (!ToolInputReader.TryReadMoney(Amount, MoneyAmountParser.MinimumCents, out var amountCents))
