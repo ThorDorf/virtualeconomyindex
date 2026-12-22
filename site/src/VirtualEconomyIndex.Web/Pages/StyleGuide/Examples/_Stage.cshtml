@@ -1,0 +1,47 @@
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="stage--picture">
+  <h3>Picture, number and line</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <vc:stage content="@StageFixtures.Picture" heading-level="2" />
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="stage--without-picture">
+  <h3>Without a picture</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <vc:stage content="@StageFixtures.WithoutPicture" heading-level="2" />
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="stage--unit">
+  <h3>A long number with its unit</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <vc:stage content="@StageFixtures.Unit" heading-level="2" />
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="stage--name-only">
+  <h3>Only a name</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <vc:stage content="@StageFixtures.NameOnly" heading-level="2" />
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="stage--pair">
+  <h3>Two side by side</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <div class="stage-pair"><vc:stage content="@StageFixtures.PairLeft" heading-level="2" /><vc:stage content="@StageFixtures.PairRight" heading-level="2" /></div>
+    }
+  </div>
+</section>

@@ -22,7 +22,7 @@ public sealed class ItemPageEndToEndTests(SiteFixture site)
 
         await PageSmoke.RunAsync(site, RedlinePath, async page =>
         {
-            Assert.Equal("AK-47 | Redline", (await page.Locator("h1").InnerTextAsync()).Trim());
+            Assert.Equal("AK-47 | Redline", (await page.Locator("h1").TextContentAsync())!.Trim());
             Assert.StartsWith("$", await page.Locator(".price-display--large data.price-display__value").InnerTextAsync(), StringComparison.Ordinal);
             Assert.True(await page.Locator("table.variant-selector").CountAsync() >= 1, "The variant selector is missing.");
             var rowCount = await page.Locator(".marketplace-comparison-table tbody tr").CountAsync();

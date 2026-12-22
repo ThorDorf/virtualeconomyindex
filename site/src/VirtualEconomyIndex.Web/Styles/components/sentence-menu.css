@@ -1,0 +1,130 @@
+/* SentenceMenu: a choice inside a sentence. The words take the size of the sentence; the list has its own. */
+
+.sentence-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.sentence-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12em;
+  border-block-end: 0.05em solid currentcolor;
+  white-space: nowrap;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sentence-menu__trigger::-webkit-details-marker {
+  display: none;
+}
+
+.sentence-menu .sentence-menu__chevron {
+  width: 0.6em;
+  height: 0.6em;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.sentence-menu[open] .sentence-menu__chevron {
+  transform: rotate(180deg);
+}
+
+.sentence-menu__trigger:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-small);
+}
+
+.sentence-menu__list {
+  position: absolute;
+  inset-block-start: calc(100% + var(--spacing) * 2.5);
+  inset-inline-start: calc(var(--spacing) * -3.5);
+  z-index: var(--layer-menu);
+  width: max-content;
+  min-width: calc(var(--spacing) * 52);
+  max-width: min(calc(100vw - var(--spacing) * 6), 26rem);
+  max-height: 26rem;
+  margin: 0;
+  padding: calc(var(--spacing) * 2);
+  overflow-y: auto;
+  border-radius: var(--radius-large);
+  background: var(--color-canvas);
+  box-shadow: var(--shadow-overlay), 0 0 0 1px var(--color-border);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 500;
+  letter-spacing: var(--text-body--letter-spacing);
+  list-style: none;
+}
+
+.sentence-menu__link {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3.5);
+  min-height: 46px;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  border-radius: var(--radius-medium);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.sentence-menu__link[aria-current] {
+  font-weight: 600;
+}
+
+.sentence-menu .sentence-menu__image {
+  flex: none;
+  width: calc(var(--spacing) * 12);
+  height: calc(var(--spacing) * 9);
+  background: transparent;
+  object-fit: contain;
+}
+
+/* A long name is cut before the price is. */
+.sentence-menu__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sentence-menu__detail,
+.sentence-menu .sentence-menu__check {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.sentence-menu__detail {
+  padding-inline-start: calc(var(--spacing) * 4);
+  color: var(--color-ink-secondary);
+}
+
+.sentence-menu__link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+[data-force-state="hover"] .sentence-menu__link {
+  background: var(--color-raised);
+}
+
+@media (hover: hover) {
+  .sentence-menu__link:hover {
+    background: var(--color-raised);
+  }
+}
+
+/* On a phone the list spans the screen, wherever the words stand in the sentence. */
+@media (width < 48rem) {
+  .sentence-menu {
+    position: static;
+  }
+
+  .sentence-menu__list {
+    inset-block-start: auto;
+    inset-inline: calc(var(--spacing) * 3);
+    width: auto;
+    max-width: none;
+    margin-block-start: calc(var(--spacing) * 2.5);
+  }
+}

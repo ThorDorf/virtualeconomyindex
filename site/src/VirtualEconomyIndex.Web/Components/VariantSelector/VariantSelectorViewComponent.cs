@@ -44,7 +44,8 @@ public sealed class VariantSelectorViewComponent : ViewComponent
             .ToArray();
 
         // Only the first matching cell is current, so each table has at most one aria-current element.
-        var currentCombination = FindCurrentCombination(variants, currentVariant);
+        var currentCombination = variants.Where(variant => variant.Shown).Select(variant => ((VariantQuality, VariantExterior)?)(variant.Quality, variant.Exterior)).FirstOrDefault()
+            ?? FindCurrentCombination(variants, currentVariant);
 
         VariantSelectorCellModel BuildCell(VariantQuality quality, VariantExterior exterior)
         {

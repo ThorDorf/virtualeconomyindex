@@ -1,0 +1,19 @@
+@model VirtualEconomyIndex.Web.Components.PictureNavigation.PictureNavigationViewModel
+<nav class="picture-navigation" aria-label="@Model.Label">
+  <ul class="picture-navigation__list">
+    @foreach (var item in Model.Items)
+    {
+        <li>
+          <a class="picture-navigation__link" href="@item.Url" aria-current="@(item.IsCurrent ? "page" : null)">
+            <span class="picture-navigation__picture">
+              @if (!string.IsNullOrWhiteSpace(item.ImageKey))
+              {
+                  <item-image image-key="@item.ImageKey" alt="" size="128" class="picture-navigation__image" />
+              }
+            </span>
+            <span>@item.Text</span>
+          </a>
+        </li>
+    }
+  </ul>
+</nav>

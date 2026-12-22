@@ -109,7 +109,7 @@ internal static class VariantTestSupport
         var model = new VariantModel(
             new FakeVariantPageQuery(variantPage),
             new ItemPageContextFactory(new FakeItemPageQuery(item), new FakeComparisonQuery(), new FakeIndexStates()),
-            new ItemPageBodyBuilder(linkBuilder, formatter, Localizer<ItemModel>(), itemOptions),
+            new ItemPageBodyBuilder(linkBuilder, formatter, Localizer<ItemModel>(), itemOptions, new FakeItemPictureColour()),
             new PageSectionLoader<ItemPageContext>(sections, NullLogger<PageSectionLoader<ItemPageContext>>.Instance),
             Services.GetRequiredService<IPagePatternBuilder>(),
             Services.GetRequiredService<IImageAlternativeTextBuilder>(),
@@ -196,4 +196,10 @@ internal static class VariantTestSupport
             return nodes;
         }
     }
+}
+
+/// <summary>Every picture is neutral.</summary>
+internal sealed class FakeItemPictureColour : VirtualEconomyIndex.Web.Features.Images.IItemPictureColour
+{
+    public int? GetHueStep(string? imageSourceUrl) => null;
 }

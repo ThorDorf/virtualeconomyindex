@@ -5,7 +5,6 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Heading" xml:space="preserve"><value>Liquidity and volume</value></data>
-  <data name="LowestAsk" xml:space="preserve"><value>Lowest ask</value></data>
   <data name="HighestBid" xml:space="preserve"><value>Highest bid</value></data>
   <data name="Spread" xml:space="preserve"><value>Spread</value></data>
   <data name="CrossedMarket" xml:space="preserve"><value>Crossed market</value></data>
@@ -21,5 +20,4 @@
   <data name="LiquidityMedium" xml:space="preserve"><value>Medium</value></data>
   <data name="LiquidityHigh" xml:space="preserve"><value>High</value></data>
   <data name="MarketCapitalisation" xml:space="preserve"><value>Listed market capitalisation</value></data>
-  <data name="MarketplacesTracked" xml:space="preserve"><value>Marketplaces tracked</value></data>
 </root>

@@ -4,23 +4,26 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="UpdatedPrefix" xml:space="preserve"><value>Updated</value></data>
+  <data name="RangeLabel" xml:space="preserve"><value>Time range</value></data>
+  <data name="RangeSevenDays" xml:space="preserve"><value>1W</value></data>
+  <data name="RangeThirtyDays" xml:space="preserve"><value>1M</value></data>
+  <data name="RangeNinetyDays" xml:space="preserve"><value>3M</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="PriceHeading" xml:space="preserve"><value>Price</value></data>
   <data name="LastKnownPrice" xml:space="preserve"><value>Last known price, {0}</value></data>
   <data name="Window24Hours" xml:space="preserve"><value>24 hours</value></data>
   <data name="Window7Days" xml:space="preserve"><value>7 days</value></data>
   <data name="LowConfidence" xml:space="preserve"><value>Low confidence</value></data>
-  <data name="ViewOn" xml:space="preserve"><value>View on {0}</value></data>
+  <data name="ViewOffer" xml:space="preserve"><value>View {0} offer on {1}</value></data>
   <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
   <data name="ViewPriceHistory" xml:space="preserve"><value>View price history</value></data>
   <data name="VariantsHeading" xml:space="preserve"><value>Variants</value></data>
   <data name="MarketplacesHeading" xml:space="preserve"><value>Price by marketplace</value></data>
   <data name="RarityProperty" xml:space="preserve"><value>Rarity</value></data>
-  <data name="FactLowestPrice" xml:space="preserve"><value>Lowest ask</value></data>
-  <data name="FactLowestPriceOn" xml:space="preserve"><value>on {0}</value></data>
   <data name="FactUpdated" xml:space="preserve"><value>Updated</value></data>
   <data name="NoPrice" xml:space="preserve"><value>No price yet</value></data>
   <data name="NoPriceDetail" xml:space="preserve"><value>It appears here as soon as a marketplace lists this item.</value></data>
-  <data name="PriceBasis" xml:space="preserve"><value>Median of the lowest asks</value></data>
-  <data name="PriceBasisVariant" xml:space="preserve"><value>{0}, median of the lowest asks</value></data>
+  <data name="PriceBasis" xml:space="preserve"><value>Typical price</value></data>
+  <data name="PriceBasisVariant" xml:space="preserve"><value>Typical price, {0}</value></data>
 </root>

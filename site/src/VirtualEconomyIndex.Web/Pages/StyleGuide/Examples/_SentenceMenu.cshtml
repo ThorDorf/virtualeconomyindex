@@ -1,0 +1,20 @@
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="sentence-menu--closed">
+  <h3>Two choices in one sentence</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <div class="style-guide-sentence">Put <vc:sentence-menu text="$100" label="Amount" items="@SentenceMenuFixtures.Amounts" /> into <vc:sentence-menu text="a Glove Case" label="Item" items="@SentenceMenuFixtures.Items" /></div>
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="sentence-menu--focus">
+  <h3>Keyboard focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <div class="style-guide-sentence">Put <vc:sentence-menu text="$100" label="Amount" items="@SentenceMenuFixtures.Amounts" /> into <vc:sentence-menu text="a Glove Case" label="Item" items="@SentenceMenuFixtures.Items" /></div>
+    }
+  </div>
+</section>
