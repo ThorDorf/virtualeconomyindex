@@ -115,7 +115,7 @@ public sealed class SourceHistoryImportStore(MySqlDataSource dataSource) : ISour
         // The first part names the walk order: a new name starts every walk again, and series imported recently are passed.
         var key = string.Create(
             CultureInfo.InvariantCulture,
-            $"order:traded-value;open:{string.Join(',', open.Select(cohort => cohort.Identifier))};next:{string.Join(',', next.Select(cohort => cohort.Identifier))}");
+            $"order:traded-value,related-series;open:{string.Join(',', open.Select(cohort => cohort.Identifier))};next:{string.Join(',', next.Select(cohort => cohort.Identifier))}");
         return new CohortPages(key, pages);
     }
 
