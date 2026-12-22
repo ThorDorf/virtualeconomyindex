@@ -16,6 +16,13 @@
           "Abyssal whip": { "Minimum": 200000, "Maximum": 10000000 },
           "Twisted bow": { "Minimum": 300000000, "Maximum": 5000000000 }
         }
+      },
+      "pokemon": {
+        "MinimumPricedItems": 500,
+        "MaximumPriceAgeMinutes": 360,
+        "PlausiblePrices": {
+          "Charizard 004/102 Base Set": { "Minimum": 100, "Maximum": 3000 }
+        }
       }
     }
   }

@@ -57,7 +57,7 @@ else
   <section class="page-section" aria-labelledby="categories-heading">
     <h2 id="categories-heading">@Model.CategoriesHeading</h2>
     <ul class="item-grid item-grid--four-columns">
-      @foreach (var category in Model.Categories)
+      @foreach (var category in Model.Categories.Take(Model.CategoryCardCount))
       {
         <li>
           <article class="item-card" data-item-tint="@Model.Tint">
@@ -70,6 +70,16 @@ else
         </li>
       }
     </ul>
+    @if (Model.Categories.Count > Model.CategoryCardCount)
+    {
+      <h3 class="link-columns-heading">@Text.ForGame("MoreCategoriesHeading", Model.GameShortName)</h3>
+      <ul class="link-columns">
+        @foreach (var category in Model.Categories.Skip(Model.CategoryCardCount))
+        {
+          <li><a href="@category.Path">@category.Name</a></li>
+        }
+      </ul>
+    }
   </section>
 }
 @if (Model.MarketMap is not null)
@@ -88,7 +98,7 @@ else
     <ul class="item-grid item-grid--row-of-four">
       @foreach (var mover in movers)
       {
-        <li><vc:item-card name="@mover.ItemName" url="@ItemPageBodyBuilder.ItemPathShowing(Model.GameSlug, mover.ItemSlug, mover.VariantSlug)" image-key="@mover.ImageSourceUrl" price="@mover.Price.Amount" change-percent="@mover.ChangePercent" change-window="@Text["CardWindow24Hours"].Value" note="@VariantLabelText.Shown(mover.VariantLabel)" tint="@Model.TintOf(mover)" /></li>
+        <li><vc:item-card name="@mover.ItemName" url="@ItemPageBodyBuilder.ItemPath(Model.GameSlug, mover.ItemSlug)" image-key="@mover.ImageSourceUrl" price="@mover.Price.Amount" change-percent="@mover.ChangePercent" change-window="@Text["CardWindow24Hours"].Value" note="@VariantLabelText.Shown(mover.VariantLabel)" tint="@Model.TintOf(mover)" /></li>
       }
     </ul>
   </section>

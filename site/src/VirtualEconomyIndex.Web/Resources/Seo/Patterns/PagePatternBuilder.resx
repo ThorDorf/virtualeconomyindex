@@ -131,4 +131,17 @@
   <data name="Item.Description.Magic" xml:space="preserve"><value>{item}, a Magic: The Gathering card, costs {low}. See the price of the non-foil printing we follow and {historyLength} of price history.</value></data>
   <data name="BrandSuffix" xml:space="preserve"><value> - Virtual Economy Index</value></data>
   <data name="PageSuffix" xml:space="preserve"><value> - Page {pageNumber}</value></data>
+  <data name="GameHub.Title.Pokémon" xml:space="preserve"><value>Pokémon Card Prices: Every Set, Updated Daily</value></data>
+  <data name="GameHub.TitleWithoutGameTag.Pokémon" xml:space="preserve"><value>Pokémon Card Prices</value></data>
+  <data name="GameHub.TitleShortest.Pokémon" xml:space="preserve"><value>Pokémon Card Prices</value></data>
+  <data name="GameHub.Description.Pokémon" xml:space="preserve"><value>Prices of the most valuable Pokémon cards of every set in US dollars, updated once a day, with a price history for every card.</value></data>
+  <data name="GameHub.Heading.Pokémon" xml:space="preserve"><value>Pokémon card prices</value></data>
+  <data name="ItemList.Title.Pokémon" xml:space="preserve"><value>{weapon}: Most Valuable Pokémon Cards and Prices</value></data>
+  <data name="ItemList.TitleWithoutGameTag.Pokémon" xml:space="preserve"><value>{weapon}: Most Valuable Cards</value></data>
+  <data name="ItemList.TitleShortest.Pokémon" xml:space="preserve"><value>{weapon}: Card Prices</value></data>
+  <data name="ItemList.Description.Pokémon" xml:space="preserve"><value>The {count} most valuable cards of the Pokémon set {weapon}, priced from {low} to {high}, with the 30-day change of each card.</value></data>
+  <data name="ItemList.Heading.Pokémon" xml:space="preserve"><value>{weapon}: most valuable cards</value></data>
+  <data name="Item.Title.Pokémon" xml:space="preserve"><value>{item} Price and Chart</value></data>
+  <data name="Item.TitleWithoutGameTag.Pokémon" xml:space="preserve"><value>{item} Price and Chart</value></data>
+  <data name="Item.Description.Pokémon" xml:space="preserve"><value>{item}, a Pokémon card, costs {low} ungraded. See its market price today and {historyLength} of price history.</value></data>
 </root>
