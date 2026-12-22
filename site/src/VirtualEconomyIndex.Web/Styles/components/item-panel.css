@@ -98,6 +98,7 @@
 
 .item-panel .item-stage {
   --stage-bleed: 0px;
+  --stage-graph-foot: 13rem;
   --stage-graph-height: 7.5rem;
 
   flex: 1 0 auto;
@@ -114,6 +115,10 @@
   min-height: 9rem;
 }
 
+.item-panel .item-stage--with-variants {
+  --stage-graph-foot: 19rem;
+}
+
 @media (width >= 48rem) {
   .item-panel {
     inset: 0 0 0 auto;
@@ -127,10 +132,6 @@
     .item-panel[open] {
       transform: translateX(100%);
     }
-  }
-
-  .item-panel .item-stage--with-variants {
-    --stage-graph-foot: 22.5rem;
   }
 
   .item-panel .item-stage__heading {

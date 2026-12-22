@@ -232,7 +232,7 @@ public sealed class HomeModel : PublicPageModel
         ArgumentNullException.ThrowIfNull(mover);
         return mover.IsVariantPageServed
             ? VariantPath(mover.GameSlug, mover.ItemSlug, mover.VariantSlug)
-            : ItemPageBodyBuilder.ItemPathShowing(mover.GameSlug, mover.ItemSlug, mover.VariantSlug);
+            : ItemPageBodyBuilder.ItemPath(mover.GameSlug, mover.ItemSlug);
     }
 
     private List<HomeToolLink> BuildTools()
