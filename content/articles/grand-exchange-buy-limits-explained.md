@@ -112,9 +112,4 @@ Not directly. We show what items were traded for and how many were traded, and b
 
 For the whole picture, from posting an offer to being paid, read [How the Old School RuneScape Grand Exchange works](/learn/how-the-grand-exchange-works/).
 
-## Sources
-
-- Old School RuneScape Wiki, buying limits: the four-hour window, shared limits and the limit of the abyssal whip.
-- Old School RuneScape Wiki, Grand Exchange: offers, slots and tax.
-- Old School RuneScape Wiki, Old School bond: the limit of bonds.
-- The profit examples are round numbers for illustration.
+The profit examples in this article are round numbers for illustration.
