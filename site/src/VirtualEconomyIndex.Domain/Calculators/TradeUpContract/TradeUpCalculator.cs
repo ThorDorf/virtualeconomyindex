@@ -11,6 +11,12 @@ namespace VirtualEconomyIndex.Domain.Calculators.TradeUpContract;
 public static class TradeUpCalculator
 {
     /// <summary>
+    /// A normalised input float such as 0.1 ÷ 0.3 has no exact decimal form, so an output float of exactly 0.07 can come out
+    /// as 0.0699…9. The exterior is looked up after rounding to this many decimals.
+    /// </summary>
+    private const int WearBandLookupDecimals = 20;
+
+    /// <summary>
     /// Calculates the contract. Each candidate of a collection with <c>n</c> inputs and <c>m</c> candidates has probability
     /// <c>(n ÷ 10) × (1 ÷ m)</c>; its output float is <c>minimum + mean × (maximum − minimum)</c>.
     /// Expected value and chance of profit are computed over one common denominator, so they are exact before the final rounding.
@@ -62,7 +68,7 @@ public static class TradeUpCalculator
             foreach (TradeUpOutcomeCandidate candidate in collectionCandidates)
             {
                 decimal outputFloat = FloatRangeCalculator.MapToRange(meanFloat, candidate.MinimumFloat, candidate.MaximumFloat);
-                WearBand wearBand = FloatRangeCalculator.GetWearBand(outputFloat);
+                WearBand wearBand = FloatRangeCalculator.GetWearBand(Math.Round(outputFloat, WearBandLookupDecimals));
                 long? priceCents = OutcomePriceCents(candidate, wearBand, options);
 
                 weightedOutcomes.Add((

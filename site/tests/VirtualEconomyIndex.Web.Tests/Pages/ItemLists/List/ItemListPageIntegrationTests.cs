@@ -18,7 +18,7 @@ public sealed class ItemListPageIntegrationTests(DatabaseFixture fixture)
     [InlineData("/cs2/rifles/ak-47/", "/cs2/rifles/ak-47/")]
     [InlineData("/cs2/rifles/ak-47/?sort=price&direction=ascending", "/cs2/rifles/ak-47/")]
     [InlineData("/cs2/rifles/ak-47/?price-from=1&columns=all", "/cs2/rifles/ak-47/")]
-    public async Task A_list_is_a_public_page_with_a_captioned_table_of_item_links(string path, string canonicalPath)
+    public async Task A_list_is_a_public_page_with_one_link_per_item(string path, string canonicalPath)
     {
         using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
@@ -28,8 +28,9 @@ public sealed class ItemListPageIntegrationTests(DatabaseFixture fixture)
 
         PublicPageAssertions.AssertPublicPage(response, html, canonicalPath, Robots, "public");
         var document = new HtmlParser().ParseDocument(html);
-        Assert.NotNull(document.QuerySelector("table.data-table caption"));
-        var rows = document.QuerySelectorAll("table.data-table tbody tr");
+        var isTable = path.Contains("columns=all", StringComparison.Ordinal);
+        Assert.Equal(isTable, document.QuerySelector("table.data-table caption") is not null);
+        var rows = document.QuerySelectorAll(isTable ? "table.data-table tbody tr" : ".item-grid > li");
         Assert.NotEmpty(rows);
         Assert.All(rows, row => Assert.Single(row.QuerySelectorAll("a")));
         Assert.NotNull(document.QuerySelector("a[href='/cs2/items/ak-47-redline/']"));

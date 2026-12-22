@@ -35,7 +35,7 @@ Expected value = sum over tiers of [P(tier) × mean item value in the tier].
 
 Item value = sum over exteriors of [P(exterior) × (P(StatTrak) × StatTrak price + (1 − P(StatTrak)) × normal price)], where the StatTrak chance is 10 percent where the case offers StatTrak. Items within a tier are equally likely.
 
-The tier probabilities are the odds Valve publishes for cases and are kept in configuration. The exterior probabilities come from the float bands mapped onto each item's float range.
+The tier probabilities are the odds the game's publisher in China announced in 2017; Valve has not published others. The 10 percent StatTrak chance is our own setting, not a published figure. The exterior probabilities come from the float bands mapped onto each item's float range.
 
 Prices are reference prices. A variant without one uses its last daily close if that is at most 7 days old; otherwise it is left out and its probability is spread over the other variants of the same item. If fewer than 90 percent of the variants are priced, no expected value is shown.
 

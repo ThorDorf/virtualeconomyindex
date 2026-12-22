@@ -228,6 +228,7 @@ internal sealed class ContainerPageQuery(
                     Slug = item.Slug,
                     ImageSourceUrl = item.ImageSourceUrl,
                     ImageFileName = item.ImageFileName,
+                    AttributesJson = item.AttributesJson,
                     IsSpecialItem = content.IsSpecialItem,
                     DropProbability = content.DropProbability,
                     RarityIdentifier = content.RarityIdentifier,
@@ -381,7 +382,8 @@ internal sealed class ContainerPageQuery(
                     variant.Label,
                     variant.AttributesJson,
                     variant.ReferencePrice))
-                .ToList());
+                .ToList(),
+            row.AttributesJson);
     }
 
     private static PriceReadModel? ToReferencePrice(decimal? amount, DateTime? calculatedAtUtc) =>

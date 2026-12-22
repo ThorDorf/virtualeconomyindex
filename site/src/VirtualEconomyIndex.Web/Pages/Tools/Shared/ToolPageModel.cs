@@ -1,7 +1,11 @@
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Components.CalculatorLayout;
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 
@@ -75,10 +79,35 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
     }
 
     /// <summary>
+    /// Sets what the head and the layout need after <see cref="PrepareToolPageAsync"/>: title and description (keys
+    /// <c>Title</c> and <c>Description</c> of the tool's resource file), the current game and the update time:
+    /// the change date of the tool, or <paramref name="dataUpdatedAtUtc"/> when the prices of the page are newer. A later call replaces an earlier one.
+    /// </summary>
+    protected void DescribePage(DateTime? dataUpdatedAtUtc = null)
+    {
+        Metadata.Title = toolLocalizer!["Title"].Value;
+        Metadata.Description = toolLocalizer["Description"].Value;
+        var changedAtUtc = Descriptor!.LastModifiedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        Metadata.ContentModifiedAtUtc = dataUpdatedAtUtc > changedAtUtc ? dataUpdatedAtUtc : changedAtUtc;
+        Metadata.StructuredData.Clear();
+        Metadata.StructuredData.Add(Context.WebPageNodeBuilder.Build(Metadata, description: Metadata.Description));
+        ViewData[LayoutViewDataKeys.Title] = Metadata.Title;
+        ViewData[LayoutViewDataKeys.CurrentGameSlug] = GameSlug;
+    }
+
+    /// <summary>What the calculator layout prints around the tool: keys <c>Heading</c> and <c>Purpose</c>, its colour and the trail.</summary>
+    public CalculatorLayoutModel BuildCalculatorLayout() => new(
+        toolLocalizer!["Heading"].Value,
+        toolLocalizer["Purpose"].Value,
+        Tint: Descriptor!.Tint,
+        Breadcrumb: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList(),
+        UpdatedAtUtc: Metadata.ContentModifiedAtUtc);
+
+    /// <summary>
     /// Records a message beside the input <paramref name="fieldName"/>. The text is read from the resource file of the tool
     /// (and from <c>ToolShared.resx</c> when the tool's file has no such key).
     /// </summary>
-    protected void AddFieldError(string fieldName, string resourceKey)
+    protected void AddFieldError(string fieldName, string resourceKey, params object[] arguments)
     {
         ArgumentException.ThrowIfNullOrEmpty(fieldName);
         ArgumentException.ThrowIfNullOrEmpty(resourceKey);
@@ -89,6 +118,10 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
             message = Context.SharedLocalizer[resourceKey];
         }
 
-        fieldErrors[fieldName] = message.Value;
+        var text = arguments.Length == 0 ? message.Value : string.Format(CultureInfo.InvariantCulture, message.Value, arguments);
+        fieldErrors[fieldName] = text;
+
+        // The form components read the message and the entered text from the model state.
+        ModelState.AddModelError(fieldName, text);
     }
 }

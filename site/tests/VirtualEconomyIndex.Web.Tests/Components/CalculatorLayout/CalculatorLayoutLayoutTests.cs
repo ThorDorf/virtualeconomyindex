@@ -14,7 +14,7 @@ namespace VirtualEconomyIndex.Web.Tests.Components.CalculatorLayout;
 /// </summary>
 public sealed class CalculatorLayoutLayoutTests : IClassFixture<CalculatorLayoutLayoutTests.Host>
 {
-    private static readonly string[] FrameSelectors = ["h1", "p.calculator__purpose", "form.calculator", "button.calculator__copy-link", "details.calculator__formula"];
+    private static readonly string[] FrameSelectors = ["form.calculator", "button.calculator__copy-link", "details.calculator__formula"];
     private readonly Host host;
 
     public CalculatorLayoutLayoutTests(Host host)
@@ -34,13 +34,14 @@ public sealed class CalculatorLayoutLayoutTests : IClassFixture<CalculatorLayout
     }
 
     [Fact]
-    public async Task Only_the_title_and_the_purpose_stand_above_the_calculator()
+    public async Task The_title_and_the_purpose_open_the_calculator()
     {
         var document = await LoadAsync(CalculatorLayoutProbePage.RoutePath);
 
         var main = document.QuerySelector("main")!;
 
-        Assert.Equal(["h1", "p", "form"], main.Children.Take(3).Select(child => child.LocalName).ToArray());
+        Assert.Equal("form", main.FirstElementChild!.LocalName);
+        Assert.Equal(["h1", "p"], main.QuerySelector(".calculator__heading")!.Children.Select(child => child.LocalName).ToArray());
         Assert.Equal("p", main.LastElementChild!.LocalName);
         Assert.Equal("after", main.LastElementChild.Id);
     }
@@ -111,7 +112,7 @@ public sealed class CalculatorLayoutLayoutTests : IClassFixture<CalculatorLayout
         IEnumerable<IElement> children = element switch
         {
             _ when element.ClassList.Contains("calculator__inputs") => element.Children.TakeLast(1),
-            _ when element.ClassList.Contains("calculator__results") => element.Children.Take(1),
+            _ when element.ClassList.Contains("calculator__answer") => [],
             _ when element.ClassList.Contains("calculator__formula") => element.Children.Take(1),
             _ => element.Children,
         };

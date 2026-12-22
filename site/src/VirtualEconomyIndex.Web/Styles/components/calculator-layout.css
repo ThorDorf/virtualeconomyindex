@@ -1,63 +1,187 @@
 /*
-  CalculatorLayout (design document section 4.8). One column; from 64 rem two columns, inputs 5 of 12 and results
-  7 of 12, with the results sticky below the header. The results keep a minimum height so that a recalculation does
-  not move the page (section 7, layout shift rule 2). A page whose default result is taller sets
-  --calculator-results-minimum-height on an ancestor.
+  CalculatorLayout (design document section 4.8, decision TECH-15): the calculator is the opening of the page. On the ground in the
+  colour of the tool stand the inputs and, as the largest thing on the page, the answer; it changes while the visitor types.
+  The table behind the answer follows below the ground, over the full width.
 */
 
-.calculator__purpose {
-  margin: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 6);
-  color: var(--color-ink-secondary);
-}
-
 .calculator {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: calc(var(--spacing) * 6);
+  gap: calc(var(--spacing) * 8);
   align-items: start;
 }
 
+/* Reaches both edges of the window whatever the width of the column, behind every row but the details. */
+.calculator__ground {
+  grid-area: 1 / 1 / 4 / -1;
+  place-self: stretch;
+  z-index: -1;
+  margin-block-end: calc(var(--spacing) * -2);
+  margin-inline: calc(50% - 50vw);
+  background: var(--color-tint-stage);
+}
+
+.calculator__heading {
+  grid-area: 1 / 1 / 2 / -1;
+  min-width: 0;
+  padding-block-start: calc(var(--spacing) * 5);
+}
+
+.calculator__heading .breadcrumb {
+  margin: 0 0 calc(var(--spacing) * 4);
+}
+
+.calculator__heading h1 {
+  font-size: clamp(2rem, 8vw, 2.25rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.calculator__purpose {
+  max-width: 38rem;
+  margin: calc(var(--spacing) * 4) 0 0;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+
+.calculator__updated {
+  margin: calc(var(--spacing) * 2) 0 0;
+  font-size: var(--text-data);
+}
+
 .calculator__inputs {
+  grid-area: 3 / 1;
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 4);
   min-width: 0;
+  padding-block-end: calc(var(--spacing) * 10);
 }
 
+/* White fields, so that they stand out from the coloured ground. */
+.calculator__inputs :is(.form-field__input, .select__control) {
+  background-color: var(--color-canvas);
+}
+
+.calculator__inputs > .item-stage__button {
+  flex: 0 0 auto;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Its two parts take their own places in the grid: the answer on the ground, the details below it. */
 .calculator__results {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 4);
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: var(--calculator-results-minimum-height, 240px);
+  display: contents;
 }
 
-.calculator__results[aria-busy="true"] {
+.calculator__results[aria-busy="true"] > * {
   opacity: 0.6;
   cursor: progress;
 }
 
-.calculator__results-heading {
-  font-size: var(--text-heading-3);
-  line-height: var(--text-heading-3--line-height);
-  font-weight: var(--text-heading-3--font-weight);
-  letter-spacing: var(--text-heading-3--letter-spacing);
+/* On a phone the answer stands above the inputs, so that it is seen without scrolling. The height is that of one answer. */
+.calculator__answer {
+  grid-area: 2 / 1;
+  min-width: 0;
+  min-height: 12rem;
 }
 
-@media (width >= 64rem) {
+.calculator__answer-label {
+  margin: 0;
+  font-weight: 500;
+}
+
+.calculator__answer-value {
+  margin: calc(var(--spacing) * 2) 0 0;
+  font-size: clamp(3rem, 14vw, 4rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+/* A word such as "Battle-Scarred" is longer than a number. */
+.calculator__answer-value--words {
+  font-size: clamp(2.5rem, 11vw, 3rem);
+}
+
+.calculator__answer-note {
+  max-width: 34rem;
+  margin: calc(var(--spacing) * 3) 0 0;
+  font-weight: 500;
+}
+
+.calculator__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 4) calc(var(--spacing) * 10);
+  margin: calc(var(--spacing) * 6) 0 0;
+}
+
+.calculator__facts dt,
+.calculator__facts dd {
+  margin: 0;
+}
+
+.calculator__facts dd {
+  font-size: var(--text-heading-3);
+  line-height: var(--text-heading-3--line-height);
+  font-weight: 600;
+}
+
+.calculator__facts .calculator__fact-note {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: 500;
+}
+
+.calculator__details {
+  grid-area: 4 / 1 / 5 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+  min-width: 0;
+  margin-block-start: calc(var(--spacing) * 4);
+}
+
+@media (width >= 48rem) {
   .calculator {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 
-  .calculator__inputs {
-    grid-column: span 5;
+  .calculator__ground {
+    grid-row-end: 3;
   }
 
-  .calculator__results {
-    grid-column: span 7;
-    position: sticky;
-    top: 72px;
+  .calculator__heading {
+    margin-block-end: calc(var(--spacing) * 4);
+  }
+
+  .calculator__heading h1 {
+    font-size: clamp(2.5rem, 4.2vw, 3.75rem);
+  }
+
+  .calculator__inputs {
+    grid-area: 2 / 1 / 3 / 6;
+  }
+
+  .calculator__answer {
+    grid-area: 2 / 7 / 3 / -1;
+  }
+
+  .calculator__answer-value {
+    font-size: clamp(3.5rem, 8vw, 7rem);
+  }
+
+  .calculator__answer-value--words {
+    font-size: clamp(3rem, 5vw, 4.5rem);
+  }
+
+  .calculator__details {
+    grid-row: 3 / 4;
   }
 }
 
@@ -70,17 +194,20 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-[data-force-state="mobile"] .calculator > .calculator__inputs,
-[data-force-state="mobile"] .calculator > .calculator__results {
-  grid-column: auto;
-  position: static;
+[data-force-state="mobile"] .calculator > .calculator__ground {
+  grid-row-end: 4;
 }
 
-[data-force-state="mobile"] .calculator__results > dl {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 4);
-  margin: 0;
+[data-force-state="mobile"] .calculator > .calculator__inputs {
+  grid-area: 3 / 1;
+}
+
+[data-force-state="mobile"] .calculator__answer {
+  grid-area: 2 / 1;
+}
+
+[data-force-state="mobile"] .calculator__answer-value {
+  font-size: 3rem;
 }
 
 .calculator__copy-link {

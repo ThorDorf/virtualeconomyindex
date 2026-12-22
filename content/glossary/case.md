@@ -32,7 +32,7 @@ A case is a Counter-Strike 2 container item that holds a set of skins, and openi
 
 Each case has a drop pool, the list of items it can give when opened. Items in the pool are grouped by [rarity grade](/glossary/rarity-grade/), and each grade has a chance of being the one that drops. Valve publishes the odds of each grade in the game. Most cases need a [case key](/glossary/case-key/) to open, which is sold separately and has its own price. A few cases need no key.
 
-The site lists each case with its contents, the odds Valve publishes and the [expected value](/glossary/expected-value/) of one opening, which is a calculation of the average value of the items the case can give, weighted by their chances. An expected value is not a forecast of what any one opening will bring. Whether the expected value is above or below the cost of the case and its key is shown as a number on the case page. The site describes cases and their odds and does not recommend opening one.
+The site lists each case with its contents, the odds the game's publisher in China announced in 2017 and the [expected value](/glossary/expected-value/) of one opening, which is a calculation of the average value of the items the case can give, weighted by their chances. An expected value is not a forecast of what any one opening will bring. Whether the expected value is above or below the cost of the case and its key is shown as a number on the case page. The site describes cases and their odds and does not recommend opening one.
 
 ## Example
 

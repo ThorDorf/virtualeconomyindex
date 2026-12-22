@@ -1,0 +1,23 @@
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Tools.ProfitCalculator
+@model ProfitLine
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProfitCalculatorModel> Text
+@Text[Model.LabelKey]
+@if (Model.Marketplace is { } marketplace)
+{
+    <span class="form-field__help block">
+        @if (Model.Rate is null)
+        {
+            @Text["NotConfirmed"]
+        }
+        else if (marketplace.VerifiedOn is null)
+        {
+            @Model.Rate
+        }
+        else
+        {
+            <text>@Model.Rate, </text><a href="@marketplace.SourceUrl" rel="noopener">@Text["Checked", Formatter.FormatDate(new DateTimeOffset(marketplace.VerifiedOn.Value.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))]</a>
+        }
+    </span>
+}
