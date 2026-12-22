@@ -4,5 +4,9 @@
 {
   <section class="price-history-table" aria-label="@Model.Title">
     <vc:price-chart series="@Model.Series" title="@Model.Title" summary="@Model.Summary" range="@Model.Range" table-only="true" />
+    @if (Model.ImportedText is not null)
+    {
+      <p class="price-chart__summary">@Model.ImportedText</p>
+    }
   </section>
 }

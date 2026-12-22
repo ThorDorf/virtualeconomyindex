@@ -35,7 +35,7 @@ public static class ChartDataTableBuilder
                 date,
                 filled
                     .Select(points => points.TryGetValue(date, out var point)
-                        ? new ChartDataTableCell(point.Value, point.CarriedForward)
+                        ? new ChartDataTableCell(point.Value, point.CarriedForward, point.Imported)
                         : new ChartDataTableCell(null, false))
                     .ToList()))
             .ToList();
