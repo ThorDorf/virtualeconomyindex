@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>Contained in</value></data>
+  <data name="Caption" xml:space="preserve"><value>Cases, capsules and collections with {0}</value></data>
+  <data name="NameColumn" xml:space="preserve"><value>Name</value></data>
+  <data name="KindColumn" xml:space="preserve"><value>Kind</value></data>
+  <data name="RarityColumn" xml:space="preserve"><value>Rarity</value></data>
+  <data name="ChanceColumn" xml:space="preserve"><value>Drop probability</value></data>
+  <data name="Case" xml:space="preserve"><value>Case</value></data>
+  <data name="Capsule" xml:space="preserve"><value>Capsule</value></data>
+  <data name="Package" xml:space="preserve"><value>Package</value></data>
+  <data name="Terminal" xml:space="preserve"><value>Terminal</value></data>
+  <data name="Collection" xml:space="preserve"><value>Collection</value></data>
+  <data name="ChanceNote" xml:space="preserve"><value>The probability is for one opening, any wear.</value></data>
+  <data name="HowWeCalculate" xml:space="preserve"><value>How we calculate this</value></data>
+</root>

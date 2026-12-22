@@ -27,6 +27,8 @@ public sealed class CasePageEndToEndTests(SiteFixture site)
             Assert.True(await page.Locator(".marketplace-comparison-table tbody tr").CountAsync() >= 1, "The marketplace comparison has no row.");
             Assert.True(await page.Locator(".product-hero__action a").CountAsync() == 1, "The button of the case page is missing.");
             Assert.True(await page.Locator(".case-contents a.item-gallery__card").CountAsync() >= 1, "The contents of the case are missing.");
+            Assert.Equal(6, await page.Locator("section[aria-labelledby=case-expected-value-heading] .statistic-tile").CountAsync());
+            Assert.True(await page.Locator("section[aria-labelledby=case-expected-value-heading] tbody a[href^='/cs2/items/']").CountAsync() >= 1, "The table of what each item adds has no link to an item.");
         });
     }
 

@@ -67,6 +67,7 @@ public sealed class ContentsSectionTests : IDisposable
     {
         var section = new ContentsSection(
             factory.Services.GetRequiredService<IDisplayFormatter>(),
+            ActivatorUtilities.CreateInstance<ItemChanceFormatter>(factory.Services),
             factory.Services.GetRequiredService<IStringLocalizer<ContentsSection>>(),
             Options.Create(new CasePageOptions { ContentsShownPerRarity = shownPerRarity }));
         var container = new ContainerPageReadModel(

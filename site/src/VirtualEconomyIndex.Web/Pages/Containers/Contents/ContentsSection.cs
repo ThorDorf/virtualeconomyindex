@@ -9,10 +9,8 @@ using VirtualEconomyIndex.Web.Pages.Support;
 namespace VirtualEconomyIndex.Web.Pages.Containers.Contents;
 
 /// <summary>"Contents by rarity" (task WEB-028 step 2, decision TECH-15): a picture grid for each rarity, the rarest first.</summary>
-public sealed class ContentsSection(IDisplayFormatter formatter, IStringLocalizer<ContentsSection> text, IOptions<CasePageOptions> options) : IPageSection<CasePageContext>
+public sealed class ContentsSection(IDisplayFormatter formatter, ItemChanceFormatter chanceFormatter, IStringLocalizer<ContentsSection> text, IOptions<CasePageOptions> options) : IPageSection<CasePageContext>
 {
-    private const int PercentFactor = 100;
-
     /// <summary>Directly under the opening of the page: the contents are what visitors come for.</summary>
     public int Order => 300;
 
@@ -41,7 +39,7 @@ public sealed class ContentsSection(IDisplayFormatter formatter, IStringLocalize
             .ToList();
         return new ContentsTier(
             tier.RarityName,
-            tier.TierProbability is { } probability ? text["Chance", formatter.FormatSharePercent(probability * PercentFactor)].Value : null,
+            tier.TierProbability is { } probability ? text["Chance", chanceFormatter.Format(probability)].Value : null,
             items.Take(options.Value.ContentsShownPerRarity).ToList(),
             items.Skip(options.Value.ContentsShownPerRarity).ToList());
     }
@@ -57,7 +55,7 @@ public sealed class ContentsSection(IDisplayFormatter formatter, IStringLocalize
         }
 
         // An item without any price has no page (state Hidden), so it gets no link.
-        return new ContentsItem(item.Name, priceText is null ? null : ItemPageBodyBuilder.ItemPath(gameSlug, item.Slug), item.ImageSourceUrl, priceText);
+        return new ContentsItem(item.Name, priceText is null ? null : ItemPageBodyBuilder.ItemPath(gameSlug, item.Slug), item.ImageSourceUrl, priceText, item.ItemProbability is { } probability ? text["ItemChance", chanceFormatter.Format(probability)].Value : null);
     }
 }
 
@@ -67,5 +65,5 @@ public sealed record ContentsModel(IReadOnlyList<ContentsTier> Tiers);
 /// <summary>One rarity with its most valuable items; the rest is behind a link.</summary>
 public sealed record ContentsTier(string Name, string? ChanceText, IReadOnlyList<ContentsItem> Items, IReadOnlyList<ContentsItem> MoreItems);
 
-/// <summary>One item of the case; <see cref="Path"/> and <see cref="PriceText"/> are null when it has no price.</summary>
-public sealed record ContentsItem(string Name, string? Path, string? ImageSourceUrl, string? PriceText);
+/// <summary>One item of the case; <see cref="Path"/> and <see cref="PriceText"/> are null when it has no price, <see cref="ChanceText"/> when its chance is not known.</summary>
+public sealed record ContentsItem(string Name, string? Path, string? ImageSourceUrl, string? PriceText, string? ChanceText);

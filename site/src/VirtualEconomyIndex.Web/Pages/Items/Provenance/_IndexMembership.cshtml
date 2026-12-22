@@ -1,0 +1,25 @@
+@model VirtualEconomyIndex.Web.Pages.Items.Provenance.IndexMembershipModel
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Items.Provenance
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IndexMembershipSection> Text
+@{
+  var columns = new List<ColumnDefinition>
+  {
+    new("index", Text["IndexColumn"].Value, Width: "40%"),
+    new("variant", Text["VariantColumn"].Value),
+    new("weight", Text["WeightColumn"].Value, Numeric: true),
+  };
+  var rows = Model.Rows.Select(row => new DataTableRow(new Dictionary<string, IHtmlContent>
+  {
+    ["index"] = ProvenanceCells.Link(row.Name, row.Path),
+    ["variant"] = row.VariantLabel is null ? Formatter.MissingValueHtml() : ProvenanceCells.Text(row.VariantLabel),
+    ["weight"] = ProvenanceCells.Text(row.WeightText),
+  })).ToList();
+}
+<section class="page-section" aria-labelledby="index-membership-heading">
+  <h2 id="index-membership-heading">@Text["Heading"]</h2>
+  <vc:data-table caption="@Text["Caption", Model.ItemName].Value" caption-hidden="true" columns="columns" rows="rows" />
+</section>

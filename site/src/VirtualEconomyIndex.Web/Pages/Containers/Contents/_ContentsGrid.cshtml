@@ -10,6 +10,10 @@
           <span class="item-gallery__stage"><item-image class="item-gallery__image" image-key="@item.ImageSourceUrl" alt="" size="256" /></span>
           <span class="item-gallery__name"><item-name text="@item.Name" /></span>
           <span class="item-gallery__price numeric">@item.PriceText</span>
+          @if (item.ChanceText is not null)
+          {
+            <span class="item-gallery__period numeric">@item.ChanceText</span>
+          }
         </a>
       }
       else
@@ -18,6 +22,10 @@
           <span class="item-gallery__stage"><item-image class="item-gallery__image" image-key="@item.ImageSourceUrl" alt="" size="256" /></span>
           <span class="item-gallery__name"><item-name text="@item.Name" /></span>
           <span class="item-gallery__period">@Text["NoPrice"]</span>
+          @if (item.ChanceText is not null)
+          {
+            <span class="item-gallery__period numeric">@item.ChanceText</span>
+          }
         </div>
       }
     </li>
