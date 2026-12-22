@@ -122,6 +122,12 @@
   .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__name {
     font-size: var(--text-body);
   }
+
+  /* Prices in coins are long: "75g 38s 68c" has to fit in half a phone screen. */
+  .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__price {
+    font-size: var(--text-heading-3);
+    white-space: nowrap;
+  }
 }
 
 /* On a phone a last single tile takes the whole row instead of leaving a hole. */

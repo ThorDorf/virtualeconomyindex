@@ -10,6 +10,9 @@ namespace VirtualEconomyIndex.Web.Components.Formatting;
 /// </summary>
 public interface IDisplayFormatter
 {
+    /// <summary>The code of the game's own currency when the prices of the page are in it; null for United States dollars.</summary>
+    string? GameCurrencyCode { get; }
+
     /// <summary>False on the pages of a game whose prices are in its own currency: the currency selector must leave them as they are.</summary>
     bool PricesAreConvertible { get; }
 

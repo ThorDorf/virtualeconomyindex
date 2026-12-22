@@ -57,6 +57,15 @@ An index follows a fixed group of items over time. It starts at a round base val
 Virtual Economy Index sells no items and no gold, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
   <data name="AllItemsLink" xml:space="preserve"><value>All items, listed alphabetically</value></data>
   <data name="MarketplaceCountInWords" xml:space="preserve"><value>several</value><comment>Takes the place of the number in "from {n} marketplaces" of the page description.</comment></data>
+  <data name="Introduction.GW2" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
+
+Prices are the lowest sell offers on the trading post, in gold, silver and copper, read from the game itself every hour. We follow the items that players spend the most gold on: crafting materials, runes and sigils, legendary weapons, dyes, food and much more. An item nobody trades is not here.
+
+The history before we started comes from DataWars2, a project of the community that has watched the trading post for years. From then on, every day closes with a price of our own, and those closes draw the graphs.
+
+Remember the fees when you compare: the trading post keeps 5 percent of your asking price when you list an item and another 10 percent when it sells.
+
+Virtual Economy Index sells no items and no gold, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
   <data name="ItemCount.Magic" xml:space="preserve"><value>{0} cards</value></data>
   <data name="ItemCountOne.Magic" xml:space="preserve"><value>{0} card</value></data>
   <data name="ItemsTrackedLabel.Magic" xml:space="preserve"><value>Cards tracked</value></data>

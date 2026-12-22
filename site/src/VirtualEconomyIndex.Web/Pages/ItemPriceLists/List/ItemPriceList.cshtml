@@ -1,6 +1,7 @@
 @page "/{gameSlug:game}/prices/{listSlug}/"
 @model VirtualEconomyIndex.Web.Pages.ItemPriceLists.List.ItemPriceListModel
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Pages.Support
 @{
     var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 }
@@ -57,7 +58,7 @@ else
         <section class="page-section">
             <h2>@Model.Text["ChartHeading"].Value</h2>
             <partial name="~/Pages/ItemPriceLists/List/_ComparisonChart.cshtml" model="Model.View.Chart" />
-            <p>@Model.Text["ChartNote"].Value</p>
+            <p>@Model.Text.ForGame("ChartNote", Model.GameSlug)</p>
         </section>
     }
     <section class="page-section">
@@ -83,14 +84,14 @@ else
             {
                 <p>@note</p>
             }
-            <p><a href="https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices">@Model.Text["SourceLink"].Value</a></p>
+            <p><a href="@Model.SourceUrl">@Model.Text.ForGame("SourceLink", Model.GameSlug)</a></p>
         </div>
     </section>
 }
 @if (Model.NextStages.Count > 0)
 {
     <section class="page-section">
-        <h2>@Model.Text["OtherListsHeading"].Value</h2>
+        <h2>@Model.Text.ForGame("OtherListsHeading", Model.GameSlug)</h2>
         <div class="stage-pair">
             @foreach (var next in Model.NextStages)
             {

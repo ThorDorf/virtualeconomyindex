@@ -15,6 +15,12 @@ const enhance = (graph) => {
   const right = parseFloat(dot.getAttribute("cx"));
   const current = [price.textContent, note.textContent];
 
+  // Copper is counted in gold, silver and copper: 20999 is "2g 9s 99c", and from a hundred gold on only the gold is shown.
+  const coins = (copper) =>
+    copper >= 1e6
+      ? Math.round(copper / 1e4).toLocaleString("en-US") + "g"
+      : [[copper / 1e4, "g"], [(copper / 100) % 100, "s"], [copper % 100, "c"]].filter(([count]) => count >= 1).map(([count, coin]) => Math.floor(count) + coin).join(" ") || "0c";
+
   const show = (index, priceText, noteText) => {
     const left = (right * index) / (values.length - 1) + "%";
     const top = (points[index] / height) * 100 + "%";
@@ -37,7 +43,9 @@ const enhance = (graph) => {
     stage.toggleAttribute("data-reading", true);
     show(
       index,
-      graph.dataset.prefix + values[index].toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }) + graph.dataset.suffix,
+      graph.dataset.copper === "True"
+        ? coins(Math.round(values[index]))
+        : graph.dataset.prefix + values[index].toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }) + graph.dataset.suffix,
       new Date(firstDay + index * 864e5).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }),
     );
   });

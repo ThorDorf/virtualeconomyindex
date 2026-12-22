@@ -119,6 +119,7 @@ public sealed class ItemListPageModelTests : IDisposable
     [InlineData("?price-from=-1")]
     [InlineData("?price-to=abc")]
     [InlineData("?price-to=1&price-to=2")]
+    [InlineData("?price-to=10000000000000000000000000")]
     [InlineData("?page=1")]
     [InlineData("?page=abc")]
     [InlineData("?page=99")]

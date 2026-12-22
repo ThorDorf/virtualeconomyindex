@@ -122,7 +122,7 @@ public sealed class ItemPageBodyBuilder(
             HasMarketplaceComparison: !hasOnePriceSource,
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath,
             Tint: ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug)),
-            HistoryFormat: formatter.PricesAreConvertible ? StageNumberFormat.Dollars : StageNumberFormat.Gold,
+            HistoryFormat: StageNumberFormat.ForPage(formatter.GameCurrencyCode),
             History: history?.Series ?? [],
             Ranges: history is { Series.Count: >= SvgChartRenderer.MinimumPoints } ? BuildRanges(context) : [],
             Qualities: BuildQualityChoices(context, cells),

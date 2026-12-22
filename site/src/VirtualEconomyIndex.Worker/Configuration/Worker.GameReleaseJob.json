@@ -16,6 +16,14 @@
           "Abyssal whip": { "Minimum": 200000, "Maximum": 10000000 },
           "Twisted bow": { "Minimum": 300000000, "Maximum": 5000000000 }
         }
+      },
+      "gw2": {
+        "MinimumPricedItems": 100,
+        "MaximumPriceAgeMinutes": 180,
+        "PlausiblePrices": {
+          "Glob of Ectoplasm": { "Minimum": 500, "Maximum": 10000 },
+          "Mystic Coin": { "Minimum": 3000, "Maximum": 100000 }
+        }
       }
     }
   }

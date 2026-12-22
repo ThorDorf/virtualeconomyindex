@@ -9,6 +9,7 @@ using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 
@@ -32,7 +33,7 @@ public sealed class ItemPriceListViewBuilder(
         return new ItemPriceListView(
             BuildStage(gameSlug, listSlug, list, rows, lead) with
             {
-                Lead = text[listSlug + ".Introduction"].Value,
+                Lead = text.ForGame(listSlug + ".Introduction", gameSlug),
                 ActionText = lead?.Row.UrlPath is null ? null : text["StageItemLink", lead.Row.Name].Value,
                 ActionUrl = lead?.Row.UrlPath,
                 Choices = [.. game.Lists
@@ -40,9 +41,9 @@ public sealed class ItemPriceListViewBuilder(
                     .Select(choice => new ChoiceItem(text[choice.Key + ".Choice"].Value, ItemPriceListReader.PathOf(gameSlug, choice.Key), choice.Key == listSlug))],
                 ChoicesLabel = text["ChoicesLabel"].Value,
             },
-            BuildTiles(rows, lead, isTraining),
+            BuildTiles(rows, lead, isTraining, gameSlug),
             BuildChart(list.Rows),
-            BuildColumns(isTraining, definition.Items.Count == 0),
+            BuildColumns(isTraining, definition.Items.Count == 0, gameSlug),
             [.. rows.Select(entry => BuildRow(entry.Row, entry.Experience, game.ExperienceForHighestLevel))]);
     }
 
@@ -103,20 +104,24 @@ public sealed class ItemPriceListViewBuilder(
         var divisor = isTraining ? lead.Experience : 1m;
         var decimals = isTraining ? 1 : 0;
         var noteKey = isTraining ? listSlug + ".StageNote" : game.Lists[listSlug].Items.Count == 0 ? "StageNoteMostTraded" : "StageNoteMove";
+        var pageFormat = StageNumberFormat.ForPage(formatter.GameCurrencyCode);
+
+        // Gold is written out beside the number; every other currency is printed as on the item pages.
+        var isGold = isTraining || pageFormat == StageNumberFormat.Gold;
         return stage with
         {
-            Number = (lead.Row.Price / divisor).ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),
-            Unit = text[isTraining ? "UnitPerExperience" : "UnitGold"].Value,
+            Number = !isGold ? formatter.FormatPrice(lead.Row.Price) : (lead.Row.Price / divisor).ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),
+            Unit = !isGold ? null : text[isTraining ? "UnitPerExperience" : "UnitGold"].Value,
             ChangePercent = lead.Row.ChangeYearPercent,
             ChangeWindow = text["StageChangeWindow"].Value,
-            Note = noteKey == "StageNoteMove" && lead.Row.ChangeYearPercent is null ? lead.Row.Name : text[noteKey, lead.Row.Name].Value,
+            Note = noteKey == "StageNoteMove" && lead.Row.ChangeYearPercent is null ? lead.Row.Name : text.ForGame(noteKey, gameSlug, lead.Row.Name),
             Points = [.. lead.Row.Closes.Select(close => new ChartPoint(close.Date, close.Price / divisor))],
-            PointFormat = new StageNumberFormat("", decimals),
+            PointFormat = isGold ? new StageNumberFormat("", decimals) : pageFormat,
         };
     }
 
     /// <summary>What the stage does not say already.</summary>
-    private List<ItemPriceListTile> BuildTiles(List<PricedRow> rows, PricedRow? lead, bool isTraining)
+    private List<ItemPriceListTile> BuildTiles(List<PricedRow> rows, PricedRow? lead, bool isTraining, string gameSlug)
     {
         var tiles = new List<ItemPriceListTile>();
         if (lead is null)
@@ -126,7 +131,7 @@ public sealed class ItemPriceListViewBuilder(
 
         if (!isTraining && rows[0].Row.DailyValue is { } dailyValue)
         {
-            tiles.Add(new ItemPriceListTile(text["TileMostTraded"].Value, formatter.FormatCompactPrice(dailyValue), rows[0].Row.Name));
+            tiles.Add(new ItemPriceListTile(text.ForGame("TileMostTraded", gameSlug), formatter.FormatCompactPrice(dailyValue), rows[0].Row.Name));
         }
 
         var changed = rows.Where(entry => entry != lead && entry.Row.ChangeYearPercent is not null).Select(entry => entry.Row).ToList();
@@ -166,7 +171,7 @@ public sealed class ItemPriceListViewBuilder(
         return new ComparisonChart(rendering, legend, summary);
     }
 
-    private List<ColumnDefinition> BuildColumns(bool isTraining, bool isRankedByValue) => isTraining
+    private List<ColumnDefinition> BuildColumns(bool isTraining, bool isRankedByValue, string gameSlug) => isTraining
         ?
         [
             new("name", text["ColumnItem"].Value),
@@ -183,7 +188,7 @@ public sealed class ItemPriceListViewBuilder(
             new("price", text["ColumnPrice"].Value, Numeric: true, Priority: isRankedByValue ? 2 : 1),
             new("month", text["ColumnMonth"].Value, Numeric: true, Priority: 2),
             new("year", text["ColumnYear"].Value, Numeric: true),
-            new("value", text["ColumnDailyValue"].Value, Numeric: true, Priority: isRankedByValue ? 1 : 2),
+            new("value", text.ForGame("ColumnDailyValue", gameSlug), Numeric: true, Priority: isRankedByValue ? 1 : 2),
             new("volume", text["ColumnDailyVolume"].Value, Numeric: true, Priority: 3),
         ];
 

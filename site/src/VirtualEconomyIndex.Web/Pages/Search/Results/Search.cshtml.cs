@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Search;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Pagination;
 using VirtualEconomyIndex.Web.Components.SearchResults;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
@@ -21,13 +22,15 @@ namespace VirtualEconomyIndex.Web.Pages.Search.Results;
 public sealed class SearchModel(
     ISearchQuery searchQuery,
     IStringLocalizer<SearchModel> text,
-    IOptions<SearchPageOptions> options) : PublicPageModel
+    IOptions<SearchPageOptions> options,
+    IDisplayFormatter formatter) : PublicPageModel
 {
     public const string SearchPath = "/search/";
 
     private const int MinimumQueryLength = 2;
     private const int MaximumQueryLength = 80;
     private const string AllType = "all";
+    private const string DollarCode = "USD";
 
     /// <summary>The <c>type</c> values in tab order, with the key of their tab label and of their row label.</summary>
     private static readonly (string Type, string LabelKey, string RowKey)[] Types =
@@ -138,12 +141,23 @@ public sealed class SearchModel(
         return groups;
     }
 
-    private SearchResultRow ToRow(SearchResultReadModel result, string? type) => new(
-        result.Title,
-        result.UrlPath,
-        result.ImageSourceUrl ?? result.ImageFileName,
-        text[type is null ? "TypeIndex" : Types.First(candidate => candidate.Type == type).RowKey].Value,
-        result.ReferencePrice?.Amount,
-        result.Change7DaysPercent,
-        result.ReferencePrice is null ? null : new DateTimeOffset(result.ReferencePrice.ObservedAtUtc));
+    private SearchResultRow ToRow(SearchResultReadModel result, string? type)
+    {
+        var typeLabel = text[type is null ? "TypeIndex" : Types.First(candidate => candidate.Type == type).RowKey].Value;
+        var picture = result.ImageSourceUrl ?? result.ImageFileName;
+        if (result.ReferencePrice is { CurrencyCode: not DollarCode } price)
+        {
+            // The cards print dollars. A price in the currency of a game stands beside the kind of result: "Item, 18s 30c".
+            return new SearchResultRow(result.Title, result.UrlPath, picture, typeLabel + ", " + formatter.FormatPrice(price.Amount, price.CurrencyCode), null, null);
+        }
+
+        return new SearchResultRow(
+            result.Title,
+            result.UrlPath,
+            picture,
+            typeLabel,
+            result.ReferencePrice?.Amount,
+            result.Change7DaysPercent,
+            result.ReferencePrice is null ? null : new DateTimeOffset(result.ReferencePrice.ObservedAtUtc));
+    }
 }

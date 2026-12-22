@@ -55,6 +55,8 @@
   <data name="IntroductionWithRange.Magic" xml:space="preserve"><value>{1}: {0} cards, priced from {2} to {3}.</value></data>
   <data name="LinkGameHubInGameCurrency" xml:space="preserve"><value>{0} item prices</value></data>
   <data name="LinkAllItems" xml:space="preserve"><value>All {0} items</value></data>
+  <data name="PriceFromLabel.gwcopper" xml:space="preserve"><value>Price from (gold)</value></data>
+  <data name="PriceToLabel.gwcopper" xml:space="preserve"><value>Price to (gold)</value></data>
   <data name="ViewLabel" xml:space="preserve"><value>View</value></data>
   <data name="ViewPictures" xml:space="preserve"><value>Pictures</value></data>
   <data name="ViewTable" xml:space="preserve"><value>Table</value></data>

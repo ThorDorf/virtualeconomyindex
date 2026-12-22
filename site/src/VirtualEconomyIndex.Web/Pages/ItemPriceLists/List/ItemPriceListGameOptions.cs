@@ -6,6 +6,9 @@ namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 /// <summary>The price lists of one game.</summary>
 public sealed class ItemPriceListGameOptions
 {
+    /// <summary>The page about the source of the prices, which every list links to.</summary>
+    public string SourceUrl { get; set; } = string.Empty;
+
     /// <summary>The sources in <c>source_price_daily</c> whose volumes count.</summary>
     public IList<string> VolumeSourceNames { get; } = [];
 

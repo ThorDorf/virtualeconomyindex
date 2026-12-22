@@ -11,7 +11,18 @@
     "MaximumLeadLevel": 70,
     "ItemPageTimeLimitMilliseconds": 2000,
     "Games": {
+      "gw2": {
+        "SourceUrl": "https://datawars2.ie/",
+        "VolumeSourceNames": [ "DataWars2", "DataWars2LaterDays" ],
+        "Tint": 1,
+        "Lists": {
+          "most-traded": {
+            "SortOrder": 1
+          }
+        }
+      },
       "osrs": {
+        "SourceUrl": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
         "VolumeSourceNames": [ "RuneScapeWiki", "GrandExchangeDailyVolume" ],
         "Tint": 3,
         "SaleTaxPercent": 2,
