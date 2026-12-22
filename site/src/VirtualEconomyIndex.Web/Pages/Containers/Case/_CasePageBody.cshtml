@@ -4,6 +4,7 @@
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.PriceDisplay
 @using VirtualEconomyIndex.Web.Pages.Support
+@inject EndpointDataSource Endpoints
 @using VirtualEconomyIndex.Web.Components.Formatting
 @inject IDisplayFormatter Format
 @inject VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolCatalogue Tools
@@ -17,8 +18,8 @@
   var trail = new List<BreadcrumbItem>
   {
     new(Text["BreadcrumbHome"].Value, "/"),
-    new(container.Game.Name, "/" + container.Game.Slug + "/"),
-    new(Text["BreadcrumbCases"].Value, "/" + container.Game.Slug + "/cases/"),
+    new(container.Game.Name, Endpoints.BreadcrumbPath("/" + container.Game.Slug + "/")),
+    new(Text["BreadcrumbCases"].Value, Endpoints.HasPage(PageRoutes.CaseList) ? "/" + container.Game.Slug + "/cases/" : null),
     new(container.Container.Name, null),
   };
 }

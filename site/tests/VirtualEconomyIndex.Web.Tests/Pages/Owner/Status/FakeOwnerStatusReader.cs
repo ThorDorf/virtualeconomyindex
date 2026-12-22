@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Pages.Owner.Status;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Owner.Status;
@@ -27,6 +28,7 @@ internal sealed class FakeOwnerStatusReader(OwnerStatusReport report) : IOwnerSt
         [new LogRow(readAtUtc.AddMinutes(-3), "Error", "Fake.Category", "fake log message", "fake exception text")],
         [new LogRow(readAtUtc.AddMinutes(-4), "Failed", "FakeFailingJob", "fake job error", null)],
         [new PageViewRow(DateOnly.FromDateTime(readAtUtc), 7)],
+        [new VisitPageTypeRow(VisitPageType.Item, 4, 8, 2)],
         [new TableSizeRow("fake_table", 5, 16384, 16384)],
         new DatabaseFacts("8.4.0-fake", true, 151, 100, 1.5),
         new ProcessFacts(readAtUtc.AddHours(-1), 100L * 1024 * 1024));

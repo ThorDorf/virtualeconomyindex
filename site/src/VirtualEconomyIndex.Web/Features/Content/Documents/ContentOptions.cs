@@ -21,4 +21,14 @@ public sealed class ContentOptions
     /// <summary>The number of entries of one page of <see cref="IContentDocumentService.ListAsync"/>.</summary>
     [Range(1, 500)]
     public int ListPageSize { get; set; } = 50;
+
+    /// <summary>
+    /// The start of every path that the texts link to and that is not published yet. Such a link is shown as plain text, so
+    /// no text leads to a 404. The task that publishes a page removes its entry.
+    /// </summary>
+    public IReadOnlyList<string> UnpublishedPaths { get; set; } = [];
+
+    /// <summary>Whether <paramref name="url"/> leads to a page that is not published yet.</summary>
+    public bool IsUnpublished(string? url) =>
+        url is not null && UnpublishedPaths.Any(path => url.StartsWith(path, StringComparison.Ordinal));
 }

@@ -37,6 +37,9 @@ public sealed class ArticleModel(
     private const string RelatedArticlesModuleName = "RelatedArticles";
     private const string Cs2GameSlug = "cs2";
 
+    /// <summary>The shared author name is no person, so the structured data names the publisher as the author instead.</summary>
+    private const string EditorialTeamSlug = "editorial-team";
+
     private readonly IContentDocumentService contentDocuments = contentDocumentService;
 
     /// <summary>The body with its two <c>InContent</c> advertising slots.</summary>
@@ -101,6 +104,7 @@ public sealed class ArticleModel(
             await BuildRelatedAsync(frontMatter, cancellationToken));
         ViewData[ArticleLayoutModel.ViewDataKey] = LayoutData;
 
+        var personAuthor = string.Equals(frontMatter.Author, EditorialTeamSlug, StringComparison.Ordinal) ? null : author;
         Metadata.StructuredData.Add(articleNodeBuilder.Build(new ArticleFacts(
             frontMatter.Title,
             frontMatter.Description,
@@ -108,8 +112,8 @@ public sealed class ArticleModel(
             [],
             publishedOn.UtcDateTime,
             Document.ModifiedAtUtc,
-            author?.Title,
-            author is null ? null : LayoutData.AuthorUrl)));
+            personAuthor?.Title,
+            personAuthor is null ? null : LayoutData.AuthorUrl)));
         return Page();
     }
 

@@ -11,6 +11,10 @@ public sealed class IndexBackcastJobOptions
     [Range(1, 36500)]
     public int MaximumDays { get; set; }
 
+    /// <summary>For this many days after its constitution the past of an index is written again by every run, because the prices it rests on are still being scaled.</summary>
+    [Range(0, 60)]
+    public int SettlingDays { get; set; }
+
     /// <summary>Days calculated and written together; the deadline of the step is checked between batches.</summary>
     [Range(1, 1000)]
     public int DaysPerBatch { get; set; }

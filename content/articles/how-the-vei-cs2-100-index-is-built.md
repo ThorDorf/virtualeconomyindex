@@ -10,7 +10,7 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-19  # YYYY-MM-DD of first publication
-updated: 2026-12-19  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-22  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 takeaways:  # exactly 3 strings
   - "The VEI CS2 100 follows 100 Counter-Strike 2 weapon skins, knives and gloves, chosen by listed market capitalisation and weighted by it, with no weight above 5 percent."
@@ -109,10 +109,3 @@ Cite the daily close, not an hourly value, and always give its date. The site of
 The daily closes can be downloaded as a CSV file, free with attribution under the Creative Commons Attribution 4.0 licence. If you write about the index, link to the index page so readers can see the current value and the method.
 
 The index describes what happened to a set of prices. It says nothing about what will happen next, and it is not a recommendation to buy or sell anything. If you want to see how your own items compare, the [inventory value calculator](/cs2/tools/inventory-value/) values a public Steam inventory at reference prices.
-
-## Sources
-
-- Virtual Economy Index, VEI CS2 100: methodology: constituents, eligibility, weights and rebalancing.
-- Virtual Economy Index, index rules: the formula, the daily close and the quality gate shared by every index.
-- Virtual Economy Index, reference price: the price every constituent is measured by.
-- Every value on this page is read from the site's own data and is dated in the sentence that follows it.

@@ -4,8 +4,8 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Phrasing1" xml:space="preserve"><value>The price has held within {percent} percent of {to} for 30 days, which makes it one of the steadier {weapon} skins.</value></data>
-  <data name="Phrasing2" xml:space="preserve"><value>Over 30 days the {item} has moved by {percent} percent, and it now costs {to}.</value></data>
-  <data name="Phrasing3" xml:space="preserve"><value>At {to}, the {item} differs by {percent} percent from its price 30 days ago.</value></data>
-  <data name="Phrasing4" xml:space="preserve"><value>The price of the {item} changed by {percent} percent over 30 days and stands at {to}.</value></data>
+  <data name="Phrasing1" xml:space="preserve"><value>The reference price of the {item} is {to}, {percent} percent away from where it stood 30 days ago.</value></data>
+  <data name="Phrasing2" xml:space="preserve"><value>At {to}, the reference price of the {item} differs by {percent} percent from the one of 30 days ago.</value></data>
+  <data name="Phrasing3" xml:space="preserve"><value>The {item} has a reference price of {to}, which is {percent} percent different from 30 days earlier.</value></data>
+  <data name="Phrasing4" xml:space="preserve"><value>Compared with 30 days ago, the reference price of the {item} differs by {percent} percent and is now {to}.</value></data>
 </root>

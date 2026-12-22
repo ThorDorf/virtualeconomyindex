@@ -1,0 +1,221 @@
+using System.Globalization;
+using System.Text;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Features.Analytics;
+using VirtualEconomyIndex.Web.Pages.Support;
+using VirtualEconomyIndex.Web.Seo;
+using VirtualEconomyIndex.Web.Seo.Metadata;
+using VirtualEconomyIndex.Web.Seo.Patterns;
+using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
+
+namespace VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
+
+/// <summary>
+/// <c>/play/higher-or-lower/</c>: does the next item cost more or less? (WEB-060). The page keeps no state on the server and
+/// sets no cookie: the address of a question carries the day of the prices, the number of a free game and the answers so
+/// far. The bare address starts the daily round and is the only indexable one.
+/// </summary>
+[OutputCache(PolicyName = OutputCachePolicyNames.Tool)]
+public sealed class HigherOrLowerModel(
+    HigherOrLowerRoundReader roundReader,
+    IPagePatternBuilder pagePatternBuilder,
+    IWebPageNodeBuilder webPageNodeBuilder,
+    IAbsoluteUrlBuilder absoluteUrlBuilder,
+    IDisplayFormatter displayFormatter,
+    IOptions<HigherOrLowerOptions> options,
+    IStringLocalizer<HigherOrLowerModel> text) : PublicPageModel
+{
+    public const string PagePath = "/play/higher-or-lower/";
+
+    /// <summary>The query parameter with the day of the prices, such as <c>2026-12-21</c>.</summary>
+    public const string RoundParameter = "round";
+
+    /// <summary>The query parameter with the number of a free game; absent in the daily round.</summary>
+    public const string GameParameter = "game";
+
+    /// <summary>The query parameter with the answers so far, one letter each.</summary>
+    public const string AnswersParameter = "answers";
+
+    /// <summary>The value of the layout's page type; the table of <see cref="WebPageTypes"/> has no row for games yet.</summary>
+    public const string PageType = "Play";
+
+    private const string RoundFormat = "yyyy-MM-dd";
+    private const string RightSymbol = "🟩";
+    private const string WrongSymbol = "🟥";
+
+    /// <summary>Where the visitor stands, or null when there are not enough items for a round.</summary>
+    public HigherOrLowerProgress? Progress { get; private set; }
+
+    /// <summary>The day of the prices as the address carries it.</summary>
+    public string Round { get; private set; } = string.Empty;
+
+    /// <summary>The number of the free game, or null in the daily round.</summary>
+    public int? FreeGameNumber { get; private set; }
+
+    public bool IsDaily => FreeGameNumber is null;
+
+    /// <summary>The number of questions of the daily round.</summary>
+    public int DailyQuestionCount => options.Value.DailyQuestionCount;
+
+    /// <summary>True when newer prices may be ready, so a finished daily round leads on to the newest one.</summary>
+    public bool IsOlderRound { get; private set; }
+
+    /// <summary>The day of the prices, formatted for display.</summary>
+    public string PriceDateText { get; private set; } = string.Empty;
+
+    /// <summary>Where the prices come from, for the title of each price.</summary>
+    public string PriceSourceText { get; private set; } = string.Empty;
+
+    /// <summary>The address of a new free game on the same prices.</summary>
+    public string FreeGamePath { get; private set; } = string.Empty;
+
+    /// <summary>The result of a finished daily round as plain text, without the items or their prices.</summary>
+    public string ResultText { get; private set; } = string.Empty;
+
+    public IStringLocalizer<HigherOrLowerModel> Text => text;
+
+    public IReadOnlyList<BreadcrumbEntry> Trail => Metadata.Breadcrumb;
+
+    public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
+    {
+        var isStart = !Request.Query.ContainsKey(RoundParameter)
+            && !Request.Query.ContainsKey(GameParameter)
+            && !Request.Query.ContainsKey(AnswersParameter);
+        DateOnly? requestedPriceDate = null;
+        if (!isStart)
+        {
+            // There are thousands of positions in a round, and each is asked for about once: never store them.
+            if (HttpContext.Features.Get<IOutputCacheFeature>() is { } outputCache)
+            {
+                outputCache.Context.AllowCacheStorage = false;
+            }
+
+            if (!TryReadRound(out var priceDate, out var freeGameNumber))
+            {
+                return NotFound();
+            }
+
+            requestedPriceDate = priceDate;
+            FreeGameNumber = freeGameNumber;
+        }
+
+        if (requestedPriceDate < roundReader.OldestPriceDate || requestedPriceDate > roundReader.NewestPriceDate)
+        {
+            // An old link to a round that is over: play the newest round.
+            Response.Headers.CacheControl = "no-store";
+            return Redirect(PagePath);
+        }
+
+        var round = await roundReader.ReadAsync(requestedPriceDate, FreeGameNumber, cancellationToken);
+        if (round is not null)
+        {
+            var answers = Request.Query[AnswersParameter].ToString();
+            Progress = HigherOrLowerProgress.Create(round.Items, answers, endsAtFirstMistake: !IsDaily);
+            IsOlderRound = round.PriceDate < roundReader.NewestPriceDate;
+            SetPriceDate(round.PriceDate);
+        }
+
+        if (Progress is null && !isStart)
+        {
+            return NotFound();
+        }
+
+        if (Progress is { IsFinished: true } && IsDaily)
+        {
+            ResultText = CreateResultText(Progress);
+        }
+
+        if (Progress is { AnswerCount: > 0 })
+        {
+            HttpContext.AddVisitEvent(VisitCounterKeys.QuestionsAnswered);
+            if (Progress.AnswerCount == 1)
+            {
+                HttpContext.AddVisitEvent(VisitCounterKeys.GamesStarted);
+            }
+        }
+
+        FillMetadata(isStart);
+        return Page();
+    }
+
+    /// <summary>The name of an item with the variant whose price is used.</summary>
+    public string NameOf(HigherOrLowerItemReadModel item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return string.IsNullOrEmpty(item.VariantLabel) ? item.ItemName : text["ItemWithVariant", item.ItemName, item.VariantLabel].Value;
+    }
+
+    /// <summary>The card of an item whose price is known.</summary>
+    public HigherOrLowerCard CreateKnownCard(HigherOrLowerItemReadModel item) => new(item, NameOf(item), PriceSourceText, ShowPrice: true);
+
+    /// <summary>The card of the item whose price is asked for.</summary>
+    public HigherOrLowerCard CreateHiddenCard(HigherOrLowerItemReadModel item) => new(item, NameOf(item), text["HiddenPrice"].Value, ShowPrice: false);
+
+    private bool TryReadRound(out DateOnly priceDate, out int? freeGameNumber)
+    {
+        freeGameNumber = null;
+        var query = Request.Query;
+        if (!DateOnly.TryParseExact(query[RoundParameter].ToString(), RoundFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out priceDate))
+        {
+            return false;
+        }
+
+        if (!query.TryGetValue(GameParameter, out var gameValue))
+        {
+            return true;
+        }
+
+        if (!int.TryParse(gameValue.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var number) || number < 1)
+        {
+            return false;
+        }
+
+        freeGameNumber = number;
+        return true;
+    }
+
+    private void SetPriceDate(DateOnly priceDate)
+    {
+        Round = priceDate.ToString(RoundFormat, CultureInfo.InvariantCulture);
+        PriceDateText = displayFormatter.FormatDate(new DateTimeOffset(priceDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero));
+        PriceSourceText = text["PriceSource", PriceDateText].Value;
+        var nextGameNumber = Random.Shared.Next(1, int.MaxValue).ToString(CultureInfo.InvariantCulture);
+        FreeGamePath = $"{PagePath}?{RoundParameter}={Round}&{GameParameter}={nextGameNumber}";
+    }
+
+    private string CreateResultText(HigherOrLowerProgress progress)
+    {
+        var symbols = new StringBuilder();
+        foreach (var outcome in progress.Outcomes)
+        {
+            symbols.Append(outcome ? RightSymbol : WrongSymbol);
+        }
+
+        return string.Join(
+            '\n',
+            text["ResultFirstLine", PriceDateText, progress.CorrectCount, progress.QuestionCount].Value,
+            symbols.ToString(),
+            absoluteUrlBuilder.Build(PagePath));
+    }
+
+    private void FillMetadata(bool isStart)
+    {
+        this.SetPageType(PageType);
+        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle"].Value);
+        Metadata.Description = text["PageDescription"].Value;
+        Metadata.CanonicalPath = PagePath;
+        Metadata.IndexState = isStart && Progress is not null ? IndexState.Indexable : IndexState.NoIndex;
+        Metadata.Breadcrumb =
+        [
+            new BreadcrumbEntry(text["BreadcrumbHome"].Value, "/"),
+            new BreadcrumbEntry(text["Heading"].Value, null),
+        ];
+        Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
+    }
+}

@@ -5,7 +5,6 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
-using VirtualEconomyIndex.Web.Features.Content.Markdown;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -36,6 +35,8 @@ public sealed class LearnHubModel(
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
+        // Tagged before any 404, so that a cached 404 of a page number is evicted when the content import adds articles.
+        Metadata.CacheTags.Add(CacheTags.Content);
         if (!PageNumberParser.TryParse(Request.Query, out var pageNumber))
         {
             return NotFound();
@@ -49,20 +50,13 @@ public sealed class LearnHubModel(
         }
 
         Pagination = pagination;
-        var entries = new List<LearnHubEntry>();
-        foreach (var article in articles.Skip((pageNumber - 1) * PageSize).Take(PageSize))
-        {
-            entries.Add(await BuildEntryAsync(article, cancellationToken));
-        }
-
-        Articles = entries;
+        Articles = [.. articles.Skip((pageNumber - 1) * PageSize).Take(PageSize).Select(BuildEntry)];
 
         this.SetPageType(WebPageTypes.EditorialHub);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["Title"].Value, pageNumber);
         Metadata.Description = text["Description"].Value;
         Metadata.CanonicalPath = canonicalPathBuilder.Build(LearnPaths.Hub, Request.Query);
         Metadata.IndexState = IndexState.Indexable;
-        Metadata.CacheTags.Add(CacheTags.Content);
         if (articles.Count > 0)
         {
             Metadata.ContentModifiedAtUtc = articles.Max(article => article.UpdatedOn).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
@@ -77,16 +71,6 @@ public sealed class LearnHubModel(
         return Page();
     }
 
-    /// <summary>The stored list has no word count, so the reading time comes from the parsed file, which the content service caches.</summary>
-    private async Task<LearnHubEntry> BuildEntryAsync(ContentSummary article, CancellationToken cancellationToken)
-    {
-        var document = await contentDocumentService.GetByUrlPathAsync(article.UrlPath, cancellationToken);
-        var date = article.PublishedOn ?? article.UpdatedOn;
-        return new LearnHubEntry(
-            article.Title,
-            article.Description,
-            article.UrlPath,
-            new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero),
-            document is null ? null : ReadingTime.Minutes(document.Body.WordCount));
-    }
+    private static LearnHubEntry BuildEntry(ContentSummary article) =>
+        new(article.Title, article.Description, article.UrlPath, new DateTimeOffset((article.PublishedOn ?? article.UpdatedOn).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero));
 }

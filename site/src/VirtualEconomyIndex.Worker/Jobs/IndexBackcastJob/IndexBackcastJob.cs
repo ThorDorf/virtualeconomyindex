@@ -16,7 +16,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.IndexBackcastJob;
 /// were worth on it, by the calculator and the price rule of the daily close (<see cref="IndexValueCalculator"/>,
 /// <see cref="IndexDailyCloseRules.ToConstituentPrice"/>). It works backwards from the first stored day and stops where a
 /// constituent has no price yet, so a later run goes on from there when more history has been imported. Stored values are
-/// never changed. An index without constituents (<c>DirectValue</c>) has no past value to calculate and is passed.
+/// not changed, except in the first days after the constitution: the imported prices are scaled to our first closes, and those
+/// become final a day later, so until then every run writes the past again. An index without constituents (<c>DirectValue</c>) has no past value to calculate and is passed.
 /// </summary>
 public sealed partial class IndexBackcastJob(
     IIndexBackcastStore store,
@@ -67,8 +68,10 @@ public sealed partial class IndexBackcastJob(
 
         // Before the first daily close is written, the last day of the backcast is the day the index was constituted at.
         var constitutionDay = constituents[0].EffectiveFromDate.AddDays(-1);
-        var lastDay = index.FirstDailyDay?.AddDays(-1) ?? constitutionDay;
-        var oldestDay = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime).AddDays(-options.Value.MaximumDays);
+        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+        var isSettling = today <= constitutionDay.AddDays(options.Value.SettlingDays);
+        var lastDay = isSettling ? constitutionDay : index.FirstDailyDay?.AddDays(-1) ?? constitutionDay;
+        var oldestDay = today.AddDays(-options.Value.MaximumDays);
         if (lastDay < oldestDay)
         {
             return (0, true);
@@ -89,7 +92,7 @@ public sealed partial class IndexBackcastJob(
             firstDay = firstDay < oldestDay ? oldestDay : firstDay;
             var (values, reachedStart) = Calculate(
                 basket, await store.ReadClosesAsync(basket.VariantIdentifiers, firstDay, lastDay, cancellationToken), firstDay, lastDay, rule);
-            await store.InsertAsync(index.Identifier, values, cancellationToken);
+            await store.InsertAsync(index.Identifier, values, constitutionDay, cancellationToken);
             writtenCount += values.Count;
             lastDay = firstDay.AddDays(-1);
 
@@ -99,7 +102,8 @@ public sealed partial class IndexBackcastJob(
                 break;
             }
 
-            if (lastDay >= oldestDay && timeProvider.GetUtcNow().UtcDateTime >= deadlineUtc)
+            // A run that writes the past again starts at its newest day, so it is not split: it is a few statements per index.
+            if (!isSettling && lastDay >= oldestDay && timeProvider.GetUtcNow().UtcDateTime >= deadlineUtc)
             {
                 return (writtenCount, false);
             }

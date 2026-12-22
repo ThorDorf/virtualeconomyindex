@@ -1,0 +1,132 @@
+/* The panel of search-suggestions.js under the search box (design document section 4.5). Options are 48 px with a 32 px image. */
+
+.search-suggestions {
+  position: absolute;
+  z-index: var(--layer-menu);
+  inset-block-start: calc(100% + var(--spacing) * 2);
+  inset-inline: 0;
+  box-sizing: border-box;
+  max-height: min(70dvh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--spacing) * 2);
+  background: var(--color-overlay);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-medium);
+  box-shadow: var(--shadow-overlay);
+  text-align: start;
+}
+
+.search-suggestions[hidden] {
+  display: none;
+}
+
+/* The box in the header can be narrow: the panel then grows from its end edge. */
+.search-suggestions[data-in-header] {
+  inset-inline-start: auto;
+  width: max(100%, 360px);
+}
+
+/* On a phone it is as wide as the page and under the header, which is the containing block of a fixed element. */
+@media (width < 48rem) {
+  .search-suggestions[data-in-header] {
+    position: fixed;
+    inset-block-start: calc(52px + var(--spacing) * 2);
+    inset-inline: calc(var(--spacing) * 2);
+    width: auto;
+  }
+}
+
+.search-suggestions__message {
+  margin: 0;
+  padding: calc(var(--spacing) * 3);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+}
+
+.search-suggestions__message:empty {
+  display: none;
+}
+
+.search-suggestions__heading {
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 1);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: var(--text-label--font-weight);
+}
+
+.search-suggestions__option {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-height: 48px;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  border-radius: var(--radius-small);
+  color: var(--color-ink);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  text-decoration: none;
+}
+
+.search-suggestions__option[aria-selected="true"] {
+  background: var(--color-raised);
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .search-suggestions__option:hover {
+    background: var(--color-raised);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+}
+
+.search-suggestions__picture {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-small);
+  background: var(--color-raised);
+}
+
+.search-suggestions__image {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.search-suggestions__name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-suggestions__numbers {
+  flex: none;
+  display: inline-flex;
+  gap: calc(var(--spacing) * 2);
+}
+
+.search-suggestions__change {
+  min-width: 56px;
+  text-align: end;
+}
+
+.search-suggestions__change--up {
+  color: var(--color-gain);
+}
+
+.search-suggestions__change--down {
+  color: var(--color-loss);
+}
+
+.search-suggestions__change--flat {
+  color: var(--color-neutral);
+}

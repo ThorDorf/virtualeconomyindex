@@ -149,6 +149,14 @@ internal sealed class FakeGameHubNavigationEntryProvider(params string[] hubPath
             .ToList());
 }
 
+/// <summary>Registers the header entry of the article hub, as the article pages do once they are published.</summary>
+internal sealed class FakeArticleHubNavigationEntryProvider : INavigationEntryProvider
+{
+    public ValueTask<IReadOnlyList<NavigationEntry>> GetEntriesAsync(CancellationToken cancellationToken) =>
+        ValueTask.FromResult<IReadOnlyList<NavigationEntry>>(
+            [new NavigationEntry(NavigationArea.Header, "Learn", typeof(FakeArticleHubNavigationEntryProvider), NavigationServiceExtensions.ArticleHubPath, 0, null)]);
+}
+
 /// <summary>Answers each area with the entries of the given providers, without a cache.</summary>
 internal sealed class FakeNavigationService(params INavigationEntryProvider[] providers) : INavigationService
 {

@@ -22,7 +22,7 @@ copy is in `Storage:CatalogueDataDirectory`; a poll before the catalogue exists 
 ## Switching a connector on or off
 
 The kill switch is `Connectors:<ConnectorName>:Enabled`, read at every step. ByMykel catalogue, Skinport, White.market,
-Waxpeer and Market.CSGO ship with `true`: they are the keyless sources that give PROD-5 its 3 marketplaces with a current
+Waxpeer, Market.CSGO and CSFloat ship with `true`: they are the keyless sources that give PROD-5 its 3 marketplaces with a current
 price. Every other fragment ships with `false`.
 
 | Connector | Phase | Kill switch | Fragment (`site/src/VirtualEconomyIndex.Ingestion/Configuration/`) |
@@ -34,7 +34,7 @@ price. Every other fragment ships with `false`.
 | Waxpeer | 1 | `Connectors:Waxpeer:Enabled` | `Ingestion.Waxpeer.json` |
 | BitSkins | 1 | `Connectors:BitSkins:Enabled` | not built yet |
 | Market.CSGO | 1 | `Connectors:MarketCsgo:Enabled` | `Ingestion.MarketCsgo.json` |
-| CSFloat | 2 | `Connectors:CsFloat:Enabled` | not built yet |
+| CSFloat | 2 | `Connectors:CsFloat:Enabled` | `Ingestion.CsFloat.json` |
 | DMarket | 2 | `Connectors:DMarket:Enabled` | not built yet |
 | European Central Bank | with the currency selector | `Connectors:EuropeanCentralBank:Enabled` | `Ingestion.EuropeanCentralBank.json` |
 

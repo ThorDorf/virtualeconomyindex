@@ -6,6 +6,7 @@
 @using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Components.Formatting
 @inject IDisplayFormatter Format
+@inject EndpointDataSource Endpoints
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Item.ItemModel> Text
 @functions {
   /// <summary>Above this many characters the name is set one size smaller.</summary>
@@ -14,7 +15,7 @@
 @{
   var item = Model.Context.Item;
   var trail = new List<BreadcrumbItem> { new(Text["BreadcrumbHome"].Value, "/") };
-  trail.AddRange(item.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Name, entry.Path)));
+  trail.AddRange(item.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Name, Endpoints.BreadcrumbPath(entry.Path))));
   if (trail[^1].Text != item.Item.Name)
   {
     trail.Add(new BreadcrumbItem(item.Item.Name, null));

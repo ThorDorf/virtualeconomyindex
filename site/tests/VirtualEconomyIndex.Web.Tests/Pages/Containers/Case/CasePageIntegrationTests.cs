@@ -1,5 +1,6 @@
 using System.Net;
 using AngleSharp.Html.Parser;
+using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Testing;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.Pages.Support;
@@ -35,6 +36,7 @@ public sealed class CasePageIntegrationTests(DatabaseFixture fixture)
         Assert.NotEmpty(document.QuerySelectorAll(".case-contents a.item-gallery__card[href^='/cs2/items/']"));
         Assert.All(document.QuerySelectorAll(".marketplace-comparison-table a.button"), link => Assert.StartsWith("/go/", link.GetAttribute("href"), StringComparison.Ordinal));
         Assert.StartsWith("/cs2/tools/case-expected-value/?case=", document.QuerySelector(".product-hero__action a")!.GetAttribute("href"), StringComparison.Ordinal);
+        await BreadcrumbAssertions.AssertLinksOnlyServedPagesAsync(client, document);
         Assert.DoesNotContain("\"Product\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("open now", html, StringComparison.OrdinalIgnoreCase);
     }
