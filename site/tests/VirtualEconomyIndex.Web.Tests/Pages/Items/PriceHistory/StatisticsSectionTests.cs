@@ -37,7 +37,7 @@ public sealed class StatisticsSectionTests
         var model = await BuildAsync(VariantPage(StandardItem(), 2, IndexState.NoIndex));
 
         Assert.Equal("Liquidity and volume", model.Heading);
-        Assert.Equal(["Lowest ask", "Listings", "Liquidity score", "Marketplaces tracked"], model.Tiles.Select(tile => tile.Label));
+        Assert.Equal(["Listings", "Liquidity score"], model.Tiles.Select(tile => tile.Label));
         Assert.All(model.Tiles, tile => Assert.StartsWith("/methodology/", tile.MethodologyPath, StringComparison.Ordinal));
     }
 
@@ -52,7 +52,6 @@ public sealed class StatisticsSectionTests
 
         var model = await BuildAsync(page);
 
-        Assert.Equal("$31.20", Value(model, "Lowest ask"));
         Assert.Equal("$29.50", Value(model, "Highest bid"));
         Assert.Equal("5.4%", Value(model, "Spread"));
         Assert.Null(model.Tiles.Single(tile => tile.Label == "Spread").Note);
@@ -61,7 +60,6 @@ public sealed class StatisticsSectionTests
         Assert.Equal("1,200", Value(model, "Listings"));
         Assert.Equal("70", Value(model, "Liquidity score"));
         Assert.Equal("Medium", model.Tiles.Single(tile => tile.Label == "Liquidity score").Note);
-        Assert.Equal("4", Value(model, "Marketplaces tracked"));
     }
 
     [Fact]

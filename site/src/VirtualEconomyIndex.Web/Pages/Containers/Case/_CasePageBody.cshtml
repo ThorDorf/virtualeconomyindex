@@ -31,8 +31,7 @@
   <div class="product-hero__stage">
     <item-image class="product-hero__image" image-key="@container.Container.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
   </div>
-  <section class="product-hero__price" aria-labelledby="case-price-heading">
-    <h2 id="case-price-heading" class="visually-hidden">@Text["PriceHeading"]</h2>
+  <section class="product-hero__price" aria-label="@Text["PriceHeading"]">
     @if (Model.LastKnownPriceText is not null)
     {
       <p class="product-hero__note">@Model.LastKnownPriceText</p>
@@ -68,11 +67,11 @@
           </dd>
         </div>
       }
-      @if (Model.PriceObservedAt is not null)
+      @if (Model.DataUpdatedAtUtc is not null)
       {
         <div>
           <dt>@Text["FactUpdated"]</dt>
-          <dd><vc:freshness-badge observed-at="@Model.PriceObservedAt.Value" /></dd>
+          <dd><time relative-to="@(new DateTimeOffset(DateTime.SpecifyKind(Model.DataUpdatedAtUtc.Value, DateTimeKind.Utc)))"></time></dd>
         </div>
       }
     </dl>

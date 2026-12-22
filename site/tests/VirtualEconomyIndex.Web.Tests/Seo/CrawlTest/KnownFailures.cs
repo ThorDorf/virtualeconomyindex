@@ -9,16 +9,17 @@ public static class KnownFailures
     public static readonly IReadOnlyList<KnownFailure> Entries =
     [
         // Pages that other pages or the sitemap already name, but that no task has built yet.
-        new("/cs2/tools/case-expected-value/", nameof(SiteGraphChecks.InternalLinks), "TLS-014 adds the case expected value page"),
         new("/pricing/$", nameof(SiteGraphChecks.InternalLinks), "WEB-053 adds the pricing page, the target of the locked chart ranges"),
 
         // Hand-written pages that exist on the live site and are missing from the sample data set.
-        new("/legal/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
         new("/methodology/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
 
         // The sample data invents two articles; the real ones come from content/articles.
         new("/learn/how-cs2-skin-prices-work/", nameof(SiteGraphChecks.InternalLinks), "name an article of content/articles in the sample data (follow-up for workstream DAT)"),
         new("/learn/what-is-float-value/", nameof(SiteGraphChecks.InternalLinks), "name an article of content/articles in the sample data (follow-up for workstream DAT)"),
+
+        // Only items with a picture are drawn, and the sample items have none (follow-up for workstream DAT).
+        new("/cs2/surprise-me/", nameof(SiteGraphChecks.InternalLinks), "give the sample items picture addresses; the redirect itself is covered by SurpriseMeEndpointTests"),
 
         // Pages that differ from the playbook.
         new("/$", nameof(CommonChecks.Freshness), "the home page shows no update time and sends no Last-Modified (WEB-008 follow-up)"),

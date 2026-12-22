@@ -86,16 +86,18 @@ public sealed class ItemImageUrlProviderTests
     }
 
     [Fact]
-    public void The_defaults_file_configures_steam_hot_link_with_five_sizes()
+    public void The_defaults_file_configures_steam_hot_link_with_the_sizes_steam_fills()
     {
         var provider = BuildHost(new Dictionary<string, string?>()).GetRequiredService<IItemImageUrlProvider>();
 
         Assert.Equal(ItemImageMode.SteamHotLink, provider.Mode);
-        foreach (var width in new[] { 64, 128, 256, 512, 1024 })
+        foreach (var width in new[] { 64, 128, 256, 512 })
         {
             Assert.NotNull(provider.GetUrl("key", width));
         }
 
+        // Above 512 pixels Steam only adds empty space around the picture, so a sharp screen would show it smaller.
+        Assert.Null(provider.GetUrl("key", 1024));
         Assert.Null(provider.GetUrl("key", 100));
     }
 
@@ -106,7 +108,7 @@ public sealed class ItemImageUrlProviderTests
             .GetRequiredService<IItemImageUrlProvider>();
 
         Assert.Equal(ItemImageMode.Placeholder, provider.Mode);
-        foreach (var width in new[] { 64, 128, 256, 512, 1024 })
+        foreach (var width in new[] { 64, 128, 256, 512 })
         {
             Assert.Null(provider.GetUrl("key", width));
         }

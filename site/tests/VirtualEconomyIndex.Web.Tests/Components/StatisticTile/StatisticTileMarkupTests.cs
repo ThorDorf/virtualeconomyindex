@@ -81,8 +81,8 @@ public sealed class StatisticTileMarkupTests
 
         Assert.NotNull(link);
         Assert.Equal(StatisticTileFixtures.MethodologyUrl, link.GetAttribute("href"));
-        Assert.Equal("How we calculate 30 day high", link.GetAttribute("aria-label"));
-        Assert.Equal("?", link.TextContent);
+        Assert.Equal("How we calculate 30 day high", link.GetAttribute("title"));
+        Assert.Equal("30 day high", link.TextContent);
     }
 
     [Theory]

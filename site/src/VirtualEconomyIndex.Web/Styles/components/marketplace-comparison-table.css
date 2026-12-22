@@ -111,6 +111,7 @@
   font-size: var(--text-heading-2);
   line-height: 1.15;
   letter-spacing: -0.02em;
+  font-weight: 600;
 }
 
 .marketplace-comparison-table .data-table tbody tr:first-child .button {
@@ -127,7 +128,7 @@
   margin-block-start: calc(var(--spacing) * 6);
 }
 
-.price-history-table summary {
+.price-history-table .price-chart__data > summary {
   display: inline-flex;
   align-items: center;
   gap: calc(var(--spacing) * 1.5);

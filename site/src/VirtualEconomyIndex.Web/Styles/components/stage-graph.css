@@ -2,7 +2,7 @@
 
 .stage-graph {
   position: absolute;
-  inset: auto 0 var(--stage-graph-foot, 14.5rem);
+  inset: auto 0 var(--stage-graph-foot, 16.25rem);
   height: var(--stage-graph-height, 7.5rem);
 }
 
@@ -22,6 +22,11 @@
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+
+/* Above the ground, so that the dot of a lowest price is whole. */
+.stage-graph__marker {
+  z-index: 1;
 }
 
 .stage-graph__ground {

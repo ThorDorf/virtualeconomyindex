@@ -36,8 +36,7 @@
     <item-image class="item-stage__image" image-key="@item.Item.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
   }
   <div class="item-stage__foot">
-    <section aria-labelledby="item-price-heading">
-      <h2 id="item-price-heading" class="visually-hidden">@Text["PriceHeading"]</h2>
+    <section aria-label="@Text["PriceHeading"]">
       @if (Model.HeadlineAmount is null)
       {
         <p class="item-stage__empty">@Text["NoPrice"]</p>
@@ -47,9 +46,9 @@
       {
         <vc:price-display amount="@Model.HeadlineAmount" change-percent="@Model.ChangePercent24Hours" change-window="@Text["Window24Hours"].Value" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
         <p class="item-stage__note"><span data-stage-note>@(Model.LastKnownPriceText ?? (Model.ShownVariantLabel is null ? Text["PriceBasis"].Value : Text["PriceBasisVariant", Model.ShownVariantLabel].Value))</span>
-          @if (Model.HeadlineObservedAt is not null)
+          @if (Model.DataUpdatedAtUtc is not null)
           {
-            <vc:freshness-badge observed-at="@Model.HeadlineObservedAt.Value" />
+            <time relative-prefix="@Text["UpdatedPrefix"].Value" relative-to="@(new DateTimeOffset(DateTime.SpecifyKind(Model.DataUpdatedAtUtc.Value, DateTimeKind.Utc)))"></time>
           }
         </p>
       }

@@ -10,7 +10,7 @@
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  min-height: 44rem;
+  min-height: 45rem;
   padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 6);
 }
 
@@ -60,7 +60,7 @@
   align-self: center;
   width: 100%;
   height: 0;
-  min-height: 13rem;
+  min-height: 11rem;
   max-width: 44rem;
   margin-block: calc(var(--spacing) * 4) 8rem;
   background: transparent;
@@ -95,7 +95,8 @@
 /* Ink with an arrow: green and red are not readable on every ground. The age of the price is stated once, below. */
 .item-stage .price-display__change {
   column-gap: 0.3em;
-  margin-inline-start: calc(var(--spacing) * 2);
+  flex-basis: 100%;
+  margin-block-start: calc(var(--spacing) * 2);
   color: var(--color-ink);
   font-weight: 500;
 }
@@ -108,7 +109,7 @@
   clip-path: none;
 }
 
-.item-stage .price-display .freshness-badge,
+.item-stage .freshness-badge,
 [data-reading] .price-display__change {
   display: none;
 }
@@ -124,16 +125,16 @@
   gap: 0 calc(var(--spacing) * 4);
 }
 
-/* While a past day is read, nothing about now stands beside it. */
-[data-reading] .item-stage__note .freshness-badge {
-  display: none;
+/* On a phone the age alone keeps the line in one row. */
+@media (width < 48rem) {
+  .item-stage__note .relative-time__prefix {
+    display: none;
+  }
 }
 
-.item-stage__note .freshness-badge,
-.item-stage__note .freshness-badge * {
-  color: inherit;
-  font-size: inherit;
-  line-height: inherit;
+/* While a past day is read, nothing about now stands beside it. */
+[data-reading] .item-stage__note time {
+  display: none;
 }
 
 .item-stage__empty {
@@ -160,9 +161,8 @@
 }
 
 /* Quieter than elsewhere: the solid button beside it is the one action of the stage. */
-.item-stage__actions .choice-control__link[aria-current] {
+.item-stage__actions .choice-control__link[aria-current]::before {
   background: color-mix(in oklch, var(--color-ink) 14%, transparent);
-  color: var(--color-ink);
 }
 
 .item-stage__button {
@@ -217,6 +217,12 @@
 
     min-height: clamp(36rem, calc(100vh - 5rem), 47rem);
     padding-block-end: calc(var(--spacing) * 8);
+  }
+
+  .item-stage .price-display__change {
+    flex-basis: auto;
+    margin-block-start: 0;
+    margin-inline-start: calc(var(--spacing) * 2);
   }
 
   .item-stage__heading {

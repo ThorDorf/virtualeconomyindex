@@ -27,13 +27,17 @@ public sealed class PriceHistoryEndToEndTests(SiteFixture site)
             Assert.Equal("1M", (await stage.Locator("nav a[aria-current='true']").InnerTextAsync()).Trim());
 
             // Moving over the graph reads the price of that day; leaving it brings the current price back.
-            var note = stage.Locator("[data-stage-note]");
-            var basis = await note.InnerTextAsync();
-            var graph = await stage.Locator(".stage-graph").BoundingBoxAsync();
-            await page.Mouse.MoveAsync(graph!.X + (graph.Width / 2), graph.Y + (graph.Height / 3));
-            Assert.NotEqual(basis, await note.InnerTextAsync());
-            await page.Mouse.MoveAsync(graph.X + (graph.Width / 2), 5);
-            Assert.Equal(basis, await note.InnerTextAsync());
+            if (await page.EvaluateAsync<bool>("() => matchMedia('(scripting: enabled)').matches"))
+            {
+                var note = stage.Locator("[data-stage-note]");
+                var basis = await note.InnerTextAsync();
+                var graph = await stage.Locator(".stage-graph").BoundingBoxAsync();
+                await page.Mouse.MoveAsync(graph!.X + (graph.Width / 2), graph.Y + (graph.Height / 3));
+                Assert.NotEqual(basis, await note.InnerTextAsync());
+                await page.Mouse.MoveAsync(graph.X + (graph.Width / 2), 5);
+                Assert.Equal(basis, await note.InnerTextAsync());
+            }
+
             var canonical = await page.Locator("link[rel='canonical']").GetAttributeAsync("href");
             Assert.EndsWith(RedlinePath, canonical, StringComparison.Ordinal);
         });

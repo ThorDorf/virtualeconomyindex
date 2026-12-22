@@ -29,6 +29,11 @@
   transition: transform 240ms ease-out;
 }
 
+/* Without a picture the tile is plain; a crossed-out icon tells the visitor nothing. */
+.item-card .item-image__icon {
+  display: none;
+}
+
 .item-card > .item-card__name {
   flex: 1;
   margin: 0;
