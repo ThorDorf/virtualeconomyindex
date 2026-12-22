@@ -256,6 +256,13 @@
   }
 }
 
+/* "81,799,000,000 gp" stays in one row. */
+@media (width < 30rem) {
+  .item-stage--long-number .price-display--large {
+    font-size: min(2.75rem, 8.8vw);
+  }
+}
+
 /* Without a picture the words push the line down instead of running into it. */
 .item-stage--without-picture:has(.stage-graph) .item-stage__heading {
   margin-block-end: calc(var(--stage-graph-height, 7.5rem) + var(--spacing) * 20);

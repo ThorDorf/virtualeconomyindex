@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -16,7 +17,7 @@ namespace VirtualEconomyIndex.Web.Pages.Items.PriceLists;
 public sealed partial class PriceListsSection(
     ItemPriceListReader reader,
     IOptions<ItemPriceListOptions> options,
-    IOptions<ItemPageOptions> itemPageOptions,
+    IItemPictureColour pictureColour,
     IStringLocalizer<ItemPriceListModel> text,
     IStringLocalizer<PriceListsSection> sectionText,
     TimeProvider timeProvider,
@@ -46,11 +47,13 @@ public sealed partial class PriceListsSection(
         var list = await ReadWithinLimitAsync(gameSlug, lists[0], cancellationToken);
         var items = (list?.Rows ?? [])
             .Where(row => row.UrlPath is not null && row.Closes.Count > 1 && !string.Equals(row.Name, name, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(row => row.ImageSourceUrl is null)
             .Take(MaximumItems)
             .Select(row => new ItemGraphTileContent(
                 row.Name,
                 row.UrlPath!,
-                TintHue: itemPageOptions.Value.GameTints.TryGetValue(gameSlug, out var tint) ? tint : null,
+                row.ImageSourceUrl,
+                pictureColour.GetHueStep(row.ImageSourceUrl, gameSlug),
                 Price: row.Price,
                 ChangePercent: row.ChangeWindowPercent,
                 DailyCloses: [.. row.Closes.Select(close => close.Price)]))

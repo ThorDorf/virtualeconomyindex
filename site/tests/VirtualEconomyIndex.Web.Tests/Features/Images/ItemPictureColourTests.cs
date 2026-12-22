@@ -48,6 +48,15 @@ public sealed class ItemPictureColourTests
     }
 
     [Fact]
+    public void Our_own_drawing_has_the_configured_colour_or_none()
+    {
+        var drawn = new ItemPictureColour(Options.Create(new ItemPageOptions { GameTints = { ["rs3"] = 7 }, PictureTints = { ["/images/drawn/party-hat-blue.svg"] = 9 } }));
+
+        Assert.Equal(9, drawn.GetHueStep("/images/drawn/party-hat-blue.svg", "rs3"));
+        Assert.Null(drawn.GetHueStep("/images/drawn/party-hat-white.svg", "rs3"));
+    }
+
+    [Fact]
     public void Only_an_item_without_a_picture_takes_the_colour_of_its_game()
     {
         Assert.Equal(9, colour.GetHueStep(null, "mtg"));

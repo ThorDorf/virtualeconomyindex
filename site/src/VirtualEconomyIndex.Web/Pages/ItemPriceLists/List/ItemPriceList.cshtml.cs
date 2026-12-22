@@ -8,7 +8,11 @@ using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Components.ItemGraphTile;
+using VirtualEconomyIndex.Web.Components.ItemShowroom;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -27,6 +31,8 @@ public sealed class ItemPriceListModel(
     ItemPriceListViewBuilder viewBuilder,
     ItemPriceListMethodComparisonBuilder methodComparisonBuilder,
     ItemPriceListRecipeComparisonBuilder recipeComparisonBuilder,
+    ItemPriceListShowroomBuilder showroomBuilder,
+    IItemPictureColour pictureColour,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter formatter,
@@ -39,6 +45,15 @@ public sealed class ItemPriceListModel(
 
     /// <summary>The training methods side by side; null for a list without them.</summary>
     public ItemPriceListMethodComparison? Methods { get; private set; }
+
+    /// <summary>The famous items that open the page in place of <see cref="ItemPriceListView.Stage"/>; usually null.</summary>
+    public ItemShowroomContent? Showroom { get; private set; }
+
+    /// <summary>The items on tiles in their own colours, the ones with a picture first, by price; usually empty.</summary>
+    public IReadOnlyList<IReadOnlyList<ItemGraphTileContent>> TileGroups { get; private set; } = [];
+
+    /// <summary>The days the lines of the tiles cover.</summary>
+    public int ChangeWindowDays { get; private set; }
 
     public string TableHeading { get; private set; } = string.Empty;
 
@@ -98,6 +113,9 @@ public sealed class ItemPriceListModel(
             .. listNote.ResourceNotFound ? Array.Empty<string>() : [listNote.Value],
         ];
 
+        ChangeWindowDays = game.ChangeWindowDays;
+        TileGroups = game.Lists[listSlug].HasTiles ? BuildTileGroups(gameSlug, list) : [];
+
         this.SetPageType(WebPageTypes.ItemList);
         this.SetGame(gameSlug, list.GameIdentifier);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text.OfGame(gameSlug, listSlug + ".PageTitle").Value);
@@ -113,8 +131,30 @@ public sealed class ItemPriceListModel(
             new BreadcrumbEntry(text.OfGame(gameSlug, listSlug + ".LinkText").Value, null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
+        View = View with { Stage = View.Stage with { Trail = [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))] } };
+        if (game.Showroom?.ListSlug == listSlug)
+        {
+            Showroom = await showroomBuilder.BuildAsync(gameSlug, new StageContent(string.Empty, Kind: View.Stage.Name, Trail: View.Stage.Trail, Choices: View.Stage.Choices, ChoicesLabel: View.Stage.ChoicesLabel), cancellationToken);
+        }
+
         return Page();
     }
+
+    private List<IReadOnlyList<ItemGraphTileContent>> BuildTileGroups(string gameSlug, ItemPriceListReadModel list) =>
+        [.. list.Rows
+            .Where(row => row.UrlPath is not null)
+            .OrderByDescending(row => row.Price)
+            .Select(row => new ItemGraphTileContent(
+                row.Name,
+                row.UrlPath!,
+                row.ImageSourceUrl,
+                pictureColour.GetHueStep(row.ImageSourceUrl, gameSlug),
+                row.Price,
+                row.ChangeWindowPercent,
+                [.. row.Closes.Select(close => close.Price)]))
+            .GroupBy(tile => tile.ImageKey is null)
+            .OrderBy(group => group.Key)
+            .Select(group => group.ToList())];
 
     private async Task<ItemPriceListMethodComparison?> CompareMethodsAsync(string gameSlug, string listSlug, ItemPriceListReadModel list, CancellationToken cancellationToken)
     {

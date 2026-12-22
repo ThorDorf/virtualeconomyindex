@@ -131,10 +131,20 @@
   }
 }
 
+/* Below a picture a long price takes the row; the change stands below it. */
+.item-graph-tile:has(.item-graph-tile__image) .item-graph-tile__figures:has(.item-graph-tile__price--long) {
+  flex-direction: column;
+  gap: 0;
+}
+
 /* Two tiles share the width of a phone: a price of nine digits or more, such as 81,799,000,000 gp, gets figures that fit. */
 @media (width < 40rem) {
   .item-graph-tile__price--long {
-    font-size: min(var(--text-heading-3), 4.4vw);
+    font-size: min(var(--text-heading-3), 3.8vw);
     white-space: nowrap;
+  }
+
+  .item-graph-tile:has(.item-graph-tile__price--long) {
+    padding-inline: calc(var(--spacing) * 4);
   }
 }

@@ -16,6 +16,12 @@ public sealed class StageViewComponent(IDisplayFormatter formatter, IStringLocal
     /// <summary>Above this many characters the name is set one size smaller.</summary>
     private const int LongNameLength = 26;
 
+    /// <summary>Above this many characters the number, such as "81,799,000,000 gp", gets figures that fit a phone.</summary>
+    private const int LongNumberLength = 11;
+
+    /// <summary>The class of a stage whose number is long, or null.</summary>
+    public static string? LongNumberClass(string? number) => number?.Length > LongNumberLength ? "item-stage--long-number" : null;
+
     /// <param name="content">What the stage shows.</param>
     /// <param name="headingLevel">1 for the opening of a page, 2 for a stage further down or inside a pair.</param>
     public IViewComponentResult Invoke(StageContent content, int headingLevel = 1)
@@ -33,7 +39,7 @@ public sealed class StageViewComponent(IDisplayFormatter formatter, IStringLocal
         var model = new StageViewModel(
             content with { ImageKey = hasPicture ? content.ImageKey : null },
             headingLevel == 1 ? "h1" : "h2",
-            hasPicture ? "item-stage" : "item-stage item-stage--without-picture",
+            string.Join(' ', new[] { hasPicture ? "item-stage" : "item-stage item-stage--without-picture", LongNumberClass(content.Number) }.OfType<string>()),
             content.Name.Length + (content.Kind?.Length ?? 0) > LongNameLength ? "item-stage__long-name" : null,
             ItemTintColour.AttributeValue(content.Tint),
             content.ChangePercent is null ? null : formatter.FormatChangePercent(content.ChangePercent),

@@ -39,6 +39,9 @@ public sealed class ItemPriceListGameOptions
     public decimal AfterSaleTax(decimal price) =>
         price < SaleTaxStartPrice ? price : price - Math.Min(MaximumSaleTax ?? decimal.MaxValue, Math.Floor(price * SaleTaxPercent / 100m));
 
+    /// <summary>The items that open the page of the game and one of its lists, one at a time; null for a game without them.</summary>
+    public ItemPriceListShowroom? Showroom { get; set; }
+
     /// <summary>The lists by slug. The slug is the last part of the address and the prefix of the texts of the list.</summary>
     public Dictionary<string, ItemPriceListDefinition> Lists { get; } = new(StringComparer.Ordinal);
 }

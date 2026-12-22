@@ -879,6 +879,12 @@
         "SourceUrl": "https://runescape.wiki/w/RuneScape:Real-time_Prices",
         "ChangeWindowDays": 90,
         "Tint": 7,
+        "Showroom": {
+          "ListSlug": "rares",
+          "ComparisonItemName": "Bond",
+          "ComparisonItemsPerYear": 20,
+          "ItemNames": [ "Blue partyhat", "Yellow partyhat", "Red partyhat", "Green partyhat", "Purple partyhat", "White partyhat", "Black partyhat" ]
+        },
         "SaleTaxPercent": 2,
         "SaleTaxStartPrice": 50,
         "ExperienceForHighestLevel": 13034431,
@@ -888,6 +894,7 @@
           },
           "rares": {
             "SortOrder": 2,
+            "HasTiles": true,
             "Items": [
               { "Name": "Christmas cracker" },
               { "Name": "Blue partyhat" },

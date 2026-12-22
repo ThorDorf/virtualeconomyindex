@@ -208,6 +208,12 @@
   <data name="StageChangeWindow" xml:space="preserve"><value>in a year</value></data>
   <data name="StageNoteMostTraded" xml:space="preserve"><value>Price of {0}, which moves the most gold a day</value></data>
   <data name="StageNoteMove" xml:space="preserve"><value>Price of {0}, the biggest mover of the most traded here</value></data>
+  <data name="ShowroomNote" xml:space="preserve"><value>Last daily close</value></data>
+  <data name="ShowroomLabel.rs3" xml:space="preserve"><value>Party hats</value></data>
+  <data name="ShowroomComparison.rs3" xml:space="preserve"><value>One {0} buys {1} bonds.</value></data>
+  <data name="ShowroomComparisonYears.rs3" xml:space="preserve"><value>One {0} buys {1} bonds. That is {2} years of membership.</value></data>
+  <data name="TilesHeading.rs3" xml:space="preserve"><value>Every rare, by its price</value></data>
+  <data name="TilesPeriod" xml:space="preserve"><value>The line and the change cover {0} days.</value></data>
   <data name="UnitGold" xml:space="preserve"><value>gold</value></data>
   <data name="UnitPerExperience" xml:space="preserve"><value>gold per XP</value></data>
   <data name="ColumnYear.rs3" xml:space="preserve"><value>90 days</value></data>

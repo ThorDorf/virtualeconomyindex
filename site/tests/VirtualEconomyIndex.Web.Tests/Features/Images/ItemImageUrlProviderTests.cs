@@ -54,6 +54,18 @@ public sealed class ItemImageUrlProviderTests
     }
 
     [Theory]
+    [InlineData(ItemImageMode.SteamHotLink)]
+    [InlineData(ItemImageMode.SelfHosted)]
+    [InlineData(ItemImageMode.Placeholder)]
+    public void Our_own_drawing_is_one_file_in_every_mode_and_size(ItemImageMode mode)
+    {
+        var provider = Create(mode);
+
+        Assert.Equal("/images/drawn/party-hat-blue.svg", provider.GetUrl("/images/drawn/party-hat-blue.svg", 64));
+        Assert.Equal("/images/drawn/party-hat-blue.svg", provider.GetUrl("/images/drawn/party-hat-blue.svg", 1024, ItemImageFormat.Avif));
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]

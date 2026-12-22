@@ -13,7 +13,23 @@
       "ItemClassKey": "Item",
       "MarketplaceSlug": "runescape-3-grand-exchange",
       "MinimumItems": 3000,
-      "BatchSize": 200
+      "BatchSize": 200,
+      "Pictures": {
+        "Blue partyhat": "/images/drawn/party-hat-blue.svg",
+        "Yellow partyhat": "/images/drawn/party-hat-yellow.svg",
+        "Red partyhat": "/images/drawn/party-hat-red.svg",
+        "Green partyhat": "/images/drawn/party-hat-green.svg",
+        "Purple partyhat": "/images/drawn/party-hat-purple.svg",
+        "White partyhat": "/images/drawn/party-hat-white.svg",
+        "Black partyhat": "/images/drawn/party-hat-black.svg",
+        "Santa hat": "/images/drawn/santa-hat-red.svg",
+        "Black Santa hat": "/images/drawn/santa-hat-black.svg",
+        "Christmas cracker": "/images/drawn/christmas-cracker.svg",
+        "Red hallowe'en mask": "/images/drawn/halloween-mask-red.svg",
+        "Blue hallowe'en mask": "/images/drawn/halloween-mask-blue.svg",
+        "Green hallowe'en mask": "/images/drawn/halloween-mask-green.svg",
+        "Yellow hallowe'en mask": "/images/drawn/halloween-mask-yellow.svg"
+      }
     }
   }
 }
