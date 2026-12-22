@@ -23,6 +23,7 @@ internal sealed class HomePageQuery(
     internal const int SparklineDayCount = 90;
     internal const int MoversListSize = 5;
     internal const int TopItemCount = 50;
+
     internal const int LatestContentCount = 3;
     internal const int ChangePercentDecimals = 4;
     internal const int CapitalisationComparisonHours = 24;

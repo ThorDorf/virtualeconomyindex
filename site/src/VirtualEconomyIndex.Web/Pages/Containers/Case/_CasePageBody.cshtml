@@ -28,6 +28,10 @@
   <div class="product-hero__heading">
     <h1>@Model.Heading</h1>
     <vc:badge text="@Model.DropStatusText" variant="@Model.DropStatusVariant" />
+    @if (Model.DataUpdatedAtUtc is not null)
+    {
+      <div class="product-hero__footnote"><partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.DataUpdatedAtUtc.Value" /></div>
+    }
   </div>
   <div class="product-hero__stage">
     <item-image class="product-hero__image" image-key="@container.Container.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />

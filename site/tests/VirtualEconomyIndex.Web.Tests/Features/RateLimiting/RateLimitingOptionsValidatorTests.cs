@@ -16,7 +16,7 @@ public sealed class RateLimitingOptionsValidatorTests
 
         Assert.True(new RateLimitingOptionsValidator().Validate(null, options).Succeeded);
         AssertLimit(options, RateLimitingPolicyNames.Pages, 120, 60);
-        AssertLimit(options, RateLimitingPolicyNames.Search, 30, 60);
+        AssertLimit(options, RateLimitingPolicyNames.Search, 120, 60);
         AssertLimit(options, RateLimitingPolicyNames.SignIn, 10, 900);
         AssertLimit(options, RateLimitingPolicyNames.MagicLink, 3, 3600);
         AssertLimit(options, RateLimitingPolicyNames.AccountWrite, 60, 60);

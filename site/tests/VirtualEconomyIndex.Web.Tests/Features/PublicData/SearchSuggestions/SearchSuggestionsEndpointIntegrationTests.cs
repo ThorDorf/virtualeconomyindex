@@ -80,7 +80,7 @@ public sealed class SearchSuggestionsEndpointIntegrationTests : IAsyncLifetime, 
         Assert.Equal(["type", "options"], items.EnumerateObject().Select(property => property.Name));
 
         var option = items.GetProperty("options").EnumerateArray().First();
-        Assert.Equal(["name", "url", "imageUrl", "priceText"], option.EnumerateObject().Select(property => property.Name));
+        Assert.Equal(["name", "url", "imageUrl", "priceText", "changeText", "changeDirection"], option.EnumerateObject().Select(property => property.Name));
         Assert.Contains("Redline", option.GetProperty("name").GetString());
         Assert.StartsWith("/cs2/items/", option.GetProperty("url").GetString());
     }

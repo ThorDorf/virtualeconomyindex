@@ -21,9 +21,9 @@
     <p class="home-hero__lead">@Model.Description</p>
     <div class="home-hero__search">@await Component.InvokeAsync("SearchBox", new { identifier = "home-search-input" })</div>
     <p class="home-hero__links">
-        @if (Model.AllItemsPath is not null)
+        @if (Model.BrowsePath is not null)
         {
-            <a href="@Model.AllItemsPath">@Text["HeroBrowseLink"]</a>
+            <a href="@Model.BrowsePath">@Text["HeroBrowseLink"]</a>
         }
         <a href="/methodology/">@Text["HeroMethodLink"]</a>
     </p>
@@ -127,9 +127,9 @@
     <section class="page-section item-gallery-section" aria-labelledby="gallery-heading">
         <div class="home-section-heading">
             <h2 id="gallery-heading">@Text["GalleryHeading"]</h2>
-            @if (Model.AllItemsPath is not null)
+            @if (Model.BrowsePath is not null)
             {
-                <a href="@Model.AllItemsPath">@Text["GallerySeeAll"]</a>
+                <a href="@Model.BrowsePath">@Text["GallerySeeAll"]</a>
             }
         </div>
         <ul class="item-gallery">
@@ -168,7 +168,7 @@
                     @foreach (var mover in movers)
                     {
                         <li>
-                            <a class="home-movers__row" href="@HomeModel.VariantPath(mover.GameSlug, mover.ItemSlug, mover.VariantSlug)">
+                            <a class="home-movers__row" href="@HomeModel.ItemPath(mover.GameSlug, mover.ItemSlug)">
                                 <item-image class="home-movers__image" image-key="@Model.ImageKeyFor(mover)" alt="" size="64" />
                                 <span class="home-movers__name">@mover.ItemName<span class="home-movers__variant">@mover.VariantLabel</span></span>
                                 <span class="home-movers__figures">

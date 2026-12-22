@@ -113,7 +113,7 @@ Inline value codes (written inside a sentence):
 | `{{index-change:<index-slug>:<24h\|7d\|30d\|1y>}}` | Percent change of the index over the period. |
 | `{{index-base-date:<index-slug>}}` | Base date of the index. |
 | `{{market-capitalisation:cs2}}` | Total market capitalisation of CS2 items. |
-| `{{fee:<marketplace-slug>:<seller\|buyer\|deposit\|withdrawal>}}` | The configured fee of that kind for the marketplace. |
+| `{{fee:<marketplace-slug>:<seller\|buyer\|deposit\|withdrawal>}}` | The configured fee of that kind for the marketplace: a short text when the fee varies, "not confirmed" when it is unknown. |
 | `{{fee-checked:<marketplace-slug>}}` | Date the marketplace's fees were last checked. |
 | `{{count:<marketplaces\|items\|variants\|cases\|collections>}}` | Number of tracked objects of that kind. |
 | `{{statistic:<figure-key>}}` | A named figure of a statistics page. |

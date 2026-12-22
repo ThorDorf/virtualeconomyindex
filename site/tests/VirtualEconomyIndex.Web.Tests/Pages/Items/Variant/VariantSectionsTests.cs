@@ -34,16 +34,14 @@ public sealed class VariantSectionsTests
     }
 
     [Fact]
-    public async Task Other_variants_gives_a_variant_whose_page_is_not_served_no_link()
+    public async Task Other_variants_links_no_variant_whose_page_is_not_served()
     {
-        var item = MakeItem(
-            MakeVariant(1, "factory-new", "Factory New", Price(60m)) with { IsPageServed = false },
-            MakeVariant(2, "field-tested", "Field-Tested", Price(31.20m)));
+        var item = StandardItem();
+        var context = Context(item with { Variants = item.Variants.Select(variant => variant with { IsPageServed = false }).ToList() }, 2);
 
-        var model = Assert.IsType<OtherVariantsModel>(await CreateOtherVariantsSection().BuildModelAsync(Context(item, 2), CancellationToken.None));
+        var model = Assert.IsType<OtherVariantsModel>(await CreateOtherVariantsSection().BuildModelAsync(context, CancellationToken.None));
 
-        Assert.Null(model.Rows[0].Path);
-        Assert.False(model.Rows[0].IsCurrent);
+        Assert.All(model.Rows, row => Assert.Null(row.Path));
     }
 
     [Fact]

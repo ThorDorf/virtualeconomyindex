@@ -49,7 +49,8 @@ public sealed class VariantPageIntegrationTests(DatabaseFixture fixture) : IAsyn
         Assert.True(rows.Length >= 2, "The other variants table lists the variants of the item.");
         var current = rows.Single(row => row.QuerySelector("th")!.TextContent.Trim() == "Field-Tested");
         Assert.Null(current.QuerySelector("th a"));
-        // Only the other variant whose page is served is linked; the rest answer 404.
+
+        // The pages of the other variants are not served here, so nothing links to them.
         Assert.Equal(["/cs2/items/ak-47-redline/minimal-wear/"], table.QuerySelectorAll("tbody th a").Select(link => link.GetAttribute("href")));
     }
 

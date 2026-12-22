@@ -90,10 +90,9 @@ public sealed class EmptyStateMarkupTests
         using var factory = new StyleGuideApplicationFactory();
         var document = await StyleGuideDocument.LoadAsync(factory, "empty-state");
 
-        var frame = document.Case("empty-state--inside-fixed-height-frame").QuerySelector("div[style]");
+        var frame = document.Case("empty-state--inside-fixed-height-frame").QuerySelector("div.h-80");
 
         Assert.NotNull(frame);
-        Assert.Contains("height: 320px", frame.GetAttribute("style"));
         Assert.NotNull(frame.QuerySelector("div.empty-state"));
     }
 

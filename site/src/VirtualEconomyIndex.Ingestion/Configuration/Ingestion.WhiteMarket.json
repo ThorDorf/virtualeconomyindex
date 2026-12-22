@@ -31,10 +31,13 @@
         "BuyerFeePercent": 0,
         "DepositFeePercent": null,
         "WithdrawalFeePercent": null,
+        "DepositFeeNote": "usually 1% to 3%, by payment system",
+        "WithdrawalFeeNote": "usually 1% to 3%, by payment system",
         "MinimumFeeAmount": null,
         "VerifiedOnDate": "2026-12-22",
         "SourceUrl": "https://white.market/faq"
       },
+      "ListingUrlTemplate": "https://white.market/item?appId=730&nameHash={encodedMarketHashName}",
       "AffiliateUrlTemplate": "",
       "AffiliateEnabled": false
     }

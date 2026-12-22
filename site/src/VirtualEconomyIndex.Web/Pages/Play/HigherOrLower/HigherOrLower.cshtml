@@ -1,0 +1,107 @@
+@page "/play/higher-or-lower/"
+@model VirtualEconomyIndex.Web.Pages.Play.HigherOrLower.HigherOrLowerModel
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower
+@{
+    var text = Model.Text;
+    var trail = Model.Trail.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+}
+<vc:breadcrumb trail="@trail" />
+<div class="page-header">
+    <h1>@text["Heading"]</h1>
+    <p>@text["Introduction", Model.DailyQuestionCount]</p>
+</div>
+@if (Model.Progress is not { } progress)
+{
+    <section class="page-section">
+        <vc:empty-state title="@text["EmptyTitle"].Value" text="@text["EmptyText"].Value" action-text="@text["EmptyActionText"].Value" action-url="/" />
+    </section>
+}
+else
+{
+    <section class="page-section" id="play" aria-labelledby="play-heading">
+        <h2 id="play-heading">@text[Model.IsDaily ? "RoundHeadingDaily" : "RoundHeadingFree"]</h2>
+
+        @if (progress.PreviousItem is { } previousItem)
+        {
+            var isRight = progress.Outcomes[^1];
+            <p data-outcome="@(isRight ? "right" : "wrong")">
+                <strong>@text[isRight ? "Right" : "Wrong"]</strong>
+                @text[progress.KnownItem.ClosePrice > previousItem.ClosePrice ? "CostsMore" : "CostsLess", Model.NameOf(progress.KnownItem), Model.NameOf(previousItem)]
+            </p>
+        }
+
+        @if (progress.HiddenItem is { } hiddenItem)
+        {
+            <p>
+                @text[Model.IsDaily ? "QuestionNumberDaily" : "QuestionNumberFree", progress.AnswerCount + 1, progress.QuestionCount]
+                @if (progress.AnswerCount > 0)
+                {
+                    <span class="ml-4">@text["Score", progress.CorrectCount, progress.Streak]</span>
+                }
+            </p>
+            <div class="my-6 grid grid-cols-2 gap-4 medium:gap-8">
+                <partial name="_HigherOrLowerCard" model="@Model.CreateKnownCard(progress.KnownItem)" />
+                <partial name="_HigherOrLowerCard" model="@Model.CreateHiddenCard(hiddenItem)" />
+            </div>
+            <form method="get" action="@(HigherOrLowerModel.PagePath)#play">
+                <input type="hidden" name="@HigherOrLowerModel.RoundParameter" value="@Model.Round" />
+                @if (Model.FreeGameNumber is { } freeGameNumber)
+                {
+                    <input type="hidden" name="@HigherOrLowerModel.GameParameter" value="@freeGameNumber" />
+                }
+                <fieldset class="m-0 border-0 p-0">
+                    <legend class="mb-4">@text["Question", Model.NameOf(hiddenItem)]</legend>
+                    <button button-variant="Primary" type="submit" name="@HigherOrLowerModel.AnswersParameter" value="@(progress.Answers + HigherOrLowerProgress.HigherAnswer)">@text["Higher"]</button>
+                    <button button-variant="Primary" type="submit" name="@HigherOrLowerModel.AnswersParameter" value="@(progress.Answers + HigherOrLowerProgress.LowerAnswer)">@text["Lower"]</button>
+                </fieldset>
+            </form>
+        }
+        else
+        {
+            <p class="my-4 text-heading-3" data-result="@progress.CorrectCount">
+                @if (Model.IsDaily)
+                {
+                    @text["ResultDaily", progress.CorrectCount, progress.QuestionCount]
+                }
+                else
+                {
+                    @text[progress.CorrectCount == progress.QuestionCount ? "ResultFreeComplete" : "ResultFree", progress.CorrectCount]
+                }
+            </p>
+            @if (Model.IsDaily)
+            {
+                <div class="my-6">
+                    <label for="result-text">@text["CopyLabel"]</label>
+                    <textarea id="result-text" class="block w-full" rows="3" readonly>@Model.ResultText</textarea>
+                </div>
+                <p>@text["NextDaily"]</p>
+            }
+            <p class="my-4">
+                <a button-variant="Primary" href="@(Model.FreeGamePath)#play" rel="nofollow">@text[Model.IsDaily ? "PlayFree" : "PlayFreeAgain"]</a>
+                @if (!Model.IsDaily || Model.IsOlderRound)
+                {
+                    <a button-variant="Secondary" href="@(HigherOrLowerModel.PagePath)#play">@text["PlayDaily"]</a>
+                }
+            </p>
+            <h3 class="mt-8">@text["ItemsHeading"]</h3>
+            <ol class="my-4">
+                @foreach (var item in progress.Items.Take(progress.AnswerCount + 1))
+                {
+                    <li>
+                        @if (item.ItemPagePath is { } itemPagePath)
+                        {
+                            <a href="@itemPagePath">@Model.NameOf(item)</a>
+                        }
+                        else
+                        {
+                            @Model.NameOf(item)
+                        }
+                        <vc:price-display amount="@item.ClosePrice" source="@Model.PriceSourceText" />
+                    </li>
+                }
+            </ol>
+        }
+        <p class="my-6 text-caption text-ink-muted">@text["PriceNote", Model.PriceDateText]</p>
+    </section>
+}

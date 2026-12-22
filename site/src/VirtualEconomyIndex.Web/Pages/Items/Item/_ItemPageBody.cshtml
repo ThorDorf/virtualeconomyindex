@@ -25,6 +25,10 @@
     {
       <vc:rarity-badge grade="@Model.Rarity.Value" />
     }
+    @if (Model.DataUpdatedAtUtc is not null)
+    {
+      <div class="product-hero__footnote"><partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.DataUpdatedAtUtc.Value" /></div>
+    }
   </div>
   <div class="product-hero__stage">
     <item-image class="product-hero__image" image-key="@item.Item.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />

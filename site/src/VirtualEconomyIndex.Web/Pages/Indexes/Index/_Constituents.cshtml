@@ -1,0 +1,24 @@
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@model VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexPageConstituentsModel
+@{
+  var tableRows = new List<DataTableRow>();
+  foreach (var row in Model.Rows)
+  {
+    Func<object?, IHtmlContent> itemCell = row.Path is null ? @<text>@row.Name</text> : @<a href="@row.Path">@row.Name</a>;
+    Func<string, IHtmlContent> textCell = @<text>@item</text>;
+    tableRows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+    {
+      ["rank"] = textCell(row.RankText),
+      ["item"] = itemCell(null),
+      ["weight"] = textCell(row.WeightText),
+      ["price"] = await Component.InvokeAsync("PriceDisplay", new { amount = row.ReferenceAmount, size = PriceDisplaySize.Small, observedAt = row.ObservedAt }),
+      ["change"] = textCell(row.ChangeText),
+    }));
+  }
+}
+<section class="page-section" id="constituents" aria-labelledby="constituents-heading">
+  <h2 id="constituents-heading">@Model.Heading</h2>
+  @await Component.InvokeAsync("DataTable", new { caption = Model.Caption, columns = Model.Columns, rows = tableRows, captionHidden = true })
+</section>

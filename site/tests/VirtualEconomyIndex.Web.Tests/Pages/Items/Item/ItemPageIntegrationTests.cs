@@ -39,7 +39,8 @@ public sealed class ItemPageIntegrationTests(DatabaseFixture fixture) : IAsyncLi
         // The sentence stands with the label: always when a link earns a commission, never without one.
         Assert.Equal(document.QuerySelector(".affiliate-label") is not null, document.QuerySelector("p.affiliate-disclosure") is not null);
         Assert.Equal("Field-Tested, median of the lowest asks", document.QuerySelector(".product-hero__basis")!.TextContent);
-        Assert.Contains(document.QuerySelectorAll(".variant-selector a[aria-current='true']"), link => link.GetAttribute("href") == "/cs2/items/ak-47-redline/field-tested/");
+        // Its own page is served here, so its price links to it.
+        Assert.Contains(document.QuerySelectorAll(".variant-selector a"), link => link.GetAttribute("href") == "/cs2/items/ak-47-redline/field-tested/");
         Assert.All(document.QuerySelectorAll(".marketplace-comparison-table a.button"), link => Assert.StartsWith("/go/", link.GetAttribute("href"), StringComparison.Ordinal));
         Assert.DoesNotContain("\"Product\"", html, StringComparison.Ordinal);
     }

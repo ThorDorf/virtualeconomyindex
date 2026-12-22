@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PageTitle" xml:space="preserve"><value>{0} Case Prices and Expected Value: All {1} Cases</value></data>
+  <data name="Heading" xml:space="preserve"><value>{0} case prices</value></data>
+  <data name="Description" xml:space="preserve"><value>Prices, expected value and return for {0} in Counter-Strike 2, with 7 and 30 day price changes and the number of listings.</value></data>
+  <data name="OneCase" xml:space="preserve"><value>1 case</value></data>
+  <data name="ManyCases" xml:space="preserve"><value>{0} cases</value></data>
+  <data name="Introduction" xml:space="preserve"><value>Each case is listed with its current price and what its contents are worth on average. A return below 100% means the contents are worth less than the case and key together.</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="BreadcrumbCases" xml:space="preserve"><value>Cases</value></data>
+  <data name="IndexValueLabel" xml:space="preserve"><value>Current value</value></data>
+  <data name="ChangeOverSevenDays" xml:space="preserve"><value>Change over 7 days</value></data>
+  <data name="BaseStatement" xml:space="preserve"><value>Base {0} on {1}</value></data>
+  <data name="ListHeading" xml:space="preserve"><value>All cases</value></data>
+  <data name="SortLabel" xml:space="preserve"><value>Sort by</value></data>
+  <data name="SortReleased" xml:space="preserve"><value>Newest first</value></data>
+  <data name="SortName" xml:space="preserve"><value>Name</value></data>
+  <data name="SortPrice" xml:space="preserve"><value>Price: high to low</value></data>
+  <data name="SortReturn" xml:space="preserve"><value>Return: high to low</value></data>
+  <data name="ColumnName" xml:space="preserve"><value>Case</value></data>
+  <data name="ColumnReleased" xml:space="preserve"><value>Released</value></data>
+  <data name="ColumnStatus" xml:space="preserve"><value>Drop status</value></data>
+  <data name="ColumnPrice" xml:space="preserve"><value>Price</value></data>
+  <data name="ColumnChange7Days" xml:space="preserve"><value>7 day</value></data>
+  <data name="ColumnChange30Days" xml:space="preserve"><value>30 day</value></data>
+  <data name="ColumnListings" xml:space="preserve"><value>Listings</value></data>
+  <data name="ColumnExpectedValue" xml:space="preserve"><value>Expected value</value></data>
+  <data name="ColumnReturn" xml:space="preserve"><value>Return</value></data>
+  <data name="ColumnTrend" xml:space="preserve"><value>30 day trend</value></data>
+  <data name="StatusActive" xml:space="preserve"><value>Active drop</value></data>
+  <data name="StatusDiscontinued" xml:space="preserve"><value>No longer drops</value></data>
+  <data name="StatusUntradable" xml:space="preserve"><value>Not tradable</value></data>
+  <data name="PriceSource" xml:space="preserve"><value>Median of the lowest asks across marketplaces</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No cases yet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Cases appear here once their prices have been collected.</value></data>
+</root>

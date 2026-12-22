@@ -161,6 +161,9 @@ public sealed class IndexModel : PublicPageModel
 
     public string FormatNumber(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
 
+    public string FormatRatio(double? value) =>
+        value is { } ratio ? ratio.ToString("0.0", CultureInfo.InvariantCulture) : text["NotAvailable"].Value;
+
     public string FormatPercent(double? value) =>
         value is { } percent ? Format("PercentFormat", percent) : text["NotAvailable"].Value;
 

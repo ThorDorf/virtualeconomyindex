@@ -1,0 +1,74 @@
+/* ItemCard (design document section 4.4): one item; the name is the only link and its hit area covers the card. */
+
+.item-card {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 2);
+  height: 100%;
+  min-height: 208px;
+  padding: calc(var(--spacing) * 3);
+  border: var(--border-width) solid var(--color-border);
+  border-inline-start: 3px solid var(--item-card-edge, var(--color-border));
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+}
+
+/* One modifier per rarity: the content security policy blocks style attributes. */
+.item-card--rarity-consumer { --item-card-edge: var(--color-rarity-consumer); }
+.item-card--rarity-industrial { --item-card-edge: var(--color-rarity-industrial); }
+.item-card--rarity-mil-spec { --item-card-edge: var(--color-rarity-mil-spec); }
+.item-card--rarity-restricted { --item-card-edge: var(--color-rarity-restricted); }
+.item-card--rarity-classified { --item-card-edge: var(--color-rarity-classified); }
+.item-card--rarity-covert { --item-card-edge: var(--color-rarity-covert); }
+.item-card--rarity-extraordinary { --item-card-edge: var(--color-rarity-extraordinary); }
+
+.item-card > :first-child {
+  max-width: 100%;
+}
+
+.item-card > .item-card__name {
+  flex: 1;
+  margin: 0;
+}
+
+.item-card__link {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--color-ink);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: var(--text-label--font-weight);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.item-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.item-card:has(.item-card__link:focus-visible),
+[data-force-state="focus"] .item-card {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.item-card__link:focus-visible {
+  outline: none;
+}
+
+[data-force-state="hover"] .item-card {
+  background: var(--color-raised);
+}
+
+@media (hover: hover) {
+  .item-card:hover {
+    background: var(--color-raised);
+  }
+}

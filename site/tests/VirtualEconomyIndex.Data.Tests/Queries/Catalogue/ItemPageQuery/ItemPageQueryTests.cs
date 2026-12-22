@@ -1,6 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Testing;
 
@@ -90,6 +92,24 @@ public sealed class ItemPageQueryTests
     }
 
     [Fact]
+    public async Task RedlineHasItsStoredHistory()
+    {
+        var page = await GetAsync(GameSlug, RedlineSlug);
+
+        Assert.NotNull(page);
+        await using var context = fixture.CreateContext();
+        var variant = Assert.Single(page.Variants, candidate => candidate.Identifier == page.DefaultVariantIdentifier);
+        var closes = await context.Set<ReferencePriceDaily>()
+            .Where(daily => daily.VariantIdentifier == variant.Identifier && daily.ClosePrice != null)
+            .Select(daily => daily.ClosePrice)
+            .ToListAsync();
+        Assert.NotEmpty(closes);
+        Assert.Equal(closes.Count, variant.HistoryDays);
+        Assert.Equal(closes.Min(), variant.HistoryLowPrice);
+        Assert.Equal(closes.Max(), variant.HistoryHighPrice);
+    }
+
+    [Fact]
     public async Task RedlineIsAConstituentOfTheCs2Hundred()
     {
         var page = await GetAsync(GameSlug, RedlineSlug);
@@ -101,13 +121,15 @@ public sealed class ItemPageQueryTests
     }
 
     [Fact]
-    public async Task RelatedItemsAreAtMostEightDistinctOtherItems()
+    public async Task RelatedItemsAreDistinctOtherItemsWithTheirRarityStartingWithTheCollection()
     {
         var page = await GetAsync(GameSlug, RedlineSlug);
 
         Assert.NotNull(page);
         Assert.NotEmpty(page.RelatedItems);
-        Assert.InRange(page.RelatedItems.Count, 1, 8);
+        Assert.Equal(ItemPageRelatedItemGroup.SameCollection, page.RelatedItems[0].Group);
+        Assert.NotNull(page.RelatedItems[0].RarityName);
+        Assert.InRange(page.RelatedItems.Count, 1, 20);
         Assert.DoesNotContain(page.RelatedItems, related => related.Slug == RedlineSlug);
         Assert.Equal(page.RelatedItems.Count, page.RelatedItems.Select(related => related.Identifier).Distinct().Count());
     }

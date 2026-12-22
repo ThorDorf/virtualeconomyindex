@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-22
 machine-assisted: true
 takeaways:
   - "Most third-party marketplaces list Counter-Strike 2 skins below the Steam Community Market, because Steam sales pay into the Steam Wallet, which cannot be withdrawn, and buyers on other sites pay for the ability to cash out."
@@ -35,19 +35,19 @@ sources:
 disclosure: none
 ---
 
-Most third-party marketplaces list Counter-Strike 2 (CS2) skins below the Steam Community Market. Steam pays sellers in Steam Wallet balance, which cannot be withdrawn as money, so skins that can be cashed out elsewhere are priced against that difference. The table below shows the gap by marketplace.
+Most third-party marketplaces list Counter-Strike 2 (CS2) skins below the Steam Community Market. Steam pays sellers in Steam Wallet balance, which cannot be withdrawn as money, so skins that can be cashed out elsewhere are priced against that difference. The tables below show how often each marketplace is cheapest, and what one item costs on each.
 
 ## How large is the price difference today?
 
 The gap depends on which marketplace you look at and which item you ask about. A single average would hide that, so we show two views.
 
-The first view compares marketplaces as a whole. For each marketplace we set the prices of the items it lists against our [reference price](/methodology/reference-price/), which is the median of the lowest asks across marketplaces, and average the difference. A marketplace with a low price level lists items below the reference price on average. A marketplace with a high price level lists them above it.
+The first view compares marketplaces as a whole. For every item we find the marketplace with the lowest ask, and then count how often each marketplace comes out cheapest. A marketplace with a high share is often the cheapest place to buy. A marketplace with a low share is usually undercut by another one.
 
 {{table:marketplace-price-levels}}
 
-The table above shows the average price level of each tracked marketplace against the reference price, as of {{as-of}}.
+The table above shows how many items we price on each marketplace and how often it has the lowest ask, as of {{as-of}}.
 
-An average has limits. It mixes cheap items with expensive ones, common items with rare ones and busy listings with thin ones. It tells you where a marketplace sits in general, and it does not tell you what your own item costs there.
+A share has limits. It mixes cheap items with expensive ones, common items with rare ones and busy listings with thin ones. It tells you how often a marketplace is cheapest, and it does not tell you what your own item costs there.
 
 The second view takes one item. The table below puts the listings for the AK-47 | Redline side by side and orders them by the total a buyer pays, lowest first.
 
@@ -105,11 +105,11 @@ Neither choice is financial advice. The right one depends on your item, your cou
 
 Every figure in this article comes from the site's own data at the time the page is built, and each block carries its observation time.
 
-For the price level table, the steps are these:
+For the first table, the steps are these:
 
-1. For each item a marketplace lists, we take its lowest ask.
-2. We compare it with the reference price of the same item. The [reference price methodology](/methodology/reference-price/) page gives the formula, and Steam counts as one marketplace in it.
-3. We average the differences for each marketplace and show the result as its price level.
+1. For each item, we take the lowest ask on every marketplace that lists it.
+2. We note which marketplace has the lowest of those asks. The same asks go into our [reference price](/methodology/reference-price/).
+3. We count the items each marketplace has cheapest and divide by the number of items we price.
 
 The single item table lists the lowest ask on each marketplace, ordered by the total a buyer pays. A marketplace appears only when we hold a current price for the item there.
 
@@ -120,11 +120,3 @@ Some limits apply:
 - **We describe, we do not predict.** Nothing in this article says where prices are going.
 
 This is information, not financial advice.
-
-## Sources
-
-- Steam Support, Community Market FAQ: how the Steam Community Market works and where the proceeds go. Primary source for the statement that Steam Community Market proceeds are paid into the Steam Wallet.
-- Steam Subscriber Agreement: the terms that apply to Steam Wallet funds and to items in a Steam account.
-- Virtual Economy Index, reference price methodology: how the reference price of an item is calculated.
-- Virtual Economy Index, marketplace fees methodology: how each fee is read from the marketplace's own page, stored in configuration and dated.
-- Every price level, comparison and fee in this article comes from the site's own data and is shown with its observation time.

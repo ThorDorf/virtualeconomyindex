@@ -12,7 +12,7 @@ public sealed class CheckboxViewComponent : ViewComponent
     /// <param name="name">The form field name. Required.</param>
     /// <param name="label">The visible label. Required.</param>
     /// <param name="value">The value submitted when checked; <c>"true"</c> by default.</param>
-    /// <param name="checked">Whether the checkbox is checked.</param>
+    /// <param name="isChecked">Whether the checkbox is checked.</param>
     /// <param name="disabled">Whether the checkbox is disabled.</param>
     /// <param name="identifier">The <c>id</c> of the checkbox; defaults to <paramref name="name"/>.</param>
     /// <param name="error">The error text shown below the row; <c>null</c> for no error.</param>
@@ -20,7 +20,7 @@ public sealed class CheckboxViewComponent : ViewComponent
         string name,
         string label,
         string value = "true",
-        bool @checked = false,
+        bool isChecked = false,
         bool disabled = false,
         string? identifier = null,
         string? error = null)
@@ -33,7 +33,7 @@ public sealed class CheckboxViewComponent : ViewComponent
             name,
             label,
             value,
-            @checked,
+            isChecked,
             disabled,
             string.IsNullOrWhiteSpace(identifier) ? name : identifier,
             string.IsNullOrWhiteSpace(error) ? null : error);

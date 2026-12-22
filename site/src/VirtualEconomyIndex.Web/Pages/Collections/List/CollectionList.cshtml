@@ -1,0 +1,61 @@
+@page "/{gameSlug:game}/collections/"
+@model VirtualEconomyIndex.Web.Pages.Collections.List.CollectionListModel
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@using VirtualEconomyIndex.Web.Pages.Collections.Collection
+@using VirtualEconomyIndex.Web.Pages.Collections.List
+@inject Microsoft.Extensions.Localization.IStringLocalizer<CollectionListModel> Text
+@inject IDisplayFormatter Formatter
+@{
+  var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+  var columns = new ColumnDefinition[]
+  {
+    new("name", Text["ColumnName"].Value),
+    new("released", Text["ColumnReleased"].Value, Priority: 2),
+    new("items", Text["ColumnItems"].Value, Numeric: true),
+    new("value", Text["ColumnValue"].Value, Numeric: true),
+  };
+
+  var rows = new List<DataTableRow>();
+  foreach (var collection in Model.Collections)
+  {
+    rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+    {
+      ["name"] = await Html.PartialAsync("~/Pages/Collections/Collection/_ItemNameCell.cshtml", new ItemNameCellModel(collection.Name, CollectionListModel.CollectionPath(Model.Read.Game.Slug, collection.Slug), collection.ImageSourceUrl)),
+      ["released"] = collection.ReleasedOn is { } releasedOn
+        ? new StringHtmlContent(Formatter.FormatDate(new DateTimeOffset(releasedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc))))
+        : Formatter.MissingValueHtml(),
+      ["items"] = new StringHtmlContent(Formatter.FormatCount(collection.ItemCount, CountContext.Table)),
+      ["value"] = await Component.InvokeAsync("PriceDisplay", new { amount = collection.TotalValue, size = PriceDisplaySize.Small }),
+    }));
+  }
+}
+@section Rail {
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
+<vc:breadcrumb trail="@trail" />
+<div class="page-header">
+  <h1>@Model.Heading</h1>
+  <p>@Text["Introduction"]</p>
+  @if (Model.Metadata.ContentModifiedAtUtc is { } updatedAt)
+  {
+    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="updatedAt" />
+  }
+</div>
+<section class="page-section" aria-labelledby="collection-list-heading">
+  <h2 id="collection-list-heading">@Text["ListHeading"]</h2>
+  @if (rows.Count == 0)
+  {
+    <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" />
+  }
+  else
+  {
+    <partial name="~/Pages/Support/_SortLinks.cshtml" model="Model.Sort.BuildLinks(Model.BarePath, Text)" />
+    <vc:data-table caption="@Model.Heading" columns="@columns" rows="@rows" show-all-columns="@Model.Sort.ShowAllColumns" caption-hidden="true" />
+  }
+</section>
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

@@ -25,7 +25,8 @@ public sealed class AffiliateDestinationBuilderTests
     private static AffiliateDestinationBuilder Create(
         AffiliateMarketplaceOptions? configured,
         string? listingUrl = ListingUrl,
-        string storedWebsiteUrl = WebsiteUrl)
+        string storedWebsiteUrl = WebsiteUrl,
+        string? marketHashName = null)
     {
         var options = new AffiliateDestinationOptions();
         if (configured is not null)
@@ -34,7 +35,7 @@ public sealed class AffiliateDestinationBuilderTests
         }
 
         return new AffiliateDestinationBuilder(
-            new FakeStore(new AffiliateMarketplaceRecord(7, ConnectorName, storedWebsiteUrl, listingUrl)),
+            new FakeStore(new AffiliateMarketplaceRecord(7, ConnectorName, storedWebsiteUrl, listingUrl, marketHashName)),
             Options.Create(options),
             NullLogger<AffiliateDestinationBuilder>.Instance);
     }
@@ -46,6 +47,13 @@ public sealed class AffiliateDestinationBuilderTests
         AffiliateEnabled = true,
         AffiliateUrlTemplate = template,
         AffiliateAllowedHosts = [.. hosts],
+    };
+
+    private static AffiliateMarketplaceOptions WithListingTemplate(string template) => new()
+    {
+        Slug = Slug,
+        WebsiteUrl = WebsiteUrl,
+        ListingUrlTemplate = template,
     };
 
     [Fact]
@@ -131,6 +139,73 @@ public sealed class AffiliateDestinationBuilderTests
         Assert.NotNull(destination);
         Assert.Equal(WebsiteUrl, destination.Url.OriginalString);
         Assert.False(destination.IsAffiliateLink);
+    }
+
+    [Theory]
+    [InlineData("AK-47 | Redline (Field-Tested)", "AK-47%20%7C%20Redline%20%28Field-Tested%29")]
+    [InlineData("Dreams & Nightmares Case", "Dreams%20%26%20Nightmares%20Case")]
+    [InlineData("★ Karambit | Doppler (Factory New)", "%E2%98%85%20Karambit%20%7C%20Doppler%20%28Factory%20New%29")]
+    public async Task Listing_url_template_leads_to_the_item_without_an_affiliate_programme(string marketHashName, string encoded)
+    {
+        var builder = Create(WithListingTemplate("https://sample.example.test/item?appId=730&nameHash={encodedMarketHashName}"), marketHashName: marketHashName);
+
+        var destination = await builder.BuildAsync(Slug, 1, CancellationToken.None);
+
+        Assert.NotNull(destination);
+        Assert.Equal("https://sample.example.test/item?appId=730&nameHash=" + encoded, destination.Url.OriginalString);
+        Assert.False(destination.IsAffiliateLink);
+    }
+
+    [Theory]
+    [InlineData("AWP | PAW (Well-Worn)", "awp-paw-well-worn")]
+    [InlineData("StatTrak™ AWP | Man-o'-war (Minimal Wear)", "stattrak-awp-man-o-war-minimal-wear")]
+    [InlineData("★ Karambit | Doppler (Factory New)", "karambit-doppler-factory-new")]
+    [InlineData("Dreams & Nightmares Case", "dreams-nightmares-case")]
+    [InlineData("Desert Eagle | Emerald Jörmungandr (Factory New)", "desert-eagle-emerald-j-rmungandr-factory-new")]
+    [InlineData("M4A4 | 龍王 (Dragon King) (Field-Tested)", "m4a4-dragon-king-field-tested")]
+    [InlineData("Nova | Sobek's Bite (Factory New)", "nova-sobek-s-bite-factory-new")]
+    [InlineData("Sawed-Off | Kiss♥Love (Well-Worn)", "sawed-off-kiss-love-well-worn")]
+    public async Task Listing_url_template_accepts_the_slug_of_the_market_hash_name(string marketHashName, string slug)
+    {
+        var builder = Create(WithListingTemplate("https://sample.example.test/{marketHashNameSlug}/item"), marketHashName: marketHashName);
+
+        var destination = await builder.BuildAsync(Slug, 1, CancellationToken.None);
+
+        Assert.Equal($"https://sample.example.test/{slug}/item", destination?.Url.OriginalString);
+    }
+
+    [Fact]
+    public async Task Affiliate_template_is_applied_to_the_filled_listing_url_template()
+    {
+        var configured = Enabled("{listingUrl}&ref=sample");
+        configured.ListingUrlTemplate = "https://sample.example.test/item?nameHash={encodedMarketHashName}";
+        var builder = Create(configured, marketHashName: "Fracture Case");
+
+        var destination = await builder.BuildAsync(Slug, 1, CancellationToken.None);
+
+        Assert.NotNull(destination);
+        Assert.Equal("https://sample.example.test/item?nameHash=Fracture%20Case&ref=sample", destination.Url.OriginalString);
+        Assert.True(destination.IsAffiliateLink);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("龍王")]
+    public async Task Without_a_usable_name_the_stored_listing_url_is_used(string? marketHashName)
+    {
+        var builder = Create(WithListingTemplate("https://sample.example.test/{marketHashNameSlug}/item"), marketHashName: marketHashName);
+
+        var destination = await builder.BuildAsync(Slug, 1, CancellationToken.None);
+
+        Assert.Equal(ListingUrl, destination?.Url.OriginalString);
+    }
+
+    [Fact]
+    public async Task Listing_url_template_on_another_host_is_rejected()
+    {
+        var builder = Create(WithListingTemplate("https://evil.example.test/{marketHashNameSlug}"), marketHashName: "Fracture Case");
+
+        Assert.Null(await builder.BuildAsync(Slug, 1, CancellationToken.None));
     }
 
     [Fact]

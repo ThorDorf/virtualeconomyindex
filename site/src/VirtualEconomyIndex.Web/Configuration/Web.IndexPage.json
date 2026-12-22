@@ -1,0 +1,11 @@
+{
+  "Pages": {
+    "Indexes": {
+      "MarketCapitalisationIndexSlug": "cs2-market-capitalisation",
+      "ApiOrigin": "https://virtualeconomyindex.com/api",
+      "PriceChangeMethodologyPath": "/methodology/price-change/",
+      "AllTimeMethodologyPath": "/methodology/all-time-high-and-low/",
+      "IndexMethodologyPath": "/methodology/index-rules/"
+    }
+  }
+}

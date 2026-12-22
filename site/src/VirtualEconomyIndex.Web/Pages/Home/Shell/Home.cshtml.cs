@@ -99,8 +99,8 @@ public sealed class HomeModel : PublicPageModel
 
     public IReadOnlyList<HomePageMoverReadModel> Losers { get; private set; } = [];
 
-    /// <summary>The list of every item of the first game, for the hero and gallery links; <c>null</c> before the first game.</summary>
-    public string? AllItemsPath { get; private set; }
+    /// <summary>The hub of the first game, for the hero and gallery links; <c>null</c> while no hub answers. The hub leads on to the list of all items.</summary>
+    public string? BrowsePath { get; private set; }
 
     /// <summary>The number of items tracked across the released games.</summary>
     public int ItemCount { get; private set; }
@@ -166,7 +166,7 @@ public sealed class HomeModel : PublicPageModel
         MarketGame = overview.Games.FirstOrDefault(game => game.LatestListedCapitalisation > 0m);
         FeaturedIndex = overview.Indexes.FirstOrDefault(index => index.Value is not null);
         FeaturedIndexChart = FeaturedIndex is null ? null : HomeIndexChart.Build(FeaturedIndex.Sparkline, FeaturedIndex.Value);
-        AllItemsPath = overview.Games.Count > 0 ? "/" + overview.Games[0].Slug + "/all-items/" : null;
+        BrowsePath = Games.Count > 0 ? GameHubPath(Games[0].Slug) : null;
         Gainers = overview.Gainers.Take(options.MoverCount).ToList();
         Losers = overview.Losers.Take(options.MoverCount).ToList();
         ItemCount = overview.ItemCount;
@@ -175,9 +175,6 @@ public sealed class HomeModel : PublicPageModel
 
     /// <summary>The page of an item, for example <c>/cs2/items/ak-47-redline/</c>.</summary>
     public static string ItemPath(string gameSlug, string itemSlug) => "/" + gameSlug + "/items/" + itemSlug + "/";
-
-    /// <summary>The page of a variant, for example <c>/cs2/items/ak-47-redline/field-tested/</c>.</summary>
-    public static string VariantPath(string gameSlug, string itemSlug, string variantSlug) => ItemPath(gameSlug, itemSlug) + variantSlug + "/";
 
     private List<HomeToolLink> BuildTools()
     {

@@ -6,6 +6,12 @@
       seriesUrl is null
           ? new Microsoft.AspNetCore.Html.HtmlString("<figure class=\"price-chart\" id=\"chart\">")
           : new Microsoft.AspNetCore.Html.HtmlString("<figure class=\"price-chart\" id=\"chart\" data-series-url=\"" + System.Net.WebUtility.HtmlEncode(seriesUrl) + "\">");
+
+  // A value label closer to the last-value marker than this is left out, because the marker would cover half of it.
+  private const decimal MarkerClearancePercent = 8m;
+
+  // Positions are SVG attributes: the content security policy (style-src 'self') blocks style attributes.
+  private static string Percent(decimal value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
 }
 @FigureStart(Model.SeriesUrl)
   <figcaption class="price-chart__header">
@@ -32,7 +38,7 @@
   }
   else
   {
-    <div class="price-chart__frame" style="--price-chart-last-left: @Model.LastLeft; --price-chart-last-top: @Model.LastTop">
+    <div class="price-chart__frame">
       <svg class="price-chart__plot" role="img" aria-label="@Model.Summary" viewBox="0 0 1000 300" preserveAspectRatio="none">
         @foreach (var position in Model.GridLinePositions)
         {
@@ -47,20 +53,25 @@
           <path class="price-chart__line" d="@path.LinePath" />
         }
       </svg>
-      <ol class="price-chart__axis price-chart__axis--value" aria-hidden="true">
-        @foreach (var tick in Model.Rendering.ValueTicks)
+      <svg class="price-chart__axis price-chart__axis--value" aria-hidden="true">
+        @foreach (var tick in Model.Rendering.ValueTicks.Where(tick => Math.Abs(tick.PositionPercent - Model.Rendering.LastValue!.TopPercent) >= MarkerClearancePercent))
         {
-          <li class="numeric" style="top: @(tick.PositionPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">@tick.Label</li>
+          @:<text class="price-chart__label numeric" x="8" y="@Percent(tick.PositionPercent)" dy="0.35em">@tick.Label</text>
         }
-      </ol>
-      <ol class="price-chart__axis price-chart__axis--time" aria-hidden="true">
+        <svg class="price-chart__last" y="@Percent(Model.Rendering.LastValue!.TopPercent)">
+          <rect class="price-chart__last-background" x="0" y="-9" width="64" height="18" rx="6" />
+          <text class="price-chart__last-label numeric" x="32" dy="0.35em">@Model.Rendering.LastValue.Label</text>
+        </svg>
+      </svg>
+      <svg class="price-chart__axis price-chart__axis--time" aria-hidden="true">
         @foreach (var tick in Model.Rendering.TimeTicks)
         {
-          <li style="left: @(tick.PositionPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">@tick.Label</li>
+          @:<text class="price-chart__label" x="@Percent(tick.PositionPercent)" y="17">@tick.Label</text>
         }
-      </ol>
-      <span class="price-chart__dot" aria-hidden="true"></span>
-      <span class="price-chart__last numeric" aria-hidden="true">@Model.Rendering.LastValue!.Label</span>
+      </svg>
+      <svg class="price-chart__marker" aria-hidden="true">
+        <circle class="price-chart__dot" cx="@Percent(Model.Rendering.LastValue.LeftPercent)" cy="@Percent(Model.Rendering.LastValue.TopPercent)" r="5" />
+      </svg>
     </div>
     <p class="price-chart__summary">@Model.Summary</p>
     <details class="price-chart__data" open="@Model.DataTableOpen">

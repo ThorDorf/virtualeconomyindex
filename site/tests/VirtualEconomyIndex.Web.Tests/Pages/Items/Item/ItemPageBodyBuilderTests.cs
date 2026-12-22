@@ -135,11 +135,13 @@ public sealed class ItemPageBodyBuilderTests : IDisposable
     }
 
     [Fact]
-    public void A_variant_whose_page_is_not_served_is_not_linked()
+    public void A_variant_whose_page_is_not_served_keeps_its_price_and_has_no_path()
     {
-        var item = Item(Variant(1, "field-tested", FieldTested, Price(31.20m)) with { IsPageServed = false });
+        var item = Item(Variant(1, "field-tested", FieldTested, Price(31.20m, "Skinport")) with { IsPageServed = false });
 
-        Assert.False(Assert.Single(ItemPageBodyBuilder.BuildVariantCells(item)).Available);
+        Assert.Equal(
+            new VariantCell(VariantQuality.Normal, VariantExterior.FieldTested, 31.20m, null, true),
+            Assert.Single(ItemPageBodyBuilder.BuildVariantCells(item)));
     }
 
     [Theory]

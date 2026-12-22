@@ -101,7 +101,7 @@ public sealed partial class ItemFamilyTests
         using var scope = provider.CreateScope();
         var builder = scope.ServiceProvider.GetRequiredService<IDataSummaryBuilder<ItemSummaryFacts>>();
 
-        var summary = builder.Build(1, new ItemSummaryFacts("AK-47 | Redline", "AK-47", MarketplaceCount: 4), 3, 6);
+        var summary = builder.Build(1, new ItemSummaryFacts("AK-47 | Redline", MarketplaceCount: 4), 3, 6);
 
         Assert.Empty(summary.Sentences);
         Assert.False(summary.MeetsMinimum);
@@ -216,7 +216,7 @@ public sealed partial class ItemFamilyTests
         Assert.False(family.Applies(facts with { HistoryDays = 29 }));
         Assert.False(family.Applies(facts with { HistoryLowPrice = null }));
         Assert.Equal(
-            "Across 90 days of stored history the price has ranged from $36.10 to $49.80.",
+            "Across 90 days of stored history the daily reference price has ranged from $36.10 to $49.80.",
             SentenceRenderer.Render(ItemFamilyFactory.ReadPhrasings(family)[0], family.GetValues(facts)));
     }
 

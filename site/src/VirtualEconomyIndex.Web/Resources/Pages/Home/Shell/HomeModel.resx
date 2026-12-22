@@ -25,9 +25,9 @@
   <data name="GalleryChange" xml:space="preserve"><value>7 days</value></data>
   <data name="GainersHeading" xml:space="preserve"><value>Biggest gainers today</value></data>
   <data name="LosersHeading" xml:space="preserve"><value>Biggest losers today</value></data>
-  <data name="HeroBrowseLink" xml:space="preserve"><value>Browse every item</value></data>
+  <data name="HeroBrowseLink" xml:space="preserve"><value>Browse items</value></data>
   <data name="HeroMethodLink" xml:space="preserve"><value>How prices are calculated</value></data>
   <data name="ShowcaseAction" xml:space="preserve"><value>See prices</value></data>
-  <data name="GallerySeeAll" xml:space="preserve"><value>See all items</value></data>
+  <data name="GallerySeeAll" xml:space="preserve"><value>Browse items</value></data>
   <data name="IndexChartNow" xml:space="preserve"><value>Now</value></data>
 </root>
