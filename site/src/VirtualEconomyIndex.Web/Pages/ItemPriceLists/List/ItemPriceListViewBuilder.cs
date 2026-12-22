@@ -28,7 +28,7 @@ public sealed class ItemPriceListViewBuilder(
         var definition = game.Lists[listSlug];
         var rows = OrderRows(definition, list);
         var isTraining = IsTraining(definition);
-        var lead = FindLead(definition, rows);
+        var lead = FindLead(definition, rows, game.ExperienceForHighestLevel);
         return new ItemPriceListView(
             BuildStage(gameSlug, listSlug, list, rows, lead) with
             {
@@ -40,7 +40,7 @@ public sealed class ItemPriceListViewBuilder(
                     .Select(choice => new ChoiceItem(text[choice.Key + ".Choice"].Value, ItemPriceListReader.PathOf(gameSlug, choice.Key), choice.Key == listSlug))],
                 ChoicesLabel = text["ChoicesLabel"].Value,
             },
-            BuildTiles(rows, lead, isTraining, game.ExperienceForHighestLevel),
+            BuildTiles(rows, lead, isTraining),
             BuildChart(list.Rows),
             BuildColumns(isTraining, definition.Items.Count == 0),
             [.. rows.Select(entry => BuildRow(entry.Row, entry.Experience, game.ExperienceForHighestLevel))]);
@@ -51,9 +51,10 @@ public sealed class ItemPriceListViewBuilder(
     {
         ArgumentNullException.ThrowIfNull(list);
 
-        var definition = options.Value.Games[gameSlug].Lists[listSlug];
+        var game = options.Value.Games[gameSlug];
+        var definition = game.Lists[listSlug];
         var rows = OrderRows(definition, list);
-        return BuildStage(gameSlug, listSlug, list, rows, FindLead(definition, rows)) with
+        return BuildStage(gameSlug, listSlug, list, rows, FindLead(definition, rows, game.ExperienceForHighestLevel)) with
         {
             Kind = null,
             ActionText = text[listSlug + ".Action"].Value,
@@ -81,11 +82,11 @@ public sealed class ItemPriceListViewBuilder(
             .OrderBy(entry => entry.Row.Price / entry.Experience)];
     }
 
-    /// <summary>The first item of a ranking or a training list; elsewhere the item that moved the most in a year among those
+    /// <summary>The first item of a ranking, or the cheapest of a training list that is traded enough; elsewhere the item that moved the most in a year among those
     /// in the chart, because a rarely traded or very cheap item can double without meaning.</summary>
-    private PricedRow? FindLead(ItemPriceListDefinition definition, List<PricedRow> rows) =>
-        definition.Items.Count == 0 || IsTraining(definition)
-            ? rows.FirstOrDefault()
+    private PricedRow? FindLead(ItemPriceListDefinition definition, List<PricedRow> rows, int experienceForHighestLevel) =>
+        IsTraining(definition) ? rows.FirstOrDefault(entry => options.Value.IsTradedEnough(entry.Row.DailyVolume, Math.Ceiling(experienceForHighestLevel / entry.Experience))) ?? rows.FirstOrDefault()
+            : definition.Items.Count == 0 ? rows.FirstOrDefault()
             : rows.Where(entry => entry.Row.Closes.Count >= SvgChartRenderer.MinimumPoints).Take(options.Value.ChartItemCount).MaxBy(entry => Math.Abs(entry.Row.ChangeYearPercent ?? 0m)) ?? rows.FirstOrDefault();
 
     private StageContent BuildStage(string gameSlug, string listSlug, ItemPriceListReadModel list, List<PricedRow> rows, PricedRow? lead)
@@ -101,7 +102,7 @@ public sealed class ItemPriceListViewBuilder(
         var isTraining = lead.Experience > 0m;
         var divisor = isTraining ? lead.Experience : 1m;
         var decimals = isTraining ? 1 : 0;
-        var noteKey = isTraining ? "StageNoteCheapest" : game.Lists[listSlug].Items.Count == 0 ? "StageNoteMostTraded" : "StageNoteMove";
+        var noteKey = isTraining ? listSlug + ".StageNote" : game.Lists[listSlug].Items.Count == 0 ? "StageNoteMostTraded" : "StageNoteMove";
         return stage with
         {
             Number = (lead.Row.Price / divisor).ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),
@@ -115,7 +116,7 @@ public sealed class ItemPriceListViewBuilder(
     }
 
     /// <summary>What the stage does not say already.</summary>
-    private List<ItemPriceListTile> BuildTiles(List<PricedRow> rows, PricedRow? lead, bool isTraining, int experienceForHighestLevel)
+    private List<ItemPriceListTile> BuildTiles(List<PricedRow> rows, PricedRow? lead, bool isTraining)
     {
         var tiles = new List<ItemPriceListTile>();
         if (lead is null)
@@ -123,11 +124,7 @@ public sealed class ItemPriceListViewBuilder(
             return tiles;
         }
 
-        if (isTraining)
-        {
-            tiles.Add(new ItemPriceListTile(text["TileHighestLevel"].Value, formatter.FormatCompactPrice(CostOfHighestLevel(lead, experienceForHighestLevel)), lead.Row.Name));
-        }
-        else if (rows[0].Row.DailyValue is { } dailyValue)
+        if (!isTraining && rows[0].Row.DailyValue is { } dailyValue)
         {
             tiles.Add(new ItemPriceListTile(text["TileMostTraded"].Value, formatter.FormatCompactPrice(dailyValue), rows[0].Row.Name));
         }
