@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
@@ -219,7 +220,7 @@ public sealed class MarketplaceComparisonModel(
             ItemPageBodyBuilder.ItemPath(gap.Item.GameSlug, gap.Item.ItemSlug),
             gap.Item.ImageSourceUrl,
             gap.Lower,
-            Note: ItemGridEntry.NoteOf(gap.Item.VariantLabel, text["Gap", formatter.FormatSharePercent((gap.Higher - gap.Lower) / gap.Higher * Hundred), cheaperOnFirst ? comparison.Second.Name : comparison.First.Name].Value)))
+            Note: ItemGridEntry.NoteOf(VariantLabels.Shown(gap.Item.VariantLabel), text["Gap", formatter.FormatSharePercent((gap.Higher - gap.Lower) / gap.Higher * Hundred), cheaperOnFirst ? comparison.Second.Name : comparison.First.Name].Value)))
         .ToList();
 
     private List<ComparisonFeeRow> BuildFeeRows(MarketplaceVersusReadModel comparison)

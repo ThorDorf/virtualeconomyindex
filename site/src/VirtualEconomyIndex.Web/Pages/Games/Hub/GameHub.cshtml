@@ -57,12 +57,17 @@ else
   <section class="page-section" aria-labelledby="categories-heading">
     <h2 id="categories-heading">@Model.CategoriesHeading</h2>
     <ul class="item-grid item-grid--four-columns">
-      @foreach (var category in Model.Categories)
+      @foreach (var category in Model.Categories.Take(Model.CategoryCardCount))
       {
         <li>
           <article class="item-card" data-item-tint="@Model.Tint">
             <p class="item-card__name"><a class="item-card__link" href="@category.Path">@category.Name</a></p>
-            @if (category.ItemCountText is not null)
+            @if (category.TopItemPriceText is not null)
+            {
+              <p class="category-card__price numeric">@category.TopItemPriceText</p>
+              <p class="item-card__note">@category.TopItemName</p>
+            }
+            else if (category.ItemCountText is not null)
             {
               <p class="item-stage__note">@category.ItemCountText</p>
             }
@@ -70,6 +75,24 @@ else
         </li>
       }
     </ul>
+    @if (Model.Categories.Count > Model.CategoryCardCount)
+    {
+      <details class="more-categories">
+        <summary><h3>@Text.ForGame("MoreCategoriesHeading", Model.GameShortName)</h3><span class="more-categories__count numeric">@(Model.Categories.Count - Model.CategoryCardCount)</span></summary>
+        @foreach (var group in GameHubCategoryGroup.From(Model.Categories.Skip(Model.CategoryCardCount)))
+        {
+          <div class="letter-group">
+            <h4 class="letter-group__letter">@group.Letter</h4>
+            <ul class="letter-group__list">
+              @foreach (var category in group.Categories)
+              {
+                <li><a class="letter-group__link" href="@category.Path">@category.Name</a></li>
+              }
+            </ul>
+          </div>
+        }
+      </details>
+    }
   </section>
 }
 @if (Model.MarketMap is not null)

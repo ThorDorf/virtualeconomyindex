@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace VirtualEconomyIndex.Worker.Jobs.PathOfExileCatalogueImportJob;
+namespace VirtualEconomyIndex.Worker.Jobs.ListedCatalogueImport;
 
-/// <summary>The settings of <see cref="PathOfExileCatalogueImportJobBase"/> outside its schedule, from the section <c>CatalogueImport:&lt;connector name&gt;</c>; named options by connector name.</summary>
-public sealed class PathOfExileCatalogueImportJobOptions : IValidatableObject
+/// <summary>The settings of <see cref="ListedCatalogueImportJobBase{TAttributes}"/> outside its schedule, from the section <c>CatalogueImport:&lt;connector name&gt;</c>; named options by connector name.</summary>
+public sealed class ListedCatalogueImportJobOptions : IValidatableObject
 {
     /// <summary><c>games.slug</c> of the game.</summary>
     [Required]
@@ -17,9 +17,9 @@ public sealed class PathOfExileCatalogueImportJobOptions : IValidatableObject
     [Required]
     public string MarketplaceSlug { get; set; } = string.Empty;
 
-    /// <summary>The items by the identifier of the game, without the leading <c>Metadata/Items/</c>.</summary>
+    /// <summary>The items by the identifier of the game.</summary>
     [MinLength(1)]
-    public Dictionary<string, PathOfExileListedItem> Items { get; set; } = [];
+    public Dictionary<string, ListedCatalogueItem> Items { get; set; } = [];
 
     /// <summary>Items written per transaction (at most 1,000, TECH-3).</summary>
     [Range(1, 1000)]
@@ -31,7 +31,7 @@ public sealed class PathOfExileCatalogueImportJobOptions : IValidatableObject
 }
 
 /// <summary>One item of the list: the name players know it by, and its category on the site.</summary>
-public sealed class PathOfExileListedItem
+public sealed class ListedCatalogueItem
 {
     public string Name { get; set; } = string.Empty;
 

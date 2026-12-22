@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
@@ -169,7 +170,7 @@ public sealed class MarketplaceProfileModel(
             ItemPageBodyBuilder.ItemPath(item.GameSlug, item.ItemSlug),
             item.ImageSourceUrl,
             item.Price.Amount,
-            Note: ItemGridEntry.NoteOf(item.VariantLabel, text["Saving", formatter.FormatSharePercent(item.SavingPercent)].Value)))
+            Note: ItemGridEntry.NoteOf(VariantLabels.Shown(item.VariantLabel), text["Saving", formatter.FormatSharePercent(item.SavingPercent)].Value)))
         .ToList();
 
     private List<MarketplaceProfileFeeRow> BuildFeeRows(MarketplacePageReadModel page)
