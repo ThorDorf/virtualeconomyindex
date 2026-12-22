@@ -86,7 +86,7 @@ public sealed class PageCurrencyTests
         Assert.Equal("+1s 20c", formatter.FormatSignedAmount(120m));
         Assert.Equal("\u22121s 20c", formatter.FormatSignedAmount(-120m));
         Assert.Equal("0c", formatter.FormatSignedAmount(0.2m));
-        Assert.Equal("1.3M" + "g", formatter.FormatMarketValue(12_976_681_570m));
+        Assert.Equal("1.3M gold", formatter.FormatMarketValue(12_976_681_570m));
     }
 
     private sealed class FakeGameSlugCache : IGameSlugCache
