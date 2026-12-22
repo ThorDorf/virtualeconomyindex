@@ -1,7 +1,7 @@
 {
   "Jobs": {
     "DemandScoreJob": {
-      "Enabled": true,
+      "Enabled": false,
       "DailyAtUtc": "04:45"
     }
   },
