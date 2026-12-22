@@ -7,5 +7,8 @@ public enum ContentGame
     Osrs,
     Poe,
     Poe2,
+    Ffxiv,
+    Eve,
+    Albion,
     All,
 }

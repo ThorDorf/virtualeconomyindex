@@ -9,7 +9,6 @@ using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
-using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
@@ -122,7 +121,7 @@ public sealed class ItemPageBodyBuilder(
             HasMarketplaceComparison: !hasOnePriceSource,
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath,
             Tint: ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug)),
-            HistoryFormat: formatter.PricesAreConvertible ? StageNumberFormat.Dollars : StageNumberFormat.Gold,
+            HistoryFormat: formatter.PageNumberFormat,
             History: history?.Series ?? [],
             Ranges: history is { Series.Count: >= SvgChartRenderer.MinimumPoints } ? BuildRanges(context) : [],
             Qualities: BuildQualityChoices(context, cells),

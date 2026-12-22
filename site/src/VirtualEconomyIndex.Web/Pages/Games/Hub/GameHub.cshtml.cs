@@ -175,7 +175,7 @@ public sealed class GameHubModel(
             Note: text["StageNote", first.Name].Value,
             UpdatedAt: new DateTimeOffset(DateTime.SpecifyKind(first.ReferencePrice.ObservedAtUtc, DateTimeKind.Utc)),
             Points: first.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
-            PointFormat: formatter.PricesAreConvertible ? StageNumberFormat.Dollars : StageNumberFormat.Gold,
+            PointFormat: formatter.PageNumberFormat,
             ActionText: text.ForGame("StageAction", shortName),
             ActionUrl: ItemPageBodyBuilder.ItemPath(game.Slug, first.Slug),
             Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Html;
+using VirtualEconomyIndex.Web.Components.Stage;
 
 namespace VirtualEconomyIndex.Web.Components.Formatting;
 
@@ -12,6 +13,9 @@ public interface IDisplayFormatter
 {
     /// <summary>False on the pages of a game whose prices are in its own currency: the currency selector must leave them as they are.</summary>
     bool PricesAreConvertible { get; }
+
+    /// <summary>How the line on a stage prints a price in the currency of the page.</summary>
+    StageNumberFormat PageNumberFormat { get; }
 
     /// <summary>A price such as <c>$31.20</c>; <c>null</c> gives the em dash.</summary>
     string FormatPrice(decimal? amount, string? currencyCode = null);

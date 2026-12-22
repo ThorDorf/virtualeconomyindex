@@ -202,7 +202,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             ChangeWindow = text["StageWindow"].Value,
             Note = text[isWholeList && mover == movers[0] ? "StageNoteLargest" : "StageNote", mover.Name].Value,
             Points = mover.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
-            PointFormat = services.Formatter.PricesAreConvertible ? StageNumberFormat.Dollars : StageNumberFormat.Gold,
+            PointFormat = services.Formatter.PageNumberFormat,
             ActionText = text.ForGame("StageAction", list.Game.ShortName),
             ActionUrl = ItemPath(list.Game.Slug, mover.Slug),
         };
