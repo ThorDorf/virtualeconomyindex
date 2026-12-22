@@ -144,6 +144,20 @@ public sealed class DailyRollupJobIntegrationTests(DatabaseFixture fixture) : IA
     }
 
     [Fact]
+    public async Task The_counts_of_today_follow_the_marketplaces_while_the_price_stays_and_those_of_yesterday_are_kept()
+    {
+        var variant = variants[4];
+        await InsertReferencePriceAsync(variant, price: 14.00m, marketplaceCount: 4, totalQuantity: 90, listedValue: 700m, changedAtUtc: CurrentHour.AddDays(-12));
+        await InsertDailyAsync(variant, Yesterday, close: 14.00m, marketplaceCount: 3, totalQuantity: 50, listedValue: 500m);
+        await InsertHourlyAsync((variant, Yesterday.ToDateTime(new TimeOnly(3, 0)), 14.00m, 1, 10));
+
+        await RunJobAsync();
+
+        Assert.Equal(new Daily(14.00m, 14.00m, 14.00m, 14.00m, 3, 50), await ReadDailyAsync(variant, Yesterday));
+        Assert.Equal(new Daily(14.00m, 14.00m, 14.00m, 14.00m, 4, 90), await ReadDailyAsync(variant, Today));
+    }
+
+    [Fact]
     public async Task A_new_row_of_yesterday_carries_the_previous_listed_value_forward()
     {
         var variant = variants[5];

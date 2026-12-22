@@ -11,24 +11,28 @@ namespace VirtualEconomyIndex.Data.Queries.Catalogue;
 /// <summary>
 /// Reads the item page in at most 7 statements: the identifiers (cached on their own, so the read model can be cached with
 /// the tags <c>item:{itemIdentifier}</c> and <c>prices:{gameIdentifier}</c>), the item, the variants with their prices,
-/// the collections, the containers, the index memberships and the related items.
+/// the collections, the containers, the index memberships and the related items. A game that relates items by name
+/// (<see cref="RelatedItemsOptions"/>) takes one more, which counts how common each word of the name is.
 /// </summary>
 /// <remarks>
 /// Related items, up to <see cref="RelatedItemCount"/>, never the item itself and never an item whose page is
-/// <c>Hidden</c>: first up to 8 of the same collection, then up to 6 of the same deepest category (a weapon), then up to 6
-/// nearest in reference price within the item class (search playbook section 6.2, row Item). Inside the first two groups
-/// the items nearest in reference price come first, items without a price last, then by name.
+/// <c>Hidden</c>: first up to 8 of the same collection, then in the listed games up to 6 that share the rarest words of the
+/// name, then up to 6 of the same deepest category (a weapon), then up to 6 nearest in reference price within the item class
+/// (search playbook section 6.2, row Item). Inside the first groups the items nearest in reference price come first, items
+/// without a price last, then by name.
 /// </remarks>
 internal sealed class ItemPageQuery(
     VirtualEconomyIndexDbContext context,
     ICachedQuery cachedQuery,
     TimeProvider timeProvider,
-    IOptions<FreshnessOptions> freshnessOptions) : IItemPageQuery
+    IOptions<FreshnessOptions> freshnessOptions,
+    IOptions<RelatedItemsOptions> relatedItemsOptions) : IItemPageQuery
 {
     internal const int SameCollectionCount = 8;
+    internal const int SimilarNameCount = 6;
     internal const int SameCategoryCount = 6;
     internal const int NearestPriceCount = 6;
-    internal const int RelatedItemCount = SameCollectionCount + SameCategoryCount + NearestPriceCount;
+    internal const int RelatedItemCount = SameCollectionCount + SimilarNameCount + SameCategoryCount + NearestPriceCount;
 
     private const int DropProbabilityDecimals = 10;
     private const string CacheKeyPrefix = "ItemPage";
@@ -354,12 +358,24 @@ internal sealed class ItemPageQuery(
                 .Select(candidate => candidate.Row));
         }
 
-        if (header.CategoryIdentifier is { } categoryIdentifier)
+        relatedItemsOptions.Value.Games.TryGetValue(header.GameSlug, out var gameOptions);
+        if (gameOptions is not null && !gameOptions.CategoriesWithoutSimilarNames.Contains(header.CategoryPath, StringComparer.Ordinal))
+        {
+            var words = await ReadDistinctiveWordsAsync(header, cancellationToken);
+            if (words.Count > 0)
+            {
+                query = Append(query, OrderBySharedWords(Candidates(header, ItemPageRelatedItemGroup.SimilarName), words, referencePrice)
+                    .Take(SameCollectionCount + SimilarNameCount)
+                    .Select(candidate => candidate.Row));
+            }
+        }
+
+        if (header.CategoryIdentifier is { } categoryIdentifier && gameOptions is not { SameCategory: false })
         {
             query = Append(query, OrderByNearestPrice(
                     Candidates(header, ItemPageRelatedItemGroup.SameCategory).Where(candidate => candidate.CategoryIdentifier == categoryIdentifier),
                     referencePrice)
-                .Take(SameCollectionCount + SameCategoryCount)
+                .Take(SameCollectionCount + SimilarNameCount + SameCategoryCount)
                 .Select(candidate => candidate.Row));
         }
 
@@ -394,6 +410,7 @@ internal sealed class ItemPageQuery(
         foreach (var (group, count) in new[]
                  {
                      (ItemPageRelatedItemGroup.SameCollection, SameCollectionCount),
+                     (ItemPageRelatedItemGroup.SimilarName, SimilarNameCount),
                      (ItemPageRelatedItemGroup.SameCategory, SameCategoryCount),
                      (ItemPageRelatedItemGroup.NearestPrice, NearestPriceCount),
                  })
@@ -468,6 +485,78 @@ internal sealed class ItemPageQuery(
                     RarityName = item.Rarity!.Name,
                 },
             };
+    }
+
+    /// <summary>
+    /// <c>LIKE</c> patterns for the words of the name that also start in the name of another item, the rarest first. A word that starts
+    /// in too many names is left out (<see cref="RelatedItemsOptions.CommonWordPercent"/>),
+    /// unless every word is that common: then the items that share most of them come first, as with "Rune platebody".
+    /// </summary>
+    private async Task<IReadOnlyList<string>> ReadDistinctiveWordsAsync(ItemPageHeaderRow header, CancellationToken cancellationToken)
+    {
+        var words = ItemNameWords.Read(header.Name);
+        if (words.Count == 0)
+        {
+            return [];
+        }
+
+        var gameIdentifier = header.GameIdentifier;
+        var patterns = FillPatterns([.. words.Select(word => $"% {word}%")]);
+        var (first, second, third, fourth) = (patterns[0], patterns[1], patterns[2], patterns[3]);
+        var counts = await context.Set<Item>()
+            .AsNoTracking()
+            .Where(item => item.GameIdentifier == gameIdentifier)
+            .GroupBy(item => item.GameIdentifier)
+            .Select(items => new[]
+            {
+                items.Count(),
+                items.Count(item => EF.Functions.Like(" " + item.Name, first)),
+                items.Count(item => EF.Functions.Like(" " + item.Name, second)),
+                items.Count(item => EF.Functions.Like(" " + item.Name, third)),
+                items.Count(item => EF.Functions.Like(" " + item.Name, fourth)),
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (counts is not [var itemCount, .. var wordCounts])
+        {
+            return [];
+        }
+
+        var shared = wordCounts
+            .Zip(patterns, (count, pattern) => (Count: count, Pattern: pattern))
+            .Where(word => word.Count > 1)
+            .OrderBy(word => word.Count)
+            .ToList();
+        var maximumCount = relatedItemsOptions.Value.MaximumItemsPerWord(itemCount);
+        var distinctive = shared.Where(word => word.Count <= maximumCount).ToList();
+        return [.. (distinctive.Count > 0 ? distinctive : shared).Select(word => word.Pattern)];
+    }
+
+    /// <summary>Fills up to <see cref="ItemNameWords.MaximumCount"/> with a pattern that no name matches.</summary>
+    private static string[] FillPatterns(IReadOnlyList<string> patterns) =>
+        [.. patterns, .. Enumerable.Repeat(string.Empty, ItemNameWords.MaximumCount - patterns.Count)];
+
+    /// <summary>The items that share a word, a rarer word counting more than all commoner ones together, then nearest in price.</summary>
+    private static IQueryable<RelatedCandidate> OrderBySharedWords(IQueryable<RelatedCandidate> candidates, IReadOnlyList<string> patternsRarestFirst, decimal? referencePrice)
+    {
+        var patterns = FillPatterns(patternsRarestFirst);
+        var (first, second, third, fourth) = (patterns[0], patterns[1], patterns[2], patterns[3]);
+        return candidates
+            .Where(candidate => EF.Functions.Like(" " + candidate.Row.Name, first)
+                || EF.Functions.Like(" " + candidate.Row.Name, second)
+                || EF.Functions.Like(" " + candidate.Row.Name, third)
+                || EF.Functions.Like(" " + candidate.Row.Name, fourth))
+            .OrderByDescending(candidate =>
+                (EF.Functions.Like(" " + candidate.Row.Name, first) ? 8 : 0)
+                + (EF.Functions.Like(" " + candidate.Row.Name, second) ? 4 : 0)
+                + (EF.Functions.Like(" " + candidate.Row.Name, third) ? 2 : 0)
+                + (EF.Functions.Like(" " + candidate.Row.Name, fourth) ? 1 : 0))
+            .ThenBy(candidate => candidate.Row.ReferencePrice == null)
+            .ThenBy(candidate => candidate.Row.ReferencePrice > referencePrice
+                ? candidate.Row.ReferencePrice - referencePrice
+                : referencePrice - candidate.Row.ReferencePrice)
+            .ThenBy(candidate => candidate.Row.Name)
+            .ThenBy(candidate => candidate.Row.Identifier);
     }
 
     private static IQueryable<RelatedCandidate> OrderByNearestPrice(IQueryable<RelatedCandidate> candidates, decimal? referencePrice) =>

@@ -35,7 +35,7 @@ public sealed class ItemPriceListViewBuilderTests
         Assert.Equal(1, stage.PointFormat!.Decimals);
         Assert.Contains("Big bones", stage.Note, StringComparison.Ordinal);
         Assert.Equal("/osrs/prices/prayer-training/", Assert.Single(stage.Choices!, choice => choice.IsCurrent).Url);
-        Assert.Equal(5, stage.Choices!.Count);
+        Assert.Equal(8, stage.Choices!.Count);
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public sealed class ItemPriceListViewBuilderTests
         Assert.Empty(view.Tiles);
         Assert.Empty(view.Rows);
         Assert.Null(view.Stage.Number);
-        Assert.Equal(5, view.Stage.Choices!.Count);
+        Assert.Equal(8, view.Stage.Choices!.Count);
     }
 
     private static ItemPriceListView Build(string listSlug, params ItemPriceListRowReadModel[] rows)

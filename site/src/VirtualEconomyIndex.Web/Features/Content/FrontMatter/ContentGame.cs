@@ -10,5 +10,6 @@ public enum ContentGame
     Ffxiv,
     Eve,
     Albion,
+    Mtg,
     All,
 }

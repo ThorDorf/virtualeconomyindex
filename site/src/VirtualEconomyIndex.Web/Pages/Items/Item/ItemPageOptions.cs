@@ -38,8 +38,4 @@ public sealed class ItemPageOptions
     /// <c>PriceSourceLead.&lt;slug&gt;</c> and <c>PriceSourceName.&lt;slug&gt;</c> go with it.
     /// </summary>
     public Dictionary<string, string> PriceSourceUrls { get; } = new(StringComparer.Ordinal);
-
-    /// <summary>An item has a similar price when it costs at most this many times as much, and at least that part; only for games with their own currency.</summary>
-    [Range(1.0, 100.0)]
-    public decimal SimilarPriceMaximumRatio { get; set; } = 2m;
 }
