@@ -34,6 +34,7 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
     private readonly ICachedQuery cachedQuery;
     private readonly TimeProvider timeProvider;
     private readonly FreshnessOptions freshnessOptions;
+    private readonly MarketplaceGapOptions gapOptions;
     private readonly IMarketplaceFeeScheduleProvider feeScheduleProvider;
 
     public MarketplaceVersusQuery(
@@ -41,14 +42,17 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
         ICachedQuery cachedQuery,
         TimeProvider timeProvider,
         IOptions<FreshnessOptions> freshnessOptions,
+        IOptions<MarketplaceGapOptions> gapOptions,
         IMarketplaceFeeScheduleProvider feeScheduleProvider)
     {
         ArgumentNullException.ThrowIfNull(freshnessOptions);
+        ArgumentNullException.ThrowIfNull(gapOptions);
 
         this.context = context ?? throw new ArgumentNullException(nameof(context));
         this.cachedQuery = cachedQuery ?? throw new ArgumentNullException(nameof(cachedQuery));
         this.timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
         this.freshnessOptions = freshnessOptions.Value;
+        this.gapOptions = gapOptions.Value;
         this.feeScheduleProvider = feeScheduleProvider ?? throw new ArgumentNullException(nameof(feeScheduleProvider));
     }
 
@@ -86,7 +90,7 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
     {
         var rows = await context.Set<Marketplace>()
             .AsNoTracking()
-            .Where(marketplace => marketplace.IsDisplayed && marketplace.MarketplaceType != MarketplaceType.InGameExchange && (marketplace.Slug == firstSlug || marketplace.Slug == secondSlug))
+            .Where(marketplace => marketplace.IsDisplayed && marketplace.MarketplaceType != MarketplaceType.InGameExchange && marketplace.MarketplaceType != MarketplaceType.PriceAggregator && (marketplace.Slug == firstSlug || marketplace.Slug == secondSlug))
             .Select(marketplace => new
             {
                 marketplace.Identifier,
@@ -161,6 +165,7 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
     {
         short firstIdentifier = scope.First.Identifier;
         short secondIdentifier = scope.Second.Identifier;
+        decimal maximumFactor = gapOptions.MaximumFactorFromReferencePrice;
 
         var rows = await (
                 from first in context.Set<MarketplaceListingSummary>().AsNoTracking()
@@ -178,6 +183,10 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
                     && second.LowestPrice != null
                     && referencePrice.LiquidityScore >= MinimumSampleLiquidityScore
                     && referencePrice.Price >= MinimumSamplePrice
+                    && first.LowestPrice <= referencePrice.Price * maximumFactor
+                    && second.LowestPrice <= referencePrice.Price * maximumFactor
+                    && first.LowestPrice * maximumFactor >= referencePrice.Price
+                    && second.LowestPrice * maximumFactor >= referencePrice.Price
 
                 // Against the higher of the two, so that a gap counts the same whichever side is cheaper.
                 let gap = second.LowestPrice!.Value > first.LowestPrice!.Value
