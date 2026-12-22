@@ -25,6 +25,7 @@ public static class LinkGraphJobServiceCollectionExtensions
             .ValidateOnStart();
 
         services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<LinkGraphCrawlerCredential>();
         services.TryAddSingleton<LinkGraphRateLimiter>();
         services.TryAddTransient<LinkGraphRateLimitHandler>();
         services

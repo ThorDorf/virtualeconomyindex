@@ -13,13 +13,13 @@ public sealed record CrawledPageLinks(int SourceIdentifier, string? OwnPath, IRe
 
 /// <summary>
 /// The statements of <see cref="LinkGraphJob"/> (rule 4). During a run links go to <c>internal_link_candidates</c> only, under the
-/// identifier of the run; <see cref="PublishAsync"/> is the one place that writes <c>internal_links</c>.
+/// identifier of the run; <see cref="ReplaceLinksAsync"/> is the one place that writes <c>internal_links</c>.
 /// </summary>
 /// <remarks>
-/// In the candidates a page without a <c>page_index_states</c> row has a negative source identifier, and one row that names its own
-/// path: there <c>target_page_identifier</c> equals the source identifier (<c>link_count</c> 0 unless the page links to itself). In
-/// every other row <c>target_page_identifier</c> is null, and <c>target_status</c> is <c>NotFound</c> until a request answers 200;
-/// the status of known pages and redirects is read when the graph is published.
+/// In the candidates a page without a <c>page_index_states</c> row that answered 200 has a negative source identifier, and one row
+/// that names its own path: there <c>target_page_identifier</c> equals the source identifier (<c>link_count</c> 0 unless the page links
+/// to itself). In every other row <c>target_page_identifier</c> is null. The status of a target is worked out when the graph is
+/// published, so <c>target_status</c> is not read.
 /// </remarks>
 public sealed class LinkGraphStore(MySqlDataSource dataSource, IOptions<LinkGraphJobOptions> options)
 {
@@ -37,13 +37,19 @@ public sealed class LinkGraphStore(MySqlDataSource dataSource, IOptions<LinkGrap
                 WHEN target_page.state = 'Hidden' THEN 'Hidden'
                 WHEN target_page.identifier IS NOT NULL THEN 'Available'
                 WHEN redirect.identifier IS NOT NULL THEN 'Redirect'
-                ELSE candidate.target_status
+                WHEN answered.target_url_path IS NOT NULL THEN 'Available'
+                ELSE 'NotFound'
             END,
             candidate.link_count
         FROM internal_link_candidates AS candidate
         JOIN page_index_states AS source_page ON source_page.identifier = candidate.source_page_identifier
         LEFT JOIN page_index_states AS target_page ON target_page.url_path = candidate.target_url_path
         LEFT JOIN url_redirects AS redirect ON redirect.from_path = candidate.target_url_path
+        LEFT JOIN (
+            SELECT target_url_path
+            FROM internal_link_candidates
+            WHERE job_run_identifier = @runIdentifier AND source_page_identifier < 0 AND target_page_identifier = source_page_identifier
+        ) AS answered ON answered.target_url_path = candidate.target_url_path
         WHERE candidate.job_run_identifier = @runIdentifier
             AND candidate.source_page_identifier BETWEEN @firstIdentifier AND @lastIdentifier
         """;
@@ -66,19 +72,28 @@ public sealed class LinkGraphStore(MySqlDataSource dataSource, IOptions<LinkGrap
 
     private int BatchSize => options.Value.WriteBatchSize;
 
-    /// <summary>Removes the candidates of a run whose saved state was lost; only one run exists at a time.</summary>
-    public async Task DeleteAllCandidatesAsync(CancellationToken cancellationToken)
+    /// <summary>
+    /// Removes every candidate; only one run exists at a time. Returns false when <paramref name="hasTimeLeft"/> ended it first.
+    /// </summary>
+    public async Task<bool> DeleteAllCandidatesAsync(Func<bool> hasTimeLeft, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(hasTimeLeft);
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
-        int deleted;
-        do
+        while (true)
         {
             await using var command = connection.CreateCommand();
             command.CommandText = "DELETE FROM internal_link_candidates LIMIT @limit";
             command.Parameters.AddWithValue("@limit", BatchSize);
-            deleted = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            if (await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false) == 0)
+            {
+                return true;
+            }
+
+            if (!hasTimeLeft())
+            {
+                return false;
+            }
         }
-        while (deleted > 0);
     }
 
     /// <summary>The next <c>Indexable</c> and <c>NoIndex</c> pages, in identifier order.</summary>
@@ -180,10 +195,13 @@ public sealed class LinkGraphStore(MySqlDataSource dataSource, IOptions<LinkGrap
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = """
-            SELECT DISTINCT candidate.target_url_path
-            FROM internal_link_candidates AS candidate
-            WHERE candidate.job_run_identifier = @runIdentifier AND candidate.target_url_path > @afterPath
-                AND NOT EXISTS (SELECT 1 FROM page_index_states AS page WHERE page.url_path = candidate.target_url_path)
+            SELECT candidate.target_url_path
+            FROM (
+                SELECT DISTINCT target_url_path
+                FROM internal_link_candidates
+                WHERE job_run_identifier = @runIdentifier AND target_url_path > @afterPath
+            ) AS candidate
+            WHERE NOT EXISTS (SELECT 1 FROM page_index_states AS page WHERE page.url_path = candidate.target_url_path)
                 AND NOT EXISTS (SELECT 1 FROM url_redirects AS redirect WHERE redirect.from_path = candidate.target_url_path)
                 AND NOT EXISTS (SELECT 1 FROM internal_link_candidates AS crawled
                     WHERE crawled.job_run_identifier = @runIdentifier AND crawled.source_page_identifier < 0
@@ -198,24 +216,7 @@ public sealed class LinkGraphStore(MySqlDataSource dataSource, IOptions<LinkGrap
         return await ReadPathsAsync(command, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Marks every link of the run to one of the paths as <c>Available</c>.</summary>
-    public async Task MarkTargetsAvailableAsync(long runIdentifier, IReadOnlyList<string> paths, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(paths);
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
-        foreach (var batch in paths.Chunk(BatchSize))
-        {
-            await using var command = connection.CreateCommand();
-            var names = AddListParameters(command, batch);
-            command.Parameters.AddWithValue("@runIdentifier", runIdentifier);
-#pragma warning disable CA2100 // Only parameter names are concatenated; every value is a parameter.
-            command.CommandText = $"UPDATE internal_link_candidates SET target_status = 'Available' WHERE job_run_identifier = @runIdentifier AND target_url_path IN ({names})";
-#pragma warning restore CA2100
-            await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
-        }
-    }
-
-    /// <summary>The crawled pages without a <c>page_index_states</c> row: their path and negative source identifier.</summary>
+    /// <summary>The pages without a <c>page_index_states</c> row that answered 200: their path and negative source identifier.</summary>
     public async Task<IReadOnlyDictionary<string, int>> ReadPagesWithoutRowAsync(long runIdentifier, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
@@ -251,7 +252,7 @@ public sealed class LinkGraphStore(MySqlDataSource dataSource, IOptions<LinkGrap
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = """
-            SELECT source_page_identifier, target_url_path, target_status
+            SELECT source_page_identifier, target_url_path
             FROM internal_link_candidates
             WHERE job_run_identifier = @runIdentifier AND link_count > 0
             """;
@@ -259,53 +260,44 @@ public sealed class LinkGraphStore(MySqlDataSource dataSource, IOptions<LinkGrap
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
         {
-            builder.AddLink(reader.GetInt32(0), reader.GetString(1), Enum.Parse<InternalLinkTargetStatus>(reader.GetString(2)));
+            builder.AddLink(reader.GetInt32(0), reader.GetString(1));
         }
     }
 
     /// <summary>
-    /// The final step in one transaction: <c>internal_links</c> becomes the run's links, every page gets its measures, the report of
-    /// the day is written and the run's candidates are removed. Each statement covers at most <c>LinkGraph:WriteBatchSize</c> pages.
+    /// Makes <c>internal_links</c> hold the run's links of <paramref name="pages"/>, in one transaction. The candidates stay, so the
+    /// same pages can be replaced again. <paramref name="pages"/> are rows that follow each other in identifier order.
     /// </summary>
-    public async Task PublishAsync(long runIdentifier, IReadOnlyList<LinkGraphPage> pages, LinkGraphResult result, CancellationToken cancellationToken)
+    public async Task ReplaceLinksAsync(long runIdentifier, IReadOnlyList<LinkGraphPage> pages, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(pages);
-        ArgumentNullException.ThrowIfNull(result);
-
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
 
         // Read committed, so that INSERT … SELECT takes no shared locks on the page rows it joins.
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken).ConfigureAwait(false);
-        foreach (var batch in pages.Chunk(BatchSize))
+        foreach (var statement in (string[])["DELETE FROM internal_links WHERE source_page_identifier BETWEEN @firstIdentifier AND @lastIdentifier", InsertLinksStatement])
         {
-            foreach (var statement in (string[])
-                [
-                    "DELETE FROM internal_links WHERE source_page_identifier BETWEEN @firstIdentifier AND @lastIdentifier",
-                    InsertLinksStatement,
-                    "DELETE FROM internal_link_candidates WHERE job_run_identifier = @runIdentifier AND source_page_identifier BETWEEN @firstIdentifier AND @lastIdentifier",
-                ])
-            {
-                await using var command = connection.CreateCommand();
-                command.Transaction = transaction;
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
 #pragma warning disable CA2100 // Fixed statements of this class; every value is a parameter.
-                command.CommandText = statement;
+            command.CommandText = statement;
 #pragma warning restore CA2100
-                command.Parameters.AddWithValue("@runIdentifier", runIdentifier);
-                command.Parameters.AddWithValue("@firstIdentifier", batch[0].Identifier);
-                command.Parameters.AddWithValue("@lastIdentifier", batch[^1].Identifier);
-                await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
-            }
+            command.Parameters.AddWithValue("@runIdentifier", runIdentifier);
+            command.Parameters.AddWithValue("@firstIdentifier", pages[0].Identifier);
+            command.Parameters.AddWithValue("@lastIdentifier", pages[^1].Identifier);
+            await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        // What is left belongs to pages without a row, or to rows that disappeared during the run.
-        await using (var delete = connection.CreateCommand())
-        {
-            delete.Transaction = transaction;
-            delete.CommandText = "DELETE FROM internal_link_candidates WHERE job_run_identifier = @runIdentifier";
-            delete.Parameters.AddWithValue("@runIdentifier", runIdentifier);
-            await delete.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
-        }
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+    }
 
+    /// <summary>Gives every page its measures and writes the report of the day, in one transaction.</summary>
+    public async Task PublishAsync(LinkGraphResult result, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
         await BatchUpdate.ExecuteAsync(
             connection,
             MeasureColumns,

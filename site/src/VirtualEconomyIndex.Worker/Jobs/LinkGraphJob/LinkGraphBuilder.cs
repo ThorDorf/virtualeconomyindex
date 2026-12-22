@@ -14,8 +14,8 @@ public sealed record LinkGraphResult(IReadOnlyList<PageLinkMeasures> Measures, L
 
 /// <summary>
 /// Computes the measures and the orphan report from the links of one crawl, without database or network. A source is a
-/// <c>page_index_states</c> identifier, or a negative number for a crawled page without a row (the home page and hubs of the static
-/// sitemap). Every served source gives an inbound link, <c>NoIndex</c> pages included: catalogue pages become <c>Indexable</c> only
+/// <c>page_index_states</c> identifier, or a negative number for a page without a row that answered 200 (the home page and hubs of the
+/// static sitemap). Every served source gives an inbound link, <c>NoIndex</c> pages included: catalogue pages become <c>Indexable</c> only
 /// through a cohort, so counting links from <c>Indexable</c> pages alone would block the release that waits for them.
 /// A page's link to itself is not an inbound link either: every page has one through its "skip to content" anchor.
 /// </summary>
@@ -59,15 +59,15 @@ public sealed class LinkGraphBuilder
         hiddenIdentifiers = [.. pages.Where(page => page.State == IndexState.Hidden).Select(page => page.Identifier)];
     }
 
-    /// <summary>Adds one distinct link. <paramref name="requestedStatus"/> is what a request gave; it counts only for a path that is neither a page nor a redirect.</summary>
-    public void AddLink(int sourceIdentifier, string targetPath, InternalLinkTargetStatus requestedStatus)
+    /// <summary>Adds one distinct link.</summary>
+    public void AddLink(int sourceIdentifier, string targetPath)
     {
         ArgumentNullException.ThrowIfNull(targetPath);
 
         linkCount++;
         if (indexableIdentifiers.Contains(sourceIdentifier))
         {
-            switch (StatusOf(targetPath, requestedStatus))
+            switch (StatusOf(targetPath))
             {
                 case InternalLinkTargetStatus.Hidden:
                     linksToHiddenPagesCount++;
@@ -147,14 +147,19 @@ public sealed class LinkGraphBuilder
         return new LinkGraphResult(measures, report, linkCount);
     }
 
-    private InternalLinkTargetStatus StatusOf(string targetPath, InternalLinkTargetStatus requestedStatus)
+    private InternalLinkTargetStatus StatusOf(string targetPath)
     {
         if (pagesByPath.TryGetValue(targetPath, out var page))
         {
             return page.State == IndexState.Hidden ? InternalLinkTargetStatus.Hidden : InternalLinkTargetStatus.Available;
         }
 
-        return redirectPaths.Contains(targetPath) ? InternalLinkTargetStatus.Redirect : requestedStatus;
+        if (redirectPaths.Contains(targetPath))
+        {
+            return InternalLinkTargetStatus.Redirect;
+        }
+
+        return sourcesByPath.ContainsKey(targetPath) ? InternalLinkTargetStatus.Available : InternalLinkTargetStatus.NotFound;
     }
 
     private Dictionary<int, int> ComputeDepths()
