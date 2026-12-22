@@ -118,7 +118,11 @@
 }
 
 .market-map__name {
+  display: -webkit-box;
+  overflow: hidden;
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .market-map__change {
@@ -173,6 +177,17 @@
   margin: calc(var(--spacing) * 3) 0 0;
   color: var(--color-ink-secondary);
   font-size: var(--text-data);
+}
+
+/* A wide tile of a phone has room for a name of two lines and its change. */
+@media (width < 64rem) {
+  .market-map__tiles > li:nth-child(n + 6) .market-map__name {
+    -webkit-line-clamp: 2;
+  }
+
+  .market-map__tiles > li:nth-child(n + 6) .market-map__price {
+    display: none;
+  }
 }
 
 @media (width >= 48rem) {
