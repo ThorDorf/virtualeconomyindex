@@ -12,6 +12,10 @@
   <data name="ArticlesHeading" xml:space="preserve"><value>Latest articles</value></data>
   <data name="GameItemCount" xml:space="preserve"><value>{0:N0} items tracked</value></data>
   <data name="Lead" xml:space="preserve"><value>Live prices for {0} Counter-Strike 2 items, compared across {1} marketplaces.</value></data>
+  <data name="CardWindow24Hours" xml:space="preserve"><value>24 hours</value><comment>The card reads "in {0}" to screen readers.</comment></data>
+  <data name="GameTitle" xml:space="preserve"><value>Higher or lower?</value></data>
+  <data name="GameLead" xml:space="preserve"><value>Two items, one price. Guess whether the other one costs more, ten times in a row.</value></data>
+  <data name="GameAction" xml:space="preserve"><value>Play today&apos;s round</value></data>
   <data name="Window24Hours" xml:space="preserve"><value>in 24 hours</value></data>
   <data name="ItemOfTheDayNote" xml:space="preserve"><value>{0}, the item of the day</value></data>
   <data name="ItemOfTheDayAction" xml:space="preserve"><value>See this item</value></data>
