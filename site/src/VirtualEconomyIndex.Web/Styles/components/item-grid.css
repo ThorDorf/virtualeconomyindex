@@ -1,19 +1,27 @@
-/* ItemGrid (design document section 4.4): 2, 3, 4 and 6 columns; at most 4 beside a rail. */
+/* ItemGrid (design document section 4.4): 2, 3 and 6 columns; at most 3 in the reading column. */
 
 .item-grid-section__heading {
   margin-block: calc(var(--spacing) * 8) calc(var(--spacing) * 4);
-  font-size: var(--text-heading-3);
-  line-height: var(--text-heading-3--line-height);
-  font-weight: var(--text-heading-3--font-weight);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 600;
+  color: var(--color-ink-secondary);
 }
 
 .item-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(var(--spacing) * 4);
+  gap: calc(var(--spacing) * 3);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* On a phone a last single card takes the whole row instead of leaving a hole. */
+@media (width < 40rem) {
+  .item-grid > li:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (width >= 40rem) {
@@ -22,14 +30,15 @@
   }
 }
 
-@media (width >= 64rem) {
-  .item-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 @media (width >= 80rem) {
   .item-grid:not(.item-grid--four-columns) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
+}
+
+/* The period of every change in the grid, said once. */
+.item-grid-period {
+  margin: 0 0 calc(var(--spacing) * 3);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
 }

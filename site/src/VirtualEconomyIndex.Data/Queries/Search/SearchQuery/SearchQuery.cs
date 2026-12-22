@@ -76,14 +76,14 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
                 limit)
             .ToListAsync(cancellationToken);
 
-        var prices = await ReadPricesAsync(rows, cancellationToken);
+        var details = await ReadDetailsAsync(rows, cancellationToken);
 
         var results = rows
             .Select(row =>
             {
                 var documentTypeValue = Enum.Parse<SearchDocumentType>(row.DocumentType);
-                var price = documentTypeValue is SearchDocumentType.Item or SearchDocumentType.Container
-                    && prices.TryGetValue((documentTypeValue, row.EntityIdentifier), out var found)
+                var detail = documentTypeValue is SearchDocumentType.Item or SearchDocumentType.Container
+                    && details.TryGetValue((documentTypeValue, row.EntityIdentifier), out var found)
                         ? found
                         : null;
 
@@ -95,15 +95,16 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
                     row.ImageFileName,
                     row.GameSlug,
                     row.IsPrefixMatch,
-                    price is null
+                    detail?.Price is not { } price
                         ? null
                         : new PriceReadModel(
-                            price.Price,
+                            price,
                             ReferenceCurrencyCode,
                             null,
                             null,
-                            DateTime.SpecifyKind(price.CalculatedAtUtc, DateTimeKind.Utc)),
-                    price?.ChangePercent7Days);
+                            DateTime.SpecifyKind(detail.CalculatedAtUtc!.Value, DateTimeKind.Utc)),
+                    detail?.Price is null ? null : detail.ChangePercent7Days,
+                    detail?.ImageSourceUrl);
             })
             .ToList();
 
@@ -117,10 +118,10 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
         .Replace("_", "\\_", StringComparison.Ordinal);
 
     /// <summary>
-    /// One statement for the item results and one for the container results, each by primary key and joined to the reference
-    /// price of the default variant. Neither runs without results of its kind.
+    /// One statement for the item results and one for the container results, each by primary key: the picture and, where
+    /// there is one, the reference price of the default variant. Neither runs without results of its kind.
     /// </summary>
-    private async Task<Dictionary<(SearchDocumentType DocumentType, int EntityIdentifier), SearchPriceRow>> ReadPricesAsync(
+    private async Task<Dictionary<(SearchDocumentType DocumentType, int EntityIdentifier), SearchDetailRow>> ReadDetailsAsync(
         List<SearchResultRow> rows,
         CancellationToken cancellationToken)
     {
@@ -133,26 +134,28 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             .Select(row => row.EntityIdentifier)
             .ToList();
 
-        var prices = new Dictionary<(SearchDocumentType, int), SearchPriceRow>();
+        var details = new Dictionary<(SearchDocumentType, int), SearchDetailRow>();
         var items = context.Set<Item>().AsNoTracking();
         if (itemIdentifiers.Count > 0)
         {
             var found = await (
                     from item in items
                     join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
-                        on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier
-                    where referencePrice.Price != null && itemIdentifiers.Contains(item.Identifier)
-                    select new SearchPriceRow
+                        on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier into referencePrices
+                    from referencePrice in referencePrices.DefaultIfEmpty()
+                    where itemIdentifiers.Contains(item.Identifier)
+                    select new SearchDetailRow
                     {
                         EntityIdentifier = item.Identifier,
-                        Price = referencePrice.Price!.Value,
-                        CalculatedAtUtc = referencePrice.CalculatedAtUtc,
+                        ImageSourceUrl = item.ImageSourceUrl,
+                        Price = referencePrice.Price,
+                        CalculatedAtUtc = (DateTime?)referencePrice.CalculatedAtUtc,
                         ChangePercent7Days = referencePrice.ChangePercent7Days,
                     })
                 .ToListAsync(cancellationToken);
             foreach (var row in found)
             {
-                prices[(SearchDocumentType.Item, row.EntityIdentifier)] = row;
+                details[(SearchDocumentType.Item, row.EntityIdentifier)] = row;
             }
         }
 
@@ -162,22 +165,24 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
                     from container in context.Set<Container>().AsNoTracking()
                     join item in items on container.ItemIdentifier equals item.Identifier
                     join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
-                        on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier
-                    where referencePrice.Price != null && containerIdentifiers.Contains(container.Identifier)
-                    select new SearchPriceRow
+                        on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier into referencePrices
+                    from referencePrice in referencePrices.DefaultIfEmpty()
+                    where containerIdentifiers.Contains(container.Identifier)
+                    select new SearchDetailRow
                     {
                         EntityIdentifier = container.Identifier,
-                        Price = referencePrice.Price!.Value,
-                        CalculatedAtUtc = referencePrice.CalculatedAtUtc,
+                        ImageSourceUrl = item.ImageSourceUrl,
+                        Price = referencePrice.Price,
+                        CalculatedAtUtc = (DateTime?)referencePrice.CalculatedAtUtc,
                         ChangePercent7Days = referencePrice.ChangePercent7Days,
                     })
                 .ToListAsync(cancellationToken);
             foreach (var row in found)
             {
-                prices[(SearchDocumentType.Container, row.EntityIdentifier)] = row;
+                details[(SearchDocumentType.Container, row.EntityIdentifier)] = row;
             }
         }
 
-        return prices;
+        return details;
     }
 }

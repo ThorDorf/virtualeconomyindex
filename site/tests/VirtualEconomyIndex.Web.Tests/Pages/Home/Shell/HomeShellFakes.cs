@@ -3,6 +3,7 @@ using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Home;
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
@@ -25,16 +26,29 @@ internal sealed class FakeHomePageQuery(HomePageReadModel? overview = null) : IH
         Task.FromResult(overview ?? new HomePageReadModel([], [], [], [], [], [], 0, 0));
 }
 
+/// <summary>Answers no history, as in the first days of the site.</summary>
+internal sealed class FakePriceHistoryQuery : IPriceHistoryQuery
+{
+    public int? RequestedVariantIdentifier { get; private set; }
+
+    public Task<PriceHistoryReadModel?> GetAsync(
+        int variantIdentifier, short? marketplaceIdentifier, DateTime fromUtc, DateTime toUtc, PriceHistoryGranularity granularity, CancellationToken cancellationToken)
+    {
+        RequestedVariantIdentifier = variantIdentifier;
+        return Task.FromResult<PriceHistoryReadModel?>(null);
+    }
+}
+
 /// <summary>Read models of a filled home page.</summary>
 internal static class HomePageSamples
 {
     private static readonly DateTime ObservedAtUtc = new(2026, 12, 20, 12, 0, 0, DateTimeKind.Utc);
 
     public static HomePageTopItemReadModel TopItem(int rank, bool hasImage = true) =>
-        new(rank, "cs2", $"Item {rank}", $"item-{rank}", null, hasImage ? $"image-key-{rank}" : null, Price(1000 - rank), 1.5m, -2.5m, null, 5000);
+        new(rank, "cs2", $"Item {rank}", $"item-{rank}", null, hasImage ? $"image-key-{rank}" : null, Price(1000 - rank), 1.5m, -2.5m, null, 5000, VariantIdentifier: rank);
 
     public static HomePageMoverReadModel Mover(int position, string itemSlug, decimal changePercent) =>
-        new(position, "cs2", $"Mover {itemSlug}", itemSlug, "Field-Tested", "field-tested", Price(12.34m), changePercent);
+        new(position, "cs2", $"Mover {itemSlug}", itemSlug, "Field-Tested", "field-tested", Price(12.34m), changePercent, IsVariantPageServed: true, ImageSourceUrl: "image-key-" + itemSlug);
 
     public static HomePageIndexReadModel Index(params decimal[] dailyCloses) =>
         new("cs2-100", "VEI CS2 100", 1042.37m, 1038.11m, 0.4m, dailyCloses

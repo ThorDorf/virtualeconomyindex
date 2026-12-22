@@ -1,0 +1,47 @@
+/*
+  The background colour of an item. The markup carries only the hue number (data-item-tint, 0 to 11, or "none");
+  lightness and strength are fixed per theme, so the ink colour stays readable on every hue (ItemTintContrastTests).
+*/
+[data-item-tint] {
+  --tint-stage-lightness: 0.265;
+  --tint-ground-lightness: 0.34;
+  --tint-stage-chroma: 0.045;
+  --tint-ground-chroma: 0.06;
+  --color-tint-stage: oklch(var(--tint-stage-lightness) var(--tint-stage-chroma) var(--tint-hue));
+  --color-tint-ground: oklch(var(--tint-ground-lightness) var(--tint-ground-chroma) var(--tint-hue));
+}
+
+[data-theme="light"] [data-item-tint] {
+  --tint-stage-lightness: 0.94;
+  --tint-ground-lightness: 0.885;
+  --tint-stage-chroma: 0.036;
+  --tint-ground-chroma: 0.056;
+}
+
+@media (prefers-color-scheme: light) {
+  [data-theme="system"] [data-item-tint] {
+    --tint-stage-lightness: 0.94;
+    --tint-ground-lightness: 0.885;
+    --tint-stage-chroma: 0.036;
+    --tint-ground-chroma: 0.056;
+  }
+}
+
+[data-theme] [data-item-tint="none"] {
+  --tint-stage-chroma: 0;
+  --tint-ground-chroma: 0;
+  --tint-hue: 0;
+}
+
+[data-item-tint="0"] { --tint-hue: 0; }
+[data-item-tint="1"] { --tint-hue: 30; }
+[data-item-tint="2"] { --tint-hue: 60; }
+[data-item-tint="3"] { --tint-hue: 90; }
+[data-item-tint="4"] { --tint-hue: 120; }
+[data-item-tint="5"] { --tint-hue: 150; }
+[data-item-tint="6"] { --tint-hue: 180; }
+[data-item-tint="7"] { --tint-hue: 210; }
+[data-item-tint="8"] { --tint-hue: 240; }
+[data-item-tint="9"] { --tint-hue: 270; }
+[data-item-tint="10"] { --tint-hue: 300; }
+[data-item-tint="11"] { --tint-hue: 330; }

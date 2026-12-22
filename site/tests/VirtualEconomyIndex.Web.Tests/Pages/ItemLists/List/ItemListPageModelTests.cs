@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -181,7 +182,26 @@ public sealed class ItemListPageModelTests : IDisposable
 
         Assert.IsType<PageResult>(result);
         Assert.Empty(model.Metadata.Description);
-        Assert.Null(model.Body.DataUpdatedAtUtc);
+        Assert.Null(model.Body.Stage.UpdatedAt);
+    }
+
+    [Fact]
+    public async Task The_item_that_moved_most_opens_the_unfiltered_first_page()
+    {
+        query.Items.Clear();
+        query.Items.Add(Item("Redline", 30m) with { ImageSourceUrl = "redline", ChangePercent24Hours = 3m });
+        query.Items.Add(Item("Slate", 2m) with { ImageSourceUrl = "slate", ChangePercent24Hours = -8m });
+        query.Items.Add(Item("Vulcan", 100m) with { ImageSourceUrl = null, ChangePercent24Hours = 20m });
+
+        var (model, _) = await GetWeaponAsync(string.Empty);
+        var (filtered, _) = await GetWeaponAsync("?price-from=1");
+
+        Assert.Equal("slate", model.Body.Stage.ImageKey);
+        Assert.Equal(-8m, model.Body.Stage.ChangePercent);
+        Assert.Equal("$2.00", model.Body.Stage.Number);
+        Assert.Equal("/cs2/items/ak-47-slate/", model.Body.Stage.ActionUrl);
+        Assert.Null(filtered.Body.Stage.ImageKey);
+        Assert.Null(filtered.Body.Stage.Number);
     }
 
     [Fact]
@@ -256,6 +276,7 @@ public sealed class ItemListPageModelTests : IDisposable
                 provider.GetRequiredService<IStringLocalizerFactory>(),
                 text),
             provider.GetRequiredService<IDisplayFormatter>(),
+            new FakeItemPictureColour(),
             text,
             provider.GetRequiredService<IOptions<ItemListOptions>>());
     }

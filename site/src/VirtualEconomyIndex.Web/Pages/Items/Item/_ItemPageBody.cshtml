@@ -8,6 +8,10 @@
 @inject IDisplayFormatter Format
 @inject EndpointDataSource Endpoints
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Item.ItemModel> Text
+@functions {
+  /// <summary>Above this many characters the name is set one size smaller.</summary>
+  private const int LongNameLength = 26;
+}
 @{
   var item = Model.Context.Item;
   var trail = new List<BreadcrumbItem> { new(Text["BreadcrumbHome"].Value, "/") };
@@ -17,92 +21,75 @@
     trail.Add(new BreadcrumbItem(item.Item.Name, null));
   }
 }
-<vc:breadcrumb trail="@trail" />
-<div class="product-hero product-hero--@item.Item.ClassKey.ToLowerInvariant()">
-  <div class="product-hero__heading">
-    <h1><item-name text="@Model.Heading" /></h1>
+<div class="item-stage@(Model.HasPicture ? null : " item-stage--without-picture")@(Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 ? " item-stage--with-variants" : null)" id="chart" data-stage data-item-tint="@Model.Tint">
+  <div class="item-stage__ground"><vc:stage-graph points="@Model.History" /></div>
+  <vc:breadcrumb trail="@trail" />
+  <div class="item-stage__heading">
+    <h1 class="@(Model.Heading.Length > LongNameLength ? "item-stage__long-name" : null)">@if (Model.HeadingKind is null)
+    {@Model.HeadingName}else if (Model.IsNameFirst)
+    {@Model.HeadingKind<span class="visually-hidden"> | </span><span class="item-stage__kind">@Model.HeadingName</span>}else
+    {<span class="item-stage__kind">@Model.HeadingKind<span class="visually-hidden"> | </span></span>@Model.HeadingName}</h1>
     @if (Model.Rarity is not null)
     {
       <vc:rarity-badge grade="@Model.Rarity.Value" />
     }
-    @if (Model.DataUpdatedAtUtc is not null)
-    {
-      <div class="product-hero__footnote"><partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.DataUpdatedAtUtc.Value" /></div>
-    }
   </div>
-  <div class="product-hero__stage">
-    <item-image class="product-hero__image" image-key="@item.Item.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
-  </div>
-  <section class="product-hero__price" aria-labelledby="item-price-heading">
-    <h2 id="item-price-heading" class="visually-hidden">@Text["PriceHeading"]</h2>
-    @if (Model.LastKnownPriceText is not null)
-    {
-      <p class="product-hero__note">@Model.LastKnownPriceText</p>
-    }
-    @if (Model.HeadlineAmount is null)
-    {
-      <p class="product-hero__empty">@Text["NoPrice"]</p>
-      <p class="product-hero__note">@Text["NoPriceDetail"]</p>
-    }
-    else
-    {
-      <vc:price-display amount="@Model.HeadlineAmount" change-percent="@Model.ChangePercent24Hours" change-window="@Text["Window24Hours"].Value" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
-    }
-    @if (Model.HeadlineAmount is not null && Model.LastKnownPriceText is null)
-    {
-      <p class="product-hero__basis">@(Model.ShownVariantLabel is null ? Text["PriceBasis"] : Text["PriceBasisVariant", Model.ShownVariantLabel])</p>
-    }
-    @if (Model.IsLowConfidence)
-    {
-      <vc:badge text="@Text["LowConfidence"].Value" variant="Warning" />
-    }
-    <dl class="product-hero__facts">
-      @if (Model.CheapestMarketplaceName is not null)
+  @if (Model.HasPicture)
+  {
+    <item-image class="item-stage__image" image-key="@item.Item.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
+  }
+  <div class="item-stage__foot">
+    <section aria-label="@Text["PriceHeading"]">
+      @if (Model.Exteriors.Count > 0 || Model.Qualities.Count > 0)
       {
-        <div>
-          <dt>@Text["FactLowestPrice"]</dt>
-          <dd><span class="numeric">@Format.FormatPrice(Model.CheapestPrice)</span> @Text["FactLowestPriceOn", Model.CheapestMarketplaceName]</dd>
+        <div class="item-stage__variants">
+          @if (Model.Exteriors.Count > 0)
+          {
+            <vc:choice-control label="@Text["ExteriorLabel"].Value" items="@Model.Exteriors" />
+          }
+          @if (Model.Qualities.Count > 0)
+          {
+            <vc:choice-control label="@Text["QualityLabel"].Value" items="@Model.Qualities" />
+          }
         </div>
       }
-      @if (Model.ChangePercent7Days is not null)
+      @if (Model.HeadlineAmount is null)
       {
-        <div>
-          <dt>@Text["Window7Days"]</dt>
-          <dd><span class="change-figure change-figure--@Format.GetChangeDirection(Model.ChangePercent7Days).ToString().ToLowerInvariant() numeric">@Format.FormatChangePercent(Model.ChangePercent7Days)</span></dd>
-        </div>
+        <p class="item-stage__empty">@Text["NoPrice"]</p>
+        <p class="item-stage__note">@Text["NoPriceDetail"]</p>
       }
-      @if (Model.HeadlineObservedAt is not null)
+      else
       {
-        <div>
-          <dt>@Text["FactUpdated"]</dt>
-          <dd><vc:freshness-badge observed-at="@Model.HeadlineObservedAt.Value" /></dd>
-        </div>
+        <vc:price-display amount="@Model.HeadlineAmount" change-percent="@Model.ChangePercent24Hours" change-window="@Text["Window24Hours"].Value" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
+        <p class="item-stage__note"><span data-stage-note>@(Model.LastKnownPriceText ?? (Model.ShownVariantLabel is null ? Text["PriceBasis"].Value : Text["PriceBasisVariant", Model.ShownVariantLabel].Value))</span>
+          @if (Model.DataUpdatedAtUtc is not null)
+          {
+            <time relative-prefix="@Text["UpdatedPrefix"].Value" relative-to="@(new DateTimeOffset(DateTime.SpecifyKind(Model.DataUpdatedAtUtc.Value, DateTimeKind.Utc)))"></time>
+          }
+        </p>
       }
-    </dl>
-    @if (Model.CheapestLink is not null)
-    {
-      <p class="product-hero__action">
-        <a button-variant="Primary" href="@Model.CheapestLink.Url" rel="@Model.CheapestLink.Rel" target="_blank">@Text["ViewOn", Model.CheapestMarketplaceName!]<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
+      @if (Model.IsLowConfidence)
+      {
+        <vc:badge text="@Text["LowConfidence"].Value" variant="Warning" />
+      }
+    </section>
+    <div class="item-stage__actions">
+      @if (Model.Ranges.Count > 0)
+      {
+        <vc:choice-control label="@Text["RangeLabel"].Value" items="@Model.Ranges" />
+      }
+      @if (Model.CheapestLink is not null)
+      {
         @if (Model.CheapestLink.LabelText is not null)
         {
           <span class="affiliate-label">@Model.CheapestLink.LabelText</span>
         }
-      </p>
-    }
-    else if (Model.LastKnownPriceText is not null)
-    {
-      <p class="product-hero__action"><a button-variant="Primary" href="#chart">@Text["ViewPriceHistory"]</a></p>
-    }
-  </section>
+        <a class="item-stage__button" href="@Model.CheapestLink.Url" rel="@Model.CheapestLink.Rel" target="_blank">@Text["ViewOffer", Format.FormatPrice(Model.CheapestPrice), Model.CheapestMarketplaceName!]<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
+      }
+    </div>
+  </div>
 </div>
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />
-@if (Model.VariantCells.Count > 1)
-{
-  <section class="page-section" aria-labelledby="item-variants-heading">
-    <h2 id="item-variants-heading">@Text["VariantsHeading"]</h2>
-    <vc:variant-selector variants="@Model.VariantCells" current-variant="@Model.ShownVariantUrl" is-variant-page="@(Model.CurrentVariantUrl is not null)" />
-  </section>
-}
 @if (Model.Offers.Count > 0)
 {
   <section class="page-section" aria-labelledby="item-marketplaces-heading">
@@ -116,6 +103,13 @@
 }
 <vc:validation-slot name="item-page-after-comparison" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 550, 700)" />
+@if (Model.VariantCells.Count > 1)
+{
+  <section class="page-section" aria-labelledby="item-variants-heading">
+    <h2 id="item-variants-heading">@Text["VariantsHeading"]</h2>
+    <vc:variant-selector variants="@Model.VariantCells" current-variant="@Model.ShownVariantUrl" is-variant-page="@(Model.CurrentVariantUrl is not null)" />
+  </section>
+}
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 700, 1200)" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />

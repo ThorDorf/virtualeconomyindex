@@ -8,7 +8,6 @@ namespace VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 /// <param name="ActionText">"View on {Name}".</param>
 /// <param name="ListingsText">The formatted listings count, or null.</param>
 /// <param name="SummaryText">The mobile line before the time: "After fees $x · n listings · ".</param>
-/// <param name="FeeNotConfirmedText">The words in the after-fees cell when the buyer fee is not known, or null.</param>
 public sealed record MarketplaceComparisonRowModel(
     MarketplaceOffer Offer,
     bool IsLowest,
@@ -16,5 +15,4 @@ public sealed record MarketplaceComparisonRowModel(
     string Rel,
     string ActionText,
     string? ListingsText,
-    string SummaryText,
-    string? FeeNotConfirmedText);
+    string SummaryText);

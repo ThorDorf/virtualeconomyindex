@@ -12,4 +12,5 @@ public sealed record HomePageTopItemReadModel(
     decimal? ChangePercent24Hours,
     decimal? ChangePercent7Days,
     decimal? ChangePercent30Days,
-    decimal ListedValue);
+    decimal ListedValue,
+    int VariantIdentifier);

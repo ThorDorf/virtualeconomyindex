@@ -21,6 +21,7 @@ public sealed record PriceChartViewModel(
     IReadOnlyList<string> GridLinePositions,
     string DataSummaryText,
     string DataCaption,
+    bool TableOnly,
     bool DataTableOpen,
     IReadOnlyList<ColumnDefinition> DataColumns,
     IReadOnlyList<DataTableRow> DataRows);

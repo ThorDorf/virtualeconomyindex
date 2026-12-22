@@ -23,7 +23,6 @@ public static class KnownFailures
         new("/play/higher-or-lower/$", nameof(CommonChecks.Freshness), "a game has no update time"),
         new("/$", nameof(CommonChecks.Freshness), "the home page shows no update time and sends no Last-Modified (WEB-008 follow-up)"),
         new("/glossary/", nameof(CommonChecks.Freshness), "the glossary hub and term pages show no update time (WEB-042 follow-up)"),
-        new("/cs2/items/", nameof(PageTypeChecks.HeadingOrder), "product specification section 3.4 puts Variants before Price by marketplace, playbook section 3.3 after it; the owner of the documents decides"),
     ];
 
     /// <summary>The failures of <paramref name="rule"/> that no entry excuses, and one line per entry that excuses nothing.</summary>

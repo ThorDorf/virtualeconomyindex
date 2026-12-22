@@ -1,21 +1,19 @@
-/* Search results (design document section 4.5): spacing between the title, the tabs and the table. */
+/* Search results (design document section 4.5): one large title, the types, picture cards and text results. */
 
 .search-results {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--spacing) * 4);
+  gap: calc(var(--spacing) * 6);
   min-width: 0;
 }
 
 .search-results__title {
   margin: 0;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.035em;
   overflow-wrap: anywhere;
-}
-
-.search-results__name {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 3);
 }
 
 .search-results__suggestions {

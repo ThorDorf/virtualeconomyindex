@@ -10,6 +10,7 @@ html {
 
 body {
   margin: 0;
+  overflow-x: clip;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -49,5 +50,12 @@ a {
   * {
     scroll-behavior: auto;
     animation: none;
+  }
+}
+
+/* One page fades into the next, so a change of wear or range reads as a change of the same page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
 }

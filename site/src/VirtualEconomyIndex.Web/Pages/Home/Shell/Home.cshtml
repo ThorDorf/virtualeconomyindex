@@ -3,201 +3,107 @@
 @using System.Globalization
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.Stage
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.Items.Surprise
 @using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Pages.Home.Shell
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel> Text
 @inject IDisplayFormatter Format
+@inject IItemPictureColour PictureColour
+@{
+    var lead = Model is { ItemCount: > 0, MarketplaceCount: > 0 }
+        ? Text["Lead", Format.FormatCount(Model.ItemCount, CountContext.Table), Model.MarketplaceCount].Value
+        : Model.Description;
+    var opening = Model.ItemOfTheDay is { } today
+        ? new StageContent(
+            Model.Heading,
+            Lead: lead,
+            ImageKey: today.ImageSourceUrl,
+            ImageAlternativeText: today.ItemName,
+            Tint: PictureColour.GetHueStep(today.ImageSourceUrl),
+            Number: Format.FormatPrice(today.ReferencePrice.Amount, today.ReferencePrice.CurrencyCode),
+            ChangePercent: today.ChangePercent24Hours,
+            ChangeWindow: Text["Window24Hours"].Value,
+            Note: Text["ItemOfTheDayNote", today.ItemName].Value,
+            Points: Model.ItemOfTheDayPoints,
+            PointFormat: StageNumberFormat.Dollars,
+            ActionText: Text["ItemOfTheDayAction"].Value,
+            ActionUrl: HomeModel.ItemPath(today.GameSlug, today.ItemSlug))
+        : new StageContent(Model.Heading, Lead: lead, Tint: NeutralOpeningTint);
+}
 @functions {
-    private string ChangeClass(decimal? changePercent) => Format.GetChangeDirection(changePercent) switch
-    {
-        ChangeDirection.Gain => "change-figure change-figure--gain",
-        ChangeDirection.Loss => "change-figure change-figure--loss",
-        _ => "change-figure",
-    };
+    /// <summary>The blue of the name mark, for the days before the first prices.</summary>
+    private const int NeutralOpeningTint = 8;
+
+    /// <summary>The colour of the index stage.</summary>
+    private const int IndexTint = 7;
+
+    /// <summary>The colour of the "Surprise me" stage.</summary>
+    private const int SurpriseTint = 3;
 }
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 200)" />
-<div class="page-header home-hero">
-    <h1 class="home-hero__heading">@Model.Heading</h1>
-    <p class="home-hero__lead">@Model.Description</p>
-    <div class="home-hero__search">@await Component.InvokeAsync("SearchBox", new { identifier = "home-search-input" })</div>
-    <p class="home-hero__links">
-        @if (Model.BrowsePath is not null)
-        {
-            <a href="@Model.BrowsePath">@Text["HeroBrowseLink"]</a>
-        }
-        <a href="/methodology/">@Text["HeroMethodLink"]</a>
-    </p>
-</div>
-@if (Model.ShowcaseItems.Count > 0)
+<vc:stage content="@opening" />
+@foreach (var (movers, headingKey, headingIdentifier) in new[] { (Model.Gainers, "GainersHeading", "gainers-heading"), (Model.Losers, "LosersHeading", "losers-heading") })
 {
-    <section class="home-showcase" aria-labelledby="showcase-heading">
-        <h2 id="showcase-heading" class="visually-hidden">@Text["ShowcaseHeading"]</h2>
-        <ul class="home-showcase__grid">
-            @for (var position = 0; position < Model.ShowcaseItems.Count; position++)
+    if (movers.Count == 0)
+    {
+        continue;
+    }
+
+    <section class="page-section" aria-labelledby="@headingIdentifier">
+        <h2 id="@headingIdentifier">@Text[headingKey]</h2>
+        <ul class="item-grid item-grid--four-columns">
+            @foreach (var mover in movers)
             {
-                var item = Model.ShowcaseItems[position];
-                var isLead = position == 0;
-                <li class="@(isLead ? "home-showcase__cell home-showcase__cell--lead" : "home-showcase__cell")">
-                    <a class="home-showcase__tile" href="@HomeModel.ItemPath(item.GameSlug, item.ItemSlug)">
-                        <span class="home-showcase__text">
-                            <span class="home-showcase__name">@item.ItemName</span>
-                            <span class="home-showcase__price numeric">@Format.FormatPrice(item.ReferencePrice.Amount, item.ReferencePrice.CurrencyCode)</span>
-                            @if (item.ChangePercent24Hours is not null)
-                            {
-                                <span class="@ChangeClass(item.ChangePercent24Hours) numeric">@string.Format(CultureInfo.InvariantCulture, Text["ShowcaseChange"].Value, Format.FormatChangePercent(item.ChangePercent24Hours))</span>
-                            }
-                            <span class="home-showcase__action" aria-hidden="true">@Text["ShowcaseAction"]</span>
-                        </span>
-                        <item-image class="home-showcase__image" image-key="@item.ImageSourceUrl" alt="" size="@(isLead ? 512 : 256)" priority="@isLead" />
-                    </a>
-                </li>
+                <li><vc:item-card name="@mover.ItemName" url="@(mover.IsVariantPageServed ? HomeModel.VariantPath(mover.GameSlug, mover.ItemSlug, mover.VariantSlug) : HomeModel.ItemPath(mover.GameSlug, mover.ItemSlug))" image-key="@mover.ImageSourceUrl" price="@mover.Price.Amount" change-percent="@mover.ChangePercent" change-window="@Text["Window24Hours"].Value" /></li>
             }
         </ul>
     </section>
 }
-@if (Model.MarketGame is { LatestListedCapitalisation: not null } || Model.ItemCount > 0)
+@if (Model.FeaturedIndex is { Value: not null } index)
 {
-    <section class="home-figures" aria-labelledby="market-heading">
-        <h2 id="market-heading" class="visually-hidden">@Text["MarketHeading"]</h2>
-        <dl class="home-figures__list">
-            @if (Model.MarketGame is { LatestListedCapitalisation: not null } marketGame)
-            {
-                <div class="home-figures__figure">
-                    <dt>@string.Format(CultureInfo.InvariantCulture, Text["MarketValueLabel"].Value, marketGame.Name)</dt>
-                    <dd class="home-figures__value numeric">@Format.FormatMarketValue(marketGame.LatestListedCapitalisation.Value)</dd>
-                    <dd class="home-figures__note"><span class="@ChangeClass(marketGame.CapitalisationChangePercent24Hours) numeric">@Format.FormatChangePercent(marketGame.CapitalisationChangePercent24Hours)</span> @Text["MarketValueNote"]</dd>
-                </div>
-            }
-            @if (Model.ItemCount > 0)
-            {
-                <div class="home-figures__figure">
-                    <dt>@Text["ItemsTrackedLabel"]</dt>
-                    <dd class="home-figures__value numeric">@Format.FormatCount(Model.ItemCount, CountContext.Tile)</dd>
-                </div>
-            }
-            @if (Model.MarketplaceCount > 0)
-            {
-                <div class="home-figures__figure">
-                    <dt>@Text["MarketplacesLabel"]</dt>
-                    <dd class="home-figures__value numeric">@Format.FormatCount(Model.MarketplaceCount, CountContext.Tile)</dd>
-                </div>
-            }
-        </dl>
-    </section>
-}
-@if (Model.FeaturedIndex is { Value: not null } index && Model.FeaturedIndexChart is { } chart)
-{
-    var firstDate = new DateTimeOffset(chart.FirstDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-    var lastDate = new DateTimeOffset(chart.LastDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-    <section class="home-index" aria-labelledby="index-heading">
-        <h2 id="index-heading" class="home-index__name">@index.Name</h2>
-        <p class="home-index__headline">
-            <span class="home-index__value numeric">@Format.FormatIndexValue(index.Value.Value)</span>
-            <span class="@ChangeClass(index.ChangePercent) home-index__change numeric">@Format.FormatChangePercent(index.ChangePercent)</span>
-        </p>
-        <p class="home-index__method"><a href="/methodology/">@Text["IndexChartMethod"]</a></p>
-        <figure class="home-index__chart">
-            <div class="home-index__plot">
-                <svg class="@(chart.IsRising ? "home-chart home-chart--gain" : "home-chart home-chart--loss")" viewBox="0 0 @HomeIndexChart.ViewWidth @HomeIndexChart.ViewHeight" preserveAspectRatio="none" role="img" aria-label="@string.Format(CultureInfo.InvariantCulture, Text["IndexChartLabel"].Value, index.Name, Format.FormatDate(firstDate), Format.FormatDate(lastDate), Format.FormatIndexValue(chart.Minimum), Format.FormatIndexValue(chart.Maximum))">
-                    @foreach (var gridLine in chart.GridLines)
-                    {
-                        <line class="home-chart__grid" x1="0" y1="@gridLine.Y" x2="@HomeIndexChart.ViewWidth" y2="@gridLine.Y" />
-                    }
-                    <polygon class="home-chart__area" points="@chart.AreaPoints" />
-                    <polyline class="home-chart__line" points="@chart.LinePoints" />
-                    <line class="home-chart__end" x1="@HomeIndexChart.ViewWidth" y1="@chart.LastPointY" x2="@HomeIndexChart.ViewWidth" y2="@chart.LastPointY" />
-                </svg>
-                <span class="home-chart__labels numeric" aria-hidden="true">
-                    @foreach (var gridLine in chart.GridLines)
-                    {
-                        <span>@gridLine.Value.ToString("#,0.##", CultureInfo.InvariantCulture)</span>
-                    }
-                </span>
-            </div>
-            <figcaption class="home-index__axis numeric">
-                <span>@Format.FormatAxisDate(firstDate)</span>
-                <span>@Text["IndexChartNow"]</span>
-            </figcaption>
-        </figure>
-    </section>
+    <div class="page-section home-index">
+        <vc:stage heading-level="2" content="@(new StageContent(index.Name, Lead: Text["IndexLead"].Value, Tint: IndexTint, Number: Format.FormatIndexValue(index.Value.Value), ChangePercent: index.ChangePercent, ChangeWindow: Text["Window24Hours"].Value, Note: Text["IndexNote"].Value, Points: Model.FeaturedIndexPoints, PointFormat: new StageNumberFormat("", 2), ActionText: Text["IndexAction"].Value, ActionUrl: HomeModel.IndexPath(index.Slug)))" />
+    </div>
 }
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 200, 500)" />
-@if (Model.GalleryItems.Count > 0)
+@if (Model.ValuableItems.Count > 0)
 {
-    <section class="page-section item-gallery-section" aria-labelledby="gallery-heading">
-        <div class="home-section-heading">
-            <h2 id="gallery-heading">@Text["GalleryHeading"]</h2>
-            @if (Model.BrowsePath is not null)
+    <section class="page-section" aria-labelledby="valuable-heading">
+        <h2 id="valuable-heading">@Text["ValuableHeading"]</h2>
+        <ul class="item-grid item-grid--four-columns">
+            @foreach (var item in Model.ValuableItems)
             {
-                <a href="@Model.BrowsePath">@Text["GallerySeeAll"]</a>
-            }
-        </div>
-        <ul class="item-gallery">
-            @foreach (var item in Model.GalleryItems)
-            {
-                <li>
-                    <a class="item-gallery__card" href="@HomeModel.ItemPath(item.GameSlug, item.ItemSlug)">
-                        <span class="item-gallery__stage"><item-image class="item-gallery__image" image-key="@item.ImageSourceUrl" alt="" size="256" /></span>
-                        <span class="item-gallery__name">@item.ItemName</span>
-                        <span class="item-gallery__figures">
-                            <span class="item-gallery__price numeric">@Format.FormatPrice(item.ReferencePrice.Amount, item.ReferencePrice.CurrencyCode)</span>
-                            @if (item.ChangePercent7Days is not null)
-                            {
-                                <span class="@ChangeClass(item.ChangePercent7Days) numeric">@Format.FormatChangePercent(item.ChangePercent7Days) <span class="item-gallery__period">@Text["GalleryChange"]</span></span>
-                            }
-                        </span>
-                    </a>
-                </li>
+                <li><vc:item-card name="@item.ItemName" url="@HomeModel.ItemPath(item.GameSlug, item.ItemSlug)" image-key="@item.ImageSourceUrl" price="@item.ReferencePrice.Amount" change-percent="@item.ChangePercent24Hours" change-window="@Text["Window24Hours"].Value" /></li>
             }
         </ul>
+        @if (Model.AllItemsPath is not null)
+        {
+            <p class="home-more"><a button-variant="Secondary" href="@Model.AllItemsPath">@Text["BrowseEveryItem"]</a></p>
+        }
     </section>
 }
-@if (Model.Gainers.Count > 0 || Model.Losers.Count > 0)
+@if (Model.ItemOfTheDay is { } surprise)
 {
-    <div class="page-section home-movers">
-        @foreach (var (movers, headingKey, headingIdentifier) in new[] { (Model.Gainers, "GainersHeading", "gainers-heading"), (Model.Losers, "LosersHeading", "losers-heading") })
-        {
-            if (movers.Count == 0)
-            {
-                continue;
-            }
-
-            <section class="home-movers__list" aria-labelledby="@headingIdentifier">
-                <h2 id="@headingIdentifier">@Text[headingKey]</h2>
-                <ol class="home-movers__rows">
-                    @foreach (var mover in movers)
-                    {
-                        <li>
-                            <a class="home-movers__row" href="@HomeModel.ItemPath(mover.GameSlug, mover.ItemSlug)">
-                                <item-image class="home-movers__image" image-key="@Model.ImageKeyFor(mover)" alt="" size="64" />
-                                <span class="home-movers__name">@mover.ItemName<span class="home-movers__variant">@mover.VariantLabel</span></span>
-                                <span class="home-movers__figures">
-                                    <span class="numeric">@Format.FormatPrice(mover.Price.Amount, mover.Price.CurrencyCode)</span>
-                                    <span class="@ChangeClass(mover.ChangePercent) numeric">@Format.FormatChangePercent(mover.ChangePercent)</span>
-                                </span>
-                            </a>
-                        </li>
-                    }
-                </ol>
-            </section>
-        }
+    <div class="page-section">
+        <vc:stage heading-level="2" content="@(new StageContent(Text["SurpriseHeading"].Value, Lead: Text["SurpriseLead"].Value, Tint: SurpriseTint, ActionText: Text["SurpriseAction"].Value, ActionUrl: SurpriseMeEndpointModule.PathFor(surprise.GameSlug)))" />
     </div>
 }
 @if (Model.Games.Count > 0)
 {
     <section class="page-section" aria-labelledby="games-heading">
         <h2 id="games-heading">@Text["GamesHeading"]</h2>
-        <ul class="feature-cards">
+        <ul class="headline-list">
             @foreach (var game in Model.Games)
             {
                 <li>
-                    <a class="feature-card feature-card--feature" href="@HomeModel.GameHubPath(game.Slug)">
-                        <span class="feature-card__title">@game.Name</span>
+                    <a class="headline-list__link" href="@HomeModel.GameHubPath(game.Slug)">
+                        <span class="headline-list__title">@game.Name</span>
                         @if (game.ItemCount > 0)
                         {
-                            <span class="feature-card__text numeric">@string.Format(CultureInfo.InvariantCulture, Text["GameItemCount"].Value, game.ItemCount)</span>
+                            <span class="headline-list__text numeric">@string.Format(CultureInfo.InvariantCulture, Text["GameItemCount"].Value, game.ItemCount)</span>
                         }
-                        <span class="feature-card__action" aria-hidden="true">@Text["GameAction"]</span>
                     </a>
                 </li>
             }
@@ -210,13 +116,13 @@
 {
     <section class="page-section" aria-labelledby="tools-heading">
         <h2 id="tools-heading">@Text["ToolsHeading"]</h2>
-        <ul class="feature-cards">
+        <ul class="headline-list">
             @foreach (var tool in Model.Tools)
             {
                 <li>
-                    <a class="feature-card" href="@tool.Path">
-                        <span class="feature-card__title">@tool.Title</span>
-                        <span class="feature-card__text">@tool.Summary</span>
+                    <a class="headline-list__link" href="@tool.Path">
+                        <span class="headline-list__title">@tool.Title</span>
+                        <span class="headline-list__text">@tool.Summary</span>
                     </a>
                 </li>
             }

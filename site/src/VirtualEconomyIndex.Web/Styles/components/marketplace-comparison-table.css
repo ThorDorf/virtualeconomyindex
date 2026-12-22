@@ -101,3 +101,47 @@
     white-space: nowrap;
   }
 }
+
+/* The first offer is the cheapest and leads: larger type and the solid button. */
+.marketplace-comparison-table .data-table tbody tr:first-child > * {
+  height: 96px;
+}
+
+.marketplace-comparison-table .data-table tbody tr:first-child :is(.marketplace-comparison-table__marketplace, td:nth-child(2) .price-display) {
+  font-size: var(--text-heading-2);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.marketplace-comparison-table .data-table tbody tr:first-child .button {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+.marketplace-comparison-table .data-table tbody .button {
+  min-height: 40px;
+  padding-inline: calc(var(--spacing) * 5);
+}
+
+.price-history-table {
+  margin-block-start: calc(var(--spacing) * 6);
+}
+
+.price-history-table .price-chart__data > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  min-height: 44px;
+  color: var(--color-ink-secondary);
+  list-style: none;
+  cursor: pointer;
+}
+
+.price-history-table summary::-webkit-details-marker {
+  display: none;
+}
+
+.price-history-table [open] > summary .icon {
+  transform: rotate(180deg);
+}

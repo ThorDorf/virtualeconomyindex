@@ -2,7 +2,7 @@
   "Images": {
     "Mode": "SteamHotLink",
     "SteamBaseUrl": "https://community.akamai.steamstatic.com/economy/image/",
-    "Sizes": [ 64, 128, 256, 512, 1024 ],
+    "Sizes": [ 64, 128, 256, 512 ],
     "SelfHostedBasePath": "/images/items/"
   }
 }

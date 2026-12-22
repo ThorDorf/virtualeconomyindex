@@ -128,7 +128,7 @@ public sealed class GameHubRenderingTests
     }
 
     /// <summary>The label of a tile without its methodology link.</summary>
-    private static string Label(IElement term) => term.FirstChild!.TextContent.Trim();
+    private static string Label(IElement term) => term.TextContent.Trim();
 
     private static string Text(IElement element) => element.TextContent.Trim();
 

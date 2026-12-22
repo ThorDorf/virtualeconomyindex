@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Home;
 using VirtualEconomyIndex.Domain.Site;
@@ -17,6 +18,8 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.Home.Shell;
 
 public sealed class HomeModelTests
 {
+    private static readonly DateTimeOffset Now = new(2026, 12, 22, 12, 0, 0, TimeSpan.Zero);
+
     private static readonly GameListEntryReadModel CounterStrike = new(7, "cs2", "Counter-Strike 2", "CS2", 1200);
 
     [Fact]
@@ -153,19 +156,20 @@ public sealed class HomeModelTests
     }
 
     [Fact]
-    public async Task The_showcase_and_the_gallery_take_the_top_items_that_have_an_image()
+    public async Task The_item_of_the_day_and_the_valuable_items_have_a_picture_and_the_next_day_brings_another_item()
     {
         var topItems = Enumerable.Range(1, 8).Select(rank => HomePageSamples.TopItem(rank, hasImage: rank != 2)).ToList();
-        var model = CreateModel(out _, overview: HomePageSamples.Overview(topItems), options: new HomeShellOptions { GalleryItemCount = 3 });
+        var model = CreateModel(out _, overview: HomePageSamples.Overview(topItems), options: new HomeShellOptions { ValuableItemCount = 3 });
 
         await model.OnGetAsync(CancellationToken.None);
 
-        Assert.Equal([1, 3, 4], model.ShowcaseItems.Select(item => item.Rank).ToList());
-        Assert.Equal([5, 6, 7], model.GalleryItems.Select(item => item.Rank).ToList());
-        Assert.Equal("image-key-1", model.ImageKeyFor(model.Gainers[0]));
-        Assert.Null(model.ImageKeyFor(model.Losers[0]));
-        Assert.Equal("/cs2/", model.BrowsePath);
-        Assert.NotNull(model.FeaturedIndexChart);
+        Assert.Equal([1, 3, 4], model.ValuableItems.Select(item => item.Rank).ToList());
+        Assert.False(string.IsNullOrEmpty(model.ItemOfTheDay!.ImageSourceUrl));
+        var nextDay = CreateModel(out _, overview: HomePageSamples.Overview(topItems), now: Now.AddDays(1));
+        await nextDay.OnGetAsync(CancellationToken.None);
+        Assert.NotEqual(model.ItemOfTheDay.ItemSlug, nextDay.ItemOfTheDay!.ItemSlug);
+        Assert.Equal("/cs2/all-items/", model.AllItemsPath);
+        Assert.Equal(3, model.FeaturedIndexPoints.Count);
     }
 
     [Fact]
@@ -175,12 +179,12 @@ public sealed class HomeModelTests
 
         await model.OnGetAsync(CancellationToken.None);
 
-        Assert.Empty(model.ShowcaseItems);
-        Assert.Empty(model.GalleryItems);
+        Assert.Null(model.ItemOfTheDay);
+        Assert.Empty(model.ValuableItems);
         Assert.Null(model.MarketGame);
         Assert.Null(model.FeaturedIndex);
-        Assert.Null(model.FeaturedIndexChart);
-        Assert.Null(model.BrowsePath);
+        Assert.Empty(model.FeaturedIndexPoints);
+        Assert.Null(model.AllItemsPath);
     }
 
     private static ContentSummary Article(string slug, DateOnly publishedOn) =>
@@ -194,7 +198,8 @@ public sealed class HomeModelTests
         HomeShellOptions? options = null,
         string[]? gameHubPaths = null,
         HomePageReadModel? overview = null,
-        bool articlesServed = true)
+        bool articlesServed = true,
+        DateTimeOffset? now = null)
     {
         loader = new FakeSectionLoader();
         var model = new HomeModel(
@@ -208,7 +213,9 @@ public sealed class HomeModelTests
             new FakeOrganizationNodeBuilder(),
             new KeyLocalizerFactory(),
             new KeyLocalizer<HomeModel>(),
-            Options.Create(options ?? new HomeShellOptions()));
+            Options.Create(options ?? new HomeShellOptions()),
+            new FakePriceHistoryQuery(),
+            new FakeTimeProvider(now ?? Now));
         model.PageContext = new PageContext
         {
             ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary()),
