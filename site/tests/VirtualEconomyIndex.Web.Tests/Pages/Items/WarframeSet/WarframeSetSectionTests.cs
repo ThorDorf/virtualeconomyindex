@@ -1,5 +1,5 @@
 using VirtualEconomyIndex.Data.Queries.Catalogue;
-using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Pages.Items.Variant;
 using VirtualEconomyIndex.Web.Pages.Items.WarframeSet;
 using VirtualEconomyIndex.Web.Tests.Components.Formatting;
