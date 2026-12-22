@@ -13,6 +13,7 @@
     "Games": {
       "gw2": {
         "SourceUrl": "https://datawars2.ie/",
+        "ChangeWindowDays": 365,
         "VolumeSourceNames": [ "DataWars2", "DataWars2LaterDays" ],
         "Tint": 1,
         "Lists": {
@@ -24,7 +25,6 @@
       "osrs": {
         "SourceUrl": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
         "VolumeSourceNames": [ "RuneScapeWiki", "GrandExchangeDailyVolume" ],
-        "SourceUrl": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
         "ChangeWindowDays": 365,
         "Tint": 3,
         "SaleTaxPercent": 2,

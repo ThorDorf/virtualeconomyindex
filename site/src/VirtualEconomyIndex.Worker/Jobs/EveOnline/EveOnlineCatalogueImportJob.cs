@@ -30,10 +30,7 @@ public sealed class EveOnlineCatalogueImportJob(
             settings.MarketplaceSlugs,
             [],
             settings.BatchSize);
-        if (!await writer.IsReadyAsync(target, cancellationToken))
-        {
-            return JobStepResult.Completed(0, 0, "The game or one of its trade hubs does not exist yet.");
-        }
+        await writer.EnsureReadyAsync(target, cancellationToken);
 
         IReadOnlyList<EveItem> items = await itemClient.GetItemsAsync(cancellationToken);
 

@@ -6,6 +6,7 @@ using Polly;
 using VirtualEconomyIndex.Data.Writers;
 using VirtualEconomyIndex.Domain.SourceHistory;
 using VirtualEconomyIndex.Ingestion.History.Contract;
+using VirtualEconomyIndex.Ingestion.Shared;
 using VirtualEconomyIndex.Worker.Scheduling;
 
 namespace VirtualEconomyIndex.Worker.DailySeriesImport;
