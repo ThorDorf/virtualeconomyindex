@@ -41,7 +41,7 @@ public sealed class ErrorPagesTests : IDisposable
     }
 
     [Fact]
-    public async Task The_404_page_offers_search_and_only_the_home_link_while_no_game_page_or_tool_is_registered()
+    public async Task The_404_page_offers_search_and_links_to_pages_that_exist()
     {
         using var client = factory.CreateClient();
 
@@ -52,19 +52,7 @@ public sealed class ErrorPagesTests : IDisposable
         Assert.NotNull(form);
         Assert.NotNull(form.QuerySelector("input#error-search-input"));
         var links = document.QuerySelectorAll(".error-page__links a").Select(link => link.GetAttribute("href") ?? string.Empty).ToArray();
-        Assert.Equal(["/"], links);
-    }
-
-    [Fact]
-    public async Task The_404_page_links_the_game_once_its_menu_entry_exists_and_its_tools_once_a_tool_is_registered()
-    {
-        using var withGame = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
-            services.AddScoped<INavigationEntryProvider, GameMenuProvider>()));
-        using var withGameAndTool = withGame.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
-            services.AddSingleton<IToolDescriptor, CounterStrikeTool>()));
-
-        Assert.Equal(["/", "/cs2/"], await NotFoundLinksAsync(withGame));
-        Assert.Equal(["/", "/cs2/", "/cs2/tools/"], await NotFoundLinksAsync(withGameAndTool));
+        Assert.Equal(["/", "/cs2/all-items/"], links);
     }
 
     [Fact]

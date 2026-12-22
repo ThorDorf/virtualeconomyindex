@@ -13,14 +13,7 @@
         </div>
         <ul class="error-page__links">
             <li><a href="/">@Text["LinkHome"]</a></li>
-            @if (showCounterStrike)
-            {
-                <li><a href="@CounterStrikePath">@Text["LinkCounterStrike"]</a></li>
-            }
-            @if (showTools)
-            {
-                <li><a href="@(CounterStrikePath + "tools/")">@Text["LinkTools"]</a></li>
-            }
+            <li><a href="/cs2/all-items/">@Text["LinkAllItems"]</a></li>
         </ul>
     </div>
 }
