@@ -17,14 +17,14 @@ public static class CaseExpectedValueCalculator
         var contributions = new List<ContainerItemContribution>();
         var expectedValue = 0m;
         var chanceOfProfit = 0m;
-        var outcomeCount = 0;
-        var pricedOutcomeCount = 0;
+        var pricedTierShares = new List<decimal>(input.Tiers.Count);
 
         foreach (var tier in input.Tiers)
         {
             var itemValues = tier.Items.Select(ItemValue).ToList();
             var useExplicitProbabilities = tier.Items.Count > 0
                 && tier.Items.All(item => item.ExplicitProbability is not null);
+            pricedTierShares.Add(PricedTierShare(tier, useExplicitProbabilities));
             var valuedWeightTotal = 0m;
             for (var index = 0; index < tier.Items.Count; index++)
             {
@@ -38,8 +38,6 @@ public static class CaseExpectedValueCalculator
             {
                 var item = tier.Items[index];
                 var value = itemValues[index];
-                outcomeCount += item.Outcomes.Count;
-                pricedOutcomeCount += item.Outcomes.Count(outcome => outcome.Price is not null);
 
                 var itemProbability = value is not null && valuedWeightTotal > 0m
                     ? tier.Probability * Weight(item, useExplicitProbabilities) / valuedWeightTotal
@@ -67,8 +65,12 @@ public static class CaseExpectedValueCalculator
             }
         }
 
-        var pricedContentShare = outcomeCount == 0 ? 0m : (decimal)pricedOutcomeCount / outcomeCount;
-        if (pricedContentShare < input.MinimumPricedShare)
+        var tierProbabilityTotal = input.Tiers.Sum(tier => tier.Probability);
+        var pricedContentShare = tierProbabilityTotal == 0m
+            ? 0m
+            : input.Tiers.Select((tier, index) => tier.Probability * pricedTierShares[index]).Sum() / tierProbabilityTotal;
+        var roundedTierShares = pricedTierShares.Select(Round).ToList();
+        if (pricedContentShare < input.MinimumPricedShare || pricedTierShares.Any(share => share < input.MinimumPricedTierShare))
         {
             return new CaseExpectedValueResult(
                 ExpectedValue: null,
@@ -77,6 +79,7 @@ public static class CaseExpectedValueCalculator
                 ReturnRatio: null,
                 ChanceOfProfit: null,
                 Round(pricedContentShare),
+                roundedTierShares,
                 contributions);
         }
 
@@ -95,6 +98,7 @@ public static class CaseExpectedValueCalculator
             returnRatio,
             Round(chanceOfProfit),
             Round(pricedContentShare),
+            roundedTierShares,
             contributions);
     }
 
@@ -126,6 +130,22 @@ public static class CaseExpectedValueCalculator
     private static decimal PricedProbabilityTotal(ContainerItem item) =>
         item.Outcomes.Where(outcome => outcome.Price is not null).Sum(outcome => outcome.Probability);
 
+    /// <summary>The share of the openings of this tier whose outcome has a price; 0 for a tier without items.</summary>
+    private static decimal PricedTierShare(ContainerTier tier, bool useExplicitProbabilities)
+    {
+        var weightTotal = 0m;
+        var pricedTotal = 0m;
+        foreach (var item in tier.Items)
+        {
+            var weight = Weight(item, useExplicitProbabilities);
+            var outcomeProbabilityTotal = item.Outcomes.Sum(outcome => outcome.Probability);
+            weightTotal += weight;
+            pricedTotal += outcomeProbabilityTotal == 0m ? 0m : weight * PricedProbabilityTotal(item) / outcomeProbabilityTotal;
+        }
+
+        return weightTotal == 0m ? 0m : pricedTotal / weightTotal;
+    }
+
     private static decimal Weight(ContainerItem item, bool useExplicitProbabilities) =>
         useExplicitProbabilities ? item.ExplicitProbability!.Value : 1m;
 
@@ -136,6 +156,7 @@ public static class CaseExpectedValueCalculator
     {
         ArgumentNullException.ThrowIfNull(input.Tiers, nameof(input));
         RequireProbability(input.MinimumPricedShare, nameof(input), "The minimum priced share must be between 0 and 1.");
+        RequireProbability(input.MinimumPricedTierShare, nameof(input), "The minimum priced share of a tier must be between 0 and 1.");
         if (input.Cost < 0m)
         {
             throw new ArgumentOutOfRangeException(nameof(input), input.Cost, "The cost must not be negative.");

@@ -11,9 +11,6 @@ internal sealed class RawNamedReference
 
     [JsonPropertyName("name")]
     public string? Name { get; set; }
-
-    [JsonPropertyName("image")]
-    public string? Image { get; set; }
 }
 
 internal sealed class RawSkin

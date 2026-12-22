@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport;
@@ -24,23 +25,27 @@ public sealed class MethodologyPageModel : EditorialPageModel
     private readonly IWebPageNodeBuilder webPageNodeBuilder;
     private readonly IArticleNodeBuilder? articleNodeBuilder;
     private readonly IStringLocalizer<MethodologyPageModel> text;
+    private readonly IOptions<ContentOptions> contentOptions;
 
     public MethodologyPageModel(
         IContentDocumentService contentDocumentService,
         IPagePatternBuilder pagePatternBuilder,
         IWebPageNodeBuilder webPageNodeBuilder,
         IStringLocalizer<MethodologyPageModel> text,
+        IOptions<ContentOptions> contentOptions,
         IArticleNodeBuilder? articleNodeBuilder = null)
         : base(contentDocumentService, pagePatternBuilder)
     {
         ArgumentNullException.ThrowIfNull(pagePatternBuilder);
         ArgumentNullException.ThrowIfNull(webPageNodeBuilder);
         ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(contentOptions);
 
         this.pagePatternBuilder = pagePatternBuilder;
         this.webPageNodeBuilder = webPageNodeBuilder;
         this.articleNodeBuilder = articleNodeBuilder;
         this.text = text;
+        this.contentOptions = contentOptions;
     }
 
     /// <summary>The trail of the visible breadcrumb: Home, Methodology, the metric.</summary>
@@ -141,7 +146,7 @@ public sealed class MethodologyPageModel : EditorialPageModel
         return char.ToLowerInvariant(name[0]) + name[1..];
     }
 
-    private static List<RelatedLink> BuildRelatedLinks(ContentFrontMatter frontMatter)
+    private List<RelatedLink> BuildRelatedLinks(ContentFrontMatter frontMatter)
     {
         var gameSlug = frontMatter.Game == ContentGame.Cs2 ? Cs2GameSlug : null;
         var links = frontMatter.RelatedTerms
@@ -152,6 +157,7 @@ public sealed class MethodologyPageModel : EditorialPageModel
             links.AddRange(frontMatter.RelatedTools.Select(slug => new RelatedLink(slug.Replace('-', ' '), MethodologyPaths.Tool(gameSlug, slug))));
         }
 
+        links.RemoveAll(link => contentOptions.Value.IsUnpublished(link.Path));
         return links;
     }
 }

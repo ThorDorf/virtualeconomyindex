@@ -12,6 +12,7 @@ public sealed class ContentsModule : IFeatureModule
     {
         services.AddLocalization();
         services.TryAddScoped<ItemChanceFormatter>();
+        services.TryAddScoped<PricedCoverageText>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<CasePageContext>, ContentsSection>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<CasePageContext>, ExpectedValueSection>());
     }

@@ -48,8 +48,14 @@ public sealed class TableBlockFactory(
     /// <summary>Encoded text. Not an <see cref="HtmlContentBuilder"/>: a view empties one when it prints it, so a cell used twice would be blank.</summary>
     public IHtmlContent Plain(string text) => new HtmlString(HtmlEncoder.Default.Encode(text));
 
-    public IHtmlContent Link(string text, string url)
+    /// <summary>The text alone when <paramref name="url"/> is null, for a page that is not served.</summary>
+    public IHtmlContent Link(string text, string? url)
     {
+        if (url is null)
+        {
+            return new HtmlContentBuilder().Append(text);
+        }
+
         var anchor = new TagBuilder("a");
         anchor.Attributes["href"] = url;
         anchor.InnerHtml.Append(text);

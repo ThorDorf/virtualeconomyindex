@@ -22,6 +22,10 @@ public sealed class ReferencePriceJobOptions
     [Range(typeof(decimal), "1", "1000")]
     public decimal OutlierFactor { get; set; } = 2.0m;
 
+    /// <summary><c>ReferencePrice:TwoAskFactor</c>: of exactly 2 asks, the higher is excluded when it is above factor × the lower (default 3.0).</summary>
+    [Range(typeof(decimal), "1", "1000")]
+    public decimal TwoAskFactor { get; set; } = 3.0m;
+
     /// <summary>
     /// <c>ReferencePrice:FullRecalculationMinutes</c>: length of the window after which a run recomputes every variant with a
     /// summary, which is what notices a price going stale (default 30).

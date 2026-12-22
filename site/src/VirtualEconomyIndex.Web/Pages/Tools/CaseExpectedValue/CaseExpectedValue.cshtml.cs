@@ -13,7 +13,7 @@ namespace VirtualEconomyIndex.Web.Pages.Tools.CaseExpectedValue;
 
 /// <summary>
 /// <c>/{gameSlug}/tools/case-expected-value/</c>: cost, expected value, return and chance of profit of opening a case
-/// (task TLS-014). The key price default and the minimum priced share are those of the nightly valuation job, so this page and
+/// (task TLS-014). The key price default and the minimum priced shares are those of the nightly valuation job, so this page and
 /// the case page differ only where an item has no current price.
 /// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.Tool)]
@@ -116,7 +116,8 @@ public sealed class CaseExpectedValueModel(
             Container,
             attributes,
             (CasePrice ?? 0m) + KeyPrice,
-            valuationOptions.Value.MinimumPricedSharePercent / 100m);
+            valuationOptions.Value.MinimumPricedSharePercent / 100m,
+            valuationOptions.Value.MinimumPricedSharePercentPerRarity / 100m);
         if (Container.ReferencePrice is { } reference)
         {
             DescribePage(reference.ObservedAtUtc);

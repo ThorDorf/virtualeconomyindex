@@ -170,7 +170,7 @@ public sealed class HomeModel : PublicPageModel
             .ToList();
         ValuableItems = itemsWithImage.Take(options.ValuableItemCount).ToList();
         await LoadItemOfTheDayAsync(itemsWithImage, cancellationToken);
-        MarketGame = overview.Games.FirstOrDefault(game => game.LatestListedCapitalisation is not null);
+        MarketGame = overview.Games.FirstOrDefault(game => game.LatestListedCapitalisation > 0m);
         FeaturedIndex = overview.Indexes.FirstOrDefault(index => index.Value is not null);
         FeaturedIndexPoints = FeaturedIndex?.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList() ?? [];
         AllItemsPath = overview.Games.Count > 0 ? "/" + overview.Games[0].Slug + "/all-items/" : null;
@@ -252,6 +252,11 @@ public sealed class HomeModel : PublicPageModel
 
     private async Task<List<HomeArticleLink>> BuildArticlesAsync(CancellationToken cancellationToken)
     {
+        if (!await navigationService.AreArticlesServedAsync(cancellationToken))
+        {
+            return [];
+        }
+
         var summaries = await contentDocumentService.ListAsync(ContentType.Article, 1, cancellationToken);
         return summaries
             .OrderByDescending(summary => summary.PublishedOn ?? summary.UpdatedOn)

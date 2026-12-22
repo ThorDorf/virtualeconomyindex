@@ -40,6 +40,7 @@
         "VerifiedOnDate": "2026-12-22",
         "SourceUrl": "https://faq.waxpeer.com/faq/fees-sell"
       },
+      "ListingUrlTemplate": "https://waxpeer.com/{marketHashNameSlug}/item",
       "AffiliateUrlTemplate": "",
       "AffiliateEnabled": false
     }

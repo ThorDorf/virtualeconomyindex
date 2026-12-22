@@ -22,6 +22,7 @@ namespace VirtualEconomyIndex.Web.Pages.Containers.Contents;
 public sealed class ExpectedValueSection(
     IDisplayFormatter formatter,
     ItemChanceFormatter chanceFormatter,
+    PricedCoverageText coverageText,
     ToolCatalogue tools,
     IStringLocalizer<ExpectedValueSection> text,
     IOptions<CasePageOptions> options,
@@ -56,7 +57,8 @@ public sealed class ExpectedValueSection(
             container,
             attributes,
             valuation.OpeningCost,
-            valuationOptions.Value.MinimumPricedSharePercent / PercentFactor);
+            valuationOptions.Value.MinimumPricedSharePercent / PercentFactor,
+            valuationOptions.Value.MinimumPricedSharePercentPerRarity / PercentFactor);
 
         return ValueTask.FromResult<object?>(new ExpectedValueModel(
             RequiresKey: attributes.RequiresKey,
@@ -66,6 +68,7 @@ public sealed class ExpectedValueSection(
             ExpectedValueText: formatter.FormatPrice(valuation.ExpectedValue),
             ReturnText: formatter.FormatChangePercent((valuation.ReturnRatio - 1m) * PercentFactor),
             ChanceOfProfitText: result?.ChanceOfProfit is { } chance ? chanceFormatter.Format(chance) : string.Empty,
+            CoverageText: coverageText.Build(container, valuation.PricedContentShare, result?.ExpectedValue is null ? null : result.PricedTierShares),
             CalculatedAt: new DateTimeOffset(DateTime.SpecifyKind(valuation.CalculatedAtUtc, DateTimeKind.Utc)),
             MethodologyPath: options.Value.ExpectedValueMethodologyPath,
             CalculatorPath: CalculatorPath(container),
@@ -117,6 +120,7 @@ public sealed record ExpectedValueModel(
     string ExpectedValueText,
     string ReturnText,
     string ChanceOfProfitText,
+    string CoverageText,
     DateTimeOffset CalculatedAt,
     string MethodologyPath,
     string? CalculatorPath,

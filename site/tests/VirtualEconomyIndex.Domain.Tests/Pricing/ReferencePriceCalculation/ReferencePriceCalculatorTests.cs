@@ -4,7 +4,7 @@ namespace VirtualEconomyIndex.Domain.Tests.Pricing;
 
 public sealed class ReferencePriceCalculatorTests
 {
-    private static readonly ReferencePriceRule Rule = new(TimeSpan.FromMinutes(360), 2.0m, 1);
+    private static readonly ReferencePriceRule Rule = new(TimeSpan.FromMinutes(360), 2.0m, 3.0m, 1);
     private static readonly DateTime NowUtc = new(2027, 1, 1, 12, 0, 0, DateTimeKind.Utc);
     private static readonly DateTime ConfirmedAtUtc = new(2027, 1, 1, 11, 55, 0, DateTimeKind.Utc);
 
@@ -87,12 +87,30 @@ public sealed class ReferencePriceCalculatorTests
     }
 
     [Fact]
-    public void Two_asks_far_from_the_previous_close_give_no_price()
+    public void Two_asks_that_agree_outweigh_the_previous_close()
     {
         ReferencePriceResult result = Calculate([Ask(1, 30.00m), Ask(2, 31.00m)], previousDailyClose: 10.00m);
 
+        Assert.Equal(30.50m, result.Price);
+        Assert.Empty(result.ExcludedMarketplaceIdentifiers);
+    }
+
+    [Fact]
+    public void One_ask_far_above_the_previous_close_gives_no_price()
+    {
+        ReferencePriceResult result = Calculate([Ask(1, 290_153.00m)], previousDailyClose: 8.14m);
+
         AssertNoPrice(result);
-        Assert.Equal([(short)1, (short)2], result.ExcludedMarketplaceIdentifiers);
+        Assert.Equal([(short)1], result.ExcludedMarketplaceIdentifiers);
+    }
+
+    [Fact]
+    public void Of_four_asks_in_two_groups_far_apart_the_lower_group_counts()
+    {
+        ReferencePriceResult result = Calculate([Ask(1, 8.14m), Ask(2, 8.20m), Ask(3, 290_153.00m), Ask(4, 290_153.00m)]);
+
+        Assert.Equal(8.17m, result.Price);
+        Assert.Equal([(short)3, (short)4], result.ExcludedMarketplaceIdentifiers);
     }
 
     [Fact]
@@ -112,6 +130,35 @@ public sealed class ReferencePriceCalculatorTests
         Assert.Equal(30.00m, result.Price);
         Assert.Equal(1, result.MarketplaceCount);
         Assert.Equal([(short)2], result.ExcludedMarketplaceIdentifiers);
+    }
+
+    [Fact]
+    public void Of_two_asks_far_apart_the_lower_one_counts()
+    {
+        // Seen live on 2026-12-22: the middle of these two was shown as a price of $145,080.57.
+        ReferencePriceResult result = Calculate([Ask(1, 8.14m), Ask(2, 290_153.00m)]);
+
+        Assert.Equal(8.14m, result.Price);
+        Assert.Equal(8.14m, result.HighestPrice);
+        Assert.Equal(1, result.MarketplaceCount);
+        Assert.Equal([(short)2], result.ExcludedMarketplaceIdentifiers);
+    }
+
+    [Fact]
+    public void Two_asks_exactly_at_the_two_ask_factor_both_count() =>
+        Assert.Equal(20.00m, Calculate([Ask(1, 10.00m), Ask(2, 30.00m)]).Price);
+
+    [Fact]
+    public void A_price_under_half_a_cent_is_one_cent() =>
+        Assert.Equal(0.01m, Calculate([Ask(1, 0.003m), Ask(2, 0.004m), Ask(3, 0.004m)]).Price);
+
+    [Fact]
+    public void A_wrong_previous_close_does_not_block_the_correct_lower_ask()
+    {
+        ReferencePriceResult result = Calculate([Ask(1, 8.14m), Ask(2, 290_153.00m)], previousDailyClose: 145_080.57m);
+
+        Assert.Equal(8.14m, result.Price);
+        Assert.Equal(8.14m, Calculate([Ask(1, 8.14m)], previousDailyClose: 145_080.57m).Price);
     }
 
     [Fact]
@@ -218,6 +265,11 @@ public sealed class ReferencePriceCalculatorTests
     public void An_outlier_factor_below_1_is_out_of_range() =>
         Assert.Throws<ArgumentOutOfRangeException>(() => ReferencePriceCalculator.Calculate(
             [], Rule with { OutlierFactor = 0.5m }, NowUtc, null));
+
+    [Fact]
+    public void A_two_ask_factor_below_1_is_out_of_range() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => ReferencePriceCalculator.Calculate(
+            [], Rule with { TwoAskFactor = 0.5m }, NowUtc, null));
 
     [Fact]
     public void A_minimum_below_1_is_out_of_range() =>

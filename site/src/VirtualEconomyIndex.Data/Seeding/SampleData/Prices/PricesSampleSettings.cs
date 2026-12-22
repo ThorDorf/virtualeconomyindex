@@ -73,7 +73,7 @@ internal static class PricesSampleSettings
     public const string ExchangeRateSourceName = "EuropeanCentralBank";
 
     /// <summary>The reference price rule of the sample data (and of the tests that recompute it).</summary>
-    public static ReferencePriceRule ReferencePriceRule { get; } = new(TimeSpan.FromMinutes(360), 2.0m, 1);
+    public static ReferencePriceRule ReferencePriceRule { get; } = new(TimeSpan.FromMinutes(360), 2.0m, 3.0m, 1);
 
     /// <summary>Price factor per marketplace, by marketplace identifier 1 to 4: Skinport, Waxpeer, BitSkins, Steam Community Market.</summary>
     public static IReadOnlyDictionary<short, decimal> MarketplaceFactors { get; } = new Dictionary<short, decimal>

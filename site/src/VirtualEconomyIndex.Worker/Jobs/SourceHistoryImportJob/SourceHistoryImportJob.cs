@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Net;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Polly;
 using VirtualEconomyIndex.Data.Writers;
 using VirtualEconomyIndex.Domain.SourceHistory;
 using VirtualEconomyIndex.Ingestion.History.Contract;
@@ -172,6 +174,11 @@ public sealed partial class SourceHistoryImportJob(
             LogStatisticsCutOff(client.SourceName);
             return 0;
         }
+        catch (Exception exception) when (IsUnusableAnswer(exception))
+        {
+            CountFailure(client.SourceName, progress, exception);
+            return 0;
+        }
 
         var rows = new List<SourceSalesStatistic>(statistics.Count);
         if (statistics.Count > 0)
@@ -192,6 +199,7 @@ public sealed partial class SourceHistoryImportJob(
         }
 
         progress.StatisticsImportedAtUtc = nowUtc;
+        progress.ConsecutiveFailureCount = 0;
         await store.WriteProgressAsync(state.Serialise(), nowUtc, cancellationToken);
         return rows.Count;
     }
@@ -294,6 +302,21 @@ public sealed partial class SourceHistoryImportJob(
             LogSkipped(sourceName, variant.VariantIdentifier, "the step ended before the source answered");
             return false;
         }
+        catch (Exception exception) when (IsUnusableAnswer(exception))
+        {
+            if (progress.ConsecutiveFailureCount == 0)
+            {
+                progress.FirstFailedVariantIdentifier = variant.VariantIdentifier;
+                progress.PositionBeforeFailures = progress.Position;
+            }
+
+            walk.MoveTo(next.Position);
+            LogSkipped(sourceName, variant.VariantIdentifier, "the source gave no usable answer");
+            CountFailure(sourceName, progress, exception);
+            return false;
+        }
+
+        progress.ConsecutiveFailureCount = 0;
 
         var importedAtUtc = WholeSeconds(UtcNow());
         var keptDays = variant.IsDefaultVariant || variant.IsIndexConstituent ? options.Value.MaximumDays : options.Value.MaximumDaysOfOtherVariants;
@@ -303,6 +326,29 @@ public sealed partial class SourceHistoryImportJob(
         walk.MoveTo(next.Position);
         LogSeries(sourceName, variant.VariantIdentifier, rows.Count);
         return true;
+    }
+
+    /// <summary>An error status, a broken connection, a body that is not what the source documents, or a request the resilience handler gave up on.</summary>
+    private static bool IsUnusableAnswer(Exception exception) =>
+        exception is HttpRequestException or ExecutionRejectedException or JsonException or FormatException or InvalidDataException or IOException;
+
+    private void CountFailure(string sourceName, SourceProgress progress, Exception exception)
+    {
+        progress.ConsecutiveFailureCount++;
+        LogUnusableAnswer(exception, sourceName, progress.ConsecutiveFailureCount);
+        if (progress.ConsecutiveFailureCount >= options.Value.FailuresBeforePause)
+        {
+            progress.ConsecutiveFailureCount = 0;
+            progress.PausedUntilUtc = UtcNow().AddMinutes(options.Value.FailurePauseMinutes);
+            LogPaused(sourceName, progress.PausedUntilUtc.Value);
+
+            // An outage costs no variant its history; variants that fail again after the rest are passed.
+            if (progress.FirstFailedVariantIdentifier is { } firstFailed && firstFailed != progress.ReturnedToVariantIdentifier)
+            {
+                progress.ReturnedToVariantIdentifier = firstFailed;
+                progress.Position = progress.PositionBeforeFailures;
+            }
+        }
     }
 
     private static List<SourcePriceDaily> ToRows(IReadOnlyList<SourceDailyPoint> points, int variantIdentifier, string sourceName, DateOnly firstDay, DateTime importedAtUtc)
@@ -361,6 +407,9 @@ public sealed partial class SourceHistoryImportJob(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "History source {SourceName}: variant {VariantIdentifier} skipped, {Reason}.")]
     private partial void LogSkipped(string sourceName, int variantIdentifier, string reason);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "History source {SourceName} gave no usable answer, {FailureCount} in a row.")]
+    private partial void LogUnusableAnswer(Exception exception, string sourceName, int failureCount);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "History source {SourceName} is paused until {ResumeAtUtc:O}; the other sources go on.")]
     private partial void LogPaused(string sourceName, DateTime resumeAtUtc);

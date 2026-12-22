@@ -216,7 +216,7 @@ public sealed class CollectionModel(
             .Select(pair => new ItemGridEntry(
                 pair.Entry.Text,
                 pair.Entry.Path,
-                pair.Collection.ImageSourceUrl,
+                pair.Collection.DearestItemImageSourceUrl ?? pair.Collection.ImageSourceUrl,
                 pair.Collection.TotalValue,
                 Note: text["SiblingNote", pair.Collection.ItemCount].Value))
             .ToList();
