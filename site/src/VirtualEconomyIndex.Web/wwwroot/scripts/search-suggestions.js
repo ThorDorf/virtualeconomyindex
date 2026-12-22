@@ -90,7 +90,8 @@ const enhance = (form) => {
       const image = create("img", "search-suggestions__image");
       image.src = imageUrl;
       image.alt = "";
-      image.width = image.height = 32;
+      image.width = 64;
+      image.height = 48;
       picture.append(image);
     }
     const numbers = create("span", "search-suggestions__numbers numeric");

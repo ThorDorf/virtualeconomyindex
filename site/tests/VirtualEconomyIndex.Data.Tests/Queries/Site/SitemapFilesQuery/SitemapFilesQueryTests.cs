@@ -34,7 +34,7 @@ public sealed class SitemapFilesQueryTests
 
         var file = Assert.Single(result.Files);
         Assert.Equal(CohortFileName, file.FileName);
-        Assert.Equal(20, file.UrlCount);
+        Assert.Equal(26, file.UrlCount);
         Assert.Equal(new DateTime(2026, 12, 31, 12, 0, 0, DateTimeKind.Utc), file.LastModifiedUtc);
     }
 
@@ -57,7 +57,7 @@ public sealed class SitemapFilesQueryTests
             var query = freshScope.ServiceProvider.GetRequiredService<ISitemapFilesQuery>();
 
             var file = Assert.Single((await query.GetAsync(CancellationToken.None)).Files);
-            Assert.Equal(19, file.UrlCount);
+            Assert.Equal(25, file.UrlCount);
         }
         finally
         {

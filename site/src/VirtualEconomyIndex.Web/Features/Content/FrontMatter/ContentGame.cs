@@ -9,5 +9,6 @@ public enum ContentGame
     Eve,
     Poe,
     Poe2,
+    Mtg,
     All,
 }

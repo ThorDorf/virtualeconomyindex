@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
+using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
@@ -107,7 +108,7 @@ public sealed class MarketplaceProfileModel(
         VisitLink = linkBuilder.Build(marketplace.Slug, null, null, AffiliatePlacement.MarketplaceProfile);
         CheapestItems = BuildCheapestItems(page);
         var others = (await marketplaceListQuery.GetAsync(cancellationToken)).Marketplaces.Where(other => other.MarketplaceIdentifier != marketplace.Identifier && other.ItemCoverage > 0);
-        Bars = BuildBars(page, await MarketplaceComparisonModel.ServedAsync(others, indexStates, cancellationToken));
+        Bars = await BuildBarsAsync(page, others, cancellationToken);
         Sections = await sectionLoader.LoadAsync(new MarketplaceProfileContext(page), cancellationToken);
 
         this.SetPageType(WebPageTypes.MarketplaceProfile);
@@ -138,16 +139,25 @@ public sealed class MarketplaceProfileModel(
         UpdatedAt: DataUpdatedAtUtc is { } updatedAt ? new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)) : null,
         Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
 
-    private List<ShareBar> BuildBars(MarketplacePageReadModel page, IReadOnlyList<MarketplaceListEntryReadModel> others) => others
-        .OrderByDescending(other => other.CheapestShare)
-        .ThenBy(other => other.Name, StringComparer.Ordinal)
-        .Select(other => new ShareBar(
-            other.Name,
-            other.CheapestShare * Hundred,
-            formatter.FormatSharePercent(other.CheapestShare * Hundred),
-            MarketplaceComparisonModel.ComparisonPath(page.Marketplace.Slug, other.Slug),
-            text["CompareWith", page.Marketplace.Name].Value))
-        .ToList();
+    /// <summary>The other marketplaces with current prices; each leads to its comparison with this one, once that page is served.</summary>
+    private async Task<IReadOnlyList<ShareBar>> BuildBarsAsync(
+        MarketplacePageReadModel page, IEnumerable<MarketplaceListEntryReadModel> others, CancellationToken cancellationToken)
+    {
+        var bars = new List<ShareBar>();
+        foreach (var other in others.OrderByDescending(other => other.CheapestShare).ThenBy(other => other.Name, StringComparer.Ordinal))
+        {
+            var path = MarketplaceComparisonModel.ComparisonPath(page.Marketplace.Slug, other.Slug);
+            var isServed = await indexStates.ResolveAsync(path, cancellationToken) != IndexState.Hidden;
+            bars.Add(new ShareBar(
+                other.Name,
+                other.CheapestShare * Hundred,
+                formatter.FormatSharePercent(other.CheapestShare * Hundred),
+                isServed ? path : null,
+                isServed ? text["CompareWith", page.Marketplace.Name].Value : null));
+        }
+
+        return bars;
+    }
 
     /// <summary>One card per item: the variant with the largest saving. An item without a picture would be an empty frame.</summary>
     private List<ItemGridEntry> BuildCheapestItems(MarketplacePageReadModel page) => page.CheapestItems

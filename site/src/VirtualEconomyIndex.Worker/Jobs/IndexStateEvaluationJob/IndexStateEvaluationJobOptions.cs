@@ -60,6 +60,12 @@ public sealed class IndexationGateRules
     public CollectionRule Collection { get; set; } = new();
 
     [Required]
+    public MarketplaceRule Marketplace { get; set; } = new();
+
+    [Required]
+    public MarketplaceComparisonRule MarketplaceComparison { get; set; } = new();
+
+    [Required]
     public IndexRule Index { get; set; } = new();
 
     [Required]
@@ -107,6 +113,30 @@ public sealed class CollectionRule
 {
     [Range(0, 100)]
     public int MinimumPassingItemPercent { get; set; } = 70;
+}
+
+/// <summary><c>IndexationGate:Rules:Marketplace</c>.</summary>
+public sealed class MarketplaceRule
+{
+    /// <summary>Items with a current price a profile needs (default 500).</summary>
+    [Range(1, 1000000)]
+    public int MinimumPricedItems { get; set; } = 500;
+
+    /// <summary>The fees were checked against their source at most this many days ago (default 90).</summary>
+    [Range(1, 3650)]
+    public int MaximumFeeAgeDays { get; set; } = 90;
+}
+
+/// <summary><c>IndexationGate:Rules:MarketplaceComparison</c>.</summary>
+public sealed class MarketplaceComparisonRule
+{
+    /// <summary>Items with a current price on both marketplaces a comparison needs (default 100).</summary>
+    [Range(1, 1000000)]
+    public int MinimumSharedItems { get; set; } = 100;
+
+    /// <summary>The slugs of the marketplaces whose comparisons with each other may be indexed; none by default.</summary>
+    [Required]
+    public IReadOnlyList<string> Marketplaces { get; set; } = [];
 }
 
 /// <summary><c>IndexationGate:Rules:Index</c>.</summary>

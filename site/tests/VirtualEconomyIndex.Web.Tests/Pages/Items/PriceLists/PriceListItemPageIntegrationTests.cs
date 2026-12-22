@@ -44,7 +44,7 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
         Assert.Equal("/osrs/prices/prayer-training/", stage.QuerySelector(".item-stage__button")!.GetAttribute("href"));
         Assert.Equal(" gp", stage.QuerySelector(".stage-graph")!.GetAttribute("data-suffix"));
         Assert.Equal(["/osrs/items/big-bones/", "/osrs/items/hydra-bones/"], main.QuerySelectorAll(".item-graph-tile").Select(tile => tile.GetAttribute("href")!).Order(StringComparer.Ordinal));
-        Assert.Equal(5, main.QuerySelectorAll("a[href^='/osrs/prices/']").Select(link => link.GetAttribute("href")).Distinct().Count());
+        Assert.Equal(8, main.QuerySelectorAll("a[href^='/osrs/prices/']").Select(link => link.GetAttribute("href")).Distinct().Count());
 
         // Similar is from half to double, and an item with a tile above is not offered again.
         Assert.Equal(
@@ -76,7 +76,7 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
         var cards = document.QuerySelector("#categories-heading")!.ParentElement!;
         Assert.Equal("Price lists", document.QuerySelector("#categories-heading")!.TextContent);
         Assert.Equal(
-            ["/osrs/prices/most-traded/", "/osrs/prices/prayer-training/", "/osrs/prices/runes/", "/osrs/prices/raid-gear/", "/osrs/prices/herblore-supplies/"],
+            ["/osrs/prices/most-traded/", "/osrs/prices/prayer-training/", "/osrs/prices/herblore-training/", "/osrs/prices/construction-training/", "/osrs/prices/crafting-training/"],
             cards.QuerySelectorAll("li a").Select(link => link.GetAttribute("href")!).Take(5));
         Assert.Empty(cards.QuerySelectorAll("a[href='/osrs/cases/'], a[href='/osrs/collections/']"));
         Assert.Equal("Old School RuneScape item prices", document.QuerySelector("h1")!.TextContent);
