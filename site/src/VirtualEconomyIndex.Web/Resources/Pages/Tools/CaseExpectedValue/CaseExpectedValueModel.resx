@@ -22,7 +22,7 @@ The case costs $0.90 and the key $2.49, so the cost is $3.39. The return is ($2.
   <data name="Question2" xml:space="preserve"><value>Does the key price change the result?</value></data>
   <data name="Answer2" xml:space="preserve"><value>Yes. The key is part of the cost, so a higher key price lowers the return.</value></data>
   <data name="Question3" xml:space="preserve"><value>Why is no expected value shown?</value></data>
-  <data name="Answer3" xml:space="preserve"><value>The calculator needs prices for at least 90 percent of the variants in the case. When fewer are priced, it shows the contents without an expected value.</value></data>
+  <data name="Answer3" xml:space="preserve"><value>The calculator needs prices that cover at least 90 percent of all openings and at least half of the openings of every rarity. With fewer prices, it shows the contents without an expected value.</value></data>
   <data name="CaseLabel" xml:space="preserve"><value>Case</value></data>
   <data name="CasePriceLabel" xml:space="preserve"><value>Case price</value></data>
   <data name="KeyPriceLabel" xml:space="preserve"><value>Key price</value></data>
