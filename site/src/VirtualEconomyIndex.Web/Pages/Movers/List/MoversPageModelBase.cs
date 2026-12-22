@@ -137,7 +137,7 @@ public abstract class MoversPageModelBase(
 
         var rules = options.Value.RulesOf(read.Game.Slug);
         var minimumPrice = displayFormatter.FormatPrice(rules.MinimumPrice);
-        EligibilityText = rules is { MinimumDailyTradedValue: { } tradedValue, RequiresSteadyPrices: true }
+        EligibilityText = rules is { MinimumDailyTradedValue: { } tradedValue, SteadyPrices: not null }
             ? text["EligibilityOfSteadyExchangeFormat", minimumPrice, displayFormatter.FormatPrice(tradedValue)].Value
             : rules.MinimumMarketplaces == 1
             ? text["EligibilityOfExchangeFormat", minimumPrice, rules.MinimumLiquidityScore].Value

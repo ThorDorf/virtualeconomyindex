@@ -143,7 +143,7 @@ public sealed class HigherOrLowerModel(
 
     public IReadOnlyList<BreadcrumbEntry> Trail => Metadata.Breadcrumb;
 
-    public async Task<IActionResult> OnGetAsync(string? gameSlug, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync([FromRoute] string? gameSlug, CancellationToken cancellationToken)
     {
         var defaultSlug = options.Value.GameSlug;
         if (gameSlug == defaultSlug)

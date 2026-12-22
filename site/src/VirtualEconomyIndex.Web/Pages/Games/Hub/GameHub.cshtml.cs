@@ -178,7 +178,7 @@ public sealed class GameHubModel(
         var list = await itemListQuery.GetAsync(
             game.Slug,
             null,
-            new ItemListFilter(null, minimumPrice, null, OnlyWeeklyGainers: moversOptions.Value.RulesOf(game.Slug).RequiresSteadyPrices),
+            new ItemListFilter(null, minimumPrice, null, OnlyWeeklyGainers: moversOptions.Value.RulesOf(game.Slug).SteadyPrices is not null),
             ItemListSort.Change7DaysDescending,
             new PagedRequest(1, options.Value.RisingItemCount + 1 + options.Value.RisingItemSpareCount),
             cancellationToken);

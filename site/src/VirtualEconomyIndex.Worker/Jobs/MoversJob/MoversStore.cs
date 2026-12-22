@@ -26,35 +26,43 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
                 WHERE summary.variant_identifier = reference_price.variant_identifier))
         """;
 
-    // The hour 24 hours ago with 6 hours on both sides, and the day 7 or 30 days ago with one day on both sides.
+    // The hourly table has a row only when the price changed, so the price in force at the start of each range of hours belongs to it.
     private const string PriceRangesStatement = """
         SELECT variants.identifier,
-            MIN(IF(hourly.bucket_start_utc >= @recentUtc, hourly.price, NULL)),
-            MAX(IF(hourly.bucket_start_utc >= @recentUtc, hourly.price, NULL)),
-            MIN(IF(hourly.bucket_start_utc < @dayStartEndUtc, hourly.price, NULL)),
-            MAX(IF(hourly.bucket_start_utc < @dayStartEndUtc, hourly.price, NULL)),
+            MIN(IF(hourly.range_name = 'recent', hourly.price, NULL)),
+            MAX(IF(hourly.range_name = 'recent', hourly.price, NULL)),
+            MIN(IF(hourly.range_name = 'day', hourly.price, NULL)),
+            MAX(IF(hourly.range_name = 'day', hourly.price, NULL)),
             MIN(week.lowest), MAX(week.highest), MIN(month.lowest), MAX(month.highest)
         FROM JSON_TABLE(@variantIdentifiers, '$[*]' COLUMNS (identifier INT PATH '$')) AS variants
-        LEFT JOIN reference_price_hourly AS hourly
-            ON hourly.variant_identifier = variants.identifier AND hourly.bucket_start_utc >= @dayStartUtc AND hourly.price IS NOT NULL
+        LEFT JOIN LATERAL (
+            SELECT 'recent' AS range_name, price FROM reference_price_hourly
+            WHERE variant_identifier = variants.identifier AND bucket_start_utc >= @recentUtc AND price IS NOT NULL
+            UNION ALL
+            (SELECT 'recent', price FROM reference_price_hourly
+            WHERE variant_identifier = variants.identifier AND bucket_start_utc < @recentUtc AND price IS NOT NULL
+            ORDER BY bucket_start_utc DESC LIMIT 1)
+            UNION ALL
+            SELECT 'day', price FROM reference_price_hourly
+            WHERE variant_identifier = variants.identifier AND bucket_start_utc >= @dayStartUtc AND bucket_start_utc < @dayStartEndUtc AND price IS NOT NULL
+            UNION ALL
+            (SELECT 'day', price FROM reference_price_hourly
+            WHERE variant_identifier = variants.identifier AND bucket_start_utc < @dayStartUtc AND price IS NOT NULL
+            ORDER BY bucket_start_utc DESC LIMIT 1)) AS hourly ON TRUE
         LEFT JOIN LATERAL (
             SELECT MIN(daily.close_price) AS lowest, MAX(daily.close_price) AS highest FROM reference_price_daily AS daily
             WHERE daily.variant_identifier = variants.identifier
-                AND daily.price_date BETWEEN DATE_SUB(@today, INTERVAL 8 DAY) AND DATE_SUB(@today, INTERVAL 6 DAY)) AS week ON TRUE
+                AND daily.price_date BETWEEN @weekStart AND @weekEnd) AS week ON TRUE
         LEFT JOIN LATERAL (
             SELECT MIN(daily.close_price) AS lowest, MAX(daily.close_price) AS highest FROM reference_price_daily AS daily
             WHERE daily.variant_identifier = variants.identifier
-                AND daily.price_date BETWEEN DATE_SUB(@today, INTERVAL 31 DAY) AND DATE_SUB(@today, INTERVAL 29 DAY)) AS month ON TRUE
+                AND daily.price_date BETWEEN @monthStart AND @monthEnd) AS month ON TRUE
         GROUP BY variants.identifier
         """;
 
-    /// <summary>The hours that count as "now".</summary>
-    private const int RecentHours = 3;
-
-    /// <summary>The hours on both sides of the start of the 24 hour window.</summary>
-    private const int HoursAroundDayStart = 6;
-
     private const int HoursPerDay = 24;
+    private const int DaysPerWeek = 7;
+    private const int DaysPerMonth = 30;
 
     private const string StoredStatement = """
         SELECT position, variant_identifier, price, previous_price, change_percent
@@ -117,18 +125,23 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
 
     public async Task<IReadOnlyList<MoverPriceRanges>> ReadPriceRangesAsync(
         IReadOnlyList<int> variantIdentifiers,
+        MoversSteadyPriceOptions steadyPrices,
         DateTime nowUtc,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(variantIdentifiers);
+        ArgumentNullException.ThrowIfNull(steadyPrices);
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = PriceRangesStatement;
         command.Parameters.AddWithValue("@variantIdentifiers", JsonSerializer.Serialize(variantIdentifiers));
-        command.Parameters.AddWithValue("@recentUtc", nowUtc.AddHours(-RecentHours));
-        command.Parameters.AddWithValue("@dayStartUtc", nowUtc.AddHours(-HoursPerDay - HoursAroundDayStart));
-        command.Parameters.AddWithValue("@dayStartEndUtc", nowUtc.AddHours(-HoursPerDay + HoursAroundDayStart));
-        command.Parameters.AddWithValue("@today", nowUtc.Date);
+        command.Parameters.AddWithValue("@recentUtc", nowUtc.AddHours(-steadyPrices.RecentHours));
+        command.Parameters.AddWithValue("@dayStartUtc", nowUtc.AddHours(-HoursPerDay - steadyPrices.HoursAroundDayStart));
+        command.Parameters.AddWithValue("@dayStartEndUtc", nowUtc.AddHours(-HoursPerDay + steadyPrices.HoursAroundDayStart));
+        command.Parameters.AddWithValue("@weekStart", nowUtc.Date.AddDays(-DaysPerWeek - steadyPrices.DaysAroundOlderStarts));
+        command.Parameters.AddWithValue("@weekEnd", nowUtc.Date.AddDays(-DaysPerWeek + steadyPrices.DaysAroundOlderStarts));
+        command.Parameters.AddWithValue("@monthStart", nowUtc.Date.AddDays(-DaysPerMonth - steadyPrices.DaysAroundOlderStarts));
+        command.Parameters.AddWithValue("@monthEnd", nowUtc.Date.AddDays(-DaysPerMonth + steadyPrices.DaysAroundOlderStarts));
         var ranges = new List<MoverPriceRanges>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))

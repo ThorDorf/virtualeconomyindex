@@ -87,12 +87,17 @@ public sealed class MoversOverviewModel(
         Tint: pictureColour.GetHueStep(item.ImageSourceUrl, game.Slug),
         CurrencyCode: game.NativeCurrencyCode);
 
-    private MarketMapModel? WallOf(MoversOverviewGameReadModel game) => game.WallItems.Count < options.Value.OverviewWallItemCount
+    private bool HasWall(MoversOverviewGameReadModel game) => game.WallItems.Count >= options.Value.OverviewWallItemCount;
+
+    private string NameOf(MoversOverviewItemReadModel item) =>
+        VariantLabelText.Shown(item.VariantLabel) is { } label ? text["ItemWithVariant", item.ItemName, label].Value : item.ItemName;
+
+    private MarketMapModel? WallOf(MoversOverviewGameReadModel game) => !HasWall(game)
         ? null
         : new MarketMapModel(
             [
                 .. game.WallItems.Select(item => marketMapBuilder.CreateTile(
-                    item.ItemName,
+                    NameOf(item),
                     PathOf(game, item),
                     item.ImageSourceUrl,
                     item.ChangePercent,
@@ -140,7 +145,7 @@ public sealed class MoversOverviewModel(
             return stage;
         }
 
-        var name = VariantLabelText.Shown(item.VariantLabel) is { } label ? text["ItemWithVariant", item.ItemName, label].Value : item.ItemName;
+        var name = NameOf(item);
         return stage with
         {
             ImageKey = string.IsNullOrWhiteSpace(item.ImageSourceUrl) ? null : item.ImageSourceUrl,
@@ -168,7 +173,7 @@ public sealed class MoversOverviewModel(
             new BreadcrumbEntry(text["Heading"].Value, null),
         ];
         var entries = overview.Games
-            .SelectMany(game => game.Gainers.Concat(game.Losers).Select(item => new ItemListEntry(item.ItemName, PathOf(game, item))))
+            .SelectMany(game => (HasWall(game) ? game.WallItems : game.Gainers.Concat(game.Losers)).Select(item => new ItemListEntry(NameOf(item), PathOf(game, item))))
             .ToList();
         foreach (var node in itemListNodeBuilder.Build(Metadata, text["Heading"].Value, entries.Count, entries))
         {

@@ -23,6 +23,9 @@ public sealed class MoversGameOptions
     [Range(typeof(decimal), "0", "1000000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal? MinimumDailyTradedValue { get; set; }
 
-    /// <summary>Whether a move must hold for hours at both ends of its window (<see cref="MoverPriceRanges"/>), for a price that one trade can set.</summary>
-    public bool RequiresSteadyPrices { get; set; }
+    /// <summary>
+    /// For a price that one trade can set: how long a move must hold at both ends of its window (<see cref="MoverPriceRanges"/>).
+    /// Null for no such filter.
+    /// </summary>
+    public MoversSteadyPriceOptions? SteadyPrices { get; set; }
 }

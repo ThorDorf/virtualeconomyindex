@@ -89,12 +89,13 @@ internal sealed class MoversOverviewQuery(
         List<MoversOverviewItemReadModel> ItemsOf(IEnumerable<MoversOverviewRow> game, MoversDirection direction) =>
             [.. LargestMovesOf(game, direction, itemsPerDirection).Select(ItemOf)];
 
-        // The largest move in each direction is always on the wall, however small its market.
+        // Rises and falls take turns, the largest first; the money in an item only decides the size of its tile.
         List<MoversOverviewItemReadModel> WallItemsOf(IEnumerable<MoversOverviewRow> game) =>
         [
-            .. LargestMovesOf(game, MoversDirection.Gainers, 1)
-                .Concat(LargestMovesOf(game, MoversDirection.Losers, 1))
-                .Concat(game.OrderByDescending(row => row.MarketValue))
+            .. new[] { MoversDirection.Gainers, MoversDirection.Losers }
+                .SelectMany(direction => LargestMovesOf(game, direction, wallItemCount).Select((row, position) => (Row: row, Position: position)))
+                .OrderBy(move => move.Position)
+                .Select(move => move.Row)
                 .DistinctBy(row => row.ItemSlug)
                 .Take(wallItemCount)
                 .OrderByDescending(row => row.MarketValue)

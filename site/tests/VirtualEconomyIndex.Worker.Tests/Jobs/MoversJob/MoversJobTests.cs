@@ -87,7 +87,7 @@ public sealed class MoversJobTests
         var options = Options(Fragment());
 
         Assert.Equal(new MoversRules(1.00m, 3, 40), options.RulesOf("cs2"));
-        Assert.Equal(new MoversRules(1000m, 1, 40, 20_000_000m, true), options.RulesOf("osrs"));
+        Assert.Equal(new MoversRules(1000m, 1, 40, 20_000_000m, new MoversSteadyPriceOptions()), options.RulesOf("osrs"));
     }
 
     [Fact]

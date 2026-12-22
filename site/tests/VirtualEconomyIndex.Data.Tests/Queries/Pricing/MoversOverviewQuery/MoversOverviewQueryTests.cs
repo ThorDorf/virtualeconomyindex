@@ -42,17 +42,19 @@ public sealed class MoversOverviewQueryTests(DatabaseFixture fixture) : IAsyncLi
     }
 
     [Fact]
-    public async Task The_wall_has_the_largest_moves_and_the_items_with_the_most_money_largest_first()
+    public async Task The_wall_has_the_largest_moves_with_the_most_money_first()
     {
-        // The largest rise gets the smallest market, so only the rule for the largest moves can put it on the wall.
+        // The largest rise gets the smallest market, so it is on the wall for its move and stands last.
         var largestRise = Assert.Single((await GetAsync()).Games).Gainers[0].ItemSlug;
         await ExecuteAsync($"UPDATE reference_prices AS price JOIN item_variants AS variant ON variant.identifier = price.variant_identifier JOIN items AS item ON item.identifier = variant.item_identifier SET price.listed_value = 0.01 WHERE item.slug = '{largestRise}'");
 
-        var wall = Assert.Single((await GetAsync()).Games).WallItems;
+        var game = Assert.Single((await GetAsync()).Games);
+        var wall = game.WallItems;
 
         Assert.Equal(WallItemCount, wall.Count);
         Assert.Equal(wall.Count, wall.Select(item => item.ItemSlug).Distinct().Count());
         Assert.Equal(largestRise, wall[^1].ItemSlug);
+        Assert.All(game.Gainers.Take(2).Concat(game.Losers.Take(2)), item => Assert.Contains(wall, tile => tile.ItemSlug == item.ItemSlug));
     }
 
     [Fact]

@@ -30,9 +30,9 @@ public sealed partial class MoversJob(
         {
             var rules = settings.RulesOf(game.Slug);
             var ofGame = await store.ReadCandidatesAsync(game.Identifier, rules, cancellationToken).ConfigureAwait(false);
-            if (rules.RequiresSteadyPrices && ofGame.Count > 0)
+            if (rules.SteadyPrices is { } steadyPrices && ofGame.Count > 0)
             {
-                var ranges = (await store.ReadPriceRangesAsync([.. ofGame.Select(candidate => candidate.VariantIdentifier)], calculatedAtUtc, cancellationToken).ConfigureAwait(false))
+                var ranges = (await store.ReadPriceRangesAsync([.. ofGame.Select(candidate => candidate.VariantIdentifier)], steadyPrices, calculatedAtUtc, cancellationToken).ConfigureAwait(false))
                     .ToDictionary(range => range.VariantIdentifier);
                 ofGame = [.. ofGame.Where(candidate => ranges.ContainsKey(candidate.VariantIdentifier)).Select(candidate => candidate with { Ranges = ranges[candidate.VariantIdentifier] })];
             }

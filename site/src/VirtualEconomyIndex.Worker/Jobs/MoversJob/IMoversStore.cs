@@ -10,7 +10,11 @@ public interface IMoversStore
     Task<IReadOnlyList<MoverCandidate>> ReadCandidatesAsync(short gameIdentifier, MoversRules rules, CancellationToken cancellationToken);
 
     /// <summary>The lowest and highest prices around both ends of every window. One row per variant; an end without prices is null.</summary>
-    Task<IReadOnlyList<MoverPriceRanges>> ReadPriceRangesAsync(IReadOnlyList<int> variantIdentifiers, DateTime nowUtc, CancellationToken cancellationToken);
+    Task<IReadOnlyList<MoverPriceRanges>> ReadPriceRangesAsync(
+        IReadOnlyList<int> variantIdentifiers,
+        MoversSteadyPriceOptions steadyPrices,
+        DateTime nowUtc,
+        CancellationToken cancellationToken);
 
     /// <summary>
     /// In one transaction: replaces the rows of the list's game, window and direction unless they already equal the list. Any

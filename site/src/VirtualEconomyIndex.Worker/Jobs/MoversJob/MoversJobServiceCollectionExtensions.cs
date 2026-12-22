@@ -21,7 +21,9 @@ public static class MoversJobServiceCollectionExtensions
             .ValidateDataAnnotations()
             .Validate(options => options.Windows.All(MoversWindowKeys.IsValid), "Movers:Windows may hold only 24-hours, 7-days and 30-days.")
             .Validate(
-                options => options.Games.Values.All(game => Validator.TryValidateObject(game, new ValidationContext(game), null, validateAllProperties: true)),
+                options => options.Games.Values
+                    .SelectMany(game => new object?[] { game, game.SteadyPrices }.OfType<object>())
+                    .All(section => Validator.TryValidateObject(section, new ValidationContext(section), null, validateAllProperties: true)),
                 "A game of Movers:Games has a filter outside its range.")
             .ValidateOnStart();
 
