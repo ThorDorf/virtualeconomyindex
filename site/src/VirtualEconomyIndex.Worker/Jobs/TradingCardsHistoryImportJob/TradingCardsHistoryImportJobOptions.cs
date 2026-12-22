@@ -65,4 +65,12 @@ public sealed class TradingCardGameOptions
     /// <summary>Nothing is imported before the game has this many cards, because every day is read only once.</summary>
     [Range(1, 100000)]
     public int MinimumCards { get; set; }
+
+    /// <summary>The first this many cards get every imported day, the later ones only the newest <see cref="LaterCardsMaximumDays"/>, which keeps the database small. 0 gives every card every day.</summary>
+    [Range(0, 100000)]
+    public int CardsWithFullHistory { get; set; }
+
+    /// <summary>Days of history of the cards after <see cref="CardsWithFullHistory"/>.</summary>
+    [Range(1, 3650)]
+    public int LaterCardsMaximumDays { get; set; } = 90;
 }

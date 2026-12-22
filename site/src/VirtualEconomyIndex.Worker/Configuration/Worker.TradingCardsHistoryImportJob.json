@@ -13,8 +13,10 @@
           "ConnectorName": "TcgCsv",
           "MarketplaceSlug": "tcgplayer",
           "CatalogueJobName": "PokemonCardsCatalogueImportJob",
-          "ProgressName": "PokemonCardsHistoryImportProgress",
-          "MinimumCards": 500
+          "ProgressName": "PokemonCardsAndSealedProductsHistoryImportProgress",
+          "MinimumCards": 5000,
+          "CardsWithFullHistory": 2543,
+          "LaterCardsMaximumDays": 90
         },
         "yu-gi-oh": {
           "ConnectorName": "TcgCsvYuGiOh",

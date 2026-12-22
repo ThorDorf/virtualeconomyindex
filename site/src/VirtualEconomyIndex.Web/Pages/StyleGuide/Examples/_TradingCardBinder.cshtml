@@ -1,0 +1,10 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="trading-card-binder--pages" data-style-guide-palette="change">
+  <h3>Two pages, the second half full</h3>
+  <div class="style-guide-case__stage"><vc:trading-card-binder pockets="@TradingCardFixtures.Pockets" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="trading-card-binder--row">
+  <h3>One row with the card of the page</h3>
+  <div class="style-guide-case__stage"><vc:trading-card-binder pockets="@TradingCardFixtures.Row" is-row="true" /></div>
+</section>

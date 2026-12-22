@@ -154,7 +154,18 @@ public sealed partial class TradingCardsHistoryImportJob(
         var variants = await store.ReadMainVariantsAsync(slug, game.MarketplaceSlug, cancellationToken);
         return variants.Count < game.MinimumCards
             ? (null, string.Create(CultureInfo.InvariantCulture, $"{variants.Count} of {game.MinimumCards} cards imported; the history waits for them."))
-            : (new CardGame(game.ProgressName, cardOptions.Get(game.ConnectorName).CategoryIdentifier, variants, progress), string.Empty);
+            : (new CardGame(game.ProgressName, cardOptions.Get(game.ConnectorName).CategoryIdentifier, SelectVariants(variants, game, progress), progress), string.Empty);
+    }
+
+    /// <summary>The variants with the first day each is imported from.</summary>
+    internal static Dictionary<string, (int Variant, DateOnly FirstDay)> SelectVariants(
+        IReadOnlyDictionary<string, (int Variant, int Place)> variants, TradingCardGameOptions game, HistoryImportProgress progress)
+    {
+        var firstDayOfLaterCards = progress.LastDay.AddDays(1 - game.LaterCardsMaximumDays);
+        return variants.ToDictionary(
+            entry => entry.Key,
+            entry => (entry.Value.Variant, game.CardsWithFullHistory == 0 || entry.Value.Place < game.CardsWithFullHistory ? DateOnly.MinValue : firstDayOfLaterCards),
+            StringComparer.Ordinal);
     }
 
     private async Task SaveAsync(IEnumerable<CardGame> games, Func<HistoryImportProgress, HistoryImportProgress> change, CancellationToken cancellationToken)
@@ -180,11 +191,11 @@ public sealed partial class TradingCardsHistoryImportJob(
         {
             foreach (var price in prices[game.CategoryIdentifier].DistinctBy(price => price.ExternalItemIdentifier, StringComparer.Ordinal))
             {
-                if (game.Variants.TryGetValue(price.ExternalItemIdentifier, out var variant))
+                if (game.Variants.TryGetValue(price.ExternalItemIdentifier, out var target) && day >= target.FirstDay)
                 {
                     rows.Add(new SourcePriceDaily
                     {
-                        VariantIdentifier = variant,
+                        VariantIdentifier = target.Variant,
                         SourceName = SourceName,
                         PriceDate = day,
                         PriceKind = SourcePriceKind.AverageSale,
@@ -207,13 +218,13 @@ public sealed partial class TradingCardsHistoryImportJob(
     private partial void LogPassed(string jobName, DateOnly day);
 
     /// <summary>One card game with days left to import.</summary>
-    private sealed class CardGame(string progressName, int categoryIdentifier, IReadOnlyDictionary<string, int> variants, HistoryImportProgress progress)
+    private sealed class CardGame(string progressName, int categoryIdentifier, IReadOnlyDictionary<string, (int Variant, DateOnly FirstDay)> variants, HistoryImportProgress progress)
     {
         public string ProgressName { get; } = progressName;
 
         public int CategoryIdentifier { get; } = categoryIdentifier;
 
-        public IReadOnlyDictionary<string, int> Variants { get; } = variants;
+        public IReadOnlyDictionary<string, (int Variant, DateOnly FirstDay)> Variants { get; } = variants;
 
         public HistoryImportProgress Progress { get; set; } = progress;
     }

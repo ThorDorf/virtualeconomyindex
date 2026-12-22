@@ -14,7 +14,7 @@ public sealed record HistoryImportProgress(DateOnly NextDay, DateOnly LastDay, i
 /// <summary>The reads and the progress row of <see cref="TradingCardsHistoryImportJob"/>, with parameterised statements (rule 4).</summary>
 public sealed class TradingCardsHistoryImportStore(MySqlDataSource dataSource)
 {
-    /// <summary>The main finish of every card; the other finishes collect their history from now on.</summary>
+    /// <summary>The main finish of every card, the first followed card first; the other finishes collect their history from now on.</summary>
     private const string MainVariantsStatement = """
         SELECT mapping.external_item_identifier, mapping.variant_identifier
         FROM items AS item
@@ -22,6 +22,7 @@ public sealed class TradingCardsHistoryImportStore(MySqlDataSource dataSource)
         JOIN marketplaces AS marketplace ON marketplace.slug = @marketplaceSlug
         JOIN marketplace_variant_mappings AS mapping ON mapping.variant_identifier = item.default_variant_identifier
             AND mapping.marketplace_identifier = marketplace.identifier
+        ORDER BY item.identifier
         """;
 
     private const string CatalogueIsReadyStatement = "SELECT COUNT(*) FROM job_state WHERE job_name = @jobName AND has_pending_work = 0 AND last_completed_at_utc IS NOT NULL";
@@ -34,18 +35,19 @@ public sealed class TradingCardsHistoryImportStore(MySqlDataSource dataSource)
         ON DUPLICATE KEY UPDATE saved_state = @progress, updated_at_utc = @nowUtc
         """;
 
-    public async Task<IReadOnlyDictionary<string, int>> ReadMainVariantsAsync(string gameSlug, string marketplaceSlug, CancellationToken cancellationToken)
+    /// <summary>The variants by their identifier at the source, each with its place in the order in which the site began to follow them, from 0.</summary>
+    public async Task<IReadOnlyDictionary<string, (int Variant, int Place)>> ReadMainVariantsAsync(string gameSlug, string marketplaceSlug, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = MainVariantsStatement;
         command.Parameters.AddWithValue("@gameSlug", gameSlug);
         command.Parameters.AddWithValue("@marketplaceSlug", marketplaceSlug);
-        var variants = new Dictionary<string, int>(StringComparer.Ordinal);
+        var variants = new Dictionary<string, (int Variant, int Place)>(StringComparer.Ordinal);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
         {
-            variants[reader.GetString(0)] = reader.GetInt32(1);
+            variants[reader.GetString(0)] = (reader.GetInt32(1), variants.Count);
         }
 
         return variants;

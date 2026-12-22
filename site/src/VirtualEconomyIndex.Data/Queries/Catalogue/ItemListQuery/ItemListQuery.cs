@@ -172,6 +172,7 @@ internal sealed class ItemListQuery(
             ImageSourceUrl = row.Item.ImageSourceUrl,
             RarityName = row.Item.Rarity!.Name,
             RarityColourHex = row.Item.Rarity.ColourHex,
+            AttributesJson = row.Item.Game!.EconomyType == EconomyType.TradingCards ? row.Item.AttributesJson : null,
             DefaultVariantIdentifier = row.Item.DefaultVariantIdentifier,
             ReferencePrice = row.ReferencePrice!.Price,
             CalculatedAtUtc = (DateTime?)row.ReferencePrice.CalculatedAtUtc,
@@ -280,7 +281,10 @@ internal sealed class ItemListQuery(
             hasReferencePrice ? row.MarketplaceCount ?? 0 : 0,
             hasReferencePrice ? row.TotalQuantity ?? 0 : 0,
             hasReferencePrice ? row.ListedValue ?? 0m : 0m,
-            sparkline);
+            sparkline)
+        {
+            AttributesJson = row.AttributesJson,
+        };
     }
 
     /// <summary>Game, then the parent category, then the category (search playbook section 6.3); "Home" is interface text (TECH-12).</summary>
