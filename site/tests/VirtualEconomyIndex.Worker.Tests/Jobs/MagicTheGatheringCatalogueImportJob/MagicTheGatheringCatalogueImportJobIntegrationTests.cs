@@ -215,13 +215,13 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
     }
 
     [Fact]
-    public void TheFragmentSwitchesTheJobOnAndSetsTheGameAndTheNumbers()
+    public void TheFragmentLeavesTheJobOffAndSetsTheGameAndTheNumbers()
     {
         var configuration = new ConfigurationBuilder()
             .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Worker.MagicTheGatheringCatalogueImportJob.json"), optional: false)
             .Build();
 
-        Assert.Equal("true", configuration["Jobs:MagicTheGatheringCatalogueImportJob:Enabled"], ignoreCase: true);
+        Assert.Equal("false", configuration["Jobs:MagicTheGatheringCatalogueImportJob:Enabled"], ignoreCase: true);
         Assert.Equal("3600", configuration["Jobs:MagicTheGatheringCatalogueImportJob:IntervalSeconds"]);
         Assert.Equal("400", configuration["CatalogueImport:MagicTheGathering:MaximumCards"]);
         Assert.Equal("300", configuration["CatalogueImport:MagicTheGathering:MinimumCards"]);
