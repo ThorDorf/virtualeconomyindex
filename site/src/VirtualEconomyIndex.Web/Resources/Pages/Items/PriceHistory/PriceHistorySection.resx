@@ -10,5 +10,6 @@
   <data name="ImportedDays" xml:space="preserve"><value>Before {0}: {1}, scaled to our own price.</value><comment>Under the graph. {0} our first own day, {1} one of the ImportedSource texts.</comment></data>
   <data name="ImportedSource" xml:space="preserve"><value>imported prices</value></data>
   <data name="ImportedSource.cs2" xml:space="preserve"><value>sale prices from the Steam Community Market or CSFloat</value></data>
+  <data name="ImportedSource.pokemon" xml:space="preserve"><value>daily TCGplayer market prices, collected by TCGCSV</value></data>
   <data name="ImportedSource.osrs" xml:space="preserve"><value>daily averages from the RuneScape Wiki real-time prices</value></data>
 </root>

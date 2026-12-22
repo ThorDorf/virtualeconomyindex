@@ -472,6 +472,7 @@
         "dependencies": {
           "Microsoft.Extensions.Http.Resilience": "[11.1.0, )",
           "NSec.Cryptography": "[26.4.0, )",
+          "SharpCompress": "[1.0.0, )",
           "System.Threading.RateLimiting": "[11.0.1, )",
           "VirtualEconomyIndex.Data": "[1.0.0, )",
           "VirtualEconomyIndex.Domain": "[1.0.0, )"
@@ -595,6 +596,12 @@
         "dependencies": {
           "libsodium": "[1.0.22, 1.0.23)"
         }
+      },
+      "SharpCompress": {
+        "type": "CentralTransitive",
+        "requested": "[1.0.0, )",
+        "resolved": "1.0.0",
+        "contentHash": "bdBq9V2epw7KBX3TeA+lxnKU8dD61tsqVuyuo5cAXj4d+9+fcIQObTr0705oTWnPDRhjRx3TpgOFbYYAMObpaw=="
       },
       "System.Threading.RateLimiting": {
         "type": "CentralTransitive",
