@@ -6,9 +6,9 @@
       "BaseAddress": "https://api.white.market/",
       "PollingIntervalSeconds": 900,
       "RateLimit": {
-        "TokenLimit": 1,
+        "TokenLimit": 4,
         "TokensPerPeriod": 1,
-        "PeriodSeconds": 300
+        "PeriodSeconds": 75
       },
       "MaximumItemsPerCycle": 2000,
       "IncludeInReferencePrice": true,

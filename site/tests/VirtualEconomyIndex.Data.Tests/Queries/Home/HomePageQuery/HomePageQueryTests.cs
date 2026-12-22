@@ -89,7 +89,7 @@ public sealed class HomePageQueryTests
             home.TopItems.Select(item => item.ListedValue));
         Assert.Equal(Enumerable.Range(1, home.TopItems.Count), home.TopItems.Select(item => item.Rank));
 
-        Assert.DoesNotContain(home.TopItems, item => item.ItemSlug == "kilowatt-case");
+        Assert.DoesNotContain(home.TopItems, item => item.ItemSlug == "kilowatt-case" || item.ItemSlug.StartsWith("sticker-", StringComparison.Ordinal));
 
         var redline = Assert.Single(home.TopItems, item => item.ItemSlug == "ak-47-redline");
         Assert.Equal(31.65m, redline.ReferencePrice.Amount);

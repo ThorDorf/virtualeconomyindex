@@ -253,7 +253,7 @@ Each metric has a methodology page (DATA-3). All formulas are implemented once i
 
 **Eligible marketplace (for a variant):** connector enabled, price current (section 2.3), at least 1 listing, and not rejected by the outlier filter.
 
-**Outlier and manipulation filter:** compute the preliminary median of current lowest asks. Reject a marketplace whose lowest ask is below 0.5 times or above 2.0 times that median when at least 3 marketplaces are present. With fewer than 3, reject a price below 0.5 times or above 2.0 times the previous daily close. Additionally, if the resulting reference price moves more than 50 percent from the previous hourly value, hold the previous value until the move is confirmed by two consecutive hourly calculations. A variant under hold is excluded from movers.
+**Outlier and manipulation filter:** compute the preliminary median of current lowest asks. Reject a marketplace whose lowest ask is below 0.5 times or above 2.0 times that median when at least 3 marketplaces are present. With exactly 2 that are more than 3.0 times apart, reject the higher. With fewer than 3, reject a price above 2.0 times the previous daily close, unless two marketplaces agree on it. Additionally, if the resulting reference price moves more than 50 percent from the previous hourly value, hold the previous value until the move is confirmed by two consecutive hourly calculations. A variant under hold is excluded from movers.
 
 | Metric | Definition |
 |---|---|

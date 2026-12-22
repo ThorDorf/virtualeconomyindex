@@ -18,6 +18,10 @@
     "StaleAfterMinutes": 360,
     "ExpiredAfterMinutes": 4320
   },
+  "HomePage": {
+    "TopItemClassKeys": [ "WeaponSkin", "Knife", "Gloves" ],
+    "TopItemMinimumMarketplaces": 3
+  },
   "Movers": {
     "MinimumPrice": 1.00,
     "MinimumMarketplaces": 3
