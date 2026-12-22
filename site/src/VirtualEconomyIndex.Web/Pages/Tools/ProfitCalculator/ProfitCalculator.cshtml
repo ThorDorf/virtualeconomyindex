@@ -28,12 +28,12 @@
         Model.FieldErrors.GetValueOrDefault("item"),
         Text["ItemHelp"].Value);
     string Dollars(long cents) => Formatter.FormatPrice(cents / 100m);
-    string Percent(decimal percent) => percent.ToString("0.##", CultureInfo.InvariantCulture);
+    string Percent(decimal? percent) => percent?.ToString("0.##", CultureInfo.InvariantCulture) ?? string.Empty;
     IHtmlContent Encoded(string value) => new HtmlContentBuilder().Append(value);
 
-    ProfitLine Fee(string labelKey, long cents, decimal percent, ToolMarketplaceFee marketplace) =>
-        // The rate of a fee nobody has confirmed is unknown when the configuration holds none.
-        new(labelKey, cents, percent == 0m && !marketplace.IsConfirmed ? null : Text["Rate", Percent(percent)].Value, marketplace);
+    // A fee nobody has confirmed has neither a rate nor an amount.
+    ProfitLine Fee(string labelKey, long cents, decimal? percent, ToolMarketplaceFee marketplace) =>
+        percent is null ? new(labelKey, null, null, marketplace) : new(labelKey, cents, Text["Rate", Percent(percent)].Value, marketplace);
 }
 @section Inputs {
     @if (Model.Marketplaces.Count == 0)
@@ -98,20 +98,20 @@
             rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
             {
                 ["line"] = await Html.PartialAsync("~/Pages/Tools/ProfitCalculator/_ProfitLineLabel.cshtml", line),
-                ["item"] = Encoded(Dollars(line.Cents)),
-                ["total"] = Encoded(Dollars(line.Cents * quantity)),
+                ["item"] = line.Cents is { } cents ? Encoded(Dollars(cents)) : Formatter.MissingValueHtml(),
+                ["total"] = line.Cents is { } single ? Encoded(Dollars(single * quantity)) : Formatter.MissingValueHtml(),
             }));
         }
 
         var profitRow = new DataTableRow(new Dictionary<string, IHtmlContent>
         {
-            ["line"] = Encoded(Text["ProfitLine"].Value),
+            ["line"] = Encoded(Text[lines.Any(line => line.Cents is null) ? "ProfitTileUnconfirmed" : "ProfitLine"].Value),
             ["item"] = Encoded(Formatter.FormatSignedAmount(result.ProfitCents / 100m)),
             ["total"] = Encoded(Formatter.FormatSignedAmount(result.TotalProfitCents / 100m)),
         });
-        var unconfirmed = new[] { buy, sell }
-            .Where(marketplace => !marketplace.IsConfirmed && marketplace.Schedule.FeeModel == MarketplaceFeeModel.Percentage)
-            .Select(marketplace => marketplace.Name)
+        var unconfirmed = lines
+            .Where(line => line.Cents is null)
+            .Select(line => line.Marketplace!.Name)
             .Distinct()
             .ToList();
         @if (Model.PricedVariant is { } variant)
@@ -119,7 +119,7 @@
             <p>@Text["ItemPrices", variant.ItemName, variant.VariantLabel]</p>
         }
         <dl class="statistic-grid large:grid-cols-3">
-            <vc:statistic-tile label="@Text["ProfitTile"].Value" value="@Formatter.FormatSignedAmount(result.ProfitCents / 100m)" change-percent="result.ReturnOnInvestmentPercent" />
+            <vc:statistic-tile label="@Text[unconfirmed.Count > 0 ? "ProfitTileUnconfirmed" : "ProfitTile"].Value" value="@Formatter.FormatSignedAmount(result.ProfitCents / 100m)" change-percent="result.ReturnOnInvestmentPercent" />
             <vc:statistic-tile label="@Text["ReturnTile"].Value" value="@Formatter.FormatChangePercent(result.ReturnOnInvestmentPercent)" />
             <vc:statistic-tile label="@Text["BreakEvenTile"].Value" value="@(result.BreakEvenSellPriceCents is { } breakEven ? Dollars(breakEven) : string.Empty)" />
         </dl>

@@ -8,9 +8,6 @@ public static class KnownFailures
 {
     public static readonly IReadOnlyList<KnownFailure> Entries =
     [
-        // Pages that other pages or the sitemap already name, but that no task has built yet.
-        new("/pricing/$", nameof(SiteGraphChecks.InternalLinks), "WEB-053 adds the pricing page, the target of the locked chart ranges"),
-
         // Hand-written pages that exist on the live site and are missing from the sample data set.
         new("/legal/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
         new("/methodology/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
@@ -20,6 +17,8 @@ public static class KnownFailures
         new("/learn/what-is-float-value/", nameof(SiteGraphChecks.InternalLinks), "name an article of content/articles in the sample data (follow-up for workstream DAT)"),
 
         // Pages that differ from the playbook.
+        new("/pricing/$", nameof(CommonChecks.Robots), "not indexed while billing is off (WEB-053); a page without a stored state is expected to be indexable"),
+        new("/pricing/$", nameof(CommonChecks.Freshness), "the pricing page has no data and so no update time"),
         new("/$", nameof(CommonChecks.Freshness), "the home page shows no update time and sends no Last-Modified (WEB-008 follow-up)"),
         new("/learn/$", nameof(CommonChecks.Freshness), "the article hub shows no update time (WEB-041 follow-up)"),
         new("/glossary/", nameof(CommonChecks.Freshness), "the glossary hub and term pages show no update time (WEB-042 follow-up)"),

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Pricing: Free, Plus and Pro</value></data>
+  <data name="Heading" xml:space="preserve"><value>Pricing</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="Description" xml:space="preserve"><value>What is free on Virtual Economy Index and what the paid plans add: prices, price history, marketplace comparisons and indexes.</value></data>
+  <data name="DescriptionBeforeBilling" xml:space="preserve"><value>Virtual Economy Index is free to use and sells nothing today: current prices, 90 days of price history and marketplace comparisons.</value></data>
+  <data name="Introduction" xml:space="preserve"><value>Current prices, marketplace comparisons and indexes are free.</value></data>
+  <data name="IntroductionBeforeBilling" xml:space="preserve"><value>Everything you can open on Virtual Economy Index today is free: current prices, marketplace comparisons, 90 days of price history and the indexes. There is nothing to buy, and the site does not ask for payment details.</value></data>
+  <data name="LongerHistory" xml:space="preserve"><value>If you came here from the 1 year or All button on a price chart: those two views are not open yet. No paid plan is on sale.</value></data>
+  <data name="TermsLink" xml:space="preserve"><value>Terms of Use</value></data>
+</root>

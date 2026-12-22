@@ -1,0 +1,29 @@
+/* Search results (design document section 4.5): spacing between the title, the tabs and the table. */
+
+.search-results {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+  min-width: 0;
+}
+
+.search-results__title {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.search-results__name {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.search-results__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+  margin: calc(var(--spacing) * 4) 0 0;
+  padding: 0;
+  list-style: none;
+}

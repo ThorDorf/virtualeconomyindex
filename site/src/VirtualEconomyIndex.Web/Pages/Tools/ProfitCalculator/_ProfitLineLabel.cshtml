@@ -7,13 +7,17 @@
 @if (Model.Marketplace is { } marketplace)
 {
     <span class="form-field__help block">
-        @if (!marketplace.IsConfirmed)
+        @if (Model.Rate is null)
         {
-            <text>@(Model.Rate is null ? null : Model.Rate + ", ")@Text["NotConfirmed"]</text>
+            @Text["NotConfirmed"]
+        }
+        else if (marketplace.VerifiedOn is null)
+        {
+            @Model.Rate
         }
         else
         {
-            <text>@Model.Rate, </text><a href="@marketplace.SourceUrl" rel="noopener">@Text["Checked", Formatter.FormatDate(new DateTimeOffset(marketplace.VerifiedOn!.Value.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))]</a>
+            <text>@Model.Rate, </text><a href="@marketplace.SourceUrl" rel="noopener">@Text["Checked", Formatter.FormatDate(new DateTimeOffset(marketplace.VerifiedOn.Value.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))]</a>
         }
     </span>
 }
