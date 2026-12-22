@@ -1,0 +1,75 @@
+{
+  "Jobs": {
+    "FinalFantasy14CatalogueImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 86400,
+      "RunAtStartup": true
+    },
+    "FinalFantasy14HistoryImportJob": {
+      "Enabled": true,
+      "DailyAtUtc": "02:40",
+      "RunAtStartup": true,
+      "TimeoutSeconds": 120
+    }
+  },
+  "FinalFantasy14": {
+    "GameSlug": "ffxiv",
+    "ItemClassKey": "Item",
+    "MarketplaceSlugs": [ "ffxiv-aether", "ffxiv-light", "ffxiv-mana", "ffxiv-materia" ],
+    "MinimumItems": 10000,
+    "BatchSize": 200,
+    "HistoryConnectorName": "UniversalisLight"
+  },
+  "DailySeriesImport": {
+    "FinalFantasy14": {
+      "MarketplaceSlug": "ffxiv-light",
+      "SourceName": "UniversalisSales",
+      "LaterDaysSourceName": "UniversalisLaterSales",
+      "MaximumDays": 90,
+      "ItemsPerRequest": 100,
+      "SecondsPerStep": 60
+    }
+  },
+  "HistoryBackcast": {
+    "SourcePriority": {
+      "40": "UniversalisSales"
+    }
+  },
+  "IndexationGate": {
+    "SingleSourceGames": {
+      "ffxiv": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 100 }
+    }
+  },
+  "GameRelease": {
+    "Games": {
+      "ffxiv": {
+        "MinimumPricedItems": 1000,
+        "MaximumPriceAgeMinutes": 360,
+        "PlausiblePrices": {
+          "Fire Shard": { "Minimum": 5, "Maximum": 5000 }
+        }
+      }
+    }
+  },
+  "Indexes": {
+    "Definitions": {
+      "ffxiv-100": {
+        "Name": "VEI FFXIV 100",
+        "GameSlug": "ffxiv",
+        "SelectionRule": "TradedValue",
+        "ConstituentCount": 100,
+        "Weighting": "TradedValueWeightedCapped",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "",
+        "Rule": {
+          "SourceNames": [ "UniversalisSales", "UniversalisLaterSales" ],
+          "WindowDays": 30,
+          "MinimumTradedDays": 25,
+          "MinimumHistoryDays": 80,
+          "MaximumWeightPercent": 5
+        }
+      }
+    }
+  }
+}

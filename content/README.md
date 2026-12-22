@@ -36,7 +36,7 @@ Every file starts with a YAML block between two lines of three hyphens. Field na
 | `description` | all | 120 to 155 characters, one or two full sentences, no figure that changes daily. |
 | `type` | all | `article`, `guide`, `glossary`, `methodology`, `marketplace`, `update`, `statistics`, `tool`, and also `legal`, `page`, `author` (for `legal/`, `pages/` and `authors/`; they match the `content_pages.content_type` values `Legal` and `Author`). |
 | `status` | all | `draft` or `published`. |
-| `game` | all | The slug of a game (`cs2`, `osrs`) or `all`. |
+| `game` | all | The slug of a game (`cs2`, `osrs`, `ffxiv`, `eve`) or `all`. |
 | `author` | all except glossary (optional there) | Slug of a file in `authors/`. Machine-drafted text uses `author: editorial-team` and `machine-assisted: true`. |
 | `reviewer` | all | Slug of a file in `authors/`; differs from `author` when the text was drafted by a machine. |
 | `reviewed` | all | Date of the review pass. Required before `status: published` (playbook 03 section 7.6 item 1); empty while `draft`. |
