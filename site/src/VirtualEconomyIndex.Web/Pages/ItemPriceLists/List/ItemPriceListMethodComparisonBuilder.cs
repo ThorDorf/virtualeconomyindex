@@ -106,7 +106,8 @@ public sealed class ItemPriceListMethodComparisonBuilder(
             MethodText(listSlug, method.Key),
             formatter.FormatCompactPrice(method.Lead.Cost),
             UnitsNote(listSlug, method.Key, method.Lead),
-            (int)Math.Round(method.Lead.Cost / leads[^1].Lead.Cost * 100m)))];
+            (int)Math.Round(method.Lead.Cost / leads[^1].Lead.Cost * 100m),
+            method.Lead.Cost))];
     }
 
     /// <summary>What to buy, with a warning when it is hardly traded and the danger of the method when it has one.</summary>
