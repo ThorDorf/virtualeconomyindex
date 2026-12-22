@@ -20,8 +20,7 @@
 }
 else
 {
-  @* The table's sticky header is offset inside its own scroll box and would cover the first row, so it is static here. *@
-  <section class="page-section [&_thead_th]:static!">
+  <section class="page-section">
     <vc:search-results query="@Model.Query" groups="@Model.Groups" rows="@Model.Rows" current-type="@Model.CurrentType" pagination="@Model.Pagination" show-all-columns="@(HttpContext.Request.Query["columns"] == "all")" />
   </section>
   @if (Model.Groups.Count == 0)
