@@ -44,7 +44,7 @@ A seller receives the sale price minus the seller fee. A buyer pays the listed p
 
 ## Payment and cash-out
 
-White.market's home page lists bank card and cryptocurrency (USDT, BTC, ETH and WBT) as ways to add funds, and skins as a way to deposit items. It lists bank card, national currencies and the same cryptocurrencies as ways to cash out. The home page was read on 17 December 2026 and is the source for both lists; the marketplace's own fee and payment pages were not read for this text.
+White.market's home page lists bank card and cryptocurrency (USDT, BTC, ETH and WBT) as ways to add funds, and skins as a way to deposit items. It lists bank card, national currencies and the same cryptocurrencies as ways to cash out. The home page was read on 17 December 2026 and is the source for both lists. The fees above come from the marketplace's own help page and carry their own check date.
 
 ## How its prices compare
 

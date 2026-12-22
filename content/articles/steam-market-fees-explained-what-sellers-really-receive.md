@@ -9,7 +9,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 machine-assisted: true
 takeaways:
   - "Steam adds its fee on top of the amount the seller receives, so the buyer's price is higher than the seller's proceeds."
@@ -94,10 +94,3 @@ When you compare, ask three questions:
 A lower sale fee does not always mean you keep more. Compare what reaches your bank account or your wallet, and compare it on the same date, because fees change and every figure on this site carries the date it was checked.
 
 This article describes how fees work. It does not say where you should sell.
-
-## Sources
-
-- Steam Support, Community Market FAQ: the Steam fee, the game fee and the wallet rules. Primary source for the fee description in this article.
-- Steam Subscriber Agreement: the terms for Steam Wallet funds.
-- Virtual Economy Index, marketplace fees methodology: how our fee data is read and dated.
-- The worked examples come from the exact formula of the [Steam fee calculator](/cs2/tools/steam-fee-calculator/).

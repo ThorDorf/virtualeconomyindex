@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-22
 machine-assisted: true
 takeaways:
   - "You can sell Counter-Strike 2 skins for real money on third-party marketplaces, but a sale on the Steam Community Market pays into the Steam Wallet, which cannot be withdrawn."
@@ -59,11 +59,11 @@ Three things decide how much you actually end up with:
 - **The fees**: a seller fee on the sale, sometimes a buyer fee, and often a fee when you withdraw.
 - **The route out**: some marketplaces pay out only by certain methods, in certain countries, or after a verification step.
 
-This guide is about the second and third points. It sets out what each marketplace charges, how the kinds of marketplace differ and how to work out your own result. It does not tell you where to sell, and it does not rank any marketplace above another except by the stated fee. Your item, your country and your payment method change the answer.
+This guide is about the second and third points. It sets out what each marketplace charges, how the kinds of marketplace differ and how to work out your own result. It does not tell you where to sell, and it does not rank any marketplace above another. Your item, your country and your payment method change the answer.
 
 ## What does each marketplace charge?
 
-The table below lists every marketplace we track with the fees we have confirmed from its own fee page. It is sorted by seller fee, lowest first. The seller fee is the ranking parameter: it is the only thing that decides the order. Whether a marketplace pays us, or whether we have a relationship with it, never changes a position.
+The table below lists every marketplace we track with the fees we have confirmed from its own fee page. It is in alphabetical order, so the order says nothing about which marketplace is cheaper. Whether a marketplace pays us, or whether we have a relationship with it, never changes a position.
 
 {{table:marketplace-fees}}
 
@@ -71,7 +71,7 @@ The table above shows the fees of each tracked marketplace as of {{as-of}}.
 
 Read it with these points in mind:
 
-- **Seller fee.** The share of the sale price the marketplace keeps when your item sells. This is the number most people look at first.
+- **Seller fee.** The share of the sale price the marketplace keeps when your item sells. This is the number most people look at first. Steam's percentage is counted on the amount you receive, not on the sale price.
 - **Buyer fee.** A fee that the buyer pays on top of the listed price. It does not reduce what you receive, but it makes your item more expensive for the buyer, which can affect whether it sells at your price.
 - **Deposit fee.** A fee for putting money into your balance. It matters to buyers, and to sellers who reuse their balance.
 - **Withdrawal fee.** A fee for taking money out. It is the step that turns a marketplace balance into real money, so it belongs in any honest comparison.
@@ -79,13 +79,13 @@ Read it with these points in mind:
 
 Each fee carries the date it was last checked, and fees change. The [marketplace fee methodology](/methodology/marketplace-fees/) explains how a fee is read from the marketplace's page, stored in configuration and dated. For the longer story of how one marketplace calculates its fee, see our article on how Steam's fee works.
 
-A low seller fee is not the whole picture. Two marketplaces with the same seller fee can leave you with different amounts, because their prices for the same item differ. That is what the next table shows.
+A low seller fee is not the whole picture. Two marketplaces with the same seller fee can leave you with different amounts, because their prices for the same item differ. The next table shows how often each marketplace has the lowest price.
 
 {{table:marketplace-price-levels}}
 
-The table above shows how high or low each marketplace's prices sit against our reference price, as of {{as-of}}.
+The table above shows how many items we price on each marketplace, and how often that marketplace has the lowest ask, as of {{as-of}}.
 
-A marketplace with a low price level lets buyers pay less, which may help an item sell but can leave you with less. A marketplace with a high price level may pay you more per sale, but items there can take longer to sell. Price level is an average. It does not say what your item will fetch.
+A marketplace that often has the lowest ask is where buyers look for a bargain. That may help an item sell, but you compete with low prices. Where the lowest ask is rarely found, a sale may pay you more, but items can take longer to sell. The share covers all items together. It does not say what your item will fetch.
 
 We currently track the following number of marketplaces.
 
@@ -146,17 +146,10 @@ The tables in this guide include only marketplaces for which we can use a permit
 
 There are two reasons a site is missing.
 
-**We refuse money and traffic from gambling.** Sites that let people gamble with skins, open cases for a chance at items or bet on matches are not listed, linked or promoted, in any form. This site takes no advertising, affiliate commission or sponsorship from them (decision POS-5).
+**We refuse money and traffic from gambling.** Sites that let people gamble with skins, open cases for a chance at items or bet on matches are not listed, linked or promoted, in any form. This site takes no advertising, affiliate commission or sponsorship from them.
 
-**We use only permitted data.** We read prices only from documented public endpoints within their published limits. We do not scrape sites that have no API, and we do not use logged-in Steam endpoints (decision DATA-4). If a marketplace has no permitted source, or asks us to stop, it is not in our data, and so not in the tables. A marketplace missing from the table is not a judgement on it.
+**We use only permitted data.** We read prices only from documented public endpoints within their published limits. We do not scrape sites that have no API, and we do not use logged-in Steam endpoints. If a marketplace has no permitted source, or asks us to stop, it is not in our data, and so not in the tables. A marketplace missing from the table is not a judgement on it.
 
 If you know of a marketplace we do not track, you can tell us through the contact page.
 
 This is information, not financial advice.
-
-## Sources
-
-- Steam Support, Community Market FAQ: how the Steam Community Market works and where the proceeds go. Primary source for the statement that Steam Community Market proceeds are paid into the Steam Wallet.
-- Steam Subscriber Agreement: the terms that apply to Steam Wallet funds and to items in a Steam account.
-- Virtual Economy Index, marketplace fees methodology: how each fee is read from the marketplace's own page, stored in configuration and dated.
-- Every fee, price level and count in this guide comes from the site's own data and is shown with its observation time.

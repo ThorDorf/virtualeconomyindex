@@ -1,0 +1,41 @@
+{
+  "Content": {
+    "TableShortCodes": {
+      "GameSlug": "cs2",
+      "MaximumRowCount": 50,
+      "MaximumCaseValuationLagDays": 1,
+      "FeesMethodologyPath": "/methodology/marketplace-fees/",
+      "DataSources": {
+        "Skinport": {
+          "Taken": "Lowest ask and number of listings",
+          "Frequency": "Every 5 minutes",
+          "Attribution": "Prices from Skinport",
+          "TermsReadOn": "2026-12-17"
+        },
+        "MarketCsgo": {
+          "Taken": "Lowest ask and number of listings",
+          "Frequency": "Every 10 minutes",
+          "Attribution": "Prices from Market.CSGO"
+        },
+        "Waxpeer": {
+          "Taken": "Lowest ask and number of listings",
+          "Frequency": "Every 10 minutes",
+          "Attribution": "Prices from Waxpeer",
+          "TermsReadOn": "2026-12-18"
+        },
+        "WhiteMarket": {
+          "Taken": "Lowest ask and number of listings",
+          "Frequency": "Every 15 minutes",
+          "Attribution": "Prices from White.market",
+          "TermsReadOn": "2026-12-17"
+        },
+        "SteamCommunityMarket": {
+          "Taken": "Lowest ask and number of listings",
+          "Frequency": "Every 6 hours",
+          "Attribution": "Steam Community Market prices. Not affiliated with Valve Corporation.",
+          "TermsReadOn": "2026-12-17"
+        }
+      }
+    }
+  }
+}

@@ -691,6 +691,7 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `ConnectorPolling:MinimumSnapshotApplySeconds` | int | 20 | Time a step must have left to apply a prepared snapshot in the same step (section 5.2, DATA-9) |
 | `Marketplaces:<Name>:Name`, `Slug`, `WebsiteUrl`, `MarketplaceType`, `QuoteCurrencyCode` | string | per marketplace; `USD` | Source of the `marketplaces` row |
 | `Marketplaces:<Name>:Fees:FeeModel` (`Percentage` or `SteamExact`), `SellerFeePercent`, `BuyerFeePercent`, `DepositFeePercent`, `WithdrawalFeePercent`, `MinimumFeeAmount` | string, decimal | Verify per marketplace (Steam seller fee 15) | Fee mathematics inputs |
+| `Marketplaces:<Name>:Fees:SellerFeeNote`, `BuyerFeeNote`, `DepositFeeNote`, `WithdrawalFeeNote` | string | none | A published fee that one number cannot state, in about 60 characters. Shown instead of the number; calculations ignore it |
 | `Marketplaces:<Name>:Fees:VerifiedOnDate`, `SourceUrl` | string | none | Shown beside fees |
 | `Marketplaces:<Name>:ListingUrlTemplate` | string | empty | Page of one item at the marketplace, used instead of the stored listing URL; placeholders `{encodedMarketHashName}`, `{marketHashNameSlug}` |
 | `Marketplaces:<Name>:AffiliateUrlTemplate`, `AffiliateEnabled` | string, bool | empty, false | Outbound link (MON-5) |

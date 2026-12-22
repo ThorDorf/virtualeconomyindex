@@ -1,0 +1,129 @@
+/*
+  ArticleLayout (design document section 4.8): the byline row, the contents block, the sources and the related links.
+  The prose rules (width, body size, heading margins, links) come from base/prose.css.
+  The wide breakpoint is 80rem (tokens.css; media queries cannot read custom properties).
+*/
+
+.article-layout {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 6);
+}
+
+.article-layout > * {
+  width: 100%;
+  max-width: var(--container-prose);
+}
+
+.article-layout__byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+.article-layout__portrait {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
+.article-layout__author {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
+.article-layout__author,
+.article-layout__links a,
+.article-contents__link {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+/* The reset removes list markers; three sentences without markers read as one paragraph. */
+.article-layout > .callout--takeaways ul {
+  list-style: disc;
+}
+
+.article-layout__links {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-layout__sources .article-layout__links {
+  padding-inline-start: calc(var(--spacing) * 6);
+  list-style: decimal;
+}
+
+.article-contents {
+  box-sizing: border-box;
+  padding: calc(var(--spacing) * 4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+}
+
+.article-contents__title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-heading-4);
+  line-height: var(--text-heading-4--line-height);
+  font-weight: var(--text-heading-4--font-weight);
+}
+
+summary.article-contents__title {
+  cursor: pointer;
+}
+
+.article-contents__list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-contents__link {
+  display: inline-block;
+  min-height: 1.5rem;
+}
+
+/* 72 px: below the sticky header (design document section 4.8). */
+.article-contents--rail {
+  position: sticky;
+  top: calc(var(--spacing) * 18);
+}
+
+@media (hover: hover) {
+  .article-layout__author:hover,
+  .article-layout__links a:hover,
+  .article-contents__link:hover {
+    color: var(--color-accent-hover);
+  }
+}
+
+.article-layout__author:focus-visible,
+.article-layout__links a:focus-visible,
+.article-contents__link:focus-visible,
+summary.article-contents__title:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* From 80 rem the rail shows the contents block, so the block in the text column is not needed. */
+@media (width >= 80rem) {
+  .article-layout > .article-contents {
+    display: none;
+  }
+}
