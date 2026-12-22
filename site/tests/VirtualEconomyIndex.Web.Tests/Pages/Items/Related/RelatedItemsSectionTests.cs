@@ -4,6 +4,7 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
 using VirtualEconomyIndex.Web.Pages.Items.Related;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
+using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 using static VirtualEconomyIndex.Web.Tests.Pages.Items.Variant.VariantTestSupport;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Items.Related;
@@ -53,7 +54,8 @@ public sealed class RelatedItemsSectionTests
         var options = Options.Create(new LinkModuleOptions { MinimumCandidates = 2 });
         var section = new RelatedItemsSection(
             new LinkModuleBuilder(options, new AnchorTextRules(options), NullLogger<LinkModuleBuilder>.Instance),
-            Localizer<RelatedItemsSection>());
+            Localizer<RelatedItemsSection>(),
+            new FakeItemPictureColour());
         var item = StandardItem() with
         {
             Collections = [new ItemPageCollectionReadModel("The Phoenix Collection", "the-phoenix-collection")],

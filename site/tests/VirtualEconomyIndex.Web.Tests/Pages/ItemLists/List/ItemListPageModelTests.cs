@@ -205,6 +205,33 @@ public sealed class ItemListPageModelTests : IDisposable
     }
 
     [Fact]
+    public async Task A_list_without_pictures_shows_price_lines_and_still_opens_with_its_largest_move()
+    {
+        query.Items.Clear();
+        query.Items.Add(Item("Redline", 30m) with { ChangePercent24Hours = 3m, ChangePercent30Days = 12m });
+        query.Items.Add(Item("Slate", 2m) with { ChangePercent24Hours = -8m });
+
+        var (model, _) = await GetWeaponAsync(string.Empty);
+
+        Assert.Null(model.Body.Stage.ImageKey);
+        Assert.Equal("$2.00", model.Body.Stage.Number);
+        Assert.Equal(["AK-47 | Redline", "AK-47 | Slate"], model.Body.GraphTiles.Select(tile => tile.Name));
+        Assert.Equal(12m, model.Body.GraphTiles[0].ChangePercent);
+        Assert.Equal("Change in 30 days", model.Body.CardPeriod);
+    }
+
+    [Fact]
+    public async Task A_game_without_these_rarities_offers_no_rarity_filter()
+    {
+        var model = new CategoryListModel(CreateServices());
+        Prepare(model, string.Empty);
+
+        await model.OnGetAsync("mtg", "creatures", CancellationToken.None);
+
+        Assert.DoesNotContain(model.Body.Request.Filters, filter => filter.ParameterName == "rarity");
+    }
+
+    [Fact]
     public async Task An_unknown_category_is_not_found()
     {
         query.Unknown = true;

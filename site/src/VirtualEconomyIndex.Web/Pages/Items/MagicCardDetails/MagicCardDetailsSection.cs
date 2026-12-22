@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
@@ -9,7 +10,7 @@ namespace VirtualEconomyIndex.Web.Pages.Items.MagicCardDetails;
 /// "About this card" of a Magic: The Gathering card: which printing the price belongs to, and the notice the publisher's Fan
 /// Content Policy asks for. Null for every other game.
 /// </summary>
-public sealed class MagicCardDetailsSection(IStringLocalizer<MagicCardDetailsSection> text) : IPageSection<ItemPageContext>
+public sealed partial class MagicCardDetailsSection(IStringLocalizer<MagicCardDetailsSection> text) : IPageSection<ItemPageContext>
 {
     private const string GameSlug = "mtg";
 
@@ -36,7 +37,7 @@ public sealed class MagicCardDetailsSection(IStringLocalizer<MagicCardDetailsSec
 
         if (!string.IsNullOrEmpty(card.ManaCost))
         {
-            facts.Add(text["ManaCost", card.ManaCost].Value);
+            facts.Add(text["ManaCost", ReadableManaCost(card.ManaCost)].Value);
         }
 
         object model = new MagicCardDetailsModel(
@@ -46,6 +47,14 @@ public sealed class MagicCardDetailsSection(IStringLocalizer<MagicCardDetailsSec
             text["FanContentNotice"].Value);
         return ValueTask.FromResult<object?>(model);
     }
+
+    /// <summary>"{1}{G}" as players write it, "1G". A hybrid symbol keeps brackets: "2(W/U)".</summary>
+    private static string ReadableManaCost(string manaCost) => SymbolPattern().Replace(
+        manaCost,
+        symbol => symbol.Groups[1].Value is var name && name.Contains('/', StringComparison.Ordinal) ? "(" + name + ")" : name);
+
+    [GeneratedRegex(@"\{([^}]+)\}")]
+    private static partial Regex SymbolPattern();
 }
 
 /// <summary>The model of <c>_MagicCardDetails.cshtml</c>.</summary>

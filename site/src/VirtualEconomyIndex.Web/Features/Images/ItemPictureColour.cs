@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Extensions.Options;
 
 namespace VirtualEconomyIndex.Web.Features.Images;
 
@@ -8,7 +9,7 @@ namespace VirtualEconomyIndex.Web.Features.Images;
 /// Singleton implementation of <see cref="IItemPictureColour"/>. Reads the embedded file <c>item-picture-colours.txt</c>
 /// once; <c>infrastructure/item_picture_colours.py</c> writes that file and describes its lines.
 /// </summary>
-public sealed class ItemPictureColour : IItemPictureColour
+public sealed class ItemPictureColour(IOptions<ItemImageOptions> options) : IItemPictureColour
 {
     private const string ResourceName = "VirtualEconomyIndex.Web.Features.Images.item-picture-colours.txt";
     private const int KeyLength = 12;
@@ -25,6 +26,11 @@ public sealed class ItemPictureColour : IItemPictureColour
         var lineKey = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(pictureKey)))[..KeyLength];
         return steps.TryGetValue(lineKey, out var step) ? step : null;
     }
+
+    public int? GetHueStep(string? imageSourceUrl, string gameSlug) =>
+        string.IsNullOrWhiteSpace(imageSourceUrl) && options.Value.HueStepsOfGamesWithoutPictures.TryGetValue(gameSlug, out var step)
+            ? step
+            : GetHueStep(imageSourceUrl);
 
     private static Dictionary<string, int> Read()
     {

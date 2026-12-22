@@ -10,13 +10,15 @@ namespace VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 
 /// <summary>
 /// The item page and the variant page: how easily the shown variant sells, in the three numbers that say it (how many are
-/// for sale, what buyers offer, the liquidity score). A number that is not known is left out.
+/// for sale, what buyers offer, the liquidity score). A number that is not known is left out, and a game whose one price source
+/// is not a shop has none of them.
 /// </summary>
 public sealed class StatisticsSection(
     IVariantPageQuery variantPageQuery,
     IDisplayFormatter formatter,
     IStringLocalizer<StatisticsSection> text,
-    IOptions<ItemPriceHistoryOptions> options) : IPageSection<ItemPageContext>
+    IOptions<ItemPriceHistoryOptions> options,
+    IOptions<ItemPageOptions> itemPageOptions) : IPageSection<ItemPageContext>
 {
     public int Order => 700;
 
@@ -26,7 +28,7 @@ public sealed class StatisticsSection(
     {
         ArgumentNullException.ThrowIfNull(context);
         var variant = context.SelectedVariant;
-        if (variant is null)
+        if (variant is null || itemPageOptions.Value.GamesWithOnePriceSource.Contains(context.Item.Game.Slug, StringComparer.Ordinal))
         {
             return null;
         }

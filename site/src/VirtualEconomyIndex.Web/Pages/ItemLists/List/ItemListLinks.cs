@@ -37,7 +37,7 @@ public sealed class ItemListLinks(
         }
 
         // The all-items page is served for every game and is not gated.
-        candidates.Add(new LinkCandidate(text["LinkAllItems", list.Game.ShortName].Value, gamePath + "all-items/", IndexState.Indexable));
+        candidates.Add(new LinkCandidate(text.ForGame("LinkAllItems", list.Game.ShortName, list.Game.ShortName), gamePath + "all-items/", IndexState.Indexable));
 
         return builder.Build(WebPageTypes.ItemList, "RelatedGroups", currentPath, candidates);
     }

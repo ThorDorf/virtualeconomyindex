@@ -8,16 +8,36 @@
 @{
   var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 }
-<vc:breadcrumb trail="@trail" />
-<div class="page-header">
-  <h1>@Model.Heading</h1>
-  <vc:validation-slot name="hero-headline" />
-  @if (Model.Metadata.ContentModifiedAtUtc is { } updatedAt)
-  {
-    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="updatedAt" />
-  }
-</div>
-@if (Model.Tiles.Count > 0)
+@if (Model.Stage is not null)
+{
+  <vc:stage content="@Model.Stage" />
+}
+else
+{
+  <vc:breadcrumb trail="@trail" />
+  <div class="page-header">
+    <h1>@Model.Heading</h1>
+    <vc:validation-slot name="hero-headline" />
+    @if (Model.Metadata.ContentModifiedAtUtc is { } updatedAt)
+    {
+      <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="updatedAt" />
+    }
+  </div>
+}
+@if (Model.RisingItems.Count > 0)
+{
+  <section class="page-section" aria-labelledby="rising-items-heading">
+    <h2 id="rising-items-heading">@Model.RisingItemsHeading</h2>
+    <p class="item-grid-period">@Model.RisingItemsPeriod</p>
+    <ul class="item-grid item-grid--four-columns">
+      @foreach (var item in Model.RisingItems)
+      {
+        <li><vc:item-graph-tile content="@item" /></li>
+      }
+    </ul>
+  </section>
+}
+@if (Model.Tiles.Count > 0 && Model.Stage is null)
 {
   <section class="page-section" aria-labelledby="market-heading">
     <h2 id="market-heading">@Text["MarketHeading"]</h2>
@@ -61,7 +81,7 @@
     {
       <p>@paragraph</p>
     }
-    <p><a href="@Model.AllItemsPath">@Text["AllItemsLink"]</a></p>
+    <p><a href="@Model.AllItemsPath">@Model.AllItemsText</a></p>
   </div>
 </section>
 <vc:validation-slot name="hub-footer" />

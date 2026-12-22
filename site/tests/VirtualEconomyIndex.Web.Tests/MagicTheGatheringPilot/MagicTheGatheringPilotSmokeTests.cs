@@ -100,6 +100,13 @@ public sealed class MagicTheGatheringPilotSmokeTests(DatabaseFixture fixture) : 
         Assert.Contains("id=\"chart\"", card, StringComparison.Ordinal);
         Assert.DoesNotContain("item-marketplaces-heading", card, StringComparison.Ordinal);
         Assert.Contains("Magic 2010, collector number", card, StringComparison.Ordinal);
+        Assert.Contains("Mana cost: 1G<", card, StringComparison.Ordinal);
+        Assert.Contains("data-item-tint=\"9\"", card, StringComparison.Ordinal);
+        Assert.DoesNotContain("Low confidence", card, StringComparison.Ordinal);
+        Assert.DoesNotContain("How easily it sells", card, StringComparison.Ordinal);
+
+        using var surprise = await releasedClient.GetAsync("/mtg/surprise-me/");
+        Assert.StartsWith("/mtg/items/", surprise.Headers.Location!.ToString(), StringComparison.Ordinal);
         Assert.All([hub, card], page => Assert.Contains("unofficial Fan Content permitted under the Fan Content Policy", page, StringComparison.Ordinal));
     }
 

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
@@ -13,7 +14,7 @@ namespace VirtualEconomyIndex.Web.Pages.Items.Related;
 /// group as a grid of cards. The counts are those of the search playbook, section 6.2, in <c>LinkModules:Maximums</c>.
 /// "Surprise me" closes the section, also when no related item exists, so no item page is a dead end.
 /// </summary>
-public sealed class RelatedItemsSection(ILinkModuleBuilder linkModules, IStringLocalizer<RelatedItemsSection> text) : IPageSection<ItemPageContext>
+public sealed class RelatedItemsSection(ILinkModuleBuilder linkModules, IStringLocalizer<RelatedItemsSection> text, IItemPictureColour pictureColour) : IPageSection<ItemPageContext>
 {
     private const string LinkModulePageType = "Item";
 
@@ -37,7 +38,7 @@ public sealed class RelatedItemsSection(ILinkModuleBuilder linkModules, IStringL
 
         return ValueTask.FromResult<object?>(new RelatedItemsModel(
             item.Game.Slug,
-            text[groups.Count == 0 ? "HeadingWithoutItems" : "Heading"].Value,
+            text.ForGame(groups.Count == 0 ? "HeadingWithoutItems" : "Heading", item.Game.ShortName),
             groups));
     }
 
@@ -54,16 +55,17 @@ public sealed class RelatedItemsSection(ILinkModuleBuilder linkModules, IStringL
             ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug),
             related.Select(candidate => new LinkCandidate(candidate.Value.Name, candidate.Key, IndexState.NoIndex)));
 
-        return links is null ? null : new RelatedItemsGroup(heading, [.. links.Entries.Select(entry => ToCard(entry, related[entry.Path]))]);
+        return links is null ? null : new RelatedItemsGroup(heading, [.. links.Entries.Select(entry => ToCard(item.Game.Slug, entry, related[entry.Path]))]);
     }
 
-    private static ItemGridEntry ToCard(LinkModuleEntry entry, ItemPageRelatedItemReadModel related) => new(
+    private ItemGridEntry ToCard(string gameSlug, LinkModuleEntry entry, ItemPageRelatedItemReadModel related) => new(
         entry.Text,
         entry.Path,
         related.ImageSourceUrl,
         related.ReferencePrice?.Amount,
         related.ChangePercent7Days,
-        Grade: ItemPageBodyBuilder.ParseRarity(related.RarityName));
+        Grade: ItemPageBodyBuilder.ParseRarity(related.RarityName),
+        Tint: pictureColour.GetHueStep(related.ImageSourceUrl, gameSlug));
 
     private string CollectionHeading(ItemPageReadModel item) => item.Collections.Count == 1
         ? text["SameCollectionHeading", item.Collections[0].Name].Value

@@ -10,4 +10,5 @@ public sealed record ItemGridEntry(
     decimal? Price,
     decimal? ChangePercent = null,
     string? ChangeWindow = null,
-    RarityGrade? Grade = null);
+    RarityGrade? Grade = null,
+    int? Tint = null);

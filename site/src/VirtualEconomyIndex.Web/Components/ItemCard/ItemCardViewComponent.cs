@@ -14,11 +14,12 @@ public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent
     /// <summary>Builds the card.</summary>
     /// <param name="name">The item name.</param>
     /// <param name="url">The address of the item page.</param>
-    /// <param name="imageKey">The image key of the catalogue; null or empty prints the placeholder.</param>
+    /// <param name="imageKey">The image key of the catalogue; null or empty prints a card without a picture.</param>
     /// <param name="price">The price in United States dollars; null prints the missing value.</param>
     /// <param name="changePercent">The change in percent; null prints none.</param>
     /// <param name="changeWindow">The window of the change, read out to screen readers; null means 7 days.</param>
     /// <param name="grade">The rarity grade that colours the edge, or null.</param>
+    /// <param name="tint">The background colour, hue step 0 to 11; null takes the colour of the picture.</param>
     public IViewComponentResult Invoke(
         string name,
         string url,
@@ -26,7 +27,8 @@ public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent
         decimal? price,
         decimal? changePercent = null,
         string? changeWindow = null,
-        RarityGrade? grade = null)
+        RarityGrade? grade = null,
+        int? tint = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(url);
@@ -39,6 +41,6 @@ public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent
             changePercent,
             changeWindow ?? localizer["DefaultChangeWindow"].Value,
             grade is { } known ? "item-card--" + RarityTokens.GetColourToken(known)[ColourTokenPrefix.Length..] : null,
-            ItemTintColour.AttributeValue(pictureColour.GetHueStep(imageKey))));
+            ItemTintColour.AttributeValue(tint ?? pictureColour.GetHueStep(imageKey))));
     }
 }

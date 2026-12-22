@@ -97,7 +97,11 @@
   {
     <p class="item-grid-period">@Model.CardPeriod</p>
     <ul class="item-grid item-grid--four-columns">
-      @foreach (var card in Model.Cards)
+      @foreach (var tile in Model.GraphTiles)
+      {
+        <li><vc:item-graph-tile content="@tile" /></li>
+      }
+      @foreach (var card in Model.GraphTiles.Count > 0 ? [] : Model.Cards)
       {
         <li><vc:item-card name="@card.Name" url="@card.Url" image-key="@card.ImageKey" price="@card.Price" change-percent="@card.ChangePercent" change-window="@card.ChangeWindow" grade="@card.Grade" /></li>
       }

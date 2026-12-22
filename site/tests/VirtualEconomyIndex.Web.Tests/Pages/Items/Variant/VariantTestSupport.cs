@@ -202,4 +202,6 @@ internal static class VariantTestSupport
 internal sealed class FakeItemPictureColour : VirtualEconomyIndex.Web.Features.Images.IItemPictureColour
 {
     public int? GetHueStep(string? imageSourceUrl) => null;
+
+    public int? GetHueStep(string? imageSourceUrl, string gameSlug) => null;
 }

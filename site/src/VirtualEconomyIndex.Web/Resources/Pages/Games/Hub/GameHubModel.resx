@@ -35,4 +35,16 @@ Virtual Economy Index sells no cards and owns no shop. Nothing here is advice to
 Virtual Economy Index is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast.</value><comment>{0} the game. An empty line starts a new paragraph. The last paragraph is the notice the Fan Content Policy asks for (docs/expansion/sources/scryfall.md, point 9).</comment></data>
   <data name="AllItemsLink" xml:space="preserve"><value>All items, listed alphabetically</value></data>
   <data name="MarketplaceCountInWords" xml:space="preserve"><value>several</value><comment>Takes the place of the number in "from {n} marketplaces" of the page description.</comment></data>
+  <data name="ItemCount.Magic" xml:space="preserve"><value>{0} cards</value></data>
+  <data name="ItemCountOne.Magic" xml:space="preserve"><value>{0} card</value></data>
+  <data name="ItemsTrackedLabel.Magic" xml:space="preserve"><value>Cards tracked</value></data>
+  <data name="AllItemsLink.Magic" xml:space="preserve"><value>All cards, listed alphabetically</value></data>
+  <data name="StageLead" xml:space="preserve"><value>{0} items, priced every day.</value></data>
+  <data name="StageLead.Magic" xml:space="preserve"><value>{0} of the most played cards, priced every day.</value></data>
+  <data name="StageWindow" xml:space="preserve"><value>in 7 days</value></data>
+  <data name="StageNote" xml:space="preserve"><value>{0}, up most this week</value></data>
+  <data name="StageAction" xml:space="preserve"><value>See this item</value></data>
+  <data name="StageAction.Magic" xml:space="preserve"><value>See this card</value></data>
+  <data name="RisingItemsHeading" xml:space="preserve"><value>Up most this week</value></data>
+  <data name="RisingItemsPeriod" xml:space="preserve"><value>Change in 7 days. Prices from {0}.</value></data>
 </root>

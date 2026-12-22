@@ -22,6 +22,14 @@ public sealed class GameHubOptions
     [Required]
     public string MarketCapitalisationIndexSlug { get; set; } = "cs2-market-capitalisation";
 
+    /// <summary>The number of items under "Up most this week" on the hub of a game without an index.</summary>
+    [Range(1, 24)]
+    public int RisingItemCount { get; set; } = 9;
+
+    /// <summary>The lowest price of those items, so that a move of one cent is not the news of the week.</summary>
+    [Range(0, 1000)]
+    public int RisingItemMinimumPrice { get; set; } = 1;
+
     /// <summary>The methodology page of the market capitalisation tile.</summary>
     [Required]
     public string MarketCapitalisationMethodologyPath { get; set; } = "/methodology/market-capitalisation/";

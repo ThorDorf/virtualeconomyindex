@@ -85,6 +85,7 @@ public sealed class ItemPageBodyBuilder(
                 IsSponsored: false));
         }
 
+        var hasOnePriceSource = options.Value.GamesWithOnePriceSource.Contains(item.Game.Slug, StringComparer.Ordinal);
         var marketplaceCount = variant?.MarketplaceCount ?? 0;
         var cells = BuildVariantCells(item, variant?.Identifier);
         return new ItemPageBodyModel(
@@ -103,7 +104,7 @@ public sealed class ItemPageBodyBuilder(
             CheapestMarketplaceName: hasCurrentPrice ? lowest!.MarketplaceName : null,
             CheapestPrice: lowest?.Amount,
             CheapestObservedAt: lowest is null ? null : AsUtc(lowest.ObservedAtUtc),
-            IsLowConfidence: hasCurrentPrice && marketplaceCount >= 1 && marketplaceCount <= options.Value.LowConfidenceMaximumMarketplaces,
+            IsLowConfidence: hasCurrentPrice && !hasOnePriceSource && marketplaceCount >= 1 && marketplaceCount <= options.Value.LowConfidenceMaximumMarketplaces,
             DataUpdatedAtUtc: dataUpdated,
             CheapestLink: cheapestLink,
             VariantCells: cells,
@@ -111,9 +112,9 @@ public sealed class ItemPageBodyBuilder(
             ShownVariantUrl: variant is null ? null : VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
             ShownVariantLabel: item.Variants.Count > 1 ? variant?.Label : null,
             Offers: offers,
-            HasMarketplaceComparison: !options.Value.GamesWithOnePriceSource.Contains(item.Game.Slug, StringComparer.Ordinal),
+            HasMarketplaceComparison: !hasOnePriceSource,
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath,
-            Tint: ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.Item.ImageSourceUrl)),
+            Tint: ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug)),
             History: history?.Series ?? [],
             Ranges: history is { Series.Count: >= SvgChartRenderer.MinimumPoints } ? BuildRanges(context) : [],
             Qualities: BuildQualityChoices(context, cells),

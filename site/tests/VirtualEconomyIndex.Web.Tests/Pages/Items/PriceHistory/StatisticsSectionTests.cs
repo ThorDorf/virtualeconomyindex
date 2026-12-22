@@ -22,7 +22,8 @@ public sealed class StatisticsSectionTests
             new FakeVariantPageQuery(page),
             DisplayFormatterFactory.Create(),
             Localizer<StatisticsSection>(),
-            Options.Create(new ItemPriceHistoryOptions()));
+            Options.Create(new ItemPriceHistoryOptions()),
+            Options.Create(new ItemPageOptions()));
         return section.BuildModelAsync(Context(StandardItem(), variantIdentifier), CancellationToken.None);
     }
 
@@ -61,13 +62,27 @@ public sealed class StatisticsSectionTests
     }
 
     [Fact]
+    public async Task A_game_whose_one_price_source_is_not_a_shop_has_no_numbers_section()
+    {
+        var section = new StatisticsSection(
+            new FakeVariantPageQuery(VariantPage(StandardItem(), 2, IndexState.NoIndex)),
+            DisplayFormatterFactory.Create(),
+            Localizer<StatisticsSection>(),
+            Options.Create(new ItemPriceHistoryOptions()),
+            Options.Create(new ItemPageOptions { GamesWithOnePriceSource = [StandardItem().Game.Slug] }));
+
+        Assert.Null(await section.BuildModelAsync(Context(StandardItem(), 2), CancellationToken.None));
+    }
+
+    [Fact]
     public async Task An_item_without_a_variant_has_no_tiles()
     {
         var section = new StatisticsSection(
             new FakeVariantPageQuery(null),
             DisplayFormatterFactory.Create(),
             Localizer<StatisticsSection>(),
-            Options.Create(new ItemPriceHistoryOptions()));
+            Options.Create(new ItemPriceHistoryOptions()),
+            Options.Create(new ItemPageOptions()));
         var context = new ItemPageContext(MakeItem(), null, false, null, ChartRange.NinetyDays);
 
         Assert.Null(await section.BuildModelAsync(context, CancellationToken.None));
