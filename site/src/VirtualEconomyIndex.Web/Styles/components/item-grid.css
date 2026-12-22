@@ -52,3 +52,15 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* A long list of plain links under a grid of cards, such as the older sets of a card game. */
+.link-columns-heading {
+  margin-top: 2.5rem;
+}
+
+.link-columns {
+  margin: 1rem 0 0;
+  padding: 0;
+  columns: 12rem;
+  list-style: none;
+}

@@ -4,7 +4,7 @@ namespace VirtualEconomyIndex.Web.Components.ConsentBannerContainer;
 public sealed record ConsentBannerContainerViewModel(
     int Version,
     int MaximumAgeDays,
-    string Heading,
+    string Label,
     string Text,
     string PolicyLinkText,
     string DeclineLabel,

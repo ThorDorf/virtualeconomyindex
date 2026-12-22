@@ -113,8 +113,9 @@ public sealed class ExchangeCatalogueWriter(
         for (var index = 0; index < target.CategoryNames.Count; index++)
         {
             var name = target.CategoryNames[index];
-            if (categories.ContainsKey(name))
+            if (categories.TryGetValue(name, out var known))
             {
+                known.SortOrder = (short)index;
                 continue;
             }
 
@@ -137,6 +138,7 @@ public sealed class ExchangeCatalogueWriter(
             categories.Add(name, category);
         }
 
+        await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         database.ChangeTracker.Clear();
         return categories.ToDictionary(entry => entry.Key, entry => entry.Value.Identifier, StringComparer.Ordinal);
@@ -158,8 +160,23 @@ public sealed class ExchangeCatalogueWriter(
             .Select(item => new { item.Identifier, item.SourceKey, item.Name, item.CategoryIdentifier, item.AttributesJson })
             .ToDictionaryAsync(item => item.SourceKey, StringComparer.Ordinal, cancellationToken);
 
+        var externalItemIdentifiers = batch.SelectMany(entry => entry.Variants).Select(variant => variant.ExternalItemIdentifier).ToList();
+        var firstExchange = place.Exchanges[0];
+        var mapped = (await database.Set<MarketplaceVariantMapping>()
+            .Where(mapping => mapping.MarketplaceIdentifier == firstExchange && externalItemIdentifiers.Contains(mapping.ExternalItemIdentifier))
+            .Select(mapping => mapping.ExternalItemIdentifier)
+            .ToListAsync(cancellationToken)).ToHashSet(StringComparer.Ordinal);
+
         var added = new List<(Item Item, IReadOnlyList<(ItemVariant Variant, string ExternalItemIdentifier)> Variants)>();
         var changedCount = 0;
+        foreach (var entry in batch.Where(entry => stored.ContainsKey(entry.SourceKey)))
+        {
+            foreach (var variant in entry.Variants.Where(variant => !mapped.Contains(variant.ExternalItemIdentifier)))
+            {
+                await AddVariantToStoredItemAsync(stored[entry.SourceKey].Identifier, variant, isMain: variant == entry.Variants[0], place, nowUtc, cancellationToken);
+            }
+        }
+
         foreach (var entry in batch)
         {
             int? category = categories[entry.CategoryName];
@@ -217,6 +234,43 @@ public sealed class ExchangeCatalogueWriter(
         await transaction.CommitAsync(cancellationToken);
         database.ChangeTracker.Clear();
         return (added.Count, changedCount);
+    }
+
+    /// <summary>A variant the list did not have when its item was created, such as a finish that had no price that day.</summary>
+    private async Task AddVariantToStoredItemAsync(
+        int item, ExchangeCatalogueVariant entry, bool isMain, Place place, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var variant = new ItemVariant
+        {
+            ItemIdentifier = item,
+            GameIdentifier = place.Game,
+            MarketHashName = null,
+            Slug = PlaceholderSlugPrefix,
+            Label = entry.Label,
+            AttributesJson = entry.AttributesJson,
+            Status = ItemStatus.Active,
+            CreatedAtUtc = nowUtc,
+        };
+        database.Set<ItemVariant>().Add(variant);
+        await database.SaveChangesAsync(cancellationToken);
+        variant.Slug = (await slugAllocator.AllocateAsync(ScopeKeys.ForVariants(item), variant.Label, VariantEntityType, variant.Identifier, cancellationToken)).Value;
+        foreach (var exchange in place.Exchanges)
+        {
+            database.Set<MarketplaceVariantMapping>().Add(new MarketplaceVariantMapping
+            {
+                MarketplaceIdentifier = exchange,
+                ExternalItemIdentifier = entry.ExternalItemIdentifier,
+                VariantIdentifier = variant.Identifier,
+            });
+        }
+
+        await database.SaveChangesAsync(cancellationToken);
+        if (isMain)
+        {
+            await database.Set<Item>()
+                .Where(candidate => candidate.Identifier == item)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(candidate => candidate.DefaultVariantIdentifier, variant.Identifier), cancellationToken);
+        }
     }
 
     private async Task AddVariantsAsync(

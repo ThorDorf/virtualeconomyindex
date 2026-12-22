@@ -86,6 +86,9 @@ public sealed class GameHubModel(
     /// <summary>The background colour of the category cards.</summary>
     public string Tint { get; private set; } = string.Empty;
 
+    /// <summary>This many categories are cards; the others are named in one list.</summary>
+    public int CategoryCardCount => options.Value.CategoryCardCount;
+
     /// <summary>The heading over <see cref="Categories"/>.</summary>
     public string CategoriesHeading { get; private set; } = string.Empty;
 
@@ -126,7 +129,7 @@ public sealed class GameHubModel(
         Losers = SelectMovers(hub.Losers, Gainers);
         NewestContainers = hub.NewestContainers.Where(container => container.ImageSourceUrl is not null).Take(options.Value.CardCount).ToList();
         Categories = BuildCategories(hub, shortName, await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken), items);
-        CategoriesHeading = text[priceListOptions.Value.Games.ContainsKey(hub.Game.Slug) ? "PriceListsHeading" : "CategoriesHeading"].Value;
+        CategoriesHeading = text.ForGame(priceListOptions.Value.Games.ContainsKey(hub.Game.Slug) ? "PriceListsHeading" : "CategoriesHeading", shortName);
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
         // The list of all items is empty until the first item page is released.
         AllItemsPath = (await allItemsPageQuery.GetAsync(hub.Game.Slug, 1, cancellationToken))?.TotalCount > 0 ? GameHubPaths.AllItems(hub.Game.Slug) : null;
@@ -154,9 +157,12 @@ public sealed class GameHubModel(
             null,
             new ItemListFilter(null, minimumPrice, null),
             ItemListSort.Change7DaysDescending,
-            new PagedRequest(1, options.Value.RisingItemCount + 1),
+            new PagedRequest(1, options.Value.RisingItemCount + 1 + options.Value.RisingItemSpareCount),
             cancellationToken);
-        var rising = (list?.Items ?? []).Where(item => item is { ReferencePrice: not null, ChangePercent7Days: > 0m }).ToList();
+        var rising = (list?.Items ?? [])
+            .Where(item => item is { ReferencePrice: not null, ChangePercent7Days: > 0m } && item.ChangePercent7Days <= options.Value.RisingItemMaximumChangePercent)
+            .Take(options.Value.RisingItemCount + 1)
+            .ToList();
         if (rising.Count == 0)
         {
             return;
@@ -294,7 +300,7 @@ public sealed class GameHubModel(
             .Take(options.Value.CardCount)
             .ToList();
 
-    /// <summary>The picture of a category is that of its item with the highest listed value.</summary>
+    /// <summary>The picture of a category is that of its item with the highest listed value, or of any item when none of the map is in it.</summary>
     private List<GameHubCategoryCard> BuildCategories(
         GameHubReadModel hub, string shortName, IReadOnlyList<GameHubCategoryReadModel> linkable, IReadOnlyList<MarketMapItemReadModel> items)
     {
@@ -306,7 +312,8 @@ public sealed class GameHubModel(
                 category.Name,
                 GameHubPaths.Category(slug, category.Path),
                 text.ForGame(category.ItemCount == 1 ? "ItemCountOne" : "ItemCount", shortName, formatter.FormatCount(category.ItemCount, CountContext.Table)),
-                items.FirstOrDefault(item => item.ImageSourceUrl is not null && IsWithin(item.CategoryPath, category.Path))?.ImageSourceUrl)))
+                items.FirstOrDefault(item => item.ImageSourceUrl is not null && IsWithin(item.CategoryPath, category.Path))?.ImageSourceUrl
+                    ?? hub.Categories.FirstOrDefault(candidate => candidate.ImageSourceUrl is not null && IsWithin(candidate.Path, category.Path))?.ImageSourceUrl)))
             .ToList();
         if (options.Value.GamesWithCases.Contains(slug, StringComparer.Ordinal))
         {

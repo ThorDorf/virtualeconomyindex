@@ -29,7 +29,7 @@ public sealed class PilotCardListStoreTests : IDisposable
 
         var chosen = await store.SelectAsync(Deadline, CancellationToken.None);
 
-        Assert.Equal(["Birds of Paradise", "Wrath of God", "Brainstorm", "Sol Ring", "Path to Exile"], chosen!.Select(card => card.Name));
+        Assert.Equal(["Lightning Bolt", "Brainstorm", "Cultivate", "Rampant Growth", "Mind Stone"], chosen!.Select(card => card.Name));
         var frozen = await CreateStore(maximumCards: 2, minimumCards: 1).ReadAsync(CancellationToken.None);
         Assert.Equal(chosen!.Select(card => card.ScryfallIdentifier), frozen!.Select(card => card.ScryfallIdentifier));
     }

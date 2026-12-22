@@ -56,6 +56,9 @@ public sealed class IndexModel : PublicPageModel
         this.text = text;
     }
 
+    /// <summary>The number of days the page views and the clicks cover.</summary>
+    public int PageViewDays => options.Value.PageViewDays;
+
     /// <summary>True when the request carries a valid <c>owner-key</c> cookie and <see cref="Report"/> is filled.</summary>
     public bool IsSignedIn { get; private set; }
 

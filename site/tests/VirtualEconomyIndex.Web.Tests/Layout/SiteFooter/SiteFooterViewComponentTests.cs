@@ -93,6 +93,7 @@ public sealed class SiteFooterViewComponentTests
     [InlineData("osrs", "not affiliated with, endorsed by or sponsored by Jagex Limited")]
     [InlineData("poe", "isn't affiliated with or endorsed by Grinding Gear Games in any way")]
     [InlineData("poe2", "isn't affiliated with or endorsed by Grinding Gear Games in any way")]
+    [InlineData("hypixel-skyblock", "not affiliated with, endorsed by or sponsored by Hypixel Inc., Mojang or Microsoft")]
     public async Task The_disclaimer_of_another_game_names_its_owner(string gameSlug, string statement)
     {
         var (model, _) = await InvokeAsync([], [], gameSlug: gameSlug);

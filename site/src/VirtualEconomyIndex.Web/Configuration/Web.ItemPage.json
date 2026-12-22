@@ -5,10 +5,13 @@
       "rust": 1,
       "dota2": 0,
       "tf2": 2,
-      "mtg": 9
+      "mtg": 9,
+      "pokemon": 1
     },
     "PriceSourceUrls": {
-      "osrs": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices"
-    }
+      "osrs": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
+      "pokemon": "https://www.tcgplayer.com/"
+    },
+    "SimilarPriceMaximumRatio": 2
   }
 }

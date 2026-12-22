@@ -24,7 +24,7 @@
     trail.Add(new BreadcrumbItem(item.Item.Name, null));
   }
 }
-<div class="item-stage@(Model.HasPicture ? null : " item-stage--without-picture")@(Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 ? " item-stage--with-variants" : null)" id="chart" data-stage data-item-tint="@Model.Tint">
+<div class="item-stage@(Model.HasPicture ? null : " item-stage--without-picture")@(Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 || Model.Versions.Count > 0 ? " item-stage--with-variants" : null)" id="chart" data-stage data-item-tint="@Model.Tint">
   <div class="item-stage__ground"><vc:stage-graph points="@Model.History" format="@Model.HistoryFormat" /></div>
   <vc:breadcrumb trail="@trail" />
   <div class="item-stage__heading">
@@ -43,7 +43,7 @@
   }
   <div class="item-stage__foot">
     <section aria-label="@Text["PriceHeading"]">
-      @if (Model.Exteriors.Count > 0 || Model.Qualities.Count > 0)
+      @if (Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 || Model.Versions.Count > 0)
       {
         <div class="item-stage__variants">
           @if (Model.Exteriors.Count > 0)
@@ -53,6 +53,10 @@
           @if (Model.Qualities.Count > 0)
           {
             <vc:choice-control label="@Text["QualityLabel"].Value" items="@Model.Qualities" />
+          }
+          @if (Model.Versions.Count > 0)
+          {
+            <vc:choice-control label="@Text.ForGame("VersionLabel", item.Game.ShortName)" items="@Model.Versions" />
           }
         </div>
       }
@@ -64,7 +68,7 @@
       else
       {
         <vc:price-display amount="@Model.HeadlineAmount" change-percent="@(periodChange?.Percent ?? Model.ChangePercent24Hours)" change-window="@(periodChange is null ? Text["Window24Hours"].Value : Text["WindowDays", periodChange.Days].Value)" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
-        <p class="item-stage__note"><span data-stage-note>@(Model.LastKnownPriceText ?? (Model.ShownVariantLabel is null ? (Model.PriceSourceUrl is null ? Text.ForGame("PriceBasis", item.Game.ShortName) : Text["PriceBasis." + item.Game.Slug].Value) : Text["PriceBasisVariant", Model.ShownVariantLabel].Value))</span>
+        <p class="item-stage__note"><span data-stage-note>@(Model.LastKnownPriceText ?? (Model.ShownVariantLabel is null ? (Model.PriceSourceUrl is null ? Text.ForGame("PriceBasis", item.Game.ShortName) : Text["PriceBasis." + item.Game.Slug].Value) : Text.ForGame("PriceBasisVariant", item.Game.Slug, Model.ShownVariantLabel)))</span>
           @if (Model.PriceSourceUrl is not null)
           {
             <span>@Text["PriceSourceLead." + item.Game.Slug] <a href="@Model.PriceSourceUrl">@Text["PriceSourceName." + item.Game.Slug]</a></span>
