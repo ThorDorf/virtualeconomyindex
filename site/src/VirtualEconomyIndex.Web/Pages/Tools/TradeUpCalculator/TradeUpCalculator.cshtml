@@ -24,8 +24,8 @@
     <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpRow.cshtml" model="(Model, row)" />
   }
   <div class="flex flex-col gap-2">
-    @await Component.InvokeAsync("Checkbox", new { name = TradeUpCalculatorModel.FillRowsField, label = Text["FillRowsLabel"].Value, value = "1", @checked = Model.FillRows })
-    @await Component.InvokeAsync("Checkbox", new { name = TradeUpCalculatorModel.SteamFeeField, label = Text["SteamFeeLabel"].Value, value = "1", @checked = Model.IsSteamFeeApplied })
+    @await Component.InvokeAsync("Checkbox", new { name = TradeUpCalculatorModel.FillRowsField, label = Text["FillRowsLabel"].Value, value = "1", isChecked = Model.FillRows })
+    @await Component.InvokeAsync("Checkbox", new { name = TradeUpCalculatorModel.SteamFeeField, label = Text["SteamFeeLabel"].Value, value = "1", isChecked = Model.IsSteamFeeApplied })
   </div>
 }
 @section Results {
