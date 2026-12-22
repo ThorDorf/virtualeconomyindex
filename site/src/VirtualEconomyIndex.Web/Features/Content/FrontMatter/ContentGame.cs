@@ -5,11 +5,16 @@ public enum ContentGame
 {
     Cs2,
     Osrs,
+    Rs3,
     Ffxiv,
     Eve,
     Poe,
     Poe2,
     Albion,
     Mtg,
+    Gw2,
+    Rust,
+    Dota2,
+    Tf2,
     All,
 }

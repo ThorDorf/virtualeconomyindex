@@ -21,7 +21,7 @@ public delegate Task<IReadOnlyDictionary<string, IReadOnlyList<SourceDailyPoint>
 /// Imports the daily prices and volumes an exchange of a game publishes into <c>source_price_daily</c> (decision DATA-10). One run
 /// walks over every item once, a few per request, and asks only for the days that are missing: the whole history at first, then
 /// the last days. The position is the saved state, so a run takes as many steps as it needs. A request that fails is passed
-/// until the next run.
+/// until the next run; a paused source fails the step, and the run goes on from the same position later.
 /// </summary>
 public sealed partial class DailySeriesImporter(
     MySqlDataSource dataSource,
@@ -60,6 +60,11 @@ public sealed partial class DailySeriesImporter(
             var batch = await ReadNextItemsAsync(options, position, cancellationToken).ConfigureAwait(false);
             if (batch.Count == 0)
             {
+                if (position == 0)
+                {
+                    throw new InvalidOperationException($"The exchange {options.MarketplaceSlug} has no items yet; the next call tries again.");
+                }
+
                 return JobStepResult.Completed(items, failed, Summarise(items, days, failed));
             }
 

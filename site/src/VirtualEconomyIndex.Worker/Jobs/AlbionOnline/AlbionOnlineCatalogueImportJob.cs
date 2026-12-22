@@ -30,9 +30,8 @@ public sealed class AlbionOnlineCatalogueImportJob(
             settings.MarketplaceSlugs,
             [.. items.Select(item => item.Category).Distinct(StringComparer.Ordinal)],
             settings.BatchSize);
-        return await writer.IsReadyAsync(target, cancellationToken)
-            ? await writer.WriteAsync(target, [.. items.Select(Describe)], context, cancellationToken)
-            : JobStepResult.Completed(0, 0, "The game or one of its cities does not exist yet.");
+        await writer.EnsureReadyAsync(target, cancellationToken);
+        return await writer.WriteAsync(target, [.. items.Select(Describe)], context, cancellationToken);
     }
 
     private static ExchangeCatalogueItem Describe(AlbionOnlineItem item) => new(

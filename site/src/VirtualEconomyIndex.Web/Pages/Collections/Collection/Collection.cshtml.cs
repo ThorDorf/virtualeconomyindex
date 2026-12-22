@@ -269,7 +269,7 @@ public sealed class CollectionModel(
                 item.ChangePercent30Days,
                 text["Window30Days"].Value,
                 grade,
-                FloatRange(item.AttributesJson)))
+                Note: FloatRange(item.AttributesJson)))
             .ToList();
         return new ContentsTier(
             tier.RarityName,

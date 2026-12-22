@@ -64,10 +64,11 @@ public sealed class ItemPageBodyBuilder(
 
         // Prices in a game's own currency come from the exchange inside the game: there is nothing to compare and no shop to send anyone to.
         var isOnlyOnOwnExchange = !formatter.PricesAreConvertible;
+        var itemWithGame = $"{item.Game.Slug}/{item.Item.Slug}";
         OutboundMarketplaceLink? cheapestLink = null;
         if (!isOnlyOnOwnExchange && hasCurrentPrice && lowest!.MarketplaceSlug is not null && variant is not null)
         {
-            cheapestLink = linkBuilder.Build(lowest.MarketplaceSlug, item.Item.Slug, variant.Slug, AffiliatePlacement.ItemSummary);
+            cheapestLink = linkBuilder.Build(lowest.MarketplaceSlug, itemWithGame, variant.Slug, AffiliatePlacement.ItemSummary);
         }
 
         string? lastKnownText = null;
@@ -79,7 +80,7 @@ public sealed class ItemPageBodyBuilder(
         var offers = new List<MarketplaceOffer>();
         foreach (var row in isOnlyOnOwnExchange ? [] : context.Comparison?.Rows ?? [])
         {
-            var link = linkBuilder.Build(row.MarketplaceSlug, item.Item.Slug, variant?.Slug, AffiliatePlacement.ComparisonTable);
+            var link = linkBuilder.Build(row.MarketplaceSlug, itemWithGame, variant?.Slug, AffiliatePlacement.ComparisonTable);
             offers.Add(new MarketplaceOffer(
                 Name: row.MarketplaceName,
                 // Marketplace profile pages are not built yet; the name stays plain text until they are (convention W3).

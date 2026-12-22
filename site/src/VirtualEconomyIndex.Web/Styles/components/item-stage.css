@@ -249,6 +249,13 @@
   min-height: 40rem;
 }
 
+/* A price in the currency of a game can have twelve digits. */
+@media (width < 30rem) {
+  .item-stage--without-picture .price-display--large {
+    font-size: min(2.75rem, 9.5vw);
+  }
+}
+
 /* Without a picture the words push the line down instead of running into it. */
 .item-stage--without-picture:has(.stage-graph) .item-stage__heading {
   margin-block-end: calc(var(--stage-graph-height, 7.5rem) + var(--spacing) * 20);

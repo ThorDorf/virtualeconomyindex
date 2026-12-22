@@ -10,7 +10,8 @@ namespace VirtualEconomyIndex.Data.Queries.Pricing;
 /// <param name="VolumeWindowDays">The days the trades are averaged over.</param>
 /// <param name="MinimumTradedDays">The days of the window an item needs trades on. With fewer it is not among the most traded, and a named item shows no trades instead of a figure that is too low.</param>
 /// <param name="ChangeToleranceDays">How far from the wanted day a close may be to stand for it.</param>
-/// <param name="ChartItemCount">The number of rows of a list without named items that carry their closes: the first ones with prices for the whole year.</param>
+/// <param name="ChangeWindowDays">The days of the long price change and of the closes: a year, or less for a game with less history.</param>
+/// <param name="ChartItemCount">The number of rows of a list without named items that carry their closes: the first ones with prices for the whole window.</param>
 public sealed record ItemPriceListRequest(
     string GameSlug,
     string ListSlug,
@@ -20,4 +21,5 @@ public sealed record ItemPriceListRequest(
     int VolumeWindowDays,
     int MinimumTradedDays,
     int ChangeToleranceDays,
+    int ChangeWindowDays,
     int ChartItemCount);

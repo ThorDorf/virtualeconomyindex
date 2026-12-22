@@ -16,6 +16,12 @@ public sealed class ConnectorOptions : IValidatableObject
     /// <summary>The slug of the one game this source belongs to; null means <c>ConnectorPolling:DefaultGameSlug</c>.</summary>
     public string? GameSlug { get; set; }
 
+    /// <summary>
+    /// The games this source serves besides <see cref="GameSlug"/>, by game slug. Each is polled by its own job,
+    /// <c>ConnectorPollingJob:&lt;ConnectorName&gt;:&lt;game slug&gt;</c>, with its own schedule.
+    /// </summary>
+    public Dictionary<string, ConnectorGameOptions> Games { get; set; } = [];
+
     [Range(1, 604800)]
     public int PollingIntervalSeconds { get; set; }
 

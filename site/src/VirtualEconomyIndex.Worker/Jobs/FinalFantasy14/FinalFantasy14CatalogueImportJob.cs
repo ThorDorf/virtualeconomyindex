@@ -30,10 +30,7 @@ public sealed class FinalFantasy14CatalogueImportJob(
             settings.MarketplaceSlugs,
             [],
             settings.BatchSize);
-        if (!await writer.IsReadyAsync(target, cancellationToken))
-        {
-            return JobStepResult.Completed(0, 0, "The game or one of its data centres does not exist yet.");
-        }
+        await writer.EnsureReadyAsync(target, cancellationToken);
 
         IReadOnlyList<UniversalisItem> items = await itemClient.GetItemsAsync(cancellationToken);
 

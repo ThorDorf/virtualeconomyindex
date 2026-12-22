@@ -187,7 +187,7 @@ public sealed class MarketplaceListingSummaryWriterTests : IAsyncLifetime
 
         Assert.Equal(2500, written);
         Assert.Equal(3, StatementCount());
-        Assert.Equal(2500, (await writer.GetCurrentStatesAsync(marketplaceIdentifier, CancellationToken.None)).Count);
+        Assert.Equal(2500, (await writer.GetCurrentStatesAsync(marketplaceIdentifier, 1, CancellationToken.None)).Count);
     }
 
     [Fact]
@@ -197,11 +197,14 @@ public sealed class MarketplaceListingSummaryWriterTests : IAsyncLifetime
         await writer.UpsertAsync(marketplaceIdentifier, [Row(0, 5m, 3, changed: true)], FirstSeen, CancellationToken.None);
         await writer.UpsertAsync(otherMarketplaceIdentifier, [Row(1, 6m, 4, changed: true)], FirstSeen, CancellationToken.None);
 
-        var states = await writer.GetCurrentStatesAsync(marketplaceIdentifier, CancellationToken.None);
+        var states = await writer.GetCurrentStatesAsync(marketplaceIdentifier, 1, CancellationToken.None);
 
         var entry = Assert.Single(states);
         Assert.Equal(variantIdentifiers[0], entry.Key);
         Assert.Equal(new ListingSummaryState(5m, 3), entry.Value);
+
+        // Another game at the same marketplace has none, so its complete snapshot delists nothing of this game.
+        Assert.Empty(await writer.GetCurrentStatesAsync(marketplaceIdentifier, 30, CancellationToken.None));
     }
 
     [Fact]
@@ -213,7 +216,7 @@ public sealed class MarketplaceListingSummaryWriterTests : IAsyncLifetime
 
         await writer.UpsertAsync(marketplaceIdentifier, [delisting], SecondSeen, CancellationToken.None);
 
-        var states = await writer.GetCurrentStatesAsync(marketplaceIdentifier, CancellationToken.None);
+        var states = await writer.GetCurrentStatesAsync(marketplaceIdentifier, 1, CancellationToken.None);
         Assert.Equal(new ListingSummaryState(null, 0), states[variantIdentifiers[0]]);
         var stored = await ReadAsync(variantIdentifiers[0]);
         Assert.Null(stored.ListingUrl);

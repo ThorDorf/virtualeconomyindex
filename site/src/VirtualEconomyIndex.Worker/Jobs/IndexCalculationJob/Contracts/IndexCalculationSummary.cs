@@ -22,7 +22,7 @@ public sealed record IndexCalculationSummary(DateTime PeriodStartUtc, IReadOnlyL
     {
         var details = Outcomes.Select(outcome => string.Create(
             CultureInfo.InvariantCulture,
-            $"{outcome.Slug} {outcome.Kind}{(outcome.Value is { } value ? $" {value.ToString(CultureInfo.InvariantCulture)}" : string.Empty)}{(outcome.CoveragePercent is { } coverage ? $" coverage {coverage.ToString(CultureInfo.InvariantCulture)}%" : string.Empty)}"));
+            $"{outcome.Slug} {outcome.Kind}{(outcome.Value is { } value ? " " + value.ToString(CultureInfo.InvariantCulture) : string.Empty)}{(outcome.CoveragePercent is { } coverage ? " coverage " + coverage.ToString(CultureInfo.InvariantCulture) + "%" : string.Empty)}"));
         return string.Create(
             CultureInfo.InvariantCulture,
             $"Hour {PeriodStartUtc:yyyy-MM-dd HH:mm}: {PublishedCount} published, {NotPublishedCount} not published, {SkippedCount} skipped. {string.Join("; ", details)}");
