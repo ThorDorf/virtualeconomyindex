@@ -49,7 +49,7 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
         // Similar is from half to double, and an item with a tile above is not offered again.
         Assert.Equal(
             ["/osrs/items/maple-longbow/", "/osrs/items/rune-scimitar/"],
-            main.QuerySelectorAll("table a[href^='/osrs/items/']").Select(link => link.GetAttribute("href")!).Order(StringComparer.Ordinal));
+            main.QuerySelectorAll(".item-card a[href^='/osrs/items/']").Select(link => link.GetAttribute("href")!).Order(StringComparer.Ordinal));
 
         // The stored quantity is 1 because the exchange tells none; no listings are claimed.
         Assert.Contains(main.QuerySelectorAll("h2"), heading => heading.TextContent == "Price range");
