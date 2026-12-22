@@ -77,7 +77,9 @@ public sealed class MarketplaceProfileModel(
         var marketplace = page.Marketplace;
         var values = new Dictionary<string, string>(StringComparer.Ordinal) { ["marketplace"] = marketplace.Name };
         Heading = pagePatternBuilder.BuildHeading(PagePatternType.Marketplace, values);
-        DataUpdatedAtUtc = page.CheapestItems.Count == 0 ? null : page.CheapestItems.Max(item => item.Price.ObservedAtUtc);
+        DataUpdatedAtUtc = page.CheapestItems.Select(item => (DateTime?)item.Price.ObservedAtUtc)
+            .Concat(page.CoverageByGame.Select(coverage => coverage.LastSeenAtUtc))
+            .Max();
         Tiles = BuildTiles(page);
         FeeRows = BuildFeeRows(page);
         PriceLevel = BuildPriceLevel(page, chartRange);

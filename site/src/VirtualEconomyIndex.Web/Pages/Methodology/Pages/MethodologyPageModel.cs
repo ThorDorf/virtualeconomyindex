@@ -17,7 +17,6 @@ namespace VirtualEconomyIndex.Web.Pages.Methodology.Pages;
 [OutputCache(PolicyName = OutputCachePolicyNames.Editorial)]
 public sealed class MethodologyPageModel : EditorialPageModel
 {
-    private const string ArticleOpenGraphType = "article";
 
     /// <summary>The URL slug of the only game whose tools exist (decisions section 5); a file for all games has no single tool folder.</summary>
     private const string Cs2GameSlug = "cs2";
@@ -82,7 +81,6 @@ public sealed class MethodologyPageModel : EditorialPageModel
         };
         Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.Methodology, values);
         Metadata.Description = pagePatternBuilder.BuildDescription(PagePatternType.Methodology, values);
-        Metadata.OpenGraph.Type = ArticleOpenGraphType;
         Heading = pagePatternBuilder.BuildHeading(
             PagePatternType.Methodology,
             new Dictionary<string, string> { ["metric"] = LowerCaseFirstWord(MetricName), ["summary"] = frontMatter.Description });

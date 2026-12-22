@@ -8,6 +8,10 @@
 <div class="page-header">
     <h1>@Model.Text["Heading"].Value</h1>
     <p>@Model.TotalCountText</p>
+    @if (Model.Read!.ContentModifiedAtUtc is { } modifiedAtUtc)
+    {
+        <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="modifiedAtUtc" />
+    }
 </div>
 <section class="page-section">
 @if (Model.Read!.TotalCount == 0)

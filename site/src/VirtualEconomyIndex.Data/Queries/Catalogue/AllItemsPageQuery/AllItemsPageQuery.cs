@@ -7,7 +7,7 @@ namespace VirtualEconomyIndex.Data.Queries.Catalogue;
 
 /// <summary>
 /// Reads one page of the all-items sitemap in at most 3 statements when uncached: the game (cached on its own, so the page can
-/// carry the catalogue cache tag of its game), the count of <c>Indexable</c> items, and the page itself.
+/// carry the catalogue cache tag of its game), the count and newest change of <c>Indexable</c> items, and the page itself.
 /// </summary>
 internal sealed class AllItemsPageQuery(
     VirtualEconomyIndexDbContext context,
@@ -56,7 +56,12 @@ internal sealed class AllItemsPageQuery(
     private async Task<AllItemsPageReadModel?> ReadPageAsync(AllItemsPageGameReadModel game, int pageNumber, CancellationToken cancellationToken)
     {
         var indexableItems = IndexableItems(game.GameIdentifier);
-        var totalCount = await indexableItems.CountAsync(cancellationToken);
+        var totals = await indexableItems
+            .GroupBy(_ => 1)
+            .Select(group => new { Count = group.Count(), ModifiedAtUtc = group.Max(row => row.State.ContentChangedAtUtc) })
+            .FirstOrDefaultAsync(cancellationToken);
+        var totalCount = totals?.Count ?? 0;
+        DateTime? modifiedAtUtc = totals is null ? null : DateTime.SpecifyKind(totals.ModifiedAtUtc, DateTimeKind.Utc);
         var pageCount = Math.Max(1, (totalCount + PageSize - 1) / PageSize);
 
         if (pageNumber > pageCount)
@@ -73,7 +78,7 @@ internal sealed class AllItemsPageQuery(
             .Select(row => new AllItemsPageItemReadModel(row.Item.Name, row.State.UrlPath))
             .ToListAsync(cancellationToken);
 
-        return new AllItemsPageReadModel(game, pageNumber, pageCount, totalCount, items);
+        return new AllItemsPageReadModel(game, pageNumber, pageCount, totalCount, modifiedAtUtc, items);
     }
 
     /// <summary>The item page states of the game that are <c>Indexable</c>, each joined to its item (one statement when executed).</summary>

@@ -138,7 +138,7 @@ public sealed class ItemPageBodyBuilder(
                 quality,
                 cellExterior,
                 variant.ReferencePrice?.Amount,
-                VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
+                variant.IsPageServed ? VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug) : null,
                 Available: true));
         }
 
