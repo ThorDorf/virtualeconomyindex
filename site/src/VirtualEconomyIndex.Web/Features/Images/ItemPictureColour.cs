@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using VirtualEconomyIndex.Web.Components.ItemTint;
 
 namespace VirtualEconomyIndex.Web.Features.Images;
 
@@ -17,14 +18,23 @@ public sealed class ItemPictureColour : IItemPictureColour
 
     public int? GetHueStep(string? imageSourceUrl)
     {
-        if (string.IsNullOrEmpty(imageSourceUrl) || ItemImageUrlProvider.GetKey(imageSourceUrl) is not { } pictureKey)
+        if (string.IsNullOrEmpty(imageSourceUrl))
         {
             return null;
         }
 
-        var lineKey = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(pictureKey)))[..KeyLength];
-        return steps.TryGetValue(lineKey, out var step) ? step : null;
+        var hash = GetHash(imageSourceUrl);
+        return steps.TryGetValue(GetLineKey(hash), out var step) ? step : hash[^1] % ItemTintColour.HueCount;
     }
+
+    public bool HasClearColour(string? imageSourceUrl) =>
+        !string.IsNullOrEmpty(imageSourceUrl) && steps.ContainsKey(GetLineKey(GetHash(imageSourceUrl)));
+
+    /// <summary>The hash of the picture key, which is the same on every image host, or of the whole address where there is no key.</summary>
+    private static byte[] GetHash(string imageSourceUrl) =>
+        SHA256.HashData(Encoding.UTF8.GetBytes(ItemImageUrlProvider.GetKey(imageSourceUrl) ?? imageSourceUrl));
+
+    private static string GetLineKey(byte[] hash) => Convert.ToHexStringLower(hash)[..KeyLength];
 
     private static Dictionary<string, int> Read()
     {
