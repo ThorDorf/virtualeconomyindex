@@ -33,7 +33,8 @@ public sealed class MarketMapBuilder(
             return null;
         }
 
-        var known = Ranges.Where(candidate => shown.Any(item => Change(item, candidate) is not null)).ToList();
+        // While most items have no older price yet, a grey map with a few coloured tiles would say nothing.
+        var known = Ranges.Where(candidate => shown.Count(item => Change(item, candidate) is not null) * 2 >= shown.Count).ToList();
         var used = !isRangeChosen && known.Count > 0 && !known.Contains(range) ? known[^1] : range;
         var path = GameHubPaths.Hub(gameSlug);
         var choices = known.Count < 2
@@ -43,7 +44,8 @@ public sealed class MarketMapBuilder(
                 candidate == ChartRangeLinks.Default ? path : path + "?" + ChartRangeLinks.RangeParameter + "=" + ChartRangeLinks.Value(candidate),
                 candidate == used)).ToList();
 
-        return new MarketMapModel(shown.Select(item => Tile(item, used)).ToList(), choices, known.Contains(used));
+        var hasChanges = known.Contains(used);
+        return new MarketMapModel(shown.Select(item => Tile(item, hasChanges ? Change(item, used) : null)).ToList(), choices, hasChanges);
     }
 
     /// <summary>Items with a picture spread evenly from the cheapest to the most expensive; empty when there are too few to choose from.</summary>
@@ -76,17 +78,14 @@ public sealed class MarketMapBuilder(
         _ => item.ChangePercent90Days,
     };
 
-    private MarketMapTile Tile(MarketMapItemReadModel item, ChartRange range)
-    {
-        var change = Change(item, range);
-        return new MarketMapTile(
+    private MarketMapTile Tile(MarketMapItemReadModel item, decimal? change) =>
+        new(
             item.Name,
             item.PagePath,
             item.ImageSourceUrl,
             change is null ? null : formatter.FormatChangePercent(change),
             change is { } percent ? Step(percent) : null,
             ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.ImageSourceUrl)));
-    }
 
     private int Step(decimal changePercent)
     {

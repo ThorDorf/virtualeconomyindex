@@ -1,0 +1,38 @@
+@* One skin per slot and what they cost together. Without the script it is the cheapest kit; the script lets every slot leaf through its skins. *@
+@model VirtualEconomyIndex.Web.Pages.Games.Kit.GameKitModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Kit.GameKitSection> Text
+<require-script name="game-kit" />
+<section class="page-section game-kit" aria-labelledby="game-kit-heading" data-enhance="game-kit" data-own-kit="@Text["OwnKit"]">
+  <div class="game-kit__head">
+    <h2 id="game-kit-heading">@Text["Heading"]</h2>
+    <button type="button" class="item-stage__button game-kit__surprise" hidden>@Text["Surprise"]</button>
+    <p class="game-kit__sum">
+      <span class="game-kit__label">@Text["CheapestKit"]</span>
+      <output class="game-kit__total numeric">@Model.TotalText</output>
+    </p>
+  </div>
+  <ul class="game-kit__slots">
+    @foreach (var slot in Model.Slots)
+    {
+      <li class="game-kit__slot">
+        <h3 class="game-kit__slot-name">@slot.Name</h3>
+        <ul class="game-kit__items">
+          @foreach (var item in slot.Items)
+          {
+            <li data-item-tint="@item.Tint" data-amount="@item.InvariantPrice" hidden="@(item != slot.Items[0])">
+              <a class="game-kit__item" href="@item.Path">
+                <item-image class="game-kit__image" image-key="@item.ImageKey" alt="" size="256" />
+                <span class="game-kit__name"><item-name text="@item.Name" /></span>
+                <span class="numeric">@item.PriceText</span>
+              </a>
+            </li>
+          }
+        </ul>
+        <div class="game-kit__steps" hidden>
+          <button class="item-panel__button" type="button" data-step="-1" aria-label="@Text["Previous", slot.Name]"><icon name="chevron-left" size="20" /></button>
+          <button class="item-panel__button" type="button" data-step="1" aria-label="@Text["Next", slot.Name]"><icon name="chevron-right" size="20" /></button>
+        </div>
+      </li>
+    }
+  </ul>
+</section>

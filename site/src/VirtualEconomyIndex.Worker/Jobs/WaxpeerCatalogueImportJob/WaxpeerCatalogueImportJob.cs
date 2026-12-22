@@ -131,7 +131,8 @@ public sealed partial class WaxpeerCatalogueImportJob(
                     ToSourceKey(item.MarketHashName),
                     item.MarketHashName,
                     gameCategories.GetName(item) is { } categoryName ? categories[categoryName] : null,
-                    ToPictureAddress(item.ImageUrl)))
+                    ToPictureAddress(item.ImageUrl),
+                    string.IsNullOrWhiteSpace(item.Type) ? null : GameAttributeSerializer.Serialize(new SteamGameItem(item.Type))))
                 .ToList();
             var counts = await WriteBatchAsync(entries, game, classIdentifier, nowUtc, cancellationToken);
             added += counts.Added;
@@ -215,7 +216,7 @@ public sealed partial class WaxpeerCatalogueImportJob(
         // Read without the entity: the MySQL provider cannot read a DATE column into DateOnly.
         var stored = await database.Set<Item>()
             .Where(item => item.GameIdentifier == game && sourceKeys.Contains(item.SourceKey))
-            .Select(item => new { item.Identifier, item.SourceKey, item.CategoryIdentifier, item.ImageSourceUrl })
+            .Select(item => new { item.Identifier, item.SourceKey, item.CategoryIdentifier, item.ImageSourceUrl, item.AttributesJson })
             .ToDictionaryAsync(item => item.SourceKey, StringComparer.Ordinal, cancellationToken);
 
         var added = new List<(Item Item, ItemVariant Variant)>();
@@ -233,6 +234,7 @@ public sealed partial class WaxpeerCatalogueImportJob(
                     Name = entry.Name,
                     Slug = PlaceholderSlugPrefix + added.Count.ToString(CultureInfo.InvariantCulture),
                     ImageSourceUrl = entry.PictureAddress,
+                    AttributesJson = entry.AttributesJson,
                     Status = ItemStatus.Active,
                     UpdatedAtUtc = nowUtc,
                     CreatedAtUtc = nowUtc,
@@ -253,7 +255,9 @@ public sealed partial class WaxpeerCatalogueImportJob(
             // A list without the picture or the type for once does not take a stored one away.
             var category = entry.CategoryIdentifier ?? current.CategoryIdentifier;
             var picture = entry.PictureAddress ?? current.ImageSourceUrl;
-            if (current.CategoryIdentifier != category || !string.Equals(current.ImageSourceUrl, picture, StringComparison.Ordinal))
+            var isSameKind = entry.AttributesJson is null
+                || Equals(GameAttributeSerializer.Deserialize<SteamGameItem>(current.AttributesJson), GameAttributeSerializer.Deserialize<SteamGameItem>(entry.AttributesJson));
+            if (current.CategoryIdentifier != category || !string.Equals(current.ImageSourceUrl, picture, StringComparison.Ordinal) || !isSameKind)
             {
                 await database.Set<Item>()
                     .Where(item => item.Identifier == current.Identifier)
@@ -261,6 +265,7 @@ public sealed partial class WaxpeerCatalogueImportJob(
                         setters => setters
                             .SetProperty(item => item.CategoryIdentifier, category)
                             .SetProperty(item => item.ImageSourceUrl, picture)
+                            .SetProperty(item => item.AttributesJson, entry.AttributesJson ?? current.AttributesJson)
                             .SetProperty(item => item.UpdatedAtUtc, nowUtc),
                         cancellationToken);
                 changedCount++;
@@ -310,5 +315,5 @@ public sealed partial class WaxpeerCatalogueImportJob(
 
     private sealed record GameImport(int Written, int? NextBatchIndex, string Summary, int Failed = 0);
 
-    private sealed record Entry(string SourceKey, string Name, int? CategoryIdentifier, string? PictureAddress);
+    private sealed record Entry(string SourceKey, string Name, int? CategoryIdentifier, string? PictureAddress, string? AttributesJson);
 }

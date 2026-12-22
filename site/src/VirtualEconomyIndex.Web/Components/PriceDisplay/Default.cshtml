@@ -15,6 +15,10 @@
 else
 {
   <data class="price-display__value numeric" value="@Model.InvariantAmount" @Model.ConversionAttribute title="@Model.Title">@Model.PriceText</data>
+  if (Model.TradeUnitText is not null)
+  {
+    <span class="price-display__units numeric">@Model.TradeUnitText</span>
+  }
 }
 @if (Model.StaleObservedAt is not null)
 {

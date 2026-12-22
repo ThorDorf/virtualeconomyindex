@@ -13,6 +13,9 @@ public sealed class ItemPictureColourTests
     /// <summary>MP7 | Whiteout: a white weapon.</summary>
     private const string WhitePictureKey = "i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8jsHf7i1k-PqnfKFiNeSsAm6Xyfo4teU9Hirmx0gh4GXdy9atInqfOAcgCscmRrNetxewl9HjP7_jsgfei5UFk3u-0OOK7w";
 
+    /// <summary>A courier of Dota 2 before its grey background.</summary>
+    private const string FramedPictureKey = "i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttydbPaERSR0Wqmu7LAocGIa5zlm5VeSbwcujLESF6kV9u4X16ED1Tg75n5ixwi5a_fWrJqU4IqTACGPHkb9wtbI6Fy3qlx916jvUztqqcyrEZgEoA5NzQO5cukam0oqwwuzFpS4";
+
     private readonly ItemPictureColour colour = new(Options.Create(new ItemPageOptions { GameTints = { ["mtg"] = 9 } }));
 
     [Theory]
@@ -34,6 +37,15 @@ public sealed class ItemPictureColourTests
         Assert.NotNull(step);
         Assert.Equal(step, colour.GetHueStep("https://community.akamai.steamstatic.com/economy/image/" + WhitePictureKey));
         Assert.Equal(step, colour.GetHueStep("https://community.cloudflare.steamstatic.com/economy/image/" + WhitePictureKey));
+    }
+
+    [Fact]
+    public void Only_a_photograph_with_its_own_background_is_framed()
+    {
+        Assert.True(colour.IsFramed("https://community.akamai.steamstatic.com/economy/image/" + FramedPictureKey));
+        Assert.False(colour.IsFramed(OrangePictureKey));
+        Assert.False(colour.IsFramed(WhitePictureKey));
+        Assert.False(colour.IsFramed(null));
     }
 
     [Fact]

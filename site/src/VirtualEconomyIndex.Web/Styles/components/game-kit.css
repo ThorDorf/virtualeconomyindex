@@ -1,0 +1,166 @@
+/* GameKit: one skin per slot in tiles of the skin's own colour, and what they cost together. */
+
+.game-kit__head {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: calc(var(--spacing) * 5);
+}
+
+.game-kit__head h2 {
+  margin: 0;
+}
+
+.game-kit__sum {
+  display: grid;
+  margin: 0;
+}
+
+.game-kit__label {
+  color: var(--color-ink-secondary);
+}
+
+.game-kit__total {
+  font-size: clamp(3rem, 12vw, 5rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+}
+
+.game-kit__surprise {
+  order: 1;
+  justify-self: start;
+}
+
+.game-kit__slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-kit__slot {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-large);
+}
+
+.game-kit__slot-name {
+  position: absolute;
+  inset-block-start: calc(var(--spacing) * 3);
+  inset-inline-start: calc(var(--spacing) * 4);
+  z-index: 1;
+  margin: 0;
+  font-size: var(--text-data);
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.game-kit__items {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.game-kit__items > li {
+  flex: none;
+  width: 100%;
+  background: var(--color-tint-stage);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.game-kit__items > li[hidden] {
+  display: none;
+}
+
+.game-kit__item {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(var(--spacing) * 11) calc(var(--spacing) * 4) calc(var(--spacing) * 15);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.game-kit .game-kit__image {
+  width: 100%;
+  height: calc(var(--spacing) * 32);
+  margin-block-end: calc(var(--spacing) * 4);
+  background: transparent;
+  overflow: visible;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 14px rgb(0 0 0 / 0.22));
+}
+
+.game-kit__name {
+  min-height: 2lh;
+  font-weight: 600;
+}
+
+.game-kit__item:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -4px;
+}
+
+.game-kit__steps {
+  position: absolute;
+  inset-block-end: calc(var(--spacing) * 2);
+  inset-inline-end: calc(var(--spacing) * 2);
+  display: flex;
+}
+
+.game-kit__surprise[hidden],
+.game-kit__steps[hidden] {
+  display: none;
+}
+
+.game-kit__steps button:disabled {
+  opacity: 0.3;
+}
+
+@media (width >= 48rem) {
+  .game-kit__head {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+
+  .game-kit__sum {
+    grid-column: 1;
+  }
+
+  .game-kit__surprise {
+    grid-column: 2;
+  }
+
+  .game-kit__head h2 {
+    grid-column: 1 / -1;
+  }
+
+  .game-kit__slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .game-kit .game-kit__image {
+    height: calc(var(--spacing) * 52);
+  }
+
+  .game-kit__name {
+    min-height: 0;
+  }
+
+  .game-kit__item {
+    padding-block-end: calc(var(--spacing) * 4);
+    padding-inline-end: calc(var(--spacing) * 26);
+  }
+
+  .game-kit .game-kit__image {
+    width: calc(100% + var(--spacing) * 22);
+    max-width: none;
+  }
+}

@@ -16,6 +16,9 @@ public interface IItemPictureColour
     /// </summary>
     bool HasClearColour(string? imageSourceUrl);
 
-    /// <summary>The same, but an item without a picture gets the colour of its game (<see cref="Pages.Items.Item.ItemPageOptions.GameTints"/>).</summary>
+    /// <summary>Whether the picture is a photograph with its own background, as in Dota 2, which should fill its tile instead of standing on it.</summary>
+    bool IsFramed(string? imageSourceUrl);
+
+    /// <summary>The same as <see cref="GetHueStep(string?)"/>, but an item without a picture gets the colour of its game (<see cref="Pages.Items.Item.ItemPageOptions.GameTints"/>).</summary>
     int? GetHueStep(string? imageSourceUrl, string gameSlug);
 }

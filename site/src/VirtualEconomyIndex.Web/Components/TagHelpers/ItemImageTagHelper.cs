@@ -16,11 +16,13 @@ public sealed class ItemImageTagHelper : TagHelper
 {
     private const string MissingIconSizeText = "24";
     private readonly IItemImageUrlProvider urlProvider;
+    private readonly IItemPictureColour? pictureColour;
 
-    public ItemImageTagHelper(IItemImageUrlProvider urlProvider)
+    public ItemImageTagHelper(IItemImageUrlProvider urlProvider, IItemPictureColour? pictureColour = null)
     {
         ArgumentNullException.ThrowIfNull(urlProvider);
         this.urlProvider = urlProvider;
+        this.pictureColour = pictureColour;
     }
 
     /// <summary>The catalogue's <c>icon_url</c> value; empty or null shows the placeholder box.</summary>
@@ -54,6 +56,10 @@ public sealed class ItemImageTagHelper : TagHelper
         var sizeText = Size.ToString(CultureInfo.InvariantCulture);
         var heightText = ItemImageSize.HeightFor(Size).ToString(CultureInfo.InvariantCulture);
         var classes = "item-image item-image--" + sizeText;
+        if (pictureColour?.IsFramed(ImageKey) == true)
+        {
+            classes += " item-image--framed";
+        }
 
         var existingClass = output.Attributes.TryGetAttribute("class", out var classAttribute) ? classAttribute.Value?.ToString() : null;
         if (!string.IsNullOrWhiteSpace(existingClass))

@@ -34,6 +34,8 @@ internal sealed class FakePictureColour : IItemPictureColour
 
     public bool HasClearColour(string? imageSourceUrl) => imageSourceUrl is "image-key-3" or "image-key-4";
 
+    public bool IsFramed(string? imageSourceUrl) => false;
+
     public int? GetHueStep(string? imageSourceUrl, string gameSlug) => GetHueStep(imageSourceUrl);
 }
 
