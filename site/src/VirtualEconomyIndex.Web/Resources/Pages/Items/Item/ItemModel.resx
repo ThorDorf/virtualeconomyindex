@@ -42,6 +42,9 @@
   <data name="PriceBasis.eve" xml:space="preserve"><value>Middle of the lowest prices in five trade hubs</value></data>
   <data name="PriceSourceLead.eve" xml:space="preserve"><value>From the</value></data>
   <data name="PriceSourceName.eve" xml:space="preserve"><value>EVE Online interface</value></data>
+  <data name="PriceBasis.albion" xml:space="preserve"><value>Middle of the lowest prices in the cities</value></data>
+  <data name="PriceSourceLead.albion" xml:space="preserve"><value>From the</value></data>
+  <data name="PriceSourceName.albion" xml:space="preserve"><value>Albion Online Data Project</value></data>
   <data name="PriceBasisVariant" xml:space="preserve"><value>Typical price, {0}</value></data>
   <data name="QualityLabel" xml:space="preserve"><value>Quality</value></data>
   <data name="ExteriorLabel" xml:space="preserve"><value>Wear</value></data>

@@ -125,6 +125,7 @@ internal sealed class MarketplaceComparisonQuery : IMarketplaceComparisonQuery
                 HighestBuyOrderPrice = priced!.Summary.HighestBuyOrderPrice,
                 ListingUrl = priced!.Summary.ListingUrl,
                 LastSeenAtUtc = (DateTime?)priced!.Summary.LastSeenAtUtc,
+                ReportedAtUtc = priced!.Summary.ReportedAtUtc,
             })
             .ToListAsync(cancellationToken);
 
@@ -184,7 +185,8 @@ internal sealed class MarketplaceComparisonQuery : IMarketplaceComparisonQuery
             sellerProceedsCents is { } proceedsCents ? CreatePrice(FromCents(proceedsCents)) : null,
             feeSettings.IsConfirmed,
             sourceRow.ListingUrl,
-            freshness);
+            freshness,
+            sourceRow.ReportedAtUtc is { } reportedAtUtc ? DateTime.SpecifyKind(reportedAtUtc, DateTimeKind.Utc) : null);
 
         return (row, sourceRow.MarketplaceSortOrder!.Value);
     }

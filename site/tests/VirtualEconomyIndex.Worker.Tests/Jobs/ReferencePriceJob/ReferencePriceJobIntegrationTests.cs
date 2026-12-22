@@ -105,15 +105,16 @@ public sealed class ReferencePriceJobIntegrationTests(DatabaseFixture fixture) :
     }
 
     [Theory]
-    [InlineData("InGameExchange", 1)]
-    [InlineData("PeerToPeer", 0)]
-    public async Task Only_a_game_s_own_exchange_sets_a_price_alone_that_is_far_above_the_last_close(string marketplaceType, long expectedCount)
+    [InlineData("InGameExchange", null, 1)]
+    [InlineData("InGameExchange", "cs2", 0)]
+    [InlineData("PeerToPeer", null, 0)]
+    public async Task Only_an_exchange_with_an_official_price_sets_a_price_alone_that_is_far_above_the_last_close(string marketplaceType, string? comparedGame, long expectedCount)
     {
         await ExecuteAsync($"UPDATE marketplaces SET marketplace_type = '{marketplaceType}' WHERE identifier = {Skinport}");
         await ExecuteAsync($"DELETE FROM marketplace_listing_summaries WHERE variant_identifier = {pinnedVariant} AND marketplace_identifier <> {Skinport}");
         await ExecuteAsync($"UPDATE marketplace_listing_summaries SET lowest_price = 900 WHERE variant_identifier = {pinnedVariant}");
 
-        await RunJobAsync(new FakeTimeProvider(SampleNow), previousSuccess: null);
+        await RunJobAsync(new FakeTimeProvider(SampleNow), previousSuccess: null, comparedGame: comparedGame);
 
         Assert.Equal(expectedCount, await ScalarAsync($"SELECT COUNT(*) FROM reference_prices WHERE variant_identifier = {pinnedVariant} AND price = 900"));
     }
@@ -212,12 +213,17 @@ public sealed class ReferencePriceJobIntegrationTests(DatabaseFixture fixture) :
         Assert.Equal(1, await ScalarAsync("SELECT COUNT(*) FROM cache_invalidation_events WHERE tag = 'prices:1' AND purges_edge = 0"));
     }
 
-    private async Task<JobStepResult> RunJobAsync(FakeTimeProvider clock, DateTime? previousSuccess, int? maximumItemTags = null)
+    private async Task<JobStepResult> RunJobAsync(FakeTimeProvider clock, DateTime? previousSuccess, int? maximumItemTags = null, string? comparedGame = null)
     {
         var overrides = new Dictionary<string, string?>();
         if (maximumItemTags is { } maximum)
         {
             overrides["Caching:MaximumItemTagsPerRun"] = maximum.ToString(CultureInfo.InvariantCulture);
+        }
+
+        if (comparedGame is not null)
+        {
+            overrides["ReferencePrice:GamesComparedWithDailyClose:0"] = comparedGame;
         }
 
         var configuration = new ConfigurationBuilder()

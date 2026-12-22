@@ -1,0 +1,101 @@
+{
+  "Jobs": {
+    "AlbionOnlineCatalogueImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 259200,
+      "RunAtStartup": true,
+      "TimeoutSeconds": 120
+    },
+    "AlbionOnlineHistoryImportJob": {
+      "Enabled": true,
+      "DailyAtUtc": "04:20",
+      "RunAtStartup": true,
+      "TimeoutSeconds": 120
+    }
+  },
+  "AlbionOnline": {
+    "GameSlug": "albion",
+    "ItemClassKey": "Item",
+    "MarketplaceSlugs": [
+      "albion-caerleon",
+      "albion-bridgewatch",
+      "albion-fort-sterling",
+      "albion-lymhurst",
+      "albion-martlock",
+      "albion-thetford",
+      "albion-brecilien"
+    ],
+    "BatchSize": 200
+  },
+  "DailySeriesImport": {
+    "AlbionOnline": {
+      "MarketplaceSlug": "albion-caerleon",
+      "SourceName": "AlbionOnlineTrades",
+      "LaterDaysSourceName": "AlbionOnlineLaterTrades",
+      "MaximumDays": 180,
+      "ItemsPerRequest": 100,
+      "SecondsPerStep": 60
+    }
+  },
+  "HistoryBackcast": {
+    "SourcePriority": {
+      "44": "AlbionOnlineTrades"
+    }
+  },
+  "ReferencePrice": {
+    "GamesComparedWithDailyClose": [
+      "albion"
+    ]
+  },
+  "IndexationGate": {
+    "SingleSourceGames": {
+      "albion": {
+        "MinimumHistoryDays": 30,
+        "RequiresImage": false,
+        "CohortNumber": 102
+      }
+    }
+  },
+  "GameRelease": {
+    "Games": {
+      "albion": {
+        "MinimumPricedItems": 1000,
+        "MaximumPriceAgeMinutes": 360,
+        "PlausiblePrices": {
+          "Iron Ore": {
+            "Minimum": 5,
+            "Maximum": 2000
+          },
+          "Adept's Bag": {
+            "Minimum": 500,
+            "Maximum": 100000
+          }
+        }
+      }
+    }
+  },
+  "Indexes": {
+    "Definitions": {
+      "albion-100": {
+        "Name": "VEI Albion 100",
+        "GameSlug": "albion",
+        "SelectionRule": "TradedValue",
+        "ConstituentCount": 100,
+        "Weighting": "TradedValueWeightedCapped",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "",
+        "Rule": {
+          "SourceNames": [
+            "AlbionOnlineTrades",
+            "AlbionOnlineLaterTrades"
+          ],
+          "WindowDays": 30,
+          "MinimumTradedDays": 25,
+          "MinimumHistoryDays": 80,
+          "MaximumWeightPercent": 5
+        }
+      }
+    }
+  }
+}

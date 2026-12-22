@@ -27,6 +27,13 @@ public sealed class ReferencePriceJobOptions
     public decimal TwoAskFactor { get; set; } = 3.0m;
 
     /// <summary>
+    /// <c>ReferencePrice:GamesComparedWithDailyClose</c>: slugs of games with exchanges of their own whose prices are the offers of single
+    /// players, read from one offer at a time. One absurd offer can stand alone there, so a lone ask is compared with the last daily close
+    /// as on any marketplace. The other exchanges have one official price and are not compared (decision PROD-4).
+    /// </summary>
+    public IList<string> GamesComparedWithDailyClose { get; } = [];
+
+    /// <summary>
     /// <c>ReferencePrice:FullRecalculationMinutes</c>: length of the window after which a run recomputes every variant with a
     /// summary, which is what notices a price going stale (default 30).
     /// </summary>

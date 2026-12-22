@@ -54,7 +54,7 @@ public sealed class DisplayFormatter : IDisplayFormatter
         ["POEEXALTED"] = new("exalted", SymbolPlacement.AfterWithSpace),
         ["FFXIVGIL"] = new("gil", SymbolPlacement.AfterWithSpace, HasDecimals: false),
         ["EVEISK"] = new("ISK", SymbolPlacement.AfterWithSpace),
-        ["ALBIONSILVER"] = new("silver", SymbolPlacement.AfterWithSpace, HasDecimals: false),
+        ["ALBSILVER"] = new("silver", SymbolPlacement.AfterWithSpace, HasDecimals: false),
     };
 
     private readonly IStringLocalizer<DisplayFormatter> localizer;

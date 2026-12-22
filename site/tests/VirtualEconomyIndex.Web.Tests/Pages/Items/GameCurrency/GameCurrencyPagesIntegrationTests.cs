@@ -72,6 +72,31 @@ public sealed class GameCurrencyPagesIntegrationTests(DatabaseFixture fixture) :
         Assert.Empty(section.QuerySelectorAll("a[href^='http']"));
     }
 
+    [Fact]
+    public async Task A_price_that_a_player_reported_is_as_old_as_the_report()
+    {
+        var reportedAtUtc = DatabaseFixture.SampleNowUtc.AddHours(-7);
+        await ExecuteAsync(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"UPDATE marketplace_listing_summaries SET reported_at_utc = '{reportedAtUtc:yyyy-MM-dd HH:mm:ss}'"));
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+
+        var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/cs2/items/ak-47-redline/", UriKind.Relative)));
+        var times = document.QuerySelectorAll("section[aria-labelledby='exchange-prices-heading'] tbody time").Select(element => element.GetAttribute("datetime")!).ToList();
+
+        Assert.NotEmpty(times);
+        Assert.All(times, time => Assert.StartsWith(reportedAtUtc.ToString("yyyy-MM-ddTHH:mm:ss", System.Globalization.CultureInfo.InvariantCulture), time, StringComparison.Ordinal));
+    }
+
+    private async Task ExecuteAsync(string statement)
+    {
+        await using var connection = new MySqlConnection(fixture.ConnectionString);
+        await connection.OpenAsync();
+#pragma warning disable CA2100 // The statements are constants of this class.
+        await using var command = new MySqlCommand(statement, connection);
+#pragma warning restore CA2100
+        Assert.True(await command.ExecuteNonQueryAsync() > 0);
+    }
+
     private async Task SetGameCurrencyAsync(string currency)
     {
         await using var connection = new MySqlConnection(fixture.ConnectionString);

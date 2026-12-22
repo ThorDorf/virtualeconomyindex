@@ -1,0 +1,10 @@
+{
+  "ItemPage": {
+    "GameTints": {
+      "albion": 3
+    },
+    "PriceSourceUrls": {
+      "albion": "https://www.albion-online-data.com/"
+    }
+  }
+}

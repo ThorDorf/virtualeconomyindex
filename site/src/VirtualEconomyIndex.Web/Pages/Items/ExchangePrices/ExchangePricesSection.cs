@@ -33,7 +33,7 @@ public sealed class ExchangePricesSection(IDisplayFormatter formatter, IStringLo
                 row.MarketplaceName,
                 formatter.FormatPrice(row.ListedAsk.Amount),
                 row.HighestBuyOrderPrice is { } bid ? formatter.FormatPrice(bid.Amount) : null,
-                new DateTimeOffset(DateTime.SpecifyKind(row.ListedAsk.ObservedAtUtc, DateTimeKind.Utc))))
+                new DateTimeOffset(DateTime.SpecifyKind(row.ReportedAtUtc ?? row.ListedAsk.ObservedAtUtc, DateTimeKind.Utc))))
             .ToList();
 
         List<ColumnDefinition> columns =
@@ -54,5 +54,5 @@ public sealed class ExchangePricesSection(IDisplayFormatter formatter, IStringLo
 /// <summary>The model of <c>_ExchangePrices.cshtml</c>.</summary>
 public sealed record ExchangePricesSectionModel(string Heading, string Note, IReadOnlyList<ColumnDefinition> Columns, IReadOnlyList<ExchangePriceRow> Rows);
 
-/// <summary>One market: its name, its lowest price, its highest buy order when it has them, and when that was confirmed.</summary>
+/// <summary>One market: its name, its lowest price, its highest buy order when it has them, and when a player or the source last saw that.</summary>
 public sealed record ExchangePriceRow(string Market, string LowestPrice, string? HighestBuyOrder, DateTimeOffset ObservedAt);

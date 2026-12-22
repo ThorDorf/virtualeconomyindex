@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.Extensions.Options;
 using MySqlConnector;
 
 namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
@@ -7,7 +8,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 /// <see cref="IReferencePriceStore"/> with parameterised statements through the singleton <see cref="MySqlDataSource"/>
 /// (rule 4). The statement texts hold only column names and parameter names; every value is a parameter.
 /// </summary>
-internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferencePriceStore
+internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<ReferencePriceJobOptions> options) : IReferencePriceStore
 {
     private const string AllVariantsStatement = """
         SELECT DISTINCT summary.variant_identifier
@@ -43,7 +44,8 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
 
     /// <summary>
     /// Leaves out the variants that a game's own exchange prices: there is one official price and no single false listing, so a rise
-    /// to more than the outlier factor is real, and no second marketplace could ever confirm it.
+    /// to more than the outlier factor is real, and no second marketplace could ever confirm it. The games of
+    /// <see cref="ReferencePriceJobOptions.GamesComparedWithDailyClose"/> are kept: their prices are single offers of players.
     /// </summary>
     private const string PreviousDailyClosesStatement = """
         SELECT daily.variant_identifier, daily.close_price
@@ -54,10 +56,14 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
             WHERE candidate.variant_identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
                 AND candidate.price_date < @beforeDate
                 AND candidate.close_price > 0
-                AND NOT EXISTS (
+                AND (NOT EXISTS (
                     SELECT 1 FROM marketplace_listing_summaries AS summary
                     INNER JOIN marketplaces AS marketplace ON marketplace.identifier = summary.marketplace_identifier
                     WHERE summary.variant_identifier = candidate.variant_identifier AND marketplace.marketplace_type = 'InGameExchange')
+                  OR EXISTS (
+                    SELECT 1 FROM item_variants AS variant
+                    INNER JOIN games AS game ON game.identifier = variant.game_identifier
+                    WHERE variant.identifier = candidate.variant_identifier AND FIND_IN_SET(game.slug, @comparedGameSlugs) > 0))
             GROUP BY candidate.variant_identifier
         ) AS newest ON newest.variant_identifier = daily.variant_identifier AND newest.price_date = daily.price_date
         """;
@@ -180,6 +186,7 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
         command.Parameters.AddWithValue("@firstVariantIdentifier", firstVariantIdentifier);
         command.Parameters.AddWithValue("@lastVariantIdentifier", lastVariantIdentifier);
         command.Parameters.AddWithValue("@beforeDate", beforeDate.ToDateTime(TimeOnly.MinValue));
+        command.Parameters.AddWithValue("@comparedGameSlugs", string.Join(',', options.Value.GamesComparedWithDailyClose));
 
         var closes = new Dictionary<int, decimal>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
