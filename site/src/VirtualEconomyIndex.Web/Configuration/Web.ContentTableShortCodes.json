@@ -29,6 +29,12 @@
           "Attribution": "Prices from White.market",
           "TermsReadOn": "2026-12-17"
         },
+        "CsFloat": {
+          "Taken": "Lowest ask and number of listings",
+          "Frequency": "Every 15 minutes",
+          "Attribution": "Prices from CSFloat",
+          "TermsReadOn": "2026-12-22"
+        },
         "SteamCommunityMarket": {
           "Taken": "Lowest ask and number of listings",
           "Frequency": "Every 4 hours",
