@@ -242,7 +242,8 @@ public sealed partial class IndexDailyCloseCalculator(
             .GroupBy(candidate => candidate.VariantIdentifier)
             .Select(group => group.First())
             .ToList();
-        var minimum = !makeLive ? 1 : Math.Max(1, definition.MinimumFirstConstituents > 0 ? definition.MinimumFirstConstituents : definition.ConstituentCount);
+        // The same minimum at every rebalance: after a marketplace outage the index keeps its constituents instead of shrinking to a few.
+        var minimum = Math.Max(1, definition.MinimumConstituents > 0 ? definition.MinimumConstituents : definition.ConstituentCount);
         if (priced.Count < minimum)
         {
             LogNoCandidates(logger, index.Slug, priced.Count, minimum, day);

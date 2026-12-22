@@ -279,7 +279,7 @@ public sealed class VeiCs2100SelectionRuleTests
         Assert.Equal(1, definition.RebalanceDayOfMonth);
         Assert.Equal(1000m, definition.BaseValue);
         Assert.Equal("2026-12-23", definition.BaseDateUtc);
-        Assert.Equal(0, definition.MinimumFirstConstituents);
+        Assert.Equal(0, definition.MinimumConstituents);
         Assert.NotNull(rule);
         var defaults = new VeiCs2100RuleOptions();
         Assert.Equal(["WeaponSkin", "Knife", "Gloves"], rule.ItemClassKeys);

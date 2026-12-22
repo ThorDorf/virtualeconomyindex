@@ -31,10 +31,10 @@ public sealed class IndexDefinitionOptions
     public int ConstituentCount { get; set; }
 
     /// <summary>
-    /// <c>MinimumFirstConstituents</c>: the first constitution waits for this many priced candidates, because the base date is the
-    /// first day the index has its full set; 0 means <see cref="ConstituentCount"/>. A later rebalance does not wait.
+    /// <c>MinimumConstituents</c>: the first constitution waits for this many priced candidates, because the base date is the
+    /// first day the index has its full set; 0 means <see cref="ConstituentCount"/>. A rebalance with fewer keeps the constituents it has.
     /// </summary>
-    public int MinimumFirstConstituents { get; set; }
+    public int MinimumConstituents { get; set; }
 
     /// <summary><c>Weighting</c>: for example <c>CapitalisationWeightedCapped</c>, <c>Equal</c> or <see cref="DirectValueWeighting"/>.</summary>
     public string Weighting { get; set; } = string.Empty;

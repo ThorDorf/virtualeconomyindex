@@ -16,6 +16,7 @@ It exits with 1 when it found something.
 """
 
 import argparse
+import http.client
 import re
 import statistics
 import sys
@@ -33,6 +34,8 @@ FAR_OFF_FACTOR = 3
 SHOWN_PER_PROBLEM = 25
 UNRENDERED = re.compile(r"<(?:partial|vc:[a-z-]+|item-image|affiliate-disclosure|icon)[\s/>]")
 PLACEHOLDER = re.compile(r"\{\{[a-z-]+[:}]|\{[0-9]\}")
+ZERO_PRICE = re.compile(r"\$0\.00(?!\d)")
+ADDRESS_CHARACTERS = "%/:=&?~#+!$,;'@()*[]"
 PRICE = re.compile(r"\$([\d,]+\.\d{2})\b")
 
 
@@ -113,7 +116,7 @@ def problems_of(html, path):
         problems.append(("unrendered markup", placeholder.group(0)))
     if len(page.words) < MINIMUM_WORDS:
         problems.append(("empty page", f"{len(page.words)} words"))
-    if "$0.00" in page.words:
+    if ZERO_PRICE.search(" ".join(page.words)):
         problems.append(("zero price", "$0.00"))
     offers = [offer for offer in page.offers if offer]
     if "/items/" in path and page.headline and offers:
@@ -124,14 +127,14 @@ def problems_of(html, path):
 
 
 def fetch(address, timeout_seconds):
-    request = urllib.request.Request(address, headers={"User-Agent": USER_AGENT})
+    request = urllib.request.Request(urllib.parse.quote(address, safe=ADDRESS_CHARACTERS), headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
             is_html = response.headers.get_content_type() == "text/html"
             return response.status, response.geturl(), response.read().decode("utf-8", "replace") if is_html else None
     except urllib.error.HTTPError as error:
         return error.code, address, None
-    except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+    except (OSError, ValueError, http.client.HTTPException) as error:
         return str(error), address, None
 
 
