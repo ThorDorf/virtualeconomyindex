@@ -7,6 +7,7 @@ using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Home.Shell;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.Patterns;
@@ -24,6 +25,14 @@ internal sealed class FakeHomePageQuery(HomePageReadModel? overview = null) : IH
 {
     public Task<HomePageReadModel> GetAsync(CancellationToken cancellationToken) =>
         Task.FromResult(overview ?? new HomePageReadModel([], [], [], [], [], [], 0, 0));
+}
+
+/// <summary>Every picture is neutral but those of the third and the fourth item.</summary>
+internal sealed class FakePictureColour : IItemPictureColour
+{
+    public int? GetHueStep(string? imageSourceUrl) => imageSourceUrl is "image-key-3" or "image-key-4" ? 1 : null;
+
+    public int? GetHueStep(string? imageSourceUrl, string gameSlug) => GetHueStep(imageSourceUrl);
 }
 
 /// <summary>Answers no history, as in the first days of the site.</summary>

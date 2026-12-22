@@ -78,6 +78,12 @@ internal sealed class FakeIndexValuesQuery(int pointCount = 10) : IIndexValuesQu
     }
 }
 
+internal sealed class FakeMarketMapQuery(params MarketMapItemReadModel[] items) : IMarketMapQuery
+{
+    public Task<IReadOnlyList<MarketMapItemReadModel>> GetAsync(string gameSlug, int maximumItemCount, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<MarketMapItemReadModel>>(items);
+}
+
 internal static class HubSamples
 {
     public const string GameSlug = "sample-game";
@@ -104,6 +110,22 @@ internal static class HubSamples
         [],
         [],
         []);
+
+    /// <summary>An item of the market map whose price and listed value follow its rank.</summary>
+    public static MarketMapItemReadModel MarketItem(int rank, decimal? change7 = null, decimal? change30 = null, decimal? change90 = null) => new(
+        "Rifle | Finish " + rank,
+        $"/sample-game/items/item-{rank}/",
+        null,
+        "image-key-" + rank,
+        "Long rifles",
+        null,
+        new PriceReadModel(1000m - rank, "USD", null, null, new DateTime(2026, 12, 20, 14, 0, 0, DateTimeKind.Utc)),
+        100_000m - rank,
+        change7,
+        change30,
+        change90,
+        null,
+        "rifles/long");
 
     public static IndexPageReadModel IndexPage(
         string slug = IndexSlug,
@@ -137,7 +159,8 @@ internal sealed class HubTestHost : IDisposable
         IndexPageReadModel? indexPage = null,
         FakeIndexValuesQuery? values = null,
         IReadOnlyDictionary<string, string?>? settings = null,
-        IReadOnlyList<ItemListItemReadModel>? items = null)
+        IReadOnlyList<ItemListItemReadModel>? items = null,
+        MarketMapItemReadModel[]? marketItems = null)
     {
         baseFactory = new HostingWebApplicationFactory(additionalSettings: settings);
         factory = baseFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
@@ -150,6 +173,8 @@ internal sealed class HubTestHost : IDisposable
             services.AddScoped<IGameHubQuery>(_ => hub is null ? new FakeGameHubQuery() : new FakeGameHubQuery(hub));
             services.RemoveAll<IItemListQuery>();
             services.AddScoped<IItemListQuery>(_ => new FixedItemListQuery(items ?? []));
+            services.RemoveAll<IMarketMapQuery>();
+            services.AddScoped<IMarketMapQuery>(_ => new FakeMarketMapQuery(marketItems ?? []));
             services.RemoveAll<IPageIndexStateResolver>();
             services.AddScoped<IPageIndexStateResolver>(_ => new FixedIndexStates());
             services.RemoveAll<IIndexPageQuery>();

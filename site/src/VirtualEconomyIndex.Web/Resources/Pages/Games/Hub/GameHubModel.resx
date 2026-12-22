@@ -47,4 +47,17 @@ Virtual Economy Index is unofficial Fan Content permitted under the Fan Content 
   <data name="StageAction.Magic" xml:space="preserve"><value>See this card</value></data>
   <data name="RisingItemsHeading" xml:space="preserve"><value>Up most this week</value></data>
   <data name="RisingItemsPeriod" xml:space="preserve"><value>Change in 7 days. Prices from {0}.</value></data>
+  <data name="GainersHeading" xml:space="preserve"><value>Rose most today</value></data>
+  <data name="LosersHeading" xml:space="preserve"><value>Fell most today</value></data>
+  <data name="Window24Hours" xml:space="preserve"><value>in 24 hours</value></data>
+  <data name="WindowSevenDays" xml:space="preserve"><value>in 7 days</value></data>
+  <data name="WindowThirtyDays" xml:space="preserve"><value>in 30 days</value></data>
+  <data name="WindowNinetyDays" xml:space="preserve"><value>in 90 days</value></data>
+  <data name="IndexNote" xml:space="preserve"><value>The whole market in one number, daily close</value></data>
+  <data name="IndexAction" xml:space="preserve"><value>See the index</value></data>
+  <data name="NewestHeading" xml:space="preserve"><value>Newest cases</value></data>
+  <data name="SurpriseHeading" xml:space="preserve"><value>Not sure what to look for?</value></data>
+  <data name="SurpriseLead" xml:space="preserve"><value>Open a random item and see what it is worth.</value></data>
+  <data name="SurpriseAction" xml:space="preserve"><value>Surprise me</value></data>
+  <data name="SurpriseLead.Magic" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
 </root>

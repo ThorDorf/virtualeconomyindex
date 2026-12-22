@@ -5,6 +5,15 @@
   scrollbar-width: none;
 }
 
+/* Between the heading of a page and its first section. */
+.page-header + .picture-navigation {
+  margin-block-start: calc(var(--spacing) * 6);
+}
+
+.page-header + .picture-navigation .picture-navigation__list {
+  margin-inline: 0;
+}
+
 /* Auto margins centre the row while it fits and still let it scroll from its start when it does not. */
 .picture-navigation__list {
   display: flex;
