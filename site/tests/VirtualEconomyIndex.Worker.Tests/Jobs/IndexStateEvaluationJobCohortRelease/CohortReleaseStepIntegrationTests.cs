@@ -161,9 +161,22 @@ public sealed class CohortReleaseStepIntegrationTests(DatabaseFixture fixture) :
         await InsertPagesAsync("Static", 1);
         await InsertPagesAsync("Item", 1);
 
-        await RunAsync();
+        await RunAsync(("FirstInboundLinkCohort", "2"));
 
         Assert.Equal(["7"], await ReleasedAsync(2));
+    }
+
+    [Fact]
+    public async Task WithTheShippedSettingsNoCohortWaitsForTheLinkCrawl()
+    {
+        await ExecuteAsync("UPDATE release_cohorts SET status = 'Closed', opened_at_utc = '2026-12-01' WHERE cohort_number = 1");
+        await ExecuteAsync("UPDATE release_cohorts SET status = 'Open', opened_at_utc = '2026-12-01' WHERE cohort_number = 2");
+        await InsertPagesAsync("Item", 1, extra: "inbound_link_count = 4");
+        await InsertPagesAsync("Item", 1, extra: "inbound_link_count = NULL");
+
+        await RunAsync();
+
+        Assert.Equal(["1", "2"], await ReleasedAsync(2));
     }
 
     [Fact]
