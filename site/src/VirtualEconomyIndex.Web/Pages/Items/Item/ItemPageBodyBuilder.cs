@@ -141,8 +141,7 @@ public sealed class ItemPageBodyBuilder(
                 cellExterior,
                 variant.ReferencePrice?.Amount,
                 VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
-                // A variant without a price has no page (state Hidden), so it gets no link.
-                Available: variant.ReferencePrice is not null));
+                Available: variant.IsPageServed));
         }
 
         return cells;

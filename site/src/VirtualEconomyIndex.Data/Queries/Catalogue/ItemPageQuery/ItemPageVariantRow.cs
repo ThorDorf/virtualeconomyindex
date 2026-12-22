@@ -42,4 +42,6 @@ internal sealed class ItemPageVariantRow
     public int? TotalQuantity { get; init; }
 
     public decimal? ListedValue { get; init; }
+
+    public bool IsPageServed { get; init; }
 }

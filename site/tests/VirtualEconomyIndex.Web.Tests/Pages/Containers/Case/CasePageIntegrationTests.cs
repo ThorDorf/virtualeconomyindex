@@ -1,5 +1,6 @@
 using System.Net;
 using AngleSharp.Html.Parser;
+using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Testing;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.Pages.Support;
@@ -37,6 +38,7 @@ public sealed class CasePageIntegrationTests(DatabaseFixture fixture)
         // The calculator page is not built: the button leads to the marketplaces instead of a 404.
         Assert.DoesNotContain("/tools/case-expected-value/", html, StringComparison.Ordinal);
         Assert.Equal("#case-marketplaces-heading", document.QuerySelector(".product-hero__action a")!.GetAttribute("href"));
+        await BreadcrumbAssertions.AssertLinksOnlyServedPagesAsync(client, document);
         Assert.DoesNotContain("\"Product\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("open now", html, StringComparison.OrdinalIgnoreCase);
     }

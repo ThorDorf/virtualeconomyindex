@@ -1,10 +1,5 @@
 using System.Net;
 using AngleSharp.Html.Parser;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using VirtualEconomyIndex.Data.Context;
-using VirtualEconomyIndex.Domain.Catalogue;
-using CatalogueItem = VirtualEconomyIndex.Domain.Catalogue.Item;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Testing;
 using VirtualEconomyIndex.Web.Tests.Hosting;
@@ -29,7 +24,8 @@ public sealed class VariantPageIntegrationTests(DatabaseFixture fixture) : IAsyn
     [Fact]
     public async Task A_noindex_variant_page_has_the_variant_heading_noindex_follow_and_its_own_canonical()
     {
-        await SetVariantStateAsync("field-tested", IndexState.NoIndex);
+        await fixture.SetVariantStateAsync("field-tested", IndexState.NoIndex);
+        await fixture.SetVariantStateAsync("minimal-wear", IndexState.NoIndex);
         using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
@@ -53,13 +49,14 @@ public sealed class VariantPageIntegrationTests(DatabaseFixture fixture) : IAsyn
         Assert.True(rows.Length >= 2, "The other variants table lists the variants of the item.");
         var current = rows.Single(row => row.QuerySelector("th")!.TextContent.Trim() == "Field-Tested");
         Assert.Null(current.QuerySelector("th a"));
-        Assert.All(rows.Where(row => row != current), row => Assert.StartsWith("/cs2/items/ak-47-redline/", row.QuerySelector("th a")!.GetAttribute("href"), StringComparison.Ordinal));
+        // Only the other variant whose page is served is linked; the rest answer 404.
+        Assert.Equal(["/cs2/items/ak-47-redline/minimal-wear/"], table.QuerySelectorAll("tbody th a").Select(link => link.GetAttribute("href")));
     }
 
     [Fact]
     public async Task An_indexable_variant_with_a_current_price_has_one_product_node_with_an_aggregate_offer()
     {
-        await SetVariantStateAsync("field-tested", IndexState.Indexable);
+        await fixture.SetVariantStateAsync("field-tested", IndexState.Indexable);
         using var factory = new HostingWebApplicationFactory(
             fixture.ConnectionString,
             new Dictionary<string, string?> { ["StructuredData:VariantProduct:Mode"] = "All" });
@@ -79,7 +76,7 @@ public sealed class VariantPageIntegrationTests(DatabaseFixture fixture) : IAsyn
     [InlineData("/cs2/items/ak-47-redline/field-tested/?range=1-year")]
     public async Task An_unknown_variant_item_or_range_is_a_404(string path)
     {
-        await SetVariantStateAsync("field-tested", IndexState.NoIndex);
+        await fixture.SetVariantStateAsync("field-tested", IndexState.NoIndex);
         using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
@@ -108,26 +105,5 @@ public sealed class VariantPageIntegrationTests(DatabaseFixture fixture) : IAsyn
         }
 
         return count;
-    }
-
-    private async Task SetVariantStateAsync(string variantSlug, IndexState state)
-    {
-        await using var provider = fixture.CreateServiceProvider(_ => { });
-        var database = provider.GetRequiredService<VirtualEconomyIndexDbContext>();
-        var itemIdentifier = await database.Set<CatalogueItem>().Where(candidate => candidate.Slug == "ak-47-redline").Select(candidate => candidate.Identifier).SingleAsync();
-        var variant = await database.Set<ItemVariant>()
-            .SingleAsync(candidate => candidate.Slug == variantSlug && candidate.ItemIdentifier == itemIdentifier);
-        database.Set<PageIndexState>().Add(new PageIndexState
-        {
-            CreatedAtUtc = DatabaseFixture.SampleNowUtc,
-            PageType = PageType.Variant,
-            GameIdentifier = variant.GameIdentifier,
-            EntityIdentifier = variant.Identifier,
-            UrlPath = $"/cs2/items/ak-47-redline/{variantSlug}/",
-            State = state,
-            PassesDataQuality = true,
-            ContentChangedAtUtc = DatabaseFixture.SampleNowUtc,
-        });
-        await database.SaveChangesAsync();
     }
 }

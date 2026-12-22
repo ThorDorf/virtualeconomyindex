@@ -228,6 +228,8 @@ internal sealed class HomePageQuery(
                 join game in context.Set<Game>().AsNoTracking() on item.GameIdentifier equals game.Identifier
                 join price in context.Set<ReferencePrice>().AsNoTracking() on item.DefaultVariantIdentifier equals (int?)price.VariantIdentifier
                 where game.IsReleased && item.Status == ItemStatus.Active && price.Price != null
+                // A case, capsule or package has its page under /cases/, not under the item address the home page links to.
+                where !context.Set<Container>().Any(container => container.ItemIdentifier == item.Identifier)
                 orderby price.ListedValue descending, item.Identifier
                 select new HomePageTopItemRow
                 {
