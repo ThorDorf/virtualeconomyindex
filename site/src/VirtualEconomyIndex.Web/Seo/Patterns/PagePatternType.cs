@@ -13,6 +13,9 @@ public enum PagePatternType
     ItemInGameCurrency,
     Variant,
     Case,
+
+    /// <summary>A case page while the case has no valuation: its title and description do not promise an expected value.</summary>
+    CaseWithoutExpectedValue,
     Collection,
     Movers,
     Marketplace,

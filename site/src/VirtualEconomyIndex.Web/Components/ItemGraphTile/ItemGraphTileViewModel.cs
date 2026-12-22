@@ -10,4 +10,5 @@ public sealed record ItemGraphTileViewModel(
     string? ChangeText,
     string? LinePoints,
     string? GroundPoints,
-    string ViewBox);
+    string ViewBox,
+    string? Caption);

@@ -85,7 +85,7 @@
         @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("buy-price", Model.BuyPrice), label = Text["BuyPriceLabel"].Value, help = Text["PriceHelp"].Value, type = FormFieldType.Number, autocomplete = "off" })
         @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("sell-price", Model.SellPrice), label = Text["SellPriceLabel"].Value, help = Text["PriceHelp"].Value, type = FormFieldType.Number, autocomplete = "off" })
         @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("quantity", Model.Quantity), label = Text["QuantityLabel"].Value, type = FormFieldType.Number, autocomplete = "off", required = true })
-        @await Component.InvokeAsync("Checkbox", new { name = "include-withdrawal", label = Text["WithdrawalLabel"].Value, value = "1", @checked = Model.IncludeWithdrawal })
+        @await Component.InvokeAsync("Checkbox", new { name = "include-withdrawal", label = Text["WithdrawalLabel"].Value, value = "1", isChecked = Model.IncludeWithdrawal })
     }
 }
 @section Results {

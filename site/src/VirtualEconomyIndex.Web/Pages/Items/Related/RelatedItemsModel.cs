@@ -11,7 +11,7 @@ public sealed record RelatedItemsModel(string GameSlug, string HeadingWithItems,
     public RelatedItemsModel Without(IReadOnlySet<string> urls) => this with
     {
         Groups = Groups
-            .Select(group => group with { Items = group.Items.Where(item => !urls.Contains(item.Url)).ToList() })
+            .Select(group => group with { Items = group.Items.Where(item => item.Url is null || !urls.Contains(item.Url)).ToList() })
             .Where(group => group.Items.Count > 0)
             .ToList(),
     };

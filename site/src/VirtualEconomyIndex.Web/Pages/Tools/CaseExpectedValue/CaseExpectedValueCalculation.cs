@@ -14,7 +14,8 @@ public static class CaseExpectedValueCalculation
         ContainerPageReadModel container,
         CounterStrike2ContainerAttributes attributes,
         decimal cost,
-        decimal minimumPricedShare)
+        decimal minimumPricedShare,
+        decimal minimumPricedTierShare)
     {
         ArgumentNullException.ThrowIfNull(container);
         ArgumentNullException.ThrowIfNull(attributes);
@@ -26,7 +27,7 @@ public static class CaseExpectedValueCalculation
                 tier.Items.Select(item => BuildItem(item, attributes.StatTrakProbability)).ToList()))
             .ToList();
         return tiers.Any(tier => tier.Items.Count > 0)
-            ? CaseExpectedValueCalculator.Calculate(new CaseExpectedValueInput(tiers, cost, minimumPricedShare))
+            ? CaseExpectedValueCalculator.Calculate(new CaseExpectedValueInput(tiers, cost, minimumPricedShare, minimumPricedTierShare))
             : null;
     }
 

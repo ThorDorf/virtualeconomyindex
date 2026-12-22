@@ -2,42 +2,25 @@
 @model VirtualEconomyIndex.Web.Pages.Learn.Articles.LearnHubModel
 @using System.Globalization
 @using Microsoft.Extensions.Localization
-@using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Pages.Learn.Articles
 @inject IStringLocalizer<LearnHubModel> Text
 @inject IDisplayFormatter Formatter
-@{
-    var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
-}
-<vc:breadcrumb trail="@trail" />
-<div class="page-header">
-    <h1>@Text["Heading"]</h1>
-    <p>@Text["Introduction"]</p>
-</div>
-<section class="page-section">
-@if (Model.Articles.Count == 0)
-{
-    <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" action-text="@Text["EmptyActionText"].Value" action-url="/" />
-}
-else
-{
-    <ul class="m-0 grid list-none gap-8 p-0 medium:grid-cols-2">
-        @foreach (var article in Model.Articles)
-        {
-            <li>
-                <h2 class="m-0 text-heading-3"><a href="@article.Path">@article.Title</a></h2>
-                <p class="my-2">@article.Description</p>
-                <p class="m-0 text-caption text-ink-muted">
-                    <time datetime="@article.PublishedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Formatter.FormatDate(article.PublishedOn)</time>
-                    @if (article.ReadingTimeMinutes is { } minutes)
-                    {
-                        <span class="ml-4">@Text["ReadingTime", minutes]</span>
-                    }
-                </p>
-            </li>
-        }
-    </ul>
-    <vc:pagination current-page="@Model.Pagination.CurrentPage" total-pages="@Model.Pagination.TotalPages" base-url="@LearnPaths.Hub" page-size="@Model.PageSize" />
-}
+<vc:stage content="@Model.Stage" />
+<section class="page-section" aria-labelledby="articles-heading">
+    <h2 id="articles-heading">@Text["ArticlesHeading"]</h2>
+    @if (Model.Metadata.ContentModifiedAtUtc is { } updatedAt)
+    {
+        var updated = new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc));
+        <p class="mt-2 text-data text-ink-muted">@Text["LastUpdated"] <time datetime="@updated.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Formatter.FormatDate(updated)</time></p>
+    }
+    @if (Model.Articles.Count == 0)
+    {
+        <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" action-text="@Text["EmptyActionText"].Value" action-url="/" />
+    }
+    else
+    {
+        <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="Model.Articles" />
+        <vc:pagination current-page="@Model.Pagination.CurrentPage" total-pages="@Model.Pagination.TotalPages" base-url="@LearnPaths.Hub" page-size="@Model.PageSize" />
+    }
 </section>

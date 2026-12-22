@@ -9,6 +9,7 @@
     "MaximumAgeMinutes": 360,
     "MinimumMarketplaces": 1,
     "OutlierFactor": 2.0,
+    "TwoAskFactor": 3.0,
     "FullRecalculationMinutes": 30,
     "BatchSize": 1000
   },

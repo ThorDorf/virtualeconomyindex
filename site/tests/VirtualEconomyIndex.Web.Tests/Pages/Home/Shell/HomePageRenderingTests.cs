@@ -150,6 +150,7 @@ public sealed class HomePageRenderingTests
                 }
 
                 services.AddScoped<INavigationEntryProvider>(_ => new FakeGameHubNavigationEntryProvider(gameHubPaths));
+                services.AddScoped<INavigationEntryProvider, FakeArticleHubNavigationEntryProvider>();
             }));
         }
 

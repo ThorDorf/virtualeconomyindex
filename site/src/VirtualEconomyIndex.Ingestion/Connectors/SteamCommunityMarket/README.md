@@ -18,11 +18,11 @@ The fixtures are built by hand (`*-documentation-example.json`); they are not li
 
 ## Behaviour
 
-- `ConnectorPollingJob` asks for the `MaximumItemsPerCycle` (200) variants with the highest listed value; the connector asks for them in name order, so a changed value does not move the cursor. A name with nothing listed gets a null price. A failed or unreadable answer is counted as invalid and leaves the stored price; the pass moves on.
+- `ConnectorPollingJob` asks for the `MaximumItemsPerCycle` (800) variants with the highest listed value; the connector asks for them in name order, so a changed value does not move the cursor. A name with nothing listed gets a null price. A failed or unreadable answer is counted as invalid and leaves the stored price; the pass moves on.
 - Cursor: `<names completed>|<pass start, ISO 8601>`, then `done|<pass start>`. While the pass start is younger than `PollingIntervalSeconds`, nothing is sent.
 - `volume` is sales in 24 hours (`SalesCountLast24Hours`). The endpoint has no listing count, so `Quantity` is null.
 - HTTP 429 or 403 pauses the connector for `Backoff:InitialPauseSeconds` (1800, doubling); the next run resumes from the cursor.
-- One step sends about 7 requests (`TimeoutSeconds` 45), so a pass of 200 names needs about 30 steps, or 2.5 to 5 hours.
+- One step sends about 7 requests (`TimeoutSeconds` 45). A pass that is not finished goes on in the same call of the job runner, in turn with the other unfinished jobs: about 2 or 3 steps per 5-minute call, so 4 to 5 hours for 800 names (estimate).
 
 ## Switches
 

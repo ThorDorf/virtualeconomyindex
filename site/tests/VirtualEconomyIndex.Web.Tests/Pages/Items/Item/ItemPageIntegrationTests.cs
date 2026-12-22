@@ -1,5 +1,6 @@
 using System.Net;
 using AngleSharp.Html.Parser;
+using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Testing;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.Pages.Support;
@@ -9,13 +10,18 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.Items.Item;
 /// <summary>The item page against the sample database (task WEB-020 step 5, convention W12 b).</summary>
 [Collection(DatabaseCollection.Name)]
 [Trait("Category", "Integration")]
-public sealed class ItemPageIntegrationTests(DatabaseFixture fixture)
+public sealed class ItemPageIntegrationTests(DatabaseFixture fixture) : IAsyncLifetime
 {
     private const string RedlinePath = "/cs2/items/ak-47-redline/";
+
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    public async Task DisposeAsync() => await fixture.ResetAsync();
 
     [Fact]
     public async Task The_multi_variant_item_page_is_a_public_page_with_prices_variants_and_marketplaces()
     {
+        await fixture.SetVariantStateAsync("field-tested", IndexState.NoIndex);
         using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
@@ -27,14 +33,15 @@ public sealed class ItemPageIntegrationTests(DatabaseFixture fixture)
         Assert.Equal("AK-47 | Redline", document.QuerySelector("h1")!.TextContent.Trim());
         Assert.NotNull(document.QuerySelector(".price-display--large data.price-display__value"));
         Assert.NotNull(document.QuerySelector("table.variant-selector"));
+        await BreadcrumbAssertions.AssertLinksOnlyServedPagesAsync(client, document);
         var rows = document.QuerySelectorAll(".marketplace-comparison-table tbody tr");
         Assert.NotEmpty(rows);
         // The sentence stands with the label: always when a link earns a commission, never without one.
         Assert.Equal(document.QuerySelector(".affiliate-label") is not null, document.QuerySelector("p.affiliate-disclosure") is not null);
         Assert.Equal("Typical price, Field-Tested", document.QuerySelector("[data-stage-note]")!.TextContent);
         Assert.All(document.QuerySelectorAll("table.variant-selector"), table => Assert.Single(table.QuerySelectorAll("[aria-current='true']")));
-        // Field-Tested has no page of its own in the sample data, so its price stands without a link.
-        Assert.DoesNotContain(document.QuerySelectorAll(".variant-selector a"), link => link.GetAttribute("href") == "/cs2/items/ak-47-redline/field-tested/");
+        // Its own page is served here, so its price links to it.
+        Assert.Contains(document.QuerySelectorAll(".variant-selector a"), link => link.GetAttribute("href") == "/cs2/items/ak-47-redline/field-tested/");
         Assert.All(document.QuerySelectorAll(".marketplace-comparison-table a.button"), link => Assert.StartsWith("/go/", link.GetAttribute("href"), StringComparison.Ordinal));
         Assert.DoesNotContain("\"Product\"", html, StringComparison.Ordinal);
     }

@@ -65,7 +65,7 @@ public sealed class GlossaryPagesIntegrationTests : IClassFixture<GlossaryPagesI
         PublicPageAssertions.AssertPublicPage(response, html, FloatValuePath, "index, follow, max-image-preview:large", "public");
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("Float value", document.QuerySelector("main h1")!.TextContent.Trim());
-        var definition = document.QuerySelector("main .glossary-term__definition")!.TextContent.Trim();
+        var definition = document.QuerySelector("main .item-stage__lead")!.TextContent.Trim();
         Assert.Equal("A float value is a number between 0.00 and 1.00 that shows how worn a skin is.", definition);
         Assert.Equal(1, CountOccurrences(document.QuerySelector("main")!.TextContent, definition));
         Assert.Contains(document.QuerySelectorAll("main h2"), heading => heading.TextContent.Trim() == "Explanation");

@@ -1,0 +1,10 @@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Support.WhereNextPlace>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Support.WhereNext> Text
+<nav class="page-section" aria-label="@Text["Heading"]">
+  <ul class="headline-list">
+    @foreach (var place in Model)
+    {
+      <li><a class="headline-list__link" href="@VirtualEconomyIndex.Web.Pages.Support.WhereNext.Path(place)"><span class="headline-list__title">@Text[place + ".Title"]</span><span class="headline-list__text">@Text[place + ".Text"]</span></a></li>
+    }
+  </ul>
+</nav>

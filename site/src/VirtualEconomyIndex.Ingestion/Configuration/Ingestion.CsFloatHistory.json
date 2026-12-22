@@ -5,7 +5,7 @@
       "DisplayEnabled": true,
       "BaseAddress": "https://csfloat.com/",
       "PollingIntervalSeconds": 86400,
-      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 3 },
+      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 1 },
       "MaximumItemsPerCycle": 2000,
       "IncludeInReferencePrice": false,
       "PriceBasis": "BuyerPays",

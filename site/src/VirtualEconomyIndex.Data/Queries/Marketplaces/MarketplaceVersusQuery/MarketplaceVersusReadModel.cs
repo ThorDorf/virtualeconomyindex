@@ -10,7 +10,7 @@ namespace VirtualEconomyIndex.Data.Queries.Marketplaces;
 /// <param name="MedianPriceDifferencePercent">Median of the same figure, 4 decimals; <c>null</c> without overlap.</param>
 /// <param name="CheaperCountFirst">Overlapping variants that are cheaper on the first marketplace.</param>
 /// <param name="CheaperCountSecond">Overlapping variants that are cheaper on the second marketplace.</param>
-/// <param name="SampleItems">Up to 50 overlapping variants with liquidity score of at least 50, largest absolute difference first.</param>
+/// <param name="SampleItems">Up to 50 overlapping variants with liquidity score of at least 50, largest difference first, measured against the higher of the two prices.</param>
 public sealed record MarketplaceVersusReadModel(
     MarketplaceVersusMarketplaceReadModel First,
     MarketplaceVersusMarketplaceReadModel Second,

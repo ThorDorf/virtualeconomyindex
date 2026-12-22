@@ -23,7 +23,6 @@
   <data name="SortReturn" xml:space="preserve"><value>Return: high to low</value></data>
   <data name="ColumnName" xml:space="preserve"><value>Case</value></data>
   <data name="ColumnReleased" xml:space="preserve"><value>Released</value></data>
-  <data name="ColumnStatus" xml:space="preserve"><value>Drop status</value></data>
   <data name="ColumnPrice" xml:space="preserve"><value>Price</value></data>
   <data name="ColumnChange7Days" xml:space="preserve"><value>7 day</value></data>
   <data name="ColumnChange30Days" xml:space="preserve"><value>30 day</value></data>
@@ -31,9 +30,6 @@
   <data name="ColumnExpectedValue" xml:space="preserve"><value>Expected value</value></data>
   <data name="ColumnReturn" xml:space="preserve"><value>Return</value></data>
   <data name="ColumnTrend" xml:space="preserve"><value>30 day trend</value></data>
-  <data name="StatusActive" xml:space="preserve"><value>Active drop</value></data>
-  <data name="StatusDiscontinued" xml:space="preserve"><value>No longer drops</value></data>
-  <data name="StatusUntradable" xml:space="preserve"><value>Not tradable</value></data>
   <data name="PriceSource" xml:space="preserve"><value>Median of the lowest asks across marketplaces</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No cases yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>Cases appear here once their prices have been collected.</value></data>

@@ -5,7 +5,15 @@
       "ApiOrigin": "https://virtualeconomyindex.com/api",
       "PriceChangeMethodologyPath": "/methodology/price-change/",
       "AllTimeMethodologyPath": "/methodology/all-time-high-and-low/",
-      "IndexMethodologyPath": "/methodology/index-rules/"
+      "IndexMethodologyPath": "/methodology/index-rules/",
+      "DefaultStageHue": 8,
+      "StageHues": {
+        "cs2-100": 8,
+        "cs2-case-index": 2,
+        "cs2-market-capitalisation": 5
+      },
+      "MoverCount": 6,
+      "OpenConstituentCount": 10
     }
   }
 }

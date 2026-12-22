@@ -22,7 +22,7 @@ public sealed class StatisticsSection(
 {
     private const int HighAndLowPeriodDays = 30;
 
-    public int Order => 700;
+    public int Order => 760;
 
     public string PartialPath => "~/Pages/Items/PriceHistory/_Statistics.cshtml";
 

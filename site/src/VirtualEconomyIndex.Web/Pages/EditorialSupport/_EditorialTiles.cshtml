@@ -1,0 +1,11 @@
+@using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase
+@model IReadOnlyList<EditorialTile>
+<ul class="editorial-tiles">
+    @foreach (var tile in Model)
+    {
+        <li>
+            <vc:item-graph-tile content="@tile.Content" />
+            <p class="editorial-tiles__description">@tile.Description</p>
+        </li>
+    }
+</ul>

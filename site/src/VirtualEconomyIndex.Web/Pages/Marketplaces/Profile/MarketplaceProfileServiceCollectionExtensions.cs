@@ -17,6 +17,7 @@ public static class MarketplaceProfileServiceCollectionExtensions
             .ValidateOnStart();
         services.AddLocalization();
         services.AddMarketplacePageQuery(configuration);
+        services.AddMarketplaceListQuery(configuration);
         return services;
     }
 }

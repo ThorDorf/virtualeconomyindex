@@ -32,7 +32,7 @@ public sealed class PriceHistoryEndToEndTests(SiteFixture site)
                 var note = stage.Locator("[data-stage-note]");
                 var basis = await note.InnerTextAsync();
                 var graph = await stage.Locator(".stage-graph").BoundingBoxAsync();
-                await page.Mouse.MoveAsync(graph!.X + (graph.Width / 2), graph.Y + (graph.Height / 3));
+                await page.Mouse.MoveAsync(graph!.X + (graph.Width / 2), graph.Y + (graph.Height * 0.8f));
                 Assert.NotEqual(basis, await note.InnerTextAsync());
                 await page.Mouse.MoveAsync(graph.X + (graph.Width / 2), 5);
                 Assert.Equal(basis, await note.InnerTextAsync());

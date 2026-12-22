@@ -44,7 +44,6 @@ internal static class ItemFamilyFactory
     /// <summary>Facts for which every family applies, except the flat trend (the change is a rise of 12.5 percent).</summary>
     public static ItemSummaryFacts CompleteFacts() => new(
         ItemName: "AK-47 | Redline",
-        WeaponName: "AK-47",
         CurrentPrice: 45.00m,
         PriceThirtyDaysAgo: 40.00m,
         ThirtyDayChangePercent: 12.5m,

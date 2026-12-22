@@ -185,7 +185,7 @@ public sealed class WhiteMarketConnectorTests
             "Enabled", "DisplayEnabled", "BaseAddress", "PollingIntervalSeconds", "RateLimit", "MaximumItemsPerCycle",
             "IncludeInReferencePrice", "PriceBasis", "AttributionText", "TermsUrl", "TermsReviewedOnDate");
         AssertHasKeys(root.GetProperty("Marketplaces").GetProperty("WhiteMarket"),
-            "Name", "Slug", "WebsiteUrl", "MarketplaceType", "QuoteCurrencyCode", "Fees", "AffiliateUrlTemplate", "AffiliateEnabled");
+            "Name", "Slug", "WebsiteUrl", "MarketplaceType", "QuoteCurrencyCode", "Fees", "ListingUrlTemplate", "AffiliateUrlTemplate", "AffiliateEnabled");
         AssertHasKeys(root.GetProperty("Jobs").GetProperty("ConnectorPollingJob").GetProperty("WhiteMarket"),
             "Enabled", "IntervalSeconds");
     }

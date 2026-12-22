@@ -16,11 +16,18 @@ public static class KnownFailures
         new("/learn/how-cs2-skin-prices-work/", nameof(SiteGraphChecks.InternalLinks), "name an article of content/articles in the sample data (follow-up for workstream DAT)"),
         new("/learn/what-is-float-value/", nameof(SiteGraphChecks.InternalLinks), "name an article of content/articles in the sample data (follow-up for workstream DAT)"),
 
+        // The sample prices do not fill a round of the game: the page then says so and stays out of search engines.
+        new("/play/higher-or-lower/", nameof(CommonChecks.Robots), "give the sample data enough items with a picture and a daily close (follow-up for workstream DAT); HigherOrLowerPageTests cover the full page"),
+        new("/play/higher-or-lower/", nameof(CommonChecks.Freshness), "the same: without a round there is no price date"),
+
+
         // Pages that differ from the playbook.
         new("/pricing/$", nameof(CommonChecks.Robots), "not indexed while billing is off (WEB-053); a page without a stored state is expected to be indexable"),
         new("/pricing/$", nameof(CommonChecks.Freshness), "the pricing page has no data and so no update time"),
+        new("/play/higher-or-lower/$", nameof(CommonChecks.Robots), "not indexed while the prices give no full game, as with the sample data (WEB-060); a page without a stored state is expected to be indexable"),
+        new("/play/higher-or-lower/$", nameof(CommonChecks.Freshness), "a game has no update time"),
         new("/$", nameof(CommonChecks.Freshness), "the home page shows no update time and sends no Last-Modified (WEB-008 follow-up)"),
-        new("/learn/$", nameof(CommonChecks.Freshness), "the article hub shows no update time (WEB-041 follow-up)"),
+        new("/learn/$", nameof(CommonChecks.Freshness), "the sample articles have no text, so the hub is empty and has no update time (follow-up for workstream DAT)"),
         new("/glossary/", nameof(CommonChecks.Freshness), "the glossary hub and term pages show no update time (WEB-042 follow-up)"),
     ];
 

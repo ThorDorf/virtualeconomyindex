@@ -140,7 +140,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
                 isWeekShown ? row.ChangePercent7Days : row.ChangePercent24Hours,
                 text[isWeekShown ? "CardWindow7Days" : "CardWindow24Hours"].Value,
                 ItemPageBodyBuilder.ParseRarity(row.RarityName),
-                services.PictureColour.GetHueStep(row.ImageSourceUrl, list.Game.Slug))).ToList(),
+                Tint: services.PictureColour.GetHueStep(row.ImageSourceUrl, list.Game.Slug))).ToList(),
             hasPictures ? [] : rows.Select(row => ItemGraphTileOf(list.Game.Slug, row)).ToList(),
             text[!hasPictures ? "CardPeriod30Days" : isWeekShown ? "CardPeriod7Days" : "CardPeriod24Hours"].Value,
             BuildColumns(list.Game.Slug, isInGameCurrency),

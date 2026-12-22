@@ -28,6 +28,7 @@ internal sealed class ContainerListQuery(
 
     public async Task<ContainerListReadModel?> GetAsync(
         string gameSlug,
+        ContainerType? containerType,
         ContainerListSort sort,
         PagedRequest page,
         CancellationToken cancellationToken)
@@ -49,13 +50,13 @@ internal sealed class ContainerListQuery(
 
         var cacheKey = string.Create(
             CultureInfo.InvariantCulture,
-            $"{CacheKeyPrefix}:{gameSlug}:{sort}:{page.PageNumber}:{page.PageSize}");
+            $"{CacheKeyPrefix}:{gameSlug}:{containerType}:{sort}:{page.PageNumber}:{page.PageSize}");
 
         return await cachedQuery.GetOrCreateAsync(
             cacheKey,
             QueryCachePolicyNames.ItemList,
             [CacheTags.Prices(scope.GameIdentifier), CacheTags.Catalogue(scope.GameIdentifier)],
-            token => ReadAsync(scope, sort, page, token),
+            token => ReadAsync(scope, containerType, sort, page, token),
             cancellationToken);
     }
 
@@ -68,6 +69,7 @@ internal sealed class ContainerListQuery(
 
     private async Task<ContainerListReadModel?> ReadAsync(
         ContainerListScope scope,
+        ContainerType? containerType,
         ContainerListSort sort,
         PagedRequest page,
         CancellationToken cancellationToken)
@@ -75,11 +77,11 @@ internal sealed class ContainerListQuery(
         var gameIdentifier = scope.GameIdentifier;
         var totalCount = await context.Set<Container>()
             .AsNoTracking()
-            .CountAsync(container => container.Item!.GameIdentifier == gameIdentifier, cancellationToken);
+            .CountAsync(container => container.Item!.GameIdentifier == gameIdentifier && (containerType == null || container.ContainerType == containerType), cancellationToken);
 
         var rows = totalCount == 0 || page.Offset >= totalCount
             ? []
-            : await Order(Project(gameIdentifier), sort).Skip(page.Offset).Take(page.PageSize).ToListAsync(cancellationToken);
+            : await Order(Project(gameIdentifier, containerType), sort).Skip(page.Offset).Take(page.PageSize).ToListAsync(cancellationToken);
 
         var sparklines = await ReadSparklinesAsync(rows, cancellationToken);
 
@@ -89,7 +91,7 @@ internal sealed class ContainerListQuery(
             totalCount);
     }
 
-    private IQueryable<ContainerListRow> Project(short gameIdentifier) =>
+    private IQueryable<ContainerListRow> Project(short gameIdentifier, ContainerType? containerType) =>
         from container in context.Set<Container>().AsNoTracking()
         join item in context.Set<Item>().AsNoTracking() on container.ItemIdentifier equals item.Identifier
         join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
@@ -105,7 +107,7 @@ internal sealed class ContainerListQuery(
             }
             equals new { valuation.ContainerIdentifier, ValuationDate = (DateOnly?)valuation.ValuationDate } into valuations
         from valuation in valuations.DefaultIfEmpty()
-        where item.GameIdentifier == gameIdentifier
+        where item.GameIdentifier == gameIdentifier && (containerType == null || container.ContainerType == containerType)
         select new ContainerListRow
         {
             ContainerIdentifier = container.Identifier,

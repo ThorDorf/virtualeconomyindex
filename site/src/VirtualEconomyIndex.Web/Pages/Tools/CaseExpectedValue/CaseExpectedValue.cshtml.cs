@@ -116,7 +116,8 @@ public sealed class CaseExpectedValueModel(
             Container,
             attributes,
             (CasePrice ?? 0m) + KeyPrice,
-            valuationOptions.Value.MinimumPricedSharePercent / 100m);
+            valuationOptions.Value.MinimumPricedSharePercent / 100m,
+            valuationOptions.Value.MinimumPricedSharePercentPerRarity / 100m);
         if (Container.ReferencePrice is { } reference)
         {
             DescribePage(reference.ObservedAtUtc);

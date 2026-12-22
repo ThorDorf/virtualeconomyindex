@@ -68,6 +68,9 @@ public sealed partial class ConnectorPollingJob(
     /// <summary>The saved state of a step that leaves a prepared snapshot for the next step; the job never reads it.</summary>
     public const string SnapshotInPreparationSavedState = "{\"snapshotInPreparation\":true}";
 
+    /// <summary>The saved state while a pass over the requested names is under way; the position itself is the connector's resume cursor.</summary>
+    public const string PassInProgressSavedState = "{\"passInProgress\":true}";
+
     /// <summary>The start of the summary of a step whose snapshot is still in preparation.</summary>
     public const string SnapshotInPreparationSummaryPrefix = "snapshot in preparation";
 
@@ -232,6 +235,12 @@ public sealed partial class ConnectorPollingJob(
             }
 
             throw failure;
+        }
+
+        // A connector that asks name by name goes on in the same call of the runner, after the other due jobs; its cursor is stored.
+        if (enumeration.StoppedByStepBudget && capabilities.RequiresItemList && tally.FetchedCount > 0)
+        {
+            return JobStepResult.Continue(PassInProgressSavedState, tally.FetchedCount, tally.InvalidCount, null, Summarise(tally, writeResult, enumeration.StoppedByStepBudget));
         }
 
         return JobStepResult.Completed(tally.FetchedCount, tally.InvalidCount, Summarise(tally, writeResult, enumeration.StoppedByStepBudget));

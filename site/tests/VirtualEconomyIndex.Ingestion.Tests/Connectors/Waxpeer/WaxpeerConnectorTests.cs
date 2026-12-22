@@ -194,7 +194,7 @@ public sealed class WaxpeerConnectorTests
             "Enabled", "DisplayEnabled", "BaseAddress", "PollingIntervalSeconds", "RateLimit", "MaximumItemsPerCycle",
             "IncludeInReferencePrice", "PriceBasis", "AttributionText", "TermsUrl", "TermsReviewedOnDate", "PriceDivisor");
         AssertHasKeys(root.GetProperty("Marketplaces").GetProperty("Waxpeer"),
-            "Name", "Slug", "WebsiteUrl", "MarketplaceType", "QuoteCurrencyCode", "Fees", "AffiliateUrlTemplate", "AffiliateEnabled");
+            "Name", "Slug", "WebsiteUrl", "MarketplaceType", "QuoteCurrencyCode", "Fees", "ListingUrlTemplate", "AffiliateUrlTemplate", "AffiliateEnabled");
         AssertHasKeys(root.GetProperty("Jobs").GetProperty("ConnectorPollingJob").GetProperty("Waxpeer"),
             "Enabled", "IntervalSeconds");
     }
