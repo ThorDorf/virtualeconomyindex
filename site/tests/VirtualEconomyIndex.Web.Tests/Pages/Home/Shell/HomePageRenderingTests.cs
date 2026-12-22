@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Home;
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
@@ -35,7 +36,7 @@ public sealed class HomePageRenderingTests
 
         var document = await host.GetAsync("/");
 
-        Assert.Equal("The index of virtual economies.", Assert.Single(document.QuerySelectorAll("h1")).TextContent);
+        Assert.Equal("The index of virtual economies.", Assert.Single(document.QuerySelectorAll("h1")).TextContent.Trim());
         Assert.Equal(["Games", "Tools", "Latest articles"], document.QuerySelectorAll("main h2").Select(heading => heading.TextContent).ToList());
         Assert.Equal("/cs2/", document.QuerySelector("#games-heading ~ ul a")!.GetAttribute("href"));
         Assert.Equal(6, document.QuerySelectorAll("#tools-heading ~ ul a").Length);
@@ -106,17 +107,19 @@ public sealed class HomePageRenderingTests
 
         var document = await host.GetAsync("/");
 
-        Assert.Equal(
-            ["/cs2/items/item-1/", "/cs2/items/item-2/", "/cs2/items/item-3/"],
-            document.QuerySelectorAll(".home-showcase a").Select(link => link.GetAttribute("href")).ToList());
-        Assert.Equal(3, document.QuerySelectorAll(".home-showcase img").Length);
-        Assert.Equal("high", document.QuerySelector(".home-showcase img")!.GetAttribute("fetchpriority"));
-        Assert.Equal(8, document.QuerySelectorAll(".item-gallery img[loading='lazy']").Length);
-        Assert.Equal(3, document.QuerySelectorAll(".home-figures dl > div").Length);
-        Assert.All(document.QuerySelectorAll(".home-figures dl > div"), figure => Assert.Equal("DT", figure.FirstElementChild!.TagName));
-        Assert.Contains("VEI CS2 100", document.QuerySelector(".home-chart[role='img']")!.GetAttribute("aria-label"), StringComparison.Ordinal);
-        Assert.Equal("/cs2/items/item-1/field-tested/", document.QuerySelector("#gainers-heading ~ ol a")!.GetAttribute("href"));
-        Assert.Single(document.QuerySelectorAll("#losers-heading ~ ol a"));
+        var opening = document.QuerySelector("[data-stage]")!;
+        Assert.Equal("The index of virtual economies.", opening.QuerySelector("h1")!.TextContent.Trim());
+        Assert.Equal("high", Assert.Single(opening.QuerySelectorAll("img")).GetAttribute("fetchpriority"));
+        Assert.StartsWith("/cs2/items/item-", opening.QuerySelector("a.item-stage__button")!.GetAttribute("href"), StringComparison.Ordinal);
+        Assert.Empty(opening.QuerySelectorAll(".stage-graph"));
+        Assert.Equal(6, document.QuerySelectorAll("#valuable-heading ~ ul .item-card").Length);
+        Assert.Equal("/cs2/items/item-1/field-tested/", document.QuerySelector("#gainers-heading ~ ul a")!.GetAttribute("href"));
+        Assert.Single(document.QuerySelectorAll("#losers-heading ~ ul a"));
+        var index = document.QuerySelectorAll("[data-stage]")[1];
+        Assert.Equal("VEI CS2 100", index.QuerySelector("h2")!.TextContent.Trim());
+        Assert.NotNull(index.QuerySelector(".stage-graph"));
+        Assert.Equal("/indexes/cs2-100/", index.QuerySelector("a.item-stage__button")!.GetAttribute("href"));
+        Assert.Equal("/cs2/surprise-me/", document.QuerySelectorAll("[data-stage]")[2].QuerySelector("a")!.GetAttribute("href"));
         Assert.Empty(document.QuerySelectorAll("main [style]"));
     }
 
@@ -136,6 +139,8 @@ public sealed class HomePageRenderingTests
                 services.AddScoped(_ => gameListQuery);
                 services.RemoveAll<IHomePageQuery>();
                 services.AddScoped<IHomePageQuery>(_ => new FakeHomePageQuery(Overview));
+                services.RemoveAll<IPriceHistoryQuery>();
+                services.AddScoped<IPriceHistoryQuery, FakePriceHistoryQuery>();
                 services.RemoveAll<IContentDocumentService>();
                 services.AddScoped(_ => contentDocumentService);
                 services.RemoveAll<IToolDescriptor>();

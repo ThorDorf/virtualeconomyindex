@@ -4,8 +4,7 @@
 @{
     var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 }
-<vc:breadcrumb trail="@trail" />
-<vc:stage content="@Model.View.Stage" />
+<vc:stage content="@(Model.View.Stage with { Trail = trail })" />
 @if (Model.View.Rows.Count == 0)
 {
     <section class="page-section">

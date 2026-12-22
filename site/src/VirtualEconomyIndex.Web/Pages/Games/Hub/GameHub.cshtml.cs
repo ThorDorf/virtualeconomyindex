@@ -40,6 +40,8 @@ public sealed class GameHubModel(
 
     public string Heading { get; private set; } = string.Empty;
 
+    public string GameSlug { get; private set; } = string.Empty;
+
     public IReadOnlyList<GameHubTile> Tiles { get; private set; } = [];
 
     /// <summary>The chart of the hub's first index, or null when no index of the game has a visible page.</summary>
@@ -66,6 +68,7 @@ public sealed class GameHubModel(
             return NotFound();
         }
 
+        GameSlug = hub.Game.Slug;
         var games = await gameListQuery.GetAsync(cancellationToken);
         var listEntry = games.Games.FirstOrDefault(game => game.GameIdentifier == hub.Game.Identifier);
         var chartIndex = await ReadChartIndexAsync(hub, cancellationToken);

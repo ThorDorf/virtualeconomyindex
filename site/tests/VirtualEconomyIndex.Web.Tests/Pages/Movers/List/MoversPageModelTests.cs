@@ -73,7 +73,7 @@ public sealed class MoversPageModelTests
             [("Home", "/"), ("Counter-Strike 2", "/cs2/"), ("Price gainers", null)],
             model.Metadata.Breadcrumb.Select(entry => (entry.Text, entry.Path)));
         Assert.Equal("/cs2/movers/losers/", model.OppositePath);
-        Assert.Equal(["/cs2/items/ak-47-redline/field-tested/", "/cs2/items/ak-47-redline/"], model.Rows.Select(model.PathOf));
+        Assert.Equal(["/cs2/items/ak-47-redline/", "/cs2/items/ak-47-redline/"], model.Rows.Select(model.PathOf));
         Assert.Equal(["AK-47 | Redline (Field-Tested)", "AK-47 | Redline"], model.Rows.Select(model.NameOf));
         Assert.Equal(2, Assert.Single(model.Metadata.StructuredData)["numberOfItems"]!.GetValue<int>());
         Assert.Contains("$1.00", model.EligibilityText, StringComparison.Ordinal);

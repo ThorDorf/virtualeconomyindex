@@ -5,10 +5,10 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="most-traded.LinkText" xml:space="preserve"><value>Most traded items</value></data>
-  <data name="most-traded.Choice" xml:space="preserve"><value>Most traded</value></data>
+  <data name="most-traded.Choice" xml:space="preserve"><value>Top</value></data>
   <data name="most-traded.Action" xml:space="preserve"><value>See the most traded items</value></data>
   <data name="most-traded.Heading" xml:space="preserve"><value>Most traded items in Old School RuneScape</value></data>
-  <data name="most-traded.Introduction" xml:space="preserve"><value>Ranked by gold traded: the price of an item times the number that change hands on the Grand Exchange each day.</value></data>
+  <data name="most-traded.Introduction" xml:space="preserve"><value>Ranked by gold: the price of an item times the number traded on the Grand Exchange each day.</value></data>
   <data name="most-traded.PageTitle" xml:space="preserve"><value>Most Traded OSRS Items by Gold</value></data>
   <data name="most-traded.PageDescription" xml:space="preserve"><value>The Old School RuneScape items that move the most gold on the Grand Exchange each day, with their prices and the change over a month and a year.</value></data>
   <data name="most-traded.Note" xml:space="preserve"><value>Counted in units, runes and ammunition would lead this list. Counted in gold, one rare weapon can outweigh millions of runes.</value></data>
@@ -16,7 +16,7 @@
   <data name="prayer-training.Choice" xml:space="preserve"><value>Prayer</value></data>
   <data name="prayer-training.Action" xml:space="preserve"><value>See every bone</value></data>
   <data name="prayer-training.Heading" xml:space="preserve"><value>What Prayer training costs in Old School RuneScape</value></data>
-  <data name="prayer-training.Introduction" xml:space="preserve"><value>The gold you pay for one point of Prayer experience with each type of bone, offered on a gilded altar with both burners lit.</value></data>
+  <data name="prayer-training.Introduction" xml:space="preserve"><value>Gold per point of Prayer experience for each bone, on a gilded altar with both burners lit.</value></data>
   <data name="prayer-training.PageTitle" xml:space="preserve"><value>OSRS Prayer Training Cost per XP</value></data>
   <data name="prayer-training.PageDescription" xml:space="preserve"><value>What Prayer training costs in Old School RuneScape: gold per experience point for each bone, the price of level 99, and the change over a year.</value></data>
   <data name="prayer-training.Note" xml:space="preserve"><value>A gilded altar with both burners lit gives {0} times the experience of burying a bone. The Chaos Temple altar in the Wilderness gives the same and uses up only half of the bones on average, so there the cost is about half, if you survive the trip. The cost of level 99 starts from zero: {1} experience.</value></data>
@@ -24,21 +24,21 @@
   <data name="runes.Choice" xml:space="preserve"><value>Runes</value></data>
   <data name="runes.Action" xml:space="preserve"><value>See every rune</value></data>
   <data name="runes.Heading" xml:space="preserve"><value>Rune prices in Old School RuneScape</value></data>
-  <data name="runes.Introduction" xml:space="preserve"><value>What each rune costs on the Grand Exchange, and whether that is more or less than a month and a year ago.</value></data>
+  <data name="runes.Introduction" xml:space="preserve"><value>What each rune costs, and whether that is more or less than a month and a year ago.</value></data>
   <data name="runes.PageTitle" xml:space="preserve"><value>OSRS Rune Prices and Changes</value></data>
   <data name="runes.PageDescription" xml:space="preserve"><value>Current Old School RuneScape rune prices in gold, from air runes to wrath runes, with the change over a month and a year and the gold traded a day.</value></data>
   <data name="raid-gear.LinkText" xml:space="preserve"><value>Raid gear prices</value></data>
   <data name="raid-gear.Choice" xml:space="preserve"><value>Raids</value></data>
   <data name="raid-gear.Action" xml:space="preserve"><value>See all raid gear</value></data>
   <data name="raid-gear.Heading" xml:space="preserve"><value>Raid gear prices in Old School RuneScape</value></data>
-  <data name="raid-gear.Introduction" xml:space="preserve"><value>The big drops from the Chambers of Xeric, the Theatre of Blood and the Tombs of Amascut, and what they sell for now.</value></data>
+  <data name="raid-gear.Introduction" xml:space="preserve"><value>What the big drops from Xeric, the Theatre of Blood and Amascut sell for now.</value></data>
   <data name="raid-gear.PageTitle" xml:space="preserve"><value>OSRS Raid Gear Prices</value></data>
   <data name="raid-gear.PageDescription" xml:space="preserve"><value>What Old School RuneScape raid gear sells for: twisted bow, scythe of vitur, Tumeken's shadow and more, with the change over a month and a year.</value></data>
   <data name="herblore-supplies.LinkText" xml:space="preserve"><value>Herblore supply prices</value></data>
   <data name="herblore-supplies.Choice" xml:space="preserve"><value>Herblore</value></data>
   <data name="herblore-supplies.Action" xml:space="preserve"><value>See all supplies</value></data>
   <data name="herblore-supplies.Heading" xml:space="preserve"><value>Herblore supply prices in Old School RuneScape</value></data>
-  <data name="herblore-supplies.Introduction" xml:space="preserve"><value>Herbs and second ingredients for potions: what they cost, and how that has moved in a month and a year.</value></data>
+  <data name="herblore-supplies.Introduction" xml:space="preserve"><value>What herbs and second ingredients cost, and how that moved in a month and a year.</value></data>
   <data name="herblore-supplies.PageTitle" xml:space="preserve"><value>OSRS Herb and Potion Supply Prices</value></data>
   <data name="herblore-supplies.PageDescription" xml:space="preserve"><value>Current Old School RuneScape prices for grimy herbs and the second ingredients of potions, with the change over a month and a year in game gold.</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
