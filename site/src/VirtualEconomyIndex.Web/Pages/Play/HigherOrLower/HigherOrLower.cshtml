@@ -9,7 +9,7 @@
 <vc:breadcrumb trail="@trail" />
 <div class="page-header">
     <h1>@text["Heading"]</h1>
-    <p>@text["Introduction"]</p>
+    <p>@text["Introduction", Model.DailyQuestionCount]</p>
 </div>
 @if (Model.Progress is not { } progress)
 {
@@ -79,7 +79,7 @@ else
             }
             <p class="my-4">
                 <a button-variant="Primary" href="@(Model.FreeGamePath)#play" rel="nofollow">@text[Model.IsDaily ? "PlayFree" : "PlayFreeAgain"]</a>
-                @if (!Model.IsDaily)
+                @if (!Model.IsDaily || Model.IsOlderRound)
                 {
                     <a button-variant="Secondary" href="@(HigherOrLowerModel.PagePath)#play">@text["PlayDaily"]</a>
                 }

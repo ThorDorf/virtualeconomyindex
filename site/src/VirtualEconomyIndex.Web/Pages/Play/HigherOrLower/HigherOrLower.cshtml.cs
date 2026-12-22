@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
@@ -26,6 +27,7 @@ public sealed class HigherOrLowerModel(
     IWebPageNodeBuilder webPageNodeBuilder,
     IAbsoluteUrlBuilder absoluteUrlBuilder,
     IDisplayFormatter displayFormatter,
+    IOptions<HigherOrLowerOptions> options,
     IStringLocalizer<HigherOrLowerModel> text) : PublicPageModel
 {
     public const string PagePath = "/play/higher-or-lower/";
@@ -56,6 +58,12 @@ public sealed class HigherOrLowerModel(
     public int? FreeGameNumber { get; private set; }
 
     public bool IsDaily => FreeGameNumber is null;
+
+    /// <summary>The number of questions of the daily round.</summary>
+    public int DailyQuestionCount => options.Value.DailyQuestionCount;
+
+    /// <summary>True when newer prices may be ready, so a finished daily round leads on to the newest one.</summary>
+    public bool IsOlderRound { get; private set; }
 
     /// <summary>The day of the prices, formatted for display.</summary>
     public string PriceDateText { get; private set; } = string.Empty;
@@ -108,6 +116,7 @@ public sealed class HigherOrLowerModel(
         {
             var answers = Request.Query[AnswersParameter].ToString();
             Progress = HigherOrLowerProgress.Create(round.Items, answers, endsAtFirstMistake: !IsDaily);
+            IsOlderRound = round.PriceDate < roundReader.NewestPriceDate;
             SetPriceDate(round.PriceDate);
         }
 

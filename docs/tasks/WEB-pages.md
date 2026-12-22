@@ -1863,7 +1863,7 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 2. Neighbouring items differ by at least `MinimumPriceDifferencePercent` and, while possible, by at most `MaximumPriceRatio` times. Every limit is in `Web.HigherOrLower.json`.
 3. No cookie, POST form or stored state (HOST-2): a `GET` form carries `round` (the day of the prices), `game` (free games) and `answers`. The page never contains the price or the page link of the item it asks about. Positions are `noindex` and are not stored in the output cache; an impossible position is 404; a round that is over redirects to the bare page.
 4. The finished daily round shows a plain-text result without the items, and every finished round lists its items with links to their pages.
-5. Footer entry under `/cs2/`; sitemap entry only while there is a round.
+5. Footer entry under `/learn/`, because `/cs2/` has no footer column yet; sitemap entry only while there is a round.
 6. Tests: the draw, the rules, the whole round played through the form, impossible addresses, too few items, one integration test and one smoke test.
 
 **Acceptance.**

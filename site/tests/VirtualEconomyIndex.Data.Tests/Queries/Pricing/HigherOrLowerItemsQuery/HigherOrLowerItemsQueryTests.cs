@@ -62,6 +62,17 @@ public sealed class HigherOrLowerItemsQueryTests(DatabaseFixture fixture) : IAsy
         Assert.Equal(new DateOnly(2026, 12, 29), (await GetAsync(Request))!.PriceDate);
     }
 
+    [Theory]
+    [InlineData("2026-12-15", false)]
+    [InlineData("2027-01-01 06:00", true)]
+    public async Task An_item_without_a_current_price_is_left_out_unless_it_lost_the_price_after_the_day(string priceChangedAtUtc, bool isExpected)
+    {
+        var item = (await GetAsync(Request))!.Items[0];
+        await ExecuteAsync($"UPDATE reference_prices SET price = NULL, price_changed_at_utc = '{priceChangedAtUtc}' WHERE variant_identifier = {item.VariantIdentifier}");
+
+        Assert.Equal(isExpected, (await GetAsync(Request))!.Items.Any(candidate => candidate.VariantIdentifier == item.VariantIdentifier));
+    }
+
     [Fact]
     public async Task The_path_of_a_hidden_item_page_is_left_out()
     {

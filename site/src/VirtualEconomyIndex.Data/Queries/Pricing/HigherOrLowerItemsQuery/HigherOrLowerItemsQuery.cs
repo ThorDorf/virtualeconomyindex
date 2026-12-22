@@ -84,6 +84,10 @@ internal sealed class HigherOrLowerItemsQuery(
         var minimumMarketplaceCount = request.MinimumMarketplaceCount;
         var minimumQuantity = request.MinimumQuantity;
 
+        // The daily rollup carries the last price of an item that is no longer for sale forward for ever. Such an item is left
+        // out, unless its price disappeared after the day was over: a round does not change while people play it.
+        var dayEndUtc = priceDate.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+
         return (
                 from daily in context.Set<ReferencePriceDaily>().AsNoTracking()
                 where daily.PriceDate == priceDate
@@ -94,7 +98,9 @@ internal sealed class HigherOrLowerItemsQuery(
                     && daily.TotalQuantity >= minimumQuantity
                 join item in context.Set<Item>().AsNoTracking() on (int?)daily.VariantIdentifier equals item.DefaultVariantIdentifier
                 join variant in context.Set<ItemVariant>().AsNoTracking() on daily.VariantIdentifier equals variant.Identifier
-                where item.GameIdentifier == gameIdentifier
+                join current in context.Set<ReferencePrice>().AsNoTracking() on daily.VariantIdentifier equals current.VariantIdentifier
+                where (current.Price != null || current.PriceChangedAtUtc >= dayEndUtc)
+                    && item.GameIdentifier == gameIdentifier
                     && item.ImageSourceUrl != null
                     && item.ImageSourceUrl != string.Empty
                 orderby daily.ListedValue descending, daily.VariantIdentifier

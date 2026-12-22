@@ -38,6 +38,8 @@ public sealed class HigherOrLowerIntegrationTests(DatabaseFixture fixture) : IAs
         PublicPageAssertions.AssertPublicPage(start, startHtml, PagePath, "index, follow, max-image-preview:large", "public");
         Assert.Contains("name=\"round\" value=\"2026-12-31\"", startHtml, StringComparison.Ordinal);
 
+        Assert.Contains($"href=\"{PagePath}\"", startHtml[startHtml.IndexOf("<footer", StringComparison.Ordinal)..], StringComparison.Ordinal);
+
         using var next = await client.GetAsync(new Uri(PagePath + "?round=2026-12-31&answers=h", UriKind.Relative));
         Assert.Equal(HttpStatusCode.OK, next.StatusCode);
         Assert.Contains("Question 2 of 10", await next.Content.ReadAsStringAsync(), StringComparison.Ordinal);

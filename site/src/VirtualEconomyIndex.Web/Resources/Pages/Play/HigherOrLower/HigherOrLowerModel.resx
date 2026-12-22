@@ -5,9 +5,9 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="PageTitle" xml:space="preserve"><value>Higher or Lower: Guess CS2 Skin Prices</value></data>
-  <data name="PageDescription" xml:space="preserve"><value>Two Counter-Strike 2 items, one price shown. Does the other cost more or less? Ten questions a day, the same for everybody, and free games after that.</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>Two Counter-Strike 2 items, one price shown. Does the other cost more or less? A new round every day, the same for everybody, and free games after that.</value></data>
   <data name="Heading" xml:space="preserve"><value>Higher or lower</value></data>
-  <data name="Introduction" xml:space="preserve"><value>You see the price of one Counter-Strike 2 item. Does the next one cost more or less? Everybody gets the same ten questions each day.</value></data>
+  <data name="Introduction" xml:space="preserve"><value>You see the price of one Counter-Strike 2 item. Does the next one cost more or less? Everybody gets the same {0} questions each day.</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="RoundHeadingDaily" xml:space="preserve"><value>Daily round</value></data>
   <data name="RoundHeadingFree" xml:space="preserve"><value>Free game</value></data>
@@ -24,7 +24,7 @@
   <data name="Higher" xml:space="preserve"><value>Higher</value></data>
   <data name="Lower" xml:space="preserve"><value>Lower</value></data>
   <data name="PriceSource" xml:space="preserve"><value>Closing reference price of {0}</value></data>
-  <data name="PriceNote" xml:space="preserve"><value>All prices are our closing reference prices of {0}, in United States dollars.</value></data>
+  <data name="PriceNote" xml:space="preserve"><value>All prices are our closing reference prices of {0}.</value></data>
   <data name="ResultDaily" xml:space="preserve"><value>{0} of {1} right</value></data>
   <data name="ResultFree" xml:space="preserve"><value>{0} in a row</value></data>
   <data name="ResultFreeComplete" xml:space="preserve"><value>{0} in a row. You finished the whole game.</value></data>

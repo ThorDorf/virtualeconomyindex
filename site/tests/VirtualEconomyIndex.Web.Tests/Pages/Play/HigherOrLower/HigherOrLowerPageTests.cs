@@ -21,7 +21,6 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
 {
     private const string PagePath = "/play/higher-or-lower/";
     private const string IndexableRobots = "index, follow, max-image-preview:large";
-    private static readonly DateOnly PriceDate = new(2026, 12, 21);
 
     private readonly HostingWebApplicationFactory baseFactory = new();
     private readonly WebApplicationFactory<Program> factory;
@@ -128,6 +127,18 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
     }
 
     [Theory]
+    [InlineData("2026-12-20", true)]
+    [InlineData("2026-12-21", false)]
+    public async Task Only_a_finished_older_daily_round_leads_on_to_the_newest_one(string round, bool isExpected)
+    {
+        query.PriceDate = DateOnly.Parse(round, CultureInfo.InvariantCulture);
+        using var client = CreateClient();
+        var (document, _) = await GetAsync(client, $"{PagePath}?round={round}&answers=hhhhhhhhhh");
+
+        Assert.Equal(isExpected, document.QuerySelectorAll("#play a").Any(link => link.GetAttribute("href") == PagePath + "#play"));
+    }
+
+    [Theory]
     [InlineData("2026-12-01")]
     [InlineData("2026-12-22")]
     public async Task A_round_outside_the_allowed_days_leads_to_the_newest_round(string round)
@@ -153,12 +164,12 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
     }
 
     [Fact]
-    public async Task The_page_is_in_the_sitemap_and_in_the_footer_column_of_the_hub()
+    public async Task The_page_is_in_the_sitemap_and_in_the_footer()
     {
         Assert.Equal([PagePath], await SitemapPathsAsync());
 
         var entry = Assert.Single(await new HigherOrLowerNavigationEntryProvider().GetEntriesAsync(CancellationToken.None));
-        Assert.Equal((NavigationArea.Footer, PagePath, "/cs2/"), (entry.Area, entry.Path, entry.ParentPath));
+        Assert.Equal((NavigationArea.Footer, PagePath, "/learn/"), (entry.Area, entry.Path, entry.ParentPath));
     }
 
     [GeneratedRegex(@"\d+\.\d+")]
@@ -205,6 +216,8 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
 
     private sealed class FakeItemsQuery : IHigherOrLowerItemsQuery
     {
+        public DateOnly PriceDate { get; set; } = new(2026, 12, 21);
+
         public int ItemCount { get; set; } = 60;
 
         public IReadOnlyList<HigherOrLowerItemReadModel> Items => HigherOrLowerTestItems.Many(ItemCount);

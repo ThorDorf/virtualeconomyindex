@@ -2641,7 +2641,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 **Goal.** The "Higher or lower" page (WEB-060) gets the items it can ask about, with the closing reference price of one finished day, so a round does not change while people play it. Added 2026-12-22 (project manager, growth plan "fun to browse", item 2).
 
 **Steps.**
-1. `IHigherOrLowerItemsQuery.GetAsync(HigherOrLowerItemsRequest, ...)`: the newest day in the requested range with `Archive` rows; the default variant of each item with a picture, a closing price, and at least the requested price, marketplace count and quantity; highest listed value first, at most the requested count. The path of the item page is null while that page is `Hidden`.
+1. `IHigherOrLowerItemsQuery.GetAsync(HigherOrLowerItemsRequest, ...)`: the newest day in the requested range with `Archive` rows; the default variant of each item with a picture, a closing price, and at least the requested price, marketplace count and quantity; highest listed value first, at most the requested count. An item that lost its current price before the end of that day is left out, because the rollup carries its last price forward. The path of the item page is null while that page is `Hidden`.
 2. At most 3 statements, none when cached (policy `Tool`). Every limit is an input; the page's configuration owns the values.
 3. Integration tests: every limit, a day built from imported history is skipped, a hidden page, an unknown game, a range without prices, the statement count.
 
