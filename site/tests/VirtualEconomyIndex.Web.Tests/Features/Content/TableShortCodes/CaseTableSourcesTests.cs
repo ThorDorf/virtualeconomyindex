@@ -31,7 +31,7 @@ public sealed class CaseTableSourcesTests
         Assert.Equal(ContainerListSort.ReturnRatioDescending, query.Sort);
         Assert.Equal(["<a href=\"/cs2/cases/first/\">First</a>", "<a href=\"/cs2/cases/second/\">Second</a>"], table.Cells("Case"));
         Assert.Equal(Formatter.FormatChangePercent(-30m), System.Net.WebUtility.HtmlDecode(table.Rows[0].Cell("ReturnOnInvestment")));
-        Assert.Equal(Formatter.FormatChangePercent(25m), table.Rows[1].Cell("ReturnOnInvestment"));
+        Assert.Equal(Formatter.FormatChangePercent(25m), System.Net.WebUtility.HtmlDecode(table.Rows[1].Cell("ReturnOnInvestment")));
         Assert.Equal("$1.25", table.Rows[0].Cell("ExpectedValue"));
         Assert.Equal("$2.50", table.Rows[0].Cell("OpeningCost"));
         Assert.Contains("18 Dec 2026", table.SourceNote, StringComparison.Ordinal);
