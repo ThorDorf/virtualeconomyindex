@@ -6,13 +6,14 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewComponents;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Components.SiteFooter;
+using VirtualEconomyIndex.Web.Features.Consent;
 using VirtualEconomyIndex.Web.Tests.Components.Navigation;
 
 namespace VirtualEconomyIndex.Web.Tests.Layout.SiteFooter;
@@ -143,7 +144,7 @@ public sealed class SiteFooterViewComponentTests
             new FakeLocalizerFactory(resources),
             new FakeLocalizer(resources),
             new FixedClock(new DateTimeOffset(2031, 3, 4, 5, 6, 7, TimeSpan.Zero)),
-            new ConfigurationBuilder().Build(),
+            Options.Create(new ConsentOptions()),
             logger);
 
         var httpContext = new DefaultHttpContext();

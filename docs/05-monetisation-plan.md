@@ -285,6 +285,8 @@ If the advertising script is blocked, the notice simply remains visible. It is o
 
 The site wraps the platform behind `Consent:Provider` (`None`, `GooglePrivacyAndMessaging`, `CookieYes`, `NetworkProvided`) so the swap is configuration. While `Advertising:Network` is `None` and Google Analytics is off, `Consent:Provider` is `None` and no banner is shown, because the site then sets only strictly necessary cookies and counts page views on the server with its own first-party page-view counter, which uses no cookies and no third-party script (decision HOST-7). The consent platform is not needed before launch; it arrives in phase 3 with advertising.
 
+**Until then (decision MON-6, 2026-12-22):** the site's own cookie choice (`Components/ConsentBannerContainer/`, `consent.js`, `Web.Consent.json`) asks every visitor in every region about Google Analytics only. Google's requirement for a certified platform covers AdSense, Ad Manager and AdMob ([publisher requirements](https://support.google.com/adsense/answer/13554116), read 2026-12-22). The certified platform replaces it when advertising starts; tasks MON-013 and MON-020 then extend `consent.js` and `google-analytics.js`.
+
 ### 4.2 Consent Mode version 2 signal mapping
 
 An inline script in the page head sets the defaults before any Google tag loads.
