@@ -12,7 +12,7 @@
         continue;
     }
 
-    <ul>
+    <ul class="list-disc">
         @for (; index < lines.Length && lines[index].StartsWith("- ", StringComparison.Ordinal); index++)
         {
             <li>@lines[index][2..]</li>

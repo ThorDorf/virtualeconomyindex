@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Tests.Hosting;
@@ -19,6 +20,7 @@ public sealed class ToolsHubWebApplicationFactory : IDisposable
     {
         Factory = hostingFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
+            services.RemoveAll<IToolDescriptor>();
             services.AddSingleton<IGameListQuery>(new ToolsHubGameListQuery("cs2", "Counter-Strike 2"));
             services.AddSingleton<IToolDescriptor>(new FakeToolDescriptor("cs2", "second-tool", 2));
             services.AddSingleton<IToolDescriptor>(new FakeToolDescriptor("rust", "rust-tool", 0));

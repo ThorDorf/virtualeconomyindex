@@ -38,9 +38,13 @@
         }
     </div>
 </section>
-<partial name="~/Pages/Tools/Shared/_ToolRelatedLinks.cshtml" model="descriptor" />
+<div class="page-section prose">
+    <partial name="~/Pages/Tools/Shared/_ToolRelatedLinks.cshtml" model="descriptor" />
+</div>
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
-<partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
-<p>@Shared["UpdatedLabel"] <time datetime="@descriptor.LastModifiedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Formatter.FormatDate(updated)</time></p>
+<div class="prose">
+    <partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
+    <p>@Shared["UpdatedLabel"] <time datetime="@descriptor.LastModifiedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Formatter.FormatDate(updated)</time></p>
+</div>
 @* The calculator layout has no place for the breadcrumb above the heading, so it stands at the end of the page. *@
 <vc:breadcrumb trail="@trail" />
