@@ -1,0 +1,7 @@
+@model VirtualEconomyIndex.Web.Components.Tabs.TabsViewModel
+<nav class="tabs" aria-label="@Model.Label">
+  @foreach (var item in Model.Items)
+  {
+    <a class="tabs__item" href="@item.Url" aria-current="@(item.Current ? "page" : null)">@item.Text</a>
+  }
+</nav>

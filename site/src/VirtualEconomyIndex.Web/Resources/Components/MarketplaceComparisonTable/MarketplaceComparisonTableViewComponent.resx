@@ -18,6 +18,7 @@
   <data name="ViewOn" xml:space="preserve"><value>View on {0}</value></data>
   <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
   <data name="SummaryAfterFees" xml:space="preserve"><value>After fees {0}</value></data>
+  <data name="FeeNotConfirmed" xml:space="preserve"><value>Fee not confirmed</value></data>
   <data name="SummaryListings" xml:space="preserve"><value>{0} listings</value></data>
   <data name="Methodology" xml:space="preserve"><value>How we calculate the price after fees</value></data>
   <data name="ViewShort" xml:space="preserve"><value>View</value></data>

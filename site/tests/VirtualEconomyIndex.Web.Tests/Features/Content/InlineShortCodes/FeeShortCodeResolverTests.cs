@@ -1,4 +1,5 @@
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
+using VirtualEconomyIndex.Domain.Calculators.MarketplaceProfit;
 using VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
 using static VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes.InlineShortCodeTestSupport;
 
@@ -18,6 +19,16 @@ public sealed class FeeShortCodeResolverTests
         var html = Render(await Create(MarketplacePage("market", "Market")).ResolveAsync(Invocation("fee", "market", kind), GameContext, default));
 
         Assert.Equal(Formatter.FormatSharePercent((decimal)expected), html);
+    }
+
+    [Fact]
+    public async Task A_fee_that_is_not_known_says_so_and_never_zero()
+    {
+        var page = MarketplacePage("market", "Market");
+        page = page with { Fees = page.Fees with { Schedule = new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, null, null, null) } };
+
+        Assert.Equal("not confirmed", Render(await Create(page).ResolveAsync(Invocation("fee", "market", "seller"), GameContext, default)));
+        Assert.Equal(Formatter.FormatSharePercent(0m), Render(await Create(page).ResolveAsync(Invocation("fee", "market", "buyer"), GameContext, default)));
     }
 
     [Theory]

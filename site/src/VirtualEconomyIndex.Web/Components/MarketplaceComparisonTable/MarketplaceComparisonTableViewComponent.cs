@@ -8,7 +8,8 @@ namespace VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 /// <summary>
 /// The cross-marketplace price table of item pages (design document section 4.3, decisions PROD-1, MON-5, DATA-3). It
 /// renders the offers in the order given and never sorts: the page passes them by total buyer price ascending. The
-/// "Lowest" badge marks the lowest total buyer price; affiliate status changes neither order nor badge.
+/// "Lowest" badge marks the lowest total buyer price, and is left out while an offer whose buyer fee is not confirmed asks
+/// less than that total. Affiliate status changes neither order nor badge.
 /// </summary>
 public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
 {
@@ -46,29 +47,27 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
         ArgumentException.ThrowIfNullOrWhiteSpace(itemName);
         ArgumentException.ThrowIfNullOrWhiteSpace(methodologyUrl);
 
-        var lowestIndex = -1;
-        for (var index = 0; index < offers.Count; index++)
-        {
-            ArgumentNullException.ThrowIfNull(offers[index]);
-            var total = offers[index].TotalBuyerPrice;
-            if (total is not null && (lowestIndex < 0 || total < offers[lowestIndex].TotalBuyerPrice))
-            {
-                lowestIndex = index;
-            }
-        }
+        // On a tie a known total goes before an ask whose buyer fee is not confirmed.
+        var lowestOffer = offers
+            .Where(offer => KnownPrice(offer) is not null)
+            .OrderBy(KnownPrice)
+            .ThenBy(offer => offer.TotalBuyerPrice is null)
+            .FirstOrDefault();
 
         // A column that says nothing new is left out: no marketplace adds a buyer fee, or none publishes buy orders.
         var hasBuyerFees = offers.Any(offer => offer.TotalBuyerPrice != offer.LowestAsk);
         var hasBids = offers.Any(offer => offer.HighestBid is not null);
 
         var now = clock.UtcNow;
-        var rows = offers.Select((offer, index) =>
+        var rows = offers.Select(offer =>
         {
             var listingsText = offer.Listings is null ? null : formatter.FormatCount(offer.Listings.Value, CountContext.Table);
             var summaryParts = new List<string>();
             if (hasBuyerFees)
             {
-                summaryParts.Add(localizer["SummaryAfterFees", formatter.FormatPrice(offer.TotalBuyerPrice)].Value);
+                summaryParts.Add(offer.TotalBuyerPrice is null
+                    ? localizer["FeeNotConfirmed"].Value
+                    : localizer["SummaryAfterFees", formatter.FormatPrice(offer.TotalBuyerPrice)].Value);
             }
 
             if (offer.Listings is not null)
@@ -78,12 +77,13 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
 
             return new MarketplaceComparisonRowModel(
                 Offer: offer,
-                IsLowest: index == lowestIndex,
+                IsLowest: ReferenceEquals(offer, lowestOffer) && offer.TotalBuyerPrice is not null,
                 IsStale: formatter.GetFreshnessLevel(offer.ObservedAt, now) == FreshnessLevel.Stale,
                 Rel: offer.IsAffiliate ? AffiliateRel : PlainRel,
                 ActionText: localizer["ViewOn", offer.Name].Value,
                 ListingsText: listingsText,
-                SummaryText: string.Concat(summaryParts.Select(part => part + " · ")));
+                SummaryText: string.Concat(summaryParts.Select(part => part + " · ")),
+                FeeNotConfirmedText: offer.TotalBuyerPrice is null ? localizer["FeeNotConfirmed"].Value : null);
         }).ToArray();
 
         ColumnDefinition[] columns =
@@ -115,4 +115,6 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/MarketplaceComparisonTable/Default.cshtml", model);
     }
+
+    private static decimal? KnownPrice(MarketplaceOffer offer) => offer.TotalBuyerPrice ?? offer.LowestAsk;
 }

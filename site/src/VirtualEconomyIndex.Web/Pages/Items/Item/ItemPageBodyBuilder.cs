@@ -69,7 +69,7 @@ public sealed class ItemPageBodyBuilder(
                 LogoUrl: null,
                 LowestAsk: row.ListedAsk.Amount,
                 HighestBid: row.HighestBuyOrderPrice?.Amount,
-                TotalBuyerPrice: row.TotalBuyerPrice.Amount,
+                TotalBuyerPrice: row.TotalBuyerPrice?.Amount,
                 Listings: row.Quantity,
                 ObservedAt: AsUtc(row.ListedAsk.ObservedAtUtc),
                 OutboundUrl: link.Url,
@@ -140,9 +140,8 @@ public sealed class ItemPageBodyBuilder(
                 quality,
                 cellExterior,
                 variant.ReferencePrice?.Amount,
-                VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
-                // A variant without a price has no page (state Hidden), so it gets no link.
-                Available: variant.ReferencePrice is not null));
+                variant.IsPageServed ? VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug) : null,
+                Available: true));
         }
 
         return cells;

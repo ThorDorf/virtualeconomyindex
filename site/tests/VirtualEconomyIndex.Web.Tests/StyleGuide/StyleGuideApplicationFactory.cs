@@ -25,6 +25,9 @@ public sealed class StyleGuideApplicationFactory : WebApplicationFactory<Program
         this.includeProbeExamples = includeProbeExamples;
     }
 
+    /// <summary>True for the ordinary style guide: enabled, without the probe example.</summary>
+    internal bool HasDefaultSettings => enabled && !includeProbeExamples;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(new Dictionary<string, string?>

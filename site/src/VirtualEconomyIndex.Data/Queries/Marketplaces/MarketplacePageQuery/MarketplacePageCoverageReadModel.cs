@@ -6,4 +6,8 @@ public sealed record MarketplacePageCoverageReadModel(
     string GameSlug,
     string GameName,
     int PricedVariantCount,
-    int VariantCount);
+    int VariantCount)
+{
+    /// <summary>When the newest of these prices was last seen.</summary>
+    public DateTime? LastSeenAtUtc { get; init; }
+}

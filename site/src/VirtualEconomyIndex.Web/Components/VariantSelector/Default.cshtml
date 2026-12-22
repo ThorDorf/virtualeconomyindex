@@ -22,6 +22,10 @@
           {
             <td class="variant-selector__cell"><a href="@cell.Url" aria-current="@(cell.IsCurrent ? Model.CurrentValue : null)">@if (cell.PriceText is null) { @Model.MissingValue } else { <span class="numeric">@cell.PriceText</span> }</a></td>
           }
+          else if (cell.PriceText is not null)
+          {
+            <td class="variant-selector__cell"><span class="numeric">@cell.PriceText</span></td>
+          }
           else
           {
             <td class="variant-selector__cell variant-selector__cell--unavailable" aria-label="@Model.NotAvailableLabel">&mdash;</td>
@@ -52,6 +56,10 @@
           if (cell.IsLink)
           {
             <td class="variant-selector__cell"><a href="@cell.Url" aria-current="@(cell.IsCurrent ? Model.CurrentValue : null)">@if (cell.PriceText is null) { @Model.MissingValue } else { <span class="numeric">@cell.PriceText</span> }</a></td>
+          }
+          else if (cell.PriceText is not null)
+          {
+            <td class="variant-selector__cell"><span class="numeric">@cell.PriceText</span></td>
           }
           else
           {

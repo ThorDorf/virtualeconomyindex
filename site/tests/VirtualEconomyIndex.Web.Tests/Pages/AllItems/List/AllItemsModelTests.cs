@@ -61,8 +61,8 @@ public sealed class AllItemsModelTests
         Assert.Equal(
             [("Home", "/"), ("Counter-Strike 2", "/cs2/"), ("All items", null)],
             model.Metadata.Breadcrumb.Select(entry => (entry.Text, entry.Path)));
-        Assert.Equal("WebPage", Assert.Single(model.Metadata.StructuredData)["@type"]!.GetValue<string>());
-        Assert.Null(model.Metadata.ContentModifiedAtUtc);
+        Assert.Equal("ItemList", Assert.Single(model.Metadata.StructuredData)["@type"]!.GetValue<string>());
+        Assert.Equal(ModifiedAtUtc, model.Metadata.ContentModifiedAtUtc);
     }
 
     [Fact]
@@ -76,6 +76,7 @@ public sealed class AllItemsModelTests
         Assert.Contains("- Page 2", model.Metadata.Title, StringComparison.Ordinal);
         Assert.Equal("/cs2/all-items/", model.BarePath);
         Assert.Equal(500, model.PageSize);
+        Assert.Equal(501, Assert.Single(model.Metadata.StructuredData)["firstPosition"]!.GetValue<int>());
     }
 
     [Fact]

@@ -1,0 +1,99 @@
+/*
+  CalculatorLayout (design document section 4.8). One column; from 64 rem two columns, inputs 5 of 12 and results
+  7 of 12, with the results sticky below the header. The results keep a minimum height so that a recalculation does
+  not move the page (section 7, layout shift rule 2). A page whose default result is taller sets
+  --calculator-results-minimum-height on an ancestor.
+*/
+
+.calculator__purpose {
+  margin: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 6);
+  color: var(--color-ink-secondary);
+}
+
+.calculator {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 6);
+  align-items: start;
+}
+
+.calculator__inputs {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+  min-width: 0;
+}
+
+.calculator__results {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--calculator-results-minimum-height, 240px);
+}
+
+.calculator__results[aria-busy="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.calculator__results-heading {
+  font-size: var(--text-heading-3);
+  line-height: var(--text-heading-3--line-height);
+  font-weight: var(--text-heading-3--font-weight);
+  letter-spacing: var(--text-heading-3--letter-spacing);
+}
+
+@media (width >= 64rem) {
+  .calculator {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .calculator__inputs {
+    grid-column: span 5;
+  }
+
+  .calculator__results {
+    grid-column: span 7;
+    position: sticky;
+    top: 72px;
+  }
+}
+
+/* The style guide shows the narrow layout at every viewport width. */
+[data-force-state="mobile"] > * {
+  max-width: 23.4375rem;
+}
+
+[data-force-state="mobile"] .calculator {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-force-state="mobile"] .calculator > .calculator__inputs,
+[data-force-state="mobile"] .calculator > .calculator__results {
+  grid-column: auto;
+  position: static;
+}
+
+[data-force-state="mobile"] .calculator__results > dl {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+  margin: 0;
+}
+
+.calculator__copy-link {
+  margin-block-start: calc(var(--spacing) * 4);
+}
+
+.calculator__formula {
+  margin-block-start: calc(var(--spacing) * 4);
+}
+
+.calculator__formula > summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 500;
+}

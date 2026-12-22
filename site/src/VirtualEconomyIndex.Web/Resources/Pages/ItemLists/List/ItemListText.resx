@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="Introduction" xml:space="preserve"><value>{0} {1} items with reference prices.</value></data>
+  <data name="IntroductionWithRange" xml:space="preserve"><value>{0} {1} items, priced from {2} to {3}.</value></data>
+  <data name="FiltersSummary" xml:space="preserve"><value>Filters</value></data>
+  <data name="ApplyFilters" xml:space="preserve"><value>Apply filters</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>Clear</value></data>
+  <data name="AnyValue" xml:space="preserve"><value>Any</value></data>
+  <data name="RarityLabel" xml:space="preserve"><value>Rarity</value></data>
+  <data name="PriceFromLabel" xml:space="preserve"><value>Price from (US dollars)</value></data>
+  <data name="PriceToLabel" xml:space="preserve"><value>Price to (US dollars)</value></data>
+  <data name="Rarity.rarity_common_weapon" xml:space="preserve"><value>Consumer Grade</value></data>
+  <data name="Rarity.rarity_uncommon_weapon" xml:space="preserve"><value>Industrial Grade</value></data>
+  <data name="Rarity.rarity_rare_weapon" xml:space="preserve"><value>Mil-Spec</value></data>
+  <data name="Rarity.rarity_mythical_weapon" xml:space="preserve"><value>Restricted</value></data>
+  <data name="Rarity.rarity_legendary_weapon" xml:space="preserve"><value>Classified</value></data>
+  <data name="Rarity.rarity_ancient_weapon" xml:space="preserve"><value>Covert</value></data>
+  <data name="Rarity.rarity_contraband_weapon" xml:space="preserve"><value>Contraband</value></data>
+  <data name="ItemsHeading" xml:space="preserve"><value>Items</value></data>
+  <data name="SummaryHeading" xml:space="preserve"><value>Group summary</value></data>
+  <data name="RelatedHeading" xml:space="preserve"><value>Related groups</value></data>
+  <data name="SortLabel" xml:space="preserve"><value>Sort by</value></data>
+  <data name="SortMarketCapitalisation" xml:space="preserve"><value>Market value</value></data>
+  <data name="SortPriceAscending" xml:space="preserve"><value>Price: low to high</value></data>
+  <data name="SortPriceDescending" xml:space="preserve"><value>Price: high to low</value></data>
+  <data name="SortChange7Days" xml:space="preserve"><value>7 day change</value></data>
+  <data name="SortName" xml:space="preserve"><value>Name</value></data>
+  <data name="ColumnName" xml:space="preserve"><value>Name</value></data>
+  <data name="ColumnRarity" xml:space="preserve"><value>Rarity</value></data>
+  <data name="ColumnPrice" xml:space="preserve"><value>Price</value></data>
+  <data name="ColumnChange24Hours" xml:space="preserve"><value>24 hour</value></data>
+  <data name="ColumnChange7Days" xml:space="preserve"><value>7 day</value></data>
+  <data name="ColumnChange30Days" xml:space="preserve"><value>30 day</value></data>
+  <data name="ColumnListings" xml:space="preserve"><value>Listings</value></data>
+  <data name="ColumnTrend" xml:space="preserve"><value>30 day trend</value></data>
+  <data name="PriceSource" xml:space="preserve"><value>Reference price</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No items yet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>This list has no items yet.</value></data>
+  <data name="EmptyActionText" xml:space="preserve"><value>Go up one level</value></data>
+  <data name="LinkCategory" xml:space="preserve"><value>{0} skins</value></data>
+  <data name="LinkGameHub" xml:space="preserve"><value>{0} skin prices</value></data>
+  <data name="LinkAllItems" xml:space="preserve"><value>All {0} items</value></data>
+</root>

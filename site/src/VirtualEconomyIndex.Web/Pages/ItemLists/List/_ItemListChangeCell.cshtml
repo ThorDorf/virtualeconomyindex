@@ -1,0 +1,15 @@
+@model decimal?
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.TagHelpers
+@inject IDisplayFormatter Formatter
+@{
+  var direction = Formatter.GetChangeDirection(Model);
+}
+@if (Model is null || direction == ChangeDirection.Missing)
+{
+  @Formatter.MissingValueHtml()
+}
+else
+{
+  <span class="price-display__change price-display__change--@direction.ToString().ToLowerInvariant() numeric">@if (direction == ChangeDirection.Gain) {<icon name="@IconNames.ArrowUp" size="16" />} else if (direction == ChangeDirection.Loss) {<icon name="@IconNames.ArrowDown" size="16" />}@Formatter.FormatChangePercent(Model)</span>
+}

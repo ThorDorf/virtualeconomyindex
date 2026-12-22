@@ -32,8 +32,8 @@ public sealed class ConfigurationToolMarketplaceFeeProviderTests
         Assert.Equal(new DateOnly(2026, 12, 1), alpha.VerifiedOn);
         Assert.Equal("https://example.com/fees", alpha.SourceUrl);
         Assert.True(alpha.IsConfirmed);
-        Assert.Equal(0m, all[1].Schedule.BuyerFeePercent);
-        Assert.Equal(0m, all[1].Schedule.DepositFeePercent);
+        Assert.Null(all[1].Schedule.BuyerFeePercent);
+        Assert.Null(all[1].Schedule.SellerFeePercent);
         Assert.Equal("alpha", provider.FindBySlug("ALPHA")?.Slug);
         Assert.Null(provider.FindBySlug("missing"));
     }
@@ -114,6 +114,8 @@ public sealed class ConfigurationToolMarketplaceFeeProviderTests
         {
             ["Marketplaces:Alpha:Slug"] = "alpha",
             ["Marketplaces:Alpha:Fees:SellerFeePercent"] = "2",
+            ["Marketplaces:Alpha:Fees:VerifiedOnDate"] = "2026-12-01",
+            ["Marketplaces:Alpha:Fees:SourceUrl"] = "https://example.com/fees",
         }).Build();
         var provider = new ConfigurationToolMarketplaceFeeProvider(configuration);
 

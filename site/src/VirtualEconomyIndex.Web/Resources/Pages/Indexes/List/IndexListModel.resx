@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PageTitle" xml:space="preserve"><value>Virtual Item Market Indexes</value></data>
+  <data name="Heading" xml:space="preserve"><value>Indexes</value></data>
+  <data name="Description" xml:space="preserve"><value>Indexes of the virtual item market with their current value and 24 hour, 7 day and 30 day change. Open methodology, free to quote.</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="BreadcrumbIndexes" xml:space="preserve"><value>Indexes</value></data>
+  <data name="ColumnName" xml:space="preserve"><value>Index</value></data>
+  <data name="ColumnValue" xml:space="preserve"><value>Value</value></data>
+  <data name="ColumnChange24Hours" xml:space="preserve"><value>24 hour</value></data>
+  <data name="ColumnChange7Days" xml:space="preserve"><value>7 day</value></data>
+  <data name="ColumnChange30Days" xml:space="preserve"><value>30 day</value></data>
+  <data name="ColumnTrend" xml:space="preserve"><value>90 day trend</value></data>
+  <data name="ColumnDefinition" xml:space="preserve"><value>What it measures</value></data>
+  <data name="DailyClose" xml:space="preserve"><value>Every index has a daily close at 00:00 Coordinated Universal Time. Values and daily closes are free to quote and embed with attribution under Creative Commons Attribution 4.0.</value></data>
+  <data name="MethodologyLink" xml:space="preserve"><value>How the indexes are calculated</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No indexes yet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Indexes appear here once they have been calculated.</value></data>
+</root>

@@ -6,7 +6,7 @@ namespace VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 /// <param name="LogoUrl">The 20 px logo, or null.</param>
 /// <param name="LowestAsk">The lowest ask as listed, or null.</param>
 /// <param name="HighestBid">The highest buy order, or null.</param>
-/// <param name="TotalBuyerPrice">The lowest ask plus the marketplace's buyer fee (decision PROD-1), or null.</param>
+/// <param name="TotalBuyerPrice">The lowest ask plus the marketplace's buyer fee (decision PROD-1), or null when that fee is not confirmed.</param>
 /// <param name="Listings">Listings available, or null when the marketplace does not give it.</param>
 /// <param name="ObservedAt">When the price was last confirmed (decision DATA-3).</param>
 /// <param name="OutboundUrl">The address <c>IOutboundMarketplaceLinkBuilder</c> returned.</param>

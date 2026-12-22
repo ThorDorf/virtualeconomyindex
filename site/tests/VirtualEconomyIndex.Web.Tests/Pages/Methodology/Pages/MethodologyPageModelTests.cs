@@ -36,7 +36,7 @@ public sealed class MethodologyPageModelTests
         Assert.Equal("How Reference price Is Calculated - Methodology", model.Metadata.Title);
         Assert.Equal(ReferencePricePath, model.Metadata.CanonicalPath);
         Assert.Equal(IndexState.Indexable, model.Metadata.IndexState);
-        Assert.Equal("article", model.Metadata.OpenGraph.Type);
+        Assert.Equal("website", model.Metadata.OpenGraph.Type);
         Assert.Equal(["content"], model.Metadata.CacheTags);
         Assert.InRange(model.Metadata.Description.Length, 120, 155);
     }

@@ -8,6 +8,7 @@ using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Pages.Methodology.Pages;
 using VirtualEconomyIndex.Web.Seo.Sitemaps;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
+using VirtualEconomyIndex.Web.Tests.Components.Navigation;
 using static VirtualEconomyIndex.Web.Tests.Pages.Methodology.Pages.MethodologyTestSupport;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Methodology.Pages;
@@ -17,7 +18,7 @@ public sealed class MethodologyRegistrationTests
     [Fact]
     public async Task The_footer_entry_is_methodology_under_indexes()
     {
-        var entries = await new MethodologyNavigationEntryProvider().GetEntriesAsync(CancellationToken.None);
+        var entries = await new MethodologyNavigationEntryProvider(FakeNavigationTargetAvailability.Only("/methodology/")).GetEntriesAsync(CancellationToken.None);
 
         var entry = Assert.Single(entries);
         Assert.Equal(NavigationArea.Footer, entry.Area);
@@ -25,6 +26,14 @@ public sealed class MethodologyRegistrationTests
         Assert.Equal("/indexes/", entry.ParentPath);
         Assert.Equal("Methodology", Localizer<MethodologyNavigationEntryProvider>()[entry.LabelResourceKey].Value);
         Assert.Equal(typeof(MethodologyNavigationEntryProvider), entry.ResourceType);
+    }
+
+    [Fact]
+    public async Task There_is_no_footer_entry_while_the_hub_is_not_served()
+    {
+        var entries = await new MethodologyNavigationEntryProvider(FakeNavigationTargetAvailability.None).GetEntriesAsync(CancellationToken.None);
+
+        Assert.Empty(entries);
     }
 
     [Fact]

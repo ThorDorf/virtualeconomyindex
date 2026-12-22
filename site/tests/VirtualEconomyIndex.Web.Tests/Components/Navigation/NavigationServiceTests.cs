@@ -26,8 +26,9 @@ public sealed class NavigationServiceTests
     {
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(clock);
+        services.AddLogging();
         services.AddNavigation(new ConfigurationBuilder().Build());
-        services.AddSingleton<IMemoryCache>(_ => new MemoryCache(new MemoryCacheOptions { Clock = new ClockAdapter(clock) }));
+        services.AddSingleton<IMemoryCache>(_ => new MemoryCache(new MemoryCacheOptions { Clock = new MemoryCacheClock(clock) }));
         foreach (var provider in providers)
         {
             services.AddScoped(_ => provider);
@@ -89,10 +90,23 @@ public sealed class NavigationServiceTests
         Assert.Equal(2, provider.CallCount);
     }
 
-#pragma warning disable CS0618 // MemoryCacheOptions.Clock is the only way to give MemoryCache a fake clock.
-    private sealed class ClockAdapter(TimeProvider timeProvider) : Microsoft.Extensions.Internal.ISystemClock
+    [Fact]
+    public async Task A_list_built_while_link_targets_could_not_be_looked_up_is_rebuilt_after_the_short_pause()
     {
-        public DateTimeOffset UtcNow => timeProvider.GetUtcNow();
+        var clock = new FakeTimeProvider();
+        var provider = new FakeProvider(Entry(NavigationArea.Header, "/a/", 1));
+        await using var services = Build(clock, provider);
+        services.GetRequiredService<IMemoryCache>().Set(NavigationTargetAvailability.PausedCacheKey, true, TimeSpan.FromSeconds(10));
+        var service = services.GetRequiredService<INavigationService>();
+
+        await service.GetEntriesAsync(NavigationArea.Header, CancellationToken.None);
+        await service.GetEntriesAsync(NavigationArea.Header, CancellationToken.None);
+        Assert.Equal(1, provider.CallCount);
+
+        clock.Advance(TimeSpan.FromSeconds(11));
+        await service.GetEntriesAsync(NavigationArea.Header, CancellationToken.None);
+        clock.Advance(TimeSpan.FromSeconds(11));
+        await service.GetEntriesAsync(NavigationArea.Header, CancellationToken.None);
+        Assert.Equal(2, provider.CallCount);
     }
-#pragma warning restore CS0618
 }

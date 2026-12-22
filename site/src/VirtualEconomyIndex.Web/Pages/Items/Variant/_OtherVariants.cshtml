@@ -9,7 +9,8 @@
     var price = await Component.InvokeAsync("PriceDisplay", new { amount = row.ReferenceAmount, size = PriceDisplaySize.Small, observedAt = row.ObservedAt, source = row.Source });
     Func<object?, IHtmlContent> variantCell = row.IsCurrent
       ? @<span class="other-variants__current" aria-current="true">@row.Label</span>
-      : row.Path is null ? @<span>@row.Label</span> : @<a href="@row.Path">@row.Label</a>;
+      : row.Path is null ? @<span>@row.Label</span>
+      : @<a href="@row.Path">@row.Label</a>;
     tableRows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
     {
       ["variant"] = variantCell(null),

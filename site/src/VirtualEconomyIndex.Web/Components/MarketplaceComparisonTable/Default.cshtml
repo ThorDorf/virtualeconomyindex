@@ -27,7 +27,7 @@
       ["marketplace"] = marketplaceCell(null),
       ["lowest-ask"] = lowestAsk,
       ["highest-bid"] = highestBid,
-      ["after-fees"] = afterFees,
+      ["after-fees"] = row.FeeNotConfirmedText is null ? afterFees : new HtmlContentBuilder().Append(row.FeeNotConfirmedText),
       ["listings"] = listingsCell,
       ["updated"] = updated,
       ["action"] = actionCell(null),

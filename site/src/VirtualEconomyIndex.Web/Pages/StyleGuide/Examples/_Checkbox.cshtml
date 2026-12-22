@@ -1,0 +1,45 @@
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="checkbox--unchecked">
+  <h3>Unchecked</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.Label, identifier = CheckboxFixtures.UncheckedIdentifier })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="checkbox--checked">
+  <h3>Checked</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.Label, identifier = CheckboxFixtures.CheckedIdentifier, isChecked = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="checkbox--disabled">
+  <h3>Disabled</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.Label, identifier = CheckboxFixtures.DisabledIdentifier, disabled = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="checkbox--disabled-checked">
+  <h3>Disabled, checked</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.Label, identifier = CheckboxFixtures.DisabledCheckedIdentifier, isChecked = true, disabled = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="checkbox--error">
+  <h3>Error</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.Label, identifier = CheckboxFixtures.ErrorIdentifier, error = CheckboxFixtures.ErrorMessage })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="checkbox--focus">
+  <h3>Focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus">@await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.Label, identifier = CheckboxFixtures.FocusIdentifier })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="checkbox--hover">
+  <h3>Hover</h3>
+  <div class="style-guide-case__stage" data-force-state="hover">@await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.Label, identifier = CheckboxFixtures.HoverIdentifier })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="checkbox--long-label">
+  <h3>Long label</h3>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.LongLabel, identifier = CheckboxFixtures.LongLabelIdentifier, isChecked = true })</div>
+</section>
+<section class="style-guide-case" data-style-guide-case="checkbox--group-of-four">
+  <h3>Group of four</h3>
+  <div class="style-guide-case__stage">
+    <fieldset>
+      <legend>@CheckboxFixtures.GroupLegend</legend>
+      @for (var index = 0; index < CheckboxFixtures.GroupLabels.Length; index++)
+      {
+        @await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.GroupLabels[index], identifier = CheckboxFixtures.GroupIdentifiers[index], isChecked = index == 0 })
+      }
+    </fieldset>
+  </div>
+</section>

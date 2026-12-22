@@ -1,0 +1,16 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@model VirtualEconomyIndex.Web.Components.IndexCard.IndexCardViewModel
+<article class="index-card">
+  <h3 class="index-card__name"><a class="index-card__link" href="@Model.Url">@Model.Name</a></h3>
+  <p class="index-card__value numeric">@Model.ValueText</p>
+  @if (Model.HasChange)
+  {
+  <p class="index-card__change index-card__change--@Model.ChangeClass numeric">@if (Model.ChangeIcon is not null) {<icon name="@Model.ChangeIcon" size="16" />}@Model.ChangeText<span class="visually-hidden">@Model.ChangeWindowText</span></p>
+  }
+  else
+  {
+  <p class="index-card__change numeric">@Model.MissingChange</p>
+  }
+  <div class="index-card__sparkline"><vc:sparkline points="@Model.Points" width="120" height="32" /></div>
+  <p class="index-card__updated"><time relative-to="@Model.ObservedAt" relative-prefix="@Model.UpdatedPrefix"></time></p>
+</article>
