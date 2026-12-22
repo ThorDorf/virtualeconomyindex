@@ -23,6 +23,9 @@ internal sealed class FakeTradeUpContractQuery : ITradeUpContractQuery
         Input("souvenir-input", 1) with { IsSouvenir = true },
         Input("lonely-input", 3),
         Input("named-input", 1) with { Reference = "Named | Input (Field-Tested)" },
+        Input("bare-input", 1) with { Reference = "Bare | Input", VariantSlug = "minimal-wear", Exterior = Exterior.MinimalWear },
+        Input("bare-input", 1) with { Reference = "Bare | Input" },
+        Input("bare-input", 1) with { Reference = "StatTrak™ Bare | Input (Field-Tested)", MarketHashName = "StatTrak™ Bare | Input (Field-Tested)" },
     ];
 
     public decimal? LastPrice { get; init; } = 5m;
@@ -36,7 +39,10 @@ internal sealed class FakeTradeUpContractQuery : ITradeUpContractQuery
                 Candidate("beta-one", 2, 40m),
                 Candidate("beta-two", 2, 8m),
                 Candidate("beta-three", 2, LastPrice),
-            ]));
+            ])
+        {
+            UnusableReferences = [.. variantReferences.Intersect(["case.standard"])],
+        });
 
     private static TradeUpContractInputReadModel Input(string itemSlug, int collection) =>
         new(

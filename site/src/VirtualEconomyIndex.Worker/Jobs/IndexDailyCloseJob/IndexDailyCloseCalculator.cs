@@ -95,6 +95,22 @@ public sealed partial class IndexDailyCloseCalculator(
         return true;
     }
 
+    /// <summary>True when every <c>Live</c> index has a <c>Daily</c> row of <paramref name="day"/>, final or not. An index that became live after that day needs none.</summary>
+    public async Task<bool> HasEveryCloseAsync(DateOnly day, CancellationToken cancellationToken)
+    {
+        foreach (var index in await store.ReadIndexesAsync(cancellationToken).ConfigureAwait(false))
+        {
+            if (index.Status == nameof(IndexStatus.Live)
+                && index.BaseDate <= day
+                && await store.ReadDailyCloseAsync(index.Identifier, day, cancellationToken).ConfigureAwait(false) is null)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Closes one index for <paramref name="day"/>.</summary>
     public async Task<IndexCloseResult> CloseDayAsync(CloseIndexRow index, DateOnly day, CancellationToken cancellationToken)
     {
