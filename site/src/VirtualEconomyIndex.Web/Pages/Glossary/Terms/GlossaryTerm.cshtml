@@ -2,6 +2,8 @@
 @model VirtualEconomyIndex.Web.Pages.Glossary.Terms.GlossaryTermModel
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Pages.EditorialSupport
+@using VirtualEconomyIndex.Web.Pages.Glossary.Terms
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GlossaryTermModel> Text
 @{
     Layout = "_GlossaryTermLayout";
 }
@@ -18,4 +20,13 @@
 }
 @section AfterContent {
     <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+}
+@section Next {
+    @if (Model.Articles.Count > 0)
+    {
+        <section class="page-section" aria-labelledby="next-heading">
+            <h2 id="next-heading">@Text["NextHeading"]</h2>
+            <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="Model.Articles" />
+        </section>
+    }
 }

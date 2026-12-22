@@ -3,7 +3,7 @@
   <ul class="choice-control__list">
     @foreach (var item in Model.Items)
     {
-        <li><a class="choice-control__link" href="@item.Url" aria-current="@(item.IsCurrent ? "true" : null)">@item.Text</a></li>
+        <li><a class="choice-control__link" href="@item.Url" rel="@item.Relation" aria-current="@(item.IsCurrent ? "true" : null)">@item.Text</a></li>
     }
   </ul>
 </nav>

@@ -134,6 +134,18 @@ public sealed class TradeUpContractCalculatorTests
     }
 
     [Fact]
+    public void An_output_float_on_a_boundary_is_not_pushed_below_it_by_division()
+    {
+        // 0.1 ÷ 0.3 × 0.21 is exactly 0.07, but a decimal division gives 0.0699…9.
+        List<TradeUpInput> inputs = [.. Enumerable.Repeat(Input("A", floatValue: 0.1m, maximum: 0.3m), 10)];
+        List<TradeUpOutcomeCandidate> candidates = [Candidate("Alpha", "A", 1000, maximum: 0.21m)];
+
+        TradeUpResult result = TradeUpCalculator.Calculate(inputs, candidates, Options(normalise: true));
+
+        Assert.Equal(WearBand.MinimalWear, result.Outcomes[0].WearBand);
+    }
+
+    [Fact]
     public void Normalised_formula_gives_a_different_output_float_than_the_plain_formula()
     {
         List<TradeUpInput> inputs = [.. Enumerable.Repeat(Input("A", floatValue: 0.12m, minimum: 0.06m, maximum: 0.80m), 10)];

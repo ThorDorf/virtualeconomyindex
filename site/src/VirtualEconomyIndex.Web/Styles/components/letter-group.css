@@ -83,3 +83,8 @@
     background: var(--color-surface);
   }
 }
+
+/* The letters at the head of the glossary wrap, so that every one is in sight. */
+.item-stage:has(~ .letter-group) .choice-control__list {
+  flex-wrap: wrap;
+}

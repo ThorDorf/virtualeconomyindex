@@ -23,10 +23,14 @@ public sealed class CasePageEndToEndTests(SiteFixture site)
         await PageSmoke.RunAsync(site, KilowattPath, async page =>
         {
             Assert.Equal("Kilowatt Case", (await page.Locator("h1").InnerTextAsync()).Trim());
-            Assert.StartsWith("$", await page.Locator(".price-display--large data.price-display__value").InnerTextAsync(), StringComparison.Ordinal);
+            Assert.StartsWith("$", await page.Locator("[data-stage] .price-display__value").InnerTextAsync(), StringComparison.Ordinal);
             Assert.True(await page.Locator(".marketplace-comparison-table tbody tr").CountAsync() >= 1, "The marketplace comparison has no row.");
-            Assert.True(await page.Locator(".product-hero__action a").CountAsync() == 1, "The button of the case page is missing.");
-            Assert.True(await page.Locator(".case-contents a.item-gallery__card").CountAsync() >= 1, "The contents of the case are missing.");
+            Assert.True(await page.Locator("a.item-stage__button").CountAsync() == 1, "The button of the case page is missing.");
+            Assert.True(await page.Locator(".case-contents a.item-card__link").CountAsync() >= 1, "The contents of the case are missing.");
+            Assert.True(await page.Locator("[data-stage] .stage-graph").CountAsync() == 1, "The price line is missing.");
+            Assert.True(await page.Locator("section[aria-labelledby=related-cases-heading] a.item-card__link").CountAsync() >= 1, "The page has no other case to go to.");
+            Assert.Equal(6, await page.Locator("section[aria-labelledby=case-expected-value-heading] .statistic-tile").CountAsync());
+            Assert.True(await page.Locator("section[aria-labelledby=case-expected-value-heading] tbody a[href^='/cs2/items/']").CountAsync() >= 1, "The table of what each item adds has no link to an item.");
         });
     }
 

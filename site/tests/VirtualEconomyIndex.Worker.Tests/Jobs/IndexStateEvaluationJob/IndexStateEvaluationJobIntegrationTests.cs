@@ -139,7 +139,7 @@ public sealed class IndexStateEvaluationJobIntegrationTests(DatabaseFixture fixt
     [InlineData(7, 5, "2027-01-01", false, 0)]
     [InlineData(30, 0, "2027-01-01", false, 0)]
     [InlineData(30, 5, "2026-10-01", false, 0)]
-    [InlineData(30, 5, "2027-01-01", true, 0)]
+    [InlineData(30, 5, "2027-01-01", true, 1)]
     public async Task A_source_with_sales_over_thirty_days_counts_as_thirty_days_of_history(int windowDays, int volume, string observedOn, bool hasSeries, long expectedPasses)
     {
         await ExecuteAsync("UPDATE items SET image_source_url = 'https://example.invalid/ak-47-redline.png' WHERE slug = 'ak-47-redline'");
@@ -160,6 +160,25 @@ public sealed class IndexStateEvaluationJobIntegrationTests(DatabaseFixture fixt
         await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)));
 
         Assert.Equal(expectedPasses, await ScalarAsync(ItemPage("ak-47-redline", "passes_data_quality")));
+    }
+
+    [Fact]
+    public async Task Sales_over_thirty_days_no_longer_count_once_a_backcast_shows_a_shorter_history()
+    {
+        await ExecuteAsync("UPDATE items SET image_source_url = 'https://example.invalid/ak-47-redline.png' WHERE slug = 'ak-47-redline'");
+        var variant = await ScalarAsync("SELECT default_variant_identifier FROM items WHERE slug = 'ak-47-redline'");
+        await ExecuteAsync($"DELETE FROM reference_price_daily WHERE variant_identifier = {variant} AND price_date < '2026-12-25'");
+        await ExecuteAsync($"DELETE FROM source_sales_statistics WHERE variant_identifier = {variant}");
+        await ExecuteAsync(
+            "INSERT INTO source_sales_statistics (variant_identifier, source_name, window_days, volume, currency_code, observed_at_utc) "
+            + $"VALUES ({variant}, 'Skinport', 30, 5, 'USD', '2027-01-01 11:00:00')");
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)));
+        Assert.Equal(1, await ScalarAsync(ItemPage("ak-47-redline", "passes_data_quality")));
+
+        await ExecuteAsync($"UPDATE reference_price_daily SET history_basis = 'Backcast' WHERE variant_identifier = {variant} AND price_date = '2026-12-25'");
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(20)));
+
+        Assert.Equal(0, await ScalarAsync(ItemPage("ak-47-redline", "passes_data_quality")));
     }
 
     [Fact]

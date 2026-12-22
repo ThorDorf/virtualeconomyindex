@@ -163,6 +163,23 @@ public sealed class ContainerListQueryTests
         Assert.NotNull(scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>());
     }
 
+    [Fact]
+    public async Task Only_the_containers_of_the_asked_type_are_read_and_counted()
+    {
+        await using var provider = CreateProvider();
+        var query = provider.GetRequiredService<IContainerListQuery>();
+        var page = new PagedRequest(1, DefaultPageSize);
+
+        var cases = await query.GetAsync(GameSlug, ContainerType.Case, ContainerListSort.NameAscending, page, CancellationToken.None);
+        var capsules = await query.GetAsync(GameSlug, ContainerType.Capsule, ContainerListSort.NameAscending, page, CancellationToken.None);
+
+        Assert.NotEmpty(cases!.Containers);
+        Assert.All(cases.Containers, container => Assert.Equal(ContainerType.Case, container.ContainerType));
+        Assert.Equal(cases.Containers.Count, cases.TotalCount);
+        Assert.All(capsules!.Containers, container => Assert.Equal(ContainerType.Capsule, container.ContainerType));
+        Assert.Equal(capsules.Containers.Count, capsules.TotalCount);
+    }
+
     private ServiceProvider CreateProvider() =>
         fixture.CreateServiceProvider(services => services.AddContainerListQuery(fixture.SampleConfiguration));
 

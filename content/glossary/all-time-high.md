@@ -14,7 +14,6 @@ machine-assisted: true
 term: "All-time high"
 short-definition: "The all-time high is the highest daily close of an item or index since the site's first price observation, shown with the date on which it occurred."
 related-tools: []
-related-items: []
 related-terms: ["daily-close", "reference-price", "index"]
 ---
 

@@ -40,7 +40,8 @@
   line-height: 1.25;
 }
 
-.item-card__link {
+.item-card__link,
+.item-card__title {
   color: var(--color-ink);
   font-size: var(--text-body);
   font-weight: 600;
@@ -76,8 +77,11 @@
 }
 
 .item-card__note {
-  margin: 0;
-  font-size: var(--text-data);
+  margin: calc(var(--spacing) * 1) 0 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-caption);
+  white-space: normal;
+  line-height: var(--text-caption--line-height);
 }
 
 .item-card__link::after {
@@ -101,11 +105,11 @@
 }
 
 @media (hover: hover) {
-  .item-card:hover {
+  .item-card:has(.item-card__link):hover {
     background: var(--color-tint-ground);
   }
 
-  .item-card:hover .item-image {
+  .item-card:has(.item-card__link):hover .item-image {
     transform: scale(1.05);
   }
 }

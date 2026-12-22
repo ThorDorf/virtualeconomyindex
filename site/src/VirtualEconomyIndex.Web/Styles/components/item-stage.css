@@ -243,23 +243,28 @@
   min-height: 40rem;
 }
 
-/* The page after its opening (a stage, the element that holds it, or a row of pictures): wide steps, large headings. */
-:is(.item-stage, .stage-pair, .share-bars, .picture-navigation, :has(> .item-stage)) ~ .page-section {
+/* Without a picture the words push the line down instead of running into it. */
+.item-stage--without-picture:has(.stage-graph) .item-stage__heading {
+  margin-block-end: calc(var(--stage-graph-height, 7.5rem) + var(--spacing) * 20);
+}
+
+/* The page after the stage, or after the element that holds it: wide steps, large headings. */
+:is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section {
   margin-block-start: calc(var(--spacing) * 16);
 }
 
-:is(.item-stage, .stage-pair, .share-bars, .picture-navigation, :has(> .item-stage)) ~ .page-section > h2 {
+:is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section > h2 {
   font-size: 2rem;
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
 
 @media (width >= 48rem) {
-  :is(.item-stage, .stage-pair, .share-bars, .picture-navigation, :has(> .item-stage)) ~ .page-section {
+  :is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section {
     margin-block-start: calc(var(--spacing) * 26);
   }
 
-  :is(.item-stage, .stage-pair, .share-bars, .picture-navigation, :has(> .item-stage)) ~ .page-section > h2 {
+  :is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section > h2 {
     font-size: 2.75rem;
   }
 
@@ -332,8 +337,15 @@
     min-height: 36rem;
   }
 
+  /* The heading is as wide as its text: the graph answers to the pointer beside it. */
   .item-stage--without-picture .item-stage__heading {
+    align-self: flex-start;
     max-width: none;
+  }
+
+  /* Without a picture a long name needs room above the line. */
+  .item-stage--without-picture:has(.stage-graph) {
+    min-height: 44rem;
   }
 }
 

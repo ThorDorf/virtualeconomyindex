@@ -27,7 +27,7 @@ public sealed class PriceHistorySection(
 {
     private static readonly IReadOnlyList<ChartRange> LockedRanges = [ChartRange.OneYear, ChartRange.All];
 
-    public int Order => 710;
+    public int Order => 770;
 
     public string PartialPath => "~/Pages/Items/PriceHistory/_PriceHistory.cshtml";
 
@@ -54,7 +54,7 @@ public sealed class PriceHistorySection(
             cancellationToken);
 
         var points = (history?.Points ?? [])
-            .Select(point => new ChartPoint(DateOnly.FromDateTime(point.PeriodStartUtc), point.Close, point.IsCarriedForward))
+            .Select(point => new ChartPoint(DateOnly.FromDateTime(point.PeriodStartUtc), point.Close, point.IsCarriedForward, point.IsImported))
             .Where(point => point.Date >= window.FirstDay)
             .OrderBy(point => point.Date)
             .ToList();
@@ -72,7 +72,7 @@ public sealed class PriceHistorySection(
             ? null
             : SeriesUrl(item.Game.Slug, item.Item.Slug, variant.Slug, context.Range);
 
-        return new PriceHistoryModel(text["Title"].Value, points, summary, context.Range, LockedRanges, seriesUrl);
+        return new PriceHistoryModel(text["Title"].Value, points, summary, context.Range, LockedRanges, seriesUrl, ImportedText(points, item.Game.Slug));
     }
 
     /// <summary>The item route of the chart series endpoint for one variant and range; the default range is the bare address.</summary>
@@ -85,6 +85,17 @@ public sealed class PriceHistorySection(
         return range == ChartRangeLinks.Default
             ? path
             : path + "?" + ChartSeriesRange.QueryParameterName + "=" + ChartRangeLinks.Value(range);
+    }
+
+    private string? ImportedText(List<ChartPoint> points, string gameSlug)
+    {
+        if (points.FindLast(point => point.Imported) is not { } lastImported)
+        {
+            return null;
+        }
+
+        var source = text["ImportedSource." + gameSlug];
+        return text["ImportedDays", FormatDate(lastImported.Date.AddDays(1)), source.ResourceNotFound ? text["ImportedSource"].Value : source.Value].Value;
     }
 
     private string FormatDate(DateOnly date) =>

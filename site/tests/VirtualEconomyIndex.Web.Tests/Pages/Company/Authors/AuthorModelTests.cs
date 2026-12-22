@@ -9,6 +9,7 @@ using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Pages.Company.Authors;
+using VirtualEconomyIndex.Web.Tests.Pages.Home.Shell;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.ProfilePage;
@@ -128,8 +129,19 @@ public sealed class AuthorModelTests
         Assert.Empty(model.BodyView.InContentSlotSegmentIndexes);
     }
 
-    private static AuthorModel CreateModel(IContentDocumentService service, IProfilePageNodeBuilder? profilePageNodeBuilder = null) =>
-        new(service, new SuffixPatternBuilder(), profilePageNodeBuilder ?? new RecordingProfilePageNodeBuilder(), new FakeLocalizer());
+    [Fact]
+    public async Task No_article_is_listed_while_the_article_pages_are_not_served()
+    {
+        var service = new FakeContentDocumentService(Document(ContentFileType.Author, ContentStatus.Published), [Summary("One", "/learn/one/", AuthorSlug)]);
+        var model = CreateModel(service, articlesServed: false);
+
+        await model.OnGetAsync(AuthorSlug, CancellationToken.None);
+
+        Assert.Empty(model.ArticleSummaries);
+    }
+
+    private static AuthorModel CreateModel(IContentDocumentService service, IProfilePageNodeBuilder? profilePageNodeBuilder = null, bool articlesServed = true) =>
+        new(service, new SuffixPatternBuilder(), profilePageNodeBuilder ?? new RecordingProfilePageNodeBuilder(), new FakeNavigationService(articlesServed ? [new FakeArticleHubNavigationEntryProvider()] : []), new FakeLocalizer());
 
     private static ContentSummary Summary(string title, string urlPath, string? authorSlug) =>
         new(title, "A description.", urlPath, authorSlug, null, new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 2));

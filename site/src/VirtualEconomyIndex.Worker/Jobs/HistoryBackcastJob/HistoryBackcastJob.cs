@@ -7,8 +7,9 @@ namespace VirtualEconomyIndex.Worker.Jobs.HistoryBackcastJob;
 
 /// <summary>
 /// Fills <c>reference_price_daily</c> with <c>history_basis</c> <c>Backcast</c> for the days before our archive's first daily
-/// close of a variant, from the best imported daily series (task ING-066, decision DATA-10). The first run treats every variant
-/// with a series; later runs only those whose series was imported since the previous run started. Rows with basis
+/// close of a variant, from the best imported daily series, scaled to that close (task ING-066, decision DATA-10). The first run
+/// treats every variant with a series; later runs only those whose series was imported since the previous run started, or whose
+/// first own close is new or has become final since then. A variant without an own close waits for it. Rows with basis
 /// <c>Archive</c> are never changed.
 /// </summary>
 public sealed partial class HistoryBackcastJob(
@@ -29,7 +30,7 @@ public sealed partial class HistoryBackcastJob(
         var afterVariantIdentifier = ParsePosition(context.SavedState);
         // One second earlier, because job_state and the import times hold whole seconds.
         var importedSinceUtc = context.PreviousSuccessStartedAtUtc?.AddSeconds(-1);
-        var exchangeRates = await store.ReadExchangeRatesAsync(cancellationToken);
+        IReadOnlyDictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>>? exchangeRates = null;
         var variantCount = 0;
         var dayCount = 0;
         var unconvertedCount = 0;
@@ -37,19 +38,22 @@ public sealed partial class HistoryBackcastJob(
         do
         {
             var variants = await store.ReadChangedVariantsAsync(
-                sourceNames, afterVariantIdentifier, importedSinceUtc, settings.VariantsPerBatch, cancellationToken);
+                sourceNames, afterVariantIdentifier, importedSinceUtc, today, settings.VariantsPerBatch, cancellationToken);
             if (variants.Count > 0)
             {
-                var firstArchiveDays = await store.ReadFirstArchiveDaysAsync(variants, cancellationToken);
+                exchangeRates ??= await store.ReadExchangeRatesAsync(cancellationToken);
+                var firstOwnCloses = await store.ReadFirstOwnClosesAsync(variants, cancellationToken);
                 var points = (await store.ReadSourcePointsAsync(sourceNames, variants, today.AddDays(-settings.MaximumDays), cancellationToken))
                     .ToLookup(point => point.VariantIdentifier);
                 var days = new List<BackcastDay>();
                 foreach (var variant in variants)
                 {
-                    // Without an own close the backcast runs up to today, that is, the day before tomorrow.
-                    var lastDay = firstArchiveDays.TryGetValue(variant, out var firstArchiveDay) ? firstArchiveDay.AddDays(-1) : today;
-                    days.AddRange(HistoryBackcastSeries.Create(
-                        variant, points[variant], settings.SourcePriority, exchangeRates, settings.MaximumRateAgeDays, lastDay, out var unconverted));
+                    if (!firstOwnCloses.TryGetValue(variant, out var firstOwnClose))
+                    {
+                        continue;
+                    }
+
+                    days.AddRange(HistoryBackcastSeries.Create(variant, points[variant], firstOwnClose, exchangeRates, settings, out var unconverted));
                     unconvertedCount += unconverted;
                 }
 

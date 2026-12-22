@@ -14,7 +14,6 @@ machine-assisted: true
 term: "Return on investment"
 short-definition: "The return on investment of a case is its expected value minus its cost, divided by its cost, shown as a percentage."
 related-tools: []
-related-items: []
 related-terms: ["expected-value", "case-key", "drop-pool"]
 ---
 

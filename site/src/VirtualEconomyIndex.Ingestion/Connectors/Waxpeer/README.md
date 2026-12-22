@@ -30,6 +30,12 @@ The documentation describes `min` as the "minimum buy order price"; it is treate
 
 `steam_price` is **never read or stored**: the row record has no member for it. Every other field is discarded. A response whose `success` is not `true` yields nothing and throws `HttpRequestException`, so the poll counts as failed. A malformed row is skipped and counted.
 
+## Item pages
+
+The price list has no item address, so `Marketplaces:Waxpeer:ListingUrlTemplate` builds it: `https://waxpeer.com/{marketHashNameSlug}/item`. Checked against Waxpeer's own pages on 2026-12-22 for names with "™", "★", "&", an apostrophe, "♥", "ö" and Chinese characters; an unknown slug fails. Known exception: "Desert Eagle | Sunset Storm 壱" and "弐" share one slug, and that page shows 弐, so a link for 壱 lands on the wrong one of the two.
+
+No referral code: decision POS-5.
+
 ## Fixture
 
 `prices-documentation-example.json` is written from the documented response shape (50 items, `steam_price` 0, one item with `count` 0). It is **not a live response**.

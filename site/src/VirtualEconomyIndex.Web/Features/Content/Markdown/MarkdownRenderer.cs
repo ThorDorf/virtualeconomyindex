@@ -5,6 +5,8 @@ using Markdig.Renderers;
 using Markdig.Renderers.Html;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Web.Features.Content.Documents;
 
 namespace VirtualEconomyIndex.Web.Features.Content.Markdown;
 
@@ -12,7 +14,7 @@ namespace VirtualEconomyIndex.Web.Features.Content.Markdown;
 /// Markdig pipeline with pipe tables, automatic heading identifiers and raw HTML disabled, so any <c>&lt;</c> typed in
 /// a file is shown as text. The pipeline is immutable and shared; every call renders with its own renderer.
 /// </summary>
-public sealed class MarkdownRenderer : IMarkdownRenderer
+public sealed class MarkdownRenderer(IOptions<ContentOptions> options) : IMarkdownRenderer
 {
     private const int HeadingLevelListed = 2;
 
@@ -37,8 +39,14 @@ public sealed class MarkdownRenderer : IMarkdownRenderer
             automaticLink.ReplaceBy(link);
         }
 
-        foreach (var link in document.Descendants<LinkInline>())
+        foreach (var link in document.Descendants<LinkInline>().ToList())
         {
+            if (!link.IsImage && options.Value.IsUnpublished(link.Url))
+            {
+                link.ReplaceBy(new ContainerInline());
+                continue;
+            }
+
             AdjustLink(link);
         }
 

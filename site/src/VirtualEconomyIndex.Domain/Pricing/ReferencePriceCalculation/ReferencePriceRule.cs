@@ -6,5 +6,6 @@ namespace VirtualEconomyIndex.Domain.Pricing;
 /// </summary>
 /// <param name="MaximumAge">An ask last seen longer ago than this is not eligible.</param>
 /// <param name="OutlierFactor">An ask above factor × median or below median ÷ factor is excluded; at least 1.</param>
+/// <param name="TwoAskFactor">Of exactly 2 asks, the higher is excluded when it is above this factor × the lower; at least 1.</param>
 /// <param name="MinimumMarketplaces">Asks that must remain for a price to exist; at least 1.</param>
-public sealed record ReferencePriceRule(TimeSpan MaximumAge, decimal OutlierFactor, int MinimumMarketplaces);
+public sealed record ReferencePriceRule(TimeSpan MaximumAge, decimal OutlierFactor, decimal TwoAskFactor, int MinimumMarketplaces);

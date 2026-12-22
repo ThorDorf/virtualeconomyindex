@@ -23,6 +23,14 @@ public sealed class HistoryBackcastJobOptions
     [Range(0, 366)]
     public int MaximumRateAgeDays { get; set; }
 
+    /// <summary>The source price that is compared with our first own close may be this many days away from it.</summary>
+    [Range(0, 60)]
+    public int MaximumAnchorDistanceDays { get; set; }
+
+    /// <summary>A source whose price is more than this many times above or below our first own close is not used for the variant.</summary>
+    [Range(1.0, 1000.0)]
+    public decimal MaximumScaleFactor { get; set; }
+
     /// <summary>Variants read and written together; the deadline of the step is checked between batches.</summary>
     [Range(1, 1000)]
     public int VariantsPerBatch { get; set; }

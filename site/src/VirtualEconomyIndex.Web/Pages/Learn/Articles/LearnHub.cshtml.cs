@@ -4,8 +4,10 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
-using VirtualEconomyIndex.Web.Features.Content.Markdown;
+using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -22,11 +24,15 @@ public sealed class LearnHubModel(
     IPagePatternBuilder pagePatternBuilder,
     ICanonicalPathBuilder canonicalPathBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
+    IEditorialShowcaseBuilder showcaseBuilder,
     IOptions<LearnOptions> options,
     IStringLocalizer<LearnHubModel> text) : PublicPageModel
 {
     /// <summary>The articles of the requested page; empty when nothing is published.</summary>
-    public IReadOnlyList<LearnHubEntry> Articles { get; private set; } = [];
+    public IReadOnlyList<EditorialTile> Articles { get; private set; } = [];
+
+    /// <summary>The opening of the page, with the item of the newest article.</summary>
+    public StageContent Stage { get; private set; } = null!;
 
     /// <summary>The page being shown and the number of pages.</summary>
     public PaginationWindow Pagination { get; private set; } = null!;
@@ -36,6 +42,8 @@ public sealed class LearnHubModel(
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
+        // Tagged before any 404, so that a cached 404 of a page number is evicted when the content import adds articles.
+        Metadata.CacheTags.Add(CacheTags.Content);
         if (!PageNumberParser.TryParse(Request.Query, out var pageNumber))
         {
             return NotFound();
@@ -49,20 +57,13 @@ public sealed class LearnHubModel(
         }
 
         Pagination = pagination;
-        var entries = new List<LearnHubEntry>();
-        foreach (var article in articles.Skip((pageNumber - 1) * PageSize).Take(PageSize))
-        {
-            entries.Add(await BuildEntryAsync(article, cancellationToken));
-        }
-
-        Articles = entries;
+        Articles = await showcaseBuilder.BuildTilesAsync(articles.Skip((pageNumber - 1) * PageSize).Take(PageSize).Select(article => article.UrlPath), cancellationToken);
 
         this.SetPageType(WebPageTypes.EditorialHub);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["Title"].Value, pageNumber);
         Metadata.Description = text["Description"].Value;
         Metadata.CanonicalPath = canonicalPathBuilder.Build(LearnPaths.Hub, Request.Query);
         Metadata.IndexState = IndexState.Indexable;
-        Metadata.CacheTags.Add(CacheTags.Content);
         if (articles.Count > 0)
         {
             Metadata.ContentModifiedAtUtc = articles.Max(article => article.UpdatedOn).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
@@ -74,19 +75,18 @@ public sealed class LearnHubModel(
             new BreadcrumbEntry(text["Heading"].Value, null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
+        Stage = await BuildStageAsync(articles, cancellationToken);
         return Page();
     }
 
-    /// <summary>The stored list has no word count, so the reading time comes from the parsed file, which the content service caches.</summary>
-    private async Task<LearnHubEntry> BuildEntryAsync(ContentSummary article, CancellationToken cancellationToken)
+    private async Task<StageContent> BuildStageAsync(IReadOnlyList<ContentSummary> articles, CancellationToken cancellationToken)
     {
-        var document = await contentDocumentService.GetByUrlPathAsync(article.UrlPath, cancellationToken);
-        var date = article.PublishedOn ?? article.UpdatedOn;
-        return new LearnHubEntry(
-            article.Title,
-            article.Description,
-            article.UrlPath,
-            new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero),
-            document is null ? null : ReadingTime.Minutes(document.Body.WordCount));
+        IReadOnlyList<BreadcrumbItem> trail = [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))];
+        var newest = articles.Count == 0 ? null : await contentDocumentService.GetByUrlPathAsync(articles[0].UrlPath, cancellationToken);
+        var showcase = newest is null ? EditorialShowcase.Empty : await showcaseBuilder.BuildAsync(newest, cancellationToken);
+        var stage = showcase.ToStage(text["Heading"].Value, text["Introduction"].Value, trail);
+        return newest is null
+            ? stage
+            : stage with { ActionText = text["NewestAction"].Value, ActionUrl = newest.UrlPath };
     }
 }

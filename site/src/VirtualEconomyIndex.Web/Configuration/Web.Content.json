@@ -2,6 +2,12 @@
   "Content": {
     "RootDirectory": "content",
     "ShowDrafts": false,
-    "ListPageSize": 50
+    "ListPageSize": 50,
+    "UnpublishedPaths": [
+      "/cs2/tools/inventory-value/",
+      "/indexes/cs2-market-capitalisation/",
+      "/press/",
+      "/statistics/"
+    ]
   }
 }

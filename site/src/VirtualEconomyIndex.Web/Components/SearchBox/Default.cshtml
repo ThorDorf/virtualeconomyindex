@@ -1,8 +1,12 @@
 @model VirtualEconomyIndex.Web.Components.SearchBox.SearchBoxViewModel
 @using VirtualEconomyIndex.Web.Components.TagHelpers
 @addTagHelper *, VirtualEconomyIndex.Web
-<form class="search-box" action="/search/" method="get" role="search" data-enhance="search-suggestions" data-suggestions-url="/search/suggestions.json">
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.SearchBox.SearchBoxViewComponent> Text
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider Versions
+<require-script name="search-box" />
+<form class="search-box" action="/search/" method="get" role="search" data-enhance="search-suggestions" data-suggestions-url="/search/suggestions.json" data-script="@Versions.AddFileVersionToPath(Context.Request.PathBase, "/scripts/search-suggestions.js")" data-list-label="@Text["SuggestionsLabel"]" data-items="@Text["GroupItems"]" data-cases="@Text["GroupCases"]" data-collections="@Text["GroupCollections"]" data-marketplaces="@Text["GroupMarketplaces"]" data-articles="@Text["GroupArticles"]" data-change-window="@Text["ChangeWindow"]" data-all-text="@Text["SeeAllResults"]" data-empty-text="@Text["NoMatches"]">
   <label class="visually-hidden" for="@Model.Identifier">@Model.InputLabel</label>
   <input id="@Model.Identifier" name="q" type="search" autocomplete="off" placeholder="@Model.Placeholder" minlength="2" maxlength="80" value="@Model.Query" />
   <button type="submit" aria-label="@Model.SubmitLabel"><icon name="@IconNames.Search" size="20" /></button>
+  <template class="search-box__loading"><vc:skeleton shape="Row" count="3" /></template>
 </form>

@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Web.Tests.Pages.Methodology.Pages;
 using System.Globalization;
 using System.Resources;
 using Microsoft.AspNetCore.Http;
@@ -83,7 +84,8 @@ public sealed class ToolsHubModelTests
             new ToolCatalogue(descriptors),
             new FakeGameListQuery(games),
             new KeyLocalizerFactory(),
-            new KeyLocalizer<ToolShared>());
+            new KeyLocalizer<ToolShared>(),
+            new MethodologyTestSupport.FakeWebPageNodeBuilder());
         var model = new ToolsHubModel(context, new KeyLocalizer<ToolsHubModel>())
         {
             GameSlug = gameSlug,

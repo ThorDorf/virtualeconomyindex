@@ -52,6 +52,20 @@ public sealed class SourceHistoryImportJobTests
     }
 
     [Fact]
+    public async Task Default_variants_that_enough_marketplaces_list_come_first_by_the_value_traded()
+    {
+        store.Variants.Add(new ImportVariant(1, 10, "Largest capitalisation", true, null, 900m, PricedMarketplaceCount: 2, TradedValue: 900m));
+        store.Variants.Add(new ImportVariant(2, 11, "Little traded", true, null, 800m, PricedMarketplaceCount: 3, TradedValue: 1m));
+        store.Variants.Add(new ImportVariant(3, 12, "Much traded", true, null, 1m, PricedMarketplaceCount: 3, TradedValue: 50m));
+        store.Variants.Add(new ImportVariant(4, 12, "Not the default", false, null, 2m, PricedMarketplaceCount: 4, TradedValue: 70m));
+        var client = new StubClient("Fast");
+
+        await RunToEndAsync(client);
+
+        Assert.Equal(["Much traded", "Little traded", "Largest capitalisation", "Not the default"], client.RequestedNames);
+    }
+
+    [Fact]
     public async Task A_default_variant_and_an_index_constituent_keep_more_days_than_the_other_variants()
     {
         store.Variants.Add(new ImportVariant(1, 10, "Name 1", true, null, 5m));
@@ -96,17 +110,44 @@ public sealed class SourceHistoryImportJobTests
     }
 
     [Fact]
-    public async Task A_404_skips_the_variant_and_any_other_failure_fails_the_step()
+    public async Task A_404_skips_the_variant()
     {
         store.AddVariants(1, 2);
         var missing = new StubClient("Fast") { Failure = name => name == "Name 1" ? new HttpRequestException("missing", null, HttpStatusCode.NotFound) : null };
         await RunToEndAsync(missing);
         Assert.Equal(["Name 1", "Name 2"], missing.RequestedNames);
         Assert.Equal(2, Assert.Single(writer.Daily).VariantIdentifier);
+    }
 
-        store.Progress = null;
-        var broken = new StubClient("Fast") { Failure = _ => new HttpRequestException("broken", null, HttpStatusCode.InternalServerError) };
-        await Assert.ThrowsAsync<HttpRequestException>(() => RunToEndAsync(broken));
+    [Fact]
+    public async Task An_unusable_answer_skips_the_variant_and_a_source_rests_after_three_in_a_row()
+    {
+        store.AddVariants(1, 2, 3, 4, 5, 6);
+        var broken = new StubClient("Broken")
+        {
+            Failure = name => name switch
+            {
+                "Name 1" => new System.Text.Json.JsonException("not JSON"),
+                "Name 2" => null,
+                "Name 3" => new Polly.CircuitBreaker.BrokenCircuitException(),
+                _ => new HttpRequestException("broken", null, HttpStatusCode.InternalServerError),
+            },
+        };
+        var working = new StubClient("Working");
+
+        await RunToEndAsync(broken, working);
+
+        Assert.Equal(["Name 1", "Name 2", "Name 3", "Name 4", "Name 5"], broken.RequestedNames);
+        Assert.Equal(6, working.RequestedNames.Count);
+
+        // After the rest the walk returns to the first of the three once, then passes them.
+        clock.Advance(TimeSpan.FromMinutes(61));
+        await RunToEndAsync(broken, working);
+        Assert.Equal(["Name 3", "Name 4", "Name 5"], broken.RequestedNames.Skip(5));
+        clock.Advance(TimeSpan.FromMinutes(61));
+        await RunToEndAsync(broken, working);
+        Assert.Equal(["Name 6"], broken.RequestedNames.Skip(8));
+        Assert.Equal(6, working.RequestedNames.Count);
     }
 
     [Fact]
@@ -221,6 +262,7 @@ public sealed class SourceHistoryImportJobTests
         var options = configuration.GetSection(SourceHistoryImportJobOptions.SectionName).Get<SourceHistoryImportJobOptions>()!;
         Assert.Equal(("cs2", 6, 30, 50), (options.GameSlug, options.StatisticsRefreshHours, options.SeriesRefreshDays, options.VariantsPerStep));
         Assert.Equal((365, 90), (options.MaximumDays, options.MaximumDaysOfOtherVariants));
+        Assert.Equal((3, 2), (options.MinimumMarketplacesOfFirstVariants, options.WalkRestartDays));
     }
 
     private static SourceWindowStatistic Statistic(string name, short days) => new(name, days, 1m, 3m, 2m, 2m, 12, "USD");
@@ -242,7 +284,7 @@ public sealed class SourceHistoryImportJobTests
 
     private Task<JobStepResult> RunStepAsync(string? savedState, int seconds, int variantsPerStep, params StubClient[] clients)
     {
-        var options = new SourceHistoryImportJobOptions { GameSlug = "cs2", StatisticsRefreshHours = 6, SeriesRefreshDays = 7, VariantsPerStep = variantsPerStep, MaximumDays = 365, MaximumDaysOfOtherVariants = 90 };
+        var options = new SourceHistoryImportJobOptions { GameSlug = "cs2", StatisticsRefreshHours = 6, SeriesRefreshDays = 7, WalkRestartDays = 7, VariantsPerStep = variantsPerStep, MinimumMarketplacesOfFirstVariants = 3, FailuresBeforePause = 3, FailurePauseMinutes = 60, MaximumDays = 365, MaximumDaysOfOtherVariants = 90 };
         var job = new Job(clients, store, writer, new StubConnectorOptions(), Options.Create(options), clock, NullLogger<Job>.Instance);
         var now = clock.GetUtcNow().UtcDateTime;
         return job.RunStepAsync(new JobStepContext(1, now, now.AddSeconds(seconds), now, null, savedState), CancellationToken.None);

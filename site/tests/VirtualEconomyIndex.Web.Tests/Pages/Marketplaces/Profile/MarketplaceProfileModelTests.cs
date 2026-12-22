@@ -47,6 +47,7 @@ public sealed class MarketplaceProfileModelTests : IDisposable
         new MarketplaceFeeSettings(
             name,
             new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, 12m, 0m, 2.5m),
+            MarketplaceFeeNotes.None,
             confirmed ? new DateOnly(2026, 12, 18) : null,
             confirmed ? "https://skinport.com/fees" : null,
             confirmed),
@@ -241,7 +242,7 @@ public sealed class MarketplaceProfileModelTests : IDisposable
             name.ToLowerInvariant().Replace(' ', '-'),
             "https://example.invalid/",
             MarketplaceType.PeerToPeer,
-            new MarketplaceFeeSettings(name, new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, 0m, 0m, 0m), null, null, false),
+            new MarketplaceFeeSettings(name, new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, 0m, 0m, 0m), MarketplaceFeeNotes.None, null, null, false),
             coverage,
             0,
             share,

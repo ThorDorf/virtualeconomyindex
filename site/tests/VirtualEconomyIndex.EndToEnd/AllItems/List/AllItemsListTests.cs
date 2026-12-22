@@ -15,7 +15,7 @@ public sealed class AllItemsListTests(SiteFixture site, AllItemsListTests.Sample
     private const string NoIndexItemPath = "/cs2/items/sticker-crown-foil/";
 
     [Fact]
-    public async Task The_all_items_page_links_the_ak_47_redline_item_and_not_the_noindex_item()
+    public async Task The_all_items_page_links_the_ak_47_redline_and_the_noindex_item()
     {
         Assert.True(sampleDataLoaded.Loaded, sampleDataLoaded.Output);
 
@@ -23,7 +23,7 @@ public sealed class AllItemsListTests(SiteFixture site, AllItemsListTests.Sample
         {
             Assert.Equal("All Counter-Strike 2 items", (await page.Locator("h1").InnerTextAsync()).Trim());
             Assert.True(await page.Locator("a[href='/cs2/items/ak-47-redline/']").CountAsync() > 0);
-            Assert.Equal(0, await page.Locator($"a[href='{NoIndexItemPath}']").CountAsync());
+            Assert.True(await page.Locator($"a[href='{NoIndexItemPath}']").CountAsync() > 0);
         });
     }
 
