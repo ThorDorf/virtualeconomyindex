@@ -1,0 +1,59 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Domain.Catalogue
+@using VirtualEconomyIndex.Web.Components.Callout
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@using VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator
+@model TradeUpCalculatorModel
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<TradeUpCalculatorModel> Text
+@{
+  var result = Model.Result!;
+  var groups = Model.Rows.GroupBy(row => (row.Item!.ItemSlug, row.Item.VariantSlug)).Select(group => (Count: group.Count(), Item: group.First().Item!));
+  IHtmlContent Encoded(string value) => new HtmlContentBuilder().Append(value);
+  string Dollars(long? cents) => cents is null ? string.Empty : Formatter.FormatPrice(cents.Value / 100m);
+  var source = Text[Model.IsSteamFeeApplied ? "SteamPriceSource" : "ReferencePriceSource"].Value;
+  var columns = new ColumnDefinition[]
+  {
+    new("outcome", Text["ColumnOutcome"].Value),
+    new("chance", Text["ColumnChance"].Value, Numeric: true),
+    new("float", Text["ColumnFloat"].Value, Numeric: true, Priority: 2),
+    new("price", Text["ColumnPrice"].Value, Numeric: true),
+    new("difference", Text["ColumnDifference"].Value, Numeric: true, Priority: 2),
+  };
+  var rows = new List<DataTableRow>();
+  foreach (var row in Model.Outcomes)
+  {
+    var outcome = row.Outcome;
+    rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+    {
+      ["outcome"] = await Html.PartialAsync("~/Pages/Tools/TradeUpCalculator/_TradeUpOutcomeCell.cshtml", (Model.GameSlug, row)),
+      ["chance"] = Encoded(Formatter.FormatSharePercent(outcome.ProbabilityPercent)),
+      ["float"] = Encoded(outcome.OutputFloat.ToString("F4", CultureInfo.InvariantCulture)),
+      ["price"] = await Component.InvokeAsync("PriceDisplay", new { amount = outcome.PriceCents / 100m, size = PriceDisplaySize.Small, observedAt = row.ObservedAt, source }),
+      ["difference"] = outcome.PriceCents is { } priceCents ? Encoded(Formatter.FormatSignedAmount((priceCents - result.CostCents) / 100m)) : Formatter.MissingValueHtml(),
+    }));
+  }
+}
+<ul class="m-0 list-none p-0">
+  @foreach (var (count, item) in groups)
+  {
+    <li>@Text["InputSummary", count, item.ItemName, item.VariantLabel]</li>
+  }
+</ul>
+<dl class="statistic-grid large:grid-cols-3">
+  <vc:statistic-tile label="@Text["CostLabel"].Value" value="@Dollars(result.CostCents)" />
+  <vc:statistic-tile label="@Text["ExpectedValueLabel"].Value" value="@Dollars(result.ExpectedValueCents)" />
+  <vc:statistic-tile label="@Text["ProfitLabel"].Value" value="@(result.ProfitCents is { } profit ? Formatter.FormatSignedAmount(profit / 100m) : string.Empty)" />
+  <vc:statistic-tile label="@Text["ReturnLabel"].Value" value="@(result.ReturnOnInvestmentPercent is { } percent ? Formatter.FormatChangePercent(percent) : string.Empty)" />
+  <vc:statistic-tile label="@Text["ChanceLabel"].Value" value="@(result.ChanceOfProfitPercent is { } chance ? Formatter.FormatSharePercent(chance) : string.Empty)" />
+  <vc:statistic-tile label="@Text["MeanFloatLabel"].Value" value="@result.MeanFloat.ToString("F4", CultureInfo.InvariantCulture)" />
+</dl>
+@if (result.UnpricedOutcomeCount > 0)
+{
+  @await Component.InvokeAsync("Callout", new { body = Encoded(Text["Unpriced", result.UnpricedOutcomeCount].Value), variant = CalloutVariant.Information })
+}
+<vc:data-table caption="@Text["OutcomesCaption"].Value" columns="columns" rows="rows" show-all-columns="@(Context.Request.Query["columns"] == "all")" />
+<p class="form-field__help">@Text[Model.IsSteamFeeApplied ? "PriceNoteSteam" : "PriceNoteReference"]</p>

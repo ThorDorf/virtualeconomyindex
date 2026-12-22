@@ -1,0 +1,85 @@
+@page "/{gameSlug:game}/tools/trade-up-calculator/"
+@model VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator.TradeUpCalculatorModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.CalculatorLayout
+@using VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator
+@inject Microsoft.Extensions.Localization.IStringLocalizer<TradeUpCalculatorModel> Text
+@{
+  Layout = "_CalculatorLayout";
+  ViewData[CalculatorLayoutModel.ViewDataKey] = new CalculatorLayoutModel(Text["Heading"].Value, Text["Purpose"].Value, Text["ResultsHeading"].Value);
+  var questions = new[] { "Odds", "Float", "StatTrak", "Fees", "Covert" };
+}
+@section Inputs {
+  @if (!ViewData.ModelState.IsValid)
+  {
+    <p class="large:hidden"><a href="#@TradeUpCalculatorModel.ResultIdentifier">@Text["ErrorLink"]</a></p>
+  }
+  <p class="form-field__help">@Text["Coverage"]</p>
+  <p class="form-field__help">@Text["InputHelp"]</p>
+  @foreach (var row in Model.Rows)
+  {
+    <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpRow.cshtml" model="(Model, row)" />
+  }
+  <div class="flex flex-col gap-2">
+    @await Component.InvokeAsync("Checkbox", new { name = TradeUpCalculatorModel.FillRowsField, label = Text["FillRowsLabel"].Value, value = "1", @checked = Model.FillRows })
+    @await Component.InvokeAsync("Checkbox", new { name = TradeUpCalculatorModel.SteamFeeField, label = Text["SteamFeeLabel"].Value, value = "1", @checked = Model.IsSteamFeeApplied })
+  </div>
+}
+@section Results {
+  <div id="@TradeUpCalculatorModel.ResultIdentifier" class="flex scroll-mt-28 flex-col gap-4">
+    @if (Model.Result is not null)
+    {
+      <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpResult.cshtml" model="Model" />
+    }
+    else if (Model.IsBlank)
+    {
+      <h3>@Text["ExampleHeading"]</h3>
+      <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpWorkedExample.cshtml" />
+    }
+    else
+    {
+      <div class="form-error-summary">
+        <p class="form-error-summary__title">@Text["ErrorHeading"]</p>
+        <ul class="form-error-summary__list">
+          @foreach (var (fieldName, entry) in ViewData.ModelState.Where(pair => pair.Value!.Errors.Count > 0))
+          {
+            <li><a href="#@fieldName">@entry!.Errors[0].ErrorMessage</a></li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+}
+@section Formula {
+  <div class="flex flex-col gap-2">
+    <p>@Text["FormulaChance"]</p>
+    <p>@Text["FormulaFloat"]</p>
+    <p>@Text["FormulaValue"]</p>
+    <p>@Text["FormulaProfitChance"]</p>
+  </div>
+}
+@section Rail {
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
+@if (!Model.IsBlank)
+{
+  <section class="page-section" aria-labelledby="worked-example-heading">
+    <h2 id="worked-example-heading">@Text["ExampleHeading"]</h2>
+    <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpWorkedExample.cshtml" />
+  </section>
+}
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+<section class="page-section" aria-labelledby="questions-heading">
+  <h2 id="questions-heading">@Text["QuestionsHeading"]</h2>
+  <div class="flex max-w-prose flex-col gap-6">
+    @foreach (var question in questions)
+    {
+      <div>
+        <h3>@Text["Question" + question]</h3>
+        <p>@Text["Answer" + question]</p>
+      </div>
+    }
+  </div>
+</section>
+<partial name="~/Pages/Tools/Shared/_ToolRelatedLinks.cshtml" model="Model.Descriptor" />
+<partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />

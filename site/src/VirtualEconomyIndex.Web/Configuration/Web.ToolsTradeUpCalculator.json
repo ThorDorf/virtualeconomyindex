@@ -1,0 +1,8 @@
+{
+  "Tools": {
+    "TradeUpCalculator": {
+      "NormaliseInputFloats": false,
+      "CovertRarityName": "Covert"
+    }
+  }
+}
