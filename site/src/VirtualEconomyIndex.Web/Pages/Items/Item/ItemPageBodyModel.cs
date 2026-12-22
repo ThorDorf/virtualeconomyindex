@@ -36,7 +36,10 @@ public sealed record ItemPageBodyModel(
     string AfterFeesMethodologyPath,
     string Tint,
     IReadOnlyList<ChartPoint> History,
-    IReadOnlyList<ChoiceItem> Ranges)
+    IReadOnlyList<ChoiceItem> Ranges,
+    IReadOnlyList<ChoiceItem> Qualities,
+    IReadOnlyList<ChoiceItem> Exteriors,
+    bool IsNameFirst = false)
 {
     private const string Bar = " | ";
 

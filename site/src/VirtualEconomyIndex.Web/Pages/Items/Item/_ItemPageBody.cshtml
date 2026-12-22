@@ -20,19 +20,17 @@
     trail.Add(new BreadcrumbItem(item.Item.Name, null));
   }
 }
-<div class="item-stage@(Model.HasPicture ? null : " item-stage--without-picture")" id="chart" data-stage data-item-tint="@Model.Tint">
+<div class="item-stage@(Model.HasPicture ? null : " item-stage--without-picture")@(Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 ? " item-stage--with-variants" : null)" id="chart" data-stage data-item-tint="@Model.Tint">
   <div class="item-stage__ground"><vc:stage-graph points="@Model.History" /></div>
   <vc:breadcrumb trail="@trail" />
   <div class="item-stage__heading">
-    <h1 class="@(Model.Heading.Length > LongNameLength ? "item-stage__long-name" : null)">@if (Model.HeadingKind is not null)
-    {<span class="item-stage__kind">@Model.HeadingKind<span class="visually-hidden"> | </span></span>}@Model.HeadingName</h1>
+    <h1 class="@(Model.Heading.Length > LongNameLength ? "item-stage__long-name" : null)">@if (Model.HeadingKind is null)
+    {@Model.HeadingName}else if (Model.IsNameFirst)
+    {@Model.HeadingKind<span class="visually-hidden"> | </span><span class="item-stage__kind">@Model.HeadingName</span>}else
+    {<span class="item-stage__kind">@Model.HeadingKind<span class="visually-hidden"> | </span></span>@Model.HeadingName}</h1>
     @if (Model.Rarity is not null)
     {
       <vc:rarity-badge grade="@Model.Rarity.Value" />
-    }
-    @if (Model.DataUpdatedAtUtc is not null)
-    {
-      <div class="product-hero__footnote"><partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.DataUpdatedAtUtc.Value" /></div>
     }
   </div>
   @if (Model.HasPicture)
@@ -41,6 +39,19 @@
   }
   <div class="item-stage__foot">
     <section aria-label="@Text["PriceHeading"]">
+      @if (Model.Exteriors.Count > 0 || Model.Qualities.Count > 0)
+      {
+        <div class="item-stage__variants">
+          @if (Model.Exteriors.Count > 0)
+          {
+            <vc:choice-control label="@Text["ExteriorLabel"].Value" items="@Model.Exteriors" />
+          }
+          @if (Model.Qualities.Count > 0)
+          {
+            <vc:choice-control label="@Text["QualityLabel"].Value" items="@Model.Qualities" />
+          }
+        </div>
+      }
       @if (Model.HeadlineAmount is null)
       {
         <p class="item-stage__empty">@Text["NoPrice"]</p>
@@ -78,13 +89,6 @@
   </div>
 </div>
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />
-@if (Model.VariantCells.Count > 1)
-{
-  <section class="page-section" aria-labelledby="item-variants-heading">
-    <h2 id="item-variants-heading">@Text["VariantsHeading"]</h2>
-    <vc:variant-selector variants="@Model.VariantCells" current-variant="@Model.ShownVariantUrl" is-variant-page="@(Model.CurrentVariantUrl is not null)" />
-  </section>
-}
 @if (Model.Offers.Count > 0)
 {
   <section class="page-section" aria-labelledby="item-marketplaces-heading">
@@ -98,6 +102,13 @@
 }
 <vc:validation-slot name="item-page-after-comparison" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 550, 700)" />
+@if (Model.VariantCells.Count > 1)
+{
+  <section class="page-section" aria-labelledby="item-variants-heading">
+    <h2 id="item-variants-heading">@Text["VariantsHeading"]</h2>
+    <vc:variant-selector variants="@Model.VariantCells" current-variant="@Model.ShownVariantUrl" is-variant-page="@(Model.CurrentVariantUrl is not null)" />
+  </section>
+}
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 700, 1200)" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
