@@ -91,7 +91,6 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("Learn", document.QuerySelector("main h1")!.TextContent.Trim());
         Assert.NotNull(document.QuerySelector($"main a[href='{ArticlePath}']"));
-        Assert.Contains("1 minute read", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -132,6 +131,13 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
             if (response.StatusCode != HttpStatusCode.OK)
             {
                 failures.Add(slug + ": " + (int)response.StatusCode);
+                continue;
+            }
+
+            var document = new HtmlParser().ParseDocument(await response.Content.ReadAsStringAsync());
+            if (document.QuerySelectorAll("main h2").Count(heading => heading.TextContent.Trim() == "Sources") != 1)
+            {
+                failures.Add(slug + ": not exactly one Sources section");
             }
         }
 

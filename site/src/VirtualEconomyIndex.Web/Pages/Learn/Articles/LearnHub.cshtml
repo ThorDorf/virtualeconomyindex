@@ -30,10 +30,6 @@ else
                 <p class="my-2">@article.Description</p>
                 <p class="m-0 text-caption text-ink-muted">
                     <time datetime="@article.PublishedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Formatter.FormatDate(article.PublishedOn)</time>
-                    @if (article.ReadingTimeMinutes is { } minutes)
-                    {
-                        <span class="ml-4">@Text["ReadingTime", minutes]</span>
-                    }
                 </p>
             </li>
         }

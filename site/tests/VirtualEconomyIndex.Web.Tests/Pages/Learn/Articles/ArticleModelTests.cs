@@ -45,8 +45,22 @@ public sealed class ArticleModelTests
         Assert.Equal("3 minute read", model.ReadingTimeText);
         Assert.Equal(2, model.BodyView.InContentSlotCount);
         Assert.Equal(new DateTime(2026, 12, 18, 0, 0, 0, DateTimeKind.Utc), nodeBuilder.Facts!.PublishedAtUtc);
-        Assert.Equal("Editorial team", nodeBuilder.Facts.AuthorName);
-        Assert.Equal("/authors/editorial-team/", nodeBuilder.Facts.AuthorPath);
+        Assert.Null(nodeBuilder.Facts.AuthorName);
+        Assert.Null(nodeBuilder.Facts.AuthorPath);
+    }
+
+    [Fact]
+    public async Task A_named_author_is_a_person_in_the_structured_data()
+    {
+        var document = Article("float", "Float");
+        document = document with { FrontMatter = document.FrontMatter with { Author = "founder" } };
+        var nodeBuilder = new FakeArticleNodeBuilder();
+        var model = CreateModel(new FakeDocumentService([document, Author("founder", "Founder Name")], []), nodeBuilder);
+
+        await model.OnGetAsync("float", CancellationToken.None);
+
+        Assert.Equal("Founder Name", nodeBuilder.Facts!.AuthorName);
+        Assert.Equal("/authors/founder/", nodeBuilder.Facts.AuthorPath);
     }
 
     [Fact]
