@@ -6,7 +6,7 @@
         "GameSlug": "cs2",
         "SelectionRule": "VeiCs2CaseIndex",
         "ConstituentCount": 0,
-        "MinimumFirstConstituents": 20,
+        "MinimumConstituents": 20,
         "Weighting": "Equal",
         "RebalanceDayOfMonth": 1,
         "BaseValue": 1000,

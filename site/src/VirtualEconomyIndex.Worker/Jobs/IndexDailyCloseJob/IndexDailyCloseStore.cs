@@ -278,13 +278,13 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
             connection,
             transaction,
             makeLive
-                ? "UPDATE indexes SET divisor = @divisor, status = 'Live', base_date = GREATEST(base_date, @nextDay) WHERE identifier = @indexIdentifier"
+                ? "UPDATE indexes SET divisor = @divisor, status = 'Live', base_date = @day WHERE identifier = @indexIdentifier"
                 : "UPDATE indexes SET divisor = @divisor WHERE identifier = @indexIdentifier",
             command =>
             {
                 command.Parameters.AddWithValue("@indexIdentifier", indexIdentifier);
                 command.Parameters.AddWithValue("@divisor", divisor);
-                command.Parameters.AddWithValue("@nextDay", day.AddDays(1).ToDateTime(TimeOnly.MinValue));
+                command.Parameters.AddWithValue("@day", day.ToDateTime(TimeOnly.MinValue));
             },
             cancellationToken).ConfigureAwait(false);
 

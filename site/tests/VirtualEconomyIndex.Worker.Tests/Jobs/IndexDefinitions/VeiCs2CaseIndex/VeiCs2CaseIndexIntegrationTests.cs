@@ -59,7 +59,7 @@ public sealed class VeiCs2CaseIndexIntegrationTests(DatabaseFixture fixture) : I
         await ExecuteAsync($"DELETE FROM index_constituents WHERE index_identifier = {Index}");
         await ExecuteAsync("UPDATE indexes SET status = 'Draft', base_date = '2026-01-01' WHERE slug = 'cs2-case-index'");
 
-        await using var provider = CreateProvider(new Dictionary<string, string?> { [DefinitionPath + "MinimumFirstConstituents"] = minimum });
+        await using var provider = CreateProvider(new Dictionary<string, string?> { [DefinitionPath + "MinimumConstituents"] = minimum });
         await using var scope = provider.CreateAsyncScope();
         var index = (await scope.ServiceProvider.GetRequiredService<IIndexDailyCloseStore>().ReadIndexesAsync(CancellationToken.None))
             .Single(row => row.Slug == "cs2-case-index");
@@ -69,7 +69,7 @@ public sealed class VeiCs2CaseIndexIntegrationTests(DatabaseFixture fixture) : I
         Assert.Equal(status, await ScalarAsync("SELECT status FROM indexes WHERE slug = 'cs2-case-index'"));
         Assert.Equal(constituents.ToString(CultureInfo.InvariantCulture), await ScalarAsync($"SELECT COUNT(*) FROM index_constituents WHERE index_identifier = {Index}"));
         Assert.Equal(
-            status == "Live" ? Text(AsOf.AddDays(1)) : "2026-01-01",
+            status == "Live" ? Text(AsOf) : "2026-01-01",
             await ScalarAsync("SELECT DATE_FORMAT(base_date, '%Y-%m-%d') FROM indexes WHERE slug = 'cs2-case-index'"));
     }
 

@@ -42,6 +42,7 @@ class ProblemTests(unittest.TestCase):
 
     def test_a_market_value_of_zero(self):
         self.assertEqual(["zero price"], kinds(page("<p>$0.00</p>")))
+        self.assertEqual(["zero price"], kinds(page("<p>It is worth $0.00.</p>")))
         self.assertEqual([], kinds(page("<p>$10.00</p>")))
 
     def test_a_price_far_from_the_offers(self):
@@ -50,6 +51,12 @@ class ProblemTests(unittest.TestCase):
 
 
 class WalkTests(unittest.TestCase):
+    def test_an_odd_address_is_reported_and_does_not_stop_the_walk(self):
+        for path in ("/caf\u00e9/", "/two words/", ":port/"):
+            status, _, html = check_site.fetch("http://127.0.0.1:1" + path, 1)
+            self.assertIsInstance(status, str)
+            self.assertIsNone(html)
+
     def test_it_follows_links_once_and_names_the_page_a_dead_link_is_on(self):
         pages = {
             "/": page('<a href="/cs2/">Hub</a><a href="https://elsewhere.example/">Out</a><a href="/go/shop/">Buy</a>'),
