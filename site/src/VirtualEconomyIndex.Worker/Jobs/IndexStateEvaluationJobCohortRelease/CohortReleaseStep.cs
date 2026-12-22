@@ -357,6 +357,7 @@ internal sealed partial class CohortReleaseStep(
             WHERE page.cohort_identifier IS NULL AND page.passes_data_quality = 1 AND page.pruned_at_utc IS NULL
                 AND page.inbound_link_count >= @minimumInboundLinks
                 AND page.page_type NOT IN ({excludedNames})
+                AND NOT EXISTS (SELECT 1 FROM games AS game WHERE game.identifier = page.game_identifier AND game.is_released = 0)
                 AND {(takesVariants ? VariantCondition : "TRUE")}
             ORDER BY page.release_priority DESC, page.identifier
             LIMIT @limit
