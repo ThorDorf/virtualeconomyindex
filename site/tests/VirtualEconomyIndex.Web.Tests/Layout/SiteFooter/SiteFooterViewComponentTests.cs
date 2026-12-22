@@ -89,12 +89,14 @@ public sealed class SiteFooterViewComponentTests
         Assert.Equal(SiteFooterMarkupTests.DisclaimerText, unknownGame.Disclaimer);
     }
 
-    [Fact]
-    public async Task The_disclaimer_of_Old_School_RuneScape_names_the_owner_of_the_game()
+    [Theory]
+    [InlineData("osrs", "not affiliated with, endorsed by or sponsored by Jagex Limited")]
+    [InlineData("poe", "isn't affiliated with or endorsed by Grinding Gear Games in any way")]
+    public async Task The_disclaimer_of_another_game_names_its_owner(string gameSlug, string statement)
     {
-        var (model, _) = await InvokeAsync([], [], gameSlug: "osrs");
+        var (model, _) = await InvokeAsync([], [], gameSlug: gameSlug);
 
-        Assert.Contains("not affiliated with, endorsed by or sponsored by Jagex Limited", model.Disclaimer, StringComparison.Ordinal);
+        Assert.Contains(statement, model.Disclaimer, StringComparison.Ordinal);
         Assert.DoesNotContain("Valve", model.Disclaimer, StringComparison.Ordinal);
     }
 

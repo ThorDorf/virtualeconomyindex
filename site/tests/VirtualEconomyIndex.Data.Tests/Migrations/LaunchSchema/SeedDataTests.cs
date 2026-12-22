@@ -23,7 +23,9 @@ public sealed class SeedDataTests(MySqlContainerFixture fixture)
         Assert.Equal(1, await CountAsync("games", "identifier = 1"));
         Assert.Equal(12, await CountAsync("item_classes", "game_identifier = 1"));
         Assert.Equal(ExpectedCurrencyCount, await CountAsync("currencies", "game_identifier IS NULL"));
-        Assert.Equal(5, await CountAsync("release_cohorts", "cohort_number <= 5"));
+
+        // Numbers from 90 on are cohorts of one game each, added by the migration of that game.
+        Assert.Equal(5, await CountAsync("release_cohorts", "cohort_number < 90"));
         Assert.Equal(1, await CountAsync("operational_flags"));
     }
 
