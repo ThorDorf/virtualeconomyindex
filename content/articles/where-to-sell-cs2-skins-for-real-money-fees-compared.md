@@ -63,7 +63,7 @@ This guide is about the second and third points. It sets out what each marketpla
 
 ## What does each marketplace charge?
 
-The table below lists every marketplace we track with the fees we have confirmed from its own fee page. It is sorted by seller fee, lowest first. The seller fee is the ranking parameter: it is the only thing that decides the order. Whether a marketplace pays us, or whether we have a relationship with it, never changes a position.
+The table below lists every marketplace we track with the fees we have confirmed from its own fee page. It is in alphabetical order, so the order says nothing about which marketplace is cheaper. Whether a marketplace pays us, or whether we have a relationship with it, never changes a position.
 
 {{table:marketplace-fees}}
 
@@ -79,13 +79,13 @@ Read it with these points in mind:
 
 Each fee carries the date it was last checked, and fees change. The [marketplace fee methodology](/methodology/marketplace-fees/) explains how a fee is read from the marketplace's page, stored in configuration and dated. For the longer story of how one marketplace calculates its fee, see our article on how Steam's fee works.
 
-A low seller fee is not the whole picture. Two marketplaces with the same seller fee can leave you with different amounts, because their prices for the same item differ. That is what the next table shows.
+A low seller fee is not the whole picture. Two marketplaces with the same seller fee can leave you with different amounts, because their prices for the same item differ. The next table shows how often each marketplace has the lowest price.
 
 {{table:marketplace-price-levels}}
 
-The table above shows how high or low each marketplace's prices sit against our reference price, as of {{as-of}}.
+The table above shows how many items we price on each marketplace, and how often that marketplace has the lowest ask, as of {{as-of}}.
 
-A marketplace with a low price level lets buyers pay less, which may help an item sell but can leave you with less. A marketplace with a high price level may pay you more per sale, but items there can take longer to sell. Price level is an average. It does not say what your item will fetch.
+A marketplace that often has the lowest ask is where buyers look for a bargain. That may help an item sell, but you compete with low prices. Where the lowest ask is rarely found, a sale may pay you more, but items can take longer to sell. The share covers all items together. It does not say what your item will fetch.
 
 We currently track the following number of marketplaces.
 
