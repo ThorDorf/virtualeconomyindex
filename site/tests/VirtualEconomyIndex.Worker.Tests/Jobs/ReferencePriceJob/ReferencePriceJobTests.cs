@@ -137,12 +137,12 @@ public sealed class ReferencePriceJobTests
     }
 
     [Fact]
-    public void With_one_or_two_asks_the_previous_daily_close_is_the_outlier_centre()
+    public void With_one_ask_the_previous_daily_close_judges_it()
     {
-        var asks = new List<ReferencePriceAskRow> { Ask(1, 30.00m, 1), Ask(2, 31.00m, 1) };
+        var asks = new List<ReferencePriceAskRow> { Ask(1, 30.00m, 1) };
 
         Assert.Null(Job.Calculate(7, asks, Rule, Now, 10.00m).Price);
-        Assert.Equal(30.50m, Job.Calculate(7, asks, Rule, Now, null).Price);
+        Assert.Equal(30.00m, Job.Calculate(7, asks, Rule, Now, null).Price);
     }
 
     [Fact]

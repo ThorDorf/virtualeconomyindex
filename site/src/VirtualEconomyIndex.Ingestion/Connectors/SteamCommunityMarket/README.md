@@ -22,7 +22,7 @@ The fixtures are built by hand (`*-documentation-example.json`); they are not li
 - Cursor: `<names completed>|<pass start, ISO 8601>`, then `done|<pass start>`. While the pass start is younger than `PollingIntervalSeconds`, nothing is sent.
 - `volume` is sales in 24 hours (`SalesCountLast24Hours`). The endpoint has no listing count, so `Quantity` is null.
 - HTTP 429 or 403 pauses the connector for `Backoff:InitialPauseSeconds` (1800, doubling); the next run resumes from the cursor.
-- One step sends about 7 requests (`TimeoutSeconds` 45) and the job is due every 120 seconds, so about 14 names per call of the job runner and about 5 hours for a pass of 800 names.
+- One step sends about 7 requests (`TimeoutSeconds` 45). A pass that is not finished goes on in the same call of the job runner, in turn with the other unfinished jobs: about 2 or 3 steps per 5-minute call, so 4 to 5 hours for 800 names (estimate).
 
 ## Switches
 

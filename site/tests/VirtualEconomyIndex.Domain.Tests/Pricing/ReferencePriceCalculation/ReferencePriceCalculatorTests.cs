@@ -87,12 +87,30 @@ public sealed class ReferencePriceCalculatorTests
     }
 
     [Fact]
-    public void Two_asks_far_from_the_previous_close_give_no_price()
+    public void Two_asks_that_agree_outweigh_the_previous_close()
     {
         ReferencePriceResult result = Calculate([Ask(1, 30.00m), Ask(2, 31.00m)], previousDailyClose: 10.00m);
 
+        Assert.Equal(30.50m, result.Price);
+        Assert.Empty(result.ExcludedMarketplaceIdentifiers);
+    }
+
+    [Fact]
+    public void One_ask_far_above_the_previous_close_gives_no_price()
+    {
+        ReferencePriceResult result = Calculate([Ask(1, 290_153.00m)], previousDailyClose: 8.14m);
+
         AssertNoPrice(result);
-        Assert.Equal([(short)1, (short)2], result.ExcludedMarketplaceIdentifiers);
+        Assert.Equal([(short)1], result.ExcludedMarketplaceIdentifiers);
+    }
+
+    [Fact]
+    public void Of_four_asks_in_two_groups_far_apart_the_lower_group_counts()
+    {
+        ReferencePriceResult result = Calculate([Ask(1, 8.14m), Ask(2, 8.20m), Ask(3, 290_153.00m), Ask(4, 290_153.00m)]);
+
+        Assert.Equal(8.17m, result.Price);
+        Assert.Equal([(short)3, (short)4], result.ExcludedMarketplaceIdentifiers);
     }
 
     [Fact]

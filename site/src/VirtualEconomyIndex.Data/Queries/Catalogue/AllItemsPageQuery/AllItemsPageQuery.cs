@@ -78,7 +78,7 @@ internal sealed class AllItemsPageQuery(
     }
 
     /// <summary>The item page states of the game that are served, <c>NoIndex</c> included, each joined to its item (one statement when executed).</summary>
-    private IQueryable<AllItemsPageIndexableItemRow> ServedItems(short gameIdentifier)
+    private IQueryable<AllItemsPageItemRow> ServedItems(short gameIdentifier)
     {
         return from state in context.Set<PageIndexState>().AsNoTracking()
                join item in context.Set<Item>().AsNoTracking()
@@ -86,6 +86,6 @@ internal sealed class AllItemsPageQuery(
                where state.GameIdentifier == gameIdentifier
                    && state.PageType == PageType.Item
                    && state.State != IndexState.Hidden
-               select new AllItemsPageIndexableItemRow { State = state, Item = item };
+               select new AllItemsPageItemRow { State = state, Item = item };
     }
 }

@@ -284,7 +284,7 @@ public sealed class SteamCommunityMarketConnectorTests : IDisposable
 
         IConfigurationSection job = configuration.GetSection($"Jobs:ConnectorPollingJob:{ConnectorName}");
         Assert.True(job.GetValue<bool>("Enabled"));
-        Assert.Equal(120, job.GetValue<int>("IntervalSeconds"));
+        Assert.Equal(300, job.GetValue<int>("IntervalSeconds"));
         Assert.Equal(45, job.GetValue<int>("TimeoutSeconds"));
     }
 

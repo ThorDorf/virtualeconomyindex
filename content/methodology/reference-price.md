@@ -52,7 +52,7 @@ Every lowest ask carries the name of its marketplace and the time it was last co
 
 **Outlier filter with three or more marketplaces.** Compute a preliminary median of the current lowest asks. Reject a marketplace whose lowest ask is below 0.5 times or above 2.0 times that median.
 
-**Outlier filter with fewer than three marketplaces.** When exactly two lowest asks are more than 3.0 times apart, reject the higher one. Also reject a lowest ask above 2.0 times the previous daily close.
+**Outlier filter with fewer than three marketplaces.** When exactly two lowest asks are more than 3.0 times apart, reject the higher one. Also reject a lowest ask above 2.0 times the previous daily close, unless two marketplaces agree on it.
 
 **Hold on large moves.** If the reference price moves more than 50 percent from the previous hourly value, the previous value is kept until two consecutive hourly calculations confirm the move. A variant under hold is excluded from movers.
 

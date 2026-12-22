@@ -16,7 +16,10 @@ public static class HomePageQueryServiceCollectionExtensions
         services
             .AddOptions<HomePageQueryOptions>()
             .Bind(configuration.GetSection(HomePageQueryOptions.SectionName))
-            .Validate(options => options.TopItemClassKeys.Length > 0, "HomePage:TopItemClassKeys must name at least one item class.");
+            .Validate(
+                options => options.TopItemClassKeys.Length > 0 && options.TopItemMinimumMarketplaces > 0,
+                "HomePage:TopItemClassKeys must name an item class, and HomePage:TopItemMinimumMarketplaces must be above 0.")
+            .ValidateOnStart();
         services.TryAddScoped<IHomePageQuery, HomePageQuery>();
         return services;
     }
