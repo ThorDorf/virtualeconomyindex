@@ -9,7 +9,10 @@
 @using VirtualEconomyIndex.Web.Components.FormField
 @using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Pages.Tools.FloatRanges
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@using VirtualEconomyIndex.Web.Pages.Items.Item
 @using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared.ItemSuggestions
 @inject IDisplayFormatter Formatter
 @inject Microsoft.Extensions.Localization.IStringLocalizer<FloatRangesModel> Text
 @{
@@ -33,11 +36,45 @@
             ["share"] = Encoded(interval.SharePercent.ToString("0.0", CultureInfo.InvariantCulture) + "%"),
         }))
         .ToList();
+    if (Model.ChosenItem is not null)
+    {
+        resultColumns.Add(new ColumnDefinition("price", Text["PriceColumn"].Value, Numeric: true));
+    }
+
+    var resultRows = Rows(Model.Intervals);
+    if (Model.ChosenItem is not null)
+    {
+        for (var index = 0; index < resultRows.Count; index++)
+        {
+            var price = Model.PriceOf(Model.Intervals[index].WearBand);
+            var cell = price is null
+                ? Formatter.MissingValueHtml()
+                : await Component.InvokeAsync("PriceDisplay", new { amount = (decimal?)price.Amount, size = PriceDisplaySize.Small, observedAt = (DateTimeOffset?)new DateTimeOffset(DateTime.SpecifyKind(price.ObservedAtUtc, DateTimeKind.Utc)), source = Text["ReferencePriceSource"].Value });
+            resultRows[index] = new DataTableRow(new Dictionary<string, IHtmlContent>(resultRows[index].Cells) { ["price"] = cell });
+        }
+    }
+
+    var itemInput = new ToolItemInputModel(
+        Model.GameSlug,
+        FloatRangesModel.ItemField,
+        Text["ItemLabel"].Value,
+        Model.Item,
+        ErrorMessage: Model.FieldErrors.GetValueOrDefault(FloatRangesModel.ItemField),
+        HelpText: Text["ItemHelp"].Value);
     var standard = FloatRangeCalculator.GetIntervals(FloatRangeCalculator.MinimumFloat, FloatRangeCalculator.MaximumFloat);
 }
 @section Inputs {
-    @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("minimum", Model.Minimum), label = Text["MinimumLabel"].Value, type = FormFieldType.Number, autocomplete = "off", required = true })
-    @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("maximum", Model.Maximum), label = Text["MaximumLabel"].Value, type = FormFieldType.Number, autocomplete = "off", required = true })
+    <partial name="~/Pages/Tools/Shared/ItemSuggestions/_ToolItemInput.cshtml" model="itemInput" />
+    @if (Model.ChosenItem is not null)
+    {
+        <partial name="~/Pages/Tools/FloatRanges/_FloatOfItem.cshtml" model="@(("minimum", Text["MinimumLabel"].Value, Model.Minimum!))" />
+        <partial name="~/Pages/Tools/FloatRanges/_FloatOfItem.cshtml" model="@(("maximum", Text["MaximumLabel"].Value, Model.Maximum!))" />
+    }
+    else
+    {
+        @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("minimum", Model.Minimum), label = Text["MinimumLabel"].Value, type = FormFieldType.Number, autocomplete = "off", required = true })
+        @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("maximum", Model.Maximum), label = Text["MaximumLabel"].Value, type = FormFieldType.Number, autocomplete = "off", required = true })
+    }
     @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For("float", Model.FloatText), label = Text["FloatLabel"].Value, help = Text["FloatHelp"].Value, type = FormFieldType.Number, autocomplete = "off" })
 }
 @section Results {
@@ -54,13 +91,18 @@
                 new CalculatorFact(Text["FromColumn"].Value, shown is null ? null : Formatter.FormatFloatValue(shown.LowerFloat)),
                 new CalculatorFact(Text["ToColumn"].Value, shown is null ? null : Formatter.FormatFloatValue(shown.UpperFloat)),
                 new CalculatorFact(Text["ShareColumn"].Value, shown is null ? null : shown.SharePercent.ToString("0.0", CultureInfo.InvariantCulture) + "%"),
+                new CalculatorFact(Text["PriceColumn"].Value, Model.PriceOf(band) is { } bandPrice ? Formatter.FormatPrice(bandPrice.Amount) : null),
             ]))" />
     }
 }
 @section Details {
     @if (Model.Intervals.Count > 0)
     {
-        <vc:data-table caption="@Text["ResultCaption", Formatter.FormatFloatValue(Model.MinimumFloat), Formatter.FormatFloatValue(Model.MaximumFloat)].Value" columns="resultColumns" rows="Rows(Model.Intervals)" />
+        @if (Model.ChosenItem is { } chosen)
+        {
+            <p><a href="@ItemPageBodyBuilder.ItemPath(Model.GameSlug, chosen.Item.Slug)">@chosen.Item.Name</a></p>
+        }
+        <vc:data-table caption="@Text["ResultCaption", Formatter.FormatFloatValue(Model.MinimumFloat), Formatter.FormatFloatValue(Model.MaximumFloat)].Value" columns="resultColumns" rows="resultRows" />
         @if (Model.Intervals.Count < standard.Count)
         {
             var missing = standard.Select(interval => interval.WearBand).Except(Model.Intervals.Select(interval => interval.WearBand)).Select(Label);

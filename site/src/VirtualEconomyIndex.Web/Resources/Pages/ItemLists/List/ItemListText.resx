@@ -5,9 +5,9 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
-  <data name="Introduction" xml:space="preserve"><value>{0} {1} items with reference prices.</value></data>
+  <data name="Introduction" xml:space="preserve"><value>{0} items with reference prices.</value></data>
   <data name="IntroductionInGameCurrency" xml:space="preserve"><value>{0} items with a price in the game's own currency.</value></data>
-  <data name="IntroductionWithRange" xml:space="preserve"><value>{0} {1} items, priced from {2} to {3}.</value></data>
+  <data name="IntroductionWithRange" xml:space="preserve"><value>{0} items, priced from {2} to {3}.</value></data>
   <data name="IntroductionWithRangeInGameCurrency" xml:space="preserve"><value>{0} items, priced from {2} to {3}.</value></data>
   <data name="FiltersSummary" xml:space="preserve"><value>Filters</value></data>
   <data name="ApplyFilters" xml:space="preserve"><value>Apply filters</value></data>

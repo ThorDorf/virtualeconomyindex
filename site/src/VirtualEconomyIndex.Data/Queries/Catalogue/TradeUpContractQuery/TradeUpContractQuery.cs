@@ -231,15 +231,17 @@ internal sealed class TradeUpContractQuery(
                 .OrderBy(variant => variant.IsStatTrak)
                 .ThenBy(variant => variant.Exterior)
                 .ToList();
-            if (ReadFloatRange(first) is { } range && variants.Count > 0)
+            // An item without a range stays: leaving it out would raise the chance of every other result.
+            if (variants.Count > 0)
             {
+                var range = ReadFloatRange(first);
                 candidates.Add(new TradeUpContractCandidateReadModel(
                     first.CollectionIdentifier,
                     first.CollectionName,
                     first.ItemName,
                     first.ItemSlug,
-                    range.Minimum,
-                    range.Maximum,
+                    range?.Minimum,
+                    range?.Maximum,
                     variants)
                 {
                     ImageSourceUrl = first.ItemImageSourceUrl,
