@@ -23,8 +23,9 @@ public sealed class VariantSelectorViewComponent : ViewComponent
 
     /// <summary>Builds both tables.</summary>
     /// <param name="variants">The variants of the skin. Required. A quality without any variant gets no row.</param>
-    /// <param name="currentVariant">The URL of the variant page the visitor is on; <c>null</c> on the canonical item page.</param>
-    public IViewComponentResult Invoke(IReadOnlyList<VariantCell> variants, string? currentVariant = null)
+    /// <param name="currentVariant">The URL of the variant page the visitor is on; or the one the item page shows.</param>
+    /// <param name="isVariantPage">False on the item page: the marked variant is the one shown, not the page itself.</param>
+    public IViewComponentResult Invoke(IReadOnlyList<VariantCell> variants, string? currentVariant = null, bool isVariantPage = true)
     {
         ArgumentNullException.ThrowIfNull(variants);
 
@@ -77,7 +78,8 @@ public sealed class VariantSelectorViewComponent : ViewComponent
             Exteriors.Select(ExteriorName).ToArray(),
             qualityRows,
             qualities.Select(QualityName).ToArray(),
-            exteriorRows);
+            exteriorRows,
+            isVariantPage ? "page" : "true");
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/VariantSelector/Default.cshtml", model);

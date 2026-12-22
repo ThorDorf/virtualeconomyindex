@@ -4,9 +4,16 @@
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.PriceDisplay
 @using VirtualEconomyIndex.Web.Pages.Support
+@using VirtualEconomyIndex.Web.Components.Formatting
+@inject IDisplayFormatter Format
+@inject VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolCatalogue Tools
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Containers.Case.CaseModel> Text
 @{
   var container = Model.Context.Container;
+  var cheapest = Model.Offers.Count > 0 ? Model.Offers[0] : null;
+
+  // The calculator is a page of another task: its button appears with it.
+  var hasCalculator = Tools.Find(container.Game.Slug, CasePageOptions.CalculatorToolSlug) is not null;
   var trail = new List<BreadcrumbItem>
   {
     new(Text["BreadcrumbHome"].Value, "/"),
@@ -16,50 +23,85 @@
   };
 }
 <vc:breadcrumb trail="@trail" />
-<div class="page-header">
-  <h1>@Model.Heading</h1>
-  <item-image image-key="@container.Container.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="256" priority="true" />
-  @if (Model.DataUpdatedAtUtc is not null)
-  {
-    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.DataUpdatedAtUtc.Value" />
-  }
-</div>
-<section class="page-section" aria-labelledby="case-price-heading">
-  <h2 id="case-price-heading" class="visually-hidden">@Text["PriceHeading"]</h2>
-  @if (Model.LastKnownPriceText is not null)
-  {
-    <p>@Model.LastKnownPriceText</p>
-  }
-  <p>@Text["PriceLabel"]</p>
-  <vc:price-display amount="@Model.PriceAmount" size="Large" observed-at="@Model.PriceObservedAt" source="@Model.PriceSource" />
-  @if (Model.ExpectedValueAmount is not null)
-  {
-    <p>@Text["ExpectedValueLabel"]</p>
-    <vc:price-display amount="@Model.ExpectedValueAmount" size="Medium" observed-at="@Model.ExpectedValueCalculatedAt" />
-    <p>@Model.ExpectedValueRatioText <a href="@Model.ExpectedValueMethodologyPath">@Text["HowWeCalculate"]</a></p>
-  }
-  <p>@Text["DropStatusLabel"] <vc:badge text="@Model.DropStatusText" variant="@Model.DropStatusVariant" /></p>
-  @if (Model.PriceObservedAt is not null)
-  {
-    <vc:freshness-badge observed-at="@Model.PriceObservedAt.Value" />
-  }
-  <p>
-    @if (Model.HasCurrentPrice)
+<div class="product-hero product-hero--container">
+  <div class="product-hero__heading">
+    <h1>@Model.Heading</h1>
+    <vc:badge text="@Model.DropStatusText" variant="@Model.DropStatusVariant" />
+  </div>
+  <div class="product-hero__stage">
+    <item-image class="product-hero__image" image-key="@container.Container.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
+  </div>
+  <section class="product-hero__price" aria-labelledby="case-price-heading">
+    <h2 id="case-price-heading" class="visually-hidden">@Text["PriceHeading"]</h2>
+    @if (Model.LastKnownPriceText is not null)
     {
-      <a button-variant="Primary" href="@Model.CalculatorPath">@Text["OpenCalculator"]</a>
+      <p class="product-hero__note">@Model.LastKnownPriceText</p>
+    }
+    @if (Model.PriceAmount is null)
+    {
+      <p class="product-hero__empty">@Text["NoPrice"]</p>
+      <p class="product-hero__note">@Text["NoPriceDetail"]</p>
     }
     else
     {
-      <a button-variant="Primary" href="#chart">@Text["ViewPriceHistory"]</a>
+      <vc:price-display amount="@Model.PriceAmount" change-percent="@(Model.HasCurrentPrice ? Model.Context.ChangePercent24Hours : null)" change-window="@Text["Window24Hours"].Value" size="Large" observed-at="@Model.PriceObservedAt" source="@Model.PriceSource" />
     }
-  </p>
-</section>
+    @if (Model.HasCurrentPrice)
+    {
+      <p class="product-hero__basis">@Text["PriceBasis"]</p>
+    }
+    <dl class="product-hero__facts">
+      @if (cheapest is not null)
+      {
+        <div>
+          <dt>@Text["FactLowestPrice"]</dt>
+          <dd><span class="numeric">@Format.FormatPrice(cheapest.LowestAsk)</span> @Text["FactLowestPriceOn", cheapest.Name]</dd>
+        </div>
+      }
+      @if (Model.ExpectedValueAmount is not null)
+      {
+        <div>
+          <dt>@Text["ExpectedValueLabel"]</dt>
+          <dd>
+            <vc:price-display amount="@Model.ExpectedValueAmount" size="Medium" observed-at="@Model.ExpectedValueCalculatedAt" />
+            <span class="product-hero__detail">@Model.ExpectedValueRatioText <a href="@Model.ExpectedValueMethodologyPath">@Text["HowWeCalculate"]</a></span>
+          </dd>
+        </div>
+      }
+      @if (Model.PriceObservedAt is not null)
+      {
+        <div>
+          <dt>@Text["FactUpdated"]</dt>
+          <dd><vc:freshness-badge observed-at="@Model.PriceObservedAt.Value" /></dd>
+        </div>
+      }
+    </dl>
+    @if (Model.HasCurrentPrice && hasCalculator)
+    {
+      <p class="product-hero__action"><a button-variant="Primary" href="@Model.CalculatorPath">@Text["OpenCalculator"]</a></p>
+    }
+    else if (Model.HasCurrentPrice)
+    {
+      <p class="product-hero__action"><a button-variant="Primary" href="#case-marketplaces-heading">@Text["ComparePrices"]</a></p>
+    }
+    else if (Model.LastKnownPriceText is not null)
+    {
+      <p class="product-hero__action"><a button-variant="Primary" href="#chart">@Text["ViewPriceHistory"]</a></p>
+    }
+  </section>
+</div>
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />
-<section class="page-section" aria-labelledby="case-marketplaces-heading">
-  <h2 id="case-marketplaces-heading">@Text["MarketplacesHeading"]</h2>
-  <affiliate-disclosure />
-  <vc:marketplace-comparison-table offers="@Model.Offers" item-name="@container.Container.Name" methodology-url="@Model.AfterFeesMethodologyPath" />
-</section>
+@if (Model.Offers.Count > 0)
+{
+  <section class="page-section" aria-labelledby="case-marketplaces-heading">
+    <h2 id="case-marketplaces-heading">@Text["MarketplacesHeading"]</h2>
+    @if (Model.Offers.Any(offer => offer.IsAffiliate))
+    {
+      <affiliate-disclosure />
+    }
+    <vc:marketplace-comparison-table offers="@Model.Offers" item-name="@container.Container.Name" methodology-url="@Model.AfterFeesMethodologyPath" />
+  </section>
+}
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 450, 1000)" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 1000, 1200)" />

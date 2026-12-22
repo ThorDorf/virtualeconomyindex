@@ -13,8 +13,8 @@ namespace VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 /// </summary>
 public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
 {
-    public const string DisclosureUrl = "/legal/affiliate-disclosure/";
-
+    private const string HighestBidKey = "highest-bid";
+    private const string AfterFeesKey = "after-fees";
     private const string AffiliateRel = "sponsored nofollow noopener";
     private const string PlainRel = "nofollow noopener";
 
@@ -54,14 +54,22 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
             .ThenBy(offer => offer.TotalBuyerPrice is null)
             .FirstOrDefault();
 
+        // A column that says nothing new is left out: no marketplace adds a buyer fee, or none publishes buy orders.
+        var hasBuyerFees = offers.Any(offer => offer.TotalBuyerPrice != offer.LowestAsk);
+        var hasBids = offers.Any(offer => offer.HighestBid is not null);
+
         var now = clock.UtcNow;
         var rows = offers.Select(offer =>
         {
             var listingsText = offer.Listings is null ? null : formatter.FormatCount(offer.Listings.Value, CountContext.Table);
-            var afterFeesSummary = offer.TotalBuyerPrice is null
-                ? localizer["FeeNotConfirmed"].Value
-                : localizer["SummaryAfterFees", formatter.FormatPrice(offer.TotalBuyerPrice)].Value;
-            var summaryParts = new List<string> { afterFeesSummary };
+            var summaryParts = new List<string>();
+            if (hasBuyerFees)
+            {
+                summaryParts.Add(offer.TotalBuyerPrice is null
+                    ? localizer["FeeNotConfirmed"].Value
+                    : localizer["SummaryAfterFees", formatter.FormatPrice(offer.TotalBuyerPrice)].Value);
+            }
+
             if (offer.Listings is not null)
             {
                 summaryParts.Add(localizer["SummaryListings", listingsText!].Value);
@@ -74,7 +82,7 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
                 Rel: offer.IsAffiliate ? AffiliateRel : PlainRel,
                 ActionText: localizer["ViewOn", offer.Name].Value,
                 ListingsText: listingsText,
-                SummaryText: string.Join(" · ", summaryParts) + " · ",
+                SummaryText: string.Concat(summaryParts.Select(part => part + " · ")),
                 FeeNotConfirmedText: offer.TotalBuyerPrice is null ? localizer["FeeNotConfirmed"].Value : null);
         }).ToArray();
 
@@ -82,8 +90,8 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
         [
             new("marketplace", localizer["ColumnMarketplace"].Value),
             new("lowest-ask", localizer["ColumnLowestAsk"].Value, Numeric: true),
-            new("highest-bid", localizer["ColumnHighestBid"].Value, Numeric: true, Priority: 3),
-            new("after-fees", localizer["ColumnAfterFees"].Value, Numeric: true, Priority: 2),
+            new(HighestBidKey, localizer["ColumnHighestBid"].Value, Numeric: true, Priority: 3),
+            new(AfterFeesKey, localizer["ColumnAfterFees"].Value, Numeric: true, Priority: 2),
             new("listings", localizer["ColumnListings"].Value, Numeric: true, Priority: 3),
             new("updated", localizer["ColumnUpdated"].Value, Priority: 3),
             new("action", localizer["ColumnAction"].Value),
@@ -91,17 +99,16 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
 
         var model = new MarketplaceComparisonTableViewModel(
             Caption: localizer["Caption", itemName].Value,
-            Columns: columns,
+            Columns: columns.Where(column => (hasBids || column.Key != HighestBidKey) && (hasBuyerFees || column.Key != AfterFeesKey)).ToArray(),
             Rows: rows,
             Sort: sort,
+            HasBuyerFees: hasBuyerFees,
             MethodologyUrl: methodologyUrl,
             MethodologyText: localizer["Methodology"].Value,
-            DisclosureSentence: localizer["Disclosure"].Value,
-            DisclosureLinkText: localizer["DisclosureLink"].Value,
-            DisclosureUrl: DisclosureUrl,
             LowestText: localizer["Lowest"].Value,
             SponsoredText: localizer["Sponsored"].Value,
             AffiliateLabel: localizer["AffiliateLabel"].Value,
+            ActionShortText: localizer["ViewShort"].Value,
             OpensInNewTab: localizer["OpensInNewTab"].Value,
             MissingValue: formatter.MissingValueHtml());
 

@@ -1,0 +1,25 @@
+namespace VirtualEconomyIndex.Worker.Jobs.SourceHistoryImportJob;
+
+/// <summary>The reads of <see cref="SourceHistoryImportJob"/> and its progress row; history rows go through the source history writer.</summary>
+public interface ISourceHistoryImportStore
+{
+    /// <summary>The game, or null when it does not exist or has no source game key.</summary>
+    Task<ImportGame?> ReadGameAsync(string gameSlug, CancellationToken cancellationToken);
+
+    /// <summary>Every variant of the game that has a market hash name.</summary>
+    Task<IReadOnlyList<ImportVariant>> ReadVariantsAsync(short gameIdentifier, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The item, variant and container pages of the open cohorts, and those that would fill the next planned cohort: the unreleased
+    /// pages with the highest release priority, as many as its size limit (data model section 2.4).
+    /// </summary>
+    Task<CohortPages> ReadCohortPagesAsync(short gameIdentifier, CancellationToken cancellationToken);
+
+    /// <summary>Of the given variants, those whose newest day from the source was imported at or after the given time.</summary>
+    Task<IReadOnlySet<int>> ReadFreshVariantsAsync(string sourceName, IReadOnlyList<int> variantIdentifiers, DateTime importedSinceUtc, CancellationToken cancellationToken);
+
+    /// <summary>The progress kept between runs; null before the first run ended.</summary>
+    Task<string?> ReadProgressAsync(CancellationToken cancellationToken);
+
+    Task WriteProgressAsync(string progress, DateTime nowUtc, CancellationToken cancellationToken);
+}

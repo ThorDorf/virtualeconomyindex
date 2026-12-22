@@ -7,7 +7,8 @@
   background-color: var(--color-surface);
   padding-block: calc(var(--spacing) * 12);
   padding-inline: max(calc(var(--spacing) * 5), calc((100% - var(--container-page)) / 2 + var(--spacing) * 8));
-  margin-block-start: calc(var(--spacing) * 16);
+  /* The footer closes a short page at the bottom of the window; the page keeps the space above it. */
+  margin-block-start: auto;
   color: var(--color-ink-secondary);
   font-size: var(--text-label);
   line-height: var(--text-label--line-height);
@@ -157,4 +158,30 @@
   .site-footer__navigation {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+/* One column alone is a line of links, not a column in an empty band. */
+.site-footer__navigation:not(:has(> :nth-child(2))) {
+  display: block;
+  padding-block-end: 0;
+  border-bottom: 0;
+}
+
+.site-footer__navigation:not(:has(> :nth-child(2))) .site-footer__heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.site-footer__navigation:not(:has(> :nth-child(2))) .site-footer__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 5);
+  padding-bottom: 0;
+}
+
+.site-footer__navigation:not(:has(> :nth-child(2))) .site-footer__column {
+  border-bottom: 0;
 }

@@ -12,6 +12,7 @@ namespace VirtualEconomyIndex.Web.Components.VariantSelector;
 /// <param name="QualityRows">One row for each quality that has a variant, with five cells each.</param>
 /// <param name="QualityHeaders">The qualities present, the column headers of the stacked table.</param>
 /// <param name="ExteriorRows">One row for each exterior, with one cell for each present quality (the transposed table).</param>
+/// <param name="CurrentValue">The aria-current value of the marked variant.</param>
 public sealed record VariantSelectorViewModel(
     string Caption,
     string CornerHeader,
@@ -21,4 +22,5 @@ public sealed record VariantSelectorViewModel(
     IReadOnlyList<string> ExteriorHeaders,
     IReadOnlyList<VariantSelectorRowModel> QualityRows,
     IReadOnlyList<string> QualityHeaders,
-    IReadOnlyList<VariantSelectorRowModel> ExteriorRows);
+    IReadOnlyList<VariantSelectorRowModel> ExteriorRows,
+    string CurrentValue);

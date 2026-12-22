@@ -1,0 +1,88 @@
+/*
+  FeatureCard (decision TECH-15): a filled card that is one link, in a grid of up to three columns. For places to go, such as games
+  and tools; articles use the headline list instead.
+*/
+
+.feature-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  height: 100%;
+  padding: calc(var(--spacing) * 8);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.feature-card--feature {
+  min-height: 10rem;
+}
+
+.feature-card__title {
+  font-size: var(--text-heading-3);
+  line-height: var(--text-heading-3--line-height);
+  font-weight: var(--text-heading-3--font-weight);
+  letter-spacing: var(--text-heading-3--letter-spacing);
+}
+
+.feature-card__text {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  line-height: 1.375rem;
+  letter-spacing: 0;
+}
+
+.feature-card__action {
+  margin-block-start: auto;
+  padding-block-start: calc(var(--spacing) * 2);
+  color: var(--color-accent);
+  font-size: var(--text-data);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.feature-card__action::after {
+  content: " \203A";
+}
+
+@media (hover: hover) {
+  .feature-card:hover {
+    background: var(--color-raised);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .feature-card:hover .feature-card__action {
+    color: var(--color-accent-hover);
+  }
+}
+
+.feature-card:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (width >= 48rem) {
+  .feature-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 5);
+  }
+
+  /* Two or four cards fill their rows rather than leaving a hole. */
+  .feature-cards:has(> :nth-child(2):last-child),
+  .feature-cards:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

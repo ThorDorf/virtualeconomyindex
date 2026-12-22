@@ -5,6 +5,9 @@ namespace VirtualEconomyIndex.Web.Pages.Containers.Case;
 /// <summary>The <c>CasePage</c> configuration section (task WEB-027).</summary>
 public sealed class CasePageOptions
 {
+    /// <summary>The slug under which the expected value calculator registers itself.</summary>
+    public const string CalculatorToolSlug = "case-expected-value";
+
     public const string SectionName = "CasePage";
 
     /// <summary>The expected value calculator; <c>{0}</c> is the game slug and <c>{1}</c> the container slug.</summary>
@@ -22,4 +25,8 @@ public sealed class CasePageOptions
     /// <summary>The width of the image named in the <c>Product</c> node; one of the configured image sizes.</summary>
     [Range(1, 4096)]
     public int ProductImageWidthPixels { get; set; } = 512;
+
+    /// <summary>The items of one rarity that the contents show at once; the others open on request.</summary>
+    [Range(1, 1000)]
+    public int ContentsShownPerRarity { get; set; } = 8;
 }

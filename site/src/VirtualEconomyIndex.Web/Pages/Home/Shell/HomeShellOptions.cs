@@ -18,4 +18,16 @@ public sealed class HomeShellOptions
     /// <summary>The number of articles of the "Latest articles" section.</summary>
     [Range(1, 12)]
     public int LatestArticleCount { get; set; } = 3;
+
+    /// <summary>The number of top items shown large in the opening showcase.</summary>
+    [Range(1, 3)]
+    public int ShowcaseItemCount { get; set; } = 3;
+
+    /// <summary>The number of item cards of the "Most valuable items" gallery.</summary>
+    [Range(0, 24)]
+    public int GalleryItemCount { get; set; } = 8;
+
+    /// <summary>The number of rows of each movers list.</summary>
+    [Range(0, 10)]
+    public int MoverCount { get; set; } = 5;
 }

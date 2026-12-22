@@ -99,6 +99,8 @@ public sealed class ItemPageBodyBuilder(
             CheapestLink: cheapestLink,
             VariantCells: BuildVariantCells(item),
             CurrentVariantUrl: context.IsVariantPage && variant is not null ? VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug) : null,
+            ShownVariantUrl: variant is null ? null : VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
+            ShownVariantLabel: item.Variants.Count > 1 ? variant?.Label : null,
             Offers: offers,
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath);
     }

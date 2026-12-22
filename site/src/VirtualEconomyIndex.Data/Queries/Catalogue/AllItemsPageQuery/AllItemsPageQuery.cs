@@ -71,7 +71,8 @@ internal sealed class AllItemsPageQuery(
 
         var offset = (pageNumber - 1) * PageSize;
         var items = await indexableItems
-            .OrderBy(row => row.Item.Name)
+            // The star of knives and gloves is not part of the alphabet: "★ Karambit" stands under K.
+            .OrderBy(row => row.Item.Name.Replace("★ ", string.Empty))
             .ThenBy(row => row.Item.Identifier)
             .Skip(offset)
             .Take(PageSize)
