@@ -9,6 +9,7 @@
 @using VirtualEconomyIndex.Web.Pages.Tools.CaseExpectedValue
 @using VirtualEconomyIndex.Web.Pages.Tools.Shared
 @inject IDisplayFormatter Formatter
+@inject VirtualEconomyIndex.Web.Pages.Containers.Contents.PricedCoverageText Coverage
 @inject Microsoft.Extensions.Localization.IStringLocalizer<CaseExpectedValueModel> Text
 @{
     Layout = "_CalculatorLayout";
@@ -67,6 +68,10 @@
     @if (Model.Container is not null && !Model.HasFieldErrors)
     {
         <p>@Text["LongRunAverage"]</p>
+        @if (Model.Result is { } calculated)
+        {
+            <p>@Coverage.Build(Model.Container, calculated.PricedContentShare, calculated.PricedTierShares)</p>
+        }
         <partial name="~/Pages/Tools/CaseExpectedValue/_CaseContents.cshtml" model="Model" />
     }
 }
