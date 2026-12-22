@@ -76,8 +76,8 @@ public sealed class AllItemsModel(
         this.SetPageType(WebPageTypes.AllItems);
         this.SetGame(page.Game.Slug, page.Game.GameIdentifier);
         Metadata.CacheTags.Add(CacheTags.Catalogue(page.Game.GameIdentifier));
-        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle"].Value, pageNumber);
-        Metadata.Description = text["PageDescription"].Value;
+        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(GameText("PageTitle"), pageNumber);
+        Metadata.Description = GameText("PageDescription");
         Metadata.CanonicalPath = canonicalPathBuilder.Build(BarePath, Request.Query);
         Metadata.IndexState = IndexState.Indexable;
         Metadata.Breadcrumb =
@@ -88,13 +88,16 @@ public sealed class AllItemsModel(
         ];
         Metadata.ContentModifiedAtUtc = page.ContentModifiedAtUtc;
         var entries = page.Items.Select(item => new ItemListEntry(item.Name, item.UrlPath)).ToList();
-        foreach (var node in itemListNodeBuilder.Build(Metadata, text["Heading"].Value, page.TotalCount, entries, ((pageNumber - 1) * PageSize) + 1))
+        foreach (var node in itemListNodeBuilder.Build(Metadata, GameText("Heading"), page.TotalCount, entries, ((pageNumber - 1) * PageSize) + 1))
         {
             Metadata.StructuredData.Add(node);
         }
 
         return Page();
     }
+
+    /// <summary>A text that names the game of the page.</summary>
+    public string GameText(string key) => text[key, Read!.Game.Name, Read.Game.ShortName].Value;
 
     /// <summary>The first letter in upper case; names that start with no letter share <see cref="AllItemsLetterGroup.OtherLetter"/>.</summary>
     private static List<AllItemsLetterGroup> GroupByLetter(IEnumerable<AllItemsPageItemReadModel> items)
