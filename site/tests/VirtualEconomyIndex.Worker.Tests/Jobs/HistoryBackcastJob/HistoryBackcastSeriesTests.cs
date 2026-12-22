@@ -110,6 +110,24 @@ public sealed class HistoryBackcastSeriesTests
     }
 
     [Fact]
+    public void A_source_may_have_its_own_window_and_a_last_day_further_back()
+    {
+        var options = CreateOptions();
+        var close = new FirstOwnClose(Friday.AddDays(20), 12m);
+        BackcastSourcePoint[] points = [CsFloat(Friday, 12m), CsFloat(Friday.AddDays(1), 90m), CsFloat(Friday.AddDays(2), 12m)];
+
+        Assert.Empty(HistoryBackcastSeries.Create(1, points, close, Rates, options, out _));
+
+        options.SourceRules["CsFloatHistory"] = new HistoryBackcastSourceRule { WindowDays = 3, MaximumAnchorDistanceDays = 30 };
+        var days = HistoryBackcastSeries.Create(1, points, close, Rates, options, out _);
+
+        // The middle of the last two days is 51, so the level of our own close is 12 / 51 of the source.
+        Assert.Equal(20, days.Count);
+        Assert.Equal([12m, 2.8235m, 12m], days.Take(3).Select(day => day.Price));
+        Assert.Equal(12m, days[^1].Price);
+    }
+
+    [Fact]
     public void The_averages_of_a_games_own_exchange_keep_every_move()
     {
         var rates = new Dictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>> { [SourcePriceDaily.GameCurrencyCode] = [] };

@@ -29,9 +29,13 @@ public sealed class ReferencePriceJobOptions
     /// <summary>
     /// <c>ReferencePrice:GamesComparedWithDailyClose</c>: slugs of games with exchanges of their own whose prices are the offers of single
     /// players, read from one offer at a time. One absurd offer can stand alone there, so a lone ask is compared with the last daily close
-    /// as on any marketplace. The other exchanges have one official price and are not compared (decision PROD-4).
+    /// as on any marketplace, or with the imported trades of the last <see cref="RecentTradeDays"/> days when those were dearer. The other exchanges have one official price and are not compared (decision PROD-4).
     /// </summary>
     public IList<string> GamesComparedWithDailyClose { get; } = [];
+
+    /// <summary><c>ReferencePrice:RecentTradeDays</c>: the days whose imported trades count as recent (default 14).</summary>
+    [Range(1, 90)]
+    public int RecentTradeDays { get; set; } = 14;
 
     /// <summary>
     /// <c>ReferencePrice:FullRecalculationMinutes</c>: length of the window after which a run recomputes every variant with a

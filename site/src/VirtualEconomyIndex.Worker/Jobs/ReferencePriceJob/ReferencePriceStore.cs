@@ -68,6 +68,22 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         ) AS newest ON newest.variant_identifier = daily.variant_identifier AND newest.price_date = daily.price_date
         """;
 
+    /// <summary>
+    /// What the items of <see cref="ReferencePriceJobOptions.GamesComparedWithDailyClose"/> were lately sold for, from the imported trades.
+    /// An item is checked from its first price on, and one that really became dearer is not held back for good.
+    /// </summary>
+    private const string RecentTradePricesStatement = """
+        SELECT trades.variant_identifier, AVG(trades.price_amount)
+        FROM source_price_daily AS trades
+        INNER JOIN item_variants AS variant ON variant.identifier = trades.variant_identifier
+        INNER JOIN games AS game ON game.identifier = variant.game_identifier
+        WHERE trades.variant_identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
+            AND trades.price_date BETWEEN @tradesSince AND @beforeDate
+            AND trades.price_amount > 0
+            AND FIND_IN_SET(game.slug, @comparedGameSlugs) > 0
+        GROUP BY trades.variant_identifier
+        """;
+
     private const string UpsertPrefix = """
         INSERT INTO reference_prices (variant_identifier, price, lowest_price, highest_price, lowest_marketplace_identifier,
             marketplace_count, spread_percent, total_quantity, listed_value, price_changed_at_utc, calculated_at_utc)
@@ -186,16 +202,28 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         command.Parameters.AddWithValue("@firstVariantIdentifier", firstVariantIdentifier);
         command.Parameters.AddWithValue("@lastVariantIdentifier", lastVariantIdentifier);
         command.Parameters.AddWithValue("@beforeDate", beforeDate.ToDateTime(TimeOnly.MinValue));
+        command.Parameters.AddWithValue("@tradesSince", beforeDate.AddDays(-options.Value.RecentTradeDays).ToDateTime(TimeOnly.MinValue));
         command.Parameters.AddWithValue("@comparedGameSlugs", string.Join(',', options.Value.GamesComparedWithDailyClose));
 
         var closes = new Dictionary<int, decimal>();
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        await ReadHighestAsync(command, closes, cancellationToken).ConfigureAwait(false);
+        if (options.Value.GamesComparedWithDailyClose.Count > 0)
         {
-            closes[reader.GetInt32(0)] = reader.GetDecimal(1);
+            command.CommandText = RecentTradePricesStatement;
+            await ReadHighestAsync(command, closes, cancellationToken).ConfigureAwait(false);
         }
 
         return closes;
+    }
+
+    private static async Task ReadHighestAsync(MySqlCommand command, Dictionary<int, decimal> prices, CancellationToken cancellationToken)
+    {
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var variant = reader.GetInt32(0);
+            prices[variant] = Math.Max(reader.GetDecimal(1), prices.GetValueOrDefault(variant));
+        }
     }
 
     public async Task UpsertAsync(IReadOnlyList<ReferencePriceRow> rows, CancellationToken cancellationToken)

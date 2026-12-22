@@ -62,9 +62,9 @@ Anyone can ask 900,000,000 silver for a young animal. We found one such offer on
 
 - With three or more cities, a price more than twice the middle or less than half of it does not count.
 - With two cities that are more than three times apart, only the lower one counts.
-- If only one city is left, its price is compared with the last daily close. If it is more than twice as high or less than half, it is not used right away.
+- If only one city is left, its price is compared with the last daily close and with what the item was sold for in the last two weeks. If it is more than twice as high as both, it is not used.
 
-The last rule needs a history. For an item that has never been traded before, a strange offer can still show up as its price.
+The last rule needs a history. For an item that nobody has sold lately, a strange offer can still show up as its price.
 
 ## Where does the price history come from?
 

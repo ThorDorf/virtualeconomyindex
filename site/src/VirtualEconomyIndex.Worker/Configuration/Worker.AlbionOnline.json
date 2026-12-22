@@ -40,6 +40,12 @@
   "HistoryBackcast": {
     "SourcePriority": {
       "44": "AlbionOnlineTrades"
+    },
+    "SourceRules": {
+      "AlbionOnlineTrades": {
+        "WindowDays": 15,
+        "MaximumAnchorDistanceDays": 30
+      }
     }
   },
   "ReferencePrice": {

@@ -81,9 +81,9 @@ public sealed class GameCurrencyPagesIntegrationTests(DatabaseFixture fixture) :
         using var client = factory.CreateClient();
 
         var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/cs2/items/ak-47-redline/", UriKind.Relative)));
-        var times = document.QuerySelectorAll("section[aria-labelledby='exchange-prices-heading'] tbody time").Select(element => element.GetAttribute("datetime")!).ToList();
+        var times = document.QuerySelectorAll("section[aria-labelledby='exchange-prices-heading'] tbody time, .item-stage__note time").Select(element => element.GetAttribute("datetime")!).ToList();
 
-        Assert.NotEmpty(times);
+        Assert.True(times.Count >= 3);
         Assert.All(times, time => Assert.StartsWith(reportedAtUtc.ToString("yyyy-MM-ddTHH:mm:ss", System.Globalization.CultureInfo.InvariantCulture), time, StringComparison.Ordinal));
     }
 

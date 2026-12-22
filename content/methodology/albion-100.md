@@ -66,7 +66,7 @@ The ten largest current constituents:
 - **An item without a new price.** It keeps its last price for up to 7 days. After that it is removed, and its weight is spread pro rata over the others at that day's close.
 - **New items.** An item that came with a recent patch is not eligible until it has enough daily prices, however much it is traded.
 - **Trades nobody reported.** The source counts the trades it hears of. An item that few players look at can be traded more than its figure says.
-- **Enchantment.** An item counts with its lowest enchantment level that is traded.
+- **Enchantment.** Each enchantment level is a good of its own and can be a constituent by itself.
 - **No conversion.** The index is in silver. A rise can mean that the items became more sought after or that silver became worth less.
 
 ## Worked example

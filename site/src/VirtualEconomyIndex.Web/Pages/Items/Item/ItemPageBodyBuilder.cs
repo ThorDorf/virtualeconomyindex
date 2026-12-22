@@ -54,7 +54,9 @@ public sealed class ItemPageBodyBuilder(
         var hasCurrentPrice = lowest is not null;
 
         var history = sections.Select(section => section.Model).OfType<PriceHistoryModel>().FirstOrDefault();
-        DateTime? dataUpdated = new[] { reference?.ObservedAtUtc, lowest?.ObservedAtUtc }.Max();
+
+        // A price that players report is as old as the newest report, however lately we read it.
+        DateTime? dataUpdated = context.Comparison?.Rows.Max(row => row.ReportedAtUtc) ?? new[] { reference?.ObservedAtUtc, lowest?.ObservedAtUtc }.Max();
 
         // Prices in a game's own currency come from the exchange inside the game: there is nothing to compare and no shop to send anyone to.
         var isOnlyOnOwnExchange = !formatter.PricesAreConvertible;

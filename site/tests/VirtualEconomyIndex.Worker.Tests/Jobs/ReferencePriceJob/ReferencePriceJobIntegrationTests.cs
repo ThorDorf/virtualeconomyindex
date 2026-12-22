@@ -119,6 +119,24 @@ public sealed class ReferencePriceJobIntegrationTests(DatabaseFixture fixture) :
         Assert.Equal(expectedCount, await ScalarAsync($"SELECT COUNT(*) FROM reference_prices WHERE variant_identifier = {pinnedVariant} AND price = 900"));
     }
 
+    [Theory]
+    [InlineData(400, 1)]
+    [InlineData(500, 1)]
+    [InlineData(100, 0)]
+    public async Task In_a_compared_game_a_lone_ask_may_be_twice_what_the_item_was_lately_sold_for(int tradePrice, long expectedCount)
+    {
+        await ExecuteAsync($"UPDATE marketplaces SET marketplace_type = 'InGameExchange' WHERE identifier = {Skinport}");
+        await ExecuteAsync($"DELETE FROM marketplace_listing_summaries WHERE variant_identifier = {pinnedVariant} AND marketplace_identifier <> {Skinport}");
+        await ExecuteAsync($"UPDATE marketplace_listing_summaries SET lowest_price = 800 WHERE variant_identifier = {pinnedVariant}");
+        await ExecuteAsync(
+            "INSERT INTO source_price_daily (variant_identifier, source_name, price_date, price_kind, price_amount, currency_code, volume, imported_at_utc) "
+            + $"VALUES ({pinnedVariant}, 'Trades', '2026-12-30', 'AverageSale', {tradePrice}, 'USD', 5, '2027-01-01')");
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow), previousSuccess: null, comparedGame: "cs2");
+
+        Assert.Equal(expectedCount, await ScalarAsync($"SELECT COUNT(*) FROM reference_prices WHERE variant_identifier = {pinnedVariant} AND price = 800"));
+    }
+
     [Fact]
     public async Task A_hidden_marketplace_is_ignored()
     {
