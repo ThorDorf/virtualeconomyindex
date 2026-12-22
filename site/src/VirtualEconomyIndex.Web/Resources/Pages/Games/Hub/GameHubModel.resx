@@ -14,7 +14,6 @@
   <data name="CategoriesHeading" xml:space="preserve"><value>Categories</value></data>
   <data name="PriceListsHeading" xml:space="preserve"><value>Price lists</value></data>
   <data name="ItemCount" xml:space="preserve"><value>{0} items</value><comment>{0} the number of items of the category, more than one</comment></data>
-  <data name="TopItem" xml:space="preserve"><value>{0}, {1}</value><comment>{0} the most expensive item of the category, {1} its price</comment></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value><comment>{0} is 1</comment></data>
   <data name="CasesCard" xml:space="preserve"><value>Cases</value></data>
   <data name="CollectionsCard" xml:space="preserve"><value>Collections</value></data>
@@ -28,11 +27,11 @@ The indexes follow a fixed group of items over time. Each index starts at the sa
 Virtual Economy Index sells no items and owns no marketplace. A comparison table starts with the lowest price and says so when a buyer fee is not included. An affiliate link never changes that order. Nothing here is advice to buy or sell. Each figure links to a page that explains how it is calculated, so you can check it yourself.</value><comment>{0} the game. An empty line starts a new paragraph. 150 to 250 words.</comment></data>
   <data name="Introduction.Magic" xml:space="preserve"><value>This page is the starting point for {0} card prices on Virtual Economy Index. We follow several hundred of the most played cards, and the groups above lead to their price lists.
 
-Every price comes from Scryfall, a card database. It is the TCGplayer market price in United States dollars of one printing of the card: the newest English, non-foil, paper printing that had a price when we chose the cards. The card page names the set and the collector number. Other printings, foil cards and played copies have other prices.
+Every price comes from Scryfall, a card database. It is the TCGplayer market price in United States dollars of one printing of the card: the cheapest English, non-foil one from a regular set when we chose the cards, at least a year old where there is one. The card page names the set and the collector number. Other printings, foil cards and played copies have other prices.
 
-Scryfall publishes new prices once a day, so a price here can be up to a day old, and each page shows when we read it. There is one source for these cards, so a price is that source's figure and not a comparison of shops. We keep every daily price, and the chart on a card page grows from the day we started.
+Scryfall publishes new prices once a day, so a price here can be up to a day old, and each page shows when we read it. There is one source for these cards, so a price is that source's figure and not a comparison of shops. We keep every daily price, and the chart on a card page shows how it moved.
 
-Virtual Economy Index sells no cards and owns no shop. Nothing here is advice to buy or sell.
+This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Virtual Economy Index sells no cards and owns no shop. Nothing here is advice to buy or sell.
 
 Virtual Economy Index is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast.</value><comment>{0} the game. An empty line starts a new paragraph. The last paragraph is the notice the Fan Content Policy asks for (docs/expansion/sources/scryfall.md, point 9).</comment></data>
   <data name="Introduction.PoE" xml:space="preserve"><value>All {0} prices on this site start here. The {1} links above lead to the price lists, and every item has its own page with a price chart.
@@ -90,4 +89,39 @@ Virtual Economy Index sells no items and no gold, and it links to nobody who doe
   <data name="SurpriseLead" xml:space="preserve"><value>Open a random item and see what it is worth.</value></data>
   <data name="SurpriseAction" xml:space="preserve"><value>Surprise me</value></data>
   <data name="SurpriseLead.Magic" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
+  <data name="MoreCategoriesHeading" xml:space="preserve"><value>More categories</value></data>
+  <data name="MoreCategoriesHeading.Pokémon" xml:space="preserve"><value>Older sets</value></data>
+  <data name="CategoriesHeading.Pokémon" xml:space="preserve"><value>The most valuable cards of every set</value></data>
+  <data name="ItemCount.Pokémon" xml:space="preserve"><value>{0} cards</value></data>
+  <data name="ItemCountOne.Pokémon" xml:space="preserve"><value>{0} card</value></data>
+  <data name="ItemsTrackedLabel.Pokémon" xml:space="preserve"><value>Cards tracked</value></data>
+  <data name="AllItemsLink.Pokémon" xml:space="preserve"><value>All cards, listed alphabetically</value></data>
+  <data name="StageLead.Pokémon" xml:space="preserve"><value>{0} of the most valuable cards, priced every day.</value></data>
+  <data name="StageAction.Pokémon" xml:space="preserve"><value>See this card</value></data>
+  <data name="SurpriseLead.Pokémon" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
+  <data name="Introduction.Pokémon" xml:space="preserve"><value>This page is the starting point for Pokémon card prices on Virtual Economy Index. We follow the most valuable cards of the English sets, from the first Base Set of 1999 to the newest release, and each set above leads to its price list.
+
+Every price is the TCGplayer market price in United States dollars for an ungraded card. It follows what buyers paid lately, not what sellers ask. A card printed in several finishes, such as holofoil and reverse holofoil, has a price for each.
+
+TCGCSV collects these prices once a day, so a price here can be up to a day old, and each page shows when we read it. We keep every daily price, and the graph of a card shows how it moved.
+
+This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Virtual Economy Index sells no cards and owns no shop. Nothing here is advice to buy or sell.</value></data>
+  <data name="MoreCategoriesHeading.Yu-Gi-Oh!" xml:space="preserve"><value>Older sets</value></data>
+  <data name="CategoriesHeading.Yu-Gi-Oh!" xml:space="preserve"><value>The most valuable cards of every set</value></data>
+  <data name="ItemCount.Yu-Gi-Oh!" xml:space="preserve"><value>{0} cards</value></data>
+  <data name="ItemCountOne.Yu-Gi-Oh!" xml:space="preserve"><value>{0} card</value></data>
+  <data name="ItemsTrackedLabel.Yu-Gi-Oh!" xml:space="preserve"><value>Cards tracked</value></data>
+  <data name="AllItemsLink.Yu-Gi-Oh!" xml:space="preserve"><value>All cards, listed alphabetically</value></data>
+  <data name="StageLead.Yu-Gi-Oh!" xml:space="preserve"><value>{0} of the most valuable cards, priced every day.</value></data>
+  <data name="StageAction.Yu-Gi-Oh!" xml:space="preserve"><value>See this card</value></data>
+  <data name="SurpriseLead.Yu-Gi-Oh!" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
+  <data name="Introduction.Yu-Gi-Oh!" xml:space="preserve"><value>This page is the starting point for Yu-Gi-Oh! card prices on Virtual Economy Index. We follow the most valuable cards of the English sets, from Legend of Blue Eyes White Dragon of 2002 to the newest release, and each set above leads to its price list.
+
+Every price is the TCGplayer market price in United States dollars for an ungraded card. It follows what buyers paid lately, not what sellers ask. A card printed as 1st Edition and as Unlimited has a price for each, because the two often sell for very different amounts.
+
+The code after the name of a card, such as LOB-EN005, is printed on the card and names its set. The same card can be in many sets, and each printing has its own page and its own price.
+
+TCGCSV collects these prices once a day, so a price here can be up to a day old, and each page shows when we read it. We keep every daily price, and the graph of a card shows how it moved.
+
+This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Virtual Economy Index sells no cards and owns no shop. Nothing here is advice to buy or sell.</value></data>
 </root>

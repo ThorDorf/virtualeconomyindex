@@ -85,6 +85,29 @@ public sealed class MarketplaceVersusQueryTests : IClassFixture<MarketplaceVersu
     }
 
     [Fact]
+    public async Task ASinglePriceFarFromTheReferencePriceIsNoSampleItem()
+    {
+        const string condition = "slug = 'field-tested' AND item_identifier = (SELECT identifier FROM items WHERE slug = 'ak-47-redline')";
+        const string update = "UPDATE marketplace_listing_summaries SET lowest_price = {0} WHERE marketplace_identifier = (SELECT identifier FROM marketplaces WHERE slug = 'waxpeer') AND variant_identifier = (SELECT identifier FROM item_variants WHERE " + condition + ")";
+
+        // The reference price is 31.65: 20.00 is a real gap, 1.00 a mistake of one seller.
+        await ExecuteAsync(update.Replace("{0}", "20.00", StringComparison.Ordinal));
+        try
+        {
+            Assert.Contains((await GetAsync("skinport", "waxpeer"))!.SampleItems, IsRedline);
+
+            await ExecuteAsync(update.Replace("{0}", "1.00", StringComparison.Ordinal));
+            Assert.DoesNotContain((await GetAsync("skinport", "waxpeer"))!.SampleItems, IsRedline);
+        }
+        finally
+        {
+            await ExecuteAsync(update.Replace("{0}", "30.85", StringComparison.Ordinal));
+        }
+
+        static bool IsRedline(MarketplaceVersusSampleItemReadModel sample) => sample.ItemSlug == "ak-47-redline" && sample.VariantLabel == "Field-Tested";
+    }
+
+    [Fact]
     public async Task SwappingTheOrderMirrorsTheFigures()
     {
         var forward = await GetAsync("skinport", "waxpeer");

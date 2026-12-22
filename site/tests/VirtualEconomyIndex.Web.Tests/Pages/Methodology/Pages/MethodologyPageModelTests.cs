@@ -44,6 +44,16 @@ public sealed class MethodologyPageModelTests
     }
 
     [Fact]
+    public async Task The_page_about_the_sources_has_its_own_title_as_heading()
+    {
+        var model = CreateModel(new FakeDocumentService(Document("/methodology/data-sources/", "Data Sources and Attribution")), out _);
+
+        await model.OnGetAsync("data-sources", CancellationToken.None);
+
+        Assert.Equal("Data Sources and Attribution", model.Heading);
+    }
+
+    [Fact]
     public async Task A_name_that_starts_with_an_acronym_keeps_its_capitals_in_the_heading()
     {
         var model = CreateModel(new FakeDocumentService(Document("/methodology/cs2-100/", "VEI CS2 100: methodology")), out _);

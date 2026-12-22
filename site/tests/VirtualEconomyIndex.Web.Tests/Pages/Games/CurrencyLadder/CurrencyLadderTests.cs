@@ -22,7 +22,6 @@ public sealed class CurrencyLadderTests
         ["CurrencyLadder:Games:sample-game:Plurals:Mirror of Kalandra"] = "Mirrors of Kalandra",
         ["CurrencyLadder:Games:sample-game:Plurals:Divine Orb"] = "Divine Orbs",
         ["CurrencyLadder:Games:sample-game:Plurals:Scroll of Wisdom"] = "Scrolls of Wisdom",
-        ["GameHub:GamesWithTopItems:0"] = "sample-game",
     };
 
     private static readonly MarketMapItemReadModel[] Items =
@@ -58,17 +57,6 @@ public sealed class CurrencyLadderTests
 
         Assert.Null((await fewPrices.GetAsync(Path)).QuerySelector(".currency-ladder"));
         Assert.Null((await otherGame.GetAsync(Path)).QuerySelector(".currency-ladder"));
-    }
-
-    [Fact]
-    public async Task A_category_card_names_its_most_expensive_item()
-    {
-        using var host = new HubTestHost(HubSamples.Hub(indexes: [], capitalisation: []), settings: Settings, marketItems: Items);
-
-        var document = await host.GetAsync(Path);
-
-        Assert.StartsWith("Mirror of Kalandra, ", Text(document.QuerySelector(".item-card:has(a[href='/sample-game/knives/']) .item-card__top-item")!), StringComparison.Ordinal);
-        Assert.Null(document.QuerySelector(".item-card:has(a[href='/sample-game/rifles/']) .item-card__top-item"));
     }
 
     [Theory]

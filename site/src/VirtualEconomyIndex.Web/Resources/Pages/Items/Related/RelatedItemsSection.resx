@@ -11,7 +11,12 @@
   <data name="SameCollectionHeading" xml:space="preserve"><value>More from {0}</value></data>
   <data name="SameCollectionsHeading" xml:space="preserve"><value>More from the same collections</value></data>
   <data name="SameCategoryHeading" xml:space="preserve"><value>More {0}</value></data>
+  <data name="SimilarNamesHeading" xml:space="preserve"><value>Similar names</value></data>
   <data name="SimilarPriceHeading" xml:space="preserve"><value>Similar price</value></data>
   <data name="ChangeWindow" xml:space="preserve"><value>7 days</value></data>
   <data name="ChangePeriod" xml:space="preserve"><value>Change in 7 days</value></data>
+  <data name="Heading.Pokémon" xml:space="preserve"><value>Related cards</value></data>
+  <data name="HeadingWithoutItems.Pokémon" xml:space="preserve"><value>Find another card</value></data>
+  <data name="Heading.Yu-Gi-Oh!" xml:space="preserve"><value>Related cards</value></data>
+  <data name="HeadingWithoutItems.Yu-Gi-Oh!" xml:space="preserve"><value>Find another card</value></data>
 </root>

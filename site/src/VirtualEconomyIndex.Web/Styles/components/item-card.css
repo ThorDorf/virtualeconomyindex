@@ -60,12 +60,6 @@
   background: var(--item-card-edge);
 }
 
-/* The most expensive item of a category. */
-.item-card__top-item {
-  margin: calc(var(--spacing) * 2) 0 0;
-  font-weight: 500;
-}
-
 .item-card__kind {
   display: block;
   color: var(--color-ink-secondary);

@@ -53,4 +53,19 @@
   <data name="QualityNormal" xml:space="preserve"><value>Normal</value></data>
   <data name="QualityStatTrak" xml:space="preserve"><value>StatTrak</value></data>
   <data name="QualitySouvenir" xml:space="preserve"><value>Souvenir</value></data>
+  <data name="DescriptionContentsExteriors" xml:space="preserve"><value>the spread between markets and every exterior</value></data>
+  <data name="DescriptionContentsOneVersion" xml:space="preserve"><value>the spread between markets and the number of listings</value></data>
+  <data name="VersionLabel" xml:space="preserve"><value>Version</value></data>
+  <data name="VersionLabel.Pokémon" xml:space="preserve"><value>Finish</value></data>
+  <data name="ViewOffer.Pokémon" xml:space="preserve"><value>See this card on {1}</value></data>
+  <data name="PriceBasis.pokemon" xml:space="preserve"><value>Market price, ungraded</value></data>
+  <data name="PriceSourceLead.pokemon" xml:space="preserve"><value>From</value></data>
+  <data name="PriceSourceName.pokemon" xml:space="preserve"><value>TCGplayer</value></data>
+  <data name="VersionLabel.Yu-Gi-Oh!" xml:space="preserve"><value>Edition</value></data>
+  <data name="ViewOffer.Yu-Gi-Oh!" xml:space="preserve"><value>See this card on {1}</value></data>
+  <data name="PriceBasis.yu-gi-oh" xml:space="preserve"><value>Market price, ungraded</value></data>
+  <data name="PriceSourceLead.yu-gi-oh" xml:space="preserve"><value>From</value></data>
+  <data name="PriceSourceName.yu-gi-oh" xml:space="preserve"><value>TCGplayer</value></data>
+  <data name="PriceBasisVariant.pokemon" xml:space="preserve"><value>Market price, {0}</value></data>
+  <data name="PriceBasisVariant.yu-gi-oh" xml:space="preserve"><value>Market price, {0}</value></data>
 </root>

@@ -34,9 +34,19 @@ public sealed class MagicTheGatheringCatalogueImportJobOptions : IValidatableObj
     [Range(1, 10000)]
     public int MinimumCards { get; set; }
 
-    /// <summary>The smallest <c>prices.usd</c> of a candidate printing (1.00).</summary>
+    /// <summary>The smallest <c>prices.usd</c> of a chosen printing (1.00); cards that cost less are left out.</summary>
     [Range(0, 1000000)]
     public decimal MinimumPriceUnitedStatesDollars { get; set; }
+
+    /// <summary>The Scryfall kinds of set whose printings are never chosen, such as <c>box</c> (Secret Lair) and <c>memorabilia</c>.</summary>
+    public List<string> ExcludedSetTypes { get; } = [];
+
+    /// <summary>Scryfall codes of single sets whose printings are never chosen, such as <c>sum</c> (Summer Magic).</summary>
+    public List<string> ExcludedSetCodes { get; } = [];
+
+    /// <summary>A printing younger than this is chosen only when the card has no older one, so that a year of past prices exists (365).</summary>
+    [Range(0, 36500)]
+    public int PreferredPrintingAgeDays { get; set; }
 
     /// <summary>The rarities to create, by Scryfall rarity key: name, colour and sort order.</summary>
     public Dictionary<string, MagicTheGatheringRarityOptions> Rarities { get; set; } = new(StringComparer.Ordinal);
