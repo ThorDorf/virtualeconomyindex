@@ -39,10 +39,12 @@ public sealed class StatisticsSection(
         var period = page?.Statistics.FirstOrDefault(candidate => candidate.Days == HighAndLowPeriodDays);
 
         // The highest buy order of the current rows; a stale row counts toward no metric (product specification section 2.3).
-        var highestBid = page?.Marketplaces
+        // A game with several markets has them in the table by market; across places in the game they make no spread.
+        var hasTableByMarket = !formatter.PricesAreConvertible && page?.Marketplaces.Count > 1;
+        var highestBid = hasTableByMarket ? null : page?.Marketplaces
             .Where(row => row.Freshness == PriceFreshness.Current)
             .Max(row => row.HighestBuyOrderPrice?.Amount);
-        var spread = page?.SpreadPercent;
+        var spread = hasTableByMarket ? null : page?.SpreadPercent;
 
         // The score compares marketplaces, so it says nothing about the one exchange inside a game.
         var score = formatter.PricesAreConvertible ? page?.LiquidityScore : null;

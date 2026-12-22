@@ -70,7 +70,7 @@ The second is items that change what a pilot can do, such as those that hold ski
 
 The third is ships and modules that experienced pilots use and lose regularly. An expensive module that is part of a popular fitting is needed again after every defeat.
 
-[PLEX](/glossary/plex/) would be near the top as well. It has had its own market for the whole game since July 2025, so it is not part of these figures.
+[PLEX](/glossary/plex/) would be near the top as well. It has had its own market for the whole game since July 2025, so it is not part of the figures of Jita.
 
 ## What does volume say about a price?
 

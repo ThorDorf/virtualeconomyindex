@@ -52,12 +52,11 @@ public sealed class OtherVariantsSection(IDisplayFormatter formatter, IStringLoc
             new("listings", text["ColumnListings"].Value, Numeric: true, Priority: 2),
             new("liquidity", text["ColumnLiquidity"].Value, Numeric: true, Priority: 2),
         ];
-        if (item.Variants.All(variant => variant.TotalQuantity == 0))
+        if (!formatter.PricesAreConvertible)
         {
-            // The source does not count the listings.
-            columns.RemoveAll(column => column.Key == "listings");
+            // The exchange inside a game does not tell how many are for sale, and the score compares marketplaces.
+            columns.RemoveAll(column => column.Key is "listings" or "liquidity");
         }
-
 
         object model = new OtherVariantsModel(
             text["Heading"].Value,

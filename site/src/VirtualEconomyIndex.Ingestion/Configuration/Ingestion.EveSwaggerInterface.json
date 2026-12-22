@@ -22,6 +22,16 @@
         "StationIdentifier": 60005686
       }
     },
+    "GlobalMarket": {
+      "ConnectorName": "EveJita",
+      "RegionIdentifier": 19000001,
+      "ItemIdentifiers": [
+        44992
+      ]
+    },
+    "MarketGroupNames": {
+      "9": "Ship Equipment"
+    },
     "OrdersPath": "latest/markets/{0}/orders/?order_type=all&page={1}",
     "HistoryPath": "latest/markets/{0}/history/?type_id={1}",
     "MarketGroupsPath": "latest/markets/groups/",

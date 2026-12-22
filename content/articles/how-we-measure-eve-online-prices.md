@@ -86,7 +86,6 @@ Since it is calculated in ISK, the index also reacts when ISK itself loses value
 
 ## What is missing?
 
-- **PLEX.** It has been traded in a separate market for the whole game since July 2025, which we do not read yet.
 - **Contracts.** Fitted ships, blueprint copies and very rare items are often sold by contract, outside the market.
 - **Stations of players.** Some large markets are in stations that players built, among them one next to Jita. We leave them out because access can be restricted.
 - **The time in between.** Orders change every second and we look every two hours. Before you spend billions, check the market in the game.

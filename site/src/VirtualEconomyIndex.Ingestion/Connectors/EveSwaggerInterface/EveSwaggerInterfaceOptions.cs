@@ -12,6 +12,13 @@ public sealed class EveSwaggerInterfaceOptions
     [MinLength(1)]
     public Dictionary<string, EveTradeHub> TradeHubs { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>The market that is the same in every hub, where PLEX trades. Its orders are counted to one hub.</summary>
+    [Required]
+    public EveGlobalMarket GlobalMarket { get; set; } = new();
+
+    /// <summary>Names of market groups the source answers without one, by group.</summary>
+    public Dictionary<string, string> MarketGroupNames { get; } = new(StringComparer.Ordinal);
+
     /// <summary>One page of the market orders of a region; <c>{0}</c> is the region, <c>{1}</c> the page.</summary>
     [Required]
     [RegularExpression(@".*\{0\}.*\{1\}.*")]
@@ -53,6 +60,20 @@ public sealed class EveSwaggerInterfaceOptions
     [Required]
     [RegularExpression("[A-Z]{3,10}")]
     public string CurrencyCode { get; set; } = string.Empty;
+}
+
+/// <summary>The market open from every station: its region, the items traded only there, and the connector its orders are counted to.</summary>
+public sealed class EveGlobalMarket
+{
+    [Required]
+    public string ConnectorName { get; set; } = string.Empty;
+
+    [Range(1, int.MaxValue)]
+    public int RegionIdentifier { get; set; }
+
+    [Required]
+    [MinLength(1)]
+    public int[] ItemIdentifiers { get; set; } = [];
 }
 
 /// <summary>A trade hub: the station whose orders count, and the region its orders are listed in.</summary>
