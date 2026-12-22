@@ -60,13 +60,13 @@ public sealed class ConsentMarkupTests
     [Theory]
     [InlineData("/owner/status/", false, false)]
     [InlineData("/owner/status", false, false)]
-    [InlineData("/account/", false, false)]
-    [InlineData("/legal/cookies/", true, false)]
-    [InlineData("/pricing/", true, false)]
-    [InlineData("/search/", true, false)]
+    [InlineData("/account/", true, true)]
+    [InlineData("/legal/cookies/", true, true)]
+    [InlineData("/pricing/", true, true)]
+    [InlineData("/search/", true, true)]
     [InlineData("/", true, true)]
     [InlineData("/cs2/", true, true)]
-    public void Private_and_legal_pages_never_load_the_tag(string path, bool choiceShown, bool analyticsAllowed)
+    public void The_tag_is_on_every_page_a_visitor_can_open_but_not_on_the_owner_pages(string path, bool choiceShown, bool analyticsAllowed)
     {
         using var factory = new HostingWebApplicationFactory();
 
@@ -77,7 +77,7 @@ public sealed class ConsentMarkupTests
     [Fact]
     public async Task A_page_without_the_choice_has_no_settings_button_either()
     {
-        var (document, _) = await LoadAsync("/account/does-not-exist/");
+        var (document, _) = await LoadAsync("/owner/does-not-exist/");
 
         Assert.Null(document.QuerySelector("[data-consent-banner]"));
         Assert.Null(document.QuerySelector("[data-consent-settings]"));

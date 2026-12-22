@@ -44,6 +44,19 @@ public sealed class ConsentBehaviourTests(SiteFixture site)
     }
 
     [Fact]
+    public async Task A_search_page_is_counted_without_what_the_visitor_typed()
+    {
+        var (page, _) = await OpenAsync("/search/?q=mysecretword");
+
+        await page.RunAndWaitForRequestAsync(() => page.Locator(Accept).ClickAsync(), "https://www.googletagmanager.com/**");
+
+        var queue = await page.EvaluateAsync<string>("() => JSON.stringify(window.dataLayer.map((entry) => [...entry]))");
+        Assert.DoesNotContain("mysecretword", queue, StringComparison.Ordinal);
+        Assert.Contains("/search/\"", queue, StringComparison.Ordinal);
+        Assert.Contains("\"page_title\":\"Search\"", queue, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Declining_after_accepting_stops_the_tag_and_deletes_its_cookies()
     {
         var (page, _) = await OpenAsync("/");
@@ -59,7 +72,7 @@ public sealed class ConsentBehaviourTests(SiteFixture site)
     }
 
     [Fact]
-    public async Task Declining_on_a_page_that_never_loads_the_tag_deletes_the_cookies_and_returns_the_focus()
+    public async Task Declining_on_the_cookie_page_deletes_the_cookies_and_returns_the_focus()
     {
         var (page, _) = await OpenAsync("/");
         await page.Locator(Accept).ClickAsync();

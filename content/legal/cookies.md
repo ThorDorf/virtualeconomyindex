@@ -26,7 +26,7 @@ Some cookies are needed for the site to work, or remember a choice you made: a s
 
 We use Google Analytics to see how many people visit, which pages they read and which sites they come from. Nothing is loaded from Google Analytics until you press Accept. If you press Decline, or do not answer, it stays off and the site works the same.
 
-After you accept, Google receives the address and title of the pages you open, the site you came from, what you click or scroll, your browser, device type and language, and your rough location, which it works out from your IP address. We leave out what you type into the site, and we have switched off Google's use of the data for advertising. Search, account, pricing and legal pages do not load Google Analytics.
+After you accept, Google receives the address and title of the pages you open, the site you came from, what you click or scroll, your browser, device type and language, and your rough location, which it works out from your IP address. We leave out what you type into the site, and we have switched off Google's use of the data for advertising. If you search, Google sees that you opened the search page, but not what you searched for.
 
 ## Counting without cookies
 

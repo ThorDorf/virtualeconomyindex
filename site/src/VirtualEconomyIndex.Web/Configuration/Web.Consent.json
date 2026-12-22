@@ -4,7 +4,6 @@
     "BannerVersion": 1,
     "MaximumAgeDays": 365,
     "ExcludedPathPrefixes": [
-      "/account/",
       "/owner/",
       "/embed/",
       "/style-guide/"

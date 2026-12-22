@@ -13,6 +13,8 @@ const pageAddress = () => {
   const campaign = new URLSearchParams([...new URLSearchParams(location.search)].filter(([name]) => name.startsWith("utm_")));
   return location.origin + location.pathname + (campaign.size ? `?${campaign}` : "");
 };
+// The title of a search page repeats what the visitor typed.
+const pageTitle = () => (location.pathname.startsWith("/search/") ? "Search" : document.title);
 const referrer = () =>
   document.referrer.startsWith(`${location.origin}/`) ? `${location.origin}/` : document.referrer.split(/[?#]/)[0];
 
@@ -27,6 +29,7 @@ const load = () => {
   gtag("js", new Date());
   gtag("config", identifier, {
     page_location: pageAddress(),
+    page_title: pageTitle(),
     page_referrer: referrer(),
     // This host only: the cookies are not sent to subdomains.
     cookie_domain: "none",

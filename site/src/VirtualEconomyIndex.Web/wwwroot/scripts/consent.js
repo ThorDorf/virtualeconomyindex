@@ -14,7 +14,7 @@ const tell = () => {
   if (!choice) return;
   for (const listener of listeners) listener(choice === "accepted");
   if (choice === "accepted") return;
-  // Here and not in google-analytics.js, because some pages show the choice without loading that script.
+  // Here and not in google-analytics.js, so it also works when that script is switched off or blocked.
   for (const [name] of document.cookie.matchAll(/_ga\w*(?==)/g)) document.cookie = `${name}=;max-age=0;path=/`;
 };
 

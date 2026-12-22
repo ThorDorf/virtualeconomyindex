@@ -309,7 +309,7 @@ An inline script in the page head sets the defaults before any Google tag loads.
 | Only after consent for advertising | The advertising network script and its slots |
 | Only after consent for statistics | Google Analytics |
 | After refusal in a regulated region | No advertising script and no Google Analytics while `Advertising:ServeWithoutConsent` is `false`. The slot notice of section 3.5 shows instead. The owner may set it to `true` to serve Google "limited ads" after confirming with the consent rules of the Danish Cookie Order (Verify) |
-| Never, on any page | Social network pixels, session-replay tools, fingerprinting scripts, any third-party script on `/account/`, `/pricing/`, checkout pages and `/legal/` other than the consent platform |
+| Never, on any page | Social network pixels, session-replay tools, fingerprinting scripts, any third-party script on `/account/`, `/pricing/`, checkout pages and `/legal/` other than the consent platform and, after consent, Google Analytics (owner, 2026-12-22: every page a visitor can open; not `/owner/`, because its address carries the owner key) |
 
 Consent is re-requested after 12 months or when the vendor list changes. A "Cookie settings" link in the footer of every page reopens the dialog. Personalised advertising is never enabled for an account that has declared an age under 18.
 

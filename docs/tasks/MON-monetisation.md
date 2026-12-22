@@ -630,7 +630,7 @@ The work has four parts:
 
 **Steps.**
 1. Options `Analytics`: `GoogleAnalyticsEnabled` (false), `GoogleAnalyticsMeasurementIdentifier`. Validation: enabled requires the identifier, `Consent:Enabled` and `Advertising:Enabled` (HOST-7).
-2. `_GoogleAnalyticsLoader.cshtml`: rendered only when enabled and the path is not under `/account/`, `/pricing/` or `/legal/` (plan section 4.3, last row).
+2. `_GoogleAnalyticsLoader.cshtml`: rendered only when enabled and the path is not under `/owner/`, `/embed/` or `/style-guide/` (plan section 4.3, last row).
 3. `google-analytics-loader.js` (budget 1024 bytes): wait for `whenKnown()`; load the tag only when `statistics` is true; on `onChange` to false, stop sending. It uses the `gtag` function defined by `consent.js` and defines none itself.
 4. Fragment: content security policy hosts at indexes 10 to 19.
 5. Tests: validation; partial on and off; Playwright test with a stubbed tag for consent granted, refused and withdrawn.
