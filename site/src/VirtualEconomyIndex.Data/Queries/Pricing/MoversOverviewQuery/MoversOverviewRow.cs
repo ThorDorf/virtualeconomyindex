@@ -30,5 +30,12 @@ internal sealed class MoversOverviewRow
 
     public decimal ChangePercent { get; init; }
 
+    public decimal ListedValue { get; init; }
+
+    public long? TradedCount { get; init; }
+
+    /// <summary>The market value that sizes the tile of the item (<see cref="MoversOverviewGameReadModel"/>).</summary>
+    public decimal MarketValue => CurrencyCode is null ? ListedValue : Price * (TradedCount ?? 0);
+
     public string? ContainerPagePath { get; init; }
 }

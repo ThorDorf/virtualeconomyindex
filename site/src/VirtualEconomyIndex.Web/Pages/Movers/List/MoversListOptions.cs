@@ -34,6 +34,13 @@ public sealed class MoversListOptions
     [Range(1, 50)]
     public int OverviewItemsPerDirection { get; set; } = 4;
 
+    /// <summary>
+    /// The tiles of the wall of a game on <c>/movers/</c>: the 5 large and the 6 wide tiles of the market map fill its rows.
+    /// A game with fewer moves shows its cards instead.
+    /// </summary>
+    [Range(1, 27)]
+    public int OverviewWallItemCount { get; set; } = 11;
+
     /// <summary>The methodology page of the movers lists.</summary>
     [Required]
     public string MethodologyPath { get; set; } = "/methodology/movers/";

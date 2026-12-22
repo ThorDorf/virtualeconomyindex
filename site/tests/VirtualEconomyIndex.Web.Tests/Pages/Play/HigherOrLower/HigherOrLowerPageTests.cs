@@ -117,6 +117,9 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         Assert.Equal(PriceOf(document, "known"), decimal.Parse(card.GetAttribute("data-count-to")!, CultureInfo.InvariantCulture));
         Assert.Contains("/scripts/count-up.js", html, StringComparison.Ordinal);
         Assert.Single(document.QuerySelectorAll(".answer-track__step--right, .answer-track__step--wrong"));
+        var isRight = PriceOf(document, "known") > PriceOf(start, "known");
+        Assert.Equal(isRight ? "1" : "0", document.QuerySelector("[data-streak]")!.GetAttribute("data-streak"));
+        Assert.NotNull(document.QuerySelector(isRight ? ".price-duel--moved .price-duel__reaction--right" : ".price-duel--moved .price-duel__reaction--wrong"));
     }
 
     [Fact]
@@ -255,6 +258,8 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         Assert.EndsWith(RuneScapePath, start.QuerySelector("link[rel='canonical']")!.GetAttribute("href"), StringComparison.Ordinal);
         Assert.Null(start.QuerySelector("#play [data-card] img"));
         Assert.Contains("Question 1 of 10", html, StringComparison.Ordinal);
+        Assert.Equal([PagePath, RuneScapePath], start.QuerySelectorAll(".price-duel-top .choice-control a").Select(link => link.GetAttribute("href")));
+        Assert.Equal(RuneScapePath, start.QuerySelector(".price-duel-top [aria-current='true']")!.GetAttribute("href"));
         Assert.StartsWith(RuneScapePath + "?round=2026-12-21", SubmitAddress(start, 0), StringComparison.Ordinal);
 
         var (finished, _) = await GetAsync(client, $"{RuneScapePath}?round=2026-12-21&answers=hhhhhhhhhh");

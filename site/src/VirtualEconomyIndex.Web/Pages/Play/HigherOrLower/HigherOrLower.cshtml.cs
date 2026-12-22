@@ -9,6 +9,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Stage;
@@ -68,6 +69,9 @@ public sealed class HigherOrLowerModel(
 
     /// <summary>The other games that can be played.</summary>
     public IReadOnlyList<HigherOrLowerPlayableGame> OtherGames { get; private set; } = [];
+
+    /// <summary>Every game with a round, the current one marked; empty while there is no other one.</summary>
+    public IReadOnlyList<ChoiceItem> GameChoices { get; private set; } = [];
 
     /// <summary>Where the end of the page leads: the indexes and marketplaces are about the default game only.</summary>
     public IReadOnlyList<WhereNextPlace> NextPlaces => PagePath == HigherOrLowerPaths.Default
@@ -217,7 +221,9 @@ public sealed class HigherOrLowerModel(
             }
         }
 
-        OtherGames = [.. (await games.GetPlayableAsync(cancellationToken)).Where(playable => playable.GameSlug != GameSlug)];
+        var playableGames = await games.GetPlayableAsync(cancellationToken);
+        OtherGames = [.. playableGames.Where(playable => playable.GameSlug != GameSlug)];
+        GameChoices = OtherGames.Count == 0 ? [] : [.. playableGames.Select(playable => new ChoiceItem(playable.Name, playable.Path, playable.GameSlug == GameSlug))];
         FillMetadata(isStart, shortName);
         return Page();
     }
@@ -240,7 +246,7 @@ public sealed class HigherOrLowerModel(
     public StageContent CreateHiddenStage(HigherOrLowerItemReadModel item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return CreateStage(item) with { Note = text["HiddenPrice"].Value };
+        return CreateStage(item) with { Number = text["HiddenNumber"].Value, Note = text["HiddenPrice"].Value };
     }
 
     /// <summary>The end of a round, in the colour of its last item.</summary>

@@ -19,7 +19,7 @@ public sealed partial class MoversOverviewSitemapPathSource(
     {
         try
         {
-            var overview = await overviewQuery.GetAsync(options.Value.OverviewItemsPerDirection, cancellationToken);
+            var overview = await overviewQuery.GetAsync(options.Value.OverviewItemsPerDirection, options.Value.OverviewWallItemCount, cancellationToken);
             return overview.CalculatedAtUtc is { } calculatedAtUtc ? [new SitemapUrl(MoversOverviewModel.PagePath, calculatedAtUtc)] : [];
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 machine-assisted: true
 description: "CSFloat is a peer-to-peer marketplace for Counter-Strike 2 items. This page covers its fees, how its prices compare and where its numbers come from."
 related-tools: []
@@ -26,9 +26,7 @@ CSFloat is a peer-to-peer marketplace: the seller lists an item and a buyer buys
 
 According to the marketplace's documentation, each listing is either a buy-now listing or an auction. Source: [CSFloat API documentation](https://docs.csfloat.com/).
 
-The operator company, its country and its founding year are not stated on that documentation page.
-
-## Fees
+## What it costs
 
 The fees below are the fee settings this site holds for the marketplace, with the date each setting was last checked.
 
@@ -40,15 +38,13 @@ The fees below are the fee settings this site holds for the marketplace, with th
 
 A fee we have not confirmed on the marketplace's own fee page is shown as "fee not confirmed".
 
-## Payment and cash-out
-
-
-
 ## How its prices compare
 
-The table below shows the average price level of each marketplace against the reference price. The reference price is the median of the lowest asks across marketplaces with a current price, so a marketplace above zero sits above that median on average and one below zero sits below it. The price level chart on this page shows the same comparison for this marketplace over time.
+The table below shows, for each marketplace, how many items have a price there and how many of them have their lowest price there.
 
 {{table:marketplace-price-levels}}
+
+A larger share means that more items are cheapest on that marketplace. It says nothing about one item: open the page of the item to see its price on every marketplace.
 
 ## Things to know
 
@@ -64,7 +60,7 @@ The seller fee is {{fee:csfloat:seller}}, and the fee settings were last checked
 
 ### How do its prices compare with other marketplaces?
 
-Each marketplace is compared with the same reference price, the median of the lowest asks across marketplaces with a current price. The comparison table above shows where this marketplace sits. A price that excludes a buyer fee is labelled as such, so you can see whether the buyer fee is included.
+The table above shows how often CSFloat has the lowest price. Prices differ by item and by day, so compare the item you want.
 
 ### Where do the numbers on this page come from?
 

@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 machine-assisted: true
 marketplace: dmarket
 related-tools: []
@@ -19,17 +19,17 @@ related-terms: []
 disclosure: none
 ---
 
-DMarket is an online marketplace where Counter-Strike 2 items are listed and sold. This page sets out what the marketplace charges, how its prices sit against the reference price on this site, and which facts we have not yet confirmed. It offers no verdict on which marketplace to use.
+DMarket is an online marketplace where Counter-Strike 2 items are listed and sold. This page sets out what the marketplace charges and how its prices sit against the reference price on this site. It offers no verdict on which marketplace to use.
 
 ## What it is
 
-DMarket is an online marketplace for Counter-Strike 2 items. Its type in the vocabulary of this site (Steam, peer to peer, bot or order book) is not yet stated on this page, and neither are its operator company, the country it is based in or its founding year.
+DMarket is an online marketplace for Counter-Strike 2 items.
 
-The marketplace publishes a programming interface, and this site reads its prices through that interface only. The interface requires every request to carry a signature and a timestamp that is no more than two minutes old, so the site's server clock must be kept in step.
+The marketplace publishes a programming interface, and this site reads its prices through that interface only.
 
-Sources: DMarket API reference, https://docs.dmarket.com/v1/swagger.html (read on 2026-12-16 for this site's compliance review).
+Sources: DMarket API reference, https://docs.dmarket.com/v1/swagger.html (read on 16 December 2026).
 
-## Fees
+## What it costs
 
 Every fee below is filled in by the site from its own configuration. The check date shows when the fees were last confirmed.
 
@@ -43,23 +43,18 @@ A fee we have not confirmed on the marketplace's own fee page is shown as 'fee n
 
 The seller fee is variable, and the rule that sets it has not yet been confirmed on the marketplace's own fee page. Comparison tables on this site add the buyer fee to the listed ask to give the total buyer price, so the total price includes the buyer fee wherever that fee is confirmed.
 
-## Payment and cash-out
-
-
-
 ## How its prices compare
 
-The table below gives the average price level of DMarket against the reference price, which is the median of the lowest asks across marketplaces with a current price. The page also draws a price level chart over 90 days from the same observations, so you can see how the level has moved rather than only where it stands today.
+The table below shows, for each marketplace, how many items have a price there and how many of them have their lowest price there.
 
 {{table:marketplace-price-levels}}
 
-A price level above the reference price means DMarket's listings were, on average, dearer than the reference price on the days shown. A price level below it means they were cheaper. Neither result says whether a particular item is a good purchase.
+A larger share means that more items are cheapest on that marketplace. It says nothing about one item: open the page of the item to see its price on every marketplace.
 
 ## Things to know
 
 - Every price on this page is an observation the site made, and the time of each observation is shown beside it.
-- The site uses the marketplace's programming interface at a low request rate and keeps a record of every connection problem.
-- The terms for displaying the marketplace's prices have not yet been checked. Until they are, the site shows the price and the name of its source only, and never a copy of the marketplace's own descriptions or reviews.
+- Prices are shown with the name of their source only. The site never copies the marketplace's own descriptions or reviews.
 
 ## Questions and answers
 
@@ -69,7 +64,7 @@ The seller fee is shown in the fee list above, filled in from the site's configu
 
 ### How do its prices compare with other marketplaces?
 
-The table in the price section gives the average price level of DMarket against the reference price. Each figure is set beside its observation time, and the reference price is described on the [methodology pages](/methodology/).
+The table above shows how often DMarket has the lowest price. Prices differ by item and by day, so compare the item you want.
 
 ### Where do the numbers on this page come from?
 

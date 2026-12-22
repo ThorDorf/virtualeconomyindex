@@ -63,8 +63,14 @@ public sealed class MoversOverviewPageTests : IDisposable
         Assert.DoesNotContain("/osrs/movers/gainers/", links);
         Assert.Contains("/osrs/", links);
         Assert.Contains("/cs2/cases/fracture-case/", links);
-        Assert.Contains(links, link => link!.StartsWith("/osrs/items/abyssal-whip/", StringComparison.Ordinal));
+        Assert.Contains(links, link => link!.StartsWith("/osrs/items/abyssal-whip-1/", StringComparison.Ordinal));
         Assert.Equal([PagePath], await SitemapPathsAsync());
+
+        // Old School RuneScape has enough moves for a wall of tiles, Counter-Strike 2 shows cards.
+        Assert.Equal(11, main.QuerySelectorAll("#movers-osrs .market-map__tile[data-change-step='-3']").Length);
+        Assert.Contains("was traded today", main.QuerySelector("#movers-osrs .market-map__caption")!.TextContent, StringComparison.Ordinal);
+        Assert.Null(main.QuerySelector("#movers-cs2 .market-map"));
+        Assert.Equal(["#movers-cs2", "#movers-osrs"], main.QuerySelectorAll(".choice-control a").Select(link => link.GetAttribute("href")));
     }
 
     [Fact]
@@ -95,12 +101,21 @@ public sealed class MoversOverviewPageTests : IDisposable
     {
         public MoversOverviewReadModel Overview { get; set; } = new(
             [
-                new("cs2", "Counter-Strike 2", null, [new("Fracture Case", "fracture-case", "Standard", "standard", null, 1.25m, 12.5m, "/cs2/cases/fracture-case/")], []),
-                new("osrs", "Old School RuneScape", "OSRSCOINS", [], [new("Abyssal whip", "abyssal-whip", "Standard", "standard", null, 12000m, -20m, null)]),
+                new("cs2", "Counter-Strike 2", null, [new("Fracture Case", "fracture-case", "Standard", "standard", null, 1.25m, 12.5m, "/cs2/cases/fracture-case/")], [], []),
+                new(
+                    "osrs",
+                    "Old School RuneScape",
+                    "OSRSCOINS",
+                    [],
+                    [Whip(1)],
+                    [.. Enumerable.Range(1, 11).Select(Whip)]),
             ],
             CalculatedAtUtc);
 
-        public Task<MoversOverviewReadModel> GetAsync(int itemsPerDirection, CancellationToken cancellationToken) => Task.FromResult(Overview);
+        private static MoversOverviewItemReadModel Whip(int number) =>
+            new($"Abyssal whip {number}", $"abyssal-whip-{number}", "Standard", "standard", null, 12000m, -20m, null);
+
+        public Task<MoversOverviewReadModel> GetAsync(int itemsPerDirection, int wallItemCount, CancellationToken cancellationToken) => Task.FromResult(Overview);
     }
 
     private sealed class FakeResolver : IPageIndexStateResolver

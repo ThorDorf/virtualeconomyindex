@@ -125,6 +125,16 @@
   font-weight: 500;
 }
 
+.market-map__price {
+  color: var(--color-ink-secondary);
+  font-weight: 400;
+}
+
+/* Without a picture the words stand at the foot of the tile, and the change of a large one is the picture. */
+.market-map__tile:not(:has(.market-map__image)) {
+  align-items: flex-end;
+}
+
 /* A large tile stands its picture above the words. */
 .market-map__tiles > li:nth-child(-n + 5) .market-map__tile {
   flex-direction: column;
@@ -136,6 +146,16 @@
   flex: 1 1 0;
   width: 100%;
   height: 0;
+}
+
+.market-map__tiles > li:nth-child(-n + 5) .market-map__tile:not(:has(.market-map__image)) {
+  justify-content: flex-end;
+}
+
+.market-map__tiles > li:nth-child(-n + 5) .market-map__tile:not(:has(.market-map__image)) .market-map__change {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 
 .market-map__tile:focus-visible {

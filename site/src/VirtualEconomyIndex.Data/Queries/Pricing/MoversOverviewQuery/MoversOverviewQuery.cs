@@ -16,19 +16,20 @@ internal sealed class MoversOverviewQuery(
 {
     private const string CacheKeyPrefix = "MoversOverview";
 
-    public async Task<MoversOverviewReadModel> GetAsync(int itemsPerDirection, CancellationToken cancellationToken)
+    public async Task<MoversOverviewReadModel> GetAsync(int itemsPerDirection, int wallItemCount, CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(itemsPerDirection);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(wallItemCount);
 
         return (await cachedQuery.GetOrCreateAsync(
-            string.Create(CultureInfo.InvariantCulture, $"{CacheKeyPrefix}:{itemsPerDirection}"),
+            string.Create(CultureInfo.InvariantCulture, $"{CacheKeyPrefix}:{itemsPerDirection}:{wallItemCount}"),
             QueryCachePolicyNames.ItemList,
             [CacheTags.PricesAll],
-            token => ReadAsync(itemsPerDirection, token),
+            token => ReadAsync(itemsPerDirection, wallItemCount, token),
             cancellationToken))!;
     }
 
-    private async Task<MoversOverviewReadModel?> ReadAsync(int itemsPerDirection, CancellationToken cancellationToken)
+    private async Task<MoversOverviewReadModel?> ReadAsync(int itemsPerDirection, int wallItemCount, CancellationToken cancellationToken)
     {
         var rows = await (
                 from mover in context.Set<MoversSnapshot>().AsNoTracking()
@@ -36,6 +37,7 @@ internal sealed class MoversOverviewQuery(
                 join game in context.Set<Game>().AsNoTracking() on mover.GameIdentifier equals game.Identifier
                 join variant in context.Set<ItemVariant>().AsNoTracking() on mover.VariantIdentifier equals variant.Identifier
                 join item in context.Set<Item>().AsNoTracking() on variant.ItemIdentifier equals item.Identifier
+                join referencePrice in context.Set<ReferencePrice>().AsNoTracking() on variant.Identifier equals referencePrice.VariantIdentifier
                 from itemPage in context.Set<PageIndexState>().AsNoTracking()
                     .Where(state => state.PageType == PageType.Item && state.EntityIdentifier == item.Identifier && state.State != IndexState.Hidden)
                     .DefaultIfEmpty()
@@ -62,6 +64,10 @@ internal sealed class MoversOverviewQuery(
                     Price = mover.Price,
                     ChangePercent = mover.ChangePercent,
                     ContainerPagePath = containerPage.UrlPath,
+                    ListedValue = referencePrice.ListedValue,
+                    TradedCount = context.Set<MarketplaceListingSummary>()
+                        .Where(summary => summary.VariantIdentifier == variant.Identifier)
+                        .Sum(summary => (long?)summary.SalesCountLast24Hours),
                 })
             .ToListAsync(cancellationToken);
 
@@ -72,7 +78,8 @@ internal sealed class MoversOverviewQuery(
                 game.Key.GameName,
                 game.Key.CurrencyCode,
                 ItemsOf(game, MoversDirection.Gainers),
-                ItemsOf(game, MoversDirection.Losers)))
+                ItemsOf(game, MoversDirection.Losers),
+                WallItemsOf(game)))
             .ToList();
 
         return new MoversOverviewReadModel(
@@ -80,13 +87,24 @@ internal sealed class MoversOverviewQuery(
             rows.Count == 0 ? null : DateTime.SpecifyKind(rows.Max(row => row.CalculatedAtUtc), DateTimeKind.Utc));
 
         List<MoversOverviewItemReadModel> ItemsOf(IEnumerable<MoversOverviewRow> game, MoversDirection direction) =>
+            [.. LargestMovesOf(game, direction, itemsPerDirection).Select(ItemOf)];
+
+        // The largest move in each direction is always on the wall, however small its market.
+        List<MoversOverviewItemReadModel> WallItemsOf(IEnumerable<MoversOverviewRow> game) =>
         [
-            .. game
-                .Where(row => row.Direction == direction)
+            .. LargestMovesOf(game, MoversDirection.Gainers, 1)
+                .Concat(LargestMovesOf(game, MoversDirection.Losers, 1))
+                .Concat(game.OrderByDescending(row => row.MarketValue))
                 .DistinctBy(row => row.ItemSlug)
-                .Take(itemsPerDirection)
-                .Select(row => new MoversOverviewItemReadModel(
-                    row.ItemName, row.ItemSlug, row.VariantLabel, row.VariantSlug, row.ImageSourceUrl, row.Price, row.ChangePercent, row.ContainerPagePath)),
+                .Take(wallItemCount)
+                .OrderByDescending(row => row.MarketValue)
+                .Select(ItemOf),
         ];
+
+        static IEnumerable<MoversOverviewRow> LargestMovesOf(IEnumerable<MoversOverviewRow> game, MoversDirection direction, int count) =>
+            game.Where(row => row.Direction == direction).DistinctBy(row => row.ItemSlug).Take(count);
+
+        static MoversOverviewItemReadModel ItemOf(MoversOverviewRow row) => new(
+            row.ItemName, row.ItemSlug, row.VariantLabel, row.VariantSlug, row.ImageSourceUrl, row.Price, row.ChangePercent, row.ContainerPagePath);
     }
 }

@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 machine-assisted: true
 marketplace: steam-community-market
 related-tools:
@@ -35,7 +35,7 @@ The operator is Valve Corporation, a corporation under the laws of the State of 
 
 Valve does not endorse this site, and this site does not present the market as endorsed by Valve. Its prices are shown with the marketplace's name and the time they were observed, like those of every other source.
 
-## Fees
+## What it costs
 
 Every fee below comes from the site's configuration, not from a typed value. Each fee is shown with the date its value was last checked.
 
@@ -55,13 +55,11 @@ Sales are paid in Steam Wallet funds. The [Steam Community Market page](https://
 
 ## How its prices compare
 
-The reference price of an item on this site is the median of the lowest asks across marketplaces with a current price. The table below shows the average price level of each marketplace against that reference price, so a reader can see where this marketplace sits relative to the others.
+The table below shows, for each marketplace, how many items have a price there and how many of them have their lowest price there.
 
 {{table:marketplace-price-levels}}
 
-The price level chart on this page shows the difference between this marketplace's prices and the reference price over 90 days.
-
-While the connector setting for this marketplace excludes it from the reference price, its prices are still shown on this page and in the table, with the marketplace's name, but they are left out of the reference price.
+A larger share means that more items are cheapest on that marketplace. It says nothing about one item: open the page of the item to see its price on every marketplace.
 
 ## Things to know
 
@@ -73,11 +71,11 @@ While the connector setting for this marketplace excludes it from the reference 
 
 ### What does it cost to sell on Steam Community Market?
 
-Two fees apply to each sale: the Steam fee and the game fee. The buyer price includes both, and the seller receives less than the buyer pays. The current values are in the Fees section above, each with the date it was last checked.
+Two fees apply to each sale: the Steam fee and the game fee. The buyer price includes both, and the seller receives less than the buyer pays. The current values are in the section What it costs above, each with the date it was last checked.
 
 ### How do its prices compare with other marketplaces?
 
-Compare buyer totals with buyer totals, not listed prices with listed prices, because the fees differ between marketplaces. The price level table shows where this marketplace sits on average against the reference price. The table does not rank marketplaces, and this page gives no verdict on which marketplace to use.
+The table above shows how often Steam Community Market has the lowest price. Prices differ by item and by day, so compare the item you want.
 
 ### Where do the numbers on this page come from?
 

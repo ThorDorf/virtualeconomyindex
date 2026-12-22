@@ -6,7 +6,13 @@
     var text = Model.Text;
     var trail = Model.Trail.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 }
-<vc:breadcrumb trail="@trail" />
+<div class="price-duel-top">
+    <vc:breadcrumb trail="@trail" />
+    @if (Model.GameChoices.Count > 0)
+    {
+        <vc:choice-control label="@text["OtherGamesHeading"].Value" items="@Model.GameChoices" />
+    }
+</div>
 @if (Model.Progress is { PreviousItem: not null, IsFinished: false })
 {
     <require-script name="count-up" />
@@ -55,7 +61,7 @@ else
                     <span><strong class="answer-outcome">@text[isRight ? "Right" : "Wrong"]</strong> @text[progress.KnownItem.ClosePrice > previousItem.ClosePrice ? "CostsMore" : "CostsLess"]</span>
                     @if (!progress.IsFinished)
                     {
-                        <span>@text["Score", progress.CorrectCount, progress.Streak]</span>
+                        <span>@text["Score", progress.CorrectCount]</span>
                     }
                 </p>
             }
@@ -64,26 +70,31 @@ else
         @if (progress.HiddenItem is { } hiddenItem)
         {
             Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> itemLink = @<a class="item-stage__more" href="@progress.KnownItem.ItemPagePath">@text["SeeItem"]</a>;
-            Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> answerForm =
-                @<form class="w-full" method="get" action="@(Model.PagePath)#play">
+            <div class="price-duel@(progress.AnswerCount > 0 ? " price-duel--moved" : null) stage-pair stage-pair--screen">
+                @Model.KnownCardStart
+                    <vc:stage content="@(Model.CreateKnownStage(progress.KnownItem) with { Extra = progress.KnownItem.ItemPagePath is null ? null : itemLink(null) })" heading-level="2" />
+                @Html.Raw("</div>")
+                <div class="grid" data-card="hidden">
+                    <vc:stage content="@Model.CreateHiddenStage(hiddenItem)" heading-level="2" />
+                </div>
+                @* The buttons stand where the two halves meet, with the streak between them. *@
+                <form class="price-duel__seam" method="get" action="@(Model.PagePath)#play">
                     <input type="hidden" name="@HigherOrLowerModel.RoundParameter" value="@Model.Round" />
                     @if (Model.FreeGameNumber is { } freeGameNumber)
                     {
                         <input type="hidden" name="@HigherOrLowerModel.GameParameter" value="@freeGameNumber" />
                     }
-                    <fieldset class="m-0 flex gap-3 border-0 p-0">
+                    <fieldset class="price-duel__answers">
                         <legend class="visually-hidden">@text["Question", Model.NameOf(hiddenItem)]</legend>
-                        <button class="item-stage__button" type="submit" name="@HigherOrLowerModel.AnswersParameter" value="@(progress.Answers + HigherOrLowerProgress.HigherAnswer)">@text["Higher"]</button>
-                        <button class="item-stage__button" type="submit" name="@HigherOrLowerModel.AnswersParameter" value="@(progress.Answers + HigherOrLowerProgress.LowerAnswer)">@text["Lower"]</button>
+                        <button class="price-duel__button price-duel__button--higher" type="submit" name="@HigherOrLowerModel.AnswersParameter" value="@(progress.Answers + HigherOrLowerProgress.HigherAnswer)"><icon name="chevron-down" size="20" />@text["Higher"]</button>
+                        <p class="price-duel__streak" data-streak="@progress.Streak"><strong class="numeric">@progress.Streak</strong> <span>@text["StreakUnit"]</span></p>
+                        <button class="price-duel__button" type="submit" name="@HigherOrLowerModel.AnswersParameter" value="@(progress.Answers + HigherOrLowerProgress.LowerAnswer)">@text["Lower"]<icon name="chevron-down" size="20" /></button>
                     </fieldset>
-                </form>;
-            <div class="stage-pair stage-pair--screen">
-                @Model.KnownCardStart
-                    <vc:stage content="@(Model.CreateKnownStage(progress.KnownItem) with { Extra = progress.KnownItem.ItemPagePath is null ? null : itemLink(null) })" heading-level="2" />
-                @Html.Raw("</div>")
-                <div class="grid" data-card="hidden">
-                    <vc:stage content="@(Model.CreateHiddenStage(hiddenItem) with { Extra = answerForm(null) })" heading-level="2" />
-                </div>
+                    @if (progress.AnswerCount > 0)
+                    {
+                        <span class="price-duel__reaction price-duel__reaction--@(progress.Outcomes[^1] ? "right" : "wrong")" aria-hidden="true"><icon name="@(progress.Outcomes[^1] ? "check" : "x")" size="24" /></span>
+                    }
+                </form>
             </div>
             <p class="mt-6 max-w-2xl">@Model.Introduction</p>
             <partial name="_HigherOrLowerOtherGames" model="Model" />

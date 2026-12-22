@@ -10,7 +10,7 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-22  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 marketplace: white-market  # slug matching the database
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
@@ -29,7 +29,7 @@ Sources: white.market home page, read 17 December 2026 (https://white.market/).
 
 The site reads the public price export that White.market publishes and does not hold any items, money or accounts on White.market's behalf. Every price on this page is the lowest current ask that White.market shows for an item, with the time it was observed.
 
-## Fees
+## What it costs
 
 White.market charges sellers a commission on each sale. The current rates are shown here from the site's own fee data:
 
@@ -48,11 +48,11 @@ White.market's home page lists bank card and cryptocurrency (USDT, BTC, ETH and 
 
 ## How its prices compare
 
-The table below sets the typical price level on White.market against the reference price of each item, which is the median of the lowest asks across the marketplaces with a current price. The price level chart on this page shows the same comparison over the last 90 days.
+The table below shows, for each marketplace, how many items have a price there and how many of them have their lowest price there.
 
 {{table:marketplace-price-levels}}
 
-A price level above the reference price means White.market's listings for the items it sells are, on average, dearer than the median; a level below means they are cheaper. The level depends on which items each marketplace lists at a given moment, so a single day can move it without any change in the market as a whole.
+A larger share means that more items are cheapest on that marketplace. It says nothing about one item: open the page of the item to see its price on every marketplace.
 
 ## Things to know
 
@@ -68,7 +68,7 @@ The seller fee is {{fee:white-market:seller}}, and the site last checked it on {
 
 ### How do its prices compare with other marketplaces?
 
-White.market is one of the marketplaces the index reads. Its typical price level is shown in the table in the section on how its prices compare. The comparison covers only the items that each marketplace lists at the time, so the result can differ from one day to the next.
+The table above shows how often White.market has the lowest price. Prices differ by item and by day, so compare the item you want.
 
 ### Where do the numbers on this page come from?
 

@@ -184,17 +184,18 @@ public sealed class MarketplaceProfileModel(
             ? formatter.FormatDate(new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))
             : text["NotYetChecked"].Value;
 
-        // A fee that is not known has no row: neither an amount nor a date would be true.
-        var rows = new (string Key, decimal? Percent)[]
+        // A fee in words, such as one with steps, goes before its number. A fee that is not known has no row: neither an
+        // amount nor a date would be true.
+        var rows = new (string Key, decimal? Percent, string? Note)[]
         {
-            ("SellerFee", fees.Schedule.SellerFeePercent),
-            ("BuyerFee", fees.Schedule.BuyerFeePercent),
-            ("DepositFee", fees.Schedule.DepositFeePercent),
-            ("WithdrawalFee", fees.Schedule.WithdrawalFeePercent),
+            ("SellerFee", fees.Schedule.SellerFeePercent, fees.Notes.Seller),
+            ("BuyerFee", fees.Schedule.BuyerFeePercent, fees.Notes.Buyer),
+            ("DepositFee", fees.Schedule.DepositFeePercent, fees.Notes.Deposit),
+            ("WithdrawalFee", fees.Schedule.WithdrawalFeePercent, fees.Notes.Withdrawal),
         };
         return rows
-            .Where(row => row.Percent is not null)
-            .Select(row => new MarketplaceProfileFeeRow(text[row.Key].Value, formatter.FormatSharePercent(row.Percent!.Value), lastChecked))
+            .Where(row => row.Percent is not null || row.Note is not null)
+            .Select(row => new MarketplaceProfileFeeRow(text[row.Key].Value, row.Note ?? formatter.FormatSharePercent(row.Percent!.Value), lastChecked))
             .ToList();
     }
 

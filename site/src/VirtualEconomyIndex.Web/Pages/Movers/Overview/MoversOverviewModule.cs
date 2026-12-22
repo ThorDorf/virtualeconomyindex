@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Composition;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
 
@@ -14,6 +15,7 @@ public sealed class MoversOverviewModule : IFeatureModule
     {
         services.AddMoversList(configuration);
         services.AddMoversOverviewQuery(configuration);
+        services.TryAddScoped<MarketMapBuilder>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<INavigationEntryProvider, MoversOverviewNavigationEntryProvider>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IStaticSitemapPathSource, MoversOverviewSitemapPathSource>());
     }

@@ -6,7 +6,9 @@ public interface IMoversOverviewQuery
 {
     /// <summary>
     /// Reads at most <paramref name="itemsPerDirection"/> risers and fallers of every released game that has any, in the order of
-    /// the game list. An item is there once per direction, with its largest move, and only when it has a page.
+    /// the game list. An item is there once per direction, with its largest move, and only when it has a page. For the wall of
+    /// tiles it also picks at most <paramref name="wallItemCount"/> of these items: the largest moves and, for the rest, the
+    /// items with the most money in them.
     /// </summary>
-    Task<MoversOverviewReadModel> GetAsync(int itemsPerDirection, CancellationToken cancellationToken);
+    Task<MoversOverviewReadModel> GetAsync(int itemsPerDirection, int wallItemCount, CancellationToken cancellationToken);
 }

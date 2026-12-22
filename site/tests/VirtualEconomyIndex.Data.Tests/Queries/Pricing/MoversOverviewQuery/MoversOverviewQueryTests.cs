@@ -10,6 +10,7 @@ namespace VirtualEconomyIndex.Data.Tests.Queries.Pricing.MoversOverviewQuery;
 public sealed class MoversOverviewQueryTests(DatabaseFixture fixture) : IAsyncLifetime
 {
     private const int ItemsPerDirection = 4;
+    private const int WallItemCount = 5;
 
     /// <summary>The items that moved in the sample data have hidden pages; here every item page is served.</summary>
     public async Task InitializeAsync()
@@ -38,6 +39,20 @@ public sealed class MoversOverviewQueryTests(DatabaseFixture fixture) : IAsyncLi
         Assert.Equal(game.Losers.OrderBy(item => item.ChangePercent), game.Losers);
         Assert.All(game.Gainers, item => Assert.True(item.ChangePercent > 0m));
         Assert.All(game.Losers, item => Assert.True(item.ChangePercent < 0m));
+    }
+
+    [Fact]
+    public async Task The_wall_has_the_largest_moves_and_the_items_with_the_most_money_largest_first()
+    {
+        // The largest rise gets the smallest market, so only the rule for the largest moves can put it on the wall.
+        var largestRise = Assert.Single((await GetAsync()).Games).Gainers[0].ItemSlug;
+        await ExecuteAsync($"UPDATE reference_prices AS price JOIN item_variants AS variant ON variant.identifier = price.variant_identifier JOIN items AS item ON item.identifier = variant.item_identifier SET price.listed_value = 0.01 WHERE item.slug = '{largestRise}'");
+
+        var wall = Assert.Single((await GetAsync()).Games).WallItems;
+
+        Assert.Equal(WallItemCount, wall.Count);
+        Assert.Equal(wall.Count, wall.Select(item => item.ItemSlug).Distinct().Count());
+        Assert.Equal(largestRise, wall[^1].ItemSlug);
     }
 
     [Fact]
@@ -73,8 +88,8 @@ public sealed class MoversOverviewQueryTests(DatabaseFixture fixture) : IAsyncLi
         var query = provider.GetRequiredService<IMoversOverviewQuery>();
 
         fixture.StatementCounter.Reset();
-        await query.GetAsync(ItemsPerDirection, CancellationToken.None);
-        await query.GetAsync(ItemsPerDirection, CancellationToken.None);
+        await query.GetAsync(ItemsPerDirection, WallItemCount, CancellationToken.None);
+        await query.GetAsync(ItemsPerDirection, WallItemCount, CancellationToken.None);
 
         Assert.Equal(1, fixture.StatementCounter.Count);
     }
@@ -85,7 +100,7 @@ public sealed class MoversOverviewQueryTests(DatabaseFixture fixture) : IAsyncLi
     private async Task<MoversOverviewReadModel> GetAsync()
     {
         await using var provider = CreateProvider();
-        return await provider.GetRequiredService<IMoversOverviewQuery>().GetAsync(ItemsPerDirection, CancellationToken.None);
+        return await provider.GetRequiredService<IMoversOverviewQuery>().GetAsync(ItemsPerDirection, WallItemCount, CancellationToken.None);
     }
 
     private async Task ExecuteAsync(string statement)

@@ -5,10 +5,13 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
+using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -32,6 +35,7 @@ public sealed class MoversOverviewModel(
     IItemListNodeBuilder itemListNodeBuilder,
     IDisplayFormatter displayFormatter,
     IItemPictureColour pictureColour,
+    MarketMapBuilder marketMapBuilder,
     IOptions<MoversListOptions> options,
     IStringLocalizer<MoversOverviewModel> text) : PublicPageModel
 {
@@ -42,13 +46,16 @@ public sealed class MoversOverviewModel(
 
     public IReadOnlyList<MoversOverviewGame> Games { get; private set; } = [];
 
+    /// <summary>The way to each game of the page; empty while there is one game.</summary>
+    public IReadOnlyList<ChoiceItem> GameChoices => Games.Count < 2 ? [] : [.. Games.Select(game => new ChoiceItem(game.Name, "#" + game.SectionIdentifier, false))];
+
     public string MethodologyPath => options.Value.MethodologyPath;
 
     public IStringLocalizer<MoversOverviewModel> Text => text;
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        var overview = await overviewQuery.GetAsync(options.Value.OverviewItemsPerDirection, cancellationToken);
+        var overview = await overviewQuery.GetAsync(options.Value.OverviewItemsPerDirection, options.Value.OverviewWallItemCount, cancellationToken);
         var games = new List<MoversOverviewGame>();
         foreach (var game in overview.Games)
         {
@@ -57,6 +64,7 @@ public sealed class MoversOverviewModel(
                 game.Name,
                 [.. game.Gainers.Select(item => CardOf(game, item))],
                 [.. game.Losers.Select(item => CardOf(game, item))],
+                WallOf(game),
                 await LinksOfAsync(game, cancellationToken)));
         }
 
@@ -78,6 +86,24 @@ public sealed class MoversOverviewModel(
         Note: VariantLabelText.Shown(item.VariantLabel),
         Tint: pictureColour.GetHueStep(item.ImageSourceUrl, game.Slug),
         CurrencyCode: game.NativeCurrencyCode);
+
+    private MarketMapModel? WallOf(MoversOverviewGameReadModel game) => game.WallItems.Count < options.Value.OverviewWallItemCount
+        ? null
+        : new MarketMapModel(
+            [
+                .. game.WallItems.Select(item => marketMapBuilder.CreateTile(
+                    item.ItemName,
+                    PathOf(game, item),
+                    item.ImageSourceUrl,
+                    item.ChangePercent,
+                    ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.ImageSourceUrl, game.Slug)),
+                    displayFormatter.FormatPrice(item.Price, game.NativeCurrencyCode))),
+            ],
+            [],
+            HasChanges: true,
+            Identifier: MoversOverviewGame.SectionPrefix + game.Slug,
+            Heading: game.Name,
+            Caption: text[game.NativeCurrencyCode is null ? "WallCaption" : "WallCaptionTraded"].Value);
 
     private async Task<List<MoversOverviewLink>> LinksOfAsync(MoversOverviewGameReadModel game, CancellationToken cancellationToken)
     {

@@ -24,4 +24,7 @@
   <data name="EmptyTitle" xml:space="preserve"><value>Nothing to show yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>No item has moved enough in the last 24 hours. The next list comes within the hour.</value></data>
   <data name="EmptyActionText" xml:space="preserve"><value>Go to the home page</value></data>
+  <data name="GamesLabel" xml:space="preserve"><value>Go to a game</value></data>
+  <data name="WallCaption" xml:space="preserve"><value>Change in 24 hours. The bigger the tile, the more money is listed for that item. Green rose, red fell.</value></data>
+  <data name="WallCaptionTraded" xml:space="preserve"><value>Change in 24 hours. The bigger the tile, the more of that item was traded today, in value. Green rose, red fell.</value></data>
 </root>
