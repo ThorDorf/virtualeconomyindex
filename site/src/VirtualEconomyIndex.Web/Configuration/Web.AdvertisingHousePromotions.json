@@ -1,0 +1,23 @@
+{
+  "Advertising": {
+    "HousePromotions": {
+      "CreateAlert": {
+        "ActionUrl": "/account/alerts/",
+        "RequiredFeature": "Alerts"
+      },
+      "InventoryValue": {
+        "ActionUrl": "/cs2/tools/inventory-value/",
+        "RequiredFeature": "InventoryValue"
+      },
+      "HigherOrLower": {
+        "ActionUrl": "/play/higher-or-lower/"
+      },
+      "TradeUp": {
+        "ActionUrl": "/cs2/tools/trade-up-calculator/"
+      },
+      "Methodology": {
+        "ActionUrl": "/methodology/"
+      }
+    }
+  }
+}

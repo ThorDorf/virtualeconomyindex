@@ -217,7 +217,7 @@ public sealed partial class AdvertisingSlotMarkupTests : IClassFixture<Advertisi
         Assert.Equal("Free, by email, for any item.", promotion.QuerySelector("p.advertising-slot__text")!.TextContent);
         var action = promotion.QuerySelector("a")!;
         Assert.Equal("Create alert", action.TextContent.Trim());
-        Assert.Equal(AdvertisingSlotViewComponent.PromotionActionUrl, action.GetAttribute("href"));
+        Assert.Equal(DefaultHousePromotionProvider.ActionUrl, action.GetAttribute("href"));
         Assert.Contains("button--tertiary", action.ClassList);
     }
 
@@ -271,10 +271,13 @@ public sealed partial class AdvertisingSlotMarkupTests : IClassFixture<Advertisi
             {
                 ["Advertising:Enabled"] = enabled ? "true" : "false",
                 ["Advertising:Network"] = network,
+                ["Advertising:Networks:AdSense:PublisherIdentifier"] = "pub-0000000000000000",
             };
             foreach (var slotName in slotNames.Split(','))
             {
                 settings[$"Advertising:Slots:{slotName}:Enabled"] = "true";
+                settings[$"Advertising:PageTypes:{AdvertisingSlotProbePage.PageType}:{slotName}:Desktop"] = "true";
+                settings[$"Advertising:PageTypes:{AdvertisingSlotProbePage.PageType}:{slotName}:Mobile"] = "true";
             }
 
             return new AdvertisingSlotWebApplicationFactory(settings);

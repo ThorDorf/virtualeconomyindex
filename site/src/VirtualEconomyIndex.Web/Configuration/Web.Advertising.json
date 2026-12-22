@@ -1,0 +1,162 @@
+{
+  "Advertising": {
+    "Enabled": false,
+    "Network": "None",
+    "ServeWithoutConsent": false,
+    "BlockedAdvertiserDomains": [ "waxpeer.com", "tradeit.gg" ],
+    "PageTypes": {
+      "Home": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "GameHub": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "ItemList": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "ContainerList": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "CollectionList": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "AllItems": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "Movers": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "Item": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true, "MaximumPerPage": 2 },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "Variant": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true, "MaximumPerPage": 2 },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "Case": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true, "MaximumPerPage": 2 },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "Collection": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true, "MaximumPerPage": 2 },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "MarketplaceList": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "MarketplaceProfile": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "MarketplaceComparison": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "IndexList": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "Index": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "Statistics": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "Tool": {
+        "Leaderboard": { "Desktop": true, "Mobile": false },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true }
+      },
+      "Article": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true, "MaximumPerPage": 2 },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "Glossary": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true, "MaximumPerPage": 2 },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "Methodology": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true, "MaximumPerPage": 2 },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "Release": {
+        "Leaderboard": { "Desktop": true, "Mobile": true },
+        "InContent": { "Desktop": true, "Mobile": true, "MaximumPerPage": 2 },
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true },
+        "Anchor": { "Desktop": false, "Mobile": true }
+      },
+      "SearchResults": {
+        "Rail": { "Desktop": true, "Mobile": false },
+        "AfterContent": { "Desktop": true, "Mobile": true }
+      }
+    },
+    "Networks": {
+      "AdSense": { "PublisherIdentifier": "", "ScriptUrl": "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" }
+    }
+  }
+}
