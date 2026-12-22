@@ -557,6 +557,7 @@ Totals: 737 tasks. By workstream: ACC 55, API 35, CNT 66, DAT 91, DES 75, EXP 50
 | 24 | [TLS-014](TLS-tools.md) | Case expected value calculator page | 1 | M | standard | none | DAT-021, DAT-045, DAT-046, DES-012, DES-028, DES-029, DES-035, DES-039, DES-056, DES-057, DES-059, TLS-004, TLS-012 |
 | 24 | [TLS-016](TLS-tools.md) | Inventory value page | 2 | L | standard | none | ACC-036, ACC-037, DES-012, DES-028, DES-029, DES-032, DES-035, DES-039, DES-056, DES-059, TLS-004, TLS-015 |
 | 24 | [TLS-018](TLS-tools.md) | Trade-up contract calculator page | 2 | L | standard | none | DAT-042, DAT-048, DAT-064, DES-012, DES-028, DES-029, DES-035, DES-039, DES-056, DES-059, TLS-004, TLS-012, TLS-017 |
+| 24 | [TLS-021](TLS-tools.md) | What if you had bought it? | 1 | M | standard | none | DAT-049, DES-071, ING-066, TLS-004, TLS-005, TLS-012 |
 | 24 | [VAL-003](VAL-validation.md) | Gate A review | 1 | S | owner | none | VAL-002 |
 | 24 | [VAL-012](VAL-validation.md) | VAL-E11 set-up: labelled price test on the pricing page | 1 | M | standard | none | VAL-005, WEB-053 |
 | 24 | [WEB-016](WEB-pages.md) | Home page: top items table | 1 | S | standard | none | DAT-040, DES-025, DES-028, DES-039, DES-040, DES-045, WEB-007, WEB-008 |

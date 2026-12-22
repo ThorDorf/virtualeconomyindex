@@ -14,7 +14,8 @@ machine-assisted: true
 term: "Sticker"
 short-definition: "A sticker is a decal that can be applied to a weapon in Counter-Strike 2, sold and traded as its own item with one variant and its own price."
 related-tools: []
-related-items: []
+related-items:
+  - "sticker-crown-foil"
 related-terms:
   - sticker-capsule
   - charm

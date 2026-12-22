@@ -48,6 +48,7 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 | TLS-018 | Trade-up contract calculator page | 2 | `page:tool-trade-up-calculator` |
 | TLS-019 | Sticker craft calculator and pattern lookup (coarse) | 3 | `page:tool-sticker-craft-calculator`, `page:tool-pattern-lookup` |
 | TLS-020 | Game currency converter (coarse) | 4 | `page:tool-currency-converter` |
+| TLS-021 | What if you had bought it? | 1 | `page:tool-what-if-you-had-bought` |
 
 ## Tasks
 
@@ -653,3 +654,29 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
 **Out of scope.** Currency price ingestion and currency pages (workstream EXP).
+
+### TLS-021 What if you had bought it?
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: page:tool-what-if-you-had-bought
+- Depends on: TLS-004, TLS-005, TLS-012, DAT-049, DES-071, ING-066
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Domain/Calculators/WhatIfPurchase/`, `site/tests/VirtualEconomyIndex.Domain.Tests/Calculators/WhatIfPurchase/`, `site/src/VirtualEconomyIndex.Data/Queries/Pricing/PurchaseHistoryQuery/`, `site/tests/VirtualEconomyIndex.Data.Tests/Queries/Pricing/PurchaseHistoryQuery/`, `site/src/VirtualEconomyIndex.Web/Pages/Tools/WhatIfPurchase/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Tools/WhatIfPurchase/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.ToolsWhatIfPurchase.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Tools/WhatIfPurchase/`, `site/tests/VirtualEconomyIndex.EndToEnd/Tools/WhatIfPurchaseTests.cs`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Tools/Hub/ToolsHubWebApplicationFactory.cs`, `site/tests/VirtualEconomyIndex.Web.Tests/Components/ErrorPages/ErrorPagesTests.cs`, `docs/tasks/TLS-tools.md`, `docs/tasks/index.md`
+- Read first: `docs/01-decisions.md` decisions MON-1, DATA-3, DATA-10 and POS-5; `docs/tasks/TLS-tools.md` section "Conventions for every TLS task"
+
+**Goal.** A visitor picks an item, a day and an amount and sees what that money would be worth at the latest price, with the graph. Every answer has its own address to share. Losses are shown as clearly as gains.
+
+**Steps.**
+1. `WhatIfPurchaseCalculator`: worth = amount × latest price ÷ price on the day. Proportional, without fees.
+2. `IPurchaseHistoryQuery`: the days of `reference_price_daily` with a close, and whether each day is reconstructed (`history_basis`).
+3. The page `/{gameSlug}/tools/what-if-you-had-bought/`: a GET form with `item` (`item-slug.variant-slug`, an item slug or an item name), `date` and `amount`. Only days with a price are accepted; a message names the nearest ones. The answer says which prices are reconstructed, that selling fees are not included, and that it is no advice.
+4. Without a question the page is indexable and shows the items that rose most and fell most in the 30-day movers. With a question it is `noindex, follow` and its canonical is the bare address.
+5. The oldest day is `Tools:WhatIfPurchase:MaximumDays` back: 365, the exception of MON-1 for this tool.
+
+**Acceptance.**
+- [ ] A gain, a loss, every wrong input and a day without a price are tested, and the form works with JavaScript disabled.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
+
+**Out of scope.** Selling fees, whole items only, several purchases, and anything with stakes, prizes or virtual money (POS-5).

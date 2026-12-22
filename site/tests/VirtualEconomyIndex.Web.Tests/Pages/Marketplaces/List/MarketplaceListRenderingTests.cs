@@ -44,7 +44,7 @@ public sealed class MarketplaceListRenderingTests
         name.ToLowerInvariant(),
         "https://example.invalid/",
         MarketplaceType.PeerToPeer,
-        new MarketplaceFeeSettings(name, new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, sellerFee, 0m, 0m), null, null, confirmed),
+        new MarketplaceFeeSettings(name, new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, sellerFee, 0m, 0m), MarketplaceFeeNotes.None, null, null, confirmed),
         10,
         5,
         0.5m,

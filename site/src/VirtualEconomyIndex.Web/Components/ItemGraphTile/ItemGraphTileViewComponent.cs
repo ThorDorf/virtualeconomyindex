@@ -50,7 +50,8 @@ public sealed class ItemGraphTileViewComponent : ViewComponent
             valueText is null || content.ChangePercent is null ? null : ChangeText(content.ChangePercent.Value),
             graph.IsEmpty ? null : graph.PolylinePoints,
             ground,
-            GraphViewBox);
+            GraphViewBox,
+            content.Caption);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/ItemGraphTile/Default.cshtml", model);

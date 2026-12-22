@@ -47,6 +47,7 @@ public sealed class MarketplaceProfileModelTests : IDisposable
         new MarketplaceFeeSettings(
             name,
             new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, 12m, 0m, 2.5m),
+            MarketplaceFeeNotes.None,
             confirmed ? new DateOnly(2026, 12, 18) : null,
             confirmed ? "https://skinport.com/fees" : null,
             confirmed),
