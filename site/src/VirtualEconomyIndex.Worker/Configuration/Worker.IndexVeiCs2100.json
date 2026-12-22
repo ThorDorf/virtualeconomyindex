@@ -9,7 +9,7 @@
         "Weighting": "CapitalisationWeightedCapped",
         "RebalanceDayOfMonth": 1,
         "BaseValue": 1000,
-        "BaseDateUtc": "",
+        "BaseDateUtc": "2026-12-23",
         "Rule": {
           "ItemClassKeys": [ "WeaponSkin", "Knife", "Gloves" ],
           "MinimumMarketplaces": 3,
