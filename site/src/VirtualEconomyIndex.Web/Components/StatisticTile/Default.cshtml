@@ -1,8 +1,12 @@
 @model VirtualEconomyIndex.Web.Components.StatisticTile.StatisticTileViewModel
 <div class="statistic-tile">
-  <dt class="statistic-tile__label">@Model.Label@if (Model.MethodologyUrl is not null)
+  <dt class="statistic-tile__label">@if (Model.MethodologyUrl is null)
   {
-    <a class="statistic-tile__method" href="@Model.MethodologyUrl" aria-label="@Model.MethodologyLabel">@Model.MethodologyLinkText</a>
+    @Model.Label
+  }
+  else
+  {
+    <a class="statistic-tile__method" href="@Model.MethodologyUrl" title="@Model.MethodologyLabel">@Model.Label</a>
   }</dt>
   @if (Model.MissingValue is { } missingValue)
   {

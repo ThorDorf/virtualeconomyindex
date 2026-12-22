@@ -1,0 +1,29 @@
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="item-grid--six-items">
+  <h3>Six items</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <vc:item-grid items="@ItemGridFixtures.SixItems" heading="Six items" />
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-grid--twelve-items">
+  <h3>Twelve items</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <vc:item-grid items="@ItemGridFixtures.TwelveItems" heading="Twelve items" />
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-grid--four-columns">
+  <h3>At most four columns</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <vc:item-grid items="@ItemGridFixtures.SixItems" heading="Four columns" heading-level="3" maximum-columns="4" />
+    }
+  </div>
+</section>

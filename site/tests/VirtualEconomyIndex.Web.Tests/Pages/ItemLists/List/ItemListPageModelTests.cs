@@ -1,0 +1,324 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Pages.ItemLists.List;
+using VirtualEconomyIndex.Web.Pages.Tools.Shared;
+using VirtualEconomyIndex.Web.Seo.DescriptiveText.Engine;
+using VirtualEconomyIndex.Web.Seo.DescriptiveText.Group;
+using VirtualEconomyIndex.Web.Seo.IndexStates;
+using VirtualEconomyIndex.Web.Seo.LinkModules;
+using VirtualEconomyIndex.Web.Seo.Patterns;
+using VirtualEconomyIndex.Web.Seo.QueryParameters;
+using VirtualEconomyIndex.Web.Seo.StructuredData.ItemList;
+using VirtualEconomyIndex.Web.Tests.Hosting;
+
+namespace VirtualEconomyIndex.Web.Tests.Pages.ItemLists.List;
+
+/// <summary>Unit tests of the item list page models (task WEB-019, convention W12 a) with a fake query.</summary>
+public sealed class ItemListPageModelTests : IDisposable
+{
+    private const string BarePath = "/cs2/rifles/ak-47/";
+    private static readonly DateTime ObservedAtUtc = new(2027, 1, 1, 11, 55, 0, DateTimeKind.Utc);
+
+    private readonly HostingWebApplicationFactory factory = new();
+    private readonly IServiceScope scope;
+    private readonly FakeItemListQuery query = new();
+    private readonly FakeIndexStates indexStates = new();
+
+    public ItemListPageModelTests()
+    {
+        scope = factory.Services.CreateScope();
+        query.Items.AddRange([Item("Redline", 30m), Item("Slate", 3m), Item("Vulcan", 110m)]);
+    }
+
+    public void Dispose()
+    {
+        scope.Dispose();
+        factory.Dispose();
+    }
+
+    [Fact]
+    public async Task A_weapon_list_has_its_title_description_canonical_structured_data_and_summary()
+    {
+        var (model, result) = await GetWeaponAsync(string.Empty);
+
+        Assert.IsType<PageResult>(result);
+        Assert.Equal("AK-47 skins and prices", model.Body.Heading);
+        Assert.Contains("AK-47", model.Metadata.Title, StringComparison.Ordinal);
+        Assert.Contains("$3.00", model.Metadata.Description, StringComparison.Ordinal);
+        Assert.Contains("$110.00", model.Metadata.Description, StringComparison.Ordinal);
+        Assert.Equal(BarePath, model.Metadata.CanonicalPath);
+        Assert.Equal(IndexState.Indexable, model.Metadata.IndexState);
+        Assert.Equal(2, model.Metadata.StructuredData.Count);
+        Assert.Contains("catalogue:1", model.Metadata.CacheTags);
+        Assert.Equal(2, model.Body.Summary.Count);
+        Assert.Equal(ObservedAtUtc, model.Metadata.ContentModifiedAtUtc);
+        Assert.Equal(new[] { null, "/cs2/rifles/", "/cs2/", "/" }.Length, model.Metadata.Breadcrumb.Count);
+        Assert.Null(model.Metadata.Breadcrumb[^1].Path);
+        Assert.Equal("/cs2/rifles/", model.Body.ParentListPath);
+        Assert.Contains(model.Body.RelatedGroups!.Entries, entry => entry.Path == "/cs2/rifles/");
+        Assert.Equal(ItemListSort.MarketCapitalisationDescending, query.LastSort);
+    }
+
+    [Theory]
+    [InlineData("?sort=price&direction=ascending", ItemListSort.PriceAscending)]
+    [InlineData("?sort=price&direction=descending", ItemListSort.PriceDescending)]
+    [InlineData("?sort=change-7-days", ItemListSort.Change7DaysDescending)]
+    [InlineData("?sort=name&direction=ascending", ItemListSort.NameAscending)]
+    [InlineData("?columns=all&utm_source=x&unknown=1", ItemListSort.MarketCapitalisationDescending)]
+    public async Task A_sort_reaches_the_query_and_the_canonical_stays_bare(string queryString, ItemListSort expected)
+    {
+        var (model, result) = await GetWeaponAsync(queryString);
+
+        Assert.IsType<PageResult>(result);
+        Assert.Equal(expected, query.LastSort);
+        Assert.Equal(BarePath, model.Metadata.CanonicalPath);
+    }
+
+    [Fact]
+    public async Task The_filters_reach_the_query_and_a_filtered_view_has_no_summary()
+    {
+        var (model, result) = await GetWeaponAsync("?rarity=rarity_ancient_weapon&price-from=1.50&price-to=200&sort=price");
+
+        Assert.IsType<PageResult>(result);
+        Assert.Equal(new ItemListFilter("rarity_ancient_weapon", 1.50m, 200m), query.LastFilter);
+        Assert.Empty(model.Body.Summary);
+        Assert.Equal(BarePath, model.Metadata.CanonicalPath);
+        Assert.Contains("price-from=1.50", model.Body.Pagination.BaseUrl, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Empty_values_of_a_submitted_form_are_no_filter()
+    {
+        var (model, result) = await GetWeaponAsync("?rarity=&price-from=&price-to=");
+
+        Assert.IsType<PageResult>(result);
+        Assert.False(model.Body.Request.IsFiltered);
+        Assert.Equal(new ItemListFilter(null, null, null), query.LastFilter);
+    }
+
+    [Theory]
+    [InlineData("?sort=volume")]
+    [InlineData("?sort=name&direction=descending")]
+    [InlineData("?direction=ascending")]
+    [InlineData("?columns=some")]
+    [InlineData("?rarity=gold")]
+    [InlineData("?price-from=-1")]
+    [InlineData("?price-to=abc")]
+    [InlineData("?price-to=1&price-to=2")]
+    [InlineData("?page=1")]
+    [InlineData("?page=abc")]
+    [InlineData("?page=99")]
+    [InlineData("?page=2147483647")]
+    public async Task A_parameter_outside_its_allowed_set_or_beyond_the_last_page_is_not_found(string queryString)
+    {
+        var (_, result) = await GetWeaponAsync(queryString);
+
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    [Fact]
+    public async Task Page_two_is_self_canonical_with_the_page_suffix_and_shows_the_rows_after_the_first_fifty()
+    {
+        query.Items.Clear();
+        query.Items.AddRange(Enumerable.Range(1, 60).Select(number => Item($"Finish {number:00}", number)));
+
+        var (model, result) = await GetWeaponAsync("?page=2");
+
+        Assert.IsType<PageResult>(result);
+        Assert.Equal(BarePath + "?page=2", model.Metadata.CanonicalPath);
+        Assert.Contains("Page 2", model.Metadata.Title, StringComparison.Ordinal);
+        Assert.Equal(10, model.Body.Rows.Count);
+        Assert.Equal("AK-47 | Finish 51", model.Body.Rows[0].Name);
+        Assert.Equal(2, model.Body.Pagination.TotalPages);
+    }
+
+    [Fact]
+    public async Task A_list_longer_than_one_read_tells_no_price_range_and_pages_from_the_next_read()
+    {
+        query.Items.Clear();
+        query.Items.AddRange(Enumerable.Range(1, 620).Select(number => Item($"Finish {number:000}", number)));
+
+        var (model, result) = await GetWeaponAsync("?page=12");
+
+        Assert.IsType<PageResult>(result);
+        Assert.Equal(2, query.LastPage!.PageNumber);
+        Assert.Equal("AK-47 | Finish 551", model.Body.Rows[0].Name);
+        Assert.Empty(model.Metadata.Description);
+        Assert.Empty(model.Body.Summary);
+    }
+
+    [Fact]
+    public async Task A_filter_without_a_match_is_not_found_and_a_list_without_items_is_shown_empty()
+    {
+        query.Items.Clear();
+
+        var (_, filtered) = await GetWeaponAsync("?price-to=1");
+        var (model, unfiltered) = await GetWeaponAsync(string.Empty);
+
+        Assert.IsType<NotFoundResult>(filtered);
+        Assert.IsType<PageResult>(unfiltered);
+        Assert.Empty(model.Body.Rows);
+        Assert.Empty(model.Metadata.Description);
+    }
+
+    [Fact]
+    public async Task Items_without_a_price_give_no_range_and_no_data_updated_time()
+    {
+        query.Items.Clear();
+        query.Items.Add(Item("Redline", null));
+
+        var (model, result) = await GetWeaponAsync(string.Empty);
+
+        Assert.IsType<PageResult>(result);
+        Assert.Empty(model.Metadata.Description);
+        Assert.Null(model.Body.DataUpdatedAtUtc);
+    }
+
+    [Fact]
+    public async Task An_unknown_category_is_not_found()
+    {
+        query.Unknown = true;
+
+        var (_, result) = await GetWeaponAsync(string.Empty);
+
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    [Theory]
+    [InlineData(IndexState.NoIndex, true)]
+    [InlineData(IndexState.Hidden, false)]
+    public async Task The_index_state_of_the_path_decides(IndexState state, bool served)
+    {
+        indexStates.States[BarePath] = state;
+
+        var (model, result) = await GetWeaponAsync(string.Empty);
+
+        Assert.Equal(served, result is PageResult);
+        if (served)
+        {
+            Assert.Equal(state, model.Metadata.IndexState);
+        }
+    }
+
+    [Fact]
+    public async Task A_category_list_asks_for_the_category_path()
+    {
+        var model = new CategoryListModel(CreateServices());
+        Prepare(model, string.Empty);
+
+        await model.OnGetAsync("cs2", "rifles", CancellationToken.None);
+
+        Assert.Equal("rifles", query.LastCategoryPath);
+    }
+
+    private static ItemListItemReadModel Item(string finish, decimal? price) => new(
+        "AK-47 | " + finish,
+        "ak-47-" + finish.ToLowerInvariant().Replace(' ', '-'),
+        null,
+        null,
+        "Covert",
+        "#eb4b4b",
+        price is { } amount ? new PriceReadModel(amount, "USD", null, null, ObservedAtUtc) : null,
+        1m,
+        -2m,
+        null,
+        2,
+        10,
+        price * 10 ?? 0m,
+        []);
+
+    private ItemListPageServices CreateServices()
+    {
+        var provider = scope.ServiceProvider;
+        var text = provider.GetRequiredService<IStringLocalizer<ItemListText>>();
+        return new ItemListPageServices(
+            query,
+            provider.GetServices<IItemListFilterDefinition>(),
+            indexStates,
+            provider.GetRequiredService<IPagePatternBuilder>(),
+            provider.GetRequiredService<ICanonicalPathBuilder>(),
+            provider.GetRequiredService<IItemListNodeBuilder>(),
+            provider.GetRequiredService<IDataSummaryBuilder<GroupSummaryFacts>>(),
+            new ItemListLinks(
+                provider.GetRequiredService<ILinkModuleBuilder>(),
+                indexStates,
+                provider.GetRequiredService<ToolCatalogue>(),
+                provider.GetRequiredService<IStringLocalizerFactory>(),
+                text),
+            provider.GetRequiredService<IDisplayFormatter>(),
+            text,
+            provider.GetRequiredService<IOptions<ItemListOptions>>());
+    }
+
+    private void Prepare(ItemListPageModelBase model, string queryString)
+    {
+        var httpContext = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
+        httpContext.Request.QueryString = new QueryString(queryString);
+        model.PageContext = new PageContext
+        {
+            HttpContext = httpContext,
+            ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary()),
+        };
+    }
+
+    private async Task<(WeaponListModel Model, IActionResult Result)> GetWeaponAsync(string queryString)
+    {
+        var model = new WeaponListModel(CreateServices());
+        Prepare(model, queryString);
+        var result = await model.OnGetAsync("cs2", "rifles", "ak-47", CancellationToken.None);
+        return (model, result);
+    }
+
+    private sealed class FakeItemListQuery : IItemListQuery
+    {
+        public List<ItemListItemReadModel> Items { get; } = [];
+
+        public bool Unknown { get; set; }
+
+        public string? LastCategoryPath { get; private set; }
+
+        public ItemListFilter? LastFilter { get; private set; }
+
+        public ItemListSort LastSort { get; private set; }
+
+        public PagedRequest? LastPage { get; private set; }
+
+        public Task<ItemListReadModel?> GetAsync(
+            string gameSlug,
+            string? categoryPath,
+            ItemListFilter filter,
+            ItemListSort sort,
+            PagedRequest page,
+            CancellationToken cancellationToken)
+        {
+            (LastCategoryPath, LastFilter, LastSort, LastPage) = (categoryPath, filter, sort, page);
+            ItemListReadModel? result = Unknown
+                ? null
+                : new ItemListReadModel(
+                    new ItemListGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),
+                    new ItemListCategoryReadModel("rifles/ak-47", "AK-47"),
+                    [new("Counter-Strike 2", "/cs2/"), new("Rifles", "/cs2/rifles/"), new("AK-47", BarePath)],
+                    Items.Skip(page.Offset).Take(page.PageSize).ToList(),
+                    Items.Count);
+            return Task.FromResult(result);
+        }
+    }
+
+    private sealed class FakeIndexStates : IPageIndexStateResolver
+    {
+        public Dictionary<string, IndexState> States { get; } = new(StringComparer.Ordinal);
+
+        public Task<IndexState> ResolveAsync(string urlPath, CancellationToken cancellationToken) =>
+            Task.FromResult(States.GetValueOrDefault(urlPath, IndexState.Indexable));
+    }
+}

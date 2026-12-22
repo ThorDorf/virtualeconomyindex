@@ -1,4 +1,5 @@
 using System.Net;
+using AngleSharp.Html.Parser;
 
 namespace VirtualEconomyIndex.Web.Tests.StyleGuide;
 
@@ -32,6 +33,24 @@ public sealed class StyleGuidePagesTests
         Assert.Contains("href=\"/style-guide/probe/\"", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/style-guide/tokens/\"", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/style-guide/layout/\"", html, StringComparison.Ordinal);
+    }
+
+    /// <summary>The content security policy (style-src 'self') blocks inline styles, so no component may write one.</summary>
+    [Fact]
+    public async Task No_style_guide_page_has_an_inline_style()
+    {
+        using var factory = new StyleGuideApplicationFactory();
+        using var client = factory.CreateClient();
+        var parser = new HtmlParser();
+        var index = parser.ParseDocument(await client.GetStringAsync(new Uri("/style-guide/", UriKind.Relative)));
+        var paths = index.QuerySelectorAll("main a[href^='/style-guide/']").Select(link => link.GetAttribute("href")!).ToList();
+
+        Assert.NotEmpty(paths);
+        foreach (var path in paths)
+        {
+            var document = parser.ParseDocument(await client.GetStringAsync(new Uri(path, UriKind.Relative)));
+            Assert.True(document.QuerySelector("[style], style") is null, $"{path} has an inline style: {document.QuerySelector("[style], style")?.OuterHtml}");
+        }
     }
 
     [Fact]

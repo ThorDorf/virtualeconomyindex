@@ -1,0 +1,29 @@
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="picture-navigation--nine">
+  <h3>Nine categories, the first is current</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <vc:picture-navigation label="@PictureNavigationFixtures.Label" items="@PictureNavigationFixtures.Nine" />
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="picture-navigation--missing-picture">
+  <h3>One without a picture</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <vc:picture-navigation label="@PictureNavigationFixtures.Label" items="@PictureNavigationFixtures.MissingPicture" />
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="picture-navigation--focus">
+  <h3>Keyboard focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <vc:picture-navigation label="@PictureNavigationFixtures.Label" items="@PictureNavigationFixtures.MissingPicture" />
+    }
+  </div>
+</section>

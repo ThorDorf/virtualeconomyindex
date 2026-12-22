@@ -1,39 +1,36 @@
 /*
-  StatisticTile (design document section 4.1). The tile is a div inside a dl.statistic-grid: 2 columns, 3 from 48 rem,
-  4 from 64 rem. The tile keeps a minimum height so that a missing value does not move the grid.
+  StatisticTile (design document section 4.1). The tile is a div inside a dl.statistic-grid: one quiet row with the label left and
+  the number right, in one column, 2 from 48 rem and 3 from 64 rem. No boxes: the numbers line up instead.
 */
 
 .statistic-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(var(--spacing) * 4);
+  gap: 0 calc(var(--spacing) * 12);
   margin: 0;
   padding: 0;
 }
 
-@media (min-width: 48rem) {
+@media (width >= 48rem) {
+  .statistic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 64rem) {
   .statistic-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 64rem) {
-  .statistic-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 .statistic-tile {
   display: flex;
-  flex-direction: column;
-  gap: var(--spacing);
-  box-sizing: border-box;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 calc(var(--spacing) * 3);
   min-width: 0;
-  min-height: 88px;
-  padding: calc(var(--spacing) * 4);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-medium);
-  background-color: var(--color-surface);
+  min-height: 56px;
+  padding-block: calc(var(--spacing) * 2);
+  border-block-end: var(--border-width) solid var(--color-border);
   color: var(--color-ink);
 }
 
@@ -43,17 +40,18 @@
 }
 
 .statistic-tile__label {
-  font-size: var(--text-label);
-  line-height: var(--text-label--line-height);
-  font-weight: var(--text-label--font-weight);
+  flex: 1 1 auto;
+  max-width: 100%;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
   color: var(--color-ink-secondary);
   overflow-wrap: anywhere;
 }
 
 .statistic-tile__value {
-  font-size: var(--text-heading-2);
-  line-height: var(--text-heading-2--line-height);
-  font-weight: var(--text-heading-2--font-weight);
+  font-size: var(--text-heading-3);
+  line-height: var(--text-heading-3--line-height);
+  font-weight: 600;
   color: var(--color-ink);
   overflow-wrap: anywhere;
 }
@@ -86,18 +84,13 @@
   color: var(--color-ink-muted);
 }
 
+/* The label is the link to how the number is calculated. */
 .statistic-tile__method {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-width: 24px;
-  min-height: 24px;
-  margin-inline-start: var(--spacing);
-  border-radius: var(--radius-small);
-  color: var(--color-ink-muted);
-  text-decoration: none;
-  vertical-align: middle;
+  display: inline-block;
+  padding-block: calc(var(--spacing) * 1.5);
+  color: inherit;
+  text-decoration: underline dotted var(--color-border-strong, currentColor);
+  text-underline-offset: 0.3em;
 }
 
 @media (hover: hover) {

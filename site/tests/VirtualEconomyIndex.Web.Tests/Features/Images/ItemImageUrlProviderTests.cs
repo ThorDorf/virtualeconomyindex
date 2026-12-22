@@ -85,17 +85,37 @@ public sealed class ItemImageUrlProviderTests
         Assert.Equal($"{SteamBaseUrl}one/two%20x/64fx48f", Create(ItemImageMode.SteamHotLink).GetUrl("one/two x", 64));
     }
 
+    /// <summary>The catalogue import stores the whole address that the data set gives, on whichever Steam host.</summary>
+    [Theory]
+    [InlineData("https://community.akamai.steamstatic.com/economy/image/abc-1_2")]
+    [InlineData("https://community.cloudflare.steamstatic.com/economy/image/abc-1_2")]
+    public void A_whole_steam_address_is_cut_back_to_its_key(string address)
+    {
+        Assert.Equal($"{SteamBaseUrl}abc-1_2/256fx192f", Create(ItemImageMode.SteamHotLink).GetUrl(address, 256));
+        Assert.Equal("/images/items/abc-1_2-256.webp", Create(ItemImageMode.SelfHosted).GetUrl(address, 256));
+    }
+
     [Fact]
-    public void The_defaults_file_configures_steam_hot_link_with_five_sizes()
+    public void An_address_on_another_host_returns_null()
+    {
+        var provider = Create(ItemImageMode.SteamHotLink);
+
+        Assert.Null(provider.GetUrl("https://cdn.steamstatic.com/apps/730/icons/econ/tools/key.png", 256));
+    }
+
+    [Fact]
+    public void The_defaults_file_configures_steam_hot_link_with_the_sizes_steam_fills()
     {
         var provider = BuildHost(new Dictionary<string, string?>()).GetRequiredService<IItemImageUrlProvider>();
 
         Assert.Equal(ItemImageMode.SteamHotLink, provider.Mode);
-        foreach (var width in new[] { 64, 128, 256, 512, 1024 })
+        foreach (var width in new[] { 64, 128, 256, 512 })
         {
             Assert.NotNull(provider.GetUrl("key", width));
         }
 
+        // Above 512 pixels Steam only adds empty space around the picture, so a sharp screen would show it smaller.
+        Assert.Null(provider.GetUrl("key", 1024));
         Assert.Null(provider.GetUrl("key", 100));
     }
 
@@ -106,7 +126,7 @@ public sealed class ItemImageUrlProviderTests
             .GetRequiredService<IItemImageUrlProvider>();
 
         Assert.Equal(ItemImageMode.Placeholder, provider.Mode);
-        foreach (var width in new[] { 64, 128, 256, 512, 1024 })
+        foreach (var width in new[] { 64, 128, 256, 512 })
         {
             Assert.Null(provider.GetUrl("key", width));
         }

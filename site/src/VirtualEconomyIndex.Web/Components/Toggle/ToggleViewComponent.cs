@@ -11,14 +11,14 @@ public sealed class ToggleViewComponent : ViewComponent
     /// <summary>Builds the switch.</summary>
     /// <param name="name">The form field name. Required.</param>
     /// <param name="label">The visible label, which states the on meaning. Required.</param>
-    /// <param name="checked">Whether the switch is on.</param>
+    /// <param name="isChecked">Whether the switch is on.</param>
     /// <param name="disabled">Whether the switch is disabled.</param>
     /// <param name="identifier">The <c>id</c> of the checkbox; defaults to <paramref name="name"/>.</param>
     /// <param name="enhanceKey">The <c>data-enhance</c> value of the checkbox, for a script that enhances it.</param>
     public IViewComponentResult Invoke(
         string name,
         string label,
-        bool @checked = false,
+        bool isChecked = false,
         bool disabled = false,
         string? identifier = null,
         string? enhanceKey = null)
@@ -29,7 +29,7 @@ public sealed class ToggleViewComponent : ViewComponent
         var model = new ToggleViewModel(
             name,
             label,
-            @checked,
+            isChecked,
             disabled,
             string.IsNullOrWhiteSpace(identifier) ? name : identifier,
             string.IsNullOrWhiteSpace(enhanceKey) ? null : enhanceKey);

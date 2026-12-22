@@ -9,7 +9,7 @@ namespace VirtualEconomyIndex.Web.Pages.Items.Variant;
 
 /// <summary>
 /// "Other variants" (playbook 3.3; product specification 3.5): every variant of the item with its reference price, 30 day
-/// change, listings and liquidity score. The current variant is plain text, the others link to their pages.
+/// change, listings and liquidity score. The current variant and variants without a served page are plain text, the others link to their pages.
 /// </summary>
 public sealed class OtherVariantsSection(IDisplayFormatter formatter, IStringLocalizer<OtherVariantsSection> text) : IPageSection<ItemPageContext>
 {
@@ -32,8 +32,8 @@ public sealed class OtherVariantsSection(IDisplayFormatter formatter, IStringLoc
             var isCurrent = context.SelectedVariant is not null && variant.Identifier == context.SelectedVariant.Identifier;
             rows.Add(new OtherVariantRow(
                 Label: variant.Label,
-                Path: isCurrent || variant.ReferencePrice is null ? null : ItemPageBodyBuilder.VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
                 IsCurrent: isCurrent,
+                Path: isCurrent || !variant.IsPageServed ? null : ItemPageBodyBuilder.VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
                 ReferenceAmount: variant.ReferencePrice?.Amount,
                 ObservedAt: variant.ReferencePrice is null ? null : new DateTimeOffset(DateTime.SpecifyKind(variant.ReferencePrice.ObservedAtUtc, DateTimeKind.Utc)),
                 Source: variant.ReferencePrice?.MarketplaceName,
@@ -69,11 +69,11 @@ public sealed record OtherVariantsModel(
     IReadOnlyList<OtherVariantRow> Rows,
     IHtmlContent MissingValue);
 
-/// <summary>One variant of the "Other variants" table; <see cref="Path"/> is null for the current variant and for one without a price, which has no page.</summary>
+/// <summary>One variant of the "Other variants" table; <see cref="Path"/> is null for the current variant and for one whose page is not served.</summary>
 public sealed record OtherVariantRow(
     string Label,
-    string? Path,
     bool IsCurrent,
+    string? Path,
     decimal? ReferenceAmount,
     DateTimeOffset? ObservedAt,
     string? Source,

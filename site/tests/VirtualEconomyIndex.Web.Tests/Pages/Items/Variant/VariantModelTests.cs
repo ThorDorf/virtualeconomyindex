@@ -67,7 +67,7 @@ public sealed class VariantModelTests
         Assert.StartsWith("AK-47 | Redline (Field-Tested) Price", model.Metadata.Title, StringComparison.Ordinal);
         Assert.InRange(model.Metadata.Description.Length, 120, 155);
         Assert.Equal(
-            [("Home", "/"), ("Counter-Strike 2", "/cs2/"), ("Rifles", "/cs2/rifles/"), ("AK-47 | Redline", "/cs2/items/ak-47-redline/"), ("Field-Tested", null)],
+            [("Home", "/"), ("Counter-Strike 2", "/cs2/"), ("Rifles", null), ("AK-47 | Redline", "/cs2/items/ak-47-redline/"), ("Field-Tested", null)],
             model.Metadata.Breadcrumb.Select(entry => (entry.Text, entry.Path)));
         Assert.Equal(WebPageTypes.Variant, model.ViewData[LayoutViewDataKeys.PageType]);
         Assert.Equal("cs2", model.ViewData[LayoutViewDataKeys.CurrentGameSlug]);

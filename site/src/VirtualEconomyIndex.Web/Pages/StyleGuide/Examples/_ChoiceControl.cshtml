@@ -1,0 +1,21 @@
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="choice-control--range">
+  <h3>Time range</h3>
+  <div class="style-guide-case__stage"><vc:choice-control label="@ChoiceControlFixtures.RangeLabel" items="@ChoiceControlFixtures.Ranges" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="choice-control--none-current">
+  <h3>Nothing chosen yet</h3>
+  <div class="style-guide-case__stage"><vc:choice-control label="@ChoiceControlFixtures.RangeLabel" items="@ChoiceControlFixtures.NoneCurrent" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="choice-control--nine-choices">
+  <h3>Nine choices, scrolls on a phone</h3>
+  <div class="style-guide-case__stage"><vc:choice-control label="@ChoiceControlFixtures.CategoryLabel" items="@ChoiceControlFixtures.Categories" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="choice-control--hover">
+  <h3>Hover</h3>
+  <div class="style-guide-case__stage" data-force-state="hover"><vc:choice-control label="@ChoiceControlFixtures.RangeLabel" items="@ChoiceControlFixtures.Ranges" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="choice-control--focus">
+  <h3>Keyboard focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus"><vc:choice-control label="@ChoiceControlFixtures.RangeLabel" items="@ChoiceControlFixtures.Ranges" /></div>
+</section>

@@ -194,6 +194,8 @@ internal sealed class HomePageQuery(
                     Price = mover.Price,
                     ChangePercent = mover.ChangePercent,
                     CalculatedAtUtc = mover.CalculatedAtUtc,
+                    IsVariantPageServed = context.Set<PageIndexState>().Any(state =>
+                        state.PageType == PageType.Variant && state.EntityIdentifier == variant.Identifier && state.State != IndexState.Hidden),
                 })
             .ToListAsync(cancellationToken);
     }
@@ -217,7 +219,8 @@ internal sealed class HomePageQuery(
                 row.VariantLabel,
                 row.VariantSlug,
                 new PriceReadModel(row.Price, ReferenceCurrencyCode, null, null, AsUtc(row.CalculatedAtUtc)),
-                row.ChangePercent))
+                row.ChangePercent,
+                row.IsVariantPageServed))
             .ToList();
     }
 

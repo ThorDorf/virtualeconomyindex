@@ -1,0 +1,30 @@
+/* ItemGrid (design document section 4.4): 2, 3 and 6 columns; at most 3 in the reading column. */
+
+.item-grid-section__heading {
+  margin-block: calc(var(--spacing) * 8) calc(var(--spacing) * 4);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (width >= 40rem) {
+  .item-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 80rem) {
+  .item-grid:not(.item-grid--four-columns) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

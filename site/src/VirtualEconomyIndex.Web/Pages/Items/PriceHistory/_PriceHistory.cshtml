@@ -1,0 +1,8 @@
+@model VirtualEconomyIndex.Web.Pages.Items.PriceHistory.PriceHistoryModel
+@* The stage of the page draws the line and holds the range links; here are the same closes in words and numbers. *@
+@if (Model.Series.Count >= VirtualEconomyIndex.Web.Components.ChartRendering.SvgChartRenderer.MinimumPoints)
+{
+  <section class="price-history-table" aria-label="@Model.Title">
+    <vc:price-chart series="@Model.Series" title="@Model.Title" summary="@Model.Summary" range="@Model.Range" table-only="true" />
+  </section>
+}

@@ -1,0 +1,62 @@
+@model VirtualEconomyIndex.Web.Pages.Movers.List.MoversPageModelBase
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Pages.Movers.List
+@inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Formatter
+@{
+    var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+    var text = Model.Text;
+    var rows = new List<DataTableRow>();
+    foreach (var row in Model.Rows)
+    {
+        var calculatedAt = row.Price.ObservedAtUtc is { } instant ? new DateTimeOffset(instant) : (DateTimeOffset?)null;
+        rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+        {
+            [MoversPageModelBase.RankColumn] = new HtmlContentBuilder().Append(Formatter.FormatCount(row.Position, VirtualEconomyIndex.Web.Components.Formatting.CountContext.Table)),
+            [MoversPageModelBase.ImageColumn] = await Html.PartialAsync("_MoversImage", row),
+            [MoversPageModelBase.NameColumn] = await Html.PartialAsync("_MoversName", (Model.NameOf(row), Model.PathOf(row))),
+            [MoversPageModelBase.PriceColumn] = await Component.InvokeAsync("PriceDisplay", new { amount = (decimal?)row.Price.Amount, observedAt = calculatedAt, source = text["ReferencePriceSource"].Value }),
+            [MoversPageModelBase.ChangeColumn] = new HtmlContentBuilder().Append(Formatter.FormatChangePercent(row.ChangePercent)),
+            [MoversPageModelBase.PreviousPriceColumn] = await Component.InvokeAsync("PriceDisplay", new { amount = (decimal?)row.PreviousPrice, source = text["ReferencePriceSource"].Value }),
+            [MoversPageModelBase.LiquidityColumn] = row.LiquidityScore is { } score
+                ? new HtmlContentBuilder().Append(Formatter.FormatCount(score, VirtualEconomyIndex.Web.Components.Formatting.CountContext.Table))
+                : Formatter.MissingValueHtml(),
+        }));
+    }
+}
+<vc:breadcrumb trail="@trail" />
+<div class="page-header">
+    <h1>@Model.Heading</h1>
+    @if (Model.Read.CalculatedAtUtc is not null)
+    {
+        <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.Read.CalculatedAtUtc.Value" />
+    }
+</div>
+<vc:tabs items="@Model.WindowTabs" label="@text["WindowTabsLabel"].Value" />
+<section class="page-section" aria-labelledby="movers-table-heading">
+    <h2 id="movers-table-heading">@Model.TableHeading</h2>
+    @if (Model.Rows.Count == 0)
+    {
+        <vc:empty-state title="@text["EmptyTitle"].Value" text="@text["EmptyText"].Value" action-text="@text["EmptyActionText"].Value" action-url="@Model.GameHubPath" />
+    }
+    else
+    {
+        <vc:data-table caption="@Model.TableCaption" columns="@Model.Columns" rows="@rows" caption-hidden="true" />
+    }
+    <p><a href="@Model.OppositePath">@Model.OppositeLinkText</a></p>
+    <p><a href="@MoversPaths.Indexes">@text["IndexesLink"]</a></p>
+</section>
+<section class="page-section" aria-labelledby="movers-filter-heading">
+    <h2 id="movers-filter-heading">@text["FilteredHeading"]</h2>
+    <p>@Model.EligibilityText</p>
+    <ul>
+        <li><a href="@Model.Settings.MethodologyPath">@text["MethodologyMovers"]</a></li>
+        <li><a href="@Model.Settings.ReferencePriceMethodologyPath">@text["MethodologyReferencePrice"]</a></li>
+        <li><a href="@Model.Settings.PriceChangeMethodologyPath">@text["MethodologyPriceChange"]</a></li>
+        <li><a href="@Model.Settings.LiquidityScoreMethodologyPath">@text["MethodologyLiquidityScore"]</a></li>
+    </ul>
+</section>
+<vc:validation-slot name="movers-page-footer" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

@@ -174,6 +174,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
                     gameGroup.Key.Slug,
                     gameGroup.Key.Name,
                     PricedVariantCount = gameGroup.Count(),
+                    LastSeenAtUtc = gameGroup.Max(summary => summary.LastSeenAtUtc),
                     VariantCount = context.Set<ItemVariant>().Count(candidate => candidate.GameIdentifier == gameGroup.Key.Identifier),
                 })
             .ToListAsync(cancellationToken);
@@ -181,7 +182,10 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
         return rows
             .OrderBy(row => row.Name, StringComparer.Ordinal)
             .ThenBy(row => row.Identifier)
-            .Select(row => new MarketplacePageCoverageReadModel(row.Slug, row.Name, row.PricedVariantCount, row.VariantCount))
+            .Select(row => new MarketplacePageCoverageReadModel(row.Slug, row.Name, row.PricedVariantCount, row.VariantCount)
+            {
+                LastSeenAtUtc = DateTime.SpecifyKind(row.LastSeenAtUtc, DateTimeKind.Utc),
+            })
             .ToList();
     }
 
