@@ -27,14 +27,14 @@ The all-time high and low of a Counter-Strike 2 item are the highest and the low
 
 - All-time high: the maximum daily close since our first observation, with the date on which it occurred.
 - All-time low: the minimum daily close since our first observation, with the date on which it occurred.
-- Both values are labelled "since {{first-observation-date}}".
+- Both values are labelled with the day our own records began, {{first-observation-date}}. Earlier days are calculated.
 - A new extreme is recorded only when the low-confidence badge is absent on that daily close.
 
 ## Inputs and sources
 
 The only input is the series of daily closes of the item's default variant. A daily close is the last reference price before 00:00 Coordinated Universal Time. The reference price is the median of the lowest asks across eligible marketplaces, and each figure on the page names the time it was observed.
 
-The low-confidence badge appears when the reference price rests on one or two eligible marketplaces. The date in the label is the date of the site's first price observation, the same for every item.
+The low-confidence badge appears when the reference price rests on one or two eligible marketplaces. The date in the label is the first day with a daily close of our own, the same for every item.
 
 ## Edge cases
 

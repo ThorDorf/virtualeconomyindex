@@ -12,7 +12,7 @@
 Item value = sum over exteriors of [P(exterior) × (P(StatTrak) × StatTrak price + (1 − P(StatTrak)) × normal price)], where the StatTrak chance is 10 percent where the case offers StatTrak. Items within a tier are equally likely.</value></data>
   <data name="HowItWorks" xml:space="preserve"><value>The expected value is the sum, over every tier, of the probability of the tier multiplied by the mean value of the items in that tier.
 The tier probabilities are the odds the game's publisher in China announced in 2017; Valve has not published others. The 10 percent StatTrak chance is our own setting, not a published figure. The exterior probabilities come from the float bands mapped onto each item's float range.
-Prices are reference prices. A variant without one is left out and its probability is spread over the other variants of the same item. If fewer than 90 percent of the variants are priced, no expected value is shown.
+Prices are reference prices. A variant without one is left out and its probability is spread over the other variants of the same item. An expected value is shown only when prices cover at least 90 percent of all openings and at least half of the openings of every rarity.
 The cost is the case price plus the key price. Cases that need no key cost only the case price. The return on investment is (expected value − cost) ÷ cost. The chance of profit is the total probability of outcomes priced above the cost.
 Containers with different mechanics, such as sealed terminals, show their contents without an expected value until their pricing is verified.</value></data>
   <data name="WorkedExample" xml:space="preserve"><value>Illustrative example: the five tiers have mean values of $0.40, $2.10, $9.50, $48.00 and $620.00. Using the odds in the formula, the expected value is 0.7992 × 0.40 + 0.1598 × 2.10 + 0.032 × 9.50 + 0.0064 × 48.00 + 0.0026 × 620.00 = $2.88, shown here rounded (unrounded, $2.8784).
@@ -37,7 +37,7 @@ The case costs $0.90 and the key $2.49, so the cost is $3.39. The return is ($2.
   <data name="CostNote" xml:space="preserve"><value>Case {0} + key {1}</value></data>
   <data name="CostNoteWithoutKey" xml:space="preserve"><value>No key needed</value></data>
   <data name="ExpectedValueTile" xml:space="preserve"><value>Expected value</value></data>
-  <data name="ReturnTile" xml:space="preserve"><value>Return on investment</value></data>
+  <data name="ReturnTile" xml:space="preserve"><value>Average result</value></data>
   <data name="ChanceTile" xml:space="preserve"><value>Chance of profit</value></data>
   <data name="LongRunAverage" xml:space="preserve"><value>Expected value is a long-run average. Most openings return less than they cost.</value></data>
   <data name="ExpectedResult" xml:space="preserve"><value>Expected result for {0} openings: {1}</value></data>
@@ -46,7 +46,8 @@ The case costs $0.90 and the key $2.49, so the cost is $3.39. The return is ($2.
   <data name="NoCasePrice" xml:space="preserve"><value>We have no current price for this case. Enter a case price to see its expected value.</value></data>
   <data name="NoOdds" xml:space="preserve"><value>We have no published odds for this container, so we show its contents without an expected value.</value></data>
   <data name="ContentsHeading" xml:space="preserve"><value>What is in the {0}</value></data>
-  <data name="TierCaption" xml:space="preserve"><value>{0}: {1} of openings</value></data>
+  <data name="CasePageLink" xml:space="preserve"><value>Price, history and offers for the {0}</value></data>
+  <data name="RarityColumn" xml:space="preserve"><value>Rarity</value></data>
   <data name="ItemColumn" xml:space="preserve"><value>Item</value></data>
   <data name="ProbabilityColumn" xml:space="preserve"><value>Chance</value></data>
   <data name="PriceColumn" xml:space="preserve"><value>Average price</value></data>

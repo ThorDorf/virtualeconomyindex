@@ -15,7 +15,8 @@ internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IR
     /// carries the previous day's value forward. Every row written here is our own close, so its <c>history_basis</c> is
     /// <c>Archive</c>, also when it replaces an imported <c>Backcast</c> row; a <c>Backcast</c> close is another source's price, so
     /// it is never carried forward into our archive (decision DATA-10). The final select has no <c>GROUP BY</c>, so the update
-    /// clause may name its columns.
+    /// clause may name its columns. The hint keeps <c>day_hourly</c> a table with a key on the variant; without it the server
+    /// compares every variant with every other one, which took over 200 seconds instead of one for 44,000 variants.
     /// </summary>
     private const string ReferencePriceDailyStatement = """
         INSERT INTO reference_price_daily
@@ -53,7 +54,7 @@ internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IR
             UNION SELECT variant_identifier FROM current_price
         ),
         merged AS (
-            SELECT
+            SELECT /*+ NO_MERGE(day_hourly) */
                 candidate.variant_identifier AS variant_identifier,
                 COALESCE(previous_day.close_price, day_hourly.first_price, current_price.price) AS open_value,
                 day_hourly.maximum_price AS maximum_price,

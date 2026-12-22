@@ -285,6 +285,8 @@ If the advertising script is blocked, the notice simply remains visible. It is o
 
 The site wraps the platform behind `Consent:Provider` (`None`, `GooglePrivacyAndMessaging`, `CookieYes`, `NetworkProvided`) so the swap is configuration. While `Advertising:Network` is `None` and Google Analytics is off, `Consent:Provider` is `None` and no banner is shown, because the site then sets only strictly necessary cookies and counts page views on the server with its own first-party page-view counter, which uses no cookies and no third-party script (decision HOST-7). The consent platform is not needed before launch; it arrives in phase 3 with advertising.
 
+**Until then (decision MON-6, 2026-12-22):** the site's own cookie choice (`Components/ConsentBannerContainer/`, `consent.js`, `Web.Consent.json`) asks every visitor in every region about Google Analytics only. Google's requirement for a certified platform covers AdSense, Ad Manager and AdMob ([publisher requirements](https://support.google.com/adsense/answer/13554116), read 2026-12-22). The certified platform replaces it when advertising starts; tasks MON-013 and MON-020 then extend `consent.js` and `google-analytics.js`.
+
 ### 4.2 Consent Mode version 2 signal mapping
 
 An inline script in the page head sets the defaults before any Google tag loads.
@@ -307,7 +309,7 @@ An inline script in the page head sets the defaults before any Google tag loads.
 | Only after consent for advertising | The advertising network script and its slots |
 | Only after consent for statistics | Google Analytics |
 | After refusal in a regulated region | No advertising script and no Google Analytics while `Advertising:ServeWithoutConsent` is `false`. The slot notice of section 3.5 shows instead. The owner may set it to `true` to serve Google "limited ads" after confirming with the consent rules of the Danish Cookie Order (Verify) |
-| Never, on any page | Social network pixels, session-replay tools, fingerprinting scripts, any third-party script on `/account/`, `/pricing/`, checkout pages and `/legal/` other than the consent platform |
+| Never, on any page | Social network pixels, session-replay tools, fingerprinting scripts, any third-party script on `/account/`, `/pricing/`, checkout pages and `/legal/` other than the consent platform and, after consent, Google Analytics (owner, 2026-12-22: every page a visitor can open; not `/owner/`, because its address carries the owner key) |
 
 Consent is re-requested after 12 months or when the vendor list changes. A "Cookie settings" link in the footer of every page reopens the dialog. Personalised advertising is never enabled for an account that has declared an age under 18.
 

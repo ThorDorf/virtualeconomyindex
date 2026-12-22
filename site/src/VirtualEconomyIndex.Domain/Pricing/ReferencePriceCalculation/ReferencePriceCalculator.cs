@@ -8,11 +8,7 @@ public static class ReferencePriceCalculator
 {
     private const int MinimumAsksForOwnMedian = 3;
     private const int MaximumAsksForLowConfidence = 2;
-    private const int PriceDecimals = 2;
     private const int MoneyDecimals = 4;
-
-    /// <summary>Asks under half a cent exist; rounded to $0.00 they would read as free and make every other price an outlier.</summary>
-    private const decimal LowestReferencePrice = 0.01m;
 
     /// <summary>Calculates the reference price of one variant.</summary>
     /// <param name="asks">The lowest ask of each marketplace.</param>
@@ -110,7 +106,7 @@ public static class ReferencePriceCalculator
         }
 
         return new ReferencePriceResult(
-            Price: Math.Max(LowestReferencePrice, Math.Round(Median(remaining), PriceDecimals, MidpointRounding.AwayFromZero)),
+            Price: Math.Max(LowestPrice(rule.PriceDecimals), Math.Round(Median(remaining), rule.PriceDecimals, MidpointRounding.AwayFromZero)),
             LowestPrice: cheapest.LowestPrice,
             HighestPrice: remaining.Max(ask => ask.LowestPrice),
             LowestMarketplaceIdentifier: cheapest.MarketplaceIdentifier,
@@ -169,4 +165,7 @@ public static class ReferencePriceCalculator
             ? prices[middle]
             : (prices[middle - 1] + prices[middle]) / 2m;
     }
+
+    /// <summary>The smallest amount with these decimals: a cheaper ask, rounded to 0, would read as free and make every other price an outlier.</summary>
+    private static decimal LowestPrice(int decimals) => new(1, 0, 0, false, (byte)decimals);
 }

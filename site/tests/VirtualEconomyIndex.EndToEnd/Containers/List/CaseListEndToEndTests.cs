@@ -11,9 +11,9 @@ public sealed class CaseListEndToEndTests(SiteFixture site)
     [Fact]
     public Task The_list_shows_the_sample_data_and_links_to_it() => PageSmoke.RunAsync(site, "/cs2/cases/", async page =>
     {
-        var row = page.Locator("table.data-table tbody tr").Filter(new() { HasText = "Kilowatt Case" });
-        Assert.Contains("$", await row.InnerTextAsync(), StringComparison.Ordinal);
-        await row.Locator("a[href='/cs2/cases/kilowatt-case/']").ClickAsync();
+        var card = page.Locator("article.item-card").Filter(new() { HasText = "Kilowatt Case" });
+        Assert.Contains("$", await card.InnerTextAsync(), StringComparison.Ordinal);
+        await card.Locator("a[href='/cs2/cases/kilowatt-case/']").ClickAsync();
         await page.WaitForURLAsync("**/cs2/cases/kilowatt-case/");
     });
 }

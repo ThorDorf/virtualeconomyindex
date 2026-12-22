@@ -10,8 +10,7 @@ public sealed class CohortsHostCommandReadIntegrationTests(CohortsDatabase datab
         var (exitCode, lines) = await database.RunAsync("list");
 
         Assert.Equal(0, exitCode);
-
-        // The five of the release order, then one per further game.
+        Assert.True(lines.Length >= 6, "The five cohorts of the plan and at least one cohort of a single game are listed.");
         Assert.StartsWith("90\tOpen\t5000\t", lines[5], StringComparison.Ordinal);
         Assert.Contains(lines, line => line.StartsWith("94\tPlanned\t500\t0\t", StringComparison.Ordinal));
         Assert.Contains(lines, line => line.StartsWith("96\tPlanned\t5000\t0\t", StringComparison.Ordinal));

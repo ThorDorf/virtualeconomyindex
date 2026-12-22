@@ -7,9 +7,15 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.Pagination;
+using VirtualEconomyIndex.Web.Components.PriceChart;
+using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Indexes.Index;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
@@ -22,9 +28,6 @@ using VirtualEconomyIndex.Web.Seo.StructuredData.ItemList;
 
 namespace VirtualEconomyIndex.Web.Pages.Containers.List;
 
-/// <summary>The case index above the case list: its tile and its 90 day chart.</summary>
-public sealed record CaseIndexSection(string Name, string Path, string ValueText, decimal? ChangePercent7Days, GameHubIndexChart Chart);
-
 /// <summary>The case list <c>/{game}/cases/</c> (task WEB-026; product specification section 3.6).</summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.ItemList)]
 public sealed class CaseListModel(
@@ -36,9 +39,11 @@ public sealed class CaseListModel(
     IItemListNodeBuilder itemListNodeBuilder,
     IDisplayFormatter formatter,
     IStringLocalizer<CaseListModel> text,
-    IOptions<ContainerPagesOptions> options,
-    IOptions<IndexPageOptions> indexOptions) : PublicPageModel
+    IItemPictureColour pictureColour,
+    IOptions<ContainerPagesOptions> options) : PublicPageModel
 {
+    private const int IndexDecimals = 2;
+
     /// <summary>The orders the read model supports; the first is the order of the bare URL.</summary>
     private static readonly IReadOnlyList<SortChoice> Choices =
     [
@@ -58,8 +63,11 @@ public sealed class CaseListModel(
 
     public DateTime? DataUpdatedAtUtc { get; private set; }
 
-    /// <summary><c>null</c> when the case index is not found or has no visible page.</summary>
-    public CaseIndexSection? CaseIndex { get; private set; }
+    /// <summary>The opening: the case index on its own line, or only the heading when the index has no visible page.</summary>
+    public StageContent Stage { get; private set; } = null!;
+
+    /// <summary>The containers as cards; one without a price has no page, so its card has no link.</summary>
+    public IReadOnlyList<ItemGridEntry> Cards { get; private set; } = [];
 
     public PaginationModel Pagination { get; private set; } = null!;
 
@@ -97,40 +105,73 @@ public sealed class CaseListModel(
         Heading = text["Heading", read.Game.Name].Value;
         DataUpdatedAtUtc = read.Containers.Max(container => container.ReferencePrice?.ObservedAtUtc);
         Pagination = new PaginationModel(window.CurrentPage, window.TotalPages, sort.BuildPath(BarePath, sort.Current), pageSize);
-        CaseIndex = await BuildCaseIndexAsync(chartRange, cancellationToken);
+        Cards = read.Containers.Select(container => new ItemGridEntry(
+            container.ItemName,
+            container.ReferencePrice is null ? null : CasePath(read.Game.Slug, container.Slug),
+            container.ImageSourceUrl,
+            container.ReferencePrice?.Amount,
+            container.ChangePercent7Days,
+            text["CardWindow"].Value,
+            Note: container.ExpectedValue is { } value ? text["CardNote", formatter.FormatPrice(value)].Value : null)).ToList();
         FillMetadata(read, pageNumber);
+        Stage = await BuildStageAsync(read, chartRange, cancellationToken);
         return Page();
     }
 
     public static string CasePath(string gameSlug, string caseSlug) => GameHubPaths.Cases(gameSlug) + caseSlug + "/";
 
-    private async Task<CaseIndexSection?> BuildCaseIndexAsync(ChartRange range, CancellationToken cancellationToken)
+    private async Task<StageContent> BuildStageAsync(ContainerListReadModel read, ChartRange range, CancellationToken cancellationToken)
     {
+        // The picture is the dearest case of the page: the one a visitor is most likely to know.
+        var pictured = read.Containers
+            .Where(container => container.ReferencePrice is not null && !string.IsNullOrWhiteSpace(container.ImageSourceUrl))
+            .MaxBy(container => container.ReferencePrice!.Amount);
+        var stage = new StageContent(
+            Heading,
+            Lead: text["Introduction"].Value,
+            ImageKey: pictured?.ImageSourceUrl,
+            ImageAlternativeText: pictured?.ItemName ?? string.Empty,
+            Tint: pictureColour.GetHueStep(pictured?.ImageSourceUrl),
+            UpdatedAt: ToOffset(DataUpdatedAtUtc),
+            Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
+
         var page = await indexPageQuery.GetAsync(options.Value.CaseIndexSlug, cancellationToken);
-        if (page is null || page.IndexState == IndexState.Hidden)
+        var value = page?.Index.CurrentValue ?? page?.LastFinalClose?.Value;
+        if (page is null || page.IndexState == IndexState.Hidden || value is null)
         {
-            return null;
+            return stage;
         }
 
         var index = page.Index;
         var data = await chartDataFactory.CreateAsync(index.Identifier, index.Slug, index.Name, range, ChartUnit.IndexPoints, cancellationToken);
-        var path = IndexPageBodyBuilder.IndexPath(index.Slug);
-        var value = index.CurrentValue ?? page.LastFinalClose?.Value;
-        var baseDate = formatter.FormatDate(new DateTimeOffset(index.BaseDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc)));
         Metadata.CacheTags.Add(CacheTags.Index(index.Identifier));
 
-        return new CaseIndexSection(
-            index.Name,
-            path,
-            value is null ? string.Empty : formatter.FormatIndexValue(value.Value),
-            page.Statistics.ChangePercent7Days,
-            new GameHubIndexChart(
-                index.Name,
-                data,
-                text["BaseStatement", formatter.FormatIndexValue(index.BaseValue), baseDate].Value,
-                path + "#constituents",
-                page.MethodologyPath ?? indexOptions.Value.IndexMethodologyPath));
+        return stage with
+        {
+            Number = formatter.FormatIndexValue(value.Value),
+            ChangePercent = page.Statistics.ChangePercent7Days,
+            ChangeWindow = text["StageWindow"].Value,
+            Note = index.Name,
+            Points = IndexPageBodyBuilder.EndAtCurrentValue(data.Points, index.CurrentValue, index.CurrentValueAtUtc),
+            PointFormat = new StageNumberFormat(string.Empty, IndexDecimals),
+            Choices = data.Points.Count < SvgChartRenderer.MinimumPoints ? [] : BuildRanges(range),
+            ChoicesLabel = text["RangeLabel"].Value,
+            ActionText = text["StageAction"].Value,
+            ActionUrl = IndexPageBodyBuilder.IndexPath(index.Slug),
+        };
     }
+
+    /// <summary>The ranges as links to the bare list; the default range is its bare address.</summary>
+    private List<ChoiceItem> BuildRanges(ChartRange current) =>
+        new[] { ChartRange.SevenDays, ChartRange.ThirtyDays, ChartRange.NinetyDays }
+            .Select(range => new ChoiceItem(
+                text["Range" + range].Value,
+                range == ChartRangeLinks.Default ? BarePath : BarePath + "?" + ChartRangeLinks.RangeParameter + "=" + ChartRangeLinks.Value(range),
+                range == current))
+            .ToList();
+
+    private static DateTimeOffset? ToOffset(DateTime? utc) =>
+        utc is { } value ? new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Utc)) : null;
 
     private void FillMetadata(ContainerListReadModel read, int pageNumber)
     {
@@ -150,7 +191,9 @@ public sealed class CaseListModel(
             new BreadcrumbEntry(read.Game.Name, GameHubPaths.Hub(read.Game.Slug)),
             new BreadcrumbEntry(text["BreadcrumbCases"].Value, null),
         ];
-        var entries = read.Containers.Select(container => new ItemListEntry(container.ItemName, CasePath(read.Game.Slug, container.Slug))).ToList();
+        var entries = read.Containers
+            .Where(container => container.ReferencePrice is not null)
+            .Select(container => new ItemListEntry(container.ItemName, CasePath(read.Game.Slug, container.Slug))).ToList();
         var firstPosition = ((pageNumber - 1) * options.Value.PageSize) + 1;
         foreach (var node in itemListNodeBuilder.Build(Metadata, Heading, read.TotalCount, entries, firstPosition))
         {

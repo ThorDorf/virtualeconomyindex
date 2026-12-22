@@ -1,0 +1,50 @@
+{
+  "Connectors": {
+    "PathOfExile": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "poe",
+      "BaseAddress": "https://web.poecdn.com/",
+      "PollingIntervalSeconds": 900,
+      "RateLimit": {
+        "TokenLimit": 10,
+        "TokensPerPeriod": 10,
+        "PeriodSeconds": 300
+      },
+      "MaximumItemsPerCycle": 10000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the public currency exchange data of Path of Exile. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.",
+      "TermsUrl": "https://www.pathofexile.com/developer/docs",
+      "TermsReviewedOnDate": "2026-12-22",
+      "HourPath": "api/currency-exchange/{0}",
+      "League": "Covens",
+      "LeagueStartsOn": "2026-11-14",
+      "ReferenceItem": "Currency/CurrencyRerollRare",
+      "SecondReferenceItem": "Currency/CurrencyModValues",
+      "CurrencyCode": "POECHAOS",
+      "WindowHours": 24,
+      "MaximumHoursBehind": 4,
+      "MaximumHoursPerPoll": 6
+    }
+  },
+  "Marketplaces": {
+    "PathOfExile": {
+      "Name": "Currency Exchange",
+      "Slug": "path-of-exile-currency-exchange",
+      "WebsiteUrl": "https://www.pathofexile.com/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "POECHAOS",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "PathOfExile": {
+        "Enabled": true,
+        "IntervalSeconds": 840
+      }
+    }
+  }
+}

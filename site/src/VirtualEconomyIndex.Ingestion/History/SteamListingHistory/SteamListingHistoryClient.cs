@@ -8,7 +8,8 @@ namespace VirtualEconomyIndex.Ingestion.History.SteamListingHistory;
 /// <summary>
 /// The full daily median sale price and sale count of one item, read from the public listing page that any visitor sees
 /// without logging in (decisions DATA-4 and DATA-10). No cookie is ever sent. Prices are returned in the currency of the
-/// page, unconverted; the import converts euro prices at the rate of their own day (DATA-7).
+/// page, unconverted; the import converts euro prices at the rate of their own day (DATA-7). The page of a weapon finish also holds the
+/// history of its other exteriors and versions, so one request serves all of them.
 /// </summary>
 public sealed partial class SteamListingHistoryClient(
     IHttpClientFactory httpClientFactory,
@@ -27,8 +28,11 @@ public sealed partial class SteamListingHistoryClient(
         UseCookies = false,
     };
 
+    public async Task<IReadOnlyList<SourceDailyPoint>> GetDailySeriesAsync(string gameSlug, string marketHashName, CancellationToken cancellationToken) =>
+        (await GetDailySeriesWithRelatedAsync(gameSlug, marketHashName, cancellationToken).ConfigureAwait(false)).GetValueOrDefault(marketHashName) ?? [];
+
     // The game argument is the source game key placed in the address (730 for Counter-Strike 2), as for Skinport.
-    public async Task<IReadOnlyList<SourceDailyPoint>> GetDailySeriesAsync(string gameSlug, string marketHashName, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<string, IReadOnlyList<SourceDailyPoint>>> GetDailySeriesWithRelatedAsync(string gameSlug, string marketHashName, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(gameSlug);
         ArgumentException.ThrowIfNullOrWhiteSpace(marketHashName);
@@ -43,17 +47,17 @@ public sealed partial class SteamListingHistoryClient(
             .ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
 
-        string pageText = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-        SteamListingHistoryParseResult result = SteamListingHistoryPageParser.Parse(pageText);
+        byte[] page = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+        SteamListingHistoryParseResult result = SteamListingHistoryPageParser.Parse(page);
 
-        LogParsed(result.Points.Count, result.SkippedPointCount, result.CurrencyCode ?? "unknown");
-        return result.Points;
+        LogParsed(result.SeriesByName.Count, result.SkippedPointCount);
+        return result.SeriesByName;
     }
 
     /// <summary>The listing page has no statistics for a whole game: there is nothing to return.</summary>
     public Task<IReadOnlyList<SourceWindowStatistic>> GetWindowStatisticsAsync(string gameSlug, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<SourceWindowStatistic>>([]);
 
-    [LoggerMessage(Level = LogLevel.Debug, Message = "Steam listing history parsed: {PointCount} daily points, {SkippedPointCount} points skipped, currency {CurrencyCode}.")]
-    private partial void LogParsed(int pointCount, int skippedPointCount, string currencyCode);
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Steam listing history parsed: {SeriesCount} series, {SkippedPointCount} points skipped.")]
+    private partial void LogParsed(int seriesCount, int skippedPointCount);
 }

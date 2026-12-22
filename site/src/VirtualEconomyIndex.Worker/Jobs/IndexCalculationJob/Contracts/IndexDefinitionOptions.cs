@@ -30,6 +30,12 @@ public sealed class IndexDefinitionOptions
     /// <summary><c>ConstituentCount</c>: the number of constituents a rebalance selects; 0 means no limit.</summary>
     public int ConstituentCount { get; set; }
 
+    /// <summary>
+    /// <c>MinimumConstituents</c>: the first constitution waits for this many priced candidates, because the base date is the
+    /// first day the index has its full set; 0 means <see cref="ConstituentCount"/>. A rebalance with fewer keeps the constituents it has.
+    /// </summary>
+    public int MinimumConstituents { get; set; }
+
     /// <summary><c>Weighting</c>: for example <c>CapitalisationWeightedCapped</c>, <c>Equal</c> or <see cref="DirectValueWeighting"/>.</summary>
     public string Weighting { get; set; } = string.Empty;
 
@@ -39,7 +45,7 @@ public sealed class IndexDefinitionOptions
     /// <summary><c>BaseValue</c>: the value on the base date, 1000 unless the definition says otherwise (PROD-3).</summary>
     public decimal BaseValue { get; set; } = 1000m;
 
-    /// <summary><c>BaseDateUtc</c>: the base date as <c>yyyy-MM-dd</c>; empty until the owner sets it.</summary>
+    /// <summary><c>BaseDateUtc</c>: the earliest base date as <c>yyyy-MM-dd</c>; empty keeps the index switched off. The first constitution stores the day it happens.</summary>
     public string? BaseDateUtc { get; set; }
 
     /// <summary>True when <see cref="Weighting"/> is <see cref="DirectValueWeighting"/> (any letter case, as the configuration sync job reads it).</summary>

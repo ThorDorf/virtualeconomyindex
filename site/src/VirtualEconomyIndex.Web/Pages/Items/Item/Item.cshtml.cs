@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -27,6 +28,7 @@ public sealed class ItemModel(
     IProductNodeBuilder productNodeBuilder,
     Features.Images.IItemImageUrlProvider imageUrlProvider,
     Components.Formatting.IDisplayFormatter formatter,
+    ShareCardLinks shareCardLinks,
     IStringLocalizer<ItemModel> text,
     IOptions<ItemPageOptions> options) : PublicPageModel
 {
@@ -60,7 +62,9 @@ public sealed class ItemModel(
 
         var pattern = formatter.PricesAreConvertible ? PagePatternType.Item : PagePatternType.ItemInGameCurrency;
         var heading = pagePatternBuilder.BuildHeading(pattern, values);
-        var imageAlternativeText = imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name, variantSlug is null ? null : variant?.Label);
+        var imageAlternativeText = formatter.PricesAreConvertible
+            ? imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name, variantSlug is null ? null : variant?.Label)
+            : item.Item.Name;
         var sections = await sectionLoader.LoadAsync(context, cancellationToken);
         Body = bodyBuilder.Build(context, sections, heading, imageAlternativeText);
 
@@ -75,6 +79,11 @@ public sealed class ItemModel(
         Metadata.CacheTags.Add(CacheTags.Prices(item.Game.Identifier));
         Metadata.ContentModifiedAtUtc = Body.DataUpdatedAtUtc;
         Metadata.OpenGraph.ImageAlternativeText = imageAlternativeText;
+        // The card shows the default variant.
+        if (variantSlug is null && variant?.ReferencePrice is not null)
+        {
+            Metadata.OpenGraph.ImagePath = shareCardLinks.ForItem(item.Game.Slug, item.Item.Slug);
+        }
 
         // The Product node needs an image path on this site; the structured data builder makes it absolute.
         var productImagePath = imageUrlProvider.GetUrl(item.Item.ImageSourceUrl, options.Value.ProductImageWidthPixels);

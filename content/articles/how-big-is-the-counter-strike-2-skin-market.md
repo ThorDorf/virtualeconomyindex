@@ -31,15 +31,11 @@ sources:  # at least 2 entries
 disclosure: none  # affiliate when the text contains a marketplace-link short code, otherwise none
 ---
 
-The Counter-Strike 2 (CS2) skin market is worth {{market-capitalisation:cs2}} as of {{as-of}}, measured as listed market capitalisation: the reference price of every variant multiplied by the copies listed for sale. That is the value of what is on offer, not of every item that exists.
+The size of the Counter-Strike 2 (CS2) skin market is measured as listed market capitalisation: the reference price of every variant multiplied by the copies listed for sale. That is the value of what is on offer, not of every item that exists. The market is worth {{market-capitalisation:cs2}} as of {{as-of}}.
 
 ## How large is the market today?
 
 The headline number on this site is the listed market capitalisation of CS2 items. It is recalculated whenever prices are refreshed, so it moves all day. Right now it reads {{market-capitalisation:cs2}}, observed at {{as-of}}.
-
-{{market-capitalisation:cs2}}
-
-The figure above is the current listed market capitalisation of all Counter-Strike 2 items, as of {{as-of}}.
 
 The same number is kept as a daily series on the [CS2 market capitalisation index page](/indexes/cs2-market-capitalisation/), and the [CS2 market size statistics page](/statistics/cs2-market-size/) collects it with the related figures that other sites and journalists tend to quote.
 

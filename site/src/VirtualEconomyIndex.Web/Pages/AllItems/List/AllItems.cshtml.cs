@@ -49,7 +49,7 @@ public sealed class AllItemsModel(
     public IReadOnlyList<BreadcrumbEntry> Trail => Metadata.Breadcrumb;
 
     /// <summary>A text of the page in the words of the game; the arguments default to the name of the game.</summary>
-    public string TextOf(string key, string? argument = null) => text.ForGame(key, Read!.Game.Slug, argument ?? Read.Game.Name);
+    public string TextOf(string key, string? argument = null) => text.ForGame(key, Read!.Game.Slug, argument ?? Read.Game.Name, Read.Game.ShortName);
 
     public async Task<IActionResult> OnGetAsync(string gameSlug, CancellationToken cancellationToken)
     {

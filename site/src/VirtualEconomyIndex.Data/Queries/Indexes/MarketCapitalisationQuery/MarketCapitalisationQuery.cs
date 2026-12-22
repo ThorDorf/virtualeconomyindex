@@ -60,11 +60,12 @@ internal sealed class MarketCapitalisationQuery(
         bool dailyClosesOnly,
         CancellationToken cancellationToken)
     {
-        // Statement 1: the rows of the range, by the primary key.
+        // Statement 1: the rows of the range, by the primary key. A snapshot without any price is no value of zero.
         var rows = await context.Set<MarketCapitalisationSnapshot>()
             .AsNoTracking()
             .Where(snapshot => snapshot.ScopeType == scopeType
                 && snapshot.ScopeIdentifier == scopeIdentifier
+                && snapshot.PricedVariantCount > 0
                 && snapshot.SnapshotAtUtc >= fromUtc
                 && snapshot.SnapshotAtUtc <= toUtc
                 && (!dailyClosesOnly || snapshot.IsDailyClose))

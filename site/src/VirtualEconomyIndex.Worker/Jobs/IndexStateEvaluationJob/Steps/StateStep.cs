@@ -60,7 +60,8 @@ internal sealed partial class StateStep(
                     JOIN page_index_states AS parent_page ON parent_page.page_type = 'Item' AND parent_page.entity_identifier = parent_variant.item_identifier
                     WHERE parent_variant.identifier = page.entity_identifier AND parent_page.state = 'Indexable')
                 ELSE 1
-            END
+            END,
+            cohort.cohort_number
         FROM page_index_states AS page
         LEFT JOIN release_cohorts AS cohort ON cohort.identifier = page.cohort_identifier
         WHERE page.page_type = @pageType AND page.identifier > @afterPageIdentifier
@@ -199,7 +200,8 @@ internal sealed partial class StateStep(
                 reader.IsDBNull(10) ? null : reader.GetInt32(10),
                 RuleReader.ReadBoolean(reader, 11),
                 reader.IsDBNull(12) ? null : RuleReader.ReadInt(reader, 12),
-                RuleReader.ReadBoolean(reader, 13)));
+                RuleReader.ReadBoolean(reader, 13),
+                reader.IsDBNull(14) ? null : reader.GetInt16(14)));
         }
 
         return rows;

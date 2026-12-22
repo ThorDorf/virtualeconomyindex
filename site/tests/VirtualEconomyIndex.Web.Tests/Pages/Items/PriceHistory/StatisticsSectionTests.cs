@@ -44,9 +44,9 @@ public sealed class StatisticsSectionTests
     }
 
     [Fact]
-    public async Task A_game_with_its_own_currency_has_a_price_range_and_no_listings()
+    public async Task A_game_with_its_own_currency_has_a_price_range_and_no_listings_or_liquidity_score()
     {
-        var page = VariantPage(StandardItem(), 2, IndexState.NoIndex) with { LiquidityScore = null, Statistics = [new(30, 4100m, 3900m, 4000m, null, true)] };
+        var page = VariantPage(StandardItem(), 2, IndexState.NoIndex) with { Statistics = [new(30, 4100m, 3900m, 4000m, null, true)] };
 
         var model = await BuildAsync(page, new FixedPageCurrency());
 

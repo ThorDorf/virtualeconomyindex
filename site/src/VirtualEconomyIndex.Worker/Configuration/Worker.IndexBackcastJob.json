@@ -9,7 +9,7 @@
   },
   "IndexBackcast": {
     "MaximumDays": 365,
-    "SettlingDays": 3,
+    "SettlingDays": 30,
     "DaysPerBatch": 90
   }
 }

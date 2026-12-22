@@ -794,7 +794,7 @@ Every page except the home page shows a breadcrumb that mirrors the URL hierarch
 
 ### 6.6 New pages and orphan detection
 
-- When a cohort opens, each new page must already be linked from at least one hub that is itself indexed: its list page, its collection or case page, and the HTML sitemap. The cohort-opening job refuses to mark a page `Indexable` when its count of inbound links from indexable pages is below 5.
+- When a cohort opens, each new page must already be linked from at least one hub that is itself indexed: its list page, its collection or case page, and the HTML sitemap. The cohort-opening job refuses to mark a page `Indexable` when its count of inbound links from indexable pages is below 5. Cohort 1 is the exception (`IndexationGate:FirstInboundLinkCohort` 2): SEO-2 names only the data rule and an open cohort, and the crawl that counts the links takes hours.
 - The "new" modules on the home page and game hub show the newest `Indexable` pages for 14 days.
 - A nightly worker job builds the internal link graph from rendered pages and reports: indexable pages with fewer than 5 inbound links; indexable pages more than 3 clicks from home; links to `Hidden` pages, redirects or 404 responses; sitemap URLs that are not linked. Each count must be zero; a non-zero count fails the weekly check in section 2.5.
 
@@ -941,7 +941,7 @@ Measurement at launch uses Google Search Console alone plus data the site collec
 
 Not set up at launch; optional upgrades when a measured need appears (MIN-6, HOST-7): the Search Console bulk export to BigQuery (it is not backfilled, so it only adds data from the day it is switched on; until then the interface keeps 16 months), Bing Webmaster Tools (imported from Search Console; Bing already receives URLs through IndexNow), and any third-party analytics script.
 
-Google Analytics is not installed until advertising arrives (HOST-7).
+Google Analytics loads only after the visitor accepts (HOST-7), so it counts fewer visits than the first-party counter.
 
 ### 10.2 Weekly dashboard
 

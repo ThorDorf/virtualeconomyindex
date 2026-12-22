@@ -28,7 +28,7 @@ In a virtual economy, prices come from supply and demand for items that cost not
 
 ## Example
 
-The VEI CS2 100 index follows a basket of weapon skins, knives and gloves. On the last daily close it stood at {{index-value:cs2-100}}, and it is set to 1,000.00 on its base date.
+The VEI CS2 100 index follows a basket of weapon skins, knives and gloves. It is set to 1,000.00 on its base date. On the last daily close it stood at {{index-value:cs2-100}}.
 
 ## Related terms
 

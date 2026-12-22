@@ -77,6 +77,12 @@ public sealed partial class SourceHistoryImportJob(
         }
 
         var walks = StartWalks(enabledClients, state, SourceHistoryImportOrder.Create(variants, cohortPages.Pages, options.Value.MinimumMarketplacesOfFirstVariants));
+        var variantsByName = new Dictionary<string, ImportVariant>(variants.Count, StringComparer.Ordinal);
+        foreach (var variant in variants)
+        {
+            variantsByName.TryAdd(variant.MarketHashName, variant);
+        }
+
         var importedCount = 0;
         var skippedCount = 0;
         while (importedCount + skippedCount < options.Value.VariantsPerStep)
@@ -96,7 +102,7 @@ public sealed partial class SourceHistoryImportJob(
                 continue;
             }
 
-            if (await ImportSeriesAsync(walk, next, game, requestSource.Token, cancellationToken))
+            if (await ImportSeriesAsync(walk, next, variantsByName, game, requestSource.Token, cancellationToken))
             {
                 importedCount++;
             }
@@ -236,8 +242,16 @@ public sealed partial class SourceHistoryImportJob(
     /// interval. Walks start more often than that, because the order changes during a walk and a variant can move to a place it has passed.</summary>
     private async Task<(VariantPosition Position, ImportVariant Variant)?> NextVariantAsync(SourceWalk walk, DateTime nowUtc, CancellationToken cancellationToken)
     {
-        while (walk.Batch.Count == 0)
+        while (true)
         {
+            while (walk.Batch.TryDequeue(out var next))
+            {
+                if (!walk.StoredVariants.Contains(next.Variant.VariantIdentifier))
+                {
+                    return next;
+                }
+            }
+
             var batch = walk.TakeBatch(options.Value.VariantsPerStep);
             if (batch.Count == 0)
             {
@@ -254,14 +268,13 @@ public sealed partial class SourceHistoryImportJob(
                 walk.Batch.Enqueue(entry);
             }
         }
-
-        return walk.Batch.Dequeue();
     }
 
-    /// <summary>Requests and stores one series; false when the variant was skipped.</summary>
+    /// <summary>Requests one series and stores it, with those of related variants in the same answer; false when the variant was skipped.</summary>
     private async Task<bool> ImportSeriesAsync(
         SourceWalk walk,
         (VariantPosition Position, ImportVariant Variant) next,
+        Dictionary<string, ImportVariant> variantsByName,
         ImportGame game,
         CancellationToken requestToken,
         CancellationToken cancellationToken)
@@ -274,10 +287,10 @@ public sealed partial class SourceHistoryImportJob(
         var requestAtUtc = progress.NextRequestAtUtc > nowUtc ? progress.NextRequestAtUtc.Value : nowUtc;
         progress.NextRequestAtUtc = requestAtUtc.AddSeconds((double)rateLimit.PeriodSeconds / Math.Max(1, rateLimit.TokensPerPeriod));
 
-        IReadOnlyList<SourceDailyPoint> points;
+        IReadOnlyDictionary<string, IReadOnlyList<SourceDailyPoint>> seriesByName;
         try
         {
-            points = await walk.Client.GetDailySeriesAsync(game.SourceGameKey, variant.MarketHashName, requestToken);
+            seriesByName = await walk.Client.GetDailySeriesWithRelatedAsync(game.SourceGameKey, variant.MarketHashName, requestToken);
         }
         catch (ConnectorPausedException paused)
         {
@@ -322,13 +335,31 @@ public sealed partial class SourceHistoryImportJob(
         progress.ConsecutiveFailureCount = 0;
 
         var importedAtUtc = WholeSeconds(UtcNow());
+        foreach (var (name, points) in seriesByName)
+        {
+            if (variantsByName.TryGetValue(name, out var stored))
+            {
+                await StoreSeriesAsync(stored, points, sourceName, importedAtUtc, cancellationToken);
+                walk.StoredVariants.Add(stored.VariantIdentifier);
+            }
+        }
+
+        walk.MoveTo(next.Position);
+        return true;
+    }
+
+    private async Task StoreSeriesAsync(
+        ImportVariant variant,
+        IReadOnlyList<SourceDailyPoint> points,
+        string sourceName,
+        DateTime importedAtUtc,
+        CancellationToken cancellationToken)
+    {
         var keptDays = variant.IsDefaultVariant || variant.IsIndexConstituent ? options.Value.MaximumDays : options.Value.MaximumDaysOfOtherVariants;
         var firstDay = DateOnly.FromDateTime(importedAtUtc).AddDays(-keptDays);
         var rows = ToRows(points, variant.VariantIdentifier, sourceName, firstDay, importedAtUtc);
         await writer.UpsertDailyAsync(rows, cancellationToken);
-        walk.MoveTo(next.Position);
         LogSeries(sourceName, variant.VariantIdentifier, rows.Count);
-        return true;
     }
 
     /// <summary>An error status, a broken connection, a body that is not what the source documents, or a request the resilience handler gave up on.</summary>
@@ -442,6 +473,9 @@ public sealed partial class SourceHistoryImportJob(
         public SourceProgress Progress { get; }
 
         public Queue<(VariantPosition Position, ImportVariant Variant)> Batch { get; } = new();
+
+        /// <summary>The variants whose series this step has stored, also those that came with the answer for another variant.</summary>
+        public HashSet<int> StoredVariants { get; } = [];
 
         public int RemainingCount => Progress.IsWalkComplete ? 0 : Batch.Count + order.Count - nextIndex;
 

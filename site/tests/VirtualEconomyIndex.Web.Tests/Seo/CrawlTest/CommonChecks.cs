@@ -125,7 +125,8 @@ public static class CommonChecks
 
     /// <summary>
     /// The robots meta of the stored state (the table of section 2.1). A hand-written page has no stored state and is
-    /// indexable, except the answer of a tool; a programmatic page without one must not be served.
+    /// indexable; a programmatic page without one must not be served. The answer of a tool may also be kept out of search
+    /// results: its canonical is the bare address either way (<see cref="Canonical"/>).
     /// </summary>
     public static IReadOnlyList<CrawlFailure> Robots(CrawledPage page) => Check(page, nameof(Robots), (document, fail) =>
     {
@@ -141,8 +142,13 @@ public static class CommonChecks
             return;
         }
 
-        var expected = page.StoredState == IndexState.NoIndex || page.IsToolAnswer ? "noindex, follow" : "index, follow, max-image-preview:large";
+        var expected = page.StoredState == IndexState.NoIndex ? "noindex, follow" : "index, follow, max-image-preview:large";
         var directives = document.QuerySelectorAll("meta[name='robots']").Select(meta => meta.GetAttribute("content")).ToList();
+        if (page.IsToolAnswer && directives is ["noindex, follow"])
+        {
+            return;
+        }
+
         if (directives.Count != 1 || directives[0] != expected)
         {
             fail($"stored state {page.StoredState?.ToString() ?? "none"}: expected '{expected}', found '{string.Join("', '", directives)}'");
