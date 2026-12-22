@@ -32,6 +32,8 @@ public sealed class CanonicalPathResolverTests
     [InlineData("/robots.txt", "")]
     [InlineData("/styles/site.3f2a.css", "")]
     [InlineData("/health/ready", "")]
+    [InlineData("/jobs/run", "?key=example&job=ExampleJob")]
+    [InlineData("/jobs/run/", "?key=example")]
     [InlineData("/", "")]
     public void Canonical_urls_are_unchanged(string path, string query)
     {
