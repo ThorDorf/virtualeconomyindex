@@ -10,7 +10,7 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-19  # YYYY-MM-DD of first publication
-updated: 2026-12-19  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-22  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 takeaways:  # exactly 3 strings
   - "The market is measured as listed market capitalisation: the reference price of every variant multiplied by the number of copies listed for sale."
@@ -31,15 +31,11 @@ sources:  # at least 2 entries
 disclosure: none  # affiliate when the text contains a marketplace-link short code, otherwise none
 ---
 
-The Counter-Strike 2 (CS2) skin market is worth {{market-capitalisation:cs2}} as of {{as-of}}, measured as listed market capitalisation: the reference price of every variant multiplied by the copies listed for sale. That is the value of what is on offer, not of every item that exists.
+The size of the Counter-Strike 2 (CS2) skin market is measured as listed market capitalisation: the reference price of every variant multiplied by the copies listed for sale. That is the value of what is on offer, not of every item that exists. The market is worth {{market-capitalisation:cs2}} as of {{as-of}}.
 
 ## How large is the market today?
 
 The headline number on this site is the listed market capitalisation of CS2 items. It is recalculated whenever prices are refreshed, so it moves all day. Right now it reads {{market-capitalisation:cs2}}, observed at {{as-of}}.
-
-{{market-capitalisation:cs2}}
-
-The figure above is the current listed market capitalisation of all Counter-Strike 2 items, as of {{as-of}}.
 
 The same number is kept as a daily series on the [CS2 market capitalisation index page](/indexes/cs2-market-capitalisation/), and the [CS2 market size statistics page](/statistics/cs2-market-size/) collects it with the related figures that other sites and journalists tend to quote.
 
@@ -60,11 +56,7 @@ The glossary entry for [market capitalisation](/glossary/market-capitalisation/)
 
 Skins are grouped into categories such as rifles, pistols, knives, gloves and cases. The value is not spread evenly across them. A small number of expensive items, in particular rare knives and gloves, can weigh as much as thousands of cheap ones, while the cheapest categories hold many copies at low prices. Counting items and counting value therefore give very different pictures of the same market.
 
-{{table:capitalisation-by-category}}
-
-The table shows the listed market capitalisation of each category, split from the total above, as of {{as-of}}.
-
-Read the table together with the price level of the category. A category with a large value and few listed copies is carried by high prices. A category with a large value and many copies is carried by volume. Neither tells you how easy it is to sell an item, which is a separate question that the glossary covers under [liquidity](/glossary/liquidity/).
+The price level of a category matters too. A category with a large value and few listed copies is carried by high prices. A category with a large value and many copies is carried by volume. Neither tells you how easy it is to sell an item, which is a separate question that the glossary covers under [liquidity](/glossary/liquidity/).
 
 ## How has it changed?
 
@@ -74,7 +66,7 @@ A single number says little without a history. The chart shows the listed market
 
 The chart shows the listed market capitalisation of CS2 items for the last 90 days, as of {{as-of}}.
 
-Two forces move this line. Prices change, and so does the number of copies listed. A game update that adds a new case or changes how items are obtained can shift both at once. The line describes what has already happened and says nothing about what comes next. Our history starts on {{first-observation-date}}, the day of our first price observation, and the site does not fill earlier dates with estimates.
+Two forces move this line. Prices change, and so does the number of copies listed. A game update that adds a new case or changes how items are obtained can shift both at once. The line describes what has already happened and says nothing about what comes next.
 
 If you would rather follow the market through a basket of items than through its total, the [CS2 100 index](/indexes/cs2-100/) tracks the largest items by value and is built from the same prices.
 
@@ -88,9 +80,5 @@ You will find several different totals for the CS2 market, and most of the gaps 
 - **Different dates.** The market moves daily. Two figures written a week apart are not comparable, which is why every figure here carries the time it was observed.
 
 When you compare two numbers, first check what each one counts, which price it uses and when it was taken. Our own figure is always shown with its method and time, so you can place it next to any other. To see how a single inventory fits into the whole, the [inventory value tool](/cs2/tools/inventory-value/) values a public Steam inventory at the same reference prices.
-
-## Sources
-
-The description of how skins are traded comes from the Steam Community Market and the Counter-Strike 2 page on Steam, both listed in the front matter of this article. Every figure on this page is written as a data code, so it is read from the site's own data and is never typed by hand. The calculation is described on the [market capitalisation methodology page](/methodology/market-capitalisation/).
 
 This is information, not financial advice.

@@ -27,13 +27,26 @@ public sealed class CaseListPageIntegrationTests(DatabaseFixture fixture) : IAsy
         PublicPageAssertions.AssertPublicPage(response, html, "/cs2/cases/", "index, follow, max-image-preview:large", "public");
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("Counter-Strike 2 case prices", document.QuerySelector("h1")!.TextContent.Trim());
-        Assert.NotNull(document.QuerySelector("table.data-table tbody th a[href='/cs2/cases/kilowatt-case/']"));
-        Assert.NotNull(document.QuerySelector("a[href='/indexes/cs2-case-index/']"));
+        Assert.NotNull(document.QuerySelector("a.item-card__link[href='/cs2/cases/kilowatt-case/']"));
+        Assert.NotNull(document.QuerySelector("[data-stage] .stage-graph"));
+        Assert.NotNull(document.QuerySelector("a.item-stage__button[href='/indexes/cs2-case-index/']"));
         Assert.All(document.QuerySelectorAll("a[href*='sort=']"), link => Assert.Equal("nofollow", link.GetAttribute("rel")));
         Assert.Contains("\"ItemList\"", html, StringComparison.Ordinal);
 
         var sorted = await client.GetStringAsync(new Uri("/cs2/cases/?sort=price&direction=descending", UriKind.Relative));
         Assert.EndsWith("/cs2/cases/", new HtmlParser().ParseDocument(sorted).QuerySelector("link[rel='canonical']")!.GetAttribute("href"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_table_view_keeps_every_figure()
+    {
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+
+        var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/cs2/cases/?columns=all", UriKind.Relative)));
+
+        Assert.NotNull(document.QuerySelector("table.data-table tbody th a[href='/cs2/cases/kilowatt-case/']"));
+        Assert.Equal(9, document.QuerySelectorAll("table.data-table thead th").Length);
     }
 
     [Theory]

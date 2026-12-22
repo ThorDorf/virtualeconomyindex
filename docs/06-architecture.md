@@ -308,7 +308,7 @@ IIS receives the request and hands it to the application inside the same process
 | Limiter (`RateLimiting:<Name>`) | Scope | Default |
 |---|---|---|
 | `Pages` | per address, all page requests | 120 per minute |
-| `Search` | per address | 30 per minute |
+| `Search` | per address | 120 per minute |
 | `SignIn` | per address, sign-in starts, owner-key attempts on `/owner/status/`, and every call of `/jobs/run` (section 4.1) | 10 per 15 minutes |
 | `MagicLink` | per email address | 3 per hour |
 | `AccountWrite` | per user, POST under `/account/` | 60 per minute |
@@ -455,7 +455,7 @@ Every schedule below is the earliest time a job becomes due; it runs at the firs
 | `MarketCapitalisationJob` | 3600; the first run after 00:00 also writes the daily close | `reference_prices`, summaries → `market_capitalisation_snapshots` | Upsert by `(scope, snapshot_at_utc)` | Retry |
 | `IndexStateEvaluationJob` | daily 05:00 | catalogue, summaries, history → `page_index_states` (including `data_quality_failed_since_date`), `release_cohorts`. Fills an open cohort in `release_priority` order (from `DemandScoreJob`), admits release-day pages of a `game_updates` row up to `IndexationGate:MaximumReleaseDayPages`, leaves a page `NoIndex` while its `inbound_link_count` is below `LinkGraph:MinimumInboundLinks` or `pruned_at_utc` is set, and opens the next cohort only when the newest `indexation_checks` rows say `OpenNextCohort` | State is a pure function of data, rules and cohort state; a released page is never reverted to `Hidden` | Keep states. Logs counts per state and type, cohort fill |
 | `SearchConsoleInspectionJob` | daily 06:00 | Search Console URL Inspection API → `page_index_states.search_engine_*`, `release_cohorts.indexed_share` | Upsert by page | Skip the day. Verify quota (believed 2,000 per day). Logs inspected, indexed share |
-| `SitemapAssignmentJob` | daily 05:30 | `page_index_states` → `sitemap_file_name`, `content_changed_at_utc` | A page keeps its file once assigned; a file holds at most 10,000 (SEO-5) | Keep assignment |
+| `SitemapAssignmentJob` | every 30 minutes | `page_index_states` → `sitemap_file_name`, `content_changed_at_utc` | A page keeps its file once assigned; a file holds at most 10,000 (SEO-5) | Keep assignment |
 | `IndexNowSubmissionJob` | 900 | pages with `content_changed_at_utc` after `index_now_submitted_at_utc`, at most once per page per day → IndexNow | Marks submitted only after HTTP 200 or 202 | Retry next tick. Logs submitted count |
 | `SearchDocumentRefreshJob` | daily 04:30 | catalogue, content → `search_documents` | Upsert by `(document_type, entity_identifier)` | Keep previous |
 | `ContentMetadataImportJob` | at the first call, then 3600 | `Content:Directory` (the published `content/` folder in the web space) `**/*.md` front matter → `content_pages` | Upsert by path; hash comparison | Keep previous. Logs files read, changed, invalid |
@@ -663,7 +663,7 @@ Senders are discovered through dependency injection; each has a switch `Notifica
 
 **Owner pages.** A user in the Identity role `Owner` sees `/account/owner/` with the review pages for `distribution_posts` (approve, reject, manual queue), provisional index closes, and the weekly indexation dashboard at `/account/owner/indexation/` (page folder `Pages/Owner/Indexation/`; `indexation_checks`, `link_graph_reports`, `crawler_hits_daily`), where the hand-entered columns are filled in. They follow every rule of `/account/` pages. They need accounts (phase 2, TECH-11); the operational page of phase 0 is `/owner/status/` (section 9.7), protected by `Owner:Key` instead.
 
-**Outbound marketplace links (MON-5).** Every link to a marketplace is `GET /go/{marketplaceSlug}/` with the query parameters `item`, `variant` and `placement` (section 5 of the decisions file; monetisation plan section 5.2) (`Web/Features/Affiliates/`), rendered with `rel="sponsored nofollow noopener"` and a visible label when `AffiliateEnabled` is true. The endpoint inserts an `affiliate_clicks` row (with `country_code` null at launch, because without Cloudflare no country header exists; it is filled from `CF-IPCountry` once the content delivery network upgrade of section 13 is on; and a `device_class` derived from the request; requests from known crawlers are not logged), builds the target from `listing_url` or `AffiliateUrlTemplate`, and answers 302 with `no-store`. `/go/` is disallowed in `robots.txt`.
+**Outbound marketplace links (MON-5).** Every link to a marketplace is `GET /go/{marketplaceSlug}/` with the query parameters `item`, `variant` and `placement` (section 5 of the decisions file; monetisation plan section 5.2) (`Web/Features/Affiliates/`), rendered with `rel="sponsored nofollow noopener"` and a visible label when `AffiliateEnabled` is true. The endpoint inserts an `affiliate_clicks` row (with `country_code` null at launch, because without Cloudflare no country header exists; it is filled from `CF-IPCountry` once the content delivery network upgrade of section 13 is on; and a `device_class` derived from the request; requests from known crawlers are not logged), builds the target from `ListingUrlTemplate`, `listing_url` or `AffiliateUrlTemplate`, and answers 302 with `no-store`. `/go/` is disallowed in `robots.txt`.
 
 **Billing webhook.** `POST /webhooks/billing/{providerName}` (`Web/Features/Billing/`): verify the signature, insert the raw event into `billing_webhook_events` (unique provider event identifier; a duplicate returns 200), then apply it to `subscriptions` and `entitlements` in one transaction. The provider is hidden behind `IBillingProvider` (`CreateCheckoutUrlAsync`, `CreateCustomerPortalUrlAsync`, `ParseWebhookAsync`, `GetSubscriptionAsync`); the implementation is chosen by `Billing:Provider`. The handler accepts only a signature that validates against `Billing:WebhookSecret` with a timestamp within `Billing:WebhookToleranceSeconds`, then fetches the current subscription from the provider and writes that state. `SubscriptionReconciliationJob` (section 4.2) repeats that fetch for every live subscription each night. The provider, products and prices are decided in `docs/05-monetisation-plan.md` (MON-3).
 
@@ -691,7 +691,9 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `ConnectorPolling:MinimumSnapshotApplySeconds` | int | 20 | Time a step must have left to apply a prepared snapshot in the same step (section 5.2, DATA-9) |
 | `Marketplaces:<Name>:Name`, `Slug`, `WebsiteUrl`, `MarketplaceType`, `QuoteCurrencyCode` | string | per marketplace; `USD` | Source of the `marketplaces` row |
 | `Marketplaces:<Name>:Fees:FeeModel` (`Percentage` or `SteamExact`), `SellerFeePercent`, `BuyerFeePercent`, `DepositFeePercent`, `WithdrawalFeePercent`, `MinimumFeeAmount` | string, decimal | Verify per marketplace (Steam seller fee 15) | Fee mathematics inputs |
+| `Marketplaces:<Name>:Fees:SellerFeeNote`, `BuyerFeeNote`, `DepositFeeNote`, `WithdrawalFeeNote` | string | none | A published fee that one number cannot state, in about 60 characters. Shown instead of the number; calculations ignore it |
 | `Marketplaces:<Name>:Fees:VerifiedOnDate`, `SourceUrl` | string | none | Shown beside fees |
+| `Marketplaces:<Name>:ListingUrlTemplate` | string | empty | Page of one item at the marketplace, used instead of the stored listing URL; placeholders `{encodedMarketHashName}`, `{marketHashNameSlug}` |
 | `Marketplaces:<Name>:AffiliateUrlTemplate`, `AffiliateEnabled` | string, bool | empty, false | Outbound link (MON-5) |
 | `Jobs:Enabled` | bool | true; false in `appsettings.Development.json` | Master switch of `/jobs/run` (TECH-4, section 4.1) |
 | `Jobs:StepBudgetSeconds` | int | 240 | Time one `/jobs/run` call may spend on steps (TECH-4) |
@@ -715,6 +717,7 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `Freshness:AgeingAfterMinutes`, `Freshness:StaleAfterMinutes`, `Freshness:ExpiredAfterMinutes` | int | 15, 360, 4320 | Display states of a price: ageing dot, "Stale" label, row not shown (product specification section 2.3; design system section 4.0) |
 | `ReferencePrice:MinimumMarketplaces` | int | 1 | Sources needed for a reference price to exist (a page needs 3 to be eligible for the index, PROD-5: `IndexationGate:Rules`) |
 | `ReferencePrice:OutlierFactor` | decimal | 2.0 | Reference price rule of PROD-4: with 3 or more sources, exclude an ask above factor × median or below median ÷ factor |
+| `ReferencePrice:TwoAskFactor` | decimal | 3.0 | Reference price rule of PROD-4: with exactly 2 sources, exclude the higher ask when it is above factor × the lower |
 | `Ingestion:OutlierRejectionFactor` | decimal | 10 | Ingestion rule of PROD-4: reject and log an observation more than this many times away from the last reference price (section 5.2) |
 | `Jobs:ReferencePriceJob:IntervalSeconds` | int | 300 | The reference price interval (PROD-3) |
 | `Jobs:IndexCalculationJob:IntervalSeconds` | int | 3600 | Hourly index values (PROD-3) |
@@ -726,6 +729,9 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `IndexationGate:CohortSizes` | list | 300, 1500, 5000, 10000, 20000 (pages added per cohort) | SEO-2 |
 | `IndexationGate:RequiredIndexedPercent`, `MinimumCohortAgeDays` | int | 70, 14 | Condition to open the next cohort |
 | `IndexationGate:Rules:<PageType>:MinimumMarketplaces`, `MinimumHistoryDays` | int | Item 3, 30; Variant 3, 30; Container 3, 30 | Data-quality rule (SEO-1, PROD-5; product specification section 3). Only marketplaces with a current price count (`Freshness:StaleAfterMinutes`) |
+| `IndexationGate:OpenFirstCohort` | bool | true | Cohort 1 opens at the next evaluation (SEO-2) |
+| `IndexationGate:FirstInboundLinkCohort` | int | 2 | The first cohort whose pages need `LinkGraph:MinimumInboundLinks`; cohort 1 does not wait for the crawl |
+| `IndexationGate:MinimumAgreeingMarketplaces` | int | 3 | An item or container page enters a cohort only when its reference price rests on this many marketplaces after the outlier rule |
 | `IndexationGate:MaximumReleaseDayPages` | int | 60 | Release-day exception per game update (SEO-2) |
 | `IndexationGate:MaximumCrawledNotIndexedPercent`, `StallIndexedPercent`, `SpotCheckPageCount` | int | 20, 40, 200 | Weekly check (search playbook section 2.5); Verify |
 | `IndexationGate:MaximumCrawlerErrorPercent`, `MaximumMedianCrawlerResponseMilliseconds` | decimal, int | 0.5, 200 | Weekly check, from `crawler_hits_daily` |

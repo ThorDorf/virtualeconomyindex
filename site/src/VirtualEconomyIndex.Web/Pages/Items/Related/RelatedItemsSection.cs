@@ -4,6 +4,7 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
@@ -18,6 +19,7 @@ namespace VirtualEconomyIndex.Web.Pages.Items.Related;
 public sealed class RelatedItemsSection(
     ILinkModuleBuilder linkModules,
     IStringLocalizer<RelatedItemsSection> text,
+    IItemPictureColour pictureColour,
     IDisplayFormatter formatter,
     IOptions<ItemPageOptions> options) : IPageSection<ItemPageContext>
 {
@@ -44,8 +46,8 @@ public sealed class RelatedItemsSection(
 
         return ValueTask.FromResult<object?>(new RelatedItemsModel(
             item.Game.Slug,
-            text["Heading"].Value,
-            text["HeadingWithoutItems"].Value,
+            text.ForGame("Heading", item.Game.ShortName),
+            text.ForGame("HeadingWithoutItems", item.Game.ShortName),
             groups));
     }
 
@@ -62,7 +64,7 @@ public sealed class RelatedItemsSection(
             ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug),
             related.Select(candidate => new LinkCandidate(candidate.Value.Name, candidate.Key, IndexState.NoIndex)));
 
-        return links is null ? null : new RelatedItemsGroup(heading, [.. links.Entries.Select(entry => ToCard(entry, related[entry.Path]))]);
+        return links is null ? null : new RelatedItemsGroup(heading, [.. links.Entries.Select(entry => ToCard(item.Game.Slug, entry, related[entry.Path]))]);
     }
 
     /// <summary>In a game with one exchange the nearest price can be many times higher, because prices run from 1 to billions.</summary>
@@ -73,13 +75,15 @@ public sealed class RelatedItemsSection(
             && other <= own * options.Value.SimilarPriceMaximumRatio
             && own <= other * options.Value.SimilarPriceMaximumRatio);
 
-    private static ItemGridEntry ToCard(LinkModuleEntry entry, ItemPageRelatedItemReadModel related) => new(
+    private ItemGridEntry ToCard(string gameSlug, LinkModuleEntry entry, ItemPageRelatedItemReadModel related) => new(
         entry.Text,
         entry.Path,
         related.ImageSourceUrl,
         related.ReferencePrice?.Amount,
         related.ChangePercent7Days,
-        Grade: ItemPageBodyBuilder.ParseRarity(related.RarityName));
+        text["ChangeWindow"].Value,
+        Grade: ItemPageBodyBuilder.ParseRarity(related.RarityName),
+        Tint: pictureColour.GetHueStep(related.ImageSourceUrl, gameSlug));
 
     private string CollectionHeading(ItemPageReadModel item) => item.Collections.Count == 1
         ? text["SameCollectionHeading", item.Collections[0].Name].Value

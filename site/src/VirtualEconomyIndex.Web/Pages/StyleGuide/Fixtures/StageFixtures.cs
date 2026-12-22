@@ -23,6 +23,9 @@ public static class StageFixtures
 
     public static StageContent NameOnly { get; } = new("Nothing but a name", Tint: 5);
 
+    /// <summary>The opening of a page: the breadcrumb stands on the stage.</summary>
+    public static StageContent Trail { get; } = WithoutPicture with { Trail = [new("Home", "/"), new("Indexes", "#"), new("CS2 100", null)] };
+
     public static StageContent PairLeft { get; } = Picture with { Choices = null, ActionText = "Higher", Points = null };
 
     public static StageContent PairRight { get; } = PairLeft with { Name = "Asiimov", Kind = "AWP", Tint = 7, Number = null, ChangePercent = null, Note = null, ActionText = "Lower" };

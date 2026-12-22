@@ -31,17 +31,16 @@ internal sealed class ConfigurationMarketplaceFeeScheduleProvider : IMarketplace
         decimal? depositFeePercent = ReadPercent(fees, prefix, "DepositFeePercent");
         decimal? withdrawalFeePercent = ReadPercent(fees, prefix, "WithdrawalFeePercent");
         DateOnly? verifiedOn = ReadDate(fees, prefix, "VerifiedOnDate");
-        string? sourceUrl = fees["SourceUrl"];
-        if (string.IsNullOrWhiteSpace(sourceUrl))
-        {
-            sourceUrl = null;
-        }
+        string? sourceUrl = ReadText(fees, "SourceUrl");
 
         bool isConfirmed = verifiedOn.HasValue && sourceUrl is not null;
         MarketplaceFeeSchedule schedule = isConfirmed
             ? new(feeModel, buyerFeePercent, sellerFeePercent, depositFeePercent, withdrawalFeePercent)
             : new(feeModel, null, null, null, null);
-        return new MarketplaceFeeSettings(connectorName, schedule, verifiedOn, sourceUrl, isConfirmed);
+        MarketplaceFeeNotes notes = isConfirmed
+            ? new(ReadText(fees, "SellerFeeNote"), ReadText(fees, "BuyerFeeNote"), ReadText(fees, "DepositFeeNote"), ReadText(fees, "WithdrawalFeeNote"))
+            : MarketplaceFeeNotes.None;
+        return new MarketplaceFeeSettings(connectorName, schedule, notes, verifiedOn, sourceUrl, isConfirmed);
     }
 
     public IReadOnlyList<MarketplaceFeeSettings> GetAll()
@@ -53,6 +52,12 @@ internal sealed class ConfigurationMarketplaceFeeScheduleProvider : IMarketplace
             .Order(StringComparer.Ordinal)
             .Select(Get)
             .ToList();
+    }
+
+    private static string? ReadText(IConfigurationSection fees, string key)
+    {
+        string? text = fees[key];
+        return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
     }
 
     private static MarketplaceFeeModel ReadFeeModel(IConfigurationSection fees, string prefix)

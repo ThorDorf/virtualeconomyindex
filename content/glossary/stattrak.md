@@ -14,7 +14,6 @@ machine-assisted: true
 term: "StatTrak"
 short-definition: "StatTrak is a variant of a Counter-Strike 2 skin with a counter that records kills made with the weapon, priced separately from the normal variant."  # at most 50 words
 related-tools: []
-related-items: []
 related-terms:
   - souvenir
   - wear

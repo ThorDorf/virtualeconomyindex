@@ -50,8 +50,22 @@ public sealed class MoversPageModelTests
         Assert.Equal("/cs2/movers/gainers/", model.Metadata.CanonicalPath);
         Assert.Equal(
             ["/cs2/movers/gainers/", "/cs2/movers/gainers/?window=7-days", "/cs2/movers/gainers/?window=30-days"],
-            model.WindowTabs.Select(tab => tab.Url));
-        Assert.Equal(queryString.Contains("7-days", StringComparison.Ordinal), model.WindowTabs[1].Current);
+            model.WindowChoices.Select(choice => choice.Url));
+        Assert.Equal(queryString.Contains("7-days", StringComparison.Ordinal), model.WindowChoices[1].IsCurrent);
+    }
+
+    [Fact]
+    public async Task The_largest_move_opens_the_page_and_the_next_ones_follow_as_cards()
+    {
+        var model = Gainers(new FakeMoversQuery(Read(MoversDirection.Gainers, [.. Enumerable.Range(1, 20).Select(position => Row(position))])));
+
+        await model.OnGetAsync("cs2", CancellationToken.None);
+
+        Assert.Equal("+25.0%", model.Stage.Number);
+        Assert.Contains("AK-47 | Redline", model.Stage.Note, StringComparison.Ordinal);
+        Assert.Contains("$12.50", model.Stage.Note, StringComparison.Ordinal);
+        Assert.Equal("/cs2/items/ak-47-redline/", model.Stage.ActionUrl);
+        Assert.Equal(12, model.Cards.Count);
     }
 
     [Fact]

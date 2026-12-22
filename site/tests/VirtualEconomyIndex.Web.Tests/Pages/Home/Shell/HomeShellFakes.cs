@@ -7,6 +7,7 @@ using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Home.Shell;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.Patterns;
@@ -24,6 +25,16 @@ internal sealed class FakeHomePageQuery(HomePageReadModel? overview = null) : IH
 {
     public Task<HomePageReadModel> GetAsync(CancellationToken cancellationToken) =>
         Task.FromResult(overview ?? new HomePageReadModel([], [], [], [], [], [], 0, 0));
+}
+
+/// <summary>Every picture is neutral but those of the third and the fourth item.</summary>
+internal sealed class FakePictureColour : IItemPictureColour
+{
+    public int? GetHueStep(string? imageSourceUrl) => HasClearColour(imageSourceUrl) ? 1 : null;
+
+    public bool HasClearColour(string? imageSourceUrl) => imageSourceUrl is "image-key-3" or "image-key-4";
+
+    public int? GetHueStep(string? imageSourceUrl, string gameSlug) => GetHueStep(imageSourceUrl);
 }
 
 /// <summary>Answers no history, as in the first days of the site.</summary>
@@ -140,6 +151,14 @@ internal sealed class FakeGameHubNavigationEntryProvider(params string[] hubPath
         ValueTask.FromResult<IReadOnlyList<NavigationEntry>>(hubPaths
             .Select((path, index) => new NavigationEntry(NavigationArea.HeaderGameMenu, "Game", typeof(FakeGameHubNavigationEntryProvider), path, index, null))
             .ToList());
+}
+
+/// <summary>Registers the header entry of the article hub, as the article pages do once they are published.</summary>
+internal sealed class FakeArticleHubNavigationEntryProvider : INavigationEntryProvider
+{
+    public ValueTask<IReadOnlyList<NavigationEntry>> GetEntriesAsync(CancellationToken cancellationToken) =>
+        ValueTask.FromResult<IReadOnlyList<NavigationEntry>>(
+            [new NavigationEntry(NavigationArea.Header, "Learn", typeof(FakeArticleHubNavigationEntryProvider), NavigationServiceExtensions.ArticleHubPath, 0, null)]);
 }
 
 /// <summary>Answers each area with the entries of the given providers, without a cache.</summary>

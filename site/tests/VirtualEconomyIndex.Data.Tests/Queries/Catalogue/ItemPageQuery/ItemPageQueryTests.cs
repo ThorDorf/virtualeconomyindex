@@ -1,6 +1,9 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Testing;
 
@@ -81,12 +84,32 @@ public sealed class ItemPageQueryTests
         var page = await GetAsync(GameSlug, RedlineSlug);
 
         Assert.NotNull(page);
-        Assert.Contains(page.Collections, collection => collection.Slug == "the-phoenix-collection");
+        Assert.Contains(page.Collections, collection => collection is { Slug: "the-phoenix-collection", IsPageServed: true });
         var container = Assert.Single(page.Containers, container => container.Slug == "operation-phoenix-weapon-case");
+        Assert.Equal(ContainerType.Case, container.ContainerType);
+        Assert.True(container.IsPageServed);
         Assert.Equal("Classified", container.RarityName);
         Assert.False(container.IsSpecialItem);
         Assert.NotNull(container.DropProbability);
         Assert.InRange(container.DropProbability.Value, 0.0000000001m, 0.0320m);
+    }
+
+    [Fact]
+    public async Task RedlineHasItsStoredHistory()
+    {
+        var page = await GetAsync(GameSlug, RedlineSlug);
+
+        Assert.NotNull(page);
+        await using var context = fixture.CreateContext();
+        var variant = Assert.Single(page.Variants, candidate => candidate.Identifier == page.DefaultVariantIdentifier);
+        var closes = await context.Set<ReferencePriceDaily>()
+            .Where(daily => daily.VariantIdentifier == variant.Identifier && daily.ClosePrice != null)
+            .Select(daily => daily.ClosePrice)
+            .ToListAsync();
+        Assert.NotEmpty(closes);
+        Assert.Equal(closes.Count, variant.HistoryDays);
+        Assert.Equal(closes.Min(), variant.HistoryLowPrice);
+        Assert.Equal(closes.Max(), variant.HistoryHighPrice);
     }
 
     [Fact]
@@ -97,6 +120,7 @@ public sealed class ItemPageQueryTests
         Assert.NotNull(page);
         var membership = Assert.Single(page.IndexMemberships, membership => membership.IndexSlug == "cs2-100");
         Assert.Equal(0.05m, membership.Weight);
+        Assert.True(membership.IsPageServed);
         Assert.Contains(page.Variants, variant => variant.Identifier == membership.VariantIdentifier);
     }
 

@@ -109,6 +109,33 @@ public sealed class SearchSuggestionsMapperTests
         Assert.Equal(Formatter.FormatPrice(31.2m, "USD"), option.PriceText);
     }
 
+    [Theory]
+    [InlineData("4.12", "up")]
+    [InlineData("-2.5", "down")]
+    [InlineData("0.04", "flat")]
+    public void The_change_has_a_text_and_a_direction(string change, string direction)
+    {
+        var changePercent = decimal.Parse(change, System.Globalization.CultureInfo.InvariantCulture);
+        var price = new PriceReadModel(31.2m, "USD", null, null, new DateTime(2027, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+        var result = Result(SearchDocumentType.Item, 1, "AK-47 | Redline", "/cs2/items/ak-47-redline/", referencePrice: price) with { Change7DaysPercent = changePercent };
+
+        var option = CreateMapper().Map([result], 8).Groups.Single().Options.Single();
+
+        Assert.Equal(Formatter.FormatChangePercent(changePercent), option.ChangeText);
+        Assert.Equal(direction, option.ChangeDirection);
+    }
+
+    [Fact]
+    public void A_missing_change_gives_no_text_and_no_direction()
+    {
+        var price = new PriceReadModel(31.2m, "USD", null, null, new DateTime(2027, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+
+        var option = CreateMapper().Map([Result(SearchDocumentType.Item, 1, "New", "/cs2/items/new/", referencePrice: price)], 8).Groups.Single().Options.Single();
+
+        Assert.Null(option.ChangeText);
+        Assert.Null(option.ChangeDirection);
+    }
+
     [Fact]
     public void No_results_give_no_groups()
     {

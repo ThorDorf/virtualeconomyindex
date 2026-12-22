@@ -242,9 +242,11 @@ public sealed partial class IndexDailyCloseCalculator(
             .GroupBy(candidate => candidate.VariantIdentifier)
             .Select(group => group.First())
             .ToList();
-        if (priced.Count == 0)
+        // The same minimum at every rebalance: after a marketplace outage the index keeps its constituents instead of shrinking to a few.
+        var minimum = Math.Max(1, definition.MinimumConstituents > 0 ? definition.MinimumConstituents : definition.ConstituentCount);
+        if (priced.Count < minimum)
         {
-            LogNoCandidates(logger, index.Slug, day);
+            LogNoCandidates(logger, index.Slug, priced.Count, minimum, day);
             return false;
         }
 
@@ -285,8 +287,8 @@ public sealed partial class IndexDailyCloseCalculator(
     [LoggerMessage(EventId = 5, Level = LogLevel.Warning, Message = "Index {IndexSlug}: no selection rule '{SelectionRule}' is registered; no rebalance.")]
     private static partial void LogNoSelectionRule(ILogger logger, string indexSlug, string? selectionRule);
 
-    [LoggerMessage(EventId = 6, Level = LogLevel.Warning, Message = "Index {IndexSlug}: no candidate with a close on {Day:yyyy-MM-dd}; no rebalance.")]
-    private static partial void LogNoCandidates(ILogger logger, string indexSlug, DateOnly day);
+    [LoggerMessage(EventId = 6, Level = LogLevel.Warning, Message = "Index {IndexSlug}: {CandidateCount} candidates with a close on {Day:yyyy-MM-dd}, {MinimumCount} needed; no rebalance.")]
+    private static partial void LogNoCandidates(ILogger logger, string indexSlug, int candidateCount, int minimumCount, DateOnly day);
 
     [LoggerMessage(EventId = 7, Level = LogLevel.Warning, Message = "Index {IndexSlug}: no close of {Day:yyyy-MM-dd} to rebalance at.")]
     private static partial void LogNoCloseForRebalance(ILogger logger, string indexSlug, DateOnly day);

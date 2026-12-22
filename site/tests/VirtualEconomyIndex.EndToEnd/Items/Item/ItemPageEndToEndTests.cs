@@ -27,6 +27,11 @@ public sealed class ItemPageEndToEndTests(SiteFixture site)
             Assert.True(await page.Locator("table.variant-selector").CountAsync() >= 1, "The variant selector is missing.");
             var rowCount = await page.Locator(".marketplace-comparison-table tbody tr").CountAsync();
             Assert.True(rowCount >= 1, "The marketplace comparison has no row.");
+            Assert.True(await page.Locator("section[aria-labelledby=related-items-heading] a.item-card__link").CountAsync() >= 2, "The related items are missing.");
+            Assert.Equal(2, await page.Locator("section[aria-labelledby=wear-range-heading] .statistic-tile").CountAsync());
+            Assert.True(await page.Locator("section[aria-labelledby=contained-in-heading] tbody tr").CountAsync() >= 1, "The case of the item is missing.");
+            var summary = await page.Locator("section[aria-labelledby=data-summary-heading] p.data-summary").InnerTextAsync();
+            Assert.True(summary.Split(". ").Length >= 3, $"The data summary has fewer than 3 sentences: {summary}");
 
             // The sticky header must not lie over the first row: that row is the cheapest offer.
             var header = await page.Locator(".marketplace-comparison-table thead").BoundingBoxAsync();
@@ -34,7 +39,6 @@ public sealed class ItemPageEndToEndTests(SiteFixture site)
             Assert.NotNull(header);
             Assert.NotNull(firstRow);
             Assert.True(firstRow.Y >= header.Y + header.Height - 1, "The table header covers the first marketplace.");
-            Assert.True(await page.Locator("section[aria-labelledby=related-items-heading] a.item-card__link").CountAsync() >= 2, "The related items are missing.");
         });
     }
 

@@ -26,7 +26,7 @@ public sealed class CaseExpectedValueCalculatorTests
     public void Specification_worked_example_of_section_5_4()
     {
         var result = CaseExpectedValueCalculator.Calculate(
-            new CaseExpectedValueInput(SpecificationExampleTiers(), 3.39m, MinimumPricedShare));
+            new CaseExpectedValueInput(SpecificationExampleTiers(), 3.39m, MinimumPricedShare, 0m));
 
         Assert.Equal(2.8785m, result.ExpectedValue);
         Assert.Equal(2.88m, Math.Round(result.ExpectedValue!.Value, 2, MidpointRounding.AwayFromZero));
@@ -48,7 +48,7 @@ public sealed class CaseExpectedValueCalculatorTests
             [new ContainerOutcome(11, 0.5m, 10.00m), new ContainerOutcome(12, 0.3m, 20.00m), new ContainerOutcome(13, 0.2m, null)]);
 
         var result = CaseExpectedValueCalculator.Calculate(
-            new CaseExpectedValueInput([new ContainerTier(1m, [item])], 5m, 0m));
+            new CaseExpectedValueInput([new ContainerTier(1m, [item])], 5m, 0m, 0m));
 
         var contribution = Assert.Single(result.Contributions);
         Assert.Equal(13.75m, contribution.Value);
@@ -65,7 +65,7 @@ public sealed class CaseExpectedValueCalculatorTests
             [new ContainerOutcome(11, 0.5m, 10.00m), new ContainerOutcome(12, 0.3m, 20.00m), new ContainerOutcome(13, 0.2m, null)]);
 
         var result = CaseExpectedValueCalculator.Calculate(
-            new CaseExpectedValueInput([new ContainerTier(1m, [item])], 15m, 0m));
+            new CaseExpectedValueInput([new ContainerTier(1m, [item])], 15m, 0m, 0m));
 
         Assert.Equal(0.375m, result.ChanceOfProfit);
     }
@@ -75,7 +75,7 @@ public sealed class CaseExpectedValueCalculatorTests
     {
         var tier = new ContainerTier(0.5m, [PricedItem(1, 10m), PricedItem(2, 30m)]);
 
-        var result = CaseExpectedValueCalculator.Calculate(new CaseExpectedValueInput([tier], 1m, MinimumPricedShare));
+        var result = CaseExpectedValueCalculator.Calculate(new CaseExpectedValueInput([tier], 1m, MinimumPricedShare, 0m));
 
         Assert.Equal(10.00m, result.ExpectedValue);
         Assert.Equal(0.25m, result.Contributions[0].Probability);
@@ -87,7 +87,7 @@ public sealed class CaseExpectedValueCalculatorTests
     {
         var tier = new ContainerTier(0.5m, [PricedItem(1, 10m, 0.3m), PricedItem(2, 30m, 0.1m)]);
 
-        var result = CaseExpectedValueCalculator.Calculate(new CaseExpectedValueInput([tier], 1m, MinimumPricedShare));
+        var result = CaseExpectedValueCalculator.Calculate(new CaseExpectedValueInput([tier], 1m, MinimumPricedShare, 0m));
 
         Assert.Equal(7.50m, result.ExpectedValue);
         Assert.Equal(0.375m, result.Contributions[0].Probability);
@@ -99,7 +99,7 @@ public sealed class CaseExpectedValueCalculatorTests
     {
         var tier = new ContainerTier(0.5m, [PricedItem(1, 10m, 0.3m), PricedItem(2, 30m)]);
 
-        var result = CaseExpectedValueCalculator.Calculate(new CaseExpectedValueInput([tier], 1m, 0m));
+        var result = CaseExpectedValueCalculator.Calculate(new CaseExpectedValueInput([tier], 1m, 0m, 0m));
 
         Assert.Equal(10.00m, result.ExpectedValue);
     }
@@ -110,7 +110,7 @@ public sealed class CaseExpectedValueCalculatorTests
         var unpricedItem = new ContainerItem(3, null, [new ContainerOutcome(3, 1m, null)]);
         var tier = new ContainerTier(0.5m, [PricedItem(1, 10m), PricedItem(2, 30m), unpricedItem]);
 
-        var result = CaseExpectedValueCalculator.Calculate(new CaseExpectedValueInput([tier], 1m, 0m));
+        var result = CaseExpectedValueCalculator.Calculate(new CaseExpectedValueInput([tier], 1m, 0m, 0m));
 
         Assert.Equal(10.00m, result.ExpectedValue);
         Assert.Equal(new ContainerItemContribution(3, 0m, null, 0m), result.Contributions[2]);
@@ -124,7 +124,7 @@ public sealed class CaseExpectedValueCalculatorTests
             .ToList();
         var tier = new ContainerTier(1m, [new ContainerItem(1, null, outcomes)]);
 
-        var result = CaseExpectedValueCalculator.Calculate(new CaseExpectedValueInput([tier], 3.39m, MinimumPricedShare));
+        var result = CaseExpectedValueCalculator.Calculate(new CaseExpectedValueInput([tier], 3.39m, MinimumPricedShare, 0m));
 
         Assert.Equal(0.8000m, result.PricedContentShare);
         Assert.Null(result.ExpectedValue);
@@ -135,10 +135,51 @@ public sealed class CaseExpectedValueCalculatorTests
     }
 
     [Fact]
+    public void The_priced_share_counts_outcomes_by_their_chance_and_not_by_their_number()
+    {
+        // 9 of 11 items have a price, 82 percent; the two without one are 0.2 percent of the openings.
+        var common = new ContainerTier(0.99m, [PricedItem(1, 1m)]);
+        var rareItems = Enumerable.Range(2, 10)
+            .Select(identifier => new ContainerItem(identifier, null, [new ContainerOutcome(identifier, 1m, identifier <= 9 ? 100m : null)]))
+            .ToList();
+        var input = new CaseExpectedValueInput([common, new ContainerTier(0.01m, rareItems)], 1m, MinimumPricedShare, 0.5m);
+
+        var result = CaseExpectedValueCalculator.Calculate(input);
+
+        Assert.Equal(0.9980m, result.PricedContentShare);
+        Assert.Equal([1m, 0.8m], result.PricedTierShares);
+        Assert.Equal(1.99m, result.ExpectedValue);
+    }
+
+    [Theory]
+    [InlineData(5, true)]
+    [InlineData(4, false)]
+    [InlineData(0, false)]
+    public void Every_tier_needs_its_own_share_of_prices(int pricedRareItems, bool hasValue)
+    {
+        var rareItems = Enumerable.Range(1, 10)
+            .Select(identifier => new ContainerItem(identifier, null, [new ContainerOutcome(identifier, 1m, identifier <= pricedRareItems ? 100m : null)]))
+            .ToList();
+        var input = new CaseExpectedValueInput(
+            [new ContainerTier(0.9974m, [PricedItem(20, 1m)]), new ContainerTier(0.0026m, rareItems)], 1m, MinimumPricedShare, 0.5m);
+
+        Assert.Equal(hasValue, CaseExpectedValueCalculator.Calculate(input).ExpectedValue is not null);
+    }
+
+    [Fact]
+    public void A_tier_without_items_counts_as_unpriced()
+    {
+        var input = new CaseExpectedValueInput(
+            [new ContainerTier(0.9974m, [PricedItem(20, 1m)]), new ContainerTier(0.0026m, [])], 1m, MinimumPricedShare, 0.5m);
+
+        Assert.Null(CaseExpectedValueCalculator.Calculate(input).ExpectedValue);
+    }
+
+    [Fact]
     public void Cost_zero_gives_no_returns()
     {
         var result = CaseExpectedValueCalculator.Calculate(
-            new CaseExpectedValueInput(SpecificationExampleTiers(), 0m, MinimumPricedShare));
+            new CaseExpectedValueInput(SpecificationExampleTiers(), 0m, MinimumPricedShare, 0m));
 
         Assert.Equal(2.8785m, result.ExpectedValue);
         Assert.Null(result.ReturnOnInvestment);
@@ -149,13 +190,13 @@ public sealed class CaseExpectedValueCalculatorTests
     public void Argument_outside_its_range_throws()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => CaseExpectedValueCalculator.Calculate(
-            new CaseExpectedValueInput(SpecificationExampleTiers(), -1m, MinimumPricedShare)));
+            new CaseExpectedValueInput(SpecificationExampleTiers(), -1m, MinimumPricedShare, 0m)));
         Assert.Throws<ArgumentOutOfRangeException>(() => CaseExpectedValueCalculator.Calculate(
-            new CaseExpectedValueInput(SpecificationExampleTiers(), 1m, 1.5m)));
+            new CaseExpectedValueInput(SpecificationExampleTiers(), 1m, 1.5m, 0m)));
         Assert.Throws<ArgumentOutOfRangeException>(() => CaseExpectedValueCalculator.Calculate(
-            new CaseExpectedValueInput([SingleOutcomeTier(1.2m, 1, 1m)], 1m, MinimumPricedShare)));
+            new CaseExpectedValueInput([SingleOutcomeTier(1.2m, 1, 1m)], 1m, MinimumPricedShare, 0m)));
         Assert.Throws<ArgumentOutOfRangeException>(() => CaseExpectedValueCalculator.Calculate(
-            new CaseExpectedValueInput([SingleOutcomeTier(0.5m, 1, -1m)], 1m, MinimumPricedShare)));
+            new CaseExpectedValueInput([SingleOutcomeTier(0.5m, 1, -1m)], 1m, MinimumPricedShare, 0m)));
         Assert.Throws<ArgumentNullException>(() => CaseExpectedValueCalculator.Calculate(null!));
     }
 }

@@ -64,6 +64,7 @@ public sealed class EveOnlinePricesFlowingTests(DatabaseFixture fixture) : IAsyn
              {"type_id":34,"location_id":60003760,"is_buy_order":true,"price":3.9,"volume_remain":500},
              {"type_id":587,"location_id":60003760,"is_buy_order":false,"price":512000.5,"volume_remain":3}]
             """);
+        Answer("/latest/markets/19000001/orders/?order_type=all&page=1", "[]");
         var yesterday = NowUtc.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         Answer("/latest/markets/10000002/history/?type_id=34", $$"""[{"average":4.05,"date":"{{yesterday}}","highest":4.2,"lowest":3.9,"order_count":2100,"volume":7116342270}]""");
         Answer("/latest/markets/10000002/history/?type_id=587", $$"""[{"average":500000,"date":"{{yesterday}}","highest":600000,"lowest":400000,"order_count":10,"volume":20}]""");

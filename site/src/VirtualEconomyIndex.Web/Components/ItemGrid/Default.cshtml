@@ -12,7 +12,7 @@
   <ul class="item-grid@(Model.HasFourColumns ? " item-grid--four-columns" : null)">
     @foreach (var item in Model.Items)
     {
-      <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@item.ChangeWindow" grade="@item.Grade" /></li>
+      <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@item.ChangeWindow" grade="@item.Grade" note="@item.Note" tint="@item.Tint" /></li>
     }
   </ul>
 </section>

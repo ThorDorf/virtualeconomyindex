@@ -44,4 +44,10 @@ internal sealed class ItemPageVariantRow
     public decimal? ListedValue { get; init; }
 
     public bool IsPageServed { get; init; }
+
+    public int HistoryDays { get; init; }
+
+    public decimal? HistoryLowPrice { get; init; }
+
+    public decimal? HistoryHighPrice { get; init; }
 }

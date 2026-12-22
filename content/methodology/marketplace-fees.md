@@ -43,7 +43,7 @@ Each fee amount is rounded half up to the cent. The Steam Community Market is th
 ## Inputs and sources
 
 - **Fee values:** each fee is read from the marketplace's own fee page, never from a third party or a forum.
-- **Source address and check date:** every stored fee keeps the address of its page and the date it was checked. The check date is shown beside the fee.
+- **Source address and check date:** the stored fees of a marketplace keep the address of its main fee page and the date they were checked. The check date is shown beside the fee.
 - **Fee not confirmed:** a fee not yet read from its page is shown as "fee not confirmed", and the calculator does not estimate it.
 - **Configuration:** fees are kept in configuration, not in program code, so a corrected fee is a configuration change with a new check date.
 
@@ -53,7 +53,7 @@ Each fee amount is rounded half up to the cent. The Steam Community Market is th
 
 - **Buyer fee not in the price:** a price that excludes a buyer fee the buyer pays on top is marked as such in any comparison row. The ranking still follows the price the buyer pays.
 - **Withdrawal:** a withdrawal fee is added only when the "include withdrawal" option is on, which is off by default.
-- **Fee varies by method:** where a fee depends on the payment method, the page says that it varies and does not pick one method for the visitor.
+- **Fee that varies:** where a fee depends on the item, the price or the payment method, the table gives the published range or rates in words. The calculator treats such a fee as not confirmed and does not pick one for the visitor.
 - **Rounding:** each fee amount is rounded half up to the cent, so a total can differ by one cent from the sum of unrounded values.
 
 ## Worked example

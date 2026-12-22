@@ -256,7 +256,7 @@ Pruned pages keep their URL (URL-5) and their internal links. A pruned page may 
 
 | Page type | Above the fold | H2 sections, in order |
 |---|---|---|
-| Item | Cross-market reference price; 7-day and 30-day change; cheapest marketplace with price; spread between cheapest and dearest marketplace; server-drawn sparkline | Price by marketplace; Price history; Variants; Data summary; Liquidity and volume; Contained in; Related items; Tools for this item |
+| Item | Cross-market reference price; 7-day and 30-day change; cheapest marketplace with price; spread between cheapest and dearest marketplace; server-drawn sparkline | Price by marketplace; Price history; Variants; Data summary; Liquidity and volume; Contained in; Tools for this item; Related items |
 | Variant | Same as item, for the variant, plus a link to the parent item | Price by marketplace; Price history; Other variants; Data summary |
 | Case | Case price; computed expected value and its ratio to price; drop status; 30-day change | Contents by rarity; Expected value; Price history; Price by marketplace; Data summary; Related cases |
 | Collection, list | Count of items; median price; 30-day change of the group; cheapest and most expensive item | Items (table); Group summary; Related groups |
@@ -279,9 +279,9 @@ Tables and numbers are the content. Prose exists only where there is something t
 
 Example families for an item page:
 
-1. Trend (condition: 30-day change beyond ±3 percent): "Over the last 30 days the {item} has {risen|fallen} {x} percent, from ${a} to ${b}."
-2. Trend, flat (condition: within ±3 percent): "The price has held within {x} percent of ${b} for 30 days, which makes it one of the steadier {weapon} skins."
-3. Cheapest marketplace (condition: 2 or more marketplaces): "{Marketplace} currently has the lowest price at ${low}, {x} percent below the dearest listing on {other marketplace}."
+1. Trend (condition: 30-day change beyond ±3 percent): "Over the last 30 days the reference price of the {item} has {risen|fallen} {x} percent, from ${a} to ${b}."
+2. Trend, flat (condition: within ±3 percent): "The reference price of the {item} is ${b}, {x} percent away from where it stood 30 days ago."
+3. Cheapest marketplace (condition: 2 or more marketplaces): "{Marketplace} currently has the lowest ask for the {item} at ${low}, {x} percent below the lowest ask on {other marketplace}."
 4. Position in group (condition: collection has 5 or more priced items): "It is the {ordinal} most expensive of the {n} skins in {collection}, and costs {x} times the collection median."
 5. Liquidity (condition: volume known): "About {n} units changed hands in the past week, placing it in the top {p} percent of CS2 skins by trading volume."
 
@@ -790,11 +790,11 @@ Every page except the home page shows a breadcrumb that mirrors the URL hierarch
 
 ### 6.5 HTML sitemap pages
 
-`/cs2/all-items/` (section 5 of the decisions file) lists every `Indexable` item alphabetically, 500 links per page, self-canonical per page, linked from the game hub and footer. One such page set exists per game. It guarantees a crawl path independent of the modules.
+`/cs2/all-items/` (section 5 of the decisions file) lists every served item alphabetically, 500 links per page, self-canonical per page, linked from the game hub and footer. One such page set exists per game. It guarantees a crawl path independent of the modules.
 
 ### 6.6 New pages and orphan detection
 
-- When a cohort opens, each new page must already be linked from at least one hub that is itself indexed: its list page, its collection or case page, and the HTML sitemap. The cohort-opening job refuses to mark a page `Indexable` when its count of inbound links from indexable pages is below 5.
+- When a cohort opens, each new page must already be linked from at least one hub that is itself indexed: its list page, its collection or case page, and the HTML sitemap. The cohort-opening job refuses to mark a page `Indexable` when its count of inbound links from indexable pages is below 5. Cohort 1 is the exception (`IndexationGate:FirstInboundLinkCohort` 2): SEO-2 names only the data rule and an open cohort, and the crawl that counts the links takes hours.
 - The "new" modules on the home page and game hub show the newest `Indexable` pages for 14 days.
 - A nightly worker job builds the internal link graph from rendered pages and reports: indexable pages with fewer than 5 inbound links; indexable pages more than 3 clicks from home; links to `Hidden` pages, redirects or 404 responses; sitemap URLs that are not linked. Each count must be zero; a non-zero count fails the weekly check in section 2.5.
 
@@ -941,7 +941,7 @@ Measurement at launch uses Google Search Console alone plus data the site collec
 
 Not set up at launch; optional upgrades when a measured need appears (MIN-6, HOST-7): the Search Console bulk export to BigQuery (it is not backfilled, so it only adds data from the day it is switched on; until then the interface keeps 16 months), Bing Webmaster Tools (imported from Search Console; Bing already receives URLs through IndexNow), and any third-party analytics script.
 
-Google Analytics is not installed until advertising arrives (HOST-7).
+Google Analytics loads only after the visitor accepts (HOST-7), so it counts fewer visits than the first-party counter.
 
 ### 10.2 Weekly dashboard
 

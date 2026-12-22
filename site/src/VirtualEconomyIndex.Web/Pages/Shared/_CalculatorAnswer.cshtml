@@ -1,0 +1,20 @@
+@model VirtualEconomyIndex.Web.Components.CalculatorLayout.CalculatorAnswer
+<p class="calculator__answer-label">@Model.Label</p>
+<p class="calculator__answer-value @(Model.Value.Any(char.IsDigit) ? "numeric" : "calculator__answer-value--words")">@Model.Value</p>
+@if (Model.Note is not null)
+{
+  <p class="calculator__answer-note">@Model.Note</p>
+}
+<dl class="calculator__facts">
+  @foreach (var fact in Model.Facts.Where(fact => !string.IsNullOrEmpty(fact.Value)))
+  {
+    <div>
+      <dt>@fact.Label</dt>
+      <dd class="numeric">@fact.Value</dd>
+      @if (fact.Note is not null)
+      {
+        <dd class="calculator__fact-note">@fact.Note</dd>
+      }
+    </div>
+  }
+</dl>

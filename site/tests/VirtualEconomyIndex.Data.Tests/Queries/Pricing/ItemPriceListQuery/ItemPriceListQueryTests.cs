@@ -64,6 +64,15 @@ public sealed class ItemPriceListQueryTests(DatabaseFixture fixture) : IAsyncLif
     }
 
     [Fact]
+    public async Task Every_named_item_with_a_year_of_prices_carries_its_closes()
+    {
+        var list = await GetAsync(["Big bones", "Dragon bones"], chartItemCount: 1);
+
+        Assert.All(list!.Rows, row => Assert.Equal(row.PriceYearAgo is not null, row.Closes.Count > 0));
+        Assert.True(list.Rows.Count(row => row.Closes.Count > 0) > 1);
+    }
+
+    [Fact]
     public async Task The_chart_starts_at_the_close_the_yearly_change_is_measured_from()
     {
         await ExecuteAsync($"INSERT INTO reference_price_daily (variant_identifier, price_date, close_price, marketplace_count, total_quantity, listed_value) VALUES (900001, '{LastDate.AddDays(-370):yyyy-MM-dd}', 9999, 1, 0, 0)");

@@ -12,6 +12,13 @@
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.Extensions.DependencyModel" />
     <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" />
+    <PackageReference Include="Svg.Skia" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Imaging/Fonts/*.ttf" LogicalName="VirtualEconomyIndex.Data.Imaging.Fonts.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -7,13 +7,10 @@
   <data name="Description" xml:space="preserve"><value>{0} fees for selling, buying, deposits and withdrawals, with the date each was checked, and how many items have a current price there.</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="BreadcrumbMarketplaces" xml:space="preserve"><value>Marketplaces</value></data>
-  <data name="SummaryHeading" xml:space="preserve"><value>Summary</value></data>
   <data name="SellerFee" xml:space="preserve"><value>Seller fee</value></data>
   <data name="BuyerFee" xml:space="preserve"><value>Buyer fee</value></data>
   <data name="DepositFee" xml:space="preserve"><value>Deposit fee</value></data>
   <data name="WithdrawalFee" xml:space="preserve"><value>Withdrawal fee</value></data>
-  <data name="ItemsTracked" xml:space="preserve"><value>Items with a current price</value></data>
-  <data name="NotConfirmed" xml:space="preserve"><value>Not confirmed</value></data>
   <data name="NotYetChecked" xml:space="preserve"><value>Not yet checked</value></data>
   <data name="Visit" xml:space="preserve"><value>Visit {0}</value></data>
   <data name="FeesHeading" xml:space="preserve"><value>Fees</value></data>
@@ -25,9 +22,16 @@
   <data name="PriceLevelHeading" xml:space="preserve"><value>Price level</value></data>
   <data name="PriceLevelChartTitle" xml:space="preserve"><value>Share of items where {0} is cheapest</value></data>
   <data name="PriceLevelChartSummary" xml:space="preserve"><value>{0} was cheapest on {1} of priced items at the end of the range and {2} at its start.</value></data>
-  <data name="CoverageHeading" xml:space="preserve"><value>Coverage</value></data>
-  <data name="CoverageTableCaption" xml:space="preserve"><value>Items priced on {0} by game</value></data>
-  <data name="ColumnGame" xml:space="preserve"><value>Game</value></data>
-  <data name="ColumnPriced" xml:space="preserve"><value>Items priced</value></data>
-  <data name="ColumnTotal" xml:space="preserve"><value>All items</value></data>
+  <data name="ShareNote" xml:space="preserve"><value>of items have their lowest price here</value></data>
+  <data name="NoShareNote" xml:space="preserve"><value>No item has its lowest price here right now</value></data>
+  <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
+  <data name="BarsLabel" xml:space="preserve"><value>The same share on the other marketplaces</value></data>
+  <data name="CompareWith" xml:space="preserve"><value>Compare with {0}</value><comment>{0} the marketplace of the page</comment></data>
+  <data name="CheapestHeading" xml:space="preserve"><value>Cheapest on {0} right now</value><comment>{0} the marketplace</comment></data>
+  <data name="CheapestText" xml:space="preserve"><value>Compared with the next cheapest marketplace, for items that trade often.</value></data>
+  <data name="FeesUnknown" xml:space="preserve"><value>We have not confirmed the fees of {0} yet.</value><comment>{0} the marketplace</comment></data>
+  <data name="CoverageHeading" xml:space="preserve"><value>Items with a price</value></data>
+  <data name="CoverageNote" xml:space="preserve"><value>of {0}</value><comment>{0} all items of the game</comment></data>
+  <data name="ItemWithVariant" xml:space="preserve"><value>{0} ({1})</value><comment>{0} the item, {1} the variant, such as Field-Tested</comment></data>
+  <data name="Saving" xml:space="preserve"><value>{0} below the next</value></data>
 </root>

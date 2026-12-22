@@ -30,6 +30,22 @@
   min-height: 10rem;
 }
 
+/* In the colour of its subject. The text stays ink: the quieter grey is not readable on every ground. */
+.feature-card--tint {
+  min-height: 14rem;
+  background: var(--color-tint-stage);
+}
+
+.feature-card--tint .feature-card__title {
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.feature-card--tint .feature-card__text {
+  margin-block-start: auto;
+  color: var(--color-ink);
+}
+
 .feature-card__title {
   font-size: var(--text-heading-3);
   line-height: var(--text-heading-3--line-height);
@@ -62,6 +78,10 @@
     background: var(--color-raised);
     color: var(--color-ink);
     text-decoration: none;
+  }
+
+  .feature-card--tint:hover {
+    background: var(--color-tint-ground);
   }
 
   .feature-card:hover .feature-card__action {

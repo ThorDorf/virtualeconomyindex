@@ -10,7 +10,7 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-19  # YYYY-MM-DD of first publication
-updated: 2026-12-19  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-22  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 takeaways:  # exactly 3 strings
   - "The VEI CS2 100 follows 100 Counter-Strike 2 weapon skins, knives and gloves, chosen by listed market capitalisation and weighted by it, with no weight above 5 percent."
@@ -33,7 +33,7 @@ sources:  # at least 2 entries
 disclosure: none  # affiliate when the text contains a marketplace-link short code, otherwise none
 ---
 
-The VEI CS2 100 is a Counter-Strike 2 skin index: one number that follows the 100 largest weapon skins, knives and gloves, weighted by listed market capitalisation. It started at 1,000.00 on its base date, and its last daily close is {{index-value:cs2-100}} as of {{as-of}}.
+The VEI CS2 100 is a Counter-Strike 2 skin index: one number that follows the 100 largest weapon skins, knives and gloves, weighted by listed market capitalisation. It started at 1,000.00 on its base date. Its last daily close is {{index-value:cs2-100}} as of {{as-of}}.
 
 ## What is the VEI CS2 100?
 
@@ -41,11 +41,7 @@ An [index](/glossary/index/) is one number that tracks the combined price moveme
 
 The value is built from the [reference price](/methodology/reference-price/) of each constituent, which is the median of the lowest asks across marketplaces. The index does not use a single marketplace, and it does not use the price of one lucky sale.
 
-The current value and its history are on the [VEI CS2 100 index page](/indexes/cs2-100/). The value on this page is the last daily close:
-
-{{index-value:cs2-100}}
-
-The line above shows the last daily close of the index, as of {{as-of}}.
+The current value and its history are on the [VEI CS2 100 index page](/indexes/cs2-100/).
 
 The chart below shows how the index moved over the last 90 days:
 
@@ -102,17 +98,8 @@ These rules are shared by every index on the site, and the [index rules page](/m
 
 ## How can you cite it?
 
-Cite the daily close, not an hourly value, and always give its date. The site offers a ready sentence in the "Cite this" box of the [VEI CS2 100 page](/indexes/cs2-100/). It has this form:
-
-> Virtual Economy Index, VEI CS2 100, close of {{as-of}}: {{index-value:cs2-100}}. https://virtualeconomyindex.com/indexes/cs2-100/ (Creative Commons Attribution 4.0)
+Cite the daily close, not an hourly value, and always give its date. The site offers a ready sentence in the "Cite this" box of the [VEI CS2 100 page](/indexes/cs2-100/). It names the publisher, the index, the date and the value, followed by the address of the page and the licence, Creative Commons Attribution 4.0. For the last daily close it reads "Virtual Economy Index, VEI CS2 100, close of {{as-of}}: {{index-value:cs2-100}}".
 
 The daily closes can be downloaded as a CSV file, free with attribution under the Creative Commons Attribution 4.0 licence. If you write about the index, link to the index page so readers can see the current value and the method.
 
 The index describes what happened to a set of prices. It says nothing about what will happen next, and it is not a recommendation to buy or sell anything. If you want to see how your own items compare, the [inventory value calculator](/cs2/tools/inventory-value/) values a public Steam inventory at reference prices.
-
-## Sources
-
-- Virtual Economy Index, VEI CS2 100: methodology: constituents, eligibility, weights and rebalancing.
-- Virtual Economy Index, index rules: the formula, the daily close and the quality gate shared by every index.
-- Virtual Economy Index, reference price: the price every constituent is measured by.
-- Every value on this page is read from the site's own data and is dated in the sentence that follows it.

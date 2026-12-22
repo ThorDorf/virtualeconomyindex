@@ -1,0 +1,14 @@
+{
+  "ItemsRelated": {
+    "MinimumSentences": 2,
+    "ItemMaximumSentences": 6,
+    "VariantMaximumSentences": 2,
+    "MethodologyPaths": [
+      "/methodology/reference-price/",
+      "/methodology/spread/",
+      "/methodology/liquidity-score/",
+      "/methodology/price-change/",
+      "/methodology/market-capitalisation/"
+    ]
+  }
+}

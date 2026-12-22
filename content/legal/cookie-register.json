@@ -7,7 +7,7 @@
     "category": "necessary"
   },
   {
-    "name": "VERIFY",
+    "name": "Form protection (set when accounts open)",
     "purpose": "Protects account forms against cross-site request forgery.",
     "duration": "Session",
     "provider": "virtualeconomyindex.com (this site)",
@@ -35,10 +35,24 @@
     "category": "necessary"
   },
   {
-    "name": "VERIFY",
-    "purpose": "Records your cookie choice, so the site does not ask again before the choice expires.",
-    "duration": "VERIFY",
+    "name": "cookie-choice",
+    "purpose": "Records whether you accepted or declined statistics, the version of the text and the date, so the site does not ask on every page.",
+    "duration": "12 months",
     "provider": "virtualeconomyindex.com (this site)",
     "category": "necessary"
+  },
+  {
+    "name": "_ga",
+    "purpose": "Google Analytics: tells one browser from another, so visits can be counted. Set only after you accept.",
+    "duration": "12 months",
+    "provider": "Google, set on virtualeconomyindex.com",
+    "category": "consent"
+  },
+  {
+    "name": "_ga_BFJH6QQPWR",
+    "purpose": "Google Analytics: keeps the pages of one visit together. Set only after you accept.",
+    "duration": "12 months",
+    "provider": "Google, set on virtualeconomyindex.com",
+    "category": "consent"
   }
 ]

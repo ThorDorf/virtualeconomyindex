@@ -9,7 +9,7 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.ItemPriceLists.List;
 /// <summary>The shipped lists are complete: a missing text would show its key on the page.</summary>
 public sealed class ItemPriceListConfigurationTests
 {
-    private static readonly string[] RequiredTexts = ["LinkText", "Heading", "Introduction", "PageTitle", "PageDescription"];
+    private static readonly string[] RequiredTexts = ["LinkText", "Choice", "Action", "Heading", "Introduction", "PageTitle", "PageDescription"];
 
     [Fact]
     public void Every_list_has_its_texts_and_no_item_twice()
@@ -30,5 +30,23 @@ public sealed class ItemPriceListConfigurationTests
         }
 
         Assert.All(lists["prayer-training"].Items, item => Assert.True(item.Experience > 0m, item.Name));
+
+        var methods = lists["prayer-training"].Methods;
+        Assert.Equal(["gilded-altar", "bone-shards", "chaos-altar", "ensouled-heads"], methods.OrderBy(method => method.Value.SortOrder).Select(method => method.Key));
+        foreach (var (key, method) in methods)
+        {
+            Assert.All(["", ".Text"], suffix => Assert.False(text["prayer-training.Method." + key + suffix].ResourceNotFound, key + suffix));
+            Assert.Equal(key == "ensouled-heads", text["prayer-training.Method." + key + ".Column"].ResourceNotFound);
+            Assert.StartsWith("https://oldschool.runescape.wiki/w/", method.SourceUrl, StringComparison.Ordinal);
+            var names = method.Groups.SelectMany(group => group.Items).ToList();
+            Assert.Equal(names.Count, names.Select(item => item.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+            Assert.All(names, item => Assert.True(item.Experience > 0m, item.Name));
+            Assert.All(method.Groups.SelectMany(group => group.Materials), material => Assert.True(material.Quantity > 0, material.Name));
+        }
+
+        // The shards are made of the bones of the list.
+        Assert.Subset(lists["prayer-training"].Items.Select(item => item.Name).ToHashSet(), methods["bone-shards"].Groups[0].Items.Select(item => item.Name).ToHashSet());
+        Assert.True(lists["prayer-training"].Contains("Ensouled dragon head"));
+        Assert.False(lists["prayer-training"].Contains("Nature rune"));
     }
 }

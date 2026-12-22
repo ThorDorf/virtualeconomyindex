@@ -29,6 +29,8 @@ public sealed class AffiliateMarketplaceStoreIntegrationTests : IAsyncLifetime
         var withoutVariant = await store.FindAsync("shown", null, CancellationToken.None);
 
         Assert.Equal("https://shown.example.test/item/5001", withVariant?.ListingUrl);
+        Assert.Equal("AK-47 | Redline (Field-Tested)", withVariant?.MarketHashName);
+        Assert.Null(otherVariant?.MarketHashName);
         Assert.Equal("Shown", withVariant?.ConnectorName);
         Assert.Equal((short)901, withVariant?.MarketplaceIdentifier);
         Assert.Null(otherVariant?.ListingUrl);
@@ -51,6 +53,9 @@ public sealed class AffiliateMarketplaceStoreIntegrationTests : IAsyncLifetime
                    (902, '2027-01-01 00:00:00', 'Hidden', 'hidden', 'Hidden', 'https://hidden.example.test/', 'PeerToPeer', 1, 1, 0, 0, 0, 'NotAsked', 2);
             INSERT INTO marketplace_listing_summaries (variant_identifier, marketplace_identifier, lowest_price, listing_url, last_changed_at_utc, last_seen_at_utc)
             VALUES (5001, 901, 1.0000, 'https://shown.example.test/item/5001', '2027-01-01 00:00:00', '2027-01-01 00:00:00');
+            INSERT INTO item_variants (identifier, item_identifier, game_identifier, market_hash_name, slug, label, sort_order, status, created_at_utc)
+            VALUES (5001, 1, 1, 'AK-47 | Redline (Field-Tested)', 'field-tested', 'Field-Tested', 1, 'Active', '2027-01-01 00:00:00'),
+                   (5002, 1, 1, 'AK-47 | Redline (Well-Worn)', 'well-worn', 'Well-Worn', 2, 'Active', '2027-01-01 00:00:00');
             SET FOREIGN_KEY_CHECKS = 1;
         """;
 

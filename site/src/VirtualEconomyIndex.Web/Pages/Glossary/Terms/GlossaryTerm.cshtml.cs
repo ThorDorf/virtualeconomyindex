@@ -9,6 +9,8 @@ using VirtualEconomyIndex.Web.Components.GlossaryTermLayout;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport;
+using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
+using VirtualEconomyIndex.Web.Pages.Learn.Articles;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Seo;
@@ -29,6 +31,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
     private const string LinkModulePageType = "Glossary";
     private const string RelatedTermsModuleName = "RelatedTerms";
     private const string AppliedPagesModuleName = "AppliedPages";
+    private const string ArticlesModuleName = "Articles";
     private const string Cs2GameSlug = "cs2";
 
     private readonly IContentDocumentService contentDocumentService;
@@ -37,6 +40,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
     private readonly ILinkModuleBuilder linkModuleBuilder;
     private readonly ToolCatalogue toolCatalogue;
     private readonly IStringLocalizerFactory localizerFactory;
+    private readonly IEditorialShowcaseBuilder showcaseBuilder;
     private readonly IStringLocalizer<GlossaryTermModel> text;
 
     public GlossaryTermModel(
@@ -46,6 +50,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         ILinkModuleBuilder linkModuleBuilder,
         ToolCatalogue toolCatalogue,
         IStringLocalizerFactory localizerFactory,
+        IEditorialShowcaseBuilder showcaseBuilder,
         IStringLocalizer<GlossaryTermModel> text)
         : base(contentDocumentService, pagePatternBuilder)
     {
@@ -53,6 +58,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         ArgumentNullException.ThrowIfNull(linkModuleBuilder);
         ArgumentNullException.ThrowIfNull(toolCatalogue);
         ArgumentNullException.ThrowIfNull(localizerFactory);
+        ArgumentNullException.ThrowIfNull(showcaseBuilder);
         ArgumentNullException.ThrowIfNull(text);
 
         this.contentDocumentService = contentDocumentService;
@@ -61,11 +67,15 @@ public sealed class GlossaryTermModel : EditorialPageModel
         this.linkModuleBuilder = linkModuleBuilder;
         this.toolCatalogue = toolCatalogue;
         this.localizerFactory = localizerFactory;
+        this.showcaseBuilder = showcaseBuilder;
         this.text = text;
     }
 
     /// <summary>The body split into explanation, example and live example.</summary>
     public GlossaryBodyParts Parts { get; private set; } = null!;
+
+    /// <summary>The articles to read next, those that use the term first.</summary>
+    public IReadOnlyList<EditorialTile> Articles { get; private set; } = [];
 
     /// <summary>The data of the layout, also stored in the view data under <see cref="GlossaryTermLayoutModel.ViewDataKey"/>.</summary>
     public GlossaryTermLayoutModel Layout { get; private set; } = null!;
@@ -109,12 +119,16 @@ public sealed class GlossaryTermModel : EditorialPageModel
         var seeAlso = BuildSeeAlso(frontMatter, path);
 
         Parts = GlossaryBodySplitter.Split(Document.Body, frontMatter.ShortDefinition);
+        Articles = await showcaseBuilder.BuildTilesAsync(await FindArticlePathsAsync(termSlug, path, cancellationToken), cancellationToken);
+        var trail = Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+        var showcase = await showcaseBuilder.BuildAsync(Document, cancellationToken);
         Layout = new GlossaryTermLayoutModel(
             term,
-            Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList(),
+            trail,
             new HtmlString(WebUtility.HtmlEncode(shortDefinition)),
             relatedTerms,
-            seeAlso);
+            seeAlso,
+            showcase.ToStage(term, shortDefinition, trail));
         ViewData[GlossaryTermLayoutModel.ViewDataKey] = Layout;
         return Page();
     }
@@ -135,6 +149,22 @@ public sealed class GlossaryTermModel : EditorialPageModel
             .Where(titleByPath.ContainsKey)
             .Select(termPath => new LinkCandidate(titleByPath[termPath], termPath, IndexState.Indexable));
         return ToLinks(linkModuleBuilder.Build(LinkModulePageType, RelatedTermsModuleName, currentPath, candidates));
+    }
+
+    /// <summary>The articles that name the term in <c>related-terms</c>, then the newest others.</summary>
+    private async Task<IReadOnlyList<string>> FindArticlePathsAsync(string termSlug, string currentPath, CancellationToken cancellationToken)
+    {
+        var naming = new List<LinkCandidate>();
+        var others = new List<LinkCandidate>();
+        foreach (var summary in await ArticleList.ReadAllAsync(contentDocumentService, cancellationToken))
+        {
+            var article = await contentDocumentService.GetByUrlPathAsync(summary.UrlPath, cancellationToken);
+            var isNaming = article?.FrontMatter.RelatedTerms.Contains(termSlug, StringComparer.Ordinal) == true;
+            (isNaming ? naming : others).Add(new LinkCandidate(summary.Title, summary.UrlPath, IndexState.Indexable));
+        }
+
+        var module = linkModuleBuilder.Build(LinkModulePageType, ArticlesModuleName, currentPath, naming.Concat(others));
+        return module is null ? [] : [.. module.Entries.Select(entry => entry.Path)];
     }
 
     /// <summary>The registered tools of the front matter's <c>related-tools</c>; a tool that is not built yet is left out.</summary>

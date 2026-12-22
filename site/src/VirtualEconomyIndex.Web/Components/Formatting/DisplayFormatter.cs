@@ -52,6 +52,8 @@ public sealed class DisplayFormatter : IDisplayFormatter
         ["OSRSCOINS"] = new("gp", SymbolPlacement.AfterWithSpace, HasDecimals: false),
         ["FFXIVGIL"] = new("gil", SymbolPlacement.AfterWithSpace, HasDecimals: false),
         ["EVEISK"] = new("ISK", SymbolPlacement.AfterWithSpace),
+        ["POECHAOS"] = new("chaos", SymbolPlacement.AfterWithSpace),
+        ["POEEXALTED"] = new("exalted", SymbolPlacement.AfterWithSpace),
     };
 
     private readonly IStringLocalizer<DisplayFormatter> localizer;

@@ -1,0 +1,15 @@
+{
+  "HigherOrLower": {
+    "GameSlug": "cs2",
+    "DailyQuestionCount": 10,
+    "FreePlayQuestionCount": 50,
+    "MinimumPrice": 1.00,
+    "MinimumMarketplaceCount": 2,
+    "MinimumQuantity": 20,
+    "MaximumItemCount": 400,
+    "MinimumPriceDifferencePercent": 15,
+    "MaximumPriceRatio": 10,
+    "NewPricesFromHourUtc": 3,
+    "MaximumPriceAgeDays": 14
+  }
+}

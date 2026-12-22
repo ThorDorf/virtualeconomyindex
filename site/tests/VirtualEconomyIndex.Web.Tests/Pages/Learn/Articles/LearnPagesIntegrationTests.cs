@@ -34,7 +34,7 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
     public async Task InitializeAsync()
     {
         await fixture.ResetAsync();
-        Write("float-values.md", File("Float values", "float-values", "published", "The price is {{price:ak-47-redline}} and the unknown one is {{price:no-such-item}}.\n\n## First part\n\nText.\n\n## Second part\n\nText.\n"));
+        Write("float-values.md", File("Float values", "float-values", "published", "The price is {{price:ak-47-redline}}. The unknown one is {{price:no-such-item}}.\n\n## First part\n\nText.\n\n## Second part\n\nText.\n"));
         Write("a-draft.md", File("A draft", "a-draft", "draft", "Text.\n"));
         Write("another.md", File("Another article", "another", "published", "Text.\n"));
         await InsertArticleRowAsync("float-values", "Float values");
@@ -72,6 +72,7 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
         var opening = document.QuerySelector("article.prose p")!.TextContent;
         Assert.Matches(@"The price is \D*\d", opening);
         Assert.DoesNotContain("{{", opening, StringComparison.Ordinal);
+        Assert.DoesNotContain("unknown", opening, StringComparison.Ordinal);
 
         var graph = document.QuerySelectorAll("script[type='application/ld+json']").Select(script => script.TextContent).ToList();
         Assert.Equal(1, graph.Sum(text => Regex.Count(text, "\"@type\":\\s*\"Article\"")));
@@ -91,7 +92,7 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("Learn", document.QuerySelector("main h1")!.TextContent.Trim());
         Assert.NotNull(document.QuerySelector($"main a[href='{ArticlePath}']"));
-        Assert.Contains("1 minute read", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
+        Assert.Equal(response.Content.Headers.LastModified!.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), document.QuerySelector("main .page-section time")!.GetAttribute("datetime"));
     }
 
     [Theory]
@@ -132,6 +133,13 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
             if (response.StatusCode != HttpStatusCode.OK)
             {
                 failures.Add(slug + ": " + (int)response.StatusCode);
+                continue;
+            }
+
+            var document = new HtmlParser().ParseDocument(await response.Content.ReadAsStringAsync());
+            if (document.QuerySelectorAll("main h2").Count(heading => heading.TextContent.Trim() == "Sources") != 1)
+            {
+                failures.Add(slug + ": not exactly one Sources section");
             }
         }
 

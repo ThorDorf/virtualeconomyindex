@@ -42,6 +42,16 @@ public sealed class ContentSecurityPolicyBuilderTests
     }
 
     [Fact]
+    public void The_analytics_sources_follow_their_own_switch()
+    {
+        var options = CreateOptions();
+        options.ContentSecurityPolicy.AnalyticsScriptSources.Add("https://statistics.example");
+
+        Assert.DoesNotContain("statistics.example", ContentSecurityPolicyBuilder.Build(options, advertisingEnabled: true), StringComparison.Ordinal);
+        Assert.Contains("script-src 'self' 'sha256-abc=' https://statistics.example;", ContentSecurityPolicyBuilder.Build(options, advertisingEnabled: false, analyticsEnabled: true), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_policy_has_no_Cloudflare_script_or_connect_source_and_no_inline_style()
     {
         var policy = ContentSecurityPolicyBuilder.Build(new SecurityHeadersOptions(), advertisingEnabled: true);

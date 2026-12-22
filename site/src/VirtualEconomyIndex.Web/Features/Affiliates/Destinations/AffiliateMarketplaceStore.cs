@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.Context;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Pricing;
 
 namespace VirtualEconomyIndex.Web.Features.Affiliates.Destinations;
@@ -24,15 +25,26 @@ internal sealed class AffiliateMarketplaceStore(VirtualEconomyIndexDbContext con
         }
 
         string? listingUrl = null;
+        string? marketHashName = null;
         if (variantIdentifier is { } variant)
         {
-            listingUrl = await context.Set<MarketplaceListingSummary>()
+            // Only a variant with a summary row gets a name: a marketplace may have no page for an item it never listed.
+            var listing = await context.Set<MarketplaceListingSummary>()
                 .AsNoTracking()
                 .Where(summary => summary.VariantIdentifier == variant && summary.MarketplaceIdentifier == marketplace.Identifier)
-                .Select(summary => summary.ListingUrl)
+                .Select(summary => new
+                {
+                    summary.ListingUrl,
+                    MarketHashName = context.Set<ItemVariant>()
+                        .Where(candidate => candidate.Identifier == summary.VariantIdentifier)
+                        .Select(candidate => candidate.MarketHashName)
+                        .FirstOrDefault(),
+                })
                 .SingleOrDefaultAsync(cancellationToken);
+            listingUrl = listing?.ListingUrl;
+            marketHashName = listing?.MarketHashName;
         }
 
-        return new AffiliateMarketplaceRecord(marketplace.Identifier, marketplace.ConnectorName, marketplace.WebsiteUrl, listingUrl);
+        return new AffiliateMarketplaceRecord(marketplace.Identifier, marketplace.ConnectorName, marketplace.WebsiteUrl, listingUrl, marketHashName);
     }
 }

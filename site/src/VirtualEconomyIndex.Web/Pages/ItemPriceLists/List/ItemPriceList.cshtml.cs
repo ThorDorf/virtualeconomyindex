@@ -7,6 +7,7 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -23,23 +24,34 @@ namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 public sealed class ItemPriceListModel(
     ItemPriceListReader reader,
     ItemPriceListViewBuilder viewBuilder,
+    ItemPriceListMethodComparisonBuilder methodComparisonBuilder,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter formatter,
     IOptions<ItemPriceListOptions> options,
     IStringLocalizer<ItemPriceListModel> text) : PublicPageModel
 {
+    private const int NextStageCount = 2;
+
     public ItemPriceListView View { get; private set; } = null!;
+
+    /// <summary>The training methods side by side; null for a list without them.</summary>
+    public ItemPriceListMethodComparison? Methods { get; private set; }
+
+    public string TableHeading { get; private set; } = string.Empty;
 
     public string Heading { get; private set; } = string.Empty;
 
-    public string Introduction { get; private set; } = string.Empty;
+    /// <summary>Two other lists of the game to go on with.</summary>
+    public IReadOnlyList<StageContent> NextStages { get; private set; } = [];
 
     /// <summary>How the figures are made, in short paragraphs.</summary>
     public IReadOnlyList<string> Notes { get; private set; } = [];
 
     /// <summary>True for <c>?columns=all</c>: a narrow screen shows every column and scrolls sideways.</summary>
     public bool ShowAllColumns { get; private set; }
+
+    public int MaximumDaysToBuyMethodItems => options.Value.MaximumDaysToBuyMethodItems;
 
     public IStringLocalizer<ItemPriceListModel> Text => text;
 
@@ -52,11 +64,14 @@ public sealed class ItemPriceListModel(
         }
 
         View = viewBuilder.Build(gameSlug, listSlug, list);
+        Methods = methodComparisonBuilder.Build(gameSlug, listSlug, list, await reader.ReadMethodPricesAsync(gameSlug, listSlug, cancellationToken));
+        var tableHeading = text[listSlug + ".TableHeading"];
+        TableHeading = tableHeading.ResourceNotFound ? text["TableHeading"].Value : tableHeading.Value;
         ShowAllColumns = columns == DataTableUrlBuilder.AllColumnsValue;
         Heading = text[listSlug + ".Heading"].Value;
-        Introduction = text[listSlug + ".Introduction"].Value;
         var lastDate = new DateTimeOffset(list.LastDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
         var game = options.Value.Games[gameSlug];
+        NextStages = await BuildNextStagesAsync(gameSlug, listSlug, game, cancellationToken);
         var listNote = text[listSlug + ".Note", game.Lists[listSlug].ExperienceMultiplier, game.ExperienceForHighestLevel.ToString("N0", CultureInfo.InvariantCulture)];
         Notes =
         [
@@ -81,5 +96,30 @@ public sealed class ItemPriceListModel(
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
         return Page();
+    }
+
+    /// <summary>The lists that follow this one, starting over at the first; the reader caches them for their own pages too.</summary>
+    private async Task<IReadOnlyList<StageContent>> BuildNextStagesAsync(string gameSlug, string listSlug, ItemPriceListGameOptions game, CancellationToken cancellationToken)
+    {
+        var sortOrder = game.Lists[listSlug].SortOrder;
+        var nextSlugs = game.Lists
+            .Where(other => other.Key != listSlug)
+            .OrderBy(other => other.Value.SortOrder < sortOrder)
+            .ThenBy(other => other.Value.SortOrder)
+            .Select(other => other.Key)
+            .Take(NextStageCount);
+        var stages = new List<StageContent>();
+        foreach (var nextSlug in nextSlugs)
+        {
+            if (await reader.ReadAsync(gameSlug, nextSlug, cancellationToken) is { Rows.Count: > 0 } next)
+            {
+                // The first keeps the colour of the game, the second is neutral, so that the two stand apart.
+                var stage = viewBuilder.BuildNextStage(gameSlug, nextSlug, next);
+                stages.Add(stages.Count == 0 ? stage : stage with { Tint = null });
+            }
+        }
+
+        // One stage alone would leave half of the pair empty.
+        return stages.Count == NextStageCount ? stages : [];
     }
 }

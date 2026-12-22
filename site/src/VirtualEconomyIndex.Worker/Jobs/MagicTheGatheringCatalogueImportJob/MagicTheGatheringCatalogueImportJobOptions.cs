@@ -3,8 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace VirtualEconomyIndex.Worker.Jobs.MagicTheGatheringCatalogueImportJob;
 
 /// <summary>
-/// The settings of <see cref="MagicTheGatheringCatalogueImportJob"/> and of the command <c>select-magic-pilot-cards</c> outside
-/// the schedule (<c>Jobs:MagicTheGatheringCatalogueImportJob</c>), from the section <c>CatalogueImport:MagicTheGathering</c> of the
+/// The settings of <see cref="MagicTheGatheringCatalogueImportJob"/> outside the schedule (<c>Jobs:MagicTheGatheringCatalogueImportJob</c>), from the section <c>CatalogueImport:MagicTheGathering</c> of the
 /// fragment <c>Worker.MagicTheGatheringCatalogueImportJob.json</c>.
 /// </summary>
 public sealed class MagicTheGatheringCatalogueImportJobOptions : IValidatableObject
@@ -38,26 +37,6 @@ public sealed class MagicTheGatheringCatalogueImportJobOptions : IValidatableObj
     /// <summary>The smallest <c>prices.usd</c> of a candidate printing (1.00).</summary>
     [Range(0, 1000000)]
     public decimal MinimumPriceUnitedStatesDollars { get; set; }
-
-    /// <summary>
-    /// Where the job reads the frozen list <c>pilot-cards.json</c>: a path relative to the application's base directory, or absolute.
-    /// </summary>
-    [Required]
-    public string PilotCardsFilePath { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Where the command writes the list: a path relative to the working directory (the repository root), or absolute.
-    /// </summary>
-    [Required]
-    public string PilotCardsOutputPath { get; set; } = string.Empty;
-
-    /// <summary>The name of the connector folder (<c>Scryfall</c>) under <c>Storage:ConnectorDataDirectory</c> that holds the downloaded bulk file.</summary>
-    [Required]
-    public string ConnectorDirectoryName { get; set; } = string.Empty;
-
-    /// <summary>The search pattern of the complete download in that folder (<c>default-cards-*.jsonl.gz</c>; a name ending in <c>.partial</c> never matches).</summary>
-    [Required]
-    public string DownloadedFilePattern { get; set; } = string.Empty;
 
     /// <summary>The rarities to create, by Scryfall rarity key: name, colour and sort order.</summary>
     public Dictionary<string, MagicTheGatheringRarityOptions> Rarities { get; set; } = new(StringComparer.Ordinal);

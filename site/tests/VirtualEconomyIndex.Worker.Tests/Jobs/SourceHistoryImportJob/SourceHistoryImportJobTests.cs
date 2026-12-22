@@ -52,6 +52,20 @@ public sealed class SourceHistoryImportJobTests
     }
 
     [Fact]
+    public async Task Default_variants_that_enough_marketplaces_list_come_first_by_the_value_traded()
+    {
+        store.Variants.Add(new ImportVariant(1, 10, "Largest capitalisation", true, null, 900m, PricedMarketplaceCount: 2, TradedValue: 900m));
+        store.Variants.Add(new ImportVariant(2, 11, "Little traded", true, null, 800m, PricedMarketplaceCount: 3, TradedValue: 1m));
+        store.Variants.Add(new ImportVariant(3, 12, "Much traded", true, null, 1m, PricedMarketplaceCount: 3, TradedValue: 50m));
+        store.Variants.Add(new ImportVariant(4, 12, "Not the default", false, null, 2m, PricedMarketplaceCount: 4, TradedValue: 70m));
+        var client = new StubClient("Fast");
+
+        await RunToEndAsync(client);
+
+        Assert.Equal(["Much traded", "Little traded", "Largest capitalisation", "Not the default"], client.RequestedNames);
+    }
+
+    [Fact]
     public async Task A_default_variant_and_an_index_constituent_keep_more_days_than_the_other_variants()
     {
         store.Variants.Add(new ImportVariant(1, 10, "Name 1", true, null, 5m));
@@ -65,6 +79,19 @@ public sealed class SourceHistoryImportJobTests
         Assert.Equal([today.AddDays(-365), today.AddDays(-91), today.AddDays(-90)], writer.Daily.Where(row => row.VariantIdentifier == 1).Select(row => row.PriceDate));
         Assert.Equal(3, writer.Daily.Count(row => row.VariantIdentifier == 3));
         Assert.Equal([today.AddDays(-90)], writer.Daily.Where(row => row.VariantIdentifier == 2).Select(row => row.PriceDate));
+    }
+
+    [Fact]
+    public async Task Related_series_in_an_answer_are_stored_without_a_request_of_their_own()
+    {
+        store.AddVariants(1, 2, 3);
+        var client = new StubClient("Fast");
+        client.RelatedNames["Name 1"] = ["Name 3", "Not in the catalogue"];
+
+        await RunToEndAsync(client);
+
+        Assert.Equal(["Name 1", "Name 2"], client.RequestedNames);
+        Assert.Equal([1, 2, 3], writer.Daily.Select(row => row.VariantIdentifier).Order());
     }
 
     [Fact]
@@ -248,6 +275,7 @@ public sealed class SourceHistoryImportJobTests
         var options = configuration.GetSection(SourceHistoryImportJobOptions.SectionName).Get<SourceHistoryImportJobOptions>()!;
         Assert.Equal(("cs2", 6, 30, 50), (options.GameSlug, options.StatisticsRefreshHours, options.SeriesRefreshDays, options.VariantsPerStep));
         Assert.Equal((365, 90), (options.MaximumDays, options.MaximumDaysOfOtherVariants));
+        Assert.Equal((3, 2), (options.MinimumMarketplacesOfFirstVariants, options.WalkRestartDays));
     }
 
     private static SourceWindowStatistic Statistic(string name, short days) => new(name, days, 1m, 3m, 2m, 2m, 12, "USD");
@@ -269,7 +297,7 @@ public sealed class SourceHistoryImportJobTests
 
     private Task<JobStepResult> RunStepAsync(string? savedState, int seconds, int variantsPerStep, params StubClient[] clients)
     {
-        var options = new SourceHistoryImportJobOptions { GameSlug = "cs2", StatisticsRefreshHours = 6, SeriesRefreshDays = 7, VariantsPerStep = variantsPerStep, FailuresBeforePause = 3, FailurePauseMinutes = 60, MaximumDays = 365, MaximumDaysOfOtherVariants = 90 };
+        var options = new SourceHistoryImportJobOptions { GameSlug = "cs2", StatisticsRefreshHours = 6, SeriesRefreshDays = 7, WalkRestartDays = 7, VariantsPerStep = variantsPerStep, MinimumMarketplacesOfFirstVariants = 3, FailuresBeforePause = 3, FailurePauseMinutes = 60, MaximumDays = 365, MaximumDaysOfOtherVariants = 90 };
         var job = new Job(clients, store, writer, new StubConnectorOptions(), Options.Create(options), clock, NullLogger<Job>.Instance);
         var now = clock.GetUtcNow().UtcDateTime;
         return job.RunStepAsync(new JobStepContext(1, now, now.AddSeconds(seconds), now, null, savedState), CancellationToken.None);
@@ -315,6 +343,15 @@ public sealed class SourceHistoryImportJobTests
             }
 
             return EmptyNames.Contains(marketHashName) ? [] : [.. Days.Select(day => new SourceDailyPoint(day, "MedianSale", 2.5m, "EUR", 4))];
+        }
+
+        /// <summary>Items whose series the source sends along with that of the requested item.</summary>
+        public Dictionary<string, string[]> RelatedNames { get; } = [];
+
+        public async Task<IReadOnlyDictionary<string, IReadOnlyList<SourceDailyPoint>>> GetDailySeriesWithRelatedAsync(string gameSlug, string marketHashName, CancellationToken cancellationToken)
+        {
+            var series = await GetDailySeriesAsync(gameSlug, marketHashName, cancellationToken);
+            return RelatedNames.GetValueOrDefault(marketHashName, []).Append(marketHashName).ToDictionary(name => name, _ => series);
         }
 
         public Task<IReadOnlyList<SourceWindowStatistic>> GetWindowStatisticsAsync(string gameSlug, CancellationToken cancellationToken)

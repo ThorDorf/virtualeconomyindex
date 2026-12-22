@@ -46,6 +46,17 @@ internal sealed partial class CohortReleaseStep(
                 WHERE ranked.row_position IN (FLOOR((ranked.row_count + 1) / 2), CEIL((ranked.row_count + 1) / 2))) > @variantMinimumMedianPrice)
         """;
 
+    /// <summary>Holds back an item or container page whose reference price rests on too few marketplaces after the outlier rule.</summary>
+    private const string AgreeingPriceCondition = """
+        NOT EXISTS (SELECT 1 FROM items AS priced_item
+            LEFT JOIN reference_prices AS current_price ON current_price.variant_identifier = priced_item.default_variant_identifier AND current_price.price IS NOT NULL
+            WHERE priced_item.identifier = CASE page.page_type
+                    WHEN 'Item' THEN page.entity_identifier
+                    WHEN 'Container' THEN (SELECT container.item_identifier FROM containers AS container WHERE container.identifier = page.entity_identifier)
+                END
+                AND COALESCE(current_price.marketplace_count, 0) < @minimumAgreeingMarketplaces)
+        """;
+
     public int Order => 300;
 
     public async Task<IndexStateStepBatch> ExecuteBatchAsync(DateTime nowUtc, string? position, CancellationToken cancellationToken)
@@ -123,7 +134,7 @@ internal sealed partial class CohortReleaseStep(
     }
 
     /// <summary>The newest weekly check of the open cohort and of every closed one says <c>OpenNextCohort</c> and is newer than the opening.</summary>
-    private static async Task<bool> PassesThresholdAsync(MySqlConnection connection, MySqlTransaction transaction, CohortRow open, CancellationToken cancellationToken)
+    private async Task<bool> PassesThresholdAsync(MySqlConnection connection, MySqlTransaction transaction, CohortRow open, CancellationToken cancellationToken)
     {
         await using var command = CreateCommand(
             connection,
@@ -131,13 +142,14 @@ internal sealed partial class CohortReleaseStep(
             """
             SELECT COUNT(*)
             FROM release_cohorts AS cohort
-            WHERE (cohort.identifier = @cohortIdentifier OR cohort.status = 'Closed')
+            WHERE (cohort.identifier = @cohortIdentifier OR cohort.status = 'Closed') AND cohort.cohort_number < @firstPilotCohort
                 AND NOT EXISTS (SELECT 1 FROM indexation_checks AS newest
                     WHERE newest.cohort_identifier = cohort.identifier
                         AND newest.check_date = (SELECT MAX(other.check_date) FROM indexation_checks AS other WHERE other.cohort_identifier = cohort.identifier)
                         AND newest.decision = 'OpenNextCohort' AND newest.check_date > @openedAtUtc)
             """);
         command.Parameters.AddWithValue("@cohortIdentifier", open.Identifier);
+        command.Parameters.AddWithValue("@firstPilotCohort", options.Value.FirstPilotCohort);
         command.Parameters.AddWithValue("@openedAtUtc", open.OpenedAtUtc ?? (object)DBNull.Value);
         return Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), CultureInfo.InvariantCulture) == 0;
     }
@@ -331,6 +343,10 @@ internal sealed partial class CohortReleaseStep(
         return remaining;
     }
 
+    /// <summary>
+    /// The pages that may enter the cohort, highest <c>release_priority</c> first. Priority 0 means that <c>DemandScoreJob</c> has not
+    /// ranked the page yet, so nothing enters before its first run.
+    /// </summary>
     private async Task<List<CandidatePage>> ReadFillCandidatesAsync(
         MySqlConnection connection,
         MySqlTransaction transaction,
@@ -342,6 +358,7 @@ internal sealed partial class CohortReleaseStep(
     {
         var settings = options.Value;
         var takesVariants = cohort.Number >= settings.FirstVariantCohort;
+        var needsInboundLinks = cohort.Number >= thresholds.FirstInboundLinkCohort;
         var excludedTypes = UngatedPageTypes.Concat(remainingQuotas.Where(quota => quota.Value == 0).Select(quota => quota.Key)).ToList();
         if (!takesVariants)
         {
@@ -355,8 +372,10 @@ internal sealed partial class CohortReleaseStep(
             SELECT page.identifier, page.page_type
             FROM page_index_states AS page
             WHERE page.cohort_identifier IS NULL AND page.passes_data_quality = 1 AND page.pruned_at_utc IS NULL
-                AND page.inbound_link_count >= @minimumInboundLinks
+                AND page.release_priority > 0
+                AND {(needsInboundLinks ? "page.inbound_link_count >= @minimumInboundLinks" : "TRUE")}
                 AND page.page_type NOT IN ({excludedNames})
+                AND {AgreeingPriceCondition}
                 AND NOT EXISTS (SELECT 1 FROM games AS game WHERE game.identifier = page.game_identifier AND game.is_released = 0)
                 AND {(takesVariants ? VariantCondition : "TRUE")}
             ORDER BY page.release_priority DESC, page.identifier
@@ -364,6 +383,7 @@ internal sealed partial class CohortReleaseStep(
             """;
 #pragma warning restore CA2100
         command.Parameters.AddWithValue("@minimumInboundLinks", thresholds.MinimumInboundLinks);
+        command.Parameters.AddWithValue("@minimumAgreeingMarketplaces", settings.MinimumAgreeingMarketplaces);
         command.Parameters.AddWithValue("@limit", limit);
         if (takesVariants)
         {

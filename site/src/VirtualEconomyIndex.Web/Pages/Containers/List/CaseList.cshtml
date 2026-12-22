@@ -1,26 +1,21 @@
 @page "/{gameSlug:game}/cases/"
 @model VirtualEconomyIndex.Web.Pages.Containers.List.CaseListModel
 @using Microsoft.AspNetCore.Html
-@using VirtualEconomyIndex.Domain.Catalogue
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
-@using VirtualEconomyIndex.Web.Components.Badge
-@using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Components.PriceDisplay
 @using VirtualEconomyIndex.Web.Pages.Collections.Collection
 @using VirtualEconomyIndex.Web.Pages.Containers.List
-@using VirtualEconomyIndex.Web.Pages.Games.Hub
+@using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<CaseListModel> Text
 @inject IDisplayFormatter Formatter
 @{
   var read = Model.Read;
-  var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
   var columns = new ColumnDefinition[]
   {
     new("name", Text["ColumnName"].Value),
     new("released", Text["ColumnReleased"].Value, Priority: 3),
-    new("status", Text["ColumnStatus"].Value, Priority: 3),
     new("price", Text["ColumnPrice"].Value, Numeric: true),
     new("change-7-days", Text["ColumnChange7Days"].Value, Numeric: true, Priority: 2),
     new("change-30-days", Text["ColumnChange30Days"].Value, Numeric: true, Priority: 2),
@@ -31,22 +26,15 @@
   };
 
   var rows = new List<DataTableRow>();
-  foreach (var container in read.Containers)
+  foreach (var container in Model.Sort.ShowAllColumns ? read.Containers : [])
   {
     var price = container.ReferencePrice;
-    var (status, variant) = container.Status switch
-    {
-      ItemStatus.Active => (Text["StatusActive"].Value, BadgeVariant.Gain),
-      ItemStatus.Discontinued => (Text["StatusDiscontinued"].Value, BadgeVariant.Neutral),
-      _ => (Text["StatusUntradable"].Value, BadgeVariant.Warning),
-    };
     rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
     {
-      ["name"] = await Html.PartialAsync("~/Pages/Collections/Collection/_ItemNameCell.cshtml", new ItemNameCellModel(container.ItemName, CaseListModel.CasePath(read.Game.Slug, container.Slug), container.ImageSourceUrl)),
+      ["name"] = await Html.PartialAsync("~/Pages/Collections/Collection/_ItemNameCell.cshtml", new ItemNameCellModel(container.ItemName, price is null ? null : CaseListModel.CasePath(read.Game.Slug, container.Slug), container.ImageSourceUrl)),
       ["released"] = container.ReleasedOn is { } releasedOn
         ? new StringHtmlContent(Formatter.FormatDate(new DateTimeOffset(releasedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc))))
         : Formatter.MissingValueHtml(),
-      ["status"] = await Component.InvokeAsync("Badge", new { text = status, variant }),
       ["price"] = await Component.InvokeAsync("PriceDisplay", new
       {
         amount = price?.Amount,
@@ -66,35 +54,33 @@
 @section Rail {
   <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
 }
-<vc:breadcrumb trail="@trail" />
-<div class="page-header">
-  <h1>@Model.Heading</h1>
-  <p>@Text["Introduction"]</p>
-  @if (Model.DataUpdatedAtUtc is not null)
-  {
-    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.DataUpdatedAtUtc.Value" />
-  }
-</div>
-@if (Model.CaseIndex is { } index)
+<vc:stage content="@Model.Stage" />
+@if (Model.Cards.Count == 0)
 {
-  <section class="page-section" aria-labelledby="case-index-heading">
-    <h2 id="case-index-heading"><a href="@index.Path">@index.Name</a></h2>
-    <dl class="statistic-grid">
-      <vc:statistic-tile label="@Text["IndexValueLabel"].Value" value="@index.ValueText" change-percent="@index.ChangePercent7Days" note="@(index.ChangePercent7Days is null ? null : Text["ChangeOverSevenDays"].Value)" />
-    </dl>
-    <vc:index-chart series="@index.Chart.Data.Points" title="@index.Chart.Title" summary="@index.Chart.Data.Summary" range="@index.Chart.Data.Range" constituents-url="@index.Chart.ConstituentsPath" methodology-url="@index.Chart.MethodologyPath" base-statement="@index.Chart.BaseStatement" locked-ranges="@IndexChartDataFactory.LockedRanges" series-url="@index.Chart.Data.SeriesUrl" />
+  <section class="page-section" aria-labelledby="case-list-heading">
+    <h2 id="case-list-heading">@Text["ListHeading"]</h2>
+    <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" />
   </section>
 }
-<section class="page-section" aria-labelledby="case-list-heading">
-  <h2 id="case-list-heading">@Text["ListHeading"]</h2>
-  @if (rows.Count == 0)
-  {
-    <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" />
-  }
-  else
-  {
-    <partial name="~/Pages/Support/_SortLinks.cshtml" model="Model.Sort.BuildLinks(Model.BarePath, Text)" />
-    <vc:data-table caption="@Model.Heading" columns="@columns" rows="@rows" pagination="@Model.Pagination" show-all-columns="@Model.Sort.ShowAllColumns" caption-hidden="true" />
-  }
-</section>
+else
+{
+  <div class="page-section item-list-controls">
+    <vc:choice-control label="@Text["SortLabel"].Value" items="@Model.Sort.BuildSortChoices(Model.BarePath, Text)" />
+    <vc:choice-control label="@Text["ViewLabel"].Value" items="@Model.Sort.BuildViewChoices(Model.BarePath, Text)" />
+  </div>
+  <section aria-labelledby="case-list-heading">
+    <h2 class="visually-hidden" id="case-list-heading">@Text["ListHeading"]</h2>
+    @if (Model.Sort.ShowAllColumns)
+    {
+      <vc:data-table caption="@Model.Heading" columns="@columns" rows="@rows" pagination="@Model.Pagination" show-all-columns="true" caption-hidden="true" />
+    }
+    else
+    {
+      <p class="item-grid-period">@Text["CardPeriod"]</p>
+      <partial name="~/Pages/Containers/Contents/_ContentsGrid.cshtml" model="Model.Cards" />
+      <vc:pagination current-page="@Model.Pagination.CurrentPage" total-pages="@Model.Pagination.TotalPages" base-url="@Model.Pagination.BaseUrl" page-size="@Model.Pagination.PageSize" />
+    }
+  </section>
+}
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Marketplaces, WhereNextPlace.Indexes })" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

@@ -71,9 +71,14 @@ internal sealed class ItemPriceListQuery(
             .OfType<ItemPriceListRowReadModel>()
             .ToList();
 
-        // Only the rows in the chart keep their closes, so the cached list stays small.
-        var charted = rows.Where(row => row.PriceYearAgo is not null).Take(request.ChartItemCount).ToHashSet();
-        rows = rows.Select(row => charted.Contains(row) ? row : row with { Closes = [] }).ToList();
+        // A long list keeps the closes of the rows in the chart only, so that it stays small in the cache. Named items are few and
+        // any of them can lead the page.
+        if (request.ItemNames.Count == 0)
+        {
+            var charted = rows.Where(row => row.PriceYearAgo is not null).Take(request.ChartItemCount).ToHashSet();
+            rows = rows.Select(row => charted.Contains(row) ? row : row with { Closes = [] }).ToList();
+        }
+
         return new ItemPriceListReadModel(game.Identifier, game.Name, lastDate, rows);
     }
 

@@ -10,4 +10,25 @@ public sealed class MarketplaceProfileOptions
     /// <summary>The methodology page of the marketplace fees, linked under the fee table.</summary>
     [Required]
     public string FeeMethodologyPath { get; set; } = "/methodology/marketplace-fees/";
+
+    /// <summary>The background hue of a marketplace, 0 to 11 (<c>ItemTintColour</c>), by slug; one without a hue is neutral.</summary>
+    public Dictionary<string, int> StageHues { get; set; } = [];
+
+    /// <summary>How many of the cheapest items the profile shows.</summary>
+    [Range(1, 20)]
+    public int CheapestItemCount { get; set; } = 12;
+
+    /// <summary>How many pairs of marketplaces the list offers to compare.</summary>
+    [Range(1, 45)]
+    public int ComparisonLinkCount { get; set; } = 6;
+
+    /// <summary>How many of the largest price gaps the comparison shows as cards; the rest is a folded table.</summary>
+    [Range(1, 24)]
+    public int GapCardCount { get; set; } = 12;
+
+    /// <summary>A comparison with fewer items priced on both marketplaces stays out of search engines (playbook section 2.2).</summary>
+    [Range(1, 100000)]
+    public int MinimumSharedItemCount { get; set; } = 100;
+
+    public int? StageHue(string marketplaceSlug) => StageHues.TryGetValue(marketplaceSlug, out var hue) ? hue : null;
 }

@@ -8,9 +8,6 @@ public static class KnownFailures
 {
     public static readonly IReadOnlyList<KnownFailure> Entries =
     [
-        // Pages that other pages or the sitemap already name, but that no task has built yet.
-        new("/pricing/$", nameof(SiteGraphChecks.InternalLinks), "WEB-053 adds the pricing page, the target of the locked chart ranges"),
-
         // Hand-written pages that exist on the live site and are missing from the sample data set.
         new("/methodology/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
 
@@ -18,11 +15,15 @@ public static class KnownFailures
         new("/learn/how-cs2-skin-prices-work/", nameof(SiteGraphChecks.InternalLinks), "name an article of content/articles in the sample data (follow-up for workstream DAT)"),
         new("/learn/what-is-float-value/", nameof(SiteGraphChecks.InternalLinks), "name an article of content/articles in the sample data (follow-up for workstream DAT)"),
 
+        // The sample prices do not fill a round of the game: the page then says so and stays out of search engines.
+        new("/play/higher-or-lower/", nameof(CommonChecks.Robots), "give the sample data enough items with a picture and a daily close (follow-up for workstream DAT); HigherOrLowerPageTests cover the full page"),
+        new("/play/higher-or-lower/", nameof(CommonChecks.Freshness), "the same: without a round there is no price date"),
+
+
         // Pages that differ from the playbook.
         new("/$", nameof(CommonChecks.Freshness), "the home page shows no update time and sends no Last-Modified (WEB-008 follow-up)"),
-        new("/learn/$", nameof(CommonChecks.Freshness), "the article hub shows no update time (WEB-041 follow-up)"),
+        new("/learn/$", nameof(CommonChecks.Freshness), "the sample articles have no text, so the hub is empty and has no update time (follow-up for workstream DAT)"),
         new("/glossary/", nameof(CommonChecks.Freshness), "the glossary hub and term pages show no update time (WEB-042 follow-up)"),
-        new("/cs2/items/", nameof(PageTypeChecks.HeadingOrder), "product specification section 3.4 puts Variants before Price by marketplace, playbook section 3.3 after it; the owner of the documents decides"),
     ];
 
     /// <summary>The failures of <paramref name="rule"/> that no entry excuses, and one line per entry that excuses nothing.</summary>

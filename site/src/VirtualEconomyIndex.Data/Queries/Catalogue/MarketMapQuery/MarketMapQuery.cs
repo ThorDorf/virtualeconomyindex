@@ -83,6 +83,7 @@ internal sealed class MarketMapQuery(
                     item.ImageFileName,
                     item.ImageSourceUrl,
                     CategoryName = item.Category!.Name,
+                    CategoryPath = item.Category!.Path,
                     RarityColourHex = item.Rarity!.ColourHex,
                     referencePrice.VariantIdentifier,
                     Price = referencePrice.Price!.Value,
@@ -132,7 +133,8 @@ internal sealed class MarketMapQuery(
                 row.ChangePercent7Days,
                 row.ChangePercent30Days,
                 Change(row.VariantIdentifier, row.Price, isQuarter: true),
-                Change(row.VariantIdentifier, row.Price, isQuarter: false)))
+                Change(row.VariantIdentifier, row.Price, isQuarter: false),
+                row.CategoryPath))
             .ToList();
     }
 }

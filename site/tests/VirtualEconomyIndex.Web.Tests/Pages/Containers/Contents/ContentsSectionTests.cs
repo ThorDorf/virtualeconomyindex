@@ -31,10 +31,12 @@ public sealed class ContentsSectionTests : IDisposable
 
         Assert.Equal(["Covert", "Mil-Spec"], model!.Tiers.Select(tier => tier.Name));
         Assert.Equal("0.64% of openings", model.Tiers[0].ChanceText);
-        Assert.Equal("$5.00", model.Tiers[0].Items[0].PriceText);
+        Assert.Equal(5m, model.Tiers[0].Items[0].Price);
+        Assert.Null(model.Tiers[0].Items[0].Note);
         Assert.Equal(["Dear", "Cheap"], model.Tiers[1].Items.Select(item => item.Name));
-        Assert.Equal("$3.00 to $9.00", model.Tiers[1].Items[0].PriceText);
-        Assert.Equal("/cs2/items/dear/", model.Tiers[1].Items[0].Path);
+        Assert.Equal(3m, model.Tiers[1].Items[0].Price);
+        Assert.Equal("Up to $9.00", model.Tiers[1].Items[0].Note);
+        Assert.Equal("/cs2/items/dear/", model.Tiers[1].Items[0].Url);
     }
 
     [Fact]
@@ -43,8 +45,8 @@ public sealed class ContentsSectionTests : IDisposable
         var model = await BuildAsync(8, Tier("Covert", null, Item("Unpriced", null, null)));
 
         var item = Assert.Single(model!.Tiers[0].Items);
-        Assert.Null(item.Path);
-        Assert.Null(item.PriceText);
+        Assert.Null(item.Url);
+        Assert.Null(item.Price);
         Assert.Null(model.Tiers[0].ChanceText);
     }
 
@@ -67,6 +69,7 @@ public sealed class ContentsSectionTests : IDisposable
     {
         var section = new ContentsSection(
             factory.Services.GetRequiredService<IDisplayFormatter>(),
+            ActivatorUtilities.CreateInstance<ItemChanceFormatter>(factory.Services),
             factory.Services.GetRequiredService<IStringLocalizer<ContentsSection>>(),
             Options.Create(new CasePageOptions { ContentsShownPerRarity = shownPerRarity }));
         var container = new ContainerPageReadModel(

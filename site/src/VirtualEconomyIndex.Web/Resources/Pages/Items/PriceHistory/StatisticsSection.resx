@@ -4,21 +4,15 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Heading" xml:space="preserve"><value>Liquidity and volume</value></data>
+  <data name="Heading" xml:space="preserve"><value>How easily it sells</value></data>
+  <data name="HighestBid" xml:space="preserve"><value>Highest buy order</value></data>
+  <data name="Listings" xml:space="preserve"><value>For sale now</value></data>
+  <data name="LiquidityScore" xml:space="preserve"><value>Liquidity score, out of 100</value></data>
   <data name="HeadingInGameCurrency" xml:space="preserve"><value>Price range</value></data>
-  <data name="HighestBid" xml:space="preserve"><value>Highest bid</value></data>
-  <data name="Spread" xml:space="preserve"><value>Spread</value></data>
-  <data name="CrossedMarket" xml:space="preserve"><value>Crossed market</value></data>
   <data name="HighThirtyDays" xml:space="preserve"><value>30 day high</value></data>
   <data name="LowThirtyDays" xml:space="preserve"><value>30 day low</value></data>
-  <data name="AllTimeHigh" xml:space="preserve"><value>All-time high</value></data>
-  <data name="AllTimeLow" xml:space="preserve"><value>All-time low</value></data>
-  <data name="Volume24Hours" xml:space="preserve"><value>24 hour volume</value></data>
-  <data name="Listings" xml:space="preserve"><value>Listings</value></data>
-  <data name="LiquidityScore" xml:space="preserve"><value>Liquidity score</value></data>
   <data name="LiquidityVeryLow" xml:space="preserve"><value>Very low</value></data>
   <data name="LiquidityLow" xml:space="preserve"><value>Low</value></data>
   <data name="LiquidityMedium" xml:space="preserve"><value>Medium</value></data>
   <data name="LiquidityHigh" xml:space="preserve"><value>High</value></data>
-  <data name="MarketCapitalisation" xml:space="preserve"><value>Listed market capitalisation</value></data>
 </root>

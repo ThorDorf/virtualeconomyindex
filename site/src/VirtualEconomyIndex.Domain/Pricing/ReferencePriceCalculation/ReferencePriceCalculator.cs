@@ -15,9 +15,10 @@ public static class ReferencePriceCalculator
 
     /// <summary>Calculates the reference price of one variant.</summary>
     /// <param name="asks">The lowest ask of each marketplace.</param>
-    /// <param name="rule">Thresholds: maximum age (not negative), outlier factor (at least 1), minimum marketplaces (at least 1).</param>
+    /// <param name="rule">Thresholds: maximum age (not negative), outlier factor and two-ask factor (at least 1), minimum marketplaces (at least 1).</param>
     /// <param name="nowUtc">The time of the calculation.</param>
-    /// <param name="previousDailyClose">The last daily close, used as the outlier centre when only 1 or 2 asks are eligible; above 0 when given.</param>
+    /// <param name="previousDailyClose">The last daily close: with only 1 or 2 eligible asks, an ask far above it is excluded, unless 2 agree. An ask below it counts,
+    /// because it is an offer anyone can take and a wrong close must not block it. Above 0 when given.</param>
     public static ReferencePriceResult Calculate(
         IReadOnlyList<MarketplaceAsk> asks,
         ReferencePriceRule rule,
@@ -46,16 +47,36 @@ public static class ReferencePriceCalculator
             }
         }
 
-        decimal? outlierCentre = eligible.Count >= MinimumAsksForOwnMedian
-            ? Median(eligible)
-            : eligible.Count > 0 ? previousDailyClose : null;
+        decimal? lowerBound = null;
+        decimal? upperBound = null;
+
+        if (eligible.Count >= MinimumAsksForOwnMedian)
+        {
+            decimal centre = OutlierCentre(eligible, rule.TwoAskFactor);
+            lowerBound = centre / rule.OutlierFactor;
+            upperBound = centre * rule.OutlierFactor;
+        }
+        else if (eligible.Count > 0)
+        {
+            decimal lowest = eligible.Min(ask => ask.LowestPrice);
+            upperBound = previousDailyClose * rule.OutlierFactor;
+
+            if (eligible.Count == 2)
+            {
+                // Two marketplaces that agree outweigh an older close. Of two that are far apart the lower ask counts,
+                // because their middle is a price nobody offers.
+                decimal pairBound = lowest * rule.TwoAskFactor;
+                bool agreeAboveClose = lowest > upperBound && eligible.All(ask => ask.LowestPrice <= pairBound);
+                upperBound = upperBound is null || agreeAboveClose ? pairBound : Math.Min(upperBound.Value, pairBound);
+            }
+        }
 
         List<MarketplaceAsk> remaining = [];
         List<short> excluded = [];
 
         foreach (MarketplaceAsk ask in eligible)
         {
-            if (outlierCentre is decimal centre && IsOutlier(ask.LowestPrice, centre, rule.OutlierFactor))
+            if (ask.LowestPrice < lowerBound || ask.LowestPrice > upperBound)
             {
                 excluded.Add(ask.MarketplaceIdentifier);
             }
@@ -88,7 +109,7 @@ public static class ReferencePriceCalculator
         }
 
         return new ReferencePriceResult(
-            Price: Math.Round(Median(remaining), rule.PriceDecimals, MidpointRounding.AwayFromZero),
+            Price: Math.Max(LowestPrice(rule.PriceDecimals), Math.Round(Median(remaining), rule.PriceDecimals, MidpointRounding.AwayFromZero)),
             LowestPrice: cheapest.LowestPrice,
             HighestPrice: remaining.Max(ask => ask.LowestPrice),
             LowestMarketplaceIdentifier: cheapest.MarketplaceIdentifier,
@@ -111,6 +132,11 @@ public static class ReferencePriceCalculator
             throw new ArgumentOutOfRangeException(nameof(rule), rule.OutlierFactor, "The outlier factor must be at least 1.");
         }
 
+        if (rule.TwoAskFactor < 1m)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rule), rule.TwoAskFactor, "The two-ask factor must be at least 1.");
+        }
+
         if (rule.MinimumMarketplaces < 1)
         {
             throw new ArgumentOutOfRangeException(
@@ -124,8 +150,14 @@ public static class ReferencePriceCalculator
         && ask.Quantity >= 1
         && ask.LowestPrice > 0m;
 
-    private static bool IsOutlier(decimal price, decimal centre, decimal factor) =>
-        price > factor * centre || price < centre / factor;
+    /// <summary>The median, or the lower of the two middle asks when those are far apart: their mean would exclude both sides or the correct one.</summary>
+    private static decimal OutlierCentre(List<MarketplaceAsk> asks, decimal farApartFactor)
+    {
+        decimal[] prices = asks.Select(ask => ask.LowestPrice).Order().ToArray();
+        decimal lowerMiddle = prices[(prices.Length - 1) / 2];
+
+        return prices[prices.Length / 2] > lowerMiddle * farApartFactor ? lowerMiddle : Median(asks);
+    }
 
     private static decimal Median(List<MarketplaceAsk> asks)
     {
@@ -136,4 +168,7 @@ public static class ReferencePriceCalculator
             ? prices[middle]
             : (prices[middle - 1] + prices[middle]) / 2m;
     }
+
+    /// <summary>The smallest amount with these decimals: a cheaper ask, rounded to 0, would read as free and make every other price an outlier.</summary>
+    private static decimal LowestPrice(int decimals) => new(1, 0, 0, false, (byte)decimals);
 }

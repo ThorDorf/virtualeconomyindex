@@ -94,11 +94,14 @@ public sealed partial class ReferencePriceChangeStep(
             LiquidityScoreRule.Default);
         return new ReferencePriceChangeRow(
             variantIdentifier,
-            changes.Change24Hours?.Percent,
-            changes.Change7Days?.Percent,
-            changes.Change30Days?.Percent,
+            Storable(changes.Change24Hours?.Percent),
+            Storable(changes.Change7Days?.Percent),
+            Storable(changes.Change30Days?.Percent),
             checked((byte)score));
     }
+
+    /// <summary>A change that does not fit the column <c>DECIMAL(9,4)</c> comes from a wrong price, not from the market: it is not shown.</summary>
+    private static decimal? Storable(decimal? percent) => percent < 99_999m ? percent : null;
 
     private async Task<int> RefreshAsync(IReadOnlyList<int> variantIdentifiers, DateTime now, int batchSize, CancellationToken cancellationToken)
     {

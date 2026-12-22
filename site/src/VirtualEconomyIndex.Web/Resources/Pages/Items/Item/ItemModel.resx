@@ -24,7 +24,15 @@
   <data name="FactUpdated" xml:space="preserve"><value>Updated</value></data>
   <data name="NoPrice" xml:space="preserve"><value>No price yet</value></data>
   <data name="NoPriceDetail" xml:space="preserve"><value>It appears here as soon as a marketplace lists this item.</value></data>
+  <data name="ViewOffer.Magic" xml:space="preserve"><value>See this card on {1}</value></data>
+  <data name="PriceBasis.Magic" xml:space="preserve"><value>Market price, non-foil</value></data>
   <data name="PriceBasis" xml:space="preserve"><value>Typical price</value></data>
+  <data name="PriceBasis.poe" xml:space="preserve"><value>Currency Exchange price</value></data>
+  <data name="PriceBasis.poe2" xml:space="preserve"><value>Currency Exchange price</value></data>
+  <data name="PriceSourceLead.poe" xml:space="preserve"><value>From the public data of</value></data>
+  <data name="PriceSourceLead.poe2" xml:space="preserve"><value>From the public data of</value></data>
+  <data name="PriceSourceName.poe" xml:space="preserve"><value>pathofexile.com</value></data>
+  <data name="PriceSourceName.poe2" xml:space="preserve"><value>pathofexile.com</value></data>
   <data name="PriceBasis.osrs" xml:space="preserve"><value>Grand Exchange price</value></data>
   <data name="PriceSourceLead.osrs" xml:space="preserve"><value>From the</value></data>
   <data name="PriceSourceName.osrs" xml:space="preserve"><value>RuneScape Wiki</value></data>
@@ -35,4 +43,14 @@
   <data name="PriceSourceLead.eve" xml:space="preserve"><value>From the</value></data>
   <data name="PriceSourceName.eve" xml:space="preserve"><value>EVE Online interface</value></data>
   <data name="PriceBasisVariant" xml:space="preserve"><value>Typical price, {0}</value></data>
+  <data name="QualityLabel" xml:space="preserve"><value>Quality</value></data>
+  <data name="ExteriorLabel" xml:space="preserve"><value>Wear</value></data>
+  <data name="ExteriorFactoryNew" xml:space="preserve"><value>Factory New</value></data>
+  <data name="ExteriorMinimalWear" xml:space="preserve"><value>Minimal Wear</value></data>
+  <data name="ExteriorFieldTested" xml:space="preserve"><value>Field-Tested</value></data>
+  <data name="ExteriorWellWorn" xml:space="preserve"><value>Well-Worn</value></data>
+  <data name="ExteriorBattleScarred" xml:space="preserve"><value>Battle-Scarred</value></data>
+  <data name="QualityNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="QualityStatTrak" xml:space="preserve"><value>StatTrak</value></data>
+  <data name="QualitySouvenir" xml:space="preserve"><value>Souvenir</value></data>
 </root>

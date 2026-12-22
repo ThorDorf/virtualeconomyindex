@@ -4,8 +4,8 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Phrasing1" xml:space="preserve"><value>{marketplace} currently has the lowest price at {low}, {percent} percent below the dearest listing on {otherMarketplace}.</value></data>
-  <data name="Phrasing2" xml:space="preserve"><value>The dearest listing is {high} on {otherMarketplace}; {marketplace} is {percent} percent lower at {low}.</value></data>
-  <data name="Phrasing3" xml:space="preserve"><value>Prices span {count} marketplaces, from {low} on {marketplace} to {high} on {otherMarketplace}, which puts the lowest listing {percent} percent below the highest.</value></data>
-  <data name="Phrasing4" xml:space="preserve"><value>On {marketplace} the {item} is listed at {low}, {percent} percent less than the {high} asked on {otherMarketplace}, the dearest of {count} marketplaces.</value></data>
+  <data name="Phrasing1" xml:space="preserve"><value>{marketplace} currently has the lowest ask for the {item} at {low}, {percent} percent below the lowest ask on {otherMarketplace}.</value></data>
+  <data name="Phrasing2" xml:space="preserve"><value>The lowest ask on {otherMarketplace} is {high}; {marketplace} is {percent} percent lower at {low}.</value></data>
+  <data name="Phrasing3" xml:space="preserve"><value>The lowest asks of {count} marketplaces run from {low} on {marketplace} to {high} on {otherMarketplace}, a difference of {percent} percent.</value></data>
+  <data name="Phrasing4" xml:space="preserve"><value>On {marketplace} the {item} is listed from {low}, {percent} percent less than on {otherMarketplace}, where listings start at {high}.</value></data>
 </root>

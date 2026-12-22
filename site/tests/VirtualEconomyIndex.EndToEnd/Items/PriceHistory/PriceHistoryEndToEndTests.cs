@@ -24,7 +24,7 @@ public sealed class PriceHistoryEndToEndTests(SiteFixture site)
             var stage = page.Locator("#chart");
             Assert.True(await stage.Locator("svg.stage-graph__plot").IsVisibleAsync());
             Assert.Equal(1, await page.Locator("[aria-label='Price history'] details table").CountAsync());
-            Assert.Equal("1M", (await stage.Locator("nav a[aria-current='true']").InnerTextAsync()).Trim());
+            Assert.Equal("1M", (await stage.Locator(".item-stage__actions nav a[aria-current='true']").InnerTextAsync()).Trim());
 
             // Moving over the graph reads the price of that day; leaving it brings the current price back.
             if (await page.EvaluateAsync<bool>("() => matchMedia('(scripting: enabled)').matches"))
@@ -32,7 +32,7 @@ public sealed class PriceHistoryEndToEndTests(SiteFixture site)
                 var note = stage.Locator("[data-stage-note]");
                 var basis = await note.InnerTextAsync();
                 var graph = await stage.Locator(".stage-graph").BoundingBoxAsync();
-                await page.Mouse.MoveAsync(graph!.X + (graph.Width / 2), graph.Y + (graph.Height / 3));
+                await page.Mouse.MoveAsync(graph!.X + (graph.Width / 2), graph.Y + (graph.Height * 0.8f));
                 Assert.NotEqual(basis, await note.InnerTextAsync());
                 await page.Mouse.MoveAsync(graph.X + (graph.Width / 2), 5);
                 Assert.Equal(basis, await note.InnerTextAsync());

@@ -6,10 +6,17 @@
     var text = GlossaryTermLayoutText.Create(LoggerFactory);
     Layout = "_Layout";
 }
+@if (layout.Stage is not null)
+{
+  <vc:stage content="@layout.Stage" />
+}
 <div class="glossary-term prose">
-  @await Component.InvokeAsync("Breadcrumb", new { trail = layout.Breadcrumb })
-  <h1>@layout.Term</h1>
-  <p class="glossary-term__definition">@layout.Definition</p>
+  @if (layout.Stage is null)
+  {
+    @await Component.InvokeAsync("Breadcrumb", new { trail = layout.Breadcrumb })
+    <h1>@layout.Term</h1>
+    <p class="glossary-term__definition">@layout.Definition</p>
+  }
   @RenderBody()
   <section>
     <h2>@text["ExampleHeading"]</h2>
@@ -29,7 +36,7 @@
       <ul class="glossary-term__links">
         @foreach (var link in layout.RelatedTerms)
         {
-          <li><a href="@link.Url">@link.Text</a></li>
+          <li><a class="glossary-term__link" href="@link.Url">@link.Text</a></li>
         }
       </ul>
     </section>
@@ -41,10 +48,11 @@
       <ul class="glossary-term__links">
         @foreach (var link in layout.SeeAlso)
         {
-          <li><a href="@link.Url">@link.Text</a></li>
+          <li><a class="glossary-term__link" href="@link.Url">@link.Text</a></li>
         }
       </ul>
     </section>
   }
 </div>
 @RenderSection("AfterContent", required: false)
+@await RenderSectionAsync("Next", required: false)
