@@ -6,6 +6,9 @@ namespace VirtualEconomyIndex.Web.Features.Images;
 /// <summary>Singleton implementation of <see cref="IItemImageUrlProvider"/>; reads <see cref="ItemImageOptions"/> once.</summary>
 public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 {
+    /// <summary>The path before the key in every Steam item picture address, on every Steam host.</summary>
+    private const string SteamPicturePath = "/economy/image/";
+
     private readonly ItemImageOptions options;
     private readonly HashSet<int> sizes;
 
@@ -25,7 +28,13 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
             return null;
         }
 
-        var encodedKey = EncodePath(imageKey);
+        var key = GetKey(imageKey);
+        if (key is null)
+        {
+            return null;
+        }
+
+        var encodedKey = EncodePath(key);
         var width = widthPixels.ToString(CultureInfo.InvariantCulture);
         if (options.Mode == ItemImageMode.SteamHotLink)
         {
@@ -36,6 +45,21 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 
         var extension = format == ItemImageFormat.Avif ? "avif" : "webp";
         return $"{options.SelfHostedBasePath}{encodedKey}-{width}.{extension}";
+    }
+
+    /// <summary>
+    /// The catalogue import stores the whole address, so a Steam address is cut back to its key. A picture on another host
+    /// has no key: the content security policy does not allow that host, so the page shows the placeholder.
+    /// </summary>
+    internal static string? GetKey(string imageKey)
+    {
+        if (!imageKey.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            return imageKey;
+        }
+
+        var start = imageKey.IndexOf(SteamPicturePath, StringComparison.Ordinal);
+        return start < 0 ? null : imageKey[(start + SteamPicturePath.Length)..];
     }
 
     /// <summary>Encodes each path segment but keeps the slashes, because a key may be a path.</summary>

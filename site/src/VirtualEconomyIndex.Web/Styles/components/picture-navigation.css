@@ -1,0 +1,82 @@
+/* PictureNavigation: categories chosen by picture. */
+
+.picture-navigation {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* Auto margins centre the row while it fits and still let it scroll from its start when it does not. */
+.picture-navigation__list {
+  display: flex;
+  width: max-content;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.picture-navigation__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  width: calc(var(--spacing) * 22);
+  padding: calc(var(--spacing) * 2) 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+}
+
+.picture-navigation__link[aria-current] {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.picture-navigation__picture {
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing) * 16);
+  height: calc(var(--spacing) * 12);
+}
+
+.picture-navigation .picture-navigation__image {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  object-fit: contain;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.picture-navigation__link[aria-current] .picture-navigation__image,
+[data-force-state="hover"] .picture-navigation__image {
+  transform: scale(1.14);
+}
+
+.picture-navigation__link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-medium);
+}
+
+@media (hover: hover) {
+  .picture-navigation__link:hover {
+    color: var(--color-ink);
+  }
+
+  .picture-navigation__link:hover .picture-navigation__image {
+    transform: scale(1.14);
+  }
+}
+
+@media (width >= 48rem) {
+  .picture-navigation__link {
+    width: calc(var(--spacing) * 28);
+  }
+
+  .picture-navigation__picture {
+    width: calc(var(--spacing) * 21);
+    height: calc(var(--spacing) * 15);
+  }
+}

@@ -1,0 +1,289 @@
+/*
+  ItemStage (decision TECH-15): the opening of a page about one item. The item stands on its own price graph, on a flat ground in
+  its own colour that reaches both edges of the window. The name is the largest text, the price the second largest.
+*/
+
+.item-stage {
+  --stage-bleed: calc(50% - 50vw);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 45rem;
+  padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 6);
+}
+
+/* The ground reaches the edges of the window whatever the width of the column; the body clips it. */
+.item-stage__ground {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: var(--stage-bleed);
+  z-index: -1;
+  overflow: clip;
+  background: var(--color-tint-stage);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.item-stage .breadcrumb {
+  margin: 0;
+}
+
+.item-stage__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 4);
+  margin-block-start: calc(var(--spacing) * 4);
+}
+
+.item-stage h1 {
+  font-size: clamp(2.5rem, 11vw, 3rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.item-stage__kind {
+  display: block;
+  color: var(--color-ink-secondary);
+}
+
+.item-stage h1.item-stage__long-name {
+  font-size: clamp(2rem, 8vw, 2.25rem);
+}
+
+.item-stage .item-stage__image {
+  flex: 1 1 0;
+  align-self: center;
+  width: 100%;
+  height: 0;
+  min-height: 11rem;
+  max-width: 44rem;
+  margin-block: calc(var(--spacing) * 4) 8rem;
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 22px rgb(0 0 0 / 0.26));
+  pointer-events: none;
+}
+
+.item-stage__foot {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+  margin-block-start: auto;
+}
+
+.item-stage .price-display {
+  row-gap: 0;
+}
+
+.item-stage .price-display--large {
+  font-size: clamp(2.75rem, 5vw, 4.5rem);
+  line-height: 1;
+  font-weight: 650;
+}
+
+.item-stage .price-display__value {
+  letter-spacing: -0.045em;
+}
+
+/* Ink with an arrow: green and red are not readable on every ground. The age of the price is stated once, below. */
+.item-stage .price-display__change {
+  column-gap: 0.3em;
+  flex-basis: 100%;
+  margin-block-start: calc(var(--spacing) * 2);
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.item-stage .price-display__change .visually-hidden {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
+.item-stage .freshness-badge,
+[data-reading] .price-display__change {
+  display: none;
+}
+
+.item-stage__note {
+  margin: calc(var(--spacing) * 2) 0 0;
+  font-weight: 500;
+}
+
+.item-stage__note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--spacing) * 4);
+}
+
+/* On a phone the age alone keeps the line in one row. */
+@media (width < 48rem) {
+  .item-stage__note .relative-time__prefix {
+    display: none;
+  }
+}
+
+/* While a past day is read, nothing about now stands beside it. */
+[data-reading] .item-stage__note time {
+  display: none;
+}
+
+.item-stage__empty {
+  margin: 0;
+  font-size: var(--text-heading-2);
+  line-height: var(--text-heading-2--line-height);
+  font-weight: 600;
+}
+
+.item-stage__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+}
+
+.item-stage__actions .choice-control {
+  margin-inline-start: calc(var(--spacing) * -2);
+}
+
+.item-stage__actions .choice-control__link {
+  color: var(--color-ink);
+}
+
+/* Quieter than elsewhere: the solid button beside it is the one action of the stage. */
+.item-stage__actions .choice-control__link[aria-current]::before {
+  background: color-mix(in oklch, var(--color-ink) 14%, transparent);
+}
+
+.item-stage__button {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding-inline: calc(var(--spacing) * 6);
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-size: var(--text-body);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.item-stage__button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Without a picture the name and the price are the stage. */
+.item-stage--without-picture {
+  min-height: 40rem;
+}
+
+/* The page after the stage: wide steps, large headings. */
+.item-stage ~ .page-section {
+  margin-block-start: calc(var(--spacing) * 16);
+}
+
+.item-stage ~ .page-section > h2 {
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+@media (width >= 48rem) {
+  .item-stage ~ .page-section {
+    margin-block-start: calc(var(--spacing) * 26);
+  }
+
+  .item-stage ~ .page-section > h2 {
+    font-size: 2.75rem;
+  }
+
+  .item-stage {
+    --stage-graph-foot: 11.5rem;
+    --stage-graph-height: 9.5rem;
+
+    min-height: clamp(36rem, calc(100vh - 5rem), 47rem);
+    padding-block-end: calc(var(--spacing) * 8);
+  }
+
+  .item-stage .price-display__change {
+    flex-basis: auto;
+    margin-block-start: 0;
+    margin-inline-start: calc(var(--spacing) * 2);
+  }
+
+  .item-stage__heading {
+    position: relative;
+    z-index: 1;
+    max-width: 44%;
+    margin-block-start: calc(var(--spacing) * 6);
+  }
+
+  .item-stage h1 {
+    font-size: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  .item-stage h1.item-stage__long-name {
+    font-size: clamp(2.5rem, 4.2vw, 3.75rem);
+  }
+
+  /* The picture stands right of the name and a little into the graph. */
+  .item-stage .item-stage__image {
+    position: absolute;
+    inset-block: calc(var(--spacing) * 14) 36%;
+    inset-inline-end: 0;
+    width: 56%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .item-stage picture.item-stage__image > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .item-stage__foot {
+    flex-direction: row;
+    align-items: end;
+    justify-content: space-between;
+  }
+
+  .item-stage__actions {
+    justify-content: end;
+    column-gap: calc(var(--spacing) * 8);
+  }
+
+  .item-stage__button {
+    flex: 0 0 auto;
+  }
+
+  .item-stage--without-picture .item-stage__heading {
+    max-width: none;
+  }
+}
+
+/* A rail beside the content starts below the stage, which itself spans both columns. */
+@media (width >= 80rem) {
+  .page--with-rail:has(.page__rail > *) .item-stage {
+    margin-inline-end: calc((var(--container-rail) + var(--spacing) * 8) * -1);
+  }
+
+  .page--with-rail:has(.page__rail > *):has(.item-stage) .page__rail {
+    margin-block-start: 52rem;
+  }
+}

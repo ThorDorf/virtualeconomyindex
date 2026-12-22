@@ -8,4 +8,14 @@ public sealed record ItemCardViewModel(
     decimal? Price,
     decimal? ChangePercent,
     string ChangeWindow,
-    string? EdgeClass);
+    string? EdgeClass,
+    string Tint)
+{
+    private const string Bar = " | ";
+
+    /// <summary>The part of the name before its first bar ("AK-47"), or null when it has none.</summary>
+    public string? Kind => Name.IndexOf(Bar, StringComparison.Ordinal) is > 0 and var bar ? Name[..bar] : null;
+
+    /// <summary>The rest of the name ("Redline").</summary>
+    public string Finish => Kind is null ? Name : Name[(Kind.Length + Bar.Length)..];
+}

@@ -24,7 +24,7 @@
           }
           else if (cell.PriceText is not null)
           {
-            <td class="variant-selector__cell"><span class="numeric">@cell.PriceText</span></td>
+            <td class="variant-selector__cell"><span class="numeric" aria-current="@(cell.IsCurrent ? Model.CurrentValue : null)">@cell.PriceText</span></td>
           }
           else
           {
@@ -59,7 +59,7 @@
           }
           else if (cell.PriceText is not null)
           {
-            <td class="variant-selector__cell"><span class="numeric">@cell.PriceText</span></td>
+            <td class="variant-selector__cell"><span class="numeric" aria-current="@(cell.IsCurrent ? Model.CurrentValue : null)">@cell.PriceText</span></td>
           }
           else
           {

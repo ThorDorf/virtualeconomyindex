@@ -7,7 +7,8 @@ public interface IItemImageUrlProvider
 
     /// <summary>
     /// The address of the image, or <c>null</c> when the key is empty, the mode is <see cref="ItemImageMode.Placeholder"/>
-    /// or <paramref name="widthPixels"/> is not one of the configured sizes. The key is the catalogue's <c>icon_url</c> value.
+    /// or <paramref name="widthPixels"/> is not one of the configured sizes. The key is the stored picture address
+    /// (<c>items.image_source_url</c>) or the part of a Steam address after <c>/economy/image/</c>; an address on another host gives <c>null</c>.
     /// </summary>
     string? GetUrl(string? imageKey, int widthPixels, ItemImageFormat format = ItemImageFormat.Default);
 }
