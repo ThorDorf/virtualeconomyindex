@@ -6,9 +6,9 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="MarketHeading" xml:space="preserve"><value>Market today</value></data>
-  <data name="MarketCapitalisationLabel" xml:space="preserve"><value>Market capitalisation</value></data>
+  <data name="MarketCapitalisationLabel" xml:space="preserve"><value>Value listed for sale</value></data>
   <data name="ItemsTrackedLabel" xml:space="preserve"><value>Items tracked</value></data>
-  <data name="DailyCloseNote" xml:space="preserve"><value>Daily close, {0}</value><comment>{0} the date of the close</comment></data>
+  <data name="DailyCloseNote" xml:space="preserve"><value>Only items on offer, not the whole market. {0}</value><comment>{0} the date of the close</comment></data>
   <data name="SincePreviousClose" xml:space="preserve"><value>Change since the previous close</value></data>
   <data name="BaseStatement" xml:space="preserve"><value>Base {0} on {1}.</value><comment>{0} the base value, {1} the base date</comment></data>
   <data name="CategoriesHeading" xml:space="preserve"><value>Categories</value></data>
