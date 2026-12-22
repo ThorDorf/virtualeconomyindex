@@ -69,7 +69,7 @@ public sealed class ItemPageBodyBuilder(
                 LogoUrl: null,
                 LowestAsk: row.ListedAsk.Amount,
                 HighestBid: row.HighestBuyOrderPrice?.Amount,
-                TotalBuyerPrice: row.TotalBuyerPrice.Amount,
+                TotalBuyerPrice: row.TotalBuyerPrice?.Amount,
                 Listings: row.Quantity,
                 ObservedAt: AsUtc(row.ListedAsk.ObservedAtUtc),
                 OutboundUrl: link.Url,

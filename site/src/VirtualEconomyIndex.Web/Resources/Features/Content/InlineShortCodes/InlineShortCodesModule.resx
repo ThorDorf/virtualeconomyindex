@@ -9,5 +9,6 @@
   <data name="CaseValuationSource" xml:space="preserve"><value>Case expected value</value></data>
   <data name="MarketCapitalisationSource" xml:space="preserve"><value>Listed market capitalisation</value></data>
   <data name="PriceOnMarketplace" xml:space="preserve"><value>{0} on {1}</value></data>
+  <data name="NotConfirmed" xml:space="preserve"><value>not confirmed</value></data>
   <data name="LinkLabel" xml:space="preserve"><value>{0} ({1})</value></data>
 </root>
