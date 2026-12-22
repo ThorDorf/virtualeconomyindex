@@ -32,12 +32,12 @@ public sealed class ItemPriceListGameOptions
     /// <summary>The price from which a sale is taxed.</summary>
     public decimal SaleTaxStartPrice { get; set; }
 
-    /// <summary>The most tax on one item.</summary>
-    public decimal MaximumSaleTax { get; set; }
+    /// <summary>The most tax on one item; null where the exchange names no maximum.</summary>
+    public decimal? MaximumSaleTax { get; set; }
 
     /// <summary>What a seller keeps of <paramref name="price"/>; the tax is rounded down to whole coins.</summary>
     public decimal AfterSaleTax(decimal price) =>
-        price < SaleTaxStartPrice ? price : price - Math.Min(MaximumSaleTax, Math.Floor(price * SaleTaxPercent / 100m));
+        price < SaleTaxStartPrice ? price : price - Math.Min(MaximumSaleTax ?? decimal.MaxValue, Math.Floor(price * SaleTaxPercent / 100m));
 
     /// <summary>The lists by slug. The slug is the last part of the address and the prefix of the texts of the list.</summary>
     public Dictionary<string, ItemPriceListDefinition> Lists { get; } = new(StringComparer.Ordinal);
