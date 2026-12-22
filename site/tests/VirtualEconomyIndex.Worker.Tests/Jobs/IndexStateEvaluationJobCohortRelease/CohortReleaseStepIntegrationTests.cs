@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Testing;
 using VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob;
 using VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJobCohortRelease;
+using VirtualEconomyIndex.Worker.Tests.Jobs.SingleSourceGameEligibility;
 
 namespace VirtualEconomyIndex.Worker.Tests.Jobs.IndexStateEvaluationJobCohortRelease;
 
@@ -85,6 +86,27 @@ public sealed class CohortReleaseStepIntegrationTests(DatabaseFixture fixture) :
         var checksums = await ChecksumsAsync();
         await RunAsync();
         Assert.Equal(checksums, await ChecksumsAsync());
+    }
+
+    /// <summary>A page of an unreleased game answers 404.</summary>
+    [Fact]
+    public async Task APageOfAnUnreleasedGameIsNeverReleased()
+    {
+        await SecondGame.AddAsync(fixture);
+        try
+        {
+            await InsertPagesAsync("Item", 1, priority: _ => 100, extra: "game_identifier = 900");
+            await InsertPagesAsync("Item", 1);
+
+            await RunAsync();
+
+            Assert.Equal(["2"], await ReleasedAsync(1));
+        }
+        finally
+        {
+            await ExecuteAsync("DELETE FROM page_index_states");
+            await SecondGame.RemoveAsync(fixture);
+        }
     }
 
     [Fact]
