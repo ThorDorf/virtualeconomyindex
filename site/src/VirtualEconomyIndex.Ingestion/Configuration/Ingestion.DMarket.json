@@ -2,7 +2,7 @@
   "Connectors": {
     "DMarket": {
       "Enabled": false,
-      "DisplayEnabled": false,
+      "DisplayEnabled": true,
       "BaseAddress": "https://api.dmarket.com/",
       "PollingIntervalSeconds": 1800,
       "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 1 },
