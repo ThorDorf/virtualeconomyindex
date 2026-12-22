@@ -2,6 +2,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Pricing;
+using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.DescriptiveText.Engine;
@@ -16,6 +17,7 @@ namespace VirtualEconomyIndex.Web.Pages.Items.Related;
 public sealed class DataSummarySection(
     IDataSummaryBuilder<ItemSummaryFacts> builder,
     IOptions<ItemsRelatedOptions> options,
+    IDisplayFormatter formatter,
     IStringLocalizer<DataSummarySection> text) : IPageSection<ItemPageContext>
 {
     /// <summary>After the variants (750) and before the statistics (760), as playbook section 3.3 orders them.</summary>
@@ -26,7 +28,9 @@ public sealed class DataSummarySection(
     public ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (context.SelectedVariant is not { } variant)
+
+        // The sentences are written in dollars, which a game with its own currency never shows (URL-3).
+        if (context.SelectedVariant is not { } variant || !formatter.PricesAreConvertible)
         {
             return ValueTask.FromResult<object?>(null);
         }

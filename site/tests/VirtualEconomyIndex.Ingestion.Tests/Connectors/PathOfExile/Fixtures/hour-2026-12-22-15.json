@@ -1,0 +1,397 @@
+{
+ "next_change_id": 1797955200,
+ "markets": [
+  {
+   "league": "Standard",
+   "market_id": "Metadata/Items/Currency/CurrencyCorrupt|Metadata/Items/Currency/CurrencyRerollRare",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyCorrupt",
+    "Metadata/Items/Currency/CurrencyRerollRare"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 42,
+    "Metadata/Items/Currency/CurrencyRerollRare": 91
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 5450,
+    "Metadata/Items/Currency/CurrencyRerollRare": 60825
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 5452,
+    "Metadata/Items/Currency/CurrencyRerollRare": 60914
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 2,
+    "Metadata/Items/Currency/CurrencyRerollRare": 11
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 1,
+    "Metadata/Items/Currency/CurrencyRerollRare": 2
+   }
+  },
+  {
+   "league": "Standard",
+   "market_id": "Metadata/Items/Currency/CurrencyCorrupt|Metadata/Items/Currency/CurrencyModValues",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyCorrupt",
+    "Metadata/Items/Currency/CurrencyModValues"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 2590,
+    "Metadata/Items/Currency/CurrencyModValues": 10
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 177586,
+    "Metadata/Items/Currency/CurrencyModValues": 22
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 177886,
+    "Metadata/Items/Currency/CurrencyModValues": 22
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 250,
+    "Metadata/Items/Currency/CurrencyModValues": 1
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 260,
+    "Metadata/Items/Currency/CurrencyModValues": 1
+   }
+  },
+  {
+   "league": "Standard",
+   "market_id": "Metadata/Items/Currency/CurrencyRerollRare|Metadata/Items/Currency/CurrencyModValues",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyRerollRare",
+    "Metadata/Items/Currency/CurrencyModValues"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 43743,
+    "Metadata/Items/Currency/CurrencyModValues": 55
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 3292001,
+    "Metadata/Items/Currency/CurrencyModValues": 2439
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 3303041,
+    "Metadata/Items/Currency/CurrencyModValues": 2473
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 750,
+    "Metadata/Items/Currency/CurrencyModValues": 1
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 820,
+    "Metadata/Items/Currency/CurrencyModValues": 1
+   }
+  },
+  {
+   "league": "Standard",
+   "market_id": "Metadata/Items/Currency/CurrencyDuplicate|Metadata/Items/Currency/CurrencyModValues",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyDuplicate",
+    "Metadata/Items/Currency/CurrencyModValues"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyDuplicate": 7,
+    "Metadata/Items/Currency/CurrencyModValues": 12078
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyDuplicate": 46,
+    "Metadata/Items/Currency/CurrencyModValues": 447557
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyDuplicate": 51,
+    "Metadata/Items/Currency/CurrencyModValues": 454435
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyDuplicate": 1,
+    "Metadata/Items/Currency/CurrencyModValues": 1738
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyDuplicate": 1,
+    "Metadata/Items/Currency/CurrencyModValues": 1719
+   }
+  },
+  {
+   "league": "Standard",
+   "market_id": "Metadata/Items/Currency/CurrencyModValues|Metadata/Items/Currency/CurrencyRemoveMod",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyModValues",
+    "Metadata/Items/Currency/CurrencyRemoveMod"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyModValues": 4,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 88
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyModValues": 462,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 56536
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyModValues": 462,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 56619
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyModValues": 1,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 22
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyModValues": 1,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 22
+   }
+  },
+  {
+   "league": "Covens",
+   "market_id": "Metadata/Items/Currency/CurrencyCorrupt|Metadata/Items/Currency/CurrencyRerollRare",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyCorrupt",
+    "Metadata/Items/Currency/CurrencyRerollRare"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 12931,
+    "Metadata/Items/Currency/CurrencyRerollRare": 6182
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 64452,
+    "Metadata/Items/Currency/CurrencyRerollRare": 5642
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 71311,
+    "Metadata/Items/Currency/CurrencyRerollRare": 7992
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 1,
+    "Metadata/Items/Currency/CurrencyRerollRare": 1
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 3,
+    "Metadata/Items/Currency/CurrencyRerollRare": 1
+   }
+  },
+  {
+   "league": "Covens",
+   "market_id": "Metadata/Items/Currency/CurrencyCorrupt|Metadata/Items/Currency/CurrencyModValues",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyCorrupt",
+    "Metadata/Items/Currency/CurrencyModValues"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 4200,
+    "Metadata/Items/Currency/CurrencyModValues": 15
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 19412,
+    "Metadata/Items/Currency/CurrencyModValues": 33
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 23612,
+    "Metadata/Items/Currency/CurrencyModValues": 37
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 275,
+    "Metadata/Items/Currency/CurrencyModValues": 1
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 350,
+    "Metadata/Items/Currency/CurrencyModValues": 1
+   }
+  },
+  {
+   "league": "Covens",
+   "market_id": "Metadata/Items/Currency/CurrencyRerollRare|Metadata/Items/Currency/CurrencyModValues",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyRerollRare",
+    "Metadata/Items/Currency/CurrencyModValues"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 913228,
+    "Metadata/Items/Currency/CurrencyModValues": 3965
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 1474780,
+    "Metadata/Items/Currency/CurrencyModValues": 5104
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 1574791,
+    "Metadata/Items/Currency/CurrencyModValues": 5725
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 200,
+    "Metadata/Items/Currency/CurrencyModValues": 1
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 240,
+    "Metadata/Items/Currency/CurrencyModValues": 1
+   }
+  },
+  {
+   "league": "Covens",
+   "market_id": "Metadata/Items/Currency/CurrencyRerollRare|Metadata/Items/Currency/CurrencyRemoveMod",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyRerollRare",
+    "Metadata/Items/Currency/CurrencyRemoveMod"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 13175,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 1404
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 11339,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 854
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 14388,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 1452
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 6,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 1
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 12,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 1
+   }
+  },
+  {
+   "league": "Covens",
+   "market_id": "Metadata/Items/Currency/CurrencyDuplicate|Metadata/Items/Currency/CurrencyModValues",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyDuplicate",
+    "Metadata/Items/Currency/CurrencyModValues"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyDuplicate": 18,
+    "Metadata/Items/Currency/CurrencyModValues": 23438
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyDuplicate": 44,
+    "Metadata/Items/Currency/CurrencyModValues": 46622
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyDuplicate": 47,
+    "Metadata/Items/Currency/CurrencyModValues": 51820
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyDuplicate": 1,
+    "Metadata/Items/Currency/CurrencyModValues": 1318
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyDuplicate": 1,
+    "Metadata/Items/Currency/CurrencyModValues": 1295
+   }
+  },
+  {
+   "league": "Covens",
+   "market_id": "Metadata/Items/Currency/CurrencyModValues|Metadata/Items/Currency/CurrencyRemoveMod",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyModValues",
+    "Metadata/Items/Currency/CurrencyRemoveMod"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyModValues": 102,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 1803
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyModValues": 188,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 1
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyModValues": 203,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 896
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyModValues": 1,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 32
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyModValues": 3,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 25
+   }
+  },
+  {
+   "league": "Hardcore Covens",
+   "market_id": "Metadata/Items/Currency/CurrencyCorrupt|Metadata/Items/Currency/CurrencyRerollRare",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyCorrupt",
+    "Metadata/Items/Currency/CurrencyRerollRare"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 0,
+    "Metadata/Items/Currency/CurrencyRerollRare": 0
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 978,
+    "Metadata/Items/Currency/CurrencyRerollRare": 0
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 1398,
+    "Metadata/Items/Currency/CurrencyRerollRare": 0
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 0,
+    "Metadata/Items/Currency/CurrencyRerollRare": 0
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyCorrupt": 0,
+    "Metadata/Items/Currency/CurrencyRerollRare": 0
+   }
+  },
+  {
+   "league": "Hardcore Covens",
+   "market_id": "Metadata/Items/Currency/CurrencyRerollRare|Metadata/Items/Currency/CurrencyModValues",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyRerollRare",
+    "Metadata/Items/Currency/CurrencyModValues"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 1522,
+    "Metadata/Items/Currency/CurrencyModValues": 10
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 29137,
+    "Metadata/Items/Currency/CurrencyModValues": 69
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 30597,
+    "Metadata/Items/Currency/CurrencyModValues": 72
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 145,
+    "Metadata/Items/Currency/CurrencyModValues": 1
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 168,
+    "Metadata/Items/Currency/CurrencyModValues": 1
+   }
+  },
+  {
+   "league": "Hardcore Covens",
+   "market_id": "Metadata/Items/Currency/CurrencyRerollRare|Metadata/Items/Currency/CurrencyRemoveMod",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyRerollRare",
+    "Metadata/Items/Currency/CurrencyRemoveMod"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 145,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 5
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 435,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 134
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 435,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 134
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 29,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 1
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 29,
+    "Metadata/Items/Currency/CurrencyRemoveMod": 1
+   }
+  }
+ ]
+}

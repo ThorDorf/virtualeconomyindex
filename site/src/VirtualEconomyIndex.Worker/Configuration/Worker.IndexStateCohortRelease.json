@@ -1,12 +1,15 @@
 {
   "IndexationGate": {
-    "OpenFirstCohort": false,
+    "OpenFirstCohort": true,
     "Cohorts": {
       "RequireIndexationThreshold": false
     },
     "MaximumReleaseDayPages": 60,
     "ReleaseDayWindowDays": 30,
     "FirstVariantCohort": 4,
+    "FirstInboundLinkCohort": 2,
+    "MinimumAgreeingMarketplaces": 3,
+    "FirstPilotCohort": 90,
     "VariantMinimumMedianPrice": 500,
     "VariantMedianPriceDays": 30,
     "CohortFillBatchSize": 500,

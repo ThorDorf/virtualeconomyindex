@@ -20,7 +20,10 @@ using VirtualEconomyIndex.Web.Seo.LinkModules;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.QueryParameters;
 using VirtualEconomyIndex.Web.Seo.StructuredData.ItemList;
+using VirtualEconomyIndex.Web.Tests.Components.Formatting;
 using VirtualEconomyIndex.Web.Tests.Hosting;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Tests.Pages.AllItems.List;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.ItemLists.List;
 
@@ -205,6 +208,45 @@ public sealed class ItemListPageModelTests : IDisposable
     }
 
     [Fact]
+    public async Task A_list_without_pictures_shows_price_lines_and_still_opens_with_its_largest_move()
+    {
+        query.Items.Clear();
+        query.Items.Add(Item("Redline", 30m) with { ChangePercent24Hours = 3m, ChangePercent30Days = 12m });
+        query.Items.Add(Item("Slate", 2m) with { ChangePercent24Hours = -8m });
+
+        var (model, _) = await GetWeaponAsync(string.Empty);
+
+        Assert.Null(model.Body.Stage.ImageKey);
+        Assert.Equal("$2.00", model.Body.Stage.Number);
+        Assert.Equal(["AK-47 | Redline", "AK-47 | Slate"], model.Body.GraphTiles.Select(tile => tile.Name));
+        Assert.Equal(12m, model.Body.GraphTiles[0].ChangePercent);
+        Assert.Equal("Change in 30 days", model.Body.CardPeriod);
+    }
+
+    [Fact]
+    public async Task A_game_without_these_rarities_offers_no_rarity_filter()
+    {
+        var model = new CategoryListModel(CreateServices());
+        Prepare(model, string.Empty);
+
+        await model.OnGetAsync("mtg", "creatures", CancellationToken.None);
+
+        Assert.DoesNotContain(model.Body.Request.Filters, filter => filter.ParameterName == "rarity");
+    }
+
+    [Fact]
+    public async Task A_price_source_that_is_not_a_shop_has_no_listings_column()
+    {
+        query.GameSlug = "mtg";
+        var model = new CategoryListModel(CreateServices());
+        Prepare(model, string.Empty);
+
+        await model.OnGetAsync("mtg", "creatures", CancellationToken.None);
+
+        Assert.DoesNotContain(model.Body.Columns, column => column.Key == "listings");
+    }
+
+    [Fact]
     public async Task An_unknown_category_is_not_found()
     {
         query.Unknown = true;
@@ -241,6 +283,21 @@ public sealed class ItemListPageModelTests : IDisposable
         Assert.Equal("rifles", query.LastCategoryPath);
     }
 
+    [Fact]
+    public async Task A_list_in_the_currency_of_a_game_has_no_listings_no_rarity_and_no_skins()
+    {
+        var model = new CategoryListModel(CreateServices(new FixedPageCurrency()));
+        Prepare(model, string.Empty);
+
+        await model.OnGetAsync("cs2", "rifles", CancellationToken.None);
+
+        Assert.Equal(["name", "price", "change-24-hours", "change-7-days", "change-30-days", "trend"], model.Body.Columns.Select(column => column.Key));
+        Assert.Equal("3 items, priced from 3 gp to 110 gp.", model.Body.Stage.Lead);
+        Assert.Empty(model.Body.Summary);
+        Assert.DoesNotContain("skin", model.Metadata.Title + model.Metadata.Description + model.Body.Heading, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(model.Body.RelatedGroups!.Entries, entry => entry.Text.Contains("skin", StringComparison.OrdinalIgnoreCase));
+    }
+
     private static ItemListItemReadModel Item(string finish, decimal? price) => new(
         "AK-47 | " + finish,
         "ak-47-" + finish.ToLowerInvariant().Replace(' ', '-'),
@@ -257,10 +314,11 @@ public sealed class ItemListPageModelTests : IDisposable
         price * 10 ?? 0m,
         []);
 
-    private ItemListPageServices CreateServices()
+    private ItemListPageServices CreateServices(IPageCurrency? pageCurrency = null)
     {
         var provider = scope.ServiceProvider;
         var text = provider.GetRequiredService<IStringLocalizer<ItemListText>>();
+        var formatter = DisplayFormatterFactory.Create(pageCurrency: pageCurrency);
         return new ItemListPageServices(
             query,
             provider.GetServices<IItemListFilterDefinition>(),
@@ -274,11 +332,14 @@ public sealed class ItemListPageModelTests : IDisposable
                 indexStates,
                 provider.GetRequiredService<ToolCatalogue>(),
                 provider.GetRequiredService<IStringLocalizerFactory>(),
-                text),
-            provider.GetRequiredService<IDisplayFormatter>(),
+                text,
+                formatter,
+                new FixedAllItemsPageQuery(totalCount: 1)),
+            formatter,
             new FakeItemPictureColour(),
             text,
-            provider.GetRequiredService<IOptions<ItemListOptions>>());
+            provider.GetRequiredService<IOptions<ItemListOptions>>(),
+            Options.Create(new ItemPageOptions()));
     }
 
     private void Prepare(ItemListPageModelBase model, string queryString)
@@ -304,6 +365,8 @@ public sealed class ItemListPageModelTests : IDisposable
     {
         public List<ItemListItemReadModel> Items { get; } = [];
 
+        public string GameSlug { get; set; } = "cs2";
+
         public bool Unknown { get; set; }
 
         public string? LastCategoryPath { get; private set; }
@@ -326,7 +389,7 @@ public sealed class ItemListPageModelTests : IDisposable
             ItemListReadModel? result = Unknown
                 ? null
                 : new ItemListReadModel(
-                    new ItemListGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),
+                    new ItemListGameReadModel(1, GameSlug, "Counter-Strike 2", "CS2"),
                     new ItemListCategoryReadModel("rifles/ak-47", "AK-47"),
                     [new("Counter-Strike 2", "/cs2/"), new("Rifles", "/cs2/rifles/"), new("AK-47", BarePath)],
                     Items.Skip(page.Offset).Take(page.PageSize).ToList(),

@@ -13,6 +13,7 @@ using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
 using VirtualEconomyIndex.Web.Seo.Routing;
 using VirtualEconomyIndex.Web.Tests.Hosting;
+using VirtualEconomyIndex.Web.Tests.Pages.AllItems.List;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Games.Hub;
 
@@ -37,6 +38,14 @@ internal sealed class FailingGameListQuery : IGameListQuery
 internal sealed class FixedGameListQuery(params GameListEntryReadModel[] games) : IGameListQuery
 {
     public Task<GameListReadModel> GetAsync(CancellationToken cancellationToken) => Task.FromResult(new GameListReadModel(games));
+}
+
+/// <summary>Answers the given items, whatever is asked.</summary>
+internal sealed class FixedItemListQuery(IReadOnlyList<ItemListItemReadModel> items) : IItemListQuery
+{
+    public Task<ItemListReadModel?> GetAsync(
+        string gameSlug, string? categoryPath, ItemListFilter filter, ItemListSort sort, PagedRequest page, CancellationToken cancellationToken) =>
+        Task.FromResult<ItemListReadModel?>(new ItemListReadModel(new ItemListGameReadModel(3, gameSlug, "Sample Game", "SG"), null, [], items, items.Count));
 }
 
 internal sealed class FakeIndexPageQuery(params IndexPageReadModel[] pages) : IIndexPageQuery
@@ -116,6 +125,9 @@ internal static class HubSamples
         [],
         []);
 
+    private static IndexListEntryReadModel ListEntry(short identifier, string slug, string name, decimal? currentValue) => new(
+        identifier, slug, name, GameSlug, currentValue, new DateTime(2026, 12, 20, 14, 0, 0, DateTimeKind.Utc), null, null, null, null, []);
+
     /// <summary>An item of the market map whose price and listed value follow its rank.</summary>
     public static MarketMapItemReadModel MarketItem(int rank, decimal? change7 = null, decimal? change30 = null, decimal? change90 = null) => new(
         "Rifle | Finish " + rank,
@@ -131,9 +143,6 @@ internal static class HubSamples
         change90,
         null,
         "rifles/long");
-
-    private static IndexListEntryReadModel ListEntry(short identifier, string slug, string name, decimal? currentValue) => new(
-        identifier, slug, name, GameSlug, currentValue, new DateTime(2026, 12, 20, 14, 0, 0, DateTimeKind.Utc), null, null, null, null, []);
 
     public static IndexPageReadModel IndexPage(
         string slug = IndexSlug,
@@ -167,6 +176,7 @@ internal sealed class HubTestHost : IDisposable
         IndexPageReadModel? indexPage = null,
         FakeIndexValuesQuery? values = null,
         IReadOnlyDictionary<string, string?>? settings = null,
+        IReadOnlyList<ItemListItemReadModel>? items = null,
         MarketMapItemReadModel[]? marketItems = null)
     {
         baseFactory = new HostingWebApplicationFactory(additionalSettings: settings);
@@ -178,6 +188,10 @@ internal sealed class HubTestHost : IDisposable
             services.AddSingleton<IGameSlugCache>(new FixedGameSlugCache());
             services.RemoveAll<IGameHubQuery>();
             services.AddScoped<IGameHubQuery>(_ => hub is null ? new FakeGameHubQuery() : new FakeGameHubQuery(hub));
+            services.RemoveAll<IAllItemsPageQuery>();
+            services.AddScoped<IAllItemsPageQuery>(_ => new FixedAllItemsPageQuery(totalCount: 1));
+            services.RemoveAll<IItemListQuery>();
+            services.AddScoped<IItemListQuery>(_ => new FixedItemListQuery(items ?? []));
             services.RemoveAll<IMarketMapQuery>();
             services.AddScoped<IMarketMapQuery>(_ => new FakeMarketMapQuery(marketItems ?? []));
             services.RemoveAll<IPageIndexStateResolver>();

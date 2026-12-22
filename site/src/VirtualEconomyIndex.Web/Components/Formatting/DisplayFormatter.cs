@@ -22,6 +22,7 @@ public sealed class DisplayFormatter : IDisplayFormatter
 
     private const decimal SmallPriceLimit = 0.01m;
     private const decimal FullDecimalsLimit = 10_000m;
+    private const string DefaultCurrencyCode = "USD";
     private const decimal CompactPriceStart = 100_000m;
     private const decimal Thousand = 1_000m;
     private const decimal Million = 1_000_000m;
@@ -47,31 +48,38 @@ public sealed class DisplayFormatter : IDisplayFormatter
         ["DKK"] = new("kr", SymbolPlacement.BeforeWithSpace),
         ["SEK"] = new("kr", SymbolPlacement.BeforeWithSpace),
         ["NOK"] = new("kr", SymbolPlacement.BeforeWithSpace),
+        ["OSRSCOINS"] = new("gp", SymbolPlacement.AfterWithSpace, HasDecimals: false),
+        ["POECHAOS"] = new("chaos", SymbolPlacement.AfterWithSpace),
+        ["POEEXALTED"] = new("exalted", SymbolPlacement.AfterWithSpace),
     };
 
     private readonly IStringLocalizer<DisplayFormatter> localizer;
     private readonly FreshnessOptions freshnessOptions;
+    private readonly IPageCurrency? pageCurrency;
 
-    public DisplayFormatter(IStringLocalizer<DisplayFormatter> localizer, IOptions<FreshnessOptions> freshnessOptions)
+    public DisplayFormatter(IStringLocalizer<DisplayFormatter> localizer, IOptions<FreshnessOptions> freshnessOptions, IPageCurrency? pageCurrency = null)
     {
         ArgumentNullException.ThrowIfNull(localizer);
         ArgumentNullException.ThrowIfNull(freshnessOptions);
 
         this.localizer = localizer;
         this.freshnessOptions = freshnessOptions.Value;
+        this.pageCurrency = pageCurrency;
     }
 
-    public string FormatPrice(decimal? amount, string currencyCode = "USD")
+    public bool PricesAreConvertible => pageCurrency?.GameCurrencyCode is null;
+
+    public string FormatPrice(decimal? amount, string? currencyCode = null)
     {
         if (amount is null)
         {
             return EmDash;
         }
 
-        return WithCurrency(amount.Value, FormatPriceDigits(Math.Abs(amount.Value)), currencyCode);
+        return WithCurrency(amount.Value, FormatPriceDigits(Math.Abs(amount.Value), currencyCode), currencyCode);
     }
 
-    public string FormatCompactPrice(decimal amount, string currencyCode = "USD")
+    public string FormatCompactPrice(decimal amount, string? currencyCode = null)
     {
         var absolute = Math.Abs(amount);
         if (absolute < CompactPriceStart)
@@ -82,12 +90,12 @@ public sealed class DisplayFormatter : IDisplayFormatter
         return WithCurrency(amount, FormatCompact(absolute, 1), currencyCode);
     }
 
-    public string FormatPriceRange(decimal low, decimal high, string currencyCode = "USD") =>
+    public string FormatPriceRange(decimal low, decimal high, string? currencyCode = null) =>
         FormatPrice(low, currencyCode) + EnDash + FormatPrice(high, currencyCode);
 
-    public string FormatSignedAmount(decimal amount, string currencyCode = "USD")
+    public string FormatSignedAmount(decimal amount, string? currencyCode = null)
     {
-        var digits = FormatPriceDigits(Math.Abs(amount));
+        var digits = FormatPriceDigits(Math.Abs(amount), currencyCode);
         if (IsZeroText(digits))
         {
             return WithCurrency(0m, digits, currencyCode);
@@ -159,7 +167,7 @@ public sealed class DisplayFormatter : IDisplayFormatter
         return (negative ? MinusSign : string.Empty) + text;
     }
 
-    public string FormatMarketValue(decimal amount, string currencyCode = "USD")
+    public string FormatMarketValue(decimal amount, string? currencyCode = null)
     {
         var absolute = Math.Abs(amount);
         if (Round(absolute, 0) < Million)
@@ -304,8 +312,13 @@ public sealed class DisplayFormatter : IDisplayFormatter
             : localizer[pluralKey, whole.ToString("N0", Culture)].Value;
     }
 
-    private static string FormatPriceDigits(decimal absolute)
+    private string FormatPriceDigits(decimal absolute, string? currencyCode)
     {
+        if (CurrencyStyles.TryGetValue(CodeOrPageCurrency(currencyCode), out var style) && !style.HasDecimals)
+        {
+            return Round(absolute, 0).ToString("N0", Culture);
+        }
+
         if (absolute != 0m && absolute < SmallPriceLimit)
         {
             return FormatSignificantDigits(absolute, Culture);
@@ -361,11 +374,16 @@ public sealed class DisplayFormatter : IDisplayFormatter
         return scaled.ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), Culture) + units[index].Suffix;
     }
 
-    private static string WithCurrency(decimal amount, string digits, string currencyCode)
+    private string CodeOrPageCurrency(string? currencyCode)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(currencyCode);
+        var code = currencyCode ?? pageCurrency?.GameCurrencyCode ?? DefaultCurrencyCode;
+        ArgumentException.ThrowIfNullOrWhiteSpace(code, nameof(currencyCode));
+        return code.Trim().ToUpperInvariant();
+    }
 
-        var code = currencyCode.Trim().ToUpperInvariant();
+    private string WithCurrency(decimal amount, string digits, string? currencyCode)
+    {
+        var code = CodeOrPageCurrency(currencyCode);
         var negative = amount < 0 && !IsZeroText(digits);
         var minus = negative ? MinusSign : string.Empty;
         if (!CurrencyStyles.TryGetValue(code, out var style))
@@ -395,5 +413,5 @@ public sealed class DisplayFormatter : IDisplayFormatter
         AfterWithSpace,
     }
 
-    private sealed record CurrencyStyle(string Symbol, SymbolPlacement Placement);
+    private sealed record CurrencyStyle(string Symbol, SymbolPlacement Placement, bool HasDecimals = true);
 }

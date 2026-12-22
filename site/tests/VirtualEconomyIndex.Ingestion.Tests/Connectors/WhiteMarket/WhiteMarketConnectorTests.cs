@@ -10,7 +10,7 @@ namespace VirtualEconomyIndex.Ingestion.Tests.Connectors.WhiteMarket;
 
 public sealed class WhiteMarketConnectorTests
 {
-    private const string PricePath = "/export/v1/prices/730.json";
+    private const string PricePath = "/v1/prices/730.json";
     private const string FixtureFileName = "prices-730-documentation-example.json";
 
     private static ConnectorTestHarness<WhiteMarketConnector> CreateHarness(bool enabled = true)
@@ -116,6 +116,21 @@ public sealed class WhiteMarketConnectorTests
     }
 
     [Fact]
+    public async Task TheRecordedFileGivesDollarPricesAndTheCheapestPhaseOfADoppler()
+    {
+        using ConnectorTestHarness<WhiteMarketConnector> harness = CreateHarness();
+        harness.Handler.Map(HttpMethod.Get, PricePath, FixturePath.For("WhiteMarket", "prices-730-recorded-2026-12-22.json"));
+
+        List<MarketplaceObservation> observations = await harness.FetchAllAsync();
+
+        Assert.Equal(3, observations.Count);
+        MarketplaceObservation rifle = Assert.Single(observations, observation => observation.MarketHashName == "AK-47 | Redline (Field-Tested)");
+        Assert.Equal((23.960m, 3101), (rifle.LowestPrice, rifle.Quantity));
+        MarketplaceObservation knife = Assert.Single(observations, observation => observation.MarketHashName == "★ Butterfly Knife | Doppler (Factory New)");
+        Assert.Equal((1794.630m, 246), (knife.LowestPrice, knife.Quantity));
+    }
+
+    [Fact]
     public async Task PriceIsInDollarsAsStatedInTheFixture()
     {
         using ConnectorTestHarness<WhiteMarketConnector> harness = CreateHarnessWithFixture();
@@ -176,7 +191,7 @@ public sealed class WhiteMarketConnectorTests
 
         ConnectorOptions options = configuration.GetSection("Connectors:WhiteMarket").Get<ConnectorOptions>()!;
         Assert.True(options.Enabled);
-        Assert.Equal("https://api.white.market/", options.BaseAddress);
+        Assert.Equal("https://export.white.market/", options.BaseAddress);
         Assert.Equal(900, options.PollingIntervalSeconds);
 
         using JsonDocument document = JsonDocument.Parse(File.ReadAllText(fragmentPath));

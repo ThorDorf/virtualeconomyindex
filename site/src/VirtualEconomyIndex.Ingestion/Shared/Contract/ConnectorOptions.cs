@@ -13,6 +13,9 @@ public sealed class ConnectorOptions : IValidatableObject
     [Url]
     public string BaseAddress { get; set; } = string.Empty;
 
+    /// <summary>The slug of the one game this source belongs to; null means <c>ConnectorPolling:DefaultGameSlug</c>.</summary>
+    public string? GameSlug { get; set; }
+
     [Range(1, 604800)]
     public int PollingIntervalSeconds { get; set; }
 

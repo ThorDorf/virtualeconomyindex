@@ -11,12 +11,23 @@ public sealed class GameHubOptions
     [Required]
     public string HeaderGameSlug { get; set; } = "cs2";
 
+    /// <summary>The games that have cases and collections, whose hubs link to those two lists.</summary>
+    [Required]
+    public IReadOnlyList<string> GamesWithCases { get; set; } = ["cs2"];
+
     /// <summary>
     /// The index whose value is a market value in dollars, not points. The hub shows it as the market capitalisation
     /// tile, so it gets no index tile and is never the index of the chart.
     /// </summary>
     [Required]
     public string MarketCapitalisationIndexSlug { get; set; } = "cs2-market-capitalisation";
+
+    /// <summary>The number of items under "Up most this week" on the hub of a game without an index.</summary>
+    [Range(1, 24)]
+    public int RisingItemCount { get; set; } = 9;
+
+    /// <summary>The lowest price of those items in the currency of the game, by game slug, so that a move of one coin is not the news of the week. 1 for a game not named.</summary>
+    public Dictionary<string, int> RisingItemMinimumPrices { get; } = new(StringComparer.Ordinal) { ["osrs"] = 1000 };
 
     /// <summary>The methodology page of the market capitalisation tile.</summary>
     [Required]

@@ -3,7 +3,7 @@
     "WhiteMarket": {
       "Enabled": true,
       "DisplayEnabled": true,
-      "BaseAddress": "https://api.white.market/",
+      "BaseAddress": "https://export.white.market/",
       "PollingIntervalSeconds": 900,
       "RateLimit": {
         "TokenLimit": 4,
@@ -14,8 +14,8 @@
       "IncludeInReferencePrice": true,
       "PriceBasis": "BuyerPays",
       "AttributionText": "Prices from White.market",
-      "TermsUrl": "https://api.white.market/docs_partner/rest/prices.html",
-      "TermsReviewedOnDate": "2026-12-17"
+      "TermsUrl": "https://api.white.market/docs_partner/5-skins-buy/prices.html",
+      "TermsReviewedOnDate": "2026-12-22"
     }
   },
   "Marketplaces": {

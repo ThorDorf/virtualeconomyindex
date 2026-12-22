@@ -1,0 +1,17 @@
+{
+  "Jobs": {
+    "PathOfExileCatalogueImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 86400,
+      "RunAtStartup": true
+    }
+  },
+  "CatalogueImport": {
+    "PathOfExile": {
+      "GameSlug": "poe",
+      "ItemClassKey": "Item",
+      "MarketplaceSlug": "path-of-exile-currency-exchange",
+      "BatchSize": 200
+    }
+  }
+}

@@ -7,6 +7,12 @@ public static class MarketplaceObservationValidator
     private const int MaximumCurrencyCodeLength = 10;
     private const decimal MaximumPrice = 10_000_000m;
 
+    /// <summary>One unit of a game currency is worth a tiny fraction of a cent, so its prices reach billions; the columns are <c>DECIMAL(18,4)</c>.</summary>
+    private const decimal MaximumGameCurrencyPrice = 10_000_000_000_000m;
+
+    /// <summary>International currency codes have 3 letters; the code of a game currency always has more (<c>currencies.code</c>).</summary>
+    private const int InternationalCurrencyCodeLength = 3;
+
     public static bool IsValid(MarketplaceObservation observation, out string reason)
     {
         ArgumentNullException.ThrowIfNull(observation);
@@ -29,19 +35,20 @@ public static class MarketplaceObservationValidator
             return false;
         }
 
-        if (!IsValidPrice(observation.LowestPrice))
+        decimal maximumPrice = observation.CurrencyCode.Length > InternationalCurrencyCodeLength ? MaximumGameCurrencyPrice : MaximumPrice;
+        if (!IsValidPrice(observation.LowestPrice, maximumPrice))
         {
             reason = "LowestPrice is negative or above the maximum.";
             return false;
         }
 
-        if (!IsValidPrice(observation.MedianPrice))
+        if (!IsValidPrice(observation.MedianPrice, maximumPrice))
         {
             reason = "MedianPrice is negative or above the maximum.";
             return false;
         }
 
-        if (!IsValidPrice(observation.HighestBuyOrderPrice))
+        if (!IsValidPrice(observation.HighestBuyOrderPrice, maximumPrice))
         {
             reason = "HighestBuyOrderPrice is negative or above the maximum.";
             return false;
@@ -69,7 +76,7 @@ public static class MarketplaceObservationValidator
         return true;
     }
 
-    private static bool IsValidPrice(decimal? price) => price is null or >= 0m and <= MaximumPrice;
+    private static bool IsValidPrice(decimal? price, decimal maximumPrice) => price is null || (price >= 0m && price <= maximumPrice);
 
     private static bool IsValidCurrencyCode(string? currencyCode)
     {

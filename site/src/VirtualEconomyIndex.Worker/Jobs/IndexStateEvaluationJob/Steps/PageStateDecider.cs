@@ -6,7 +6,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Steps;
 /// The state of one page (task ING-040 step 5 as amended by SEO-2 of 2026-12-20), through <see cref="IndexStateRule"/>:
 /// <list type="bullet">
 /// <item><c>Hidden</c> only when the entity has no data at all (no reference price, no marketplace price and no daily close) and the page was never released.</item>
-/// <item><c>NoIndex</c> when pruned, when its inbound links are below <c>LinkGraph:MinimumInboundLinks</c>, or when it does not qualify.</item>
+/// <item><c>NoIndex</c> when pruned, when its inbound links are below <c>LinkGraph:MinimumInboundLinks</c>, or when it does not qualify.
+/// The links do not count for a page in a cohort before <c>IndexationGate:FirstInboundLinkCohort</c>.</item>
 /// <item><c>Indexable</c> when its cohort is <c>Open</c> or <c>Closed</c> and it passes, or it was <c>Indexable</c> and has failed for
 /// fewer than <c>Pruning:FailedDataQualityDays</c> days (product specification section 2.3); a page of a
 /// marketplace that is no longer displayed answers 404 at once, so it has no such grace.</item>
@@ -32,7 +33,7 @@ internal static class PageStateDecider
             PassesDataQuality: (row.PassesDataQuality && row.ParentQualifies) || inGracePeriod,
             CohortStatus: row.CohortStatus,
             IsPruned: row.IsPruned,
-            InboundLinkCount: row.InboundLinkCount,
+            InboundLinkCount: row.CohortNumber is { } number && number < thresholds.FirstInboundLinkCohort ? null : row.InboundLinkCount,
             MinimumInboundLinks: thresholds.MinimumInboundLinks);
         var state = IndexStateRule.Evaluate(input);
 
@@ -66,4 +67,5 @@ internal sealed record PageStateRow(
     bool HasData,
     int? TagItemIdentifier,
     bool ParentQualifies = true,
+    short? CohortNumber = null,
     bool IsSwitchedOff = false);

@@ -6,12 +6,13 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="MarketHeading" xml:space="preserve"><value>Market today</value></data>
-  <data name="MarketCapitalisationLabel" xml:space="preserve"><value>Market capitalisation</value></data>
+  <data name="MarketCapitalisationLabel" xml:space="preserve"><value>Value listed for sale</value></data>
   <data name="ItemsTrackedLabel" xml:space="preserve"><value>Items tracked</value></data>
-  <data name="DailyCloseNote" xml:space="preserve"><value>Daily close, {0}</value><comment>{0} the date of the close</comment></data>
+  <data name="DailyCloseNote" xml:space="preserve"><value>Only items on offer, not the whole market. {0}</value><comment>{0} the date of the close</comment></data>
   <data name="SincePreviousClose" xml:space="preserve"><value>Change since the previous close</value></data>
   <data name="BaseStatement" xml:space="preserve"><value>Base {0} on {1}.</value><comment>{0} the base value, {1} the base date</comment></data>
   <data name="CategoriesHeading" xml:space="preserve"><value>Categories</value></data>
+  <data name="PriceListsHeading" xml:space="preserve"><value>Price lists</value></data>
   <data name="ItemCount" xml:space="preserve"><value>{0} items</value><comment>{0} the number of items of the category, more than one</comment></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value><comment>{0} is 1</comment></data>
   <data name="CasesCard" xml:space="preserve"><value>Cases</value></data>
@@ -24,8 +25,50 @@ Every price comes from public marketplace listings. We collect the lowest ask of
 The indexes follow a fixed group of items over time. Each index starts at the same base value, so a later value shows how far the group has moved. Values are recalculated during the day and closed once a day at midnight, Coordinated Universal Time. Market capitalisation is the value of listed supply, not of every item that exists.
 
 Virtual Economy Index sells no items and owns no marketplace. A comparison table starts with the lowest price and says so when a buyer fee is not included. An affiliate link never changes that order. Nothing here is advice to buy or sell. Each figure links to a page that explains how it is calculated, so you can check it yourself.</value><comment>{0} the game. An empty line starts a new paragraph. 150 to 250 words.</comment></data>
+  <data name="Introduction.Magic" xml:space="preserve"><value>This page is the starting point for {0} card prices on Virtual Economy Index. We follow several hundred of the most played cards, and the groups above lead to their price lists.
+
+Every price comes from Scryfall, a card database. It is the TCGplayer market price in United States dollars of one printing of the card: the newest English, non-foil, paper printing that had a price when we chose the cards. The card page names the set and the collector number. Other printings, foil cards and played copies have other prices.
+
+Scryfall publishes new prices once a day, so a price here can be up to a day old, and each page shows when we read it. There is one source for these cards, so a price is that source's figure and not a comparison of shops. We keep every daily price, and the chart on a card page grows from the day we started.
+
+Virtual Economy Index sells no cards and owns no shop. Nothing here is advice to buy or sell.
+
+Virtual Economy Index is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast.</value><comment>{0} the game. An empty line starts a new paragraph. The last paragraph is the notice the Fan Content Policy asks for (docs/expansion/sources/scryfall.md, point 9).</comment></data>
+  <data name="Introduction.PoE" xml:space="preserve"><value>All {0} prices on this site start here. The {1} links above lead to the price lists, and every item has its own page with a price chart.
+
+Prices are in Chaos Orbs. They come from the trades on the game's own Currency Exchange, which the publisher makes public every hour, in the current challenge league on PC. If an item had no trade in the last hour, its price is from the last hour that had one, up to a day back. Items that hardly anyone trades can jump a lot from one day to the next, so look at the chart before you trust a single price.
+
+Everyone starts from nothing in a new league. Early prices swing widely, and they settle as more players trade.
+
+Virtual Economy Index sells no items and no currency, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
+  <data name="Introduction.PoE2" xml:space="preserve"><value>All {0} prices on this site start here. The {1} links above lead to the price lists, and every item has its own page with a price chart.
+
+Prices are in Exalted Orbs. They come from the trades on the game's own Currency Exchange, which the publisher makes public every hour, in the current challenge league. If an item had no trade in the last hour, its price is from the last hour that had one, up to a day back. Items that hardly anyone trades can jump a lot from one day to the next, so look at the chart before you trust a single price.
+
+Everyone starts from nothing in a new league. Early prices swing widely, and they settle as more players trade.
+
+Virtual Economy Index sells no items and no currency, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
+  <data name="Introduction.OSRS" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
+
+Prices are in game gold, as items trade on the Grand Exchange. They come from the real-time prices of the RuneScape Wiki, and we keep the time of each one. Every day closes with one price per item, and those closes draw the graphs and the changes over a week, a month and a year.
+
+An index follows a fixed group of items over time. It starts at a round base value, so a later value shows how far the group has moved.
+
+Virtual Economy Index sells no items and no gold, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
   <data name="AllItemsLink" xml:space="preserve"><value>All items, listed alphabetically</value></data>
   <data name="MarketplaceCountInWords" xml:space="preserve"><value>several</value><comment>Takes the place of the number in "from {n} marketplaces" of the page description.</comment></data>
+  <data name="ItemCount.Magic" xml:space="preserve"><value>{0} cards</value></data>
+  <data name="ItemCountOne.Magic" xml:space="preserve"><value>{0} card</value></data>
+  <data name="ItemsTrackedLabel.Magic" xml:space="preserve"><value>Cards tracked</value></data>
+  <data name="AllItemsLink.Magic" xml:space="preserve"><value>All cards, listed alphabetically</value></data>
+  <data name="StageLead" xml:space="preserve"><value>{0} items, priced every day.</value></data>
+  <data name="StageLead.Magic" xml:space="preserve"><value>{0} of the most played cards, priced every day.</value></data>
+  <data name="StageWindow" xml:space="preserve"><value>in 7 days</value></data>
+  <data name="StageNote" xml:space="preserve"><value>{0}, up most this week</value></data>
+  <data name="StageAction" xml:space="preserve"><value>See this item</value></data>
+  <data name="StageAction.Magic" xml:space="preserve"><value>See this card</value></data>
+  <data name="RisingItemsHeading" xml:space="preserve"><value>Up most this week</value></data>
+  <data name="RisingItemsPeriod" xml:space="preserve"><value>Change in 7 days. Prices from {0}.</value></data>
   <data name="GainersHeading" xml:space="preserve"><value>Rose most today</value></data>
   <data name="LosersHeading" xml:space="preserve"><value>Fell most today</value></data>
   <data name="CardWindow24Hours" xml:space="preserve"><value>24 hours</value><comment>The card reads "in {0}" to screen readers.</comment></data>
@@ -38,4 +81,5 @@ Virtual Economy Index sells no items and owns no marketplace. A comparison table
   <data name="SurpriseHeading" xml:space="preserve"><value>Not sure what to look for?</value></data>
   <data name="SurpriseLead" xml:space="preserve"><value>Open a random item and see what it is worth.</value></data>
   <data name="SurpriseAction" xml:space="preserve"><value>Surprise me</value></data>
+  <data name="SurpriseLead.Magic" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
 </root>

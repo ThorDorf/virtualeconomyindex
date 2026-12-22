@@ -20,10 +20,12 @@ public sealed class SeedDataTests(MySqlContainerFixture fixture)
     [Fact]
     public async Task The_launch_migrations_seed_the_documented_rows()
     {
-        Assert.Equal(1, await CountAsync("games"));
-        Assert.Equal(12, await CountAsync("item_classes"));
-        Assert.Equal(ExpectedCurrencyCount, await CountAsync("currencies"));
-        Assert.Equal(5, await CountAsync("release_cohorts"));
+        Assert.Equal(1, await CountAsync("games", "identifier = 1"));
+        Assert.Equal(12, await CountAsync("item_classes", "game_identifier = 1"));
+        Assert.Equal(ExpectedCurrencyCount, await CountAsync("currencies", "game_identifier IS NULL"));
+
+        // Numbers from 90 on are cohorts of one game each, added by the migration of that game.
+        Assert.Equal(5, await CountAsync("release_cohorts", "cohort_number < 90"));
         Assert.Equal(1, await CountAsync("operational_flags"));
     }
 
@@ -64,11 +66,11 @@ public sealed class SeedDataTests(MySqlContainerFixture fixture)
     }
 
     [SuppressMessage("Security", "CA2100:Review SQL queries for security vulnerabilities", Justification = "Every SQL text in this class is a constant or built from table names of the expected list; values travel as parameters.")]
-    private async Task<long> CountAsync(string table)
+    private async Task<long> CountAsync(string table, string condition = "TRUE")
     {
         await using var connection = fixture.CreateBulkConnection();
         await connection.OpenAsync();
-        await using var command = new MySqlCommand($"SELECT COUNT(*) FROM `{table}`", connection);
+        await using var command = new MySqlCommand($"SELECT COUNT(*) FROM `{table}` WHERE {condition}", connection);
         return Convert.ToInt64(await command.ExecuteScalarAsync(), System.Globalization.CultureInfo.InvariantCulture);
     }
 }

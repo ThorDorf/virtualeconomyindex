@@ -40,15 +40,15 @@
   }
 }
 
-@media (width >= 64rem) {
-  .item-grid.item-grid--row-of-four {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 /* The period of every change in the grid, said once. */
 .item-grid-period {
   margin: 0 0 calc(var(--spacing) * 3);
   color: var(--color-ink-secondary);
   font-size: var(--text-data);
+}
+
+@media (width >= 64rem) {
+  .item-grid.item-grid--row-of-four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

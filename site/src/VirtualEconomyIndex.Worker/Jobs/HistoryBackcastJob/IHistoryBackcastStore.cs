@@ -26,11 +26,22 @@ public interface IHistoryBackcastStore
         DateOnly fromDate,
         CancellationToken cancellationToken);
 
-    /// <summary>The units of each currency per United States dollar, by currency code, in date order.</summary>
+    /// <summary>The units of each currency per United States dollar, by currency code, in date order; an empty list for a game's own currency, which is never converted (decision URL-3).</summary>
     Task<IReadOnlyDictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>>> ReadExchangeRatesAsync(CancellationToken cancellationToken);
 
     /// <summary>
     /// Upserts the days with <c>history_basis</c> <c>Backcast</c>. A stored row with basis <c>Archive</c> keeps every value.
     /// </summary>
     Task UpsertAsync(IReadOnlyList<BackcastDay> days, int batchSize, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Deletes the <c>Backcast</c> days of each variant from <paramref name="fromDate"/> to the day before its given first day: they came
+    /// from another source, at another level.
+    /// </summary>
+    Task DeleteEarlierBackcastAsync(IReadOnlyDictionary<int, DateOnly> firstDays, DateOnly fromDate, CancellationToken cancellationToken);
+
+    /// <summary>The rules all stored backcast days were calculated with; null before the first complete run.</summary>
+    Task<string?> ReadCalculationKeyAsync(CancellationToken cancellationToken);
+
+    Task WriteCalculationKeyAsync(string calculationKey, DateTime nowUtc, CancellationToken cancellationToken);
 }

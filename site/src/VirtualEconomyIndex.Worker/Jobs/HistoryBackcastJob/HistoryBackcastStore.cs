@@ -8,6 +8,17 @@ namespace VirtualEconomyIndex.Worker.Jobs.HistoryBackcastJob;
 /// <summary><see cref="IHistoryBackcastStore"/> with parameterised statements through the singleton <see cref="MySqlDataSource"/> (rule 4).</summary>
 public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryBackcastStore
 {
+    /// <summary>The <c>job_state</c> row that keeps the calculation key. It is not a job, so the runner never runs or changes it.</summary>
+    internal const string CalculationKeyName = "HistoryBackcastCalculation";
+
+    private const string ReadCalculationKeyStatement = "SELECT saved_state FROM job_state WHERE job_name = @jobName AND saved_state IS NOT NULL";
+
+    private const string WriteCalculationKeyStatement = """
+        INSERT INTO job_state (job_name, saved_state, has_pending_work, consecutive_failure_count, created_at_utc, updated_at_utc)
+        VALUES (@jobName, @calculationKey, 0, 0, @nowUtc, @nowUtc)
+        ON DUPLICATE KEY UPDATE saved_state = @calculationKey, updated_at_utc = @nowUtc
+        """;
+
     private const string FirstOwnClosesPrefix = """
         SELECT first_close.variant_identifier, first_close.price_date, daily.close_price
         FROM (
@@ -162,12 +173,14 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
             _ => { },
             reader => (Code: reader.GetString(0), Date: DateOnly.FromDateTime(reader.GetDateTime(1)), Units: reader.GetDecimal(2)),
             cancellationToken).ConfigureAwait(false);
-        return rows
+        var ratesByCode = rows
             .GroupBy(row => row.Code, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(
                 group => group.Key,
                 IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)> (group) => [.. group.Select(row => (row.Date, row.Units))],
                 StringComparer.OrdinalIgnoreCase);
+        ratesByCode[SourcePriceDaily.GameCurrencyCode] = [];
+        return ratesByCode;
     }
 
     public async Task UpsertAsync(IReadOnlyList<BackcastDay> days, int batchSize, CancellationToken cancellationToken)
@@ -199,6 +212,45 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
 #pragma warning restore CA2100
             await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    public async Task DeleteEarlierBackcastAsync(IReadOnlyDictionary<int, DateOnly> firstDays, DateOnly fromDate, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(firstDays);
+        if (firstDays.Count == 0)
+        {
+            return;
+        }
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.Parameters.AddWithValue("@fromDate", fromDate.ToDateTime(TimeOnly.MinValue));
+        AddList(command, "variant", [.. firstDays.Keys]);
+        AddList(command, "firstDay", [.. firstDays.Values.Select(day => day.ToDateTime(TimeOnly.MinValue))]);
+        var ranges = Enumerable.Range(0, firstDays.Count).Select(index => string.Create(
+            CultureInfo.InvariantCulture, $"(variant_identifier = @variant{index} AND price_date >= @fromDate AND price_date < @firstDay{index})"));
+#pragma warning disable CA2100 // Fixed SQL and generated parameter names; every value is a parameter.
+        command.CommandText = $"DELETE FROM reference_price_daily WHERE history_basis = 'Backcast' AND ({string.Join(" OR ", ranges)})";
+#pragma warning restore CA2100
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<string?> ReadCalculationKeyAsync(CancellationToken cancellationToken) =>
+        (await ReadAsync(
+            ReadCalculationKeyStatement,
+            command => command.Parameters.AddWithValue("@jobName", CalculationKeyName),
+            reader => reader.GetString(0),
+            cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+
+    public async Task WriteCalculationKeyAsync(string calculationKey, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = WriteCalculationKeyStatement;
+        command.Parameters.AddWithValue("@jobName", CalculationKeyName);
+        command.Parameters.AddWithValue("@calculationKey", calculationKey);
+        command.Parameters.AddWithValue("@nowUtc", nowUtc);
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private static string ParameterNames(string name, int count) =>

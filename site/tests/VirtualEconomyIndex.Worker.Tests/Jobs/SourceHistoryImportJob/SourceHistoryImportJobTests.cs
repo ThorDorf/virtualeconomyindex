@@ -82,6 +82,19 @@ public sealed class SourceHistoryImportJobTests
     }
 
     [Fact]
+    public async Task Related_series_in_an_answer_are_stored_without_a_request_of_their_own()
+    {
+        store.AddVariants(1, 2, 3);
+        var client = new StubClient("Fast");
+        client.RelatedNames["Name 1"] = ["Name 3", "Not in the catalogue"];
+
+        await RunToEndAsync(client);
+
+        Assert.Equal(["Name 1", "Name 2"], client.RequestedNames);
+        Assert.Equal([1, 2, 3], writer.Daily.Select(row => row.VariantIdentifier).Order());
+    }
+
+    [Fact]
     public async Task A_paused_source_does_not_stop_another_source()
     {
         store.AddVariants(1, 2, 3);
@@ -330,6 +343,15 @@ public sealed class SourceHistoryImportJobTests
             }
 
             return EmptyNames.Contains(marketHashName) ? [] : [.. Days.Select(day => new SourceDailyPoint(day, "MedianSale", 2.5m, "EUR", 4))];
+        }
+
+        /// <summary>Items whose series the source sends along with that of the requested item.</summary>
+        public Dictionary<string, string[]> RelatedNames { get; } = [];
+
+        public async Task<IReadOnlyDictionary<string, IReadOnlyList<SourceDailyPoint>>> GetDailySeriesWithRelatedAsync(string gameSlug, string marketHashName, CancellationToken cancellationToken)
+        {
+            var series = await GetDailySeriesAsync(gameSlug, marketHashName, cancellationToken);
+            return RelatedNames.GetValueOrDefault(marketHashName, []).Append(marketHashName).ToDictionary(name => name, _ => series);
         }
 
         public Task<IReadOnlyList<SourceWindowStatistic>> GetWindowStatisticsAsync(string gameSlug, CancellationToken cancellationToken)

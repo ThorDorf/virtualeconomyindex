@@ -37,7 +37,7 @@ public sealed class GlossaryPagesTests(SiteFixture site, MethodologyPagesTests.S
         await PageSmoke.RunAsync(site, FloatValuePath, async term =>
         {
             Assert.Equal("Float value", (await term.Locator("main h1").InnerTextAsync()).Trim());
-            Assert.StartsWith("A float value is", (await term.Locator("main .item-stage__lead").InnerTextAsync()).Trim(), StringComparison.Ordinal);
+            Assert.StartsWith("A float value is", (await term.Locator("main .item-stage__lead").First.InnerTextAsync()).Trim(), StringComparison.Ordinal);
             Assert.True(await term.Locator("main h2", new PageLocatorOptions { HasTextString = "Example" }).CountAsync() > 0);
             Assert.True(await term.Locator("nav[aria-label] a[href='/glossary/']").CountAsync() > 0);
         });

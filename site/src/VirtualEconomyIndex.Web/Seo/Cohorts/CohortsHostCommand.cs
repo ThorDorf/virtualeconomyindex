@@ -1,6 +1,8 @@
 using System.Globalization;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Composition.Commands;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJobCohortRelease;
 
 namespace VirtualEconomyIndex.Web.Seo.Cohorts;
 
@@ -10,9 +12,10 @@ namespace VirtualEconomyIndex.Web.Seo.Cohorts;
 /// <c>open &lt;cohortNumber&gt;</c>, <c>close &lt;cohortNumber&gt;</c> and <c>prune &lt;urlPath&gt; &lt;reason&gt;</c>.
 /// A sub-command that changes data prints what it would change and changes nothing unless <c>--confirm</c> is present.
 /// The command changes only cohort status and prune columns: it never sets a page to <c>Indexable</c> and never writes
-/// <c>cohort_identifier</c>; filling a cohort stays with <c>IndexStateEvaluationJob</c>.
+/// <c>cohort_identifier</c>; filling a cohort stays with <c>IndexStateEvaluationJob</c>. A cohort of one game
+/// (<c>IndexationGate:FirstPilotCohort</c> and above) is outside the sequence: it blocks no other cohort, and only its own number changes it.
 /// </summary>
-public sealed class CohortsHostCommand(ICohortStore store, TimeProvider timeProvider) : IHostCommand
+public sealed class CohortsHostCommand(ICohortStore store, TimeProvider timeProvider, IOptions<CohortReleaseOptions> options) : IHostCommand
 {
     public const string CommandName = "seo-cohorts";
 
@@ -48,7 +51,7 @@ public sealed class CohortsHostCommand(ICohortStore store, TimeProvider timeProv
         "                                        (for a Planned cohort: a preview of the candidates; IndexStateEvaluationJob makes the real selection)",
         $"  open <cohortNumber> [{ConfirmFlag}] [{IgnoreLinkGraphFlag}]",
         "                                        Planned to Open; every lower cohort must be Open or Closed, no other cohort Open,",
-        "                                        and the newest link graph check must have passed",
+        "                                        and the newest link graph check must have passed; cohorts of one game stand outside this order",
         $"  close <cohortNumber> [{ConfirmFlag}]       Open to Closed; its pages stay Indexable and no page is added afterwards",
         $"  prune <urlPath> <reason> [{ConfirmFlag}]  returns one Indexable page to NoIndex; reason is one of {string.Join(", ", Enum.GetNames<PruneReason>())}",
         $"Without {ConfirmFlag} nothing is changed. Exit codes: 0 success, 1 refused, 2 wrong arguments.");
@@ -137,7 +140,9 @@ public sealed class CohortsHostCommand(ICohortStore store, TimeProvider timeProv
             return await RefuseAsync(output, $"Cohort {cohortNumber} is {cohort.Status}; only a Planned cohort can be opened.");
         }
 
-        var plannedLowerCohorts = cohorts
+        var firstPilotCohort = options.Value.FirstPilotCohort;
+        var sequence = cohortNumber < firstPilotCohort ? cohorts.Where(candidate => candidate.CohortNumber < firstPilotCohort).ToList() : [];
+        var plannedLowerCohorts = sequence
             .Where(candidate => candidate.CohortNumber < cohortNumber && candidate.Status == ReleaseCohortStatus.Planned)
             .Select(candidate => candidate.CohortNumber.ToString(CultureInfo.InvariantCulture))
             .ToList();
@@ -146,7 +151,7 @@ public sealed class CohortsHostCommand(ICohortStore store, TimeProvider timeProv
             return await RefuseAsync(output, $"Lower cohorts are still Planned: {string.Join(", ", plannedLowerCohorts)}. Every lower cohort must be Open or Closed first.");
         }
 
-        var openCohort = cohorts.FirstOrDefault(candidate => candidate.Status == ReleaseCohortStatus.Open);
+        var openCohort = sequence.FirstOrDefault(candidate => candidate.Status == ReleaseCohortStatus.Open);
         if (openCohort is not null)
         {
             return await RefuseAsync(output, $"Cohort {openCohort.CohortNumber} is Open; close it before another cohort opens.");

@@ -72,6 +72,7 @@ internal sealed partial class StateStep(
                         AND profile_page.entity_identifier IN ({FirstOfPair}, {SecondOfPair})) = 2
                 ELSE 1
             END,
+            cohort.cohort_number,
             CASE page.page_type
                 WHEN 'Marketplace' THEN EXISTS (SELECT 1 FROM marketplaces AS shown WHERE shown.identifier = page.entity_identifier AND shown.is_displayed = 0)
                 WHEN 'MarketplaceComparison' THEN EXISTS (SELECT 1 FROM marketplaces AS shown
@@ -230,7 +231,8 @@ internal sealed partial class StateStep(
                 RuleReader.ReadBoolean(reader, 11),
                 reader.IsDBNull(12) ? null : RuleReader.ReadInt(reader, 12),
                 RuleReader.ReadBoolean(reader, 13),
-                RuleReader.ReadBoolean(reader, 14)));
+                reader.IsDBNull(14) ? null : reader.GetInt16(14),
+                RuleReader.ReadBoolean(reader, 15)));
         }
 
         return rows;

@@ -115,7 +115,7 @@ public sealed class HomeModel : PublicPageModel
 
     public IReadOnlyList<HomePageMoverReadModel> Losers { get; private set; } = [];
 
-    /// <summary>The list of every item of the first game, for the hero and gallery links; <c>null</c> before the first game.</summary>
+    /// <summary>The list of every item of the first game; <c>null</c> before the first prices.</summary>
     public string? AllItemsPath { get; private set; }
 
     /// <summary>The number of items tracked across the released games.</summary>

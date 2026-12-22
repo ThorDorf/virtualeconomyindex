@@ -10,6 +10,7 @@ public sealed class EditorialShowcaseModule : IFeatureModule
 {
     public void Register(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
+        services.AddOptions<EditorialShowcaseOptions>().Bind(configuration.GetSection(EditorialShowcaseOptions.SectionName));
         services.AddScoped<IEditorialShowcaseBuilder, EditorialShowcaseBuilder>();
     }
 }

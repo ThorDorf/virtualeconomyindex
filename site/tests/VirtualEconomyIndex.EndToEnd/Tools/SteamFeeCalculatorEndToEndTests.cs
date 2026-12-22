@@ -15,7 +15,7 @@ public sealed class SteamFeeCalculatorEndToEndTests(SiteFixture site)
             await page.Locator("main [name=amount]").FillAsync("0.45");
             await page.Locator(".calculator__inputs button[type=submit]").ClickAsync();
             await page.WaitForURLAsync("**/?mode=buyer-pays&amount=0.45&quantity=1");
-            await page.Locator("output dt").GetByText("Actual buyer price").WaitForAsync();
+            await page.Locator("output").GetByText("Actual buyer price").First.WaitForAsync();
             Assert.Contains("$0.39", await page.Locator("output").InnerTextAsync(), StringComparison.Ordinal);
         });
 }

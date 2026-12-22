@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Testing;
 using VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob;
 using VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJobCohortRelease;
+using VirtualEconomyIndex.Worker.Tests.Jobs.SingleSourceGameEligibility;
 
 namespace VirtualEconomyIndex.Worker.Tests.Jobs.IndexStateEvaluationJobCohortRelease;
 
@@ -31,6 +32,7 @@ public sealed class CohortReleaseStepIntegrationTests(DatabaseFixture fixture) :
         await ExecuteAsync("DELETE FROM indexation_checks");
         await ExecuteAsync("DELETE FROM game_update_entities");
         await ExecuteAsync("DELETE FROM game_updates");
+        await ExecuteAsync("UPDATE reference_prices SET marketplace_count = 3");
         await ExecuteAsync("UPDATE release_cohorts SET status = 'Planned', opened_at_utc = NULL, page_count = 0");
     }
 
@@ -87,6 +89,27 @@ public sealed class CohortReleaseStepIntegrationTests(DatabaseFixture fixture) :
         Assert.Equal(checksums, await ChecksumsAsync());
     }
 
+    /// <summary>A page of an unreleased game answers 404.</summary>
+    [Fact]
+    public async Task APageOfAnUnreleasedGameIsNeverReleased()
+    {
+        await SecondGame.AddAsync(fixture);
+        try
+        {
+            await InsertPagesAsync("Item", 1, priority: _ => 100, extra: "game_identifier = 900");
+            await InsertPagesAsync("Item", 1);
+
+            await RunAsync();
+
+            Assert.Equal(["2"], await ReleasedAsync(1));
+        }
+        finally
+        {
+            await ExecuteAsync("DELETE FROM page_index_states");
+            await SecondGame.RemoveAsync(fixture);
+        }
+    }
+
     [Fact]
     public async Task TheQuotasOfCohortOneHoldAndDoNotApplyToCohortTwo()
     {
@@ -103,8 +126,33 @@ public sealed class CohortReleaseStepIntegrationTests(DatabaseFixture fixture) :
     }
 
     [Fact]
+    public async Task TheFirstCohortTakesPagesThatNoCrawlHasCountedYetButNoneWithoutAPriority()
+    {
+        await InsertPagesAsync("Item", 1, extra: "inbound_link_count = 4");
+        await InsertPagesAsync("Item", 1, extra: "inbound_link_count = NULL");
+        await InsertPagesAsync("Item", 1, priority: _ => 0);
+
+        await RunAsync();
+
+        Assert.Equal(["1", "2"], await ReleasedAsync(1));
+    }
+
+    [Fact]
+    public async Task APageWaitsWhileItsPriceRestsOnTooFewMarketplaces()
+    {
+        await InsertPagesAsync("Item", 2);
+        await ExecuteAsync("UPDATE reference_prices SET marketplace_count = 2 WHERE variant_identifier = (SELECT default_variant_identifier FROM items WHERE identifier = 1)");
+
+        await RunAsync();
+
+        Assert.Equal(["2"], await ReleasedAsync(1));
+    }
+
+    [Fact]
     public async Task APageWaitsWithTooFewLinksAFailedCheckAPruneOrAnUngatedType()
     {
+        await ExecuteAsync("UPDATE release_cohorts SET status = 'Closed', opened_at_utc = '2026-12-01' WHERE cohort_number = 1");
+        await ExecuteAsync("UPDATE release_cohorts SET status = 'Open', opened_at_utc = '2026-12-01' WHERE cohort_number = 2");
         await InsertPagesAsync("Item", 1, extra: "inbound_link_count = 4");
         await InsertPagesAsync("Item", 1, extra: "inbound_link_count = NULL");
         await InsertPagesAsync("Item", 1, extra: "passes_data_quality = 0");
@@ -115,26 +163,37 @@ public sealed class CohortReleaseStepIntegrationTests(DatabaseFixture fixture) :
 
         await RunAsync();
 
-        Assert.Equal(["7"], await ReleasedAsync(1));
+        Assert.Equal(["7"], await ReleasedAsync(2));
     }
 
     [Fact]
-    public async Task APilotCohortOutsideTheSequenceIsNeverOpened()
+    public async Task ACohortOutsideTheSequenceIsNeverOpened()
     {
         await ExecuteAsync("UPDATE release_cohorts SET size_limit = 1");
-        await ExecuteAsync("UPDATE release_cohorts SET cohort_number = 90 WHERE cohort_number = 3");
+        await ExecuteAsync("UPDATE release_cohorts SET cohort_number = 80 WHERE cohort_number = 3");
         try
         {
             await InsertPagesAsync("Item", 5);
 
             await RunAsync();
 
-            Assert.Equal(["1 Closed 1", "2 Open 1", "4 Planned 0", "5 Planned 0", "90 Planned 0"], await CohortsAsync(5));
+            Assert.Equal(["1 Closed 1", "2 Open 1", "4 Planned 0", "5 Planned 0", "80 Planned 0"], await CohortsAsync(5));
         }
         finally
         {
-            await ExecuteAsync("UPDATE release_cohorts SET cohort_number = 3 WHERE cohort_number = 90");
+            await ExecuteAsync("UPDATE release_cohorts SET cohort_number = 3 WHERE cohort_number = 80");
         }
+    }
+
+    [Fact]
+    public async Task ThePilotCohortOfOneGameNeitherTakesPagesNorCountsAsTheOpenOne()
+    {
+        await ExecuteAsync("UPDATE release_cohorts SET status = 'Open' WHERE cohort_number = 90");
+        await InsertPagesAsync("Item", 5);
+
+        await RunAsync();
+
+        Assert.Equal(["1 Open 5", "90 Open 0"], (await CohortsAsync(6)).Where(cohort => cohort.Contains("Open", StringComparison.Ordinal)));
     }
 
     [Fact]

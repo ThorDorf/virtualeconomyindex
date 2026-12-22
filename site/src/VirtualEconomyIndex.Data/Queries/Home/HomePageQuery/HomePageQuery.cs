@@ -88,6 +88,7 @@ internal sealed class HomePageQuery(
             .AsNoTracking()
             .CountAsync(
                 marketplace => marketplace.IsDisplayed
+                    && marketplace.MarketplaceType != MarketplaceType.InGameExchange
                     && context.Set<MarketplaceListingSummary>().Any(summary =>
                         summary.MarketplaceIdentifier == marketplace.Identifier && summary.LastSeenAtUtc >= currentSinceUtc),
                 cancellationToken);
@@ -188,7 +189,7 @@ internal sealed class HomePageQuery(
                 join game in context.Set<Game>().AsNoTracking() on mover.GameIdentifier equals game.Identifier
                 join variant in context.Set<ItemVariant>().AsNoTracking() on mover.VariantIdentifier equals variant.Identifier
                 join item in context.Set<Item>().AsNoTracking() on variant.ItemIdentifier equals item.Identifier
-                where game.IsReleased
+                where game.IsReleased && game.NativeCurrencyIdentifier == null
                 orderby mover.Position
                 select new HomePageMoverRow
                 {
@@ -244,7 +245,7 @@ internal sealed class HomePageQuery(
                 join game in context.Set<Game>().AsNoTracking() on item.GameIdentifier equals game.Identifier
                 join itemClass in context.Set<ItemClass>().AsNoTracking() on item.ItemClassIdentifier equals itemClass.Identifier
                 join price in context.Set<ReferencePrice>().AsNoTracking() on item.DefaultVariantIdentifier equals (int?)price.VariantIdentifier
-                where game.IsReleased && item.Status == ItemStatus.Active && price.Price != null
+                where game.IsReleased && game.NativeCurrencyIdentifier == null && item.Status == ItemStatus.Active && price.Price != null
                 where price.MarketplaceCount >= minimumMarketplaces && classKeys.Contains(itemClass.ClassKey)
                 orderby price.ListedValue descending, item.Identifier
                 select new HomePageTopItemRow

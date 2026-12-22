@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
@@ -14,7 +15,11 @@ namespace VirtualEconomyIndex.Web.Pages.Items.Related;
 /// group as a grid of cards. The counts are those of the search playbook, section 6.2, in <c>LinkModules:Maximums</c>.
 /// "Surprise me" closes the section, also when no related item exists, so no item page is a dead end.
 /// </summary>
-public sealed class RelatedItemsSection(ILinkModuleBuilder linkModules, IOptions<ItemsRelatedOptions> options, IStringLocalizer<RelatedItemsSection> text) : IPageSection<ItemPageContext>
+public sealed class RelatedItemsSection(
+    ILinkModuleBuilder linkModules,
+    IStringLocalizer<RelatedItemsSection> text,
+    IItemPictureColour pictureColour,
+    IOptions<ItemPageOptions> options) : IPageSection<ItemPageContext>
 {
     private const string LinkModulePageType = "Item";
 
@@ -27,25 +32,27 @@ public sealed class RelatedItemsSection(ILinkModuleBuilder linkModules, IOptions
         ArgumentNullException.ThrowIfNull(context);
 
         var item = context.Item;
+        var price = context.SelectedVariant?.ReferencePrice?.Amount;
         var groups = new[]
             {
                 BuildGroup(item, ItemPageRelatedItemGroup.SameCollection, "SameCollection", CollectionHeading(item)),
                 BuildGroup(item, ItemPageRelatedItemGroup.SameCategory, "SameWeapon", CategoryHeading(item)),
-                BuildGroup(item, ItemPageRelatedItemGroup.NearestPrice, "SamePriceBand", text["SimilarPriceHeading"].Value),
+                BuildGroup(item, ItemPageRelatedItemGroup.NearestPrice, "SamePriceBand", text["SimilarPriceHeading"].Value, candidate => IsSimilarPrice(candidate, price)),
             }
             .OfType<RelatedItemsGroup>()
             .ToList();
 
         return ValueTask.FromResult<object?>(new RelatedItemsModel(
             item.Game.Slug,
-            text[groups.Count == 0 ? "HeadingWithoutItems" : "Heading"].Value,
+            text.ForGame("Heading", item.Game.ShortName),
+            text.ForGame("HeadingWithoutItems", item.Game.ShortName),
             groups));
     }
 
-    private RelatedItemsGroup? BuildGroup(ItemPageReadModel item, ItemPageRelatedItemGroup group, string moduleName, string heading)
+    private RelatedItemsGroup? BuildGroup(ItemPageReadModel item, ItemPageRelatedItemGroup group, string moduleName, string heading, Func<ItemPageRelatedItemReadModel, bool>? isWanted = null)
     {
         var related = item.RelatedItems
-            .Where(candidate => candidate.Group == group && (group != ItemPageRelatedItemGroup.NearestPrice || IsSimilarPrice(item, candidate)))
+            .Where(candidate => candidate.Group == group && isWanted?.Invoke(candidate) != false)
             .ToDictionary(candidate => ItemPageBodyBuilder.ItemPath(item.Game.Slug, candidate.Slug), StringComparer.Ordinal);
 
         // The read model holds no item whose page is hidden, so every candidate may be linked.
@@ -55,24 +62,25 @@ public sealed class RelatedItemsSection(ILinkModuleBuilder linkModules, IOptions
             ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug),
             related.Select(candidate => new LinkCandidate(candidate.Value.Name, candidate.Key, IndexState.NoIndex)));
 
-        return links is null ? null : new RelatedItemsGroup(heading, [.. links.Entries.Select(entry => ToCard(entry, related[entry.Path]))]);
+        return links is null ? null : new RelatedItemsGroup(heading, [.. links.Entries.Select(entry => ToCard(item.Game.Slug, entry, related[entry.Path]))]);
     }
 
-    /// <summary>The nearest prices of a small game can be far away; then they are not similar.</summary>
-    private bool IsSimilarPrice(ItemPageReadModel item, ItemPageRelatedItemReadModel candidate)
-    {
-        var price = item.Variants.FirstOrDefault(variant => variant.Identifier == item.DefaultVariantIdentifier)?.ReferencePrice?.Amount;
-        var ratio = options.Value.SimilarPriceMaximumRatio;
-        return price is not { } own || candidate.ReferencePrice is not { } other || (other.Amount <= own * ratio && other.Amount >= own / ratio);
-    }
+    /// <summary>The nearest price can be many times higher: a small game has few prices, and those of one exchange run from 1 to billions.</summary>
+    private bool IsSimilarPrice(ItemPageRelatedItemReadModel candidate, decimal? price) =>
+        candidate.ReferencePrice?.Amount is { } other
+        && price is { } own
+        && other <= own * options.Value.SimilarPriceMaximumRatio
+        && own <= other * options.Value.SimilarPriceMaximumRatio;
 
-    private static ItemGridEntry ToCard(LinkModuleEntry entry, ItemPageRelatedItemReadModel related) => new(
+    private ItemGridEntry ToCard(string gameSlug, LinkModuleEntry entry, ItemPageRelatedItemReadModel related) => new(
         entry.Text,
         entry.Path,
         related.ImageSourceUrl,
         related.ReferencePrice?.Amount,
         related.ChangePercent7Days,
-        Grade: ItemPageBodyBuilder.ParseRarity(related.RarityName));
+        text["ChangeWindow"].Value,
+        Grade: ItemPageBodyBuilder.ParseRarity(related.RarityName),
+        Tint: pictureColour.GetHueStep(related.ImageSourceUrl, gameSlug));
 
     private string CollectionHeading(ItemPageReadModel item) => item.Collections.Count == 1
         ? text["SameCollectionHeading", item.Collections[0].Name].Value

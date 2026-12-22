@@ -35,8 +35,11 @@ public sealed class IndexationDashboardQueryTests : IAsyncLifetime
     {
         var dashboard = await ReadAsync();
 
-        Assert.Equal(ExpectedCohortNumbers, dashboard.Cohorts.Select(cohort => cohort.CohortNumber).ToArray());
-        Assert.Equal(ExpectedSizeLimits, dashboard.Cohorts.Select(cohort => cohort.SizeLimit).ToArray());
+        // Numbers from 90 on are cohorts of one game each and grow with the games.
+        var numbers = dashboard.Cohorts.Select(cohort => cohort.CohortNumber).ToArray();
+        Assert.Equal(numbers.Order(), numbers);
+        Assert.Equal(ExpectedCohortNumbers, numbers.Where(number => number < 90));
+        Assert.Equal(ExpectedSizeLimits, dashboard.Cohorts.Where(cohort => cohort.CohortNumber < 90).Select(cohort => cohort.SizeLimit).ToArray());
 
         var first = dashboard.Cohorts[0];
         Assert.Equal(ReleaseCohortStatus.Open, first.Status);

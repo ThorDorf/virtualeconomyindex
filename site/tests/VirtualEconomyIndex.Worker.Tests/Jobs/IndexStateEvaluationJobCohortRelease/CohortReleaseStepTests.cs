@@ -20,11 +20,12 @@ public sealed class CohortReleaseStepTests
 
         var options = provider.GetRequiredService<IOptions<CohortReleaseOptions>>().Value;
 
-        Assert.False(options.OpenFirstCohort);
+        Assert.True(options.OpenFirstCohort);
         Assert.False(options.Cohorts.RequireIndexationThreshold);
         Assert.Equal(60, options.MaximumReleaseDayPages);
         Assert.Equal(30, options.ReleaseDayWindowDays);
         Assert.Equal(4, options.FirstVariantCohort);
+        Assert.Equal(3, options.MinimumAgreeingMarketplaces);
         Assert.Equal(500m, options.VariantMinimumMedianPrice);
         Assert.Equal(500, options.CohortFillBatchSize);
         var quotas = Assert.Single(options.CohortQuotas);

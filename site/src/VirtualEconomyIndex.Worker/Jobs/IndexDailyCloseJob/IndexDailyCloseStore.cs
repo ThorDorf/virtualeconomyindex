@@ -11,7 +11,8 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
         SELECT market_index.identifier, market_index.slug, market_index.configuration_key, market_index.status, market_index.divisor,
             market_index.base_value, market_index.base_date,
             (SELECT COUNT(*) FROM index_constituents AS constituent
-                WHERE constituent.index_identifier = market_index.identifier AND constituent.effective_to_date IS NULL)
+                WHERE constituent.index_identifier = market_index.identifier AND constituent.effective_to_date IS NULL),
+            EXISTS (SELECT 1 FROM games AS game WHERE game.identifier = market_index.game_identifier AND game.economy_type = 'InGameExchange')
         FROM indexes AS market_index
         WHERE market_index.status IN ('Live', 'Draft')
         ORDER BY market_index.identifier
@@ -53,7 +54,7 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
 
     private const string LiveMarketplacesStatement = """
         SELECT COUNT(*) FROM marketplaces AS marketplace
-        WHERE marketplace.is_displayed = 1 AND EXISTS (
+        WHERE marketplace.is_displayed = 1 AND (marketplace.marketplace_type = 'InGameExchange') = @isInGameExchange AND EXISTS (
             SELECT 1 FROM marketplace_listing_summaries AS summary
             WHERE summary.marketplace_identifier = marketplace.identifier AND summary.last_seen_at_utc >= @seenSinceUtc)
         """;
@@ -88,7 +89,8 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
             reader.GetDecimal(4),
             reader.GetDecimal(5),
             DateOnly.FromDateTime(reader.GetDateTime(6)),
-            Convert.ToInt32(reader.GetValue(7), CultureInfo.InvariantCulture)), cancellationToken).ConfigureAwait(false);
+            Convert.ToInt32(reader.GetValue(7), CultureInfo.InvariantCulture),
+            Convert.ToBoolean(reader.GetValue(8), CultureInfo.InvariantCulture)), cancellationToken).ConfigureAwait(false);
 
     public async Task<IReadOnlyList<ConstituentCloseRow>> ReadConstituentsAsync(short indexIdentifier, DateOnly day, CancellationToken cancellationToken) =>
         await ReadAsync(
@@ -136,11 +138,15 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
         return rows.Count == 0 ? null : rows[0];
     }
 
-    public async Task<int> CountLiveMarketplacesAsync(DateTime seenSinceUtc, CancellationToken cancellationToken)
+    public async Task<int> CountLiveMarketplacesAsync(DateTime seenSinceUtc, bool isInGameExchange, CancellationToken cancellationToken)
     {
         var rows = await ReadAsync(
             LiveMarketplacesStatement,
-            command => command.Parameters.AddWithValue("@seenSinceUtc", seenSinceUtc),
+            command =>
+            {
+                command.Parameters.AddWithValue("@seenSinceUtc", seenSinceUtc);
+                command.Parameters.AddWithValue("@isInGameExchange", isInGameExchange);
+            },
             reader => Convert.ToInt32(reader.GetValue(0), CultureInfo.InvariantCulture),
             cancellationToken).ConfigureAwait(false);
         return rows[0];

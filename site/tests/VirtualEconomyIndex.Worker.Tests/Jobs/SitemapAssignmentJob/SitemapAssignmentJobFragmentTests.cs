@@ -16,13 +16,13 @@ public sealed class SitemapAssignmentJobFragmentTests
             .Build();
 
     [Fact]
-    public void TheFragmentSchedulesTheJobDailyAt0530WithExactlyOneScheduleKey()
+    public void TheFragmentSchedulesTheJobEveryThirtyMinutesWithExactlyOneScheduleKey()
     {
         var section = Load().GetSection("Jobs:SitemapAssignmentJob");
 
         Assert.Equal("true", section["Enabled"], ignoreCase: true);
-        Assert.Equal("05:30", section["DailyAtUtc"]);
-        Assert.Null(section["IntervalSeconds"]);
+        Assert.Equal("1800", section["IntervalSeconds"]);
+        Assert.Null(section["DailyAtUtc"]);
     }
 
     [Fact]

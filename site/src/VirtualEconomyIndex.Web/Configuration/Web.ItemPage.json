@@ -1,0 +1,12 @@
+{
+  "ItemPage": {
+    "GameTints": {
+      "osrs": 3,
+      "mtg": 9
+    },
+    "PriceSourceUrls": {
+      "osrs": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices"
+    },
+    "SimilarPriceMaximumRatio": 2
+  }
+}

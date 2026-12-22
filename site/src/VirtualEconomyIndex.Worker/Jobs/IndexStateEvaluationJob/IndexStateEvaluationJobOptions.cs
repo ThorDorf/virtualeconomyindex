@@ -155,6 +155,7 @@ public sealed class MoversRule
 
 /// <summary>
 /// The thresholds of other sections that the job reads: <c>Freshness:StaleAfterMinutes</c> (360), <c>LinkGraph:MinimumInboundLinks</c>
-/// (5) and <c>Pruning:FailedDataQualityDays</c> (14). Built from configuration by the service collection extension.
+/// (5), <c>Pruning:FailedDataQualityDays</c> (14) and <c>IndexationGate:FirstInboundLinkCohort</c> (2: the pages of cohort 1 do not
+/// wait for the crawl that counts inbound links). Built from configuration by the service collection extension.
 /// </summary>
-public sealed record IndexStateEvaluationSharedThresholds(int StaleAfterMinutes, int MinimumInboundLinks, int FailedDataQualityDays);
+public sealed record IndexStateEvaluationSharedThresholds(int StaleAfterMinutes, int MinimumInboundLinks, int FailedDataQualityDays, int FirstInboundLinkCohort);

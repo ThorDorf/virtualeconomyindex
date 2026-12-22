@@ -29,7 +29,7 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
     /// <summary>Step 3 of ING-030 (PROD-2: the Steam Community Market counts whenever it is displayed).</summary>
     private const string EligibleAsksStatement = """
         SELECT summary.variant_identifier, summary.marketplace_identifier, summary.lowest_price, summary.quantity,
-            summary.highest_buy_order_price, summary.last_seen_at_utc
+            summary.highest_buy_order_price, summary.last_seen_at_utc, marketplace.marketplace_type = 'InGameExchange'
         FROM marketplace_listing_summaries AS summary
         INNER JOIN marketplaces AS marketplace ON marketplace.identifier = summary.marketplace_identifier
         WHERE summary.variant_identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
@@ -41,6 +41,10 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
         ORDER BY summary.variant_identifier, summary.marketplace_identifier
         """;
 
+    /// <summary>
+    /// Leaves out the variants that a game's own exchange prices: there is one official price and no single false listing, so a rise
+    /// to more than the outlier factor is real, and no second marketplace could ever confirm it.
+    /// </summary>
     private const string PreviousDailyClosesStatement = """
         SELECT daily.variant_identifier, daily.close_price
         FROM reference_price_daily AS daily
@@ -50,6 +54,10 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
             WHERE candidate.variant_identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
                 AND candidate.price_date < @beforeDate
                 AND candidate.close_price > 0
+                AND NOT EXISTS (
+                    SELECT 1 FROM marketplace_listing_summaries AS summary
+                    INNER JOIN marketplaces AS marketplace ON marketplace.identifier = summary.marketplace_identifier
+                    WHERE summary.variant_identifier = candidate.variant_identifier AND marketplace.marketplace_type = 'InGameExchange')
             GROUP BY candidate.variant_identifier
         ) AS newest ON newest.variant_identifier = daily.variant_identifier AND newest.price_date = daily.price_date
         """;
@@ -153,7 +161,8 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
                 reader.GetDecimal(2),
                 reader.IsDBNull(3) ? null : reader.GetInt32(3),
                 reader.IsDBNull(4) ? null : reader.GetDecimal(4),
-                DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)));
+                DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc),
+                reader.GetInt32(6) == 1));
         }
 
         return rows;
