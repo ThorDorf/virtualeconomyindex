@@ -20,6 +20,17 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
             AND reference_price.liquidity_score >= @minimumLiquidityScore
         """;
 
+    private const string RarelyTradedStatement = """
+        SELECT variant.identifier
+        FROM games AS game
+        JOIN items AS item ON item.game_identifier = game.identifier
+        JOIN item_variants AS variant ON variant.item_identifier = item.identifier
+        LEFT JOIN source_price_daily AS daily ON daily.variant_identifier = variant.identifier AND daily.price_date >= UTC_DATE() - INTERVAL 30 DAY
+        WHERE game.slug = @gameSlug
+        GROUP BY variant.identifier
+        HAVING COUNT(DISTINCT daily.price_date) < @minimumTradedDays
+        """;
+
     private const string StoredStatement = """
         SELECT position, variant_identifier, price, previous_price, change_percent
         FROM movers_snapshots
@@ -74,7 +85,29 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
                 reader.IsDBNull(5) ? null : reader.GetDecimal(5)));
         }
 
+        await reader.CloseAsync().ConfigureAwait(false);
+        var rarelyTraded = await ReadRarelyTradedAsync(connection, options.MinimumTradedDays, cancellationToken).ConfigureAwait(false);
+        candidates.RemoveAll(candidate => rarelyTraded.Contains(candidate.VariantIdentifier));
         return candidates;
+    }
+
+    private static async Task<HashSet<int>> ReadRarelyTradedAsync(MySqlConnection connection, IReadOnlyDictionary<string, int> minimumTradedDays, CancellationToken cancellationToken)
+    {
+        var variants = new HashSet<int>();
+        foreach (var (gameSlug, days) in minimumTradedDays)
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = RarelyTradedStatement;
+            command.Parameters.AddWithValue("@gameSlug", gameSlug);
+            command.Parameters.AddWithValue("@minimumTradedDays", days);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                variants.Add(reader.GetInt32(0));
+            }
+        }
+
+        return variants;
     }
 
     public async Task<bool> ReplaceAsync(MoversList list, DateTime calculatedAtUtc, CancellationToken cancellationToken)
