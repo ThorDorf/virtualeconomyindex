@@ -66,8 +66,3 @@ The history before we started following the game uses the same public data: one 
 - **Dollars.** The rules of the game do not allow items to be sold for money, so there is no rate we could use honestly.
 
 Items with few trades can jump a lot from one day to the next. Look at the volume first, and at the chart before you trust a single price. If a price looks wrong, write to us through the [contact page](/contact/) and name the item and the time.
-
-## Sources
-
-- Grinding Gear Games, API reference: what the hourly data of the currency exchange contains.
-- Grinding Gear Games, developer documentation: the conditions for using it.

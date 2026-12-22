@@ -87,8 +87,3 @@ That is better than a list of offers. An offer is what somebody hopes for. A tra
 ## Does the exchange work the same in every league?
 
 The rules are the same, the prices are not. Each [challenge league](/glossary/challenge-league/) is an economy of its own, and so is the permanent Standard league. A ratio you read somewhere is of use only if it comes from the league you play in, and only if it is recent. In the first week of a league a price from yesterday can already be wrong.
-
-## Sources
-
-- Maxroll, Currency Exchange Market: how the exchange is unlocked and how orders and gold work.
-- Grinding Gear Games, API reference: what the public hourly data contains.

@@ -87,8 +87,3 @@ Because the rules of the game do not allow items to be sold for money. Any rate 
 - **The source.** If the public data stops, prices stop changing, and after 6 hours we no longer show them as current.
 
 If a price looks wrong, write to us through the [contact page](/contact/) and name the item and the time.
-
-## Sources
-
-- Grinding Gear Games, API reference: what the hourly data of the currency exchange contains.
-- Grinding Gear Games, developer documentation: the conditions for using it.
