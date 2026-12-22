@@ -15,6 +15,6 @@ public sealed class FeeCheckedShortCodeResolver(IMarketplacePageQuery marketplac
         }
 
         var marketplace = await marketplacePageQuery.GetAsync(invocation.Arguments[0], cancellationToken);
-        return marketplace?.Fees.VerifiedOn is { } verifiedOn ? values.Date(verifiedOn) : null;
+        return marketplace?.Fees is { IsConfirmed: true, VerifiedOn: { } verifiedOn } ? values.Date(verifiedOn) : null;
     }
 }

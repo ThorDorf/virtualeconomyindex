@@ -66,7 +66,7 @@ public sealed class HistoryBackcastSeriesTests
             .Build();
 
         var schedule = JobScheduleReader.Read(configuration, "HistoryBackcastJob");
-        Assert.True(schedule.Enabled);
+        Assert.False(schedule.Enabled); // Off until source prices are scaled to our own closes: raw ones would show as false price moves.
         Assert.Equal(3600, schedule.IntervalSeconds);
         var options = configuration.GetSection(HistoryBackcastJobOptions.SectionName).Get<HistoryBackcastJobOptions>()!;
         Assert.Equal(Priority, options.SourcePriority);

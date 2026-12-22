@@ -18,8 +18,14 @@ internal enum LinkGraphPhase
     /// <summary>Requests each link target once that is neither a known page nor a redirect.</summary>
     Targets,
 
-    /// <summary>Switches to the new graph in one transaction.</summary>
+    /// <summary>Gives every page its measures and writes the report, in one transaction.</summary>
     Publish,
+
+    /// <summary>Copies the links found to <c>internal_links</c>, a batch of pages per transaction.</summary>
+    Links,
+
+    /// <summary>Removes the links found. A step of its own: a repeated <see cref="Links"/> step needs them again.</summary>
+    Cleanup,
 }
 
 /// <summary>What <see cref="LinkGraphJob"/> keeps in <c>job_state</c> between steps.</summary>
@@ -34,7 +40,7 @@ internal sealed class LinkGraphJobState
     [JsonConverter(typeof(JsonStringEnumConverter<LinkGraphPhase>))]
     public LinkGraphPhase Phase { get; set; }
 
-    /// <summary>The last crawled row of <see cref="LinkGraphPhase.Pages"/>.</summary>
+    /// <summary>The last crawled row of <see cref="LinkGraphPhase.Pages"/>, or the last copied one of <see cref="LinkGraphPhase.Links"/>.</summary>
     public int LastPageIdentifier { get; set; }
 
     /// <summary>The last finished path of <see cref="LinkGraphPhase.SitemapPages"/> or <see cref="LinkGraphPhase.Targets"/>.</summary>
@@ -48,6 +54,9 @@ internal sealed class LinkGraphJobState
     public int CrawledPageCount { get; set; }
 
     public int FailedRequestCount { get; set; }
+
+    /// <summary>The counts of the report, for the summary of the completed run. Set by <see cref="LinkGraphPhase.Publish"/>.</summary>
+    public string? ReportSummary { get; set; }
 
     /// <summary>Null when there is no saved state or it cannot be read; the job then starts a new run.</summary>
     public static LinkGraphJobState? Parse(string? savedState)

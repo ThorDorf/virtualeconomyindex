@@ -29,7 +29,11 @@ public sealed record CrawlResponse(CrawlOutcome Outcome, HttpStatusCode? StatusC
 /// Requests pages of our own site. Every request goes to the scheme, host and port of <c>LinkGraph:BaseAddress</c>, whatever the path
 /// looks like, with the <c>Host</c> header <c>LinkGraph:PublicHost</c>; redirects are not followed.
 /// </summary>
-public sealed class LinkGraphCrawler(IHttpClientFactory httpClientFactory, IOptions<LinkGraphJobOptions> options, TimeProvider timeProvider)
+public sealed class LinkGraphCrawler(
+    IHttpClientFactory httpClientFactory,
+    IOptions<LinkGraphJobOptions> options,
+    LinkGraphCrawlerCredential credential,
+    TimeProvider timeProvider)
 {
     public const string UserAgent = "VirtualEconomyIndexLinkGraph/1.0";
 
@@ -48,6 +52,7 @@ public sealed class LinkGraphCrawler(IHttpClientFactory httpClientFactory, IOpti
         using var request = new HttpRequestMessage(HttpMethod.Get, BuildAddress(options.Value.BaseAddress, path));
         request.Headers.Host = options.Value.PublicHost;
         request.Headers.UserAgent.ParseAdd(UserAgent);
+        request.Headers.Add(LinkGraphCrawlerCredential.HeaderName, credential.Value);
         try
         {
             using var client = httpClientFactory.CreateClient(LinkGraphJobOptions.HttpClientName);

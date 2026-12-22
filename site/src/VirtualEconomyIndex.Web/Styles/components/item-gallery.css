@@ -1,0 +1,108 @@
+/* ItemGallery (decision TECH-15): renders on quiet stages with name and price below; used by the home page and the contents of a case. */
+
+.item-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-gallery__card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.item-gallery__stage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  margin-block-end: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.item-gallery .item-gallery__image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.2));
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+.item-gallery__name {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 600;
+}
+
+.item-gallery__figures {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-data);
+}
+
+.item-gallery__price {
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+
+.item-gallery__period {
+  color: var(--color-ink-muted);
+  font-weight: 400;
+}
+
+[data-theme="dark"] .item-gallery .item-gallery__image {
+  filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.6));
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] .item-gallery .item-gallery__image {
+    filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.6));
+  }
+}
+
+@media (hover: hover) {
+  .item-gallery__card:hover .item-gallery__image {
+    transform: scale(1.04);
+  }
+
+  .item-gallery__card:hover .item-gallery__stage {
+    background: var(--color-raised);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-gallery .item-gallery__image {
+    transition: none;
+  }
+}
+
+.item-gallery__card:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (width >= 64rem) {
+  .item-gallery {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 10) calc(var(--spacing) * 5);
+  }
+
+  .item-gallery__figures {
+    flex-direction: row;
+    align-items: baseline;
+    gap: calc(var(--spacing) * 2);
+  }
+}

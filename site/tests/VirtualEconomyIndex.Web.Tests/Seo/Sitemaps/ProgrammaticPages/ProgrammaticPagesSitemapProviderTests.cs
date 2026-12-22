@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Site;
 using VirtualEconomyIndex.Web.Seo.Sitemaps;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.ProgrammaticPages;
@@ -23,9 +24,13 @@ public sealed class ProgrammaticPagesSitemapProviderTests
     }
 
     private static ProgrammaticPagesSitemapProvider CreateProvider(SitemapFileReadModel[] files, params SitemapUrlsReadModel[] urlFiles) =>
+        CreateProvider(null, files, urlFiles);
+
+    private static ProgrammaticPagesSitemapProvider CreateProvider(SitemapOptions? options, SitemapFileReadModel[] files, params SitemapUrlsReadModel[] urlFiles) =>
         new(
             new FakeSitemapFilesQuery(files),
             new FakeSitemapUrlsQuery(urlFiles.ToDictionary(file => file.FileName, StringComparer.Ordinal)),
+            Options.Create(options ?? new SitemapOptions()),
             NullLogger<ProgrammaticPagesSitemapProvider>.Instance);
 
     private static async Task<List<SitemapUrl>> ReadFileAsync(ProgrammaticPagesSitemapProvider provider, string fileName)
@@ -96,5 +101,20 @@ public sealed class ProgrammaticPagesSitemapProviderTests
         var urls = await ReadFileAsync(provider, "missing-1.xml");
 
         Assert.Empty(urls);
+    }
+
+    [Fact]
+    public async Task A_file_with_an_omitted_prefix_is_neither_listed_nor_served()
+    {
+        var urlFile = new SitemapUrlsReadModel("learn-1", [new SitemapUrlReadModel("/learn/a/", Early)]);
+        var provider = CreateProvider(
+            new SitemapOptions { OmittedFilePrefixes = ["learn-"] },
+            [new SitemapFileReadModel("learn-1", Late, 1), new SitemapFileReadModel("static-1", Early, 1)],
+            urlFile);
+
+        var file = Assert.Single(await provider.GetFilesAsync(CancellationToken.None));
+
+        Assert.Equal("static-1.xml", file.FileName);
+        Assert.Empty(await ReadFileAsync(provider, "learn-1.xml"));
     }
 }

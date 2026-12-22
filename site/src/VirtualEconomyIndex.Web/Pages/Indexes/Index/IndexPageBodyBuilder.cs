@@ -121,17 +121,15 @@ public sealed class IndexPageBodyBuilder(
                 new("price", text["ColumnReferencePrice"].Value, Numeric: true),
                 new("change", text["ColumnChange"].Value, Numeric: true, Priority: 2),
             ],
-            page.Constituents.Select(constituent => BuildRow(page.Index.GameSlug, constituent)).ToList());
+            page.Constituents.Select(BuildRow).ToList());
     }
 
-    private IndexPageConstituentRow BuildRow(string? gameSlug, IndexPageConstituentReadModel constituent) => new(
+    private IndexPageConstituentRow BuildRow(IndexPageConstituentReadModel constituent) => new(
         constituent.Position.ToString(CultureInfo.InvariantCulture),
         string.IsNullOrWhiteSpace(constituent.VariantLabel)
             ? constituent.ItemName
             : text["ConstituentName", constituent.ItemName, constituent.VariantLabel].Value,
-
-        // The item page, not the variant page: a variant page stays hidden until it is released on its own.
-        gameSlug is null ? null : $"/{gameSlug}/items/{constituent.ItemSlug}/",
+        constituent.PagePath,
         formatter.FormatSharePercent(constituent.Weight * Hundred),
         constituent.ReferencePrice?.Amount,
         constituent.ReferencePrice is { } price ? new DateTimeOffset(price.ObservedAtUtc, TimeSpan.Zero) : null,

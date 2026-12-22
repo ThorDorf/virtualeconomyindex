@@ -109,7 +109,7 @@ public sealed class IndexBackcastJobTests
             .Build();
 
         var schedule = JobScheduleReader.Read(configuration, "IndexBackcastJob");
-        Assert.True(schedule.Enabled);
+        Assert.False(schedule.Enabled); // Off together with HistoryBackcastJob: its values are final and carry no history basis.
         Assert.Equal(3600, schedule.IntervalSeconds);
         Assert.Equal(365, configuration.GetSection(IndexBackcastJobOptions.SectionName).Get<IndexBackcastJobOptions>()!.MaximumDays);
     }

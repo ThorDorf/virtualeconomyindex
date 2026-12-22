@@ -51,6 +51,15 @@ public sealed class SellerProceedsCalculatorTests
     }
 
     [Fact]
+    public void AnUnknownFeeGivesNoAmount()
+    {
+        var unknown = new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, null, null, null, null);
+
+        Assert.Null(SellerProceedsCalculator.TotalBuyerPriceCents(3120L, unknown));
+        Assert.Null(SellerProceedsCalculator.SellerProceedsCents(3120L, unknown, SteamMarketFeeRates.Default));
+    }
+
+    [Fact]
     public void NegativePriceThrows()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => SellerProceedsCalculator.TotalBuyerPriceCents(-1L, Percentage(0m, 0m)));

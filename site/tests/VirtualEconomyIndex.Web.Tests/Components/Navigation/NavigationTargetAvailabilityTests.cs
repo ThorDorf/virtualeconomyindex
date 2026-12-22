@@ -3,6 +3,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
@@ -37,23 +38,44 @@ public sealed class NavigationTargetAvailabilityTests
     }
 
     [Fact]
-    public async Task A_failed_lookup_hides_the_link_and_is_not_remembered()
+    public async Task A_failed_lookup_pauses_every_lookup_for_a_short_time_and_then_asks_again()
     {
-        var documents = new CountingDocumentService { Failure = new FakeDatabaseException() };
-        var availability = Create(documents);
+        var clock = new FakeTimeProvider();
+        var documents = new CountingDocumentService(Document("/about/", "About")) { Failure = new FakeDatabaseException() };
+        var availability = Create(documents, clock);
 
         Assert.False(await availability.IsContentAvailableAsync("/about/", CancellationToken.None));
-        Assert.False(await availability.IsContentAvailableAsync("/about/", CancellationToken.None));
+        Assert.False(await availability.IsContentAvailableAsync("/contact/", CancellationToken.None));
+        Assert.True(availability.IsPausedAfterFailure);
+        Assert.Equal(1, documents.Calls);
 
-        Assert.Equal(2, documents.Calls);
+        documents.Failure = null;
+        clock.Advance(TimeSpan.FromSeconds(new NavigationOptions().FailurePauseSeconds + 1));
+
+        Assert.False(availability.IsPausedAfterFailure);
+        Assert.True(await availability.IsContentAvailableAsync("/about/", CancellationToken.None));
     }
 
-    private static NavigationTargetAvailability Create(IContentDocumentService documents)
+    [Fact]
+    public async Task A_remembered_answer_is_still_used_while_lookups_are_paused()
+    {
+        var documents = new CountingDocumentService(Document("/about/", "About"));
+        var availability = Create(documents);
+        await availability.IsContentAvailableAsync("/about/", CancellationToken.None);
+        documents.Failure = new FakeDatabaseException();
+
+        Assert.False(await availability.IsContentAvailableAsync("/contact/", CancellationToken.None));
+
+        Assert.True(availability.IsPausedAfterFailure);
+        Assert.True(await availability.IsContentAvailableAsync("/about/", CancellationToken.None));
+    }
+
+    private static NavigationTargetAvailability Create(IContentDocumentService documents, FakeTimeProvider? clock = null)
     {
         var services = new ServiceCollection().AddSingleton(documents).BuildServiceProvider();
         return new NavigationTargetAvailability(
             services.GetRequiredService<IServiceScopeFactory>(),
-            new MemoryCache(new MemoryCacheOptions()),
+            new MemoryCache(new MemoryCacheOptions { Clock = new MemoryCacheClock(clock ?? new FakeTimeProvider()) }),
             Options.Create(new NavigationOptions()),
             NullLogger<NavigationTargetAvailability>.Instance);
     }
@@ -70,7 +92,7 @@ public sealed class NavigationTargetAvailabilityTests
     {
         public int Calls { get; private set; }
 
-        public Exception? Failure { get; init; }
+        public Exception? Failure { get; set; }
 
         public Task<ContentDocument?> GetByUrlPathAsync(string urlPath, CancellationToken cancellationToken)
         {

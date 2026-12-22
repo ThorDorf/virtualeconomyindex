@@ -10,7 +10,9 @@ namespace VirtualEconomyIndex.Worker.Jobs.LinkGraphJob;
 /// Each night (<c>Jobs:LinkGraphJob:DailyAtUtc</c>) crawls our own rendered pages and stores the internal link graph, the inbound link
 /// count and click depth of every page, and the orphan report (task ING-052, search playbook section 6.6). The crawl takes many
 /// steps (TECH-4): the position is the saved state (<see cref="LinkGraphJobState"/>), the links found wait in
-/// <c>internal_link_candidates</c>, and only the last step touches <c>internal_links</c>, in one transaction. When more than
+/// <c>internal_link_candidates</c>, and nothing is visible until the crawl is done. Then one transaction writes the measures and the
+/// report, which the indexation gate reads, and <c>internal_links</c>, which only the owner's dashboard reads, follows in batches: as
+/// one transaction it takes longer than a step once there are tens of thousands of pages. When more than
 /// <c>LinkGraph:MaximumFailedRequestPercent</c> of the crawl set fails, the job throws and the previous graph stays.
 /// </summary>
 public sealed partial class LinkGraphJob(
@@ -33,19 +35,34 @@ public sealed partial class LinkGraphJob(
         var failedBefore = state.FailedRequestCount;
         var step = new CrawlStep(context.DeadlineUtc);
 
-        // The switch to the new graph gets a step of its own, so that it starts with the whole budget of a call.
-        if (state.Phase == LinkGraphPhase.Publish)
+        switch (state.Phase)
         {
-            if (await PublishAsync(state, step, context, cancellationToken).ConfigureAwait(false) is { } completed)
-            {
-                return completed;
-            }
-        }
-        else if ((state.Phase != LinkGraphPhase.Start || await StartAsync(state, step, cancellationToken).ConfigureAwait(false))
-            && (state.Phase != LinkGraphPhase.Pages || await CrawlPagesAsync(state, step, cancellationToken).ConfigureAwait(false))
-            && (state.Phase != LinkGraphPhase.SitemapPages || await CrawlSitemapPagesAsync(state, step, cancellationToken).ConfigureAwait(false)))
-        {
-            await RequestTargetsAsync(state, step, cancellationToken).ConfigureAwait(false);
+            // Each of these gets a step of its own, so that what it needs is saved before it starts.
+            case LinkGraphPhase.Publish:
+                await PublishAsync(state, step, context, cancellationToken).ConfigureAwait(false);
+                break;
+            case LinkGraphPhase.Links:
+                await ReplaceLinksAsync(state, cancellationToken).ConfigureAwait(false);
+                break;
+            case LinkGraphPhase.Cleanup:
+                if (await store.DeleteAllCandidatesAsync(() => HasTimeLeft(step), cancellationToken).ConfigureAwait(false))
+                {
+                    return JobStepResult.Completed(
+                        state.CrawledPageCount,
+                        state.FailedRequestCount,
+                        state.ReportSummary ?? string.Empty);
+                }
+
+                break;
+            default:
+                if ((state.Phase != LinkGraphPhase.Start || await StartAsync(state, step, cancellationToken).ConfigureAwait(false))
+                    && (state.Phase != LinkGraphPhase.Pages || await CrawlPagesAsync(state, step, cancellationToken).ConfigureAwait(false))
+                    && (state.Phase != LinkGraphPhase.SitemapPages || await CrawlSitemapPagesAsync(state, step, cancellationToken).ConfigureAwait(false)))
+                {
+                    await RequestTargetsAsync(state, step, cancellationToken).ConfigureAwait(false);
+                }
+
+                break;
         }
 
         return JobStepResult.Continue(
@@ -58,7 +75,11 @@ public sealed partial class LinkGraphJob(
 
     private async Task<bool> StartAsync(LinkGraphJobState state, CrawlStep step, CancellationToken cancellationToken)
     {
-        await store.DeleteAllCandidatesAsync(cancellationToken).ConfigureAwait(false);
+        if (!await store.DeleteAllCandidatesAsync(() => HasTimeLeft(step), cancellationToken).ConfigureAwait(false))
+        {
+            return false;
+        }
+
         var sitemapPaths = await ReadSitemapAsync(step, cancellationToken).ConfigureAwait(false);
         if (sitemapPaths is null)
         {
@@ -158,51 +179,43 @@ public sealed partial class LinkGraphJob(
 
     private async Task RequestTargetsAsync(LinkGraphJobState state, CrawlStep step, CancellationToken cancellationToken)
     {
-        while (true)
+        // The query reads every link found, so a step reads the unknown targets once and the next step goes on where this one ends.
+        var limit = options.Value.WriteBatchSize;
+        var paths = await store.ReadUnknownTargetsAsync(state.RunIdentifier, state.LastPath, limit, cancellationToken).ConfigureAwait(false);
+        var available = new List<CrawledPageLinks>();
+        var paused = false;
+        foreach (var path in paths)
         {
-            var paths = await store.ReadUnknownTargetsAsync(state.RunIdentifier, state.LastPath, options.Value.CrawlBatchSize, cancellationToken).ConfigureAwait(false);
-            if (paths.Count == 0)
+            var response = await RequestAsync(path, step, cancellationToken).ConfigureAwait(false);
+            if (response is null)
             {
-                var crawledPaths = await store.ReadPagesWithoutRowAsync(state.RunIdentifier, cancellationToken).ConfigureAwait(false);
-                await store.MarkTargetsAvailableAsync(state.RunIdentifier, [.. crawledPaths.Keys], cancellationToken).ConfigureAwait(false);
-                state.Phase = LinkGraphPhase.Publish;
-                return;
+                paused = true;
+                break;
             }
 
-            var available = new List<string>();
-            var paused = false;
-            foreach (var path in paths)
+            if (response.IsAvailable)
             {
-                var response = await RequestAsync(path, step, cancellationToken).ConfigureAwait(false);
-                if (response is null)
-                {
-                    paused = true;
-                    break;
-                }
-
-                if (response.IsAvailable)
-                {
-                    available.Add(path);
-                }
-
-                state.LastPath = path;
+                state.PagesWithoutRowCount++;
+                available.Add(new CrawledPageLinks(-state.PagesWithoutRowCount, path, NoLinks));
             }
 
-            await store.MarkTargetsAvailableAsync(state.RunIdentifier, available, cancellationToken).ConfigureAwait(false);
-            if (paused)
-            {
-                return;
-            }
+            state.LastPath = path;
+        }
+
+        await store.WriteCandidatesAsync(state.RunIdentifier, available, cancellationToken).ConfigureAwait(false);
+        if (!paused && paths.Count < limit)
+        {
+            state.Phase = LinkGraphPhase.Publish;
         }
     }
 
-    /// <summary>Returns null when the sitemap could not be read yet and the step must be repeated.</summary>
-    private async Task<JobStepResult?> PublishAsync(LinkGraphJobState state, CrawlStep step, JobStepContext context, CancellationToken cancellationToken)
+    /// <summary>Changes nothing when the sitemap cannot be read yet; the next step tries again.</summary>
+    private async Task PublishAsync(LinkGraphJobState state, CrawlStep step, JobStepContext context, CancellationToken cancellationToken)
     {
         var sitemapPaths = await ReadSitemapAsync(step, cancellationToken).ConfigureAwait(false);
         if (sitemapPaths is null)
         {
-            return null;
+            return;
         }
 
         var settings = options.Value;
@@ -219,9 +232,14 @@ public sealed partial class LinkGraphJob(
             sitemapPaths,
             settings.MinimumInboundLinks,
             settings.MaximumClickDepth);
-        await store.PublishAsync(state.RunIdentifier, pages, result, cancellationToken).ConfigureAwait(false);
-
+        await store.PublishAsync(result, cancellationToken).ConfigureAwait(false);
         var report = result.Report;
+        state.ReportSummary = string.Create(
+            CultureInfo.InvariantCulture,
+            $"Link graph: {report.CrawledPageCount} pages crawled, {result.LinkCount} links; {report.IndexablePageCount} indexable pages, {report.PagesBelowMinimumInboundLinksCount} below minimum inbound links, {report.PagesBeyondMaximumClickDepthCount} beyond maximum click depth; links to hidden pages {report.LinksToHiddenPagesCount}, redirects {report.LinksToRedirectsCount}, missing pages {report.LinksToMissingPagesCount}; {report.UnlinkedSitemapUrlCount} unlinked sitemap URLs");
+        state.Phase = LinkGraphPhase.Links;
+        state.LastPageIdentifier = 0;
+
         LogPublished(
             logger,
             report.PassesCheck ? LogLevel.Information : LogLevel.Warning,
@@ -234,13 +252,24 @@ public sealed partial class LinkGraphJob(
             report.LinksToRedirectsCount,
             report.LinksToMissingPagesCount,
             report.UnlinkedSitemapUrlCount);
-        return JobStepResult.Completed(
-            report.CrawledPageCount,
-            state.FailedRequestCount,
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"Link graph: {report.CrawledPageCount} pages crawled, {result.LinkCount} links; {report.IndexablePageCount} indexable pages, {report.PagesBelowMinimumInboundLinksCount} below minimum inbound links, {report.PagesBeyondMaximumClickDepthCount} beyond maximum click depth; links to hidden pages {report.LinksToHiddenPagesCount}, redirects {report.LinksToRedirectsCount}, missing pages {report.LinksToMissingPagesCount}; {report.UnlinkedSitemapUrlCount} unlinked sitemap URLs"));
     }
+
+    /// <summary>One batch per step: a step that is cut off then repeats that batch only, however slow the database is.</summary>
+    private async Task ReplaceLinksAsync(LinkGraphJobState state, CancellationToken cancellationToken)
+    {
+        var pages = await store.ReadAllPagesAsync(cancellationToken).ConfigureAwait(false);
+        var batch = pages.Where(page => page.Identifier > state.LastPageIdentifier).Take(options.Value.WriteBatchSize).ToList();
+        if (batch.Count == 0)
+        {
+            state.Phase = LinkGraphPhase.Cleanup;
+            return;
+        }
+
+        await store.ReplaceLinksAsync(state.RunIdentifier, batch, cancellationToken).ConfigureAwait(false);
+        state.LastPageIdentifier = batch[^1].Identifier;
+    }
+
+    private bool HasTimeLeft(CrawlStep step) => timeProvider.GetUtcNow().UtcDateTime < step.DeadlineUtc;
 
     /// <summary>
     /// The sitemap URLs that the rows in <c>Indexable</c> or <c>NoIndex</c> do not cover, in ordinal order, and the home page, where
@@ -283,7 +312,7 @@ public sealed partial class LinkGraphJob(
     /// </summary>
     private async Task<CrawlResponse?> RequestAsync(string path, CrawlStep step, CancellationToken cancellationToken)
     {
-        if (step.HasProgress && timeProvider.GetUtcNow().UtcDateTime >= step.DeadlineUtc)
+        if (step.HasProgress && !HasTimeLeft(step))
         {
             return null;
         }

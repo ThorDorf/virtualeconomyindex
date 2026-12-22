@@ -60,6 +60,7 @@ public sealed class LinkGraphCrawlerTests
         Assert.Equal(expected, response.Outcome);
         Assert.Equal(isAvailable, response.IsAvailable);
         Assert.Equal(["/"], handler.RequestedPaths);
+        Assert.Equal([provider.GetRequiredService<LinkGraphCrawlerCredential>().Value], handler.CrawlerCredentials);
     }
 
     [Fact]

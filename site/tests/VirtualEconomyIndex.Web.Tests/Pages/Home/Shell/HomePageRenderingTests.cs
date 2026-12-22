@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Data.Queries.Home;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
@@ -34,7 +35,7 @@ public sealed class HomePageRenderingTests
 
         var document = await host.GetAsync("/");
 
-        Assert.Equal("Virtual Economy Index", Assert.Single(document.QuerySelectorAll("h1")).TextContent);
+        Assert.Equal("The index of virtual economies.", Assert.Single(document.QuerySelectorAll("h1")).TextContent);
         Assert.Equal(["Games", "Tools", "Latest articles"], document.QuerySelectorAll("main h2").Select(heading => heading.TextContent).ToList());
         Assert.Equal("/cs2/", document.QuerySelector("#games-heading ~ ul a")!.GetAttribute("href"));
         Assert.Equal(6, document.QuerySelectorAll("#tools-heading ~ ul a").Length);
@@ -97,6 +98,28 @@ public sealed class HomePageRenderingTests
         Assert.Single(document.QuerySelectorAll("h1"));
     }
 
+    [Fact]
+    public async Task With_market_data_the_page_shows_the_items_the_figures_the_chart_and_the_movers()
+    {
+        var topItems = Enumerable.Range(1, 11).Select(rank => HomePageSamples.TopItem(rank)).ToList();
+        using var host = new Host(new FakeGameListQuery(CounterStrike), new FakeContentDocumentService(), []) { Overview = HomePageSamples.Overview(topItems) };
+
+        var document = await host.GetAsync("/");
+
+        Assert.Equal(
+            ["/cs2/items/item-1/", "/cs2/items/item-2/", "/cs2/items/item-3/"],
+            document.QuerySelectorAll(".home-showcase a").Select(link => link.GetAttribute("href")).ToList());
+        Assert.Equal(3, document.QuerySelectorAll(".home-showcase img").Length);
+        Assert.Equal("high", document.QuerySelector(".home-showcase img")!.GetAttribute("fetchpriority"));
+        Assert.Equal(8, document.QuerySelectorAll(".item-gallery img[loading='lazy']").Length);
+        Assert.Equal(3, document.QuerySelectorAll(".home-figures dl > div").Length);
+        Assert.All(document.QuerySelectorAll(".home-figures dl > div"), figure => Assert.Equal("DT", figure.FirstElementChild!.TagName));
+        Assert.Contains("VEI CS2 100", document.QuerySelector(".home-chart[role='img']")!.GetAttribute("aria-label"), StringComparison.Ordinal);
+        Assert.Equal("/cs2/items/item-1/", document.QuerySelector("#gainers-heading ~ ol a")!.GetAttribute("href"));
+        Assert.Single(document.QuerySelectorAll("#losers-heading ~ ol a"));
+        Assert.Empty(document.QuerySelectorAll("main [style]"));
+    }
+
     private static ContentSummary Article(string slug, DateOnly publishedOn) =>
         new($"Title {slug}", $"Description {slug}", $"/learn/{slug}/", null, null, publishedOn, publishedOn);
 
@@ -111,6 +134,8 @@ public sealed class HomePageRenderingTests
             {
                 services.RemoveAll<IGameListQuery>();
                 services.AddScoped(_ => gameListQuery);
+                services.RemoveAll<IHomePageQuery>();
+                services.AddScoped<IHomePageQuery>(_ => new FakeHomePageQuery(Overview));
                 services.RemoveAll<IContentDocumentService>();
                 services.AddScoped(_ => contentDocumentService);
                 services.RemoveAll<IToolDescriptor>();
@@ -122,6 +147,9 @@ public sealed class HomePageRenderingTests
                 services.AddScoped<INavigationEntryProvider>(_ => new FakeGameHubNavigationEntryProvider(gameHubPaths));
             }));
         }
+
+        /// <summary>The market data of the page; <c>null</c> answers an empty market.</summary>
+        public HomePageReadModel? Overview { get; init; }
 
         public async Task<IDocument> GetAsync(string path)
         {

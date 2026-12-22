@@ -27,9 +27,16 @@ public sealed class CasePageIntegrationTests(DatabaseFixture fixture)
         Assert.Equal("Kilowatt Case", document.QuerySelector("h1")!.TextContent.Trim());
         Assert.NotNull(document.QuerySelector(".price-display--large data.price-display__value"));
         Assert.NotEmpty(document.QuerySelectorAll(".marketplace-comparison-table tbody tr"));
-        Assert.NotNull(document.QuerySelector("p.affiliate-disclosure"));
+        // The sentence stands with the label: always when a link earns a commission, never without one.
+        Assert.Equal(document.QuerySelector(".affiliate-label") is not null, document.QuerySelector("p.affiliate-disclosure") is not null);
+        Assert.Equal(
+            ["Rare Special Item", "Covert", "Classified", "Restricted", "Mil-Spec"],
+            document.QuerySelectorAll(".case-contents__tier h3").Select(heading => heading.TextContent.Trim()));
+        Assert.NotEmpty(document.QuerySelectorAll(".case-contents a.item-gallery__card[href^='/cs2/items/']"));
         Assert.All(document.QuerySelectorAll(".marketplace-comparison-table a.button"), link => Assert.StartsWith("/go/", link.GetAttribute("href"), StringComparison.Ordinal));
-        Assert.Contains("Open the expected value calculator", html, StringComparison.Ordinal);
+        // The calculator page is not built: the button leads to the marketplaces instead of a 404.
+        Assert.DoesNotContain("/tools/case-expected-value/", html, StringComparison.Ordinal);
+        Assert.Equal("#case-marketplaces-heading", document.QuerySelector(".product-hero__action a")!.GetAttribute("href"));
         Assert.DoesNotContain("\"Product\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("open now", html, StringComparison.OrdinalIgnoreCase);
     }

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
+using VirtualEconomyIndex.Worker.Jobs.LinkGraphJob;
 
 namespace VirtualEconomyIndex.Worker.Tests.Jobs.LinkGraphJob;
 
@@ -32,6 +33,8 @@ internal sealed class StubSiteHandler(TimeProvider timeProvider) : HttpMessageHa
 
     public HashSet<string> UserAgents { get; } = [];
 
+    public HashSet<string> CrawlerCredentials { get; } = [];
+
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var path = request.RequestUri!.PathAndQuery;
@@ -39,6 +42,7 @@ internal sealed class StubSiteHandler(TimeProvider timeProvider) : HttpMessageHa
         RequestedAuthorities.Add(request.RequestUri.GetLeftPart(UriPartial.Authority));
         HostHeaders.Add(request.Headers.Host);
         UserAgents.Add(request.Headers.UserAgent.ToString());
+        CrawlerCredentials.UnionWith(request.Headers.GetValues(LinkGraphCrawlerCredential.HeaderName));
         if (TimePerRequest > TimeSpan.Zero)
         {
             ((Microsoft.Extensions.Time.Testing.FakeTimeProvider)timeProvider).Advance(TimePerRequest);

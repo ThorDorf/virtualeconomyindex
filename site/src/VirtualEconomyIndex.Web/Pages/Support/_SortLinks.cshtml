@@ -1,0 +1,10 @@
+@model VirtualEconomyIndex.Web.Pages.Support.SortLinksModel
+<nav aria-label="@Model.Label">
+  <ul class="flex flex-wrap gap-x-4 gap-y-2">
+    <li>@Model.Label</li>
+    @foreach (var link in Model.Links)
+    {
+      <li><a href="@link.Path" rel="nofollow" aria-current="@(link.IsCurrent ? "true" : null)">@link.Text</a></li>
+    }
+  </ul>
+</nav>

@@ -119,6 +119,25 @@ public sealed class CohortReleaseStepIntegrationTests(DatabaseFixture fixture) :
     }
 
     [Fact]
+    public async Task APilotCohortOutsideTheSequenceIsNeverOpened()
+    {
+        await ExecuteAsync("UPDATE release_cohorts SET size_limit = 1");
+        await ExecuteAsync("UPDATE release_cohorts SET cohort_number = 90 WHERE cohort_number = 3");
+        try
+        {
+            await InsertPagesAsync("Item", 5);
+
+            await RunAsync();
+
+            Assert.Equal(["1 Closed 1", "2 Open 1", "4 Planned 0", "5 Planned 0", "90 Planned 0"], await CohortsAsync(5));
+        }
+        finally
+        {
+            await ExecuteAsync("UPDATE release_cohorts SET cohort_number = 3 WHERE cohort_number = 90");
+        }
+    }
+
+    [Fact]
     public async Task AVariantWaitsForCohortFourAndThenNeedsAKnifeAGloveOrAHighMedianPrice()
     {
         var knife = await ScalarAsync(VariantOfClass("= 'Knife'"));
