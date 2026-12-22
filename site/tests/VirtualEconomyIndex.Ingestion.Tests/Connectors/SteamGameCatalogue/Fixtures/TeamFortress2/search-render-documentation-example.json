@@ -1,0 +1,116 @@
+{
+  "success": true,
+  "start": 0,
+  "pagesize": 4,
+  "total_count": 50,
+  "searchdata": {
+    "query": "",
+    "search_descriptions": false,
+    "total_count": 50,
+    "pagesize": 4,
+    "prefix": "searchResults",
+    "class_prefix": "market_search_result"
+  },
+  "results": [
+    {
+      "name": "Mann Co. Supply Crate Key",
+      "hash_name": "Mann Co. Supply Crate Key",
+      "sell_listings": 5,
+      "sell_price": 100,
+      "sell_price_text": "$1.00 USD",
+      "app_icon": "https://example.invalid/icon.png",
+      "app_name": "Example",
+      "asset_description": {
+        "appid": 440,
+        "classid": "1000",
+        "instanceid": "0",
+        "currency": 0,
+        "background_color": "",
+        "tradable": 1,
+        "name": "Mann Co. Supply Crate Key",
+        "name_color": "7D6D00",
+        "type": "Level 5 Tool",
+        "market_name": "Mann Co. Supply Crate Key",
+        "market_hash_name": "Mann Co. Supply Crate Key",
+        "commodity": 0,
+        "icon_url": "example-icon-440-0"
+      },
+      "sale_price_text": "$1.00 USD"
+    },
+    {
+      "name": "Vintage Backburner",
+      "hash_name": "Vintage Backburner",
+      "sell_listings": 6,
+      "sell_price": 101,
+      "sell_price_text": "$1.00 USD",
+      "app_icon": "https://example.invalid/icon.png",
+      "app_name": "Example",
+      "asset_description": {
+        "appid": 440,
+        "classid": "1001",
+        "instanceid": "0",
+        "currency": 0,
+        "background_color": "",
+        "tradable": 1,
+        "name": "Vintage Backburner",
+        "name_color": "476291",
+        "type": "Level 10 Flame Thrower",
+        "market_name": "Vintage Backburner",
+        "market_hash_name": "Vintage Backburner",
+        "commodity": 0,
+        "icon_url": "example-icon-440-1"
+      },
+      "sale_price_text": "$1.00 USD"
+    },
+    {
+      "name": "Chargin' Targe",
+      "hash_name": "Chargin' Targe",
+      "sell_listings": 7,
+      "sell_price": 102,
+      "sell_price_text": "$1.00 USD",
+      "app_icon": "https://example.invalid/icon.png",
+      "app_name": "Example",
+      "asset_description": {
+        "appid": 440,
+        "classid": "1002",
+        "instanceid": "0",
+        "currency": 0,
+        "background_color": "",
+        "tradable": 1,
+        "name": "Chargin' Targe",
+        "name_color": "7D6D00",
+        "type": "Level 10 Shield",
+        "market_name": "Chargin' Targe",
+        "market_hash_name": "Chargin' Targe",
+        "commodity": 0,
+        "icon_url": "example-icon-440-2"
+      },
+      "sale_price_text": "$1.00 USD"
+    },
+    {
+      "name": "Strange Example Hat",
+      "hash_name": "Strange Example Hat",
+      "sell_listings": 8,
+      "sell_price": 103,
+      "sell_price_text": "$1.00 USD",
+      "app_icon": "https://example.invalid/icon.png",
+      "app_name": "Example",
+      "asset_description": {
+        "appid": 440,
+        "classid": "1003",
+        "instanceid": "0",
+        "currency": 0,
+        "background_color": "",
+        "tradable": 1,
+        "name": "Strange Example Hat",
+        "name_color": "CF6A32",
+        "type": "Level 20 Hat",
+        "market_name": "Strange Example Hat",
+        "market_hash_name": "Strange Example Hat",
+        "commodity": 0,
+        "icon_url": "example-icon-440-3"
+      },
+      "sale_price_text": "$1.00 USD"
+    }
+  ]
+}

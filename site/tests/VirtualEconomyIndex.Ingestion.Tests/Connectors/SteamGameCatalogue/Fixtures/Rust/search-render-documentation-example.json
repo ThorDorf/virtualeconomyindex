@@ -1,0 +1,141 @@
+{
+  "success": true,
+  "start": 0,
+  "pagesize": 5,
+  "total_count": 30,
+  "searchdata": {
+    "query": "",
+    "search_descriptions": false,
+    "total_count": 30,
+    "pagesize": 5,
+    "prefix": "searchResults",
+    "class_prefix": "market_search_result"
+  },
+  "results": [
+    {
+      "name": "Big Grin",
+      "hash_name": "Big Grin",
+      "sell_listings": 5,
+      "sell_price": 100,
+      "sell_price_text": "$1.00 USD",
+      "app_icon": "https://example.invalid/icon.png",
+      "app_name": "Example",
+      "asset_description": {
+        "appid": 252490,
+        "classid": "1000",
+        "instanceid": "0",
+        "currency": 0,
+        "background_color": "",
+        "tradable": 1,
+        "name": "Big Grin",
+        "name_color": "A7EC2E",
+        "type": "Workshop Item",
+        "market_name": "Big Grin",
+        "market_hash_name": "Big Grin",
+        "commodity": 0,
+        "icon_url": "example-icon-252490-0"
+      },
+      "sale_price_text": "$1.00 USD"
+    },
+    {
+      "name": "Blackout Hoodie",
+      "hash_name": "Blackout Hoodie",
+      "sell_listings": 6,
+      "sell_price": 101,
+      "sell_price_text": "$1.00 USD",
+      "app_icon": "https://example.invalid/icon.png",
+      "app_name": "Example",
+      "asset_description": {
+        "appid": 252490,
+        "classid": "1001",
+        "instanceid": "0",
+        "currency": 0,
+        "background_color": "",
+        "tradable": 1,
+        "name": "Blackout Hoodie",
+        "name_color": "A7EC2E",
+        "type": "Workshop Item",
+        "market_name": "Blackout Hoodie",
+        "market_hash_name": "Blackout Hoodie",
+        "commodity": 0,
+        "icon_url": "example-icon-252490-1"
+      },
+      "sale_price_text": "$1.00 USD"
+    },
+    {
+      "name": "Tempered AK47",
+      "hash_name": "Tempered AK47",
+      "sell_listings": 7,
+      "sell_price": 102,
+      "sell_price_text": "$1.00 USD",
+      "app_icon": "https://example.invalid/icon.png",
+      "app_name": "Example",
+      "asset_description": {
+        "appid": 252490,
+        "classid": "1002",
+        "instanceid": "0",
+        "currency": 0,
+        "background_color": "",
+        "tradable": 1,
+        "name": "Tempered AK47",
+        "name_color": "A7EC2E",
+        "type": "Workshop Item",
+        "market_name": "Tempered AK47",
+        "market_hash_name": "Tempered AK47",
+        "commodity": 0,
+        "icon_url": "example-icon-252490-2"
+      },
+      "sale_price_text": "$1.00 USD"
+    },
+    {
+      "name": "Bear Rug",
+      "hash_name": "Bear Rug",
+      "sell_listings": 8,
+      "sell_price": 103,
+      "sell_price_text": "$1.00 USD",
+      "app_icon": "https://example.invalid/icon.png",
+      "app_name": "Example",
+      "asset_description": {
+        "appid": 252490,
+        "classid": "1003",
+        "instanceid": "0",
+        "currency": 0,
+        "background_color": "",
+        "tradable": 1,
+        "name": "Bear Rug",
+        "name_color": "A7EC2E",
+        "type": "Workshop Item",
+        "market_name": "Bear Rug",
+        "market_hash_name": "Bear Rug",
+        "commodity": 0,
+        "icon_url": "example-icon-252490-3"
+      },
+      "sale_price_text": "$1.00 USD"
+    },
+    {
+      "name": "Neon Garage Door",
+      "hash_name": "Neon Garage Door",
+      "sell_listings": 9,
+      "sell_price": 104,
+      "sell_price_text": "$1.00 USD",
+      "app_icon": "https://example.invalid/icon.png",
+      "app_name": "Example",
+      "asset_description": {
+        "appid": 252490,
+        "classid": "1004",
+        "instanceid": "0",
+        "currency": 0,
+        "background_color": "",
+        "tradable": 1,
+        "name": "Neon Garage Door",
+        "name_color": "A7EC2E",
+        "type": "Workshop Item",
+        "market_name": "Neon Garage Door",
+        "market_hash_name": "Neon Garage Door",
+        "commodity": 0,
+        "icon_url": "example-icon-252490-4"
+      },
+      "sale_price_text": "$1.00 USD"
+    }
+  ]
+}

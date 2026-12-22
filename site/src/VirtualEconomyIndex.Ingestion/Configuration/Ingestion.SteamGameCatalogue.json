@@ -1,0 +1,14 @@
+{
+  "Connectors": {
+    "SteamGameCatalogue": {
+      "Enabled": false,
+      "PageSize": 100,
+      "ImageBaseAddress": "https://community.akamai.steamstatic.com/economy/image/",
+      "Games": {
+        "rust": { "Enabled": false, "SourceGameKey": "252490" },
+        "dota2": { "Enabled": false, "SourceGameKey": "570" },
+        "tf2": { "Enabled": false, "SourceGameKey": "440" }
+      }
+    }
+  }
+}

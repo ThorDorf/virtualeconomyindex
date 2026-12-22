@@ -1,0 +1,22 @@
+{
+  "Connectors": {
+    "Waxpeer": {
+      "Games": {
+        "tf2": {
+          "Enabled": false,
+          "SourceGameKey": "tf2",
+          "PollingIntervalSeconds": 600
+        }
+      }
+    },
+    "SteamCommunityMarket": {
+      "Games": {
+        "tf2": {
+          "Enabled": false,
+          "SourceGameKey": "440",
+          "PollingIntervalSeconds": 43200
+        }
+      }
+    }
+  }
+}

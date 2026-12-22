@@ -1,0 +1,22 @@
+{
+  "Connectors": {
+    "Waxpeer": {
+      "Games": {
+        "dota2": {
+          "Enabled": false,
+          "SourceGameKey": "dota2",
+          "PollingIntervalSeconds": 600
+        }
+      }
+    },
+    "SteamCommunityMarket": {
+      "Games": {
+        "dota2": {
+          "Enabled": false,
+          "SourceGameKey": "570",
+          "PollingIntervalSeconds": 43200
+        }
+      }
+    }
+  }
+}

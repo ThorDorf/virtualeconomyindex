@@ -1,0 +1,22 @@
+{
+  "Connectors": {
+    "Waxpeer": {
+      "Games": {
+        "rust": {
+          "Enabled": false,
+          "SourceGameKey": "rust",
+          "PollingIntervalSeconds": 600
+        }
+      }
+    },
+    "SteamCommunityMarket": {
+      "Games": {
+        "rust": {
+          "Enabled": false,
+          "SourceGameKey": "252490",
+          "PollingIntervalSeconds": 43200
+        }
+      }
+    }
+  }
+}
