@@ -32,7 +32,7 @@ public sealed class CollectionPageRenderingTests
             document.QuerySelectorAll("main h2").Select(heading => heading.TextContent.Trim()));
         Assert.Contains("0.00\u20130.80", html.Replace("&#x2013;", "\u2013", StringComparison.Ordinal), StringComparison.Ordinal);
         Assert.NotNull(document.QuerySelector("a[href='/cs2/cases/kilowatt-case/']"));
-        Assert.Null(document.QuerySelector("a[href='/cs2/tools/trade-up-calculator/']"));
+        Assert.NotNull(document.QuerySelector("a[href='/cs2/tools/trade-up-calculator/']"));
         Assert.Single(document.QuerySelectorAll("h1"));
     }
 

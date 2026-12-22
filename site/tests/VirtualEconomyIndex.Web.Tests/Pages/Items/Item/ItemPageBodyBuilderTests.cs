@@ -130,8 +130,8 @@ public sealed class ItemPageBodyBuilderTests : IDisposable
 
         Assert.Equal(
             [
-                new VariantCell(VariantQuality.Normal, VariantExterior.FieldTested, 31.20m, "/cs2/items/ak-47-redline/field-tested/", true),
-                new VariantCell(VariantQuality.StatTrak, VariantExterior.FieldTested, 31.20m, "/cs2/items/ak-47-redline/stattrak-field-tested/", true),
+                new VariantCell(VariantQuality.Normal, VariantExterior.FieldTested, 31.20m, "/cs2/items/ak-47-redline/field-tested/", true, Slug: "field-tested"),
+                new VariantCell(VariantQuality.StatTrak, VariantExterior.FieldTested, 31.20m, "/cs2/items/ak-47-redline/stattrak-field-tested/", true, Slug: "stattrak-field-tested"),
             ],
             cells);
     }
@@ -142,7 +142,7 @@ public sealed class ItemPageBodyBuilderTests : IDisposable
         var item = Item(Variant(1, "field-tested", FieldTested, Price(31.20m, "Skinport")) with { IsPageServed = false });
 
         Assert.Equal(
-            new VariantCell(VariantQuality.Normal, VariantExterior.FieldTested, 31.20m, null, true),
+            new VariantCell(VariantQuality.Normal, VariantExterior.FieldTested, 31.20m, null, true, Slug: "field-tested"),
             Assert.Single(ItemPageBodyBuilder.BuildVariantCells(item)));
     }
 

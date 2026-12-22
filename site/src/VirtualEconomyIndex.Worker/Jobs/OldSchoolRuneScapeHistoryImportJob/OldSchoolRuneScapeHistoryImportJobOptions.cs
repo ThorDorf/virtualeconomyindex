@@ -26,4 +26,8 @@ public sealed class OldSchoolRuneScapeHistoryImportJobOptions
     /// <summary>The pause between two of these requests. The source asks for no sustained load, and names no number.</summary>
     [Range(0, 60)]
     public int SecondsBetweenItems { get; set; }
+
+    /// <summary>The configuration section with the price list pages of the game, whose items are always included.</summary>
+    [Required]
+    public string ListedItemsSection { get; set; } = string.Empty;
 }

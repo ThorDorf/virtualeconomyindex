@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Polly;
@@ -24,6 +25,7 @@ public sealed partial class OldSchoolRuneScapeHistoryImportJob(
     ISourceHistoryWriter writer,
     IOptionsMonitor<ConnectorOptions> connectorOptions,
     IOptions<OldSchoolRuneScapeHistoryImportJobOptions> options,
+    IConfiguration configuration,
     TimeProvider timeProvider,
     ILogger<OldSchoolRuneScapeHistoryImportJob> logger) : IBackgroundJob
 {
@@ -61,7 +63,7 @@ public sealed partial class OldSchoolRuneScapeHistoryImportJob(
     /// <summary>Requests one item. The run ends when nothing is left or the source gives no usable answer.</summary>
     private async Task<(string Result, bool CanContinue)> ImportNextAsync(OldSchoolRuneScapeHistoryImportJobOptions settings, CancellationToken cancellationToken)
     {
-        if (await store.ReadNextAsync(settings.MarketplaceSlug, settings.MaximumItems, timeProvider.GetUtcNow().UtcDateTime, cancellationToken) is not { } next)
+        if (await store.ReadNextAsync(settings.MarketplaceSlug, settings.MaximumItems, ListedItemNames.ReadAsJson(configuration, settings.ListedItemsSection), timeProvider.GetUtcNow().UtcDateTime, cancellationToken) is not { } next)
         {
             return ("Every item has its history, or no item has a price yet.", false);
         }

@@ -9,7 +9,8 @@
     "OldSchoolRuneScape": {
       "MarketplaceSlug": "grand-exchange",
       "SourceName": "GrandExchangeDailyVolume",
-      "MaximumItems": 1000
+      "MaximumItems": 1000,
+      "ListedItemsSection": "ItemPriceLists:Games:osrs:Lists"
     }
   }
 }

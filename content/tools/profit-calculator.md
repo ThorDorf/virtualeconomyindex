@@ -1,5 +1,5 @@
 ---
-title: "CS2 Marketplace Profit Calculator (All Fees Included)"
+title: "CS2 Marketplace Profit Calculator With Fees"
 working-title: ""
 slug: "profit-calculator"
 description: "Work out the cost, proceeds and profit of buying a Counter-Strike 2 item on one marketplace and selling it on another, fees included. No sign-in needed."
@@ -23,7 +23,7 @@ related-terms:
 disclosure: none
 ---
 
-This calculator shows the profit or loss of buying a Counter-Strike 2 item on one marketplace and selling it on another, with every fee included. Choose the buying and selling marketplaces, enter or look up the two prices, and it shows the cost, the proceeds, each fee, the profit and the break-even sell price. No sign-in is needed.
+This calculator shows the profit or loss of buying a Counter-Strike 2 item on one marketplace and selling it on another, after fees. A fee we have not confirmed is named and left out. Choose the buying and selling marketplaces, enter or look up the two prices, and it shows the cost, the proceeds, each fee, the profit and the break-even sell price. No sign-in is needed.
 
 ## How it works
 

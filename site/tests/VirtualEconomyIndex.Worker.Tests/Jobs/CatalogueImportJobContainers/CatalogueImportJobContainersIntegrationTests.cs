@@ -72,6 +72,9 @@ public sealed class CatalogueImportJobContainersIntegrationTests : IClassFixture
         var firstCase = await database.Set<Container>().AsNoTracking().SingleAsync(container => container.ItemIdentifier == itemIdentifiers["test-crate-1"]);
         Assert.Equal(ContainerType.Case, firstCase.ContainerType);
         Assert.Equal(itemIdentifiers["test-key"], firstCase.KeyItemIdentifier);
+        Assert.Equal(
+            new CounterStrike2ContainerAttributes(0.1m, RequiresKey: true),
+            GameAttributeSerializer.Deserialize<CounterStrike2ContainerAttributes>(firstCase.AttributesJson));
         var capsule = await database.Set<Container>().AsNoTracking().SingleAsync(container => container.ItemIdentifier == itemIdentifiers["test-capsule"]);
         Assert.Equal(ContainerType.Capsule, capsule.ContainerType);
         Assert.Null(capsule.KeyItemIdentifier);
@@ -84,7 +87,7 @@ public sealed class CatalogueImportJobContainersIntegrationTests : IClassFixture
         Assert.False(contents[itemIdentifiers["test-skin-0"]].IsSpecialItem);
         var rarityKeys = await database.Set<Rarity>().AsNoTracking().ToDictionaryAsync(rarity => rarity.Identifier, rarity => rarity.RarityKey);
         Assert.Equal("rarity_rare_weapon", rarityKeys[contents[itemIdentifiers["test-skin-0"]].RarityIdentifier!.Value]);
-        Assert.Equal("rarity_special_test", rarityKeys[contents[itemIdentifiers["test-skin-knife"]].RarityIdentifier!.Value]);
+        Assert.Equal("rarity_rare_special", rarityKeys[contents[itemIdentifiers["test-skin-knife"]].RarityIdentifier!.Value]);
 
         var odds = await database.Set<ContainerRarityOdds>().AsNoTracking().ToListAsync();
         Assert.All(odds, row => Assert.Equal(firstCase.Identifier, row.ContainerIdentifier));
@@ -97,6 +100,7 @@ public sealed class CatalogueImportJobContainersIntegrationTests : IClassFixture
                 ["rarity_mythical_weapon"] = 0.3m,
                 ["rarity_legendary_weapon"] = 0.15m,
                 ["rarity_ancient_weapon"] = 0.04m,
+                ["rarity_rare_special"] = 0.01m,
             },
             probabilities);
 
@@ -119,6 +123,24 @@ public sealed class CatalogueImportJobContainersIntegrationTests : IClassFixture
         Assert.Equal(5, odds.Count);
         Assert.InRange(odds.Sum(row => row.Probability), 0.9999m, 1.0001m);
         Assert.Equal(ContainerRarityOddsFile.Load(oddsFile).Odds.Values.Order(), odds.Select(row => row.Probability).Order());
+    }
+
+    [Fact]
+    public async Task ARareSpecialItemOfAnOlderImportGetsTheRarityOfItsTier()
+    {
+        await RunToCompletionAsync(ContainerTestCatalogue.Build("test-hash-1"), WriteDefaultOddsFile());
+        await using (var before = await CreateScopeAsync())
+        {
+            var covert = await before.Database.Set<Rarity>().Where(rarity => rarity.RarityKey == "rarity_ancient_weapon").Select(rarity => (short?)rarity.Identifier).SingleAsync();
+            Assert.Equal(1, await before.Database.Set<ContainerContent>().Where(content => content.IsSpecialItem)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(content => content.RarityIdentifier, covert)));
+        }
+
+        await RunToCompletionAsync(ContainerTestCatalogue.Build("test-hash-2"), WriteDefaultOddsFile());
+
+        await using var scope = await CreateScopeAsync();
+        var special = await scope.Database.Set<Rarity>().Where(rarity => rarity.RarityKey == "rarity_rare_special").Select(rarity => (short?)rarity.Identifier).SingleAsync();
+        Assert.Equal(special, (await scope.Database.Set<ContainerContent>().AsNoTracking().SingleAsync(content => content.IsSpecialItem)).RarityIdentifier);
     }
 
     [Fact]

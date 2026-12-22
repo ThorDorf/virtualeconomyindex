@@ -32,7 +32,7 @@ public sealed class ItemListLinks(
                 continue;
             }
 
-            var label = entry.Path == gamePath ? text["LinkGameHub", entry.Name].Value : text["LinkCategory", entry.Name].Value;
+            var label = text.ForGame(entry.Path == gamePath ? "LinkGameHub" : "LinkCategory", list.Game.ShortName, entry.Name);
             candidates.Add(new LinkCandidate(label, entry.Path, await indexStates.ResolveAsync(entry.Path, cancellationToken)));
         }
 

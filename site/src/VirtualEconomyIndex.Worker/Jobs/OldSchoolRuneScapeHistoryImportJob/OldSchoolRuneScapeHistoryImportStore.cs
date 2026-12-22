@@ -16,22 +16,25 @@ public sealed class OldSchoolRuneScapeHistoryImportStore(MySqlDataSource dataSou
     /// <summary>The <c>job_state</c> row with the variants whose request failed; it counts until a day passed without a failure.</summary>
     internal const string FailedName = "OldSchoolRuneScapeHistoryImportFailed";
 
-    /// <summary>The items with the most traded value first; one that has a series, or for which the source had none, is passed.</summary>
+    /// <summary>The items on the price list pages first, then those with the most traded value; one that has a series, or for which the source had none, is passed.</summary>
     private const string NextItemStatement = """
         SELECT leading_item.variant_identifier, leading_item.external_item_identifier
         FROM (
-            SELECT mapping.variant_identifier, mapping.external_item_identifier, summary.lowest_price * summary.sales_count_last_24_hours AS traded_value
+            SELECT mapping.variant_identifier, mapping.external_item_identifier, item.name MEMBER OF(CAST(@listedNames AS JSON)) AS is_listed,
+                COALESCE(summary.lowest_price * summary.sales_count_last_24_hours, 0) AS traded_value
             FROM marketplace_variant_mappings AS mapping
             JOIN marketplaces AS marketplace ON marketplace.identifier = mapping.marketplace_identifier AND marketplace.slug = @marketplaceSlug
-            JOIN marketplace_listing_summaries AS summary ON summary.variant_identifier = mapping.variant_identifier
+            JOIN item_variants AS variant ON variant.identifier = mapping.variant_identifier
+            JOIN items AS item ON item.identifier = variant.item_identifier
+            LEFT JOIN marketplace_listing_summaries AS summary ON summary.variant_identifier = mapping.variant_identifier
                 AND summary.marketplace_identifier = mapping.marketplace_identifier
-            WHERE summary.lowest_price > 0 AND summary.sales_count_last_24_hours > 0
-            ORDER BY traded_value DESC, mapping.variant_identifier
+            HAVING is_listed OR traded_value > 0
+            ORDER BY is_listed DESC, traded_value DESC, mapping.variant_identifier
             LIMIT @maximumItems
         ) AS leading_item
         WHERE NOT EXISTS (SELECT 1 FROM source_price_daily AS daily WHERE daily.variant_identifier = leading_item.variant_identifier AND daily.source_name = @sourceName)
             AND NOT JSON_CONTAINS(@withoutHistory, CAST(leading_item.variant_identifier AS JSON))
-        ORDER BY leading_item.traded_value DESC, leading_item.variant_identifier
+        ORDER BY leading_item.is_listed DESC, leading_item.traded_value DESC, leading_item.variant_identifier
         LIMIT 1
         """;
 
@@ -43,7 +46,7 @@ public sealed class OldSchoolRuneScapeHistoryImportStore(MySqlDataSource dataSou
         ON DUPLICATE KEY UPDATE saved_state = @progress, updated_at_utc = @nowUtc
         """;
 
-    public async Task<NextHistoryItem?> ReadNextAsync(string marketplaceSlug, int maximumItems, DateTime nowUtc, CancellationToken cancellationToken)
+    public async Task<NextHistoryItem?> ReadNextAsync(string marketplaceSlug, int maximumItems, string listedNames, DateTime nowUtc, CancellationToken cancellationToken)
     {
         var withoutHistory = await ReadListAsync(ProgressName, DateTime.UnixEpoch, cancellationToken).ConfigureAwait(false);
         var failed = await ReadListAsync(FailedName, nowUtc.AddDays(-1), cancellationToken).ConfigureAwait(false);
@@ -52,6 +55,7 @@ public sealed class OldSchoolRuneScapeHistoryImportStore(MySqlDataSource dataSou
         command.CommandText = NextItemStatement;
         command.Parameters.AddWithValue("@marketplaceSlug", marketplaceSlug);
         command.Parameters.AddWithValue("@maximumItems", maximumItems);
+        command.Parameters.AddWithValue("@listedNames", listedNames);
         command.Parameters.AddWithValue("@sourceName", RuneScapeWikiConnector.StaticConnectorName);
         command.Parameters.AddWithValue("@withoutHistory", JsonSerializer.Serialize(withoutHistory.Union(failed)));
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);

@@ -36,45 +36,28 @@ public sealed class StatisticsSectionTests
     {
         var model = await BuildAsync(VariantPage(StandardItem(), 2, IndexState.NoIndex));
 
-        Assert.Equal("Liquidity and volume", model.Heading);
-        Assert.Equal(["Listings", "Liquidity score"], model.Tiles.Select(tile => tile.Label));
+        Assert.Equal("How easily it sells", model.Heading);
+        Assert.Equal(["For sale now", "Liquidity score, out of 100"], model.Tiles.Select(tile => tile.Label));
         Assert.All(model.Tiles, tile => Assert.StartsWith("/methodology/", tile.MethodologyPath, StringComparison.Ordinal));
     }
 
     [Fact]
     public async Task The_values_come_from_the_read_models()
     {
-        var page = VariantPage(StandardItem(), 2, IndexState.NoIndex, Bid("Skinport", 29.50m, PriceFreshness.Current), Bid("DMarket", 30m, PriceFreshness.Stale)) with
-        {
-            SpreadPercent = 5.4m,
-            Statistics = [new(7, 32m, 31m, 31.5m, null, true), new(30, 33.10m, 28.40m, 30m, null, true)],
-        };
+        var page = VariantPage(StandardItem(), 2, IndexState.NoIndex, Bid("Skinport", 29.50m, PriceFreshness.Current), Bid("DMarket", 30m, PriceFreshness.Stale));
 
         var model = await BuildAsync(page);
 
-        Assert.Equal("$29.50", Value(model, "Highest bid"));
-        Assert.Equal("5.4%", Value(model, "Spread"));
-        Assert.Null(model.Tiles.Single(tile => tile.Label == "Spread").Note);
-        Assert.Equal("$33.10", Value(model, "30 day high"));
-        Assert.Equal("$28.40", Value(model, "30 day low"));
-        Assert.Equal("1,200", Value(model, "Listings"));
-        Assert.Equal("70", Value(model, "Liquidity score"));
-        Assert.Equal("Medium", model.Tiles.Single(tile => tile.Label == "Liquidity score").Note);
+        Assert.Equal("$29.50", Value(model, "Highest buy order"));
+        Assert.Equal("1,200", Value(model, "For sale now"));
+        Assert.Equal("70", Value(model, "Liquidity score, out of 100"));
+        Assert.Equal("Medium", model.Tiles.Single(tile => tile.Label == "Liquidity score, out of 100").Note);
     }
 
     [Fact]
     public async Task A_variant_without_a_price_has_no_numbers_section()
     {
         Assert.Null(await BuildModelAsync(VariantPage(StandardItem(), 3, IndexState.NoIndex), variantIdentifier: 3));
-    }
-
-    [Fact]
-    public async Task A_negative_spread_is_shown_as_it_is_and_named_a_crossed_market()
-    {
-        var model = await BuildAsync(VariantPage(StandardItem(), 2, IndexState.NoIndex) with { SpreadPercent = -2m });
-
-        Assert.Equal("\u22122.0%", Value(model, "Spread"));
-        Assert.Equal("Crossed market", model.Tiles.Single(tile => tile.Label == "Spread").Note);
     }
 
     [Fact]

@@ -78,7 +78,7 @@ public sealed class GameHubModel(
         Categories = BuildCategories(hub, await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken));
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
         AllItemsPath = GameHubPaths.AllItems(hub.Game.Slug);
-        IntroductionParagraphs = text["Introduction", hub.Game.Name, Categories.Count.ToString(CultureInfo.InvariantCulture)].Value
+        IntroductionParagraphs = text.ForGame("Introduction", listEntry?.ShortName ?? hub.Game.Name, hub.Game.Name, Categories.Count.ToString(CultureInfo.InvariantCulture))
             .ReplaceLineEndings("\n")
             .Split(ParagraphSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -180,8 +180,12 @@ public sealed class GameHubModel(
                 GameHubPaths.Category(slug, category.Path),
                 text[category.ItemCount == 1 ? "ItemCountOne" : "ItemCount", formatter.FormatCount(category.ItemCount, CountContext.Table)].Value))
             .ToList();
-        cards.Add(new GameHubCategoryCard(text["CasesCard"].Value, GameHubPaths.Cases(slug), null));
-        cards.Add(new GameHubCategoryCard(text["CollectionsCard"].Value, GameHubPaths.Collections(slug), null));
+        if (options.Value.GamesWithCases.Contains(slug, StringComparer.Ordinal))
+        {
+            cards.Add(new GameHubCategoryCard(text["CasesCard"].Value, GameHubPaths.Cases(slug), null));
+            cards.Add(new GameHubCategoryCard(text["CollectionsCard"].Value, GameHubPaths.Collections(slug), null));
+        }
+
         return cards;
     }
 

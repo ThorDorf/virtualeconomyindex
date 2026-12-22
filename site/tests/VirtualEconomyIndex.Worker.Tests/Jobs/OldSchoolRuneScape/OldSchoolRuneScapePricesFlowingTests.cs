@@ -93,10 +93,10 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
         Assert.Equal(8194000000m, await ReadAsync("SELECT MAX(facts.price) FROM reference_prices AS facts" + OfGame));
         Assert.Equal(5m, await ReadAsync("SELECT MIN(facts.price) FROM reference_prices AS facts" + OfGame));
 
-        // One item per run, the highest traded value first; an item without a usable answer is passed for a day, one without history for good.
+        // One item per run, first those on a price list page, then the highest traded value; an item without a usable answer is passed for a day, one without history for good.
+        Assert.Contains("Item 554: 1 days", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
         Assert.Contains("Item 20011: 1 days", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
         Assert.Contains("Item 4151: no usable answer", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
-        Assert.Contains("Item 554: 1 days", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
         Assert.StartsWith("Every item", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
         Assert.Equal(1m, await ReadAsync("UPDATE job_state SET updated_at_utc = updated_at_utc - INTERVAL 2 DAY WHERE job_name = 'OldSchoolRuneScapeHistoryImportFailed'; SELECT ROW_COUNT()"));
         Answer("/api/v1/osrs/timeseries?timestep=24h&id=4151", """{"data":[]}""");
@@ -156,6 +156,7 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
                 ["Indexes:Definitions:osrs-100:Rule:MinimumHistoryDays"] = "2",
                 ["Connectors:RuneScapeWiki:RateLimit:TokenLimit"] = "1000",
                 ["HistoryImport:OldSchoolRuneScape:ItemsPerRun"] = "1",
+                ["ItemPriceLists:Games:osrs:Lists:runes:Items:0:Name"] = "Fire rune",
             })
             .Build();
         return fixture.CreateServiceProvider(services =>

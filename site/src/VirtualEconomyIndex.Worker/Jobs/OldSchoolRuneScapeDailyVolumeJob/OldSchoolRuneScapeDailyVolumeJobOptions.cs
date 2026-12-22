@@ -19,4 +19,8 @@ public sealed class OldSchoolRuneScapeDailyVolumeJobOptions
     /// <summary>Only this many items, those with the highest traded value of the day.</summary>
     [Range(1, 10000)]
     public int MaximumItems { get; set; }
+
+    /// <summary>The configuration section with the price list pages of the game, whose items are always included.</summary>
+    [Required]
+    public string ListedItemsSection { get; set; } = string.Empty;
 }

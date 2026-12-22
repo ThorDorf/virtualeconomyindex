@@ -98,6 +98,7 @@ public sealed class PilotCardSelectorTests
         selector.Add(Card("a", "oracle-1", "No Rank", null));
         selector.Add(Card("b", "oracle-2", "Cheap", 10, price: 0.99m));
         selector.Add(Card("c", "oracle-3", "Exactly One", 11, price: 1.00m));
+        selector.Add(Card("d", string.Empty, "Reversible Card Without Its Own Oracle Identifier", 12));
 
         Assert.Equal(["Exactly One"], selector.Select().Select(card => card.Name));
     }

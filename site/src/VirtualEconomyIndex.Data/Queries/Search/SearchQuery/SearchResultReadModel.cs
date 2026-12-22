@@ -7,6 +7,7 @@ namespace VirtualEconomyIndex.Data.Queries.Search;
 /// <summary>
 /// One search result. <see cref="ReferencePrice"/> and <see cref="Change7DaysPercent"/> are set for item and container
 /// documents that have a reference price (the default variant), otherwise <c>null</c>.
+/// <see cref="ImageSourceUrl"/> is the picture address of the catalogue for item and container documents.
 /// </summary>
 public sealed record SearchResultReadModel(
     SearchDocumentType DocumentType,
@@ -17,4 +18,5 @@ public sealed record SearchResultReadModel(
     string? GameSlug,
     bool IsPrefixMatch,
     PriceReadModel? ReferencePrice,
-    decimal? Change7DaysPercent);
+    decimal? Change7DaysPercent,
+    string? ImageSourceUrl = null);

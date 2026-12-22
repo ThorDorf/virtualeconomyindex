@@ -1,7 +1,9 @@
 using System.Globalization;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using MySqlConnector;
 using VirtualEconomyIndex.Domain.SourceHistory;
+using VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeHistoryImportJob;
 using VirtualEconomyIndex.Worker.Scheduling;
 
 namespace VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeDailyVolumeJob;
@@ -14,6 +16,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeDailyVolumeJob;
 /// </summary>
 public sealed class OldSchoolRuneScapeDailyVolumeJob(
     MySqlDataSource dataSource,
+    IConfiguration configuration,
     IOptions<OldSchoolRuneScapeDailyVolumeJobOptions> options,
     TimeProvider timeProvider) : IBackgroundJob
 {
@@ -25,8 +28,10 @@ public sealed class OldSchoolRuneScapeDailyVolumeJob(
         SELECT summary.variant_identifier, @sourceName, @day, 'AverageSale', summary.lowest_price, @currencyCode, summary.sales_count_last_24_hours, @nowUtc
         FROM marketplace_listing_summaries AS summary
         JOIN marketplaces AS marketplace ON marketplace.identifier = summary.marketplace_identifier AND marketplace.slug = @marketplaceSlug
+        JOIN item_variants AS variant ON variant.identifier = summary.variant_identifier
+        JOIN items AS item ON item.identifier = variant.item_identifier
         WHERE summary.lowest_price > 0 AND summary.sales_count_last_24_hours > 0 AND summary.last_seen_at_utc >= @seenSinceUtc
-        ORDER BY summary.lowest_price * summary.sales_count_last_24_hours DESC, summary.variant_identifier
+        ORDER BY item.name MEMBER OF(CAST(@listedNames AS JSON)) DESC, summary.lowest_price * summary.sales_count_last_24_hours DESC, summary.variant_identifier
         LIMIT @maximumItems
         ON DUPLICATE KEY UPDATE price_amount = VALUES(price_amount), volume = VALUES(volume), imported_at_utc = VALUES(imported_at_utc)
         """;
@@ -48,6 +53,7 @@ public sealed class OldSchoolRuneScapeDailyVolumeJob(
         command.Parameters.AddWithValue("@seenSinceUtc", nowUtc.AddDays(-1));
         command.Parameters.AddWithValue("@marketplaceSlug", settings.MarketplaceSlug);
         command.Parameters.AddWithValue("@maximumItems", settings.MaximumItems);
+        command.Parameters.AddWithValue("@listedNames", ListedItemNames.ReadAsJson(configuration, settings.ListedItemsSection));
         await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         return JobStepResult.Completed(1, 0, string.Create(CultureInfo.InvariantCulture, $"Trades of {day:yyyy-MM-dd} stored."));
     }
