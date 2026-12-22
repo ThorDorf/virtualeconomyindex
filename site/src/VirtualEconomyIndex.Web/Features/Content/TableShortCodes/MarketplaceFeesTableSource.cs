@@ -34,7 +34,7 @@ public sealed class MarketplaceFeesTableSource(IMarketplaceListQuery marketplace
             [.. marketplaces.Select(marketplace =>
             {
                 var fees = marketplace.Fees;
-                IHtmlContent Fee(decimal percent) => fees.IsConfirmed ? table.Percent(percent) : notConfirmed;
+                IHtmlContent Fee(decimal? percent) => fees.IsConfirmed && percent is { } value ? table.Percent(value) : notConfirmed;
                 return TableBlockFactory.Row(
                     false,
                     ("Marketplace", table.Plain(marketplace.Name)),
