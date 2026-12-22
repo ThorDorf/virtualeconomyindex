@@ -64,12 +64,12 @@ public sealed class LinkGraphJobIntegrationTests(DatabaseFixture fixture) : IAsy
 
         Assert.Equal(8, result.ProcessedCount);
         Assert.Equal(
-            ["/ 1 0", "/a/ 2 1", "/b/ 2 1", "/c/ 1 2", "/d/ 1 3", "/hidden/ 1 2", "/no-index/ 0 2"],
+            ["/ 1 0", "/a/ 3 1", "/b/ 2 1", "/c/ 2 2", "/d/ 2 3", "/hidden/ 1 2", "/no-index/ 1 2"],
             await ColumnAsync("SELECT CONCAT(url_path, ' ', inbound_link_count, ' ', click_depth) FROM page_index_states ORDER BY url_path"));
         Assert.Equal(7, await ScalarAsync("SELECT COUNT(*) FROM page_index_states WHERE links_checked_at_utc = '2027-01-02 01:30:00'"));
 
         // Crawled, indexable, below 2 inbound links, deeper than 2, to hidden, to redirects, to missing, unlinked sitemap URLs.
-        Assert.Equal("8 5 3 1 1 1 1 1 0", await ReportAsync("2027-01-02"));
+        Assert.Equal("8 5 1 1 1 1 1 1 0", await ReportAsync("2027-01-02"));
         Assert.Equal(
             ["/a/ Available 2", "/b/ Available 3", "/c/ Available 4", "/hidden/ Hidden 7", "/missing/ NotFound -", "/old/ Redirect -"],
             await ColumnAsync("SELECT CONCAT(target_url_path, ' ', target_status, ' ', COALESCE(target_page_identifier, '-')) FROM internal_links WHERE source_page_identifier IN (2, 3) ORDER BY target_url_path"));
@@ -143,7 +143,7 @@ public sealed class LinkGraphJobIntegrationTests(DatabaseFixture fixture) : IAsy
 
         await RunAsync(handler, first.SavedState);
 
-        Assert.Equal("8 5 3 1 1 1 1 1 0", await ReportAsync("2027-01-02"));
+        Assert.Equal("8 5 1 1 1 1 1 1 0", await ReportAsync("2027-01-02"));
         Assert.Equal(14, await ScalarAsync("SELECT COUNT(*) FROM internal_links"));
     }
 
@@ -212,7 +212,7 @@ public sealed class LinkGraphJobIntegrationTests(DatabaseFixture fixture) : IAsy
         Assert.Equal(0, first.FailedCount);
         Assert.Equal(3, first.ProcessedCount);
         await RunAsync(handler, first.SavedState);
-        Assert.Equal("8 5 3 1 1 1 1 1 0", await ReportAsync("2027-01-02"));
+        Assert.Equal("8 5 1 1 1 1 1 1 0", await ReportAsync("2027-01-02"));
     }
 
     [Fact]
@@ -240,7 +240,7 @@ public sealed class LinkGraphJobIntegrationTests(DatabaseFixture fixture) : IAsy
         clock.Advance(TimeSpan.FromHours(3));
         await RunAsync(handler);
         Assert.Equal(1, await ScalarAsync("SELECT COUNT(*) FROM link_graph_reports"));
-        Assert.Equal("8 5 3 1 0 0 0 1 0", await ReportAsync("2027-01-02"));
+        Assert.Equal("8 5 1 1 0 0 0 1 0", await ReportAsync("2027-01-02"));
     }
 
     private StubSiteHandler CreateSite()

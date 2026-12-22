@@ -15,7 +15,8 @@ public sealed record LinkGraphResult(IReadOnlyList<PageLinkMeasures> Measures, L
 /// <summary>
 /// Computes the measures and the orphan report from the links of one crawl, without database or network. A source is a
 /// <c>page_index_states</c> identifier, or a negative number for a crawled page without a row (the home page and hubs of the static
-/// sitemap); such a page carries click depth onwards but is no <c>Indexable</c> page, so it never counts as an inbound link.
+/// sitemap). Every served source gives an inbound link, <c>NoIndex</c> pages included: catalogue pages become <c>Indexable</c> only
+/// through a cohort, so counting links from <c>Indexable</c> pages alone would block the release that waits for them.
 /// A page's link to itself is not an inbound link either: every page has one through its "skip to content" anchor.
 /// </summary>
 public sealed class LinkGraphBuilder
@@ -27,6 +28,7 @@ public sealed class LinkGraphBuilder
     private readonly Dictionary<string, LinkGraphPage> pagesByPath;
     private readonly Dictionary<string, int> sourcesByPath;
     private readonly HashSet<int> indexableIdentifiers;
+    private readonly HashSet<int> hiddenIdentifiers;
     private readonly Dictionary<int, List<int>> targetsBySource = [];
     private readonly Dictionary<int, int> inboundLinkCounts = [];
     private readonly HashSet<string> linkedPaths = new(StringComparer.Ordinal);
@@ -54,6 +56,7 @@ public sealed class LinkGraphBuilder
         }
 
         indexableIdentifiers = [.. pages.Where(page => page.State == IndexState.Indexable).Select(page => page.Identifier)];
+        hiddenIdentifiers = [.. pages.Where(page => page.State == IndexState.Hidden).Select(page => page.Identifier)];
     }
 
     /// <summary>Adds one distinct link. <paramref name="requestedStatus"/> is what a request gave; it counts only for a path that is neither a page nor a redirect.</summary>
@@ -62,8 +65,7 @@ public sealed class LinkGraphBuilder
         ArgumentNullException.ThrowIfNull(targetPath);
 
         linkCount++;
-        var isIndexableSource = indexableIdentifiers.Contains(sourceIdentifier);
-        if (isIndexableSource)
+        if (indexableIdentifiers.Contains(sourceIdentifier))
         {
             switch (StatusOf(targetPath, requestedStatus))
             {
@@ -93,7 +95,7 @@ public sealed class LinkGraphBuilder
 
         ref var targets = ref CollectionsMarshal.GetValueRefOrAddDefault(targetsBySource, sourceIdentifier, out _);
         (targets ??= []).Add(targetIdentifier);
-        if (isIndexableSource)
+        if (!hiddenIdentifiers.Contains(sourceIdentifier))
         {
             inboundLinkCounts[targetIdentifier] = inboundLinkCounts.GetValueOrDefault(targetIdentifier) + 1;
         }
