@@ -15,6 +15,7 @@ public sealed class HousePromotionsModule : IFeatureModule
                 "The ActionUrl of every promotion under Advertising:HousePromotions must be a path on this site.")
             .Validate(options => options.Promotions.Values.Any(promotion => promotion.RequiredFeature.Length == 0), "Advertising:HousePromotions needs a promotion without a RequiredFeature.")
             .ValidateOnStart();
+        services.AddScoped<DefaultHousePromotionProvider>();
         services.Replace(ServiceDescriptor.Scoped<IHousePromotionProvider, ConfiguredHousePromotionProvider>());
     }
 }

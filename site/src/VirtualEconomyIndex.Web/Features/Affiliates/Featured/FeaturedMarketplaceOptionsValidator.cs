@@ -26,10 +26,7 @@ internal sealed class FeaturedMarketplaceOptionsValidator(
             failures.Add($"{Path} names a marketplace twice, which would give it a larger share.");
         }
 
-        var blockedDomains = (configuration.GetSection(AffiliateDestinationOptions.BlockedAdvertiserDomainsPath).Get<string[]>() ?? [])
-            .Where(domain => !string.IsNullOrWhiteSpace(domain))
-            .Select(domain => domain.Trim().TrimStart('.'))
-            .ToList();
+        var blockedDomains = AffiliateDestinationOptions.ReadBlockedAdvertiserDomains(configuration);
         foreach (var partner in options.Partners)
         {
             var slug = partner.MarketplaceSlug;

@@ -13,6 +13,12 @@ internal sealed class AdvertisingOptionsValidator : IValidateOptions<Advertising
         ArgumentNullException.ThrowIfNull(options);
 
         var failures = new List<string>();
+        if (options.Enabled && options.Network != AdvertisingNetworkName.None)
+        {
+            // Task MON-016 builds the script of a network and takes this rule away; until then every slot would stay an empty box.
+            failures.Add($"Advertising:Network is {options.Network}, but the site cannot show its advertisements yet.");
+        }
+
         if (options.Enabled
             && options.Network != AdvertisingNetworkName.None
             && string.IsNullOrWhiteSpace(options.Networks.GetValueOrDefault(options.Network)?.PublisherIdentifier))

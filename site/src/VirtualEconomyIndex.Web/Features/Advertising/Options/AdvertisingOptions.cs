@@ -17,8 +17,8 @@ public sealed class AdvertisingOptions
     /// <summary>Whether a visitor who declined cookies still gets advertisements without personal data. Needs a legal check first.</summary>
     public bool ServeWithoutConsent { get; set; }
 
-    /// <summary>Sites that never pay us (decision POS-5): no advertisement, no affiliate link and no featured place.</summary>
-    public IList<string> BlockedAdvertiserDomains { get; } = [];
+    /// <summary>Sites that never pay us (decision POS-5): no advertisement, no affiliate link and no featured place. Named, not a list, so that adding one never replaces another.</summary>
+    public Dictionary<string, bool> BlockedAdvertiserDomains { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The slots of each type of page; the keys are the values of <c>ViewData["PageType"]</c>.</summary>
     public Dictionary<string, Dictionary<AdvertisingSlotName, AdvertisingPlacementOptions>> PageTypes { get; } = new(StringComparer.Ordinal);

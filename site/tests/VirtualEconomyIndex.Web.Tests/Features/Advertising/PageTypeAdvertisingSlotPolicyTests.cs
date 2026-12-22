@@ -104,6 +104,7 @@ public sealed class PageTypeAdvertisingSlotPolicyTests : IClassFixture<PageTypeA
         public HostingWebApplicationFactory Factory { get; } = new(additionalSettings: Enum.GetNames<AdvertisingSlotName>()
             .ToDictionary(slot => $"Advertising:Slots:{slot}:Enabled", _ => (string?)"true")
             .Append(new("Advertising:Enabled", "true"))
+            .Append(new("Advertising:PageTypes:Item:InContent:MaximumPerPage", "2"))
             .ToDictionary());
 
         public void Dispose() => Factory.Dispose();

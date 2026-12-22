@@ -128,6 +128,7 @@ public sealed class WhatIfPurchaseModel(
 
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
         ViewData[LayoutViewDataKeys.Title] = Metadata.Title;
+        ViewData[LayoutViewDataKeys.PageType] = ToolPageModel.PageType;
         return Page();
     }
 

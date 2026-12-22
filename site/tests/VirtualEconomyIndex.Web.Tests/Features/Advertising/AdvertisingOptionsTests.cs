@@ -24,15 +24,14 @@ public sealed class AdvertisingOptionsTests
         Assert.False(options.ServeWithoutConsent);
         Assert.Equal(AdvertisingNetworkName.None, options.Network);
         Assert.All(Enum.GetValues<AdvertisingSlotName>(), slot => Assert.False(slots.IsSlotEnabled(slot)));
-        Assert.Equal(["tradeit.gg", "waxpeer.com"], options.BlockedAdvertiserDomains.Order(StringComparer.Ordinal));
+        Assert.Equal(["tradeit.gg", "waxpeer.com"], options.BlockedAdvertiserDomains.Where(domain => domain.Value).Select(domain => domain.Key).Order(StringComparer.Ordinal));
     }
 
-    /// <summary>The table of plan section 3.3. The letters: L leaderboard, C in the content (twice: CC), R rail, A after the content, F fixed to the bottom.</summary>
+    /// <summary>The table of plan section 3.3. The letters: L leaderboard, C in the content (once, until the rule on the number of sections exists), R rail, A after the content, F fixed to the bottom.</summary>
     [Theory]
     [InlineData("LCAF", "Home", "GameHub")]
     [InlineData("LRAF", "ItemList", "ContainerList", "CollectionList", "AllItems", "Movers")]
-    [InlineData("LCCRAF", "Item", "Variant", "Case", "Collection", "Article", "Glossary", "Methodology", "Release")]
-    [InlineData("LCRAF", "MarketplaceList", "MarketplaceProfile", "MarketplaceComparison", "IndexList", "Index", "Statistics")]
+    [InlineData("LCRAF", "Item", "Variant", "Case", "Collection", "Article", "Glossary", "Methodology", "Release", "MarketplaceList", "MarketplaceProfile", "MarketplaceComparison", "IndexList", "Index", "Statistics")]
     [InlineData("lRA", "Tool")]
     [InlineData("RA", "SearchResults")]
     public void The_slots_of_each_page_type_are_those_of_the_plan(string expected, params string[] pageTypes)
@@ -56,6 +55,7 @@ public sealed class AdvertisingOptionsTests
 
     [Theory]
     [InlineData("Advertising:Network", "AdSense", "PublisherIdentifier")]
+    [InlineData("Advertising:Network", "AdSense", "cannot show its advertisements yet")]
     [InlineData("Advertising:PageTypes:Tool:Anchor:Mobile", "true", "MON-4")]
     [InlineData("Advertising:PageTypes:Tool:Leaderboard:Mobile", "true", "MON-4")]
     [InlineData("Advertising:PageTypes:Item:InContent:MaximumPerPage", "3", "from 1 to 2")]
@@ -84,7 +84,6 @@ public sealed class AdvertisingOptionsTests
         (AdvertisingSlotName.Leaderboard, true, true, 1) => "L",
         (AdvertisingSlotName.Leaderboard, true, false, 1) => "l",
         (AdvertisingSlotName.InContent, true, true, 1) => "C",
-        (AdvertisingSlotName.InContent, true, true, 2) => "CC",
         (AdvertisingSlotName.Rail, true, false, 1) => "R",
         (AdvertisingSlotName.AfterContent, true, true, 1) => "A",
         (AdvertisingSlotName.Anchor, false, true, 1) => "F",

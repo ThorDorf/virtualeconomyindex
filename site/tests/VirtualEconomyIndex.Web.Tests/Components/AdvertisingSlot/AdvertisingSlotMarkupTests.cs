@@ -62,6 +62,26 @@ public sealed partial class AdvertisingSlotMarkupTests : IClassFixture<Advertisi
         Assert.Empty(document.QuerySelector("[data-test=slots]")!.Children);
     }
 
+    [Theory]
+    [InlineData("Mobile", "advertising-slot advertising-slot--in-content advertising-slot--desktop-only")]
+    [InlineData("Desktop", "advertising-slot advertising-slot--in-content advertising-slot--mobile-only")]
+    public async Task A_slot_for_one_width_only_says_so_in_its_class(string switchedOff, string expectedClass)
+    {
+        var placement = $"Advertising:PageTypes:{AdvertisingSlotProbePage.PageType}:InContent:";
+        using var host = new AdvertisingSlotWebApplicationFactory(new Dictionary<string, string?>
+        {
+            ["Advertising:Enabled"] = "true",
+            ["Advertising:Slots:InContent:Enabled"] = "true",
+            [placement + "Desktop"] = "true",
+            [placement + "Mobile"] = "true",
+            [placement + switchedOff] = "false",
+        });
+
+        var document = Parse(await host.GetStringAsync($"{AdvertisingSlotProbePage.RoutePath}?layout=0&slots=InContent"));
+
+        Assert.Equal(expectedClass, Assert.Single(document.QuerySelectorAll(".advertising-slot")).ClassName);
+    }
+
     [Fact]
     public async Task No_slot_is_written_when_advertising_is_switched_off_even_if_the_slot_is_enabled()
     {

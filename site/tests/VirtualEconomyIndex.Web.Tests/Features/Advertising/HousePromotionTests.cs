@@ -13,7 +13,7 @@ namespace VirtualEconomyIndex.Web.Tests.Features.Advertising;
 public sealed class HousePromotionTests
 {
     [Fact]
-    public void The_same_page_and_slot_always_give_the_same_promotion_and_pages_differ()
+    public void The_same_page_always_gives_the_same_promotion_and_pages_differ()
     {
         using var factory = new HostingWebApplicationFactory();
 
@@ -22,6 +22,19 @@ public sealed class HousePromotionTests
 
         Assert.Equal(first, second);
         Assert.Equal(["HigherOrLower", "Methodology", "TradeUp"], first.Distinct().Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void The_slots_of_one_page_show_different_promotions()
+    {
+        using var factory = new HostingWebApplicationFactory();
+        using var scope = factory.Services.CreateScope();
+        var provider = scope.ServiceProvider.GetRequiredService<IHousePromotionProvider>();
+        var context = new ViewContext { HttpContext = new DefaultHttpContext() };
+
+        var keys = Enumerable.Range(0, 3).Select(_ => provider.GetPromotion(AdvertisingSlotName.InContent, context).Key).ToList();
+
+        Assert.Equal(3, keys.Distinct().Count());
     }
 
     [Fact]

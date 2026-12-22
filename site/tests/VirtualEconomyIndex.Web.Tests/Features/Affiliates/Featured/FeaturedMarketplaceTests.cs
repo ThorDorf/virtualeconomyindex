@@ -161,7 +161,7 @@ public sealed class FeaturedMarketplaceTests
 
     [Theory]
     [InlineData(4, "Affiliates:Featured:Enabled", "true", "at most 3")]
-    [InlineData(1, "Advertising:BlockedAdvertiserDomains:0", "alpha.example.test", "BlockedAdvertiserDomains")]
+    [InlineData(1, "Advertising:BlockedAdvertiserDomains:alpha.example.test", "true", "BlockedAdvertiserDomains")]
     [InlineData(1, "Affiliates:Featured:Partners:0:MarketplaceSlug", "missing", "no configured marketplace")]
     [InlineData(1, "Affiliates:Featured:Partners:0:CopyResourceKey", "Missing", "has no text")]
     [InlineData(1, "Affiliates:Featured:Partners:0:EndsOn", "2019-12-31", "EndsOn")]
