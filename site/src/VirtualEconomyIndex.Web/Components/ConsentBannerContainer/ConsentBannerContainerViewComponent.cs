@@ -24,7 +24,7 @@ public sealed class ConsentBannerContainerViewComponent(
         var model = new ConsentBannerContainerViewModel(
             consent.BannerVersion,
             consent.MaximumAgeDays,
-            localizer["Heading"].Value,
+            localizer["Label"].Value,
             localizer["Text"].Value,
             localizer["PolicyLink"].Value,
             localizer["Decline"].Value,
