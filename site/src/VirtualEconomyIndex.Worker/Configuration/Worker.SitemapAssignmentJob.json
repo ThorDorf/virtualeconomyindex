@@ -2,7 +2,7 @@
   "Jobs": {
     "SitemapAssignmentJob": {
       "Enabled": true,
-      "DailyAtUtc": "05:30"
+      "IntervalSeconds": 1800
     }
   },
   "Sitemaps": {
