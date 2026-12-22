@@ -7,7 +7,7 @@ namespace VirtualEconomyIndex.Domain.Catalogue;
 public static class ScryfallCardLineParser
 {
     /// <summary>Parses <paramref name="line"/>.</summary>
-    /// <exception cref="FormatException">The line is not one JSON object, or <c>id</c>, <c>oracle_id</c> or <c>name</c> is missing.</exception>
+    /// <exception cref="FormatException">The line is not one JSON object, or <c>id</c> or <c>name</c> is missing.</exception>
     public static ScryfallCard Parse(string line)
     {
         ArgumentNullException.ThrowIfNull(line);
@@ -29,7 +29,7 @@ public static class ScryfallCardLineParser
 
             return new ScryfallCard(
                 ReadRequiredString(root, "id"),
-                ReadRequiredString(root, "oracle_id"),
+                ReadString(root, "oracle_id") ?? string.Empty,
                 ReadRequiredString(root, "name"),
                 ReadString(root, "lang") ?? string.Empty,
                 ReadStrings(root, "games"),

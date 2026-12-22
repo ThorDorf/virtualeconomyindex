@@ -142,6 +142,7 @@ internal sealed class IndexPageQuery(
                     constituent.VariantIdentifier,
                     ItemName = item.Name,
                     ItemSlug = item.Slug,
+                    item.ImageSourceUrl,
                     VariantLabel = variant.Label,
                     VariantSlug = variant.Slug,
                     constituent.Weight,
@@ -187,6 +188,7 @@ internal sealed class IndexPageQuery(
                 row.Change24Hours)
             {
                 PagePath = row.PagePath,
+                ImageSourceUrl = row.ImageSourceUrl,
             })
             .ToList();
 

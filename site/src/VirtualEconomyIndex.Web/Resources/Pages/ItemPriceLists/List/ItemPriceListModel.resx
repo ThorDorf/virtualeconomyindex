@@ -14,12 +14,33 @@
   <data name="most-traded.Note" xml:space="preserve"><value>Counted in units, runes and ammunition would lead this list. Counted in gold, one rare weapon can outweigh millions of runes.</value></data>
   <data name="prayer-training.LinkText" xml:space="preserve"><value>Prayer training costs</value></data>
   <data name="prayer-training.Choice" xml:space="preserve"><value>Prayer</value></data>
-  <data name="prayer-training.Action" xml:space="preserve"><value>See every bone</value></data>
+  <data name="prayer-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
   <data name="prayer-training.Heading" xml:space="preserve"><value>What Prayer training costs in Old School RuneScape</value></data>
-  <data name="prayer-training.Introduction" xml:space="preserve"><value>Gold per point of Prayer experience for each bone, on a gilded altar with both burners lit.</value></data>
-  <data name="prayer-training.PageTitle" xml:space="preserve"><value>OSRS Prayer Training Cost per XP</value></data>
-  <data name="prayer-training.PageDescription" xml:space="preserve"><value>What Prayer training costs in Old School RuneScape: gold per experience point for each bone, the price of level 99, and the change over a year.</value></data>
-  <data name="prayer-training.Note" xml:space="preserve"><value>A gilded altar with both burners lit gives {0} times the experience of burying a bone. The Chaos Temple altar in the Wilderness gives the same and uses up only half of the bones on average, so there the cost is about half, if you survive the trip. The cost of level 99 starts from zero: {1} experience.</value></data>
+  <data name="prayer-training.Introduction" xml:space="preserve"><value>What level 99 costs with each method.</value></data>
+  <data name="prayer-training.PageTitle" xml:space="preserve"><value>Cheapest Way to 99 Prayer in OSRS</value></data>
+  <data name="prayer-training.PageDescription" xml:space="preserve"><value>What 99 Prayer costs in Old School RuneScape: gilded altar, bone shards, chaos altar and ensouled heads compared, with the price of every bone.</value></data>
+  <data name="prayer-training.Note" xml:space="preserve"><value>A gilded altar gives {0} times the experience of burying a bone. The cost of level 99 starts from zero: {1} experience. If you already have some, you pay less.</value></data>
+  <data name="prayer-training.StageNote" xml:space="preserve"><value>{0} on a gilded altar</value></data>
+  <data name="prayer-training.TableHeading" xml:space="preserve"><value>Every bone on a gilded altar</value></data>
+  <data name="prayer-training.MethodsTableHeading" xml:space="preserve"><value>Is the gilded altar still worth it?</value></data>
+  <data name="prayer-training.MethodsTableText" xml:space="preserve"><value>What level 99 costs in gold with each bone.</value></data>
+  <data name="prayer-training.MethodsExample" xml:space="preserve"><value>{0} to level 99 cost {1} on a gilded altar, {2} as bone shards and {3} at the chaos altar. The gilded altar costs {4} more than the chaos altar. You would have to lose half of the bones you bring to player killers before it became the cheaper of the two. And if safety is what you pay for, compare it with bone shards first: they keep you out of the Wilderness as well. The table shows the cost in gold for every bone.</value></data>
+  <data name="prayer-training.ColumnMaterials" xml:space="preserve"><value>Runes per head</value></data>
+  <data name="prayer-training.ColumnRequiredLevel" xml:space="preserve"><value>Magic level</value></data>
+  <data name="prayer-training.Method.gilded-altar" xml:space="preserve"><value>Gilded altar</value></data>
+  <data name="prayer-training.Method.gilded-altar.Column" xml:space="preserve"><value>Gilded</value></data>
+  <data name="prayer-training.Method.gilded-altar.Text" xml:space="preserve"><value>An altar in a player-owned house with both burners lit gives 3.5 times the experience of burying a bone. The marrentill for the burners is not counted. Superior dragon bones need level 70 Prayer here and at the chaos altar.</value></data>
+  <data name="prayer-training.Method.bone-shards" xml:space="preserve"><value>Bone shards</value></data>
+  <data name="prayer-training.Method.bone-shards.Column" xml:space="preserve"><value>Shards</value></data>
+  <data name="prayer-training.Method.bone-shards.Text" xml:space="preserve"><value>Bless the bones, break them into shards and offer the shards with blessed wine. We count blessed sunfire wine: 6 experience a shard, and one jug for every 400 shards, made from a jug of wine and two sunfire splinters. With plain blessed wine a shard gives 5. It takes level 30 Prayer, and level 70 to bless superior dragon bones.</value></data>
+  <data name="prayer-training.Method.chaos-altar" xml:space="preserve"><value>Chaos altar</value></data>
+  <data name="prayer-training.Method.chaos-altar.Danger" xml:space="preserve"><value>In the Wilderness, where other players can kill you</value></data>
+  <data name="prayer-training.Method.chaos-altar.Column" xml:space="preserve"><value>Chaos</value></data>
+  <data name="prayer-training.Method.chaos-altar.Text" xml:space="preserve"><value>The Chaos Temple altar in level 38 Wilderness also gives 3.5 times the experience, and every bone has a 50% chance not to be used up. On average a bone is worth seven times the experience of burying it. What player killers take from you is not counted, nor the 50 gold a bone if you have your bones unnoted there.</value></data>
+  <data name="prayer-training.Method.ensouled-heads" xml:space="preserve"><value>Ensouled heads</value></data>
+  <data name="prayer-training.Method.ensouled-heads.Text" xml:space="preserve"><value>A spell of the Arceuus spellbook turns the head into a monster, and killing it gives the experience. We count the head and the runes of the spell, but not the food, potions or time for the fights. The best heads need level 90 Magic.</value></data>
+  <data name="prayer-training.Method.ensouled-heads.TableHeading" xml:space="preserve"><value>Every ensouled head</value></data>
+  <data name="prayer-training.Method.ensouled-heads.TableText" xml:space="preserve"><value>The cost of level 99 includes the runes. Look at the units traded a day too: a cheap head that hardly anyone sells will not get you there. Heads from the Grand Exchange can only be used near the Dark Altar.</value></data>
   <data name="runes.LinkText" xml:space="preserve"><value>Rune prices</value></data>
   <data name="runes.Choice" xml:space="preserve"><value>Runes</value></data>
   <data name="runes.Action" xml:space="preserve"><value>See every rune</value></data>
@@ -87,7 +108,6 @@
   <data name="ColumnExperience" xml:space="preserve"><value>XP each</value></data>
   <data name="ColumnHighestLevel" xml:space="preserve"><value>Cost of level 99</value></data>
   <data name="AmountPerExperience" xml:space="preserve"><value>{0} gp</value></data>
-  <data name="TileHighestLevel" xml:space="preserve"><value>Cheapest level 99</value></data>
   <data name="TileMostTraded" xml:space="preserve"><value>Most gold traded a day</value></data>
   <data name="TileRise" xml:space="preserve"><value>Biggest rise in a year</value></data>
   <data name="TileFall" xml:space="preserve"><value>Biggest fall in a year</value></data>
@@ -106,7 +126,6 @@
   <data name="StageItemLink" xml:space="preserve"><value>See {0}</value></data>
   <data name="StageChangeWindow" xml:space="preserve"><value>in a year</value></data>
   <data name="StageNoteMostTraded" xml:space="preserve"><value>Price of {0}, which moves the most gold a day</value></data>
-  <data name="StageNoteCheapest" xml:space="preserve"><value>{0}, the cheapest experience</value></data>
   <data name="StageNoteMove" xml:space="preserve"><value>Price of {0}, the biggest mover of the most traded here</value></data>
   <data name="UnitGold" xml:space="preserve"><value>gold</value></data>
   <data name="UnitPerExperience" xml:space="preserve"><value>gold per XP</value></data>
@@ -118,4 +137,11 @@
   <data name="StageChangeWindow.rs3" xml:space="preserve"><value>in 90 days</value></data>
   <data name="ItemPageNote" xml:space="preserve"><value>Each line is the past year.</value></data>
   <data name="ItemPageNote.rs3" xml:space="preserve"><value>Each line is the past 90 days.</value></data>
+  <data name="ColumnUnits" xml:space="preserve"><value>Needed for level 99</value></data>
+  <data name="MethodHardlyTraded" xml:space="preserve"><value>Fewer than that are traded in {0} days, as far as we know</value></data>
+  <data name="MethodUnits" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="MethodsHeading" xml:space="preserve"><value>The cheapest way to level 99</value></data>
+  <data name="MethodsNote" xml:space="preserve"><value>The cheapest choice for each way, among items of which that many are traded within {0} days.</value></data>
+  <data name="MethodsExplanationHeading" xml:space="preserve"><value>What each way takes</value></data>
+  <data name="MethodSourceLink" xml:space="preserve"><value>{0} on the RuneScape Wiki</value></data>
 </root>

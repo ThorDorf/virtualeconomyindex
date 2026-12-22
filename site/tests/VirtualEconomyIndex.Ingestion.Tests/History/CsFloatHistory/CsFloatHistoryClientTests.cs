@@ -143,7 +143,7 @@ public sealed class CsFloatHistoryClientTests
 
         Assert.True(connector.GetProperty("Enabled").GetBoolean());
         Assert.Equal("CSFloat sale history", connector.GetProperty("AttributionText").GetString());
-        Assert.Equal(3, connector.GetProperty("RateLimit").GetProperty("PeriodSeconds").GetInt32());
+        Assert.Equal(1, connector.GetProperty("RateLimit").GetProperty("PeriodSeconds").GetInt32());
         Assert.Equal(1, connector.GetProperty("RateLimit").GetProperty("TokensPerPeriod").GetInt32());
         Assert.Equal("https://csfloat.com/", connector.GetProperty("BaseAddress").GetString());
         Assert.NotNull(context.Provider.GetRequiredService<IOptionsMonitor<ConnectorOptions>>().Get(SourceName));

@@ -23,7 +23,8 @@ public sealed class StatisticsSectionTests
             new FakeVariantPageQuery(page),
             DisplayFormatterFactory.Create(pageCurrency: pageCurrency),
             Localizer<StatisticsSection>(),
-            Options.Create(new ItemPriceHistoryOptions()));
+            Options.Create(new ItemPriceHistoryOptions()),
+            Options.Create(new ItemPageOptions()));
         return section.BuildModelAsync(Context(StandardItem(), variantIdentifier), CancellationToken.None);
     }
 
@@ -37,8 +38,8 @@ public sealed class StatisticsSectionTests
     {
         var model = await BuildAsync(VariantPage(StandardItem(), 2, IndexState.NoIndex));
 
-        Assert.Equal("Liquidity and volume", model.Heading);
-        Assert.Equal(["Listings", "Liquidity score"], model.Tiles.Select(tile => tile.Label));
+        Assert.Equal("How easily it sells", model.Heading);
+        Assert.Equal(["For sale now", "Liquidity score, out of 100"], model.Tiles.Select(tile => tile.Label));
         Assert.All(model.Tiles, tile => Assert.StartsWith("/methodology/", tile.MethodologyPath, StringComparison.Ordinal));
     }
 
@@ -57,22 +58,14 @@ public sealed class StatisticsSectionTests
     [Fact]
     public async Task The_values_come_from_the_read_models()
     {
-        var page = VariantPage(StandardItem(), 2, IndexState.NoIndex, Bid("Skinport", 29.50m, PriceFreshness.Current), Bid("DMarket", 30m, PriceFreshness.Stale)) with
-        {
-            SpreadPercent = 5.4m,
-            Statistics = [new(7, 32m, 31m, 31.5m, null, true), new(30, 33.10m, 28.40m, 30m, null, true)],
-        };
+        var page = VariantPage(StandardItem(), 2, IndexState.NoIndex, Bid("Skinport", 29.50m, PriceFreshness.Current), Bid("DMarket", 30m, PriceFreshness.Stale));
 
         var model = await BuildAsync(page);
 
-        Assert.Equal("$29.50", Value(model, "Highest bid"));
-        Assert.Equal("5.4%", Value(model, "Spread"));
-        Assert.Null(model.Tiles.Single(tile => tile.Label == "Spread").Note);
-        Assert.Equal("$33.10", Value(model, "30 day high"));
-        Assert.Equal("$28.40", Value(model, "30 day low"));
-        Assert.Equal("1,200", Value(model, "Listings"));
-        Assert.Equal("70", Value(model, "Liquidity score"));
-        Assert.Equal("Medium", model.Tiles.Single(tile => tile.Label == "Liquidity score").Note);
+        Assert.Equal("$29.50", Value(model, "Highest buy order"));
+        Assert.Equal("1,200", Value(model, "For sale now"));
+        Assert.Equal("70", Value(model, "Liquidity score, out of 100"));
+        Assert.Equal("Medium", model.Tiles.Single(tile => tile.Label == "Liquidity score, out of 100").Note);
     }
 
     [Fact]
@@ -82,12 +75,16 @@ public sealed class StatisticsSectionTests
     }
 
     [Fact]
-    public async Task A_negative_spread_is_shown_as_it_is_and_named_a_crossed_market()
+    public async Task A_game_whose_one_price_source_is_not_a_shop_has_no_numbers_section()
     {
-        var model = await BuildAsync(VariantPage(StandardItem(), 2, IndexState.NoIndex) with { SpreadPercent = -2m });
+        var section = new StatisticsSection(
+            new FakeVariantPageQuery(VariantPage(StandardItem(), 2, IndexState.NoIndex)),
+            DisplayFormatterFactory.Create(),
+            Localizer<StatisticsSection>(),
+            Options.Create(new ItemPriceHistoryOptions()),
+            Options.Create(new ItemPageOptions { GamesWithOnePriceSource = [StandardItem().Game.Slug] }));
 
-        Assert.Equal("\u22122.0%", Value(model, "Spread"));
-        Assert.Equal("Crossed market", model.Tiles.Single(tile => tile.Label == "Spread").Note);
+        Assert.Null(await section.BuildModelAsync(Context(StandardItem(), 2), CancellationToken.None));
     }
 
     [Fact]
@@ -97,7 +94,8 @@ public sealed class StatisticsSectionTests
             new FakeVariantPageQuery(null),
             DisplayFormatterFactory.Create(),
             Localizer<StatisticsSection>(),
-            Options.Create(new ItemPriceHistoryOptions()));
+            Options.Create(new ItemPriceHistoryOptions()),
+            Options.Create(new ItemPageOptions()));
         var context = new ItemPageContext(MakeItem(), null, false, null, ChartRange.NinetyDays);
 
         Assert.Null(await section.BuildModelAsync(context, CancellationToken.None));

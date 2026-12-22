@@ -76,6 +76,8 @@ public sealed class MarketplacePageQueryTests : IClassFixture<MarketplacePageQue
             Assert.Equal("skinport", item.Price.MarketplaceSlug);
             Assert.Equal("USD", item.Price.CurrencyCode);
             Assert.Equal(DateTimeKind.Utc, item.Price.ObservedAtUtc.Kind);
+            Assert.Equal("cs2", item.GameSlug);
+            Assert.True(item.Price.Amount >= 1m, "Cent items make every saving look large.");
         });
         Assert.Equal(
             page.CheapestItems.Select(item => item.SavingPercent).OrderByDescending(saving => saving).ToArray(),

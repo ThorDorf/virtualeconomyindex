@@ -14,7 +14,8 @@ machine-assisted: true
 term: "Charm"
 short-definition: "A charm is a small collectible item that can be attached to a weapon in Counter-Strike 2 as a keychain, with its own price and one variant."
 related-tools: []
-related-items: []
+related-items:
+  - "charm-lil-ava"
 related-terms:
   - sticker
   - agent

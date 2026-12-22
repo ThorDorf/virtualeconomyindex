@@ -28,5 +28,17 @@ public sealed class CasePageOptions
 
     /// <summary>The items of one rarity that the contents show at once; the others open on request.</summary>
     [Range(1, 1000)]
-    public int ContentsShownPerRarity { get; set; } = 8;
+    public int ContentsShownPerRarity { get; set; } = 9;
+
+    /// <summary>The newest cases among which the related cases, those with the nearest release dates, are looked for.</summary>
+    [Range(1, 500)]
+    public int RelatedCaseCandidates { get; set; } = 100;
+
+    /// <summary>The fewest sentences the data summary may have; with fewer the section is left out.</summary>
+    [Range(1, 6)]
+    public int SummaryMinimumSentences { get; set; } = 2;
+
+    /// <summary>The most sentences of the data summary (playbook section 3.4).</summary>
+    [Range(1, 6)]
+    public int SummaryMaximumSentences { get; set; } = 6;
 }

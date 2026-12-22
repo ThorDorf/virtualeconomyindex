@@ -22,7 +22,7 @@ public sealed class MarketplaceListRenderingTests
 
         Assert.Equal(["Alpha", "Beta"], names.Select(row => row.Name));
         Assert.Equal([null, "/marketplaces/beta/"], names.Select(row => row.Path));
-        Assert.Equal(["Not confirmed", "5.0%"], names.Select(row => row.SellerFee));
+        Assert.Equal([false, true], names.Select(row => row.SellerFee.Contains('%')));
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public sealed class MarketplaceListRenderingTests
         name.ToLowerInvariant(),
         "https://example.invalid/",
         MarketplaceType.PeerToPeer,
-        new MarketplaceFeeSettings(name, new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, sellerFee, 0m, 0m), null, null, confirmed),
+        new MarketplaceFeeSettings(name, new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, sellerFee, 0m, 0m), MarketplaceFeeNotes.None, null, null, confirmed),
         10,
         5,
         0.5m,

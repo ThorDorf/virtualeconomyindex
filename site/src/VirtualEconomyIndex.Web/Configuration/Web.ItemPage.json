@@ -2,7 +2,8 @@
   "ItemPage": {
     "GameTints": {
       "osrs": 3,
-      "rs3": 7
+      "rs3": 7,
+      "mtg": 9
     },
     "PriceSourceUrls": {
       "osrs": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",

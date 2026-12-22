@@ -16,23 +16,23 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.Collections.Collection;
 public sealed class CollectionPageRenderingTests
 {
     [Fact]
-    public async Task The_page_shows_tiles_tier_tables_trade_up_paths_cases_and_the_summary()
+    public async Task The_page_shows_the_stage_item_cards_cases_trade_up_paths_and_the_summary()
     {
         var (status, html) = await GetAsync(StandardPage());
 
         Assert.True(status == HttpStatusCode.OK, html);
         var document = await new HtmlParser().ParseDocumentAsync(html);
-        Assert.Equal(5, document.QuerySelectorAll("dl.statistic-grid .statistic-tile").Length);
-        Assert.Equal(2, document.QuerySelectorAll("table.data-table").Length);
+        Assert.Equal("$110.00", document.QuerySelector("[data-stage] .price-display__value")!.TextContent);
         Assert.Equal(
-            ["/cs2/items/covert-one/", "/cs2/items/covert-unpriced/", "/cs2/items/classified-one/", "/cs2/items/classified-two/"],
-            document.QuerySelectorAll("table.data-table tbody th a").Select(link => link.GetAttribute("href")));
+            ["/cs2/items/covert-one/", "/cs2/items/classified-one/", "/cs2/items/classified-two/"],
+            document.QuerySelectorAll("section[aria-labelledby=collection-items-heading] a.item-card__link").Select(link => link.GetAttribute("href")));
+        Assert.Equal("Item covert-unpriced", document.QuerySelector(".item-card__title")!.TextContent);
         Assert.Equal(
-            ["Items", "Trade-up paths", "Cases", "Group summary"],
+            ["Items", "Found in these cases", "Trade-up paths", "Data summary", "Find another item"],
             document.QuerySelectorAll("main h2").Select(heading => heading.TextContent.Trim()));
-        Assert.Contains("0.00\u20130.80", html.Replace("&#x2013;", "\u2013", StringComparison.Ordinal), StringComparison.Ordinal);
+        Assert.Equal("$90.00", document.QuerySelector("table.data-table tbody tr td:last-child")!.TextContent.Trim());
         Assert.NotNull(document.QuerySelector("a[href='/cs2/cases/kilowatt-case/']"));
-        Assert.Null(document.QuerySelector("a[href='/cs2/tools/trade-up-calculator/']"));
+        Assert.NotNull(document.QuerySelector("a[href='/cs2/tools/trade-up-calculator/']"));
         Assert.Single(document.QuerySelectorAll("h1"));
     }
 
@@ -43,10 +43,9 @@ public sealed class CollectionPageRenderingTests
 
         Assert.True(status == HttpStatusCode.OK, html);
         var document = await new HtmlParser().ParseDocumentAsync(html);
-        var cells = document.QuerySelectorAll("table.data-table tbody tr td");
-        Assert.Equal(4, cells.Length);
-        Assert.Null(document.QuerySelector("table.data-table data.price-display__value"));
-        Assert.Contains("No data", cells[1].TextContent, StringComparison.Ordinal);
+        Assert.Null(document.QuerySelector("[data-stage] .price-display__value"));
+        Assert.Single(document.QuerySelectorAll(".item-card__title"));
+        Assert.Null(document.QuerySelector("table.data-table"));
     }
 
     private static async Task<(HttpStatusCode Status, string Html)> GetAsync(CollectionPageReadModel page)
@@ -58,6 +57,8 @@ public sealed class CollectionPageRenderingTests
             services.AddScoped<IGameListQuery>(_ => new FakeGameListQuery(new GameListEntryReadModel(1, "cs2", "Counter-Strike 2", "CS2", 1200)));
             services.RemoveAll<ICollectionPageQuery>();
             services.AddScoped<ICollectionPageQuery>(_ => new FakeCollectionPageQuery(page));
+            services.RemoveAll<IContainerListQuery>();
+            services.AddScoped<IContainerListQuery>(_ => new FakeContainerListQuery());
             services.RemoveAll<ICollectionListQuery>();
             services.AddScoped<ICollectionListQuery>(_ => new FakeCollectionListQuery());
         }));

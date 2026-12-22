@@ -1,0 +1,7 @@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Components.SearchResults.SearchResultRow>
+<ul class="headline-list">
+  @foreach (var row in Model)
+  {
+    <li><a class="headline-list__link" href="@row.Url"><span class="headline-list__title">@row.Name</span><span class="headline-list__text">@row.TypeLabel</span></a></li>
+  }
+</ul>

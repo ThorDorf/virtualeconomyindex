@@ -53,7 +53,12 @@ public sealed class ItemPriceListIntegrationTests(DatabaseFixture fixture) : IAs
 
         PublicPageAssertions.AssertPublicPage(response, html, PrayerPath, "index, follow, max-image-preview:large", "public");
         var main = new HtmlParser().ParseDocument(html).QuerySelector("main")!;
-        var row = main.QuerySelector("tbody tr")!.TextContent;
+
+        // The comparison of the methods comes first: 51,724 and 25,862 bones of 3,954.
+        var methods = main.QuerySelector("tbody tr")!.TextContent;
+        Assert.Contains("204.5M", methods, StringComparison.Ordinal);
+        Assert.Contains("102.3M", methods, StringComparison.Ordinal);
+        var row = main.QuerySelectorAll("tbody")[^1].QuerySelector("tr")!.TextContent;
         Assert.Contains("Dragon bones", row, StringComparison.Ordinal);
         Assert.Contains("15.7 gp", row, StringComparison.Ordinal);
         Assert.Contains("+168%", row, StringComparison.Ordinal);

@@ -27,6 +27,15 @@ public sealed class DemandScoreStore(MySqlDataSource dataSource) : IDemandScoreS
         GROUP BY summary.variant_identifier
         """;
 
+    /// <summary>Sales of the window that a source reports per variant (<c>source_sales_statistics</c>).</summary>
+    private const string ReportedSalesStatement = """
+        SELECT statistic.variant_identifier, CAST(MAX(statistic.volume) AS DECIMAL(20, 0))
+        FROM source_sales_statistics AS statistic
+        JOIN item_variants AS variant ON variant.identifier = statistic.variant_identifier
+        WHERE variant.game_identifier = @gameIdentifier AND statistic.window_days = DATEDIFF(@today, @windowStart)
+        GROUP BY statistic.variant_identifier
+        """;
+
     private const string ObservationProxyStatement = """
         SELECT rollup.variant_identifier, SUM(rollup.observation_count)
         FROM price_rollups_daily AS rollup
@@ -78,7 +87,13 @@ public sealed class DemandScoreStore(MySqlDataSource dataSource) : IDemandScoreS
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         var windowStart = today.AddDays(-windowDays);
 
-        var sales = await ReadSumsAsync(connection, SalesStatement, gameIdentifier, windowStart, today, cancellationToken).ConfigureAwait(false);
+        // The reported sales come first: they cover the whole game, while the daily counts exist for the few variants that a marketplace is asked about.
+        var sales = await ReadSumsAsync(connection, ReportedSalesStatement, gameIdentifier, windowStart, today, cancellationToken).ConfigureAwait(false);
+        if (!sales.Values.Any(value => value > 0m))
+        {
+            sales = await ReadSumsAsync(connection, SalesStatement, gameIdentifier, windowStart, today, cancellationToken).ConfigureAwait(false);
+        }
+
         var usedProxy = !sales.Values.Any(value => value > 0m);
         var volume = usedProxy
             ? await ReadSumsAsync(connection, ObservationProxyStatement, gameIdentifier, windowStart, today, cancellationToken).ConfigureAwait(false)

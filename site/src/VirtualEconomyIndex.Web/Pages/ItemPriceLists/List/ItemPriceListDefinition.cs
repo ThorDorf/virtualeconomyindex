@@ -10,4 +10,15 @@ public sealed class ItemPriceListDefinition
     public decimal ExperienceMultiplier { get; set; } = 1m;
 
     public IList<ItemPriceListItem> Items { get; } = [];
+
+    /// <summary>The item the methods are compared with in the text: one that every method for the items of the list can use.</summary>
+    public string? MethodExampleItem { get; set; }
+
+    /// <summary>The training methods the page compares, by key; the key is part of the names of their texts. Usually empty.</summary>
+    public Dictionary<string, ItemPriceListMethod> Methods { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>True when the page has a row for the item, in the list or in a training method.</summary>
+    public bool Contains(string itemName) => Items
+        .Concat(Methods.Values.SelectMany(method => method.Groups).SelectMany(group => group.Items))
+        .Any(item => string.Equals(item.Name, itemName, StringComparison.OrdinalIgnoreCase));
 }

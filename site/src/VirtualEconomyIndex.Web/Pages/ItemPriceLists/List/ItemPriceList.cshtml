@@ -13,6 +13,42 @@
 }
 else
 {
+    @if (Model.Methods is { } methods)
+    {
+        <section class="page-section">
+            <h2>@Model.Text["MethodsHeading"].Value</h2>
+            <ol class="method-bars">
+                @foreach (var bar in methods.Bars)
+                {
+                    <li class="method-bars__item">
+                        <span class="method-bars__name">@bar.Name</span>
+                        <span class="method-bars__cost">@bar.CostText</span>
+                        <svg class="method-bars__bar" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width="@bar.LengthPercent" height="1" /></svg>
+                        <span class="method-bars__note">@bar.Note</span>
+                    </li>
+                }
+            </ol>
+            <p>@Model.Text["MethodsNote", Model.MaximumDaysToBuyMethodItems].Value</p>
+        </section>
+        @foreach (var table in methods.Tables)
+        {
+            <section class="page-section">
+                <h2>@table.Heading</h2>
+                <p class="method-introduction">@(table == methods.Tables[0] && methods.Example is not null ? methods.Example : table.Introduction)</p>
+                <vc:data-table caption="@table.Heading" columns="@table.Columns" rows="@table.Rows" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+            </section>
+        }
+        <section class="page-section">
+            <h2>@Model.Text["MethodsExplanationHeading"].Value</h2>
+            <div class="prose">
+                @foreach (var explanation in methods.Explanations)
+                {
+                    <h3>@explanation.Name</h3>
+                    <p>@explanation.Text <a href="@explanation.SourceUrl">@Model.Text["MethodSourceLink", explanation.Name].Value</a></p>
+                }
+            </div>
+        </section>
+    }
     @if (Model.View.Chart is not null)
     {
         <section class="page-section">
@@ -22,10 +58,10 @@ else
         </section>
     }
     <section class="page-section">
-        <h2>@Model.Text["TableHeading"].Value</h2>
+        <h2>@Model.TableHeading</h2>
         <vc:data-table caption="@Model.Heading" columns="@Model.View.Columns" rows="@Model.View.Rows" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
     </section>
-    @if (Model.View.Tiles.Count > 0)
+    @if (Model.View.Tiles.Count > (Model.Methods is null ? 0 : 1))
     {
         <section class="page-section">
             <h2>@Model.Text["FiguresHeading"].Value</h2>

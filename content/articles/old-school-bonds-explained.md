@@ -97,8 +97,4 @@ For that reason this site shows Old School RuneScape prices in gold pieces only.
 
 How offers are matched, and why you sometimes pay less than you offered, is explained in [How the Old School RuneScape Grand Exchange works](/learn/how-the-grand-exchange-works/).
 
-## Sources
-
-- Old School RuneScape Wiki, Old School bond: price, membership days, conversion fee and buy limit.
-- Old School RuneScape Wiki, Grand Exchange: tax exemption and how offers are matched.
-- The gold amounts in the examples are round numbers for illustration.
+The gold amounts in the examples are round numbers for illustration.

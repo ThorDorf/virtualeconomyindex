@@ -14,7 +14,8 @@ machine-assisted: true
 term: "Reference price"
 short-definition: "The reference price of an item is the median of the lowest asks across the marketplaces that currently sell it, rounded to cents."
 related-tools: []
-related-items: []
+related-items:
+  - "ak-47-redline"
 related-terms: ["lowest-ask", "daily-close", "market-capitalisation"]
 ---
 

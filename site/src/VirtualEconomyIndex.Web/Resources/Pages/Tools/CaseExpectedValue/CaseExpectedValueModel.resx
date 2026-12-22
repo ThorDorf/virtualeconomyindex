@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>CS2 Case Expected Value and Return Calculator</value></data>
+  <data name="Description" xml:space="preserve"><value>See the expected value, cost and return of opening a Counter-Strike 2 case at current prices, with the contents of each tier. No sign-in needed.</value></data>
+  <data name="Heading" xml:space="preserve"><value>CS2 case expected value calculator</value></data>
+  <data name="Purpose" xml:space="preserve"><value>This calculator shows what one opening of a Counter-Strike 2 case is worth on average at current prices.</value></data>
+  <data name="Formula" xml:space="preserve"><value>Expected value = sum over tiers of [P(tier) × mean item value in the tier].
+Item value = sum over exteriors of [P(exterior) × (P(StatTrak) × StatTrak price + (1 − P(StatTrak)) × normal price)], where the StatTrak chance is 10 percent where the case offers StatTrak. Items within a tier are equally likely.</value></data>
+  <data name="HowItWorks" xml:space="preserve"><value>The expected value is the sum, over every tier, of the probability of the tier multiplied by the mean value of the items in that tier.
+The tier probabilities are the odds the game's publisher in China announced in 2017; Valve has not published others. The 10 percent StatTrak chance is our own setting, not a published figure. The exterior probabilities come from the float bands mapped onto each item's float range.
+Prices are reference prices. A variant without one is left out and its probability is spread over the other variants of the same item. If fewer than 90 percent of the variants are priced, no expected value is shown.
+The cost is the case price plus the key price. Cases that need no key cost only the case price. The return on investment is (expected value − cost) ÷ cost. The chance of profit is the total probability of outcomes priced above the cost.
+Containers with different mechanics, such as sealed terminals, show their contents without an expected value until their pricing is verified.</value></data>
+  <data name="WorkedExample" xml:space="preserve"><value>Illustrative example: the five tiers have mean values of $0.40, $2.10, $9.50, $48.00 and $620.00. Using the odds in the formula, the expected value is 0.7992 × 0.40 + 0.1598 × 2.10 + 0.032 × 9.50 + 0.0064 × 48.00 + 0.0026 × 620.00 = $2.88, shown here rounded (unrounded, $2.8784).
+The case costs $0.90 and the key $2.49, so the cost is $3.39. The return is ($2.8784 − $3.39) ÷ $3.39 = −15.1 percent, calculated from the unrounded expected value.</value></data>
+  <data name="Question1" xml:space="preserve"><value>Why is the expected value lower than the cost?</value></data>
+  <data name="Answer1" xml:space="preserve"><value>The expected value averages over many openings. Most openings are worth less than their cost, while a few rare results are worth much more.</value></data>
+  <data name="Question2" xml:space="preserve"><value>Does the key price change the result?</value></data>
+  <data name="Answer2" xml:space="preserve"><value>Yes. The key is part of the cost, so a higher key price lowers the return.</value></data>
+  <data name="Question3" xml:space="preserve"><value>Why is no expected value shown?</value></data>
+  <data name="Answer3" xml:space="preserve"><value>The calculator needs prices that cover at least 90 percent of all openings and at least half of the openings of every rarity. With fewer prices, it shows the contents without an expected value.</value></data>
+  <data name="CaseLabel" xml:space="preserve"><value>Case</value></data>
+  <data name="CasePriceLabel" xml:space="preserve"><value>Case price</value></data>
+  <data name="KeyPriceLabel" xml:space="preserve"><value>Key price</value></data>
+  <data name="CasePriceHelp" xml:space="preserve"><value>In US dollars. Leave empty to use the current price.</value></data>
+  <data name="KeyPriceHelp" xml:space="preserve"><value>Leave empty to use the current price. Enter 0 for no key.</value></data>
+  <data name="QuantityLabel" xml:space="preserve"><value>Number of openings</value></data>
+  <data name="CaseUnknown" xml:space="preserve"><value>Choose a case from the list.</value></data>
+  <data name="CasePriceInvalid" xml:space="preserve"><value>Enter a price from $0.01 to $1,000,000.00.</value></data>
+  <data name="KeyPriceInvalid" xml:space="preserve"><value>Enter a price from $0.00 to $1,000,000.00.</value></data>
+  <data name="QuantityInvalid" xml:space="preserve"><value>Enter a whole number from 1 to 10,000.</value></data>
+  <data name="CostTile" xml:space="preserve"><value>Cost</value></data>
+  <data name="CostNote" xml:space="preserve"><value>Case {0} + key {1}</value></data>
+  <data name="CostNoteWithoutKey" xml:space="preserve"><value>No key needed</value></data>
+  <data name="ExpectedValueTile" xml:space="preserve"><value>Expected value</value></data>
+  <data name="ReturnTile" xml:space="preserve"><value>Return on investment</value></data>
+  <data name="ChanceTile" xml:space="preserve"><value>Chance of profit</value></data>
+  <data name="LongRunAverage" xml:space="preserve"><value>Expected value is a long-run average. Most openings return less than they cost.</value></data>
+  <data name="ExpectedResult" xml:space="preserve"><value>Expected result for {0} openings: {1}</value></data>
+  <data name="ExpectedResultOne" xml:space="preserve"><value>Expected result for 1 opening: {0}</value></data>
+  <data name="NotAvailable" xml:space="preserve"><value>We cannot calculate an expected value for this case yet: too few of its items have a current price.</value></data>
+  <data name="NoCasePrice" xml:space="preserve"><value>We have no current price for this case. Enter a case price to see its expected value.</value></data>
+  <data name="NoOdds" xml:space="preserve"><value>We have no published odds for this container, so we show its contents without an expected value.</value></data>
+  <data name="ContentsHeading" xml:space="preserve"><value>What is in the {0}</value></data>
+  <data name="TierCaption" xml:space="preserve"><value>{0}: {1} of openings</value></data>
+  <data name="ItemColumn" xml:space="preserve"><value>Item</value></data>
+  <data name="ProbabilityColumn" xml:space="preserve"><value>Chance</value></data>
+  <data name="PriceColumn" xml:space="preserve"><value>Average price</value></data>
+  <data name="ContributionColumn" xml:space="preserve"><value>Adds to value</value></data>
+  <data name="PricesNote" xml:space="preserve"><value>The average price weighs every wear, and StatTrak where the case has it, by its chance.</value></data>
+  <data name="NoCases" xml:space="preserve"><value>There is no case to show yet.</value></data>
+</root>

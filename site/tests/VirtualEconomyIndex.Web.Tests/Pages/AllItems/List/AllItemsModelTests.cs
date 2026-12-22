@@ -124,4 +124,17 @@ public sealed class AllItemsModelTests
     {
         Assert.Equal(500, new AllItemsListOptions().PageSize);
     }
+
+    [Fact]
+    public async Task Another_game_is_named_in_its_own_words()
+    {
+        var page = AllItemsTestSupport.Page(1, 1, 0) with { Game = new AllItemsPageGameReadModel(21, "mtg", "Magic: The Gathering", "Magic") };
+        var model = AllItemsTestSupport.CreateModel(new FakeAllItemsPageQuery(page));
+
+        await model.OnGetAsync("mtg", CancellationToken.None);
+
+        Assert.Equal("All Magic: The Gathering cards", model.TextOf("Heading"));
+        Assert.DoesNotContain("CS2", model.Metadata.Title, StringComparison.Ordinal);
+        Assert.DoesNotContain("Counter-Strike", model.Metadata.Description, StringComparison.Ordinal);
+    }
 }

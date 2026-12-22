@@ -40,15 +40,45 @@
 }
 
 .article-layout__author,
-.article-layout__links a,
-.article-contents__link {
+.article-layout__links a {
   color: var(--color-accent);
   text-decoration: underline;
 }
 
-/* The reset removes list markers; three sentences without markers read as one paragraph. */
+.article-contents__link {
+  color: var(--color-ink-secondary);
+  text-decoration: none;
+}
+
+/* Below a stage the text starts after a wide step. */
+.item-stage + .article-layout,
+.item-stage + .glossary-term {
+  margin-block-start: calc(var(--spacing) * 12);
+}
+
+/* The three takeaways are the summary of the article: large, on the page itself, one hairline between them. */
+.article-layout > .callout--takeaways {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.article-layout > .callout--takeaways > .icon {
+  display: none;
+}
+
 .article-layout > .callout--takeaways ul {
-  list-style: disc;
+  margin: calc(var(--spacing) * 2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-layout > .callout--takeaways li {
+  padding-block: calc(var(--spacing) * 4);
+  border-block-end: var(--border-width) solid var(--color-border);
+  font-size: var(--text-lead);
+  line-height: var(--text-lead--line-height);
 }
 
 .article-layout__links {
@@ -66,11 +96,7 @@
 }
 
 .article-contents {
-  box-sizing: border-box;
-  padding: calc(var(--spacing) * 4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-medium);
-  background: var(--color-surface);
+  font-size: var(--text-data);
 }
 
 .article-contents__title {
@@ -126,4 +152,13 @@ summary.article-contents__title:focus-visible {
   .article-layout > .article-contents {
     display: none;
   }
+}
+
+/* The author is a signature under the text, not a card. */
+.article-layout > .author-box {
+  padding: calc(var(--spacing) * 6) 0 0;
+  border: 0;
+  border-block-start: var(--border-width) solid var(--color-border);
+  border-radius: 0;
+  background: none;
 }

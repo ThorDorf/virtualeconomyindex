@@ -39,14 +39,30 @@ public sealed class ArticleModelTests
         var layout = Assert.IsType<ArticleLayoutModel>(model.ViewData[ArticleLayoutModel.ViewDataKey]);
         Assert.Equal("Editorial team", layout.AuthorName);
         Assert.Equal("Writes the texts.", layout.AuthorBiography);
+        Assert.Equal("Float", layout.Stage!.Name);
+        Assert.Equal("The description of the article.", layout.Stage.Lead);
         Assert.Equal(3, layout.Takeaways.Count);
         Assert.Equal([new ArticleHeading("One", "one")], layout.Headings);
         Assert.Equal(new DateTimeOffset(2026, 12, 20, 0, 0, 0, TimeSpan.Zero), layout.UpdatedOn);
         Assert.Equal("3 minute read", model.ReadingTimeText);
         Assert.Equal(2, model.BodyView.InContentSlotCount);
         Assert.Equal(new DateTime(2026, 12, 18, 0, 0, 0, DateTimeKind.Utc), nodeBuilder.Facts!.PublishedAtUtc);
-        Assert.Equal("Editorial team", nodeBuilder.Facts.AuthorName);
-        Assert.Equal("/authors/editorial-team/", nodeBuilder.Facts.AuthorPath);
+        Assert.Null(nodeBuilder.Facts.AuthorName);
+        Assert.Null(nodeBuilder.Facts.AuthorPath);
+    }
+
+    [Fact]
+    public async Task A_named_author_is_a_person_in_the_structured_data()
+    {
+        var document = Article("float", "Float");
+        document = document with { FrontMatter = document.FrontMatter with { Author = "founder" } };
+        var nodeBuilder = new FakeArticleNodeBuilder();
+        var model = CreateModel(new FakeDocumentService([document, Author("founder", "Founder Name")], []), nodeBuilder);
+
+        await model.OnGetAsync("float", CancellationToken.None);
+
+        Assert.Equal("Founder Name", nodeBuilder.Facts!.AuthorName);
+        Assert.Equal("/authors/founder/", nodeBuilder.Facts.AuthorPath);
     }
 
     [Fact]
@@ -69,7 +85,7 @@ public sealed class ArticleModelTests
 
         await model.OnGetAsync("float", CancellationToken.None);
 
-        Assert.Equal(["/learn/a/", "/learn/b/", "/learn/c/"], model.LayoutData.Related.Select(link => link.Url));
+        Assert.Equal(["/learn/a/", "/learn/b/", "/learn/c/"], model.NextArticles.Select(article => article.Content.Url));
     }
 
     [Fact]
@@ -129,6 +145,7 @@ public sealed class ArticleModelTests
             nodeBuilder ?? new FakeArticleNodeBuilder(),
             LinkModuleBuilder(),
             new ToolCatalogue([]),
+            new FakeShowcaseBuilder(),
             LocalizerFactory,
             Localizer<ArticleModel>())
         {

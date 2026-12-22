@@ -5,6 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Item" xml:space="preserve"><value>{0} skin for {1}</value></data>
+  <data name="Item.Magic: The Gathering" xml:space="preserve"><value>{0} card for {1}</value></data>
   <data name="ItemWithVariant" xml:space="preserve"><value>{0} skin for {1}, {2}</value></data>
   <data name="Case" xml:space="preserve"><value>{0} for {1}</value></data>
   <data name="Sparkline" xml:space="preserve"><value>{0} price over the last 30 days: {1} {2} percent</value></data>

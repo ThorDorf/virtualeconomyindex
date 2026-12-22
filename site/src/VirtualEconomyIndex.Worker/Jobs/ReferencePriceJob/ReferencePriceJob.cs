@@ -70,6 +70,7 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
         var rule = new ReferencePriceRule(
             TimeSpan.FromMinutes(settings.MaximumAgeMinutes),
             settings.OutlierFactor,
+            settings.TwoAskFactor,
             settings.MinimumMarketplaces);
         var stepRecomputedCount = 0;
 

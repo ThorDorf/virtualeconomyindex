@@ -18,11 +18,18 @@ public sealed class ContainerValuationJobOptions
     public int MaximumCloseAgeDays { get; set; } = 7;
 
     /// <summary>
-    /// <c>ContainerValuation:MinimumPricedSharePercent</c>: below this share of priced outcomes (percent) no expected value is
-    /// written (default 90).
+    /// <c>ContainerValuation:MinimumPricedSharePercent</c>: the share of openings, in percent, whose outcome must have a
+    /// price; below it no expected value is written (default 90).
     /// </summary>
     [Range(typeof(decimal), "0", "100")]
     public decimal MinimumPricedSharePercent { get; set; } = 90m;
+
+    /// <summary>
+    /// <c>ContainerValuation:MinimumPricedSharePercentPerRarity</c>: the same share within every single rarity (default 50).
+    /// Knives and gloves are few openings but much of the value, so a case with most of them unpriced gets no value.
+    /// </summary>
+    [Range(typeof(decimal), "0", "100")]
+    public decimal MinimumPricedSharePercentPerRarity { get; set; } = 50m;
 
     /// <summary>
     /// <c>ContainerValuation:DefaultKeyPrice</c>: the key price, in dollars, when the key has no price or no key item is set

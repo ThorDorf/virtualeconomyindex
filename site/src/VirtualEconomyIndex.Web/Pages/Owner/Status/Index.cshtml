@@ -279,6 +279,10 @@
                     <tr>
                         <th scope="col">@Text["ColumnDate"]</th>
                         <th scope="col">@Text["ColumnPageViews"]</th>
+                        <th scope="col">@Text["ColumnVisits"]</th>
+                        <th scope="col">@Text["ColumnPagesPerVisit"]</th>
+                        <th scope="col">@Text["ColumnGamesStarted"]</th>
+                        <th scope="col">@Text["ColumnQuestionsAnswered"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -287,12 +291,44 @@
                         <tr>
                             <th scope="row">@Model.FormatDate(day.Date)</th>
                             <td>@Model.FormatNumber(day.Count)</td>
+                            <td>@Model.FormatNumber(day.VisitEntries)</td>
+                            <td>@Model.FormatRatio(day.PagesPerVisit)</td>
+                            <td>@Model.FormatNumber(day.GamesStarted)</td>
+                            <td>@Model.FormatNumber(day.QuestionsAnswered)</td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
+        <p>@Text["VisitEstimateNote"]</p>
     }
+</section>
+
+<section class="page-section" aria-labelledby="visit-page-types-heading">
+    <h2 id="visit-page-types-heading">@Text["VisitPageTypesHeading", report.PageViews?.Count ?? 0]</h2>
+    <div class="prose__table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">@Text["ColumnPageType"]</th>
+                    <th scope="col">@Text["ColumnVisitsStartedHere"]</th>
+                    <th scope="col">@Text["ColumnPagesOpened"]</th>
+                    <th scope="col">@Text["ColumnLedOn"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in report.VisitPageTypes)
+                {
+                    <tr>
+                        <th scope="row">@Text["VisitPageType" + row.Type]</th>
+                        <td>@Model.FormatNumber(row.Entries)</td>
+                        <td>@Model.FormatNumber(row.Pages)</td>
+                        <td>@Model.FormatRatio(row.LedOnPerPage)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </section>
 
 <section class="page-section" aria-labelledby="database-size-heading">

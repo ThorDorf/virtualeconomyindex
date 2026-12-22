@@ -21,20 +21,20 @@ public sealed partial class PagePatternBuilder : IPagePatternBuilder
         ArgumentNullException.ThrowIfNull(values);
         var pageSuffix = BuildPageSuffix(pageNumber);
 
-        var titlePattern = Pattern(type, "Title");
+        var titlePattern = Pattern(type, "Title", values);
         var title = Render(titlePattern, values);
         if (title.Length + pageSuffix.Length <= PatternLengthLimits.TitleMaximum)
         {
             return AppendBrand(title + pageSuffix);
         }
 
-        var withoutGameTag = Render(Pattern(type, "TitleWithoutGameTag"), values);
+        var withoutGameTag = Render(Pattern(type, "TitleWithoutGameTag", values), values);
         if (withoutGameTag.Length + pageSuffix.Length <= PatternLengthLimits.TitleMaximum)
         {
             return AppendBrand(withoutGameTag + pageSuffix);
         }
 
-        var shortestPattern = Pattern(type, "TitleShortest");
+        var shortestPattern = Pattern(type, "TitleShortest", values);
         var shortest = Render(shortestPattern, values);
         if (shortest.Length + pageSuffix.Length <= PatternLengthLimits.TitleMaximum)
         {
@@ -70,10 +70,10 @@ public sealed partial class PagePatternBuilder : IPagePatternBuilder
     public string BuildDescription(PagePatternType type, IReadOnlyDictionary<string, string> values)
     {
         ArgumentNullException.ThrowIfNull(values);
-        var description = Render(Pattern(type, "Description"), values);
+        var description = Render(Pattern(type, "Description", values), values);
         if (description.Length < PatternLengthLimits.DescriptionMinimum)
         {
-            description = description + " " + Pattern(type, "DescriptionExtension");
+            description = description + " " + Pattern(type, "DescriptionExtension", values);
         }
 
         if (description.Length <= PatternLengthLimits.DescriptionMaximum)
@@ -89,7 +89,7 @@ public sealed partial class PagePatternBuilder : IPagePatternBuilder
     public string BuildHeading(PagePatternType type, IReadOnlyDictionary<string, string> values)
     {
         ArgumentNullException.ThrowIfNull(values);
-        return Render(Pattern(type, "Heading"), values);
+        return Render(Pattern(type, "Heading", values), values);
     }
 
     private string BuildPageSuffix(int pageNumber)
@@ -111,7 +111,14 @@ public sealed partial class PagePatternBuilder : IPagePatternBuilder
         return withBrand.Length <= PatternLengthLimits.TitleMaximum ? withBrand : title;
     }
 
-    private string Pattern(PagePatternType type, string part) => Resource(type + "." + part);
+    /// <summary>The wording of the game named by the <c>gameTag</c> value (<c>Item.Title.Magic</c>) where the game has its own, else the shared one.</summary>
+    private string Pattern(PagePatternType type, string part, IReadOnlyDictionary<string, string> values)
+    {
+        var key = type + "." + part;
+        return values.TryGetValue("gameTag", out var gameTag) && localizer[key + "." + gameTag] is { ResourceNotFound: false } ofGame
+            ? ofGame.Value
+            : Resource(key);
+    }
 
     private string Resource(string key)
     {
