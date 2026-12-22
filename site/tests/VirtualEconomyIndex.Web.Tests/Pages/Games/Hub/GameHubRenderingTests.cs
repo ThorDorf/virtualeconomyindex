@@ -24,11 +24,11 @@ public sealed class GameHubRenderingTests
         Assert.Contains("$4.21B", document.QuerySelector("main dl.statistic-grid")!.TextContent, StringComparison.Ordinal);
         Assert.Contains("1,044.50", document.QuerySelector("main dl.statistic-grid")!.TextContent, StringComparison.Ordinal);
 
-        var chart = Assert.Single(document.QuerySelectorAll("main .index-chart"));
-        Assert.Contains("Base 1,000.00 on 18 Sep 2026.", chart.TextContent, StringComparison.Ordinal);
-        Assert.Equal(
-            ["/indexes/sample-index/#constituents", "/methodology/sample-index/"],
-            chart.QuerySelectorAll(".index-chart__footer a").Select(Address).ToList());
+        var stage = document.QuerySelector("main [data-stage]")!;
+        Assert.Equal("Sample Index", stage.QuerySelector("h2")!.TextContent.Trim());
+        Assert.Contains("Base 1,000.00 on 18 Sep 2026.", stage.TextContent, StringComparison.Ordinal);
+        Assert.NotNull(stage.QuerySelector(".stage-graph"));
+        Assert.Equal("/indexes/sample-index/", Address(stage.QuerySelector("a.item-stage__button")!));
 
         var words = document.QuerySelector("#introduction-heading")!.ParentElement!.QuerySelectorAll("p")
             .SkipLast(1)
@@ -41,17 +41,16 @@ public sealed class GameHubRenderingTests
     [Fact]
     public async Task Every_category_card_links_to_a_path_of_the_read_model_or_a_fixed_path()
     {
-        using var host = new HubTestHost(HubSamples.Hub(), HubSamples.IndexPage());
+        using var host = new HubTestHost(HubSamples.Hub(), HubSamples.IndexPage(), marketItems: [HubSamples.MarketItem(1)]);
 
         var document = await host.GetAsync(Path);
 
-        var cards = document.QuerySelector("#categories-heading")!.ParentElement!.QuerySelectorAll("li");
+        var links = document.QuerySelectorAll(".picture-navigation a");
         Assert.Equal(
             ["/sample-game/rifles/", "/sample-game/knives/", "/sample-game/cases/", "/sample-game/collections/"],
-            cards.Select(card => Address(card.QuerySelector("a")!)).ToList());
-        Assert.Contains("40 items", cards[0].TextContent, StringComparison.Ordinal);
-        Assert.Contains("1 item", cards[1].TextContent, StringComparison.Ordinal);
-        Assert.DoesNotContain("1 items", cards[1].TextContent, StringComparison.Ordinal);
+            links.Select(Address).ToList());
+        Assert.NotNull(links[0].QuerySelector("img"));
+        Assert.Null(links[1].QuerySelector("img"));
     }
 
     [Fact]
@@ -89,7 +88,7 @@ public sealed class GameHubRenderingTests
 
         var document = await host.GetAsync(Path);
 
-        Assert.Empty(document.QuerySelectorAll("main .index-chart"));
+        Assert.Empty(document.QuerySelectorAll("main .stage-graph"));
         Assert.Equal(["Items tracked"], document.QuerySelectorAll("main dl.statistic-grid dt").Select(Label).ToList());
     }
 
@@ -100,7 +99,7 @@ public sealed class GameHubRenderingTests
 
         var document = await host.GetAsync(Path);
 
-        Assert.Empty(document.QuerySelectorAll("main .index-chart"));
+        Assert.Empty(document.QuerySelectorAll("main .stage-graph"));
     }
 
     [Fact]
@@ -112,7 +111,7 @@ public sealed class GameHubRenderingTests
         var document = await host.GetAsync(Path);
 
         Assert.Equal(["Market capitalisation", "Items tracked"], document.QuerySelectorAll("main dl.statistic-grid dt").Select(Label).ToList());
-        Assert.Empty(document.QuerySelectorAll("main .index-chart"));
+        Assert.Empty(document.QuerySelectorAll("main .stage-graph"));
     }
 
     [Theory]
@@ -125,6 +124,40 @@ public sealed class GameHubRenderingTests
         using var host = new HubTestHost(HubSamples.Hub(), HubSamples.IndexPage());
 
         Assert.Equal(expected, await host.GetStatusAsync(path));
+    }
+
+    [Fact]
+    public async Task The_market_map_colours_the_tiles_by_the_chosen_range_and_the_budget_row_runs_from_cheap_to_expensive()
+    {
+        var items = Enumerable.Range(1, 30).Select(rank => HubSamples.MarketItem(rank, change7: rank == 1 ? -9m : 1m, change90: rank == 1 ? 4m : 0m)).ToArray();
+        using var host = new HubTestHost(HubSamples.Hub(), marketItems: items);
+
+        var quarter = await host.GetAsync(Path);
+        var week = await host.GetAsync(Path + "?range=7-days");
+
+        Assert.Equal(27, quarter.QuerySelectorAll(".market-map__tile").Length);
+        Assert.Equal("2", quarter.QuerySelector(".market-map__tile")!.GetAttribute("data-change-step"));
+        Assert.Equal("-3", week.QuerySelector(".market-map__tile")!.GetAttribute("data-change-step"));
+        Assert.Equal(["/sample-game/?range=7-days", Path], quarter.QuerySelectorAll(".market-map .choice-control a").Select(Address).ToList());
+        var prices = quarter.QuerySelectorAll(".budget-row__price").Select(Text).ToList();
+        Assert.Equal(24, prices.Count);
+        Assert.Equal("$970.00", prices[0]);
+        Assert.Equal("$999.00", prices[^1]);
+        Assert.Equal("What does your budget buy?", Text(quarter.QuerySelector("#budget-heading")!));
+    }
+
+    [Fact]
+    public async Task A_young_price_history_shows_the_longest_range_it_has_and_none_shows_the_picture_colours()
+    {
+        using var young = new HubTestHost(HubSamples.Hub(), marketItems: Enumerable.Range(1, 12).Select(rank => HubSamples.MarketItem(rank, change7: 5m)).ToArray());
+        using var fresh = new HubTestHost(HubSamples.Hub(), marketItems: Enumerable.Range(1, 12).Select(rank => HubSamples.MarketItem(rank)).ToArray());
+
+        var youngPage = await young.GetAsync(Path);
+        var freshPage = await fresh.GetAsync(Path);
+
+        Assert.All(youngPage.QuerySelectorAll(".market-map__tile"), tile => Assert.Equal("2", tile.GetAttribute("data-change-step")));
+        Assert.All(freshPage.QuerySelectorAll(".market-map__tile"), tile => Assert.Contains("market-map__tile--picture-colour", tile.ClassName, StringComparison.Ordinal));
+        Assert.Empty(freshPage.QuerySelectorAll(".market-map .choice-control, .market-map__change"));
     }
 
     /// <summary>The label of a tile without its methodology link.</summary>

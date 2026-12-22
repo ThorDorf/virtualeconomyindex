@@ -249,22 +249,22 @@
 }
 
 /* The page after the stage, or after the element that holds it: wide steps, large headings. */
-:is(.item-stage, :has(> .item-stage), .stage-pair, .share-bars) ~ .page-section {
+:is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section {
   margin-block-start: calc(var(--spacing) * 16);
 }
 
-:is(.item-stage, :has(> .item-stage), .stage-pair, .share-bars) ~ .page-section > h2 {
+:is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section > h2 {
   font-size: 2rem;
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
 
 @media (width >= 48rem) {
-  :is(.item-stage, :has(> .item-stage), .stage-pair, .share-bars) ~ .page-section {
+  :is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section {
     margin-block-start: calc(var(--spacing) * 26);
   }
 
-  :is(.item-stage, :has(> .item-stage), .stage-pair, .share-bars) ~ .page-section > h2 {
+  :is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section > h2 {
     font-size: 2.75rem;
   }
 

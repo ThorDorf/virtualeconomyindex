@@ -156,7 +156,7 @@ public sealed class HomeModelTests
     }
 
     [Fact]
-    public async Task The_item_of_the_day_and_the_valuable_items_have_a_picture_and_the_next_day_brings_another_item()
+    public async Task The_item_of_the_day_has_a_colourful_picture_and_the_next_day_brings_another_one()
     {
         var topItems = Enumerable.Range(1, 8).Select(rank => HomePageSamples.TopItem(rank, hasImage: rank != 2)).ToList();
         var model = CreateModel(out _, overview: HomePageSamples.Overview(topItems), options: new HomeShellOptions { ValuableItemCount = 3 });
@@ -164,10 +164,11 @@ public sealed class HomeModelTests
         await model.OnGetAsync(CancellationToken.None);
 
         Assert.Equal([1, 3, 4], model.ValuableItems.Select(item => item.Rank).ToList());
-        Assert.False(string.IsNullOrEmpty(model.ItemOfTheDay!.ImageSourceUrl));
+        Assert.InRange(model.ItemOfTheDay!.Rank, 3, 4);
         var nextDay = CreateModel(out _, overview: HomePageSamples.Overview(topItems), now: Now.AddDays(1));
         await nextDay.OnGetAsync(CancellationToken.None);
-        Assert.NotEqual(model.ItemOfTheDay.ItemSlug, nextDay.ItemOfTheDay!.ItemSlug);
+        Assert.InRange(nextDay.ItemOfTheDay!.Rank, 3, 4);
+        Assert.NotEqual(model.ItemOfTheDay.ItemSlug, nextDay.ItemOfTheDay.ItemSlug);
         Assert.Equal("/cs2/all-items/", model.AllItemsPath);
         Assert.Equal(3, model.FeaturedIndexPoints.Count);
     }
@@ -215,7 +216,8 @@ public sealed class HomeModelTests
             new KeyLocalizer<HomeModel>(),
             Options.Create(options ?? new HomeShellOptions()),
             new FakePriceHistoryQuery(),
-            new FakeTimeProvider(now ?? Now));
+            new FakeTimeProvider(now ?? Now),
+            new FakePictureColour());
         model.PageContext = new PageContext
         {
             ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary()),

@@ -26,4 +26,16 @@ The indexes follow a fixed group of items over time. Each index starts at the sa
 Virtual Economy Index sells no items and owns no marketplace. A comparison table is ordered by what the buyer pays in total, and an affiliate link never changes that order. Nothing here is advice to buy or sell. Each figure links to a page that explains how it is calculated, so you can check it yourself.</value><comment>{0} the game, {1} the number of category cards. An empty line starts a new paragraph. 150 to 250 words.</comment></data>
   <data name="AllItemsLink" xml:space="preserve"><value>All items, listed alphabetically</value></data>
   <data name="MarketplaceCountInWords" xml:space="preserve"><value>several</value><comment>Takes the place of the number in "from {n} marketplaces" of the page description.</comment></data>
+  <data name="GainersHeading" xml:space="preserve"><value>Rose most today</value></data>
+  <data name="LosersHeading" xml:space="preserve"><value>Fell most today</value></data>
+  <data name="Window24Hours" xml:space="preserve"><value>in 24 hours</value></data>
+  <data name="WindowSevenDays" xml:space="preserve"><value>in 7 days</value></data>
+  <data name="WindowThirtyDays" xml:space="preserve"><value>in 30 days</value></data>
+  <data name="WindowNinetyDays" xml:space="preserve"><value>in 90 days</value></data>
+  <data name="IndexNote" xml:space="preserve"><value>The whole market in one number, daily close</value></data>
+  <data name="IndexAction" xml:space="preserve"><value>See the index</value></data>
+  <data name="NewestHeading" xml:space="preserve"><value>Newest cases</value></data>
+  <data name="SurpriseHeading" xml:space="preserve"><value>Not sure what to look for?</value></data>
+  <data name="SurpriseLead" xml:space="preserve"><value>Open a random item and see what it is worth.</value></data>
+  <data name="SurpriseAction" xml:space="preserve"><value>Surprise me</value></data>
 </root>
