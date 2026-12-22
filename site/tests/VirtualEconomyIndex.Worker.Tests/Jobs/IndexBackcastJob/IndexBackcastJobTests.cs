@@ -109,7 +109,7 @@ public sealed class IndexBackcastJobTests
             .Build();
 
         var schedule = JobScheduleReader.Read(configuration, "IndexBackcastJob");
-        Assert.False(schedule.Enabled); // Off together with HistoryBackcastJob: its values are final and carry no history basis.
+        Assert.True(schedule.Enabled);
         Assert.Equal(3600, schedule.IntervalSeconds);
         Assert.Equal(365, configuration.GetSection(IndexBackcastJobOptions.SectionName).Get<IndexBackcastJobOptions>()!.MaximumDays);
     }
@@ -151,7 +151,7 @@ public sealed class IndexBackcastJobTests
         public Task<IReadOnlyList<VariantClose>> ReadClosesAsync(IReadOnlyList<int> variantIdentifiers, DateOnly fromDay, DateOnly toDay, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<VariantClose>>([.. Closes.Where(close => close.PriceDate >= fromDay && close.PriceDate <= toDay)]);
 
-        public Task InsertAsync(short indexIdentifier, IReadOnlyList<BackcastIndexValue> values, CancellationToken cancellationToken)
+        public Task InsertAsync(short indexIdentifier, IReadOnlyList<BackcastIndexValue> values, DateOnly constitutionDay, CancellationToken cancellationToken)
         {
             Written.AddRange(values);
             return Task.CompletedTask;

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport;
@@ -23,20 +24,24 @@ public sealed class AuthorModel : EditorialPageModel
 {
     private readonly IContentDocumentService contentDocuments;
     private readonly IProfilePageNodeBuilder profilePageNodeBuilder;
+    private readonly INavigationService navigationService;
     private readonly IStringLocalizer<AuthorModel> text;
 
     public AuthorModel(
         IContentDocumentService contentDocumentService,
         IPagePatternBuilder pagePatternBuilder,
         IProfilePageNodeBuilder profilePageNodeBuilder,
+        INavigationService navigationService,
         IStringLocalizer<AuthorModel> text)
         : base(contentDocumentService, pagePatternBuilder)
     {
         ArgumentNullException.ThrowIfNull(profilePageNodeBuilder);
+        ArgumentNullException.ThrowIfNull(navigationService);
         ArgumentNullException.ThrowIfNull(text);
 
         contentDocuments = contentDocumentService;
         this.profilePageNodeBuilder = profilePageNodeBuilder;
+        this.navigationService = navigationService;
         this.text = text;
     }
 
@@ -100,7 +105,9 @@ public sealed class AuthorModel : EditorialPageModel
             Metadata.StructuredData.Add(node);
         }
 
-        var articles = await contentDocuments.ListAsync(ContentType.Article, ArticleListPageNumber, cancellationToken);
+        IReadOnlyList<ContentSummary> articles = await navigationService.AreArticlesServedAsync(cancellationToken)
+            ? await contentDocuments.ListAsync(ContentType.Article, ArticleListPageNumber, cancellationToken)
+            : [];
         ArticleSummaries = [.. articles.Where(article => string.Equals(article.AuthorSlug, authorSlug, StringComparison.Ordinal))];
         ArticlesHeading = text["ArticlesHeading", Name].Value;
 

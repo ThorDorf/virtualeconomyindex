@@ -193,6 +193,11 @@ public sealed class HomeModel : PublicPageModel
 
     private async Task<List<HomeArticleLink>> BuildArticlesAsync(CancellationToken cancellationToken)
     {
+        if (!await navigationService.AreArticlesServedAsync(cancellationToken))
+        {
+            return [];
+        }
+
         var summaries = await contentDocumentService.ListAsync(ContentType.Article, 1, cancellationToken);
         return summaries
             .OrderByDescending(summary => summary.PublishedOn ?? summary.UpdatedOn)

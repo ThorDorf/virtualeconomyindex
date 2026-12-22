@@ -14,3 +14,6 @@ public sealed record BackcastSourcePoint(
 
 /// <summary>One <c>reference_price_daily</c> row to write with <c>history_basis</c> <c>Backcast</c>.</summary>
 public sealed record BackcastDay(int VariantIdentifier, DateOnly PriceDate, decimal Price, int TotalQuantity);
+
+/// <summary>The first daily close of our own archive of a variant.</summary>
+public sealed record FirstOwnClose(DateOnly Day, decimal Price);
