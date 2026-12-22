@@ -4,11 +4,12 @@
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.PriceDisplay
 @using VirtualEconomyIndex.Web.Pages.Support
+@inject EndpointDataSource Endpoints
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Item.ItemModel> Text
 @{
   var item = Model.Context.Item;
   var trail = new List<BreadcrumbItem> { new(Text["BreadcrumbHome"].Value, "/") };
-  trail.AddRange(item.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Name, entry.Path)));
+  trail.AddRange(item.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Name, Endpoints.BreadcrumbPath(entry.Path))));
   if (trail[^1].Text != item.Item.Name)
   {
     trail.Add(new BreadcrumbItem(item.Item.Name, null));

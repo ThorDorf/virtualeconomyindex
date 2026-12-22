@@ -4,14 +4,17 @@
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.PriceDisplay
 @using VirtualEconomyIndex.Web.Pages.Support
+@inject EndpointDataSource Endpoints
+@inject VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolCatalogue ToolCatalogue
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Containers.Case.CaseModel> Text
 @{
   var container = Model.Context.Container;
+  var hasCalculator = ToolCatalogue.Find(container.Game.Slug, "case-expected-value") is not null;
   var trail = new List<BreadcrumbItem>
   {
     new(Text["BreadcrumbHome"].Value, "/"),
-    new(container.Game.Name, "/" + container.Game.Slug + "/"),
-    new(Text["BreadcrumbCases"].Value, "/" + container.Game.Slug + "/cases/"),
+    new(container.Game.Name, Endpoints.BreadcrumbPath("/" + container.Game.Slug + "/")),
+    new(Text["BreadcrumbCases"].Value, Endpoints.HasPage(PageRoutes.CaseList) ? "/" + container.Game.Slug + "/cases/" : null),
     new(container.Container.Name, null),
   };
 }
@@ -44,11 +47,11 @@
     <vc:freshness-badge observed-at="@Model.PriceObservedAt.Value" />
   }
   <p>
-    @if (Model.HasCurrentPrice)
+    @if (Model.HasCurrentPrice && hasCalculator)
     {
       <a button-variant="Primary" href="@Model.CalculatorPath">@Text["OpenCalculator"]</a>
     }
-    else
+    else if (!Model.HasCurrentPrice)
     {
       <a button-variant="Primary" href="#chart">@Text["ViewPriceHistory"]</a>
     }

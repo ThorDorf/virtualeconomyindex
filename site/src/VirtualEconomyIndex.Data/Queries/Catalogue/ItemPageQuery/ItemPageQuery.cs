@@ -200,6 +200,8 @@ internal sealed class ItemPageQuery(
                     LiquidityScore = (int?)referencePrice.LiquidityScore,
                     TotalQuantity = (int?)referencePrice.TotalQuantity,
                     ListedValue = (decimal?)referencePrice.ListedValue,
+                    IsPageServed = context.Set<PageIndexState>().Any(state =>
+                        state.PageType == PageType.Variant && state.EntityIdentifier == variant.Identifier && state.State != IndexState.Hidden),
                 })
             .ToListAsync(cancellationToken);
 
@@ -240,7 +242,10 @@ internal sealed class ItemPageQuery(
             row.ChangePercent30Days,
             row.LiquidityScore,
             row.HasReferencePriceRow ? row.TotalQuantity ?? 0 : 0,
-            row.HasReferencePriceRow ? row.ListedValue ?? 0m : 0m);
+            row.HasReferencePriceRow ? row.ListedValue ?? 0m : 0m)
+        {
+            IsPageServed = row.IsPageServed,
+        };
     }
 
     private async Task<IReadOnlyList<ItemPageCollectionReadModel>> ReadCollectionsAsync(int itemIdentifier, CancellationToken cancellationToken)

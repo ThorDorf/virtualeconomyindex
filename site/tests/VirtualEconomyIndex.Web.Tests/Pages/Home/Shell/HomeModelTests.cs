@@ -106,6 +106,17 @@ public sealed class HomeModelTests
     }
 
     [Fact]
+    public async Task While_the_learn_pages_are_not_built_no_article_is_linked()
+    {
+        var contentService = new FakeContentDocumentService(Article("newest", new DateOnly(2026, 6, 1)));
+        var model = CreateModel(out _, contentService: contentService, hasLearnHub: false);
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Empty(model.Articles);
+    }
+
+    [Fact]
     public async Task With_no_article_and_no_tool_the_page_is_still_found_and_both_lists_are_empty()
     {
         var model = CreateModel(out _, descriptors: []);
@@ -138,12 +149,15 @@ public sealed class HomeModelTests
         IReadOnlyList<IToolDescriptor>? descriptors = null,
         FakeContentDocumentService? contentService = null,
         HomeShellOptions? options = null,
-        string[]? gameHubPaths = null)
+        string[]? gameHubPaths = null,
+        bool hasLearnHub = true)
     {
         loader = new FakeSectionLoader();
         var model = new HomeModel(
             new FakeGameListQuery((games ?? [CounterStrike]).ToArray()),
-            new FakeNavigationService(new FakeGameHubNavigationEntryProvider(gameHubPaths ?? ["/cs2/"])),
+            hasLearnHub
+                ? new FakeNavigationService(new FakeGameHubNavigationEntryProvider(gameHubPaths ?? ["/cs2/"]), new FakeLearnNavigationEntryProvider())
+                : new FakeNavigationService(new FakeGameHubNavigationEntryProvider(gameHubPaths ?? ["/cs2/"])),
             contentService ?? new FakeContentDocumentService(),
             new ToolCatalogue(descriptors ?? [new FakeToolDescriptor("cs2", "sample-tool")]),
             loader,

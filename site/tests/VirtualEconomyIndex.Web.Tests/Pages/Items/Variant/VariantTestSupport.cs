@@ -47,7 +47,7 @@ internal static class VariantTestSupport
         new(amount, "USD", marketplace, marketplace?.ToLowerInvariant(), ObservedAtUtc);
 
     public static ItemPageVariantReadModel MakeVariant(int identifier, string slug, string label, PriceReadModel? lowest, decimal? change30Days = -4.1m, int? liquidity = 70) =>
-        new(identifier, slug, label, null, Price(31.20m, null), lowest, lowest is null ? 0 : 4, null, 0.8m, 5.1m, change30Days, liquidity, 1200, 31200m);
+        new(identifier, slug, label, null, Price(31.20m, null), lowest, lowest is null ? 0 : 4, null, 0.8m, 5.1m, change30Days, liquidity, 1200, 31200m) { IsPageServed = true };
 
     public static ItemPageReadModel MakeItem(params ItemPageVariantReadModel[] variants) => new(
         new ItemPageGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),

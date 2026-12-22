@@ -89,6 +89,14 @@ internal sealed class FakeGameHubNavigationEntryProvider(params string[] hubPath
             .ToList());
 }
 
+/// <summary>Registers the header entry of the learn hub, as the Learn feature does once it is built.</summary>
+internal sealed class FakeLearnNavigationEntryProvider : INavigationEntryProvider
+{
+    public ValueTask<IReadOnlyList<NavigationEntry>> GetEntriesAsync(CancellationToken cancellationToken) =>
+        ValueTask.FromResult<IReadOnlyList<NavigationEntry>>(
+            [new NavigationEntry(NavigationArea.Header, "Learn", typeof(FakeLearnNavigationEntryProvider), HomeModel.LearnHubPath, 0, null)]);
+}
+
 /// <summary>Answers each area with the entries of the given providers, without a cache.</summary>
 internal sealed class FakeNavigationService(params INavigationEntryProvider[] providers) : INavigationService
 {

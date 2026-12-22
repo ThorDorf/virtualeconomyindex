@@ -25,6 +25,9 @@ public sealed class HomeModel : PublicPageModel
 {
     public const string Path = "/";
 
+    /// <summary>The learn hub; its header entry says that the articles are served.</summary>
+    public const string LearnHubPath = "/learn/";
+
     public const string HomeCacheTag = "home";
 
     public const string AllPricesCacheTag = "prices:all";
@@ -128,6 +131,13 @@ public sealed class HomeModel : PublicPageModel
 
     private async Task<List<HomeArticleLink>> BuildArticlesAsync(CancellationToken cancellationToken)
     {
+        // The articles are linked once the Learn pages that serve them are in the header.
+        var headerEntries = await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken);
+        if (!headerEntries.Any(entry => string.Equals(entry.Path, LearnHubPath, StringComparison.Ordinal)))
+        {
+            return [];
+        }
+
         var summaries = await contentDocumentService.ListAsync(ContentType.Article, 1, cancellationToken);
         return summaries
             .OrderByDescending(summary => summary.PublishedOn ?? summary.UpdatedOn)

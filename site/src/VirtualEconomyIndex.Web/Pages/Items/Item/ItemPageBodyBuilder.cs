@@ -139,7 +139,7 @@ public sealed class ItemPageBodyBuilder(
                 cellExterior,
                 variant.ReferencePrice?.Amount,
                 VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
-                Available: true));
+                Available: variant.IsPageServed));
         }
 
         return cells;

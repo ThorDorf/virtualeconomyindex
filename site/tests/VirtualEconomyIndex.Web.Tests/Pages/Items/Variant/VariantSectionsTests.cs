@@ -30,6 +30,20 @@ public sealed class VariantSectionsTests
         Assert.Equal(
             ["/cs2/items/ak-47-redline/factory-new/", null, "/cs2/items/ak-47-redline/battle-scarred/"],
             model.Rows.Select(row => row.Path));
+        Assert.Equal([false, true, false], model.Rows.Select(row => row.IsCurrent));
+    }
+
+    [Fact]
+    public async Task Other_variants_gives_a_variant_whose_page_is_not_served_no_link()
+    {
+        var item = MakeItem(
+            MakeVariant(1, "factory-new", "Factory New", Price(60m)) with { IsPageServed = false },
+            MakeVariant(2, "field-tested", "Field-Tested", Price(31.20m)));
+
+        var model = Assert.IsType<OtherVariantsModel>(await CreateOtherVariantsSection().BuildModelAsync(Context(item, 2), CancellationToken.None));
+
+        Assert.Null(model.Rows[0].Path);
+        Assert.False(model.Rows[0].IsCurrent);
     }
 
     [Fact]

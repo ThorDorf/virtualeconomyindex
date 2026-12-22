@@ -37,7 +37,7 @@ public sealed class ItemPageBodyBuilderTests : IDisposable
         new(amount, "USD", marketplace, marketplace?.ToLowerInvariant(), ObservedAtUtc);
 
     private static ItemPageVariantReadModel Variant(int identifier, string slug, string attributesJson, PriceReadModel? lowest, int marketplaceCount = 4) =>
-        new(identifier, slug, slug, attributesJson, Price(31.20m), lowest, marketplaceCount, null, 4.1m, -1.2m, null, null, 100, 3120m);
+        new(identifier, slug, slug, attributesJson, Price(31.20m), lowest, marketplaceCount, null, 4.1m, -1.2m, null, null, 100, 3120m) { IsPageServed = true };
 
     private static ItemPageReadModel Item(params ItemPageVariantReadModel[] variants) => new(
         new ItemPageGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),
@@ -132,6 +132,14 @@ public sealed class ItemPageBodyBuilderTests : IDisposable
                 new VariantCell(VariantQuality.StatTrak, VariantExterior.FieldTested, 31.20m, "/cs2/items/ak-47-redline/stattrak-field-tested/", true),
             ],
             cells);
+    }
+
+    [Fact]
+    public void A_variant_whose_page_is_not_served_is_not_linked()
+    {
+        var item = Item(Variant(1, "field-tested", FieldTested, Price(31.20m)) with { IsPageServed = false });
+
+        Assert.False(Assert.Single(ItemPageBodyBuilder.BuildVariantCells(item)).Available);
     }
 
     [Theory]

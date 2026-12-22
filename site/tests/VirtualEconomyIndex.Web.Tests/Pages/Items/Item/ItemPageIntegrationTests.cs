@@ -27,6 +27,7 @@ public sealed class ItemPageIntegrationTests(DatabaseFixture fixture)
         Assert.Equal("AK-47 | Redline", document.QuerySelector("h1")!.TextContent.Trim());
         Assert.NotNull(document.QuerySelector(".price-display--large data.price-display__value"));
         Assert.NotNull(document.QuerySelector("table.variant-selector"));
+        await BreadcrumbAssertions.AssertLinksOnlyServedPagesAsync(client, document);
         var rows = document.QuerySelectorAll(".marketplace-comparison-table tbody tr");
         Assert.NotEmpty(rows);
         Assert.NotNull(document.QuerySelector("p.affiliate-disclosure"));

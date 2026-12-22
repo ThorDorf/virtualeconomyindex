@@ -1,6 +1,8 @@
 using System.Net;
 using AngleSharp.Html.Parser;
+using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Testing;
+using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.Pages.Support;
 
@@ -29,7 +31,9 @@ public sealed class CasePageIntegrationTests(DatabaseFixture fixture)
         Assert.NotEmpty(document.QuerySelectorAll(".marketplace-comparison-table tbody tr"));
         Assert.NotNull(document.QuerySelector("p.affiliate-disclosure"));
         Assert.All(document.QuerySelectorAll(".marketplace-comparison-table a.button"), link => Assert.StartsWith("/go/", link.GetAttribute("href"), StringComparison.Ordinal));
-        Assert.Contains("Open the expected value calculator", html, StringComparison.Ordinal);
+        var hasCalculator = factory.Services.GetRequiredService<ToolCatalogue>().Find("cs2", "case-expected-value") is not null;
+        Assert.Equal(hasCalculator, html.Contains("Open the expected value calculator", StringComparison.Ordinal));
+        await BreadcrumbAssertions.AssertLinksOnlyServedPagesAsync(client, document);
         Assert.DoesNotContain("\"Product\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("open now", html, StringComparison.OrdinalIgnoreCase);
     }

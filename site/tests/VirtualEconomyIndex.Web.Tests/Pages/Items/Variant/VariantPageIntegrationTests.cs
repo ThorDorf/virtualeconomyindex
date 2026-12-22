@@ -30,6 +30,7 @@ public sealed class VariantPageIntegrationTests(DatabaseFixture fixture) : IAsyn
     public async Task A_noindex_variant_page_has_the_variant_heading_noindex_follow_and_its_own_canonical()
     {
         await SetVariantStateAsync("field-tested", IndexState.NoIndex);
+        await SetVariantStateAsync("minimal-wear", IndexState.NoIndex);
         using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
@@ -53,7 +54,8 @@ public sealed class VariantPageIntegrationTests(DatabaseFixture fixture) : IAsyn
         Assert.True(rows.Length >= 2, "The other variants table lists the variants of the item.");
         var current = rows.Single(row => row.QuerySelector("th")!.TextContent.Trim() == "Field-Tested");
         Assert.Null(current.QuerySelector("th a"));
-        Assert.All(rows.Where(row => row != current), row => Assert.StartsWith("/cs2/items/ak-47-redline/", row.QuerySelector("th a")!.GetAttribute("href"), StringComparison.Ordinal));
+        // Only the other variant whose page is served is linked; the rest answer 404.
+        Assert.Equal(["/cs2/items/ak-47-redline/minimal-wear/"], table.QuerySelectorAll("tbody th a").Select(link => link.GetAttribute("href")));
     }
 
     [Fact]
