@@ -1,0 +1,79 @@
+{
+ "success": true,
+ "errors": [],
+ "results": [
+  {
+   "productId": 454969,
+   "lowPrice": 27.83,
+   "midPrice": 49.64,
+   "highPrice": 478.14,
+   "marketPrice": 52.23,
+   "directLowPrice": null,
+   "subTypeName": "Unlimited"
+  },
+  {
+   "productId": 476169,
+   "lowPrice": 122.94,
+   "midPrice": 150.0,
+   "highPrice": 454.98,
+   "marketPrice": 40.28,
+   "directLowPrice": null,
+   "subTypeName": "Unlimited"
+  },
+  {
+   "productId": 476160,
+   "lowPrice": 140.0,
+   "midPrice": 140.0,
+   "highPrice": 500.0,
+   "marketPrice": 36.0,
+   "directLowPrice": null,
+   "subTypeName": "Unlimited"
+  },
+  {
+   "productId": 476450,
+   "lowPrice": 34.23,
+   "midPrice": 138.16,
+   "highPrice": 256.53,
+   "marketPrice": 31.02,
+   "directLowPrice": null,
+   "subTypeName": "Unlimited"
+  },
+  {
+   "productId": 476395,
+   "lowPrice": 33.5,
+   "midPrice": 90.0,
+   "highPrice": 828.88,
+   "marketPrice": 26.11,
+   "directLowPrice": null,
+   "subTypeName": "Unlimited"
+  },
+  {
+   "productId": 476448,
+   "lowPrice": 13.95,
+   "midPrice": 17.98,
+   "highPrice": 191.01,
+   "marketPrice": 20.26,
+   "directLowPrice": null,
+   "subTypeName": "Unlimited"
+  },
+  {
+   "productId": 476441,
+   "lowPrice": 0.05,
+   "midPrice": 0.23,
+   "highPrice": 39.59,
+   "marketPrice": null,
+   "directLowPrice": null,
+   "subTypeName": "Unlimited"
+  },
+  {
+   "productId": 181266,
+   "lowPrice": 50.0,
+   "midPrice": 55.97,
+   "highPrice": 79.95,
+   "marketPrice": 52.58,
+   "directLowPrice": null,
+   "subTypeName": "Normal"
+  }
+ ],
+ "totalItems": 8
+}

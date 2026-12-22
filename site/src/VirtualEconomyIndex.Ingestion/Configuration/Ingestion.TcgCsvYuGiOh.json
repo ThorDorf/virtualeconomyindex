@@ -1,0 +1,54 @@
+{
+  "Connectors": {
+    "TcgCsvYuGiOh": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "yu-gi-oh",
+      "BaseAddress": "https://tcgcsv.com/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": {
+        "TokenLimit": 4,
+        "TokensPerPeriod": 4,
+        "PeriodSeconds": 1
+      },
+      "MaximumItemsPerCycle": 2000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "TCGplayer market prices, collected by TCGCSV",
+      "TermsUrl": "https://tcgcsv.com/faq",
+      "TermsReviewedOnDate": "2026-12-22",
+      "CategoryIdentifier": 2,
+      "LastUpdatedPath": "last-updated.txt",
+      "SetsPath": "tcgplayer/{0}/groups",
+      "ProductsPath": "tcgplayer/{0}/{1}/products",
+      "PricesPath": "tcgplayer/{0}/{1}/prices",
+      "ProductUrlTemplate": "https://www.tcgplayer.com/product/{0}",
+      "SetNamesStartWithSeriesCode": false,
+      "ExcludedSets": [],
+      "ExcludedRarities": [],
+      "StepSafetySeconds": 10,
+      "MaximumAttemptsPerSet": 3,
+      "MaximumPassedSets": 10,
+      "MaximumBuildAgeDays": 3
+    }
+  },
+  "Marketplaces": {
+    "TcgCsvYuGiOh": {
+      "Name": "TCGplayer",
+      "Slug": "tcgplayer-yu-gi-oh",
+      "WebsiteUrl": "https://www.tcgplayer.com/",
+      "MarketplaceType": "PriceAggregator",
+      "QuoteCurrencyCode": "USD",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "TcgCsvYuGiOh": {
+        "Enabled": true,
+        "IntervalSeconds": 3600
+      }
+    }
+  }
+}

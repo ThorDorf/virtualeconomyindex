@@ -53,4 +53,9 @@
   <data name="PriceBasis.pokemon" xml:space="preserve"><value>Market price, ungraded</value></data>
   <data name="PriceSourceLead.pokemon" xml:space="preserve"><value>From</value></data>
   <data name="PriceSourceName.pokemon" xml:space="preserve"><value>TCGplayer</value></data>
+  <data name="VersionLabel.Yu-Gi-Oh!" xml:space="preserve"><value>Edition</value></data>
+  <data name="ViewOffer.Yu-Gi-Oh!" xml:space="preserve"><value>See this card on {1}</value></data>
+  <data name="PriceBasis.yu-gi-oh" xml:space="preserve"><value>Market price, ungraded</value></data>
+  <data name="PriceSourceLead.yu-gi-oh" xml:space="preserve"><value>From</value></data>
+  <data name="PriceSourceName.yu-gi-oh" xml:space="preserve"><value>TCGplayer</value></data>
 </root>

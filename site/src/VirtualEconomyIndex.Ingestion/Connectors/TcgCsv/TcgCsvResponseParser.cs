@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
 
-/// <summary>Reads the responses of TCGCSV (<c>docs/expansion/sources/pokemon-cards.md</c>). An answer without <c>results</c> is an error.</summary>
+/// <summary>Reads the responses of TCGCSV (<c>docs/expansion/sources/pokemon-cards.md</c>, <c>docs/expansion/sources/yu-gi-oh-cards.md</c>). An answer without <c>results</c> is an error.</summary>
 internal static class TcgCsvResponseParser
 {
     private const string NumberField = "Number";
@@ -33,7 +33,7 @@ internal static class TcgCsvResponseParser
         Stream body,
         TcgCsvSet set,
         ILookup<int, TcgCsvPrice> prices,
-        IReadOnlyCollection<string> excludedRarities,
+        TcgCsvOptions options,
         CancellationToken cancellationToken)
     {
         using JsonDocument document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
@@ -48,7 +48,7 @@ internal static class TcgCsvResponseParser
             string? number = GetExtendedText(product, NumberField);
             string? rarity = GetExtendedText(product, RarityField);
             List<TcgCsvPrice> ofProduct = [.. prices[identifier]];
-            if (number is null || ofProduct.Count == 0 || (rarity is not null && excludedRarities.Contains(rarity)))
+            if (number is null || ofProduct.Count == 0 || (rarity is not null && options.ExcludedRarities.Contains(rarity)))
             {
                 continue;
             }
@@ -56,7 +56,7 @@ internal static class TcgCsvResponseParser
             cards.Add(new TcgCsvCard(
                 identifier,
                 set.Identifier,
-                GetDisplayName(set.Name),
+                options.SetNamesStartWithSeriesCode ? RemoveSeriesCode(set.Name) : set.Name,
                 set.PublishedOn,
                 RemoveNumber(name, number),
                 number,
@@ -93,18 +93,25 @@ internal static class TcgCsvResponseParser
     }
 
     /// <summary>"SWSH07: Evolving Skies" is shown as "Evolving Skies".</summary>
-    internal static string GetDisplayName(string setName)
+    internal static string RemoveSeriesCode(string setName)
     {
         int separator = setName.IndexOf(SeriesSeparator, StringComparison.Ordinal);
         return separator > 0 && separator + SeriesSeparator.Length < setName.Length ? setName[(separator + SeriesSeparator.Length)..].Trim() : setName.Trim();
     }
 
-    /// <summary>Some names repeat the number after a dash: "Charizard ex - 199/165".</summary>
+    /// <summary>Some names repeat the number: "Charizard ex - 199/165", "Tri-Horned Dragon (LOB-000)". Some hold two spaces in a row.</summary>
     private static string RemoveNumber(string name, string number)
     {
-        string suffix = " - " + number;
-        int position = name.IndexOf(suffix, StringComparison.Ordinal);
-        return position > 0 ? name.Remove(position, suffix.Length).Trim() : name.Trim();
+        foreach (string suffix in new[] { " - " + number, " (" + number + ")" })
+        {
+            int position = name.IndexOf(suffix, StringComparison.Ordinal);
+            if (position > 0)
+            {
+                name = name.Remove(position, suffix.Length);
+            }
+        }
+
+        return string.Join(' ', name.Split(' ', StringSplitOptions.RemoveEmptyEntries));
     }
 
     private static JsonElement ReadResults(JsonDocument document) =>

@@ -1,0 +1,34 @@
+{
+  "Jobs": {
+    "TradingCardsHistoryImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 240,
+      "TimeoutSeconds": 120
+    }
+  },
+  "HistoryImport": {
+    "TradingCards": {
+      "Games": {
+        "pokemon": {
+          "ConnectorName": "TcgCsv",
+          "MarketplaceSlug": "tcgplayer",
+          "CatalogueJobName": "PokemonCardsCatalogueImportJob",
+          "ProgressName": "PokemonCardsHistoryImportProgress",
+          "MinimumCards": 500
+        },
+        "yu-gi-oh": {
+          "ConnectorName": "TcgCsvYuGiOh",
+          "MarketplaceSlug": "tcgplayer-yu-gi-oh",
+          "CatalogueJobName": "YuGiOhCardsCatalogueImportJob",
+          "ProgressName": "YuGiOhCardsHistoryImportProgress",
+          "MinimumCards": 500
+        }
+      },
+      "MaximumDays": 365,
+      "DaysPerRun": 10,
+      "SecondsBetweenDays": 1,
+      "HoursAfterRefusal": 24,
+      "MaximumAttemptsPerDay": 3
+    }
+  }
+}
