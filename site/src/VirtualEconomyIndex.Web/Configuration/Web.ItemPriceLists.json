@@ -16,6 +16,15 @@
           }
         }
       },
+      "warframe": {
+        "SourceUrl": "https://relics.run/",
+        "VolumeSourceNames": [ "RelicsRun", "RelicsRunLaterDays" ],
+        "Lists": {
+          "most-traded": {
+            "SortOrder": 1
+          }
+        }
+      },
       "osrs": {
         "SourceUrl": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
         "VolumeSourceNames": [ "RuneScapeWiki", "GrandExchangeDailyVolume" ],

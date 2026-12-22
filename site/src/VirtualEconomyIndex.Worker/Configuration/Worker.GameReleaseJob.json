@@ -24,6 +24,14 @@
           "Glob of Ectoplasm": { "Minimum": 500, "Maximum": 10000 },
           "Mystic Coin": { "Minimum": 3000, "Maximum": 100000 }
         }
+      },
+      "warframe": {
+        "MinimumPricedItems": 100,
+        "MaximumPriceAgeMinutes": 360,
+        "PlausiblePrices": {
+          "Frost Prime Set": { "Minimum": 20, "Maximum": 300 },
+          "Arcane Energize": { "Minimum": 2, "Maximum": 100 }
+        }
       }
     }
   }

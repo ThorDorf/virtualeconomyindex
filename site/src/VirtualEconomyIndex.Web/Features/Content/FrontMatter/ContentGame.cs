@@ -6,5 +6,6 @@ public enum ContentGame
     Cs2,
     Osrs,
     Gw2,
+    Warframe,
     All,
 }

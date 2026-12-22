@@ -1,0 +1,33 @@
+{
+  "Jobs": {
+    "WarframeCatalogueImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 604800,
+      "RunAtStartup": true
+    },
+    "WarframeSetPartsImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 86400,
+      "RunAtStartup": true
+    },
+    "WarframeHistoryImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 43200,
+      "RunAtStartup": true,
+      "TimeoutSeconds": 60
+    }
+  },
+  "Warframe": {
+    "GameSlug": "warframe",
+    "ItemClassKey": "Item",
+    "MarketplaceSlug": "warframe-market",
+    "MaximumItems": 1000,
+    "MinimumItems": 500,
+    "BatchSize": 200,
+    "SourceName": "RelicsRun",
+    "LaterDaysSourceName": "RelicsRunLaterDays",
+    "MaximumDays": 365,
+    "DaysForNewItems": 35,
+    "SecondsPerStep": 12
+  }
+}

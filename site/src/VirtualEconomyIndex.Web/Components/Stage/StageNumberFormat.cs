@@ -16,12 +16,16 @@ public sealed record StageNumberFormat(string Prefix = "", int Decimals = 0, str
     /// <summary>Copper, printed as "2g 9s 99c".</summary>
     public static StageNumberFormat Copper { get; } = new(IsCopper: true);
 
+    /// <summary>The platinum of Warframe.</summary>
+    public static StageNumberFormat Platinum { get; } = new(Suffix: " platinum");
+
     /// <summary>The format for the prices of a page.</summary>
     /// <param name="gameCurrencyCode">The currency of the game when its prices are in it; null for United States dollars.</param>
     public static StageNumberFormat ForPage(string? gameCurrencyCode) => gameCurrencyCode switch
     {
         null => Dollars,
         "GWCOPPER" => Copper,
+        "PLATINUM" => Platinum,
         _ => Gold,
     };
 }

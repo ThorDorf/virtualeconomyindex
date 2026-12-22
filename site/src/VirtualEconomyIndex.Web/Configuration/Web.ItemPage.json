@@ -2,11 +2,13 @@
   "ItemPage": {
     "GameTints": {
       "osrs": 3,
-      "gw2": 1
+      "gw2": 1,
+      "warframe": 7
     },
     "PriceSourceUrls": {
       "osrs": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
-      "gw2": "https://wiki.guildwars2.com/wiki/API:2/commerce/prices"
+      "gw2": "https://wiki.guildwars2.com/wiki/API:2/commerce/prices",
+      "warframe": "https://warframe.market/"
     },
     "SimilarPriceMaximumRatio": 2
   }

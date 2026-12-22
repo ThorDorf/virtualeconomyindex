@@ -32,4 +32,7 @@
   <data name="PriceBasis.gw2" xml:space="preserve"><value>Lowest sell offer</value></data>
   <data name="PriceSourceLead.gw2" xml:space="preserve"><value>From the</value></data>
   <data name="PriceSourceName.gw2" xml:space="preserve"><value>trading post</value></data>
+  <data name="PriceBasis.warframe" xml:space="preserve"><value>Lowest sell order</value></data>
+  <data name="PriceSourceLead.warframe" xml:space="preserve"><value>From</value></data>
+  <data name="PriceSourceName.warframe" xml:space="preserve"><value>warframe.market</value></data>
 </root>

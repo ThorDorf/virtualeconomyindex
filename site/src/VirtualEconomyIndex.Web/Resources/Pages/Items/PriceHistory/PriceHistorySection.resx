@@ -12,4 +12,5 @@
   <data name="ImportedSource.cs2" xml:space="preserve"><value>sale prices from the Steam Community Market or CSFloat</value></data>
   <data name="ImportedSource.osrs" xml:space="preserve"><value>daily averages from the RuneScape Wiki real-time prices</value></data>
   <data name="ImportedSource.gw2" xml:space="preserve"><value>daily averages of the lowest sell offer from DataWars2</value></data>
+  <data name="ImportedSource.warframe" xml:space="preserve"><value>average prices of closed trades on warframe.market, from relics.run</value></data>
 </root>
