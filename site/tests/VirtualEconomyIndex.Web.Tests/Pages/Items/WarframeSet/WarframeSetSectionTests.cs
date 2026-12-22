@@ -16,7 +16,7 @@ public sealed class WarframeSetSectionTests
     [InlineData(25, 15, "The whole set costs 25 platinum. Bought one by one, its parts cost 35 platinum, which is 10 platinum more.")]
     [InlineData(40, 15, "The whole set costs 40 platinum. Bought one by one, its parts cost 35 platinum, which is 5 platinum less.")]
     [InlineData(35, 15, "The whole set costs 35 platinum, exactly what its parts cost one by one.")]
-    [InlineData(35, null, "Not every part has a price right now, so the set and its parts cannot be compared.")]
+    [InlineData(35, null, "We do not have a price for the set and all of its parts, so they cannot be compared.")]
     public async Task The_set_is_compared_with_the_sum_of_its_parts(int set, int? barrel, string expected)
     {
         var model = await BuildAsync(WarframeItem(), set, barrel);
