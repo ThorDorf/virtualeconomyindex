@@ -9,7 +9,9 @@ public sealed class PilotCardSelectorTests
 
     private static readonly string[] ExcludedSetTypes = ["box", "memorabilia"];
 
-    private static readonly PilotCardSelectionOptions FiveCards = new(1.00m, 5, 1, ExcludedSetTypes);
+    private static readonly DateOnly YearAgo = new(2025, 12, 22);
+
+    private static readonly PilotCardSelectionOptions FiveCards = new(1.00m, 5, 1, ExcludedSetTypes, ["sum"], YearAgo);
 
     [Fact]
     public void TheExtractGivesTheFiveMostPlayedCardsInOrder()
@@ -36,7 +38,7 @@ public sealed class PilotCardSelectorTests
 
         // Lines 3 to 8 and 47 of the extract: no price, foil only, Japanese, token, art series, not in paper, under 1.00.
         var excludedIdentifiers = ExcludedLineIndexes.Select(index => extract[index].ScryfallIdentifier).ToList();
-        var selector = new PilotCardSelector(new PilotCardSelectionOptions(1.00m, 1000, 1, ExcludedSetTypes));
+        var selector = new PilotCardSelector(new PilotCardSelectionOptions(1.00m, 1000, 1, ExcludedSetTypes, ["sum"], YearAgo));
         foreach (var card in extract)
         {
             selector.Add(card);
@@ -52,7 +54,7 @@ public sealed class PilotCardSelectorTests
     [Fact]
     public void ThreePrintingsOfOneCardGiveOneCardTheCheapestOne()
     {
-        var selector = new PilotCardSelector(new PilotCardSelectionOptions(1.00m, 1000, 1, ExcludedSetTypes));
+        var selector = new PilotCardSelector(new PilotCardSelectionOptions(1.00m, 1000, 1, ExcludedSetTypes, ["sum"], YearAgo));
         foreach (var card in ReadExtract())
         {
             selector.Add(card);
@@ -66,17 +68,20 @@ public sealed class PilotCardSelectorTests
     }
 
     [Fact]
-    public void TheCheapestPrintingOfARegularSetWinsAndACardThatCostsLessThanTheMinimumIsLeftOut()
+    public void TheCheapestPrintingOfARegularSetWithAPastWinsAndACardThatCostsLessThanTheMinimumIsLeftOut()
     {
         var selector = new PilotCardSelector(FiveCards);
         selector.Add(Card("collector", "oracle-1", "Sol Ring", 1, price: 19.99m, releasedOn: new DateOnly(2026, 1, 1), setType: "box"));
         selector.Add(Card("not for play", "oracle-1", "Sol Ring", 1, price: 1.05m, setType: "memorabilia"));
         selector.Add(Card("newest", "oracle-1", "Sol Ring", 1, price: 1.40m, releasedOn: new DateOnly(2025, 1, 1)));
         selector.Add(Card("cheapest", "oracle-1", "Sol Ring", 1, price: 1.24m));
+        selector.Add(Card("wrong price", "oracle-1", "Sol Ring", 1, price: 1.01m, setCode: "sum"));
+        selector.Add(Card("without a past", "oracle-1", "Sol Ring", 1, price: 1.10m, releasedOn: new DateOnly(2026, 6, 1)));
+        selector.Add(Card("only a new one", "oracle-3", "New Card", 3, price: 2m, releasedOn: new DateOnly(2026, 6, 1)));
         selector.Add(Card("cheap", "oracle-2", "Command Tower", 2, price: 0.17m));
         selector.Add(Card("dear", "oracle-2", "Command Tower", 2, price: 5.40m));
 
-        Assert.Equal(["cheapest"], selector.Select().Select(card => card.ScryfallIdentifier));
+        Assert.Equal(["cheapest", "only a new one"], selector.Select().Select(card => card.ScryfallIdentifier));
     }
 
     [Fact]
@@ -87,7 +92,7 @@ public sealed class PilotCardSelectorTests
 
         foreach (var order in new[] { new[] { older, newer }, new[] { newer, older } })
         {
-            var selector = new PilotCardSelector(new PilotCardSelectionOptions(1.00m, 5, 1, ExcludedSetTypes));
+            var selector = new PilotCardSelector(new PilotCardSelectionOptions(1.00m, 5, 1, ExcludedSetTypes, ["sum"], YearAgo));
             foreach (var card in order)
             {
                 selector.Add(card);
@@ -122,7 +127,7 @@ public sealed class PilotCardSelectorTests
     [Fact]
     public void FewerCardsThanTheMinimumIsAnErrorAndSelectsNothing()
     {
-        var selector = new PilotCardSelector(new PilotCardSelectionOptions(1.00m, 400, 300, ExcludedSetTypes));
+        var selector = new PilotCardSelector(new PilotCardSelectionOptions(1.00m, 400, 300, ExcludedSetTypes, ["sum"], YearAgo));
         foreach (var card in ReadExtract())
         {
             selector.Add(card);
@@ -151,7 +156,7 @@ public sealed class PilotCardSelectorTests
     [Fact]
     public void TwoEntriesWithOneOracleIdentifierAreRefused()
     {
-        var card = new PilotCard("a", "oracle", "Name", "set", "Set", "1", "rare", "Instant", null, [], 1);
+        var card = new PilotCard("a", "oracle", "Name", "set", "Set", "1", "rare", "Instant", null, [], 1, null);
 
         Assert.Throws<FormatException>(() => PilotCardList.Deserialize(PilotCardList.Serialize([card, card])));
     }
@@ -182,8 +187,9 @@ public sealed class PilotCardSelectorTests
         decimal price = 5m,
         DateOnly? releasedOn = null,
         string collectorNumber = "1",
-        string setType = "expansion") =>
-        new(identifier, oracleIdentifier, name, "en", ["paper"], ["nonfoil"], "normal", price, rank, releasedOn ?? new DateOnly(2020, 1, 1), "set", "Set", setType, collectorNumber, "rare", "Instant", "{R}", ["R"]);
+        string setType = "expansion",
+        string setCode = "set") =>
+        new(identifier, oracleIdentifier, name, "en", ["paper"], ["nonfoil"], "normal", price, rank, releasedOn ?? new DateOnly(2020, 1, 1), setCode, "Set", setType, collectorNumber, "rare", "Instant", "{R}", ["R"], 1);
 
     internal static IEnumerable<ScryfallCard> ReadExtract()
     {

@@ -1,0 +1,18 @@
+{
+  "IndexationGate": {
+    "SingleSourceGames": {
+      "yu-gi-oh": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 99 }
+    }
+  },
+  "GameRelease": {
+    "Games": {
+      "yu-gi-oh": {
+        "MinimumPricedItems": 1000,
+        "MaximumPriceAgeMinutes": 360,
+        "PlausiblePrices": {
+          "Blue-Eyes White Dragon LOB-001": { "Minimum": 30, "Maximum": 2000 }
+        }
+      }
+    }
+  }
+}
