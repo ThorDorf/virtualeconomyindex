@@ -26,6 +26,8 @@
     <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <PackageVersion Include="HtmlSanitizer" Version="11.0.88" />
     <PackageVersion Include="AngleSharp" Version="1.11.1" />
+    <PackageVersion Include="SharpCompress" Version="1.0.0" />
+    <PackageVersion Include="Svg.Skia" Version="6.0.0" />
     <PackageVersion Include="SkiaSharp" Version="4.159.0" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
   </ItemGroup>

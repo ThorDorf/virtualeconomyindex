@@ -86,7 +86,7 @@ internal sealed partial class SearchDocumentBuilder(
                CAST(NULL AS CHAR(120)) AS image_file_name,
                1000 AS popularity_score
         FROM marketplaces AS marketplace
-        WHERE marketplace.is_displayed = 1 AND marketplace.marketplace_type <> 'InGameExchange'
+        WHERE marketplace.is_displayed = 1 AND marketplace.marketplace_type NOT IN ('InGameExchange', 'PriceAggregator')
         """;
 
     internal const string IndexSelect = """

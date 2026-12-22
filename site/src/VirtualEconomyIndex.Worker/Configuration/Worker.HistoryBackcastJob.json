@@ -8,11 +8,14 @@
     }
   },
   "HistoryBackcast": {
-    "SourcePriority": [ "SteamListingHistory", "CsFloatHistory", "RuneScapeWiki" ],
+    "SourcePriority": [ "SteamListingHistory", "CsFloatHistory", "RuneScapeWiki", "PathOfExile", "PathOfExile2", "TcgCsv" ],
     "MaximumDays": 365,
     "MaximumRateAgeDays": 10,
     "MaximumAnchorDistanceDays": 7,
     "MaximumScaleFactor": 5,
+    "MedianSaleWindowDays": 5,
+    "AverageSaleWindowDays": 15,
+    "MinimumShareOfDaysPercent": 50,
     "VariantsPerBatch": 20,
     "WriteBatchSize": 1000
   }

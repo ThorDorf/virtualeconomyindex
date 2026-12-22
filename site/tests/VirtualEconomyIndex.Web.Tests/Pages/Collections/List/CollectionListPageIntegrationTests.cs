@@ -26,9 +26,20 @@ public sealed class CollectionListPageIntegrationTests(DatabaseFixture fixture) 
 
         PublicPageAssertions.AssertPublicPage(response, html, "/cs2/collections/", "index, follow, max-image-preview:large", "public");
         var document = new HtmlParser().ParseDocument(html);
-        Assert.NotNull(document.QuerySelector("table.data-table tbody th a[href='/cs2/collections/the-kilowatt-collection/']"));
+        Assert.NotNull(document.QuerySelector("a.item-card__link[href='/cs2/collections/the-kilowatt-collection/']"));
         Assert.NotNull(document.QuerySelector("main time[datetime]"));
         Assert.Contains("\"ItemList\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_table_view_lists_the_same_collections()
+    {
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+
+        var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/cs2/collections/?columns=all", UriKind.Relative)));
+
+        Assert.NotNull(document.QuerySelector("table.data-table tbody th a[href='/cs2/collections/the-kilowatt-collection/']"));
     }
 
     [Theory]

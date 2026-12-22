@@ -9,7 +9,6 @@ public static class KnownFailures
     public static readonly IReadOnlyList<KnownFailure> Entries =
     [
         // Hand-written pages that exist on the live site and are missing from the sample data set.
-        new("/legal/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
         new("/methodology/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
 
         // The sample data invents two articles; the real ones come from content/articles.
@@ -22,10 +21,6 @@ public static class KnownFailures
 
 
         // Pages that differ from the playbook.
-        new("/pricing/$", nameof(CommonChecks.Robots), "not indexed while billing is off (WEB-053); a page without a stored state is expected to be indexable"),
-        new("/pricing/$", nameof(CommonChecks.Freshness), "the pricing page has no data and so no update time"),
-        new("/play/higher-or-lower/$", nameof(CommonChecks.Robots), "not indexed while the prices give no full game, as with the sample data (WEB-060); a page without a stored state is expected to be indexable"),
-        new("/play/higher-or-lower/$", nameof(CommonChecks.Freshness), "a game has no update time"),
         new("/$", nameof(CommonChecks.Freshness), "the home page shows no update time and sends no Last-Modified (WEB-008 follow-up)"),
         new("/learn/$", nameof(CommonChecks.Freshness), "the sample articles have no text, so the hub is empty and has no update time (follow-up for workstream DAT)"),
         new("/glossary/", nameof(CommonChecks.Freshness), "the glossary hub and term pages show no update time (WEB-042 follow-up)"),

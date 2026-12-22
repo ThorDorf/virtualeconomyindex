@@ -9,12 +9,21 @@
   <data name="Description" xml:space="preserve"><value>Prices, expected value and return for {0} in Counter-Strike 2, with 7 and 30 day price changes and the number of listings.</value></data>
   <data name="OneCase" xml:space="preserve"><value>1 case</value></data>
   <data name="ManyCases" xml:space="preserve"><value>{0} cases</value></data>
-  <data name="Introduction" xml:space="preserve"><value>Each case is listed with its current price and what its contents are worth on average. A return below 100% means the contents are worth less than the case and key together.</value></data>
+  <data name="Introduction" xml:space="preserve"><value>What every case costs, and what the item inside is worth on average.</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="BreadcrumbCases" xml:space="preserve"><value>Cases</value></data>
-  <data name="IndexValueLabel" xml:space="preserve"><value>Current value</value></data>
-  <data name="ChangeOverSevenDays" xml:space="preserve"><value>Change over 7 days</value></data>
-  <data name="BaseStatement" xml:space="preserve"><value>Base {0} on {1}</value></data>
+  <data name="StageWindow" xml:space="preserve"><value>in 7 days</value></data>
+  <data name="StageAction" xml:space="preserve"><value>See the case index</value></data>
+  <data name="RangeLabel" xml:space="preserve"><value>Time range</value></data>
+  <data name="RangeSevenDays" xml:space="preserve"><value>1W</value></data>
+  <data name="RangeThirtyDays" xml:space="preserve"><value>1M</value></data>
+  <data name="RangeNinetyDays" xml:space="preserve"><value>3M</value></data>
+  <data name="CardWindow" xml:space="preserve"><value>7 days</value></data>
+  <data name="CardPeriod" xml:space="preserve"><value>Change in 7 days</value></data>
+  <data name="CardNote" xml:space="preserve"><value>{0} inside on average</value></data>
+  <data name="ViewLabel" xml:space="preserve"><value>View</value></data>
+  <data name="ViewPictures" xml:space="preserve"><value>Pictures</value></data>
+  <data name="ViewTable" xml:space="preserve"><value>Table</value></data>
   <data name="ListHeading" xml:space="preserve"><value>All cases</value></data>
   <data name="SortLabel" xml:space="preserve"><value>Sort by</value></data>
   <data name="SortReleased" xml:space="preserve"><value>Newest first</value></data>

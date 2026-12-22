@@ -37,11 +37,14 @@ internal sealed class MarketCapitalisationStore(MySqlDataSource dataSource) : IM
         WHERE variant.game_identifier = @gameIdentifier AND current_price.price IS NOT NULL
         """;
 
+    /// <summary>The daily rollup carries the last price forward without an end, so a variant that nobody sells any more is left out here.</summary>
     private const string DailyClosesStatement = """
         SELECT daily.variant_identifier, daily.close_price, daily.marketplace_count
         FROM reference_price_daily AS daily
         INNER JOIN item_variants AS variant ON variant.identifier = daily.variant_identifier
+        INNER JOIN reference_prices AS current_price ON current_price.variant_identifier = daily.variant_identifier
         WHERE variant.game_identifier = @gameIdentifier AND daily.price_date = @priceDate AND daily.close_price IS NOT NULL
+            AND current_price.price IS NOT NULL
         """;
 
     /// <summary>Our own days only: an imported day holds the number of sales in <c>total_quantity</c>, not of listings.</summary>

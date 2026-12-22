@@ -33,7 +33,7 @@ public sealed class HistoryBackcastJobIntegrationTests(DatabaseFixture fixture) 
         await AddPointAsync("SteamListingHistory", "2026-12-17", 10m, "EUR", 5);
         await AddPointAsync("CsFloatHistory", "2026-12-17", 99m, "USD", 6);
         await AddPointAsync("CsFloatHistory", "2026-12-18", 21m, "USD", 7);
-        await AddPointAsync("SteamListingHistory", "2026-12-20", 77m, "USD", 8);
+        await AddPointAsync("SteamListingHistory", "2026-12-20", 20m, "USD", 8);
     }
 
     public Task DisposeAsync() => fixture.ResetAsync();
@@ -78,7 +78,7 @@ public sealed class HistoryBackcastJobIntegrationTests(DatabaseFixture fixture) 
 
         Assert.Equal(0, unchanged.ProcessedCount);
         Assert.Equal(1, changed.ProcessedCount);
-        Assert.Equal(["4.1667"], await CloseAsync("2026-12-16"));
+        Assert.Equal(["15.0000"], await CloseAsync("2026-12-17"));
     }
 
     [Fact]
@@ -104,18 +104,18 @@ public sealed class HistoryBackcastJobIntegrationTests(DatabaseFixture fixture) 
         Assert.Equal(0, await ScalarAsync($"SELECT COUNT(*) FROM reference_price_daily WHERE variant_identifier = {variant}"));
 
         var sameDay = new DateTime(2027, 1, 1, 11, 0, 0, DateTimeKind.Utc);
-        await AddOwnCloseAsync("2027-01-01", 154m);
+        await AddOwnCloseAsync("2027-01-01", 40m);
         Assert.Equal(1, (await RunAsync(sameDay)).ProcessedCount);
-        Assert.Equal(["154.0000"], await CloseAsync("2026-12-31"));
+        Assert.Equal(["40.0000"], await CloseAsync("2026-12-31"));
 
         // Once done, the rest of the day has nothing to do.
         Assert.Equal(0, (await RunAsync(sameDay)).ProcessedCount);
 
         // The first run after the day after it uses its final close.
         await ExecuteAsync($"DELETE FROM reference_price_daily WHERE variant_identifier = {variant} AND price_date >= '2026-12-30'");
-        await AddOwnCloseAsync("2026-12-30", 77m);
+        await AddOwnCloseAsync("2026-12-30", 30m);
         Assert.Equal(1, (await RunAsync(new DateTime(2026, 12, 31, 23, 30, 0, DateTimeKind.Utc))).ProcessedCount);
-        Assert.Equal(["20.0000"], await CloseAsync("2026-12-29"));
+        Assert.Equal(["30.0000"], await CloseAsync("2026-12-29"));
         Assert.Equal(0, (await RunAsync(sameDay)).ProcessedCount);
     }
 
@@ -125,8 +125,36 @@ public sealed class HistoryBackcastJobIntegrationTests(DatabaseFixture fixture) 
         var first = await RunAsync(null, variantsPerBatch: 1, secondsToDeadline: -1);
         var second = await RunAsync(null, variantsPerBatch: 1, savedState: first.SavedState);
 
-        Assert.Equal(variant.ToString(CultureInfo.InvariantCulture), first.SavedState);
+        Assert.StartsWith(variant.ToString(CultureInfo.InvariantCulture) + "|", first.SavedState, StringComparison.Ordinal);
+        Assert.Equal(0, second.ProcessedCount);
         Assert.True(second.IsComplete);
+    }
+
+    [Fact]
+    public async Task A_changed_setting_recalculates_every_variant_once()
+    {
+        var previousSuccess = new DateTime(2027, 1, 1, 11, 0, 0, DateTimeKind.Utc);
+        await RunAsync(null);
+        Assert.Equal(0, (await RunAsync(previousSuccess)).ProcessedCount);
+
+        // The position of a run with the old setting does not count.
+        var first = await RunAsync(previousSuccess, savedState: "99999999", medianSaleWindowDays: 5);
+
+        Assert.Equal(1, first.ProcessedCount);
+        Assert.Equal(["8.1250"], await CloseAsync("2026-12-16"));
+        Assert.Equal(0, (await RunAsync(previousSuccess, medianSaleWindowDays: 5)).ProcessedCount);
+    }
+
+    [Fact]
+    public async Task Days_of_another_source_before_the_first_day_of_the_series_are_deleted()
+    {
+        await AddOwnCloseAsync("2026-12-12", 66m);
+        await ExecuteAsync($"UPDATE reference_price_daily SET history_basis = 'Backcast' WHERE variant_identifier = {variant} AND price_date = '2026-12-12'");
+
+        await RunAsync(null);
+
+        Assert.Empty(await CloseAsync("2026-12-12"));
+        Assert.Equal(["6.2500"], await CloseAsync("2026-12-16"));
     }
 
     private Task AddOwnCloseAsync(string day, decimal price) => ExecuteAsync(string.Create(
@@ -135,21 +163,25 @@ public sealed class HistoryBackcastJobIntegrationTests(DatabaseFixture fixture) 
 
     private Task<List<string>> CloseAsync(string day) => ListAsync($"SELECT close_price FROM reference_price_daily WHERE variant_identifier = {variant} AND price_date = '{day}'");
 
-    private async Task<JobStepResult> RunAsync(DateTime? previousSuccess, int variantsPerBatch = 20, int secondsToDeadline = 45, string? savedState = null)
+    private async Task<JobStepResult> RunAsync(DateTime? previousSuccess, int variantsPerBatch = 20, int secondsToDeadline = 45, string? savedState = null, int medianSaleWindowDays = 1)
     {
-        await using var provider = CreateProvider(variantsPerBatch);
+        await using var provider = CreateProvider(variantsPerBatch, medianSaleWindowDays);
         await using var scope = provider.CreateAsyncScope();
         var job = scope.ServiceProvider.GetServices<IBackgroundJob>().Single(candidate => candidate.Name == "HistoryBackcastJob");
         var now = DatabaseFixture.SampleNowUtc;
         return await job.RunStepAsync(new JobStepContext(1, now, now.AddSeconds(secondsToDeadline), now, previousSuccess, savedState), CancellationToken.None);
     }
 
-    private ServiceProvider CreateProvider(int variantsPerBatch = 20)
+    private ServiceProvider CreateProvider(int variantsPerBatch = 20, int medianSaleWindowDays = 1)
     {
         var configuration = new ConfigurationBuilder()
             .AddConfiguration(fixture.SampleConfiguration)
             .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Worker.HistoryBackcastJob.json"), optional: false)
-            .AddInMemoryCollection([new("HistoryBackcast:VariantsPerBatch", variantsPerBatch.ToString(CultureInfo.InvariantCulture))])
+            .AddInMemoryCollection(
+            [
+                new("HistoryBackcast:VariantsPerBatch", variantsPerBatch.ToString(CultureInfo.InvariantCulture)),
+                new("HistoryBackcast:MedianSaleWindowDays", medianSaleWindowDays.ToString(CultureInfo.InvariantCulture)),
+            ])
             .Build();
         return fixture.CreateServiceProvider(services => services.AddHistoryBackcastJob(configuration));
     }

@@ -14,7 +14,7 @@ public static class IndexStateEvaluationJobServiceCollectionExtensions
     /// Registers <see cref="IndexStateEvaluationJob"/>, its three steps (100 page rows, 200 data quality, 900 states), the seven
     /// data-quality rules of this task (scoped, as later tasks register theirs) and binds <c>IndexationGate</c>. The schedule is
     /// <c>Jobs:IndexStateEvaluationJob</c>. The shared thresholds come from <c>Freshness:StaleAfterMinutes</c>,
-    /// <c>LinkGraph:MinimumInboundLinks</c> and <c>Pruning:FailedDataQualityDays</c>.
+    /// <c>LinkGraph:MinimumInboundLinks</c>, <c>Pruning:FailedDataQualityDays</c> and <c>IndexationGate:FirstInboundLinkCohort</c>.
     /// </summary>
     public static IServiceCollection AddIndexStateEvaluationJob(this IServiceCollection services, IConfiguration configuration)
     {
@@ -30,7 +30,8 @@ public static class IndexStateEvaluationJobServiceCollectionExtensions
         services.TryAddSingleton(new IndexStateEvaluationSharedThresholds(
             configuration.GetValue("Freshness:StaleAfterMinutes", 360),
             configuration.GetValue("LinkGraph:MinimumInboundLinks", 5),
-            configuration.GetValue("Pruning:FailedDataQualityDays", 14)));
+            configuration.GetValue("Pruning:FailedDataQualityDays", 14),
+            configuration.GetValue("IndexationGate:FirstInboundLinkCohort", 2)));
         services.TryAddSingleton(TimeProvider.System);
         services.AddCacheInvalidationEventWriter();
 

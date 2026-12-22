@@ -1,0 +1,20 @@
+{
+  "IndexationGate": {
+    "SingleSourceGames": {
+      "poe": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 93 }
+    }
+  },
+  "GameRelease": {
+    "Games": {
+      "poe": {
+        "MinimumPricedItems": 200,
+        "MaximumPriceAgeMinutes": 120,
+        "PlausiblePrices": {
+          "Divine Orb": { "Minimum": 50, "Maximum": 1500 },
+          "Mirror of Kalandra": { "Minimum": 10000, "Maximum": 3000000 },
+          "Vaal Orb": { "Minimum": 0.05, "Maximum": 10 }
+        }
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "Jobs": {
     "MagicTheGatheringCatalogueImportJob": {
-      "Enabled": true,
+      "Enabled": false,
       "IntervalSeconds": 3600
     }
   },
@@ -15,6 +15,8 @@
       "MinimumCards": 300,
       "MinimumPriceUnitedStatesDollars": 1.00,
       "ExcludedSetTypes": [ "box", "masterpiece", "memorabilia", "promo" ],
+      "ExcludedSetCodes": [ "sum" ],
+      "PreferredPrintingAgeDays": 365,
       "Rarities": {
         "common": { "Name": "Common", "ColourHex": "#1a1718", "SortOrder": 1 },
         "uncommon": { "Name": "Uncommon", "ColourHex": "#707883", "SortOrder": 2 },

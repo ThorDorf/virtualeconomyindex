@@ -148,7 +148,9 @@ public sealed class IndexPageBodyBuilder(
             CloseText: close is null ? null : text["LastDailyClose", closeValue!, FormatDate(close.Date)].Value,
             Unit: UnitOf(index.Slug),
             Chart: chart,
-            BaseStatement: text["BaseStatement", formatter.FormatIndexValue(index.BaseValue), FormatDate(index.BaseDate)].Value,
+            BaseStatement: IsMarketCapitalisation(index.Slug)
+                ? string.Empty
+                : text["BaseStatement", formatter.FormatIndexValue(index.BaseValue), FormatDate(index.BaseDate)].Value,
             MethodologyPath: page.MethodologyPath ?? options.Value.IndexMethodologyPath,
             Tiles: BuildTiles(page),
             Movers: BuildMovers(page),

@@ -66,7 +66,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
             {
                 short? identifier = await context.Set<Marketplace>()
                     .AsNoTracking()
-                    .Where(marketplace => marketplace.Slug == marketplaceSlug && marketplace.IsDisplayed && marketplace.MarketplaceType != MarketplaceType.InGameExchange)
+                    .Where(marketplace => marketplace.Slug == marketplaceSlug && marketplace.IsDisplayed && marketplace.MarketplaceType != MarketplaceType.InGameExchange && marketplace.MarketplaceType != MarketplaceType.PriceAggregator)
                     .Select(marketplace => (short?)marketplace.Identifier)
                     .FirstOrDefaultAsync(token);
                 return identifier is { } found ? new MarketplacePageCacheScope(found) : null;
@@ -131,7 +131,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
 
         IReadOnlyList<MarketplacePageOtherMarketplaceReadModel> otherMarketplaces = await context.Set<Marketplace>()
             .AsNoTracking()
-            .Where(marketplace => marketplace.IsDisplayed && marketplace.MarketplaceType != MarketplaceType.InGameExchange && marketplace.Identifier != marketplaceIdentifier)
+            .Where(marketplace => marketplace.IsDisplayed && marketplace.MarketplaceType != MarketplaceType.InGameExchange && marketplace.MarketplaceType != MarketplaceType.PriceAggregator && marketplace.Identifier != marketplaceIdentifier)
             .OrderBy(marketplace => marketplace.Name)
             .ThenBy(marketplace => marketplace.Identifier)
             .Select(marketplace => new MarketplacePageOtherMarketplaceReadModel(marketplace.Name, marketplace.Slug))

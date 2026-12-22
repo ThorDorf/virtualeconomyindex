@@ -13,7 +13,7 @@
   <data name="GameHubInGameCurrency.Title" xml:space="preserve"><value>{gameTag} Item Prices and Price History</value></data>
   <data name="GameHubInGameCurrency.TitleWithoutGameTag" xml:space="preserve"><value>Item Prices and Price History</value></data>
   <data name="GameHubInGameCurrency.TitleShortest" xml:space="preserve"><value>Item Prices</value></data>
-  <data name="GameHubInGameCurrency.Description" xml:space="preserve"><value>{gameName} item prices in game gold, with daily price history, what moved today and price lists for the items that are traded most.</value></data>
+  <data name="GameHubInGameCurrency.Description" xml:space="preserve"><value>{gameName} item prices in the game's own currency, with daily price history and a chart for every item we follow.</value></data>
   <data name="GameHubInGameCurrency.DescriptionExtension" xml:space="preserve"><value>Updated through the day.</value></data>
   <data name="GameHubInGameCurrency.Heading" xml:space="preserve"><value>{gameName} item prices</value></data>
   <data name="ItemList.Title" xml:space="preserve"><value>{weapon} Skins: Prices for All {count} Skins ({gameTag})</value></data>
@@ -27,7 +27,7 @@
   <data name="ItemListInGameCurrency.TitleShortest" xml:space="preserve"><value>{weapon}: Prices</value></data>
   <data name="ItemListInGameCurrency.Description" xml:space="preserve"><value>{weapon} in {gameTag}: {count} prices from {low} to {high}, each with its change over a day, a week and a month.</value></data>
   <data name="ItemListInGameCurrency.DescriptionExtension" xml:space="preserve"><value>Updated through the day.</value></data>
-  <data name="ItemListInGameCurrency.Heading" xml:space="preserve"><value>{weapon} and their prices</value></data>
+  <data name="ItemListInGameCurrency.Heading" xml:space="preserve"><value>{weapon}: prices</value></data>
   <data name="Item.Title" xml:space="preserve"><value>{item} Price, Chart and Markets ({gameTag})</value></data>
   <data name="Item.TitleWithoutGameTag" xml:space="preserve"><value>{item} Price, Chart and Markets</value></data>
   <data name="Item.TitleShortest" xml:space="preserve"><value>{item} Price and Chart</value></data>
@@ -127,4 +127,30 @@
   <data name="Item.Description.Magic" xml:space="preserve"><value>{item}, a Magic: The Gathering card, costs {low}. See the price of the non-foil printing we follow and {historyLength} of price history.</value></data>
   <data name="BrandSuffix" xml:space="preserve"><value> - Virtual Economy Index</value></data>
   <data name="PageSuffix" xml:space="preserve"><value> - Page {pageNumber}</value></data>
+  <data name="GameHub.Title.Pokémon" xml:space="preserve"><value>Pokémon Card Prices: Every Set, Updated Daily</value></data>
+  <data name="GameHub.TitleWithoutGameTag.Pokémon" xml:space="preserve"><value>Pokémon Card Prices</value></data>
+  <data name="GameHub.TitleShortest.Pokémon" xml:space="preserve"><value>Pokémon Card Prices</value></data>
+  <data name="GameHub.Description.Pokémon" xml:space="preserve"><value>Prices of the most valuable Pokémon cards of every set in US dollars, updated once a day, with a price history for every card.</value></data>
+  <data name="GameHub.Heading.Pokémon" xml:space="preserve"><value>Pokémon card prices</value></data>
+  <data name="ItemList.Title.Pokémon" xml:space="preserve"><value>{weapon}: Most Valuable Pokémon Cards and Prices</value></data>
+  <data name="ItemList.TitleWithoutGameTag.Pokémon" xml:space="preserve"><value>{weapon}: Most Valuable Cards</value></data>
+  <data name="ItemList.TitleShortest.Pokémon" xml:space="preserve"><value>{weapon}: Card Prices</value></data>
+  <data name="ItemList.Description.Pokémon" xml:space="preserve"><value>The {count} most valuable cards of the Pokémon set {weapon}, priced from {low} to {high}, with the 30-day change of each card.</value></data>
+  <data name="ItemList.Heading.Pokémon" xml:space="preserve"><value>{weapon}: most valuable cards</value></data>
+  <data name="Item.Title.Pokémon" xml:space="preserve"><value>{item} Price and Chart</value></data>
+  <data name="Item.TitleWithoutGameTag.Pokémon" xml:space="preserve"><value>{item} Price and Chart</value></data>
+  <data name="Item.Description.Pokémon" xml:space="preserve"><value>{item}, a Pokémon card, costs {low} ungraded. See its market price today and {historyLength} of price history.</value></data>
+  <data name="GameHub.Title.Yu-Gi-Oh!" xml:space="preserve"><value>Yu-Gi-Oh! Card Prices: Every Set, Updated Daily</value></data>
+  <data name="GameHub.TitleWithoutGameTag.Yu-Gi-Oh!" xml:space="preserve"><value>Yu-Gi-Oh! Card Prices</value></data>
+  <data name="GameHub.TitleShortest.Yu-Gi-Oh!" xml:space="preserve"><value>Yu-Gi-Oh! Card Prices</value></data>
+  <data name="GameHub.Description.Yu-Gi-Oh!" xml:space="preserve"><value>Prices of the most valuable Yu-Gi-Oh! cards of every set in US dollars, updated once a day, with a price history for every card.</value></data>
+  <data name="GameHub.Heading.Yu-Gi-Oh!" xml:space="preserve"><value>Yu-Gi-Oh! card prices</value></data>
+  <data name="ItemList.Title.Yu-Gi-Oh!" xml:space="preserve"><value>{weapon}: Most Valuable Yu-Gi-Oh! Cards</value></data>
+  <data name="ItemList.TitleWithoutGameTag.Yu-Gi-Oh!" xml:space="preserve"><value>{weapon}: Most Valuable Cards</value></data>
+  <data name="ItemList.TitleShortest.Yu-Gi-Oh!" xml:space="preserve"><value>{weapon}: Card Prices</value></data>
+  <data name="ItemList.Description.Yu-Gi-Oh!" xml:space="preserve"><value>The {count} most valuable cards of the Yu-Gi-Oh! set {weapon}, priced from {low} to {high}, with the 30-day change of each card.</value></data>
+  <data name="ItemList.Heading.Yu-Gi-Oh!" xml:space="preserve"><value>{weapon}: most valuable cards</value></data>
+  <data name="Item.Title.Yu-Gi-Oh!" xml:space="preserve"><value>{item} Price and Chart</value></data>
+  <data name="Item.TitleWithoutGameTag.Yu-Gi-Oh!" xml:space="preserve"><value>{item} Price and Chart</value></data>
+  <data name="Item.Description.Yu-Gi-Oh!" xml:space="preserve"><value>{item}, a Yu-Gi-Oh! card, costs {low} ungraded. See its market price today and {historyLength} of price history.</value></data>
 </root>

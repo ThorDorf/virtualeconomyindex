@@ -37,7 +37,7 @@ A grade sets the odds of a drop, but not the price. Two skins of the same grade 
 
 ## Example
 
-AK-47 | Redline is a Classified skin, and its reference price is {{price:ak-47-redline}}. Its grade does not make it cheaper or dearer than another Classified skin by itself; the item page shows the price of that particular skin.
+AK-47 | Redline is a Classified skin. Its reference price is {{price:ak-47-redline}}. Its grade does not make it cheaper or dearer than another Classified skin by itself; the item page shows the price of that particular skin.
 
 ## Related terms
 

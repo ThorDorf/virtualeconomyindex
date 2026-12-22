@@ -12,7 +12,7 @@ No key exists yet, so no request was sent. The fixtures are built by hand (`*-do
 - (a) Path and method: the OpenAPI copy and DMarket's post https://dmarket.com/blog/dmarket-public-api-updates/ name `/marketplace-api/v1/aggregated-prices`. The post of 2025-06-27 named `market-depth`, which the copy does not list. Largest batch: not documented; the example uses 100.
 - (b) Fields: `aggregatedPrices[]` with `title`, `offerBestPrice`, `offerCount`, `orderBestPrice`, `orderCount`; amounts are `{ "Currency", "Amount" }`.
 - (c) Game identifier `a8db`: used for Counter-Strike 2 in the example of the copy.
-- (d) Unit: cents for dollars. Confirmed by the first live step (22 December 2026): of 2,489 prices, 2,351 lay within a factor of 10 of the reference price or had no reference price, and 138 were rejected; a unit wrong by 100 would have rejected nearly every price that has a reference.
+- (d) Unit: cents for dollars. Likely, not confirmed: of the 2,489 prices of the first live step (22 December 2026), 138 were rejected for lying more than a factor of 10 from the reference price, and it is not known how many of the others had a reference price. Compare one price with the public site before switching the display on.
 - (e) Rate limit: not published in the documentation. This connector sends at most one request per second.
 - (f) Read-only keys: not documented. Use an account without balance and items.
 - (g) Fee on top for the buyer: not verified.

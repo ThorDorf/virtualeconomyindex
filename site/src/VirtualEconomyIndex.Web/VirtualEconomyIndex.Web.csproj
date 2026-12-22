@@ -28,6 +28,13 @@
     <ProjectReference Include="../VirtualEconomyIndex.Worker/VirtualEconomyIndex.Worker.csproj" />
   </ItemGroup>
 
+  <!-- The debugging symbols of the native drawing libraries are 128 MB and of no use on the server. -->
+  <Target Name="RemoveNativeSymbolsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'libSkiaSharp.pdb' Or '%(Filename)%(Extension)' == 'libHarfBuzzSharp.pdb'" />
+    </ItemGroup>
+  </Target>
+
   <!-- App_Data holds what the running application writes (data protection keys and more); it is never published (architecture section 9.2). -->
   <ItemGroup>
     <Content Remove="App_Data/**" />

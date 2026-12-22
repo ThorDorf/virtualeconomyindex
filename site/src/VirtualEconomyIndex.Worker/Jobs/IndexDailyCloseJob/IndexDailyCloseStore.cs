@@ -54,7 +54,7 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
 
     private const string LiveMarketplacesStatement = """
         SELECT COUNT(*) FROM marketplaces AS marketplace
-        WHERE marketplace.is_displayed = 1 AND (marketplace.marketplace_type = 'InGameExchange') = @isInGameExchange AND EXISTS (
+        WHERE marketplace.is_displayed = 1 AND marketplace.marketplace_type <> 'PriceAggregator' AND (marketplace.marketplace_type = 'InGameExchange') = @isInGameExchange AND EXISTS (
             SELECT 1 FROM marketplace_listing_summaries AS summary
             WHERE summary.marketplace_identifier = marketplace.identifier AND summary.last_seen_at_utc >= @seenSinceUtc)
         """;
@@ -284,12 +284,13 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
             connection,
             transaction,
             makeLive
-                ? "UPDATE indexes SET divisor = @divisor, status = 'Live' WHERE identifier = @indexIdentifier"
+                ? "UPDATE indexes SET divisor = @divisor, status = 'Live', base_date = @day WHERE identifier = @indexIdentifier"
                 : "UPDATE indexes SET divisor = @divisor WHERE identifier = @indexIdentifier",
             command =>
             {
                 command.Parameters.AddWithValue("@indexIdentifier", indexIdentifier);
                 command.Parameters.AddWithValue("@divisor", divisor);
+                command.Parameters.AddWithValue("@day", day.ToDateTime(TimeOnly.MinValue));
             },
             cancellationToken).ConfigureAwait(false);
 
