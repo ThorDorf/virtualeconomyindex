@@ -27,11 +27,11 @@ The indexes follow a fixed group of items over time. Each index starts at the sa
 Virtual Economy Index sells no items and owns no marketplace. A comparison table starts with the lowest price and says so when a buyer fee is not included. An affiliate link never changes that order. Nothing here is advice to buy or sell. Each figure links to a page that explains how it is calculated, so you can check it yourself.</value><comment>{0} the game. An empty line starts a new paragraph. 150 to 250 words.</comment></data>
   <data name="Introduction.Magic" xml:space="preserve"><value>This page is the starting point for {0} card prices on Virtual Economy Index. We follow several hundred of the most played cards, and the groups above lead to their price lists.
 
-Every price comes from Scryfall, a card database. It is the TCGplayer market price in United States dollars of one printing of the card: the cheapest English, non-foil one from a regular set when we chose the cards. The card page names the set and the collector number. Other printings, foil cards and played copies have other prices.
+Every price comes from Scryfall, a card database. It is the TCGplayer market price in United States dollars of one printing of the card: the cheapest English, non-foil one from a regular set when we chose the cards, at least a year old where there is one. The card page names the set and the collector number. Other printings, foil cards and played copies have other prices.
 
-Scryfall publishes new prices once a day, so a price here can be up to a day old, and each page shows when we read it. There is one source for these cards, so a price is that source's figure and not a comparison of shops. We keep every daily price, and the chart on a card page grows from the day we started.
+Scryfall publishes new prices once a day, so a price here can be up to a day old, and each page shows when we read it. There is one source for these cards, so a price is that source's figure and not a comparison of shops. We keep every daily price, and the chart on a card page shows how it moved.
 
-Virtual Economy Index sells no cards and owns no shop. Nothing here is advice to buy or sell.
+This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Virtual Economy Index sells no cards and owns no shop. Nothing here is advice to buy or sell.
 
 Virtual Economy Index is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast.</value><comment>{0} the game. An empty line starts a new paragraph. The last paragraph is the notice the Fan Content Policy asks for (docs/expansion/sources/scryfall.md, point 9).</comment></data>
   <data name="Introduction.PoE" xml:space="preserve"><value>All {0} prices on this site start here. The {1} links above lead to the price lists, and every item has its own page with a price chart.

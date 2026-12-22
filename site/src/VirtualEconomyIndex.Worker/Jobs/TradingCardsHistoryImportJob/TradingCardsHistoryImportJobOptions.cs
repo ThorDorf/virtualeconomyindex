@@ -45,14 +45,26 @@ public sealed class TradingCardsHistoryImportJobOptions : IValidatableObject
 }
 
 /// <summary>One card game of <see cref="TradingCardsHistoryImportJobOptions.Games"/>.</summary>
-public sealed class TradingCardGameOptions
+public sealed class TradingCardGameOptions : IValidatableObject
 {
+    /// <summary>False leaves the game out; the others go on.</summary>
+    public bool Enabled { get; set; } = true;
+
     /// <summary>The connector with the daily prices; the history is imported only while it is switched on.</summary>
     [Required]
     public string ConnectorName { get; set; } = string.Empty;
 
-    [Required]
+    /// <summary>The marketplace whose identifiers are the products of the archive. Empty for a game with <see cref="ProductAttribute"/>.</summary>
     public string MarketplaceSlug { get; set; } = string.Empty;
+
+    /// <summary>For a game whose daily prices have another source: the key in <c>item_variants.attributes</c> that holds the TCGplayer product.</summary>
+    public string ProductAttribute { get; set; } = string.Empty;
+
+    /// <summary>With <see cref="ProductAttribute"/>: the finish of the variant as the archive names it, such as <c>Normal</c>.</summary>
+    public string Finish { get; set; } = string.Empty;
+
+    /// <summary>With <see cref="ProductAttribute"/>: the number of the card game at TCGplayer. Otherwise the connector knows it.</summary>
+    public int? CategoryIdentifier { get; set; }
 
     /// <summary>The job that imports the cards; the history waits for it.</summary>
     [Required]
@@ -65,4 +77,17 @@ public sealed class TradingCardGameOptions
     /// <summary>Nothing is imported before the game has this many cards, because every day is read only once.</summary>
     [Range(1, 100000)]
     public int MinimumCards { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (ProductAttribute.Length == 0 && MarketplaceSlug.Length == 0)
+        {
+            yield return new ValidationResult("A card game needs a MarketplaceSlug or a ProductAttribute.", [nameof(MarketplaceSlug)]);
+        }
+
+        if (ProductAttribute.Length > 0 && (Finish.Length == 0 || CategoryIdentifier is null))
+        {
+            yield return new ValidationResult("A card game with a ProductAttribute needs a Finish and a CategoryIdentifier.", [nameof(ProductAttribute)]);
+        }
+    }
 }

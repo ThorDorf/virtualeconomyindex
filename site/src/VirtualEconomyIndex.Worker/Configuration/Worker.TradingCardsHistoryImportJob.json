@@ -9,6 +9,15 @@
   "HistoryImport": {
     "TradingCards": {
       "Games": {
+        "mtg": {
+          "ConnectorName": "Scryfall",
+          "ProductAttribute": "tcgplayerProductIdentifier",
+          "Finish": "Normal",
+          "CategoryIdentifier": 1,
+          "CatalogueJobName": "MagicTheGatheringCatalogueImportJob",
+          "ProgressName": "MagicTheGatheringHistoryImportProgress",
+          "MinimumCards": 300
+        },
         "pokemon": {
           "ConnectorName": "TcgCsv",
           "MarketplaceSlug": "tcgplayer",

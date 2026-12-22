@@ -43,7 +43,7 @@ public sealed partial class TradingCardsHistoryImportJob(
         var settings = options.Value;
         var games = new List<CardGame>();
         var waiting = new List<string>();
-        foreach (var (slug, game) in settings.Games)
+        foreach (var (slug, game) in settings.Games.Where(entry => entry.Value.Enabled))
         {
             var (ready, reason) = await PrepareAsync(slug, game, settings, cancellationToken);
             if (ready is not null)
@@ -151,10 +151,12 @@ public sealed partial class TradingCardsHistoryImportJob(
             return (null, "The history waits for the card import.");
         }
 
-        var variants = await store.ReadMainVariantsAsync(slug, game.MarketplaceSlug, cancellationToken);
+        var variants = game.ProductAttribute.Length > 0
+            ? await store.ReadMainVariantsByProductAsync(slug, game.ProductAttribute, game.Finish, cancellationToken)
+            : await store.ReadMainVariantsAsync(slug, game.MarketplaceSlug, cancellationToken);
         return variants.Count < game.MinimumCards
             ? (null, string.Create(CultureInfo.InvariantCulture, $"{variants.Count} of {game.MinimumCards} cards imported; the history waits for them."))
-            : (new CardGame(game.ProgressName, cardOptions.Get(game.ConnectorName).CategoryIdentifier, variants, progress), string.Empty);
+            : (new CardGame(game.ProgressName, game.CategoryIdentifier ?? cardOptions.Get(game.ConnectorName).CategoryIdentifier, variants, progress), string.Empty);
     }
 
     private async Task SaveAsync(IEnumerable<CardGame> games, Func<HistoryImportProgress, HistoryImportProgress> change, CancellationToken cancellationToken)

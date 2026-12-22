@@ -60,6 +60,7 @@ public sealed class TradingCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
             ["Connectors:TcgCsvYuGiOh:DisplayEnabled"] = "true",
             ["HistoryImport:TradingCards:Games:pokemon:MinimumCards"] = "5",
             ["HistoryImport:TradingCards:Games:yu-gi-oh:MinimumCards"] = "5",
+            ["HistoryImport:TradingCards:Games:mtg:Enabled"] = "false",
             ["HistoryImport:TradingCards:MaximumDays"] = "2",
             ["HistoryImport:TradingCards:SecondsBetweenDays"] = "0",
             ["GameRelease:Games:yu-gi-oh:MinimumPricedItems"] = "5",
