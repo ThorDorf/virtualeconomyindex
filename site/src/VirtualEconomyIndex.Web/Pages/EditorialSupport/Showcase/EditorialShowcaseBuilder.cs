@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
@@ -23,6 +24,7 @@ public sealed class EditorialShowcaseBuilder(
     IEnumerable<IShortCodeResolver> shortCodeResolvers,
     IItemPictureColour pictureColour,
     IDisplayFormatter formatter,
+    IOptions<EditorialShowcaseOptions> options,
     IStringLocalizer<EditorialShowcaseModule> text) : IEditorialShowcaseBuilder
 {
     private const string Cs2GameSlug = "cs2";
@@ -41,8 +43,13 @@ public sealed class EditorialShowcaseBuilder(
         }
 
         var chart = document.Body.Segments.OfType<PartialContentSegment>().Select(segment => segment.Model).OfType<ChartBlockViewModel>().FirstOrDefault();
-        return chart is null ? EditorialShowcase.Empty : BuildChartShowcase(chart.Select(rangeValue: null));
+        return chart is null ? EmptyShowcase(document) : BuildChartShowcase(chart.Select(rangeValue: null));
     }
+
+    private EditorialShowcase EmptyShowcase(ContentDocument document) =>
+        document.FrontMatter.Game is { } game && options.Value.GameTints.TryGetValue(game.ToString(), out var tint)
+            ? EditorialShowcase.Empty with { Tint = tint }
+            : EditorialShowcase.Empty;
 
     public async Task<IReadOnlyList<ItemGridEntry>> BuildItemsAsync(ContentDocument document, CancellationToken cancellationToken)
     {
