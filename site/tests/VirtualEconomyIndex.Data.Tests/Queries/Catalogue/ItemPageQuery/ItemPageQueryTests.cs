@@ -101,13 +101,15 @@ public sealed class ItemPageQueryTests
     }
 
     [Fact]
-    public async Task RelatedItemsAreAtMostEightDistinctOtherItems()
+    public async Task RelatedItemsAreDistinctOtherItemsWithTheirRarityStartingWithTheCollection()
     {
         var page = await GetAsync(GameSlug, RedlineSlug);
 
         Assert.NotNull(page);
         Assert.NotEmpty(page.RelatedItems);
-        Assert.InRange(page.RelatedItems.Count, 1, 8);
+        Assert.Equal(ItemPageRelatedItemGroup.SameCollection, page.RelatedItems[0].Group);
+        Assert.NotNull(page.RelatedItems[0].RarityName);
+        Assert.InRange(page.RelatedItems.Count, 1, 20);
         Assert.DoesNotContain(page.RelatedItems, related => related.Slug == RedlineSlug);
         Assert.Equal(page.RelatedItems.Count, page.RelatedItems.Select(related => related.Identifier).Distinct().Count());
     }

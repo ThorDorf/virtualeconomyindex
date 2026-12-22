@@ -1,0 +1,8 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@model VirtualEconomyIndex.Web.Components.ItemCard.ItemCardViewModel
+<article class="item-card @Model.EdgeClass">
+  <item-image image-key="@Model.ImageKey" alt="" size="128" />
+  <p class="item-card__name"><a class="item-card__link" href="@Model.Url">@Model.Name</a></p>
+  <vc:price-display amount="@Model.Price" change-percent="@Model.ChangePercent" change-window="@Model.ChangeWindow" size="Small" />
+</article>
