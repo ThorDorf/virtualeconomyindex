@@ -1,0 +1,15 @@
+#pragma warning disable IDE0130 // The namespace is the project name plus the area folder (conventions of workstream DAT).
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using VirtualEconomyIndex.Data.Composition;
+
+namespace VirtualEconomyIndex.Data.Queries.Pricing;
+
+public sealed class PurchaseHistoryQueryModule : IFeatureModule
+{
+    public void Register(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    {
+        services.AddPurchaseHistoryQuery(configuration);
+    }
+}
