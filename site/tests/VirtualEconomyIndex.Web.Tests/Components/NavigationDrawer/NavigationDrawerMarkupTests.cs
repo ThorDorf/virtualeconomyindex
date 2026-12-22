@@ -43,16 +43,11 @@ public sealed class NavigationDrawerMarkupTests : IDisposable
 
         Assert.NotNull(body);
         Assert.Equal(
-            ["div.navigation-drawer__top", "div.navigation-drawer__games", "nav.navigation-drawer__navigation", "div.navigation-drawer__preferences", "div.navigation-drawer__account"],
+            ["div.navigation-drawer__top", "div.navigation-drawer__games", "nav.navigation-drawer__navigation", "div.navigation-drawer__preferences"],
             body.Children.Select(child => $"{child.LocalName}.{child.ClassName}"));
         Assert.NotNull(body.QuerySelector(".navigation-drawer__games .game-switcher"));
         Assert.NotNull(body.QuerySelector(".navigation-drawer__preferences .theme-switch"));
-        var account = body.QuerySelector(".navigation-drawer__account")!;
-        Assert.True(account.HasAttribute("data-account-region"));
-        var signIn = account.QuerySelector("a[data-sign-in-link]");
-        Assert.NotNull(signIn);
-        Assert.Equal("/account/sign-in/", signIn.GetAttribute("href"));
-        Assert.Equal("Sign in", signIn.TextContent.Trim());
+        Assert.Empty(body.QuerySelectorAll("[data-sign-in-link]"));
     }
 
     [Fact]

@@ -1,0 +1,175 @@
+@page "/{gameSlug:game}/collections/{collectionSlug}/"
+@model VirtualEconomyIndex.Web.Pages.Collections.Collection.CollectionModel
+@using System.Globalization
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Domain.Catalogue
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@using VirtualEconomyIndex.Web.Pages.Collections.Collection
+@using VirtualEconomyIndex.Web.Pages.Items.Item
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<CollectionModel> Text
+@{
+  var read = Model.Read;
+  var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+  var columns = new ColumnDefinition[]
+  {
+    new("name", Text["ColumnItem"].Value),
+    new("float", Text["ColumnFloatRange"].Value, Numeric: true, Priority: 3),
+    new("price", Text["ColumnReferencePrice"].Value, Numeric: true),
+    new("change", Text["ColumnChange"].Value, Numeric: true, Priority: 2),
+    new("listings", Text["ColumnListings"].Value, Numeric: true, Priority: 3),
+  };
+
+  IHtmlContent Encoded(string value) => new HtmlContentBuilder().Append(value);
+
+  IHtmlContent FloatRange(string? attributesJson)
+  {
+    CounterStrike2ItemAttributes? attributes = null;
+    try
+    {
+      attributes = GameAttributeSerializer.Deserialize<CounterStrike2ItemAttributes>(attributesJson);
+    }
+    catch (System.Text.Json.JsonException)
+    {
+      // Attributes of another shape have no float range.
+    }
+
+    return attributes is { MinimumFloat: { } minimum, MaximumFloat: { } maximum }
+      ? Encoded(Formatter.FormatFloatValue(minimum) + "\u2013" + Formatter.FormatFloatValue(maximum))
+      : Formatter.MissingValueHtml();
+  }
+
+  async Task<IHtmlContent> PriceAsync(VirtualEconomyIndex.Data.Queries.PriceReadModel? price) =>
+    await Component.InvokeAsync("PriceDisplay", new
+    {
+      amount = price?.Amount,
+      size = PriceDisplaySize.Small,
+      observedAt = price is null ? (DateTimeOffset?)null : new DateTimeOffset(DateTime.SpecifyKind(price.ObservedAtUtc, DateTimeKind.Utc)),
+      source = price is null ? null : Text["ReferencePriceSource"].Value,
+    });
+
+  DateTimeOffset? Observed(VirtualEconomyIndex.Data.Queries.PriceReadModel? price) =>
+    price is null ? null : new DateTimeOffset(DateTime.SpecifyKind(price.ObservedAtUtc, DateTimeKind.Utc));
+}
+@section Rail {
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
+<vc:breadcrumb trail="@trail" />
+<div class="page-header">
+  <h1>@Model.Heading</h1>
+  @if (Model.DataUpdatedAtUtc is not null)
+  {
+    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.DataUpdatedAtUtc.Value" />
+  }
+</div>
+<dl class="statistic-grid">
+  <vc:statistic-tile label="@Text["ItemCountLabel"].Value" value="@Formatter.FormatCount(read.ItemCount, CountContext.Table)" />
+  <vc:statistic-tile label="@Text["CheapestLabel"].Value" value="@(read.CheapestItem is null ? string.Empty : Formatter.FormatPrice(read.CheapestItem.Price.Amount))" note="@read.CheapestItem?.Name" observed-at="@Observed(read.CheapestItem?.Price)" />
+  <vc:statistic-tile label="@Text["MostExpensiveLabel"].Value" value="@(read.MostExpensiveItem is null ? string.Empty : Formatter.FormatPrice(read.MostExpensiveItem.Price.Amount))" note="@read.MostExpensiveItem?.Name" observed-at="@Observed(read.MostExpensiveItem?.Price)" />
+  <vc:statistic-tile label="@Text["TotalValueLabel"].Value" value="@(read.TotalValue is null ? string.Empty : Formatter.FormatPrice(read.TotalValue))" note="@(read.TotalValue is not null && Model.PricedItemCount < read.ItemCount ? Text["PricedItemsNote", Model.PricedItemCount, read.ItemCount].Value : null)" methodology-url="@Model.ReferencePriceMethodologyPath" />
+  <vc:statistic-tile label="@Text["ReleaseDateLabel"].Value" value="@(read.Collection.ReleasedOn is { } releasedOn ? Formatter.FormatDate(new DateTimeOffset(releasedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc))) : string.Empty)" />
+</dl>
+<section class="page-section" aria-labelledby="collection-items-heading">
+  <h2 id="collection-items-heading">@Text["ItemsHeading"]</h2>
+  @if (read.Tiers.Count == 0)
+  {
+    <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" action-text="@Text["EmptyActionText"].Value" action-url="@Model.CollectionListPath" />
+  }
+  else
+  {
+    var tierNumber = 0;
+    foreach (var tier in read.Tiers)
+    {
+      tierNumber++;
+      var rows = new List<DataTableRow>();
+      foreach (var item in tier.Items)
+      {
+        var name = await Html.PartialAsync("~/Pages/Collections/Collection/_ItemNameCell.cshtml", new ItemNameCellModel(item.Name, CollectionModel.ItemPath(read.Game.Slug, item.Slug), item.ImageSourceUrl));
+        rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+        {
+          ["name"] = name,
+          ["float"] = FloatRange(item.AttributesJson),
+          ["price"] = await PriceAsync(item.ReferencePrice),
+          ["change"] = await Html.PartialAsync("~/Pages/Collections/Collection/_ChangeCell.cshtml", new ChangeCellModel(item.ChangePercent30Days)),
+          ["listings"] = item.TotalQuantity is { } quantity ? Encoded(Formatter.FormatCount(quantity, CountContext.Table)) : Formatter.MissingValueHtml(),
+        }));
+      }
+
+      var grade = ItemPageBodyBuilder.ParseRarity(tier.RarityName);
+      <h3 id="tier-@tierNumber.ToString(CultureInfo.InvariantCulture)">
+        @if (grade is not null)
+        {
+          <vc:rarity-badge grade="@grade.Value" />
+        }
+        else
+        {
+          @tier.RarityName
+        }
+      </h3>
+      <vc:data-table caption="@Text["TierCaption", tier.RarityName, read.Collection.Name].Value" columns="@columns" rows="@rows" caption-hidden="true" />
+    }
+
+    <p><a href="@Model.ReferencePriceMethodologyPath">@Text["ReferencePriceMethodology"]</a></p>
+    <p><a href="@Model.PriceChangeMethodologyPath">@Text["PriceChangeMethodology"]</a></p>
+  }
+</section>
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+@if (Model.TradeUpPaths.Count > 0)
+{
+  <section class="page-section" aria-labelledby="collection-trade-up-heading">
+    <h2 id="collection-trade-up-heading">@Text["TradeUpHeading"]</h2>
+    @foreach (var path in Model.TradeUpPaths)
+    {
+      <h3>@Text["TradeUpPathHeading", path.InputRarityName, path.OutcomeRarityName]</h3>
+      <p>@Text["CheapestInputLabel"] <a href="@CollectionModel.ItemPath(read.Game.Slug, path.Input.Slug)">@path.Input.Name</a> @await PriceAsync(path.Input.ReferencePrice)</p>
+      <p>@Text["OutcomesLabel"]</p>
+      <ul>
+        @foreach (var outcome in path.Outcomes)
+        {
+          <li><a href="@CollectionModel.ItemPath(read.Game.Slug, outcome.Slug)">@outcome.Name</a> @await PriceAsync(outcome.ReferencePrice)</li>
+        }
+      </ul>
+    }
+    @if (Model.TradeUpCalculatorPath is not null)
+    {
+      <p><a href="@Model.TradeUpCalculatorPath">@Text["OpenTradeUpCalculator"]</a></p>
+    }
+  </section>
+}
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+@if (read.Containers.Count > 0)
+{
+  <section class="page-section" aria-labelledby="collection-cases-heading">
+    <h2 id="collection-cases-heading">@Text["CasesHeading"]</h2>
+    <ul>
+      @foreach (var container in read.Containers)
+      {
+        <li><a href="@CollectionModel.CasePath(read.Game.Slug, container.Slug)">@container.Name</a></li>
+      }
+    </ul>
+  </section>
+}
+@if (Model.SummarySentences.Count > 0)
+{
+  <section class="page-section" aria-labelledby="collection-summary-heading">
+    <h2 id="collection-summary-heading">@Text["SummaryHeading"]</h2>
+    <p>@string.Join(" ", Model.SummarySentences)</p>
+  </section>
+}
+@if (Model.SiblingCollections is not null)
+{
+  <section class="page-section" aria-labelledby="collection-related-heading">
+    <h2 id="collection-related-heading">@Text["RelatedHeading"]</h2>
+    <ul>
+      @foreach (var entry in Model.SiblingCollections.Entries)
+      {
+        <li><a href="@entry.Path">@entry.Text</a></li>
+      }
+    </ul>
+  </section>
+}
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

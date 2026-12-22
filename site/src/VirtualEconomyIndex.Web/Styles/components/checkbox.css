@@ -1,0 +1,111 @@
+/* Checkbox (design document section 4.7). The native input is drawn here; the whole row is the label, so every part of it toggles the box. */
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 2);
+  max-width: 100%;
+  min-height: 24px;
+  cursor: pointer;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: var(--text-body--font-weight);
+}
+
+@media (width < 48rem) {
+  .checkbox {
+    min-height: 44px;
+  }
+}
+
+.checkbox__input {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: calc((var(--text-body--line-height) - 1.25rem) / 2) 0 0;
+  appearance: none;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+  background: var(--color-raised);
+  cursor: inherit;
+}
+
+/* The check mark is a rotated corner drawn with borders; it shows only when the box is checked. */
+.checkbox__input::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-start: 7px;
+  box-sizing: border-box;
+  width: 6px;
+  height: 10px;
+  border: solid var(--color-on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+}
+
+.checkbox__input:checked {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.checkbox__input:checked::after {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .checkbox:hover .checkbox__input:not(:checked):not(:disabled),
+  [data-force-state="hover"] .checkbox__input:not(:checked):not(:disabled) {
+    border-color: var(--color-ink-secondary);
+  }
+}
+
+.checkbox__input:focus-visible,
+[data-force-state="focus"] .checkbox__input {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Disabled comes after the checked rules, so it wins for the same elements. */
+.checkbox:has(.checkbox__input:disabled) {
+  cursor: not-allowed;
+  color: var(--color-ink-disabled);
+}
+
+.checkbox__input:disabled {
+  border-color: var(--color-ink-disabled);
+  background: var(--color-raised);
+}
+
+.checkbox__input:disabled:checked {
+  border-color: var(--color-ink-disabled);
+  background: var(--color-ink-disabled);
+}
+
+.checkbox__input:disabled:checked::after {
+  border-color: var(--color-raised);
+}
+
+.checkbox__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.checkbox__error {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 1);
+  margin: 0;
+  color: var(--color-loss);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+}
+
+.checkbox__error .icon {
+  flex: none;
+  margin-block-start: calc((var(--text-data--line-height) - 1rem) / 2);
+}

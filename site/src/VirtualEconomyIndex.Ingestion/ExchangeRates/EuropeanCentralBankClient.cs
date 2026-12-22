@@ -18,12 +18,16 @@ public sealed partial class EuropeanCentralBankClient(
 
     private const string LatestFileName = "eurofxref-daily.xml";
     private const string LastNinetyDaysFileName = "eurofxref-hist-90d.xml";
+    private const string FullHistoryFileName = "eurofxref-hist.xml";
 
     public Task<IReadOnlyList<EuroReferenceRate>> GetLatestAsync(CancellationToken cancellationToken) =>
         GetRatesAsync(LatestFileName, cancellationToken);
 
     public Task<IReadOnlyList<EuroReferenceRate>> GetLast90DaysAsync(CancellationToken cancellationToken) =>
         GetRatesAsync(LastNinetyDaysFileName, cancellationToken);
+
+    public Task<IReadOnlyList<EuroReferenceRate>> GetFullHistoryAsync(CancellationToken cancellationToken) =>
+        GetRatesAsync(FullHistoryFileName, cancellationToken);
 
     private async Task<IReadOnlyList<EuroReferenceRate>> GetRatesAsync(string fileName, CancellationToken cancellationToken)
     {

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Description" xml:space="preserve"><value>{0} fees for selling, buying, deposits and withdrawals, with the date each was checked, and how many items have a current price there.</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="BreadcrumbMarketplaces" xml:space="preserve"><value>Marketplaces</value></data>
+  <data name="SummaryHeading" xml:space="preserve"><value>Summary</value></data>
+  <data name="SellerFee" xml:space="preserve"><value>Seller fee</value></data>
+  <data name="BuyerFee" xml:space="preserve"><value>Buyer fee</value></data>
+  <data name="DepositFee" xml:space="preserve"><value>Deposit fee</value></data>
+  <data name="WithdrawalFee" xml:space="preserve"><value>Withdrawal fee</value></data>
+  <data name="ItemsTracked" xml:space="preserve"><value>Items with a current price</value></data>
+  <data name="NotConfirmed" xml:space="preserve"><value>Not confirmed</value></data>
+  <data name="NotYetChecked" xml:space="preserve"><value>Not yet checked</value></data>
+  <data name="Visit" xml:space="preserve"><value>Visit {0}</value></data>
+  <data name="FeesHeading" xml:space="preserve"><value>Fees</value></data>
+  <data name="FeeTableCaption" xml:space="preserve"><value>Fees of {0}</value></data>
+  <data name="ColumnFee" xml:space="preserve"><value>Fee</value></data>
+  <data name="ColumnAmount" xml:space="preserve"><value>Amount</value></data>
+  <data name="ColumnLastChecked" xml:space="preserve"><value>Last checked</value></data>
+  <data name="HowWeCalculate" xml:space="preserve"><value>How we calculate this</value></data>
+  <data name="PriceLevelHeading" xml:space="preserve"><value>Price level</value></data>
+  <data name="PriceLevelChartTitle" xml:space="preserve"><value>Share of items where {0} is cheapest</value></data>
+  <data name="PriceLevelChartSummary" xml:space="preserve"><value>{0} was cheapest on {1} of priced items at the end of the range and {2} at its start.</value></data>
+  <data name="CoverageHeading" xml:space="preserve"><value>Coverage</value></data>
+  <data name="CoverageTableCaption" xml:space="preserve"><value>Items priced on {0} by game</value></data>
+  <data name="ColumnGame" xml:space="preserve"><value>Game</value></data>
+  <data name="ColumnPriced" xml:space="preserve"><value>Items priced</value></data>
+  <data name="ColumnTotal" xml:space="preserve"><value>All items</value></data>
+</root>

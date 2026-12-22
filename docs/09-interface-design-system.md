@@ -376,7 +376,7 @@ Sizes: Small data/14, Medium body/16 weight 500, Large display. Change modifiers
 
 Tiles sit in `<dl class="statistic-grid">`: 2 columns on mobile, 3 at 768, 4 at 1024. Fixed minimum height 88 px, padding 16, surface, border, radius medium. Value in heading-2 size.
 
-**RarityBadge** (`<vc:rarity-badge>`). Parameters: `Grade*: RarityGrade`, `Quality: None|StatTrak|Souvenir = None`. `<span class="rarity-badge"><span class="rarity-badge__swatch" style="--swatch: var(--color-rarity-covert)" aria-hidden="true"></span>Covert</span>`. Swatch 10 by 10, radius 2, outline per section 2.2; label size, `--color-ink`. Not interactive.
+**RarityBadge** (`<vc:rarity-badge>`). Parameters: `Grade*: RarityGrade`, `Quality: None|StatTrak|Souvenir = None`. `<span class="rarity-badge"><span class="rarity-badge__swatch rarity-badge__swatch--rarity-covert" aria-hidden="true"></span>Covert</span>`. Swatch 10 by 10, radius 2, outline per section 2.2; label size, `--color-ink`. Not interactive.
 
 **Badge** (`<vc:badge>`). Parameters: `Text*`, `Variant: Neutral|Gain|Loss|Warning|Accent = Neutral`. Tint background, role-coloured text, label size, padding 2 by 8, radius small. Used for "Sponsored", "Affiliate link", "Low confidence", "New", "Plus".
 
@@ -401,9 +401,9 @@ Full drawing rules are in section 6.
   </figcaption>
   <div class="price-chart__frame">
     <svg class="price-chart__plot" role="img" aria-label="{Summary}" viewBox="0 0 1000 300" preserveAspectRatio="none">…</svg>
-    <ol class="price-chart__axis price-chart__axis--value" aria-hidden="true">…</ol>
-    <ol class="price-chart__axis price-chart__axis--time" aria-hidden="true">…</ol>
-    <span class="price-chart__last numeric" aria-hidden="true">$31.20</span>
+    <svg class="price-chart__axis price-chart__axis--value" aria-hidden="true">…<svg class="price-chart__last" y="34%">…$31.20…</svg></svg>
+    <svg class="price-chart__axis price-chart__axis--time" aria-hidden="true">…</svg>
+    <svg class="price-chart__marker" aria-hidden="true"><circle class="price-chart__dot" cx="100%" cy="34%" r="5" /></svg>
   </div>
   <p class="price-chart__summary">{Summary}</p>
   <details class="price-chart__data"><summary>Show data table</summary><table class="data-table data-table--compact">…</table></details>
@@ -672,12 +672,12 @@ Only change values are coloured. Prices, totals and labels stay in ink colours. 
 |---|---|
 | Frame | Fixed height 320 px desktop, 240 px mobile; width 100 percent; a right gutter of 64 px for value labels and a bottom gutter of 24 px for time labels |
 | Plot | `<svg viewBox="0 0 1000 300" preserveAspectRatio="none">` stretched over the plot area; every stroke has `vector-effect: non-scaling-stroke` |
-| Value axis | Right side; 5 ticks at "nice" steps (1, 2, 2.5 or 5 times a power of ten); domain = data minimum and maximum padded by 8 percent; never forced to zero for prices; linear scale. Labels are HTML (`<ol>`), caption size, muted, positioned by percentage so text never stretches |
-| Time axis | 5 labels (the second and fourth hidden on mobile), HTML, caption size, muted |
+| Value axis | Right side; 5 ticks at "nice" steps (1, 2, 2.5 or 5 times a power of ten); domain = data minimum and maximum padded by 8 percent; never forced to zero for prices; linear scale. Labels are SVG text in their own layer, caption size, muted, positioned by percentage so text never stretches; the label under the last-value marker is left out |
+| Time axis | 5 labels (the second and fourth hidden on mobile), SVG text in a layer that never stretches, caption size, muted |
 | Grid | Horizontal lines only, at the value ticks, 1 px `--color-border`; no vertical lines, no frame |
 | Series | One `<path>` line, 2 px, `--color-accent`, round joins; the line is not coloured by direction |
 | Area fill | A second `<path>` closed to the baseline, `--color-accent` at 10 percent opacity |
-| Last-value marker | An 8 px dot (HTML element, 2 px `--color-surface` ring) at the final point, and a pill in the value gutter with the last value (accent fill, on-accent text) |
+| Last-value marker | An 8 px dot (SVG circle, 2 px `--color-surface` ring) at the final point, and a pill in the value gutter with the last value (accent fill, on-accent text) |
 | Points | Daily closes; at most 400 points, down-sampled on the server by largest-triangle-three-buckets for longer ranges |
 | Gaps | Days with no observation carry the previous close forward and are listed as such in the data table |
 | Text alternative | `role="img"` with `aria-label` = the summary sentence; the same sentence printed under the chart; a `<details>` data table (Date, Close, Source) of the same series, at most 90 rows with a link to the full export for Plus |
@@ -806,7 +806,7 @@ Build (FND workstream, TECH-5): an MSBuild target runs before the Tailwind stand
 - Component markup (anything in `Components/` and `Pages/Shared/`) uses named component classes only. Their CSS is plain CSS using `var(--token)`; `@apply` is not used.
 - Page templates (`Pages/<area>/`) use Tailwind utilities for layout only: display, grid, flex, gap, margin, padding, width, order, and responsive prefixes. Colour, typography, border, radius and shadow utilities are not written in page templates, with one exception: `text-ink-secondary` and `text-ink-muted` on plain paragraphs.
 - Utilities sit in a later cascade layer, so a page may adjust a component's outer margin with a utility; it may not restyle its inside.
-- Inline `style` attributes are allowed only to pass a token through a custom property (`style="--swatch: var(--color-rarity-covert)"`) or a server-computed percentage position in charts.
+- Inline `style` attributes are never used: the content security policy (`style-src 'self'`) blocks them. A token is chosen with a class, and a server-computed position in a chart is an SVG attribute (`x="25%"`).
 
 ### 9.3 Naming
 

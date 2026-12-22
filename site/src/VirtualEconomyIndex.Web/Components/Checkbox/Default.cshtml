@@ -1,0 +1,9 @@
+@model VirtualEconomyIndex.Web.Components.Checkbox.CheckboxViewModel
+<label class="checkbox">
+  <input class="checkbox__input" type="checkbox" id="@Model.Identifier" name="@Model.Name" value="@Model.Value" checked="@Model.Checked" disabled="@Model.Disabled" aria-describedby="@Model.DescribedBy" aria-invalid="@(Model.Error is null ? null : "true")" />
+  <span class="checkbox__label">@Model.Label</span>
+</label>
+@if (Model.Error is not null)
+{
+  <p class="checkbox__error" id="@Model.ErrorIdentifier"><icon name="alert-circle" size="16" /> @Model.Error</p>
+}
