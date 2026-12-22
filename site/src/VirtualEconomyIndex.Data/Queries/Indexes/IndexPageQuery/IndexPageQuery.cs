@@ -94,9 +94,9 @@ internal sealed class IndexPageQuery(
                     .Select(game => game.Slug)
                     .FirstOrDefault(),
                 NativeCurrencyCode = (from game in context.Set<Game>()
-                    join currency in context.Set<Currency>() on game.NativeCurrencyIdentifier equals currency.Identifier
-                    where game.Identifier == index.GameIdentifier
-                    select currency.Code).FirstOrDefault(),
+                                      join currency in context.Set<Currency>() on game.NativeCurrencyIdentifier equals currency.Identifier
+                                      where game.Identifier == index.GameIdentifier
+                                      select currency.Code).FirstOrDefault(),
                 IndexState = context.Set<PageIndexState>()
                     .Where(state => state.PageType == PageType.Index && state.EntityIdentifier == index.Identifier)
                     .Select(state => (IndexState?)state.State)

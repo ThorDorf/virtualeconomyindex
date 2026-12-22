@@ -1,0 +1,68 @@
+---
+title: "Prices in game gold: methodology"
+working-title: ""
+slug: "prices-in-game-gold"
+description: "Items of games with one official exchange are priced in the game's own currency and never converted. See which trade counts, how old it can be and why."
+type: methodology
+status: draft
+game: osrs
+author: editorial-team
+reviewer: ""
+reviewed: ""
+published: 
+updated: 
+machine-assisted: true
+metric: prices-in-game-gold
+changelog:
+  - date: 2026-12-22
+    change: "First version"
+related-tools: []
+related-items: []
+related-terms:
+  - gold-piece
+  - instant-buy-price
+disclosure: none
+---
+
+A price in game gold is the latest price at which an item was bought on a game's own exchange, in the currency of that game and without any conversion to real money.
+
+It applies to games in which one exchange run by the game handles the trade. Today that is Old School RuneScape, with its Grand Exchange and its gold pieces.
+
+## Formula
+
+`Reference price = latest instant-buy price on the exchange`
+
+- The **instant-buy price** is the price of the latest trade in which a buyer took an offer that was already posted.
+- The **highest bid** is the latest instant-sell price, where a seller took an offer that was already posted.
+- The **daily close** is the last reference price before 00:00 Coordinated Universal Time.
+
+There is no median of marketplaces as in the [reference price](/methodology/reference-price/) of Counter-Strike 2, because there is only one exchange.
+
+## Inputs and sources
+
+Prices from the RuneScape Wiki real-time prices ([source](https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices)), read every five minutes with one request for all items. The number of items traded over the last 24 hours comes from the same source.
+
+History before our first observation is the daily average published by that source, for up to 365 days, imported once for each item. It is marked as imported on every chart. All later days are our own daily closes.
+
+## Edge cases
+
+- **Old trades.** A trade older than 72 hours is not a current price. The page shows the last known price with its date.
+- **Sudden moves.** A price that moves by more than 50 percent is held back until later prices confirm it.
+- **One source.** A missing answer from the source means no new prices. We never fill the gap from elsewhere.
+- **No dollars.** Gold pieces are never converted, because the game permits no market where they are sold for money. The currency selector does not change these prices, and they are never part of a total in dollars.
+- **Tax.** Prices are what the buyer pays. A seller on the Grand Exchange receives 2 percent less on most items.
+- **Whole numbers.** Prices are shown as whole gold pieces, as in the game. Calculations use the unrounded values.
+
+## Worked example
+
+Illustrative example: the latest trades of an item are a buyer who paid 1,520 gold pieces four minutes ago and a seller who received 1,480 ten minutes ago. The reference price is 1,520 gp, the highest bid is 1,480 gp and the spread is 40 gp. If the last trade of the day at 23:58 is a buyer paying 1,505, the daily close is 1,505 gp.
+
+## Change log
+
+Each change and dated correction is listed here with its date and reason.
+
+## Related metrics
+
+- [VEI OSRS 100](/methodology/osrs-100/): the index calculated from these prices.
+- [Spread](/methodology/spread/): the difference between the two prices.
+- [Data freshness](/methodology/data-freshness/): how the age of a price is shown.
