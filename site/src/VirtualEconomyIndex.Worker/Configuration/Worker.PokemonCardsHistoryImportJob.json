@@ -14,6 +14,7 @@
       "MaximumDays": 365,
       "DaysPerRun": 10,
       "SecondsBetweenDays": 1,
+      "HoursAfterRefusal": 24,
       "MaximumAttemptsPerDay": 3
     }
   }

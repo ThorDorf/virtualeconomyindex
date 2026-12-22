@@ -51,6 +51,8 @@ public sealed class PokemonCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
         using var hosting = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>
         {
             ["Storage:ConnectorDataDirectory"] = dataDirectory,
+            ["Connectors:TcgCsv:Enabled"] = "true",
+            ["Connectors:TcgCsv:DisplayEnabled"] = "true",
             ["HistoryImport:PokemonCards:MinimumCards"] = "5",
             ["HistoryImport:PokemonCards:MaximumDays"] = "2",
             ["HistoryImport:PokemonCards:SecondsBetweenDays"] = "0",
@@ -61,6 +63,7 @@ public sealed class PokemonCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
         {
             services.AddSingleton<TimeProvider>(clock);
             services.AddHttpClient("TcgCsv").ConfigurePrimaryHttpMessageHandler(() => source);
+            services.AddHttpClient("TcgCsvArchive").ConfigurePrimaryHttpMessageHandler(() => source);
         }));
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/pokemon/")).StatusCode);
@@ -82,6 +85,13 @@ public sealed class PokemonCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
         // The history waits for a card import that ran to its end, as the job runner records it.
         Assert.StartsWith("The history waits", await RunJobAsync(factory.Services, clock, "PokemonCardsHistoryImportJob"), StringComparison.Ordinal);
         await ExecuteAsync("INSERT INTO job_state (job_name, has_pending_work, consecutive_failure_count, last_completed_at_utc, created_at_utc, updated_at_utc) VALUES ('PokemonCardsCatalogueImportJob', 0, 0, '2027-01-01', '2027-01-01', '2027-01-01')");
+
+        // A closed archive is asked once and then left alone for a day.
+        source.IsArchiveClosed = true;
+        Assert.StartsWith("The source refuses its archive", await RunJobAsync(factory.Services, clock, "PokemonCardsHistoryImportJob"), StringComparison.Ordinal);
+        source.IsArchiveClosed = false;
+        Assert.StartsWith("The source refuses its archive", await RunJobAsync(factory.Services, clock, "PokemonCardsHistoryImportJob"), StringComparison.Ordinal);
+        await ExecuteAsync("DELETE FROM job_state WHERE job_name = 'PokemonCardsHistoryImportProgress'");
 
         // The day before yesterday has no file at the source, which is no error, and no day is asked for twice.
         Assert.Equal("2 days read from 2026-12-30 on, 11 prices stored, 0 days left.", await RunJobAsync(factory.Services, clock, "PokemonCardsHistoryImportJob"));
@@ -178,10 +188,17 @@ public sealed class PokemonCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
 
         public bool IsSecondBuild { get; set; }
 
+        public bool IsArchiveClosed { get; set; }
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Assert.Equal("tcgcsv.com", request.RequestUri!.Host);
             var path = request.RequestUri.AbsolutePath;
+            if (IsArchiveClosed && path.StartsWith("/archive/", StringComparison.Ordinal))
+            {
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Forbidden));
+            }
+
             byte[]? body = path == "/last-updated.txt"
                 ? Encoding.UTF8.GetBytes(IsSecondBuild ? "2027-01-01T10:05:00+0000" : "2026-12-31T20:05:00+0000")
                 : Files.TryGetValue(path, out var file) ? File.ReadAllBytes(Path.Combine(FixtureFolder(), file)) : null;

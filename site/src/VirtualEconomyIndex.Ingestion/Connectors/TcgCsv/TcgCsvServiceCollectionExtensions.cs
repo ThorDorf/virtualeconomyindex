@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Ingestion.Shared;
 
 namespace VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
@@ -23,6 +24,11 @@ public static class TcgCsvServiceCollectionExtensions
             serviceProvider,
             new Lazy<TcgCsvSnapshot>(() => serviceProvider.GetRequiredService<TcgCsvSnapshot>())));
         services.AddMarketplaceConnector<TcgCsvConnector>(configuration);
+        services.AddHttpClient(TcgCsvArchiveClient.HttpClientName, (serviceProvider, client) =>
+        {
+            client.BaseAddress = new Uri(serviceProvider.GetRequiredService<IOptionsMonitor<ConnectorOptions>>().Get(TcgCsvConnector.StaticConnectorName).BaseAddress, UriKind.Absolute);
+            client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", serviceProvider.GetRequiredService<IOptions<IngestionOptions>>().Value.UserAgent);
+        });
         return services;
     }
 }

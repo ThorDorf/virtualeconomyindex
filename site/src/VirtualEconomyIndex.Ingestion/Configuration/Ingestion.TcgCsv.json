@@ -1,8 +1,8 @@
 {
   "Connectors": {
     "TcgCsv": {
-      "Enabled": true,
-      "DisplayEnabled": true,
+      "Enabled": false,
+      "DisplayEnabled": false,
       "GameSlug": "pokemon",
       "BaseAddress": "https://tcgcsv.com/",
       "PollingIntervalSeconds": 3600,

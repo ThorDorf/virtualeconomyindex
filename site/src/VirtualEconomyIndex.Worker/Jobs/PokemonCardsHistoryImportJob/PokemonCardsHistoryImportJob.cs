@@ -48,6 +48,11 @@ public sealed partial class PokemonCardsHistoryImportJob(
             return JobStepResult.Completed(0, 0, "Every day is imported.");
         }
 
+        if (progress.RefusedUntilUtc > timeProvider.GetUtcNow().UtcDateTime)
+        {
+            return JobStepResult.Completed(0, 0, DescribeRefusal(progress));
+        }
+
         if (!await store.IsCatalogueReadyAsync(nameof(PokemonCardsCatalogueImportJob), cancellationToken))
         {
             return JobStepResult.Completed(0, 0, "The history waits for the card import.");
@@ -83,15 +88,12 @@ public sealed partial class PokemonCardsHistoryImportJob(
                 {
                     priceCount += await ImportDayAsync(progress.NextDay, variants, cancellationToken);
                 }
-                catch (ConnectorPausedException paused)
+                catch (HttpRequestException refused) when (refused.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
                 {
-                    // A refusal may mean that the source has no such day; too many requests say nothing about the day.
-                    if (paused.StatusCode != (int)HttpStatusCode.Forbidden)
-                    {
-                        await store.WriteProgressAsync(progress, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
-                    }
-
-                    return JobStepResult.Completed(dayCount, 0, string.Create(CultureInfo.InvariantCulture, $"The source is paused until {paused.ResumeAtUtc:O}."));
+                    LogFailed(refused, Name, progress.NextDay);
+                    progress = progress with { FailedAttempts = progress.FailedAttempts + 1, RefusedUntilUtc = timeProvider.GetUtcNow().UtcDateTime.AddHours(settings.HoursAfterRefusal) };
+                    await store.WriteProgressAsync(progress, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
+                    return JobStepResult.Completed(dayCount, 1, DescribeRefusal(progress));
                 }
                 catch (Exception exception) when (exception is HttpRequestException or ExecutionRejectedException or JsonException or InvalidDataException or IOException)
                 {
@@ -104,7 +106,7 @@ public sealed partial class PokemonCardsHistoryImportJob(
             }
 
             dayCount++;
-            progress = progress with { NextDay = progress.NextDay.AddDays(1), FailedAttempts = 0 };
+            progress = progress with { NextDay = progress.NextDay.AddDays(1), FailedAttempts = 0, RefusedUntilUtc = null };
             await store.WriteProgressAsync(progress, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
         }
 
@@ -112,6 +114,9 @@ public sealed partial class PokemonCardsHistoryImportJob(
             CultureInfo.InvariantCulture,
             $"{dayCount} days read from {firstDay:yyyy-MM-dd} on, {priceCount} prices stored, {Math.Max(0, progress.LastDay.DayNumber - progress.NextDay.DayNumber + 1)} days left."));
     }
+
+    private static string DescribeRefusal(HistoryImportProgress progress) =>
+        string.Create(CultureInfo.InvariantCulture, $"The source refuses its archive; asked again after {progress.RefusedUntilUtc:yyyy-MM-dd HH:mm} UTC.");
 
     private async Task<int> ImportDayAsync(DateOnly day, IReadOnlyDictionary<string, int> variants, CancellationToken cancellationToken)
     {

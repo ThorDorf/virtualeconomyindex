@@ -8,7 +8,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.PokemonCardsHistoryImportJob;
 /// <param name="NextDay">The day to read next; the import goes forward in time.</param>
 /// <param name="LastDay">The newest day to read.</param>
 /// <param name="FailedAttempts">Runs that started the next day and did not finish it.</param>
-public sealed record HistoryImportProgress(DateOnly NextDay, DateOnly LastDay, int FailedAttempts);
+/// <param name="RefusedUntilUtc">Set when the source refused its archive; nothing is asked before.</param>
+public sealed record HistoryImportProgress(DateOnly NextDay, DateOnly LastDay, int FailedAttempts, DateTime? RefusedUntilUtc = null);
 
 /// <summary>The reads and the progress row of <see cref="PokemonCardsHistoryImportJob"/>, with parameterised statements (rule 4).</summary>
 public sealed class PokemonCardsHistoryImportStore(MySqlDataSource dataSource)

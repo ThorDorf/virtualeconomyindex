@@ -29,7 +29,7 @@ public sealed class TcgCsvConnectorTests : IDisposable
         var configuration = new ConfigurationBuilder()
             .AddJsonFile(Path.Combine(configurationFolder, "Ingestion.Shared.json"), optional: false)
             .AddJsonFile(Path.Combine(configurationFolder, "Ingestion.TcgCsv.json"), optional: false)
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["Connectors:TcgCsv:RateLimit:TokenLimit"] = "1000" })
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Connectors:TcgCsv:Enabled"] = "true", ["Connectors:TcgCsv:RateLimit:TokenLimit"] = "1000" })
             .Build();
         var services = new ServiceCollection();
         services.AddLogging();
@@ -37,6 +37,7 @@ public sealed class TcgCsvConnectorTests : IDisposable
         services.AddSingleton<IConnectorDataDirectory>(new FixedDataDirectory(folder));
         services.AddTcgCsvConnector(configuration);
         services.AddHttpClient(Name).ConfigurePrimaryHttpMessageHandler(() => handler);
+        services.AddHttpClient("TcgCsvArchive").ConfigurePrimaryHttpMessageHandler(() => handler);
         provider = services.BuildServiceProvider();
 
         MapBuild("2026-12-31T20:05:00+0000");
@@ -157,6 +158,18 @@ public sealed class TcgCsvConnectorTests : IDisposable
         Assert.Equal(210.12m, Assert.Single(prices, price => price.ProductIdentifier == 42004).MarketPrice);
         Assert.Equal(600m, prices.Single(price => price.ExternalItemIdentifier == "246701:Holofoil").MarketPrice);
         Assert.Empty(Directory.EnumerateFiles(folder, "archive-*", SearchOption.AllDirectories));
+    }
+
+    [Fact]
+    public async Task ARefusedArchiveDoesNotPauseTheDailyPrices()
+    {
+        handler.MapStatus(HttpMethod.Get, ArchivePath, HttpStatusCode.Forbidden);
+
+        var refused = await Assert.ThrowsAsync<HttpRequestException>(
+            () => provider.GetRequiredService<ITcgCsvArchiveClient>().GetPricesAsync(new DateOnly(2026, 12, 31), CancellationToken.None));
+
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Equal(SnapshotPreparationStatus.Ready, (await PrepareAsync(null)).Status);
     }
 
     [Fact]

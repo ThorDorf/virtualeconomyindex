@@ -18,6 +18,9 @@ public sealed class TcgCsvArchiveClient(
     IOptionsMonitor<TcgCsvOptions> options,
     IConnectorDataDirectory connectorDataDirectory) : ITcgCsvArchiveClient
 {
+    /// <summary>A client of its own: when the source refuses its archive, the connector with the daily prices is not paused.</summary>
+    internal const string HttpClientName = "TcgCsvArchive";
+
     private const string PricesFileName = "prices";
     private const long BytesPerMegabyte = 1024 * 1024;
 
@@ -45,7 +48,7 @@ public sealed class TcgCsvArchiveClient(
 
     private async Task<bool> DownloadAsync(TcgCsvOptions settings, string date, string path, CancellationToken cancellationToken)
     {
-        using HttpClient client = httpClientFactory.CreateClient(TcgCsvConnector.StaticConnectorName);
+        using HttpClient client = httpClientFactory.CreateClient(HttpClientName);
         Uri uri = new(settings.ArchivePath.Replace("{0}", date, StringComparison.Ordinal), UriKind.Relative);
         using HttpResponseMessage response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         if (response.StatusCode == HttpStatusCode.NotFound)

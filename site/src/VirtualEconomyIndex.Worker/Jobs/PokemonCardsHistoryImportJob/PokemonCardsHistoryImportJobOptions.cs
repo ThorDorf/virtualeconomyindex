@@ -29,6 +29,10 @@ public sealed class PokemonCardsHistoryImportJobOptions
     [Range(0, 60)]
     public int SecondsBetweenDays { get; set; }
 
+    /// <summary>The wait after the source refused its archive, which it has closed for weeks before.</summary>
+    [Range(1, 720)]
+    public int HoursAfterRefusal { get; set; }
+
     /// <summary>A day without a usable answer is tried in this many runs, then passed.</summary>
     [Range(1, 100)]
     public int MaximumAttemptsPerDay { get; set; }
