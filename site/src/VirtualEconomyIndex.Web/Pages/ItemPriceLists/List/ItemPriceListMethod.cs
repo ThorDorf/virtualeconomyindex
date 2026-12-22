@@ -14,4 +14,7 @@ public sealed class ItemPriceListMethod
 
     /// <summary>Items with their own experience or materials; empty when the method uses the items of the list with nothing added.</summary>
     public IList<ItemPriceListMethodGroup> Groups { get; } = [];
+
+    /// <summary>What is made with the method. A list with recipes compares those, and needs neither groups nor a multiplier.</summary>
+    public IList<ItemPriceListRecipe> Recipes { get; } = [];
 }

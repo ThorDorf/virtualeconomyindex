@@ -54,6 +54,7 @@ public sealed class ItemPriceListMethodComparisonBuilder(
         tables.AddRange(methods.Except(shared).Select(method => BuildOwnTable(listSlug, method)));
         return new ItemPriceListMethodComparison(
             BuildBars(listSlug, methods),
+            text["MethodsNote", options.Value.MaximumDaysToBuyMethodItems].Value,
             tables,
             BuildExample(listSlug, definition, shared),
             [.. methods.Select(method => new ItemPriceListMethodExplanation(

@@ -41,6 +41,55 @@
   <data name="prayer-training.Method.ensouled-heads.Text" xml:space="preserve"><value>A spell of the Arceuus spellbook turns the head into a monster, and killing it gives the experience. We count the head and the runes of the spell, but not the food, potions or time for the fights. The best heads need level 90 Magic.</value></data>
   <data name="prayer-training.Method.ensouled-heads.TableHeading" xml:space="preserve"><value>Every ensouled head</value></data>
   <data name="prayer-training.Method.ensouled-heads.TableText" xml:space="preserve"><value>The cost of level 99 includes the runes. Look at the units traded a day too: a cheap head that hardly anyone sells will not get you there. Heads from the Grand Exchange can only be used near the Dark Altar.</value></data>
+  <data name="herblore-training.LinkText" xml:space="preserve"><value>Herblore training costs</value></data>
+  <data name="herblore-training.Choice" xml:space="preserve"><value>Herblore</value></data>
+  <data name="herblore-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
+  <data name="herblore-training.Heading" xml:space="preserve"><value>What Herblore training costs in Old School RuneScape</value></data>
+  <data name="herblore-training.Introduction" xml:space="preserve"><value>What level 99 costs once the potions are sold.</value></data>
+  <data name="herblore-training.PageTitle" xml:space="preserve"><value>Cheapest Way to 99 Herblore in OSRS</value></data>
+  <data name="herblore-training.PageDescription" xml:space="preserve"><value>What 99 Herblore costs in Old School RuneScape with each potion, after you sell what you make: materials, sale price, tax and cost per experience.</value></data>
+  <data name="herblore-training.TableHeading" xml:space="preserve"><value>What the materials cost</value></data>
+  <data name="herblore-training.MethodsTableHeading" xml:space="preserve"><value>Every potion, cheapest first</value></data>
+  <data name="herblore-training.MethodsTableText" xml:space="preserve"><value>The cost is what the ingredients take, less what the potions sell for. The money you need up front is far higher, because you buy before you sell.</value></data>
+  <data name="herblore-training.Note" xml:space="preserve"><value>The cost of level 99 counts all {1} experience, from zero. Most methods open at a higher level, so compare the cost per XP and pick what you can make now.</value></data>
+  <data name="herblore-training.Method.potions" xml:space="preserve"><value>Mixing potions</value></data>
+  <data name="herblore-training.Method.potions.Text" xml:space="preserve"><value>You buy the unfinished potion and the second ingredient. A new potion has three doses, so we count it as three quarters of one with four. Potions made from a finished potion, such as super combat, keep four. The chance of an extra dose from an amulet of chemistry is not counted.</value></data>
+  <data name="construction-training.LinkText" xml:space="preserve"><value>Construction training costs</value></data>
+  <data name="construction-training.Choice" xml:space="preserve"><value>Construction</value></data>
+  <data name="construction-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
+  <data name="construction-training.Heading" xml:space="preserve"><value>What Construction training costs in Old School RuneScape</value></data>
+  <data name="construction-training.Introduction" xml:space="preserve"><value>What level 99 costs with each method.</value></data>
+  <data name="construction-training.PageTitle" xml:space="preserve"><value>Cheapest Way to 99 Construction in OSRS</value></data>
+  <data name="construction-training.PageDescription" xml:space="preserve"><value>What 99 Construction costs in Old School RuneScape: Mahogany Homes against oak larders, mythical capes and mahogany tables, at current plank prices.</value></data>
+  <data name="construction-training.TableHeading" xml:space="preserve"><value>What the materials cost</value></data>
+  <data name="construction-training.MethodsTableHeading" xml:space="preserve"><value>Slow and cheap, or fast and dear?</value></data>
+  <data name="construction-training.MethodsTableText" xml:space="preserve"><value>Mahogany Homes gets the most out of every plank but takes far longer. Mahogany tables are among the fastest ways to 99, and you pay for it. Nothing you build can be sold.</value></data>
+  <data name="construction-training.Note" xml:space="preserve"><value>The cost of level 99 counts all {1} experience, from zero. Most methods open at a higher level, so compare the cost per XP and pick what you can make now.</value></data>
+  <data name="construction-training.Method.mahogany-homes" xml:space="preserve"><value>Mahogany Homes</value></data>
+  <data name="construction-training.Method.mahogany-homes.Text" xml:space="preserve"><value>You repair furniture for customers around the world. The experience is the average per plank, with the reward for finishing the contract, as collected by players on the wiki. We count half a steel bar per contract. The wiki puts it at up to 210,000 experience an hour with mahogany planks, and up to 280,000 with a plank sack.</value></data>
+  <data name="construction-training.Method.own-house" xml:space="preserve"><value>Building in your own house</value></data>
+  <data name="construction-training.Method.own-house.Text" xml:space="preserve"><value>You build and remove the same piece again and again. We count the planks and the wage of a demon butler who fetches them, 10,000 gold for eight trips of 26. He works for you from level 50; before that a cheaper servant does. The wiki puts mahogany tables at up to 900,000 experience an hour. Mythical capes need the quest Dragon Slayer II, and you get the cape back.</value></data>
+  <data name="crafting-training.LinkText" xml:space="preserve"><value>Crafting training costs</value></data>
+  <data name="crafting-training.Choice" xml:space="preserve"><value>Crafting</value></data>
+  <data name="crafting-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
+  <data name="crafting-training.Heading" xml:space="preserve"><value>What Crafting training costs in Old School RuneScape</value></data>
+  <data name="crafting-training.Introduction" xml:space="preserve"><value>What level 99 costs once you sell what you make.</value></data>
+  <data name="crafting-training.PageTitle" xml:space="preserve"><value>Cheapest Way to 99 Crafting in OSRS</value></data>
+  <data name="crafting-training.PageDescription" xml:space="preserve"><value>What 99 Crafting costs in Old School RuneScape after you sell what you make: gems, glass, battlestaves, dragonhide bodies and amethyst compared.</value></data>
+  <data name="crafting-training.TableHeading" xml:space="preserve"><value>What the materials cost</value></data>
+  <data name="crafting-training.MethodsTableHeading" xml:space="preserve"><value>Everything you can craft, cheapest first</value></data>
+  <data name="crafting-training.MethodsTableText" xml:space="preserve"><value>The cost is what the materials take, less what the finished items sell for. The money you need up front can be far higher, because you buy before you sell.</value></data>
+  <data name="crafting-training.Note" xml:space="preserve"><value>The cost of level 99 counts all {1} experience, from zero. Most methods open at a higher level, so compare the cost per XP and pick what you can make now.</value></data>
+  <data name="crafting-training.Method.gems" xml:space="preserve"><value>Cutting gems</value></data>
+  <data name="crafting-training.Method.gems.Text" xml:space="preserve"><value>You buy uncut gems and sell the cut ones. All you need is a chisel.</value></data>
+  <data name="crafting-training.Method.glass" xml:space="preserve"><value>Blowing glass</value></data>
+  <data name="crafting-training.Method.glass.Text" xml:space="preserve"><value>You buy molten glass and sell what you blow from it. Cheap, but there is little experience in each piece.</value></data>
+  <data name="crafting-training.Method.battlestaves" xml:space="preserve"><value>Battlestaves</value></data>
+  <data name="crafting-training.Method.battlestaves.Text" xml:space="preserve"><value>You put a charged orb on a battlestaff and sell the result. It ties up a lot of gold, so a small change in price matters more than the experience.</value></data>
+  <data name="crafting-training.Method.dragonhide" xml:space="preserve"><value>Dragonhide bodies</value></data>
+  <data name="crafting-training.Method.dragonhide.Text" xml:space="preserve"><value>You sew three pieces of dragon leather into a body and sell it. The thread is not counted. The wiki puts black bodies at more than 430,000 experience an hour, the most on this page.</value></data>
+  <data name="crafting-training.Method.amethyst" xml:space="preserve"><value>Amethyst</value></data>
+  <data name="crafting-training.Method.amethyst.Text" xml:space="preserve"><value>You cut one amethyst into 15 bolt tips, 15 arrowtips, 5 javelin tips or 8 dart tips. It opens at level 83.</value></data>
   <data name="runes.LinkText" xml:space="preserve"><value>Rune prices</value></data>
   <data name="runes.Choice" xml:space="preserve"><value>Runes</value></data>
   <data name="runes.Action" xml:space="preserve"><value>See every rune</value></data>
@@ -56,7 +105,7 @@
   <data name="raid-gear.PageTitle" xml:space="preserve"><value>OSRS Raid Gear Prices</value></data>
   <data name="raid-gear.PageDescription" xml:space="preserve"><value>What Old School RuneScape raid gear sells for: twisted bow, scythe of vitur, Tumeken's shadow and more, with the change over a month and a year.</value></data>
   <data name="herblore-supplies.LinkText" xml:space="preserve"><value>Herblore supply prices</value></data>
-  <data name="herblore-supplies.Choice" xml:space="preserve"><value>Herblore</value></data>
+  <data name="herblore-supplies.Choice" xml:space="preserve"><value>Herbs</value></data>
   <data name="herblore-supplies.Action" xml:space="preserve"><value>See all supplies</value></data>
   <data name="herblore-supplies.Heading" xml:space="preserve"><value>Herblore supply prices in Old School RuneScape</value></data>
   <data name="herblore-supplies.Introduction" xml:space="preserve"><value>What herbs and second ingredients cost, and how that moved in a month and a year.</value></data>
@@ -102,4 +151,16 @@
   <data name="MethodsNote" xml:space="preserve"><value>The cheapest choice for each way, among items of which that many are traded within {0} days.</value></data>
   <data name="MethodsExplanationHeading" xml:space="preserve"><value>What each way takes</value></data>
   <data name="MethodSourceLink" xml:space="preserve"><value>{0} on the RuneScape Wiki</value></data>
+  <data name="RecipesNote" xml:space="preserve"><value>The cheapest choices, among those of which enough is traded within {0} days, at the average prices of the last {1} days. Each counts as if all {2} experience came from it alone, so start with one your level allows.</value></data>
+  <data name="RecipesNoteSale" xml:space="preserve"><value>You live on the difference between two large amounts, so buying in a hurry can turn a small profit into a loss.</value></data>
+  <data name="RecipeMaterials" xml:space="preserve"><value>{0} × {1}, from level {2}</value></data>
+  <data name="RecipeUnits" xml:space="preserve"><value>Make {0}, from level {1}</value></data>
+  <data name="RecipeHardlyTraded" xml:space="preserve"><value>{0} (hardly traded)</value></data>
+  <data name="CostEarned" xml:space="preserve"><value>earns {0}</value></data>
+  <data name="ColumnRecipe" xml:space="preserve"><value>Method</value></data>
+  <data name="ColumnSpent" xml:space="preserve"><value>Spent on materials</value></data>
+  <data name="ColumnRequiredLevel" xml:space="preserve"><value>Level</value></data>
+  <data name="UnitToHighestLevel" xml:space="preserve"><value>gold to level 99</value></data>
+  <data name="UnitEarned" xml:space="preserve"><value>gold profit</value></data>
+  <data name="StageNoteRecipe" xml:space="preserve"><value>{0}, from level {1}</value></data>
 </root>
