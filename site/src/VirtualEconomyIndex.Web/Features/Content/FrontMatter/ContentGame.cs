@@ -7,5 +7,6 @@ public enum ContentGame
     Osrs,
     Poe,
     Poe2,
+    HypixelSkyblock,
     All,
 }

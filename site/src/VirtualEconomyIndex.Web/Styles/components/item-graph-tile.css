@@ -122,6 +122,12 @@
   .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__name {
     font-size: var(--text-body);
   }
+
+  /* A price of millions with its unit is wider than the tile, so the unit may go to a second line. */
+  .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__price {
+    font-size: var(--text-heading-3);
+    white-space: normal;
+  }
 }
 
 /* On a phone a last single tile takes the whole row instead of leaving a hole. */
