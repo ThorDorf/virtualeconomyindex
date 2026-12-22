@@ -1,5 +1,6 @@
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
+using VirtualEconomyIndex.Web.Components.ColourWall;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
 using VirtualEconomyIndex.Web.Components.Stage;
@@ -44,7 +45,8 @@ public sealed record ItemPageBodyModel(
     IReadOnlyList<ChoiceItem> Ranges,
     IReadOnlyList<ChoiceItem> Qualities,
     IReadOnlyList<ChoiceItem> Exteriors,
-    bool IsNameFirst = false)
+    bool IsNameFirst = false,
+    ItemColour? Colour = null)
 {
     private const string Bar = " | ";
 

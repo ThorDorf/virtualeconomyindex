@@ -15,6 +15,11 @@
   background: var(--color-tint-ground);
 }
 
+/* The ground on an exact colour is see-through, so the two parts must not overlap. */
+:is([data-colour-ink="light"], [data-colour-ink="dark"]) .stage-graph::after {
+  inset-block-start: 100%;
+}
+
 .stage-graph > svg {
   position: absolute;
   inset: 0;

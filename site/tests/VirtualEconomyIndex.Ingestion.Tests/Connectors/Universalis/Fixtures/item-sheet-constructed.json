@@ -5,6 +5,8 @@
     { "row_id": 1, "fields": { "CanBeHq": false, "ItemSearchCategory": { "value": 0, "sheet": "ItemSearchCategory", "row_id": 0, "fields": { "Category": 0, "Name": "" } }, "LevelItem@as(raw)": 1, "Name": "Gil" } },
     { "row_id": 2, "fields": { "CanBeHq": false, "ItemSearchCategory": { "value": 58, "sheet": "ItemSearchCategory", "row_id": 58, "fields": { "Category": 3, "Name": "Crystals" } }, "LevelItem@as(raw)": 1, "Name": "Fire Shard" } },
     { "row_id": 5057, "fields": { "CanBeHq": true, "ItemSearchCategory": { "value": 48, "sheet": "ItemSearchCategory", "row_id": 48, "fields": { "Category": 3, "Name": "Metal" } }, "LevelItem@as(raw)": 14, "Name": "Iron Ingot" } },
-    { "row_id": 6000, "fields": { "CanBeHq": false, "ItemSearchCategory": { "value": 48, "sheet": "ItemSearchCategory", "row_id": 48, "fields": { "Category": 3, "Name": "Metal" } }, "LevelItem@as(raw)": 14, "Name": "Not Marketable" } }
+    { "row_id": 6000, "fields": { "CanBeHq": false, "ItemSearchCategory": { "value": 48, "sheet": "ItemSearchCategory", "row_id": 48, "fields": { "Category": 3, "Name": "Metal" } }, "LevelItem@as(raw)": 14, "Name": "Not Marketable" } },
+    { "row_id": 13116, "fields": { "AdditionalData": { "value": 103, "sheet": "Stain", "row_id": 103, "fields": { "Color": 991143, "IsMetallic": true } }, "CanBeHq": false, "ItemSearchCategory": { "value": 54, "sheet": "ItemSearchCategory", "row_id": 54, "fields": { "Category": 3, "Name": "Dyes" } }, "LevelItem@as(raw)": 1, "Name": "Metallic Dye" } },
+    { "row_id": 52254, "fields": { "AdditionalData": { "value": 1, "sheet": "Stain", "row_id": 1, "fields": { "Color": 14999504, "IsMetallic": false } }, "CanBeHq": false, "ItemSearchCategory": { "value": 54, "sheet": "ItemSearchCategory", "row_id": 54, "fields": { "Category": 3, "Name": "Dyes" } }, "LevelItem@as(raw)": 1, "Name": "Dye Of Many Colours" } }
   ]
 }

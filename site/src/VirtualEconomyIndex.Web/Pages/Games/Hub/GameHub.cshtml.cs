@@ -9,13 +9,16 @@ using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.ColourWall;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.ColourWalls;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.RouteMaps;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
@@ -39,6 +42,9 @@ public sealed class GameHubModel(
     IndexChartDataFactory chartDataFactory,
     IMarketMapQuery marketMapQuery,
     MarketMapBuilder marketMapBuilder,
+    ColourWallReader colourWalls,
+    ICategoryShowpieceQuery showpieceQuery,
+    RouteMapBuilder routeMaps,
     IPageIndexStateResolver indexStates,
     IPageSectionLoader<GameHubContext> sectionLoader,
     IPagePatternBuilder pagePatternBuilder,
@@ -63,6 +69,12 @@ public sealed class GameHubModel(
 
     /// <summary>The market map, or null while too few items have a price.</summary>
     public MarketMapModel? MarketMap { get; private set; }
+
+    /// <summary>The wall of items that are a colour, or null for a game without one.</summary>
+    public ColourWallContent? ColourWall { get; private set; }
+
+    /// <summary>The best trip between the markets of the game, or null for a game without a map or a day without one.</summary>
+    public RouteMapPageModel? RouteMap { get; private set; }
 
     public IReadOnlyList<BudgetItem> BudgetItems { get; private set; } = [];
 
@@ -90,6 +102,9 @@ public sealed class GameHubModel(
     public string CategoriesHeading { get; private set; } = string.Empty;
 
     public IReadOnlyList<GameHubCategoryCard> Categories { get; private set; } = [];
+
+    /// <summary>The categories below the cards, folded; empty for a game whose cards name no items.</summary>
+    public IReadOnlyList<GameHubCategoryCard> MoreCategories { get; private set; } = [];
 
     public IReadOnlyList<RenderedPageSection> Sections { get; private set; } = [];
 
@@ -121,16 +136,19 @@ public sealed class GameHubModel(
         Chart = chartIndex is null ? null : await BuildChartAsync(chartIndex, chartRange, cancellationToken);
         var items = await marketMapQuery.GetAsync(hub.Game.Slug, options.Value.MarketItemReadCount, cancellationToken);
         MarketMap = marketMapBuilder.BuildMap(hub.Game.Slug, items, chartRange, isRangeChosen: range is not null);
+        ColourWall = await colourWalls.ReadForGameAsync(hub.Game.Slug, cancellationToken);
+        RouteMap = await routeMaps.BuildForGameAsync(hub.Game.Slug, cancellationToken);
         BudgetItems = marketMapBuilder.BuildBudget(items);
         Gainers = SelectMovers(hub.Gainers, []);
         Losers = SelectMovers(hub.Losers, Gainers);
         NewestContainers = hub.NewestContainers.Where(container => container.ImageSourceUrl is not null).Take(options.Value.CardCount).ToList();
         Categories = BuildCategories(hub, shortName, await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken), items);
+        await AddShowpiecesAsync(hub, cancellationToken);
         CategoriesHeading = text[priceListOptions.Value.Games.ContainsKey(hub.Game.Slug) ? "PriceListsHeading" : "CategoriesHeading"].Value;
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
         // The list of all items is empty until the first item page is released.
         AllItemsPath = (await allItemsPageQuery.GetAsync(hub.Game.Slug, 1, cancellationToken))?.TotalCount > 0 ? GameHubPaths.AllItems(hub.Game.Slug) : null;
-        IntroductionParagraphs = text.ForGame("Introduction", shortName, hub.Game.Name, Categories.Count.ToString(CultureInfo.InvariantCulture))
+        IntroductionParagraphs = text.ForGame("Introduction", shortName, hub.Game.Name, (Categories.Count + MoreCategories.Count).ToString(CultureInfo.InvariantCulture))
             .ReplaceLineEndings("\n")
             .Split(ParagraphSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -318,6 +336,36 @@ public sealed class GameHubModel(
         }
 
         return cards;
+    }
+
+    /// <summary>Names the dearest item on every category card of a game that is configured for it, and folds the cheaper categories.</summary>
+    private async Task AddShowpiecesAsync(GameHubReadModel hub, CancellationToken cancellationToken)
+    {
+        if (!options.Value.ShowpieceMinimumTradedDays.TryGetValue(hub.Game.Slug, out var minimumTradedDays))
+        {
+            return;
+        }
+
+        var showpieces = (await showpieceQuery.GetAsync(hub.Game.Slug, minimumTradedDays, cancellationToken))
+            .Take(options.Value.ShowpieceCategoryCount)
+            .ToList();
+        var cards = Categories.ToDictionary(card => card.Path, StringComparer.Ordinal);
+        var shown = showpieces
+            .Where(showpiece => cards.ContainsKey(GameHubPaths.Category(hub.Game.Slug, showpiece.CategoryPath)))
+            .Select(showpiece => cards[GameHubPaths.Category(hub.Game.Slug, showpiece.CategoryPath)] with
+            {
+                DearestItemName = showpiece.Name,
+                DearestItemPrice = formatter.FormatMarketValue(showpiece.Price),
+            })
+            .ToList();
+        if (shown.Count == 0)
+        {
+            return;
+        }
+
+        var shownPaths = shown.Select(card => card.Path).ToHashSet(StringComparer.Ordinal);
+        MoreCategories = Categories.Where(card => !shownPaths.Contains(card.Path)).ToList();
+        Categories = shown;
     }
 
     private static bool IsWithin(string? path, string categoryPath) =>
