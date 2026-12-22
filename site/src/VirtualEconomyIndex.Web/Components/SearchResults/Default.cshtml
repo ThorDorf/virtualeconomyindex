@@ -27,10 +27,10 @@
   @if (rows.Count == 0)
   {
     <vc:empty-state title="@Model.EmptyTitle" text="@Model.EmptyText" />
-    <partial name="~/Components/SearchResults/_Suggestions.cshtml" model="Model.Suggestions" />
+    @await Html.PartialAsync("~/Components/SearchResults/_Suggestions.cshtml", Model.Suggestions)
   }
   else
   {
-    <vc:data-table caption="@Model.Caption" columns="@Model.Columns" rows="@rows" pagination="@Model.Pagination" caption-hidden="true" />
+    <vc:data-table caption="@Model.Caption" columns="@Model.Columns" rows="@rows" pagination="@Model.Pagination" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
   }
 </div>

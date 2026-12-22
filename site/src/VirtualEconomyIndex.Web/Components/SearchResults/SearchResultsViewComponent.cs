@@ -38,18 +38,21 @@ public sealed class SearchResultsViewComponent : ViewComponent
     /// <param name="rows">The results of this page. Required; none prints the empty state.</param>
     /// <param name="currentType">The <see cref="SearchResultGroup.Type"/> being shown; null is the first tab.</param>
     /// <param name="pagination">The paging position, or null.</param>
+    /// <param name="showAllColumns">True for <c>?columns=all</c>, the link the table offers on narrow screens.</param>
     public IViewComponentResult Invoke(
         string query,
         IReadOnlyList<SearchResultGroup> groups,
         IReadOnlyList<SearchResultRow> rows,
         string? currentType = null,
-        PaginationModel? pagination = null)
+        PaginationModel? pagination = null,
+        bool showAllColumns = false)
     {
         ArgumentNullException.ThrowIfNull(query);
         ArgumentNullException.ThrowIfNull(groups);
         ArgumentNullException.ThrowIfNull(rows);
 
-        var current = currentType ?? (groups.Count == 0 ? null : groups[0].Type);
+        // A null value given through the tag helper arrives as an empty string.
+        var current = !string.IsNullOrEmpty(currentType) ? currentType : groups.Count == 0 ? null : groups[0].Type;
         var tabs = groups
             .Select(group => new TabItem(
                 localizer["TabText", group.Label, formatter.FormatCount(group.Count, CountContext.Table)].Value,
@@ -72,6 +75,7 @@ public sealed class SearchResultsViewComponent : ViewComponent
             ],
             Rows: rows,
             Pagination: pagination,
+            ShowAllColumns: showAllColumns,
             EmptyTitle: localizer["EmptyTitle", query].Value,
             EmptyText: localizer["EmptyText"].Value,
             Suggestions: Suggestions(localizer));

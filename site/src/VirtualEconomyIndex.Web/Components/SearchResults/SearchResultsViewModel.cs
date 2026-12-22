@@ -14,6 +14,7 @@ public sealed record SearchResultsViewModel(
     IReadOnlyList<ColumnDefinition> Columns,
     IReadOnlyList<SearchResultRow> Rows,
     PaginationModel? Pagination,
+    bool ShowAllColumns,
     string EmptyTitle,
     string EmptyText,
     IReadOnlyList<SearchResultsSuggestion> Suggestions);
