@@ -117,7 +117,7 @@ public abstract class MoversPageModelBase(
         TableCaption = text[gainers ? "GainersCaption" : "LosersCaption", windowText].Value;
         WindowChoices = MoversWindowKeys.All
             .Select(key => new ChoiceItem(
-                text["Window." + key].Value,
+                text["WindowShort." + key].Value,
                 key == MoversWindowKeys.Hours24 ? barePath : barePath + "?" + WindowParameter + "=" + key,
                 key == windowKey))
             .ToList();
@@ -152,7 +152,7 @@ public abstract class MoversPageModelBase(
         Cards = Rows
             .Skip(1)
             .Take(MaximumCards)
-            .Select(row => new ItemGridEntry(NameOf(row), PathOf(row), row.ImageSourceUrl, row.Price.Amount, row.ChangePercent, windowText))
+            .Select(row => new ItemGridEntry(row.ItemName, PathOf(row), row.ImageSourceUrl, row.Price.Amount, row.ChangePercent, windowText, Note: ItemGridEntry.NoteOf(row.VariantLabel)))
             .ToList();
 
         this.SetPageType(WebPageTypes.Movers);

@@ -65,7 +65,7 @@ public sealed class ContentsSection(IDisplayFormatter formatter, ItemChanceForma
             item.ImageSourceUrl,
             lowest,
             Grade: grade,
-            Note: notes.Any(note => note is not null) ? string.Join(" · ", notes.Where(note => note is not null)) : null);
+            Note: ItemGridEntry.NoteOf(notes));
     }
 }
 

@@ -206,12 +206,13 @@ public sealed class IndexPageBodyBuilder(
         .ThenBy(constituent => constituent.Position)
         .Take(options.Value.MoverCount)
         .Select(constituent => new ItemGridEntry(
-            NameOf(constituent),
+            constituent.ItemName,
             constituent.PagePath!,
             constituent.ImageSourceUrl,
             constituent.ReferencePrice!.Amount,
             constituent.ChangePercent24Hours,
-            text["Window24Hours"].Value))
+            text["Window24Hours"].Value,
+            Note: ItemGridEntry.NoteOf(constituent.VariantLabel)))
         .ToList();
 
     private List<IndexPageTile> BuildTiles(IndexPageReadModel page)

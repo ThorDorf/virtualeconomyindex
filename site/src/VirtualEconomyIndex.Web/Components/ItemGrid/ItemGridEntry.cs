@@ -12,4 +12,12 @@ public sealed record ItemGridEntry(
     string? ChangeWindow = null,
     RarityGrade? Grade = null,
     string? Note = null,
-    int? Tint = null);
+    int? Tint = null)
+{
+    /// <summary>One quiet line of the parts that are known, such as the version of the item and what is said about its price.</summary>
+    public static string? NoteOf(params ReadOnlySpan<string?> parts)
+    {
+        var known = parts.ToArray().Where(part => !string.IsNullOrWhiteSpace(part)).ToList();
+        return known.Count == 0 ? null : string.Join(" · ", known);
+    }
+}

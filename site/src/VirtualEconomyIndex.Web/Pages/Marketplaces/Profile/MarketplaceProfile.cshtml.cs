@@ -165,11 +165,11 @@ public sealed class MarketplaceProfileModel(
         .DistinctBy(item => item.ItemSlug)
         .Take(options.Value.CheapestItemCount)
         .Select(item => new ItemGridEntry(
-            string.IsNullOrWhiteSpace(item.VariantLabel) ? item.ItemName : text["ItemWithVariant", item.ItemName, item.VariantLabel].Value,
+            item.ItemName,
             ItemPageBodyBuilder.ItemPath(item.GameSlug, item.ItemSlug),
             item.ImageSourceUrl,
             item.Price.Amount,
-            Note: text["Saving", formatter.FormatSharePercent(item.SavingPercent)].Value))
+            Note: ItemGridEntry.NoteOf(item.VariantLabel, text["Saving", formatter.FormatSharePercent(item.SavingPercent)].Value)))
         .ToList();
 
     private List<MarketplaceProfileFeeRow> BuildFeeRows(MarketplacePageReadModel page)

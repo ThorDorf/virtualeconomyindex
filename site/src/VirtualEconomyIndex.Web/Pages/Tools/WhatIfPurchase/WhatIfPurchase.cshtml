@@ -43,12 +43,13 @@
 
     IReadOnlyList<ItemGridEntry> Cards(IReadOnlyList<WhatIfPurchaseOutcome> examples) => examples
         .Select(example => new ItemGridEntry(
-            example.ItemName,
+            example.CardName ?? example.ItemName,
             example.Address,
             example.ImageKey,
             example.Result.WorthCents / 100m,
             example.Result.ChangePercent,
-            Text["SinceDate", Formatter.FormatDate(WhatIfPurchaseModel.AsMoment(example.Purchase.Date))].Value))
+            Text["SinceDate", Formatter.FormatDate(WhatIfPurchaseModel.AsMoment(example.Purchase.Date))].Value,
+            Note: ItemGridEntry.NoteOf(example.VariantLabel)))
         .ToList();
 }
 <require-script name="calculator" />
