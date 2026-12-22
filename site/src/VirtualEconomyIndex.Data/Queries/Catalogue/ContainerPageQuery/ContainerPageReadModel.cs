@@ -17,4 +17,8 @@ public sealed record ContainerPageReadModel(
     IReadOnlyList<ContainerPageTierReadModel> Tiers,
     ContainerPageValuationReadModel? Valuation,
     IReadOnlyList<ContainerPageValuationPointReadModel> ValuationHistory,
-    IReadOnlyList<ContainerPageCollectionReadModel> Collections);
+    IReadOnlyList<ContainerPageCollectionReadModel> Collections)
+{
+    /// <summary>The variant of the container's item; <c>null</c> when it has none.</summary>
+    public ContainerPageDefaultVariantReadModel? DefaultVariant { get; init; }
+}

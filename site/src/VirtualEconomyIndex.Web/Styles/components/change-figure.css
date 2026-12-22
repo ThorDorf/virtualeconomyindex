@@ -13,7 +13,3 @@
 .change-figure--loss {
   color: var(--color-loss);
 }
-
-.product-hero__facts .change-figure {
-  font-size: inherit;
-}

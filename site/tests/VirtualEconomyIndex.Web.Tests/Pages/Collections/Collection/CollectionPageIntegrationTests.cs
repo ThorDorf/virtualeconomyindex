@@ -17,7 +17,7 @@ public sealed class CollectionPageIntegrationTests(DatabaseFixture fixture) : IA
     public Task DisposeAsync() => Task.CompletedTask;
 
     [Fact]
-    public async Task The_collection_page_is_a_public_page_with_tiles_and_tables_of_item_links()
+    public async Task The_collection_page_is_a_public_page_with_a_stage_and_cards_of_items_and_cases()
     {
         using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
@@ -28,8 +28,9 @@ public sealed class CollectionPageIntegrationTests(DatabaseFixture fixture) : IA
         PublicPageAssertions.AssertPublicPage(response, html, CollectionPagePath, "index, follow, max-image-preview:large", "public");
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("The Kilowatt Collection", document.QuerySelector("h1")!.TextContent.Trim());
-        Assert.Equal(5, document.QuerySelectorAll("dl.statistic-grid .statistic-tile").Length);
-        Assert.NotEmpty(document.QuerySelectorAll("table.data-table tbody th a[href^='/cs2/items/']"));
+        Assert.StartsWith("$", document.QuerySelector("[data-stage] .price-display__value")!.TextContent, StringComparison.Ordinal);
+        Assert.NotEmpty(document.QuerySelectorAll("a.item-card__link[href^='/cs2/items/']"));
+        Assert.NotEmpty(document.QuerySelectorAll("a.item-card__link[href^='/cs2/cases/']"));
         Assert.Contains("\"ItemList\"", html, StringComparison.Ordinal);
     }
 

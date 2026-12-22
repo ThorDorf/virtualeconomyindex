@@ -317,10 +317,15 @@
     min-height: 36rem;
   }
 
-  /* No wider than its text, so the graph beside it still answers the pointer. */
+  /* The heading is as wide as its text: the graph answers to the pointer beside it. */
   .item-stage--without-picture .item-stage__heading {
-    width: fit-content;
+    align-self: flex-start;
     max-width: none;
+  }
+
+  /* Without a picture a long name needs room above the line. */
+  .item-stage--without-picture:has(.stage-graph) {
+    min-height: 44rem;
   }
 }
 

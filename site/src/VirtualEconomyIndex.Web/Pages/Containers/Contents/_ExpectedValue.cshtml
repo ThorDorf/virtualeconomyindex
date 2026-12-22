@@ -1,0 +1,66 @@
+@model VirtualEconomyIndex.Web.Pages.Containers.Contents.ExpectedValueModel
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@using VirtualEconomyIndex.Web.Pages.Containers.Contents
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ExpectedValueSection> Text
+@{
+  var columns = new List<ColumnDefinition>
+  {
+    new("item", Text["ItemColumn"].Value),
+    new("chance", Text["ChanceColumn"].Value, Numeric: true),
+    new("value", Text["AverageValueColumn"].Value, Numeric: true),
+    new("contribution", Text["ContributionColumn"].Value, Numeric: true),
+  };
+  IHtmlContent Encoded(string? value) => value is null ? Formatter.MissingValueHtml() : new HtmlContentBuilder().Append(value);
+  async Task<IHtmlContent> Price(decimal? amount) => await Component.InvokeAsync("PriceDisplay", new { amount, size = PriceDisplaySize.Small });
+}
+<section class="page-section" aria-labelledby="case-expected-value-heading">
+  <h2 id="case-expected-value-heading">@Text["Heading"]</h2>
+  <p>@Text[Model.RequiresKey ? "Introduction" : "IntroductionWithoutKey", Model.ExpectedValueText, Model.CostText]</p>
+  <dl class="statistic-grid">
+    <vc:statistic-tile label="@Text["CasePrice"].Value" value="@Model.CasePriceText" methodology-url="@Model.MethodologyPath" />
+    <vc:statistic-tile label="@Text["KeyPrice"].Value" value="@Model.KeyPriceText" methodology-url="@Model.MethodologyPath" />
+    <vc:statistic-tile label="@Text["TotalCost"].Value" value="@Model.CostText" methodology-url="@Model.MethodologyPath" />
+    <vc:statistic-tile label="@Text["ExpectedValue"].Value" value="@Model.ExpectedValueText" methodology-url="@Model.MethodologyPath" />
+    <vc:statistic-tile label="@Text["Return"].Value" value="@Model.ReturnText" methodology-url="@Model.MethodologyPath" />
+    <vc:statistic-tile label="@Text["ChanceOfProfit"].Value" value="@Model.ChanceOfProfitText" methodology-url="@Model.MethodologyPath" />
+  </dl>
+  <p>@Text["Average"] <time relative-to="@Model.CalculatedAt" relative-prefix="@Text["Calculated"].Value"></time></p>
+  <p>@Model.CoverageText</p>
+  @if (Model.CalculatorPath is not null)
+  {
+    <p><a href="@Model.CalculatorPath">@Text["OpenCalculator"]</a></p>
+  }
+  @if (Model.Items.Count > 0)
+  {
+    var rows = new List<DataTableRow>();
+    foreach (var item in Model.Items)
+    {
+      rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+      {
+        ["item"] = item.Path is null
+          ? Encoded(item.Name)
+          : new HtmlContentBuilder().AppendHtml("<a href=\"").Append(item.Path).AppendHtml("\">").Append(item.Name).AppendHtml("</a>"),
+        ["chance"] = Encoded(item.ChanceText),
+        ["value"] = await Price(item.AverageValue),
+        ["contribution"] = item.ContributionPercent is { } percent
+          ? new HtmlContentBuilder().AppendHtml(await Price(item.Contribution)).AppendHtml("<br>").Append(Formatter.FormatSharePercent(percent))
+          : Formatter.MissingValueHtml(),
+      }));
+    }
+
+    var unpricedCount = Model.Items.Count(item => item.AverageValue is null);
+    <details class="case-contents__more">
+      <summary>@Text["ShowItems"]</summary>
+      <vc:data-table caption="@Text["ItemsCaption"].Value" columns="columns" rows="rows" density="Compact" />
+      @if (unpricedCount > 0)
+      {
+        <p>@(unpricedCount == 1 ? Text["UnpricedOne"] : Text["Unpriced", unpricedCount])</p>
+      }
+      <p>@Text["ItemsNote"] <a href="@Model.MethodologyPath">@Text["HowWeCalculate"]</a></p>
+    </details>
+  }
+</section>

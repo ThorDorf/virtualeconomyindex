@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Testing;
@@ -83,8 +84,10 @@ public sealed class ItemPageQueryTests
         var page = await GetAsync(GameSlug, RedlineSlug);
 
         Assert.NotNull(page);
-        Assert.Contains(page.Collections, collection => collection.Slug == "the-phoenix-collection");
+        Assert.Contains(page.Collections, collection => collection is { Slug: "the-phoenix-collection", IsPageServed: true });
         var container = Assert.Single(page.Containers, container => container.Slug == "operation-phoenix-weapon-case");
+        Assert.Equal(ContainerType.Case, container.ContainerType);
+        Assert.True(container.IsPageServed);
         Assert.Equal("Classified", container.RarityName);
         Assert.False(container.IsSpecialItem);
         Assert.NotNull(container.DropProbability);
@@ -117,6 +120,7 @@ public sealed class ItemPageQueryTests
         Assert.NotNull(page);
         var membership = Assert.Single(page.IndexMemberships, membership => membership.IndexSlug == "cs2-100");
         Assert.Equal(0.05m, membership.Weight);
+        Assert.True(membership.IsPageServed);
         Assert.Contains(page.Variants, variant => variant.Identifier == membership.VariantIdentifier);
     }
 

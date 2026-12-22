@@ -31,9 +31,15 @@
   <data name="Case.Title" xml:space="preserve"><value>{case} Price, Contents and Expected Value ({gameTag})</value></data>
   <data name="Case.TitleWithoutGameTag" xml:space="preserve"><value>{case} Price, Contents and Expected Value</value></data>
   <data name="Case.TitleShortest" xml:space="preserve"><value>{case} Price and Contents</value></data>
-  <data name="Case.Description" xml:space="preserve"><value>{case} costs {price}. It contains {count} skins; see each item's price, drop status and the computed expected value.</value></data>
+  <data name="Case.Description" xml:space="preserve"><value>{case} costs {price}. It contains {count} skins; see each item's price and the computed expected value.</value></data>
   <data name="Case.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Case.Heading" xml:space="preserve"><value>{case}</value></data>
+  <data name="CaseWithoutExpectedValue.Title" xml:space="preserve"><value>{case} Price and Contents ({gameTag})</value></data>
+  <data name="CaseWithoutExpectedValue.TitleWithoutGameTag" xml:space="preserve"><value>{case} Price and Contents</value></data>
+  <data name="CaseWithoutExpectedValue.TitleShortest" xml:space="preserve"><value>{case} Price</value></data>
+  <data name="CaseWithoutExpectedValue.Description" xml:space="preserve"><value>{case} costs {price}. It contains {count} skins; see every item by rarity with its current price.</value></data>
+  <data name="CaseWithoutExpectedValue.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
+  <data name="CaseWithoutExpectedValue.Heading" xml:space="preserve"><value>{case}</value></data>
   <data name="Collection.Title" xml:space="preserve"><value>{collection}: All Skins and Prices ({gameTag})</value></data>
   <data name="Collection.TitleWithoutGameTag" xml:space="preserve"><value>{collection}: All Skins and Prices</value></data>
   <data name="Collection.TitleShortest" xml:space="preserve"><value>{collection}: All Skins</value></data>

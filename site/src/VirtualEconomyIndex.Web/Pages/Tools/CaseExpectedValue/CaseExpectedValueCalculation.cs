@@ -4,8 +4,8 @@ using VirtualEconomyIndex.Domain.Catalogue;
 namespace VirtualEconomyIndex.Web.Pages.Tools.CaseExpectedValue;
 
 /// <summary>
-/// Turns the contents of a container into the input of <see cref="CaseExpectedValueCalculator"/>, by the same odds as the
-/// nightly <c>ContainerValuationJob</c> but with reference prices only, and calculates against the cost the visitor asks about.
+/// Turns the contents of a container into the input of <see cref="CaseExpectedValueCalculator"/>, by the same rules as the
+/// nightly <c>ContainerValuationJob</c>, and calculates against the cost the visitor asks about.
 /// </summary>
 public static class CaseExpectedValueCalculation
 {
@@ -14,7 +14,8 @@ public static class CaseExpectedValueCalculation
         ContainerPageReadModel container,
         CounterStrike2ContainerAttributes attributes,
         decimal cost,
-        decimal minimumPricedShare)
+        decimal minimumPricedShare,
+        decimal minimumPricedTierShare)
     {
         ArgumentNullException.ThrowIfNull(container);
         ArgumentNullException.ThrowIfNull(attributes);
@@ -26,16 +27,18 @@ public static class CaseExpectedValueCalculation
                 tier.Items.Select(item => BuildItem(item, attributes.StatTrakProbability)).ToList()))
             .ToList();
         return tiers.Any(tier => tier.Items.Count > 0)
-            ? CaseExpectedValueCalculator.Calculate(new CaseExpectedValueInput(tiers, cost, minimumPricedShare))
+            ? CaseExpectedValueCalculator.Calculate(new CaseExpectedValueInput(tiers, cost, minimumPricedShare, minimumPricedTierShare))
             : null;
     }
 
-    // No importer sets a drop probability per item, so the items of a tier are equally likely (null). A float range that
-    // cannot be right leaves the item without a price instead of a wrong one.
+    /// <summary>
+    /// No importer sets a drop probability per item, so the items of a tier are equally likely (null). A float range that
+    /// cannot be right leaves the item without a price instead of a wrong one.
+    /// </summary>
     private static ContainerItem BuildItem(ContainerPageItemReadModel item, decimal statTrakProbability) =>
         CounterStrike2ContainerItemBuilder.Build(
             item.Identifier,
-            null,
+            dropProbability: null,
             item.AttributesJson,
             item.Variants.Select(variant => new CounterStrike2ContainerVariant(variant.Identifier, variant.AttributesJson, variant.ReferencePriceAmount)),
             statTrakProbability)

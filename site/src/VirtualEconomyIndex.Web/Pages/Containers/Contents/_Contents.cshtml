@@ -3,24 +3,5 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ContentsSection> Text
 <section class="page-section case-contents" aria-labelledby="case-contents-heading">
   <h2 id="case-contents-heading">@Text["Heading"]</h2>
-  <div class="case-contents__tiers">
-    @foreach (var tier in Model.Tiers)
-    {
-      <div class="case-contents__tier case-contents__tier--@(tier.Items.Count + tier.MoreItems.Count)">
-        <h3>@tier.Name</h3>
-        @if (tier.ChanceText is not null)
-        {
-          <p class="case-contents__chance">@tier.ChanceText</p>
-        }
-        <partial name="~/Pages/Containers/Contents/_ContentsGrid.cshtml" model="tier.Items" />
-        @if (tier.MoreItems.Count > 0)
-        {
-          <details class="case-contents__more">
-            <summary>@Text["ShowMore", tier.MoreItems.Count]</summary>
-            <partial name="~/Pages/Containers/Contents/_ContentsGrid.cshtml" model="tier.MoreItems" />
-          </details>
-        }
-      </div>
-    }
-  </div>
+  <partial name="~/Pages/Containers/Contents/_ContentsTiers.cshtml" model="Model.Tiers" />
 </section>

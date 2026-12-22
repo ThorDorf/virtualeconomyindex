@@ -19,7 +19,7 @@ public sealed class CaseExpectedValueCalculationTests
             Tier(0.0064m, Item(4, 48m)),
             Tier(0.0026m, Item(5, 620m)));
 
-        var result = CaseExpectedValueCalculation.Calculate(container, Attributes, 0.90m + 2.49m, 0.9m)!;
+        var result = CaseExpectedValueCalculation.Calculate(container, Attributes, 0.90m + 2.49m, 0.9m, 0.5m)!;
 
         Assert.Equal(3.39m, result.Cost);
         Assert.Equal(2.88m, Math.Round(result.ExpectedValue!.Value, 2));
@@ -41,22 +41,41 @@ public sealed class CaseExpectedValueCalculationTests
             ],
         };
 
-        var result = CaseExpectedValueCalculation.Calculate(Container(Tier(1m, item)), Attributes, 1m, 0.9m)!;
+        var result = CaseExpectedValueCalculation.Calculate(Container(Tier(1m, item)), Attributes, 1m, 0.9m, 0.5m)!;
 
         Assert.Equal(12m, Math.Round(result.ExpectedValue!.Value, 4));
     }
 
     [Fact]
+    public void Gloves_without_StatTrak_are_fully_priced_and_a_vanilla_knife_is_weighed_by_the_StatTrak_chance()
+    {
+        var gloves = Item(1, null) with
+        {
+            AttributesJson = GameAttributeSerializer.Serialize(new { minimumFloat = 0.00m, maximumFloat = 0.07m }),
+            Variants = [Variant(1, new CounterStrike2VariantAttributes(Exterior.FactoryNew, false, false), 10m)],
+        };
+        var knife = Item(2, null) with
+        {
+            Variants = [Variant(2, new CounterStrike2VariantAttributes(null, false, false), 100m), Variant(3, new CounterStrike2VariantAttributes(null, true, false), 200m)],
+        };
+
+        var result = CaseExpectedValueCalculation.Calculate(Container(Tier(1m, gloves, knife)), Attributes, 1m, 0.9m, 0.5m)!;
+
+        Assert.Equal(1m, result.PricedContentShare);
+        Assert.Equal([10m, 110m], result.Contributions.Select(contribution => contribution.Value));
+    }
+
+    [Fact]
     public void Too_few_prices_give_no_expected_value()
     {
-        var result = CaseExpectedValueCalculation.Calculate(Container(Tier(1m, Item(1, 5m), Item(2, null))), Attributes, 1m, 0.9m)!;
+        var result = CaseExpectedValueCalculation.Calculate(Container(Tier(1m, Item(1, 5m), Item(2, null))), Attributes, 1m, 0.9m, 0.5m)!;
 
         Assert.Null(result.ExpectedValue);
     }
 
     [Fact]
     public void A_container_without_odds_gives_no_result() =>
-        Assert.Null(CaseExpectedValueCalculation.Calculate(Container(Tier(null, Item(1, 5m))), Attributes, 1m, 0.9m));
+        Assert.Null(CaseExpectedValueCalculation.Calculate(Container(Tier(null, Item(1, 5m))), Attributes, 1m, 0.9m, 0.5m));
 
     private static ContainerPageReadModel Container(params ContainerPageTierReadModel[] tiers) => new(
         new ContainerPageGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),
