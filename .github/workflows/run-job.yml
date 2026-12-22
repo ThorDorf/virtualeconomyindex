@@ -8,7 +8,8 @@
 # There is no push trigger: a push also starts the publish, and the two would overlap. The run starts when the publish
 # has finished.
 #
-# Each call of /jobs/run does one budget of work and reports "still-due". The call is repeated until nothing is left.
+# The address ends with a slash, because the site answers other addresses with a redirect and curl does not follow it.
+# Each call of /jobs/run/ does one budget of work and reports "still-due". The call is repeated until nothing is left.
 # "another call is running" means the URL cron holds the lock; the call is then repeated too. The endpoint accepts 10
 # calls in 15 minutes per address (rate limit policy SignIn); after a 429 the run waits as long as Retry-After says. A
 # call that meets a publish (the site is offline for a moment) is repeated.
@@ -118,7 +119,7 @@ jobs:
             for call in $(seq 1 "$RUN_JOB_MAXIMUM_CALLS"); do
               : > "$answer"
               status="$(curl --silent --get --max-time "$RUN_JOB_CALL_SECONDS" --output "$answer" --dump-header "$headers" \
-                --write-out '%{http_code}' --data-urlencode "key@$key_file" --data-urlencode "job=$job" "$SITE_URL/jobs/run")" || true
+                --write-out '%{http_code}' --data-urlencode "key@$key_file" --data-urlencode "job=$job" "$SITE_URL/jobs/run/")" || true
               wait_seconds="$RUN_JOB_PAUSE_SECONDS"
               if [ "$status" = "429" ]; then
                 wait_seconds="$(tr -d '\r' < "$headers" | sed -n 's/^retry-after: *\([0-9][0-9]*\)$/\1/Ip' | head -n 1)"
