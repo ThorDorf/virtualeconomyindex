@@ -21,6 +21,19 @@ public sealed class FeeShortCodeResolverTests
         Assert.Equal(Formatter.FormatSharePercent((decimal)expected), html);
     }
 
+    [Theory]
+    [InlineData("buyer", "buyer words")]
+    [InlineData("seller", "8%, 6% on high-value items")]
+    [InlineData("deposit", "deposit words")]
+    [InlineData("withdrawal", "withdrawal words")]
+    public async Task A_note_is_shown_instead_of_the_number(string kind, string expected)
+    {
+        var page = MarketplacePage("market", "Market");
+        page = page with { Fees = page.Fees with { Notes = new("8%, 6% on high-value items", "buyer words", "deposit words", "withdrawal words") } };
+
+        Assert.Equal(expected, Render(await Create(page).ResolveAsync(Invocation("fee", "market", kind), GameContext, default)));
+    }
+
     [Fact]
     public async Task A_fee_that_is_not_known_says_so_and_never_zero()
     {

@@ -127,6 +127,27 @@ public sealed class ConfigurationMarketplaceFeeScheduleProviderTests
     }
 
     [Fact]
+    public void ANoteIsReadBesideAnUnknownNumber()
+    {
+        IConfiguration configuration = Confirmed();
+        configuration["Marketplaces:Example:Fees:SellerFeeNote"] = " 8%, 6% on high-value items ";
+        configuration["Marketplaces:Example:Fees:BuyerFeeNote"] = " ";
+
+        MarketplaceFeeSettings settings = CreateProvider(configuration).Get("Example");
+
+        Assert.Equal(new MarketplaceFeeNotes("8%, 6% on high-value items", null, null, null), settings.Notes);
+        Assert.Null(settings.Schedule.SellerFeePercent);
+    }
+
+    [Fact]
+    public void ANoteWithoutACheckDateDoesNotCount()
+    {
+        IMarketplaceFeeScheduleProvider provider = CreateProvider(Configure(("Marketplaces:Example:Fees:SellerFeeNote", "8%")));
+
+        Assert.Equal(MarketplaceFeeNotes.None, provider.Get("Example").Notes);
+    }
+
+    [Fact]
     public void ChangedConfigurationIsReadOnTheNextCall()
     {
         IConfiguration configuration = Confirmed();
