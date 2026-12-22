@@ -146,7 +146,7 @@
   <data name="construction-training.Heading.rs3" xml:space="preserve"><value>What Construction training costs in RuneScape 3</value></data>
   <data name="construction-training.PageTitle.rs3" xml:space="preserve"><value>Cheapest Way to 99 Construction in RS3</value></data>
   <data name="construction-training.PageDescription.rs3" xml:space="preserve"><value>What 99 Construction costs in RuneScape 3: contracts against long tables, oak larders and potion cauldrons, at current prices for planks and bars.</value></data>
-  <data name="construction-training.MethodsTableText.rs3" xml:space="preserve"><value>Which plank you use matters more than how you use it. Dear planks save time and not gold. Nothing in this table can be sold afterwards.</value></data>
+  <data name="construction-training.MethodsTableText.rs3" xml:space="preserve"><value>A contract gets several times the experience out of a plank that a table does. The fastest furniture still beats contracts on time, and you pay for it. Nothing you build here can be sold.</value></data>
   <data name="construction-training.Method.contracts.rs3" xml:space="preserve"><value>Construction Contracts</value></data>
   <data name="construction-training.Method.contracts.Text.rs3" xml:space="preserve"><value>You repair furniture for customers around the world. We count the average contract on the wiki: 28 planks, 17 nails and one bolt of cloth. The wiki still marks most of these averages as unconfirmed. It puts mahogany contracts at 438,000 to 695,000 experience an hour.</value></data>
   <data name="construction-training.Method.furniture.rs3" xml:space="preserve"><value>Building in your own house</value></data>
