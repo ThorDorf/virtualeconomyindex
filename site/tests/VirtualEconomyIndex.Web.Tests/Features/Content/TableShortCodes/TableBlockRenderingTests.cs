@@ -63,6 +63,7 @@ public sealed class TableBlockRenderingTests : IDisposable
         var table = Assert.Single(document.QuerySelectorAll("table"));
         Assert.Contains("data-table--compact", table.ClassName, StringComparison.Ordinal);
         Assert.Equal(2, table.QuerySelectorAll("tbody tr").Length);
+        Assert.Equal(8, table.QuerySelectorAll("tbody td").Count(cell => cell.TextContent.Trim() == "Not confirmed"));
         Assert.Equal(model.SourceNote, document.QuerySelector("p > small")!.TextContent);
         Assert.Empty(document.QuerySelectorAll("[style]"));
     }

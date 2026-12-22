@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
@@ -44,7 +45,8 @@ public sealed class TableBlockFactory(
 
     public ColumnDefinition NumberColumn(string key, int priority = 1) => new(key, Text("Column" + key), Numeric: true, Priority: priority);
 
-    public IHtmlContent Plain(string text) => new HtmlContentBuilder().Append(text);
+    /// <summary>Encoded text. Not an <see cref="HtmlContentBuilder"/>: a view empties one when it prints it, so a cell used twice would be blank.</summary>
+    public IHtmlContent Plain(string text) => new HtmlString(HtmlEncoder.Default.Encode(text));
 
     public IHtmlContent Link(string text, string url)
     {
