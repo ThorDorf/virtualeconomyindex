@@ -1,6 +1,7 @@
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
+using VirtualEconomyIndex.Worker.Jobs.ContainerValuationJob;
 using static VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes.InlineShortCodeTestSupport;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes;
@@ -8,7 +9,7 @@ namespace VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes;
 public sealed class KeyPriceShortCodeResolverTests
 {
     private static KeyPriceShortCodeResolver Create(ContainerPageReadModel? page, string? slug = "kilowatt-case") =>
-        new(new FakeContainerPageQuery(page), PriceFilter, Values, Options(options => options.KeyPriceContainerSlug = slug));
+        new(new FakeContainerPageQuery(page), PriceFilter, Values, Formatter, Options(options => options.KeyPriceContainerSlug = slug), Microsoft.Extensions.Options.Options.Create(new ContainerValuationJobOptions { DefaultKeyPrice = 2.75m }));
 
     private static ContainerPageReadModel Page(PriceReadModel? keyPrice) =>
         ContainerPage(null, new ContainerPageKeyReadModel("Kilowatt Key", "kilowatt-key", keyPrice));
@@ -23,12 +24,20 @@ public sealed class KeyPriceShortCodeResolverTests
     }
 
     [Fact]
-    public async Task No_configured_case_an_unknown_case_a_stale_price_and_a_missing_key_give_the_missing_value()
+    public async Task No_configured_case_an_unknown_case_a_stale_price_and_a_missing_key_give_the_key_price_of_the_valuation()
     {
-        Assert.Null(await Create(Page(Price(2.49m)), slug: null).ResolveAsync(Invocation("key-price"), GameContext, default));
-        Assert.Null(await Create(Page(Price(2.49m)), slug: "unknown").ResolveAsync(Invocation("key-price"), GameContext, default));
-        Assert.Null(await Create(Page(Price(2.49m, ageMinutes: 500))).ResolveAsync(Invocation("key-price"), GameContext, default));
-        Assert.Null(await Create(ContainerPage(null)).ResolveAsync(Invocation("key-price"), GameContext, default));
+        KeyPriceShortCodeResolver[] resolvers =
+        [
+            Create(Page(Price(2.49m)), slug: null),
+            Create(Page(Price(2.49m)), slug: "unknown"),
+            Create(Page(Price(2.49m, ageMinutes: 500))),
+            Create(ContainerPage(null)),
+        ];
+
+        foreach (var resolver in resolvers)
+        {
+            Assert.Equal("$2.75", Render(await resolver.ResolveAsync(Invocation("key-price"), GameContext, default)));
+        }
     }
 
     [Fact]
