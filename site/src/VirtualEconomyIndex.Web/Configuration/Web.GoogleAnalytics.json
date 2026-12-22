@@ -4,13 +4,9 @@
     "GoogleAnalyticsMeasurementIdentifier": "G-BFJH6QQPWR",
     "GoogleAnalyticsHostName": "virtualeconomyindex.com",
     "GoogleAnalyticsExcludedPathPrefixes": [
-      "/account/",
       "/owner/",
       "/embed/",
-      "/style-guide/",
-      "/legal/",
-      "/pricing/",
-      "/search/"
+      "/style-guide/"
     ]
   },
   "Security": {
