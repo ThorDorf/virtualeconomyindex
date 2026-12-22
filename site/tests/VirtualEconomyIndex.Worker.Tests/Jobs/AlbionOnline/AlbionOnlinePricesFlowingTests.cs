@@ -62,7 +62,7 @@ public sealed class AlbionOnlinePricesFlowingTests(DatabaseFixture fixture) : IA
         Assert.Equal(7000m, await ReadAsync("SELECT MIN(facts.price) FROM reference_prices AS facts" + OfGame));
 
         await RunAsync(provider, "AlbionOnlineHistoryImportJob");
-        Assert.Equal(6500m, await ReadAsync("SELECT MIN(facts.price) FROM source_price_daily AS facts" + OfGame));
+        Assert.Equal(6500m, await ReadAsync("SELECT MIN(facts.price_amount) FROM source_price_daily AS facts" + OfGame));
         await ReadAsync("INSERT INTO reference_price_daily (variant_identifier, price_date, open_price, high_price, low_price, close_price, marketplace_count, total_quantity, listed_value, history_basis) "
             + string.Create(CultureInfo.InvariantCulture, $"SELECT facts.variant_identifier, '{NowUtc:yyyy-MM-dd}', facts.price, facts.price, facts.price, facts.price, 1, 0, 0, 'Archive' FROM reference_prices AS facts")
             + OfGame + "WHERE facts.price > 0; SELECT ROW_COUNT()");
