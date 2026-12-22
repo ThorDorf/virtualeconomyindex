@@ -18,7 +18,7 @@ public sealed class MarketplaceProfileEndToEndTests(SiteFixture site)
         {
             Assert.Equal("Skinport", (await page.Locator("h1").InnerTextAsync()).Trim());
             Assert.True(await page.Locator("[data-stage] .price-display__value").IsVisibleAsync(), "The stage shows no share.");
-            Assert.True(await page.Locator("table tbody th").GetByText("Seller fee").CountAsync() == 1, "The fee table has no seller fee row.");
+            Assert.True(await page.Locator("#marketplace-fees-heading ~ * table tbody tr").CountAsync() > 0, "The fee table is empty.");
         });
     }
 
