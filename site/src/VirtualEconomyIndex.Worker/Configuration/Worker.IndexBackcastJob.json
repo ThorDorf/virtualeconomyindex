@@ -1,0 +1,15 @@
+{
+  "Jobs": {
+    "IndexBackcastJob": {
+      "Enabled": true,
+      "IntervalSeconds": 3600,
+      "RunAtStartup": true,
+      "TimeoutSeconds": 20
+    }
+  },
+  "IndexBackcast": {
+    "MaximumDays": 365,
+    "SettlingDays": 3,
+    "DaysPerBatch": 90
+  }
+}

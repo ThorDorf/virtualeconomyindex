@@ -41,6 +41,8 @@ Base for Old School RuneScape: `https://prices.runescape.wiki/api/v2/osrs`. Base
 
 Also listed, not used: `/api/v2/osrs-hc` (Hardcore Worlds) and the v1 API ("may be removed in the future"). The RuneScape 3 page was read as a summary: the mapping field list for RuneScape 3 is not verified (not verified: only the Old School list was reported).
 
+**Addition of 2026-12-22 (EXP-009).** The connector uses version 1, `https://prices.runescape.wiki/api/v1/osrs`: `latest`, `24h`, `mapping` and `timeseries?timestep=24h&id=`. The last three answered a manual check on 2026-12-20; no response was kept. Version 2 was not called. The addresses are configuration.
+
 ## Conditions (step 3)
 
 - **Attribution.** The API page requests none. We use this wording until the maintainers give another: `Prices from the RuneScape Wiki real-time prices`, with a link to the wiki's page for the item (template 7.2 offers credit and an item link). Not answered by the maintainers.

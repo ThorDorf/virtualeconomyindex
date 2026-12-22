@@ -117,6 +117,20 @@ public sealed class IndexWeightingCalculatorTests
     }
 
     [Fact]
+    public void RebalanceKeepsConstituentsThatCostBillionsOfGameCoins()
+    {
+        WeightingCandidate[] candidates = [new(11, 1m, 8_194_000_000m), new(12, 1m, 5m)];
+
+        RebalanceResult result = IndexWeightingCalculator.Rebalance(candidates, [0.01m, 0.99m], 1000m);
+
+        // Both prices double, so the index does too, to the two decimals it is published with.
+        decimal doubled = result.Constituents.Sum(constituent => constituent.Units * 2m * candidates.Single(candidate => candidate.VariantIdentifier == constituent.VariantIdentifier).Price) / result.Divisor;
+        Assert.Equal(2000m, Math.Round(doubled, 2));
+        decimal expensiveShare = result.Constituents[0].Units * candidates[0].Price / result.Divisor / 1000m;
+        Assert.Equal(0.01m, Math.Round(expensiveShare, 6));
+    }
+
+    [Fact]
     public void RebalanceSetsUnitsDivisorAndPositions()
     {
         WeightingCandidate[] candidates =

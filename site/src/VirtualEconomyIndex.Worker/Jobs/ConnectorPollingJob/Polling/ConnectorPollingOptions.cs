@@ -7,7 +7,7 @@ public sealed class ConnectorPollingOptions
 {
     public const string SectionName = "ConnectorPolling";
 
-    /// <summary>The slug of the game every connector is polled for (<c>games.slug</c>).</summary>
+    /// <summary>The slug (<c>games.slug</c>) of the game a connector is polled for when it names no <c>Connectors:&lt;ConnectorName&gt;:GameSlug</c> of its own.</summary>
     [Required]
     public string DefaultGameSlug { get; set; } = "cs2";
 

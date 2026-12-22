@@ -240,9 +240,9 @@ public sealed class LaunchCatalogueMigrationTests
     {
         await using var context = fixture.CreateContext();
 
-        var games = await context.Set<Game>().AsNoTracking().ToListAsync();
-        var itemClasses = await context.Set<ItemClass>().AsNoTracking().OrderBy(itemClass => itemClass.Identifier).ToListAsync();
-        var currencies = await context.Set<Currency>().AsNoTracking().OrderBy(currency => currency.Identifier).ToListAsync();
+        var games = await context.Set<Game>().AsNoTracking().Where(game => game.Slug == "cs2").ToListAsync();
+        var itemClasses = await context.Set<ItemClass>().AsNoTracking().Where(itemClass => itemClass.GameIdentifier == 1).OrderBy(itemClass => itemClass.Identifier).ToListAsync();
+        var currencies = await context.Set<Currency>().AsNoTracking().Where(currency => currency.GameIdentifier == null).OrderBy(currency => currency.Identifier).ToListAsync();
 
         var game = Assert.Single(games);
         Assert.Equal(1, game.Identifier);

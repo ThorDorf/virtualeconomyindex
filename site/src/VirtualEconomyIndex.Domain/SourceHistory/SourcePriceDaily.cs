@@ -6,6 +6,12 @@ namespace VirtualEconomyIndex.Domain.SourceHistory;
 /// </summary>
 public class SourcePriceDaily
 {
+    /// <summary>
+    /// The currency code of a price in the own currency of the game, which has no three-letter code: "no currency" of ISO 4217.
+    /// Such a price is never converted (decision URL-3).
+    /// </summary>
+    public const string GameCurrencyCode = "XXX";
+
     public int VariantIdentifier { get; set; }
 
     public string SourceName { get; set; } = string.Empty;

@@ -17,7 +17,7 @@ public interface IIndexDailyCloseStore
     Task<decimal?> ReadPreviousFinalCloseAsync(short indexIdentifier, DateOnly day, CancellationToken cancellationToken);
 
     /// <summary>Displayed marketplaces with a summary seen at or after <paramref name="seenSinceUtc"/>.</summary>
-    Task<int> CountLiveMarketplacesAsync(DateTime seenSinceUtc, CancellationToken cancellationToken);
+    Task<int> CountLiveMarketplacesAsync(DateTime seenSinceUtc, bool isInGameExchange, CancellationToken cancellationToken);
 
     /// <summary>The close of each variant on <paramref name="day"/> (variants without one are absent).</summary>
     Task<IReadOnlyDictionary<int, decimal>> ReadClosesAsync(IReadOnlyCollection<int> variantIdentifiers, DateOnly day, CancellationToken cancellationToken);

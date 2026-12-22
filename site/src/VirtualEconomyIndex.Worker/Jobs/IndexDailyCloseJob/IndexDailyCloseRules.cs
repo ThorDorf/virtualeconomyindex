@@ -23,21 +23,22 @@ public static class IndexDailyCloseRules
 
     /// <summary>
     /// The quality gate of <c>Distribution:QualityGate</c>: coverage, live marketplaces, and the absolute change against the
-    /// previous final close (no previous final close passes). Returns whether it passed and the change percent.
+    /// previous final close (no previous final close passes). A game with one official exchange needs that one only (PROD-5). Returns whether it passed and the change percent.
     /// </summary>
     public static (bool Passed, decimal? ChangePercent) EvaluateGate(
         decimal close,
         decimal coveragePercent,
         int liveMarketplaces,
         decimal? previousFinalClose,
-        IndexDailyCloseJobOptions options)
+        IndexDailyCloseJobOptions options,
+        bool isInGameExchange = false)
     {
         ArgumentNullException.ThrowIfNull(options);
         decimal? change = previousFinalClose is { } previous && previous > 0m
             ? Math.Round((close - previous) / previous * 100m, 4, MidpointRounding.AwayFromZero)
             : null;
         var passed = coveragePercent >= options.MinimumPricedConstituentPercent
-            && liveMarketplaces >= options.MinimumLiveMarketplaces
+            && liveMarketplaces >= (isInGameExchange ? 1 : options.MinimumLiveMarketplaces)
             && (change is null || Math.Abs(change.Value) <= options.MaximumAbsoluteDailyChangePercent);
         return (passed, change);
     }

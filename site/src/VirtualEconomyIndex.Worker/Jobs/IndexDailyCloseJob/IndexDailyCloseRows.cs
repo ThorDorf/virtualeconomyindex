@@ -9,7 +9,8 @@ public sealed record CloseIndexRow(
     decimal Divisor,
     decimal BaseValue,
     DateOnly BaseDate,
-    int CurrentConstituentCount);
+    int CurrentConstituentCount,
+    bool IsInGameExchange);
 
 /// <summary>One current constituent with its newest daily close on or before the closed day (null when it never had one).</summary>
 public sealed record ConstituentCloseRow(

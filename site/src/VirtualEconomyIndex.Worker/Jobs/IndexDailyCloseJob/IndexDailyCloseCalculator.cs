@@ -202,9 +202,9 @@ public sealed partial class IndexDailyCloseCalculator(
         var hourly = await store.ReadHourlyValuesAsync(index.Identifier, day, cancellationToken).ConfigureAwait(false);
         var (open, high, low) = IndexValueCalculator.DailySummary([.. hourly, value]);
         var staleAfterMinutes = configuration.GetValue("Freshness:StaleAfterMinutes", 360);
-        var liveMarketplaces = await store.CountLiveMarketplacesAsync(timeProvider.GetUtcNow().UtcDateTime.AddMinutes(-staleAfterMinutes), cancellationToken).ConfigureAwait(false);
+        var liveMarketplaces = await store.CountLiveMarketplacesAsync(timeProvider.GetUtcNow().UtcDateTime.AddMinutes(-staleAfterMinutes), index.IsInGameExchange, cancellationToken).ConfigureAwait(false);
         var previousFinal = await store.ReadPreviousFinalCloseAsync(index.Identifier, day, cancellationToken).ConfigureAwait(false);
-        var (passed, change) = IndexDailyCloseRules.EvaluateGate(value, coveragePercent, liveMarketplaces, previousFinal, gateOptions.Value);
+        var (passed, change) = IndexDailyCloseRules.EvaluateGate(value, coveragePercent, liveMarketplaces, previousFinal, gateOptions.Value, index.IsInGameExchange);
 
         await store.UpsertDailyCloseAsync(
             new DailyCloseRow(index.Identifier, day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), value, open, high, low, coveragePercent, constituentCount, passed),
