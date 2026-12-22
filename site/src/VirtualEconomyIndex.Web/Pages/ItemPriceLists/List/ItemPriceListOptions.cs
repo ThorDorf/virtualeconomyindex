@@ -27,9 +27,16 @@ public sealed class ItemPriceListOptions
     [Range(0, 14)]
     public int ChangeToleranceDays { get; set; }
 
+    /// <summary>A training item leads its method only when the units for the highest level change hands within this many days.</summary>
+    [Range(1, 3650)]
+    public int MaximumDaysToBuyMethodItems { get; set; }
+
     /// <summary>How long an item page waits for the list it shows; after that the page comes without it.</summary>
     [Range(100, 30000)]
     public int ItemPageTimeLimitMilliseconds { get; set; }
+
+    /// <summary>True when <paramref name="units"/> of an item change hands within the days allowed for buying them.</summary>
+    public bool IsTradedEnough(decimal? dailyVolume, decimal units) => dailyVolume * MaximumDaysToBuyMethodItems >= units;
 
     /// <summary>The lists by game slug.</summary>
     public Dictionary<string, ItemPriceListGameOptions> Games { get; } = new(StringComparer.Ordinal);

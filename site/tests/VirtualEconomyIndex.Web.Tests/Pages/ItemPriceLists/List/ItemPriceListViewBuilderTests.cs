@@ -21,8 +21,8 @@ public sealed class ItemPriceListViewBuilderTests
 
         // 13,034,431 / 52.5 is 248,275 bones, for 308 each.
         Assert.Contains("76.5M", view.Rows[0].Cells["highestLevel"].ToString(), StringComparison.Ordinal);
-        Assert.Equal(["Big bones", "Dragon bones", "Superior dragon bones"], view.Tiles.Select(tile => tile.ItemName));
-        Assert.Equal(["76.5M", "+168%", "−17.4%"], view.Tiles.Select(tile => tile.Value.TrimStart('$')));
+        Assert.Equal(["Dragon bones", "Superior dragon bones"], view.Tiles.Select(tile => tile.ItemName));
+        Assert.Equal(["+168%", "−17.4%"], view.Tiles.Select(tile => tile.Value));
     }
 
     [Fact]
@@ -36,6 +36,14 @@ public sealed class ItemPriceListViewBuilderTests
         Assert.Contains("Big bones", stage.Note, StringComparison.Ordinal);
         Assert.Equal("/osrs/prices/prayer-training/", Assert.Single(stage.Choices!, choice => choice.IsCurrent).Url);
         Assert.Equal(5, stage.Choices!.Count);
+    }
+
+    [Fact]
+    public void The_stage_of_a_training_list_skips_an_item_that_is_hardly_traded()
+    {
+        var stage = Build("prayer-training", Row("Dragon bones", 3954m, 1474m) with { DailyVolume = 100_000m }, Row("Big bones", 308m, 299m) with { DailyVolume = 100m }).Stage;
+
+        Assert.Equal("Dragon bones on a gilded altar", stage.Note);
     }
 
     [Fact]

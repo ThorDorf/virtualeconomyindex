@@ -39,7 +39,7 @@ public sealed partial class PriceListsSection(
         }
 
         var lists = game.Lists
-            .OrderByDescending(list => list.Value.Items.Any(item => string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(list => list.Value.Contains(name))
             .ThenBy(list => list.Value.SortOrder)
             .Select(list => list.Key)
             .ToList();
