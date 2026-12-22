@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace VirtualEconomyIndex.Data.Migrations
 {
     /// <summary>
-    /// The game Pokémon cards, not released, with its item class and release cohort 96 (EXP-039). GameReleaseJob shows it once its
+    /// The game Pokémon cards, not released, with its item class and its open release cohort 96 (EXP-039, PROD-5). GameReleaseJob shows it once its
     /// prices are there.
     /// </summary>
     public partial class Exp039AddPokemonCards : Migration
@@ -33,7 +33,7 @@ namespace VirtualEconomyIndex.Data.Migrations
             migrationBuilder.InsertData(
                 table: "release_cohorts",
                 columns: new[] { "identifier", "cohort_number", "created_at_utc", "indexed_page_count", "indexed_share", "opened_at_utc", "page_count", "share_checked_at_utc", "size_limit", "status" },
-                values: new object[] { CohortNumber, CohortNumber, CreatedAtUtc, 0, 0m, null, 0, null, 5000, "Planned" });
+                values: new object[] { CohortNumber, CohortNumber, CreatedAtUtc, 0, 0m, null, 0, null, 5000, "Open" });
         }
 
         /// <inheritdoc />

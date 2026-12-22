@@ -4,7 +4,7 @@ working-title: ""
 slug: "how-to-read-a-pokemon-card-price"
 description: "Two Pokémon cards with the same picture can have very different prices. See how number, set, finish and edition fit together, and what market price means."
 type: article
-status: draft
+status: published
 game: pokemon
 author: editorial-team
 reviewer: ""
