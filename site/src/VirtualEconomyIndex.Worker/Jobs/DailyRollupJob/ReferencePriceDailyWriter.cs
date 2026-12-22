@@ -11,8 +11,10 @@ internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IR
     /// the previous day's close, else the first hourly price of the day; the close is the last hourly price, else the
     /// previous day's close (carried forward); high and low are the extremes of the hourly prices and the open. A variant
     /// with neither an hourly price, nor a previous row, nor a current reference price older than the end of the day has no
-    /// row. <c>listed_value</c> is the current value when the day is today; otherwise an existing value is kept and a new row
-    /// carries the previous day's value forward. Every row written here is our own close, so its <c>history_basis</c> is
+    /// row. <c>listed_value</c>, <c>marketplace_count</c> and <c>total_quantity</c> are the current ones when the day is today, because
+    /// they also change while the price does not; otherwise an existing value is kept (the two counts only while the close stays
+    /// the same, and they are assigned first because MySQL assigns from left to right), and a new row takes the last hourly counts
+    /// or carries the previous day's values forward. Every row written here is our own close, so its <c>history_basis</c> is
     /// <c>Archive</c>, also when it replaces an imported <c>Backcast</c> row; a <c>Backcast</c> close is another source's price, so
     /// it is never carried forward into our archive (decision DATA-10). The final select has no <c>GROUP BY</c>, so the update
     /// clause may name its columns. The hint keeps <c>day_hourly</c> a table with a key on the variant; without it the server
@@ -60,8 +62,8 @@ internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IR
                 day_hourly.maximum_price AS maximum_price,
                 day_hourly.minimum_price AS minimum_price,
                 COALESCE(day_hourly.last_price, previous_day.close_price, current_price.price) AS close_value,
-                COALESCE(day_hourly.last_marketplace_count, previous_day.marketplace_count, current_price.marketplace_count) AS marketplace_count,
-                COALESCE(day_hourly.last_total_quantity, previous_day.total_quantity, current_price.total_quantity) AS total_quantity,
+                COALESCE(IF(@isToday, current_price.marketplace_count, NULL), day_hourly.last_marketplace_count, previous_day.marketplace_count, current_price.marketplace_count) AS marketplace_count,
+                COALESCE(IF(@isToday, current_price.total_quantity, NULL), day_hourly.last_total_quantity, previous_day.total_quantity, current_price.total_quantity) AS total_quantity,
                 IF(@isToday, COALESCE(current_price.listed_value, previous_day.listed_value, 0),
                     COALESCE(previous_day.listed_value, current_price.listed_value, 0)) AS listed_value
             FROM candidate
@@ -83,12 +85,12 @@ internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IR
         FROM merged AS computed
         WHERE computed.close_value IS NOT NULL
         ON DUPLICATE KEY UPDATE
+            marketplace_count = IF(@isToday OR reference_price_daily.history_basis = 'Backcast' OR reference_price_daily.close_price <> computed.close_value, computed.marketplace_count, reference_price_daily.marketplace_count),
+            total_quantity = IF(@isToday OR reference_price_daily.history_basis = 'Backcast' OR reference_price_daily.close_price <> computed.close_value, computed.total_quantity, reference_price_daily.total_quantity),
             open_price = computed.open_value,
             high_price = GREATEST(computed.open_value, COALESCE(computed.maximum_price, computed.open_value)),
             low_price = LEAST(computed.open_value, COALESCE(computed.minimum_price, computed.open_value)),
             close_price = computed.close_value,
-            marketplace_count = computed.marketplace_count,
-            total_quantity = computed.total_quantity,
             listed_value = IF(@isToday OR reference_price_daily.history_basis = 'Backcast', computed.listed_value, reference_price_daily.listed_value),
             history_basis = 'Archive'
         """;
