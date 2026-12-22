@@ -854,12 +854,12 @@ The publish:
 
 1. `dotnet publish site/src/VirtualEconomyIndex.Web -c Release -r win-x86 --self-contained` (the Tailwind build runs as part of it), and copy the repository's `content/` folder into the output.
 2. Complete `web.config` in the output: the `www` rewrite rule and the environment variables of section 9.5, taken from GitHub secrets. The secrets never appear in the log.
-3. Upload `app_offline.htm` to the site root by FTP over TLS. IIS then stops the application, so its files are no longer locked, and shows that page to visitors for the few seconds of the upload.
-4. Upload the changed files. Never touch `App_Data/` (section 9.2).
+3. Upload the changed files to `App_Data/deploy-incoming/` while the site runs, then `app_offline.htm` to the site root by FTP over TLS. IIS then stops the application, so its files are no longer locked, and shows that page to visitors for the few seconds of the swap.
+4. Rename each replaced file to `App_Data/deploy-previous/` and the new file into its place. Nothing else in `App_Data/` is touched except the manifest of the publish (section 9.2).
 5. Delete `app_offline.htm`. The next request starts the application, which applies pending migrations at start.
-6. Call `GET https://virtualeconomyindex.com/health` until it answers 200, for at most two minutes. If it does not, the workflow fails and GitHub emails the owner.
+6. Call `GET https://virtualeconomyindex.com/health` until it answers 200, for at most two minutes. If it does not, the workflow puts the previous files back, checks `/health` again, fails, and GitHub emails the owner.
 
-A failed publish turns the workflow red. The fix is to revert the commit on `main`, which publishes the previous code the same way. While `app_offline.htm` is present the site answers 503 with that page; this short gap is accepted at launch. The FTP host, user and password are GitHub secrets (section 9.5). If GitHub Actions is down, the owner can publish the same way by hand from Visual Studio (FTP or Web Deploy, self-contained, `win-x86`).
+A failed publish turns the workflow red. When the new files were already in place, the previous files go back automatically, so the site keeps running on the previous code. The database keeps its new migrations, which the previous code accepts because they are expand-only. The fix is to revert the commit on `main`, which publishes the previous code the same way; until then every later merge publishes the bad commit again. While `app_offline.htm` is present the site answers 503 with that page; this short gap is accepted at launch. The FTP host, user and password are GitHub secrets (section 9.5). If GitHub Actions is down, the owner can publish the same way by hand from Visual Studio (FTP or Web Deploy, self-contained, `win-x86`).
 
 **Migrations at start.** Migrations are expand-only: add tables, nullable columns and indexes; never rename or drop something the previous commit reads. Removal happens in a later pull request. Therefore a revert never needs a migration reverted, and migrations are never reverted. A migration must finish well within the ASP.NET Core Module's start-up time limit (`startupTimeLimit`, 120 seconds by default); a long data change belongs in a chunked job (section 4.1), not in a migration.
 
