@@ -11,6 +11,10 @@ public sealed class GameHubOptions
     [Required]
     public string HeaderGameSlug { get; set; } = "cs2";
 
+    /// <summary>The games that have cases and collections, whose hubs link to those two lists.</summary>
+    [Required]
+    public IReadOnlyList<string> GamesWithCases { get; set; } = ["cs2"];
+
     /// <summary>
     /// The index whose value is a market value in dollars, not points. The hub shows it as the market capitalisation
     /// tile, so it gets no index tile and is never the index of the chart.

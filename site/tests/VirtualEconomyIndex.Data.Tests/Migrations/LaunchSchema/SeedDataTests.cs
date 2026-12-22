@@ -6,7 +6,7 @@ using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Data.Tests.Migrations.LaunchSchema;
 
-/// <summary>The seed rows of the four launch migrations (data model section 5) and the idempotence of migrating again.</summary>
+/// <summary>The seed rows of the launch migrations (data model section 5) and of the Magic pilot (EXP-044) and the idempotence of migrating again.</summary>
 [Collection(MySqlContainerCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class SeedDataTests(MySqlContainerFixture fixture)
@@ -18,12 +18,12 @@ public sealed class SeedDataTests(MySqlContainerFixture fixture)
     private const int ExpectedCurrencyCount = 30;
 
     [Fact]
-    public async Task The_launch_migrations_seed_the_documented_rows()
+    public async Task The_migrations_seed_the_documented_rows()
     {
-        Assert.Equal(1, await CountAsync("games"));
-        Assert.Equal(12, await CountAsync("item_classes"));
+        Assert.Equal(2, await CountAsync("games"));
+        Assert.Equal(13, await CountAsync("item_classes"));
         Assert.Equal(ExpectedCurrencyCount, await CountAsync("currencies"));
-        Assert.Equal(5, await CountAsync("release_cohorts"));
+        Assert.Equal(6, await CountAsync("release_cohorts"));
         Assert.Equal(1, await CountAsync("operational_flags"));
     }
 

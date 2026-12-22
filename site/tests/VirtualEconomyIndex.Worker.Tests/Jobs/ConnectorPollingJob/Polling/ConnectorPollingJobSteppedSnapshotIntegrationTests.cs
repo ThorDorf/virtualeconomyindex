@@ -168,6 +168,68 @@ public sealed class ConnectorPollingJobSteppedSnapshotIntegrationTests : IClassF
         Assert.Equal(4, connector.PreparationCallCount);
     }
 
+    /// <summary>
+    /// A connector of another game (<c>Connectors:&lt;Name&gt;:GameSlug</c>, here the seeded <c>mtg</c>) returns names of Counter-Strike 2
+    /// items: they never reach the Counter-Strike 2 variants, and the snapshot is prepared although the game has no variant yet.
+    /// </summary>
+    [Fact]
+    public async Task A_connector_of_another_game_never_writes_to_a_variant_of_the_default_game()
+    {
+        var connector = new SteppedSnapshotTestConnector(ConnectorName, FixturePath(), CreateDataDirectory(), linesPerStep: 5);
+
+        var beforeTheImport = await RunAsync(connector, "mtg");
+
+        Assert.True(beforeTheImport.IsComplete);
+        Assert.Equal(Job.NoVariantsSummaryPrefix + " mtg", beforeTheImport.Summary);
+        Assert.Equal(0, connector.FetchCallCount);
+        Assert.Equal("5", (await ReadHealthAsync()).ResumeCursor);
+
+        await AddMappedCardAsync();
+        var afterTheImport = await RunAsync(connector, "mtg");
+
+        Assert.Contains("matched=0 unmatched=5", afterTheImport.Summary, StringComparison.Ordinal);
+        Assert.Equal(1, connector.FetchCallCount);
+        Assert.Equal(0, await CountObservationsAsync());
+    }
+
+    private async Task AddMappedCardAsync()
+    {
+        await using var provider = fixture.CreateServiceProvider(_ => { });
+        await using var scope = provider.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>();
+        var game = await context.Set<Game>().SingleAsync(candidate => candidate.Slug == "mtg");
+        var itemClass = await context.Set<ItemClass>().SingleAsync(candidate => candidate.GameIdentifier == game.Identifier);
+        var item = new Item
+        {
+            GameIdentifier = game.Identifier,
+            ItemClassIdentifier = itemClass.Identifier,
+            SourceKey = "card-" + suffix,
+            Name = "Card " + suffix,
+            Slug = "card-" + suffix,
+            Status = ItemStatus.Active,
+            CreatedAtUtc = DatabaseFixture.SampleNowUtc,
+            UpdatedAtUtc = DatabaseFixture.SampleNowUtc,
+        };
+        var variant = new ItemVariant
+        {
+            GameIdentifier = game.Identifier,
+            Slug = "standard",
+            Label = "Standard",
+            Status = ItemStatus.Active,
+            CreatedAtUtc = DatabaseFixture.SampleNowUtc,
+        };
+        item.Variants.Add(variant);
+        context.Add(item);
+        await context.SaveChangesAsync();
+        context.Add(new MarketplaceVariantMapping
+        {
+            MarketplaceIdentifier = marketplaceIdentifier,
+            ExternalItemIdentifier = "card-" + suffix,
+            VariantIdentifier = variant.Identifier,
+        });
+        await context.SaveChangesAsync();
+    }
+
     private static string FixturePath([CallerFilePath] string sourceFilePath = "") =>
         Path.Combine(Path.GetDirectoryName(sourceFilePath)!, "Fixtures", "stepped-snapshot-2026-12-19.jsonl");
 
@@ -182,7 +244,7 @@ public sealed class ConnectorPollingJobSteppedSnapshotIntegrationTests : IClassF
         return services.BuildServiceProvider().GetRequiredService<IConnectorDataDirectory>();
     }
 
-    private async Task<JobStepResult> RunAsync(SteppedSnapshotTestConnector connector)
+    private async Task<JobStepResult> RunAsync(SteppedSnapshotTestConnector connector, string? gameSlug = null)
     {
         await using var provider = fixture.CreateServiceProvider(services =>
         {
@@ -197,6 +259,7 @@ public sealed class ConnectorPollingJobSteppedSnapshotIntegrationTests : IClassF
             services.Configure<ConnectorOptions>(connector.ConnectorName, options =>
             {
                 options.Enabled = true;
+                options.GameSlug = gameSlug;
                 options.BaseAddress = "https://example.test/";
                 options.PollingIntervalSeconds = 300;
             });

@@ -5,7 +5,7 @@ using VirtualEconomyIndex.Domain.Pricing;
 
 namespace VirtualEconomyIndex.Data.Configurations.Catalogue;
 
-/// <summary>Table <c>games</c> (data model section 2.1) and its seed row <c>cs2</c> (section 5).</summary>
+/// <summary>Table <c>games</c> (data model section 2.1) and its seed rows <c>cs2</c> (section 5) and <c>mtg</c>, the unreleased pilot (EXP-044).</summary>
 internal sealed class GameConfiguration : IEntityTypeConfiguration<Game>
 {
     public void Configure(EntityTypeBuilder<Game> builder)
@@ -42,6 +42,20 @@ internal sealed class GameConfiguration : IEntityTypeConfiguration<Game>
             NativeCurrencyIdentifier = null,
             IsReleased = true,
             SortOrder = 1,
+            AttributesJson = null,
+            CreatedAtUtc = CatalogueColumnTypes.SeedCreatedAtUtc,
+        },
+        new Game
+        {
+            Identifier = 2,
+            Slug = "mtg",
+            Name = "Magic: The Gathering",
+            ShortName = "Magic",
+            SourceGameKey = null,
+            EconomyType = EconomyType.TradingCards,
+            NativeCurrencyIdentifier = null,
+            IsReleased = false,
+            SortOrder = 2,
             AttributesJson = null,
             CreatedAtUtc = CatalogueColumnTypes.SeedCreatedAtUtc,
         });

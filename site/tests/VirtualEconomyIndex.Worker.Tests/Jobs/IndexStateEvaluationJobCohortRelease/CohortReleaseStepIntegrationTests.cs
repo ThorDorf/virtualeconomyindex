@@ -87,6 +87,22 @@ public sealed class CohortReleaseStepIntegrationTests(DatabaseFixture fixture) :
         Assert.Equal(checksums, await ChecksumsAsync());
     }
 
+    /// <summary>Cohort 90 belongs to the Magic pilot (EXP-044), and a page of an unreleased game answers 404.</summary>
+    [Fact]
+    public async Task ACohortOfOneGameIsNeverOpenedAndAPageOfAnUnreleasedGameIsNeverReleased()
+    {
+        await ExecuteAsync("UPDATE release_cohorts SET size_limit = 1");
+        await ExecuteAsync("UPDATE release_cohorts SET status = 'Closed', opened_at_utc = '2026-12-01' WHERE cohort_number < 5");
+        await ExecuteAsync("UPDATE release_cohorts SET status = 'Open', opened_at_utc = '2026-12-01' WHERE cohort_number = 5");
+        await InsertPagesAsync("Item", 1, priority: _ => 100, extra: "game_identifier = (SELECT identifier FROM games WHERE slug = 'mtg')");
+        await InsertPagesAsync("Item", 3);
+
+        await RunAsync();
+
+        Assert.Equal(["2"], await ReleasedAsync(5));
+        Assert.Equal(["5 Open 1", "90 Planned 0"], (await CohortsAsync(6)).Skip(4));
+    }
+
     [Fact]
     public async Task TheQuotasOfCohortOneHoldAndDoNotApplyToCohortTwo()
     {

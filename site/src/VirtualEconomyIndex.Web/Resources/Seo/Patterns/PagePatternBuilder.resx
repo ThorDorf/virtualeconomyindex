@@ -88,6 +88,19 @@
   <data name="Methodology.Description" xml:space="preserve"><value>{summary}</value></data>
   <data name="Methodology.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Methodology.Heading" xml:space="preserve"><value>How {metric} is calculated</value></data>
+  <data name="GameHub.Title.Magic" xml:space="preserve"><value>{gameName} Card Prices</value></data>
+  <data name="GameHub.TitleWithoutGameTag.Magic" xml:space="preserve"><value>Magic Card Prices</value></data>
+  <data name="GameHub.TitleShortest.Magic" xml:space="preserve"><value>Magic Card Prices</value></data>
+  <data name="GameHub.Description.Magic" xml:space="preserve"><value>Prices of the most played {gameName} cards in US dollars, updated once a day, with a price history for every card.</value></data>
+  <data name="GameHub.Heading.Magic" xml:space="preserve"><value>{gameName} card prices</value></data>
+  <data name="ItemList.Title.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Prices for {count} Cards</value></data>
+  <data name="ItemList.TitleWithoutGameTag.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Prices for {count} Cards</value></data>
+  <data name="ItemList.TitleShortest.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Card Prices</value></data>
+  <data name="ItemList.Description.Magic" xml:space="preserve"><value>{count} Magic: The Gathering cards of the group {weapon}, priced from {low} to {high}, with the 30-day change of each card.</value></data>
+  <data name="ItemList.Heading.Magic" xml:space="preserve"><value>{gameTag} {weapon}: card prices</value></data>
+  <data name="Item.Title.Magic" xml:space="preserve"><value>{item} Price and Chart ({gameTag} Card)</value></data>
+  <data name="Item.TitleWithoutGameTag.Magic" xml:space="preserve"><value>{item} Price and Chart</value></data>
+  <data name="Item.Description.Magic" xml:space="preserve"><value>{item}, a Magic: The Gathering card, costs {low}. See the price of the non-foil printing we follow and {historyLength} of price history.</value></data>
   <data name="BrandSuffix" xml:space="preserve"><value> - Virtual Economy Index</value></data>
   <data name="PageSuffix" xml:space="preserve"><value> - Page {pageNumber}</value></data>
 </root>

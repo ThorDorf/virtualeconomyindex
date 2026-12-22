@@ -5,7 +5,7 @@ using VirtualEconomyIndex.Domain.Site;
 
 namespace VirtualEconomyIndex.Data.Configurations.Site;
 
-/// <summary>Table <c>release_cohorts</c> (data model section 2.4): the five gated release cohorts of SEO-2, seeded here.</summary>
+/// <summary>Table <c>release_cohorts</c> (data model section 2.4): the five gated release cohorts of SEO-2 and cohort 90 of the Magic pilot (EXP-044), seeded here.</summary>
 internal sealed class ReleaseCohortConfiguration : IEntityTypeConfiguration<ReleaseCohort>
 {
     public void Configure(EntityTypeBuilder<ReleaseCohort> builder)
@@ -27,7 +27,8 @@ internal sealed class ReleaseCohortConfiguration : IEntityTypeConfiguration<Rele
             Seed(2, 1500),
             Seed(3, 5000),
             Seed(4, 10000),
-            Seed(5, 20000));
+            Seed(5, 20000),
+            Seed(90, 500));
     }
 
     private static ReleaseCohort Seed(short cohortNumber, int sizeLimit)

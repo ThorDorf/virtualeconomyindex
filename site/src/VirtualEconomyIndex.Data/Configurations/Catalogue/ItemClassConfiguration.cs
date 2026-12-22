@@ -4,10 +4,12 @@ using VirtualEconomyIndex.Domain.Catalogue;
 
 namespace VirtualEconomyIndex.Data.Configurations.Catalogue;
 
-/// <summary>Table <c>item_classes</c> (data model section 2.1) and the twelve Counter-Strike 2 classes (section 5).</summary>
+/// <summary>Table <c>item_classes</c> (data model section 2.1) and the twelve Counter-Strike 2 classes (section 5), plus the one class of the Magic pilot (EXP-044).</summary>
 internal sealed class ItemClassConfiguration : IEntityTypeConfiguration<ItemClass>
 {
     private const short CounterStrike2GameIdentifier = 1;
+
+    private const short MagicTheGatheringGameIdentifier = 2;
 
     public void Configure(EntityTypeBuilder<ItemClass> builder)
     {
@@ -42,15 +44,16 @@ internal sealed class ItemClassConfiguration : IEntityTypeConfiguration<ItemClas
             Seed(9, "Patch", "Patch", "Patches", ItemClassTemplate.Item),
             Seed(10, "MusicKit", "Music kit", "Music kits", ItemClassTemplate.Item),
             Seed(11, "Graffiti", "Graffiti", "Graffiti", ItemClassTemplate.Item),
-            Seed(12, "Other", "Other item", "Other items", ItemClassTemplate.Item));
+            Seed(12, "Other", "Other item", "Other items", ItemClassTemplate.Item),
+            Seed(13, "Card", "Card", "Cards", ItemClassTemplate.Item, MagicTheGatheringGameIdentifier));
     }
 
-    private static ItemClass Seed(short identifier, string classKey, string name, string pluralName, ItemClassTemplate templateName)
+    private static ItemClass Seed(short identifier, string classKey, string name, string pluralName, ItemClassTemplate templateName, short gameIdentifier = CounterStrike2GameIdentifier)
     {
         return new ItemClass
         {
             Identifier = identifier,
-            GameIdentifier = CounterStrike2GameIdentifier,
+            GameIdentifier = gameIdentifier,
             ClassKey = classKey,
             Name = name,
             PluralName = pluralName,

@@ -175,8 +175,12 @@ public sealed class GameHubModel(
                 GameHubPaths.Category(slug, category.Path),
                 text[category.ItemCount == 1 ? "ItemCountOne" : "ItemCount", formatter.FormatCount(category.ItemCount, CountContext.Table)].Value))
             .ToList();
-        cards.Add(new GameHubCategoryCard(text["CasesCard"].Value, GameHubPaths.Cases(slug), null));
-        cards.Add(new GameHubCategoryCard(text["CollectionsCard"].Value, GameHubPaths.Collections(slug), null));
+        if (options.Value.GamesWithCases.Contains(slug, StringComparer.Ordinal))
+        {
+            cards.Add(new GameHubCategoryCard(text["CasesCard"].Value, GameHubPaths.Cases(slug), null));
+            cards.Add(new GameHubCategoryCard(text["CollectionsCard"].Value, GameHubPaths.Collections(slug), null));
+        }
+
         return cards;
     }
 
