@@ -87,8 +87,9 @@ public sealed class ProfitCalculatorModel(
 
         // A link that names an item but no price asks for the current prices.
         var isItemGiven = !string.IsNullOrWhiteSpace(Item);
-        Buy ??= Marketplaces[0].Slug;
-        Sell ??= Marketplaces[Math.Min(1, Marketplaces.Count - 1)].Slug;
+        var confirmedFirst = Marketplaces.OrderByDescending(marketplace => marketplace.IsConfirmed).ToList();
+        Buy ??= confirmedFirst[0].Slug;
+        Sell ??= confirmedFirst[Math.Min(1, confirmedFirst.Count - 1)].Slug;
         BuyPrice ??= isItemGiven ? string.Empty : "50.00";
         SellPrice ??= isItemGiven ? string.Empty : "56.00";
         Quantity ??= "1";
@@ -160,9 +161,9 @@ public sealed class ProfitCalculatorModel(
     {
         // A visitor without the suggestions script types the name, not the slug.
         var name = Item!.Trim();
-        var item = name.Length > MaximumItemTextLength
-            ? null
-            : await itemPageQuery.GetAsync(GameSlug, SlugGenerator.Generate(name, nameof(Item), 0).Value, cancellationToken);
+        var item = name.Length <= MaximumItemTextLength && ReadItemSlug(name) is { } itemSlug
+            ? await itemPageQuery.GetAsync(GameSlug, itemSlug, cancellationToken)
+            : null;
         var variantIdentifier = item?.DefaultVariantIdentifier ?? (item is { Variants.Count: > 0 } ? item.Variants[0].Identifier : null);
         if (variantIdentifier is null)
         {
@@ -187,6 +188,19 @@ public sealed class ProfitCalculatorModel(
         if (isSellPriceEmpty)
         {
             SellPrice = FillPrice("sell-price", variant, SellMarketplace);
+        }
+    }
+
+    /// <summary>The slug of a typed name, or null when the text holds something that is no character.</summary>
+    private static string? ReadItemSlug(string name)
+    {
+        try
+        {
+            return SlugGenerator.Generate(name, nameof(Item), 0).Value;
+        }
+        catch (ArgumentException)
+        {
+            return null;
         }
     }
 

@@ -38,7 +38,7 @@
   <data name="ProfitLabel" xml:space="preserve"><value>Profit</value></data>
   <data name="ReturnLabel" xml:space="preserve"><value>Return on investment</value></data>
   <data name="ChanceLabel" xml:space="preserve"><value>Chance of profit</value></data>
-  <data name="MeanFloatLabel" xml:space="preserve"><value>Average input float</value></data>
+  <data name="MeanFloatLabel" xml:space="preserve"><value>Average input float, scaled to each skin's range</value></data>
   <data name="InputSummary" xml:space="preserve"><value>{0} × {1} ({2})</value></data>
   <data name="Unpriced" xml:space="preserve"><value>We have no price for {0} of the possible results, so the expected value cannot be shown.</value></data>
   <data name="OutcomesCaption" xml:space="preserve"><value>Possible results</value></data>
@@ -54,18 +54,18 @@
   <data name="PriceNoteSteam" xml:space="preserve"><value>Prices are what you would receive after the Steam Market fee.</value></data>
   <data name="ExampleHeading" xml:space="preserve"><value>Worked example</value></data>
   <data name="ExampleInputs" xml:space="preserve"><value>Seven skins come from collection A, which has 2 skins one rarity higher, and three from collection B, which has 3. Each skin from A has a chance of 7 ÷ 10 × 1 ÷ 2 = 35%, and each skin from B a chance of 3 ÷ 10 × 1 ÷ 3 = 10%.</value></data>
-  <data name="ExampleFloat" xml:space="preserve"><value>The ten floats average 0.12. For a result that ranges from 0.00 to 0.80, that gives 0.12 × 0.80 = 0.0960, which is Minimal Wear.</value></data>
+  <data name="ExampleFloat" xml:space="preserve"><value>The ten skins can have any float from 0.00 to 1.00, and theirs average 0.12. For a result that ranges from 0.00 to 0.80, that gives 0.12 × 0.80 = 0.0960, which is Minimal Wear.</value></data>
   <data name="ExampleValue" xml:space="preserve"><value>The results are worth $30 and $12 from A, and $40, $8 and $5 from B. Weighted by their chances, that is an expected value of $20.00.</value></data>
   <data name="ExampleProfit" xml:space="preserve"><value>Ten inputs at $1.80 cost $18.00, so the profit is $2.00, a return of 11.1%. Only the $30 and $40 skins beat the cost, so the chance of profit is 45%.</value></data>
   <data name="FormulaChance" xml:space="preserve"><value>Chance of a result = (inputs from its collection ÷ 10) × (1 ÷ skins one rarity higher in that collection).</value></data>
-  <data name="FormulaFloat" xml:space="preserve"><value>Output float = lowest float of the result + average input float × (highest float − lowest float).</value></data>
+  <data name="FormulaFloat" xml:space="preserve"><value>Scaled input float = (float − lowest float of the skin) ÷ (highest float − lowest float of the skin). Output float = lowest float of the result + average scaled input float × (highest float − lowest float of the result).</value></data>
   <data name="FormulaValue" xml:space="preserve"><value>Expected value = the sum of chance × price over all results. Profit = expected value − cost. Return on investment = profit ÷ cost.</value></data>
   <data name="FormulaProfitChance" xml:space="preserve"><value>Chance of profit = the total chance of the results worth more than the cost.</value></data>
   <data name="QuestionsHeading" xml:space="preserve"><value>Questions and answers</value></data>
   <data name="QuestionOdds" xml:space="preserve"><value>How are trade-up odds calculated?</value></data>
   <data name="AnswerOdds" xml:space="preserve"><value>Each collection counts for its share of your ten skins, so seven skins from one collection give it a 70% chance. That chance is split equally between the skins one rarity higher in the collection.</value></data>
   <data name="QuestionFloat" xml:space="preserve"><value>How is the output float calculated?</value></data>
-  <data name="AnswerFloat" xml:space="preserve"><value>We take the average of the ten input floats and place it in the float range of the result. The same average can give Factory New on one skin and Field-Tested on another, because their ranges differ.</value></data>
+  <data name="AnswerFloat" xml:space="preserve"><value>Each input float is first scaled to the float range of its own skin, so 0 is the best that skin can be and 1 the worst. We average the ten scaled floats and place that average in the float range of the result. Valve has not published this rule: players worked it out from contracts made after the October 2025 update, so check a result that lands close to the edge of an exterior before you pay for it. The same average can give Factory New on one skin and Field-Tested on another, because their ranges differ.</value></data>
   <data name="QuestionStatTrak" xml:space="preserve"><value>Can I trade up StatTrak with normal skins?</value></data>
   <data name="AnswerStatTrak" xml:space="preserve"><value>No. Use ten StatTrak skins or ten normal ones. Ten StatTrak skins always give a StatTrak result. Souvenir skins cannot be used at all.</value></data>
   <data name="QuestionFees" xml:space="preserve"><value>Are Steam fees included?</value></data>

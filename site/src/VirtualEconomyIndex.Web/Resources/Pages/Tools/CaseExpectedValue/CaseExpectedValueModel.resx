@@ -11,7 +11,7 @@
   <data name="Formula" xml:space="preserve"><value>Expected value = sum over tiers of [P(tier) × mean item value in the tier].
 Item value = sum over exteriors of [P(exterior) × (P(StatTrak) × StatTrak price + (1 − P(StatTrak)) × normal price)], where the StatTrak chance is 10 percent where the case offers StatTrak. Items within a tier are equally likely.</value></data>
   <data name="HowItWorks" xml:space="preserve"><value>The expected value is the sum, over every tier, of the probability of the tier multiplied by the mean value of the items in that tier.
-The tier probabilities are the odds Valve publishes for cases. The exterior probabilities come from the float bands mapped onto each item's float range.
+The tier probabilities are the odds the game's publisher in China announced in 2017; Valve has not published others. The 10 percent StatTrak chance is our own setting, not a published figure. The exterior probabilities come from the float bands mapped onto each item's float range.
 Prices are reference prices. A variant without one is left out and its probability is spread over the other variants of the same item. If fewer than 90 percent of the variants are priced, no expected value is shown.
 The cost is the case price plus the key price. Cases that need no key cost only the case price. The return on investment is (expected value − cost) ÷ cost. The chance of profit is the total probability of outcomes priced above the cost.
 Containers with different mechanics, such as sealed terminals, show their contents without an expected value until their pricing is verified.</value></data>
