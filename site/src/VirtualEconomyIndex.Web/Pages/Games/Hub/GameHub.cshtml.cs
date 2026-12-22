@@ -11,6 +11,7 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
+using VirtualEconomyIndex.Web.Seo.IndexStates;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
@@ -27,6 +28,7 @@ public sealed class GameHubModel(
     IGameListQuery gameListQuery,
     IIndexPageQuery indexPageQuery,
     IndexChartDataFactory chartDataFactory,
+    IPageIndexStateResolver indexStates,
     IPageSectionLoader<GameHubContext> sectionLoader,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
@@ -70,7 +72,7 @@ public sealed class GameHubModel(
 
         Tiles = BuildTiles(hub, listEntry);
         Chart = chartIndex is null ? null : await BuildChartAsync(chartIndex, chartRange, cancellationToken);
-        Categories = BuildCategories(hub);
+        Categories = BuildCategories(hub, await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken));
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
         AllItemsPath = GameHubPaths.AllItems(hub.Game.Slug);
         IntroductionParagraphs = text["Introduction", hub.Game.Name, Categories.Count.ToString(CultureInfo.InvariantCulture)].Value
@@ -166,10 +168,10 @@ public sealed class GameHubModel(
         return tiles;
     }
 
-    private List<GameHubCategoryCard> BuildCategories(GameHubReadModel hub)
+    private List<GameHubCategoryCard> BuildCategories(GameHubReadModel hub, IReadOnlyList<GameHubCategoryReadModel> linkable)
     {
         var slug = hub.Game.Slug;
-        var cards = GameHubCategories.Linkable(hub)
+        var cards = linkable
             .Select(category => new GameHubCategoryCard(
                 category.Name,
                 GameHubPaths.Category(slug, category.Path),

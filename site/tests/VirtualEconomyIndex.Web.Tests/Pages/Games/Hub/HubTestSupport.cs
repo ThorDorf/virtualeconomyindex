@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Seo.IndexStates;
 using VirtualEconomyIndex.Web.Seo.Routing;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
@@ -19,6 +20,13 @@ internal sealed class FakeGameHubQuery(params GameHubReadModel[] hubs) : IGameHu
 {
     public Task<GameHubReadModel?> GetAsync(string gameSlug, CancellationToken cancellationToken) =>
         Task.FromResult(hubs.FirstOrDefault(hub => hub.Game.Slug == gameSlug));
+}
+
+/// <summary>Every page is Indexable except the given Hidden paths.</summary>
+internal sealed class FixedIndexStates(params string[] hiddenPaths) : IPageIndexStateResolver
+{
+    public Task<IndexState> ResolveAsync(string urlPath, CancellationToken cancellationToken) =>
+        Task.FromResult(hiddenPaths.Contains(urlPath, StringComparer.Ordinal) ? IndexState.Hidden : IndexState.Indexable);
 }
 
 internal sealed class FailingGameListQuery : IGameListQuery
@@ -131,6 +139,8 @@ internal sealed class HubTestHost : IDisposable
             services.AddSingleton<IGameSlugCache>(new FixedGameSlugCache());
             services.RemoveAll<IGameHubQuery>();
             services.AddScoped<IGameHubQuery>(_ => hub is null ? new FakeGameHubQuery() : new FakeGameHubQuery(hub));
+            services.RemoveAll<IPageIndexStateResolver>();
+            services.AddScoped<IPageIndexStateResolver>(_ => new FixedIndexStates());
             services.RemoveAll<IIndexPageQuery>();
             services.AddScoped<IIndexPageQuery>(_ => indexPage is null ? new FakeIndexPageQuery() : new FakeIndexPageQuery(indexPage));
             services.RemoveAll<IIndexValuesQuery>();

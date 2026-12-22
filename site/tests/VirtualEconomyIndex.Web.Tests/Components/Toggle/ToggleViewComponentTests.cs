@@ -39,7 +39,7 @@ public sealed class ToggleViewComponentTests
         var model = BuildModel(new ToggleViewComponent().Invoke(
             "change-palette",
             "Blue and orange for change",
-            @checked: true,
+            isChecked: true,
             disabled: true,
             identifier: "palette-switch",
             enhanceKey: "change-palette"));

@@ -69,8 +69,7 @@
         }
         else if (filter.Control == ItemListFilterControl.Checkbox)
         {
-          // Not the vc: tag helper: the Razor generator cannot compile its "checked" parameter.
-          @await Component.InvokeAsync("Checkbox", new { name = filter.ParameterName, label = filter.Label, @checked = value.Length > 0 })
+          <vc:checkbox name="@filter.ParameterName" label="@filter.Label" is-checked="@(value.Length > 0)" />
         }
         else
         {

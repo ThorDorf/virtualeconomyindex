@@ -50,6 +50,9 @@ public sealed class DefinitionOfDoneCrawlTests(SiteCrawler crawler, ITestOutputH
     public void Images_have_width_height_and_alternative_text() => AssertPages(nameof(CommonChecks.Images), CommonChecks.Images);
 
     [Fact]
+    public void Pages_have_no_inline_styles() => AssertPages(nameof(CommonChecks.InlineStyles), CommonChecks.InlineStyles);
+
+    [Fact]
     public void Section_headings_are_in_the_specified_order() => AssertPages(nameof(PageTypeChecks.HeadingOrder), PageTypeChecks.HeadingOrder);
 
     [Fact]

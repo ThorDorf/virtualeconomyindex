@@ -1,17 +1,19 @@
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Seo.IndexStates;
 
 namespace VirtualEconomyIndex.Web.Pages.Games.Hub;
 
 /// <summary>
 /// The navigation of the game hubs: the header entry "Items", one game menu entry per released game and one footer entry
-/// per category of the header game. When the database cannot be read there are no entries, so that pages which need no
+/// per category of the header game whose list is served. When the database cannot be read there are no entries, so that pages which need no
 /// database (legal and error pages) still render.
 /// </summary>
 public sealed partial class GameHubNavigationEntryProvider(
     IGameListQuery gameListQuery,
     IGameHubQuery gameHubQuery,
+    IPageIndexStateResolver indexStates,
     IOptions<GameHubOptions> options,
     ILogger<GameHubNavigationEntryProvider> logger) : INavigationEntryProvider
 {
@@ -56,7 +58,8 @@ public sealed partial class GameHubNavigationEntryProvider(
         var hub = await gameHubQuery.GetAsync(headerGameSlug, cancellationToken);
         if (hub is not null)
         {
-            entries.AddRange(GameHubCategories.Linkable(hub).Select((category, position) => new NavigationEntry(
+            var categories = await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken);
+            entries.AddRange(categories.Select((category, position) => new NavigationEntry(
                 NavigationArea.Footer,
                 category.Name,
                 typeof(GameHubNavigation),

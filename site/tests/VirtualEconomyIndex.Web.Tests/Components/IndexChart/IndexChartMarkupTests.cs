@@ -27,7 +27,7 @@ public sealed class IndexChartMarkupTests
         var stage = document.Case("index-chart--default");
         var closes = stage.QuerySelectorAll(".price-chart__data tbody td.numeric");
 
-        Assert.Equal("1,044.50", stage.QuerySelector(".price-chart__last")?.TextContent);
+        Assert.Equal("1,044.50", stage.QuerySelector(".price-chart__last-label")?.TextContent);
         Assert.Equal(90, closes.Length);
         Assert.All(closes, cell => Assert.Matches(@"^1,0\d\d\.\d\d$", cell.TextContent.Trim()));
     }
