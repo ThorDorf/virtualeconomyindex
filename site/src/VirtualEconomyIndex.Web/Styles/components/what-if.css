@@ -1,6 +1,7 @@
 /* The tool "What if you had bought it?" (task TLS-021): the answer is the stage, the three fields stand in one row below it. */
 
 .what-if__answer,
+.what-if__versions,
 .what-if__numbers {
   display: block;
 }
@@ -30,6 +31,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: calc(var(--spacing) * 3);
+}
+
+.what-if__versions:has(*) {
+  margin-block-start: calc(var(--spacing) * 8);
 }
 
 .what-if__numbers > * + * {

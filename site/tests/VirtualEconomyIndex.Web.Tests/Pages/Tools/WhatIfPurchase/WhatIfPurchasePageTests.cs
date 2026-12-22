@@ -45,6 +45,8 @@ public sealed class WhatIfPurchasePageTests : IDisposable
             ["?item=riser.standard&date=2026-11-22&amount=100.00", "?item=faller.standard&date=2026-11-22&amount=100.00"],
             links);
         Assert.Contains("a gain of $50.00", Results(document), StringComparison.Ordinal);
+        Assert.StartsWith("What if you had bought it?", document.QuerySelector("h1")!.TextContent, StringComparison.Ordinal);
+        Assert.StartsWith("For example:", document.QuerySelector(".item-stage__lead")!.TextContent, StringComparison.Ordinal);
         Assert.Equal("Riser", document.QuerySelector("#item")!.GetAttribute("value"));
         Assert.Equal("2026-11-22", document.QuerySelector("#date")!.GetAttribute("value"));
         Assert.Equal("2025-12-22", document.QuerySelector("#date")!.GetAttribute("min"));
@@ -79,7 +81,7 @@ public sealed class WhatIfPurchasePageTests : IDisposable
         Assert.Contains("Prices before 2 Dec 2026 are estimates", results, StringComparison.Ordinal);
         Assert.Equal(30, document.QuerySelectorAll("output table tbody tr").Length);
         Assert.NotEmpty(document.QuerySelectorAll("output .stage-graph__line"));
-        Assert.Equal("Prices before 2 Dec 2026 are estimates", document.QuerySelector("[data-stage-note]")!.TextContent);
+        Assert.Contains("Prices before 2 Dec 2026 are estimates.", document.QuerySelector(".item-stage__lead")!.TextContent, StringComparison.Ordinal);
         Assert.StartsWith("AK-47 | Redline, ", document.QuerySelector("#item")!.GetAttribute("value"), StringComparison.Ordinal);
         Assert.Equal(2, document.QuerySelectorAll(".item-card").Length);
         Assert.StartsWith("What if you had spent $100.00 on AK-47 | Redline", document.Title, StringComparison.Ordinal);
@@ -128,7 +130,7 @@ public sealed class WhatIfPurchasePageTests : IDisposable
 
         Assert.Equal([field], document.QuerySelectorAll("[aria-invalid=true]").Select(input => input.Id));
         Assert.Contains(message, document.QuerySelector($"#{field}-error")!.TextContent, StringComparison.Ordinal);
-        Assert.Contains(message, document.QuerySelector("output[aria-live=polite] [role=alert]")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains(message, document.QuerySelector(".what-if__answer [role=alert]")!.TextContent, StringComparison.Ordinal);
         Assert.Empty(document.QuerySelectorAll("output .price-display"));
     }
 

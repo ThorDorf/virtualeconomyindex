@@ -17,7 +17,10 @@ const showFieldMessages = (form, nextForm) => {
     if (nextBox.dataset.state) box.dataset.state = nextBox.dataset.state;
     else delete box.dataset.state;
     box.querySelector(".form-field__error")?.remove();
-    box.append(...nextBox.querySelectorAll(".form-field__error"));
+    const message = nextBox.querySelector(".form-field__error");
+    if (!message) continue;
+    message.setAttribute("role", "alert");
+    box.append(message);
   }
 };
 
@@ -48,11 +51,13 @@ for (const form of calculatorsIn(document)) {
       showFieldMessages(form, nextForm);
       outputs.forEach((output) => output.removeAttribute("aria-busy"));
       // A page can keep the last answer while a field is wrong, so that it does not jump under the visitor who is typing.
-      if ("keepAnswer" in form.dataset && nextForm.querySelector('[aria-invalid="true"]')) return;
+      const hasAnswer = !outputs.some((output) => output.querySelector('[role="alert"]'));
+      if ("keepAnswer" in form.dataset && hasAnswer && nextForm.querySelector('[aria-invalid="true"]')) return;
       outputs.forEach((output, index) => {
         output.replaceChildren(...nextOutputs[index].childNodes);
         output.dispatchEvent(new Event("calculator-answer", { bubbles: true }));
       });
+      document.title = page.title;
       // The response address differs from the requested one when the server redirects to a shorter form.
       history.replaceState(history.state, "", response.url);
     } catch {

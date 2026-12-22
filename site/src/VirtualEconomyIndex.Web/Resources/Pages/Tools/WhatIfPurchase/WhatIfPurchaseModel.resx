@@ -47,8 +47,6 @@
   <data name="LossSentence" xml:space="preserve"><value>{0} spent on {1} was worth {2} on {3}. That is a loss of {4}, before selling fees.</value></data>
   <data name="SameSentence" xml:space="preserve"><value>{0} spent on {1} was worth {2} on {3}, the same as you paid, before selling fees.</value></data>
   <data name="SinceDate" xml:space="preserve"><value>since {0}</value></data>
-  <data name="NoteEstimates" xml:space="preserve"><value>Prices before {0} are estimates</value></data>
-  <data name="NoteAllEstimates" xml:space="preserve"><value>All prices are estimates</value></data>
   <data name="NoteOwnPrices" xml:space="preserve"><value>At our price on {0}</value></data>
   <data name="TryAnother" xml:space="preserve"><value>Try another item</value></data>
   <data name="FormHeading" xml:space="preserve"><value>Now try yours</value></data>
@@ -62,4 +60,9 @@
   <data name="ExamplesText" xml:space="preserve"><value>What it is worth now if you had picked one of these. They are the strongest moves of the last 30 days, taken from the prices and not picked by us.</value></data>
   <data name="RisenHeading" xml:space="preserve"><value>Worth more now</value></data>
   <data name="FallenHeading" xml:space="preserve"><value>Worth less now</value></data>
+  <data name="LeadExample" xml:space="preserve"><value>For example:</value></data>
+  <data name="LeadEstimates" xml:space="preserve"><value>Prices before {0} are estimates.</value></data>
+  <data name="LeadAllEstimates" xml:space="preserve"><value>All these prices are estimates.</value></data>
+  <data name="MoreMoney" xml:space="preserve"><value>or {0} more</value></data>
+  <data name="LessMoney" xml:space="preserve"><value>or {0} less</value></data>
 </root>

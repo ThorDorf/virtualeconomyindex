@@ -81,6 +81,9 @@ public sealed class WhatIfPurchaseModel(
     /// <summary>The same question for every version of the item that has a price, the asked one included.</summary>
     public IReadOnlyList<ChoiceItem> Variants { get; private set; } = [];
 
+    /// <summary>Whether <see cref="Outcome"/> is an example of ours and not the answer to a question.</summary>
+    public bool IsExample { get; private set; }
+
     /// <summary>The items whose price rose most, strongest first.</summary>
     public IReadOnlyList<WhatIfPurchaseOutcome> RisenExamples { get; private set; } = [];
 
@@ -126,7 +129,8 @@ public sealed class WhatIfPurchaseModel(
         if (Outcome is not null)
         {
             var question = QueryHelpers.ParseQuery(Outcome.Address);
-            Item = Outcome.ItemName;
+            IsExample = true;
+            Item = FieldTextFor(Outcome);
             Date = question[DateField];
             Amount = question[AmountField];
         }
@@ -229,8 +233,7 @@ public sealed class WhatIfPurchaseModel(
             return;
         }
 
-        // The field reads as a name again, whichever way the question was put.
-        Item = Outcome.ItemName;
+        Item = FieldTextFor(Outcome);
         Variants = item.Variants
             .Where(candidate => candidate.ReferencePrice is not null)
             .Select(candidate => new ChoiceItem(candidate.Label, BuildAddress(item.Item.Slug, candidate.Slug, date, amountCents), candidate.Identifier == variant.Identifier))
@@ -274,6 +277,16 @@ public sealed class WhatIfPurchaseModel(
 
         var variants = item?.Variants ?? [];
         return (item, variants.FirstOrDefault(variant => variant.Identifier == item!.DefaultVariantIdentifier) ?? (variants.Count > 0 ? variants[0] : null));
+    }
+
+    /// <summary>The name of the answer, or its slugs when the name alone would lead to another item with the same slug.</summary>
+    private static string FieldTextFor(WhatIfPurchaseOutcome outcome)
+    {
+        var name = outcome.ItemName;
+        var slugs = QueryHelpers.ParseQuery(outcome.Address)[ItemField].ToString();
+        var separator = name.LastIndexOf(VariantSeparator, StringComparison.Ordinal);
+        var itemName = separator > 0 ? name[..separator] : name;
+        return string.Equals(SlugGenerator.Generate(itemName, nameof(Item), 0).Value, slugs.Split('.')[0], StringComparison.Ordinal) ? name : slugs;
     }
 
     private Task<ItemPageReadModel?> FindItemByNameAsync(string name, CancellationToken cancellationToken) =>

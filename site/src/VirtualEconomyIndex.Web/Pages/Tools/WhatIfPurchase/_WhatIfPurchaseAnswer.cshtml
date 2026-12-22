@@ -3,39 +3,43 @@
 @using VirtualEconomyIndex.Web.Components.Stage
 @using VirtualEconomyIndex.Web.Features.Images
 @using VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase
-@model WhatIfPurchaseOutcome
+@model (WhatIfPurchaseOutcome Outcome, bool IsExample)
 @inject IDisplayFormatter Formatter
 @inject IItemPictureColour PictureColour
 @inject Microsoft.Extensions.Localization.IStringLocalizer<WhatIfPurchaseModel> Text
 @{
     string Day(DateOnly date) => Formatter.FormatDate(WhatIfPurchaseModel.AsMoment(date));
 
-    var result = Model.Result;
+    var outcome = Model.Outcome;
+    var result = outcome.Result;
     var worth = Formatter.FormatPrice(result.WorthCents / 100m);
     var sentenceKey = result.ChangeCents switch { > 0 => "GainSentence", < 0 => "LossSentence", _ => "SameSentence" };
-    var note = !Model.Days[0].IsReconstructed
-        ? Text["NoteOwnPrices", Day(Model.Latest.Date)]
-        : Model.Days.FirstOrDefault(day => !day.IsReconstructed) is { } firstOwn
-            ? Text["NoteEstimates", Day(firstOwn.Date)]
-            : Text["NoteAllEstimates"];
+    var change = Formatter.FormatPrice(Math.Abs(result.ChangeCents) / 100m);
+    var since = Day(outcome.Purchase.Date);
+    var changeWords = result.ChangeCents switch { > 0 => Text["MoreMoney", change], < 0 => Text["LessMoney", change], _ => Text["SinceDate", since] };
+    var estimates = !outcome.Days[0].IsReconstructed
+        ? null
+        : outcome.Days.FirstOrDefault(day => !day.IsReconstructed) is { } firstOwn
+            ? Text["LeadEstimates", Day(firstOwn.Date)].Value
+            : Text["LeadAllEstimates"].Value;
+    var lead = string.Join(' ', new[]
+    {
+        Model.IsExample ? Text["LeadExample"].Value : null,
+        Text[sentenceKey, Formatter.FormatPrice(outcome.AmountCents / 100m), since, worth, Day(outcome.Latest.Date), change].Value,
+        estimates,
+    }.Where(sentence => sentence is not null));
 
     var stage = new StageContent(
-        Model.ItemName,
-        Kind: Text["StageKind"].Value,
-        Lead: Text[
-            sentenceKey,
-            Formatter.FormatPrice(Model.AmountCents / 100m),
-            Day(Model.Purchase.Date),
-            worth,
-            Day(Model.Latest.Date),
-            Formatter.FormatPrice(Math.Abs(result.ChangeCents) / 100m)].Value,
-        ImageKey: Model.ImageKey,
-        Tint: PictureColour.GetHueStep(Model.ImageKey),
+        outcome.ItemName,
+        Kind: Text[Model.IsExample ? "Heading" : "StageKind"].Value,
+        Lead: lead,
+        ImageKey: outcome.ImageKey,
+        Tint: PictureColour.GetHueStep(outcome.ImageKey),
         Number: worth,
         ChangePercent: result.ChangePercent,
-        ChangeWindow: Text["SinceDate", Day(Model.Purchase.Date)].Value,
-        Note: note.Value,
-        Points: Model.Days.Select(day => new ChartPoint(day.Date, Model.WorthOn(day), false)).ToList(),
+        ChangeWindow: changeWords.Value,
+        Note: Text["NoteOwnPrices", Day(outcome.Latest.Date)].Value,
+        Points: outcome.Days.Select(day => new ChartPoint(day.Date, outcome.WorthOn(day), false)).ToList(),
         PointFormat: StageNumberFormat.Dollars,
         ActionText: Text["TryAnother"].Value,
         ActionUrl: "#" + WhatIfPurchaseModel.ItemField);

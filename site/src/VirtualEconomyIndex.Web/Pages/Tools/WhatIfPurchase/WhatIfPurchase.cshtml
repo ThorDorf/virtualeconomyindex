@@ -22,7 +22,8 @@
         Model.Item,
         ToolItemSuggestionKind.Variants,
         Model.Errors.GetValueOrDefault(WhatIfPurchaseModel.ItemField),
-        Text["ItemHelp"].Value);
+        Text["ItemHelp"].Value,
+        FillsName: true);
     var dateInput = new WhatIfPurchaseField(
         WhatIfPurchaseModel.DateField,
         "date",
@@ -52,10 +53,11 @@
 }
 <require-script name="calculator" />
 <require-script name="copy-link" />
-<output class="what-if__answer" form="@FormIdentifier" aria-live="polite">
+<require-script name="stage-graph" />
+<output class="what-if__answer" form="@FormIdentifier" aria-live="off">
     @if (Model.Outcome is { } answer)
     {
-        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseAnswer.cshtml" model="answer" />
+        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseAnswer.cshtml" model="(answer, Model.IsExample)" />
     }
     else
     {
@@ -82,6 +84,14 @@
             <button type="button" button-variant="Tertiary" data-enhance="copy-link" data-copied-text="@calculatorText["LinkCopied"]" hidden>@calculatorText["CopyLinkButton"]</button>
         </div>
     </form>
+    <output class="visually-hidden" form="@FormIdentifier" aria-live="polite">@(Model.Outcome is null || Model.IsExample ? null : Model.Metadata.Description)</output>
+    <output class="what-if__versions" form="@FormIdentifier" aria-live="off">
+        @if (Model.Variants.Count > 1)
+        {
+            <h3>@Text["VariantsHeading"]</h3>
+            <vc:choice-control label="@Text["VariantsHeading"].Value" items="@Model.Variants" />
+        }
+    </output>
 </section>
 @if (Model.RisenExamples.Count + Model.FallenExamples.Count > 0)
 {
@@ -98,11 +108,6 @@
         @if (Model.Outcome is { } outcome)
         {
             <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseNumbers.cshtml" model="outcome" />
-            @if (Model.Variants.Count > 1)
-            {
-                <h3>@Text["VariantsHeading"]</h3>
-                <vc:choice-control label="@Text["VariantsHeading"].Value" items="@Model.Variants" />
-            }
         }
     </output>
     <div class="what-if__explanation">

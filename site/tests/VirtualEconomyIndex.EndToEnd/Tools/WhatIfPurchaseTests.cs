@@ -20,7 +20,7 @@ public sealed class WhatIfPurchaseTests(SiteFixture site, MethodologyPagesTests.
             await page.FillAsync("#amount", "200");
             await page.ClickAsync(".what-if__form button[type=submit]");
 
-            await page.Locator("output", new() { HasText = "$200.00 spent on" }).First.WaitForAsync();
+            await page.Locator(".item-stage__lead", new() { HasText = "$200.00 spent on" }).WaitForAsync();
             Assert.Contains("AK-47 | Redline", await page.Locator("h1").InnerTextAsync(), StringComparison.Ordinal);
             Assert.Contains("amount=200", page.Url, StringComparison.Ordinal);
             Assert.True(await page.Locator("output .stage-graph__line").CountAsync() > 0);
@@ -49,6 +49,22 @@ public sealed class WhatIfPurchaseTests(SiteFixture site, MethodologyPagesTests.
         Assert.Null(await page.GetAttributeAsync("#amount", "aria-invalid"));
 
         // The new graph answers the pointer as the first one did.
+        await page.Locator(".stage-graph").HoverAsync(new() { Force = true });
+        await page.Locator("[data-stage][data-reading]").WaitForAsync();
+    }
+
+    [Fact]
+    public async Task An_address_with_a_wrong_item_recovers_while_typing()
+    {
+        Assert.True(sampleDataLoaded.Loaded, sampleDataLoaded.Output);
+
+        var page = await site.NewPageAsync();
+        await page.GotoAsync("/cs2/tools/what-if-you-had-bought/?item=nothing");
+        Assert.Equal(1, await page.Locator(".what-if__errors").CountAsync());
+
+        await page.FillAsync("#item", "AK-47 | Redline");
+        await page.Locator("h1", new() { HasText = "Redline" }).WaitForAsync();
+        Assert.Equal(0, await page.Locator(".what-if__errors, #item-error").CountAsync());
         await page.Locator(".stage-graph").HoverAsync(new() { Force = true });
         await page.Locator("[data-stage][data-reading]").WaitForAsync();
     }
