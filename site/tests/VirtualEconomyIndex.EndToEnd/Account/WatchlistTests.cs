@@ -71,6 +71,29 @@ public sealed class WatchlistTests(SiteFixture site)
     }
 
     [Fact]
+    public async Task An_item_taken_off_and_put_back_keeps_the_day_it_was_added_and_damaged_entries_are_left_out()
+    {
+        var page = await site.NewPageAsync();
+        await page.GotoAsync(PagePath);
+        var item = await page.Locator(".item-card__link").First.GetAttributeAsync("href");
+        await page.EvaluateAsync("""
+            path => localStorage.setItem("watchlist", JSON.stringify({ version: 1, entries:
+                [null, { path: 5 }, { path: "/cs2/items/a/", addedAt: "yesterday" }, { path, addedAt: "2026-01-02T03:04:05.000Z" }] }))
+            """, item);
+        await page.ReloadAsync();
+        var star = page.Locator("[data-watchlist-page] .watch-button");
+        await Assertions.Expect(star).ToHaveTextAsync("Watching");
+
+        await star.ClickAsync();
+        await Assertions.Expect(star).ToHaveTextAsync("Watch");
+        await star.ClickAsync();
+
+        await Assertions.Expect(star).ToHaveTextAsync("Watching");
+        await Assertions.Expect(star).ToBeFocusedAsync();
+        Assert.Contains("2026-01-02T03:04:05.000Z", await StoredAsync(page), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Without_scripts_there_is_no_dead_button()
     {
         var page = await site.NewPageAsync(javaScriptEnabled: false);

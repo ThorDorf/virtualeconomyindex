@@ -4,6 +4,8 @@
 @using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel> Text
 <require-script name="stage-graph" />
+@* watchlist.js reads the list with watch-button.js, so that one has to run first. *@
+<require-script name="watch-button" />
 <require-script name="watchlist" />
 <div class="watchlist" data-watchlist-page>
   <vc:stage content="@WatchlistViewBuilder.BuildEmptyStage(Text)" />
