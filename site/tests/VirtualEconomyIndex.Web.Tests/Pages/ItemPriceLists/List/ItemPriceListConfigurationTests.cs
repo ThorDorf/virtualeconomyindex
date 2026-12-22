@@ -36,7 +36,7 @@ public sealed class ItemPriceListConfigurationTests
 
         foreach (var (slug, list) in lists.Where(list => list.Value.Methods.Values.Any(method => method.Recipes.Count > 0)))
         {
-            Assert.All([".MethodsTableHeading", ".MethodsTableText", ".TableHeading", ".Note"], suffix => Assert.False(text.OfGame(gameSlug, slug + suffix).ResourceNotFound, slug + suffix));
+            Assert.All([".MethodsTableHeading", ".MethodsTableText", ".TableHeading", ".Note"], suffix => Assert.False(text.OfGame(gameSlug, slug + suffix, 1m, "13,034,431").ResourceNotFound, slug + suffix));
             Assert.All(list.Methods, method =>
             {
                 Assert.False(text.OfGame(gameSlug, slug + ".Method." + method.Key).ResourceNotFound, method.Key);

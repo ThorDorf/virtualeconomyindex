@@ -975,7 +975,7 @@
             ]
           },
           "herblore-training": {
-            "SortOrder": 4,
+            "SortOrder": 5,
             "Items": [
               { "Name": "Ranarr potion (unfinished)" },
               { "Name": "Irit potion (unfinished)" },
@@ -1227,7 +1227,7 @@
             }
           },
           "construction-training": {
-            "SortOrder": 5,
+            "SortOrder": 6,
             "Items": [
               { "Name": "Plank" },
               { "Name": "Oak plank" },
@@ -1353,7 +1353,7 @@
             }
           },
           "summoning-training": {
-            "SortOrder": 6,
+            "SortOrder": 7,
             "Items": [
               { "Name": "Spirit shards" },
               { "Name": "Pouch" },
@@ -1714,7 +1714,7 @@
             }
           },
           "herblore-supplies": {
-            "SortOrder": 7,
+            "SortOrder": 8,
             "Items": [
               { "Name": "Grimy guam" },
               { "Name": "Grimy tarromin" },
@@ -1738,7 +1738,7 @@
             ]
           },
           "runes": {
-            "SortOrder": 8,
+            "SortOrder": 9,
             "Items": [
               { "Name": "Air rune" },
               { "Name": "Water rune" },
