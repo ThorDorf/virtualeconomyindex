@@ -11,9 +11,6 @@ namespace VirtualEconomyIndex.Web.Pages.Items.TradingCardDetails;
 /// </summary>
 public sealed class TradingCardDetailsSection(IStringLocalizer<TradingCardDetailsSection> text) : IPageSection<ItemPageContext>
 {
-    private const string PokemonGameSlug = "pokemon";
-    private const string YuGiOhGameSlug = "yu-gi-oh";
-
     public int Order => 350;
 
     public string PartialPath => "~/Pages/Items/TradingCardDetails/_TradingCardDetails.cshtml";
@@ -24,10 +21,10 @@ public sealed class TradingCardDetailsSection(IStringLocalizer<TradingCardDetail
         var item = context.Item;
         object? model = item.Game.Slug switch
         {
-            PokemonGameSlug when GameAttributeSerializer.Deserialize<PokemonCard>(item.Item.AttributesJson) is { } card =>
-                CreateModel(PokemonGameSlug, card.SetName, card.Number, card.Rarity, card.CardType),
-            YuGiOhGameSlug when GameAttributeSerializer.Deserialize<YuGiOhCard>(item.Item.AttributesJson) is { } card =>
-                CreateModel(YuGiOhGameSlug, card.SetName, card.Number, card.Rarity, card.CardType),
+            TradingCardGames.Pokemon when GameAttributeSerializer.Deserialize<PokemonCard>(item.Item.AttributesJson) is { } card =>
+                CreateModel(TradingCardGames.Pokemon, card.SetName, card.Number, card.Rarity, card.CardType),
+            TradingCardGames.YuGiOh when GameAttributeSerializer.Deserialize<YuGiOhCard>(item.Item.AttributesJson) is { } card =>
+                CreateModel(TradingCardGames.YuGiOh, card.SetName, card.Number, card.Rarity, card.CardType),
             _ => null,
         };
         return ValueTask.FromResult(model);
