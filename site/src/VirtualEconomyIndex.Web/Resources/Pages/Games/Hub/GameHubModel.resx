@@ -68,4 +68,21 @@ Virtual Economy Index sells no items and no gold, and it links to nobody who doe
   <data name="SurpriseLead" xml:space="preserve"><value>Open a random item and see what it is worth.</value></data>
   <data name="SurpriseAction" xml:space="preserve"><value>Surprise me</value></data>
   <data name="SurpriseLead.Magic" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
+  <data name="MoreCategoriesHeading" xml:space="preserve"><value>More categories</value></data>
+  <data name="MoreCategoriesHeading.Pokémon" xml:space="preserve"><value>Older sets</value></data>
+  <data name="CategoriesHeading.Pokémon" xml:space="preserve"><value>The most valuable cards of every set</value></data>
+  <data name="ItemCount.Pokémon" xml:space="preserve"><value>{0} cards</value></data>
+  <data name="ItemCountOne.Pokémon" xml:space="preserve"><value>{0} card</value></data>
+  <data name="ItemsTrackedLabel.Pokémon" xml:space="preserve"><value>Cards tracked</value></data>
+  <data name="AllItemsLink.Pokémon" xml:space="preserve"><value>All cards, listed alphabetically</value></data>
+  <data name="StageLead.Pokémon" xml:space="preserve"><value>{0} of the most valuable cards, priced every day.</value></data>
+  <data name="StageAction.Pokémon" xml:space="preserve"><value>See this card</value></data>
+  <data name="SurpriseLead.Pokémon" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
+  <data name="Introduction.Pokémon" xml:space="preserve"><value>This page is the starting point for Pokémon card prices on Virtual Economy Index. We follow the most valuable cards of every English set, from the first Base Set of 1999 to the newest release, and each set above leads to its price list.
+
+Every price is the TCGplayer market price in United States dollars for an ungraded card. It follows what buyers paid lately, not what sellers ask. A card printed in several finishes, such as holofoil and reverse holofoil, has a price for each.
+
+TCGCSV collects these prices once a day, so a price here can be up to a day old, and each page shows when we read it. We keep every daily price, and the graph of a card shows how it moved.
+
+This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Virtual Economy Index sells no cards and owns no shop. Nothing here is advice to buy or sell.</value></data>
 </root>

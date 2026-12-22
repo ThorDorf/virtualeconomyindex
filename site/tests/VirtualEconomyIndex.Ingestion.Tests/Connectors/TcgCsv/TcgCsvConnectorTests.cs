@@ -1,0 +1,201 @@
+using System.Net;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+using VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
+using VirtualEconomyIndex.Ingestion.Shared;
+using VirtualEconomyIndex.Ingestion.Tests.Shared.Testing;
+
+namespace VirtualEconomyIndex.Ingestion.Tests.Connectors.TcgCsv;
+
+/// <summary>The fixtures are written from the documentation with invented prices; no real response of the source has been seen (the connector's README).</summary>
+public sealed class TcgCsvConnectorTests : IDisposable
+{
+    private const string Name = "TcgCsv";
+    private const string LastUpdatedPath = "/last-updated.txt";
+    private const string EvolvingSkiesPricesPath = "/tcgplayer/3/2848/prices";
+    private const string ArchivePath = "/archive/tcgplayer/prices-2026-12-31.ppmd.7z";
+
+    private static readonly DateTimeOffset Now = new(2027, 1, 1, 12, 0, 0, TimeSpan.Zero);
+
+    private readonly string folder = Directory.CreateTempSubdirectory("tcgcsv-").FullName;
+    private readonly RecordedResponseHandler handler = new();
+    private readonly FakeTimeProvider clock = new(Now);
+    private readonly ServiceProvider provider;
+
+    public TcgCsvConnectorTests()
+    {
+        var configurationFolder = Path.Combine(AppContext.BaseDirectory, "Configuration");
+        var configuration = new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(configurationFolder, "Ingestion.Shared.json"), optional: false)
+            .AddJsonFile(Path.Combine(configurationFolder, "Ingestion.TcgCsv.json"), optional: false)
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Connectors:TcgCsv:RateLimit:TokenLimit"] = "1000" })
+            .Build();
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<TimeProvider>(clock);
+        services.AddSingleton<IConnectorDataDirectory>(new FixedDataDirectory(folder));
+        services.AddTcgCsvConnector(configuration);
+        services.AddHttpClient(Name).ConfigurePrimaryHttpMessageHandler(() => handler);
+        provider = services.BuildServiceProvider();
+
+        MapBuild("2026-12-31T20:05:00+0000");
+        handler.Map(HttpMethod.Get, "/tcgplayer/3/groups", FixturePath.For(Name, "groups-constructed.json"));
+        handler.Map(HttpMethod.Get, "/tcgplayer/3/604/products", FixturePath.For(Name, "products-base-set-constructed.json"));
+        handler.Map(HttpMethod.Get, "/tcgplayer/3/604/prices", FixturePath.For(Name, "prices-base-set-constructed.json"));
+        handler.Map(HttpMethod.Get, "/tcgplayer/3/2848/products", FixturePath.For(Name, "products-evolving-skies-constructed.json"));
+        handler.Map(HttpMethod.Get, EvolvingSkiesPricesPath, FixturePath.For(Name, "prices-evolving-skies-constructed.json"));
+    }
+
+    private TcgCsvConnector Connector => provider.GetRequiredService<TcgCsvConnector>();
+
+    public void Dispose()
+    {
+        provider.Dispose();
+        handler.Dispose();
+        Directory.Delete(folder, recursive: true);
+    }
+
+    [Fact]
+    public async Task EveryFinishOfEveryReleasedSetGivesOneObservationWithItsMarketPrice()
+    {
+        var prepared = await PrepareAsync(null);
+
+        Assert.Equal(SnapshotPreparationStatus.Ready, prepared.Status);
+        var observations = await FetchAsync(prepared.ResumeCursor);
+        Assert.All(observations, observation => Assert.True(MarketplaceObservationValidator.IsValid(observation, out var reason), reason));
+
+        // Six cards of each set; the box, the code card, the finish without a price and the two sets that are not followed are left out.
+        Assert.Equal(14, observations.Count);
+        var charizard = Assert.Single(observations, observation => observation.ExternalItemIdentifier!.StartsWith("42004:", StringComparison.Ordinal));
+        Assert.Equal("42004:Unlimited Holofoil", charizard.ExternalItemIdentifier);
+        Assert.Equal(420.25m, charizard.LowestPrice);
+        Assert.Equal("USD", charizard.CurrencyCode);
+        Assert.Equal("https://www.tcgplayer.com/product/42004", charizard.ListingUrl);
+    }
+
+    [Fact]
+    public async Task ACardCarriesItsSetNumberAndRarityWithoutRepeatingTheNumberInItsName()
+    {
+        await PrepareAsync(null);
+
+        var cards = await ReadCardsAsync();
+
+        var umbreon = cards.Single(card => card.ProductIdentifier == 246701);
+        Assert.Equal("Umbreon VMAX (Alternate Art Secret)", umbreon.Name);
+        Assert.Equal("215/203", umbreon.Number);
+        Assert.Equal("Evolving Skies", umbreon.SetName);
+        Assert.Equal("Secret Rare", umbreon.Rarity);
+        Assert.Equal("Darkness", umbreon.CardType);
+        Assert.Equal(new DateOnly(2021, 8, 27), umbreon.SetReleasedOn);
+    }
+
+    [Fact]
+    public async Task TheSameBuildIsNotReadAgainAndANewOneIs()
+    {
+        var first = await PrepareAsync(null);
+        var requestCount = handler.ReceivedRequests.Count;
+
+        var unchanged = await PrepareAsync(first.ResumeCursor);
+        Assert.Equal(SnapshotPreparationStatus.Ready, unchanged.Status);
+        Assert.Equal(requestCount + 1, handler.ReceivedRequests.Count);
+
+        MapBuild("2027-01-01T20:05:00+0000");
+        await PrepareAsync(unchanged.ResumeCursor);
+        Assert.Equal(requestCount + 1 + requestCount, handler.ReceivedRequests.Count);
+    }
+
+    [Fact]
+    public async Task AFailedSetKeepsTheFormerPrices()
+    {
+        var first = await PrepareAsync(null);
+        MapBuild("2027-01-01T20:05:00+0000");
+        handler.MapStatus(HttpMethod.Get, EvolvingSkiesPricesPath, HttpStatusCode.NotFound);
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => PrepareAsync(first.ResumeCursor));
+
+        Assert.Equal(12, (await ReadCardsAsync()).Count);
+    }
+
+    [Fact]
+    public async Task ANearDeadlineLeavesTheRestForTheNextStep()
+    {
+        var started = await Connector.PrepareSnapshotAsync(CreateContext(null), Now.UtcDateTime, CancellationToken.None);
+        Assert.Equal(SnapshotPreparationStatus.InProgress, started.Status);
+        Assert.False(provider.GetRequiredService<TcgCsvSnapshot>().Exists);
+
+        var finished = await PrepareAsync(started.ResumeCursor);
+
+        Assert.Equal(SnapshotPreparationStatus.Ready, finished.Status);
+        Assert.Equal(12, (await ReadCardsAsync()).Count);
+    }
+
+    [Fact]
+    public async Task ADayOfTheArchiveGivesThePricesOfThisCardGameOnly()
+    {
+        handler.Map(HttpMethod.Get, ArchivePath, FixturePath.For(Name, "prices-2026-12-31-constructed.ppmd.7z"));
+
+        var prices = await provider.GetRequiredService<ITcgCsvArchiveClient>().GetPricesAsync(new DateOnly(2026, 12, 31), CancellationToken.None);
+
+        Assert.Equal(16, prices!.Count);
+        Assert.Equal(210.12m, Assert.Single(prices, price => price.ProductIdentifier == 42004).MarketPrice);
+        Assert.Equal(600m, prices.Single(price => price.ExternalItemIdentifier == "246701:Holofoil").MarketPrice);
+        Assert.Empty(Directory.EnumerateFiles(folder, "archive-*", SearchOption.AllDirectories));
+    }
+
+    [Fact]
+    public async Task ADayWithoutAFileIsNoErrorAndABrokenFileIs()
+    {
+        var client = provider.GetRequiredService<ITcgCsvArchiveClient>();
+        handler.MapStatus(HttpMethod.Get, ArchivePath, HttpStatusCode.NotFound);
+        Assert.Null(await client.GetPricesAsync(new DateOnly(2026, 12, 31), CancellationToken.None));
+
+        var whole = await File.ReadAllBytesAsync(FixturePath.For(Name, "prices-2026-12-31-constructed.ppmd.7z"));
+        foreach (var content in new[] { "<html>Busy</html>"u8.ToArray(), whole[..(whole.Length / 2)], [] })
+        {
+            var broken = Path.Combine(folder, Guid.NewGuid().ToString("N"));
+            await File.WriteAllBytesAsync(broken, content);
+            handler.Map(HttpMethod.Get, ArchivePath, broken);
+            await Assert.ThrowsAsync<InvalidDataException>(() => client.GetPricesAsync(new DateOnly(2026, 12, 31), CancellationToken.None));
+        }
+    }
+
+    private static ConnectorFetchContext CreateContext(string? cursor) => new("pokemon", string.Empty, Now.UtcDateTime, [], cursor);
+
+    private Task<SnapshotPreparation> PrepareAsync(string? cursor) =>
+        Connector.PrepareSnapshotAsync(CreateContext(cursor), Now.UtcDateTime.AddSeconds(45), CancellationToken.None);
+
+    private async Task<List<MarketplaceObservation>> FetchAsync(string? cursor)
+    {
+        var observations = new List<MarketplaceObservation>();
+        await foreach (var observation in Connector.FetchAsync(CreateContext(cursor), CancellationToken.None))
+        {
+            observations.Add(observation);
+        }
+
+        return observations;
+    }
+
+    private async Task<List<TcgCsvCard>> ReadCardsAsync()
+    {
+        var cards = new List<TcgCsvCard>();
+        await foreach (var card in provider.GetRequiredService<TcgCsvSnapshot>().ReadCardsAsync(CancellationToken.None))
+        {
+            cards.Add(card);
+        }
+
+        return cards;
+    }
+
+    private void MapBuild(string build)
+    {
+        var file = Path.Combine(folder, Guid.NewGuid().ToString("N") + ".txt");
+        File.WriteAllText(file, build);
+        handler.Map(HttpMethod.Get, LastUpdatedPath, file);
+    }
+
+    private sealed class FixedDataDirectory(string root) : IConnectorDataDirectory
+    {
+        public string GetDirectory(string connectorName) => Directory.CreateDirectory(Path.Combine(root, connectorName)).FullName;
+    }
+}

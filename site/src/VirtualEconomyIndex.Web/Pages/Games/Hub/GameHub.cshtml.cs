@@ -86,6 +86,9 @@ public sealed class GameHubModel(
     /// <summary>The background colour of the category cards.</summary>
     public string Tint { get; private set; } = string.Empty;
 
+    /// <summary>This many categories are cards; the others are named in one list.</summary>
+    public int CategoryCardCount => options.Value.CategoryCardCount;
+
     /// <summary>The heading over <see cref="Categories"/>.</summary>
     public string CategoriesHeading { get; private set; } = string.Empty;
 
@@ -126,7 +129,7 @@ public sealed class GameHubModel(
         Losers = SelectMovers(hub.Losers, Gainers);
         NewestContainers = hub.NewestContainers.Where(container => container.ImageSourceUrl is not null).Take(options.Value.CardCount).ToList();
         Categories = BuildCategories(hub, shortName, await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken), items);
-        CategoriesHeading = text[priceListOptions.Value.Games.ContainsKey(hub.Game.Slug) ? "PriceListsHeading" : "CategoriesHeading"].Value;
+        CategoriesHeading = text.ForGame(priceListOptions.Value.Games.ContainsKey(hub.Game.Slug) ? "PriceListsHeading" : "CategoriesHeading", shortName);
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
         // The list of all items is empty until the first item page is released.
         AllItemsPath = (await allItemsPageQuery.GetAsync(hub.Game.Slug, 1, cancellationToken))?.TotalCount > 0 ? GameHubPaths.AllItems(hub.Game.Slug) : null;

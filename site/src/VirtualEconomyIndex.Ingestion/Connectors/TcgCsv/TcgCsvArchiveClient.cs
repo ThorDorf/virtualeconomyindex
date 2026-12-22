@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using System.Text.Json;
 using Microsoft.Extensions.Options;
 using SharpCompress.Archives.SevenZip;
 using SharpCompress.Common;
@@ -31,8 +32,9 @@ public sealed class TcgCsvArchiveClient(
                 ? await ReadAsync(path, date, settings.CategoryIdentifier, cancellationToken)
                 : null;
         }
-        catch (SharpCompressException exception)
+        catch (Exception exception) when (exception is SharpCompressException or IndexOutOfRangeException or NullReferenceException or ArgumentException or InvalidOperationException or JsonException or EndOfStreamException)
         {
+            // The library reports a cut-off file in all of these ways.
             throw new InvalidDataException($"The price archive of {date} cannot be read.", exception);
         }
         finally

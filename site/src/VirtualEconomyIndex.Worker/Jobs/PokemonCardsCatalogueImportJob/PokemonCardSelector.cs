@@ -56,6 +56,6 @@ internal static class PokemonCardSelector
         GetSourceKey(card),
         CreateName(card),
         card.SetName,
-        GameAttributeSerializer.Serialize(new PokemonCard(card.ProductIdentifier, card.SetIdentifier, card.SetName, card.Number, card.Rarity, card.CardType)),
+        GameAttributeSerializer.Serialize(new PokemonCard(card.Name, card.ProductIdentifier, card.SetIdentifier, card.SetName, card.Number, card.Rarity, card.CardType)),
         [.. prices.Select(price => new ExchangeCatalogueVariant(price.Finish, price.ExternalItemIdentifier))]);
 }

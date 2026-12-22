@@ -5,7 +5,7 @@
       "DisplayEnabled": true,
       "GameSlug": "pokemon",
       "BaseAddress": "https://tcgcsv.com/",
-      "PollingIntervalSeconds": 10800,
+      "PollingIntervalSeconds": 3600,
       "RateLimit": {
         "TokenLimit": 4,
         "TokensPerPeriod": 4,
@@ -45,7 +45,7 @@
     "ConnectorPollingJob": {
       "TcgCsv": {
         "Enabled": true,
-        "IntervalSeconds": 10800
+        "IntervalSeconds": 3600
       }
     }
   }

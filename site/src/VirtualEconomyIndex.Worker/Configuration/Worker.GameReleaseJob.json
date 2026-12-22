@@ -19,7 +19,10 @@
       },
       "pokemon": {
         "MinimumPricedItems": 500,
-        "MaximumPriceAgeMinutes": 360
+        "MaximumPriceAgeMinutes": 360,
+        "PlausiblePrices": {
+          "Charizard 004/102 Base Set": { "Minimum": 100, "Maximum": 3000 }
+        }
       }
     }
   }

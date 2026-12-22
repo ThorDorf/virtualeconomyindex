@@ -70,4 +70,10 @@
   <data name="CardPeriod30Days" xml:space="preserve"><value>Change in 30 days</value></data>
   <data name="StageAction.Magic" xml:space="preserve"><value>See this card</value></data>
   <data name="LinkAllItems.Magic" xml:space="preserve"><value>All {0} cards</value></data>
+  <data name="LinkCategory.Pokémon" xml:space="preserve"><value>{0}</value></data>
+  <data name="LinkGameHub.Pokémon" xml:space="preserve"><value>Pokémon card prices</value></data>
+  <data name="Introduction.Pokémon" xml:space="preserve"><value>The {0} most valuable cards of {1}.</value></data>
+  <data name="IntroductionWithRange.Pokémon" xml:space="preserve"><value>The {0} most valuable cards of {1}, from {2} to {3}.</value></data>
+  <data name="StageAction.Pokémon" xml:space="preserve"><value>See this card</value></data>
+  <data name="LinkAllItems.Pokémon" xml:space="preserve"><value>All Pokémon cards</value></data>
 </root>

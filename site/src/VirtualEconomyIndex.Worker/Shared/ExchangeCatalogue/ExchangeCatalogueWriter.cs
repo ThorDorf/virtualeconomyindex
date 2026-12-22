@@ -113,8 +113,9 @@ public sealed class ExchangeCatalogueWriter(
         for (var index = 0; index < target.CategoryNames.Count; index++)
         {
             var name = target.CategoryNames[index];
-            if (categories.ContainsKey(name))
+            if (categories.TryGetValue(name, out var known))
             {
+                known.SortOrder = (short)index;
                 continue;
             }
 
@@ -137,6 +138,7 @@ public sealed class ExchangeCatalogueWriter(
             categories.Add(name, category);
         }
 
+        await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         database.ChangeTracker.Clear();
         return categories.ToDictionary(entry => entry.Key, entry => entry.Value.Identifier, StringComparer.Ordinal);
