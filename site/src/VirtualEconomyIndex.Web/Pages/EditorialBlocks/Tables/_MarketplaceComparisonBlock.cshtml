@@ -1,0 +1,4 @@
+@using VirtualEconomyIndex.Web.Features.Content.TableShortCodes
+@model MarketplaceComparisonBlockViewModel
+<affiliate-disclosure />
+<vc:marketplace-comparison-table offers="@Model.Offers" item-name="@Model.ItemName" methodology-url="@Model.MethodologyUrl" />
