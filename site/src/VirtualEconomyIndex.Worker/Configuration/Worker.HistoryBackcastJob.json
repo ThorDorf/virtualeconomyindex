@@ -1,7 +1,7 @@
 {
   "Jobs": {
     "HistoryBackcastJob": {
-      "Enabled": true,
+      "Enabled": false,
       "IntervalSeconds": 3600,
       "RunAtStartup": true,
       "TimeoutSeconds": 20
