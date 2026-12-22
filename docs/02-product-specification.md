@@ -144,7 +144,7 @@ Each entry lists: purpose and target queries; sections top to bottom; title, met
 - **Title:** `{Case}: Price, Contents and Expected Value`. **Meta:** `{Case} costs {ReferencePrice}. Expected value {ExpectedValue} per opening including the key, return {ReturnOnInvestment}. Full contents with odds and prices.` **H1:** `{Case}: price, contents and expected value`. List title: `CS2 Case Prices and Expected Value: All {CaseCount} Cases`.
 - **Links out:** every content item, collection, case index, expected value tool prefilled, 4 similar cases. **Call to action:** `Open the expected value calculator`.
 - **Structured data:** `Product` on a test batch of 10 cases first (SEO-4); breadcrumb only for the rest until the test is read. Google's restricted list for product snippets names gambling-related products and weapons, so the markup may never show a price; no forecast depends on it.
-- **Gate:** at least 3 marketplaces with a current case price, 30 days of history, complete contents list, and at least 90 percent of content variants priced. **Advertising:** A1, A2, A3 after section 9.
+- **Gate:** at least 3 marketplaces with a current case price, 30 days of history, complete contents list, and an expected value for today (section 4.1: prices cover at least 90 percent of openings). **Advertising:** A1, A2, A3 after section 9.
 
 ### 3.7 Collection list and page `/cs2/collections/{collection}/` (Phase 1)
 
@@ -278,7 +278,7 @@ Each metric has a methodology page (DATA-3). All formulas are implemented once i
 
 - Tier probabilities (configuration; Valve's published odds, Verify): Mil-Spec 79.92 percent, Restricted 15.98, Classified 3.20, Covert 0.64, rare special item 0.26. `P(StatTrak)` = 10 percent where the case offers StatTrak. Items within a tier are equally likely.
 - `P(exterior)`: a raw float is drawn from the bands Factory New 3 percent, Minimal Wear 24, Field-Tested 33, Well-Worn 24, Battle-Scarred 16 (uniform inside each band), then mapped as `minimum + raw × (maximum − minimum)` for the item's range; the exterior probability is the share that lands in each exterior. Verify; fallback is this model, stated on the methodology page.
-- Prices are reference prices. A variant without one uses the last daily close up to 7 days old; otherwise it is excluded and its probability is spread over the other variants of the same item. If under 90 percent of variants are priced, no expected value is shown.
+- Prices are reference prices. A variant without one uses the last daily close up to 7 days old; otherwise it is excluded and its probability is spread over the other variants of the same item. An expected value is shown only when prices cover at least 90 percent of all openings, and at least 50 percent of the openings of every single rarity (both in configuration); variants count by their chance, not by their number. A rarity without items counts as not covered. The page states how much is covered.
 - `Cost = case reference price + key price` (key price in configuration, default 2.49 dollars; cases that need no key use 0). Containers with different mechanics (sealed terminals): Verify; fallback is to show contents without expected value.
 - `ReturnOnInvestment = (ExpectedValue − Cost) ÷ Cost`. `ChanceOfProfit` = total probability of outcomes whose price exceeds Cost.
 

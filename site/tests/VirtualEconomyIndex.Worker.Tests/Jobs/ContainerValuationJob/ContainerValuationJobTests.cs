@@ -62,7 +62,7 @@ public sealed class ContainerValuationJobTests
     [Fact]
     public void Under_ninety_percent_priced_writes_no_row()
     {
-        // Item C unpriced: 4 of 6 outcomes priced, 66.67 percent.
+        // Item C unpriced: its rarity is 20 percent of the openings, so 80 percent is priced.
         var outcome = Build(new Scenario { ItemCReferencePrice = null, ItemCStatTrakPrice = null });
 
         Assert.Null(outcome.Row);
@@ -74,11 +74,22 @@ public sealed class ContainerValuationJobTests
     {
         var outcome = Build(
             new Scenario { ItemCReferencePrice = null, ItemCStatTrakPrice = null },
-            new ContainerValuationJobOptions { MinimumPricedSharePercent = 60m });
+            new ContainerValuationJobOptions { MinimumPricedSharePercent = 60m, MinimumPricedSharePercentPerRarity = 0m });
 
         // Tier 2 has no priced item, so its probability is lost: 0.8 × (12 + 23) ÷ 2 = 14.
         Assert.Equal(14.0000m, outcome.Row!.ExpectedValue);
-        Assert.Equal(0.6667m, outcome.Row.PricedContentShare);
+        Assert.Equal(0.8000m, outcome.Row.PricedContentShare);
+    }
+
+    [Fact]
+    public void A_rarity_without_prices_writes_no_row_even_when_enough_openings_are_priced()
+    {
+        var outcome = Build(
+            new Scenario { ItemCReferencePrice = null, ItemCStatTrakPrice = null },
+            new ContainerValuationJobOptions { MinimumPricedSharePercent = 60m });
+
+        Assert.Null(outcome.Row);
+        Assert.Equal(ContainerValuationSkipReason.BelowMinimumPricedShare, outcome.SkipReason);
     }
 
     [Fact]

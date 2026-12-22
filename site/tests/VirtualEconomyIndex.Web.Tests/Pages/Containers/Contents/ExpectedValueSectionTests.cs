@@ -84,6 +84,21 @@ public sealed class ExpectedValueSectionTests : IDisposable
     }
 
     [Fact]
+    public async Task The_page_says_how_much_is_priced_and_which_rarity_has_the_fewest_prices()
+    {
+        var common = Tier("Mil-Spec", 0.9974m, Item(1, "Common", 1m));
+        var incomplete = await BuildAsync(
+            Valuation(1m, 2.90m) with { PricedContentShare = 0.99961m },
+            2.50m,
+            common,
+            Tier("Rare Special Item", 0.0026m, Item(2, "First knife", 100m), Item(3, "Second knife", 90m), Item(4, "Unpriced knife", null)));
+        var complete = await BuildAsync(Valuation(1m, 2.90m), 2.50m, common);
+
+        Assert.Equal("The prices we have cover 99.9% of openings. The rarity with the fewest prices is Rare Special Item, at 66.6%.", incomplete!.CoverageText);
+        Assert.Equal("The prices we have cover 100.0% of openings.", complete!.CoverageText);
+    }
+
+    [Fact]
     public async Task A_case_without_a_valuation_has_no_section() =>
         Assert.Null(await BuildAsync(null, 2.50m, Tier("Mil-Spec", 1m, Item(1, "Only", 1m))));
 
