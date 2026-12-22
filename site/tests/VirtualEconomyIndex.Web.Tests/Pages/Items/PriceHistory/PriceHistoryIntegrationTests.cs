@@ -30,7 +30,7 @@ public sealed class PriceHistoryIntegrationTests(DatabaseFixture fixture)
         Assert.InRange(dataTableRows.Length, 2, stage.QuerySelector(".stage-graph")!.GetAttribute("data-values")!.Split(' ').Length);
         Assert.Equal(
             [RedlinePath + "?range=7-days", RedlinePath + "?range=30-days", RedlinePath],
-            stage.QuerySelectorAll(".choice-control a").Select(link => link.GetAttribute("href")!));
+            stage.QuerySelectorAll(".item-stage__actions .choice-control a").Select(link => link.GetAttribute("href")!));
         var tiles = document.QuerySelectorAll("dl.statistic-grid .statistic-tile");
         Assert.NotEmpty(tiles);
         Assert.All(tiles, tile => Assert.NotEmpty(tile.QuerySelector("dd")!.TextContent.Trim()));

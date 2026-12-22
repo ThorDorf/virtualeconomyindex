@@ -33,6 +33,8 @@ public sealed class ItemPageIntegrationTests(DatabaseFixture fixture)
         Assert.Equal(document.QuerySelector(".affiliate-label") is not null, document.QuerySelector("p.affiliate-disclosure") is not null);
         Assert.Equal("Typical price, Field-Tested", document.QuerySelector("[data-stage-note]")!.TextContent);
         Assert.All(document.QuerySelectorAll("table.variant-selector"), table => Assert.Single(table.QuerySelectorAll("[aria-current='true']")));
+        // Field-Tested has no page of its own in the sample data, so its price stands without a link.
+        Assert.DoesNotContain(document.QuerySelectorAll(".variant-selector a"), link => link.GetAttribute("href") == "/cs2/items/ak-47-redline/field-tested/");
         Assert.All(document.QuerySelectorAll(".marketplace-comparison-table a.button"), link => Assert.StartsWith("/go/", link.GetAttribute("href"), StringComparison.Ordinal));
         Assert.DoesNotContain("\"Product\"", html, StringComparison.Ordinal);
     }
@@ -61,5 +63,23 @@ public sealed class ItemPageIntegrationTests(DatabaseFixture fixture)
         using var response = await client.GetAsync(new Uri(path, UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_wear_choice_shows_another_variant_on_the_same_page_and_keeps_the_canonical_address()
+    {
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var parser = new HtmlParser();
+        var opening = parser.ParseDocument(await client.GetStringAsync(new Uri("/cs2/items/ak-47-redline/", UriKind.Relative)));
+        var worn = opening.QuerySelectorAll(".item-stage__variants a").Single(link => link.TextContent == "Battle-Scarred");
+
+        var chosen = parser.ParseDocument(await client.GetStringAsync(new Uri(worn.GetAttribute("href")!, UriKind.Relative)));
+
+        Assert.Equal("Typical price, Battle-Scarred", chosen.QuerySelector("[data-stage-note]")!.TextContent);
+        Assert.NotEqual(opening.QuerySelector("[data-stage] .price-display__value")!.TextContent, chosen.QuerySelector("[data-stage] .price-display__value")!.TextContent);
+        Assert.Equal("Battle-Scarred", chosen.QuerySelector(".item-stage__variants nav [aria-current]")!.TextContent);
+        Assert.EndsWith("/cs2/items/ak-47-redline/", chosen.QuerySelector("link[rel='canonical']")!.GetAttribute("href"), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(new Uri("/cs2/items/ak-47-redline/?variant=unknown", UriKind.Relative))).StatusCode);
     }
 }

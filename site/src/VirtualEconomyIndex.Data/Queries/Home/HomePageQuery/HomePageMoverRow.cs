@@ -27,4 +27,6 @@ internal sealed class HomePageMoverRow
     public DateTime CalculatedAtUtc { get; init; }
 
     public bool IsVariantPageServed { get; init; }
+
+    public string? ImageSourceUrl { get; init; }
 }
