@@ -15,6 +15,7 @@ public static class ImagesServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.TryAddSingleton<IItemImageUrlProvider, ItemImageUrlProvider>();
+        services.TryAddSingleton<IItemPictureColour, ItemPictureColour>();
         return services;
     }
 }
