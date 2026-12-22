@@ -101,6 +101,7 @@
       {
         <a class="item-stage__button" href="@Model.PriceListLink.Url">@Model.PriceListLink.Text</a>
       }
+      <vc:alert-link path="@(Model.ShownVariantUrl ?? ViewContext.HttpContext.Request.Path.Value!)" />
     </div>
   </div>
 </div>

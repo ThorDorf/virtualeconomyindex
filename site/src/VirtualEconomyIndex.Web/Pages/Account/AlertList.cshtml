@@ -1,0 +1,66 @@
+@page "/account/alerts/"
+@model VirtualEconomyIndex.Web.Pages.Account.AlertListModel
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Features.Accounts
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.AlertListModel> Text
+<header class="page-header">
+  <h1>@Text["Heading"]</h1>
+  <p>@Text[Model.Entries.Count == 0 ? "LeadEmpty" : "Lead"]</p>
+</header>
+@if (Model.IsJustSaved)
+{
+  <div class="alert-list__notice" role="status"><icon name="check" size="20" /> @Text["Saved"]</div>
+}
+@if (Model.IsEmailStopped)
+{
+  <form class="alert-list__notice" method="post" action="@AccountPaths.Alerts">
+    <p>@Text["EmailStopped"]</p>
+    <input type="hidden" name="alert" value="0">
+    <button type="submit" name="action" value="restart-email" button-variant="Secondary">@Text["RestartEmail"]</button>
+  </form>
+}
+@if (Model.Entries.Count == 0)
+{
+  <p class="alert-list__start"><a button-variant="Primary" button-size="Large" href="/cs2/">@Text["FindItem"]</a></p>
+}
+else
+{
+  <ul class="alert-list">
+    @foreach (var entry in Model.Entries)
+    {
+      var name = Model.Name(entry);
+      <li class="alert-list__entry">
+        <div class="alert-list__picture" data-item-tint="@ItemTintColour.AttributeValue(Model.Tint(entry))">
+          @if (!string.IsNullOrEmpty(entry.Item?.ImageSourceUrl))
+          {
+            <item-image image-key="@entry.Item.ImageSourceUrl" alt="" size="128" />
+          }
+        </div>
+        <div class="alert-list__text">
+          <h2>@if (entry.Item is null)
+          {@name}else
+          {<a href="@entry.Item.Path">@name</a>}</h2>
+          <p class="alert-list__condition">@Model.Condition(entry) <vc:badge text="@Model.StateText(entry.Alert)" variant="@VirtualEconomyIndex.Web.Pages.Account.AlertListModel.StateVariant(entry.Alert)" /></p>
+          <p class="alert-list__detail numeric">@Model.Detail(entry)</p>
+        </div>
+        <form class="alert-list__actions" method="post" action="@AccountPaths.Alerts">
+          <input type="hidden" name="alert" value="@entry.Alert.Identifier">
+          @if (entry.Item is not null)
+          {
+            <a button-variant="Tertiary" href="@(AccountPaths.AlertForm)?alert=@entry.Alert.Identifier" aria-label="@Text["ChangeLabel", name]">@Text["Change"]</a>
+          }
+          @if (VirtualEconomyIndex.Web.Pages.Account.AlertListModel.IsWatching(entry.Alert))
+          {
+            <button type="submit" name="action" value="pause" button-variant="Tertiary" aria-label="@Text["PauseLabel", name]">@Text["Pause"]</button>
+          }
+          else
+          {
+            <button type="submit" name="action" value="resume" button-variant="Tertiary" aria-label="@Text["ResumeLabel", name]">@Text["Resume"]</button>
+          }
+          <button type="submit" name="action" value="delete" button-variant="Tertiary" aria-label="@Text["DeleteLabel", name]">@Text["Delete"]</button>
+        </form>
+      </li>
+    }
+  </ul>
+}
+<p class="account-page__small alert-list__settings"><a href="@AccountPaths.Settings">@Text["Settings"]</a></p>

@@ -1,0 +1,30 @@
+@page "/account/sign-in/confirm/"
+@model VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel
+@using VirtualEconomyIndex.Web.Features.Accounts
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel> Text
+<div class="account-page">
+  @if (Model.Address is null)
+  {
+    <header class="page-header">
+      <h1>@Text["ExpiredHeading"]</h1>
+      <p>@Text["ExpiredLead"]</p>
+    </header>
+    <p><a button-variant="Primary" button-size="Large" href="@AccountPaths.SignInWithReturn(Model.ReturnPath)">@Text["NewLink"]</a></p>
+  }
+  else
+  {
+    <header class="page-header">
+      <h1>@Text[Model.AlertSummary is null ? "Heading" : "AlertHeading"]</h1>
+      <p>@(Model.AlertSummary ?? Text["Lead", Model.Address].Value)</p>
+    </header>
+    <form class="account-form" method="post" action="@AccountPaths.SignInConfirm">
+      <input type="hidden" name="@VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel.TokenParameter" value="@Model.Token">
+      <input type="hidden" name="@AccountPaths.ReturnParameter" value="@Model.ReturnPath">
+      <button type="submit" button-variant="Primary" button-size="Large">@Text[Model.AlertSummary is null ? "Submit" : "AlertSubmit"]</button>
+    </form>
+    @if (Model.AlertSummary is not null)
+    {
+      <p class="account-page__small">@Text["AlertAddress", Model.Address]</p>
+    }
+  }
+</div>

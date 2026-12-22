@@ -1,0 +1,8 @@
+{
+  "Notifications": {
+    "SiteBaseUrl": "https://virtualeconomyindex.com",
+    "Channels": {
+      "Email": { "Enabled": false }
+    }
+  }
+}
