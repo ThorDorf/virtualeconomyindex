@@ -13,6 +13,11 @@ public static class ItemPageQueryServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddQueryInfrastructure(configuration);
+        services
+            .AddOptions<RelatedItemsOptions>()
+            .Bind(configuration.GetSection(RelatedItemsOptions.SectionName))
+            .Validate(options => options.IsValid(), "RelatedItems:MaximumItemsPerWord must be positive.")
+            .ValidateOnStart();
         services.TryAddScoped<IItemPageQuery, ItemPageQuery>();
         return services;
     }

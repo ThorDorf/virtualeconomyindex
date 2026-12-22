@@ -9,5 +9,6 @@
   <data name="SameCollectionHeading" xml:space="preserve"><value>More from {0}</value></data>
   <data name="SameCollectionsHeading" xml:space="preserve"><value>More from the same collections</value></data>
   <data name="SameCategoryHeading" xml:space="preserve"><value>More {0}</value></data>
+  <data name="SimilarNamesHeading" xml:space="preserve"><value>Similar names</value></data>
   <data name="SimilarPriceHeading" xml:space="preserve"><value>Similar price</value></data>
 </root>
