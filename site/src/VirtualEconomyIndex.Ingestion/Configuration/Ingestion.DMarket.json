@@ -2,7 +2,7 @@
   "Connectors": {
     "DMarket": {
       "Enabled": false,
-      "DisplayEnabled": true,
+      "DisplayEnabled": false,
       "BaseAddress": "https://api.dmarket.com/",
       "PollingIntervalSeconds": 1800,
       "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 1 },
@@ -14,6 +14,7 @@
       "TermsReviewedOnDate": "",
       "PriceDivisor": 100,
       "BatchSize": 100,
+      "MaximumBatchesPerStep": 25,
       "GameIdentifier": "a8db",
       "ListingUrlTemplate": "https://dmarket.com/ingame-items/item-list/csgo-skins?title={title}"
     }
@@ -41,7 +42,7 @@
   },
   "Jobs": {
     "ConnectorPollingJob": {
-      "DMarket": { "Enabled": true, "IntervalSeconds": 300, "TimeoutSeconds": 45 }
+      "DMarket": { "Enabled": true, "IntervalSeconds": 240, "TimeoutSeconds": 45 }
     }
   }
 }

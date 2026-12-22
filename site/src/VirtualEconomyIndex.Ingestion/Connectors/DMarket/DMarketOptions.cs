@@ -15,6 +15,10 @@ public sealed class DMarketOptions
     [Range(1, 1000)]
     public int BatchSize { get; set; }
 
+    /// <summary>The most requests of one step; the rest of the step's time is for writing what they returned.</summary>
+    [Range(1, 1000)]
+    public int MaximumBatchesPerStep { get; set; }
+
     /// <summary>DMarket's identifier of the game; <c>a8db</c> is Counter-Strike 2.</summary>
     [Required]
     public string GameIdentifier { get; set; } = string.Empty;

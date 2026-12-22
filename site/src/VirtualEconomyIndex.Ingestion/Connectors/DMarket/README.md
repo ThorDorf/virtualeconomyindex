@@ -21,13 +21,13 @@ No key exists yet, so no request was sent. The fixtures are built by hand (`*-do
 
 ## Behaviour
 
-- `ConnectorPollingJob` asks for every variant; the connector sends the titles in name order, one batch per request. A pass of about 31,000 titles is about 310 requests, so 7 to 8 steps.
-- Cursor: `<titles completed>|<pass start, ISO 8601>`, then `done|<pass start>`. While the pass start is younger than `PollingIntervalSeconds`, nothing is sent. The job calls every 300 seconds, so that a pass goes on at the next call.
-- After each batch comes one observation without a name that only carries the cursor. The polling job counts it as invalid and drops it, so about one invalid observation per batch is normal.
+- `ConnectorPollingJob` asks for every variant; the connector sends the titles in name order, one batch per request. A pass of about 31,000 titles is about 310 requests, at most 25 per step (`MaximumBatchesPerStep`), so that the step has time to write them: about 13 steps, or 65 minutes at one step per call.
+- Cursor: `<titles completed>|<pass start, ISO 8601>`, then `done|<pass start>`. While the pass start is younger than `PollingIntervalSeconds`, nothing is sent. The job's interval is 240 seconds, so that it is due at every 5-minute call.
+- The last price of a batch carries the cursor. A batch without prices yields one observation without a name for it, which the polling job counts as invalid and drops.
 - A title without offers has a null price and quantity 0. A title that DMarket leaves out keeps its stored price until that expires.
 
 ## Switching on
 
 1. The owner sets the secrets `CONNECTORS__DMARKET__APIKEY` (public key) and `CONNECTORS__DMARKET__APISECRET` (OWN-010). They are never written to a file here.
-2. Set `Connectors:DMarket:Enabled` to true in the fragment.
+2. Set `Connectors:DMarket:Enabled` and `DisplayEnabled` to true in the fragment. While `DisplayEnabled` is false, the site does not count or link DMarket.
 3. After the first pass, compare the price of one item with the public site, open one outbound link, and check that signing works on the host (NSec loads the native `libsodium` library).

@@ -83,6 +83,21 @@ public sealed class DMarketConnectorTests : IDisposable
     }
 
     [Fact]
+    public async Task AStepStopsAfterItsLargestNumberOfBatchesAndTheLastPriceCarriesTheCursor()
+    {
+        ConnectorTestHarness<DMarketConnector> harness = CreateHarness(("Connectors:DMarket:BatchSize", "1"), ("Connectors:DMarket:MaximumBatchesPerStep", "2"));
+        harness.Handler.Map(HttpMethod.Post, PricesPath, Fixture(PricesFixture));
+
+        List<MarketplaceObservation> observations = await harness.FetchAllAsync(Context(harness, null, "A", "B", "C"));
+
+        Assert.Equal([["A"], ["B"]], RequestedTitles());
+        Assert.Equal(6, PricesOf(observations).Count);
+        Assert.Equal(6, observations.Count);
+        Assert.Equal(["1|2027-01-01T12:00:00.0000000Z", "2|2027-01-01T12:00:00.0000000Z"], observations.Select(observation => observation.NextResumeCursor).OfType<string>());
+        Assert.StartsWith("2|", observations[^1].NextResumeCursor, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task APassResumesAfterTheCursorAndAFinishedPassWaitsForTheInterval()
     {
         ConnectorTestHarness<DMarketConnector> harness = CreateHarness();
@@ -190,6 +205,7 @@ public sealed class DMarketConnectorTests : IDisposable
         IConfigurationSection connector = configuration.GetSection($"Connectors:{ConnectorName}");
 
         Assert.False(connector.GetValue<bool>("Enabled"));
+        Assert.False(connector.GetValue<bool>("DisplayEnabled"));
         Assert.Null(connector["ApiKey"]);
         Assert.Null(connector["ApiSecret"]);
         Assert.Equal((100, 100, 40000, 1800), (connector.GetValue<int>("PriceDivisor"), connector.GetValue<int>("BatchSize"), connector.GetValue<int>("MaximumItemsPerCycle"), connector.GetValue<int>("PollingIntervalSeconds")));
@@ -200,7 +216,7 @@ public sealed class DMarketConnectorTests : IDisposable
         Assert.Equal("{listingUrl}&ref=8QMeTuYrAY", marketplace["AffiliateUrlTemplate"]);
         Assert.Contains('?', connector["ListingUrlTemplate"]!);
         Assert.Contains('?', marketplace["WebsiteUrl"]!);
-        Assert.Equal(300, configuration.GetValue<int>($"Jobs:ConnectorPollingJob:{ConnectorName}:IntervalSeconds"));
+        Assert.Equal(240, configuration.GetValue<int>($"Jobs:ConnectorPollingJob:{ConnectorName}:IntervalSeconds"));
     }
 
     private ConnectorTestHarness<DMarketConnector> CreateHarness(params (string Key, string Value)[] overrides)

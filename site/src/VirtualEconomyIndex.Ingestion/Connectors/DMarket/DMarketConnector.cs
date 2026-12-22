@@ -62,23 +62,26 @@ public sealed partial class DMarketConnector(
 
         string passStartText = passStartedAtUtc.ToString("O", CultureInfo.InvariantCulture);
         using HttpClient client = httpClientFactory.CreateClient(ConnectorName);
-        while (completedCount < titles.Count)
+        for (int batchCount = 0; batchCount < settings.MaximumBatchesPerStep && completedCount < titles.Count; batchCount++)
         {
             List<string> batch = titles.GetRange(completedCount, Math.Min(settings.BatchSize, titles.Count - completedCount));
             (IReadOnlyList<DMarketPrice> prices, int skippedRowCount) = await RequestAsync(client, settings, batch, cancellationToken).ConfigureAwait(false);
             DateTime observedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
             LogBatch(batch.Count, prices.Count, skippedRowCount);
 
-            foreach (DMarketPrice price in prices)
-            {
-                yield return ToObservation(price, settings, observedAtUtc);
-            }
-
-            // The position comes after the last price of the batch, in an observation without a name: the polling job keeps its
-            // cursor and drops it. A batch without prices therefore moves the pass on as well.
             completedCount += batch.Count;
             string position = completedCount >= titles.Count ? DoneMarker : completedCount.ToString(CultureInfo.InvariantCulture);
-            yield return PositionOnly(string.Concat(position, CursorSeparator, passStartText), observedAtUtc);
+            string resumeCursor = string.Concat(position, CursorSeparator, passStartText);
+            if (prices.Count == 0)
+            {
+                // The polling job keeps the cursor of an observation without a name and drops the rest, so the pass moves on.
+                yield return PositionOnly(resumeCursor, observedAtUtc);
+            }
+
+            for (int index = 0; index < prices.Count; index++)
+            {
+                yield return ToObservation(prices[index], settings, observedAtUtc, index == prices.Count - 1 ? resumeCursor : null);
+            }
         }
     }
 
@@ -98,7 +101,7 @@ public sealed partial class DMarketConnector(
         return await DMarketResponseParser.ParseAsync(content, settings.PriceDivisor, cancellationToken).ConfigureAwait(false);
     }
 
-    private static MarketplaceObservation ToObservation(DMarketPrice price, DMarketOptions settings, DateTime observedAtUtc) => new(
+    private static MarketplaceObservation ToObservation(DMarketPrice price, DMarketOptions settings, DateTime observedAtUtc, string? resumeCursor) => new(
         MarketHashName: price.Title,
         ExternalItemIdentifier: null,
         LowestPrice: price.LowestPrice,
@@ -109,7 +112,7 @@ public sealed partial class DMarketConnector(
         SalesCountLast24Hours: null,
         ListingUrl: settings.ListingUrlTemplate.Replace("{title}", Uri.EscapeDataString(price.Title), StringComparison.Ordinal),
         ObservedAtUtc: observedAtUtc,
-        NextResumeCursor: null);
+        NextResumeCursor: resumeCursor);
 
     private static MarketplaceObservation PositionOnly(string resumeCursor, DateTime observedAtUtc) => new(
         MarketHashName: string.Empty,
