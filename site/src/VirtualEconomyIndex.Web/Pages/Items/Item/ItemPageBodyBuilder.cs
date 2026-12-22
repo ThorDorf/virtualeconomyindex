@@ -178,6 +178,10 @@ public sealed class ItemPageBodyBuilder(
             context.Range);
     }
 
+    /// <summary>The item page showing the price of one variant, for a link beside that price.</summary>
+    public static string ItemPathShowing(string gameSlug, string itemSlug, string variantSlug) =>
+        WithParameters(ItemPath(gameSlug, itemSlug), variantSlug, ChartRangeLinks.Default);
+
     private static string WithParameters(string path, string? variantSlug, ChartRange range)
     {
         var parameters = new List<string>();

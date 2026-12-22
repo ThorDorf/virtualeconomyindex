@@ -17,8 +17,8 @@ namespace VirtualEconomyIndex.Web.Components.Stage;
 /// <param name="Tint">The background colour: hue step 0 to 11 (30 degrees each), or null for the neutral ground.</param>
 /// <param name="Number">The large number as printed, such as "$31.65" or "4,120".</param>
 /// <param name="Unit">The unit in words after the number, such as "gold".</param>
-/// <param name="ChangePercent">The change shown beside the number.</param>
-/// <param name="ChangeWindow">The words after the change, such as "in 24 hours".</param>
+/// <param name="ChangePercent">The change shown beside the number. Leave it out beside a line: the stage then prints the change over the days it draws.</param>
+/// <param name="ChangeWindow">The words after <paramref name="ChangePercent"/>, such as "in 24 hours".</param>
 /// <param name="Note">What the number is, such as "Typical price, Field-Tested".</param>
 /// <param name="UpdatedAt">When the number was last updated.</param>
 /// <param name="Points">The line, oldest first. Fewer than two draw none.</param>
