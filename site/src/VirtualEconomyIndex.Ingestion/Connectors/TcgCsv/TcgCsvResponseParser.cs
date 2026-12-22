@@ -4,10 +4,11 @@ using System.Text.RegularExpressions;
 
 namespace VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
 
-/// <summary>Reads the responses of TCGCSV (<c>docs/expansion/sources/pokemon-cards.md</c>). An answer without <c>results</c> is an error.</summary>
+/// <summary>Reads the responses of TCGCSV (<c>docs/expansion/sources/pokemon-cards.md</c>, <c>docs/expansion/sources/yu-gi-oh-cards.md</c>). An answer without <c>results</c> is an error.</summary>
 internal static partial class TcgCsvResponseParser
 {
     private const string NumberField = "Number";
+    private const string MissingNumber = "N/A";
     private const string RarityField = "Rarity";
     private const string CardTypeField = "Card Type";
 
@@ -28,12 +29,12 @@ internal static partial class TcgCsvResponseParser
         return sets;
     }
 
-    /// <summary>The cards of a set that have a market price; sealed products carry no number and are left out.</summary>
+    /// <summary>The cards of a set, also those without a market price today, because the names of the others depend on them. Sealed products carry no number and are left out.</summary>
     public static async Task<IReadOnlyList<TcgCsvCard>> ParseCardsAsync(
         Stream body,
         TcgCsvSet set,
         ILookup<int, TcgCsvPrice> prices,
-        IReadOnlyCollection<string> excludedRarities,
+        TcgCsvOptions options,
         CancellationToken cancellationToken)
     {
         using JsonDocument document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
@@ -47,8 +48,7 @@ internal static partial class TcgCsvResponseParser
 
             string? number = GetExtendedText(product, NumberField);
             string? rarity = GetExtendedText(product, RarityField);
-            List<TcgCsvPrice> ofProduct = [.. prices[identifier]];
-            if (number is null || ofProduct.Count == 0 || (rarity is not null && excludedRarities.Contains(rarity)))
+            if (number is null or MissingNumber || (rarity is not null && options.ExcludedRarities.Contains(rarity)))
             {
                 continue;
             }
@@ -62,7 +62,7 @@ internal static partial class TcgCsvResponseParser
                 number,
                 rarity,
                 GetExtendedText(product, CardTypeField),
-                ofProduct));
+                [.. prices[identifier]]));
         }
 
         return cards;
@@ -107,13 +107,16 @@ internal static partial class TcgCsvResponseParser
         string position = Regex.Escape(number.Split('/')[0].TrimStart('0'));
         if (position.Length == 0)
         {
-            return name.Trim();
+            return CollapseSpaces(name);
         }
 
         string cleaned = Regex.Replace(name, $@" - 0*{position}(/\w+)?(?=\s|$)| \(#?0*{position}(/\w+)?\)", string.Empty, RegexOptions.CultureInvariant);
         cleaned = Regex.Replace(cleaned, $@"\(#?0*{position}(/\w+)? ", "(", RegexOptions.CultureInvariant).Trim();
-        return cleaned.Length == 0 ? name.Trim() : cleaned;
+        return CollapseSpaces(cleaned.Length == 0 ? name : cleaned);
     }
+
+    /// <summary>Some names hold two spaces in a row.</summary>
+    private static string CollapseSpaces(string name) => string.Join(' ', name.Split(' ', StringSplitOptions.RemoveEmptyEntries));
 
     [GeneratedRegex(@"^(?:[A-Z]{2,4}[0-9]{0,2}: |(?:SM|XY) - )", RegexOptions.CultureInvariant)]
     private static partial Regex SeriesCodePattern();

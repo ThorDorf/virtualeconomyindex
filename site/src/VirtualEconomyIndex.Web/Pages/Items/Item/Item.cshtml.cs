@@ -58,6 +58,7 @@ public sealed class ItemModel(
             ["low"] = formatter.FormatPrice(variant?.LowestPrice?.Amount ?? variant?.ReferencePrice?.Amount),
             ["marketplaceCount"] = (variant?.MarketplaceCount ?? 0).ToString(CultureInfo.InvariantCulture),
             ["historyLength"] = options.Value.DescriptionHistoryLength,
+            ["contents"] = text[item.Variants.Count > 1 ? "DescriptionContentsExteriors" : "DescriptionContentsOneVersion"].Value,
         };
 
         var pattern = formatter.PricesAreConvertible ? PagePatternType.Item : PagePatternType.ItemInGameCurrency;

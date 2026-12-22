@@ -267,6 +267,45 @@ public sealed class CatalogueImportJobContainersIntegrationTests : IClassFixture
     }
 
     [Fact]
+    public async Task ASkinListedTwiceUnderOneNameTakesTheItemThatHasThePricesAlsoInRowsOfAnOlderImport()
+    {
+        var oddsFile = WriteDefaultOddsFile();
+        var catalogue = ContainerTestCatalogue.WithTwinOfTheFirstSkin("test-hash-1");
+        await RunToCompletionAsync(catalogue, oddsFile);
+
+        await using (var scope = await CreateScopeAsync())
+        {
+            await AssertTheTwinIsReplacedAsync(scope.Database);
+
+            // What an import before this rule left behind.
+            await scope.Database.Database.ExecuteSqlRawAsync(
+                "UPDATE container_contents SET item_identifier = (SELECT identifier FROM items WHERE source_key = 'test-skin-twin') WHERE item_identifier = (SELECT identifier FROM items WHERE source_key = 'test-skin-0')");
+            await scope.Database.Database.ExecuteSqlRawAsync(
+                "UPDATE collection_items SET item_identifier = (SELECT identifier FROM items WHERE source_key = 'test-skin-twin') WHERE item_identifier = (SELECT identifier FROM items WHERE source_key = 'test-skin-0')");
+        }
+
+        await RunToCompletionAsync(catalogue with { ContentHash = "test-hash-2" }, oddsFile);
+
+        await using var check = await CreateScopeAsync();
+        await AssertTheTwinIsReplacedAsync(check.Database);
+    }
+
+    private static async Task AssertTheTwinIsReplacedAsync(VirtualEconomyIndexDbContext database)
+    {
+        var contents = await database.Set<ContainerContent>().AsNoTracking()
+            .Where(content => database.Set<Container>().Any(container => container.Identifier == content.ContainerIdentifier && container.Item!.SourceKey == "test-crate-1"))
+            .Select(content => content.Item!.SourceKey)
+            .ToListAsync();
+        var collection = await database.Set<CollectionItem>().AsNoTracking().Select(row => row.Item!.SourceKey).ToListAsync();
+        Assert.Equal(5, contents.Count);
+        Assert.Contains("test-skin-0", contents);
+        Assert.DoesNotContain("test-skin-twin", contents);
+        Assert.Equal(3, collection.Count);
+        Assert.Contains("test-skin-0", collection);
+        Assert.DoesNotContain("test-skin-twin", collection);
+    }
+
+    [Fact]
     public async Task ACaseWithoutAnOddsFileFailsWithAMessageThatNamesTheKey()
     {
         var missing = Path.Combine(temporaryDirectory, "missing.json");
