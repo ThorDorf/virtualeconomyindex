@@ -1,10 +1,66 @@
 {
+  "GameHub": {
+    "ShowpieceMinimumTradedDays": {
+      "eve": 20
+    }
+  },
   "ItemPage": {
     "GameTints": {
       "eve": 5
     },
     "PriceSourceUrls": {
       "eve": "https://developers.eveonline.com/"
+    }
+  },
+  "RouteMaps": {
+    "Games": {
+      "eve": {
+        "SaleTaxPercent": 7.5,
+        "MinimumQuantity": 5,
+        "Currency": "ISK",
+        "Width": 650,
+        "Height": 730,
+        "Hubs": {
+          "EveJita": {
+            "X": 317,
+            "Y": 50,
+            "Jumps": {
+              "EveAmarr": 45,
+              "EveDodixie": 15,
+              "EveRens": 25,
+              "EveHek": 19
+            }
+          },
+          "EveAmarr": {
+            "X": 45,
+            "Y": 680,
+            "Jumps": {
+              "EveDodixie": 34,
+              "EveRens": 20,
+              "EveHek": 26
+            }
+          },
+          "EveDodixie": {
+            "X": 107,
+            "Y": 373,
+            "Jumps": {
+              "EveRens": 14,
+              "EveHek": 8
+            }
+          },
+          "EveRens": {
+            "X": 425,
+            "Y": 483,
+            "Jumps": {
+              "EveHek": 6
+            }
+          },
+          "EveHek": {
+            "X": 314,
+            "Y": 271
+          }
+        }
+      }
     }
   }
 }

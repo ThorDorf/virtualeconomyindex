@@ -43,6 +43,10 @@
   }
 }
 <vc:stage content="@Model.Stage" />
+@if (Model.ColourWall is not null)
+{
+  <vc:colour-wall content="@Model.ColourWall" />
+}
 <div class="page-section item-list-controls">
   @if (Model.Rows.Count > 0)
   {

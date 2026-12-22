@@ -39,6 +39,14 @@ else
 {
   <vc:picture-navigation label="@Model.CategoriesHeading" items="@Model.Categories.Select(category => new PictureNavigationItem(category.Name, category.Path, category.ImageKey)).ToList()" />
 }
+@if (Model.RouteMap is not null)
+{
+  <partial name="~/Pages/RouteMaps/_RouteMapPage.cshtml" model="Model.RouteMap" />
+}
+@if (Model.ColourWall is not null)
+{
+  <vc:colour-wall content="@Model.ColourWall" />
+}
 @if (Model.RisingItems.Count > 0)
 {
   <section class="page-section" aria-labelledby="rising-items-heading">
@@ -62,6 +70,10 @@ else
         <li>
           <article class="item-card" data-item-tint="@Model.Tint">
             <p class="item-card__name"><a class="item-card__link" href="@category.Path">@category.Name</a></p>
+            @if (category.DearestItemName is not null)
+            {
+              <p class="item-card__showpiece">@category.DearestItemName <span class="numeric">@category.DearestItemPrice</span></p>
+            }
             @if (category.ItemCountText is not null)
             {
               <p class="item-stage__note">@category.ItemCountText</p>
@@ -70,6 +82,18 @@ else
         </li>
       }
     </ul>
+    @if (Model.MoreCategories.Count > 0)
+    {
+      <details class="hub-more">
+        <summary>@Text["MoreCategories", Model.MoreCategories.Count]</summary>
+        <ul class="hub-more__links">
+          @foreach (var category in Model.MoreCategories)
+          {
+            <li><a href="@category.Path">@category.Name</a></li>
+          }
+        </ul>
+      </details>
+    }
   </section>
 }
 @if (Model.MarketMap is not null)

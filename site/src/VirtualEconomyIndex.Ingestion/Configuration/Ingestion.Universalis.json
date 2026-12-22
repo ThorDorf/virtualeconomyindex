@@ -102,7 +102,8 @@
       },
       "IncludeInReferencePrice": false,
       "TermsUrl": "https://v2.xivapi.com/docs/",
-      "ItemsPath": "api/sheet/Item?fields=Name,CanBeHq,LevelItem@as(raw),ItemSearchCategory.Name,ItemSearchCategory.Category&limit=500&after={0}"
+      "ItemsPath": "api/sheet/Item?fields=Name,CanBeHq,LevelItem@as(raw),ItemSearchCategory.Name,ItemSearchCategory.Category,AdditionalData.Color,AdditionalData.IsMetallic&limit=500&after={0}",
+      "ItemsOfManyColours": [ 52254, 52255, 52256 ]
     }
   },
   "Marketplaces": {
