@@ -19,7 +19,8 @@ public delegate Task<IReadOnlyDictionary<string, IReadOnlyList<SourceDailyPoint>
 
 /// <summary>
 /// Imports the daily prices and volumes an exchange of a game publishes into <c>source_price_daily</c> (decision DATA-10). One run
-/// walks over every item once, a few per request, and asks only for the days that are missing: the whole history at first, then
+/// starts with the configured best-known items and walks over every item once, a few per request. It asks only for the days that
+/// are missing: the whole history at first, then
 /// the last days. The position is the saved state, so a run takes as many steps as it needs. A request that fails is passed
 /// until the next run.
 /// </summary>
@@ -29,13 +30,14 @@ public sealed partial class DailySeriesImporter(
     TimeProvider timeProvider,
     ILogger<DailySeriesImporter> logger)
 {
-    private const string NextItemsStatement = """
+    private const string ItemsStatement = """
         SELECT mapping.variant_identifier, MIN(mapping.external_item_identifier),
             (SELECT MAX(daily.price_date) FROM source_price_daily AS daily
                 WHERE daily.variant_identifier = mapping.variant_identifier AND daily.source_name IN (@sourceName, @laterDaysSourceName))
         FROM marketplace_variant_mappings AS mapping
         JOIN marketplaces AS marketplace ON marketplace.identifier = mapping.marketplace_identifier AND marketplace.slug = @marketplaceSlug
         WHERE mapping.variant_identifier > @afterVariantIdentifier
+            AND (@onlyItemIdentifiers = '' OR FIND_IN_SET(mapping.external_item_identifier, @onlyItemIdentifiers) > 0)
         GROUP BY mapping.variant_identifier
         ORDER BY mapping.variant_identifier
         LIMIT @itemCount
@@ -55,14 +57,41 @@ public sealed partial class DailySeriesImporter(
         var lastDay = DateOnly.FromDateTime(startedAtUtc).AddDays(-1);
         var position = int.TryParse(context.SavedState, NumberStyles.None, CultureInfo.InvariantCulture, out var saved) ? saved : 0;
         int items = 0, days = 0, failed = 0;
+
+        // The walk after them skips these items, so that one without any day is not asked for twice in a run.
+        var firstItems = position == 0 && options.FirstItemIdentifiers.Count > 0
+            ? await ReadItemsAsync(options, position, options.FirstItemIdentifiers.Count, options.FirstItemIdentifiers, cancellationToken).ConfigureAwait(false)
+            : [];
+        foreach (var batch in firstItems.Chunk(options.ItemsPerRequest))
+        {
+            if (await ImportBatchAsync(batch).ConfigureAwait(false) is { } stopped)
+            {
+                return stopped;
+            }
+        }
+
         do
         {
-            var batch = await ReadNextItemsAsync(options, position, cancellationToken).ConfigureAwait(false);
+            var batch = await ReadItemsAsync(options, position, options.ItemsPerRequest, [], cancellationToken).ConfigureAwait(false);
             if (batch.Count == 0)
             {
                 return JobStepResult.Completed(items, failed, Summarise(items, days, failed));
             }
 
+            if (await ImportBatchAsync([.. batch.Where(item => !options.FirstItemIdentifiers.Contains(item.ExternalItemIdentifier))]).ConfigureAwait(false) is { } stopped)
+            {
+                return stopped;
+            }
+
+            position = batch[^1].VariantIdentifier;
+        }
+        while (timeProvider.GetUtcNow().UtcDateTime < stopAtUtc);
+
+        return JobStepResult.Continue(position.ToString(CultureInfo.InvariantCulture), items, failed, null, Summarise(items, days, failed));
+
+        // Returns the result of the step when the source is paused.
+        async Task<JobStepResult?> ImportBatchAsync(IReadOnlyList<SeriesItem> batch)
+        {
             var missing = batch.Where(item => item.NewestDay is null || item.NewestDay < lastDay).ToList();
 
             // Items without any day are asked for on their own. Otherwise one that is never traded makes the source send the whole history of the others every day.
@@ -84,11 +113,8 @@ public sealed partial class DailySeriesImporter(
                 }
             }
 
-            position = batch[^1].VariantIdentifier;
+            return null;
         }
-        while (timeProvider.GetUtcNow().UtcDateTime < stopAtUtc);
-
-        return JobStepResult.Continue(position.ToString(CultureInfo.InvariantCulture), items, failed, null, Summarise(items, days, failed));
     }
 
     private async Task<int> ImportAsync(
@@ -128,16 +154,18 @@ public sealed partial class DailySeriesImporter(
         return rows.Count;
     }
 
-    private async Task<List<SeriesItem>> ReadNextItemsAsync(DailySeriesImportOptions options, int afterVariantIdentifier, CancellationToken cancellationToken)
+    private async Task<List<SeriesItem>> ReadItemsAsync(
+        DailySeriesImportOptions options, int afterVariantIdentifier, int itemCount, IReadOnlyList<string> onlyItemIdentifiers, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
-        command.CommandText = NextItemsStatement;
+        command.CommandText = ItemsStatement;
         command.Parameters.AddWithValue("@sourceName", options.SourceName);
         command.Parameters.AddWithValue("@laterDaysSourceName", options.LaterDaysSourceName);
         command.Parameters.AddWithValue("@marketplaceSlug", options.MarketplaceSlug);
         command.Parameters.AddWithValue("@afterVariantIdentifier", afterVariantIdentifier);
-        command.Parameters.AddWithValue("@itemCount", options.ItemsPerRequest);
+        command.Parameters.AddWithValue("@onlyItemIdentifiers", string.Join(',', onlyItemIdentifiers));
+        command.Parameters.AddWithValue("@itemCount", itemCount);
         var items = new List<SeriesItem>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
