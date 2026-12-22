@@ -206,6 +206,7 @@ public sealed class DMarketConnectorTests : IDisposable
 
         Assert.False(connector.GetValue<bool>("Enabled"));
         Assert.True(connector.GetValue<bool>("DisplayEnabled"));
+        Assert.True(connector.GetValue<bool>("RequiresReferencePrice"));
         Assert.Null(connector["ApiKey"]);
         Assert.Null(connector["ApiSecret"]);
         Assert.Equal((100, 100, 40000, 1800), (connector.GetValue<int>("PriceDivisor"), connector.GetValue<int>("BatchSize"), connector.GetValue<int>("MaximumItemsPerCycle"), connector.GetValue<int>("PollingIntervalSeconds")));

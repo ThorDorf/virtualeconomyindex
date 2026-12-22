@@ -8,6 +8,7 @@
       "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 1 },
       "MaximumItemsPerCycle": 40000,
       "IncludeInReferencePrice": true,
+      "RequiresReferencePrice": true,
       "PriceBasis": "BuyerPays",
       "AttributionText": "Prices from DMarket",
       "TermsUrl": "https://docs.dmarket.com/v1/swagger.html",

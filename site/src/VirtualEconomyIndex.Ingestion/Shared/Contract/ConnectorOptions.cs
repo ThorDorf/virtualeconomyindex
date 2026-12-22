@@ -25,6 +25,12 @@ public sealed class ConnectorOptions : IValidatableObject
 
     public bool IncludeInReferencePrice { get; set; } = true;
 
+    /// <summary>
+    /// True keeps every price of this source hidden until at least 2 marketplaces agree on a reference price near it, so that a wrong
+    /// price unit can never reach a page. False, the default, accepts a price that nothing can be compared with.
+    /// </summary>
+    public bool RequiresReferencePrice { get; set; }
+
     public PriceBasis PriceBasis { get; set; } = PriceBasis.BuyerPays;
 
     public string AttributionText { get; set; } = string.Empty;
