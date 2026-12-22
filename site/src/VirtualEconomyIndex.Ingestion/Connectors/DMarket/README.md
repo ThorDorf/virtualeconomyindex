@@ -12,12 +12,12 @@ No key exists yet, so no request was sent. The fixtures are built by hand (`*-do
 - (a) Path and method: the OpenAPI copy and DMarket's post https://dmarket.com/blog/dmarket-public-api-updates/ name `/marketplace-api/v1/aggregated-prices`. The post of 2025-06-27 named `market-depth`, which the copy does not list. Largest batch: not documented; the example uses 100.
 - (b) Fields: `aggregatedPrices[]` with `title`, `offerBestPrice`, `offerCount`, `orderBestPrice`, `orderCount`; amounts are `{ "Currency", "Amount" }`.
 - (c) Game identifier `a8db`: used for Counter-Strike 2 in the example of the copy.
-- (d) Unit: cents for dollars. Likely, not confirmed: of the 2,489 prices of the first live step (22 December 2026), 138 were rejected for lying more than a factor of 10 from the reference price, and it is not known how many of the others had a reference price. Compare one price with the public site before switching the display on.
+- (d) Unit: cents for dollars. Supported by three facts of 22 December 2026, not by a direct comparison of a stored price: dmarket.com showed the AK-47 | Redline at $115.00 (Minimal Wear), $243.40 (StatTrak Minimal Wear) and from $30.69 (Field-Tested) while the reference prices were $114.87, $258.99 and $23.55; of the first 2,489 prices only 138 were rejected as more than a factor of 10 from the reference price; and that rule keeps a price that is wrong by 100 off every item with a reference price from two marketplaces. Compare one displayed price with the public site after the first publish.
 - (e) Rate limit: not published in the documentation. This connector sends at most one request per second.
 - (f) Read-only keys: not documented. Use an account without balance and items.
 - (g) Fee on top for the buyer: not verified.
 - (h) Terms on display: not read.
-- Listing address with `?title=`: not opened, because the host is not reachable from the build environment.
+- Listing address with `?title=`: not opened, because the site's robots rules exclude it for automated readers. Open one link by hand after the first publish.
 
 ## Behaviour
 
@@ -29,5 +29,5 @@ No key exists yet, so no request was sent. The fixtures are built by hand (`*-do
 ## Switching on
 
 1. The owner sets the secrets `CONNECTORS__DMARKET__APIKEY` (public key) and `CONNECTORS__DMARKET__APISECRET` (OWN-010). They are never written to a file here.
-2. Set `Connectors:DMarket:Enabled` and `DisplayEnabled` to true in the fragment. While `DisplayEnabled` is false, the site does not count or link DMarket.
+2. Set `CONNECTORS__DMARKET__ENABLED` to true on the server, beside the keys. `DisplayEnabled` is true in the fragment; while it is false, the site does not count or link DMarket.
 3. After the first pass, compare the price of one item with the public site, open one outbound link, and check that signing works on the host (NSec loads the native `libsodium` library).
