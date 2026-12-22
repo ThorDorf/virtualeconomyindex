@@ -27,6 +27,8 @@ sources:
     url: "https://runescape.wiki/w/Discontinued_rares"
   - title: "RuneScape Wiki, most expensive items"
     url: "https://runescape.wiki/w/Most_expensive_items"
+  - title: "RuneScape Wiki, real-time prices"
+    url: "https://runescape.wiki/w/RuneScape:Real-time_Prices"
 disclosure: none
 ---
 
@@ -86,7 +88,7 @@ No. It has done well over many years, and there are three things that can go wro
 
 **Jagex decides.** The company can bring an item back or release something similar. Only one item, the golden party hat of 2021, has been declared discontinued for good. The others have no such promise.
 
-**There are few trades.** Runes sell all day long. A blue party hat may go days without a sale. If you need the gold this week, you take what the one interested buyer offers. This is what low [liquidity](/glossary/liquidity/) means.
+**There are few trades.** Runes sell all day long. From 23 July to 21 December 2026, a blue party hat was sold on the exchange on 64 of 152 days. If you need the gold this week, you take what the one interested buyer offers. This is what low [liquidity](/glossary/liquidity/) means.
 
 **The price is uncertain.** With so few sales, the number on a price page can be old, or come from one hurried deal. A difference of 5 percent is billions of gold pieces.
 
@@ -106,3 +108,4 @@ This is information, not financial advice.
 
 - RuneScape Wiki, Discontinued rares: which items were handed out and when, and the status of the golden party hat.
 - RuneScape Wiki, most expensive items: the prices in the table, read on 22 December 2026 and rounded.
+- RuneScape Wiki, real-time prices: the days on which a blue party hat was sold.

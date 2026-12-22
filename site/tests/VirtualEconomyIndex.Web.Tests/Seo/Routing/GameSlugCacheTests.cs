@@ -17,9 +17,9 @@ public sealed class GameSlugCacheTests
     }
 
     [Fact]
-    public void The_default_cache_age_is_600_seconds()
+    public void The_default_cache_age_is_60_seconds()
     {
-        Assert.Equal(600, new RoutingOptions().GameSlugCacheSeconds);
+        Assert.Equal(60, new RoutingOptions().GameSlugCacheSeconds);
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public sealed class GameSlugCacheTests
         Assert.True(cache.Contains("cs2"));
 
         query.Slugs.Add("valorant");
-        timeProvider.Advance(TimeSpan.FromSeconds(599));
+        timeProvider.Advance(TimeSpan.FromSeconds(59));
         Assert.False(cache.Contains("valorant"));
         Assert.Equal(1, query.CallCount);
 

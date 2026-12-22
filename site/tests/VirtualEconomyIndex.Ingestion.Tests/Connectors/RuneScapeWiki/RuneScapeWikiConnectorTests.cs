@@ -9,7 +9,7 @@ using VirtualEconomyIndex.Ingestion.Tests.Shared.Testing;
 
 namespace VirtualEconomyIndex.Ingestion.Tests.Connectors.RuneScapeWiki;
 
-/// <summary>The fixtures are written from the documentation; no real response of the source has been seen (the connector's README).</summary>
+/// <summary>The fixtures named constructed are written from the documentation; the recorded ones are parts of real responses, without the wiki's texts and icon names.</summary>
 public sealed class RuneScapeWikiConnectorTests
 {
     private const string LatestPath = "/api/v1/osrs/latest";
@@ -149,6 +149,33 @@ public sealed class RuneScapeWikiConnectorTests
                 new SourceDailyPoint(new DateOnly(2026, 12, 31), "AverageSale", 1450000.5m, "OSRSCOINS", 500),
             ],
             points);
+    }
+
+    [Fact]
+    public async Task TheRecordedResponsesOfRuneScape3AreRead()
+    {
+        await using var provider = CreateItemClientProvider(out var handler);
+        handler.Map(HttpMethod.Get, "/api/v2/rs/mapping", FixturePath.For("RuneScapeWiki", "rs3-mapping-recorded-2026-12-22.json"));
+        handler.Map(HttpMethod.Get, "/api/v2/rs/timeseries?lookback=1y&id=561", FixturePath.For("RuneScapeWiki", "rs3-daily-series-recorded-2026-12-22.json"));
+        var client = provider.GetRequiredService<IRuneScapeWikiItemClient>();
+
+        var items = await client.GetItemsAsync("RuneScape3Wiki", CancellationToken.None);
+        var points = await client.GetDailySeriesAsync("RuneScape3Wiki", 561, CancellationToken.None);
+
+        Assert.Contains(items, item => item is { Identifier: 561, Name: "Nature rune" });
+        Assert.Equal(3, points.Count);
+        Assert.Equal(new DateOnly(2026, 7, 23), points[0].Date);
+        Assert.All(points, point => Assert.Equal("RSCOINS", point.CurrencyCode));
+    }
+
+    [Fact]
+    public async Task ASeriesThatIsNotDailyIsRefused()
+    {
+        await using var provider = CreateItemClientProvider(out var handler);
+        handler.Map(HttpMethod.Get, "/api/v2/rs/timeseries?lookback=1y&id=561", FixturePath.For("RuneScapeWiki", "rs3-six-hour-series-constructed.json"));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() =>
+            provider.GetRequiredService<IRuneScapeWikiItemClient>().GetDailySeriesAsync("RuneScape3Wiki", 561, CancellationToken.None));
     }
 
     private static ConnectorTestHarness<RuneScapeWikiConnector> CreateHarness(bool enabled = true) =>

@@ -5,12 +5,12 @@ using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Testing;
 
-namespace VirtualEconomyIndex.Data.Tests.Migrations.Exp010AddRuneScape3;
+namespace VirtualEconomyIndex.Data.Tests.Migrations.Exp011AddRuneScape3;
 
-/// <summary>The migration <c>Exp010AddRuneScape3</c> applied to an empty MySQL 8.4 container.</summary>
+/// <summary>The migration <c>Exp011AddRuneScape3</c> applied to an empty MySQL 8.4 container.</summary>
 [Collection(MySqlContainerCollection.Name)]
 [Trait("Category", "Integration")]
-public sealed class Exp010AddRuneScape3MigrationTests(MySqlContainerFixture fixture)
+public sealed class Exp011AddRuneScape3MigrationTests(MySqlContainerFixture fixture)
 {
     [Fact]
     public async Task TheGameExistsUnreleasedWithItsOwnCurrencyAndItemClass()
@@ -29,7 +29,7 @@ public sealed class Exp010AddRuneScape3MigrationTests(MySqlContainerFixture fixt
         Assert.False(currency.IsSelectable);
         Assert.Equal("Item", itemClass.ClassKey);
 
-        var cohort = await context.Set<ReleaseCohort>().AsNoTracking().Select(candidate => new { candidate.CohortNumber, candidate.Status }).SingleAsync(candidate => candidate.CohortNumber == 92);
+        var cohort = await context.Set<ReleaseCohort>().AsNoTracking().Select(candidate => new { candidate.CohortNumber, candidate.Status }).SingleAsync(candidate => candidate.CohortNumber == 95);
         Assert.Equal(ReleaseCohortStatus.Open, cohort.Status);
     }
 }

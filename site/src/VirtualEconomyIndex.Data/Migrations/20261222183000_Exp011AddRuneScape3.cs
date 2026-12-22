@@ -9,12 +9,12 @@ namespace VirtualEconomyIndex.Data.Migrations
     /// The game RuneScape 3, not released, with its item class, its own currency and the release cohort of its item pages
     /// (EXP-010, EXP-012, decision URL-3). Adds rows, changes no table and no model.
     /// </summary>
-    public partial class Exp010AddRuneScape3 : Migration
+    public partial class Exp011AddRuneScape3 : Migration
     {
         private const short GameIdentifier = 22;
         private const short ItemClassIdentifier = 62;
         private const short CurrencyIdentifier = 62;
-        private const short CohortNumber = 92;
+        private const short CohortNumber = 95;
 
         private static readonly DateTime CreatedAtUtc = new(2026, 12, 22, 0, 0, 0, DateTimeKind.Utc);
 

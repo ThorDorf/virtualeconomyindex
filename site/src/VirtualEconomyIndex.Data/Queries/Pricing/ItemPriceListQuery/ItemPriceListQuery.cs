@@ -10,7 +10,7 @@ namespace VirtualEconomyIndex.Data.Queries.Pricing;
 
 /// <summary>
 /// Four statements when uncached: the game, the last day with trades, the items with what is traded per day, and their closes of
-/// a year. The value traded is measured as the index rule <c>TradedValue</c> does it (EXP-010): a day without trades counts as
+/// the change window, a year for most games. The value traded is measured as the index rule <c>TradedValue</c> does it (EXP-010): a day without trades counts as
 /// nothing traded.
 /// </summary>
 internal sealed class ItemPriceListQuery(
@@ -21,7 +21,6 @@ internal sealed class ItemPriceListQuery(
     private const string CacheKeyPrefix = "ItemPriceList";
     private const string GameCacheKeyPrefix = "ItemPriceListGame";
     private const int MonthDays = 30;
-    private const int YearDays = 365;
 
     public async Task<ItemPriceListReadModel?> GetAsync(ItemPriceListRequest request, CancellationToken cancellationToken)
     {
@@ -62,12 +61,12 @@ internal sealed class ItemPriceListQuery(
         var items = await ReadItemsAsync(game, request, lastDate, cancellationToken);
         var closes = await ReadClosesAsync(
             items.Select(item => item.VariantIdentifier).ToList(),
-            lastDate.AddDays(-YearDays - request.ChangeToleranceDays),
+            lastDate.AddDays(-request.ChangeWindowDays - request.ChangeToleranceDays),
             lastDate,
             cancellationToken);
 
         var rows = items
-            .Select(item => BuildRow(item, closes[item.VariantIdentifier].ToList(), lastDate, request.ChangeToleranceDays))
+            .Select(item => BuildRow(item, closes[item.VariantIdentifier].ToList(), lastDate, request.ChangeWindowDays, request.ChangeToleranceDays))
             .OfType<ItemPriceListRowReadModel>()
             .ToList();
 
@@ -75,7 +74,7 @@ internal sealed class ItemPriceListQuery(
         // any of them can lead the page.
         if (request.ItemNames.Count == 0)
         {
-            var charted = rows.Where(row => row.PriceYearAgo is not null).Take(request.ChartItemCount).ToHashSet();
+            var charted = rows.Where(row => row.PriceBeforeWindow is not null).Take(request.ChartItemCount).ToHashSet();
             rows = rows.Select(row => charted.Contains(row) ? row : row with { Closes = [] }).ToList();
         }
 
@@ -86,6 +85,7 @@ internal sealed class ItemPriceListQuery(
         ItemPriceListItemRow item,
         List<ItemPriceListCloseReadModel> closes,
         DateOnly lastDate,
+        int windowDays,
         int toleranceDays)
     {
         if (closes.Count == 0 || closes[^1].Date < lastDate.AddDays(-toleranceDays))
@@ -94,16 +94,16 @@ internal sealed class ItemPriceListQuery(
         }
 
         var latest = closes[^1];
-        var yearAgo = CloseNear(closes, latest.Date.AddDays(-YearDays), toleranceDays);
+        var beforeWindow = CloseNear(closes, latest.Date.AddDays(-windowDays), toleranceDays);
         return new ItemPriceListRowReadModel(
             item.Name,
             item.UrlPath,
             latest.Price,
             CloseNear(closes, latest.Date.AddDays(-MonthDays), toleranceDays)?.Price,
-            yearAgo?.Price,
+            beforeWindow?.Price,
             item.DailyVolume,
             item.DailyValue,
-            yearAgo is null ? [] : [.. closes.Where(close => close.Date >= yearAgo.Date)]);
+            beforeWindow is null ? [] : [.. closes.Where(close => close.Date >= beforeWindow.Date)]);
     }
 
     /// <summary>The last day before today with trades, so that a list does not shrink while a day is still missing; yesterday when there is none.</summary>

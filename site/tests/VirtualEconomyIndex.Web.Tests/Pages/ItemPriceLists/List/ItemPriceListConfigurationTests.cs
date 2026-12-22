@@ -26,9 +26,9 @@ public sealed class ItemPriceListConfigurationTests
         {
             Assert.All(
                 RequiredTexts,
-                key => Assert.False(text.OfList(gameSlug, slug, key).ResourceNotFound, slug + "." + key));
-            Assert.InRange(text.OfList(gameSlug, slug, "PageDescription").Value.Length, 120, 155);
-            Assert.Equal(gameSlug == "rs3", text.OfList(gameSlug, slug, "Heading").Value.EndsWith("RuneScape 3", StringComparison.Ordinal));
+                key => Assert.False(text.OfGame(gameSlug, slug + "." + key).ResourceNotFound, slug + "." + key));
+            Assert.InRange(text.OfGame(gameSlug, slug + ".PageDescription").Value.Length, 120, 155);
+            Assert.Equal(gameSlug == "rs3", text.OfGame(gameSlug, slug + ".Heading").Value.EndsWith("RuneScape 3", StringComparison.Ordinal));
             Assert.Equal(list.Items.Count, list.Items.Select(item => item.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
         }
 

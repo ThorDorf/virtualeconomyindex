@@ -5,10 +5,12 @@
     "VolumeWindowDays": 30,
     "MinimumTradedDays": 25,
     "ChangeToleranceDays": 7,
+    "ItemPageTimeLimitMilliseconds": 2000,
     "Games": {
       "osrs": {
         "VolumeSourceNames": [ "RuneScapeWiki", "GrandExchangeDailyVolume" ],
         "SourceUrl": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
+        "ChangeWindowDays": 365,
         "Tint": 3,
         "ExperienceForHighestLevel": 13034431,
         "Lists": {
@@ -150,6 +152,7 @@
       "rs3": {
         "VolumeSourceNames": [ "RuneScape3Wiki", "GrandExchangeDailyVolume" ],
         "SourceUrl": "https://runescape.wiki/w/RuneScape:Real-time_Prices",
+        "ChangeWindowDays": 90,
         "Tint": 7,
         "ExperienceForHighestLevel": 13034431,
         "Lists": {

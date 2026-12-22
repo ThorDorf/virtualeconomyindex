@@ -15,7 +15,7 @@ machine-assisted: true
 takeaways:
   - "Counted in units, supplies that are used up come first."
   - "Counted in gold, bonds and expensive equipment move up, because one sale outweighs a lot of runes."
-  - "Party hats are the most expensive items and still not the most traded."
+  - "A few party hats sold in a day can outweigh millions of runes, and the next day nobody may sell one."
 related-tools: []
 related-items: []
 related-terms:
@@ -68,9 +68,11 @@ After them comes [boss gear](/rs3/prices/boss-gear/). The best weapons cost hund
 
 ## Where are the party hats?
 
-Party hats are among the most expensive things in the game, at tens of billions each, and you will rarely see one high on this list. They hardly ever change hands. Someone who owns a blue party hat usually keeps it.
+Higher up than you might think. Party hats cost tens of billions each, so three or four sold in a day are enough. On 22 December 2026 the black party hat moved about 267 billion gold pieces in 24 hours, and only bonds moved more.
 
-That is the difference between expensive and traded. An item can be worth a fortune and have no market to speak of. The [rare item list](/rs3/prices/rares/) has them all, and [Why RuneScape party hats cost billions](/learn/why-party-hats-are-so-expensive/) tells how they came to be.
+The six old colours come and go. From 23 July to 21 December 2026, the blue party hat was sold on 64 of 152 days. On a day with a sale it is near the top, and on the next it can be gone.
+
+So a high place by gold does not mean that an item is easy to sell. The [rare item list](/rs3/prices/rares/) has them all, and [Why RuneScape party hats cost billions](/learn/why-party-hats-are-so-expensive/) tells how they came to be.
 
 ## What does volume tell you?
 

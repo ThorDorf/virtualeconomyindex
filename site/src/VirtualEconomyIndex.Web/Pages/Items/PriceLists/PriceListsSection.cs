@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
@@ -10,14 +11,16 @@ namespace VirtualEconomyIndex.Web.Pages.Items.PriceLists;
 
 /// <summary>
 /// Where to go next from an item of a game with price lists (task EXP-010): the big items of the list the item is on, or of the
-/// most traded items when it is on none, and links to every list.
+/// most traded items when it is on none, and links to every list. A list that takes too long or has no prices is left out.
 /// </summary>
-public sealed class PriceListsSection(
+public sealed partial class PriceListsSection(
     ItemPriceListReader reader,
     IOptions<ItemPriceListOptions> options,
     IOptions<ItemPageOptions> itemPageOptions,
     IStringLocalizer<ItemPriceListModel> text,
-    IStringLocalizer<PriceListsSection> sectionText) : IPageSection<ItemPageContext>
+    IStringLocalizer<PriceListsSection> sectionText,
+    TimeProvider timeProvider,
+    ILogger<PriceListsSection> logger) : IPageSection<ItemPageContext>
 {
     private const int MaximumItems = 3;
 
@@ -40,7 +43,7 @@ public sealed class PriceListsSection(
             .ThenBy(list => list.Value.SortOrder)
             .Select(list => list.Key)
             .ToList();
-        var list = await reader.ReadAsync(gameSlug, lists[0], cancellationToken);
+        var list = await ReadWithinLimitAsync(gameSlug, lists[0], cancellationToken);
         var items = (list?.Rows ?? [])
             .Where(row => row.UrlPath is not null && row.Closes.Count > 1 && !string.Equals(row.Name, name, StringComparison.OrdinalIgnoreCase))
             .Take(MaximumItems)
@@ -49,15 +52,35 @@ public sealed class PriceListsSection(
                 row.UrlPath!,
                 TintHue: itemPageOptions.Value.GameTints.TryGetValue(gameSlug, out var tint) ? tint : null,
                 Price: row.Price,
-                ChangePercent: row.ChangeYearPercent,
+                ChangePercent: row.ChangeWindowPercent,
                 DailyCloses: [.. row.Closes.Select(close => close.Price)]))
             .ToList();
 
+        var links = lists.Select(slug => new ChoiceItem(text.OfGame(gameSlug, slug + ".LinkText").Value, ItemPriceListReader.PathOf(gameSlug, slug))).ToList();
         return new PriceListsSectionModel(
-            text.OfList(gameSlug, lists[0], "LinkText").Value,
-            sectionText["Note"].Value,
+            items.Count > 0 ? links[0].Text : sectionText["HeadingWithoutItems"].Value,
+            text.OfGame(gameSlug, "ItemPageNote").Value,
             items,
             text["OtherListsHeading"].Value,
-            [.. lists.Select(slug => new ChoiceItem(text.OfList(gameSlug, slug, "LinkText").Value, ItemPriceListReader.PathOf(gameSlug, slug)))]);
+            links,
+            list is { Rows.Count: > 0 } ? links[0] : null);
     }
+
+    private async Task<ItemPriceListReadModel?> ReadWithinLimitAsync(string gameSlug, string listSlug, CancellationToken cancellationToken)
+    {
+        using var timeLimit = new CancellationTokenSource(TimeSpan.FromMilliseconds(options.Value.ItemPageTimeLimitMilliseconds), timeProvider);
+        using var either = CancellationTokenSource.CreateLinkedTokenSource(timeLimit.Token, cancellationToken);
+        try
+        {
+            return await reader.ReadAsync(gameSlug, listSlug, either.Token);
+        }
+        catch (Exception exception) when (timeLimit.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        {
+            LogTooSlow(logger, exception, gameSlug, listSlug);
+            return null;
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The price list {GameSlug}/{ListSlug} took too long for an item page and was left out.")]
+    private static partial void LogTooSlow(ILogger logger, Exception exception, string gameSlug, string listSlug);
 }

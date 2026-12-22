@@ -89,6 +89,15 @@ public sealed class SiteFooterViewComponentTests
     }
 
     [Fact]
+    public async Task The_disclaimer_of_Old_School_RuneScape_names_the_owner_of_the_game()
+    {
+        var (model, _) = await InvokeAsync([], [], gameSlug: "osrs");
+
+        Assert.Contains("not affiliated with, endorsed by or sponsored by Jagex Limited", model.Disclaimer, StringComparison.Ordinal);
+        Assert.DoesNotContain("Valve", model.Disclaimer, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_disclaimer_of_the_current_game_is_used_when_the_resource_exists()
     {
         var (model, _) = await InvokeAsync([], [], gameSlug: "cs2", extraResources: new Dictionary<string, string> { ["Disclaimercs2"] = "Game text." });

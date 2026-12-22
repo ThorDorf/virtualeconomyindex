@@ -44,10 +44,10 @@ public sealed class ItemPriceListQueryTests(DatabaseFixture fixture) : IAsyncLif
     {
         var list = await GetAsync([]);
 
-        Assert.Equal(200m, list!.Rows[0].ChangeYearPercent);
+        Assert.Equal(200m, list!.Rows[0].ChangeWindowPercent);
         Assert.Equal(50m, list.Rows[0].ChangeMonthPercent);
-        Assert.Equal(10m, list.Rows[1].ChangeYearPercent);
-        Assert.Null(list.Rows[2].ChangeYearPercent);
+        Assert.Equal(10m, list.Rows[1].ChangeWindowPercent);
+        Assert.Null(list.Rows[2].ChangeWindowPercent);
         Assert.Equal(-10m, list.Rows[2].ChangeMonthPercent);
     }
 
@@ -68,7 +68,7 @@ public sealed class ItemPriceListQueryTests(DatabaseFixture fixture) : IAsyncLif
     {
         var list = await GetAsync(["Big bones", "Dragon bones"], chartItemCount: 1);
 
-        Assert.All(list!.Rows, row => Assert.Equal(row.PriceYearAgo is not null, row.Closes.Count > 0));
+        Assert.All(list!.Rows, row => Assert.Equal(row.PriceBeforeWindow is not null, row.Closes.Count > 0));
         Assert.True(list.Rows.Count(row => row.Closes.Count > 0) > 1);
     }
 
@@ -79,8 +79,8 @@ public sealed class ItemPriceListQueryTests(DatabaseFixture fixture) : IAsyncLif
 
         var row = (await GetAsync([]))!.Rows[0];
 
-        Assert.Equal(1500m, row.PriceYearAgo);
-        Assert.Equal(row.PriceYearAgo, row.Closes[0].Price);
+        Assert.Equal(1500m, row.PriceBeforeWindow);
+        Assert.Equal(row.PriceBeforeWindow, row.Closes[0].Price);
     }
 
     [Fact]
@@ -109,7 +109,7 @@ public sealed class ItemPriceListQueryTests(DatabaseFixture fixture) : IAsyncLif
     }
 
     private static ItemPriceListRequest Request(IReadOnlyList<string> names, int chartItemCount) =>
-        new("osrs", "test", names, 50, ["TestSource"], 10, 2, 7, chartItemCount);
+        new("osrs", "test", names, 50, ["TestSource"], 10, 2, 7, 365, chartItemCount);
 
     private async Task<ItemPriceListReadModel?> GetAsync(IReadOnlyList<string> names, int chartItemCount = 5, int minimumTradedDays = 2)
     {

@@ -8,6 +8,7 @@ using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -34,7 +35,9 @@ public sealed class GameHubModel(
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter formatter,
     IStringLocalizer<GameHubModel> text,
-    IOptions<GameHubOptions> options) : PublicPageModel
+    IOptions<GameHubOptions> options,
+    IOptions<ItemPriceListOptions> priceListOptions,
+    IStringLocalizer<ItemPriceListModel> priceListText) : PublicPageModel
 {
     private const string ParagraphSeparator = "\n\n";
 
@@ -46,6 +49,9 @@ public sealed class GameHubModel(
 
     /// <summary>The chart of the hub's first index, or null when no index of the game has a visible page.</summary>
     public GameHubIndexChart? Chart { get; private set; }
+
+    /// <summary>The heading over <see cref="Categories"/>.</summary>
+    public string CategoriesHeading { get; private set; } = string.Empty;
 
     public IReadOnlyList<GameHubCategoryCard> Categories { get; private set; } = [];
 
@@ -76,9 +82,10 @@ public sealed class GameHubModel(
         Tiles = BuildTiles(hub, listEntry);
         Chart = chartIndex is null ? null : await BuildChartAsync(chartIndex, chartRange, cancellationToken);
         Categories = BuildCategories(hub, await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken));
+        CategoriesHeading = text[priceListOptions.Value.Games.ContainsKey(hub.Game.Slug) ? "PriceListsHeading" : "CategoriesHeading"].Value;
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
         AllItemsPath = GameHubPaths.AllItems(hub.Game.Slug);
-        IntroductionParagraphs = text["Introduction", hub.Game.Name, Categories.Count.ToString(CultureInfo.InvariantCulture)].Value
+        IntroductionParagraphs = text[text["Introduction." + hub.Game.Slug].ResourceNotFound ? "Introduction" : "Introduction." + hub.Game.Slug, hub.Game.Name, Categories.Count.ToString(CultureInfo.InvariantCulture)].Value
             .ReplaceLineEndings("\n")
             .Split(ParagraphSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -96,12 +103,13 @@ public sealed class GameHubModel(
             // No read model of this page counts the marketplaces (convention W10), so the sentence names no number.
             ["marketplaceCount"] = text["MarketplaceCountInWords"].Value,
         };
-        Heading = pagePatternBuilder.BuildHeading(PagePatternType.GameHub, values);
+        var pattern = formatter.PricesAreConvertible ? PagePatternType.GameHub : PagePatternType.GameHubInGameCurrency;
+        Heading = pagePatternBuilder.BuildHeading(pattern, values);
 
         this.SetPageType(WebPageTypes.GameHub);
         this.SetGame(hub.Game.Slug, hub.Game.Identifier);
-        Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.GameHub, values);
-        Metadata.Description = pagePatternBuilder.BuildDescription(PagePatternType.GameHub, values);
+        Metadata.Title = pagePatternBuilder.BuildTitle(pattern, values);
+        Metadata.Description = pagePatternBuilder.BuildDescription(pattern, values);
         Metadata.CanonicalPath = GameHubPaths.Hub(hub.Game.Slug);
         Metadata.IndexState = IndexState.Indexable;
         Metadata.Breadcrumb =
@@ -174,12 +182,20 @@ public sealed class GameHubModel(
     private List<GameHubCategoryCard> BuildCategories(GameHubReadModel hub, IReadOnlyList<GameHubCategoryReadModel> linkable)
     {
         var slug = hub.Game.Slug;
-        var cards = linkable
-            .Select(category => new GameHubCategoryCard(
+        var lists = priceListOptions.Value.Games.GetValueOrDefault(slug)?.Lists.OrderBy(list => list.Value.SortOrder).AsEnumerable() ?? [];
+        var cards = lists
+            .Select(list => new GameHubCategoryCard(priceListText.OfGame(slug, list.Key + ".LinkText").Value, ItemPriceListReader.PathOf(slug, list.Key), null))
+            .Concat(linkable.Select(category => new GameHubCategoryCard(
                 category.Name,
                 GameHubPaths.Category(slug, category.Path),
-                text[category.ItemCount == 1 ? "ItemCountOne" : "ItemCount", formatter.FormatCount(category.ItemCount, CountContext.Table)].Value))
+                text[category.ItemCount == 1 ? "ItemCountOne" : "ItemCount", formatter.FormatCount(category.ItemCount, CountContext.Table)].Value)))
             .ToList();
+        if (!formatter.PricesAreConvertible)
+        {
+            // A game with its own currency has no cases and collections.
+            return cards;
+        }
+
         cards.Add(new GameHubCategoryCard(text["CasesCard"].Value, GameHubPaths.Cases(slug), null));
         cards.Add(new GameHubCategoryCard(text["CollectionsCard"].Value, GameHubPaths.Collections(slug), null));
         return cards;

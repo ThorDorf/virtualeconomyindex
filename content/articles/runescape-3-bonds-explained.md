@@ -27,6 +27,8 @@ sources:
     url: "https://runescape.wiki/w/Bond"
   - title: "RuneScape Wiki, Grand Exchange"
     url: "https://runescape.wiki/w/Grand_Exchange"
+  - title: "RuneScape Wiki, real-time prices"
+    url: "https://runescape.wiki/w/RuneScape:Real-time_Prices"
 disclosure: none
 ---
 
@@ -83,6 +85,8 @@ Over years a third force is stronger than both: the amount of gold in the game. 
 
 It is the closest thing the game has to a fixed measure. Fourteen days of membership is the same today as it was years ago. If the price in gold has doubled, the bond did not get better. The gold got weaker.
 
+It has moved lately. On 23 July 2026 buyers paid 118.5 million on average for a bond, and on 20 December 140.0 million. That is 18 percent more gold for the same 14 days, in five months.
+
 That makes it useful for judging other prices. Say a weapon went from 1 billion to 1.2 billion in a year, a rise of 20 percent. If bonds rose by 30 percent in the same year, the weapon became cheaper in everything but the number.
 
 The same goes for [party hats and other rare items](/learn/why-party-hats-are-so-expensive/), which many players hold as savings.
@@ -99,4 +103,5 @@ Players of the other RuneScape have a bond of their own, with its own price. It 
 
 - RuneScape Wiki, Bond: price in dollars, membership days, other uses, the 10 percent fee, the buy limit and the value in gold on 22 December 2026.
 - RuneScape Wiki, Grand Exchange: offers and what sellers pay.
+- RuneScape Wiki, real-time prices: the daily averages of July and December 2026.
 - The hourly earnings are round numbers for illustration.

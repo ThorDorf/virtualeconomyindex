@@ -85,6 +85,12 @@ internal static class RuneScapeWikiResponseParser
             throw new HttpRequestException("The RuneScape wiki series has no data array.");
         }
 
+        // Version 2 chooses the step itself and says that it may change; anything but days would be stored as wrong daily averages.
+        if (ReadNumber(document.RootElement, "timestep") is { } step && step != 86400m)
+        {
+            throw new HttpRequestException("The RuneScape wiki series is not daily.");
+        }
+
         SortedDictionary<DateOnly, SourceDailyPoint> points = [];
         foreach (JsonElement row in data.EnumerateArray().Where(row => row.ValueKind == JsonValueKind.Object))
         {

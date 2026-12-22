@@ -20,7 +20,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.RuneScapeCatalogueImportJob;
 /// Creates and updates the catalogue of a RuneScape game from the item list of the RuneScape wiki (EXP-010; the pattern
 /// of <see cref="CatalogueImportJob.CatalogueImportJob"/>): the two categories, then per item its one <c>standard</c> variant
 /// and the mapping to the item identifier of the game, by which prices are matched. Never deletes a row, never changes a slug.
-/// While the game or the exchange is missing, or the connector is switched off, it does nothing.
+/// With the connector switched off it does nothing. A missing game or exchange and a paused source are failures, so the
+/// scheduler tries again soon and not a day later.
 /// </summary>
 public sealed partial class RuneScapeCatalogueImportJob(
     string gameName,
@@ -59,19 +60,10 @@ public sealed partial class RuneScapeCatalogueImportJob(
             .Select(marketplace => (short?)marketplace.Identifier).SingleOrDefaultAsync(cancellationToken);
         if (gameIdentifier is not { } game || marketplaceIdentifier is not { } exchange)
         {
-            return JobStepResult.Completed(0, 0, "The game or its exchange does not exist yet.");
+            throw new CatalogueImportException($"The game '{settings.GameSlug}' or its exchange '{settings.MarketplaceSlug}' does not exist yet.");
         }
 
-        IReadOnlyList<RuneScapeWikiItem> items;
-        try
-        {
-            items = await itemClient.GetItemsAsync(settings.ConnectorName, cancellationToken);
-        }
-        catch (ConnectorPausedException paused)
-        {
-            return JobStepResult.Completed(0, 1, string.Create(CultureInfo.InvariantCulture, $"The source is paused until {paused.ResumeAtUtc:O}."));
-        }
-
+        var items = await itemClient.GetItemsAsync(settings.ConnectorName, cancellationToken);
         if (items.Count < settings.MinimumItems)
         {
             throw new CatalogueImportException(string.Create(
