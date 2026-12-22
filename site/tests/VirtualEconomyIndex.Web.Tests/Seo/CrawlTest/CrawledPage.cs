@@ -24,6 +24,9 @@ public sealed record CrawledPage(
 
     public CrawlPageType PageType { get; } = CrawlPageTypeClassifier.Classify(Path);
 
+    /// <summary>The answer of a tool to the question in its address: served and shared, never indexed.</summary>
+    public bool IsToolAnswer => PageType == CrawlPageType.Tool && Path != BarePath;
+
     /// <summary>The state stored for <see cref="BarePath"/>; <c>null</c> when the path has no row.</summary>
     public IndexState? StoredState { get; init; }
 

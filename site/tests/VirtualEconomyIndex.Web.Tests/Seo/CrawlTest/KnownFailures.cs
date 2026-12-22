@@ -22,6 +22,7 @@ public static class KnownFailures
         new("/$", nameof(CommonChecks.Freshness), "the home page shows no update time and sends no Last-Modified (WEB-008 follow-up)"),
         new("/learn/$", nameof(CommonChecks.Freshness), "the article hub shows no update time (WEB-041 follow-up)"),
         new("/glossary/", nameof(CommonChecks.Freshness), "the glossary hub and term pages show no update time (WEB-042 follow-up)"),
+        new("/cs2/tools/$", nameof(CommonChecks.Freshness), "the list of tools holds no data, so it has no update time (TLS-005)"),
         new("/cs2/items/", nameof(PageTypeChecks.HeadingOrder), "product specification section 3.4 puts Variants before Price by marketplace, playbook section 3.3 after it; the owner of the documents decides"),
     ];
 

@@ -11,11 +11,13 @@ using VirtualEconomyIndex.Domain.Calculators.WhatIfPurchase;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Domain.Slugs;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Seo;
+using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
 
 namespace VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase;
 
@@ -30,6 +32,7 @@ public sealed class WhatIfPurchaseModel(
     IItemPageQuery itemPageQuery,
     IPurchaseHistoryQuery purchaseHistoryQuery,
     IMoversQuery moversQuery,
+    IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter formatter,
     TimeProvider timeProvider,
     IOptions<WhatIfPurchaseOptions> options,
@@ -75,6 +78,13 @@ public sealed class WhatIfPurchaseModel(
 
     public string LatestDate { get; private set; } = string.Empty;
 
+    /// <summary>The breadcrumb as the stage prints it.</summary>
+    public IReadOnlyList<BreadcrumbItem> Trail => [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))];
+
+    /// <summary>When the price at the end of the graph was calculated; null without an answer.</summary>
+    public DateTimeOffset? PriceUpdatedAt =>
+        Metadata.ContentModifiedAtUtc is { } updatedAt ? new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)) : null;
+
     /// <summary>The answer, or null when a field is wrong or nothing is asked and there is no example.</summary>
     public WhatIfPurchaseOutcome? Outcome { get; private set; }
 
@@ -116,6 +126,7 @@ public sealed class WhatIfPurchaseModel(
             await AnswerAsync(firstDay, today, cancellationToken);
         }
 
+        Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
         ViewData[LayoutViewDataKeys.Title] = Metadata.Title;
         return Page();
     }
@@ -147,6 +158,11 @@ public sealed class WhatIfPurchaseModel(
         if (movers?.CalculatedAtUtc is not { } calculatedAtUtc)
         {
             return [];
+        }
+
+        if (Metadata.ContentModifiedAtUtc is not { } updatedAt || updatedAt < calculatedAtUtc)
+        {
+            Metadata.ContentModifiedAtUtc = calculatedAtUtc;
         }
 
         var date = DateOnly.FromDateTime(calculatedAtUtc).AddDays(-ExampleDays);
@@ -233,6 +249,7 @@ public sealed class WhatIfPurchaseModel(
             return;
         }
 
+        Metadata.ContentModifiedAtUtc = variant.ReferencePrice!.ObservedAtUtc;
         Item = FieldTextFor(Outcome);
         Variants = item.Variants
             .Where(candidate => candidate.ReferencePrice is not null)
