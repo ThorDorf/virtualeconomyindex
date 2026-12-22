@@ -133,4 +133,14 @@ public sealed class GameHubRenderingTests
     private static string Text(IElement element) => element.TextContent.Trim();
 
     private static string? Address(IElement element) => element.GetAttribute("href");
+
+    [Fact]
+    public async Task AMarketValueOfZeroIsLeftOut()
+    {
+        using var host = new HubTestHost(HubSamples.Hub([], capitalisation: [new(new DateOnly(2026, 12, 19), 0m)]));
+
+        var document = await host.GetAsync($"/{HubSamples.GameSlug}/");
+
+        Assert.DoesNotContain("$0.00", document.Body!.TextContent, StringComparison.Ordinal);
+    }
 }

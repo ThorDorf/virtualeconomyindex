@@ -34,7 +34,7 @@ public sealed partial class WhiteMarketConnector(
         }
 
         using HttpClient client = httpClientFactory.CreateClient(ConnectorName);
-        string path = $"export/v1/prices/{Uri.EscapeDataString(context.SourceGameKey)}.json";
+        string path = $"v1/prices/{Uri.EscapeDataString(context.SourceGameKey)}.json";
         using HttpResponseMessage response = await client.GetAsync(new Uri(path, UriKind.Relative), cancellationToken);
         response.EnsureSuccessStatusCode();
 
