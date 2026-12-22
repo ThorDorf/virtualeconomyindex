@@ -308,7 +308,7 @@ IIS receives the request and hands it to the application inside the same process
 | Limiter (`RateLimiting:<Name>`) | Scope | Default |
 |---|---|---|
 | `Pages` | per address, all page requests | 120 per minute |
-| `Search` | per address | 30 per minute |
+| `Search` | per address | 120 per minute |
 | `SignIn` | per address, sign-in starts, owner-key attempts on `/owner/status/`, and every call of `/jobs/run` (section 4.1) | 10 per 15 minutes |
 | `MagicLink` | per email address | 3 per hour |
 | `AccountWrite` | per user, POST under `/account/` | 60 per minute |
