@@ -45,6 +45,11 @@ internal sealed class FakeIndexPageQuery(params IndexPageReadModel[] pages) : II
         Task.FromResult(pages.FirstOrDefault(page => page.Index.Slug == indexSlug));
 }
 
+internal sealed class FixedIndexListQuery(params IndexListEntryReadModel[] indexes) : IIndexListQuery
+{
+    public Task<IndexListReadModel> GetAsync(CancellationToken cancellationToken) => Task.FromResult(new IndexListReadModel(indexes));
+}
+
 /// <summary>Answers a rising series that ends on the last day asked for, and records the window.</summary>
 internal sealed class FakeIndexValuesQuery(int pointCount = 10) : IIndexValuesQuery
 {
@@ -86,6 +91,14 @@ internal static class HubSamples
 
     public static readonly GameListEntryReadModel Game = new(3, GameSlug, "Sample Game", "SG", 1234);
 
+    /// <summary>The page's own index, another one, and one that has no value yet.</summary>
+    public static readonly IndexListEntryReadModel[] IndexList =
+    [
+        ListEntry(9, IndexSlug, "Sample Index", 1044.5m),
+        ListEntry(10, "other-index", "Other Index", 980m),
+        ListEntry(11, "new-index", "New Index", null),
+    ];
+
     public static GameHubReadModel Hub(
         IReadOnlyList<GameHubIndexReadModel>? indexes = null,
         IReadOnlyList<GameHubCapitalisationPointReadModel>? capitalisation = null) => new(
@@ -119,6 +132,9 @@ internal static class HubSamples
         null,
         "rifles/long");
 
+    private static IndexListEntryReadModel ListEntry(short identifier, string slug, string name, decimal? currentValue) => new(
+        identifier, slug, name, GameSlug, currentValue, new DateTime(2026, 12, 20, 14, 0, 0, DateTimeKind.Utc), null, null, null, null, []);
+
     public static IndexPageReadModel IndexPage(
         string slug = IndexSlug,
         IndexState state = IndexState.Indexable,
@@ -131,7 +147,7 @@ internal static class HubSamples
         state,
         constituents ??
         [
-            new IndexPageConstituentReadModel(1, 71, "Item One", "item-one", "Field-Tested", "field-tested", 0.05m, new PriceReadModel(31.2m, "USD", null, null, new DateTime(2026, 12, 20, 14, 0, 0, DateTimeKind.Utc)), -1.25m) { PagePath = "/sample-game/items/item-one/" },
+            new IndexPageConstituentReadModel(1, 71, "Item One", "item-one", "Field-Tested", "field-tested", 0.05m, new PriceReadModel(31.2m, "USD", null, null, new DateTime(2026, 12, 20, 14, 0, 0, DateTimeKind.Utc)), -1.25m) { PagePath = "/sample-game/items/item-one/", ImageSourceUrl = "https://example.invalid/item-one.png" },
             new IndexPageConstituentReadModel(2, 72, "Item Two", "item-two", string.Empty, "default", 0.025m, null, null) { PagePath = "/sample-game/cases/item-two/" },
         ],
         new IndexPageStatisticsReadModel(1.5m, null, null, 1100.25m, new DateOnly(2026, 11, 2), 980m, new DateOnly(2026, 10, 3), 2, new DateOnly(2026, 12, 1), 90),
@@ -168,6 +184,8 @@ internal sealed class HubTestHost : IDisposable
             services.AddScoped<IPageIndexStateResolver>(_ => new FixedIndexStates());
             services.RemoveAll<IIndexPageQuery>();
             services.AddScoped<IIndexPageQuery>(_ => indexPage is null ? new FakeIndexPageQuery() : new FakeIndexPageQuery(indexPage));
+            services.RemoveAll<IIndexListQuery>();
+            services.AddScoped<IIndexListQuery>(_ => new FixedIndexListQuery(HubSamples.IndexList));
             services.RemoveAll<IIndexValuesQuery>();
             services.AddScoped<IIndexValuesQuery>(_ => values ?? new FakeIndexValuesQuery());
         }));

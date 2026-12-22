@@ -153,7 +153,6 @@ Three capabilities were requested by other workstreams after the launch schema w
 | DAT-085 | Migration `Dat085AddGrowthAndDistribution` | 1 | `table:growth-and-distribution` |
 | DAT-086 | Visit counter writer | 1 | `contract:IVisitCounterWriter` |
 | DAT-087 | Crawler hit writer | 1 | `contract:ICrawlerHitWriter` |
-| DAT-091 | Read model `TradeUpContract` | 1 | `read-model:TradeUpContractQuery` |
 
 ## Tasks
 

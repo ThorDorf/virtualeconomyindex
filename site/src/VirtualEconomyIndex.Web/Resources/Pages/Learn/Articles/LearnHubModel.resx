@@ -13,4 +13,6 @@
   <data name="EmptyText" xml:space="preserve"><value>No article is published yet.</value></data>
   <data name="EmptyActionText" xml:space="preserve"><value>Go to the home page</value></data>
   <data name="LastUpdated" xml:space="preserve"><value>Last updated</value></data>
+  <data name="NewestAction" xml:space="preserve"><value>Read the newest</value></data>
+  <data name="ArticlesHeading" xml:space="preserve"><value>Guides and articles</value></data>
 </root>

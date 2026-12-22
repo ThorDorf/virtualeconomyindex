@@ -20,16 +20,37 @@ public sealed class ItemPictureColourTests
     public void A_measured_picture_has_the_step_of_its_colour_on_every_host(string addressStart)
     {
         Assert.Equal(2, colour.GetHueStep(addressStart + OrangePictureKey));
-        Assert.Null(colour.GetHueStep(addressStart + WhitePictureKey));
+        Assert.True(colour.HasClearColour(addressStart + OrangePictureKey));
+    }
+
+    [Fact]
+    public void A_picture_without_a_clear_colour_has_the_same_step_on_every_host()
+    {
+        var step = colour.GetHueStep(WhitePictureKey);
+
+        Assert.False(colour.HasClearColour(WhitePictureKey));
+        Assert.NotNull(step);
+        Assert.Equal(step, colour.GetHueStep("https://community.akamai.steamstatic.com/economy/image/" + WhitePictureKey));
+        Assert.Equal(step, colour.GetHueStep("https://community.cloudflare.steamstatic.com/economy/image/" + WhitePictureKey));
+    }
+
+    [Fact]
+    public void Unmeasured_pictures_have_steps_across_the_colour_circle()
+    {
+        var pictureSteps = Enumerable.Range(0, 200)
+            .Select(number => colour.GetHueStep($"https://cdn.steamstatic.com/apps/730/icons/econ/tools/{number}.png"))
+            .ToList();
+
+        Assert.All(pictureSteps, step => Assert.InRange(step!.Value, 0, 11));
+        Assert.Equal(12, pictureSteps.Distinct().Count());
     }
 
     [Theory]
     [InlineData(null)]
     [InlineData("")]
-    [InlineData("https://community.akamai.steamstatic.com/economy/image/a-picture-that-was-never-measured")]
-    [InlineData("https://cdn.steamstatic.com/apps/730/icons/econ/tools/key.png")]
-    public void An_unknown_picture_is_neutral(string? address)
+    public void No_picture_has_no_step(string? address)
     {
         Assert.Null(colour.GetHueStep(address));
+        Assert.False(colour.HasClearColour(address));
     }
 }

@@ -18,7 +18,7 @@ takeaways:  # exactly 3 strings
   - "Odds describe one opening. Weighted by current prices, they tell you the average value of a case, which is a long-run figure and not a prediction for your next opening."
 related-tools:  # optional list of tool slugs, unknown slug fails the build
   - case-expected-value
-related-items: []  # optional list of item slugs, unknown slug fails the build
+related-items: [kilowatt-case, recoil-case, operation-phoenix-weapon-case]  # optional list of item slugs, unknown slug fails the build
 related-terms:  # optional list of glossary slugs, unknown slug fails the build
   - drop-rate
   - rare-special-item

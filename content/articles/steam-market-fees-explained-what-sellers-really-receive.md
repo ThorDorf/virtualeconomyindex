@@ -17,7 +17,7 @@ takeaways:
   - "Proceeds from a Steam Community Market sale stay in the Steam Wallet, so compare marketplaces by what you can actually withdraw."
 related-tools:
   - steam-fee-calculator
-related-items: []
+related-items: [m4a1-s-printstream, glock-18-fade, ak-47-slate]
 related-terms:
   - steam-market-fee
   - steam-wallet

@@ -55,6 +55,22 @@ public sealed class TradeUpCalculatorIntegrationTests
         Assert.Contains("Minimal Wear, The Sample Collection 1", table.TextContent, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task The_options_show_what_the_page_calculates_with()
+    {
+        using var hosting = new HostingWebApplicationFactory();
+        using var client = CreateClient(hosting);
+
+        // Empty rows are filled from the row above unless the visitor switches that off; the Steam fee is off until asked for.
+        var blank = new HtmlParser().ParseDocument(await client.GetStringAsync(Path));
+        Assert.True(blank.QuerySelector("input[name=fill-rows]")!.HasAttribute("checked"));
+        Assert.False(blank.QuerySelector("input[name=steam-fee]")!.HasAttribute("checked"));
+
+        var asked = new HtmlParser().ParseDocument(await client.GetStringAsync(Path + "?i1-variant=nonsense&steam-fee=1"));
+        Assert.False(asked.QuerySelector("input[name=fill-rows]")!.HasAttribute("checked"));
+        Assert.True(asked.QuerySelector("input[name=steam-fee]")!.HasAttribute("checked"));
+    }
+
     private static HttpClient CreateClient(HostingWebApplicationFactory hosting) =>
         hosting.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {

@@ -7,4 +7,5 @@
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="BreadcrumbGlossary" xml:space="preserve"><value>Glossary</value></data>
   <data name="GameTag" xml:space="preserve"><value>CS2</value></data>
+  <data name="NextHeading" xml:space="preserve"><value>Read next</value></data>
 </root>

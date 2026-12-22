@@ -14,7 +14,6 @@ machine-assisted: true
 term: "Expected value"
 short-definition: "The expected value of a case is the average value of one opening, weighted by the chance of each rarity tier and the prices of the items in it."
 related-tools: []
-related-items: []
 related-terms: ["return-on-investment", "drop-rate", "drop-pool"]
 ---
 

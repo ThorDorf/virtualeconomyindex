@@ -66,15 +66,22 @@ public sealed class MarketplaceVersusQueryTests : IClassFixture<MarketplaceVersu
     }
 
     [Fact]
-    public async Task SampleItemsAreAtMostFiftyLargestAbsoluteDifferenceFirst()
+    public async Task SampleItemsAreAtMostFiftyLargestGapFirst()
     {
         var versus = await GetAsync("skinport", "waxpeer");
 
         Assert.NotNull(versus);
         Assert.NotEmpty(versus.SampleItems);
         Assert.True(versus.SampleItems.Count <= 50);
-        var absolute = versus.SampleItems.Select(sample => Math.Abs(sample.DifferencePercent)).ToArray();
-        Assert.Equal(absolute.OrderByDescending(value => value).ToArray(), absolute);
+        Assert.All(versus.SampleItems, sample =>
+        {
+            Assert.Equal("cs2", sample.GameSlug);
+            Assert.True(sample.FirstPrice.Amount >= 1m && sample.SecondPrice.Amount >= 1m, "Cent items make every gap look large.");
+        });
+        var gaps = versus.SampleItems
+            .Select(sample => Math.Round(Math.Abs(sample.FirstPrice.Amount - sample.SecondPrice.Amount) / Math.Max(sample.FirstPrice.Amount, sample.SecondPrice.Amount), 3))
+            .ToArray();
+        Assert.Equal(gaps.OrderByDescending(gap => gap).ToArray(), gaps);
     }
 
     [Fact]

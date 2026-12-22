@@ -7,7 +7,7 @@
   <data name="PageTitle" xml:space="preserve"><value>{0} Collections: All Skins and Prices by Collection</value></data>
   <data name="Heading" xml:space="preserve"><value>{0} collections</value></data>
   <data name="Description" xml:space="preserve"><value>Every {0} collection with its release date, number of items and the price of one of each. Open a collection for every skin.</value></data>
-  <data name="Introduction" xml:space="preserve"><value>A collection is a set of skins released together. The total adds the current price of one of each item in the collection that has a price.</value></data>
+  <data name="Introduction" xml:space="preserve"><value>A collection is a set of skins released together. Pick one to see every skin in it, from the cheapest to the dearest.</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="BreadcrumbCollections" xml:space="preserve"><value>Collections</value></data>
   <data name="ListHeading" xml:space="preserve"><value>All collections</value></data>
@@ -20,6 +20,15 @@
   <data name="ColumnReleased" xml:space="preserve"><value>Released</value></data>
   <data name="ColumnItems" xml:space="preserve"><value>Items</value></data>
   <data name="ColumnValue" xml:space="preserve"><value>One of each</value></data>
+  <data name="ViewLabel" xml:space="preserve"><value>View</value></data>
+  <data name="ViewPictures" xml:space="preserve"><value>Pictures</value></data>
+  <data name="ViewTable" xml:space="preserve"><value>Table</value></data>
+  <data name="CardPeriod" xml:space="preserve"><value>The price is for one of each item with a current price</value></data>
+  <data name="StageNote" xml:space="preserve"><value>{0}, one of each item with a price</value></data>
+  <data name="StageAction" xml:space="preserve"><value>See the dearest collection</value></data>
+  <data name="OneItem" xml:space="preserve"><value>1 item</value></data>
+  <data name="ManyItems" xml:space="preserve"><value>{0} items</value></data>
+  <data name="NoteWithYear" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No collections yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>Collections appear here once the catalogue has been imported.</value></data>
 </root>

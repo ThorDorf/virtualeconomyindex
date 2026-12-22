@@ -14,7 +14,6 @@ machine-assisted: true
 term: "Drop rate"
 short-definition: "A drop rate is the chance that one opening of a case gives an item of a given rarity tier, as published by the game's publisher."
 related-tools: []
-related-items: []
 related-terms: ["drop-pool", "expected-value", "rarity-grade"]
 ---
 

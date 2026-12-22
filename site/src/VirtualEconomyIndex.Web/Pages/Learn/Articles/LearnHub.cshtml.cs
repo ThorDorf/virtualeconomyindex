@@ -4,7 +4,10 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
+using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -21,11 +24,15 @@ public sealed class LearnHubModel(
     IPagePatternBuilder pagePatternBuilder,
     ICanonicalPathBuilder canonicalPathBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
+    IEditorialShowcaseBuilder showcaseBuilder,
     IOptions<LearnOptions> options,
     IStringLocalizer<LearnHubModel> text) : PublicPageModel
 {
     /// <summary>The articles of the requested page; empty when nothing is published.</summary>
-    public IReadOnlyList<LearnHubEntry> Articles { get; private set; } = [];
+    public IReadOnlyList<EditorialTile> Articles { get; private set; } = [];
+
+    /// <summary>The opening of the page, with the item of the newest article.</summary>
+    public StageContent Stage { get; private set; } = null!;
 
     /// <summary>The page being shown and the number of pages.</summary>
     public PaginationWindow Pagination { get; private set; } = null!;
@@ -50,7 +57,7 @@ public sealed class LearnHubModel(
         }
 
         Pagination = pagination;
-        Articles = [.. articles.Skip((pageNumber - 1) * PageSize).Take(PageSize).Select(BuildEntry)];
+        Articles = await showcaseBuilder.BuildTilesAsync(articles.Skip((pageNumber - 1) * PageSize).Take(PageSize).Select(article => article.UrlPath), cancellationToken);
 
         this.SetPageType(WebPageTypes.EditorialHub);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["Title"].Value, pageNumber);
@@ -68,9 +75,18 @@ public sealed class LearnHubModel(
             new BreadcrumbEntry(text["Heading"].Value, null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
+        Stage = await BuildStageAsync(articles, cancellationToken);
         return Page();
     }
 
-    private static LearnHubEntry BuildEntry(ContentSummary article) =>
-        new(article.Title, article.Description, article.UrlPath, new DateTimeOffset((article.PublishedOn ?? article.UpdatedOn).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero));
+    private async Task<StageContent> BuildStageAsync(IReadOnlyList<ContentSummary> articles, CancellationToken cancellationToken)
+    {
+        IReadOnlyList<BreadcrumbItem> trail = [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))];
+        var newest = articles.Count == 0 ? null : await contentDocumentService.GetByUrlPathAsync(articles[0].UrlPath, cancellationToken);
+        var showcase = newest is null ? EditorialShowcase.Empty : await showcaseBuilder.BuildAsync(newest, cancellationToken);
+        var stage = showcase.ToStage(text["Heading"].Value, text["Introduction"].Value, trail);
+        return newest is null
+            ? stage
+            : stage with { ActionText = text["NewestAction"].Value, ActionUrl = newest.UrlPath };
+    }
 }

@@ -18,6 +18,8 @@ sources:
 related-tools:
   - "case-expected-value"
   - "trade-up-calculator"
+related-items:
+  - "ak-47-slate"
 related-terms:
   - "rarity-grade"
   - "classified"

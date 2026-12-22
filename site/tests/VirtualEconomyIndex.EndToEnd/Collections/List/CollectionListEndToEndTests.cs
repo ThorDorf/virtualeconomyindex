@@ -11,7 +11,7 @@ public sealed class CollectionListEndToEndTests(SiteFixture site)
     [Fact]
     public Task The_list_shows_the_sample_data_and_links_to_it() => PageSmoke.RunAsync(site, "/cs2/collections/", async page =>
     {
-        await page.Locator("table.data-table a[href='/cs2/collections/the-kilowatt-collection/']").ClickAsync();
+        await page.Locator("a.item-card__link[href='/cs2/collections/the-kilowatt-collection/']").ClickAsync();
         await page.WaitForURLAsync("**/cs2/collections/the-kilowatt-collection/");
     });
 }

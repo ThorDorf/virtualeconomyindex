@@ -199,7 +199,7 @@ public sealed class HomeModel : PublicPageModel
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var valuable = itemsWithImage.Where(item => item.ReferencePrice.Amount >= options.ItemOfTheDayMinimumPrice).ToList();
-        var striking = valuable.Where(item => pictureColour.GetHueStep(item.ImageSourceUrl) is not null).ToList();
+        var striking = valuable.Where(item => pictureColour.HasClearColour(item.ImageSourceUrl)).ToList();
         var candidates = striking.Count > 0 ? striking : valuable.Count > 0 ? valuable : itemsWithImage;
         ItemOfTheDay = candidates[DateOnly.FromDateTime(now).DayNumber % Math.Min(candidates.Count, options.ItemOfTheDayCandidateCount)];
         var history = await priceHistoryQuery.GetAsync(
