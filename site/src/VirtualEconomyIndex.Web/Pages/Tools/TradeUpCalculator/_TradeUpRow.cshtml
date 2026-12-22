@@ -11,7 +11,8 @@
     $"{row.Number}. {Text["ItemLabel"].Value}",
     isFilled ? string.Empty : row.DisplayName,
     ToolItemSuggestionKind.Variants,
-    page.ErrorFor(row.VariantField));
+    page.ErrorFor(row.VariantField),
+    FillsName: true);
   var fields = new (string Name, string Label, string Value, string? Placeholder)[]
   {
     (row.FloatField, Text["FloatLabel"].Value, isFilled ? string.Empty : row.FloatText, null),

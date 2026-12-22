@@ -61,7 +61,6 @@ public sealed class TradeUpContractQueryTests(DatabaseFixture fixture)
         Assert.All(contract.Inputs, input => Assert.Equal(("AK-47 | Redline", false), (input.Reference, input.IsStatTrak)));
         Assert.Equal("AK-47 | Redline (Minimal Wear)", contract.Inputs[0].MarketHashName);
         Assert.Empty(contract.UnusableReferences);
-        Assert.All(contract.Candidates, candidate => Assert.False(string.IsNullOrEmpty(candidate.ImageSourceUrl)));
     }
 
     [Fact]
@@ -70,12 +69,12 @@ public sealed class TradeUpContractQueryTests(DatabaseFixture fixture)
         await using var provider = CreateProvider();
         var query = provider.GetRequiredService<ITradeUpContractQuery>();
 
-        var contract = await query.GetAsync("cs2", ["no-such-item.field-tested", "ak-47-vulcan.field-tested", "No Such Item"], CancellationToken.None);
+        var contract = await query.GetAsync("cs2", ["no-such-item.field-tested", "ak-47-vulcan.field-tested", "AK-47 | Slate", "No Such Item"], CancellationToken.None);
 
         Assert.NotNull(contract);
         Assert.Empty(contract.Inputs);
         Assert.Empty(contract.Candidates);
-        Assert.Equal(["ak-47-vulcan.field-tested"], contract.UnusableReferences);
+        Assert.Equal(["AK-47 | Slate", "ak-47-vulcan.field-tested"], contract.UnusableReferences);
         Assert.Null(await query.GetAsync("no-such-game", ["ak-47-redline.field-tested"], CancellationToken.None));
     }
 

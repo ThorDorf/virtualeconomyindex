@@ -63,14 +63,12 @@ public sealed class TradeUpCalculatorIntegrationTests
         using var hosting = new HostingWebApplicationFactory();
         using var client = CreateClient(hosting);
 
-        // Empty rows are filled from the row above unless the visitor switches that off; the Steam fee is off until asked for.
+        // The Steam fee is off until asked for.
         var blank = new HtmlParser().ParseDocument(await client.GetStringAsync(Path));
-        Assert.True(blank.QuerySelector("input[name=fill-rows]")!.HasAttribute("checked"));
         Assert.False(blank.QuerySelector("input[name=steam-fee]")!.HasAttribute("checked"));
         Assert.False(blank.QuerySelector(".calculator__more")!.HasAttribute("open"));
 
         var asked = new HtmlParser().ParseDocument(await client.GetStringAsync(Path + "?i1-variant=nonsense&steam-fee=1"));
-        Assert.False(asked.QuerySelector("input[name=fill-rows]")!.HasAttribute("checked"));
         Assert.True(asked.QuerySelector("input[name=steam-fee]")!.HasAttribute("checked"));
     }
 

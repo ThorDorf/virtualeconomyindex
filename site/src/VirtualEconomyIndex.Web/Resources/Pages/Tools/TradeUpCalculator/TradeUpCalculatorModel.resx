@@ -15,17 +15,18 @@
   <data name="FloatLabel" xml:space="preserve"><value>Float</value></data>
   <data name="PriceLabel" xml:space="preserve"><value>Price, $</value></data>
   <data name="InputHelp" xml:space="preserve"><value>Type a skin and its float; the float decides the exterior. Without a price of your own we use our reference price.</value></data>
-  <data name="FillRowsLabel" xml:space="preserve"><value>Fill empty rows from the row above</value></data>
+  <data name="MoreRowsHelp" xml:space="preserve"><value>An empty row is the same as the row above it.</value></data>
+  <data name="CardsHeadingCut" xml:space="preserve"><value>The {0} most valuable results</value></data>
   <data name="SteamFeeLabel" xml:space="preserve"><value>Take the Steam Market fee off the results</value></data>
   <data name="ErrorHeading" xml:space="preserve"><value>Not a valid contract yet</value></data>
   <data name="ErrorLink" xml:space="preserve"><value>Some rows need a change. See what to fix</value></data>
-  <data name="FillAllRows" xml:space="preserve"><value>Fill all ten rows.</value></data>
+  <data name="FillAllRows" xml:space="preserve"><value>Enter a skin in the first row.</value></data>
   <data name="ItemMissing" xml:space="preserve"><value>Row {0}: enter a skin.</value></data>
   <data name="ItemUnknown" xml:space="preserve"><value>Row {0}: we do not know this skin. Pick it from the list while you type, or write its name as on the Steam market.</value></data>
   <data name="ItemUnusable" xml:space="preserve"><value>Row {0}: this item cannot go into a trade-up, because it has no collection, no rarity or no float.</value></data>
   <data name="PricePlaceholder" xml:space="preserve"><value>Our price</value></data>
   <data name="MoreRows" xml:space="preserve"><value>Use different skins (rows 2 to 10)</value></data>
-  <data name="ExampleLabel" xml:space="preserve"><value>Example: ten {0}, on average</value></data>
+  <data name="ExampleLabel" xml:space="preserve"><value>Example: average profit from ten {0}</value></data>
   <data name="CardsHeading" xml:space="preserve"><value>What you can get</value></data>
   <data name="CardNote" xml:space="preserve"><value>{0} chance, {1}</value></data>
   <data name="FloatInvalid" xml:space="preserve"><value>Row {0}: enter a float from 0 to 1, for example 0.12.</value></data>

@@ -32,7 +32,6 @@ public sealed class TradeUpCalculatorModel(
     IOptions<SteamMarketFeeOptions> steamMarketFeeOptions) : ToolPageModel(context)
 {
     public const string SteamFeeField = "steam-fee";
-    public const string FillRowsField = "fill-rows";
     public const string StatTrakField = "stattrak";
 
     /// <summary>The identifier of the result, the target of the redirect so that small screens open at the result.</summary>
@@ -48,13 +47,11 @@ public sealed class TradeUpCalculatorModel(
 
     public bool IsSteamFeeApplied { get; private set; }
 
-    public bool FillRows { get; private set; } = true;
-
     /// <summary>True when the request carries no row at all; the page then opens with an example.</summary>
     public bool IsBlank { get; private set; }
 
     /// <summary>True when the rows after the first need attention: they hold something of their own, or have a mistake.</summary>
-    public bool ShowsMoreRows => !FillRows || Rows.Skip(1).Any(row =>
+    public bool ShowsMoreRows => Rows.Skip(1).Any(row =>
         !IsFilledFromAbove(row) || new[] { row.VariantField, row.FloatField, row.PriceField }.Any(name => ErrorFor(name) is not null));
 
     public TradeUpResult? Result { get; private set; }
@@ -73,17 +70,13 @@ public sealed class TradeUpCalculatorModel(
         var isFormSubmission = Enumerable.Range(1, RowCount).Any(number => Request.Query.ContainsKey(TradeUpRow.FieldName(number, "variant")));
         Rows = Enumerable.Range(1, RowCount).Select(number => ReadRow(number, isFormSubmission)).ToList();
         IsSteamFeeApplied = Request.Query[SteamFeeField] == Enabled;
-        FillRows = !isFormSubmission || Request.Query[FillRowsField] == Enabled;
         IsBlank = !isFormSubmission && Rows.All(row => row.IsEmpty);
         if (IsBlank)
         {
             return await ShowExampleAsync(cancellationToken) ? Page() : NotFound();
         }
 
-        if (FillRows)
-        {
-            Rows = CopyRowsDown(Rows);
-        }
+        Rows = CopyRowsDown(Rows);
 
         var contract = await contractQuery.GetAsync(
             GameSlug,
@@ -104,13 +97,13 @@ public sealed class TradeUpCalculatorModel(
         ModelState.TryGetValue(fieldName, out var entry) && entry.Errors.Count > 0 ? entry.Errors[0].ErrorMessage : null;
 
     /// <summary>
-    /// True for a row that equals the one above it while empty rows are filled from above. The form shows it empty, so that a
+    /// True for a row that equals the one above it . The form shows it empty, so that a
     /// change to the row above still reaches it.
     /// </summary>
     public bool IsFilledFromAbove(TradeUpRow row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        return FillRows && row.Number > 1 && (row.IsEmpty || Rows[row.Number - 2] with { Number = row.Number } == row);
+        return row.Number > 1 && (row.IsEmpty || Rows[row.Number - 2] with { Number = row.Number } == row);
     }
 
     /// <summary>Fills the page with the first example that has a price for everything. False when the game is unknown.</summary>
@@ -160,15 +153,18 @@ public sealed class TradeUpCalculatorModel(
     {
         if (isFormSubmission)
         {
-            return new TradeUpRow(number, Field("variant"), ShortenFloat(Field("float")), Field("price"));
+            return new TradeUpRow(number, WithTrademark(Field("variant")), ShortenFloat(Field("float")), Field("price"));
         }
 
         var parts = Request.Query[TradeUpRow.CompactName(number)].ToString().Split(':', 3);
         string Part(int index) => parts.Length > index ? parts[index].Trim() : string.Empty;
-        return new TradeUpRow(number, Part(0), ShortenFloat(Part(1)), Part(2));
+        return new TradeUpRow(number, WithTrademark(Part(0)), ShortenFloat(Part(1)), Part(2));
 
         string Field(string part) => Request.Query[TradeUpRow.FieldName(number, part)].ToString().Trim();
     }
+
+    /// <summary>The sign in "StatTrak™ AK-47 | Redline" is hard to type.</summary>
+    private static string WithTrademark(string name) => name.Replace("StatTrak ", "StatTrak™ ", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Marketplaces show floats with up to 18 decimals; the digits after the sixth never change an exterior.</summary>
     private static string ShortenFloat(string value)

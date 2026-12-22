@@ -51,7 +51,7 @@
     }));
   }
 }
-<vc:item-grid items="cards" heading="@Text["CardsHeading"].Value" maximum-columns="CardColumns" />
+<vc:item-grid items="cards" heading="@Text[Model.Outcomes.Count > MaximumCards ? "CardsHeadingCut" : "CardsHeading", MaximumCards].Value" maximum-columns="CardColumns" />
 <ul class="m-0 list-none p-0">
   @foreach (var (count, item) in groups)
   {

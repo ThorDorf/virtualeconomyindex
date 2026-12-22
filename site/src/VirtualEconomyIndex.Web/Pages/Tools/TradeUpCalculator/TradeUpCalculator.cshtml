@@ -22,7 +22,7 @@
   <details class="calculator__more" open="@Model.ShowsMoreRows">
     <summary>@Text["MoreRows"]</summary>
     <div class="flex flex-col gap-4">
-      @await Component.InvokeAsync("Checkbox", new { name = TradeUpCalculatorModel.FillRowsField, label = Text["FillRowsLabel"].Value, value = "1", isChecked = Model.FillRows })
+      <p class="form-field__help">@Text["MoreRowsHelp"]</p>
       @foreach (var row in Model.Rows.Skip(1))
       {
         <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpRow.cshtml" model="(Model, row)" />

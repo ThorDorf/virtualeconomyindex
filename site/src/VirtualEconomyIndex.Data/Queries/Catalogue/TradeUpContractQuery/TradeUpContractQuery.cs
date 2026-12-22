@@ -10,7 +10,8 @@ namespace VirtualEconomyIndex.Data.Queries.Catalogue;
 /// <summary>
 /// At most 3 statements besides the cached game list: the inputs named by slugs, the inputs named by market hash name, and
 /// the variants of every item one rarity above in the same collections. A kind of reference nobody used costs no statement;
-/// a reference without an input costs one more, which tells an unusable item from an unknown one.
+/// references without an input cost one more for the slugs and one more for the names, which tells an unusable item from an
+/// unknown one.
 /// </summary>
 internal sealed class TradeUpContractQuery(
     VirtualEconomyIndexDbContext context,
@@ -49,7 +50,7 @@ internal sealed class TradeUpContractQuery(
     private async Task<TradeUpContractReadModel?> ReadAsync(short gameIdentifier, List<string> references, CancellationToken cancellationToken)
     {
         var slugPairs = references.Select(SplitSlugs).Where(pair => pair is not null).Select(pair => pair!.Value).ToList();
-        var names = references.Where(reference => SplitSlugs(reference) is null).Select(name => (string?)name).ToList();
+        var names = references.Where(reference => SplitSlugs(reference) is null).ToList();
 
         var variants = context.Set<ItemVariant>().AsNoTracking().Where(variant => variant.GameIdentifier == gameIdentifier);
         var inputRows = new List<TradeUpContractRow>();
@@ -66,8 +67,8 @@ internal sealed class TradeUpContractQuery(
 
         if (names.Count > 0)
         {
-            var exteriorNames = names.Concat(names.SelectMany(name => Enum.GetValues<Exterior>().Select(exterior => (string?)WithExterior(name!, exterior)))).ToList();
-            inputRows.AddRange(await Rows(variants.Where(variant => exteriorNames.Contains(variant.MarketHashName))).ToListAsync(cancellationToken));
+            var marketHashNames = WithEveryExterior(names);
+            inputRows.AddRange(await Rows(variants.Where(variant => marketHashNames.Contains(variant.MarketHashName))).ToListAsync(cancellationToken));
         }
 
         var inputs = BuildInputs(references, inputRows);
@@ -105,17 +106,27 @@ internal sealed class TradeUpContractQuery(
             return [];
         }
 
+        var known = new HashSet<string>(StringComparer.Ordinal);
         var itemSlugs = references.Select(SplitSlugs).Where(pair => pair is not null).Select(pair => pair!.Value.ItemSlug).ToList();
-        var known = await variants
-            .Where(variant => itemSlugs.Contains(variant.Item!.Slug) || references.Contains(variant.Item.Name) || references.Contains(variant.MarketHashName!))
-            .Select(variant => new { variant.MarketHashName, variant.Slug, ItemSlug = variant.Item!.Slug, ItemName = variant.Item.Name })
-            .ToListAsync(cancellationToken);
-        return references
-            .Where(reference => known.Any(variant =>
-                string.Equals(reference, $"{variant.ItemSlug}.{variant.Slug}", StringComparison.Ordinal)
-                || string.Equals(reference, variant.MarketHashName, StringComparison.Ordinal)
-                || string.Equals(reference, variant.ItemName, StringComparison.Ordinal)))
-            .ToList();
+        if (itemSlugs.Count > 0)
+        {
+            known.UnionWith(await variants
+                .Where(variant => itemSlugs.Contains(variant.Item!.Slug))
+                .Select(variant => variant.Item!.Slug + "." + variant.Slug)
+                .ToListAsync(cancellationToken));
+        }
+
+        var names = references.Where(reference => SplitSlugs(reference) is null).ToList();
+        if (names.Count > 0)
+        {
+            var marketHashNames = WithEveryExterior(names);
+            known.UnionWith(await variants
+                .Where(variant => marketHashNames.Contains(variant.MarketHashName))
+                .Select(variant => variant.MarketHashName!)
+                .ToListAsync(cancellationToken));
+        }
+
+        return references.Where(reference => known.Contains(reference) || WithEveryExterior([reference]).Exists(name => known.Contains(name!))).ToList();
     }
 
     private IQueryable<TradeUpContractRow> Rows(IQueryable<ItemVariant> variants) =>
@@ -144,6 +155,10 @@ internal sealed class TradeUpContractQuery(
             ReferencePrice = referencePrice!.Price,
             CalculatedAtUtc = (DateTime?)referencePrice.CalculatedAtUtc,
         };
+
+    /// <summary>The names as they are and with each exterior behind them.</summary>
+    private static List<string?> WithEveryExterior(IReadOnlyCollection<string> names) =>
+        [.. names, .. names.SelectMany(name => Enum.GetValues<Exterior>().Select(exterior => WithExterior(name, exterior)))];
 
     private static string WithExterior(string name, Exterior exterior) => $"{name} ({ExteriorFloatBands.GetLabel(exterior)})";
 

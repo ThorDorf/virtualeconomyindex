@@ -25,6 +25,7 @@ internal sealed class FakeTradeUpContractQuery : ITradeUpContractQuery
         Input("named-input", 1) with { Reference = "Named | Input (Field-Tested)" },
         Input("bare-input", 1) with { Reference = "Bare | Input", VariantSlug = "minimal-wear", Exterior = Exterior.MinimalWear },
         Input("bare-input", 1) with { Reference = "Bare | Input" },
+        Input("bare-input", 1) with { Reference = "StatTrak™ Bare | Input (Field-Tested)", MarketHashName = "StatTrak™ Bare | Input (Field-Tested)" },
     ];
 
     public decimal? LastPrice { get; init; } = 5m;
