@@ -29,7 +29,8 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next, SecurityHead
                 headers[HeaderNames.XContentTypeOptions] = headerValues.ContentTypeOptions;
                 headers[ReferrerPolicyHeaderName] = headerValues.ReferrerPolicy;
                 headers[PermissionsPolicyHeaderName] = headerValues.PermissionsPolicy;
-                headers[HeaderNames.ContentSecurityPolicy] = headerValues.ContentSecurityPolicy;
+                headers[HeaderNames.ContentSecurityPolicy] =
+                    httpContext.GetEndpoint()?.Metadata.GetMetadata<ContentSecurityPolicyMetadata>()?.Policy ?? headerValues.ContentSecurityPolicy;
                 return Task.CompletedTask;
             },
             (context, values));
