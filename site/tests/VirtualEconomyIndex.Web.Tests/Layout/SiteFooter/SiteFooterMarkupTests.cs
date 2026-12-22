@@ -182,7 +182,7 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
             [
                 Entry(NavigationArea.Footer, "LegalTerms", "/tools/", 20, null),
                 Entry(NavigationArea.Footer, "LegalPrivacy", "/cs2/", 10, null),
-                Entry(NavigationArea.Footer, "LegalCookies", "/cs2/cases/", 1, "/cs2/"),
+                Entry(NavigationArea.Footer, "LegalCookies", "/cs2/sample/", 1, "/cs2/"),
                 Entry(NavigationArea.Footer, "LegalAccessibility", "/cs2/movers/", 2, "/cs2/"),
                 Entry(NavigationArea.Footer, "LegalAffiliateDisclosure", "/tools/fees/", 1, "/tools/"),
             ];

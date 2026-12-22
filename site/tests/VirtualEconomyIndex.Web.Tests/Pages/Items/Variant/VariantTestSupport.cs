@@ -23,6 +23,7 @@ using VirtualEconomyIndex.Web.Pages.Items.Variant;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
+using VirtualEconomyIndex.Web.Seo.IndexStates;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.Product;
 using VirtualEconomyIndex.Web.Tests.Components.Formatting;
@@ -107,7 +108,7 @@ internal static class VariantTestSupport
         };
         var model = new VariantModel(
             new FakeVariantPageQuery(variantPage),
-            new ItemPageContextFactory(new FakeItemPageQuery(item), new FakeComparisonQuery()),
+            new ItemPageContextFactory(new FakeItemPageQuery(item), new FakeComparisonQuery(), new FakeIndexStates()),
             new ItemPageBodyBuilder(linkBuilder, formatter, Localizer<ItemModel>(), itemOptions),
             new PageSectionLoader<ItemPageContext>(sections, NullLogger<PageSectionLoader<ItemPageContext>>.Instance),
             Services.GetRequiredService<IPagePatternBuilder>(),
@@ -140,6 +141,13 @@ internal static class VariantTestSupport
     public sealed class FakeItemPageQuery(ItemPageReadModel? item) : IItemPageQuery
     {
         public Task<ItemPageReadModel?> GetAsync(string gameSlug, string itemSlug, CancellationToken cancellationToken) => Task.FromResult(item);
+    }
+
+    /// <summary>Every page is served except the list page of the rifles.</summary>
+    public sealed class FakeIndexStates : IPageIndexStateResolver
+    {
+        public Task<IndexState> ResolveAsync(string urlPath, CancellationToken cancellationToken) =>
+            Task.FromResult(urlPath == "/cs2/rifles/" ? IndexState.Hidden : IndexState.Indexable);
     }
 
     public sealed class FakeComparisonQuery : IMarketplaceComparisonQuery

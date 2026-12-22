@@ -9,20 +9,16 @@ public static class KnownFailures
     public static readonly IReadOnlyList<KnownFailure> Entries =
     [
         // Pages that other pages or the sitemap already name, but that no task has built yet.
-        new("/cs2/cases/$", nameof(SiteGraphChecks.InternalLinks), "WEB-026 adds the case list page"),
         new("/cs2/tools/case-expected-value/", nameof(SiteGraphChecks.InternalLinks), "TLS-014 adds the case expected value page"),
-        new("/learn/", nameof(SiteGraphChecks.InternalLinks), "WEB-041 adds the article pages"),
-        new("/cs2/cases/", nameof(SiteGraphChecks.Reachability), "WEB-026 adds the case list page"),
-        new("/glossary/", nameof(SiteGraphChecks.Reachability), "a home page or footer change must link the glossary hub"),
+        new("/pricing/$", nameof(SiteGraphChecks.InternalLinks), "WEB-053 adds the pricing page, the target of the locked chart ranges"),
 
         // Hand-written pages that exist on the live site and are missing from the sample data set.
-        new("/about/$", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
-        new("/contact/$", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
         new("/legal/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
         new("/methodology/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
 
         // Pages that differ from the playbook.
         new("/$", nameof(CommonChecks.Freshness), "the home page shows no update time and sends no Last-Modified (WEB-008 follow-up)"),
+        new("/learn/$", nameof(CommonChecks.Freshness), "the article hub shows no update time (WEB-041 follow-up)"),
         new("/glossary/", nameof(CommonChecks.Freshness), "the glossary hub and term pages show no update time (WEB-042 follow-up)"),
         new("/cs2/items/", nameof(PageTypeChecks.HeadingOrder), "product specification section 3.4 puts Variants before Price by marketplace, playbook section 3.3 after it; the owner of the documents decides"),
     ];
