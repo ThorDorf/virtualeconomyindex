@@ -18,4 +18,8 @@ public sealed record TradeUpContractInputReadModel(
     Exterior Exterior,
     decimal MinimumFloat,
     decimal MaximumFloat,
-    PriceReadModel? ReferencePrice);
+    PriceReadModel? ReferencePrice)
+{
+    /// <summary>The name on the Steam market, such as "AK-47 | Redline (Field-Tested)".</summary>
+    public string? MarketHashName { get; init; }
+}
