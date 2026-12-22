@@ -105,10 +105,8 @@ public static class ReferencePriceCalculator
             listedValue += ask.LowestPrice * ask.Quantity;
         }
 
-        // Asks under half a cent exist; rounded to $0.00 they would read as free and make every other price an outlier.
-        var lowestPrice = new decimal(1, 0, 0, false, (byte)rule.PriceDecimals);
         return new ReferencePriceResult(
-            Price: Math.Max(lowestPrice, Math.Round(Median(remaining), rule.PriceDecimals, MidpointRounding.AwayFromZero)),
+            Price: Math.Max(LowestPrice(rule.PriceDecimals), Math.Round(Median(remaining), rule.PriceDecimals, MidpointRounding.AwayFromZero)),
             LowestPrice: cheapest.LowestPrice,
             HighestPrice: remaining.Max(ask => ask.LowestPrice),
             LowestMarketplaceIdentifier: cheapest.MarketplaceIdentifier,
@@ -167,4 +165,7 @@ public static class ReferencePriceCalculator
             ? prices[middle]
             : (prices[middle - 1] + prices[middle]) / 2m;
     }
+
+    /// <summary>The smallest amount with these decimals: a cheaper ask, rounded to 0, would read as free and make every other price an outlier.</summary>
+    private static decimal LowestPrice(int decimals) => new(1, 0, 0, false, (byte)decimals);
 }

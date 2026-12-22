@@ -5,7 +5,7 @@ const enhance = (graph) => {
   const price = stage?.querySelector(".price-display__value");
   const note = stage?.querySelector("[data-stage-note]");
   const dot = graph.querySelector("circle");
-  const rule = graph.querySelector("line");
+  const rule = graph.querySelector(".stage-graph__rule");
   if (!price || !note || !dot || !rule) return;
 
   const values = graph.dataset.values.split(" ").map(Number);

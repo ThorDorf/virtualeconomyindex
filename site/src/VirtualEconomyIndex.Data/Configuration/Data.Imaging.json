@@ -1,0 +1,6 @@
+{
+  "ShareCards": {
+    "MaximumConcurrentRenders": 2,
+    "MaximumWaitSeconds": 5
+  }
+}

@@ -60,19 +60,32 @@ public sealed class IndexPageBodyBuilder(
         string? valueText,
         decimal? changePercent,
         string note,
-        DateTime? updatedAtUtc) => new(
+        DateTime? updatedAtUtc)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+
+        // The change covers the same days as the line, so the two never contradict each other.
+        var window = text["ChangeWindow"].Value;
+        if (points.Count > 1 && points[^1].Date.DayNumber - points[0].Date.DayNumber is > 1 and var days)
+        {
+            changePercent = ChangePercent(points[^1].Value, points[0].Value);
+            window = text["ChangeWindowDays", days].Value;
+        }
+
+        return new(
             name,
             Lead: Sentence(Definition(indexSlug)),
             Tint: StageHue(indexSlug),
             Number: valueText,
             ChangePercent: valueText is null ? null : changePercent,
-            ChangeWindow: text["ChangeWindow"].Value,
+            ChangeWindow: window,
             Note: valueText is null ? text["NoValue"].Value : note,
             UpdatedAt: updatedAtUtc is { } atUtc ? new DateTimeOffset(DateTime.SpecifyKind(atUtc, DateTimeKind.Utc)) : null,
             Points: points,
             PointFormat: IsMarketCapitalisation(indexSlug) ? StageNumberFormat.Dollars : IndexPoints,
             Identifier: "chart",
             Trail: trail);
+    }
 
     /// <summary>The other indexes as tiles; an index without a value has no tile.</summary>
     public IReadOnlyList<ItemGraphTileContent> BuildTilesOf(IEnumerable<IndexListEntryReadModel> indexes)
@@ -148,7 +161,9 @@ public sealed class IndexPageBodyBuilder(
             CloseText: close is null ? null : text["LastDailyClose", closeValue!, FormatDate(close.Date)].Value,
             Unit: UnitOf(index.Slug),
             Chart: chart,
-            BaseStatement: text["BaseStatement", formatter.FormatIndexValue(index.BaseValue), FormatDate(index.BaseDate)].Value,
+            BaseStatement: IsMarketCapitalisation(index.Slug)
+                ? string.Empty
+                : text["BaseStatement", formatter.FormatIndexValue(index.BaseValue), FormatDate(index.BaseDate)].Value,
             MethodologyPath: page.MethodologyPath ?? options.Value.IndexMethodologyPath,
             Tiles: BuildTiles(page),
             Movers: BuildMovers(page),

@@ -34,7 +34,7 @@ The rules shared by all indexes are on the [index rules methodology page](/metho
 
 ## Example
 
-The VEI CS2 100 index has a base date of {{index-base-date:cs2-100}}. Its last daily close is {{index-value:cs2-100}}, and its change over 30 days is {{index-change:cs2-100:30d}}.
+The VEI CS2 100 index has a base date of {{index-base-date:cs2-100}}. Its last daily close is {{index-value:cs2-100}}. Its change over 30 days is {{index-change:cs2-100:30d}}.
 
 ## Related terms
 

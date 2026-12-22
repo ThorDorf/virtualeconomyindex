@@ -29,7 +29,7 @@ public sealed class ExpectedValueSectionTests : IDisposable
         Assert.Equal("$2.90", model.CostText);
         Assert.Equal("$2.03", model.ExpectedValueText);
         Assert.Equal("−30.0%", model.ReturnText);
-        Assert.Equal("0.00%", model.ChanceOfProfitText);
+        Assert.Equal("0%", model.ChanceOfProfitText);
     }
 
     [Fact]
@@ -105,7 +105,7 @@ public sealed class ExpectedValueSectionTests : IDisposable
     [Theory]
     [InlineData("0.0000433", "Under 0.01%")]
     [InlineData("0.0001", "0.01%")]
-    [InlineData("0", "0.00%")]
+    [InlineData("0", "0%")]
     [InlineData("0.0799", "8.0%")]
     public void A_small_chance_is_never_printed_as_zero(string probability, string expected)
     {
@@ -118,7 +118,8 @@ public sealed class ExpectedValueSectionTests : IDisposable
     {
         var section = ActivatorUtilities.CreateInstance<ExpectedValueSection>(
             factory.Services,
-            ActivatorUtilities.CreateInstance<ItemChanceFormatter>(factory.Services));
+            ActivatorUtilities.CreateInstance<ItemChanceFormatter>(factory.Services),
+            ActivatorUtilities.CreateInstance<PricedCoverageText>(factory.Services));
         var container = new ContainerPageReadModel(
             new ContainerPageGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),
             new ContainerPageContainerReadModel(

@@ -39,6 +39,7 @@
   <data name="StageLabel" xml:space="preserve"><value>Current value</value></data>
   <data name="NoValue" xml:space="preserve"><value>No value yet</value></data>
   <data name="ChangeWindow" xml:space="preserve"><value>in 24 hours</value></data>
+  <data name="ChangeWindowDays" xml:space="preserve"><value>in {0} days</value><comment>{0} the number of days the graph covers, 2 or more</comment></data>
   <data name="Window24Hours" xml:space="preserve"><value>24 hours</value></data>
   <data name="UpdatedPrefix" xml:space="preserve"><value>Updated</value></data>
   <data name="NotePoints" xml:space="preserve"><value>Index points</value></data>

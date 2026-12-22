@@ -6,6 +6,7 @@ Files that turn the output of `dotnet publish` into what the simply.com suite ru
 |---|---|
 | `production.environment` | Values that are not secret, one `NAME=value` per line. Each line becomes an environment variable in `web.config`; `DATABASE_HOST` and `DATABASE_NAME` also build the connection string. Secrets never go in this file. |
 | `complete_web_config.py` | Completes the published `web.config`: `hostingModel="inprocess"`, the `www` to apex redirect with status 301, and the environment variables (`ConnectionStrings__VirtualEconomyIndex`, `Owner__Key`, every line of `production.environment`, every GitHub secret whose name contains `__` except names starting with `ARBITRAGE_`). Prints names, never values. |
+| `check_site.py` | Walks a site like a visitor and reports dead links, empty pages, `$0.00` and item prices far from their own offers. Run it against a build before its zip goes out and against the live site after publishing: `python3 infrastructure/publish/check_site.py https://virtualeconomyindex.com`. |
 | `app_offline.htm` | Uploaded first, deleted last: IIS stops the application while it is present and shows this page. |
 
 ## Running the script

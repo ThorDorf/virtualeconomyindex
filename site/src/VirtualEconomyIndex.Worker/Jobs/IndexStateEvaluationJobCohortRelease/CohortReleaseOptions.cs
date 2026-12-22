@@ -26,6 +26,13 @@ public sealed class CohortReleaseOptions : IValidatableObject
     [Range(1, 1000)]
     public int FirstVariantCohort { get; set; } = 4;
 
+    /// <summary>
+    /// <c>IndexationGate:MinimumAgreeingMarketplaces</c>: an item or container page enters a cohort only when the reference price of its
+    /// item rests on this many marketplaces after the outlier rule (default 3), so no page opens with a price set by one absurd ask.
+    /// </summary>
+    [Range(1, 100)]
+    public int MinimumAgreeingMarketplaces { get; set; } = 3;
+
     /// <summary><c>IndexationGate:FirstPilotCohort</c>: cohorts from this number on belong to one game each (EXP-045) and stay outside the sequence (default 90).</summary>
     [Range(2, 1000)]
     public int FirstPilotCohort { get; set; } = 90;

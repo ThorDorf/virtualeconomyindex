@@ -43,6 +43,7 @@ public sealed class CasePageIntegrationTests(DatabaseFixture fixture)
         Assert.StartsWith("/go/", document.QuerySelector("a.item-stage__button")!.GetAttribute("href"), StringComparison.Ordinal);
         Assert.NotNull(document.QuerySelector("[data-stage] .stage-graph"));
         Assert.NotEmpty(document.QuerySelectorAll("section[aria-labelledby=related-cases-heading] a.item-card__link[href^='/cs2/cases/']"));
+        await BreadcrumbAssertions.AssertLinksOnlyServedPagesAsync(client, document);
         Assert.DoesNotContain("\"Product\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("open now", html, StringComparison.OrdinalIgnoreCase);
     }

@@ -39,7 +39,7 @@ public sealed class ItemPriceListViewBuilderTests
         Assert.Equal(1, stage.PointFormat!.Decimals);
         Assert.Contains("Big bones", stage.Note, StringComparison.Ordinal);
         Assert.Equal("/osrs/prices/prayer-training/", Assert.Single(stage.Choices!, choice => choice.IsCurrent).Url);
-        Assert.Equal(5, stage.Choices!.Count);
+        Assert.Equal(8, stage.Choices!.Count);
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class ItemPriceListViewBuilderTests
         Assert.Empty(view.Tiles);
         Assert.Empty(view.Rows);
         Assert.Null(view.Stage.Number);
-        Assert.Equal(5, view.Stage.Choices!.Count);
+        Assert.Equal(8, view.Stage.Choices!.Count);
     }
 
     [Fact]
@@ -103,8 +103,8 @@ public sealed class ItemPriceListViewBuilderTests
         using var baseFactory = new HostingWebApplicationFactory();
         using var factory = baseFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
-            services.RemoveAll<IPageCurrency>();
-            services.AddScoped<IPageCurrency>(_ => new FixedPageCurrency(currencyCode));
+            services.RemoveAll<IDisplayFormatter>();
+            services.AddSingleton<IDisplayFormatter>(DisplayFormatterFactory.Create(pageCurrency: new FixedPageCurrency(currencyCode)));
         }));
         using var scope = factory.Services.CreateScope();
         return scope.ServiceProvider.GetRequiredService<ItemPriceListViewBuilder>()

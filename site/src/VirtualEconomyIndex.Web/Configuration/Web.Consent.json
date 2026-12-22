@@ -1,0 +1,12 @@
+{
+  "Consent": {
+    "Enabled": true,
+    "BannerVersion": 1,
+    "MaximumAgeDays": 365,
+    "ExcludedPathPrefixes": [
+      "/owner/",
+      "/embed/",
+      "/style-guide/"
+    ]
+  }
+}

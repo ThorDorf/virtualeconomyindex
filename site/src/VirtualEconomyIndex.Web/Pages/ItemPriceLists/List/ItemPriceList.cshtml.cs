@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
@@ -25,6 +26,7 @@ public sealed class ItemPriceListModel(
     ItemPriceListReader reader,
     ItemPriceListViewBuilder viewBuilder,
     ItemPriceListMethodComparisonBuilder methodComparisonBuilder,
+    ItemPriceListRecipeComparisonBuilder recipeComparisonBuilder,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter formatter,
@@ -56,8 +58,6 @@ public sealed class ItemPriceListModel(
     /// <summary>True for <c>?columns=all</c>: a narrow screen shows every column and scrolls sideways.</summary>
     public bool ShowAllColumns { get; private set; }
 
-    public int MaximumDaysToBuyMethodItems => options.Value.MaximumDaysToBuyMethodItems;
-
     public IStringLocalizer<ItemPriceListModel> Text => text;
 
     public async Task<IActionResult> OnGetAsync(string gameSlug, string listSlug, string? columns, CancellationToken cancellationToken)
@@ -69,7 +69,17 @@ public sealed class ItemPriceListModel(
         }
 
         View = viewBuilder.Build(gameSlug, listSlug, list);
-        Methods = methodComparisonBuilder.Build(gameSlug, listSlug, list, await reader.ReadMethodPricesAsync(gameSlug, listSlug, cancellationToken));
+        Methods = await CompareMethodsAsync(gameSlug, listSlug, list, cancellationToken);
+        if (Methods?.Lead is { } lead)
+        {
+            var stage = recipeComparisonBuilder.WithLead(View.Stage, lead) with
+            {
+                ActionText = lead.Item.UrlPath is null ? null : text["StageItemLink", lead.Item.Name].Value,
+                ActionUrl = lead.Item.UrlPath,
+            };
+            View = View with { Stage = stage };
+        }
+
         var tableHeading = text[listSlug + ".TableHeading"];
         TableHeading = tableHeading.ResourceNotFound ? text["TableHeading"].Value : tableHeading.Value;
         ShowAllColumns = columns == DataTableUrlBuilder.AllColumnsValue;
@@ -105,6 +115,14 @@ public sealed class ItemPriceListModel(
         return Page();
     }
 
+    private async Task<ItemPriceListMethodComparison?> CompareMethodsAsync(string gameSlug, string listSlug, ItemPriceListReadModel list, CancellationToken cancellationToken)
+    {
+        var methodPrices = await reader.ReadMethodPricesAsync(gameSlug, listSlug, cancellationToken);
+        return options.Value.Games[gameSlug].Lists[listSlug].Methods.Values.Any(method => method.Recipes.Count > 0)
+            ? recipeComparisonBuilder.Build(gameSlug, listSlug, methodPrices)
+            : methodComparisonBuilder.Build(gameSlug, listSlug, list, methodPrices);
+    }
+
     /// <summary>The lists that follow this one, starting over at the first; the reader caches them for their own pages too.</summary>
     private async Task<IReadOnlyList<StageContent>> BuildNextStagesAsync(string gameSlug, string listSlug, ItemPriceListGameOptions game, CancellationToken cancellationToken)
     {
@@ -122,6 +140,11 @@ public sealed class ItemPriceListModel(
             {
                 // The first keeps the colour of the game, the second is neutral, so that the two stand apart.
                 var stage = viewBuilder.BuildNextStage(gameSlug, nextSlug, next);
+                if ((await CompareMethodsAsync(gameSlug, nextSlug, next, cancellationToken))?.Lead is { } lead)
+                {
+                    stage = recipeComparisonBuilder.WithLead(stage, lead);
+                }
+
                 stages.Add(stages.Count == 0 ? stage : stage with { Tint = null });
             }
         }

@@ -32,6 +32,7 @@ public sealed class CohortReleaseStepIntegrationTests(DatabaseFixture fixture) :
         await ExecuteAsync("DELETE FROM indexation_checks");
         await ExecuteAsync("DELETE FROM game_update_entities");
         await ExecuteAsync("DELETE FROM game_updates");
+        await ExecuteAsync("UPDATE reference_prices SET marketplace_count = 3");
         await ExecuteAsync("UPDATE release_cohorts SET status = 'Planned', opened_at_utc = NULL, page_count = 0");
     }
 
@@ -125,8 +126,33 @@ public sealed class CohortReleaseStepIntegrationTests(DatabaseFixture fixture) :
     }
 
     [Fact]
+    public async Task TheFirstCohortTakesPagesThatNoCrawlHasCountedYetButNoneWithoutAPriority()
+    {
+        await InsertPagesAsync("Item", 1, extra: "inbound_link_count = 4");
+        await InsertPagesAsync("Item", 1, extra: "inbound_link_count = NULL");
+        await InsertPagesAsync("Item", 1, priority: _ => 0);
+
+        await RunAsync();
+
+        Assert.Equal(["1", "2"], await ReleasedAsync(1));
+    }
+
+    [Fact]
+    public async Task APageWaitsWhileItsPriceRestsOnTooFewMarketplaces()
+    {
+        await InsertPagesAsync("Item", 2);
+        await ExecuteAsync("UPDATE reference_prices SET marketplace_count = 2 WHERE variant_identifier = (SELECT default_variant_identifier FROM items WHERE identifier = 1)");
+
+        await RunAsync();
+
+        Assert.Equal(["2"], await ReleasedAsync(1));
+    }
+
+    [Fact]
     public async Task APageWaitsWithTooFewLinksAFailedCheckAPruneOrAnUngatedType()
     {
+        await ExecuteAsync("UPDATE release_cohorts SET status = 'Closed', opened_at_utc = '2026-12-01' WHERE cohort_number = 1");
+        await ExecuteAsync("UPDATE release_cohorts SET status = 'Open', opened_at_utc = '2026-12-01' WHERE cohort_number = 2");
         await InsertPagesAsync("Item", 1, extra: "inbound_link_count = 4");
         await InsertPagesAsync("Item", 1, extra: "inbound_link_count = NULL");
         await InsertPagesAsync("Item", 1, extra: "passes_data_quality = 0");
@@ -137,7 +163,7 @@ public sealed class CohortReleaseStepIntegrationTests(DatabaseFixture fixture) :
 
         await RunAsync();
 
-        Assert.Equal(["7"], await ReleasedAsync(1));
+        Assert.Equal(["7"], await ReleasedAsync(2));
     }
 
     [Fact]

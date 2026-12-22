@@ -8,7 +8,7 @@ using VirtualEconomyIndex.Worker.Scheduling;
 namespace VirtualEconomyIndex.Worker.Jobs.SitemapAssignmentJob;
 
 /// <summary>
-/// Daily at <c>Jobs:SitemapAssignmentJob:DailyAtUtc</c> (05:30) gives every <c>Indexable</c> page a permanent sitemap file name and moves
+/// Every <c>Jobs:SitemapAssignmentJob:IntervalSeconds</c> (1800) gives every <c>Indexable</c> page a permanent sitemap file name and moves
 /// the one "content modified" value of price pages at most once a day (task ING-042, decision SEO-5, search playbook sections 4.6 and
 /// 4.7). Part one walks the pages without a name in order of identifier and fills the highest existing part of each section and
 /// cohort up to <c>Sitemaps:MaximumUrlsPerFile</c>; a name is never changed or cleared. Part two sets <c>content_changed_at_utc</c> of

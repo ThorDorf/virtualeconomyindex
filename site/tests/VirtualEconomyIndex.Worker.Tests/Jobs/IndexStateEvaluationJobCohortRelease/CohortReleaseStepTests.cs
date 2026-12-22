@@ -20,17 +20,18 @@ public sealed class CohortReleaseStepTests
 
         var options = provider.GetRequiredService<IOptions<CohortReleaseOptions>>().Value;
 
-        Assert.False(options.OpenFirstCohort);
+        Assert.True(options.OpenFirstCohort);
         Assert.False(options.Cohorts.RequireIndexationThreshold);
         Assert.Equal(60, options.MaximumReleaseDayPages);
         Assert.Equal(30, options.ReleaseDayWindowDays);
         Assert.Equal(4, options.FirstVariantCohort);
+        Assert.Equal(3, options.MinimumAgreeingMarketplaces);
         Assert.Equal(500m, options.VariantMinimumMedianPrice);
         Assert.Equal(500, options.CohortFillBatchSize);
         var quotas = Assert.Single(options.CohortQuotas);
         Assert.Equal(1, quotas.Key);
         Assert.Equal(
-            new Dictionary<PageType, int> { [PageType.Container] = 40, [PageType.Collection] = 20, [PageType.Marketplace] = 8 },
+            new Dictionary<PageType, int> { [PageType.Container] = 40, [PageType.Collection] = 20, [PageType.Marketplace] = 8, [PageType.MarketplaceComparison] = 0 },
             quotas.Value);
     }
 
