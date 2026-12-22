@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 
 namespace VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator;
 
@@ -13,4 +14,8 @@ public sealed class TradeUpCalculatorOptions
     /// <summary>The name of the rarity from which inputs are refused. Its rank differs between catalogues, its name does not.</summary>
     [Required]
     public string CovertRarityName { get; set; } = string.Empty;
+
+    /// <summary>The contracts the page can open with, ten of one skin each; the first one with a price for everything is shown.</summary>
+    [MaxLength(ITradeUpContractQuery.MaximumReferences)]
+    public IList<TradeUpExampleOptions> Examples { get; } = [];
 }

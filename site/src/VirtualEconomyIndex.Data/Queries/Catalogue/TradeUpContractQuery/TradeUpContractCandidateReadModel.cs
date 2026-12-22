@@ -8,4 +8,7 @@ public sealed record TradeUpContractCandidateReadModel(
     string ItemSlug,
     decimal MinimumFloat,
     decimal MaximumFloat,
-    IReadOnlyList<TradeUpContractVariantReadModel> Variants);
+    IReadOnlyList<TradeUpContractVariantReadModel> Variants)
+{
+    public string? ImageSourceUrl { get; init; }
+}
