@@ -143,7 +143,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
                 services.PictureColour.GetHueStep(row.ImageSourceUrl, list.Game.Slug))).ToList(),
             hasPictures ? [] : rows.Select(row => ItemGraphTileOf(list.Game.Slug, row)).ToList(),
             text[!hasPictures ? "CardPeriod30Days" : isWeekShown ? "CardPeriod7Days" : "CardPeriod24Hours"].Value,
-            BuildColumns(isInGameCurrency),
+            BuildColumns(list.Game.Slug, isInGameCurrency),
             new PaginationModel(window.CurrentPage, window.TotalPages, request.BuildUrl(barePath, request.Sort), options.PageSize),
             summary,
             await services.Links.BuildRelatedGroupsAsync(list, barePath, cancellationToken),
@@ -215,7 +215,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         return trail;
     }
 
-    private List<ColumnDefinition> BuildColumns(bool isInGameCurrency)
+    private List<ColumnDefinition> BuildColumns(string gameSlug, bool isInGameCurrency)
     {
         var text = services.Text;
         List<ColumnDefinition> columns =
@@ -231,6 +231,14 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         ];
 
         // The exchange inside a game counts no listings, and its items have no rarity.
-        return isInGameCurrency ? columns.Where(column => column.Key is not ("rarity" or "listings")).ToList() : columns;
+        if (isInGameCurrency)
+        {
+            return columns.Where(column => column.Key is not ("rarity" or "listings")).ToList();
+        }
+
+        // A price source that is not a shop has no listings either.
+        return services.ItemPageOptions.Value.GamesWithOnePriceSource.Contains(gameSlug, StringComparer.Ordinal)
+            ? columns.Where(column => column.Key != "listings").ToList()
+            : columns;
     }
 }

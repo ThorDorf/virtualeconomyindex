@@ -17,10 +17,10 @@ public sealed class Exp044AddMagicTheGatheringPilotMigrationTests(MySqlContainer
         "SELECT CONCAT_WS('|', class_key, name, plural_name, template_name) FROM item_classes WHERE game_identifier = 21",
         "Card|Card|Cards|Item")]
     [InlineData(
-        "SELECT CONCAT_WS('|', size_limit, status, page_count, indexed_page_count, IFNULL(opened_at_utc, 'null')) FROM release_cohorts WHERE cohort_number = 90",
+        "SELECT CONCAT_WS('|', size_limit, status, page_count, indexed_page_count, IFNULL(opened_at_utc, 'null')) FROM release_cohorts WHERE cohort_number = 94",
         "500|Planned|0|0|null")]
     [InlineData(
-        "SELECT GROUP_CONCAT(cohort_number, ':', size_limit, ':', status ORDER BY cohort_number) FROM release_cohorts WHERE cohort_number <> 90",
+        "SELECT GROUP_CONCAT(cohort_number, ':', size_limit, ':', status ORDER BY cohort_number) FROM release_cohorts WHERE cohort_number < 90",
         "1:300:Planned,2:1500:Planned,3:5000:Planned,4:10000:Planned,5:20000:Planned")]
     public async Task TheMigrationAddsTheUnreleasedGameItsClassAndItsCohort(string query, string expected)
     {

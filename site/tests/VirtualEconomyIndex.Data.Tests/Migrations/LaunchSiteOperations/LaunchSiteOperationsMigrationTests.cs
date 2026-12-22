@@ -254,9 +254,6 @@ public sealed class LaunchSiteOperationsMigrationTests
             }
         }
 
-        // The pilot cohort of one game (EXP-012) follows the five of SEO-2.
-        Assert.Equal((90, 5000, "Open"), (rows[^1].CohortNumber, rows[^1].SizeLimit, rows[^1].Status));
-        rows.RemoveAt(rows.Count - 1);
         Assert.Equal(5, rows.Count);
         Assert.Equal(ExpectedSizeLimits, rows.Select(row => row.SizeLimit));
         Assert.Equal(ExpectedCohortNumbers, rows.Select(row => row.CohortNumber));

@@ -19,7 +19,8 @@ public sealed class ItemListLinks(
     ToolCatalogue toolCatalogue,
     IStringLocalizerFactory localizerFactory,
     IStringLocalizer<ItemListText> text,
-    IDisplayFormatter formatter)
+    IDisplayFormatter formatter,
+    IAllItemsPageQuery allItemsPageQuery)
 {
     public async Task<LinkModule?> BuildRelatedGroupsAsync(ItemListReadModel list, string currentPath, CancellationToken cancellationToken)
     {
@@ -37,11 +38,14 @@ public sealed class ItemListLinks(
 
             var labelKey = (entry.Path == gamePath ? "LinkGameHub" : "LinkCategory") + textSuffix;
             var label = text.ForGame(labelKey, list.Game.ShortName, entry.Name);
-            candidates.Add(new LinkCandidate(label, entry.Path, await indexStates.ResolveAsync(entry.Path, cancellationToken)));
+            candidates.Add(new LinkCandidate(label, entry.Path, entry.Path == gamePath ? IndexState.Indexable : await indexStates.ResolveAsync(entry.Path, cancellationToken)));
         }
 
-        // The all-items page is served for every game and is not gated.
-        candidates.Add(new LinkCandidate(text.ForGame("LinkAllItems", list.Game.ShortName, list.Game.ShortName), gamePath + "all-items/", IndexState.Indexable));
+        // The hub and the all-items page are not gated, but the latter is empty until the first item page is released.
+        if ((await allItemsPageQuery.GetAsync(list.Game.Slug, 1, cancellationToken))?.TotalCount > 0)
+        {
+            candidates.Add(new LinkCandidate(text.ForGame("LinkAllItems", list.Game.ShortName, list.Game.ShortName), gamePath + "all-items/", IndexState.Indexable));
+        }
 
         return builder.Build(WebPageTypes.ItemList, "RelatedGroups", currentPath, candidates);
     }

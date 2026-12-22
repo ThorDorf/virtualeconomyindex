@@ -22,6 +22,8 @@ using VirtualEconomyIndex.Web.Seo.QueryParameters;
 using VirtualEconomyIndex.Web.Seo.StructuredData.ItemList;
 using VirtualEconomyIndex.Web.Tests.Components.Formatting;
 using VirtualEconomyIndex.Web.Tests.Hosting;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Tests.Pages.AllItems.List;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.ItemLists.List;
 
@@ -233,6 +235,18 @@ public sealed class ItemListPageModelTests : IDisposable
     }
 
     [Fact]
+    public async Task A_price_source_that_is_not_a_shop_has_no_listings_column()
+    {
+        query.GameSlug = "mtg";
+        var model = new CategoryListModel(CreateServices());
+        Prepare(model, string.Empty);
+
+        await model.OnGetAsync("mtg", "creatures", CancellationToken.None);
+
+        Assert.DoesNotContain(model.Body.Columns, column => column.Key == "listings");
+    }
+
+    [Fact]
     public async Task An_unknown_category_is_not_found()
     {
         query.Unknown = true;
@@ -318,11 +332,13 @@ public sealed class ItemListPageModelTests : IDisposable
                 provider.GetRequiredService<ToolCatalogue>(),
                 provider.GetRequiredService<IStringLocalizerFactory>(),
                 text,
-                formatter),
+                formatter,
+                new FixedAllItemsPageQuery(totalCount: 1)),
             formatter,
             new FakeItemPictureColour(),
             text,
-            provider.GetRequiredService<IOptions<ItemListOptions>>());
+            provider.GetRequiredService<IOptions<ItemListOptions>>(),
+            Options.Create(new ItemPageOptions()));
     }
 
     private void Prepare(ItemListPageModelBase model, string queryString)
@@ -348,6 +364,8 @@ public sealed class ItemListPageModelTests : IDisposable
     {
         public List<ItemListItemReadModel> Items { get; } = [];
 
+        public string GameSlug { get; set; } = "cs2";
+
         public bool Unknown { get; set; }
 
         public string? LastCategoryPath { get; private set; }
@@ -370,7 +388,7 @@ public sealed class ItemListPageModelTests : IDisposable
             ItemListReadModel? result = Unknown
                 ? null
                 : new ItemListReadModel(
-                    new ItemListGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),
+                    new ItemListGameReadModel(1, GameSlug, "Counter-Strike 2", "CS2"),
                     new ItemListCategoryReadModel("rifles/ak-47", "AK-47"),
                     [new("Counter-Strike 2", "/cs2/"), new("Rifles", "/cs2/rifles/"), new("AK-47", BarePath)],
                     Items.Skip(page.Offset).Take(page.PageSize).ToList(),

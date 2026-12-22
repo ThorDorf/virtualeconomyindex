@@ -81,6 +81,7 @@ public sealed class RelatedItemsSection(
         related.ImageSourceUrl,
         related.ReferencePrice?.Amount,
         related.ChangePercent7Days,
+        text["ChangeWindow"].Value,
         Grade: ItemPageBodyBuilder.ParseRarity(related.RarityName),
         Tint: pictureColour.GetHueStep(related.ImageSourceUrl, gameSlug));
 

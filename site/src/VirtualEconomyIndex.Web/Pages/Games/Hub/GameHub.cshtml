@@ -140,7 +140,10 @@ else
     {
       <p>@paragraph</p>
     }
-    <p><a href="@Model.AllItemsPath">@Text.ForGame("AllItemsLink", Model.GameShortName)</a></p>
+    @if (Model.AllItemsPath is not null)
+    {
+      <p><a href="@Model.AllItemsPath">@Text.ForGame("AllItemsLink", Model.GameShortName)</a></p>
+    }
   </div>
 </section>
 <vc:validation-slot name="hub-footer" />

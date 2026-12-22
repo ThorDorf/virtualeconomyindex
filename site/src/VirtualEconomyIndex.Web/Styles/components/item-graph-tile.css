@@ -123,3 +123,10 @@
     font-size: var(--text-body);
   }
 }
+
+/* On a phone a last single tile takes the whole row instead of leaving a hole. */
+@media (width < 40rem) {
+  .item-grid > li:nth-child(odd):last-child:has(.item-graph-tile:not(:has(.item-graph-tile__image))) {
+    grid-column: 1 / -1;
+  }
+}

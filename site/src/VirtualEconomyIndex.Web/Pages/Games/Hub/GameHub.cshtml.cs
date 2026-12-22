@@ -35,6 +35,7 @@ public sealed class GameHubModel(
     IGameListQuery gameListQuery,
     IIndexPageQuery indexPageQuery,
     IItemListQuery itemListQuery,
+    IAllItemsPageQuery allItemsPageQuery,
     IndexChartDataFactory chartDataFactory,
     IMarketMapQuery marketMapQuery,
     MarketMapBuilder marketMapBuilder,
@@ -94,7 +95,8 @@ public sealed class GameHubModel(
 
     public IReadOnlyList<string> IntroductionParagraphs { get; private set; } = [];
 
-    public string AllItemsPath { get; private set; } = string.Empty;
+    /// <summary>The list of all items, or null while it is empty.</summary>
+    public string? AllItemsPath { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(string gameSlug, string? range, CancellationToken cancellationToken)
     {
@@ -126,7 +128,8 @@ public sealed class GameHubModel(
         Categories = BuildCategories(hub, shortName, await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken), items);
         CategoriesHeading = text[priceListOptions.Value.Games.ContainsKey(hub.Game.Slug) ? "PriceListsHeading" : "CategoriesHeading"].Value;
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
-        AllItemsPath = GameHubPaths.AllItems(hub.Game.Slug);
+        // The list of all items is empty until the first item page is released.
+        AllItemsPath = (await allItemsPageQuery.GetAsync(hub.Game.Slug, 1, cancellationToken))?.TotalCount > 0 ? GameHubPaths.AllItems(hub.Game.Slug) : null;
         IntroductionParagraphs = text.ForGame("Introduction", shortName, hub.Game.Name, Categories.Count.ToString(CultureInfo.InvariantCulture))
             .ReplaceLineEndings("\n")
             .Split(ParagraphSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -145,10 +148,11 @@ public sealed class GameHubModel(
     /// <summary>The items that rose most this week open the hub of a game without an index: the first on the stage, the others below it.</summary>
     private async Task FillRisingItemsAsync(GameHubGameReadModel game, string shortName, int? itemCount, CancellationToken cancellationToken)
     {
+        var minimumPrice = options.Value.RisingItemMinimumPrices.GetValueOrDefault(game.Slug, 1);
         var list = await itemListQuery.GetAsync(
             game.Slug,
             null,
-            new ItemListFilter(null, options.Value.RisingItemMinimumPrice, null),
+            new ItemListFilter(null, minimumPrice, null),
             ItemListSort.Change7DaysDescending,
             new PagedRequest(1, options.Value.RisingItemCount + 1),
             cancellationToken);
@@ -175,7 +179,7 @@ public sealed class GameHubModel(
             ActionText: text.ForGame("StageAction", shortName),
             ActionUrl: ItemPageBodyBuilder.ItemPath(game.Slug, first.Slug),
             Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
-        RisingItemsPeriod = text["RisingItemsPeriod", formatter.FormatPrice(options.Value.RisingItemMinimumPrice)].Value;
+        RisingItemsPeriod = text["RisingItemsPeriod", formatter.FormatPrice(minimumPrice)].Value;
         RisingItems = rising.Skip(1)
             .Select(item => new ItemGraphTileContent(
                 item.Name,
