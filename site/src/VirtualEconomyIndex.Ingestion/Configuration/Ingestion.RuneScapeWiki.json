@@ -1,0 +1,52 @@
+{
+  "Connectors": {
+    "RuneScapeWiki": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "BaseAddress": "https://prices.runescape.wiki/",
+      "PollingIntervalSeconds": 300,
+      "RateLimit": {
+        "TokenLimit": 6,
+        "TokensPerPeriod": 6,
+        "PeriodSeconds": 300
+      },
+      "MaximumItemsPerCycle": 10000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the RuneScape Wiki real-time prices",
+      "TermsUrl": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
+      "TermsReviewedOnDate": "2026-12-18",
+      "LatestPath": "api/v1/osrs/latest",
+      "DailyVolumePath": "api/v1/osrs/24h",
+      "MappingPath": "api/v1/osrs/mapping",
+      "DailySeriesPath": "api/v1/osrs/timeseries?timestep=24h&id={0}",
+      "ItemUrlTemplate": "https://oldschool.runescape.wiki/w/Special:Lookup?type=item&id={0}",
+      "CurrencyCode": "OSRSCOINS",
+      "MaximumPriceAgeHours": 72
+    }
+  },
+  "Marketplaces": {
+    "RuneScapeWiki": {
+      "Name": "Grand Exchange",
+      "Slug": "grand-exchange",
+      "WebsiteUrl": "https://oldschool.runescape.wiki/w/Grand_Exchange",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "OSRSCOINS",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "ConnectorPolling": {
+    "GameSlugs": {
+      "RuneScapeWiki": "osrs"
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "RuneScapeWiki": {
+        "Enabled": true,
+        "IntervalSeconds": 240
+      }
+    }
+  }
+}

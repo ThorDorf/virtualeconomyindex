@@ -1,0 +1,196 @@
+using System.Globalization;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Time.Testing;
+using MySqlConnector;
+using VirtualEconomyIndex.Data.Writers;
+using VirtualEconomyIndex.Ingestion.Connectors.RuneScapeWiki;
+using VirtualEconomyIndex.Ingestion.Shared;
+using VirtualEconomyIndex.Testing;
+using VirtualEconomyIndex.Worker.CacheInvalidation;
+using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Health;
+using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Matching;
+using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Polling;
+using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Writing;
+using VirtualEconomyIndex.Worker.Jobs.HistoryBackcastJob;
+using VirtualEconomyIndex.Worker.Jobs.MarketplaceConfigurationSyncJob;
+using VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeCatalogueImportJob;
+using VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeHistoryImportJob;
+using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
+using VirtualEconomyIndex.Worker.Scheduling;
+
+namespace VirtualEconomyIndex.Worker.Tests.Jobs.OldSchoolRuneScape;
+
+/// <summary>
+/// Old School RuneScape from the item list to the reference price and the backcast history, through the real connector and
+/// the shipped configuration, with hand-written responses. The game's prices must arrive in coins, unconverted (URL-3).
+/// </summary>
+[Collection(DatabaseCollection.Name)]
+[Trait("Category", "Integration")]
+public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyncLifetime, IDisposable
+{
+    private const string OfGame = " JOIN item_variants AS variant ON variant.identifier = facts.variant_identifier JOIN games AS game ON game.identifier = variant.game_identifier AND game.slug = 'osrs' ";
+
+    private static readonly DateTime NowUtc = DatabaseFixture.SampleNowUtc;
+
+    private readonly FakeTimeProvider clock = new(new DateTimeOffset(NowUtc));
+    private readonly string folder = Directory.CreateTempSubdirectory("osrs-").FullName;
+    private readonly RecordedResponseHandler handler = new();
+
+    public void Dispose() => handler.Dispose();
+
+    public Task InitializeAsync() => fixture.ResetAsync();
+
+    public async Task DisposeAsync()
+    {
+        Directory.Delete(folder, recursive: true);
+        await fixture.ResetAsync();
+    }
+
+    [Fact]
+    public async Task PricesHistoryAndCatalogueArriveInTheCurrencyOfTheGame()
+    {
+        var now = new DateTimeOffset(NowUtc).ToUnixTimeSeconds();
+        var today = new DateTimeOffset(NowUtc.Date, TimeSpan.Zero);
+        Answer("/api/v1/osrs/mapping", """
+            [{"id":554,"name":"Fire rune","members":false,"limit":25000,"lowalch":1,"highalch":2,"value":4},
+             {"id":20011,"name":"3rd age axe","members":true,"value":55000},
+             {"id":4151,"name":"Abyssal whip","members":true,"limit":70},
+             {"id":4152,"name":"Abyssal whip","members":true}]
+            """);
+        Answer("/api/v1/osrs/latest", string.Create(CultureInfo.InvariantCulture, $$$"""
+            {"data":{"554":{"high":5,"highTime":{{{now}}},"low":4,"lowTime":{{{now}}} },
+             "20011":{"high":8194000000,"highTime":{{{now}}},"low":8000000000,"lowTime":{{{now}}} },
+             "4151":{"high":1500000,"highTime":{{{now}}},"low":null,"lowTime":null},
+             "99999":{"high":7,"highTime":{{{now}}},"low":7,"lowTime":{{{now}}} } } }
+            """));
+        Answer("/api/v1/osrs/24h", """{"data":{"554":{"highPriceVolume":10,"lowPriceVolume":5},"20011":{"highPriceVolume":1},"4151":{"highPriceVolume":400}}}""");
+        Answer("/api/v1/osrs/timeseries?timestep=24h&id=20011", string.Create(CultureInfo.InvariantCulture, $$"""
+            {"data":[{"timestamp":{{today.AddDays(-2).ToUnixTimeSeconds()}},"avgHighPrice":8100000000,"highPriceVolume":2,"lowPriceVolume":1}]}
+            """));
+        Answer("/api/v1/osrs/timeseries?timestep=24h&id=4151", """{"data":[]}""");
+        Answer("/api/v1/osrs/timeseries?timestep=24h&id=554", string.Create(CultureInfo.InvariantCulture, $$"""
+            {"data":[{"timestamp":{{today.AddDays(-1).ToUnixTimeSeconds()}},"avgHighPrice":6,"highPriceVolume":2000}]}
+            """));
+        await using var provider = CreateProvider();
+
+        await RunAsync(provider, "MarketplaceConfigurationSyncJob");
+        var import = await RunAsync(provider, "OldSchoolRuneScapeCatalogueImportJob");
+        Assert.Contains("4 added", import.Summary, StringComparison.Ordinal);
+        Assert.Equal(3m, await ReadAsync("SELECT item_count FROM item_categories WHERE slug = 'members-items'"));
+        Assert.Equal(1m, await ReadAsync("SELECT COUNT(*) FROM items WHERE slug = 'abyssal-whip-2' AND source_key = '4152' AND default_variant_identifier IS NOT NULL"));
+
+        // The same list again changes nothing.
+        Assert.Contains("0 added, 0 changed", (await RunAsync(provider, "OldSchoolRuneScapeCatalogueImportJob")).Summary, StringComparison.Ordinal);
+
+        var poll = await RunAsync(provider, JobScheduleReader.ConnectorPollingJobNamePrefix + "RuneScapeWiki");
+        Assert.Contains("matched=3 unmatched=1 invalid=0 changed=3 rejected=0 unconvertible=0", poll.Summary, StringComparison.Ordinal);
+        await RunAsync(provider, "ReferencePriceJob");
+        Assert.Equal(8194000000m, await ReadAsync("SELECT MAX(facts.price) FROM reference_prices AS facts" + OfGame));
+        Assert.Equal(5m, await ReadAsync("SELECT MIN(facts.price) FROM reference_prices AS facts" + OfGame));
+
+        // One item per run, the highest traded value first; an item without history is asked once.
+        Assert.Contains("Item 20011: 1 days", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.Contains("Item 4151: 0 days", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.Contains("Item 554: 1 days", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.StartsWith("Every item", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
+
+        // 3rd age axe: the day of its trade, the day after and today; Fire rune: its day and today.
+        Assert.StartsWith("2 variants, 5 backcast days written, 0 prices without", (await RunAsync(provider, "HistoryBackcastJob")).Summary, StringComparison.Ordinal);
+        Assert.Equal(8100000000m, await ReadAsync("SELECT MAX(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.history_basis = 'Backcast'"));
+        Assert.Equal(6m, await ReadAsync("SELECT MIN(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.history_basis = 'Backcast'"));
+    }
+
+    private void Answer(string path, string body)
+    {
+        var file = Path.Combine(folder, Guid.NewGuid().ToString("N") + ".json");
+        File.WriteAllText(file, body);
+        handler.Map(HttpMethod.Get, path, file);
+    }
+
+    private ServiceProvider CreateProvider()
+    {
+        var builder = new ConfigurationBuilder();
+        foreach (var name in new[]
+        {
+            "Ingestion.Shared", "Ingestion.RuneScapeWiki", "Worker.MarketplaceConfigurationSyncJob", "Worker.ConnectorPollingJob", "Worker.ReferencePriceJob",
+            "Worker.HistoryBackcastJob", "Worker.OldSchoolRuneScapeCatalogueImportJob", "Worker.OldSchoolRuneScapeHistoryImportJob",
+        })
+        {
+            builder.AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", name + ".json"), optional: false);
+        }
+
+        var configuration = builder
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:VirtualEconomyIndex"] = fixture.ConnectionString,
+                ["CatalogueImport:OldSchoolRuneScape:MinimumItems"] = "4",
+                ["CatalogueImport:OldSchoolRuneScape:BatchSize"] = "2",
+                ["Connectors:RuneScapeWiki:RateLimit:TokenLimit"] = "1000",
+            })
+            .Build();
+        return fixture.CreateServiceProvider(services =>
+        {
+            services.AddSingleton<IConfiguration>(configuration);
+            services.AddSingleton<TimeProvider>(clock);
+            services.AddSingleton<IHostApplicationLifetime, UnusedLifetime>();
+            services.AddCacheInvalidationEventWriter();
+            services.AddMarketplaceConfigurationSyncJob(configuration);
+            services.AddRuneScapeWikiConnector(configuration);
+            services.AddHttpClient("RuneScapeWiki").ConfigurePrimaryHttpMessageHandler(() => handler);
+            services.AddPriceObservationWriter(configuration);
+            services.AddMarketplaceListingSummaryWriter(configuration);
+            services.AddObservationChangeWriter(configuration);
+            services.AddVariantMatching(configuration);
+            services.AddConnectorHealthRecorder(configuration);
+            services.AddConnectorPollingJob(configuration);
+            services.AddReferencePriceJob(configuration);
+            services.AddOldSchoolRuneScapeCatalogueImportJob(configuration);
+            services.AddOldSchoolRuneScapeHistoryImportJob(configuration);
+            services.AddHistoryBackcastJob(configuration);
+        });
+    }
+
+    private static async Task<JobStepResult> RunAsync(ServiceProvider provider, string jobName)
+    {
+        string? savedState = null;
+        for (var step = 1; step <= 100; step++)
+        {
+            await using var scope = provider.CreateAsyncScope();
+            var job = scope.ServiceProvider.GetServices<IBackgroundJob>()
+                .Concat(scope.ServiceProvider.GetServices<IBackgroundJobSource>().SelectMany(source => source.CreateJobs()))
+                .Single(candidate => candidate.Name == jobName);
+            var result = await job.RunStepAsync(new JobStepContext(step, NowUtc, NowUtc.AddSeconds(200), NowUtc, null, savedState), CancellationToken.None);
+            if (result.IsComplete)
+            {
+                return result;
+            }
+
+            savedState = result.SavedState;
+        }
+
+        throw new InvalidOperationException($"{jobName} did not complete in 100 steps.");
+    }
+
+    private async Task<decimal> ReadAsync(string statement)
+    {
+        await using var connection = new MySqlConnection(fixture.ConnectionString);
+        await connection.OpenAsync();
+#pragma warning disable CA2100 // The statements are constants of this class.
+        await using var command = new MySqlCommand(statement, connection);
+#pragma warning restore CA2100
+        return Convert.ToDecimal(await command.ExecuteScalarAsync(), CultureInfo.InvariantCulture);
+    }
+
+    private sealed class UnusedLifetime : IHostApplicationLifetime
+    {
+        public CancellationToken ApplicationStarted => CancellationToken.None;
+
+        public CancellationToken ApplicationStopping => CancellationToken.None;
+
+        public CancellationToken ApplicationStopped => CancellationToken.None;
+
+        public void StopApplication() => throw new InvalidOperationException("A job asked to stop the application.");
+    }
+}

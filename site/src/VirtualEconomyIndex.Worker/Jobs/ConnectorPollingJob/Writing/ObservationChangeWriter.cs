@@ -91,6 +91,18 @@ internal sealed partial class ObservationChangeWriter(
             byCode[rate.Code] = rate.UnitsPerUnitedStatesDollar;
         }
 
+        // Prices in a game's own currency are stored as they are, never as dollars (decision URL-3): the rate 1 keeps them.
+        var gameCurrencyCodes = await context.Set<Currency>()
+            .AsNoTracking()
+            .Where(currency => currency.CurrencyType == CurrencyType.GameCurrency)
+            .Select(currency => currency.Code)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        foreach (var code in gameCurrencyCodes)
+        {
+            byCode[code] = 1m;
+        }
+
         return byCode;
     }
 

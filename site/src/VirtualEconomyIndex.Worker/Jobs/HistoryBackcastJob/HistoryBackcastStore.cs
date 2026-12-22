@@ -28,6 +28,8 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
         ORDER BY currency.code, rate.rate_date
         """;
 
+    private const string GameCurrenciesStatement = "SELECT code FROM currencies WHERE currency_type = 'GameCurrency'";
+
     private const string UpsertPrefix = """
         INSERT INTO reference_price_daily
             (variant_identifier, price_date, open_price, high_price, low_price, close_price, marketplace_count, total_quantity, listed_value, history_basis)
@@ -127,12 +129,19 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
             _ => { },
             reader => (Code: reader.GetString(0), Date: DateOnly.FromDateTime(reader.GetDateTime(1)), Units: reader.GetDecimal(2)),
             cancellationToken).ConfigureAwait(false);
-        return rows
+        var gameCurrencyCodes = await ReadAsync(GameCurrenciesStatement, _ => { }, reader => reader.GetString(0), cancellationToken).ConfigureAwait(false);
+        var ratesByCode = rows
             .GroupBy(row => row.Code, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(
                 group => group.Key,
                 IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)> (group) => [.. group.Select(row => (row.Date, row.Units))],
                 StringComparer.OrdinalIgnoreCase);
+        foreach (var code in gameCurrencyCodes)
+        {
+            ratesByCode[code] = [];
+        }
+
+        return ratesByCode;
     }
 
     public async Task UpsertAsync(IReadOnlyList<BackcastDay> days, int batchSize, CancellationToken cancellationToken)

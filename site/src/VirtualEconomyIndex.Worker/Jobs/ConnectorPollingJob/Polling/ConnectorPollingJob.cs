@@ -93,7 +93,7 @@ public sealed partial class ConnectorPollingJob(
         var capabilities = connector.Capabilities;
 
         // (b) The game and the marketplace row.
-        var game = await LoadGameAsync(polling.DefaultGameSlug, cancellationToken).ConfigureAwait(false);
+        var game = await LoadGameAsync(polling.GameSlugs.TryGetValue(connectorName, out var gameSlug) ? gameSlug : polling.DefaultGameSlug, cancellationToken).ConfigureAwait(false);
 
         // (b2) No variant to match yet: the first catalogue import has not written any, so a poll could match nothing.
         // The step ends before any request, so it leaves the call budget to CatalogueImportJob.
@@ -369,15 +369,18 @@ public sealed partial class ConnectorPollingJob(
             .FirstOrDefaultAsync(game => game.Slug == gameSlug, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new InvalidOperationException(
-                $"No games row has the slug '{gameSlug}' named by {ConnectorPollingOptions.SectionName}:{nameof(ConnectorPollingOptions.DefaultGameSlug)}.");
+                $"No games row has the slug '{gameSlug}' named by {ConnectorPollingOptions.SectionName}:{nameof(ConnectorPollingOptions.GameSlugs)} "
+                + $"or {nameof(ConnectorPollingOptions.DefaultGameSlug)}.");
     }
 
-    /// <summary>Whether the game has at least one variant with a market hash name, the key every connector matches on.</summary>
+    /// <summary>Whether the game has at least one variant that a connector can match: by its market hash name or by a marketplace mapping.</summary>
     private async Task<bool> HasMatchableVariantsAsync(short gameIdentifier, CancellationToken cancellationToken)
     {
         return await databaseContext.Set<ItemVariant>()
             .AsNoTracking()
-            .AnyAsync(variant => variant.GameIdentifier == gameIdentifier && variant.MarketHashName != null, cancellationToken)
+            .AnyAsync(variant => variant.GameIdentifier == gameIdentifier
+                && (variant.MarketHashName != null
+                    || databaseContext.Set<MarketplaceVariantMapping>().Any(mapping => mapping.VariantIdentifier == variant.Identifier)), cancellationToken)
             .ConfigureAwait(false);
     }
 

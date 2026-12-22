@@ -5500,11 +5500,10 @@ namespace VirtualEconomyIndex.Data.Migrations
 
                     b.Property<string>("CurrencyCode")
                         .IsRequired()
-                        .HasMaxLength(3)
+                        .HasMaxLength(10)
                         .IsUnicode(true)
-                        .HasColumnType("char(3)")
-                        .HasColumnName("currency_code")
-                        .IsFixedLength();
+                        .HasColumnType("varchar(10)")
+                        .HasColumnName("currency_code");
 
                     b.Property<DateTime>("ImportedAtUtc")
                         .HasColumnType("datetime")

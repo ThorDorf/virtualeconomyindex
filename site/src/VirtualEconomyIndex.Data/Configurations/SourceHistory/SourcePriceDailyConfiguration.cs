@@ -19,7 +19,7 @@ internal sealed class SourcePriceDailyConfiguration : IEntityTypeConfiguration<S
         builder.Property(daily => daily.PriceDate).HasColumnType(CatalogueColumnTypes.Date);
         builder.Property(daily => daily.PriceKind).HasConversion<string>().HasMaxLength(16).IsRequired();
         builder.Property(daily => daily.PriceAmount).HasPrecision(18, 4).IsRequired();
-        builder.Property(daily => daily.CurrencyCode).HasColumnType("char(3)").HasMaxLength(3).IsFixedLength().IsRequired();
+        builder.Property(daily => daily.CurrencyCode).HasMaxLength(10).IsRequired();
         builder.Property(daily => daily.ImportedAtUtc).HasColumnType(CatalogueColumnTypes.DateTime).IsRequired();
 
         builder.HasIndex(daily => new { daily.SourceName, daily.PriceDate }).HasDatabaseName("ix_source_price_daily_source_name_price_date");

@@ -1,0 +1,18 @@
+{
+  "Jobs": {
+    "OldSchoolRuneScapeCatalogueImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 86400,
+      "RunAtStartup": true
+    }
+  },
+  "CatalogueImport": {
+    "OldSchoolRuneScape": {
+      "GameSlug": "osrs",
+      "ItemClassKey": "Item",
+      "MarketplaceSlug": "grand-exchange",
+      "MinimumItems": 3000,
+      "BatchSize": 200
+    }
+  }
+}

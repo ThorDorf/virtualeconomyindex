@@ -8,7 +8,7 @@
     }
   },
   "HistoryBackcast": {
-    "SourcePriority": [ "SteamListingHistory", "CsFloatHistory" ],
+    "SourcePriority": [ "SteamListingHistory", "CsFloatHistory", "RuneScapeWiki" ],
     "MaximumDays": 365,
     "MaximumRateAgeDays": 10,
     "VariantsPerBatch": 20,
