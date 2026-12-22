@@ -75,6 +75,8 @@ public static class WebHostServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddDataProtection();
+        services.RemoveDataProtectionRegistryPolicy();
+        WindowsRegistryAvoidance.UseDirectConnectionsOnWindows();
         services
             .AddOptions<KeyManagementOptions>()
             .Configure<IOptions<DataProtectionHostOptions>, IHostEnvironment, ILoggerFactory>((options, hostOptions, environment, loggerFactory) =>
