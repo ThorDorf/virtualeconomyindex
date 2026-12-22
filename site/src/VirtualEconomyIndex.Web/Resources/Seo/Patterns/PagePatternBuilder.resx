@@ -13,7 +13,7 @@
   <data name="GameHubInGameCurrency.Title" xml:space="preserve"><value>{gameTag} Item Prices and Price History</value></data>
   <data name="GameHubInGameCurrency.TitleWithoutGameTag" xml:space="preserve"><value>Item Prices and Price History</value></data>
   <data name="GameHubInGameCurrency.TitleShortest" xml:space="preserve"><value>Item Prices</value></data>
-  <data name="GameHubInGameCurrency.Description" xml:space="preserve"><value>{gameName} item prices in game gold, with daily price history, what moved today and price lists for the items that are traded most.</value></data>
+  <data name="GameHubInGameCurrency.Description" xml:space="preserve"><value>{gameName} item prices in game gold, with daily price history and price lists for the items that are traded most.</value></data>
   <data name="GameHubInGameCurrency.DescriptionExtension" xml:space="preserve"><value>Updated through the day.</value></data>
   <data name="GameHubInGameCurrency.Heading" xml:space="preserve"><value>{gameName} item prices</value></data>
   <data name="ItemList.Title" xml:space="preserve"><value>{weapon} Skins: Prices for All {count} Skins ({gameTag})</value></data>

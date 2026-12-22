@@ -74,7 +74,7 @@ internal sealed class HomePageQuery(
 
     private async Task<HomePageReadModel?> ReadAsync(CancellationToken cancellationToken)
     {
-        var games = await ReadGamesAsync(cancellationToken);
+        var (games, itemCount) = await ReadGamesAsync(cancellationToken);
         var indexes = await ReadIndexesAsync(cancellationToken);
         var movers = await ReadMoversAsync(cancellationToken);
         var topItems = await ReadTopItemsAsync(cancellationToken);
@@ -90,11 +90,12 @@ internal sealed class HomePageQuery(
             ToMovers(movers, MoversDirection.Losers),
             topItems,
             latestContent,
-            games.Sum(game => game.ItemCount),
+            itemCount,
             marketplaceCount);
     }
 
-    private async Task<IReadOnlyList<HomePageGameReadModel>> ReadGamesAsync(CancellationToken cancellationToken)
+    /// <summary>The games, and the number of items compared across marketplaces: those of a game with its own currency have one exchange.</summary>
+    private async Task<(IReadOnlyList<HomePageGameReadModel> Games, int ComparedItemCount)> ReadGamesAsync(CancellationToken cancellationToken)
     {
         var games = await context.Set<Game>()
             .AsNoTracking()
@@ -106,6 +107,7 @@ internal sealed class HomePageQuery(
                 game.Identifier,
                 game.Slug,
                 game.Name,
+                IsCompared = game.NativeCurrencyIdentifier == null,
                 ItemCount = context.Set<Item>().Count(item => item.GameIdentifier == game.Identifier),
             })
             .ToListAsync(cancellationToken);
@@ -114,7 +116,7 @@ internal sealed class HomePageQuery(
             .SqlQueryRaw<HomePageCapitalisationRow>(CapitalisationSql)
             .ToListAsync(cancellationToken);
 
-        return games
+        IReadOnlyList<HomePageGameReadModel> read = games
             .Select(game =>
             {
                 var latest = snapshots.FirstOrDefault(row => row.GameIdentifier == game.Identifier && row.IsLatest);
@@ -126,6 +128,7 @@ internal sealed class HomePageQuery(
                 return new HomePageGameReadModel(game.Identifier, game.Slug, game.Name, game.ItemCount, latest?.ListedValue, change);
             })
             .ToList();
+        return (read, games.Where(game => game.IsCompared).Sum(game => game.ItemCount));
     }
 
     private async Task<IReadOnlyList<HomePageIndexReadModel>> ReadIndexesAsync(CancellationToken cancellationToken)

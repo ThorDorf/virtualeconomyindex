@@ -9,7 +9,7 @@
 - `LowestPrice` is the lowest sell offer, `HighestBuyOrderPrice` the highest buy order.
 - Prices are stored in copper (`GWCOPPER`), exactly as the source sends them. In gold a price of 36 copper would be 0.0036 and the reference price, which has two decimals, would be zero. The pages show coins: 19s 98c.
 - `GuildWars2CatalogueImportJob` lists the 1,500 items with the most gold spent on them in a week. An item once listed stays.
-- `GuildWars2HistoryImportJob` reads a year of daily prices and sales, 10 items per request, the most traded first, and afterwards the new days.
+- `GuildWars2HistoryImportJob` reads a year of daily prices and sales, 10 items per request, and afterwards the new days.
 - Switch everything off: `Connectors:GuildWars2:Enabled` false.
 
 ## Fixtures

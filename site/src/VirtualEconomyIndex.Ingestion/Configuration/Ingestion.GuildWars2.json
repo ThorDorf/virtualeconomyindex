@@ -17,6 +17,7 @@
       "ItemsPath": "v2/items?ids={0}&lang=en",
       "ItemsPerRequest": 200,
       "SalesPath": "gw2/v1/items/json?fields=id,1d_sell_sold,7d_sell_value&filter=marketable:TRUE&beautify=min",
+      "SalesTimeoutSeconds": 15,
       "DailySeriesPath": "gw2/v2/history/json?itemID={0}&start={1}",
       "CurrencyCode": "GWCOPPER"
     },

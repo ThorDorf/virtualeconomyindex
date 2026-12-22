@@ -18,7 +18,7 @@ public sealed class PagePatternBuilderTests
             "Counter-Strike 2 skin prices" },
         { PagePatternType.GameHubInGameCurrency, ["gameTag=OSRS", "gameName=Old School RuneScape"],
             "OSRS Item Prices and Price History",
-            "Old School RuneScape item prices in game gold, with daily price history, what moved today and price lists for the items that are traded most.",
+            "Old School RuneScape item prices in game gold, with daily price history and price lists for the items that are traded most.",
             "Old School RuneScape item prices" },
         { PagePatternType.ItemListInGameCurrency, ["weapon=Members items", "count=3400", "gameTag=OSRS", "low=1 gp", "high=1,500,000,000 gp"],
             "OSRS Members items: Prices for All 3400",

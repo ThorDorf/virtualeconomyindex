@@ -6,7 +6,7 @@
 }
 <vc:breadcrumb trail="@trail" />
 <div class="page-header">
-    <h1>@Model.Text["Heading"].Value</h1>
+    <h1>@Model.Heading</h1>
     <p>@Model.TotalCountText</p>
     @if (Model.Read!.ContentModifiedAtUtc is { } modifiedAtUtc)
     {
@@ -16,7 +16,7 @@
 <section class="page-section">
 @if (Model.Read!.TotalCount == 0)
 {
-    <vc:empty-state title="@Model.Text["EmptyTitle"].Value" text="@Model.Text["EmptyText"].Value" action-text="@Model.Text["EmptyActionText"].Value" action-url="@Model.GameHubPath" />
+    <vc:empty-state title="@Model.Text["EmptyTitle"].Value" text="@Model.Text["EmptyText"].Value" action-text="@Model.Text["EmptyActionText", Model.Read!.Game.Name].Value" action-url="@Model.GameHubPath" />
 }
 else
 {

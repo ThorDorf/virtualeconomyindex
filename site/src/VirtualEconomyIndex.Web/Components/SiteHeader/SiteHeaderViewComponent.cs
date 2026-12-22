@@ -48,7 +48,7 @@ public sealed class SiteHeaderViewComponent : ViewComponent
     public async Task<IViewComponentResult> InvokeAsync()
     {
         var cancellationToken = HttpContext.RequestAborted;
-        var headerEntries = await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken);
+        var headerEntries = await navigationService.GetHeaderEntriesAsync(ViewData[LayoutViewDataKeys.CurrentGameSlug] as string, cancellationToken);
         var gameEntries = await navigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, cancellationToken);
         var requestPath = HttpContext.Request.Path.Value ?? HomePath;
 

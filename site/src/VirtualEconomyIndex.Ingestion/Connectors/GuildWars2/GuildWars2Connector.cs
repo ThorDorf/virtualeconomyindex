@@ -41,7 +41,6 @@ public sealed partial class GuildWars2Connector(
             foreach (var offers in await client.GetOffersAsync(batch, cancellationToken))
             {
                 yield return new MarketplaceObservation(
-
                     // Items are matched by identifier; this name only appears in logs.
                     MarketHashName: $"Guild Wars 2 item {offers.ItemIdentifier}",
                     ExternalItemIdentifier: offers.ItemIdentifier,
@@ -60,16 +59,19 @@ public sealed partial class GuildWars2Connector(
         }
     }
 
-    /// <summary>The sales complete the prices but are not needed for them, so a failed request only leaves them out.</summary>
+    /// <summary>The sales complete the prices but are not needed for them, so a failed or slow request only leaves them out.</summary>
     private async Task<IReadOnlyDictionary<string, int>?> ReadSalesAsync(CancellationToken cancellationToken)
     {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(TimeSpan.FromSeconds(options.CurrentValue.SalesTimeoutSeconds));
         try
         {
-            return (await client.GetSalesAsync(cancellationToken))
+            return (await client.GetSalesAsync(limit.Token))
                 .DistinctBy(item => item.ItemIdentifier, StringComparer.Ordinal)
                 .ToDictionary(item => item.ItemIdentifier, item => item.SoldLastDay, StringComparer.Ordinal);
         }
-        catch (Exception exception) when (exception is HttpRequestException or JsonException or ConnectorPausedException or ExecutionRejectedException)
+        catch (Exception exception) when (exception is HttpRequestException or JsonException or ConnectorPausedException or ExecutionRejectedException
+            || (exception is OperationCanceledException && !cancellationToken.IsCancellationRequested))
         {
             LogSalesMissing(logger, exception);
             return null;

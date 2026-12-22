@@ -25,6 +25,10 @@ public sealed class GuildWars2Options
     [Required]
     public string SalesPath { get; set; } = string.Empty;
 
+    /// <summary>How long a poll waits for the sales before it goes on without them.</summary>
+    [Range(1, 40)]
+    public int SalesTimeoutSeconds { get; set; }
+
     /// <summary>At DataWars2: the daily series of some items; <c>{0}</c> is the list of item identifiers, <c>{1}</c> the day before the first one.</summary>
     [Required]
     [RegularExpression(@".*\{0\}.*\{1\}.*")]

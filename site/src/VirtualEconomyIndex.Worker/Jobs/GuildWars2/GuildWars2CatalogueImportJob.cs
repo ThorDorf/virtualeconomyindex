@@ -37,23 +37,16 @@ public sealed class GuildWars2CatalogueImportJob(
             return JobStepResult.Completed(0, 0, "The game or its exchange does not exist yet.");
         }
 
-        IReadOnlyList<GuildWars2ItemFacts> facts;
-        try
-        {
-            var sales = await client.GetSalesAsync(cancellationToken);
-            var mostTraded = sales
-                .Where(item => item.ValueLastSevenDays > 0m)
-                .OrderByDescending(item => item.ValueLastSevenDays)
-                .ThenBy(item => item.ItemIdentifier, StringComparer.Ordinal)
-                .Take(settings.MaximumItems)
-                .Select(item => item.ItemIdentifier)
-                .ToList();
-            facts = await client.GetItemsAsync(mostTraded, cancellationToken);
-        }
-        catch (ConnectorPausedException paused)
-        {
-            return JobStepResult.Completed(0, 1, string.Create(CultureInfo.InvariantCulture, $"The source is paused until {paused.ResumeAtUtc:O}."));
-        }
+        // A paused source fails the step, so that the next call tries again; a finished run would wait a week.
+        var sales = await client.GetSalesAsync(cancellationToken);
+        var mostTraded = sales
+            .Where(item => item.ValueLastSevenDays > 0m)
+            .OrderByDescending(item => item.ValueLastSevenDays)
+            .ThenBy(item => item.ItemIdentifier, StringComparer.Ordinal)
+            .Take(settings.MaximumItems)
+            .Select(item => item.ItemIdentifier)
+            .ToList();
+        var facts = await client.GetItemsAsync(mostTraded, cancellationToken);
 
         if (facts.Count < settings.MinimumItems)
         {
@@ -67,7 +60,7 @@ public sealed class GuildWars2CatalogueImportJob(
             item.Identifier.ToString(CultureInfo.InvariantCulture),
             item.Name,
             GuildWars2Categories.GetCategoryName(item.Type),
-            GameAttributeSerializer.Serialize(new GuildWars2Item(item.Identifier, item.Type, item.Rarity, item.Level, item.VendorValue))));
+            GameAttributeSerializer.Serialize(new GuildWars2Item(item.Identifier, item.Type))));
         return await writer.WriteAsync(target, [.. items], context, cancellationToken);
     }
 }

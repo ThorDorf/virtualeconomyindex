@@ -94,7 +94,7 @@ public sealed class GuildWars2ConnectorTests : IDisposable
         Map(SalesPath, "sales-2026-12-22.json");
 
         Assert.Equal(
-            [new GuildWars2ItemFacts(19721, "Glob of Ectoplasm", "Trophy", "Exotic", 0, 256), new GuildWars2ItemFacts(30689, "Eternity", "Weapon", "Legendary", 80, 100000)],
+            [new GuildWars2ItemFacts(19721, "Glob of Ectoplasm", "Trophy"), new GuildWars2ItemFacts(30689, "Eternity", "Weapon")],
             await Client.GetItemsAsync(["19721", "2", "30689"], CancellationToken.None));
         Assert.Equal(
             [new GuildWars2Sales("19721", 436678, 7644924384m), new GuildWars2Sales("30689", 1, 214259991m), new GuildWars2Sales("24", 0, 0m)],

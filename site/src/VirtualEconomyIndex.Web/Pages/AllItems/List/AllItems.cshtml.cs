@@ -48,6 +48,9 @@ public sealed class AllItemsModel(
     /// <summary>The interface text of the page.</summary>
     public IStringLocalizer<AllItemsModel> Text => text;
 
+    /// <summary>The heading, with the name of the game.</summary>
+    public string Heading => text["Heading", Read!.Game.Name].Value;
+
     /// <summary>The visible breadcrumb trail.</summary>
     public IReadOnlyList<BreadcrumbEntry> Trail => Metadata.Breadcrumb;
 
@@ -76,8 +79,8 @@ public sealed class AllItemsModel(
         this.SetPageType(WebPageTypes.AllItems);
         this.SetGame(page.Game.Slug, page.Game.GameIdentifier);
         Metadata.CacheTags.Add(CacheTags.Catalogue(page.Game.GameIdentifier));
-        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle"].Value, pageNumber);
-        Metadata.Description = text["PageDescription"].Value;
+        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle", page.Game.ShortName].Value, pageNumber);
+        Metadata.Description = text["PageDescription", page.Game.Name].Value;
         Metadata.CanonicalPath = canonicalPathBuilder.Build(BarePath, Request.Query);
         Metadata.IndexState = IndexState.Indexable;
         Metadata.Breadcrumb =
@@ -88,7 +91,7 @@ public sealed class AllItemsModel(
         ];
         Metadata.ContentModifiedAtUtc = page.ContentModifiedAtUtc;
         var entries = page.Items.Select(item => new ItemListEntry(item.Name, item.UrlPath)).ToList();
-        foreach (var node in itemListNodeBuilder.Build(Metadata, text["Heading"].Value, page.TotalCount, entries, ((pageNumber - 1) * PageSize) + 1))
+        foreach (var node in itemListNodeBuilder.Build(Metadata, Heading, page.TotalCount, entries, ((pageNumber - 1) * PageSize) + 1))
         {
             Metadata.StructuredData.Add(node);
         }
