@@ -11,9 +11,14 @@ that no publish output contained any more, so uploading an earlier output again 
 
 Usage (every path in the lists is relative to the site folder):
   deploy_swap.py swap CHANGED_LIST SERVER_LISTING OUTPUT_FOLDER [--sessions N]
-      Writes prepare.lftp, swap-1.lftp to swap-N.lftp, manifest.lftp and new-files.txt.
+      Writes prepare.lftp, manifest-away.lftp, swap-1.lftp to swap-N.lftp, manifest.lftp and new-files.txt, to be run
+      in this order.
   deploy_swap.py restore PREVIOUS_LISTING NEW_FILES OUTPUT_FOLDER [--sessions N]
-      Writes restore-1.lftp to restore-N.lftp. PREVIOUS_LISTING is "find -l ." run in App_Data/deploy-previous/.
+      Writes manifest-away.lftp, restore-1.lftp to restore-N.lftp and manifest.lftp, to be run in this order.
+      PREVIOUS_LISTING is "find -l ." run in App_Data/deploy-previous/.
+
+The manifest is away while files move and comes back only when all of them arrived. A swap or restore that stopped
+halfway leaves no manifest, so the next deploy uploads every file.
 """
 
 import argparse
@@ -77,28 +82,34 @@ def swap(changed, server_files, output_folder, sessions):
             return [incoming]
         return [f"mv {quote(current)} {quote(f'{PREVIOUS_FOLDER}/{current}')}", incoming]
 
-    replaced = [names_on_server[path.casefold()] for path in [*changed, MANIFEST] if path.casefold() in names_on_server]
-    new_files = [path for path in [*changed, MANIFEST] if path.casefold() not in names_on_server]
+    has_manifest = MANIFEST.casefold() in names_on_server
+    replaced = [names_on_server[path.casefold()] for path in changed if path.casefold() in names_on_server]
+    new_files = [path for path in changed if path.casefold() not in names_on_server]
 
     write_commands(output_folder / "prepare.lftp", [
         f"rm -r -f {quote(INCOMING_FOLDER)}",
         f"rm -r -f {quote(PREVIOUS_FOLDER)}",
-        *make_folders([f"{INCOMING_FOLDER}/App_Data", PREVIOUS_FOLDER]),
+        *make_folders([f"{INCOMING_FOLDER}/App_Data", f"{PREVIOUS_FOLDER}/App_Data"]),
         *make_folders(f"{PREVIOUS_FOLDER}/{folder}" for folder in folders_of(replaced)),
         *make_folders(folders_of(new_files)),
     ])
     write_sessions(output_folder, "swap", [replace(path) for path in changed], sessions)
-    # The manifest goes last, so it never describes files that did not arrive.
-    write_commands(output_folder / "manifest.lftp", replace(MANIFEST))
+    write_commands(output_folder / "manifest-away.lftp",
+                   [f"mv {quote(MANIFEST)} {quote(f'{PREVIOUS_FOLDER}/{MANIFEST}')}"] if has_manifest else [])
+    write_commands(output_folder / "manifest.lftp", [f"mv {quote(f'{INCOMING_FOLDER}/{MANIFEST}')} {quote(MANIFEST)}"])
     (output_folder / "new-files.txt").write_text("".join(f"{path}\n" for path in new_files), encoding="utf-8")
 
 
 def restore(previous_files, new_files, output_folder, sessions):
     """Writes the commands that delete what the swap added and rename every kept file back into its place."""
-    groups = [[f"rm -f {quote(path)}", f"mv {quote(f'{PREVIOUS_FOLDER}/{path}')} {quote(path)}"] for path in sorted(previous_files)]
+    def put_back(path):
+        return [f"rm -f {quote(path)}", f"mv {quote(f'{PREVIOUS_FOLDER}/{path}')} {quote(path)}"]
+
+    groups = [put_back(path) for path in sorted(previous_files) if path != MANIFEST]
     groups += [[f"rm -f {quote(path)}"] for path in new_files]
+    write_commands(output_folder / "manifest-away.lftp", [f"rm -f {quote(MANIFEST)}"])
     write_sessions(output_folder, "restore", groups, sessions)
-    return len(groups)
+    write_commands(output_folder / "manifest.lftp", put_back(MANIFEST) if MANIFEST in previous_files else [])
 
 
 def main(arguments):
@@ -124,8 +135,9 @@ def main(arguments):
             swap(read_lines(options.changed_list), server_files, options.output_folder, options.sessions)
         else:
             previous_files = deploy_plan.read_server_listing(options.previous_listing) or {}
-            count = restore(previous_files, read_lines(options.new_files), options.output_folder, options.sessions)
-            print(f"{len(previous_files)} files go back, {count - len(previous_files)} added files are deleted.")
+            new_files = read_lines(options.new_files)
+            restore(previous_files, new_files, options.output_folder, options.sessions)
+            print(f"{len(previous_files)} files go back, {len(new_files)} added files are deleted.")
     except SwapError as error:
         print(error, file=sys.stderr)
         return 1

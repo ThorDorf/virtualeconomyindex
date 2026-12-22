@@ -12,7 +12,7 @@ This repository holds two things: the public site virtualeconomyindex.com (`site
 8. **Tests come with the code**, in the same task. Never call a real marketplace in a test; use recorded fixtures. Never skip or disable a test to get a green build.
 9. **Every page works without JavaScript** and stays inside the script and CSS budgets (`docs/09-interface-design-system.md` section 7).
 10. **Facts marked "Verify"** must be checked against the primary source by the first task that depends on them; record the result in the completion note.
-11. **One task, one branch (`task/<TASK-ID>-<short-name>`), one draft pull request** titled `<TASK-ID> <title>`. Finish by writing the completion note described in `docs/tasks/README.md`.
+11. **One task, one branch (`task/<TASK-ID>-<short-name>`), one draft pull request** titled `<TASK-ID> <title>`. Finish by writing the completion note described in `docs/tasks/README.md`, push once, and mark the pull request ready: a draft gets no checks.
 12. **No money from gambling, case-opening or skin-betting sites**, in code, content or configuration (decision POS-5).
 
 Commands, run from the repository root (`site/README.md` explains local development). Docker is for the local database and Testcontainers only, never production (TECH-9); production is published by workstream OPS's workflow, never by hand from here.

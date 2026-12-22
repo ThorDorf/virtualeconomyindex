@@ -108,8 +108,8 @@ class DeploySwapTests(unittest.TestCase):
         previous.write_text(listing(self.site / deploy_swap.PREVIOUS_FOLDER), encoding="utf-8")
         code, output = self.main("restore", previous, self.commands / "new-files.txt", self.commands, "--sessions", 2)
         self.assertEqual(0, code, output)
-        for index in (1, 2):
-            run_commands(self.site, self.commands / f"restore-{index}.lftp")
+        for name in ("manifest-away", "restore-1", "restore-2", "manifest"):
+            run_commands(self.site, self.commands / f"{name}.lftp")
 
     def assert_old_site(self):
         remaining = {path: text for path, text in self.site_files().items() if not path.startswith(deploy_swap.INCOMING_FOLDER)}
@@ -117,13 +117,13 @@ class DeploySwapTests(unittest.TestCase):
 
     def test_the_swap_puts_every_new_file_in_place(self):
         self.prepare()
-        for name in ("swap-1", "swap-2", "manifest"):
+        for name in ("manifest-away", "swap-1", "swap-2", "manifest"):
             run_commands(self.site, self.commands / f"{name}.lftp")
         self.assertEqual({**self.old_files, **self.new_files}, self.site_files())
 
     def test_the_restore_brings_back_exactly_the_old_files(self):
         self.prepare()
-        for name in ("swap-1", "swap-2", "manifest"):
+        for name in ("manifest-away", "swap-1", "swap-2", "manifest"):
             run_commands(self.site, self.commands / f"{name}.lftp")
         self.restore()
         self.assert_old_site()
@@ -136,7 +136,9 @@ class DeploySwapTests(unittest.TestCase):
                 shutil.rmtree(self.site)
                 self.write(self.site, self.old_files)
                 self.prepare()
+                run_commands(self.site, self.commands / "manifest-away.lftp")
                 run_commands(self.site, self.commands / "swap-1.lftp", stop_after=stopped_after)
+                self.assertNotIn(MANIFEST, self.site_files())
                 self.restore()
                 self.assert_old_site()
 
