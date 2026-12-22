@@ -26,10 +26,10 @@
         "SellerFeePercent": null,
         "BuyerFeePercent": null,
         "DepositFeePercent": null,
-        "WithdrawalFeePercent": null,
+        "WithdrawalFeePercent": 0,
         "MinimumFeeAmount": null,
-        "VerifiedOnDate": "",
-        "SourceUrl": ""
+        "VerifiedOnDate": "2026-12-22",
+        "SourceUrl": "https://skinport.com/faq/payout-fees"
       },
       "AffiliateUrlTemplate": "",
       "AffiliateEnabled": false

@@ -31,8 +31,8 @@
         "DepositFeePercent": null,
         "WithdrawalFeePercent": null,
         "MinimumFeeAmount": null,
-        "VerifiedOnDate": "",
-        "SourceUrl": ""
+        "VerifiedOnDate": "2026-12-22",
+        "SourceUrl": "https://help.steampowered.com/en/faqs/view/61F0-72B7-9A18-C70B"
       },
       "AffiliateUrlTemplate": "",
       "AffiliateEnabled": false
