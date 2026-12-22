@@ -30,6 +30,18 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
     }
 
     [Fact]
+    public async Task The_hub_of_the_game_leads_to_every_list()
+    {
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>());
+        using var client = factory.CreateClient();
+
+        var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/osrs/", UriKind.Relative)));
+
+        Assert.Equal(5, document.QuerySelectorAll("main a[href^='/osrs/prices/']").Select(link => link.GetAttribute("href")).Distinct().Count());
+        Assert.DoesNotContain("$", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_page_shows_gold_on_the_colour_of_the_game_and_leads_to_the_list_of_the_item()
     {
         using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>());

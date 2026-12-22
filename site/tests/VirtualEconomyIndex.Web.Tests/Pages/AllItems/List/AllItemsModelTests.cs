@@ -73,7 +73,7 @@ public sealed class AllItemsModelTests
 
         await model.OnGetAsync("poe", CancellationToken.None);
 
-        Assert.StartsWith("All PoE Items: Complete Price List", model.Metadata.Title, StringComparison.Ordinal);
+        Assert.StartsWith("All Path of Exile Items: Complete Price List", model.Metadata.Title, StringComparison.Ordinal);
         Assert.StartsWith("Every Path of Exile item with a price page", model.Metadata.Description, StringComparison.Ordinal);
         Assert.Equal("All Path of Exile items", model.GameText("Heading"));
     }
