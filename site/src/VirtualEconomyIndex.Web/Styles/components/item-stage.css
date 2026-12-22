@@ -142,6 +142,12 @@
   gap: 0 calc(var(--spacing) * 4);
 }
 
+/* The colour of a link is too faint on the coloured ground, so the line tells it. */
+.item-stage__note a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 /* On a phone the age alone keeps the line in one row. */
 @media (width < 48rem) {
   .item-stage__note .relative-time__prefix {

@@ -4,8 +4,13 @@ namespace VirtualEconomyIndex.Web.Seo.Patterns;
 public enum PagePatternType
 {
     GameHub,
+
+    /// <summary>The hub of a game whose prices are in its own currency; so are the two types with the same ending.</summary>
+    GameHubInGameCurrency,
     ItemList,
+    ItemListInGameCurrency,
     Item,
+    ItemInGameCurrency,
     Variant,
     Case,
     Collection,
