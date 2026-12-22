@@ -42,7 +42,7 @@
 
   <section class="page-section" aria-labelledby="@headingIdentifier">
     <h2 id="@headingIdentifier">@Text[headingKey]</h2>
-    <ul class="item-grid item-grid--four-columns">
+    <ul class="item-grid item-grid--row-of-four">
       @foreach (var mover in movers)
       {
         <li><vc:item-card name="@mover.ItemName" url="@ItemPageBodyBuilder.ItemPath(Model.GameSlug, mover.ItemSlug)" image-key="@mover.ImageSourceUrl" price="@mover.Price.Amount" change-percent="@mover.ChangePercent" change-window="@Text["Window24Hours"].Value" /></li>
@@ -64,7 +64,7 @@
 {
   <section class="page-section" aria-labelledby="newest-heading">
     <h2 id="newest-heading">@Text["NewestHeading"]</h2>
-    <ul class="item-grid item-grid--four-columns">
+    <ul class="item-grid item-grid--row-of-four">
       @foreach (var container in Model.NewestContainers)
       {
         <li><vc:item-card name="@container.Name" url="@(GameHubPaths.Cases(Model.GameSlug) + container.Slug + "/")" image-key="@container.ImageSourceUrl" price="@container.ReferencePrice?.Amount" /></li>

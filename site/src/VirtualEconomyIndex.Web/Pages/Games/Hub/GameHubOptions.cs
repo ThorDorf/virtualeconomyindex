@@ -56,5 +56,5 @@ public sealed class GameHubOptions
 
     /// <summary>The number of cards of the risers, the fallers and the newest cases.</summary>
     [Range(1, 10)]
-    public int CardCount { get; set; } = 3;
+    public int CardCount { get; set; } = 4;
 }
