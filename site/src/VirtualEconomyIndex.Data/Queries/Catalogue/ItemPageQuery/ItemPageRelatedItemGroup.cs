@@ -11,4 +11,7 @@ public enum ItemPageRelatedItemGroup
 
     /// <summary>One of the items of the same class nearest in reference price.</summary>
     NearestPrice = 3,
+
+    /// <summary>Another item whose name shares a word that few items of the game have; listed right after the collection.</summary>
+    SimilarName = 4,
 }
