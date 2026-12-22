@@ -16,6 +16,7 @@ public static class MarketplaceVersusQueryServiceCollectionExtensions
 
         services.AddQueryInfrastructure(configuration);
         services.AddMarketplaceFees();
+        services.AddMarketplaceGapOptions(configuration);
         services.TryAddScoped<IMarketplaceVersusQuery, MarketplaceVersusQuery>();
         return services;
     }
