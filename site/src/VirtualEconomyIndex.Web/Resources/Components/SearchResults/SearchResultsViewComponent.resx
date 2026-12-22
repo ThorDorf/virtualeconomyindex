@@ -17,5 +17,5 @@
   <data name="EmptyText" xml:space="preserve"><value>Check the spelling, or start from one of these pages.</value></data>
   <data name="SuggestionGame" xml:space="preserve"><value>Counter-Strike 2 overview</value></data>
   <data name="SuggestionAllItems" xml:space="preserve"><value>All items</value></data>
-  <data name="SuggestionTools" xml:space="preserve"><value>Calculators</value></data>
+  <data name="SuggestionCases" xml:space="preserve"><value>Cases</value></data>
 </root>

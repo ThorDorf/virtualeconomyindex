@@ -47,7 +47,7 @@ public sealed class SearchResultsMarkupTests
 
         Assert.Equal("No results for 'redline'", stage.QuerySelector("p.empty-state__title")?.TextContent);
         Assert.Equal(
-            ["/cs2/", "/cs2/all-items/", "/cs2/tools/"],
+            ["/cs2/", "/cs2/all-items/", "/cs2/cases/"],
             stage.QuerySelectorAll(".search-results__suggestions a").Select(link => link.GetAttribute("href")).ToList());
         Assert.Empty(stage.QuerySelectorAll("table, .tabs"));
     }
