@@ -87,6 +87,21 @@ public sealed class GameCurrencyPagesIntegrationTests(DatabaseFixture fixture) :
         Assert.All(times, time => Assert.StartsWith(reportedAtUtc.ToString("yyyy-MM-ddTHH:mm:ss", System.Globalization.CultureInfo.InvariantCulture), time, StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(-7, true)]
+    [InlineData(-10000, false)]
+    public async Task A_price_reported_in_one_market_names_it_until_the_report_is_too_old(int hours, bool isShown)
+    {
+        await ExecuteAsync("DELETE FROM marketplace_listing_summaries WHERE marketplace_identifier <> (SELECT identifier FROM marketplaces WHERE slug = 'skinport')");
+        await ExecuteAsync(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"UPDATE marketplace_listing_summaries SET reported_at_utc = '{DatabaseFixture.SampleNowUtc.AddHours(hours):yyyy-MM-dd HH:mm:ss}'"));
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+
+        var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/cs2/items/ak-47-redline/", UriKind.Relative)));
+
+        Assert.Equal(isShown ? 1 : 0, document.QuerySelectorAll("section[aria-labelledby='exchange-prices-heading'] tbody tr").Length);
+    }
+
     private async Task ExecuteAsync(string statement)
     {
         await using var connection = new MySqlConnection(fixture.ConnectionString);

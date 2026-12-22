@@ -33,6 +33,7 @@
       "SourceName": "AlbionOnlineTrades",
       "LaterDaysSourceName": "AlbionOnlineLaterTrades",
       "MaximumDays": 180,
+      "RereadDays": 7,
       "ItemsPerRequest": 100,
       "SecondsPerStep": 60
     }

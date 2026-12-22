@@ -33,6 +33,10 @@ public sealed class ReferencePriceJobOptions
     /// </summary>
     public IList<string> GamesComparedWithDailyClose { get; } = [];
 
+    /// <summary><c>ReferencePrice:MaximumReportAgeMinutes</c>: a price a player reported longer ago does not count, however lately it was read (default 1560).</summary>
+    [Range(1, 10080)]
+    public int MaximumReportAgeMinutes { get; set; } = 1560;
+
     /// <summary><c>ReferencePrice:RecentTradeDays</c>: the days whose imported trades count as recent (default 14).</summary>
     [Range(1, 90)]
     public int RecentTradeDays { get; set; } = 14;

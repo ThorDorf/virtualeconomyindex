@@ -14,7 +14,7 @@ updated: 2026-12-22
 machine-assisted: true
 takeaways:
   - "Players share the prices they see on the market. A price is as new as the last player who looked."
-  - "The main figure is the middle of the cities. Every city is shown with the time a player last saw it."
+  - "The main figure is the middle of the cities. Every city with an offer is shown with the time a player last saw it."
   - "Offers that nobody has seen for a day are left out, and so are prices far away from all others."
 related-tools: []
 related-items: []
@@ -54,7 +54,7 @@ For equipment with several [enchantment levels](/glossary/tier-and-enchantment/)
 
 The table of cities on the page of an item has a column with the time. It is the moment a player saw the price, not the moment we read it. If it says five hours ago, the offer may be gone.
 
-After a day we stop showing it. Some items then have a price in only two or three cities, and rare ones have none at all until somebody looks again.
+After about a day we stop showing it. Some items then have a price in only two or three cities, and rare ones have none at all until somebody looks again.
 
 ## What happens to absurd offers?
 

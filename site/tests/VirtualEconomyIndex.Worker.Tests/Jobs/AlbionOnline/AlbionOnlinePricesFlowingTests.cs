@@ -49,8 +49,11 @@ public sealed class AlbionOnlinePricesFlowingTests(DatabaseFixture fixture) : IA
 
         await RunAsync(provider, "MarketplaceConfigurationSyncJob");
         var catalogue = await RunAsync(provider, "AlbionOnlineCatalogueImportJob");
-        Assert.Contains("2 added", catalogue.Summary, StringComparison.Ordinal);
+        Assert.Contains("3 added", catalogue.Summary, StringComparison.Ordinal);
         Assert.Equal(1m, await ReadAsync("SELECT COUNT(*) FROM items AS item JOIN item_variants AS variant ON variant.identifier = item.default_variant_identifier JOIN games AS game ON game.identifier = item.game_identifier AND game.slug = 'albion' WHERE item.slug = 'adepts-bag' AND variant.label = 'Tier 4.0'"));
+
+        Assert.Equal(1m, await ReadAsync("SELECT COUNT(*) FROM item_variants WHERE label = 'Tier 8.1'"));
+        Assert.Equal(1m, await ReadAsync("SELECT COUNT(*) FROM item_variants AS variant JOIN items AS item ON item.identifier = variant.item_identifier WHERE variant.label = 'Standard' AND item.slug = 'iron-ore'"));
 
         await RunAsync(provider, JobScheduleReader.ConnectorPollingJobNamePrefix + "AlbionCaerleon");
         await RunAsync(provider, JobScheduleReader.ConnectorPollingJobNamePrefix + "AlbionLymhurst");
@@ -63,6 +66,12 @@ public sealed class AlbionOnlinePricesFlowingTests(DatabaseFixture fixture) : IA
 
         await RunAsync(provider, "AlbionOnlineHistoryImportJob");
         Assert.Equal(6500m, await ReadAsync("SELECT MIN(facts.price_amount) FROM source_price_daily AS facts" + OfGame));
+
+        // The next day the last days are read again, because some trades are reported later.
+        clock.Advance(TimeSpan.FromDays(1));
+        await RunAsync(provider, "AlbionOnlineHistoryImportJob", NowUtc.AddDays(1));
+        Assert.Equal(1m, await ReadAsync("SELECT COUNT(*) FROM source_price_daily AS facts" + OfGame + "WHERE facts.source_name = 'AlbionOnlineLaterTrades'"));
+
         await ReadAsync("INSERT INTO reference_price_daily (variant_identifier, price_date, open_price, high_price, low_price, close_price, marketplace_count, total_quantity, listed_value, history_basis) "
             + string.Create(CultureInfo.InvariantCulture, $"SELECT facts.variant_identifier, '{NowUtc:yyyy-MM-dd}', facts.price, facts.price, facts.price, facts.price, 1, 0, 0, 'Archive' FROM reference_prices AS facts")
             + OfGame + "WHERE facts.price > 0; SELECT ROW_COUNT()");
@@ -106,7 +115,7 @@ public sealed class AlbionOnlinePricesFlowingTests(DatabaseFixture fixture) : IA
             services.AddSingleton<IHostApplicationLifetime, UnusedLifetime>();
             services.AddCacheInvalidationEventWriter();
             services.AddMarketplaceConfigurationSyncJob(configuration);
-            services.AddSingleton(new AlbionOnlineItemList { Items = [new("T4_BAG", "Adept's Bag", "Bags", 4, [0, 1]), new("T4_ORE", "Iron Ore", "Resources", 4, [0])] });
+            services.AddSingleton(new AlbionOnlineItemList { Items = [new("T4_BAG", "Adept's Bag", "Bags", 4, [0, 1]), new("T4_ORE", "Iron Ore", "Resources", 4, [0]), new("T8_2H_AXE_AVALON", "Elder's Realmbreaker", "Axes", 8, [1])] });
             services.AddAlbionOnlineDataConnectors(configuration);
             services.AddHttpClient("AlbionCaerleon").ConfigurePrimaryHttpMessageHandler(() => new BagHandler());
             services.AddPriceObservationWriter(configuration);
@@ -122,8 +131,9 @@ public sealed class AlbionOnlinePricesFlowingTests(DatabaseFixture fixture) : IA
         });
     }
 
-    private static async Task<JobStepResult> RunAsync(ServiceProvider provider, string jobName)
+    private static async Task<JobStepResult> RunAsync(ServiceProvider provider, string jobName, DateTime? atUtc = null)
     {
+        var nowUtc = atUtc ?? NowUtc;
         string? savedState = null;
         for (var step = 1; step <= 100; step++)
         {
@@ -131,7 +141,7 @@ public sealed class AlbionOnlinePricesFlowingTests(DatabaseFixture fixture) : IA
             var job = scope.ServiceProvider.GetServices<IBackgroundJob>()
                 .Concat(scope.ServiceProvider.GetServices<IBackgroundJobSource>().SelectMany(source => source.CreateJobs()))
                 .Single(candidate => candidate.Name == jobName);
-            var result = await job.RunStepAsync(new JobStepContext(step, NowUtc, NowUtc.AddSeconds(200), NowUtc, null, savedState), CancellationToken.None);
+            var result = await job.RunStepAsync(new JobStepContext(step, nowUtc, nowUtc.AddSeconds(200), nowUtc, null, savedState), CancellationToken.None);
             if (result.IsComplete)
             {
                 return result;

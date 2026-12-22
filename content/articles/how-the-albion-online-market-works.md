@@ -82,7 +82,7 @@ A buyer in Caerleon that is run by the game. It takes equipment from players and
 
 Look at three things before you buy something expensive.
 
-1. **The other cities.** The page of each item on this site lists all seven.
+1. **The other cities.** The page of each item on this site lists every city with a current offer.
 2. **The age.** Prices in Albion Online are collected by players. A price that somebody saw five hours ago can be gone.
 3. **The history.** A single offer may be absurd. If the item sold for 50,000 all month, an offer at 400,000 says little about its value.
 

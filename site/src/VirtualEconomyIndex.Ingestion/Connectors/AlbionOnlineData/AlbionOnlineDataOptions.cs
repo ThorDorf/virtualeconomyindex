@@ -38,7 +38,7 @@ public sealed class AlbionOnlineDataOptions
     [Range(1, 1440)]
     public int SnapshotLifetimeMinutes { get; set; }
 
-    /// <summary>Players upload the prices. One uploaded longer ago than this many hours is not a current price (decision PROD-5).</summary>
+    /// <summary>Players upload the prices. One uploaded longer ago than this many hours is left out.</summary>
     [Range(1, 720)]
     public int MaximumPriceAgeHours { get; set; }
 

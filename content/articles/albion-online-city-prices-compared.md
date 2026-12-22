@@ -67,12 +67,12 @@ Each of the five [Royal Cities](/glossary/royal-cities/) refines one material wi
 | City | Refines | Raw material there | Refined material there |
 |---|---|---|---|
 | Fort Sterling | Wood into planks | 12 percent above the middle | 4 percent below |
-| Martlock | Hide into leather | 6 percent above | 2 percent below |
-| Lymhurst | Fiber into cloth | 5 percent above | the same |
-| Thetford | Ore into metal bars | 4 percent above | 4 percent below |
+| Martlock | Hide into leather | 6 percent above | 4 percent below |
+| Lymhurst | Fiber into cloth | 6 percent above | 2 percent below |
+| Thetford | Ore into metal bars | 6 percent above | 4 percent below |
 | Bridgewatch | Stone into blocks | 1 percent above | 12 percent below |
 
-The stone blocks rest on only six items, so take that figure as a hint. The leather and cloth figures also contain armor made of those materials.
+The stone blocks rest on only six items, so take that figure as a hint. The others rest on 14 to 25.
 
 A gatherer can use this directly. If you cut wood, sell it in Fort Sterling. If you need planks, buy them there.
 

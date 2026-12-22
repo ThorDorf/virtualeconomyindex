@@ -10,10 +10,12 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-22  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: data-freshness  # metric key of the derived metric
 changelog:  # list of date and change
+  - date: 2026-12-22
+    change: "Prices of Albion Online count for a day after a player saw them"
   - date: 2026-12-18  # YYYY-MM-DD of the change
     change: "First publication"  # what changed
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
@@ -36,6 +38,8 @@ Each marketplace price has a "last confirmed" time. The age of that time is comp
 | Current | Confirmed within 6 hours | Shown normally; counts toward metrics and gates |
 | Stale | Confirmed 6 to 72 hours ago | Row greyed with a "stale" label; excluded from every derived metric |
 | Expired | Older than 72 hours | Row not shown |
+
+Albion Online has no public price list. Players report what they see, so there the age is counted from the moment a player saw the price, and a price is current for about a day. The page always shows that time.
 
 The limits live in configuration and can change. Every change is listed in the change log.
 

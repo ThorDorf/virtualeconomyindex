@@ -137,6 +137,18 @@ public sealed class ReferencePriceJobIntegrationTests(DatabaseFixture fixture) :
         Assert.Equal(expectedCount, await ScalarAsync($"SELECT COUNT(*) FROM reference_prices WHERE variant_identifier = {pinnedVariant} AND price = 800"));
     }
 
+    [Theory]
+    [InlineData("2026-12-31 11:00:00", 31.65)]
+    [InlineData("2026-12-31 09:00:00", 31.20)]
+    public async Task A_price_a_player_reported_too_long_ago_does_not_count(string reportedAtUtc, decimal expectedPrice)
+    {
+        await ExecuteAsync($"UPDATE marketplace_listing_summaries SET reported_at_utc = '{reportedAtUtc}' WHERE variant_identifier = {pinnedVariant} AND marketplace_identifier = {Steam}");
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow), previousSuccess: null);
+
+        Assert.Equal(expectedPrice, (await ReadPinnedAsync()).Price);
+    }
+
     [Fact]
     public async Task A_hidden_marketplace_is_ignored()
     {

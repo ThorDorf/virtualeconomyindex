@@ -42,11 +42,14 @@ public sealed class AlbionOnlineCatalogueImportJob(
         GameAttributeSerializer.Serialize(new AlbionOnlineItemAttributes(item.Identifier, item.Tier)),
         [.. item.Enchantments.Select(enchantment => new ExchangeCatalogueVariant(GetLabel(item, enchantment), item.GetExternalIdentifier(enchantment)))]);
 
-    /// <summary>Players write tier and enchantment as one number, "4.2". An item without versions has no such name.</summary>
-    private static string GetLabel(AlbionOnlineItem item, int enchantment) => (item.Tier, item.Enchantments.Count) switch
+    /// <summary>
+    /// Players write tier and enchantment as one number, "4.2". An item that is only traded without enchantment needs no such name, and an
+    /// enchanted material has a name of its own.
+    /// </summary>
+    private static string GetLabel(AlbionOnlineItem item, int enchantment) => (item.Tier, item.Enchantments is not [0] && !item.Identifier.Contains("_LEVEL", StringComparison.Ordinal)) switch
     {
-        ({ } tier, > 1) => string.Create(CultureInfo.InvariantCulture, $"Tier {tier}.{enchantment}"),
-        (null, > 1) => string.Create(CultureInfo.InvariantCulture, $"Enchantment {enchantment}"),
+        ({ } tier, true) => string.Create(CultureInfo.InvariantCulture, $"Tier {tier}.{enchantment}"),
+        (null, true) => string.Create(CultureInfo.InvariantCulture, $"Enchantment {enchantment}"),
         _ => "Standard",
     };
 }

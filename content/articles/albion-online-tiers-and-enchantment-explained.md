@@ -29,7 +29,7 @@ sources:
 disclosure: none
 ---
 
-Players of Albion Online talk in numbers. "Selling 6.1 bags" means bags of tier 6 with enchantment level 1. Once you know the two numbers you can read any offer in the game, and you can see why two bags that look the same differ a hundred times in price.
+Players of Albion Online talk in numbers. "Selling 6.1 bags" means bags of tier 6 with enchantment level 1. Once you know the two numbers you can read any offer in the game, and you can see why one Adept's Bag can cost fourteen times as much as another.
 
 ## What is a tier?
 
@@ -86,7 +86,7 @@ At low tiers doing it yourself can save silver. At the top it often does not. Th
 
 Always the same one. A 4.1 item and a 5.0 item have similar strength, and players switch between them when one gets too dear. But on the market they are separate goods with separate prices.
 
-On this site each item has one page with all its versions. The main price is the version without enchantment, and you can choose another. Raw and refined materials are listed separately, because the game gives their enchanted versions names of their own, such as Pristine Resilient Hide.
+On this site each item has one page with all its versions. The main price is the lowest version that is traded, usually the one without enchantment, and you can choose another. Raw and refined materials are listed separately, because the game gives their enchanted versions names of their own, such as Pristine Resilient Hide.
 
 There is a third scale, quality, from normal to masterpiece. It adds a little strength and is decided when an item is made. Our prices are for normal quality.
 

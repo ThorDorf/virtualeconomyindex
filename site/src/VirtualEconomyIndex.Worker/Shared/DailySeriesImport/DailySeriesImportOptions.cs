@@ -30,6 +30,10 @@ public sealed class DailySeriesImportOptions
     [Range(1, 3650)]
     public int MaximumLaterDays { get; set; } = 14;
 
+    /// <summary>Days asked for again although they are stored, for a source that hears of some trades days later. 0 for one whose days are final.</summary>
+    [Range(0, 60)]
+    public int RereadDays { get; set; }
+
     [Range(1, 200)]
     public int ItemsPerRequest { get; set; }
 

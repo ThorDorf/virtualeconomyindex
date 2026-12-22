@@ -39,6 +39,7 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
             AND summary.lowest_price IS NOT NULL
             AND (summary.quantity IS NULL OR summary.quantity >= 1)
             AND summary.last_seen_at_utc >= @oldestSeenAtUtc
+            AND (summary.reported_at_utc IS NULL OR summary.reported_at_utc >= @oldestReportedAtUtc)
         ORDER BY summary.variant_identifier, summary.marketplace_identifier
         """;
 
@@ -74,10 +75,10 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
     /// </summary>
     private const string RecentTradePricesStatement = """
         SELECT trades.variant_identifier, AVG(trades.price_amount)
-        FROM source_price_daily AS trades
-        INNER JOIN item_variants AS variant ON variant.identifier = trades.variant_identifier
-        INNER JOIN games AS game ON game.identifier = variant.game_identifier
-        WHERE trades.variant_identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
+        FROM games AS game
+        STRAIGHT_JOIN item_variants AS variant ON variant.game_identifier = game.identifier
+        STRAIGHT_JOIN source_price_daily AS trades ON trades.variant_identifier = variant.identifier
+        WHERE variant.identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
             AND trades.price_date BETWEEN @tradesSince AND @beforeDate
             AND trades.price_amount > 0
             AND FIND_IN_SET(game.slug, @comparedGameSlugs) > 0
@@ -172,6 +173,7 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         command.Parameters.AddWithValue("@firstVariantIdentifier", firstVariantIdentifier);
         command.Parameters.AddWithValue("@lastVariantIdentifier", lastVariantIdentifier);
         command.Parameters.AddWithValue("@oldestSeenAtUtc", oldestSeenAtUtc);
+        command.Parameters.AddWithValue("@oldestReportedAtUtc", oldestSeenAtUtc.AddMinutes(options.Value.MaximumAgeMinutes - options.Value.MaximumReportAgeMinutes));
 
         var rows = new List<ReferencePriceAskRow>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);

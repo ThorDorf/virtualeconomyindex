@@ -5,7 +5,8 @@ namespace VirtualEconomyIndex.Data.Writers;
 /// One row to upsert into <c>marketplace_listing_summaries</c>: every column except <c>last_changed_at_utc</c> and
 /// <c>last_seen_at_utc</c>, which the writer sets. <see cref="HasChanged"/> is the caller's decision that price or quantity
 /// differ from the current state; only then are the value columns and <c>last_changed_at_utc</c> overwritten.
-/// A delisting is <see cref="LowestPrice"/> null with <see cref="Quantity"/> 0. <see cref="ReportedAtUtc"/> is always overwritten.
+/// A delisting is <see cref="LowestPrice"/> null with <see cref="Quantity"/> 0. <see cref="HighestBuyOrderPrice"/>
+/// and <see cref="ReportedAtUtc"/> are always overwritten.
 /// </summary>
 public sealed record ListingSummaryRow(
     int VariantIdentifier,

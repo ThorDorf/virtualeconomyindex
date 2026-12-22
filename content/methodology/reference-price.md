@@ -14,6 +14,8 @@ machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: reference-price  # metric key of the derived metric
 changelog:  # list of date and change
   - date: 2026-12-22
+    change: "Prices of Albion Online count for a day after a player saw them"
+  - date: 2026-12-22
     change: "With two marketplaces far apart, the lower ask counts"
   - date: 2026-12-18  # YYYY-MM-DD of the change
     change: "First publication"  # what changed
@@ -42,7 +44,7 @@ It is calculated for each variant separately:
 A marketplace is eligible for a variant when all four conditions hold:
 
 1. Its connector is enabled.
-2. Its price is current. A price is current when it was confirmed within the last 6 hours. A price confirmed 6 to 72 hours ago is stale: it is shown greyed out and excluded from every metric. A price confirmed more than 72 hours ago is not shown.
+2. Its price is current. A price is current when it was confirmed within the last 6 hours. A price confirmed 6 to 72 hours ago is stale: it is shown greyed out and excluded from every metric. A price confirmed more than 72 hours ago is not shown. Albion Online is different: its prices are reported by players, and one counts for about a day after a player saw it.
 3. It has at least one listing for the variant.
 4. Its lowest ask is not rejected by the outlier filter described under edge cases.
 

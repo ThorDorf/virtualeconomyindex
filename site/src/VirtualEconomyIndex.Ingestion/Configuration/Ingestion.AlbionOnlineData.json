@@ -26,8 +26,8 @@
       "BaseAddress": "https://europe.albion-online-data.com/",
       "PollingIntervalSeconds": 3600,
       "RateLimit": {
-        "TokenLimit": 3,
-        "TokensPerPeriod": 3,
+        "TokenLimit": 2,
+        "TokensPerPeriod": 2,
         "PeriodSeconds": 1
       },
       "IncludeInReferencePrice": true,
@@ -43,8 +43,8 @@
       "BaseAddress": "https://europe.albion-online-data.com/",
       "PollingIntervalSeconds": 3600,
       "RateLimit": {
-        "TokenLimit": 3,
-        "TokensPerPeriod": 3,
+        "TokenLimit": 2,
+        "TokensPerPeriod": 2,
         "PeriodSeconds": 1
       },
       "IncludeInReferencePrice": true,
@@ -60,8 +60,8 @@
       "BaseAddress": "https://europe.albion-online-data.com/",
       "PollingIntervalSeconds": 3600,
       "RateLimit": {
-        "TokenLimit": 3,
-        "TokensPerPeriod": 3,
+        "TokenLimit": 2,
+        "TokensPerPeriod": 2,
         "PeriodSeconds": 1
       },
       "IncludeInReferencePrice": true,
@@ -77,8 +77,8 @@
       "BaseAddress": "https://europe.albion-online-data.com/",
       "PollingIntervalSeconds": 3600,
       "RateLimit": {
-        "TokenLimit": 3,
-        "TokensPerPeriod": 3,
+        "TokenLimit": 2,
+        "TokensPerPeriod": 2,
         "PeriodSeconds": 1
       },
       "IncludeInReferencePrice": true,
@@ -94,8 +94,8 @@
       "BaseAddress": "https://europe.albion-online-data.com/",
       "PollingIntervalSeconds": 3600,
       "RateLimit": {
-        "TokenLimit": 3,
-        "TokensPerPeriod": 3,
+        "TokenLimit": 2,
+        "TokensPerPeriod": 2,
         "PeriodSeconds": 1
       },
       "IncludeInReferencePrice": true,
@@ -111,8 +111,8 @@
       "BaseAddress": "https://europe.albion-online-data.com/",
       "PollingIntervalSeconds": 3600,
       "RateLimit": {
-        "TokenLimit": 3,
-        "TokensPerPeriod": 3,
+        "TokenLimit": 2,
+        "TokensPerPeriod": 2,
         "PeriodSeconds": 1
       },
       "IncludeInReferencePrice": true,
@@ -128,8 +128,8 @@
       "BaseAddress": "https://europe.albion-online-data.com/",
       "PollingIntervalSeconds": 3600,
       "RateLimit": {
-        "TokenLimit": 3,
-        "TokensPerPeriod": 3,
+        "TokenLimit": 2,
+        "TokensPerPeriod": 2,
         "PeriodSeconds": 1
       },
       "IncludeInReferencePrice": true,

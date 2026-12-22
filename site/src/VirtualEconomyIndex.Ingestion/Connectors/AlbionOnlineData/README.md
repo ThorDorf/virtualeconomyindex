@@ -13,4 +13,4 @@ The source knows identifiers only. Names, tiers and categories come with the sit
 
 1. Download `formatted/items.txt` and `items.json` from https://github.com/ao-data/ao-bin-dumps into an empty folder.
 2. Run `python3 infrastructure/albion_online_items.py <folder>`. It asks the source which items were traded in the last half year and takes some minutes, because the source limits requests.
-3. Look at the difference, run the tests and publish. `AlbionOnlineCatalogueImportJob` adds the new items.
+3. Look at the difference, run the tests and publish. `AlbionOnlineCatalogueImportJob` adds the new items. It does not yet add a new enchantment level to an item that exists; the shared catalogue writer writes the versions of an item once.

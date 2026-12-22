@@ -8,7 +8,8 @@ namespace VirtualEconomyIndex.Web.Pages.Items.ExchangePrices;
 
 /// <summary>
 /// The price in each market of a game that has several of its own, cheapest first: the data centres of Final Fantasy XIV, the trade
-/// hubs of EVE Online. They are places in the game, so there is no link to a shop. A game with one market has no such section.
+/// hubs of EVE Online. They are places in the game, so there is no link to a shop. A game with one market has no such section, but
+/// a price that players reported in one market only has: the visitor must see where and when.
 /// </summary>
 public sealed class ExchangePricesSection(IDisplayFormatter formatter, IStringLocalizer<ExchangePricesSection> text) : IPageSection<ItemPageContext>
 {
@@ -21,7 +22,8 @@ public sealed class ExchangePricesSection(IDisplayFormatter formatter, IStringLo
     public ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (formatter.PricesAreConvertible || context.Comparison is not { Rows.Count: >= MinimumMarkets } comparison)
+        if (formatter.PricesAreConvertible || context.Comparison is not { Rows.Count: > 0 } comparison
+            || (comparison.Rows.Count < MinimumMarkets && comparison.Rows[0].ReportedAtUtc is null))
         {
             return ValueTask.FromResult<object?>(null);
         }
