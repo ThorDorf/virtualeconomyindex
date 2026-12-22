@@ -17,6 +17,13 @@
   list-style: none;
 }
 
+/* On a phone a last single card takes the whole row instead of leaving a hole. */
+@media (width < 40rem) {
+  .item-grid > li:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (width >= 40rem) {
   .item-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
