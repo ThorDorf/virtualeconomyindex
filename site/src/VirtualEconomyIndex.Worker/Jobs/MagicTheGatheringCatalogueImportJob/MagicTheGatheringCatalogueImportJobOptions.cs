@@ -48,6 +48,10 @@ public sealed class MagicTheGatheringCatalogueImportJobOptions : IValidatableObj
     [Range(0, 36500)]
     public int PreferredPrintingAgeDays { get; set; }
 
+    /// <summary>The address of the unaltered picture of a printing: {0} and {1} are the first two characters of its Scryfall identifier, {2} is the identifier.</summary>
+    [Required]
+    public string PictureAddressPattern { get; set; } = string.Empty;
+
     /// <summary>The rarities to create, by Scryfall rarity key: name, colour and sort order.</summary>
     public Dictionary<string, MagicTheGatheringRarityOptions> Rarities { get; set; } = new(StringComparer.Ordinal);
 

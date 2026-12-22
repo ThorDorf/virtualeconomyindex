@@ -336,6 +336,7 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
                 Name = item.Name,
                 DefaultVariantIdentifier = item.DefaultVariantIdentifier,
                 AttributesJson = item.AttributesJson,
+                ImageSourceUrl = item.ImageSourceUrl,
             })
             .ToDictionaryAsync(item => item.SourceKey, StringComparer.Ordinal, cancellationToken);
 
@@ -360,7 +361,7 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
                     SourceKey = card.OracleIdentifier,
                     Name = card.Name,
                     Slug = PlaceholderSlugPrefix + inserted.Count.ToString(CultureInfo.InvariantCulture),
-                    ImageSourceUrl = null,
+                    ImageSourceUrl = PictureAddress(card),
                     Status = ItemStatus.Active,
                     AttributesJson = attributesJson,
                     UpdatedAtUtc = context.NowUtc,
@@ -373,6 +374,7 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
             else if (stored.CategoryIdentifier != categoryIdentifier
                 || stored.RarityIdentifier != rarityIdentifier
                 || !string.Equals(stored.Name, card.Name, StringComparison.Ordinal)
+                || !string.Equals(stored.ImageSourceUrl, PictureAddress(card), StringComparison.Ordinal)
                 || !Equals(GameAttributeSerializer.Deserialize<MagicTheGatheringCard>(stored.AttributesJson), attributes))
             {
                 itemUpdates.Add((stored, card, categoryIdentifier, rarityIdentifier, attributesJson));
@@ -407,6 +409,7 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
                         .SetProperty(item => item.CategoryIdentifier, categoryIdentifier)
                         .SetProperty(item => item.RarityIdentifier, rarityIdentifier)
                         .SetProperty(item => item.AttributesJson, attributesJson)
+                        .SetProperty(item => item.ImageSourceUrl, PictureAddress(card))
                         .SetProperty(item => item.UpdatedAtUtc, context.NowUtc),
                     cancellationToken);
         }
@@ -443,6 +446,9 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
             mappingCounts,
         ];
     }
+
+    private string PictureAddress(PilotCard card) => string.Format(
+        CultureInfo.InvariantCulture, options.Value.PictureAddressPattern, card.ScryfallIdentifier[0], card.ScryfallIdentifier[1], card.ScryfallIdentifier);
 
     /// <summary>Upserts the one <c>standard</c> variant of each item by <c>(item_identifier, slug)</c>; returns the variant identifier of each item.</summary>
     private async Task<(TableCounts Counts, Dictionary<int, int> VariantIdentifierByItem)> WriteVariantsAsync(
@@ -609,5 +615,7 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
         public int? DefaultVariantIdentifier { get; init; }
 
         public string? AttributesJson { get; init; }
+
+        public string? ImageSourceUrl { get; init; }
     }
 }

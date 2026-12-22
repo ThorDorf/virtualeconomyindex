@@ -28,6 +28,15 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
             return null;
         }
 
+        if (imageKey.StartsWith(options.ScryfallBaseUrl, StringComparison.Ordinal))
+        {
+            // The address is {host}/{size}/front/7/1/{identifier}.jpg.
+            var path = imageKey[options.ScryfallBaseUrl.Length..];
+            return options.ScryfallSizeNames.TryGetValue(widthPixels, out var sizeName)
+                ? options.ScryfallBaseUrl + sizeName + path[path.IndexOf('/', StringComparison.Ordinal)..]
+                : null;
+        }
+
         var key = GetKey(imageKey);
         if (key is null)
         {
