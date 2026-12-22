@@ -24,7 +24,8 @@ public sealed class SiteFixture : IAsyncLifetime
 
     public Task DisposeAsync() => StopAsync();
 
-    public async Task<IPage> NewPageAsync(bool javaScriptEnabled = true)
+    /// <summary>A visitor who has declined cookies, so the cookie choice covers nothing; <paramref name="firstVisit"/> leaves the choice open.</summary>
+    public async Task<IPage> NewPageAsync(bool javaScriptEnabled = true, bool firstVisit = false)
     {
         var context = await browser!.NewContextAsync(new BrowserNewContextOptions
         {
@@ -33,6 +34,11 @@ public sealed class SiteFixture : IAsyncLifetime
             ViewportSize = new ViewportSize { Width = 1280, Height = 900 },
             BaseURL = BaseAddress.ToString(),
         });
+        if (!firstVisit)
+        {
+            await context.AddCookiesAsync([new Cookie { Name = "cookie-choice", Value = "declined.1.2026-12-22", Url = BaseAddress.ToString() }]);
+        }
+
         return await context.NewPageAsync();
     }
 
@@ -86,6 +92,7 @@ public sealed class SiteFixture : IAsyncLifetime
         // Every test request comes from 127.0.0.1, so the production page limit (120 per minute per address) answers
         // 429 once the suite loads more pages than that; the tests measure pages, not the limiter.
         startInformation.Environment["RateLimiting__Pages__PermitLimit"] = "100000";
+        startInformation.Environment["Analytics__GoogleAnalyticsHostName"] = new Uri(DefaultBaseAddress).Host;
         applicationProcess = Process.Start(startInformation)
             ?? throw new InvalidOperationException("The application process did not start.");
 

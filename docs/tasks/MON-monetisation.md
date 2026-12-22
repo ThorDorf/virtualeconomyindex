@@ -436,6 +436,8 @@ The work has four parts:
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Consent/Core/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.Consent.json`, `site/src/VirtualEconomyIndex.Web/Pages/Shared/BodyEnd/_ConsentLoader.cshtml`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/consent.js`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Consent/Core/`, `site/tests/VirtualEconomyIndex.EndToEnd/Consent/Core/`
 - Read first: `docs/05-monetisation-plan.md` sections 4.1 to 4.4; `docs/06-architecture.md` sections 3.8 and 8 (`Consent:*`); decisions MON-6, HOST-2, HOST-7; `docs/tasks/MON-monetisation.md` sections "Conventions" and "Choices where documents disagree or are silent"
 
+**Already built (2026-12-22, decisions HOST-7 and MON-6).** A first version for Google Analytics alone: `Features/Consent/`, `Components/ConsentBannerContainer/`, `consent.js` and `google-analytics.js`. Extend it instead of starting over.
+
 **Goal.** One first-party script owns the consent state: it sets the Consent Mode version 2 defaults, loads the configured platform, and tells every other loader when a choice is known. Until then nothing from a third party except the platform itself loads.
 
 **Steps.**
@@ -621,6 +623,8 @@ The work has four parts:
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Consent/GoogleAnalytics/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.GoogleAnalytics.json`, `site/src/VirtualEconomyIndex.Web/Pages/Shared/BodyEnd/_GoogleAnalyticsLoader.cshtml`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/google-analytics-loader.js`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Consent/GoogleAnalytics/`, `site/tests/VirtualEconomyIndex.EndToEnd/Consent/GoogleAnalytics/`
 - Read first: `docs/05-monetisation-plan.md` sections 4.2, 4.3 and 10.2 (step 10); `docs/06-architecture.md` section 8 (`Analytics:GoogleAnalyticsEnabled`); decision HOST-7
+
+**Already built (2026-12-22, decisions HOST-7 and MON-6).** A first version for Google Analytics alone: `Features/Consent/`, `Components/ConsentBannerContainer/`, `consent.js` and `google-analytics.js`. Extend it instead of starting over.
 
 **Goal.** Google Analytics can be switched on together with advertising and loads only after consent for statistics.
 

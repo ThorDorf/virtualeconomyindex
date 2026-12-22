@@ -941,7 +941,7 @@ Measurement at launch uses Google Search Console alone plus data the site collec
 
 Not set up at launch; optional upgrades when a measured need appears (MIN-6, HOST-7): the Search Console bulk export to BigQuery (it is not backfilled, so it only adds data from the day it is switched on; until then the interface keeps 16 months), Bing Webmaster Tools (imported from Search Console; Bing already receives URLs through IndexNow), and any third-party analytics script.
 
-Google Analytics is not installed until advertising arrives (HOST-7).
+Google Analytics loads only after the visitor accepts (HOST-7), so it counts fewer visits than the first-party counter.
 
 ### 10.2 Weekly dashboard
 
