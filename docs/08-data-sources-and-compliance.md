@@ -333,7 +333,7 @@ Everything in this section is **Verify** unless marked. Each expansion task star
 | Warframe | warframe.market API version 2, no key, about 3 requests per second. | Semi-official; terms unread. | Yes. |
 | Team Fortress 2 pricing beyond Steam | backpack.tf (key, restrictive toward competing sites), prices.tf. | Grey to prohibited. Use Steam Community Market and DMarket only. | Only if the owner wants key prices in metal. |
 | Magic: The Gathering | Scryfall bulk data: `https://api.scryfall.com/bulk-data`, daily files with dollar and euro prices. | Guidelines are believed to forbid paywalling and plain repackaging, and to treat prices as stale after 24 hours. Believed fine for free pages with added value (SEO-1), but nothing here is confirmed. First choice for the phase 1 pilot (POS-6), "subject to its terms". | Read the guidelines in phase 0, and write to Scryfall wherever they do not answer a point of section 4.1 explicitly. |
-| Pokémon cards | Pokémon TCG API (pokemontcg.io), free key, includes TCGplayer and Cardmarket prices. | Reported to be moving to a paid successor; confirm it still exists. | Check status first. |
+| Pokémon cards | Pokémon TCG API (pokemontcg.io), free key, includes TCGplayer and Cardmarket prices. | Now part of the paid Scrydex; TCGplayer and Cardmarket do not allow this use without written permission (`docs/expansion/sources/pokemon-cards.md`, 2026-12-22). | Blocked until there is written permission. |
 | Cardmarket price guides | Daily public price-guide downloads. | European Union operator with a strong database-right position; terms unread. | **Yes, written permission before any use.** |
 | PriceCharting, TCGplayer | Paid API; closed API. | Display terms unknown; closed to new developers. | Only with a contract. |
 

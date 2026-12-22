@@ -71,6 +71,12 @@ internal sealed partial class StateStep(
                     WHERE profile_page.page_type = 'Marketplace' AND profile_page.state = 'Indexable'
                         AND profile_page.entity_identifier IN ({FirstOfPair}, {SecondOfPair})) = 2
                 ELSE 1
+            END,
+            CASE page.page_type
+                WHEN 'Marketplace' THEN EXISTS (SELECT 1 FROM marketplaces AS shown WHERE shown.identifier = page.entity_identifier AND shown.is_displayed = 0)
+                WHEN 'MarketplaceComparison' THEN EXISTS (SELECT 1 FROM marketplaces AS shown
+                    WHERE shown.identifier IN ({FirstOfPair}, {SecondOfPair}) AND shown.is_displayed = 0)
+                ELSE 0
             END
         FROM page_index_states AS page
         LEFT JOIN release_cohorts AS cohort ON cohort.identifier = page.cohort_identifier
@@ -170,15 +176,18 @@ internal sealed partial class StateStep(
             {
                 tags.Add(CacheTags.Index(checked((short)indexIdentifier)));
             }
+            // The pages read the stored states through a cache with the sitemap tag, and link by them.
             else if (row.PageType == nameof(PageType.Marketplace) && row.EntityIdentifier is { } marketplaceIdentifier)
             {
                 tags.Add(CacheTags.Marketplace(checked((short)marketplaceIdentifier)));
+                tags.Add(CacheTags.Sitemap);
             }
             else if (row.PageType == nameof(PageType.MarketplaceComparison) && row.EntityIdentifier is { } pairIdentifier)
             {
                 var (first, second) = MarketplacePairIdentifier.Split(pairIdentifier);
                 tags.Add(CacheTags.Marketplace(first));
                 tags.Add(CacheTags.Marketplace(second));
+                tags.Add(CacheTags.Sitemap);
             }
             else if (row.GameIdentifier is { } gameIdentifier)
             {
@@ -220,7 +229,8 @@ internal sealed partial class StateStep(
                 reader.IsDBNull(10) ? null : reader.GetInt32(10),
                 RuleReader.ReadBoolean(reader, 11),
                 reader.IsDBNull(12) ? null : RuleReader.ReadInt(reader, 12),
-                RuleReader.ReadBoolean(reader, 13)));
+                RuleReader.ReadBoolean(reader, 13),
+                RuleReader.ReadBoolean(reader, 14)));
         }
 
         return rows;

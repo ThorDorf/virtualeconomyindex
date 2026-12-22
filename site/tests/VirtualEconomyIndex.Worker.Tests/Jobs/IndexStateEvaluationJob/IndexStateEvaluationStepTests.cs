@@ -138,7 +138,7 @@ public sealed class IndexStateEvaluationStepTests
             new(1, pageType, entityIdentifier, null, IndexState.Hidden, true, null, false, null, false, null, true, null);
 
         Assert.Equal(
-            ["marketplace:3", "marketplace:7"],
+            ["marketplace:3", "sitemap", "marketplace:7"],
             StateStep.CacheTagsFor([Row("Marketplace", 3), Row("MarketplaceComparison", MarketplacePairIdentifier.Combine(7, 3))], 10));
     }
 

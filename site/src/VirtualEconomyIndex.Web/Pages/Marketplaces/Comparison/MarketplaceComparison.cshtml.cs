@@ -248,8 +248,6 @@ public sealed class MarketplaceComparisonModel(
     private async Task<IReadOnlyList<(string Text, string Path)>> BuildOtherComparisonsAsync(
         IReadOnlyList<MarketplaceListEntryReadModel> marketplaces, MarketplaceVersusReadModel comparison, CancellationToken cancellationToken)
     {
-        const int MaximumLinks = 4;
-
         var candidates = marketplaces
             .Where(other => !IsOneOf(comparison, other.MarketplaceIdentifier) && other.ItemCoverage > 0)
             .OrderByDescending(other => other.ItemCoverage)
@@ -272,7 +270,7 @@ public sealed class MarketplaceComparisonModel(
 
         return served
             .OrderByDescending(candidate => candidate.State == IndexState.Indexable)
-            .Take(MaximumLinks)
+            .Take(options.Value.OtherComparisonLinkCount)
             .Select(candidate => (candidate.Text, candidate.Path))
             .ToList();
     }

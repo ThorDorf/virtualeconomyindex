@@ -62,7 +62,7 @@ internal sealed class SiteSampleDataPart : ISampleDataPart
 
     private const int ReleasePriorityFactor = 1_000_000;
 
-    /// <summary>The items among the 20 pages of cohort 1, besides the containers, collections, lists, marketplaces and indexes.</summary>
+    /// <summary>The items among the 26 pages of cohort 1, besides the containers, collections, lists, marketplaces, comparisons and indexes.</summary>
     private static readonly string[] CohortItemNames =
     [
         "AK-47 | Redline",

@@ -225,6 +225,13 @@ public sealed class IndexStateEvaluationJobIntegrationTests(DatabaseFixture fixt
         await ExecuteAsync("UPDATE page_index_states SET cohort_identifier = (SELECT MIN(identifier) FROM release_cohorts WHERE status <> 'Planned') WHERE url_path = '/marketplaces/waxpeer/'");
         await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(30)), settings: settings);
         Assert.Equal("Indexable", await StringAsync(StateOf("/marketplaces/skinport-vs-waxpeer/")));
+
+        // A marketplace that is no longer displayed answers 404, so its pages leave the sitemap without the days of grace.
+        await ExecuteAsync("UPDATE marketplaces SET is_displayed = 0 WHERE slug = 'waxpeer'");
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(40)), settings: settings);
+        Assert.Equal("NoIndex", await StringAsync(StateOf("/marketplaces/waxpeer/")));
+        Assert.Equal("NoIndex", await StringAsync(StateOf("/marketplaces/skinport-vs-waxpeer/")));
+        Assert.Equal("Indexable", await StringAsync(StateOf("/marketplaces/skinport/")));
     }
 
     [Fact]
