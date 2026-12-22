@@ -16,6 +16,7 @@ using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 using VirtualEconomyIndex.Web.Pages.Items.PriceLists;
+using VirtualEconomyIndex.Web.Pages.Items.Related;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.Item;
@@ -92,7 +93,7 @@ public sealed class ItemPageBodyBuilder(
         var marketplaceCount = variant?.MarketplaceCount ?? 0;
         return new ItemPageBodyModel(
             Context: context,
-            Sections: sections,
+            Sections: WithoutRepeatedItems(sections),
             Heading: heading,
             ImageAlternativeText: imageAlternativeText,
             Rarity: ParseRarity(item.Item.RarityName),
@@ -113,7 +114,8 @@ public sealed class ItemPageBodyBuilder(
             CurrentVariantUrl: context.IsVariantPage && variant is not null ? VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug) : null,
             ShownVariantUrl: variant is null ? null : VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
             ShownVariantLabel: item.Variants.Count > 1 ? variant?.Label : null,
-            PriceListLink: sections.Select(section => section.Model).OfType<PriceListsSectionModel>().FirstOrDefault()?.Lists[0],
+            PriceListLink: sections.Select(section => section.Model).OfType<PriceListsSectionModel>().FirstOrDefault()?.StageLink,
+            PriceSourceUrl: options.Value.PriceSourceUrls.GetValueOrDefault(item.Game.Slug),
             Offers: offers,
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath,
             Tint: ItemTintColour.AttributeValue(options.Value.GameTints.TryGetValue(item.Game.Slug, out var gameTint)
@@ -122,6 +124,18 @@ public sealed class ItemPageBodyBuilder(
             HistoryFormat: StageNumberFormat.ForPage(formatter.GameCurrencyCode),
             History: history?.Series ?? [],
             Ranges: history is { Series.Count: >= SvgChartRenderer.MinimumPoints } ? BuildRanges(context) : []);
+    }
+
+    /// <summary>Takes the items of the price list tiles out of the related items, so no item is offered twice.</summary>
+    private static List<RenderedPageSection> WithoutRepeatedItems(IReadOnlyList<RenderedPageSection> sections)
+    {
+        var shown = sections.Select(section => section.Model).OfType<PriceListsSectionModel>()
+            .SelectMany(model => model.Items)
+            .Select(item => item.Url)
+            .ToHashSet(StringComparer.Ordinal);
+        return sections
+            .Select(section => section.Model is RelatedItemsModel related ? section with { Model = related.Without(shown) } : section)
+            .ToList();
     }
 
     /// <summary>The open ranges as plain links to the same page; the default range is the bare address.</summary>

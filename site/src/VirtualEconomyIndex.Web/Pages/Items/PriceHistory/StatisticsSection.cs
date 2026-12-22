@@ -59,7 +59,9 @@ public sealed class StatisticsSection(
             Tile("AllTimeHigh", string.Empty, paths.AllTimeHighAndLowMethodologyPath),
             Tile("AllTimeLow", string.Empty, paths.AllTimeHighAndLowMethodologyPath),
             Tile("Volume24Hours", string.Empty, paths.VolumeAndListingsMethodologyPath),
-            Count("Listings", variant.TotalQuantity, paths.VolumeAndListingsMethodologyPath),
+
+            // The exchange inside a game does not tell how many are for sale.
+            Count("Listings", formatter.PricesAreConvertible ? variant.TotalQuantity : 0, paths.VolumeAndListingsMethodologyPath),
             Tile(
                 "LiquidityScore",
                 score is { } value ? formatter.FormatCount(value, CountContext.Tile) : string.Empty,
@@ -71,7 +73,7 @@ public sealed class StatisticsSection(
         // The lowest price and the marketplaces are in the comparison above. A number that is not known yet is left out, and without a price there is nothing to tell.
         return variant.LowestPrice is null
             ? null
-            : new StatisticsModel(text["Heading"].Value, tiles.Where(tile => tile.Value.Length > 0).ToList());
+            : new StatisticsModel(text[formatter.PricesAreConvertible ? "Heading" : "HeadingInGameCurrency"].Value, tiles.Where(tile => tile.Value.Length > 0).ToList());
     }
 
     private string Price(decimal? amount) => amount is null ? string.Empty : formatter.FormatPrice(amount);

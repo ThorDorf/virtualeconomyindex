@@ -1,11 +1,12 @@
 using System.Globalization;
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Web.Components.Formatting;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
 
-/// <summary>One end of the price band: a non-negative amount in United States dollars with a full stop as decimal separator.</summary>
-public abstract class PriceFilterDefinition(IStringLocalizer<ItemListText> text) : IItemListFilterDefinition
+/// <summary>One end of the price band: a non-negative amount in the currency of the page with a full stop as decimal separator.</summary>
+public abstract class PriceFilterDefinition(IStringLocalizer<ItemListText> text, IDisplayFormatter formatter) : IItemListFilterDefinition
 {
     public abstract string ParameterName { get; }
 
@@ -13,7 +14,7 @@ public abstract class PriceFilterDefinition(IStringLocalizer<ItemListText> text)
 
     public ItemListFilterControl Control => ItemListFilterControl.PriceRange;
 
-    public string Label => text[LabelKey].Value;
+    public string Label => text[formatter.PricesAreConvertible ? LabelKey : LabelKey + ItemListText.InGameCurrencySuffix].Value;
 
     public IReadOnlyList<string> AllowedValues => [];
 

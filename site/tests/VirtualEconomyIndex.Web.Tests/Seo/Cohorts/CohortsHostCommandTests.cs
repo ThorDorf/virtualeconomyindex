@@ -1,6 +1,8 @@
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Seo.Cohorts;
+using VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJobCohortRelease;
 
 namespace VirtualEconomyIndex.Web.Tests.Seo.Cohorts;
 
@@ -24,7 +26,7 @@ public sealed class CohortsHostCommandTests
 
     private async Task<(int ExitCode, string Output)> RunAsync(params string[] arguments)
     {
-        var command = new CohortsHostCommand(store, new FakeTimeProvider(Now));
+        var command = new CohortsHostCommand(store, new FakeTimeProvider(Now), Options.Create(new CohortReleaseOptions()));
         using var output = new StringWriter();
         var exitCode = await command.RunAsync(arguments, output, CancellationToken.None);
         return (exitCode, output.ToString());
@@ -35,7 +37,7 @@ public sealed class CohortsHostCommandTests
     [Fact]
     public void The_name_is_seo_cohorts()
     {
-        Assert.Equal("seo-cohorts", new CohortsHostCommand(store, TimeProvider.System).Name);
+        Assert.Equal("seo-cohorts", new CohortsHostCommand(store, TimeProvider.System, Options.Create(new CohortReleaseOptions())).Name);
     }
 
     [Theory]
@@ -143,6 +145,23 @@ public sealed class CohortsHostCommandTests
         Assert.Contains("Refused:", output, StringComparison.Ordinal);
         Assert.Contains(expectedReason, output, StringComparison.Ordinal);
         Assert.Equal(0, store.WriteCount);
+    }
+
+    [Fact]
+    public async Task The_cohort_of_one_game_blocks_no_other_cohort_and_changes_only_by_its_own_number()
+    {
+        store.Cohorts.Add(new CohortSummary(90, ReleaseCohortStatus.Open, 5000, 40, 0m, Now.UtcDateTime));
+
+        Assert.Equal(0, (await RunAsync("close", "1", "--confirm")).ExitCode);
+        store.Cohorts[0] = store.Cohorts[0] with { Status = ReleaseCohortStatus.Closed };
+        Assert.Equal(0, (await RunAsync("open", "2", "--confirm")).ExitCode);
+        Assert.Equal([(short)1, (short)2], store.StatusChanges.Select(change => change.CohortNumber));
+
+        // The pilot cohort itself opens while a lower cohort is planned and another is open.
+        store.Cohorts[^1] = store.Cohorts[^1] with { Status = ReleaseCohortStatus.Planned };
+        store.Cohorts[0] = store.Cohorts[0] with { Status = ReleaseCohortStatus.Open };
+        Assert.Equal(0, (await RunAsync("open", "90", "--confirm")).ExitCode);
+        Assert.Equal((short)90, store.StatusChanges[^1].CohortNumber);
     }
 
     [Theory]

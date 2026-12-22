@@ -4,9 +4,10 @@
 @using VirtualEconomyIndex.Web.Components.ItemGrid
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Related.RelatedItemsSection> Text
 @{
-  ColumnDefinition[] columns = [new("name", Text["ColumnItem"].Value), new("price", Text["ColumnPrice"].Value, Numeric: true)];
+  ColumnDefinition[] columns = [new("name", Text["ColumnItem"].Value), new("price", Text["ColumnPrice"].Value, Numeric: true), new("change", Text["ChangeWindow"].Value, Numeric: true)];
   Func<ItemGridEntry, IHtmlContent> name = @<a href="@item.Url">@item.Name</a>;
-  Func<ItemGridEntry, IHtmlContent> price = @<text><vc:price-display amount="@item.Price" change-percent="@item.ChangePercent" change-window="@Text["ChangeWindow"].Value" size="Small" /></text>;
+  Func<ItemGridEntry, IHtmlContent> price = @<text><vc:price-display amount="@item.Price" size="Small" /></text>;
+  Func<ItemGridEntry, IHtmlContent> change = @<text><partial name="~/Pages/ItemLists/List/_ItemListChangeCell.cshtml" model="@item.ChangePercent" /></text>;
 }
 <section class="page-section" aria-labelledby="related-items-heading">
   <h2 id="related-items-heading">@Model.Heading</h2>
@@ -19,7 +20,7 @@
     else
     {
       <h3>@group.Heading</h3>
-      <vc:data-table caption="@group.Heading" columns="@columns" rows="@([.. group.Items.Select(entry => new DataTableRow(new Dictionary<string, IHtmlContent> { ["name"] = name(entry), ["price"] = price(entry) }))])" caption-hidden="true" />
+      <vc:data-table caption="@group.Heading" columns="@columns" rows="@([.. group.Items.Select(entry => new DataTableRow(new Dictionary<string, IHtmlContent> { ["name"] = name(entry), ["price"] = price(entry), ["change"] = change(entry) }))])" caption-hidden="true" />
     }
   }
   <partial name="~/Pages/Items/Surprise/_SurpriseMeLink.cshtml" model="Model.GameSlug" />

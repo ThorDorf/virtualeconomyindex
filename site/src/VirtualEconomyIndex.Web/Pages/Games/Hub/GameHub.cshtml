@@ -36,7 +36,7 @@
   </div>
 }
 <section class="page-section" aria-labelledby="categories-heading">
-  <h2 id="categories-heading">@Text["CategoriesHeading"]</h2>
+  <h2 id="categories-heading">@Model.CategoriesHeading</h2>
   <ul class="grid list-none grid-cols-1 gap-4 p-0 medium:grid-cols-3">
     @foreach (var category in Model.Categories)
     {

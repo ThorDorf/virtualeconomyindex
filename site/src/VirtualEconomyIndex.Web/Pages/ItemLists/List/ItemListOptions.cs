@@ -31,7 +31,7 @@ public sealed class ItemListOptions : IValidatableObject
     ];
 
     /// <summary>Top categories whose items have other rarities, so the rarity filter is not offered there.</summary>
-    public IList<string> CategoriesWithoutRarityFilter { get; init; } = ["stickers", "agents", "charms", "containers"];
+    public IList<string> CategoriesWithoutRarityFilter { get; init; } = ["stickers", "agents", "charms", "containers", "members-items", "free-to-play-items"];
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
