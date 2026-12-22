@@ -25,7 +25,7 @@ public sealed class RouteMapGameOptions
     [Range(0, 30)]
     public int MinimumTradedDays { get; set; }
 
-    /// <summary>A price a player reported longer ago is drawn fainter.</summary>
+    /// <summary>A price a player reported longer ago is drawn fainter and makes no trip on the page of the game.</summary>
     [Range(1, 100000)]
     public int FaintAfterMinutes { get; set; } = 720;
 

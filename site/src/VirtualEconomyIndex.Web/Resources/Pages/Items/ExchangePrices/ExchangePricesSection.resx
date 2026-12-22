@@ -9,7 +9,7 @@
   <data name="Heading.albion" xml:space="preserve"><value>Price by city</value></data>
   <data name="Note.ffxiv" xml:space="preserve"><value>The lowest price on any world of the data center, before the tax the buyer pays. You can travel to every data center of your own region, and buy there.</value></data>
   <data name="Note.eve" xml:space="preserve"><value>The lowest sell order and the highest buy order in the main station of each hub.</value></data>
-  <data name="Note.albion" xml:space="preserve"><value>The lowest sell order for normal quality in each city, as a player last saw it on the European server. The real price can have changed since then. Offers that nobody has seen for a day are left out. Brecilien lies in the Mists and has no place on the map; it stands beside it.</value></data>
+  <data name="Note.albion" xml:space="preserve"><value>The lowest sell order for normal quality in each city, as a player last saw it on the European server. The real price can have changed since then. Offers that nobody has seen for a day are left out. Brecilien lies in the Mists and has no place on the map; it stands beside it. The best trip leaves out a price far from the usual one.</value></data>
   <data name="ColumnMarket.ffxiv" xml:space="preserve"><value>Data center</value></data>
   <data name="ColumnMarket.eve" xml:space="preserve"><value>Trade hub</value></data>
   <data name="ColumnMarket.albion" xml:space="preserve"><value>City</value></data>

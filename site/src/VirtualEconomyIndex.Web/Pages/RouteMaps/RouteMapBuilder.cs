@@ -25,7 +25,8 @@ public sealed class RouteMapBuilder(
     /// <param name="gameSlug">The slug of the game.</param>
     /// <param name="rows">The prices of the item in every market.</param>
     /// <param name="referencePrice">The reference price of the item, which tells odd offers apart.</param>
-    public RouteMapContent? Build(string gameSlug, IReadOnlyList<MarketplaceComparisonRowReadModel> rows, decimal? referencePrice = null)
+    /// <param name="onlyRecent">True to end the trip only where the price is not faint, as the page of the game does.</param>
+    public RouteMapContent? Build(string gameSlug, IReadOnlyList<MarketplaceComparisonRowReadModel> rows, decimal? referencePrice = null, bool onlyRecent = false)
     {
         ArgumentNullException.ThrowIfNull(rows);
         if (options.Value.Games.GetValueOrDefault(gameSlug) is not { } game)
@@ -63,8 +64,8 @@ public sealed class RouteMapBuilder(
             " " + game.Currency,
             FractionDigits: game.FractionDigits);
 
-        var sources = hubs.Values.Where(hub => !IsTooLow(hub.Ask, referencePrice, game)).ToList();
-        var targets = hubs.Values.Where(hub => !IsTooHigh(hub.Bid, referencePrice, game)).ToList();
+        var sources = hubs.Values.Where(hub => !(onlyRecent && hub.IsFaint) && !IsTooLow(hub.Ask, referencePrice, game)).ToList();
+        var targets = hubs.Values.Where(hub => !(onlyRecent && hub.IsFaint) && !IsTooHigh(hub.Bid, referencePrice, game)).ToList();
         var trips = sources
             .SelectMany(from => targets.Where(to => to != from && to.Bid is not null).Select(to => (From: from, To: to, Profit: Profit(from.Ask, to.Bid!.Value, game))))
             .OrderByDescending(trip => trip.Profit)
@@ -105,10 +106,10 @@ public sealed class RouteMapBuilder(
             return null;
         }
 
-        var routes = await routeQuery.GetBestAsync(gameSlug, game.SaleTaxPercent, game.MinimumQuantity, new TradeRouteRules(game.SellsByOffer, game.MaximumPriceRatio, game.MinimumTradedDays), options.Value.MoreTripCount + 1, cancellationToken);
+        var routes = await routeQuery.GetBestAsync(gameSlug, game.SaleTaxPercent, game.MinimumQuantity, new TradeRouteRules(game.SellsByOffer, game.MaximumPriceRatio, game.MinimumTradedDays, game.FaintAfterMinutes), options.Value.MoreTripCount + 1, cancellationToken);
         if (routes.Count == 0
             || await comparisonQuery.GetAsync(routes[0].VariantIdentifier, cancellationToken) is not { } comparison
-            || Build(gameSlug, comparison.Rows, routes[0].ReferencePrice) is not { From: not null } map)
+            || Build(gameSlug, comparison.Rows, routes[0].ReferencePrice, onlyRecent: true) is not { From: not null } map)
         {
             return null;
         }

@@ -48,7 +48,7 @@ internal sealed class TradeRouteQuery(
         }
 
         return await cachedQuery.GetOrCreateAsync(
-            string.Create(CultureInfo.InvariantCulture, $"{CacheKeyPrefix}:{gameSlug}:{saleTaxPercent}:{minimumQuantity}:{rules.SellsByOffer}:{rules.MaximumPriceRatio}:{rules.MinimumTradedDays}:{count}"),
+            string.Create(CultureInfo.InvariantCulture, $"{CacheKeyPrefix}:{gameSlug}:{saleTaxPercent}:{minimumQuantity}:{rules.SellsByOffer}:{rules.MaximumPriceRatio}:{rules.MinimumTradedDays}:{rules.MaximumReportAgeMinutes}:{count}"),
             QueryCachePolicyNames.ItemList,
             [CacheTags.Prices(game.Identifier), CacheTags.Catalogue(game.Identifier)],
             token => ReadAsync(game.Identifier, saleTaxPercent, minimumQuantity, rules, count, token),
@@ -60,7 +60,8 @@ internal sealed class TradeRouteQuery(
     {
         var share = 1m - saleTaxPercent / 100m;
         var oldest = timeProvider.GetUtcNow().UtcDateTime.AddMinutes(-freshness.Value.ExpiredAfterMinutes);
-        var oldestReport = timeProvider.GetUtcNow().UtcDateTime.AddMinutes(-freshness.Value.ReportExpiredAfterMinutes);
+        var oldestReport = timeProvider.GetUtcNow().UtcDateTime.AddMinutes(
+            -(rules.MaximumReportAgeMinutes > 0 ? Math.Min(rules.MaximumReportAgeMinutes, freshness.Value.ReportExpiredAfterMinutes) : freshness.Value.ReportExpiredAfterMinutes));
         var firstTradeDate = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime).AddDays(-TradeDays);
         var rows = await context.Database.SqlQuery<TradeRouteReadModel>($"""
             WITH pair AS (

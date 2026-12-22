@@ -63,6 +63,7 @@ public sealed class TradeRouteQueryTests(DatabaseFixture fixture) : IAsyncLifeti
         await using var context = fixture.CreateContext();
         await context.Set<MarketplaceListingSummary>().ExecuteUpdateAsync(update => update.SetProperty(summary => summary.ReportedAtUtc, DatabaseFixture.SampleNowUtc.AddHours(-20)));
         Assert.Single(await GetAsync("cs2", 1));
+        Assert.Empty(await GetAsync("cs2", 1, new TradeRouteRules(MaximumReportAgeMinutes: 720)));
 
         await context.Set<MarketplaceListingSummary>().ExecuteUpdateAsync(update => update.SetProperty(summary => summary.ReportedAtUtc, DatabaseFixture.SampleNowUtc.AddHours(-27)));
         Assert.Empty(await GetAsync("cs2", 1));

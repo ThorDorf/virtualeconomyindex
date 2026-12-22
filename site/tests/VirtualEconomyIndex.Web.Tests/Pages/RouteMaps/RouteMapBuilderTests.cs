@@ -86,6 +86,15 @@ public sealed class RouteMapBuilderTests : IDisposable
     }
 
     [Fact]
+    public void The_page_of_the_game_makes_no_trip_with_an_old_price()
+    {
+        MarketplaceComparisonRowReadModel[] rows = [Row("AlbionThetford", "Thetford", 1000m, null, Now.AddHours(-20)), Row("AlbionCaerleon", "Caerleon", 1300m, null, Now)];
+
+        Assert.NotNull(Builder().Build("albion", rows)!.From);
+        Assert.Null(Builder().Build("albion", rows, onlyRecent: true)!.From);
+    }
+
+    [Fact]
     public void Every_place_of_every_map_is_inside_the_drawing()
     {
         Assert.All(
