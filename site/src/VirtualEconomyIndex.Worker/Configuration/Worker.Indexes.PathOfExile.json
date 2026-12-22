@@ -1,0 +1,30 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "poe-currency": {
+        "Name": "VEI PoE Currency Index",
+        "GameSlug": "poe",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 10,
+        "Weighting": "Equal",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "",
+        "Rule": {
+          "Items": [
+            "Currency/CurrencyModValues",
+            "Currency/CurrencyAddModToRare",
+            "Currency/CurrencyDuplicate",
+            "Currency/CurrencyCorrupt",
+            "Currency/CurrencyUpgradeToRare",
+            "Currency/CurrencyGemQuality",
+            "Currency/CurrencyRemoveMod",
+            "Currency/CurrencyPassiveRefund",
+            "Currency/CurrencyUpgradeMagicToRare",
+            "Currency/CurrencyRerollSocketLinks"
+          ]
+        }
+      }
+    }
+  }
+}

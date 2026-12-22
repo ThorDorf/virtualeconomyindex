@@ -1,11 +1,13 @@
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Web.Components.Formatting;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
 
-/// <summary>The <c>rarity</c> filter.</summary>
-public sealed class RarityFilterDefinition(IOptions<ItemListOptions> options, IStringLocalizer<ItemListText> text) : IItemListFilterDefinition
+/// <summary>The <c>rarity</c> filter. A game priced in its own currency has no skin rarities, so it is not offered there.</summary>
+public sealed class RarityFilterDefinition(IOptions<ItemListOptions> options, IStringLocalizer<ItemListText> text, IDisplayFormatter formatter)
+    : IItemListFilterDefinition
 {
     public string ParameterName => "rarity";
 
@@ -27,7 +29,7 @@ public sealed class RarityFilterDefinition(IOptions<ItemListOptions> options, IS
     {
         ArgumentNullException.ThrowIfNull(categoryPath);
         var topCategory = categoryPath.Split('/')[0];
-        return !options.Value.CategoriesWithoutRarityFilter.Contains(topCategory, StringComparer.Ordinal);
+        return formatter.PricesAreConvertible && !options.Value.CategoriesWithoutRarityFilter.Contains(topCategory, StringComparer.Ordinal);
     }
 
     public bool TryApply(string value, ItemListFilter filter, out ItemListFilter updated)

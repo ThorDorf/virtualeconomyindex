@@ -260,7 +260,7 @@ Records use `namespace VirtualEconomyIndex.Domain.Catalogue;` (with `#pragma war
 **Procedure.**
 
 1. One fragment per game, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.Indexes.<GameName>.json` (RuneScape's two games share `Worker.Indexes.RuneScape.json`, EXP-010), with the definitions of the "Decisions needed" table (slug `<game>-100`, name "VEI <short name> 100").
-2. `BaseDateUtc` stays empty; a later one-line pull request sets it on the first day the full constituent set has 14 days of history (EXP-005 step 3). No value is published before.
+2. `BaseDateUtc` is the earliest day the index may start; an empty date keeps the index off. The daily close starts it on the first day with the full constituent set and stores that day as its base date (DATA-10).
 3. `SelectionRule` names an existing rule class. The only planned rule, `VeiCs2100` (ING-037), selects Counter-Strike 2 classes (`WeaponSkin`, `Knife`, `Gloves`) and requires `MinimumMarketplaces` 3; the game tasks own only the fragment, so they have no rule to name. Gap G18.
 4. A single-source game's index cannot meet `MinimumMarketplaces` 3 or the distribution gate `Distribution:QualityGate:MinimumLiveMarketplaces` 3 (gap G7), and an index in a game currency needs G4.
 
@@ -383,6 +383,7 @@ The owner confirms or decides these in the pull request of this guide. None of t
 | Guild Wars 2 | `gw2` | `GuildWars2` | `InGameExchange` |
 | Final Fantasy XIV | `ffxiv` | `FinalFantasy14` | `InGameExchange` |
 | Path of Exile | `poe` | `PathOfExile` | `InGameExchange` |
+| Path of Exile 2 | `poe2` | `PathOfExile2` | `InGameExchange` |
 | Warframe | `warframe` | `Warframe` | `InGameExchange` |
 | Magic: The Gathering | `mtg` | `MagicTheGathering` | `TradingCards` |
 | Pokémon cards | `pokemon` | `PokemonCards` | `TradingCards` |

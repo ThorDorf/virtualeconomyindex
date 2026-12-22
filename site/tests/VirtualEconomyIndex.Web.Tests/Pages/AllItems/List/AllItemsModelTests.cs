@@ -66,6 +66,19 @@ public sealed class AllItemsModelTests
     }
 
     [Fact]
+    public async Task The_texts_name_the_game_of_the_page()
+    {
+        var page = Page(1, 1, 4, SampleItems);
+        var model = CreateModel(new FakeAllItemsPageQuery(page with { Game = page.Game with { Slug = "poe", Name = "Path of Exile", ShortName = "PoE" } }));
+
+        await model.OnGetAsync("poe", CancellationToken.None);
+
+        Assert.StartsWith("All PoE Items: Complete Price List", model.Metadata.Title, StringComparison.Ordinal);
+        Assert.StartsWith("Every Path of Exile item with a price page", model.Metadata.Description, StringComparison.Ordinal);
+        Assert.Equal("All Path of Exile items", model.TextOf("Heading"));
+    }
+
+    [Fact]
     public async Task A_later_page_is_self_canonical_and_has_the_page_suffix()
     {
         var model = CreateModel(new FakeAllItemsPageQuery(Page(2, 3, 1200, SampleItems)), "page=2");

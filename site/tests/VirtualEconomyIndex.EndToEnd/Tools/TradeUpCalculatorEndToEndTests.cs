@@ -24,6 +24,7 @@ public sealed class TradeUpCalculatorEndToEndTests(SiteFixture site)
         {
             await page.FillAsync("#i1-variant", "P90 | Trigon (Field-Tested)");
             await page.FillAsync("#i1-float", "0.20");
+            await page.ClickAsync(".calculator__more > summary");
             await page.FillAsync("#i8-variant", "famas-sergeant.field-tested");
             await page.FillAsync("#i8-float", "0.30");
             await page.FillAsync("#i8-price", "1.50");

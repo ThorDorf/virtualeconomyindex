@@ -34,7 +34,7 @@ public sealed class IndexPageEndToEndTests(SiteFixture site)
         try
         {
             await page.GotoAsync("/cs2/");
-            var address = await page.Locator("main a.item-stage__button[href^='/indexes/']").First.GetAttributeAsync("href");
+            var address = await page.Locator("main a[href^='/indexes/']:not([href='/indexes/'])").First.GetAttributeAsync("href");
             Assert.False(string.IsNullOrEmpty(address), "The game hub links to no index.");
             return address!.Split('#')[0];
         }

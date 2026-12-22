@@ -2,9 +2,11 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Features.Consent;
 
 namespace VirtualEconomyIndex.Web.Components.SiteFooter;
 
@@ -19,9 +21,6 @@ namespace VirtualEconomyIndex.Web.Components.SiteFooter;
 /// </summary>
 public sealed partial class SiteFooterViewComponent : ViewComponent
 {
-    /// <summary>Configuration key that switches the cookie settings button on (architecture document section 8).</summary>
-    public const string ConsentEnabledKey = "Consent:Enabled";
-
     private const string DisclaimerKey = "Disclaimer";
     private const string DataSourcesPath = "/methodology/data-sources/";
     private const string TradingViewUrl = "https://www.tradingview.com/";
@@ -46,7 +45,7 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
     private readonly IStringLocalizerFactory localizerFactory;
     private readonly IStringLocalizer<SiteFooterViewComponent> localizer;
     private readonly IDisplayClock clock;
-    private readonly IConfiguration configuration;
+    private readonly ConsentOptions consent;
     private readonly ILogger<SiteFooterViewComponent> logger;
 
     public SiteFooterViewComponent(
@@ -55,7 +54,7 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         IStringLocalizerFactory localizerFactory,
         IStringLocalizer<SiteFooterViewComponent> localizer,
         IDisplayClock clock,
-        IConfiguration configuration,
+        IOptions<ConsentOptions> consent,
         ILogger<SiteFooterViewComponent> logger)
     {
         this.navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
@@ -63,7 +62,7 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         this.localizerFactory = localizerFactory ?? throw new ArgumentNullException(nameof(localizerFactory));
         this.localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
         this.clock = clock ?? throw new ArgumentNullException(nameof(clock));
-        this.configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+        this.consent = consent?.Value ?? throw new ArgumentNullException(nameof(consent));
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -94,7 +93,7 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
             NavigationLabel: localizer["NavigationLabel"].Value,
             Columns: columns,
             LegalLinks: legalLinks,
-            ShowConsentSettings: configuration.GetValue<bool>(ConsentEnabledKey),
+            ShowConsentSettings: consent.AppliesTo(HttpContext.RequestedPath()),
             ConsentSettingsLabel: localizer["CookieSettings"].Value,
             DataLineText: localizer["DataLine"].Value,
             DataLineLinkText: localizer["DataLineLink"].Value,

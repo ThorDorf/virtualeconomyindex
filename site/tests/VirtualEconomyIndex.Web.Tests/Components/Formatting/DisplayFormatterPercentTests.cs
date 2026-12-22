@@ -42,7 +42,7 @@ public sealed class DisplayFormatterPercentTests
 
     [Theory]
     [InlineData("0.26", "0.26%")]
-    [InlineData("0", "0.00%")]
+    [InlineData("0", "0%")]
     [InlineData("0.994", "0.99%")]
     [InlineData("0.995", "1.0%")]
     [InlineData("1", "1.0%")]

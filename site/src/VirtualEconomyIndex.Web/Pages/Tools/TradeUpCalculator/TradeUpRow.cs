@@ -1,4 +1,5 @@
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
 
 namespace VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator;
 
@@ -6,6 +7,14 @@ namespace VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator;
 public sealed record TradeUpRow(int Number, string Variant, string FloatText, string Price)
 {
     public TradeUpContractInputReadModel? Item { get; init; }
+
+    /// <summary>True when the catalogue has the item, also when it cannot go into a contract.</summary>
+    public bool IsKnown { get; init; }
+
+    /// <summary>The name on the Steam market without its exterior, which follows from the float; the text as entered when the item is not known.</summary>
+    public string DisplayName => Item?.MarketHashName is { } name
+        ? name.Replace($" ({ExteriorFloatBands.GetLabel(Item.Exterior)})", string.Empty, StringComparison.Ordinal)
+        : Variant;
 
     public bool IsEmpty => Variant.Length == 0 && FloatText.Length == 0 && Price.Length == 0;
 

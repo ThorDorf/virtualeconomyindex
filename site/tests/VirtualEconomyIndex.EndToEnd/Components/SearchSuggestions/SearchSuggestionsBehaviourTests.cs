@@ -148,7 +148,7 @@ public sealed class SearchSuggestionsBehaviourTests(StyleGuideSiteFixture site)
 
     [Theory]
     [InlineData(390, 370, 380)]
-    [InlineData(1100, 358, 362)]
+    [InlineData(1100, 414, 418)]
     public async Task The_panel_in_the_header_has_room_for_a_price(int viewportWidth, int minimumWidth, int maximumWidth)
     {
         await using var context = await site.NewContextAsync(viewportWidth, bypassContentSecurityPolicy: true);

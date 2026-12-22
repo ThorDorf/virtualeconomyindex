@@ -23,12 +23,15 @@ else
                     <li class="method-bars__item">
                         <span class="method-bars__name">@bar.Name</span>
                         <span class="method-bars__cost">@bar.CostText</span>
-                        <svg class="method-bars__bar" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width="@bar.LengthPercent" height="1" /></svg>
+                        @if (bar.LengthPercent > 0)
+                        {
+                            <svg class="method-bars__bar" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width="@bar.LengthPercent" height="1" /></svg>
+                        }
                         <span class="method-bars__note">@bar.Note</span>
                     </li>
                 }
             </ol>
-            <p>@Model.Text["MethodsNote", Model.MaximumDaysToBuyMethodItems].Value</p>
+            <p>@methods.Note</p>
         </section>
         @foreach (var table in methods.Tables)
         {

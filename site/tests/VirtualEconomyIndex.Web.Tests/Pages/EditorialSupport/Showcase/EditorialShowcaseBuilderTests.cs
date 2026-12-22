@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Catalogue;
@@ -5,6 +6,7 @@ using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Features.Content.ChartShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
+using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 using VirtualEconomyIndex.Web.Tests.Components.Formatting;
@@ -96,11 +98,28 @@ public sealed class EditorialShowcaseBuilderTests
         Assert.Equal([100m, 110m], tile.Content.DailyCloses);
     }
 
+    [Theory]
+    [InlineData(ContentGame.Cs2, 4)]
+    [InlineData(ContentGame.All, EditorialShowcase.ReadingTint)]
+    public async Task A_text_without_an_item_has_the_colour_of_its_game(ContentGame game, int expected)
+    {
+        var document = Document([]);
+        document = document with { FrontMatter = document.FrontMatter with { Game = game } };
+
+        Assert.Equal(expected, (await BuildAsync(document, null, new EditorialShowcaseOptions { GameTints = { ["cs2"] = 4 } })).Tint);
+    }
+
+    private static Task<EditorialShowcase> BuildAsync(ContentDocument document, ItemPageReadModel? item, EditorialShowcaseOptions options) =>
+        Builder(item, null, options).BuildAsync(document, CancellationToken.None);
+
     private static Task<EditorialShowcase> BuildAsync(ContentDocument document, ItemPageReadModel? item) => Builder(item).BuildAsync(document, CancellationToken.None);
 
     private static EditorialShowcaseBuilder Builder(ItemPageReadModel? item, params ContentDocument[] documents) => Builder(item, null, documents);
 
     private static EditorialShowcaseBuilder Builder(ItemPageReadModel? item, IndexState? caseState, params ContentDocument[] documents) =>
+        Builder(item, caseState, new EditorialShowcaseOptions(), documents);
+
+    private static EditorialShowcaseBuilder Builder(ItemPageReadModel? item, IndexState? caseState, EditorialShowcaseOptions options, params ContentDocument[] documents) =>
         new(
             new ArticleTestSupport.FakeDocumentService(documents, []),
             new OneItemQuery(item),
@@ -108,6 +127,7 @@ public sealed class EditorialShowcaseBuilderTests
             [new ItemChartResolver()],
             new FakeItemPictureColour(),
             DisplayFormatterFactory.Create(),
+            Options.Create(options),
             ArticleTestSupport.Localizer<EditorialShowcaseModule>());
 
     private static ContentDocument Document(IReadOnlyList<string> relatedItems)

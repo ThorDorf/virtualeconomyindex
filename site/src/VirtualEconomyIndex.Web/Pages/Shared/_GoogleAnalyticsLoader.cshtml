@@ -1,0 +1,15 @@
+@using Microsoft.Extensions.Options
+@using VirtualEconomyIndex.Web.Features.Consent
+@using VirtualEconomyIndex.Web.Features.Consent.GoogleAnalytics
+@inject IOptions<ConsentOptions> Consent
+@inject IOptions<GoogleAnalyticsOptions> GoogleAnalytics
+@{
+    var settings = GoogleAnalytics.Value;
+    var path = Context.RequestedPath();
+}
+@* google-analytics.js loads nothing from Google before the visitor accepts in the cookie choice. *@
+@if (Consent.Value.AppliesTo(path) && settings.AppliesTo(path))
+{
+    <require-script name="google-analytics" />
+    <div hidden data-google-analytics="@settings.GoogleAnalyticsMeasurementIdentifier" data-host-name="@settings.GoogleAnalyticsHostName" data-cookie-days="@Consent.Value.MaximumAgeDays"></div>
+}

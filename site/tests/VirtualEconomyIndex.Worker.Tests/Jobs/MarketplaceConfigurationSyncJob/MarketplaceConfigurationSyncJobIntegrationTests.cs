@@ -201,13 +201,13 @@ public sealed class MarketplaceConfigurationSyncJobIntegrationTests : IClassFixt
             Assert.Equal(1, await ScalarAsync("SELECT COUNT(*) FROM `indexes` WHERE configuration_key = 'vei-direct' AND status = 'Live' AND base_value = 0 AND base_date = '2027-01-01' AND game_identifier IS NULL"));
             Assert.Equal(1, await ScalarAsync("SELECT COUNT(*) FROM `indexes` WHERE configuration_key = 'vei-cs2-100' AND status = 'Draft' AND divisor = 1 AND base_value = 1000 AND base_date = '2027-01-01' AND game_identifier IS NOT NULL"));
 
-            await ExecuteAsync("UPDATE `indexes` SET divisor = 2.5, status = 'Live', current_value = 1234.5 WHERE configuration_key = 'vei-cs2-100'");
+            await ExecuteAsync("UPDATE `indexes` SET divisor = 2.5, status = 'Live', base_date = '2027-01-05', current_value = 1234.5 WHERE configuration_key = 'vei-cs2-100'");
             values["Indexes:Definitions:vei-cs2-100:Name"] = "VEI CS2 100 Renamed";
             var (secondJob, _, secondProvider) = CreateJob(values);
             await using var secondDisposable = secondProvider;
             await secondJob.RunStepAsync(Context(), CancellationToken.None);
 
-            Assert.Equal(1, await ScalarAsync("SELECT COUNT(*) FROM `indexes` WHERE configuration_key = 'vei-cs2-100' AND name = 'VEI CS2 100 Renamed' AND divisor = 2.5 AND status = 'Live' AND current_value = 1234.5"));
+            Assert.Equal(1, await ScalarAsync("SELECT COUNT(*) FROM `indexes` WHERE configuration_key = 'vei-cs2-100' AND name = 'VEI CS2 100 Renamed' AND base_date = '2027-01-05' AND divisor = 2.5 AND status = 'Live' AND current_value = 1234.5"));
             Assert.Equal(0, lifetime.StopCount);
         }
     }

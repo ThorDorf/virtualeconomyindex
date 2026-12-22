@@ -13,8 +13,8 @@ namespace VirtualEconomyIndex.Web.Features.PublicData.SearchSuggestions;
 /// </summary>
 public sealed class SearchSuggestionsMapper(IItemImageUrlProvider imageUrlProvider, IDisplayFormatter displayFormatter)
 {
-    /// <summary>The width of the suggestion image in pixels (a configured size of <c>Images:Sizes</c>).</summary>
-    public const int ImageWidthPixels = 64;
+    /// <summary>The width of the suggestion image in pixels, twice its printed width (a configured size of <c>Images:Sizes</c>).</summary>
+    public const int ImageWidthPixels = 128;
 
     private static readonly (SearchDocumentType DocumentType, string GroupType)[] GroupOrder =
     [
@@ -65,7 +65,7 @@ public sealed class SearchSuggestionsMapper(IItemImageUrlProvider imageUrlProvid
         return new(
             result.Title,
             result.UrlPath,
-            imageUrlProvider.GetUrl(result.ImageFileName, ImageWidthPixels),
+            imageUrlProvider.GetUrl(result.ImageSourceUrl ?? result.ImageFileName, ImageWidthPixels),
             result.ReferencePrice is null
                 ? null
                 : displayFormatter.FormatPrice(result.ReferencePrice.Amount, result.ReferencePrice.CurrencyCode),

@@ -36,7 +36,7 @@ Every file starts with a YAML block between two lines of three hyphens. Field na
 | `description` | all | 120 to 155 characters, one or two full sentences, no figure that changes daily. |
 | `type` | all | `article`, `guide`, `glossary`, `methodology`, `marketplace`, `update`, `statistics`, `tool`, and also `legal`, `page`, `author` (for `legal/`, `pages/` and `authors/`; they match the `content_pages.content_type` values `Legal` and `Author`). |
 | `status` | all | `draft` or `published`. |
-| `game` | all | The slug of a game (`cs2`, `osrs`) or `all`. |
+| `game` | all | The slug of a game (`cs2`, `osrs`, `poe`, `poe2`, `mtg`) or `all`. |
 | `author` | all except glossary (optional there) | Slug of a file in `authors/`. Machine-drafted text uses `author: editorial-team` and `machine-assisted: true`. |
 | `reviewer` | all | Slug of a file in `authors/`; differs from `author` when the text was drafted by a machine. |
 | `reviewed` | all | Date of the review pass. Required before `status: published` (playbook 03 section 7.6 item 1); empty while `draft`. |
@@ -93,7 +93,7 @@ Rules:
 
 ## 4. Data short codes
 
-A short code is replaced at build time with the site's own data, its source and its observation time. The only short code fixed by the specification is `{{price:<item-slug>}}`; the rest of this table is defined here and the renderer implements exactly this table.
+A short code is replaced at build time with the site's own data, its source and its observation time. A sentence whose value is missing is left out of the page, so put a value in a sentence of its own. The only short code fixed by the specification is `{{price:<item-slug>}}`; the rest of this table is defined here and the renderer implements exactly this table.
 
 Index slugs are those of specification section 3.14: `cs2-100`, `cs2-case-index`, `cs2-market-capitalisation`. An unknown slug, key or range fails the build.
 
@@ -117,7 +117,7 @@ Inline value codes (written inside a sentence):
 | `{{fee-checked:<marketplace-slug>}}` | Date the marketplace's fees were last checked. |
 | `{{count:<marketplaces\|items\|variants\|cases\|collections>}}` | Number of tracked objects of that kind. |
 | `{{statistic:<figure-key>}}` | A named figure of a statistics page. |
-| `{{first-observation-date}}` | Date of the site's first price observation. |
+| `{{first-observation-date}}` | First day with a daily close of our own, never a calculated day. |
 | `{{as-of}}` | Observation time of the data on the page, in Coordinated Universal Time. |
 | `{{marketplace-link:<marketplace-slug>}}` | Link to the marketplace through `/go/` with the label "Affiliate" where one applies. |
 

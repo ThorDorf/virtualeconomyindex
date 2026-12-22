@@ -1,11 +1,12 @@
 using Microsoft.Extensions.Logging;
 using MySqlConnector;
+using VirtualEconomyIndex.Domain.Site;
 
 namespace VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Steps;
 
 /// <summary>
 /// Step 100: inserts the missing <c>page_index_states</c> row of every item, variant, container (case), collection, category
-/// (<c>ItemList</c>), index and the two movers pages of each game, with the path of decisions section 5 built from the stored
+/// (<c>ItemList</c>), displayed marketplace, pair of displayed marketplaces, index and the two movers pages of each game, with the path of decisions section 5 built from the stored
 /// slugs, <c>state</c> <c>Hidden</c>, <c>release_priority</c> 0 and <c>content_changed_at_utc</c> now. A page that already has a row
 /// (by page type and entity, or by path) is left alone, so an existing row keeps its path. Items that are containers have a case
 /// page instead of an item page. The movers pages carry the game identifier as their entity.
@@ -69,6 +70,20 @@ internal sealed partial class PageRowsStep(MySqlDataSource dataSource, ILogger<P
                 CONCAT('/', game.slug, '/', category.path, '/') {Collate} AS url_path
             FROM item_categories AS category
             JOIN games AS game ON game.identifier = category.game_identifier
+            """ + InsertSuffix),
+        ("Marketplace", InsertPrefix + $"""
+            SELECT 'Marketplace' AS page_type, NULL AS game_identifier, marketplace.identifier AS entity_identifier,
+                CONCAT('/marketplaces/', marketplace.slug, '/') {Collate} AS url_path
+            FROM marketplaces AS marketplace
+            WHERE marketplace.is_displayed = 1
+            """ + InsertSuffix),
+        ("MarketplaceComparison", InsertPrefix + $"""
+            SELECT 'MarketplaceComparison' AS page_type, NULL AS game_identifier,
+                first_marketplace.identifier * {MarketplacePairIdentifier.Factor} + second_marketplace.identifier AS entity_identifier,
+                CONCAT('/marketplaces/', first_marketplace.slug, '-vs-', second_marketplace.slug, '/') {Collate} AS url_path
+            FROM marketplaces AS first_marketplace
+            JOIN marketplaces AS second_marketplace ON first_marketplace.slug < second_marketplace.slug
+            WHERE first_marketplace.is_displayed = 1 AND second_marketplace.is_displayed = 1
             """ + InsertSuffix),
         ("Index", InsertPrefix + $"""
             SELECT 'Index' AS page_type, market_index.game_identifier, market_index.identifier AS entity_identifier,

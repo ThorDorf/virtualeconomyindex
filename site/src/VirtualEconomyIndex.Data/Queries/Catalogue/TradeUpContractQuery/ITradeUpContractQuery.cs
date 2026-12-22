@@ -8,7 +8,7 @@ public interface ITradeUpContractQuery
 
     /// <summary>
     /// Finds the variants behind <paramref name="variantReferences"/>, each written as <c>{itemSlug}.{variantSlug}</c> or as
-    /// the exact market hash name, and every item one rarity above them in the same collections.
+    /// the market hash name, with or without the exterior at its end, and every item one rarity above them in the same collections.
     /// Returns <c>null</c> for an unknown game.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">There are more than <see cref="MaximumReferences"/> references.</exception>

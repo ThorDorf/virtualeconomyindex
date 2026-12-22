@@ -293,6 +293,7 @@ public sealed class ItemListPageModelTests : IDisposable
 
         Assert.Equal(["name", "price", "change-24-hours", "change-7-days", "change-30-days", "trend"], model.Body.Columns.Select(column => column.Key));
         Assert.Equal("3 items, priced from 3 gp to 110 gp.", model.Body.Stage.Lead);
+        Assert.Empty(model.Body.Summary);
         Assert.DoesNotContain("skin", model.Metadata.Title + model.Metadata.Description + model.Body.Heading, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(model.Body.RelatedGroups!.Entries, entry => entry.Text.Contains("skin", StringComparison.OrdinalIgnoreCase));
     }

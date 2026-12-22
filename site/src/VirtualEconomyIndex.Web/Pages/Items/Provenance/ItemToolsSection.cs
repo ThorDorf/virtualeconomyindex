@@ -18,7 +18,7 @@ public sealed class ItemToolsSection(
     private const string ItemPlaceholder = "{item}";
     private const string PricePlaceholder = "{price}";
 
-    public int Order => 1300;
+    public int Order => 1100;
 
     public string PartialPath => "~/Pages/Items/Provenance/_ItemTools.cshtml";
 
