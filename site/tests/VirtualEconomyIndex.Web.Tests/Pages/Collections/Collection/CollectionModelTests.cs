@@ -177,6 +177,8 @@ public sealed class CollectionModelTests
         public int? GetHueStep(string? imageSourceUrl) => null;
 
         public bool HasClearColour(string? imageSourceUrl) => false;
+
+        public int? GetHueStep(string? imageSourceUrl, string gameSlug) => null;
     }
 
     private sealed class FakeItemListNodeBuilder : IItemListNodeBuilder

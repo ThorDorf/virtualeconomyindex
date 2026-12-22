@@ -49,6 +49,12 @@ public sealed class IndexDailyCloseJobTests
         Assert.Equal(expected, passed);
     }
 
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(0, false)]
+    public void A_game_with_one_official_exchange_needs_only_that_one(int marketplaces, bool expected) =>
+        Assert.Equal(expected, IndexDailyCloseRules.EvaluateGate(1000m, 100m, marketplaces, 1000m, Gate, isInGameExchange: true).Passed);
+
     [Fact]
     public void The_change_is_against_the_previous_final_close_and_none_passes()
     {

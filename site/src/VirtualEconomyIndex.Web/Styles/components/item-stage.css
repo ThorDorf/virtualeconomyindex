@@ -143,6 +143,12 @@
   gap: 0 calc(var(--spacing) * 4);
 }
 
+/* The colour of a link is too faint on the coloured ground, so the line tells it. */
+.item-stage__note a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 /* On a phone the age alone keeps the line in one row. */
 @media (width < 48rem) {
   .item-stage__note .relative-time__prefix {
@@ -243,28 +249,28 @@
   min-height: 40rem;
 }
 
-/* A long introduction pushes the line down instead of running into it. */
-.item-stage--without-picture:has(.stage-graph) .item-stage__heading:has(.item-stage__lead) {
+/* Without a picture the words push the line down instead of running into it. */
+.item-stage--without-picture:has(.stage-graph) .item-stage__heading {
   margin-block-end: calc(var(--stage-graph-height, 7.5rem) + var(--spacing) * 20);
 }
 
-/* The page after its opening (a stage, the element that holds it, or a row of pictures): wide steps, large headings. */
-:is(.item-stage, .stage-pair, .share-bars, .picture-navigation, :has(> .item-stage)) ~ .page-section {
+/* The page after the stage, or after the element that holds it: wide steps, large headings. */
+:is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section {
   margin-block-start: calc(var(--spacing) * 16);
 }
 
-:is(.item-stage, .stage-pair, .share-bars, .picture-navigation, :has(> .item-stage)) ~ .page-section > h2 {
+:is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section > h2 {
   font-size: 2rem;
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
 
 @media (width >= 48rem) {
-  :is(.item-stage, .stage-pair, .share-bars, .picture-navigation, :has(> .item-stage)) ~ .page-section {
+  :is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section {
     margin-block-start: calc(var(--spacing) * 26);
   }
 
-  :is(.item-stage, .stage-pair, .share-bars, .picture-navigation, :has(> .item-stage)) ~ .page-section > h2 {
+  :is(.item-stage, :has(> .item-stage), .picture-navigation, .stage-pair, .share-bars) ~ .page-section > h2 {
     font-size: 2.75rem;
   }
 

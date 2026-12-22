@@ -4,6 +4,7 @@ using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 using VirtualEconomyIndex.Web.Tests.Components.Formatting;
@@ -13,16 +14,17 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.Items.PriceHistory;
 
 public sealed class StatisticsSectionTests
 {
-    private static async Task<StatisticsModel> BuildAsync(VariantPageReadModel? page) =>
-        Assert.IsType<StatisticsModel>(await BuildModelAsync(page, variantIdentifier: 2));
+    private static async Task<StatisticsModel> BuildAsync(VariantPageReadModel? page, IPageCurrency? pageCurrency = null) =>
+        Assert.IsType<StatisticsModel>(await BuildModelAsync(page, variantIdentifier: 2, pageCurrency));
 
-    private static ValueTask<object?> BuildModelAsync(VariantPageReadModel? page, int variantIdentifier)
+    private static ValueTask<object?> BuildModelAsync(VariantPageReadModel? page, int variantIdentifier, IPageCurrency? pageCurrency = null)
     {
         var section = new StatisticsSection(
             new FakeVariantPageQuery(page),
-            DisplayFormatterFactory.Create(),
+            DisplayFormatterFactory.Create(pageCurrency: pageCurrency),
             Localizer<StatisticsSection>(),
-            Options.Create(new ItemPriceHistoryOptions()));
+            Options.Create(new ItemPriceHistoryOptions()),
+            Options.Create(new ItemPageOptions()));
         return section.BuildModelAsync(Context(StandardItem(), variantIdentifier), CancellationToken.None);
     }
 
@@ -39,6 +41,18 @@ public sealed class StatisticsSectionTests
         Assert.Equal("How easily it sells", model.Heading);
         Assert.Equal(["For sale now", "Liquidity score, out of 100"], model.Tiles.Select(tile => tile.Label));
         Assert.All(model.Tiles, tile => Assert.StartsWith("/methodology/", tile.MethodologyPath, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task A_game_with_its_own_currency_has_a_price_range_and_no_listings()
+    {
+        var page = VariantPage(StandardItem(), 2, IndexState.NoIndex) with { LiquidityScore = null, Statistics = [new(30, 4100m, 3900m, 4000m, null, true)] };
+
+        var model = await BuildAsync(page, new FixedPageCurrency());
+
+        Assert.Equal("Price range", model.Heading);
+        Assert.Equal(["30 day high", "30 day low"], model.Tiles.Select(tile => tile.Label));
+        Assert.Equal("4,100 gp", Value(model, "30 day high"));
     }
 
     [Fact]
@@ -61,13 +75,27 @@ public sealed class StatisticsSectionTests
     }
 
     [Fact]
+    public async Task A_game_whose_one_price_source_is_not_a_shop_has_no_numbers_section()
+    {
+        var section = new StatisticsSection(
+            new FakeVariantPageQuery(VariantPage(StandardItem(), 2, IndexState.NoIndex)),
+            DisplayFormatterFactory.Create(),
+            Localizer<StatisticsSection>(),
+            Options.Create(new ItemPriceHistoryOptions()),
+            Options.Create(new ItemPageOptions { GamesWithOnePriceSource = [StandardItem().Game.Slug] }));
+
+        Assert.Null(await section.BuildModelAsync(Context(StandardItem(), 2), CancellationToken.None));
+    }
+
+    [Fact]
     public async Task An_item_without_a_variant_has_no_tiles()
     {
         var section = new StatisticsSection(
             new FakeVariantPageQuery(null),
             DisplayFormatterFactory.Create(),
             Localizer<StatisticsSection>(),
-            Options.Create(new ItemPriceHistoryOptions()));
+            Options.Create(new ItemPriceHistoryOptions()),
+            Options.Create(new ItemPageOptions()));
         var context = new ItemPageContext(MakeItem(), null, false, null, ChartRange.NinetyDays);
 
         Assert.Null(await section.BuildModelAsync(context, CancellationToken.None));

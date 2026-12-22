@@ -43,7 +43,8 @@ public sealed class EmptyDatabaseMigrationTests : IAsyncLifetime
         {
             await migrator.MigrateAsync(name);
             var tableCount = await CountTablesAsync();
-            Assert.True(tableCount > previousTableCount, $"Migration {name} added no table.");
+            // A migration that adds a game (Exp010) adds rows and no table.
+            Assert.True(tableCount >= previousTableCount, $"Migration {name} removed a table.");
             previousTableCount = tableCount;
         }
 

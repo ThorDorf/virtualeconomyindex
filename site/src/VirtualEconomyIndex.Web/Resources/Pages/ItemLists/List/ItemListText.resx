@@ -6,14 +6,18 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="Introduction" xml:space="preserve"><value>{0} {1} items with reference prices.</value></data>
+  <data name="IntroductionInGameCurrency" xml:space="preserve"><value>{0} items with a price in game gold.</value></data>
   <data name="IntroductionWithRange" xml:space="preserve"><value>{0} {1} items, priced from {2} to {3}.</value></data>
+  <data name="IntroductionWithRangeInGameCurrency" xml:space="preserve"><value>{0} items, priced from {2} to {3}.</value></data>
   <data name="FiltersSummary" xml:space="preserve"><value>Filters</value></data>
   <data name="ApplyFilters" xml:space="preserve"><value>Apply filters</value></data>
   <data name="ClearFilters" xml:space="preserve"><value>Clear</value></data>
   <data name="AnyValue" xml:space="preserve"><value>Any</value></data>
   <data name="RarityLabel" xml:space="preserve"><value>Rarity</value></data>
   <data name="PriceFromLabel" xml:space="preserve"><value>Price from (US dollars)</value></data>
+  <data name="PriceFromLabelInGameCurrency" xml:space="preserve"><value>Price from (gp)</value></data>
   <data name="PriceToLabel" xml:space="preserve"><value>Price to (US dollars)</value></data>
+  <data name="PriceToLabelInGameCurrency" xml:space="preserve"><value>Price to (gp)</value></data>
   <data name="Rarity.rarity_common_weapon" xml:space="preserve"><value>Consumer Grade</value></data>
   <data name="Rarity.rarity_uncommon_weapon" xml:space="preserve"><value>Industrial Grade</value></data>
   <data name="Rarity.rarity_rare_weapon" xml:space="preserve"><value>Mil-Spec</value></data>
@@ -43,7 +47,13 @@
   <data name="EmptyText" xml:space="preserve"><value>This list has no items yet.</value></data>
   <data name="EmptyActionText" xml:space="preserve"><value>Go up one level</value></data>
   <data name="LinkCategory" xml:space="preserve"><value>{0} skins</value></data>
+  <data name="LinkCategoryInGameCurrency" xml:space="preserve"><value>{0}</value></data>
   <data name="LinkGameHub" xml:space="preserve"><value>{0} skin prices</value></data>
+  <data name="LinkCategory.Magic" xml:space="preserve"><value>{0}</value></data>
+  <data name="LinkGameHub.Magic" xml:space="preserve"><value>{0} card prices</value></data>
+  <data name="Introduction.Magic" xml:space="preserve"><value>{1}: {0} cards with prices.</value></data>
+  <data name="IntroductionWithRange.Magic" xml:space="preserve"><value>{1}: {0} cards, priced from {2} to {3}.</value></data>
+  <data name="LinkGameHubInGameCurrency" xml:space="preserve"><value>{0} item prices</value></data>
   <data name="LinkAllItems" xml:space="preserve"><value>All {0} items</value></data>
   <data name="ViewLabel" xml:space="preserve"><value>View</value></data>
   <data name="ViewPictures" xml:space="preserve"><value>Pictures</value></data>
@@ -56,4 +66,8 @@
   <data name="CardWindow7Days" xml:space="preserve"><value>7 days</value></data>
   <data name="CardPeriod24Hours" xml:space="preserve"><value>Change in 24 hours</value></data>
   <data name="CardPeriod7Days" xml:space="preserve"><value>Change in 7 days</value></data>
+  <data name="ViewLines" xml:space="preserve"><value>Price lines</value></data>
+  <data name="CardPeriod30Days" xml:space="preserve"><value>Change in 30 days</value></data>
+  <data name="StageAction.Magic" xml:space="preserve"><value>See this card</value></data>
+  <data name="LinkAllItems.Magic" xml:space="preserve"><value>All {0} cards</value></data>
 </root>

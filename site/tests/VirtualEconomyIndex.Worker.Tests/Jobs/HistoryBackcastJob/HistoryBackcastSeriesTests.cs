@@ -8,7 +8,7 @@ namespace VirtualEconomyIndex.Worker.Tests.Jobs.HistoryBackcastJob;
 public sealed class HistoryBackcastSeriesTests
 {
     private static readonly DateOnly Friday = new(2026, 11, 6);
-    private static readonly string[] Priority = ["SteamListingHistory", "CsFloatHistory"];
+    private static readonly string[] Priority = ["SteamListingHistory", "CsFloatHistory", "RuneScapeWiki"];
 
     private static readonly Dictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>> Rates = new()
     {
@@ -98,7 +98,7 @@ public sealed class HistoryBackcastSeriesTests
 
         var schedule = JobScheduleReader.Read(configuration, "HistoryBackcastJob");
         Assert.True(schedule.Enabled);
-        Assert.Equal(3600, schedule.IntervalSeconds);
+        Assert.Equal(900, schedule.IntervalSeconds);
         var options = configuration.GetSection(HistoryBackcastJobOptions.SectionName).Get<HistoryBackcastJobOptions>()!;
         Assert.Equal(Priority, options.SourcePriority);
         Assert.Equal(365, options.MaximumDays);

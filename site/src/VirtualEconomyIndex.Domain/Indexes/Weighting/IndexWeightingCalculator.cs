@@ -9,6 +9,9 @@ public static class IndexWeightingCalculator
     /// <summary>The number of decimals of a weight and of units (columns <c>weight DECIMAL(12,10)</c> and <c>units DECIMAL(24,10)</c>).</summary>
     public const int DecimalPlaces = 10;
 
+    private const decimal HighPriceStart = 1_000_000m;
+    private const decimal HighPriceUnitsScale = 1_000_000_000m;
+
     /// <summary>
     /// Weights proportional to the bases, capped at <paramref name="maximumWeight"/>. While any weight exceeds the cap it is set
     /// to the cap and the excess is spread over the uncapped weights in proportion to them, until none exceeds the cap.
@@ -123,9 +126,10 @@ public static class IndexWeightingCalculator
     }
 
     /// <summary>
-    /// Fixes the units and divisor at a rebalance: <c>Units = Weight ÷ Price</c> (10 decimals) and
+    /// Fixes the units and divisor at a rebalance: <c>Units = Weight × Scale ÷ Price</c> (10 decimals) and
     /// <c>Divisor = (Σ Units × Price) ÷ indexValueAtRebalance</c>, so that <c>Σ Units × Price ÷ Divisor</c> equals the value at the
-    /// rebalance and afterwards <c>Index(r) × Σ w × P(t) ÷ P(r)</c>. Position 1 is the largest weight; ties by variant identifier.
+    /// rebalance and afterwards <c>Index(r) × Σ w × P(t) ÷ P(r)</c>. The scale is 1 unless a price reaches a million, as prices in
+    /// game coins do (decision URL-3): without it the units of such a constituent would round to 0. The divisor cancels it out. Position 1 is the largest weight; ties by variant identifier.
     /// </summary>
     /// <param name="candidates">The constituents with their prices at the rebalance, each price greater than zero.</param>
     /// <param name="weights">One weight per candidate, in the same order, each between 0 and 1.</param>
@@ -169,11 +173,12 @@ public static class IndexWeightingCalculator
             }
         }
 
+        decimal scale = candidates.Max(candidate => candidate.Price) >= HighPriceStart ? HighPriceUnitsScale : 1m;
         decimal[] units = new decimal[candidates.Count];
         decimal priceWeightedTotal = 0m;
         for (int index = 0; index < candidates.Count; index++)
         {
-            units[index] = Math.Round(weights[index] / candidates[index].Price, DecimalPlaces, MidpointRounding.AwayFromZero);
+            units[index] = Math.Round(weights[index] * scale / candidates[index].Price, DecimalPlaces, MidpointRounding.AwayFromZero);
             priceWeightedTotal += units[index] * candidates[index].Price;
         }
 

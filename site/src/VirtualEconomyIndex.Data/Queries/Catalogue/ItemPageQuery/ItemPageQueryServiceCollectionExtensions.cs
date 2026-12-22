@@ -16,7 +16,7 @@ public static class ItemPageQueryServiceCollectionExtensions
         services
             .AddOptions<RelatedItemsOptions>()
             .Bind(configuration.GetSection(RelatedItemsOptions.SectionName))
-            .Validate(options => options.IsValid(), "RelatedItems:MaximumItemsPerWord must be positive.")
+            .Validate(options => options.IsValid(), "RelatedItems: CommonWordPercent must lie between 0 and 100 and CommonWordMinimumItems must be positive.")
             .ValidateOnStart();
         services.TryAddScoped<IItemPageQuery, ItemPageQuery>();
         return services;

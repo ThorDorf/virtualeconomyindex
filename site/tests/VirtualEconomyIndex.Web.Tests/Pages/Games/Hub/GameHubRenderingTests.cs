@@ -1,5 +1,6 @@
 using System.Net;
 using AngleSharp.Dom;
+using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 
@@ -39,9 +40,57 @@ public sealed class GameHubRenderingTests
     }
 
     [Fact]
+    public async Task A_game_without_an_index_opens_with_the_item_that_rose_most()
+    {
+        using var host = new HubTestHost(
+            HubSamples.Hub(indexes: [], capitalisation: []),
+            items: [Rising("First", 20m), Rising("Second", 8m), Rising("Fallen", -3m)]);
+
+        var document = await host.GetAsync(Path);
+
+        var stage = Assert.Single(document.QuerySelectorAll("main [data-stage]:has(h1)"));
+        Assert.Equal("Sample Game skin prices", Text(stage.QuerySelector("h1")!));
+        Assert.Contains("First, up most this week", stage.TextContent, StringComparison.Ordinal);
+        Assert.NotNull(stage.QuerySelector("a[href='/sample-game/items/first/']"));
+        Assert.Equal(["/sample-game/items/second/"], document.QuerySelectorAll("a.item-graph-tile").Select(Address));
+        Assert.Single(document.QuerySelectorAll("h1"));
+    }
+
+    [Fact]
+    public async Task A_game_without_an_index_where_nothing_rose_has_the_plain_heading()
+    {
+        using var host = new HubTestHost(HubSamples.Hub(indexes: [], capitalisation: []), items: [Rising("Fallen", -3m)]);
+
+        var document = await host.GetAsync(Path);
+
+        Assert.Empty(document.QuerySelectorAll("main [data-stage]:has(h1)"));
+        Assert.Single(document.QuerySelectorAll("h1"));
+    }
+
+    private static ItemListItemReadModel Rising(string name, decimal changePercent7Days) => new(
+        name,
+        name.ToLowerInvariant(),
+        null,
+        null,
+        null,
+        null,
+        new PriceReadModel(12m, "USD", null, null, new DateTime(2026, 12, 20, 14, 0, 0, DateTimeKind.Utc)),
+        null,
+        changePercent7Days,
+        null,
+        1,
+        1,
+        12m,
+        []);
+
+    [Fact]
     public async Task Every_category_card_links_to_a_path_of_the_read_model_or_a_fixed_path()
     {
-        using var host = new HubTestHost(HubSamples.Hub(), HubSamples.IndexPage(), marketItems: [HubSamples.MarketItem(1)]);
+        using var host = new HubTestHost(
+            HubSamples.Hub(),
+            HubSamples.IndexPage(),
+            marketItems: [HubSamples.MarketItem(1)],
+            settings: new Dictionary<string, string?> { ["GameHub:GamesWithCases:0"] = HubSamples.GameSlug });
 
         var document = await host.GetAsync(Path);
 

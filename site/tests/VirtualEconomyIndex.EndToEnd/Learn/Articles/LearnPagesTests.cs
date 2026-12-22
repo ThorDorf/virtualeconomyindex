@@ -14,14 +14,20 @@ namespace VirtualEconomyIndex.EndToEnd.Learn.Articles;
 public sealed class LearnPagesTests(SiteFixture site, MethodologyPagesTests.SampleDataLoaded sampleDataLoaded) : IClassFixture<MethodologyPagesTests.SampleDataLoaded>
 {
     [Fact]
-    public async Task The_hub_links_to_an_article()
+    public async Task The_hub_opens_from_the_header_and_links_only_to_articles_that_answer()
     {
         Assert.True(sampleDataLoaded.Loaded, sampleDataLoaded.Output);
 
         await PageSmoke.RunAsync(site, "/learn/", async hub =>
         {
             Assert.Equal("Learn", (await hub.Locator("main h1").InnerTextAsync()).Trim());
-            Assert.True(await hub.Locator("main li a[href^='/learn/']").CountAsync() > 0);
+            // The sample articles have no text file, so the hub lists none of them; the integration tests cover the list.
+            foreach (var link in await hub.Locator("main a[href^='/learn/']").AllAsync())
+            {
+                var response = await hub.APIRequest.GetAsync(new Uri(new Uri(hub.Url), await link.GetAttributeAsync("href")).AbsoluteUri);
+                Assert.Equal(200, response.Status);
+            }
+
             Assert.True(await hub.Locator("header a[href='/learn/']").CountAsync() > 0);
         });
     }

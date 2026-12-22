@@ -199,8 +199,8 @@ public sealed class HomeModelTests
         HomeShellOptions? options = null,
         string[]? gameHubPaths = null,
         HomePageReadModel? overview = null,
-        DateTimeOffset? now = null,
-        bool articlesServed = true)
+        bool articlesServed = true,
+        DateTimeOffset? now = null)
     {
         loader = new FakeSectionLoader();
         var model = new HomeModel(

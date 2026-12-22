@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using VirtualEconomyIndex.Data.Composition.Commands;
 using VirtualEconomyIndex.Data.Writers;
 using VirtualEconomyIndex.Worker.CacheInvalidation;
 using VirtualEconomyIndex.Worker.Scheduling;
@@ -26,11 +25,10 @@ public static class MagicTheGatheringCatalogueImportJobServiceCollectionExtensio
             .ValidateOnStart();
 
         services.TryAddSingleton(TimeProvider.System);
-        services.TryAddSingleton<IPilotCardListSource, FilePilotCardListSource>();
+        services.TryAddScoped<PilotCardListStore>();
         services.AddSlugAllocator();
         services.AddCacheInvalidationEventWriter();
         services.AddBackgroundJob<MagicTheGatheringCatalogueImportJob>();
-        services.TryAddEnumerable(ServiceDescriptor.Scoped<IHostCommand, SelectMagicPilotCardsHostCommand>());
         return services;
     }
 }

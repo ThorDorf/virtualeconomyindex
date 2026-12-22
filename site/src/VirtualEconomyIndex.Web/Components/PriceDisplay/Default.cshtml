@@ -14,7 +14,7 @@
 }
 else
 {
-  <data class="price-display__value numeric" value="@Model.InvariantAmount" data-currency-amount="@Model.InvariantAmount" title="@Model.Title">@Model.PriceText</data>
+  <data class="price-display__value numeric" value="@Model.InvariantAmount" @Model.ConversionAttribute title="@Model.Title">@Model.PriceText</data>
 }
 @if (Model.StaleObservedAt is not null)
 {

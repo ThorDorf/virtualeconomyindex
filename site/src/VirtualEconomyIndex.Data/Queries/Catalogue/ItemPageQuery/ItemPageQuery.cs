@@ -83,7 +83,7 @@ internal sealed class ItemPageQuery(
             return null;
         }
 
-        var variants = await ReadVariantsAsync(itemIdentifier, cancellationToken);
+        var variants = await ReadVariantsAsync(itemIdentifier, header.NativeCurrencyCode ?? ReferenceCurrencyCode, cancellationToken);
         var collections = await ReadCollectionsAsync(itemIdentifier, cancellationToken);
         var containers = await ReadContainersAsync(itemIdentifier, cancellationToken);
         var indexMemberships = await ReadIndexMembershipsAsync(itemIdentifier, cancellationToken);
@@ -135,6 +135,7 @@ internal sealed class ItemPageQuery(
                 GameSlug = item.Game.Slug,
                 GameName = item.Game.Name,
                 GameShortName = item.Game.ShortName,
+                NativeCurrencyCode = context.Set<Currency>().Where(currency => currency.Identifier == item.Game.NativeCurrencyIdentifier).Select(currency => currency.Code).FirstOrDefault(),
                 ItemIdentifier = item.Identifier,
                 Name = item.Name,
                 Slug = item.Slug,
@@ -165,7 +166,7 @@ internal sealed class ItemPageQuery(
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    private async Task<IReadOnlyList<ItemPageVariantReadModel>> ReadVariantsAsync(int itemIdentifier, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<ItemPageVariantReadModel>> ReadVariantsAsync(int itemIdentifier, string referenceCurrencyCode, CancellationToken cancellationToken)
     {
         var rows = await (
                 from variant in context.Set<ItemVariant>().AsNoTracking()
@@ -201,24 +202,24 @@ internal sealed class ItemPageQuery(
                     LiquidityScore = (int?)referencePrice.LiquidityScore,
                     TotalQuantity = (int?)referencePrice.TotalQuantity,
                     ListedValue = (decimal?)referencePrice.ListedValue,
+                    IsPageServed = context.Set<PageIndexState>().Any(state =>
+                        state.PageType == PageType.Variant && state.EntityIdentifier == variant.Identifier && state.State != IndexState.Hidden),
                     HistoryDays = context.Set<ReferencePriceDaily>().Count(daily => daily.VariantIdentifier == variant.Identifier && daily.ClosePrice != null),
                     HistoryLowPrice = context.Set<ReferencePriceDaily>().Where(daily => daily.VariantIdentifier == variant.Identifier).Min(daily => daily.ClosePrice),
                     HistoryHighPrice = context.Set<ReferencePriceDaily>().Where(daily => daily.VariantIdentifier == variant.Identifier).Max(daily => daily.ClosePrice),
-                    IsPageServed = context.Set<PageIndexState>().Any(state =>
-                        state.PageType == PageType.Variant && state.EntityIdentifier == variant.Identifier && state.State != IndexState.Hidden),
                 })
             .ToListAsync(cancellationToken);
 
         var expiredBeforeUtc = timeProvider.GetUtcNow().UtcDateTime
             .AddMinutes(-freshnessOptions.Value.ExpiredAfterMinutes);
 
-        return rows.Select(row => ToVariant(row, expiredBeforeUtc)).ToList();
+        return rows.Select(row => ToVariant(row, referenceCurrencyCode, expiredBeforeUtc)).ToList();
     }
 
-    private static ItemPageVariantReadModel ToVariant(ItemPageVariantRow row, DateTime expiredBeforeUtc)
+    private static ItemPageVariantReadModel ToVariant(ItemPageVariantRow row, string referenceCurrencyCode, DateTime expiredBeforeUtc)
     {
         PriceReadModel? referencePrice = row is { ReferencePrice: { } amount, CalculatedAtUtc: { } calculatedAtUtc }
-            ? new PriceReadModel(amount, ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
+            ? new PriceReadModel(amount, referenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
             : null;
 
         PriceReadModel? lowestPrice = row is
@@ -248,10 +249,10 @@ internal sealed class ItemPageQuery(
             row.HasReferencePriceRow ? row.TotalQuantity ?? 0 : 0,
             row.HasReferencePriceRow ? row.ListedValue ?? 0m : 0m)
         {
+            IsPageServed = row.IsPageServed,
             HistoryDays = row.HistoryDays,
             HistoryLowPrice = row.HistoryLowPrice,
             HistoryHighPrice = row.HistoryHighPrice,
-            IsPageServed = row.IsPageServed,
         };
     }
 
@@ -397,11 +398,11 @@ internal sealed class ItemPageQuery(
         }
 
         var rows = await query.ToListAsync(cancellationToken);
-        return SelectRelatedItems(rows);
+        return SelectRelatedItems(rows, header.NativeCurrencyCode);
     }
 
     /// <summary>Takes the groups in order, each up to its count, skipping items already taken.</summary>
-    internal static IReadOnlyList<ItemPageRelatedItemReadModel> SelectRelatedItems(IReadOnlyList<ItemPageRelatedItemRow> rows)
+    internal static IReadOnlyList<ItemPageRelatedItemReadModel> SelectRelatedItems(IReadOnlyList<ItemPageRelatedItemRow> rows, string? nativeCurrencyCode = null)
     {
         var selected = new List<ItemPageRelatedItemRow>(RelatedItemCount);
         var takenIdentifiers = new HashSet<int>();
@@ -439,7 +440,7 @@ internal sealed class ItemPageQuery(
                 row.ImageSourceUrl,
                 row.ImageFileName,
                 row is { ReferencePrice: { } amount, CalculatedAtUtc: { } calculatedAtUtc }
-                    ? new PriceReadModel(amount, ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
+                    ? new PriceReadModel(amount, nativeCurrencyCode ?? ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
                     : null,
                 row.ChangePercent7Days,
                 row.RarityName))
@@ -488,7 +489,8 @@ internal sealed class ItemPageQuery(
 
     /// <summary>
     /// <c>LIKE</c> patterns for the words of the name that also start in the name of another item, the rarest first. A word that starts
-    /// in more names than <see cref="RelatedItemsOptions.MaximumItemsPerWord"/> is left out.
+    /// in too many names is left out (<see cref="RelatedItemsOptions.CommonWordPercent"/>),
+    /// unless every word is that common: then the items that share most of them come first, as with "Rune platebody".
     /// </summary>
     private async Task<IReadOnlyList<string>> ReadDistinctiveWordsAsync(ItemPageHeaderRow header, CancellationToken cancellationToken)
     {
@@ -507,19 +509,27 @@ internal sealed class ItemPageQuery(
             .GroupBy(item => item.GameIdentifier)
             .Select(items => new[]
             {
+                items.Count(),
                 items.Count(item => EF.Functions.Like(" " + item.Name, first)),
                 items.Count(item => EF.Functions.Like(" " + item.Name, second)),
                 items.Count(item => EF.Functions.Like(" " + item.Name, third)),
                 items.Count(item => EF.Functions.Like(" " + item.Name, fourth)),
             })
-            .FirstOrDefaultAsync(cancellationToken) ?? [];
+            .FirstOrDefaultAsync(cancellationToken);
 
-        return counts
+        if (counts is not [var itemCount, .. var wordCounts])
+        {
+            return [];
+        }
+
+        var shared = wordCounts
             .Zip(patterns, (count, pattern) => (Count: count, Pattern: pattern))
-            .Where(word => word.Count > 1 && word.Count <= relatedItemsOptions.Value.MaximumItemsPerWord)
+            .Where(word => word.Count > 1)
             .OrderBy(word => word.Count)
-            .Select(word => word.Pattern)
             .ToList();
+        var maximumCount = relatedItemsOptions.Value.MaximumItemsPerWord(itemCount);
+        var distinctive = shared.Where(word => word.Count <= maximumCount).ToList();
+        return [.. (distinctive.Count > 0 ? distinctive : shared).Select(word => word.Pattern)];
     }
 
     /// <summary>Fills up to <see cref="ItemNameWords.MaximumCount"/> with a pattern that no name matches.</summary>

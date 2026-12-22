@@ -186,8 +186,10 @@ public sealed class ItemPageQueryTests
         Assert.Equal(0, fixture.StatementCounter.Count);
     }
 
-    [Fact]
-    public async Task AGameListedForSimilarNamesRelatesItemsByTheirRarestWordAndCanLeaveOutTheCategory()
+    [Theory]
+    [InlineData("2")]
+    [InlineData("1")] // Every shared word is common then, and is used all the same.
+    public async Task AGameListedForSimilarNamesRelatesItemsByTheirRarestWordAndCanLeaveOutTheCategory(string commonWordMinimumItems)
     {
         await using var context = fixture.CreateContext();
         var names = await context.Set<Item>().Where(item => item.Game!.Slug == GameSlug).Select(item => new { item.Name, item.Slug }).ToListAsync();
@@ -196,7 +198,8 @@ public sealed class ItemPageQueryTests
             .First(item => item.Word is not null);
         await using var provider = CreateProvider(
             ("RelatedItems:Games:cs2:SameCategory", "false"),
-            ("RelatedItems:MaximumItemsPerWord", "2"));
+            ("RelatedItems:CommonWordPercent", "0"),
+            ("RelatedItems:CommonWordMinimumItems", commonWordMinimumItems));
 
         var page = await provider.GetRequiredService<IItemPageQuery>().GetAsync(GameSlug, pair.Slug, CancellationToken.None);
 

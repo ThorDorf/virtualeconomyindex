@@ -44,7 +44,8 @@ internal static class PriceHistoryPointBuilder
                     row.Low ?? close,
                     close,
                     row.Quantity,
-                    false));
+                    false,
+                    row.IsImported));
                 knownClose = close;
                 knownQuantity = row.Quantity;
             }

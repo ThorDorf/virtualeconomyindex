@@ -12,6 +12,7 @@ public sealed class IndexNowSubmissionStore(MySqlDataSource dataSource) : IIndex
         FROM page_index_states
         WHERE (index_now_submitted_at_utc IS NULL OR (content_changed_at_utc > index_now_submitted_at_utc AND index_now_submitted_at_utc < @todayStartUtc))
             AND (state = 'Indexable' OR (state = 'NoIndex' AND released_at_utc IS NOT NULL))
+            AND (page_type = 'Content' OR game_identifier IS NULL OR game_identifier IN (SELECT identifier FROM games WHERE is_released = 1))
         ORDER BY content_changed_at_utc, identifier
         LIMIT @limit
         """;

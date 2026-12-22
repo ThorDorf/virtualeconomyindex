@@ -15,4 +15,7 @@ public interface IItemPictureColour
     /// picture, or one that was not measured yet.
     /// </summary>
     bool HasClearColour(string? imageSourceUrl);
+
+    /// <summary>The same, but an item without a picture gets the colour of its game (<see cref="Pages.Items.Item.ItemPageOptions.GameTints"/>).</summary>
+    int? GetHueStep(string? imageSourceUrl, string gameSlug);
 }

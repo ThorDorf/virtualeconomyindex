@@ -27,11 +27,12 @@
     "MinimumMarketplaces": 3
   },
   "RelatedItems": {
-    "MaximumItemsPerWord": 150,
+    "CommonWordPercent": 1.0,
+    "CommonWordMinimumItems": 12,
     "Games": {
       "osrs": { "SameCategory": false },
       "rs3": { "SameCategory": false },
-      "mtg": { "SameCategory": false },
+      "mtg": { "SameCategory": true },
       "pokemon": { "SameCategory": true },
       "rust": { "SameCategory": true },
       "dota2": { "SameCategory": true },
