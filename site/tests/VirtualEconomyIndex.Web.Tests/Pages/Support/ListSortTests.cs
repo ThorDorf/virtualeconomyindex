@@ -30,7 +30,7 @@ public sealed class ListSortTests
     public void The_default_order_is_the_bare_path_and_columns_is_kept()
     {
         Assert.Equal("/list/", Parse("")!.BuildPath("/list/", Choices[0]));
-        Assert.Equal("/list/?sort=price&direction=descending&columns=all", Parse("?columns=all")!.BuildPath("/list/", Choices[1]));
+        Assert.Equal("/list/?columns=all&direction=descending&sort=price", Parse("?columns=all")!.BuildPath("/list/", Choices[1]));
     }
 
     private static ListSort? Parse(string query) =>

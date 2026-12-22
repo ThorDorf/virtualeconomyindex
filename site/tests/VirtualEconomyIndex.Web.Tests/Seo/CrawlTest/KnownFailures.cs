@@ -10,17 +10,10 @@ public static class KnownFailures
     [
         // Pages that other pages or the sitemap already name, but that no task has built yet.
         new("/cs2/$", nameof(SiteGraphChecks.InternalLinks), "WEB-017 adds the game hub"),
-        new("/cs2/cases/$", nameof(SiteGraphChecks.InternalLinks), "WEB-026 adds the case list page"),
         new("/cs2/rifles/", nameof(SiteGraphChecks.InternalLinks), "WEB-019 adds the item list pages"),
         new("/cs2/knives/$", nameof(SiteGraphChecks.InternalLinks), "WEB-019 adds the item list pages; the sample data also has no index state for this path"),
         new("/cs2/tools/case-expected-value/", nameof(SiteGraphChecks.InternalLinks), "TLS-014 adds the case expected value page"),
         new("/learn/", nameof(SiteGraphChecks.InternalLinks), "WEB-041 adds the article pages"),
-        new("/cs2/rifles/", nameof(SiteGraphChecks.SitemapEntries), "WEB-019 adds the item list pages"),
-        new("/cs2/collections/", nameof(SiteGraphChecks.SitemapEntries), "WEB-031 adds the collection page"),
-        new("/indexes/", nameof(SiteGraphChecks.SitemapEntries), "WEB-040 adds the index page"),
-        new("/marketplaces/", nameof(SiteGraphChecks.SitemapEntries), "WEB-036 adds the marketplace profile page"),
-        new("/cs2/items/", nameof(SiteGraphChecks.Reachability), "WEB-017 adds the game hub, the way from the home page to the lists and items"),
-        new("/cs2/cases/", nameof(SiteGraphChecks.Reachability), "WEB-017 adds the game hub and WEB-026 the case list page"),
         new("/glossary/", nameof(SiteGraphChecks.Reachability), "WEB-017 or a home page or footer change must link the glossary hub"),
 
         // Hand-written pages that exist on the live site and are missing from the sample data set.

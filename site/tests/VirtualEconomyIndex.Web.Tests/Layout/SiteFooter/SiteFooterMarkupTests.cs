@@ -32,14 +32,19 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
         Assert.Equal("NAV", navigation.TagName);
         Assert.Equal("Site", navigation.GetAttribute("aria-label"));
         var columns = navigation.QuerySelectorAll("details.site-footer__column").ToList();
-        var registeredEntries = await RegisteredFooterEntriesAsync(host.Disabled);
-        var registeredColumnCount = registeredEntries.Count(entry => entry.ParentPath is null);
-        var registeredLinkPaths = registeredEntries.Where(entry => entry.ParentPath is not null).Select(entry => entry.Path).ToHashSet(StringComparer.Ordinal);
+        var registeredEntries = await RegisteredEntriesAsync(host.Disabled);
+        var registeredLinks = registeredEntries.Where(entry => entry.Area == NavigationArea.Footer && entry.ParentPath is not null).ToList();
+        var registeredHeadingPaths = registeredEntries.Select(entry => entry.Path).ToHashSet(StringComparer.Ordinal);
+        var registeredColumnCount = registeredLinks
+            .Select(entry => entry.ParentPath!)
+            .Distinct(StringComparer.Ordinal)
+            .Count(parent => parent is not ("/cs2/" or "/tools/") && registeredHeadingPaths.Contains(parent));
+        var registeredLinkPaths = registeredLinks.Select(entry => entry.Path).ToHashSet(StringComparer.Ordinal);
         Assert.Equal(2 + registeredColumnCount, columns.Count);
         Assert.All(columns, column => Assert.True(column.HasAttribute("open")));
         Assert.Equal(["Privacy", "Terms"], columns.Select(column => column.QuerySelector("summary")!.TextContent.Trim()).Take(2));
         Assert.Equal(
-            ["/cs2/cases/", "/cs2/movers/", "/tools/fees/"],
+            ["/cs2/sample/", "/cs2/movers/", "/tools/fees/"],
             navigation.QuerySelectorAll("a").Select(link => link.GetAttribute("href")!).Where(path => !registeredLinkPaths.Contains(path)));
     }
 
@@ -132,14 +137,14 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
         Assert.Same(document.QuerySelector(".site-footer__legal"), button.ParentElement);
     }
 
-    /// <summary>The footer entries of the providers the site registers itself (for example the "Company" column of WEB-010).</summary>
-    private static async Task<IReadOnlyList<NavigationEntry>> RegisteredFooterEntriesAsync(WebApplicationFactory<Program> factory)
+    /// <summary>The header and footer entries of the providers the site registers itself (for example the "Company" column of WEB-010).</summary>
+    private static async Task<IReadOnlyList<NavigationEntry>> RegisteredEntriesAsync(WebApplicationFactory<Program> factory)
     {
         using var scope = factory.Services.CreateScope();
         var entries = new List<NavigationEntry>();
         foreach (var provider in scope.ServiceProvider.GetServices<INavigationEntryProvider>().Where(provider => provider is not FooterProvider))
         {
-            entries.AddRange((await provider.GetEntriesAsync(CancellationToken.None)).Where(entry => entry.Area == NavigationArea.Footer));
+            entries.AddRange((await provider.GetEntriesAsync(CancellationToken.None)).Where(entry => entry.Area is NavigationArea.Header or NavigationArea.Footer));
         }
 
         return entries;
@@ -195,7 +200,7 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
             [
                 Entry(NavigationArea.Footer, "LegalTerms", "/tools/", 20, null),
                 Entry(NavigationArea.Footer, "LegalPrivacy", "/cs2/", 10, null),
-                Entry(NavigationArea.Footer, "LegalCookies", "/cs2/cases/", 1, "/cs2/"),
+                Entry(NavigationArea.Footer, "LegalCookies", "/cs2/sample/", 1, "/cs2/"),
                 Entry(NavigationArea.Footer, "LegalAccessibility", "/cs2/movers/", 2, "/cs2/"),
                 Entry(NavigationArea.Footer, "LegalAffiliateDisclosure", "/tools/fees/", 1, "/tools/"),
             ];

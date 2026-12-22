@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Components.SiteFooter;
 
@@ -172,10 +173,15 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
                     ["Features:CurrencySelector"] = currencyEnabled ? "true" : "false",
                     ["Features:Accounts"] = accountsEnabled ? "true" : "false",
                 }));
-            if (withProvider)
+            // Only the entries of this test: the pages of the site register their own.
+            builder.ConfigureTestServices(services =>
             {
-                builder.ConfigureTestServices(services => services.AddScoped<INavigationEntryProvider, HeaderProvider>());
-            }
+                services.RemoveAll<INavigationEntryProvider>();
+                if (withProvider)
+                {
+                    services.AddScoped<INavigationEntryProvider, HeaderProvider>();
+                }
+            });
         });
     }
 
