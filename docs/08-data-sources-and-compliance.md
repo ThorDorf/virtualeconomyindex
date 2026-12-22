@@ -235,15 +235,15 @@ Longer-term source (not a launch task): our own parser of the game files `items_
 |---|---|
 | Phase | 0 (MIN-4). |
 | Provides | A public price export: lowest price, count and a link per item. No bids, no history. |
-| Endpoint | `GET https://api.white.market/export/v1/prices/730.json`. A JSON Lines variant per application also exists. |
+| Endpoint | `GET https://export.white.market/v1/prices/730.json`, with its age in `730.json.meta.json`. The earlier address on `api.white.market` redirects to a server that does not answer. |
 | Authentication | The documentation shows plain requests without credentials and does not mention authentication. |
-| Documented limit | None stated; update frequency not stated. Our interval: once every 15 minutes. |
+| Documented limit | None stated. The file was 5 minutes old when read on 2026-12-22. Our interval: once every 15 minutes. |
 | Response shape | Per item: `market_hash_name` → market hash name; `price` ("price value in USD") → lowest ask; `market_product_count` → quantity; `market_product_link` → outbound link target. Highest bid null. |
-| Currency and units | United States dollars. Whether `price` is a string or a number, and major units, is not stated: settle from the fixture. |
+| Currency and units | United States dollars in major units, as a string (`"23.960"`). A name can have several rows, one per `paint_index` (Doppler phases): the lowest price counts. |
 | Terms on display | None on the page. The file sits in the partner documentation and has an affiliate section, so it appears to be published for sites like ours. Still send the permission email. |
 | Risk class | 2. |
 | Kill switch | `Connectors:WhiteMarket:Enabled`. |
-| Verification | Endpoint and field names: Verified 2026-12-16 at https://api.white.market/docs_partner/rest/prices.html (stored copy, date not reported). |
+| Verification | Endpoint, field names and unit: Verified 2026-12-22 at https://api.white.market/docs_partner/5-skins-buy/prices.html and on the file itself (22,934 rows, 21,422 names). |
 
 ### 2.10 Steam Community Market
 
