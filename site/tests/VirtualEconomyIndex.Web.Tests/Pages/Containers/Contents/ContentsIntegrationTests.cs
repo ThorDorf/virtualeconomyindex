@@ -21,7 +21,7 @@ public sealed class ContentsIntegrationTests(DatabaseFixture fixture)
         var section = document.QuerySelector("section[aria-labelledby=case-expected-value-heading]")!;
 
         Assert.Equal(
-            ["Case price", "Key price", "Total cost", "Expected value", "Return on investment", "Chance of profit"],
+            ["Case price", "Key price", "Total cost", "Expected value", "Average result", "Chance of profit"],
             section.QuerySelectorAll(".statistic-tile__label").Select(label => label.TextContent.Trim()));
         Assert.All(section.QuerySelectorAll(".statistic-tile"), tile =>
         {

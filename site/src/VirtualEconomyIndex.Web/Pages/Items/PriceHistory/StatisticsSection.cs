@@ -18,7 +18,7 @@ public sealed class StatisticsSection(
     IStringLocalizer<StatisticsSection> text,
     IOptions<ItemPriceHistoryOptions> options) : IPageSection<ItemPageContext>
 {
-    public int Order => 700;
+    public int Order => 760;
 
     public string PartialPath => "~/Pages/Items/PriceHistory/_Statistics.cshtml";
 
