@@ -126,7 +126,7 @@ public sealed class SteamCommunityMarketConnectorTests : IDisposable
         ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
         harness.Handler.Map(HttpMethod.Get, OverviewPrefix, WriteTemporary("unknown.json", """{"success":false}"""), HttpStatusCode.InternalServerError);
 
-        MarketplaceObservation observation = Assert.Single(await harness.FetchAllAsync(Context(harness, null, Redline)));
+        MarketplaceObservation observation = Assert.Single(await AdvanceUntilDoneAsync(harness, harness.FetchAllAsync(Context(harness, null, Redline))));
 
         Assert.Null(observation.LowestPrice);
         Assert.StartsWith("done|", observation.NextResumeCursor, StringComparison.Ordinal);
@@ -138,7 +138,7 @@ public sealed class SteamCommunityMarketConnectorTests : IDisposable
         ConnectorTestHarness<SteamCommunityMarketConnector> harness = CreateHarness();
         harness.Handler.Map(HttpMethod.Get, OverviewPrefix, WriteTemporary("outage.html", "<html>Service error</html>"), HttpStatusCode.InternalServerError);
 
-        await Assert.ThrowsAsync<HttpRequestException>(() => harness.FetchAllAsync(Context(harness, null, Redline)));
+        await Assert.ThrowsAsync<HttpRequestException>(() => AdvanceUntilDoneAsync(harness, harness.FetchAllAsync(Context(harness, null, Redline))));
     }
 
     [Fact]
@@ -264,12 +264,25 @@ public sealed class SteamCommunityMarketConnectorTests : IDisposable
 
     private ConnectorTestHarness<SteamCommunityMarketConnector> CreateHarness()
     {
-        // No retry delay: a test of a failing response must not wait for real seconds.
         ConnectorTestHarness<SteamCommunityMarketConnector> harness = ConnectorTestHarness.Create<SteamCommunityMarketConnector>(
             (services, configuration) => services.AddSteamCommunityMarketConnector(configuration),
-            new Dictionary<string, string?> { ["Ingestion:Resilience:MaximumRetryAttempts"] = "1", ["Ingestion:Resilience:RetryBaseDelaySeconds"] = "1" });
+            new Dictionary<string, string?>());
         disposables.Add(harness);
         return harness;
+    }
+
+    /// <summary>The retry delay runs on the fake clock, so a test of a failing response moves the clock while it waits.</summary>
+    private static async Task<List<MarketplaceObservation>> AdvanceUntilDoneAsync(
+        ConnectorTestHarness<SteamCommunityMarketConnector> harness,
+        Task<List<MarketplaceObservation>> fetching)
+    {
+        for (int step = 0; step < 1000 && !fetching.IsCompleted; step++)
+        {
+            harness.TimeProvider.Advance(TimeSpan.FromMilliseconds(500));
+            await Task.Delay(1);
+        }
+
+        return await fetching.WaitAsync(TimeSpan.FromSeconds(10));
     }
 
     private static ConnectorFetchContext Context(ConnectorTestHarness<SteamCommunityMarketConnector> harness, string? resumeCursor, params string[] marketHashNames) =>
