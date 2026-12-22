@@ -1,0 +1,19 @@
+/* IndexChart (design document section 4.2). Only the footer line: the chart itself is styled by price-chart.css. */
+
+.index-chart__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: calc(var(--spacing) * 4);
+  margin: 8px 0 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: var(--text-caption--font-weight);
+}
+
+.index-chart__link {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+}

@@ -1,0 +1,13 @@
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="index-chart--default">
+  <h3>Default</h3>
+  <div class="style-guide-case__stage"><vc:index-chart series="@IndexChartFixtures.NinetyDays" title="@IndexChartFixtures.Title" summary="@IndexChartFixtures.NinetyDaysSummary" range="NinetyDays" constituents-url="@IndexChartFixtures.ConstituentsUrl" methodology-url="@IndexChartFixtures.MethodologyUrl" base-statement="@IndexChartFixtures.BaseStatement" series-url="@IndexChartFixtures.SeriesUrl" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="index-chart--locked-ranges">
+  <h3>Locked ranges</h3>
+  <div class="style-guide-case__stage"><vc:index-chart series="@IndexChartFixtures.NinetyDays" title="@IndexChartFixtures.Title" summary="@IndexChartFixtures.NinetyDaysSummary" range="NinetyDays" constituents-url="@IndexChartFixtures.ConstituentsUrl" methodology-url="@IndexChartFixtures.MethodologyUrl" base-statement="@IndexChartFixtures.BaseStatement" locked-ranges="@IndexChartFixtures.LockedRanges" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="index-chart--empty">
+  <h3>Empty: not enough history</h3>
+  <div class="style-guide-case__stage"><vc:index-chart series="@IndexChartFixtures.Empty" title="@IndexChartFixtures.Title" summary="@IndexChartFixtures.EmptySummary" range="NinetyDays" constituents-url="@IndexChartFixtures.ConstituentsUrl" methodology-url="@IndexChartFixtures.MethodologyUrl" base-statement="@IndexChartFixtures.BaseStatement" /></div>
+</section>
