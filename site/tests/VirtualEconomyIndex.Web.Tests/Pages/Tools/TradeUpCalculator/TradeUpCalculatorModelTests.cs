@@ -39,9 +39,9 @@ public sealed class TradeUpCalculatorModelTests
     }
 
     [Fact]
-    public async Task Without_a_query_string_the_form_is_empty_and_nothing_is_calculated()
+    public async Task Without_an_example_that_can_be_priced_the_form_is_empty_and_nothing_is_calculated()
     {
-        var model = CreateModel(string.Empty);
+        var model = CreateModel(string.Empty, null, ("unpriced-input.field-tested", "0.2"), ("beta-input.field-tested", "0.9"));
 
         Assert.IsType<PageResult>(await model.OnGetAsync(CancellationToken.None));
 
@@ -49,13 +49,55 @@ public sealed class TradeUpCalculatorModelTests
         Assert.Equal(10, model.Rows.Count);
         Assert.True(model.ModelState.IsValid);
         Assert.Null(model.Result);
+        Assert.All(model.Rows, row => Assert.True(row.IsEmpty));
+    }
+
+    [Fact]
+    public async Task The_page_opens_with_the_first_example_that_has_a_price_for_everything()
+    {
+        var query = new FakeTradeUpContractQuery { LastPrice = null };
+        var model = CreateModel(string.Empty, query, ("no-such-item", "0.2"), ("beta-input.field-tested", "0.15"), ("alpha-input.field-tested", "0.15"));
+
+        Assert.IsType<PageResult>(await model.OnGetAsync(CancellationToken.None));
+
+        Assert.True(model.IsBlank);
+        Assert.True(model.ModelState.IsValid);
+        Assert.Equal(["alpha-one", "alpha-two"], model.Outcomes.Select(outcome => outcome.Outcome.ItemKey));
+        Assert.Equal(2500, model.Result!.CostCents);
+        Assert.False(model.ShowsMoreRows);
+    }
+
+    [Theory]
+    [InlineData("0.12", "minimal-wear")]
+    [InlineData("0.2", "field-tested")]
+    public async Task A_name_without_an_exterior_gets_the_one_of_its_float(string floatText, string expectedVariant)
+    {
+        var model = CreateModel($"?i1-variant=Bare | Input&i1-float={floatText}");
+
+        var redirect = Assert.IsType<RedirectResult>(await model.OnGetAsync(CancellationToken.None));
+
+        Assert.Contains($"?i1=bare-input.{expectedVariant}:{floatText}:&", redirect.Url, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Rows_equal_to_the_one_above_are_shown_empty_and_the_others_open_the_list()
+    {
+        var same = CreateModel(Compact(Enumerable.Repeat(Alpha, 10)));
+        await same.OnGetAsync(CancellationToken.None);
+        Assert.False(same.ShowsMoreRows);
+        Assert.All(same.Rows.Skip(1), row => Assert.True(same.IsFilledFromAbove(row)));
+
+        var mixed = CreateModel(Compact([.. Enumerable.Repeat(Alpha, 7), .. Enumerable.Repeat(Beta, 3)]));
+        await mixed.OnGetAsync(CancellationToken.None);
+        Assert.True(mixed.ShowsMoreRows);
+        Assert.Equal([1, 8], mixed.Rows.Where(row => !mixed.IsFilledFromAbove(row)).Select(row => row.Number));
     }
 
     [Fact]
     public async Task A_valid_form_is_redirected_to_the_short_link_with_empty_rows_filled_from_above()
     {
         var model = CreateModel(
-            "?i1-variant=Named | Input (Field-Tested)&i1-float=0,155555555555&i1-price=$1,8&i2-float=0.2&i8-variant=beta-input.field-tested&i8-float=0.3&fill-rows=1&steam-fee=1");
+            "?i1-variant=Named | Input (Field-Tested)&i1-float=0,155555555555&i1-price=$1,8&i2-float=0.2&i8-variant=beta-input.field-tested&i8-float=0.3&steam-fee=1");
 
         var redirect = Assert.IsType<RedirectResult>(await model.OnGetAsync(CancellationToken.None));
 
@@ -106,8 +148,8 @@ public sealed class TradeUpCalculatorModelTests
     [InlineData("souvenir-input.field-tested:0.12:1.80", "i10-variant", "Souvenir items cannot be traded up.")]
     [InlineData("covert-input.field-tested:0.12:1.80", "i10-variant", "All ten items must have the same rarity.")]
     [InlineData("lonely-input.field-tested:0.12:1.80", "i10-variant", "The Sample Collection 3 has no skin one rarity higher, so its items cannot be traded up.")]
-    [InlineData("no-such-item.field-tested:0.12:1.80", "i10-variant", "Row 10: we do not know this item, or it cannot go into a trade-up. Enter the full name with its exterior.")]
-    [InlineData(":0.12:1.80", "i10-variant", "Row 10: enter a skin.")]
+    [InlineData("no-such-item.field-tested:0.12:1.80", "i10-variant", "Row 10: we do not know this skin. Pick it from the list while you type, or write its name as on the Steam market.")]
+    [InlineData("case.standard:0.12:1.80", "i10-variant", "Row 10: this item cannot go into a trade-up, because it has no collection, no rarity or no float.")]
     [InlineData("alpha-input.field-tested:0.01:1.80", "i10-float", "Row 10: the float must be from 0.06 to 0.80 for this item.")]
     [InlineData("alpha-input.field-tested:abc:1.80", "i10-float", "Row 10: enter a float from 0 to 1, for example 0.12.")]
     [InlineData("alpha-input.field-tested:0.12:", "i10-float", "Row 10: a float like this is Minimal Wear, not Field-Tested. Change the skin or enter the price yourself.")]
@@ -117,10 +159,7 @@ public sealed class TradeUpCalculatorModelTests
     [InlineData("free-input.field-tested:0.2:", "i10-price", "Row 10: we have no reference price for this item right now. Enter the price yourself.")]
     public async Task Each_problem_is_named_beside_its_row(string lastRow, string field, string message)
     {
-        // The row without an item is only possible when rows are not filled from above, which is how the form sends it.
-        var model = lastRow[0] == ':'
-            ? CreateModel(Form([.. Enumerable.Repeat(Alpha, 9), lastRow]))
-            : CreateModel(Compact([.. Enumerable.Repeat(Alpha, 9), lastRow]));
+        var model = CreateModel(Compact([.. Enumerable.Repeat(Alpha, 9), lastRow]));
 
         Assert.IsType<PageResult>(await model.OnGetAsync(CancellationToken.None));
 
@@ -142,7 +181,7 @@ public sealed class TradeUpCalculatorModelTests
     [Fact]
     public async Task A_mistake_in_a_row_that_fills_the_others_is_named_once()
     {
-        var model = CreateModel("?i1-variant=alpha-input.field-tested&i1-float=0.9&fill-rows=1");
+        var model = CreateModel("?i1-variant=alpha-input.field-tested&i1-float=0.9");
 
         await model.OnGetAsync(CancellationToken.None);
 
@@ -150,13 +189,23 @@ public sealed class TradeUpCalculatorModelTests
     }
 
     [Fact]
-    public async Task Nine_rows_without_filling_ask_for_the_tenth()
+    public async Task Rows_without_anything_above_ask_for_the_first_skin()
     {
-        var model = CreateModel(Form([.. Enumerable.Repeat(Alpha, 9)]));
+        var model = CreateModel("?i1-variant=&i2-variant=alpha-input.field-tested&i2-float=0.2");
 
         Assert.IsType<PageResult>(await model.OnGetAsync(CancellationToken.None));
 
-        Assert.Equal("Fill all ten rows.", model.ErrorFor("i10-variant"));
+        Assert.Equal("Enter a skin in the first row.", model.ErrorFor("i1-variant"));
+    }
+
+    [Fact]
+    public async Task A_found_skin_is_shown_without_its_exterior_so_that_a_new_float_can_change_it()
+    {
+        var model = CreateModel("?i1-variant=StatTrak Bare | Input (Field-Tested)&i1-float=");
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Equal("StatTrak™ Bare | Input", model.Rows[0].DisplayName);
     }
 
     [Fact]
@@ -172,15 +221,14 @@ public sealed class TradeUpCalculatorModelTests
     private static string Compact(IEnumerable<string> rows) =>
         "?" + string.Join('&', rows.Select((row, index) => string.Create(CultureInfo.InvariantCulture, $"i{index + 1}={row}")));
 
-    private static string Form(IReadOnlyList<string> rows) =>
-        "?" + string.Join('&', rows.Select((row, index) =>
-        {
-            var parts = row.Split(':');
-            return string.Create(CultureInfo.InvariantCulture, $"i{index + 1}-variant={parts[0]}&i{index + 1}-float={parts[1]}&i{index + 1}-price={parts[2]}");
-        }));
-
-    private static TradeUpCalculatorModel CreateModel(string queryString, FakeTradeUpContractQuery? query = null)
+    private static TradeUpCalculatorModel CreateModel(string queryString, FakeTradeUpContractQuery? query = null, params (string Name, string FloatValue)[] examples)
     {
+        var settings = new TradeUpCalculatorOptions { CovertRarityName = "Covert" };
+        foreach (var (name, floatValue) in examples)
+        {
+            settings.Examples.Add(new TradeUpExampleOptions { Name = name, FloatValue = floatValue });
+        }
+
         var services = new ServiceCollection().AddLogging().AddLocalization(options => options.ResourcesPath = "Resources").BuildServiceProvider();
         var context = new ToolPageContext(
             new ToolCatalogue([new TradeUpCalculatorToolDescriptor()]),
@@ -193,7 +241,7 @@ public sealed class TradeUpCalculatorModelTests
             query ?? new FakeTradeUpContractQuery(),
             services.GetRequiredService<IStringLocalizer<TradeUpCalculatorModel>>(),
             new DisplayFormatter(services.GetRequiredService<IStringLocalizer<DisplayFormatter>>(), Options.Create(new FreshnessOptions())),
-            Options.Create(new TradeUpCalculatorOptions { CovertRarityName = "Covert" }),
+            Options.Create(settings),
             Options.Create(new SteamMarketFeeOptions()))
         {
             GameSlug = "cs2",

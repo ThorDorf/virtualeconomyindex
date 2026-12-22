@@ -19,16 +19,16 @@ public sealed class SiteSampleDataTests : IClassFixture<SeededSampleDatabase>
     {
         Assert.True(database.WasSeeded);
         Assert.Equal(1, await CountAsync("SELECT COUNT(*) FROM release_cohorts WHERE cohort_number = 1 AND status = 'Open' AND opened_at_utc IS NOT NULL"));
-        Assert.Equal(20, await CountAsync("SELECT page_count FROM release_cohorts WHERE cohort_number = 1"));
+        Assert.Equal(26, await CountAsync("SELECT page_count FROM release_cohorts WHERE cohort_number = 1"));
     }
 
     [Fact]
-    public async Task Exactly_20_programmatic_pages_are_indexable_in_cohort_1_with_the_stable_sitemap_file()
+    public async Task Exactly_26_programmatic_pages_are_indexable_in_cohort_1_with_the_stable_sitemap_file()
     {
-        Assert.Equal(20, await CountAsync(
+        Assert.Equal(26, await CountAsync(
             "SELECT COUNT(*) FROM page_index_states p JOIN release_cohorts c ON c.identifier = p.cohort_identifier "
             + "WHERE c.cohort_number = 1 AND p.state = 'Indexable' AND p.sitemap_file_name = 'items-cohort-1-1.xml'"));
-        Assert.Equal(20, await CountAsync("SELECT COUNT(*) FROM page_index_states WHERE state = 'Indexable' AND cohort_identifier IS NOT NULL"));
+        Assert.Equal(26, await CountAsync("SELECT COUNT(*) FROM page_index_states WHERE state = 'Indexable' AND cohort_identifier IS NOT NULL"));
 
         foreach (var path in new[] { "/cs2/items/ak-47-redline/", "/cs2/cases/kilowatt-case/", "/cs2/collections/the-kilowatt-collection/" })
         {
@@ -122,10 +122,10 @@ public sealed class SiteSampleDataTests : IClassFixture<SeededSampleDatabase>
         }
 
         Assert.Equal(1, await CountAsync("SELECT COUNT(*) FROM link_graph_reports WHERE report_date = '2026-12-31' AND passes_check = 1"));
-        Assert.Equal(25, await CountAsync("SELECT COUNT(*) FROM page_index_states WHERE state = 'Indexable'"));
+        Assert.Equal(31, await CountAsync("SELECT COUNT(*) FROM page_index_states WHERE state = 'Indexable'"));
         Assert.Equal(1, await CountAsync("SELECT COUNT(*) FROM page_index_states WHERE state = 'Indexable' AND inbound_link_count = 2"));
         Assert.Equal(1, await CountAsync("SELECT COUNT(*) FROM page_index_states WHERE state = 'Indexable' AND click_depth = 5"));
-        Assert.Equal(23, await CountAsync("SELECT COUNT(*) FROM page_index_states WHERE state = 'Indexable' AND inbound_link_count = 8 AND click_depth = 2"));
+        Assert.Equal(29, await CountAsync("SELECT COUNT(*) FROM page_index_states WHERE state = 'Indexable' AND inbound_link_count = 8 AND click_depth = 2"));
     }
 
     [Fact]

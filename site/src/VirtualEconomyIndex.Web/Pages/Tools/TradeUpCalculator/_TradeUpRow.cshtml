@@ -1,29 +1,27 @@
 @using VirtualEconomyIndex.Web.Pages.Tools.Shared.ItemSuggestions
 @using VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator
-@using VirtualEconomyIndex.Web.Components.Formatting
 @model (TradeUpCalculatorModel Page, TradeUpRow Row)
-@inject IDisplayFormatter Formatter
 @inject Microsoft.Extensions.Localization.IStringLocalizer<TradeUpCalculatorModel> Text
 @{
   var (page, row) = Model;
-  var help = row.Item is { } item ? Text["ItemHelp", item.ItemName, item.VariantLabel].Value : null;
+  var isFilled = page.IsFilledFromAbove(row);
   var input = new ToolItemInputModel(
     page.GameSlug,
     row.VariantField,
     $"{row.Number}. {Text["ItemLabel"].Value}",
-    row.Variant,
+    isFilled ? string.Empty : row.DisplayName,
     ToolItemSuggestionKind.Variants,
     page.ErrorFor(row.VariantField),
-    help);
+    FillsName: true);
   var fields = new (string Name, string Label, string Value, string? Placeholder)[]
   {
-    (row.FloatField, Text["FloatLabel"].Value, row.FloatText, null),
-    (row.PriceField, Text["PriceLabel"].Value, row.Price, row.Item?.ReferencePrice is { } price ? Formatter.FormatPrice(price.Amount).TrimStart('$') : null),
+    (row.FloatField, Text["FloatLabel"].Value, isFilled ? string.Empty : row.FloatText, null),
+    (row.PriceField, Text["PriceLabel"].Value, isFilled ? string.Empty : row.Price, Text["PricePlaceholder"].Value),
   };
 }
 <fieldset class="m-0 min-w-0 border-0 p-0">
   <legend class="visually-hidden">@Text["RowLegend", row.Number]</legend>
-  <div class="grid grid-cols-2 items-start gap-2 medium:grid-cols-[minmax(0,1fr)_6rem_6rem]">
+  <div class="grid grid-cols-2 items-start gap-2 medium:grid-cols-[minmax(0,1fr)_5.5rem_7rem]">
     <div class="col-span-2 min-w-0 medium:col-span-1">
       <partial name="~/Pages/Tools/Shared/ItemSuggestions/_ToolItemInput.cshtml" model="input" />
     </div>

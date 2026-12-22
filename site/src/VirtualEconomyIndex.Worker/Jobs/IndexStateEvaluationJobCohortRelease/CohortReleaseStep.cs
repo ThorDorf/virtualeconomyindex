@@ -57,6 +57,14 @@ internal sealed partial class CohortReleaseStep(
                 AND COALESCE(current_price.marketplace_count, 0) < @minimumAgreeingMarketplaces)
         """;
 
+    /// <summary>A comparison is indexable only beside two indexable profiles, so before that it would hold a place for nothing.</summary>
+    private static readonly string ComparisonCondition = $"""
+        (page.page_type <> 'MarketplaceComparison'
+            OR (SELECT COUNT(*) FROM page_index_states AS profile_page
+                WHERE profile_page.page_type = 'Marketplace' AND profile_page.state = 'Indexable'
+                    AND profile_page.entity_identifier IN (page.entity_identifier DIV {MarketplacePairIdentifier.Factor}, page.entity_identifier MOD {MarketplacePairIdentifier.Factor})) = 2)
+        """;
+
     public int Order => 300;
 
     public async Task<IndexStateStepBatch> ExecuteBatchAsync(DateTime nowUtc, string? position, CancellationToken cancellationToken)
@@ -378,6 +386,7 @@ internal sealed partial class CohortReleaseStep(
                 AND {AgreeingPriceCondition}
                 AND NOT EXISTS (SELECT 1 FROM games AS game WHERE game.identifier = page.game_identifier AND game.is_released = 0)
                 AND {(takesVariants ? VariantCondition : "TRUE")}
+                AND {ComparisonCondition}
             ORDER BY page.release_priority DESC, page.identifier
             LIMIT @limit
             """;

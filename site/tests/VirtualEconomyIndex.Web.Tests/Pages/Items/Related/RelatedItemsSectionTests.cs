@@ -1,12 +1,9 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
-using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
-using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Items.Related;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
-using VirtualEconomyIndex.Web.Tests.Components.Formatting;
 using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 using static VirtualEconomyIndex.Web.Tests.Pages.Items.Variant.VariantTestSupport;
 
@@ -31,7 +28,7 @@ public sealed class RelatedItemsSectionTests
         Assert.Equal("Item 1", card.Name);
         Assert.Equal("/cs2/items/item-1/", card.Url);
         Assert.Equal("picture-1", card.ImageKey);
-        Assert.Equal(1.50m, card.Price);
+        Assert.Equal(31.20m, card.Price);
         Assert.Equal(2.5m, card.ChangePercent);
         Assert.Equal(RarityGrade.Covert, card.Grade);
     }
@@ -53,11 +50,10 @@ public sealed class RelatedItemsSectionTests
     }
 
     [Fact]
-    public async Task In_a_game_with_its_own_currency_a_similar_price_is_from_half_to_double()
+    public async Task A_similar_price_is_from_half_to_double()
     {
         // The item costs 31.20.
         var model = await BuildAsync(
-            new FixedPageCurrency(),
             Related(ItemPageRelatedItemGroup.NearestPrice, 1, 15.59m),
             Related(ItemPageRelatedItemGroup.NearestPrice, 2, 15.60m),
             Related(ItemPageRelatedItemGroup.NearestPrice, 3, 62.40m),
@@ -77,17 +73,14 @@ public sealed class RelatedItemsSectionTests
         Assert.Equal("Find another item", empty.Heading);
     }
 
-    private static async Task<RelatedItemsModel> BuildAsync(params ItemPageRelatedItemReadModel[] related) => await BuildAsync(null, related);
-
-    private static async Task<RelatedItemsModel> BuildAsync(IPageCurrency? pageCurrency, params ItemPageRelatedItemReadModel[] related)
+    private static async Task<RelatedItemsModel> BuildAsync(params ItemPageRelatedItemReadModel[] related)
     {
         var options = Options.Create(new LinkModuleOptions { MinimumCandidates = 2 });
         var section = new RelatedItemsSection(
             new LinkModuleBuilder(options, new AnchorTextRules(options), NullLogger<LinkModuleBuilder>.Instance),
             Localizer<RelatedItemsSection>(),
             new FakeItemPictureColour(),
-            DisplayFormatterFactory.Create(pageCurrency: pageCurrency),
-            Options.Create(new ItemPageOptions()));
+            Options.Create(new ItemsRelatedOptions { SimilarPriceMaximumRatio = 2m }));
         var item = StandardItem() with
         {
             Collections = [new ItemPageCollectionReadModel("The Phoenix Collection", "the-phoenix-collection", true)],
@@ -97,6 +90,6 @@ public sealed class RelatedItemsSectionTests
         return Assert.IsType<RelatedItemsModel>(await section.BuildModelAsync(Context(item, 2, isVariantPage: false), CancellationToken.None));
     }
 
-    private static ItemPageRelatedItemReadModel Related(ItemPageRelatedItemGroup group, int identifier, decimal price = 1.50m) =>
+    private static ItemPageRelatedItemReadModel Related(ItemPageRelatedItemGroup group, int identifier, decimal price = 31.20m) =>
         new(group, identifier, $"Item {identifier}", $"item-{identifier}", $"picture-{identifier}", null, Price(price, null), 2.5m, "Covert");
 }

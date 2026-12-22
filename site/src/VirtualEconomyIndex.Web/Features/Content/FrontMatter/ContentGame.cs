@@ -8,5 +8,6 @@ public enum ContentGame
     Poe,
     Poe2,
     HypixelSkyblock,
+    Mtg,
     All,
 }

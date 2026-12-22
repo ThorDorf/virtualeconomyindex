@@ -149,14 +149,31 @@ public sealed class IndexDailyCloseJobIntegrationTests(DatabaseFixture fixture) 
     }
 
     [Fact]
-    public async Task Outside_the_morning_window_the_job_writes_nothing()
+    public async Task Before_the_morning_window_the_job_writes_nothing()
     {
         await AddTestIndexAsync();
         var checksums = await ChecksumsAsync();
 
-        var result = await RunJobAsync(new DateTime(2027, 1, 1, 6, 30, 0, DateTimeKind.Utc));
+        var result = await RunJobAsync(new DateTime(2027, 1, 1, 0, 5, 0, DateTimeKind.Utc));
 
         Assert.Equal("Outside the close window 00:10 to 06:00 UTC.", result.Summary);
+        Assert.Equal(checksums, await ChecksumsAsync());
+    }
+
+    [Fact]
+    public async Task After_the_morning_window_a_missing_close_is_made_up_for_and_an_existing_one_is_left_alone()
+    {
+        await AddTestIndexAsync();
+        await InsertDailyAsync("2026-12-30", 985m, isFinal: true);
+
+        var late = await RunJobAsync(new DateTime(2027, 1, 1, 14, 30, 0, DateTimeKind.Utc));
+        var close = await ReadCloseAsync();
+        var checksums = await ChecksumsAsync();
+        var later = await RunJobAsync(new DateTime(2027, 1, 1, 15, 0, 0, DateTimeKind.Utc));
+
+        Assert.Contains("test-three Provisional", late.Summary, StringComparison.Ordinal);
+        Assert.False(close.IsFinal);
+        Assert.Equal("Outside the close window 00:10 to 06:00 UTC.", later.Summary);
         Assert.Equal(checksums, await ChecksumsAsync());
     }
 
@@ -180,6 +197,29 @@ public sealed class IndexDailyCloseJobIntegrationTests(DatabaseFixture fixture) 
         Assert.DoesNotContain("test-three Provisional", retry.Summary, StringComparison.Ordinal);
         Assert.True((await ReadCloseAsync()).IsFinal);
         Assert.Equal("Every index has a final close of 2026-12-31.", afterFinal.Summary);
+    }
+
+    [Theory]
+    [InlineData(4, "NoCandidates", "Draft", 0, "2026-12-01")]
+    [InlineData(3, "Constituted", "Live", 3, "2026-12-31")]
+    public async Task A_new_index_starts_on_the_first_day_with_its_full_constituent_set(
+        int constituentCount, string expectedOutcome, string expectedStatus, int expectedConstituents, string expectedBaseDate)
+    {
+        await AddTestIndexAsync();
+        await ExecuteAsync($"DELETE FROM index_constituents WHERE index_identifier = {TestIndex}");
+        await ExecuteAsync($"UPDATE indexes SET status = 'Draft' WHERE identifier = {TestIndex}");
+
+        var result = await CloseTestIndexAsync(new Dictionary<string, string?>
+        {
+            ["Indexes:Definitions:test-three:Name"] = "Test three",
+            ["Indexes:Definitions:test-three:SelectionRule"] = TestSelectionRule.Name,
+            ["Indexes:Definitions:test-three:Weighting"] = "Equal",
+            ["Indexes:Definitions:test-three:ConstituentCount"] = constituentCount.ToString(CultureInfo.InvariantCulture),
+        });
+
+        Assert.Equal(expectedOutcome, result.Outcome);
+        Assert.Equal(expectedConstituents, await ScalarAsync($"SELECT COUNT(*) FROM index_constituents WHERE index_identifier = {TestIndex}"));
+        Assert.Equal(1, await ScalarAsync($"SELECT COUNT(*) FROM indexes WHERE identifier = {TestIndex} AND status = '{expectedStatus}' AND base_date = '{expectedBaseDate}'"));
     }
 
     private async Task AddTestIndexAsync()
