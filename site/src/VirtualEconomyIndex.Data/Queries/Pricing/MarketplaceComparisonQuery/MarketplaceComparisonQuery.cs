@@ -144,7 +144,8 @@ internal sealed class MarketplaceComparisonQuery : IMarketplaceComparisonQuery
             .ToList();
 
         var ordered = rows
-            .OrderBy(row => row.Row.TotalBuyerPrice.Amount)
+            // Without a confirmed buyer fee the listed ask is the only known price, so it takes the place of the total.
+            .OrderBy(row => (row.Row.TotalBuyerPrice ?? row.Row.ListedAsk).Amount)
             .ThenByDescending(row => row.Row.ListedAsk.ObservedAtUtc)
             .ThenBy(row => row.SortOrder)
             .Select(row => row.Row)
@@ -164,7 +165,7 @@ internal sealed class MarketplaceComparisonQuery : IMarketplaceComparisonQuery
 
         MarketplaceFeeSettings feeSettings = feeScheduleProvider.Get(connectorName);
         long listedAskCents = ToCents(listedAsk);
-        long totalBuyerPriceCents = SellerProceedsCalculator.TotalBuyerPriceCents(listedAskCents, feeSettings.Schedule);
+        long? totalBuyerPriceCents = SellerProceedsCalculator.TotalBuyerPriceCents(listedAskCents, feeSettings.Schedule);
         long? sellerProceedsCents = SellerProceedsCalculator.SellerProceedsCents(listedAskCents, feeSettings.Schedule, SteamMarketFeeRates.Default);
 
         PriceReadModel CreatePrice(decimal amount) => new(amount, currencyCode, marketplaceName, marketplaceSlug, observedAtUtc);
@@ -177,7 +178,7 @@ internal sealed class MarketplaceComparisonQuery : IMarketplaceComparisonQuery
             sourceRow.MarketplaceType!.Value,
             CreatePrice(listedAsk),
             feeSettings.Schedule.BuyerFeePercent,
-            CreatePrice(FromCents(totalBuyerPriceCents)),
+            totalBuyerPriceCents is { } totalCents ? CreatePrice(FromCents(totalCents)) : null,
             sourceRow.Quantity,
             sourceRow.HighestBuyOrderPrice is { } highestBuyOrderPrice ? CreatePrice(highestBuyOrderPrice) : null,
             sellerProceedsCents is { } proceedsCents ? CreatePrice(FromCents(proceedsCents)) : null,
