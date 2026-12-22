@@ -114,12 +114,14 @@ public sealed class HomePageRenderingTests
         Assert.Empty(opening.QuerySelectorAll(".stage-graph"));
         Assert.Equal(6, document.QuerySelectorAll("#valuable-heading ~ ul .item-card").Length);
         Assert.Equal("/cs2/items/item-1/field-tested/", document.QuerySelector("#gainers-heading ~ ul a")!.GetAttribute("href"));
+        Assert.Equal("Field-Tested", document.QuerySelector("#gainers-heading ~ ul .item-card__note")!.TextContent.Trim());
         Assert.Single(document.QuerySelectorAll("#losers-heading ~ ul a"));
         var index = document.QuerySelectorAll("[data-stage]")[1];
         Assert.Equal("VEI CS2 100", index.QuerySelector("h2")!.TextContent.Trim());
         Assert.NotNull(index.QuerySelector(".stage-graph"));
         Assert.Equal("/indexes/cs2-100/", index.QuerySelector("a.item-stage__button")!.GetAttribute("href"));
-        Assert.Equal("/cs2/surprise-me/", document.QuerySelectorAll("[data-stage]")[2].QuerySelector("a")!.GetAttribute("href"));
+        Assert.Equal("/play/higher-or-lower/", document.QuerySelectorAll("[data-stage]")[2].QuerySelector("a")!.GetAttribute("href"));
+        Assert.Equal("/cs2/surprise-me/", document.QuerySelectorAll("[data-stage]")[3].QuerySelector("a")!.GetAttribute("href"));
         Assert.Empty(document.QuerySelectorAll("main [style]"));
     }
 

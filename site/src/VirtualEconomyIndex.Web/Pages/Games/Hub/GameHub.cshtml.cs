@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
@@ -97,7 +96,7 @@ public sealed class GameHubModel(
         Categories = BuildCategories(hub, await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken), items);
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
         AllItemsPath = GameHubPaths.AllItems(hub.Game.Slug);
-        IntroductionParagraphs = text["Introduction", hub.Game.Name, Categories.Count.ToString(CultureInfo.InvariantCulture)].Value
+        IntroductionParagraphs = text["Introduction", hub.Game.Name].Value
             .ReplaceLineEndings("\n")
             .Split(ParagraphSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 

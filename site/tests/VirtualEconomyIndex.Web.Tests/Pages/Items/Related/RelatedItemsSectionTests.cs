@@ -27,7 +27,7 @@ public sealed class RelatedItemsSectionTests
         Assert.Equal("Item 1", card.Name);
         Assert.Equal("/cs2/items/item-1/", card.Url);
         Assert.Equal("picture-1", card.ImageKey);
-        Assert.Equal(1.50m, card.Price);
+        Assert.Equal(OwnPrice, card.Price);
         Assert.Equal(2.5m, card.ChangePercent);
         Assert.Equal(RarityGrade.Covert, card.Grade);
     }
@@ -48,11 +48,33 @@ public sealed class RelatedItemsSectionTests
         Assert.Equal("cs2", empty.GameSlug);
     }
 
+    [Fact]
+    public async Task Similar_price_leaves_out_items_that_cost_more_than_twice_or_less_than_half()
+    {
+        var model = await BuildAsync(
+            Related(ItemPageRelatedItemGroup.NearestPrice, 1, OwnPrice * 2.01m),
+            Related(ItemPageRelatedItemGroup.NearestPrice, 2, OwnPrice * 2m),
+            Related(ItemPageRelatedItemGroup.NearestPrice, 3, OwnPrice / 2m),
+            Related(ItemPageRelatedItemGroup.NearestPrice, 4, OwnPrice * 0.49m));
+
+        Assert.Equal(["Item 2", "Item 3"], Assert.Single(model.Groups).Items.Select(item => item.Name));
+    }
+
+    private static decimal OwnPrice
+    {
+        get
+        {
+            var item = StandardItem();
+            return item.Variants.Single(variant => variant.Identifier == item.DefaultVariantIdentifier).ReferencePrice!.Amount;
+        }
+    }
+
     private static async Task<RelatedItemsModel> BuildAsync(params ItemPageRelatedItemReadModel[] related)
     {
         var options = Options.Create(new LinkModuleOptions { MinimumCandidates = 2 });
         var section = new RelatedItemsSection(
             new LinkModuleBuilder(options, new AnchorTextRules(options), NullLogger<LinkModuleBuilder>.Instance),
+            Options.Create(new ItemsRelatedOptions { SimilarPriceMaximumRatio = 2m }),
             Localizer<RelatedItemsSection>());
         var item = StandardItem() with
         {
@@ -63,6 +85,6 @@ public sealed class RelatedItemsSectionTests
         return Assert.IsType<RelatedItemsModel>(await section.BuildModelAsync(Context(item, 2, isVariantPage: false), CancellationToken.None));
     }
 
-    private static ItemPageRelatedItemReadModel Related(ItemPageRelatedItemGroup group, int identifier) =>
-        new(group, identifier, $"Item {identifier}", $"item-{identifier}", $"picture-{identifier}", null, Price(1.50m, null), 2.5m, "Covert");
+    private static ItemPageRelatedItemReadModel Related(ItemPageRelatedItemGroup group, int identifier, decimal? price = null) =>
+        new(group, identifier, $"Item {identifier}", $"item-{identifier}", $"picture-{identifier}", null, Price(price ?? OwnPrice, null), 2.5m, "Covert");
 }

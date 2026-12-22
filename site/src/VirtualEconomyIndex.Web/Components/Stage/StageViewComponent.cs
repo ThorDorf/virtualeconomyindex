@@ -1,4 +1,6 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.TagHelpers;
@@ -9,7 +11,7 @@ namespace VirtualEconomyIndex.Web.Components.Stage;
 /// The opening of a page (decision TECH-15): one thing worth looking at on its own coloured ground, with one large number and
 /// its line. It works with and without a picture. Two of them inside a <c>div.stage-pair</c> stand side by side, stacked on a phone.
 /// </summary>
-public sealed class StageViewComponent(IDisplayFormatter formatter) : ViewComponent
+public sealed class StageViewComponent(IDisplayFormatter formatter, IStringLocalizer<StageViewComponent> text) : ViewComponent
 {
     /// <summary>Above this many characters the name is set one size smaller.</summary>
     private const int LongNameLength = 26;
@@ -21,6 +23,11 @@ public sealed class StageViewComponent(IDisplayFormatter formatter) : ViewCompon
         ArgumentNullException.ThrowIfNull(content);
         ArgumentException.ThrowIfNullOrWhiteSpace(content.Name);
         ArgumentOutOfRangeException.ThrowIfNotEqual(headingLevel is 1 or 2, true, nameof(headingLevel));
+
+        if (content is { Number: not null, ChangePercent: null } && PeriodChange.Over(content.Points) is { } change)
+        {
+            content = content with { ChangePercent = change.Percent, ChangeWindow = text["ChangeInDays", change.Days.ToString(CultureInfo.InvariantCulture)].Value };
+        }
 
         var hasPicture = !string.IsNullOrWhiteSpace(content.ImageKey);
         var model = new StageViewModel(
