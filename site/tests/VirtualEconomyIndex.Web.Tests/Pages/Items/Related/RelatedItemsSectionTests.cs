@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Items.Related;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
 using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
@@ -80,7 +81,7 @@ public sealed class RelatedItemsSectionTests
             new LinkModuleBuilder(options, new AnchorTextRules(options), NullLogger<LinkModuleBuilder>.Instance),
             Localizer<RelatedItemsSection>(),
             new FakeItemPictureColour(),
-            Options.Create(new ItemsRelatedOptions { SimilarPriceMaximumRatio = 2m }));
+            Options.Create(new ItemPageOptions()));
         var item = StandardItem() with
         {
             Collections = [new ItemPageCollectionReadModel("The Phoenix Collection", "the-phoenix-collection", true)],

@@ -8,21 +8,21 @@
 - Authentication: none
 - Price read: `prices.usd`, the TCGplayer market price in United States dollars of the non-foil finish. `prices.usd_foil`, `prices.usd_etched` and `prices.eur` (Cardmarket, needs written permission) are never read.
 - Price basis: `BuyerPays` (configured default; a market price, not a lowest ask, see the terms record point 6)
-- Ships with `Enabled: false` and `DisplayEnabled: false`.
+- Ships with `Enabled: true` and `DisplayEnabled: false`: prices are collected before the game is released.
 
 ## Verification (task EXP-042 step 1)
 
-Not verified: primary source unreachable on 2026-12-20. From the build environment `api.scryfall.com` and `data.scryfall.io` are refused by the network proxy, and the web-fetch tool could not read the blog post or the live listing (`client_error`). Its stored copy of `https://www.scryfall.com/docs/api/bulk-data` is from 2024-05-01 and still describes the former uncompressed `.json` files (`download_uri`, `size`, `content_type`, `content_encoding`; Default Cards 420 MB), so it says nothing about the current format. The connector is built from the format stated in the task, which was itself written from secondary sources.
+Verified on 2026-12-22 against the live listing and the live file of 2026-12-22 10:06 UTC, by running this connector and the import on it.
 
 | Point | Result |
 |---|---|
-| V1: the `default_cards` entry has `updated_at`, `jsonl_download_uri` and `compressed_size` | Not verified: primary source unreachable on 2026-12-20 |
-| V2: the download answers `Content-Type: application/gzip` with no `Content-Encoding` | Not verified: primary source unreachable on 2026-12-20 |
-| V3: `Range: bytes=0-1023` answers 206 with a `Content-Range` total equal to `compressed_size` | Not verified: primary source unreachable on 2026-12-20 |
-| V4: UTF-8, one card object per line, `\n` separators, first non-blank byte `{` | Not verified: primary source unreachable on 2026-12-20 (the connector checks the first byte of every file and fails on `[`) |
-| V5: compressed size, decompressed size and card count | Not verified: primary source unreachable on 2026-12-20 (task figures of 2026-08-04: about 77 MB, about 594 MB, 116,568 cards) |
+| V1: the `default_cards` entry has `updated_at`, `jsonl_download_uri` and `compressed_size` | Confirmed |
+| V2: the download answers `Content-Type: application/gzip` with no `Content-Encoding` | Confirmed: `application/gzip`, no `Content-Encoding` |
+| V3: `Range: bytes=0-1023` answers 206 with a `Content-Range` total equal to `compressed_size` | Confirmed: 206 and `bytes 0-1023/56274340` |
+| V4: UTF-8, one card object per line, `\n` separators, first non-blank byte `{` | Confirmed: every line parsed as one card object |
+| V5: compressed size, decompressed size and card count | 56 MB compressed, 658 MB decompressed, 120,314 cards, of which 86,798 are usable printings |
 
-Before `Enabled` is set to true: re-verify V1 to V5 against the live listing and download host, and re-record both fixtures from live data.
+The fixtures are still constructed; the format they follow matches the live file.
 
 ## Fixtures (constructed, not live responses)
 

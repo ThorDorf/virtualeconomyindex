@@ -50,5 +50,5 @@ const enhance = (graph) => {
 
 const enhanceIn = (root) => root.querySelectorAll('[data-enhance="stage-graph"]').forEach(enhance);
 enhanceIn(document);
-// The calculator replaces its answer, and the graph in it, without loading the page again.
-document.addEventListener("calculator-answer", (event) => enhanceIn(event.target));
+// The calculator replaces its answer, and the item panel its stage, without loading the page again.
+["calculator-answer", "stage-added"].forEach((name) => document.addEventListener(name, (event) => enhanceIn(event.target)));
