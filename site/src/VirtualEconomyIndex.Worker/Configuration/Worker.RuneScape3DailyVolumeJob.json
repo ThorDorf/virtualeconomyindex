@@ -7,6 +7,7 @@
   },
   "DailyVolume": {
     "RuneScape3": {
+      "ConnectorName": "RuneScape3Wiki",
       "MarketplaceSlug": "runescape-3-grand-exchange",
       "SourceName": "GrandExchangeDailyVolume",
       "MaximumItems": 1000,

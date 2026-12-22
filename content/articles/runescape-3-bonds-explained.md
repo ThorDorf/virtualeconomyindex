@@ -32,7 +32,7 @@ sources:
 disclosure: none
 ---
 
-A bond is an item that gives 14 days of membership in RuneScape 3. One player buys it from Jagex with money and sells it for gold. Another player buys it with that gold and plays on without paying. In December 2026 a bond cost around 136 million gold pieces.
+A bond is an item that gives 14 days of membership in RuneScape 3. One player buys it from Jagex with money and sells it for gold. Another player buys it with that gold and plays on without paying. In December 2026 a bond cost around 140 million gold pieces.
 
 ## Who buys bonds, and who sells them?
 
@@ -57,15 +57,15 @@ A bond can also be spent on Premier Membership, extra bank space, RuneCoins for 
 
 ## Can you sell a bond again?
 
-Not directly. A bond you bought with gold is untradeable, because it is meant to be used. You can make it tradeable again for 10 percent of its value on the exchange. At a price of 136 million that is about 13.6 million.
+Not directly. A bond you bought with gold is untradeable, because it is meant to be used. You can make it tradeable again for 10 percent of its value on the exchange. At a price of 140 million that is about 14 million.
 
 The fee has a purpose. Without it, bonds would be the perfect place to store gold: everybody wants them, they are easy to sell and nothing is lost on the way. With it, the price has to rise by more than 10 percent before holding one pays off.
 
 ## Is it worth paying with gold?
 
-Divide the price of a bond by what you earn in an hour. If a bond costs 136 million and you earn 20 million an hour, it takes a little under seven hours. Spread over 14 days, that is half an hour a day.
+Divide the price of a bond by what you earn in an hour. If a bond costs 140 million and you earn 20 million an hour, it takes seven hours. Spread over 14 days, that is half an hour a day.
 
-If you earn 5 million an hour, it takes 27 hours, close to two hours a day. At that point the membership has become a job, and 9.99 dollars may be the better deal.
+If you earn 5 million an hour, it takes 28 hours, or two hours a day. At that point the membership has become a job, and 9.99 dollars may be the better deal.
 
 These are examples. What you earn depends on your levels, your equipment and how much you enjoy it, and the price of a bond changes every day.
 
@@ -85,7 +85,7 @@ Over years a third force is stronger than both: the amount of gold in the game. 
 
 It is the closest thing the game has to a fixed measure. Fourteen days of membership is the same today as it was years ago. If the price in gold has doubled, the bond did not get better. The gold got weaker.
 
-It has moved lately. On 23 July 2026 buyers paid 118.5 million on average for a bond, and on 20 December 140.0 million. That is 18 percent more gold for the same 14 days, in five months.
+It has moved lately. On 23 July 2026 buyers paid 118.5 million on average for a bond, and on 21 December 140.0 million. That is 18 percent more gold for the same 14 days, in five months. It was not a straight line: on 6 October the average was 149 million.
 
 That makes it useful for judging other prices. Say a weapon went from 1 billion to 1.2 billion in a year, a rise of 20 percent. If bonds rose by 30 percent in the same year, the weapon became cheaper in everything but the number.
 
@@ -93,7 +93,7 @@ The same goes for [party hats and other rare items](/learn/why-party-hats-are-so
 
 ## Does this give gold a price in dollars?
 
-In one direction only. If a bond costs 9.99 dollars and sells for 136 million, the buyer of that bond paid about 7 cents for each million gold pieces.
+In one direction only. If a bond costs 9.99 dollars and sells for 140 million, the buyer of that bond paid about 7 cents for each million gold pieces.
 
 It does not work the other way. The rules do not allow you to sell gold for money, and people who do so can lose their account. This is why we show RuneScape prices in [gold pieces](/glossary/gold-piece/) and never next to a dollar sign.
 
@@ -101,7 +101,7 @@ Players of the other RuneScape have a bond of their own, with its own price. It 
 
 ## Sources
 
-- RuneScape Wiki, Bond: price in dollars, membership days, other uses, the 10 percent fee, the buy limit and the value in gold on 22 December 2026.
+- RuneScape Wiki, Bond: price in dollars, membership days, other uses, the 10 percent fee, and the buy limit.
 - RuneScape Wiki, Grand Exchange: offers and what sellers pay.
-- RuneScape Wiki, real-time prices: the daily averages of July and December 2026.
+- RuneScape Wiki, real-time prices: the price in gold, as daily averages from July to December 2026.
 - The hourly earnings are round numbers for illustration.

@@ -12,6 +12,7 @@ public sealed class HistoryBackcastSeriesTests
 
     private static readonly Dictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>> Rates = new()
     {
+        [SourcePriceDaily.GameCurrencyCode] = [],
         ["EUR"] = [(Friday.AddDays(-1), 0.5m), (Friday, 0.8m), (Friday.AddDays(3), 0.9m)],
     };
 
@@ -38,6 +39,16 @@ public sealed class HistoryBackcastSeriesTests
 
         Assert.Equal([20m, 12.5m, 12.5m], days.Select(day => day.Price));
         Assert.Equal(0, unconverted);
+    }
+
+    [Fact]
+    public void The_history_of_the_games_own_exchange_is_not_scaled_and_needs_no_own_close()
+    {
+        BackcastSourcePoint[] points = [new(1, "RuneScape3Wiki", Friday, SourcePriceKind.AverageSale, 140m, SourcePriceDaily.GameCurrencyCode, 3)];
+
+        Assert.Equal([140m, 140m], Create(points, new FirstOwnClose(Friday.AddDays(2), 147m), out _).Select(day => day.Price));
+        Assert.Equal(Friday.AddDays(4), Create(points, null, out _)[^1].PriceDate);
+        Assert.Empty(Create([Steam(Friday, 5m, "USD")], null, out _));
     }
 
     [Fact]
@@ -121,6 +132,6 @@ public sealed class HistoryBackcastSeriesTests
         return options;
     }
 
-    private static IReadOnlyList<BackcastDay> Create(IReadOnlyList<BackcastSourcePoint> points, FirstOwnClose firstOwnClose, out int unconverted) =>
-        HistoryBackcastSeries.Create(1, points, firstOwnClose, Rates, Options, out unconverted);
+    private static IReadOnlyList<BackcastDay> Create(IReadOnlyList<BackcastSourcePoint> points, FirstOwnClose? firstOwnClose, out int unconverted) =>
+        HistoryBackcastSeries.Create(1, points, firstOwnClose, Friday.AddDays(5), Rates, Options, out unconverted);
 }

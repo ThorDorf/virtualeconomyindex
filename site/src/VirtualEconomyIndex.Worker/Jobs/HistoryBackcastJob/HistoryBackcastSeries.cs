@@ -1,3 +1,5 @@
+using VirtualEconomyIndex.Domain.SourceHistory;
+
 namespace VirtualEconomyIndex.Worker.Jobs.HistoryBackcastJob;
 
 /// <summary>The backcast days of one variant, as a pure function of the imported prices (task ING-066 step 2, decision DATA-10).</summary>
@@ -15,23 +17,25 @@ internal static class HistoryBackcastSeries
     /// a price around the day of that close. The whole series is multiplied by own close / source price of that day. Sources sit
     /// at different levels (the Steam Community Market above the cash marketplaces), so raw prices, or two sources in turn, would show
     /// moves that never happened. A day without a point repeats the day before, as <c>reference_price_daily</c> does everywhere.
-    /// Empty when no source fits. <paramref name="unconvertedCount"/> counts the points of the read sources without an exchange rate.
+    /// The history of a game's own exchange is not scaled, because it is the exchange our prices come from; it needs no own close and
+    /// then runs to the day before <paramref name="today"/>. Empty when no source fits. <paramref name="unconvertedCount"/> counts the points of the read sources without an exchange rate.
     /// </summary>
     public static IReadOnlyList<BackcastDay> Create(
         int variantIdentifier,
         IEnumerable<BackcastSourcePoint> points,
-        FirstOwnClose firstOwnClose,
+        FirstOwnClose? firstOwnClose,
+        DateOnly today,
         IReadOnlyDictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>> exchangeRates,
         HistoryBackcastJobOptions options,
         out int unconvertedCount)
     {
         ArgumentNullException.ThrowIfNull(points);
-        ArgumentNullException.ThrowIfNull(firstOwnClose);
         ArgumentNullException.ThrowIfNull(options);
         unconvertedCount = 0;
         var pointsBySource = points.ToLookup(point => point.SourceName, StringComparer.Ordinal);
         foreach (var sourceName in options.SourcePriority)
         {
+            var isOwnExchange = pointsBySource[sourceName].Any() && pointsBySource[sourceName].All(point => point.CurrencyCode == SourcePriceDaily.GameCurrencyCode);
             var prices = new List<(DateOnly Date, decimal Price, int Volume)>();
             foreach (var day in pointsBySource[sourceName].GroupBy(point => point.PriceDate).OrderBy(group => group.Key))
             {
@@ -46,12 +50,12 @@ internal static class HistoryBackcastSeries
                 }
             }
 
-            if (ScaleFactor(prices, firstOwnClose, options) is not { } factor)
+            if ((isOwnExchange ? 1m : ScaleFactor(prices, firstOwnClose, options)) is not { } factor)
             {
                 continue;
             }
 
-            var lastDay = firstOwnClose.Day.AddDays(-1);
+            var lastDay = (firstOwnClose?.Day ?? today).AddDays(-1);
             var days = new List<BackcastDay>();
             foreach (var (date, price, volume) in prices.Where(price => price.Date <= lastDay))
             {
@@ -72,10 +76,15 @@ internal static class HistoryBackcastSeries
 
     /// <summary>
     /// Own close / the median of the last three source prices up to its day, or of the first three after it when there is none before,
-    /// all at most <c>MaximumAnchorDistanceDays</c> away: one odd sale must not set the level of a whole history. Null without such a price, or when the two are so far apart that they cannot be the same item.
+    /// all at most <c>MaximumAnchorDistanceDays</c> away: one odd sale must not set the level of a whole history. Null without an own close or such a price, or when the two are so far apart that they cannot be the same item.
     /// </summary>
-    private static decimal? ScaleFactor(List<(DateOnly Date, decimal Price, int Volume)> prices, FirstOwnClose firstOwnClose, HistoryBackcastJobOptions options)
+    private static decimal? ScaleFactor(List<(DateOnly Date, decimal Price, int Volume)> prices, FirstOwnClose? firstOwnClose, HistoryBackcastJobOptions options)
     {
+        if (firstOwnClose is null)
+        {
+            return null;
+        }
+
         var near = prices.Where(price => Math.Abs(price.Date.DayNumber - firstOwnClose.Day.DayNumber) <= options.MaximumAnchorDistanceDays).ToList();
         if (near.Count == 0)
         {

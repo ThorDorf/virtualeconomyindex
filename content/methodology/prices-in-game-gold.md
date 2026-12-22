@@ -42,12 +42,12 @@ There is no median of marketplaces as in the [reference price](/methodology/refe
 
 Prices from the RuneScape Wiki real-time prices (sources: [Old School RuneScape](https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices), [RuneScape 3](https://runescape.wiki/w/RuneScape:Real-time_Prices)), read every five minutes for all items at once. The number of items traded over the last 24 hours comes from the same source.
 
-History before our first observation is the daily average published by that source, for up to 365 days, imported once for each of the 1,000 items with the most gold traded in each game. All later days are our own daily closes.
+History before our first observation is the daily average published by that source, for up to 365 days, imported once for 1,000 items in each game: those on our price lists, and then those with the most gold traded. All later days are our own daily closes.
 
 ## Edge cases
 
 - **Old trades.** A trade older than 72 hours is not a current price. The page then shows no current price, and the last one is in the price history.
-- **Sudden moves.** A price more than twice the last daily close, or less than half of it, is not used.
+- **Sudden moves.** A trade far from the last daily close counts like any other. With one exchange there is no second place to check it against, so a mistyped trade is the price until the next one.
 - **One source.** If the source cannot be reached, prices stop changing, and after 6 hours they are no longer shown as current. We never fill the gap from elsewhere.
 - **No dollars.** Gold pieces are never converted, because the game permits no market where they are sold for money. The currency selector does not change these prices, and they are never part of a total in dollars.
 - **Tax.** Prices are what the buyer pays. A seller on the Grand Exchange receives 2 percent less on most items.

@@ -35,7 +35,7 @@ What a bond gives stays the same, so its price is a good measure of what gold is
 
 ## Example
 
-A bond sells for 136,000,000 gold pieces, about the level of December 2026. The seller receives all of it. A buyer who later wants to sell it again would first pay a fee of 13,600,000.
+A bond sells for 140,000,000 gold pieces, about the level of December 2026. The seller receives all of it. A buyer who later wants to sell it again would first pay a fee of 14,000,000.
 
 Source: [RuneScape Wiki, Bond](https://runescape.wiki/w/Bond).
 

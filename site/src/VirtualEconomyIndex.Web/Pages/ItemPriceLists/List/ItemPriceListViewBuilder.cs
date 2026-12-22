@@ -81,7 +81,7 @@ public sealed class ItemPriceListViewBuilder(
             .OrderBy(entry => entry.Row.Price / entry.Experience)];
     }
 
-    /// <summary>The first item of a ranking or a training list; elsewhere the item that moved the most in a year among those
+    /// <summary>The first item of a ranking or a training list; elsewhere the item that moved the most over the change window among those
     /// in the chart, because a rarely traded or very cheap item can double without meaning.</summary>
     private PricedRow? FindLead(ItemPriceListDefinition definition, List<PricedRow> rows) =>
         definition.Items.Count == 0 || IsTraining(definition)

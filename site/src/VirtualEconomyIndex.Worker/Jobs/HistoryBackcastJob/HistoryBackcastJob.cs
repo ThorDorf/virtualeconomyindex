@@ -47,12 +47,7 @@ public sealed partial class HistoryBackcastJob(
                 var days = new List<BackcastDay>();
                 foreach (var variant in variants)
                 {
-                    if (!firstOwnCloses.TryGetValue(variant, out var firstOwnClose))
-                    {
-                        continue;
-                    }
-
-                    days.AddRange(HistoryBackcastSeries.Create(variant, points[variant], firstOwnClose, exchangeRates, settings, out var unconverted));
+                    days.AddRange(HistoryBackcastSeries.Create(variant, points[variant], firstOwnCloses.GetValueOrDefault(variant), today, exchangeRates, settings, out var unconverted));
                     unconvertedCount += unconverted;
                 }
 

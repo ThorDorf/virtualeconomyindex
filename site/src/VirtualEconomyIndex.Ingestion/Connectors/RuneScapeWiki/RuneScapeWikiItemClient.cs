@@ -14,6 +14,12 @@ public sealed class RuneScapeWikiItemClient(IHttpClientFactory httpClientFactory
         return await RuneScapeWikiResponseParser.ParseItemsAsync(body, cancellationToken);
     }
 
+    public async Task<RuneScapeWikiDailyTrades> GetDailyTradesAsync(string connectorName, CancellationToken cancellationToken)
+    {
+        await using Stream body = await GetAsync(connectorName, options.Get(connectorName).DailyVolumePath, cancellationToken);
+        return await RuneScapeWikiResponseParser.ParseDailyTradesAsync(body, cancellationToken);
+    }
+
     public async Task<IReadOnlyList<SourceDailyPoint>> GetDailySeriesAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken)
     {
         RuneScapeWikiOptions settings = options.Get(connectorName);

@@ -101,6 +101,18 @@ public sealed class ItemPriceListQueryTests(DatabaseFixture fixture) : IAsyncLif
     }
 
     [Fact]
+    public async Task A_shorter_window_compares_with_a_later_close()
+    {
+        await using var provider = CreateProvider();
+        await ExecuteAsync($"INSERT INTO reference_price_daily (variant_identifier, price_date, close_price, marketplace_count, total_quantity, listed_value) VALUES (900001, '{LastDate.AddDays(-90):yyyy-MM-dd}', 777, 1, 0, 0)");
+
+        var list = await provider.GetRequiredService<IItemPriceListQuery>().GetAsync(Request([], 5) with { ChangeWindowDays = 90 }, CancellationToken.None);
+
+        Assert.Equal(777m, list!.Rows[0].PriceBeforeWindow);
+        Assert.Equal(777m, list.Rows[0].Closes[0].Price);
+    }
+
+    [Fact]
     public async Task An_unknown_game_has_no_list()
     {
         await using var provider = CreateProvider();

@@ -48,13 +48,13 @@ We lead with the first, since most visitors want to know what an item costs. The
 
 At most 72 hours. If the last trade is older, the page shows no current price, and you find the last one in the price history.
 
-For runes and potions this never happens. For the rare items it happens all the time. A party hat can go a week without a sale, and we would rather show nothing than a number that no longer means much. The [rare item list](/rs3/prices/rares/) shows the last daily close instead, as long as it is at most a week old.
+For runes and potions this never happens. For the rare items it happens all the time. A party hat can go a week without a sale, and we would rather show nothing than a number that no longer means much. The [rare item list](/rs3/prices/rares/) shows the last daily close instead, and that can be weeks old.
 
 ## Where does the history come from?
 
 From the day we started following the game, it is our own record of each day's last price. Before that we use the daily averages that the same source publishes. They begin on 23 July 2026, so no RuneScape 3 chart here goes further back. The price chart says where one ends and the other begins.
 
-That import covers the 1,000 items with the most gold traded and every item on our [price lists](/rs3/prices/most-traded/). For any other item the chart starts on the day we first saw it.
+That import covers 1,000 items: every item on our [price lists](/rs3/prices/most-traded/), and then those with the most gold traded. For any other item the chart starts on the day we first saw it.
 
 ## Why is there no price in dollars?
 
@@ -70,7 +70,7 @@ That can mean two things. Either the items are more in demand, or gold is worth 
 
 ## What can be wrong?
 
-- **A typing error.** One trade with a zero too many would be the latest price until the next trade. We do not use a price that is more than twice the last daily close, or less than half of it. An item that really doubles in a day therefore has no price for a while.
+- **A typing error.** One trade with a zero too many is the latest price until the next trade. We do not filter it out, because a real jump looks just the same. If a price seems odd, compare it with the chart.
 - **Trades we cannot see.** Two players can trade directly. Those trades are in nobody's figures, and for the rarest items they matter.
 - **Thin markets.** If three units were sold today, the price is what three people agreed on.
 - **An outage.** If the source cannot be reached, prices stop changing. After 6 hours we no longer show them as current.

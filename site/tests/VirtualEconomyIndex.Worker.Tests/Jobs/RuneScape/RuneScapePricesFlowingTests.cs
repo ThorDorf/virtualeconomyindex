@@ -78,7 +78,10 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
              "4151":{"high":1500000,"highTime":{{{now}}},"low":null,"lowTime":null},
              "99999":{"high":7,"highTime":{{{now}}},"low":7,"lowTime":{{{now}}} } } }
             """));
-        Answer(address + "24h", """{"data":{"554":{"highPriceVolume":10,"lowPriceVolume":5},"20011":{"highPriceVolume":1},"4151":{"highPriceVolume":400}}}""");
+        Answer(address + "24h", string.Create(CultureInfo.InvariantCulture, $$$"""
+            {"data":{"554":{"avgHighPrice":5,"highPriceVolume":10,"lowPriceVolume":5},"20011":{"avgHighPrice":8194000000,"highPriceVolume":1},"4151":{"avgHighPrice":1500000,"highPriceVolume":400}},
+             "timestamp":{{{today.AddDays(-3).ToUnixTimeSeconds()}}} }
+            """));
         Answer(address + seriesPath + "20011", string.Create(CultureInfo.InvariantCulture, $$"""
             {"data":[{"timestamp":{{today.AddDays(-2).ToUnixTimeSeconds()}},"avgHighPrice":8100000000,"highPriceVolume":2,"lowPriceVolume":1}]}
             """));
@@ -113,18 +116,18 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
         Assert.Contains("Item 4151: 0 days", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
         Assert.StartsWith("Every item", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
 
-        // Our own closes of today, as the daily rollup writes them. The past is scaled to them: 8100000000 becomes 8194000000, 6 becomes 5.
+        // Our own closes of today, as the daily rollup writes them. The past keeps the averages of the exchange.
         await ReadAsync("INSERT INTO reference_price_daily (variant_identifier, price_date, open_price, high_price, low_price, close_price, marketplace_count, total_quantity, listed_value, history_basis) "
             + string.Create(CultureInfo.InvariantCulture, $"SELECT facts.variant_identifier, '{today:yyyy-MM-dd}', facts.price, facts.price, facts.price, facts.price, 1, 1, 0, 'Archive' FROM reference_prices AS facts")
             + OfGame + "WHERE facts.price > 0; SELECT ROW_COUNT()");
         Assert.StartsWith("2 variants, 3 backcast days written, 0 prices without", (await RunAsync(provider, "HistoryBackcastJob")).Summary, StringComparison.Ordinal);
-        Assert.Equal(8194000000m, await ReadAsync("SELECT MAX(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.history_basis = 'Backcast'"));
-        Assert.Equal(5m, await ReadAsync("SELECT MIN(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.history_basis = 'Backcast'"));
+        Assert.Equal(8100000000m, await ReadAsync("SELECT MAX(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.history_basis = 'Backcast'"));
+        Assert.Equal(6m, await ReadAsync("SELECT MIN(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.history_basis = 'Backcast'"));
 
         // The trades of the day are stored next to the imported ones, and both count for the index: 1 of 8194000000, 400 of 1500000, 15 of 5.
         await RunAsync(provider, gameName + "DailyVolumeJob");
         await RunAsync(provider, gameName + "DailyVolumeJob");
-        Assert.Equal(3m, await ReadAsync("SELECT COUNT(*) FROM source_price_daily AS facts" + OfGame + "WHERE facts.source_name = 'GrandExchangeDailyVolume' AND facts.currency_code = 'XXX'"));
+        Assert.Equal(3m, await ReadAsync("SELECT COUNT(*) FROM source_price_daily AS facts" + OfGame + "WHERE facts.source_name = 'GrandExchangeDailyVolume' AND facts.currency_code = 'XXX' AND facts.price_date = '" + today.AddDays(-3).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "'"));
         await using var scope = provider.CreateAsyncScope();
         var definition = IndexDefinitionOptions.Read(provider.GetRequiredService<IConfiguration>(), gameSlug + "-100")!;
         var rule = scope.ServiceProvider.GetServices<IIndexSelectionRule>().Single(candidate => candidate.SelectionRuleName == definition.SelectionRule);
@@ -246,6 +249,9 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
     {
         public Task<IReadOnlyList<RuneScapeWikiItem>> GetItemsAsync(string connectorName, CancellationToken cancellationToken) =>
             throw new ConnectorPausedException("RuneScapeWiki", NowUtc.AddMinutes(10), 429);
+
+        public Task<RuneScapeWikiDailyTrades> GetDailyTradesAsync(string connectorName, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
 
         public Task<IReadOnlyList<SourceDailyPoint>> GetDailySeriesAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken) =>
             throw new NotSupportedException();

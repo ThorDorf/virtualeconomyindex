@@ -32,7 +32,7 @@ sources:
 disclosure: none
 ---
 
-A party hat is a paper crown that gives no protection and does no damage. It costs tens of billions of gold pieces in RuneScape 3 because nobody has been able to get a new one since Christmas 2001, and because a lot of rich players want one.
+A party hat is a paper crown that gives no protection and does no damage. The six original colours cost tens of billions of gold pieces in RuneScape 3, because none have been handed out since Christmas 2001 and because a lot of rich players want one.
 
 ## Where did party hats come from?
 
@@ -72,7 +72,7 @@ How many are left of each colour plays a part, and so does taste. Blue has been 
 
 The unopened cracker stands above all of them. There are fewer left, since every cracker that is pulled becomes a hat, and it always gives a hat of some colour.
 
-To get a feeling for the numbers: a [bond](/glossary/runescape-3-bond/), worth 14 days of membership, was about 136 million in the same month. A blue party hat would have paid for more than 600 of them, or some 24 years of membership.
+To get a feeling for the numbers: a [bond](/glossary/runescape-3-bond/), worth 14 days of membership, was about 140 million in the same month. A blue party hat would have paid for more than 600 of them, or some 24 years of membership.
 
 ## Why do people pay that much?
 

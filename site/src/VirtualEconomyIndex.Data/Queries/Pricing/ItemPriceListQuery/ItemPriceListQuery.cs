@@ -57,8 +57,10 @@ internal sealed class ItemPriceListQuery(
 
     private async Task<ItemPriceListReadModel?> ReadAsync(ItemPriceListGame game, ItemPriceListRequest request, CancellationToken cancellationToken)
     {
-        var lastDate = await ReadLastDateAsync(request, cancellationToken);
-        var items = await ReadItemsAsync(game, request, lastDate, cancellationToken);
+        var items = await ReadItemsAsync(game, request, await ReadLastTradesDateAsync(request, cancellationToken), cancellationToken);
+
+        // The source tells the trades of a day later than the prices, so the closes run on to yesterday.
+        var lastDate = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime).AddDays(-1);
         var closes = await ReadClosesAsync(
             items.Select(item => item.VariantIdentifier).ToList(),
             lastDate.AddDays(-request.ChangeWindowDays - request.ChangeToleranceDays),
@@ -107,7 +109,7 @@ internal sealed class ItemPriceListQuery(
     }
 
     /// <summary>The last day before today with trades, so that a list does not shrink while a day is still missing; yesterday when there is none.</summary>
-    private async Task<DateOnly> ReadLastDateAsync(ItemPriceListRequest request, CancellationToken cancellationToken)
+    private async Task<DateOnly> ReadLastTradesDateAsync(ItemPriceListRequest request, CancellationToken cancellationToken)
     {
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
         var firstDate = today.AddDays(-request.VolumeWindowDays);

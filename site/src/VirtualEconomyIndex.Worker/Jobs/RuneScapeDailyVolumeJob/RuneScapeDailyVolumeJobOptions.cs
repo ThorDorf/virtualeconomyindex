@@ -8,6 +8,10 @@ public sealed class RuneScapeDailyVolumeJobOptions
 {
     public const string SectionName = "DailyVolume";
 
+    /// <summary>The connector whose source tells the trades of the day.</summary>
+    [Required]
+    public string ConnectorName { get; set; } = string.Empty;
+
     /// <summary><c>marketplaces.slug</c> of the exchange.</summary>
     [Required]
     public string MarketplaceSlug { get; set; } = string.Empty;

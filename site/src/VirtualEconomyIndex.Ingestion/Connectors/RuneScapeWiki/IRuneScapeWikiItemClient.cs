@@ -8,6 +8,9 @@ public interface IRuneScapeWikiItemClient
     /// <summary>Every item that is traded on the Grand Exchange, in the order of the source.</summary>
     Task<IReadOnlyList<RuneScapeWikiItem>> GetItemsAsync(string connectorName, CancellationToken cancellationToken);
 
+    /// <summary>The average price and the trades of every item on the newest day the source has finished, which is up to two days ago.</summary>
+    Task<RuneScapeWikiDailyTrades> GetDailyTradesAsync(string connectorName, CancellationToken cancellationToken);
+
     /// <summary>
     /// The published average price of each day of one item, oldest first. The source asks not to loop over items, so a
     /// caller requests each item once and spreads the requests out (<c>docs/expansion/sources/runescape-wiki.md</c>).
