@@ -29,8 +29,8 @@ public sealed class ProfileSectionsIntegrationTests(DatabaseFixture fixture)
 
         var document = new HtmlParser().ParseDocument(html);
         Assert.NotNull(document.QuerySelector("main a[href='/cs2/tools/profit-calculator/?sell=skinport']"));
-        Assert.Equal(hasText ? "Our text." : null, document.QuerySelector("#review .prose p")?.TextContent);
-        Assert.Equal(hasText ? "2026-12-22" : null, document.QuerySelector("#review time")?.GetAttribute("datetime"));
+        Assert.Equal(hasText ? "Our text." : null, document.QuerySelector("#marketplace-text .prose p")?.TextContent);
+        Assert.Equal(hasText ? "2026-12-22" : null, document.QuerySelector("#marketplace-text time")?.GetAttribute("datetime"));
         Assert.DoesNotContain("FAQPage", html, StringComparison.Ordinal);
     }
 

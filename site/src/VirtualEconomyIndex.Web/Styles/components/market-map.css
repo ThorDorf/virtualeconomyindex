@@ -185,6 +185,11 @@
     -webkit-line-clamp: 2;
   }
 
+  /* An inline block counts as one line. */
+  .market-map__tiles > li:nth-child(n + 6) .item-name__part {
+    display: inline;
+  }
+
   .market-map__tiles > li:nth-child(n + 6) .market-map__price {
     display: none;
   }

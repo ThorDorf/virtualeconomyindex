@@ -1,7 +1,7 @@
 @model VirtualEconomyIndex.Web.Pages.Marketplaces.ProfileSections.ReviewModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Marketplaces.ProfileSections.ReviewSection> Text
 @inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Formatter
-<section class="page-section" id="review" aria-label="@Text["Label", Model.MarketplaceName]">
+<section class="page-section" id="marketplace-text" aria-label="@Text["Label", Model.MarketplaceName]">
   <div class="prose">
     <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.Body" />
   </div>
