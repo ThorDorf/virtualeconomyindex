@@ -22,6 +22,7 @@ namespace VirtualEconomyIndex.Domain.Catalogue;
 /// <param name="TypeLine">The type line, for example <c>Legendary Creature — Elf Druid</c>.</param>
 /// <param name="ManaCost">The mana cost, for example <c>{1}{G}</c>, or null for a card without one.</param>
 /// <param name="Colours">The colour letters (<c>colors</c>), empty for a colourless card.</param>
+/// <param name="TcgplayerProductIdentifier">The product at TCGplayer whose market price this is (<c>tcgplayer_id</c>), or null.</param>
 public sealed record ScryfallCard(
     string ScryfallIdentifier,
     string OracleIdentifier,
@@ -40,4 +41,5 @@ public sealed record ScryfallCard(
     string Rarity,
     string TypeLine,
     string? ManaCost,
-    IReadOnlyList<string> Colours);
+    IReadOnlyList<string> Colours,
+    int? TcgplayerProductIdentifier);

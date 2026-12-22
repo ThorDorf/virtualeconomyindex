@@ -8,6 +8,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
@@ -232,7 +233,7 @@ public sealed class HigherOrLowerModel(
     public string NameOf(HigherOrLowerItemReadModel item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return VariantLabelText.Shown(item.VariantLabel) is { } label ? text["ItemWithVariant", item.ItemName, label].Value : item.ItemName;
+        return VariantLabels.Shown(item.VariantLabel) is { } label ? text["ItemWithVariant", item.ItemName, label].Value : item.ItemName;
     }
 
     /// <summary>The half of an item whose price is known.</summary>

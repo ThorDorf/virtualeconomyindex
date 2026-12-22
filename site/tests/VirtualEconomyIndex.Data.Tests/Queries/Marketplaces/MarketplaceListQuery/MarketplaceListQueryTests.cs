@@ -58,6 +58,27 @@ public sealed class MarketplaceListQueryTests
     }
 
     [Fact]
+    public async Task ItemsOfAnotherGameAreNotCounted()
+    {
+        const string pricedItem = "(SELECT identifier FROM (SELECT MIN(variant.item_identifier) AS identifier FROM reference_prices AS price JOIN item_variants AS variant ON variant.identifier = price.variant_identifier WHERE price.lowest_marketplace_identifier IS NOT NULL) AS first)";
+        var before = await GetAsync();
+        await ExecuteAsync($"UPDATE items SET game_identifier = (SELECT identifier FROM games WHERE slug = 'osrs') WHERE identifier = {pricedItem}");
+
+        try
+        {
+            var after = await GetAsync();
+
+            Assert.True(after.Marketplaces.Sum(entry => entry.ItemCoverage) < before.Marketplaces.Sum(entry => entry.ItemCoverage));
+            Assert.True(after.Marketplaces.Sum(entry => entry.CheapestCount) < before.Marketplaces.Sum(entry => entry.CheapestCount));
+            Assert.Equal(1m, after.Marketplaces.Sum(entry => entry.CheapestShare), 3);
+        }
+        finally
+        {
+            await fixture.ResetAsync();
+        }
+    }
+
+    [Fact]
     public async Task UndisplayedMarketplaceIsAbsent()
     {
         await ExecuteAsync("UPDATE marketplaces SET is_displayed = 0 WHERE slug = 'bitskins'");

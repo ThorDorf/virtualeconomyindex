@@ -8,7 +8,7 @@
 - Authentication: none
 - Price read: `prices.usd`, the TCGplayer market price in United States dollars of the non-foil finish. `prices.usd_foil`, `prices.usd_etched` and `prices.eur` (Cardmarket, needs written permission) are never read.
 - Price basis: `BuyerPays` (configured default; a market price, not a lowest ask, see the terms record point 6)
-- Ships with `Enabled: true` and `DisplayEnabled: false`: prices are collected before the game is released.
+- Ships with `Enabled: false` and `DisplayEnabled: false`.
 
 ## Verification (task EXP-042 step 1)
 

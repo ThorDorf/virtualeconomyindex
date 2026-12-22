@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
@@ -165,7 +166,7 @@ public sealed class MarketplaceProfileModel(
         .DistinctBy(item => item.ItemSlug)
         .Take(options.Value.CheapestItemCount)
         .Select(item => new ItemGridEntry(
-            VariantLabelText.Shown(item.VariantLabel) is { } label ? text["ItemWithVariant", item.ItemName, label].Value : item.ItemName,
+            VariantLabels.Shown(item.VariantLabel) is { } label ? text["ItemWithVariant", item.ItemName, label].Value : item.ItemName,
             ItemPageBodyBuilder.ItemPath(item.GameSlug, item.ItemSlug),
             item.ImageSourceUrl,
             item.Price.Amount,

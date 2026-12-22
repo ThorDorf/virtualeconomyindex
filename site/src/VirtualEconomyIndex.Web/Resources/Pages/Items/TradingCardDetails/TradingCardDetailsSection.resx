@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>About this card</value></data>
+  <data name="Set" xml:space="preserve"><value>Set: {0}</value></data>
+  <data name="Number" xml:space="preserve"><value>Number: {0}</value></data>
+  <data name="Rarity" xml:space="preserve"><value>Rarity: {0}</value></data>
+  <data name="CardType" xml:space="preserve"><value>Type: {0}</value></data>
+  <data name="Price" xml:space="preserve"><value>The price is the TCGplayer market price, which follows what buyers paid lately, for an ungraded card. A graded card has another price, and a worn card is worth less.</value></data>
+  <data name="SourceNotice" xml:space="preserve"><value>This page uses TCGplayer data but is not endorsed or certified by TCGplayer. The prices are collected once a day by TCGCSV.</value></data>
+  <data name="Number.yu-gi-oh" xml:space="preserve"><value>Set code: {0}</value></data>
+  <data name="Price.yu-gi-oh" xml:space="preserve"><value>The price is the TCGplayer market price, which follows what buyers paid lately, for an ungraded card. 1st Edition and Unlimited cards have their own prices. A graded card has another price, and a worn card is worth less.</value></data>
+</root>

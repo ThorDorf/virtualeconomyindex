@@ -65,7 +65,7 @@ A larger share means that more items are cheapest on that marketplace. It says n
 
 - The market page does not state its fee or trade-hold rules. It links to a Community Market FAQ, which is the place to check them: [Steam Support, Community Market FAQ](https://help.steampowered.com/en/faqs/view/61F0-72B7-9A18-C70B).
 - The market page does not describe buy orders, so this profile does not claim that any exist.
-- Every price on this page carries the time it was observed. A price can be stale, so check the time before comparing it with a live listing.
+- The page shows when its prices were last collected. A price can change after that, so check the live listing before you buy or sell.
 
 ## Questions and answers
 

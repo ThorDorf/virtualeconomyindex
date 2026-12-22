@@ -52,7 +52,7 @@ The gainers list shows the largest rises first, and the losers list shows the la
   - its reference price is at least 1,000 gp;
   - at least 20,000,000 gp of it was traded in the last 24 hours;
   - its liquidity score is at least 40;
-  - its prices of the last 3 hours do not overlap with its prices around the start of the window. For 24 hours those are the prices from 18 to 30 hours ago, and for 7 and 30 days the daily closes of that day and the days beside it.
+  - the prices in force during the last 3 hours do not overlap with its prices around the start of the window. For 24 hours those are the prices in force from 18 to 30 hours ago, and for 7 and 30 days the daily closes of that day and the days beside it.
 - **Visitor filters:** a visitor may set a minimum price and a category. These filters narrow the list. They never change the ranking rule or the eligibility rule.
 - **Windows:** a window other than 24 hours is chosen with its own window link. The window link does not change which variants are eligible.
 

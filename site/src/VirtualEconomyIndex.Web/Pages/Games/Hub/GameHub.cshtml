@@ -98,7 +98,7 @@ else
     <ul class="item-grid item-grid--row-of-four">
       @foreach (var mover in movers)
       {
-        <li><vc:item-card name="@mover.ItemName" url="@ItemPageBodyBuilder.ItemPath(Model.GameSlug, mover.ItemSlug)" image-key="@mover.ImageSourceUrl" price="@mover.Price.Amount" change-percent="@mover.ChangePercent" change-window="@Text["CardWindow24Hours"].Value" note="@VariantLabelText.Shown(mover.VariantLabel)" tint="@Model.TintOf(mover)" /></li>
+        <li><vc:item-card name="@mover.ItemName" url="@ItemPageBodyBuilder.ItemPath(Model.GameSlug, mover.ItemSlug)" image-key="@mover.ImageSourceUrl" price="@mover.Price.Amount" change-percent="@mover.ChangePercent" change-window="@Text["CardWindow24Hours"].Value" note="@VirtualEconomyIndex.Domain.Catalogue.VariantLabels.Shown(mover.VariantLabel)" tint="@Model.TintOf(mover)" /></li>
       }
     </ul>
   </section>

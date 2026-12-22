@@ -70,6 +70,12 @@ public sealed class MoversOverviewPageTests : IDisposable
         Assert.Equal(11, main.QuerySelectorAll("#movers-osrs .market-map__tile[data-change-step='-3']").Length);
         Assert.Contains("was traded today", main.QuerySelector("#movers-osrs .market-map__caption")!.TextContent, StringComparison.Ordinal);
         Assert.Null(main.QuerySelector("#movers-cs2 .market-map"));
+        Assert.Contains("Abyssal whip 11 (Charged)", main.QuerySelector("#movers-osrs .market-map")!.TextContent, StringComparison.Ordinal);
+
+        // The list for search engines holds what the page shows.
+        var structuredData = string.Concat(document.QuerySelectorAll("script[type='application/ld+json']").Select(script => script.TextContent));
+        Assert.Contains("Abyssal whip 11 (Charged)", structuredData, StringComparison.Ordinal);
+        Assert.Contains("Fracture Case", structuredData, StringComparison.Ordinal);
         Assert.Equal(["#movers-cs2", "#movers-osrs"], main.QuerySelectorAll(".choice-control a").Select(link => link.GetAttribute("href")));
     }
 
@@ -113,7 +119,7 @@ public sealed class MoversOverviewPageTests : IDisposable
             CalculatedAtUtc);
 
         private static MoversOverviewItemReadModel Whip(int number) =>
-            new($"Abyssal whip {number}", $"abyssal-whip-{number}", "Standard", "standard", null, 12000m, -20m, null);
+            new($"Abyssal whip {number}", $"abyssal-whip-{number}", number == 11 ? "Charged" : "Standard", number == 11 ? "charged" : "standard", null, 12000m, -20m, null);
 
         public Task<MoversOverviewReadModel> GetAsync(int itemsPerDirection, int wallItemCount, CancellationToken cancellationToken) => Task.FromResult(Overview);
     }

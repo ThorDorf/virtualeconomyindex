@@ -19,7 +19,7 @@ related-terms: []
 disclosure: none
 ---
 
-DMarket is an online marketplace where Counter-Strike 2 items are listed and sold. This page sets out what the marketplace charges and how its prices sit against the reference price on this site. It offers no verdict on which marketplace to use.
+DMarket is an online marketplace where Counter-Strike 2 items are listed and sold. This page sets out what the marketplace charges and which of its prices are the lowest we see. It offers no verdict on which marketplace to use.
 
 ## What it is
 
@@ -53,7 +53,7 @@ A larger share means that more items are cheapest on that marketplace. It says n
 
 ## Things to know
 
-- Every price on this page is an observation the site made, and the time of each observation is shown beside it.
+- Every price on this page is one the site collected itself. The page shows when its prices were last collected.
 - Prices are shown with the name of their source only. The site never copies the marketplace's own descriptions or reviews.
 
 ## Questions and answers

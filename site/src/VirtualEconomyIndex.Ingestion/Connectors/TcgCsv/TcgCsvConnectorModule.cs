@@ -9,6 +9,6 @@ public sealed class TcgCsvConnectorModule : IFeatureModule
 {
     public void Register(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
-        services.AddTcgCsvConnector(configuration);
+        services.AddTcgCsvConnectors(configuration);
     }
 }

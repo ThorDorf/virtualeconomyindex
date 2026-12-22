@@ -15,7 +15,7 @@ disclosure: none
 type: marketplace
 ---
 
-Waxpeer is a peer-to-peer marketplace for Counter-Strike 2 items. This page sets out what it is, what it charges, how deposits and cash-outs work and how its prices are measured against the reference price on this site. It describes the marketplace only and does not rank it against others.
+Waxpeer is a peer-to-peer marketplace for Counter-Strike 2 items. This page sets out what it is, what it charges, how deposits and cash-outs work and which of its prices are the lowest we see. It describes the marketplace only and does not rank it against others.
 
 ## What it is
 
@@ -65,4 +65,4 @@ The table above shows how often Waxpeer has the lowest price. Prices differ by i
 
 ### Where do the numbers on this page come from?
 
-Every price, change and index value on this page comes from this site's own price observations. Each one carries the marketplace it came from and the time it was observed. Fee values come from the fee settings of this site, and the date beside them is the date they were last checked. Facts about Waxpeer's operator and payment methods come from the Waxpeer website, and the source is named beside each of them.
+Every price, change and index value on this page comes from this site's own price observations. The page shows when its prices were last collected. Fee values come from the fee settings of this site, and the date beside them is the date they were last checked. Facts about Waxpeer's operator and payment methods come from the Waxpeer website, and the source is named beside each of them.

@@ -27,7 +27,7 @@ White.market is a peer-to-peer marketplace with an order book. Sellers list item
 
 Sources: white.market home page, read 17 December 2026 (https://white.market/).
 
-The site reads the public price export that White.market publishes and does not hold any items, money or accounts on White.market's behalf. Every price on this page is the lowest current ask that White.market shows for an item, with the time it was observed.
+The site reads the public price export that White.market publishes and does not hold any items, money or accounts on White.market's behalf. Every price on this page is the lowest current ask that White.market shows for an item. The page shows when its prices were last collected.
 
 ## What it costs
 
@@ -57,7 +57,7 @@ A larger share means that more items are cheapest on that marketplace. It says n
 ## Things to know
 
 - White.market offers limit orders, which let a buyer set the price they want to pay for an item, including an item that no one has listed yet. The home page is the source for this.
-- The site reads the lowest price and the number of listings for each item from White.market's public price export, at intervals set by the site's configuration. Each price is shown with the time it was observed.
+- The site reads the lowest price and the number of listings for each item from White.market's public price export, at intervals set by the site's configuration. The page shows when its prices were last collected.
 - A price shown for an item is the price for the listed variant. Other variants of the same skin are listed on their own item pages.
 
 ## Questions and answers
@@ -72,4 +72,4 @@ The table above shows how often White.market has the lowest price. Prices differ
 
 ### Where do the numbers on this page come from?
 
-Every figure on this page is filled in from the site's own data when the page is built. The data comes from White.market's public price export, and each figure is shown with its observation time. Fee figures carry the date on which they were last checked. The method behind the reference price is described on the methodology pages.
+Every figure on this page is filled in from the site's own data when the page is built. The data comes from White.market's public price export. Fee figures carry the date on which they were last checked. The method behind the reference price is described on the methodology pages.

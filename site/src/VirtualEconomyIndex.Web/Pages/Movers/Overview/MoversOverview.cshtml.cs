@@ -3,6 +3,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
@@ -83,14 +84,14 @@ public sealed class MoversOverviewModel(
         item.Price,
         item.ChangePercent,
         text["Window"].Value,
-        Note: VariantLabelText.Shown(item.VariantLabel),
+        Note: VariantLabels.Shown(item.VariantLabel),
         Tint: pictureColour.GetHueStep(item.ImageSourceUrl, game.Slug),
         CurrencyCode: game.NativeCurrencyCode);
 
     private bool HasWall(MoversOverviewGameReadModel game) => game.WallItems.Count >= options.Value.OverviewWallItemCount;
 
     private string NameOf(MoversOverviewItemReadModel item) =>
-        VariantLabelText.Shown(item.VariantLabel) is { } label ? text["ItemWithVariant", item.ItemName, label].Value : item.ItemName;
+        VariantLabels.Shown(item.VariantLabel) is { } label ? text["ItemWithVariant", item.ItemName, label].Value : item.ItemName;
 
     private MarketMapModel? WallOf(MoversOverviewGameReadModel game) => !HasWall(game)
         ? null

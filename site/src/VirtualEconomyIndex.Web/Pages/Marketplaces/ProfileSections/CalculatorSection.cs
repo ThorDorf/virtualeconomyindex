@@ -24,7 +24,8 @@ public sealed class CalculatorSection(ToolCatalogue tools, IStringLocalizer<Calc
         ArgumentNullException.ThrowIfNull(context);
 
         var marketplace = context.Marketplace.Marketplace;
-        return ValueTask.FromResult<object?>(tools.Find(CalculatorGameSlug, ProfitCalculatorModel.Slug) is { } calculator
+        var hasPrices = context.Marketplace.CoverageByGame.Any(game => game.GameSlug == CalculatorGameSlug && game.PricedVariantCount > 0);
+        return ValueTask.FromResult<object?>(hasPrices && tools.Find(CalculatorGameSlug, ProfitCalculatorModel.Slug) is { } calculator
             ? new CalculatorModel(
                 text["Title", marketplace.Name].Value,
                 text["Text"].Value,

@@ -25,7 +25,7 @@ Skinport is a marketplace where people buy and sell Counter-Strike 2 items from 
 
 Skinport is a peer-to-peer marketplace. Sellers list items at their own asking prices, and buyers purchase from those listings. The operating company, its country and its founding year are not stated on the marketplace's public terms page we checked.
 
-The site reads Skinport's public prices and does not hold any items, money or accounts on Skinport's behalf. Every price on this page is the lowest current ask that Skinport shows for an item, with the time it was observed.
+The site reads Skinport's public prices and does not hold any items, money or accounts on Skinport's behalf. Every price on this page is the lowest current ask that Skinport shows for an item. The page shows when its prices were last collected.
 
 ## What it costs
 
@@ -50,7 +50,7 @@ A larger share means that more items are cheapest on that marketplace. It says n
 
 ## Things to know
 
-- Prices on this page come from Skinport's public interface, read at intervals set by the site's configuration. Each price is shown with the time it was observed.
+- Prices on this page come from Skinport's public interface, read at intervals set by the site's configuration. The page shows when its prices were last collected.
 - A price shown for an item is the price for the listed variant. Other variants of the same skin are listed on their own item pages.
 - Skinport's prices are the amounts a buyer sees on the listing. The site reports them as read and does not adjust them for any fee.
 
@@ -66,4 +66,4 @@ The table above shows how often Skinport has the lowest price. Prices differ by 
 
 ### Where do the numbers on this page come from?
 
-Every figure on this page is filled in from the site's own data when the page is built. The data comes from Skinport's public interface, and each figure is shown with its observation time. Fee figures carry the date on which they were last checked. The method behind the reference price is described on the methodology pages.
+Every figure on this page is filled in from the site's own data when the page is built. The data comes from Skinport's public interface. Fee figures carry the date on which they were last checked. The method behind the reference price is described on the methodology pages.

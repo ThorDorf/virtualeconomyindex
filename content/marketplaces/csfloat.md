@@ -64,4 +64,4 @@ The table above shows how often CSFloat has the lowest price. Prices differ by i
 
 ### Where do the numbers on this page come from?
 
-Every number on this page is filled in from the site's own data when the page is built, and each figure is shown with the marketplace it came from and the time it was observed. The method is described on the [methodology page](/methodology/). If you think a figure is wrong, report it through the [contact page](/contact/).
+Every number on this page is filled in from the site's own data when the page is built. The page shows when its prices were last collected. The method is described on the [methodology page](/methodology/). If you think a figure is wrong, report it through the [contact page](/contact/).

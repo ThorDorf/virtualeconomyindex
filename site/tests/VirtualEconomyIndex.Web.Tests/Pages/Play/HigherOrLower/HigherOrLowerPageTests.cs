@@ -62,6 +62,19 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         Assert.Contains("Question 1 of 10", html, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("cs2")]
+    [InlineData("osrs")]
+    [InlineData("poe2")]
+    public async Task A_game_in_the_query_string_does_not_change_the_page(string gameSlug)
+    {
+        using var client = CreateClient();
+        using var response = await client.GetAsync(new Uri($"{PagePath}?gameSlug={gameSlug}", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("cs2", query.LastRequest!.GameSlug);
+    }
+
     [Fact]
     public async Task Before_the_configured_hour_the_prices_of_the_day_before_yesterday_are_used()
     {

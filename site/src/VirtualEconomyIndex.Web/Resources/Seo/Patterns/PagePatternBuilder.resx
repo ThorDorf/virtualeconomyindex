@@ -126,6 +126,11 @@
   <data name="ItemList.TitleShortest.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Card Prices</value></data>
   <data name="ItemList.Description.Magic" xml:space="preserve"><value>{count} Magic: The Gathering cards of the group {weapon}, priced from {low} to {high}, with the 30-day change of each card.</value></data>
   <data name="ItemList.Heading.Magic" xml:space="preserve"><value>{gameTag} {weapon}: card prices</value></data>
+  <data name="ItemListInGameCurrency.Title.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Prices for {count} Cards</value></data>
+  <data name="ItemListInGameCurrency.TitleWithoutGameTag.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Prices for {count} Cards</value></data>
+  <data name="ItemListInGameCurrency.TitleShortest.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Card Prices</value></data>
+  <data name="ItemListInGameCurrency.Description.Magic" xml:space="preserve"><value>{count} Magic: The Gathering cards of the group {weapon}, priced from {low} to {high}, with the 30-day change of each card.</value></data>
+  <data name="ItemListInGameCurrency.Heading.Magic" xml:space="preserve"><value>{gameTag} {weapon}: card prices</value></data>
   <data name="Item.Title.Magic" xml:space="preserve"><value>{item} Price and Chart ({gameTag} Card)</value></data>
   <data name="Item.TitleWithoutGameTag.Magic" xml:space="preserve"><value>{item} Price and Chart</value></data>
   <data name="Item.Description.Magic" xml:space="preserve"><value>{item}, a Magic: The Gathering card, costs {low}. See the price of the non-foil printing we follow and {historyLength} of price history.</value></data>
@@ -144,4 +149,17 @@
   <data name="Item.Title.Pokémon" xml:space="preserve"><value>{item} Price and Chart</value></data>
   <data name="Item.TitleWithoutGameTag.Pokémon" xml:space="preserve"><value>{item} Price and Chart</value></data>
   <data name="Item.Description.Pokémon" xml:space="preserve"><value>{item}, a Pokémon card, costs {low} ungraded. See its market price today and {historyLength} of price history.</value></data>
+  <data name="GameHub.Title.Yu-Gi-Oh!" xml:space="preserve"><value>Yu-Gi-Oh! Card Prices: Every Set, Updated Daily</value></data>
+  <data name="GameHub.TitleWithoutGameTag.Yu-Gi-Oh!" xml:space="preserve"><value>Yu-Gi-Oh! Card Prices</value></data>
+  <data name="GameHub.TitleShortest.Yu-Gi-Oh!" xml:space="preserve"><value>Yu-Gi-Oh! Card Prices</value></data>
+  <data name="GameHub.Description.Yu-Gi-Oh!" xml:space="preserve"><value>Prices of the most valuable Yu-Gi-Oh! cards of every set in US dollars, updated once a day, with a price history for every card.</value></data>
+  <data name="GameHub.Heading.Yu-Gi-Oh!" xml:space="preserve"><value>Yu-Gi-Oh! card prices</value></data>
+  <data name="ItemList.Title.Yu-Gi-Oh!" xml:space="preserve"><value>{weapon}: Most Valuable Yu-Gi-Oh! Cards</value></data>
+  <data name="ItemList.TitleWithoutGameTag.Yu-Gi-Oh!" xml:space="preserve"><value>{weapon}: Most Valuable Cards</value></data>
+  <data name="ItemList.TitleShortest.Yu-Gi-Oh!" xml:space="preserve"><value>{weapon}: Card Prices</value></data>
+  <data name="ItemList.Description.Yu-Gi-Oh!" xml:space="preserve"><value>The {count} most valuable cards of the Yu-Gi-Oh! set {weapon}, priced from {low} to {high}, with the 30-day change of each card.</value></data>
+  <data name="ItemList.Heading.Yu-Gi-Oh!" xml:space="preserve"><value>{weapon}: most valuable cards</value></data>
+  <data name="Item.Title.Yu-Gi-Oh!" xml:space="preserve"><value>{item} Price and Chart</value></data>
+  <data name="Item.TitleWithoutGameTag.Yu-Gi-Oh!" xml:space="preserve"><value>{item} Price and Chart</value></data>
+  <data name="Item.Description.Yu-Gi-Oh!" xml:space="preserve"><value>{item}, a Yu-Gi-Oh! card, costs {low} ungraded. See its market price today and {historyLength} of price history.</value></data>
 </root>
