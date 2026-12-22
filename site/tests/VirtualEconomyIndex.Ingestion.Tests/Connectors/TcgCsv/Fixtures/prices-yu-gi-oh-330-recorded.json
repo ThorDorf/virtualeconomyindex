@@ -1,0 +1,133 @@
+{
+ "success": true,
+ "errors": [],
+ "results": [
+  {
+   "productId": 21792,
+   "lowPrice": 54.97,
+   "midPrice": 108.99,
+   "highPrice": 637.66,
+   "marketPrice": 118.91,
+   "directLowPrice": 118.91,
+   "subTypeName": "Unlimited"
+  },
+  {
+   "productId": 21792,
+   "lowPrice": 2999.99,
+   "midPrice": 3799.92,
+   "highPrice": 3799.97,
+   "marketPrice": null,
+   "directLowPrice": null,
+   "subTypeName": "1st Edition"
+  },
+  {
+   "productId": 21954,
+   "lowPrice": 39.99,
+   "midPrice": 45.07,
+   "highPrice": 525.0,
+   "marketPrice": 63.36,
+   "directLowPrice": null,
+   "subTypeName": "Unlimited"
+  },
+  {
+   "productId": 21954,
+   "lowPrice": 374.95,
+   "midPrice": 565.6,
+   "highPrice": 696.98,
+   "marketPrice": 673.33,
+   "directLowPrice": null,
+   "subTypeName": "1st Edition"
+  },
+  {
+   "productId": 22341,
+   "lowPrice": 24.94,
+   "midPrice": 46.1,
+   "highPrice": 338.55,
+   "marketPrice": 44.1,
+   "directLowPrice": 99.99,
+   "subTypeName": "Unlimited"
+  },
+  {
+   "productId": 22341,
+   "lowPrice": 405.0,
+   "midPrice": 875.15,
+   "highPrice": 2499.99,
+   "marketPrice": 450.0,
+   "directLowPrice": null,
+   "subTypeName": "1st Edition"
+  },
+  {
+   "productId": 21876,
+   "lowPrice": 26.3,
+   "midPrice": 42.68,
+   "highPrice": 2000.0,
+   "marketPrice": 42.68,
+   "directLowPrice": null,
+   "subTypeName": "Unlimited"
+  },
+  {
+   "productId": 21876,
+   "lowPrice": 825.0,
+   "midPrice": 1899.99,
+   "highPrice": 1900.0,
+   "marketPrice": null,
+   "directLowPrice": null,
+   "subTypeName": "1st Edition"
+  },
+  {
+   "productId": 22351,
+   "lowPrice": 11.99,
+   "midPrice": 22.8,
+   "highPrice": 357.62,
+   "marketPrice": 25.19,
+   "directLowPrice": null,
+   "subTypeName": "Unlimited"
+  },
+  {
+   "productId": 22351,
+   "lowPrice": 300.0,
+   "midPrice": 999.99,
+   "highPrice": 2299.99,
+   "marketPrice": 265.0,
+   "directLowPrice": null,
+   "subTypeName": "1st Edition"
+  },
+  {
+   "productId": 22352,
+   "lowPrice": 13.5,
+   "midPrice": 21.84,
+   "highPrice": 597.54,
+   "marketPrice": 21.84,
+   "directLowPrice": null,
+   "subTypeName": "Unlimited"
+  },
+  {
+   "productId": 22352,
+   "lowPrice": 300.0,
+   "midPrice": 499.99,
+   "highPrice": 999.99,
+   "marketPrice": 274.99,
+   "directLowPrice": null,
+   "subTypeName": "1st Edition"
+  },
+  {
+   "productId": 22553,
+   "lowPrice": 0.03,
+   "midPrice": 0.24,
+   "highPrice": 19.59,
+   "marketPrice": 0.1,
+   "directLowPrice": null,
+   "subTypeName": "Unlimited"
+  },
+  {
+   "productId": 22553,
+   "lowPrice": 0.95,
+   "midPrice": 2.49,
+   "highPrice": 29.56,
+   "marketPrice": 2.89,
+   "directLowPrice": null,
+   "subTypeName": "1st Edition"
+  }
+ ],
+ "totalItems": 14
+}

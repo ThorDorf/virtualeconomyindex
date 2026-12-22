@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
@@ -28,6 +29,7 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             document.document_type AS DocumentType,
             document.entity_identifier AS EntityIdentifier,
             document.title AS Title,
+            document.search_text AS SearchText,
             document.url_path AS UrlPath,
             document.image_file_name AS ImageFileName,
             game.slug AS GameSlug,
@@ -69,7 +71,7 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             return new SearchReadModel(trimmed, []);
         }
 
-        var rows = await context.Database
+        var found = await context.Database
             .SqlQueryRaw<SearchResultRow>(
                 SearchSql,
                 trimmed,
@@ -79,6 +81,7 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
                 limit)
             .ToListAsync(cancellationToken);
 
+        var rows = KeepCompleteMatches(found, trimmed);
         var details = await ReadDetailsAsync(rows, cancellationToken);
 
         var results = rows
@@ -86,8 +89,8 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             {
                 var documentTypeValue = Enum.Parse<SearchDocumentType>(row.DocumentType);
                 var detail = documentTypeValue is SearchDocumentType.Item or SearchDocumentType.Container
-                    && details.TryGetValue((documentTypeValue, row.EntityIdentifier), out var found)
-                        ? found
+                    && details.TryGetValue((documentTypeValue, row.EntityIdentifier), out var match)
+                        ? match
                         : null;
 
                 return new SearchResultReadModel(
@@ -113,6 +116,22 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
 
         return new SearchReadModel(trimmed, results);
     }
+
+    /// <summary>
+    /// The full-text index compares pairs of letters, so "redline" also finds "Needle". Where at least one document holds
+    /// every word of the text, only such documents are results. Otherwise all are kept: the text may be misspelt.
+    /// </summary>
+    internal static List<SearchResultRow> KeepCompleteMatches(List<SearchResultRow> rows, string text)
+    {
+        var words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var complete = rows
+            .Where(row => words.All(word => ContainsWord(row.Title, word) || ContainsWord(row.SearchText, word)))
+            .ToList();
+        return complete.Count > 0 ? complete : rows;
+    }
+
+    private static bool ContainsWord(string text, string word) =>
+        CultureInfo.InvariantCulture.CompareInfo.IndexOf(text, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
 
     /// <summary>Escapes <c>\</c>, <c>%</c> and <c>_</c> so the text is matched literally by <c>LIKE</c>.</summary>
     internal static string EscapeLikePattern(string text) => text
