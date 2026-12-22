@@ -2,11 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VirtualEconomyIndex.Worker.Jobs.PathOfExileHistoryImportJob;
 
-/// <summary>The settings of <see cref="PathOfExileHistoryImportJob"/> outside its schedule, from the section <c>HistoryImport:PathOfExile</c>.</summary>
+/// <summary>The settings of <see cref="PathOfExileHistoryImportJobBase"/> outside its schedule, from the section <c>HistoryImport:&lt;connector name&gt;</c>; named options by connector name.</summary>
 public sealed class PathOfExileHistoryImportJobOptions
 {
-    public const string SectionName = "HistoryImport:PathOfExile";
-
     /// <summary><c>marketplaces.slug</c> of the exchange whose items get their history.</summary>
     [Required]
     public string MarketplaceSlug { get; set; } = string.Empty;

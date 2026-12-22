@@ -45,6 +45,14 @@ Task: EXP-032. Date of the record: 2026-12-22. Decisions applied: DATA-1, DATA-3
 4. Paid tier: rule E3 and DATA-5. Prices are never converted to money (URL-3, EXP-033 "Out of scope").
 5. If the publisher objects: `Connectors:PathOfExile:Enabled` and `DisplayEnabled` to false the same day (DATA-6).
 
+## Path of Exile 2
+
+Added on 2026-12-22 by the owner's decision (POS-6). Same publisher, same documentation, same endpoint with the realm `poe2` in the path, so the terms and conditions above apply unchanged. Checked with requests on 2026-12-22: answers without a key, about 700 items in the hour from 15:00 UTC. Prices are in Exalted Orbs, the currency most items are traded for there; trades for Divine Orbs are converted. League "Conquerors of Wraeclast", whose first full day was 12 December 2026.
+
+Condition 3 with both games: at most 10 requests in 5 minutes for Path of Exile and 5 for Path of Exile 2.
+
+The item names of both games are typed into configuration. They were taken from the open data export at https://repoe-fork.github.io/ and are used as plain words only.
+
 ## Values for the connector
 
 | Key | Value |

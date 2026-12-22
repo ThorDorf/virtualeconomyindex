@@ -107,16 +107,43 @@ public sealed class PathOfExilePricesFlowingTests(DatabaseFixture fixture) : IAs
         Assert.Equal(addresses, await ReadTextAsync(AddressesStatement));
     }
 
-    /// <summary>One hour in which 20,000 Chaos Orbs bought the Divine Orbs and 2,000 the Vaal Orbs.</summary>
-    private void AnswerHour(DateTime hour, string league, int divineOrbs, int vaalOrbs)
+    /// <summary>Both games run side by side: Path of Exile 2 gets its own prices and history in Exalted Orbs, and those of Path of Exile stay as they are.</summary>
+    [Fact]
+    public async Task PathOfExile2HasItsOwnCatalogueAndPricesBesideTheFirstGame()
+    {
+        const string OfSecondGame = " JOIN item_variants AS variant ON variant.identifier = facts.variant_identifier JOIN games AS game ON game.identifier = variant.game_identifier AND game.slug = 'poe2' ";
+        AnswerHour(NowUtc.AddHours(-1), League, divineOrbs: 100, vaalOrbs: 4000);
+        AnswerHour(NowUtc.Date.AddDays(-1).AddHours(19), League, divineOrbs: 100, vaalOrbs: 4000);
+        AnswerHour(NowUtc.AddHours(-1), League, divineOrbs: 50, vaalOrbs: 8000, "poe2/", "CurrencyAddModToRare");
+        AnswerHour(NowUtc.Date.AddDays(-1).AddHours(19), League, divineOrbs: 80, vaalOrbs: 8000, "poe2/", "CurrencyAddModToRare");
+        await using var provider = CreateProvider(League, NowUtc.Date.AddDays(-1));
+
+        await RunAsync(provider, "MarketplaceConfigurationSyncJob");
+        foreach (var game in new[] { "PathOfExile", "PathOfExile2" })
+        {
+            await RunAsync(provider, game + "CatalogueImportJob");
+            await RunAsync(provider, JobScheduleReader.ConnectorPollingJobNamePrefix + game);
+            Assert.StartsWith("1 days, 2 prices", (await RunAsync(provider, game + "HistoryImportJob")).Summary, StringComparison.Ordinal);
+        }
+
+        await RunAsync(provider, "ReferencePriceJob");
+
+        Assert.Equal(200m, await ReadAsync("SELECT MAX(facts.price) FROM reference_prices AS facts" + OfGame));
+        Assert.Equal(400m, await ReadAsync("SELECT MAX(facts.price) FROM reference_prices AS facts" + OfSecondGame));
+        Assert.Equal(0.25m, await ReadAsync("SELECT MIN(facts.price) FROM reference_prices AS facts" + OfSecondGame));
+        Assert.Equal(250m, await ReadAsync("SELECT MAX(facts.price_amount) FROM source_price_daily AS facts" + OfSecondGame + "WHERE facts.source_name = 'PathOfExile2'"));
+    }
+
+    /// <summary>One hour in which 20,000 of the reference currency bought the Divine Orbs and 2,000 the Vaal Orbs.</summary>
+    private void AnswerHour(DateTime hour, string league, int divineOrbs, int vaalOrbs, string realm = "", string reference = "CurrencyRerollRare")
     {
         var start = new DateTimeOffset(hour).ToUnixTimeSeconds();
-        Answer(string.Create(CultureInfo.InvariantCulture, $"/api/currency-exchange/{start}"), string.Create(CultureInfo.InvariantCulture, $$$"""
+        Answer(string.Create(CultureInfo.InvariantCulture, $"/api/currency-exchange/{realm}{start}"), string.Create(CultureInfo.InvariantCulture, $$$"""
             {"next_change_id":{{{start + 3600}}},"markets":[
-             {"league":"{{{league}}}","market_pair":["Metadata/Items/Currency/CurrencyRerollRare","Metadata/Items/Currency/CurrencyModValues"],
-              "volume_traded":{"Metadata/Items/Currency/CurrencyRerollRare":20000,"Metadata/Items/Currency/CurrencyModValues":{{{divineOrbs}}}}},
-             {"league":"{{{league}}}","market_pair":["Metadata/Items/Currency/CurrencyCorrupt","Metadata/Items/Currency/CurrencyRerollRare"],
-              "volume_traded":{"Metadata/Items/Currency/CurrencyCorrupt":{{{vaalOrbs}}},"Metadata/Items/Currency/CurrencyRerollRare":2000}}]}
+             {"league":"{{{league}}}","market_pair":["Metadata/Items/Currency/{{{reference}}}","Metadata/Items/Currency/CurrencyModValues"],
+              "volume_traded":{"Metadata/Items/Currency/{{{reference}}}":20000,"Metadata/Items/Currency/CurrencyModValues":{{{divineOrbs}}}}},
+             {"league":"{{{league}}}","market_pair":["Metadata/Items/Currency/CurrencyCorrupt","Metadata/Items/Currency/{{{reference}}}"],
+              "volume_traded":{"Metadata/Items/Currency/CurrencyCorrupt":{{{vaalOrbs}}},"Metadata/Items/Currency/{{{reference}}}":2000}}]}
             """));
     }
 
@@ -132,8 +159,9 @@ public sealed class PathOfExilePricesFlowingTests(DatabaseFixture fixture) : IAs
         var builder = new ConfigurationBuilder();
         foreach (var name in new[]
         {
-            "Ingestion.Shared", "Ingestion.PathOfExile", "Worker.MarketplaceConfigurationSyncJob", "Worker.ConnectorPollingJob", "Worker.ReferencePriceJob",
+            "Ingestion.Shared", "Ingestion.PathOfExile", "Ingestion.PathOfExile2", "Worker.MarketplaceConfigurationSyncJob", "Worker.ConnectorPollingJob", "Worker.ReferencePriceJob",
             "Worker.HistoryBackcastJob", "Worker.PathOfExileCatalogueImportJob", "Worker.PathOfExileHistoryImportJob",
+            "Worker.PathOfExile2CatalogueImportJob", "Worker.PathOfExile2HistoryImportJob",
         })
         {
             builder.AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", name + ".json"), optional: false);
@@ -156,6 +184,15 @@ public sealed class PathOfExilePricesFlowingTests(DatabaseFixture fixture) : IAs
                 ["Connectors:PathOfExile:LeagueStartsOn"] = leagueStartsOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 ["Connectors:PathOfExile:WindowHours"] = "1",
                 ["Connectors:PathOfExile:RateLimit:TokenLimit"] = "1000",
+                ["Connectors:PathOfExile2:Enabled"] = "true",
+                ["Connectors:PathOfExile2:DisplayEnabled"] = "true",
+                ["Connectors:PathOfExile2:League"] = league,
+                ["Connectors:PathOfExile2:LeagueStartsOn"] = leagueStartsOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                ["Connectors:PathOfExile2:WindowHours"] = "1",
+                ["CatalogueImport:PathOfExile2:Items:Currency/CurrencyModValues:Name"] = "Divine Orb",
+                ["CatalogueImport:PathOfExile2:Items:Currency/CurrencyModValues:Category"] = "Currency",
+                ["CatalogueImport:PathOfExile2:Items:Currency/CurrencyCorrupt:Name"] = "Vaal Orb",
+                ["CatalogueImport:PathOfExile2:Items:Currency/CurrencyCorrupt:Category"] = "Currency",
                 ["CatalogueImport:PathOfExile:BatchSize"] = "2",
                 ["CatalogueImport:PathOfExile:Items:Currency/CurrencyModValues:Name"] = "Divine Orb",
                 ["CatalogueImport:PathOfExile:Items:Currency/CurrencyModValues:Category"] = "Currency",
@@ -173,7 +210,9 @@ public sealed class PathOfExilePricesFlowingTests(DatabaseFixture fixture) : IAs
             services.AddCacheInvalidationEventWriter();
             services.AddMarketplaceConfigurationSyncJob(configuration);
             services.AddPathOfExileConnector(configuration);
+            services.AddPathOfExile2Connector(configuration);
             services.AddHttpClient("PathOfExile").ConfigurePrimaryHttpMessageHandler(() => handler);
+            services.AddHttpClient("PathOfExile2").ConfigurePrimaryHttpMessageHandler(() => handler);
             services.AddPriceObservationWriter(configuration);
             services.AddMarketplaceListingSummaryWriter(configuration);
             services.AddObservationChangeWriter(configuration);
@@ -182,7 +221,9 @@ public sealed class PathOfExilePricesFlowingTests(DatabaseFixture fixture) : IAs
             services.AddConnectorPollingJob(configuration);
             services.AddReferencePriceJob(configuration);
             services.AddPathOfExileCatalogueImportJob(configuration);
+            services.AddPathOfExile2CatalogueImportJob(configuration);
             services.AddPathOfExileHistoryImportJob(configuration);
+            services.AddPathOfExile2HistoryImportJob(configuration);
             services.AddHistoryBackcastJob(configuration);
             new ConfiguredItemsModule().Register(services, configuration, null!);
         });

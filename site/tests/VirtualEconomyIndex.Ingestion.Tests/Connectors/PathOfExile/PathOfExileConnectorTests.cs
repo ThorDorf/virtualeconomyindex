@@ -49,25 +49,32 @@ public sealed class PathOfExileConnectorTests
     [Fact]
     public async Task ARecordedHourGivesThePricesPlayersSaw()
     {
-        var folder = Path.Combine(AppContext.BaseDirectory, "Configuration");
-        var configuration = new ConfigurationBuilder()
-            .AddJsonFile(Path.Combine(folder, "Ingestion.Shared.json"), optional: false)
-            .AddJsonFile(Path.Combine(folder, "Ingestion.PathOfExile.json"), optional: false)
-            .Build();
         using var handler = new RecordedResponseHandler();
         handler.Map(HttpMethod.Get, PathOf(1797951600), Fixture("hour-2026-12-22-15.json"));
-        var services = new ServiceCollection();
-        services.AddLogging();
-        services.AddPathOfExileConnector(configuration);
-        services.AddHttpClient("PathOfExile").ConfigurePrimaryHttpMessageHandler(() => handler);
-        await using var provider = services.BuildServiceProvider();
+        await using var provider = CreateShippedProvider("PathOfExile", handler);
 
-        var hour = await provider.GetRequiredService<IPathOfExileExchangeClient>().GetHourAsync(new DateTime(2026, 12, 22, 15, 0, 0, DateTimeKind.Utc), CancellationToken.None);
+        var hour = await provider.GetRequiredService<IPathOfExileExchangeClient>().GetHourAsync("PathOfExile", new DateTime(2026, 12, 22, 15, 0, 0, DateTimeKind.Utc), CancellationToken.None);
 
         Assert.Equal(4, hour!.Items.Count);
         Assert.Equal(230.32m, Math.Round(hour.Items["Currency/CurrencyModValues"].Price, 2));
         Assert.Equal(299905m, Math.Round(hour.Items["Currency/CurrencyDuplicate"].Price, 0));
         Assert.Equal(0.56m, Math.Round(hour.Items["Currency/CurrencyCorrupt"].Price, 2));
+    }
+
+    /// <summary>Recorded in the same hour, cut to four orbs: the second game has its own address, league and reference currency, the Exalted Orb.</summary>
+    [Fact]
+    public async Task ARecordedHourOfPathOfExile2IsPricedInExaltedOrbs()
+    {
+        using var handler = new RecordedResponseHandler();
+        handler.Map(HttpMethod.Get, "/api/currency-exchange/poe2/1797951600", Fixture("hour-poe2-2026-12-22-15.json"));
+        await using var provider = CreateShippedProvider("PathOfExile2", handler);
+
+        var hour = await provider.GetRequiredService<IPathOfExileExchangeClient>().GetHourAsync("PathOfExile2", new DateTime(2026, 12, 22, 15, 0, 0, DateTimeKind.Utc), CancellationToken.None);
+
+        Assert.Equal(3, hour!.Items.Count);
+        Assert.Equal(307.16m, Math.Round(hour.Items["Currency/CurrencyModValues"].Price, 2));
+        Assert.Equal(10.70m, Math.Round(hour.Items["Currency/CurrencyRerollRare"].Price, 2));
+        Assert.Equal(598216m, Math.Round(hour.Items["Currency/CurrencyDuplicate"].Price, 0));
     }
 
     [Fact]
@@ -140,6 +147,22 @@ public sealed class PathOfExileConnectorTests
 
         Assert.Empty(await harness.FetchAllAsync());
         Assert.Empty(harness.Handler.ReceivedRequests);
+    }
+
+    /// <summary>Both connectors with the configuration the site ships.</summary>
+    private static ServiceProvider CreateShippedProvider(string connectorName, RecordedResponseHandler handler)
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "Configuration");
+        var configuration = new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(folder, "Ingestion.Shared.json"), optional: false)
+            .AddJsonFile(Path.Combine(folder, "Ingestion.PathOfExile.json"), optional: false)
+            .AddJsonFile(Path.Combine(folder, "Ingestion.PathOfExile2.json"), optional: false)
+            .Build();
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddPathOfExileConnector(configuration).AddPathOfExile2Connector(configuration);
+        services.AddHttpClient(connectorName).ConfigurePrimaryHttpMessageHandler(() => handler);
+        return services.BuildServiceProvider();
     }
 
     private static string PathOf(long hour) => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"/api/currency-exchange/{hour}");

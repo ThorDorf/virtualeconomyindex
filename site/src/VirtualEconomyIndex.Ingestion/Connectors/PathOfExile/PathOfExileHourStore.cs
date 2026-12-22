@@ -1,41 +1,41 @@
 namespace VirtualEconomyIndex.Ingestion.Connectors.PathOfExile;
 
 /// <summary>
-/// The hours read since the site started, so that a poll requests only new ones: a published hour never changes. After a
-/// restart they are requested again. A singleton; the polling job never runs twice at once.
+/// The hours each connector read since the site started, so that a poll requests only new ones: a published hour never changes.
+/// After a restart they are requested again. A singleton; the polling job of one connector never runs twice at once.
 /// </summary>
 public sealed class PathOfExileHourStore
 {
     private readonly Lock gate = new();
-    private readonly SortedDictionary<DateTime, PathOfExileHour> hours = [];
-    private string league = string.Empty;
+    private readonly Dictionary<string, (string League, SortedDictionary<DateTime, PathOfExileHour> Hours)> connectors = new(StringComparer.Ordinal);
 
     /// <summary>The stored hours of the league from <paramref name="firstHourUtc"/> on, newest first. Older hours and those of another league are dropped.</summary>
-    public IReadOnlyList<PathOfExileHour> Read(string currentLeague, DateTime firstHourUtc)
+    public IReadOnlyList<PathOfExileHour> Read(string connectorName, string league, DateTime firstHourUtc)
     {
         lock (gate)
         {
-            if (league != currentLeague)
+            if (!connectors.TryGetValue(connectorName, out (string League, SortedDictionary<DateTime, PathOfExileHour> Hours) stored) || stored.League != league)
             {
-                hours.Clear();
-                league = currentLeague;
+                stored = (league, []);
+                connectors[connectorName] = stored;
             }
 
-            foreach (DateTime expired in hours.Keys.Where(hour => hour < firstHourUtc).ToList())
+            foreach (DateTime expired in stored.Hours.Keys.Where(hour => hour < firstHourUtc).ToList())
             {
-                hours.Remove(expired);
+                stored.Hours.Remove(expired);
             }
 
-            return [.. hours.Values.Reverse()];
+            return [.. stored.Hours.Values.Reverse()];
         }
     }
 
-    public void Add(PathOfExileHour hour)
+    /// <summary>Adds an hour of the league that <see cref="Read"/> was last called with.</summary>
+    public void Add(string connectorName, PathOfExileHour hour)
     {
         ArgumentNullException.ThrowIfNull(hour);
         lock (gate)
         {
-            hours[hour.StartsAtUtc] = hour;
+            connectors[connectorName].Hours[hour.StartsAtUtc] = hour;
         }
     }
 }
