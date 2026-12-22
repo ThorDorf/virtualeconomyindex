@@ -99,6 +99,34 @@ public sealed class SourceHistoryImportJobIntegrationTests(DatabaseFixture fixtu
         };
     }
 
+    [Fact]
+    public async Task The_most_sold_default_variants_of_a_game_are_read_in_order_and_up_to_the_limit()
+    {
+        await using var provider = CreateProvider(new StubClient());
+        await using var scope = provider.CreateAsyncScope();
+        var store = scope.ServiceProvider.GetRequiredService<ISourceHistoryImportStore>();
+        var game = await store.ReadGameAsync("cs2", CancellationToken.None);
+        var variants = (await store.ReadVariantsAsync(game!.Identifier, CancellationToken.None)).ToLookup(variant => variant.IsDefaultVariant);
+        var defaults = variants[true].Take(3).Select(variant => variant.VariantIdentifier).ToList();
+        await scope.ServiceProvider.GetRequiredService<ISourceHistoryWriter>().UpsertStatisticsAsync(
+            [Sales(defaults[0], 30, 5), Sales(defaults[1], 30, 9), Sales(defaults[1], 90, 900), Sales(defaults[2], 30, 2), Sales(variants[false].First().VariantIdentifier, 30, 50)],
+            CancellationToken.None);
+
+        var read = await store.ReadMostSoldVariantsAsync(game.Identifier, 2, CancellationToken.None);
+
+        Assert.Equal([(defaults[1], 9), (defaults[0], 5)], read.Select(variant => (variant.VariantIdentifier, variant.SaleCount)));
+
+        static SourceSalesStatistic Sales(int variantIdentifier, short days, int volume) => new()
+        {
+            VariantIdentifier = variantIdentifier,
+            SourceName = "Stub",
+            WindowDays = days,
+            Volume = volume,
+            CurrencyCode = "USD",
+            ObservedAtUtc = new DateTime(2026, 12, 22, 0, 0, 0, DateTimeKind.Utc),
+        };
+    }
+
     private async Task RunToEndAsync(StubClient client)
     {
         await using var provider = CreateProvider(client);

@@ -17,7 +17,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.SourceHistoryImportJob;
 /// (task ING-062, decision DATA-10). Requests are sent one after the other; the next one always goes to the source whose
 /// rate limit allows a request first, so a slow source never holds back a fast one. A variant for which a source answers 404,
 /// has no sales or is paused is left out until that source's next walk; a paused source rests until its pause ends while the
-/// others go on. Any other failure is thrown, so the runner records <c>Failed</c> and repeats the step.
+/// others go on. A source can serve other games besides the main one (<c>Connectors:&lt;SourceName&gt;:Games</c>); they share its rate
+/// limit and its pause, and the main game keeps most of the requests while it has series left. Any other failure is thrown, so the runner records <c>Failed</c> and repeats the step.
 /// </summary>
 public sealed partial class SourceHistoryImportJob(
     IEnumerable<ISourceHistoryClient> clients,
@@ -70,17 +71,34 @@ public sealed partial class SourceHistoryImportJob(
         using var deadlineSource = new CancellationTokenSource(untilDeadline > TimeSpan.Zero ? untilDeadline : TimeSpan.Zero, timeProvider);
         using var requestSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadlineSource.Token);
 
+        var otherGames = await ReadOtherGamesAsync(enabledClients, game, cancellationToken);
         var statisticCount = 0;
         foreach (var client in enabledClients)
         {
-            statisticCount += await ImportStatisticsAsync(client, game, state, context.DeadlineUtc, requestSource.Token, cancellationToken);
+            var source = state.For(client.SourceName);
+            statisticCount += await ImportStatisticsAsync(client, game, state, source, source, context.DeadlineUtc, requestSource.Token, cancellationToken);
+            foreach (var otherGame in otherGames.Where(other => Serves(client, other)))
+            {
+                var progress = state.For(client.SourceName, otherGame.Slug);
+                statisticCount += await ImportStatisticsAsync(client, otherGame, state, source, progress, context.DeadlineUtc, requestSource.Token, cancellationToken);
+            }
         }
 
-        var walks = StartWalks(enabledClients, state, SourceHistoryImportOrder.Create(variants, cohortPages.Pages, options.Value.MinimumMarketplacesOfFirstVariants));
-        var variantsByName = new Dictionary<string, ImportVariant>(variants.Count, StringComparer.Ordinal);
-        foreach (var variant in variants)
+        var walks = StartWalks(
+            enabledClients,
+            state,
+            new GameSeries(game, SourceHistoryImportOrder.Create(variants, cohortPages.Pages, options.Value.MinimumMarketplacesOfFirstVariants)));
+        if (enabledClients.Any(client => client.SupportsPerItemSeries && otherGames.Any(other => Serves(client, other))))
         {
-            variantsByName.TryAdd(variant.MarketHashName, variant);
+            foreach (var otherGame in otherGames)
+            {
+                var mostSold = await store.ReadMostSoldVariantsAsync(otherGame.Identifier, options.Value.MaximumItemsOfOtherGames, cancellationToken);
+                var clientsOfGame = enabledClients.Where(client => Serves(client, otherGame)).ToList();
+                if (mostSold.Count > 0)
+                {
+                    walks.AddRange(StartWalks(clientsOfGame, state, new GameSeries(otherGame, SourceHistoryImportOrder.CreateBySaleCount(mostSold)), isMainGame: false));
+                }
+            }
         }
 
         var importedCount = 0;
@@ -90,8 +108,11 @@ public sealed partial class SourceHistoryImportJob(
             var nowUtc = UtcNow();
             var walk = walks
                 .Where(candidate => candidate.CanContinue(nowUtc))
-                .MinBy(candidate => candidate.Progress.NextRequestAtUtc ?? DateTime.MinValue);
-            if (nowUtc >= context.DeadlineUtc || walk is null || walk.Progress.NextRequestAtUtc >= context.DeadlineUtc)
+                .OrderBy(candidate => candidate.Source.NextRequestAtUtc ?? DateTime.MinValue)
+                .ThenBy(candidate => candidate.IsMainGame == (candidate.Source.MainGameRequestCount < options.Value.MainGameRequestsPerOtherGameRequest) ? 0 : 1)
+                .ThenBy(candidate => candidate.IsMainGame ? null : candidate.Progress.LastRequestAtUtc)
+                .FirstOrDefault();
+            if (nowUtc >= context.DeadlineUtc || walk is null || walk.Source.NextRequestAtUtc >= context.DeadlineUtc)
             {
                 break;
             }
@@ -102,7 +123,7 @@ public sealed partial class SourceHistoryImportJob(
                 continue;
             }
 
-            if (await ImportSeriesAsync(walk, next, variantsByName, game, requestSource.Token, cancellationToken))
+            if (await ImportSeriesAsync(walk, next, requestSource.Token, cancellationToken))
             {
                 importedCount++;
             }
@@ -127,6 +148,29 @@ public sealed partial class SourceHistoryImportJob(
 
         await store.WriteProgressAsync(state.Serialise(), UtcNow(), cancellationToken);
         return JobStepResult.Completed(importedCount, skippedCount, summary);
+    }
+
+    private bool Serves(ISourceHistoryClient client, ImportGame otherGame) =>
+        connectorOptions.Get(client.SourceName).Games.GetValueOrDefault(otherGame.Slug)?.Enabled == true;
+
+    /// <summary>The games that at least one source serves besides the main one. A game that is not in the catalogue yet is left out.</summary>
+    private async Task<List<ImportGame>> ReadOtherGamesAsync(List<ISourceHistoryClient> enabledClients, ImportGame mainGame, CancellationToken cancellationToken)
+    {
+        var slugs = enabledClients
+            .SelectMany(client => connectorOptions.Get(client.SourceName).Games.Where(game => game.Value.Enabled).Select(game => game.Key))
+            .Where(slug => slug != mainGame.Slug)
+            .Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal);
+        var games = new List<ImportGame>();
+        foreach (var slug in slugs)
+        {
+            if (await store.ReadGameAsync(slug, cancellationToken) is { } game)
+            {
+                games.Add(game);
+            }
+        }
+
+        return games;
     }
 
     private async Task<SourceHistoryImportJobState> LoadStateAsync(string? savedState, CancellationToken cancellationToken)
@@ -154,17 +198,25 @@ public sealed partial class SourceHistoryImportJob(
         ISourceHistoryClient client,
         ImportGame game,
         SourceHistoryImportJobState state,
+        SourceProgress source,
+        SourceProgress progress,
         DateTime deadlineUtc,
         CancellationToken requestToken,
         CancellationToken cancellationToken)
     {
-        var progress = state.For(client.SourceName);
         var nowUtc = UtcNow();
         if (nowUtc >= deadlineUtc
-            || progress.PausedUntilUtc > nowUtc
+            || source.PausedUntilUtc > nowUtc
+            || (!client.SupportsPerItemSeries && source.NextRequestAtUtc > nowUtc)
             || progress.StatisticsImportedAtUtc > nowUtc.AddHours(-options.Value.StatisticsRefreshHours))
         {
             return 0;
+        }
+
+        // A source with statistics only has one request per game; the next game waits for its rate limit, usually until the next run.
+        if (!client.SupportsPerItemSeries)
+        {
+            source.NextRequestAtUtc = nowUtc.Add(TimeBetweenRequests(client.SourceName));
         }
 
         IReadOnlyList<SourceWindowStatistic> statistics;
@@ -174,7 +226,7 @@ public sealed partial class SourceHistoryImportJob(
         }
         catch (ConnectorPausedException paused)
         {
-            progress.PausedUntilUtc = paused.ResumeAtUtc;
+            source.PausedUntilUtc = paused.ResumeAtUtc;
             LogPaused(client.SourceName, paused.ResumeAtUtc);
             return 0;
         }
@@ -185,7 +237,7 @@ public sealed partial class SourceHistoryImportJob(
         }
         catch (Exception exception) when (IsUnusableAnswer(exception))
         {
-            CountFailure(client.SourceName, progress, exception);
+            CountFailure(client.SourceName, source, progress, exception);
             return 0;
         }
 
@@ -216,13 +268,15 @@ public sealed partial class SourceHistoryImportJob(
     private List<SourceWalk> StartWalks(
         List<ISourceHistoryClient> enabledClients,
         SourceHistoryImportJobState state,
-        IReadOnlyList<(VariantPosition Position, ImportVariant Variant)> order)
+        GameSeries series,
+        bool isMainGame = true)
     {
         var nowUtc = UtcNow();
         var walks = new List<SourceWalk>();
         foreach (var client in enabledClients.Where(client => client.SupportsPerItemSeries))
         {
-            var progress = state.For(client.SourceName);
+            var source = state.For(client.SourceName);
+            var progress = isMainGame ? source : state.For(client.SourceName, series.Game.Slug);
             if (progress.WalkStartedAtUtc is null
                 || (progress.IsWalkComplete && progress.WalkStartedAtUtc <= nowUtc.AddDays(-options.Value.WalkRestartDays)))
             {
@@ -232,7 +286,7 @@ public sealed partial class SourceHistoryImportJob(
                 progress.CutOffVariantIdentifier = null;
             }
 
-            walks.Add(new SourceWalk(client, progress, order));
+            walks.Add(new SourceWalk(client, source, progress, series));
         }
 
         return walks;
@@ -274,27 +328,27 @@ public sealed partial class SourceHistoryImportJob(
     private async Task<bool> ImportSeriesAsync(
         SourceWalk walk,
         (VariantPosition Position, ImportVariant Variant) next,
-        Dictionary<string, ImportVariant> variantsByName,
-        ImportGame game,
         CancellationToken requestToken,
         CancellationToken cancellationToken)
     {
         var sourceName = walk.Client.SourceName;
+        var source = walk.Source;
         var progress = walk.Progress;
         var variant = next.Variant;
         var nowUtc = UtcNow();
-        var rateLimit = connectorOptions.Get(sourceName).RateLimit;
-        var requestAtUtc = progress.NextRequestAtUtc > nowUtc ? progress.NextRequestAtUtc.Value : nowUtc;
-        progress.NextRequestAtUtc = requestAtUtc.AddSeconds((double)rateLimit.PeriodSeconds / Math.Max(1, rateLimit.TokensPerPeriod));
+        var requestAtUtc = source.NextRequestAtUtc > nowUtc ? source.NextRequestAtUtc.Value : nowUtc;
+        source.NextRequestAtUtc = requestAtUtc.Add(TimeBetweenRequests(sourceName));
+        source.MainGameRequestCount = walk.IsMainGame ? source.MainGameRequestCount + 1 : 0;
+        progress.LastRequestAtUtc = requestAtUtc;
 
         IReadOnlyDictionary<string, IReadOnlyList<SourceDailyPoint>> seriesByName;
         try
         {
-            seriesByName = await walk.Client.GetDailySeriesWithRelatedAsync(game.SourceGameKey, variant.MarketHashName, requestToken);
+            seriesByName = await walk.Client.GetDailySeriesWithRelatedAsync(walk.Game.SourceGameKey, variant.MarketHashName, requestToken);
         }
         catch (ConnectorPausedException paused)
         {
-            progress.PausedUntilUtc = paused.ResumeAtUtc;
+            source.PausedUntilUtc = paused.ResumeAtUtc;
             walk.MoveTo(next.Position);
             LogPaused(sourceName, paused.ResumeAtUtc);
             LogSkipped(sourceName, variant.VariantIdentifier, "the source is paused");
@@ -328,7 +382,7 @@ public sealed partial class SourceHistoryImportJob(
 
             walk.MoveTo(next.Position);
             LogSkipped(sourceName, variant.VariantIdentifier, "the source gave no usable answer");
-            CountFailure(sourceName, progress, exception);
+            CountFailure(sourceName, source, progress, exception);
             return false;
         }
 
@@ -337,7 +391,7 @@ public sealed partial class SourceHistoryImportJob(
         var importedAtUtc = WholeSeconds(UtcNow());
         foreach (var (name, points) in seriesByName)
         {
-            if (variantsByName.TryGetValue(name, out var stored))
+            if (walk.VariantsByName.TryGetValue(name, out var stored))
             {
                 await StoreSeriesAsync(stored, points, sourceName, importedAtUtc, cancellationToken);
                 walk.StoredVariants.Add(stored.VariantIdentifier);
@@ -366,15 +420,15 @@ public sealed partial class SourceHistoryImportJob(
     private static bool IsUnusableAnswer(Exception exception) =>
         exception is HttpRequestException or ExecutionRejectedException or JsonException or FormatException or InvalidDataException or IOException;
 
-    private void CountFailure(string sourceName, SourceProgress progress, Exception exception)
+    private void CountFailure(string sourceName, SourceProgress source, SourceProgress progress, Exception exception)
     {
         progress.ConsecutiveFailureCount++;
         LogUnusableAnswer(exception, sourceName, progress.ConsecutiveFailureCount);
         if (progress.ConsecutiveFailureCount >= options.Value.FailuresBeforePause)
         {
             progress.ConsecutiveFailureCount = 0;
-            progress.PausedUntilUtc = UtcNow().AddMinutes(options.Value.FailurePauseMinutes);
-            LogPaused(sourceName, progress.PausedUntilUtc.Value);
+            source.PausedUntilUtc = UtcNow().AddMinutes(options.Value.FailurePauseMinutes);
+            LogPaused(sourceName, source.PausedUntilUtc.Value);
 
             // An outage costs no variant its history; variants that fail again after the rest are passed.
             if (progress.FirstFailedVariantIdentifier is { } firstFailed && firstFailed != progress.ReturnedToVariantIdentifier)
@@ -426,6 +480,12 @@ public sealed partial class SourceHistoryImportJob(
         ObservedAtUtc = observedAtUtc,
     };
 
+    private TimeSpan TimeBetweenRequests(string sourceName)
+    {
+        var rateLimit = connectorOptions.Get(sourceName).RateLimit;
+        return TimeSpan.FromSeconds((double)rateLimit.PeriodSeconds / Math.Max(1, rateLimit.TokensPerPeriod));
+    }
+
     private DateTime UtcNow() => timeProvider.GetUtcNow().UtcDateTime;
 
     private static DateTime WholeSeconds(DateTime value) => new(value.Ticks - (value.Ticks % TimeSpan.TicksPerSecond), DateTimeKind.Utc);
@@ -451,17 +511,40 @@ public sealed partial class SourceHistoryImportJob(
     [LoggerMessage(Level = LogLevel.Warning, Message = "History source {SourceName}: the step ended before the window statistics arrived; the next run asks again.")]
     private partial void LogStatisticsCutOff(string sourceName);
 
-    /// <summary>One source's way through the ordered variants in this step.</summary>
+    /// <summary>The variants of one game in the order of their import, and by market hash name.</summary>
+    private sealed class GameSeries
+    {
+        public GameSeries(ImportGame game, IReadOnlyList<(VariantPosition Position, ImportVariant Variant)> order)
+        {
+            Game = game;
+            Order = order;
+            foreach (var (_, variant) in order)
+            {
+                VariantsByName.TryAdd(variant.MarketHashName, variant);
+            }
+        }
+
+        public ImportGame Game { get; }
+
+        public IReadOnlyList<(VariantPosition Position, ImportVariant Variant)> Order { get; }
+
+        public Dictionary<string, ImportVariant> VariantsByName { get; } = new(StringComparer.Ordinal);
+    }
+
+    /// <summary>One source's way through the ordered variants of one game in this step.</summary>
     private sealed class SourceWalk
     {
         private readonly IReadOnlyList<(VariantPosition Position, ImportVariant Variant)> order;
         private int nextIndex;
 
-        public SourceWalk(ISourceHistoryClient client, SourceProgress progress, IReadOnlyList<(VariantPosition Position, ImportVariant Variant)> order)
+        public SourceWalk(ISourceHistoryClient client, SourceProgress source, SourceProgress progress, GameSeries series)
         {
             Client = client;
+            Source = source;
             Progress = progress;
-            this.order = order;
+            Game = series.Game;
+            VariantsByName = series.VariantsByName;
+            order = series.Order;
             while (progress.Position is not null && nextIndex < order.Count && order[nextIndex].Position.CompareTo(progress.Position) <= 0)
             {
                 nextIndex++;
@@ -470,7 +553,16 @@ public sealed partial class SourceHistoryImportJob(
 
         public ISourceHistoryClient Client { get; }
 
+        public ImportGame Game { get; }
+
+        public Dictionary<string, ImportVariant> VariantsByName { get; }
+
+        /// <summary>The pause, the rate limit and the shares of the whole source; for the main game the same object as <see cref="Progress"/>.</summary>
+        public SourceProgress Source { get; }
+
         public SourceProgress Progress { get; }
+
+        public bool IsMainGame => ReferenceEquals(Source, Progress);
 
         public Queue<(VariantPosition Position, ImportVariant Variant)> Batch { get; } = new();
 
@@ -479,7 +571,7 @@ public sealed partial class SourceHistoryImportJob(
 
         public int RemainingCount => Progress.IsWalkComplete ? 0 : Batch.Count + order.Count - nextIndex;
 
-        public bool CanContinue(DateTime nowUtc) => !Progress.IsWalkComplete && !(Progress.PausedUntilUtc > nowUtc);
+        public bool CanContinue(DateTime nowUtc) => !Progress.IsWalkComplete && !(Source.PausedUntilUtc > nowUtc);
 
         public List<(VariantPosition Position, ImportVariant Variant)> TakeBatch(int count)
         {

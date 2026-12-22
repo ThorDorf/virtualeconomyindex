@@ -37,6 +37,18 @@ public sealed class SourceHistoryImportStore(MySqlDataSource dataSource) : ISour
         WHERE variant.game_identifier = @gameIdentifier AND variant.market_hash_name IS NOT NULL
         """;
 
+    private const string MostSoldVariantsStatement = """
+        SELECT variant.identifier, variant.item_identifier, variant.market_hash_name, MAX(statistic.volume) AS sale_count
+        FROM source_sales_statistics AS statistic
+        JOIN item_variants AS variant ON variant.identifier = statistic.variant_identifier
+        JOIN items AS item ON item.identifier = variant.item_identifier AND item.default_variant_identifier = variant.identifier
+        WHERE variant.game_identifier = @gameIdentifier AND variant.market_hash_name IS NOT NULL
+            AND statistic.window_days = 30 AND statistic.volume > 0
+        GROUP BY variant.identifier, variant.item_identifier, variant.market_hash_name
+        ORDER BY sale_count DESC, variant.identifier
+        LIMIT @maximumCount
+        """;
+
     private const string CohortsStatement = """
         SELECT identifier, status, size_limit
         FROM release_cohorts
@@ -94,6 +106,20 @@ public sealed class SourceHistoryImportStore(MySqlDataSource dataSource) : ISour
                 Convert.ToInt32(reader.GetValue(6), CultureInfo.InvariantCulture) != 0,
                 reader.GetInt32(7),
                 reader.GetDecimal(8)),
+            cancellationToken).ConfigureAwait(false);
+
+    public async Task<IReadOnlyList<ImportVariant>> ReadMostSoldVariantsAsync(short gameIdentifier, int maximumCount, CancellationToken cancellationToken) =>
+        await ReadAsync(
+            MostSoldVariantsStatement,
+            command =>
+            {
+                command.Parameters.AddWithValue("@gameIdentifier", gameIdentifier);
+                command.Parameters.AddWithValue("@maximumCount", maximumCount);
+            },
+            reader => new ImportVariant(reader.GetInt32(0), reader.GetInt32(1), reader.GetString(2), IsDefaultVariant: true, ContainerIdentifier: null, ListedValue: 0m)
+            {
+                SaleCount = Convert.ToInt32(reader.GetValue(3), CultureInfo.InvariantCulture),
+            },
             cancellationToken).ConfigureAwait(false);
 
     public async Task<CohortPages> ReadCohortPagesAsync(short gameIdentifier, CancellationToken cancellationToken)
