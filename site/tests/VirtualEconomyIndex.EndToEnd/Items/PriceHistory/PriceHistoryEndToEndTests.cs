@@ -24,7 +24,7 @@ public sealed class PriceHistoryEndToEndTests(SiteFixture site)
             var stage = page.Locator("#chart");
             Assert.True(await stage.Locator("svg.stage-graph__plot").IsVisibleAsync());
             Assert.Equal(1, await page.Locator("[aria-label='Price history'] details table").CountAsync());
-            Assert.Equal("1M", (await stage.Locator("nav a[aria-current='true']").InnerTextAsync()).Trim());
+            Assert.Equal("1M", (await stage.Locator(".item-stage__actions nav a[aria-current='true']").InnerTextAsync()).Trim());
 
             // Moving over the graph reads the price of that day; leaving it brings the current price back.
             if (await page.EvaluateAsync<bool>("() => matchMedia('(scripting: enabled)').matches"))

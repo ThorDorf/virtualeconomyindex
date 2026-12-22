@@ -95,7 +95,7 @@
   display: inline-block;
   padding-block: calc(var(--spacing) * 1.5);
   color: inherit;
-  text-decoration: underline dotted var(--color-border-strong, currentColor);
+  text-decoration: none;
   text-underline-offset: 0.3em;
 }
 

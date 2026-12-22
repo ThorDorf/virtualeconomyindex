@@ -4,7 +4,9 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Home;
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -41,6 +43,8 @@ public sealed class HomeModel : PublicPageModel
     private readonly IStringLocalizerFactory localizerFactory;
     private readonly IStringLocalizer<HomeModel> text;
     private readonly HomeShellOptions options;
+    private readonly IPriceHistoryQuery priceHistoryQuery;
+    private readonly TimeProvider timeProvider;
 
     public HomeModel(
         IGameListQuery gameListQuery,
@@ -53,7 +57,9 @@ public sealed class HomeModel : PublicPageModel
         IOrganizationNodeBuilder organizationNodeBuilder,
         IStringLocalizerFactory localizerFactory,
         IStringLocalizer<HomeModel> text,
-        IOptions<HomeShellOptions> options)
+        IOptions<HomeShellOptions> options,
+        IPriceHistoryQuery priceHistoryQuery,
+        TimeProvider timeProvider)
     {
         this.gameListQuery = gameListQuery;
         this.homePageQuery = homePageQuery;
@@ -66,6 +72,8 @@ public sealed class HomeModel : PublicPageModel
         this.localizerFactory = localizerFactory;
         this.text = text;
         this.options = options.Value;
+        this.priceHistoryQuery = priceHistoryQuery;
+        this.timeProvider = timeProvider;
     }
 
     public string Heading => text["Heading"].Value;
@@ -80,11 +88,14 @@ public sealed class HomeModel : PublicPageModel
 
     public IReadOnlyList<HomeToolLink> Tools { get; private set; } = [];
 
-    /// <summary>The most expensive of the top items that have an image, shown large in the opening showcase.</summary>
-    public IReadOnlyList<HomePageTopItemReadModel> ShowcaseItems { get; private set; } = [];
+    /// <summary>The item on the opening stage; every day another one. <c>null</c> before the first prices.</summary>
+    public HomePageTopItemReadModel? ItemOfTheDay { get; private set; }
 
-    /// <summary>The next most expensive of the top items that have an image, for the gallery.</summary>
-    public IReadOnlyList<HomePageTopItemReadModel> GalleryItems { get; private set; } = [];
+    /// <summary>The daily closes of <see cref="ItemOfTheDay"/>; empty while its history is younger than two days.</summary>
+    public IReadOnlyList<ChartPoint> ItemOfTheDayPoints { get; private set; } = [];
+
+    /// <summary>The most expensive of the top items that have a picture.</summary>
+    public IReadOnlyList<HomePageTopItemReadModel> ValuableItems { get; private set; } = [];
 
     /// <summary>The first game with a market value, for the market strip; <c>null</c> before the first snapshot.</summary>
     public HomePageGameReadModel? MarketGame { get; private set; }
@@ -92,8 +103,8 @@ public sealed class HomeModel : PublicPageModel
     /// <summary>The first live index with a value, for the market strip and the index section.</summary>
     public HomePageIndexReadModel? FeaturedIndex { get; private set; }
 
-    /// <summary>The area chart of <see cref="FeaturedIndex"/>; <c>null</c> while it has fewer than two daily closes.</summary>
-    public HomeIndexChart? FeaturedIndexChart { get; private set; }
+    /// <summary>The daily closes of <see cref="FeaturedIndex"/>.</summary>
+    public IReadOnlyList<ChartPoint> FeaturedIndexPoints { get; private set; } = [];
 
     public IReadOnlyList<HomePageMoverReadModel> Gainers { get; private set; } = [];
 
@@ -107,12 +118,6 @@ public sealed class HomeModel : PublicPageModel
 
     /// <summary>The number of marketplaces whose prices are shown.</summary>
     public int MarketplaceCount { get; private set; }
-
-    /// <summary>The image key of a mover's item when the top items know it; <c>null</c> shows the placeholder box.</summary>
-    public string? ImageKeyFor(HomePageMoverReadModel mover) =>
-        imageKeysByItem.TryGetValue(mover.GameSlug + "/" + mover.ItemSlug, out var key) ? key : null;
-
-    private Dictionary<string, string> imageKeysByItem = new(StringComparer.Ordinal);
 
     public IReadOnlyList<HomeArticleLink> Articles { get; private set; } = [];
 
@@ -158,23 +163,59 @@ public sealed class HomeModel : PublicPageModel
             .OrderByDescending(item => item.ReferencePrice.Amount)
             .ThenBy(item => item.Rank)
             .ToList();
-        ShowcaseItems = itemsWithImage.Take(options.ShowcaseItemCount).ToList();
-        GalleryItems = itemsWithImage.Skip(ShowcaseItems.Count).Take(options.GalleryItemCount).ToList();
-        imageKeysByItem = itemsWithImage
-            .GroupBy(item => item.GameSlug + "/" + item.ItemSlug, StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => group.First().ImageSourceUrl!, StringComparer.Ordinal);
+        ValuableItems = itemsWithImage.Take(options.ValuableItemCount).ToList();
+        await LoadItemOfTheDayAsync(itemsWithImage, cancellationToken);
         MarketGame = overview.Games.FirstOrDefault(game => game.LatestListedCapitalisation is not null);
         FeaturedIndex = overview.Indexes.FirstOrDefault(index => index.Value is not null);
-        FeaturedIndexChart = FeaturedIndex is null ? null : HomeIndexChart.Build(FeaturedIndex.Sparkline, FeaturedIndex.Value);
+        FeaturedIndexPoints = FeaturedIndex?.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList() ?? [];
         AllItemsPath = overview.Games.Count > 0 ? "/" + overview.Games[0].Slug + "/all-items/" : null;
-        Gainers = overview.Gainers.Take(options.MoverCount).ToList();
-        Losers = overview.Losers.Take(options.MoverCount).ToList();
+        Gainers = SelectMovers(overview.Gainers, []);
+        Losers = SelectMovers(overview.Losers, Gainers);
         ItemCount = overview.ItemCount;
         MarketplaceCount = overview.MarketplaceCount;
     }
 
+    /// <summary>One card per item, items with a picture first; the order of the largest move is kept within both.</summary>
+    private List<HomePageMoverReadModel> SelectMovers(IReadOnlyList<HomePageMoverReadModel> movers, IReadOnlyList<HomePageMoverReadModel> shown) =>
+        movers
+            .ExceptBy(shown.Select(ItemKey), ItemKey)
+            .DistinctBy(ItemKey)
+            .OrderBy(mover => string.IsNullOrWhiteSpace(mover.ImageSourceUrl))
+            .Take(options.MoverCount)
+            .ToList();
+
+    private static string ItemKey(HomePageMoverReadModel mover) => mover.GameSlug + "/" + mover.ItemSlug;
+
+    private async Task LoadItemOfTheDayAsync(List<HomePageTopItemReadModel> itemsWithImage, CancellationToken cancellationToken)
+    {
+        if (itemsWithImage.Count == 0)
+        {
+            return;
+        }
+
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var candidateCount = Math.Min(itemsWithImage.Count, options.ItemOfTheDayCandidateCount);
+        ItemOfTheDay = itemsWithImage[DateOnly.FromDateTime(now).DayNumber % candidateCount];
+        var history = await priceHistoryQuery.GetAsync(
+            ItemOfTheDay.VariantIdentifier,
+            marketplaceIdentifier: null,
+            now.Date.AddDays(-options.ItemOfTheDayHistoryDays),
+            now,
+            PriceHistoryGranularity.Daily,
+            cancellationToken);
+        ItemOfTheDayPoints = (history?.Points ?? [])
+            .Select(point => new ChartPoint(DateOnly.FromDateTime(point.PeriodStartUtc), point.Close, point.IsCarriedForward))
+            .ToList();
+    }
+
     /// <summary>The page of an item, for example <c>/cs2/items/ak-47-redline/</c>.</summary>
     public static string ItemPath(string gameSlug, string itemSlug) => "/" + gameSlug + "/items/" + itemSlug + "/";
+
+    /// <summary>The page of an index, for example <c>/indexes/cs2-100/</c>.</summary>
+    public static string IndexPath(string indexSlug) => "/indexes/" + indexSlug + "/";
+
+    /// <summary>The page of a variant, for example <c>/cs2/items/ak-47-redline/field-tested/</c>.</summary>
+    public static string VariantPath(string gameSlug, string itemSlug, string variantSlug) => ItemPath(gameSlug, itemSlug) + variantSlug + "/";
 
     private List<HomeToolLink> BuildTools()
     {

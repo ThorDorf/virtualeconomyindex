@@ -11,7 +11,7 @@
   <data name="KeyPrice" xml:space="preserve"><value>Key price</value></data>
   <data name="TotalCost" xml:space="preserve"><value>Total cost</value></data>
   <data name="ExpectedValue" xml:space="preserve"><value>Expected value</value></data>
-  <data name="Return" xml:space="preserve"><value>Return on investment</value></data>
+  <data name="Return" xml:space="preserve"><value>Average result</value></data>
   <data name="ChanceOfProfit" xml:space="preserve"><value>Chance of profit</value></data>
   <data name="NoKeyNeeded" xml:space="preserve"><value>No key needed</value></data>
   <data name="Average" xml:space="preserve"><value>This is an average over many openings, not the result of a single one.</value></data>

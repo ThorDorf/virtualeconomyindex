@@ -10,4 +10,5 @@ public sealed record HomePageMoverReadModel(
     string VariantSlug,
     PriceReadModel Price,
     decimal ChangePercent,
-    bool IsVariantPageServed);
+    bool IsVariantPageServed,
+    string? ImageSourceUrl);

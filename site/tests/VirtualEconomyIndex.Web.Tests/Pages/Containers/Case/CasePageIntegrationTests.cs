@@ -1,5 +1,8 @@
+using System.Globalization;
 using System.Net;
+using System.Text.RegularExpressions;
 using AngleSharp.Html.Parser;
+using MySqlConnector;
 using VirtualEconomyIndex.Testing;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.Pages.Support;
@@ -43,6 +46,47 @@ public sealed class CasePageIntegrationTests(DatabaseFixture fixture)
         Assert.DoesNotContain("open now", html, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public async Task The_chances_of_the_rarities_add_up_to_all_openings()
+    {
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+
+        var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri(KilowattPath, UriKind.Relative)));
+
+        var chances = document.QuerySelectorAll(".case-contents__tier")
+            .Select(tier => Regex.Match(tier.TextContent, @"([0-9.]+)% of openings").Groups[1].Value)
+            .Select(value => decimal.Parse(value, CultureInfo.InvariantCulture))
+            .ToList();
+        Assert.Equal(5, chances.Count);
+        Assert.InRange(chances.Sum(), 99.9m, 100.1m);
+    }
+
+    /// <summary>The title and the description promise an expected value only on a page that shows one.</summary>
+    [Fact]
+    public async Task The_title_promises_an_expected_value_only_when_the_page_shows_one()
+    {
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        await AssertPromiseAsync(client, isShown: true);
+
+        // One connection throughout, because the temporary table that keeps the rows lives as long as its connection.
+        await using var connection = new MySqlConnection(fixture.ConnectionString);
+        await connection.OpenAsync();
+        await ExecuteAsync(new MySqlCommand("CREATE TEMPORARY TABLE kept_valuations SELECT * FROM container_valuation_daily", connection));
+        await ExecuteAsync(new MySqlCommand("DELETE FROM container_valuation_daily", connection));
+        try
+        {
+            using var factoryWithoutValuation = new HostingWebApplicationFactory(fixture.ConnectionString);
+            using var clientWithoutValuation = factoryWithoutValuation.CreateClient();
+            await AssertPromiseAsync(clientWithoutValuation, isShown: false);
+        }
+        finally
+        {
+            await ExecuteAsync(new MySqlCommand("INSERT INTO container_valuation_daily SELECT * FROM kept_valuations", connection));
+        }
+    }
+
     [Theory]
     [InlineData("/cs2/cases/no-such-case/")]
     [InlineData("/cs2/cases/ak-47-redline/")]
@@ -55,5 +99,23 @@ public sealed class CasePageIntegrationTests(DatabaseFixture fixture)
         using var response = await client.GetAsync(new Uri(path, UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    private static async Task AssertPromiseAsync(HttpClient client, bool isShown)
+    {
+        var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri(KilowattPath, UriKind.Relative)));
+        var description = document.QuerySelector("meta[name=description]")!.GetAttribute("content")!;
+
+        Assert.Equal(isShown, document.QuerySelectorAll("h2").Any(heading => heading.TextContent.Trim() == "Expected value"));
+        Assert.Equal(isShown, document.Title!.Contains("Expected Value", StringComparison.Ordinal));
+        Assert.Equal(isShown, description.Contains("expected value", StringComparison.Ordinal));
+    }
+
+    private static async Task ExecuteAsync(MySqlCommand command)
+    {
+        await using (command)
+        {
+            await command.ExecuteNonQueryAsync();
+        }
     }
 }

@@ -33,8 +33,8 @@
     <div>
       @if (content.Number is not null)
       {
-        <p class="price-display price-display--large"><span class="price-display__value numeric">@content.Number</span>@if (content.Unit is not null)
-        {<span class="item-stage__unit">@content.Unit</span>}@if (Model.ChangeText is not null)
+        <p class="price-display price-display--large"><span class="item-stage__number"><span class="price-display__value numeric">@content.Number</span>@if (content.Unit is not null)
+        {<span class="item-stage__unit"> @content.Unit</span>}</span>@if (Model.ChangeText is not null)
         {<span class="price-display__change numeric">@if (Model.ChangeIcon is not null)
           {<icon name="@Model.ChangeIcon" size="16" />}@Model.ChangeText @content.ChangeWindow</span>}</p>
       }

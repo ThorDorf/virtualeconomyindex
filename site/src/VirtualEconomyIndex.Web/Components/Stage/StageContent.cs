@@ -1,5 +1,5 @@
-using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using Microsoft.AspNetCore.Html;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 
@@ -29,7 +29,7 @@ namespace VirtualEconomyIndex.Web.Components.Stage;
 /// <param name="ActionUrl">Where the button leads.</param>
 /// <param name="Extra">Markup of the page itself beside the button, such as a form.</param>
 /// <param name="Identifier">The id of the stage, for links to it.</param>
-/// <param name="Trail">The breadcrumb trail above the name.</param>
+/// <param name="Trail">The breadcrumb, printed on the ground above the name.</param>
 public sealed record StageContent(
     string Name,
     string? Kind = null,
