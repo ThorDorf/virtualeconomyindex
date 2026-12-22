@@ -11,6 +11,10 @@ public sealed class ItemPageOptions
     [Range(0, 100)]
     public int LowConfidenceMaximumMarketplaces { get; set; } = 2;
 
+    /// <summary>The games with one price source, which is not a shop: their pages have no marketplace comparison table.</summary>
+    [Required]
+    public IReadOnlyList<string> GamesWithOnePriceSource { get; set; } = ["mtg"];
+
     /// <summary>The methodology page of the price after fees, linked under the comparison table.</summary>
     [Required]
     public string AfterFeesMethodologyPath { get; set; } = "/methodology/marketplace-fees/";

@@ -73,7 +73,7 @@ public sealed class GameHubModel(
         Categories = BuildCategories(hub);
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
         AllItemsPath = GameHubPaths.AllItems(hub.Game.Slug);
-        IntroductionParagraphs = text["Introduction", hub.Game.Name, Categories.Count.ToString(CultureInfo.InvariantCulture)].Value
+        IntroductionParagraphs = text.ForGame("Introduction", listEntry?.ShortName ?? hub.Game.Name, hub.Game.Name, Categories.Count.ToString(CultureInfo.InvariantCulture))
             .ReplaceLineEndings("\n")
             .Split(ParagraphSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 

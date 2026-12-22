@@ -100,6 +100,7 @@ public sealed class ItemPageBodyBuilder(
             VariantCells: BuildVariantCells(item),
             CurrentVariantUrl: context.IsVariantPage && variant is not null ? VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug) : null,
             Offers: offers,
+            HasMarketplaceComparison: !options.Value.GamesWithOnePriceSource.Contains(item.Game.Slug, StringComparer.Ordinal),
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath);
     }
 

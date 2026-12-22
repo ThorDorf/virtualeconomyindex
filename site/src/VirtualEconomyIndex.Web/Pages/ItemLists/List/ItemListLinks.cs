@@ -27,7 +27,7 @@ public sealed class ItemListLinks(
         var gamePath = "/" + list.Game.Slug + "/";
         foreach (var entry in list.Breadcrumb.SkipLast(1).Reverse())
         {
-            var label = entry.Path == gamePath ? text["LinkGameHub", entry.Name].Value : text["LinkCategory", entry.Name].Value;
+            var label = text.ForGame(entry.Path == gamePath ? "LinkGameHub" : "LinkCategory", list.Game.ShortName, entry.Name);
             candidates.Add(new LinkCandidate(label, entry.Path, await indexStates.ResolveAsync(entry.Path, cancellationToken)));
         }
 

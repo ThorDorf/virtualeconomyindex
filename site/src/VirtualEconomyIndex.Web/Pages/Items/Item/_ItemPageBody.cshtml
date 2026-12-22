@@ -41,7 +41,7 @@
   @if (Model.CheapestMarketplaceName is not null)
   {
     <p>
-      @Text["CheapestOn", Model.CheapestMarketplaceName]
+      @Text.ForGame("CheapestOn", item.Game.ShortName, Model.CheapestMarketplaceName)
       <vc:price-display amount="@Model.CheapestPrice" size="Small" observed-at="@Model.CheapestObservedAt" source="@Model.CheapestMarketplaceName" />
     </p>
   }
@@ -76,12 +76,15 @@
     <vc:variant-selector variants="@Model.VariantCells" current-variant="@Model.CurrentVariantUrl" />
   </section>
 }
-<section class="page-section" aria-labelledby="item-marketplaces-heading">
-  <h2 id="item-marketplaces-heading">@Text["MarketplacesHeading"]</h2>
-  <affiliate-disclosure />
-  <vc:marketplace-comparison-table offers="@Model.Offers" item-name="@item.Item.Name" methodology-url="@Model.AfterFeesMethodologyPath" />
-  <vc:validation-slot name="item-page-after-comparison" />
-</section>
+@if (Model.HasMarketplaceComparison)
+{
+  <section class="page-section" aria-labelledby="item-marketplaces-heading">
+    <h2 id="item-marketplaces-heading">@Text["MarketplacesHeading"]</h2>
+    <affiliate-disclosure />
+    <vc:marketplace-comparison-table offers="@Model.Offers" item-name="@item.Item.Name" methodology-url="@Model.AfterFeesMethodologyPath" />
+    <vc:validation-slot name="item-page-after-comparison" />
+  </section>
+}
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 550, 700)" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 700, 1200)" />

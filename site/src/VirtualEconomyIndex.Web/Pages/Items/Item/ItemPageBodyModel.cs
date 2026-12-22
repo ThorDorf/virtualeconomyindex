@@ -29,4 +29,5 @@ public sealed record ItemPageBodyModel(
     IReadOnlyList<VariantCell> VariantCells,
     string? CurrentVariantUrl,
     IReadOnlyList<MarketplaceOffer> Offers,
+    bool HasMarketplaceComparison,
     string AfterFeesMethodologyPath);

@@ -44,5 +44,9 @@
   <data name="EmptyActionText" xml:space="preserve"><value>Go up one level</value></data>
   <data name="LinkCategory" xml:space="preserve"><value>{0} skins</value></data>
   <data name="LinkGameHub" xml:space="preserve"><value>{0} skin prices</value></data>
+  <data name="LinkCategory.Magic" xml:space="preserve"><value>{0}</value></data>
+  <data name="LinkGameHub.Magic" xml:space="preserve"><value>{0} card prices</value></data>
+  <data name="Introduction.Magic" xml:space="preserve"><value>{1}: {0} cards with prices.</value></data>
+  <data name="IntroductionWithRange.Magic" xml:space="preserve"><value>{1}: {0} cards, priced from {2} to {3}.</value></data>
   <data name="LinkAllItems" xml:space="preserve"><value>All {0} items</value></data>
 </root>

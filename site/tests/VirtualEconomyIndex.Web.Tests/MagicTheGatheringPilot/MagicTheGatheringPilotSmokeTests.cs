@@ -98,6 +98,9 @@ public sealed class MagicTheGatheringPilotSmokeTests(DatabaseFixture fixture) : 
         Assert.Contains("Scryfall", card, StringComparison.Ordinal);
         Assert.Contains("<time", card, StringComparison.Ordinal);
         Assert.Contains("id=\"chart\"", card, StringComparison.Ordinal);
+        Assert.DoesNotContain("item-marketplaces-heading", card, StringComparison.Ordinal);
+        Assert.Contains("Magic 2010, collector number", card, StringComparison.Ordinal);
+        Assert.All([hub, card], page => Assert.Contains("unofficial Fan Content permitted under the Fan Content Policy", page, StringComparison.Ordinal));
     }
 
     private static async Task<string> ReadPageAsync(HttpClient client, string path)
