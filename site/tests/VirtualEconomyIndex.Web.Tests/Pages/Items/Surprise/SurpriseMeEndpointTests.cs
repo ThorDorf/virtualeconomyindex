@@ -21,9 +21,10 @@ public sealed class SurpriseMeEndpointTests
     }
 
     [Fact]
-    public async Task Without_an_item_it_is_a_404()
+    public async Task Without_an_item_it_leads_to_the_game_hub()
     {
-        Assert.IsType<NotFound>(await SurpriseMeEndpointModule.HandleAsync("cs2", new DefaultHttpContext(), new FakeQuery()));
+        var result = await SurpriseMeEndpointModule.HandleAsync("cs2", new DefaultHttpContext(), new FakeQuery());
+        Assert.Equal("/cs2/", Assert.IsType<RedirectHttpResult>(result).Url);
     }
 
     private sealed class FakeQuery(params string[] slugs) : ISurpriseItemQuery

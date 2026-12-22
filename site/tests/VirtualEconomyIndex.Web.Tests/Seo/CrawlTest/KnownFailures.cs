@@ -8,11 +8,7 @@ public static class KnownFailures
 {
     public static readonly IReadOnlyList<KnownFailure> Entries =
     [
-        // Pages that other pages or the sitemap already name, but that no task has built yet.
-        new("/cs2/tools/case-expected-value/", nameof(SiteGraphChecks.InternalLinks), "TLS-014 adds the case expected value page"),
-
         // Hand-written pages that exist on the live site and are missing from the sample data set.
-        new("/legal/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
         new("/methodology/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
 
         // The sample data invents two articles; the real ones come from content/articles.
