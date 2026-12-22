@@ -215,7 +215,7 @@ public sealed class MarketplaceComparisonModel(
         .DistinctBy(gap => gap.Item.ItemSlug)
         .Take(options.Value.GapCardCount / 2)
         .Select(gap => new ItemGridEntry(
-            string.IsNullOrWhiteSpace(gap.Item.VariantLabel) ? gap.Item.ItemName : text["ItemWithVariant", gap.Item.ItemName, gap.Item.VariantLabel].Value,
+            VariantLabelText.Shown(gap.Item.VariantLabel) is { } label ? text["ItemWithVariant", gap.Item.ItemName, label].Value : gap.Item.ItemName,
             ItemPageBodyBuilder.ItemPath(gap.Item.GameSlug, gap.Item.ItemSlug),
             gap.Item.ImageSourceUrl,
             gap.Lower,

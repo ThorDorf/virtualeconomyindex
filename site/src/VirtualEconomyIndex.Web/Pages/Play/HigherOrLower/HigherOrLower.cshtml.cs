@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
@@ -22,13 +23,15 @@ using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
 namespace VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 
 /// <summary>
-/// <c>/play/higher-or-lower/</c>: does the next item cost more or less? (WEB-060). The page keeps no state on the server and
+/// <c>/play/higher-or-lower/</c> and <c>/play/higher-or-lower-{gameSlug}/</c>: does the next item cost more or less? (WEB-060). The page keeps no state on the server and
 /// sets no cookie: the address of a question carries the day of the prices, the number of a free game and the answers so
-/// far. The bare address starts the daily round and is the only indexable one.
+/// far. The bare address of an economy starts its daily round and is its only indexable one.
 /// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.Tool)]
 public sealed class HigherOrLowerModel(
     HigherOrLowerRoundReader roundReader,
+    HigherOrLowerGames games,
+    IGameListQuery gameListQuery,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IAbsoluteUrlBuilder absoluteUrlBuilder,
@@ -37,8 +40,6 @@ public sealed class HigherOrLowerModel(
     IOptions<HigherOrLowerOptions> options,
     IStringLocalizer<HigherOrLowerModel> text) : PublicPageModel
 {
-    public const string PagePath = "/play/higher-or-lower/";
-
     /// <summary>The query parameter with the day of the prices, such as <c>2026-12-21</c>.</summary>
     public const string RoundParameter = "round";
 
@@ -56,6 +57,27 @@ public sealed class HigherOrLowerModel(
     private const string RightSymbol = "🟩";
     private const string WrongSymbol = "🟥";
 
+    /// <summary>The address of the daily round for the items of this page.</summary>
+    public string PagePath { get; private set; } = HigherOrLowerPaths.Default;
+
+    /// <summary>The slug of the game whose items are compared.</summary>
+    public string GameSlug { get; private set; } = string.Empty;
+
+    /// <summary>The full name of the game whose items are compared.</summary>
+    public string GameName { get; private set; } = string.Empty;
+
+    /// <summary>The other games that can be played.</summary>
+    public IReadOnlyList<HigherOrLowerPlayableGame> OtherGames { get; private set; } = [];
+
+    /// <summary>Where the end of the page leads: the indexes and marketplaces are about the default game only.</summary>
+    public IReadOnlyList<WhereNextPlace> NextPlaces => PagePath == HigherOrLowerPaths.Default
+        ? [WhereNextPlace.Movers, WhereNextPlace.Indexes, WhereNextPlace.Marketplaces]
+        : [WhereNextPlace.Movers];
+
+    public string Heading { get; private set; } = string.Empty;
+
+    public string Introduction { get; private set; } = string.Empty;
+
     /// <summary>Where the visitor stands, or null when there are not enough items for a round.</summary>
     public HigherOrLowerProgress? Progress { get; private set; }
 
@@ -66,9 +88,6 @@ public sealed class HigherOrLowerModel(
     public int? FreeGameNumber { get; private set; }
 
     public bool IsDaily => FreeGameNumber is null;
-
-    /// <summary>The number of questions of the daily round.</summary>
-    public int DailyQuestionCount => options.Value.DailyQuestionCount;
 
     /// <summary>True when newer prices may be ready, so a finished daily round leads on to the newest one.</summary>
     public bool IsOlderRound { get; private set; }
@@ -120,8 +139,25 @@ public sealed class HigherOrLowerModel(
 
     public IReadOnlyList<BreadcrumbEntry> Trail => Metadata.Breadcrumb;
 
-    public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync(string? gameSlug, CancellationToken cancellationToken)
     {
+        var defaultSlug = options.Value.GameSlug;
+        if (gameSlug == defaultSlug)
+        {
+            return RedirectPermanent(HigherOrLowerPaths.Default + Request.QueryString);
+        }
+
+        GameSlug = gameSlug ?? defaultSlug;
+        if (!options.Value.Games.ContainsKey(GameSlug))
+        {
+            return NotFound();
+        }
+
+        PagePath = HigherOrLowerPaths.For(GameSlug, defaultSlug);
+        var game = (await gameListQuery.GetAsync(cancellationToken)).Games.FirstOrDefault(entry => entry.Slug == GameSlug);
+        GameName = game?.Name ?? GameSlug;
+        var shortName = game?.ShortName ?? GameSlug;
+
         var isStart = !Request.Query.ContainsKey(RoundParameter)
             && !Request.Query.ContainsKey(GameParameter)
             && !Request.Query.ContainsKey(AnswersParameter);
@@ -145,7 +181,7 @@ public sealed class HigherOrLowerModel(
 
         var isPlayable = requestedPriceDate is null
             || (requestedPriceDate >= roundReader.OldestPriceDate && requestedPriceDate <= roundReader.FirstRoundDate);
-        var round = isPlayable ? await roundReader.ReadAsync(requestedPriceDate, FreeGameNumber, cancellationToken) : null;
+        var round = isPlayable ? await roundReader.ReadAsync(GameSlug, requestedPriceDate, FreeGameNumber, cancellationToken) : null;
         if (!isPlayable || (round is null && requestedPriceDate == roundReader.FirstRoundDate))
         {
             // An old link to a round that is over, or a day that has no round yet: play the newest round.
@@ -181,7 +217,8 @@ public sealed class HigherOrLowerModel(
             }
         }
 
-        FillMetadata(isStart);
+        OtherGames = [.. (await games.GetPlayableAsync(cancellationToken)).Where(playable => playable.GameSlug != GameSlug)];
+        FillMetadata(isStart, shortName);
         return Page();
     }
 
@@ -189,7 +226,7 @@ public sealed class HigherOrLowerModel(
     public string NameOf(HigherOrLowerItemReadModel item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return string.IsNullOrEmpty(item.VariantLabel) ? item.ItemName : text["ItemWithVariant", item.ItemName, item.VariantLabel].Value;
+        return VariantLabelText.Shown(item.VariantLabel) is { } label ? text["ItemWithVariant", item.ItemName, label].Value : item.ItemName;
     }
 
     /// <summary>The half of an item whose price is known.</summary>
@@ -216,7 +253,7 @@ public sealed class HigherOrLowerModel(
         return new StageContent(
             text[name, PriceDateText].Value,
             Lead: text["LastItem", NameOf(progress.KnownItem), displayFormatter.FormatPrice(progress.KnownItem.ClosePrice)].Value,
-            ImageKey: progress.KnownItem.ImageSourceUrl,
+            ImageKey: ImageKeyOf(progress.KnownItem),
             Tint: TintOf(progress.KnownItem),
             Number: progress.CorrectCount.ToString(CultureInfo.InvariantCulture),
             Unit: IsDaily ? text["ResultUnitDaily", progress.QuestionCount].Value : text["ResultUnitFree"].Value);
@@ -229,21 +266,23 @@ public sealed class HigherOrLowerModel(
         return new StageContent(
             bar > 0 ? name[(bar + NameBar.Length)..] : name,
             Kind: bar > 0 ? name[..bar] : null,
-            ImageKey: item.ImageSourceUrl,
+            ImageKey: ImageKeyOf(item),
             Tint: TintOf(item));
     }
 
-    /// <summary>The colour of the picture. A picture without one gets a colour that stays the same for the item, never grey.</summary>
+    private static string? ImageKeyOf(HigherOrLowerItemReadModel item) => string.IsNullOrWhiteSpace(item.ImageSourceUrl) ? null : item.ImageSourceUrl;
+
+    /// <summary>The colour of the picture. An item without a picture, or a picture without one gets a colour that stays the same for the item, never grey.</summary>
     private int TintOf(HigherOrLowerItemReadModel item) =>
         pictureColour.GetHueStep(item.ImageSourceUrl) ?? item.VariantIdentifier % ItemTintColour.HueCount;
 
     /// <summary>False when the closing prices of a later day are late: then this round is still the round of the day.</summary>
     private async Task<bool> HasNewerRoundAsync(DateOnly priceDate, CancellationToken cancellationToken) =>
-        await roundReader.ReadAsync(null, null, cancellationToken) is { } newest && newest.PriceDate > priceDate;
+        await roundReader.ReadAsync(GameSlug, null, null, cancellationToken) is { } newest && newest.PriceDate > priceDate;
 
     private async Task SetPreviousRoundAsync(DateOnly priceDate, CancellationToken cancellationToken)
     {
-        if (priceDate >= roundReader.OldestPriceDate && await roundReader.ReadAsync(priceDate, null, cancellationToken) is not null)
+        if (priceDate >= roundReader.OldestPriceDate && await roundReader.ReadAsync(GameSlug, priceDate, null, cancellationToken) is not null)
         {
             PreviousRoundPath = $"{PagePath}?{RoundParameter}={priceDate.ToString(RoundFormat, CultureInfo.InvariantCulture)}";
             PreviousRoundDateText = FormatDay(priceDate);
@@ -295,23 +334,31 @@ public sealed class HigherOrLowerModel(
 
         return string.Join(
             '\n',
-            text["ResultFirstLine", PriceDateText, progress.CorrectCount, progress.QuestionCount].Value,
+            text.ForGame("ResultFirstLine", GameSlug, GameName, PriceDateText, progress.CorrectCount, progress.QuestionCount),
             symbols.ToString(),
             absoluteUrlBuilder.Build(PagePath));
     }
 
-    private void FillMetadata(bool isStart)
+    private void FillMetadata(bool isStart, string shortName)
     {
+        Heading = text.ForGame("Heading", GameSlug, GameName);
+        Introduction = text.ForGame("Introduction", GameSlug, options.Value.DailyQuestionCount, GameName);
         this.SetPageType(PageType);
-        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle"].Value);
-        Metadata.Description = text["PageDescription"].Value;
+        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text.ForGame("PageTitle", GameSlug, shortName));
+        Metadata.Description = text.ForGame("PageDescription", GameSlug, GameName);
         Metadata.CanonicalPath = PagePath;
         Metadata.IndexState = isStart && Progress is not null ? IndexState.Indexable : IndexState.NoIndex;
+        var isDefault = PagePath == HigherOrLowerPaths.Default;
         Metadata.Breadcrumb =
         [
             new BreadcrumbEntry(text["BreadcrumbHome"].Value, "/"),
-            new BreadcrumbEntry(text["Heading"].Value, null),
+            new BreadcrumbEntry(text["BreadcrumbGame"].Value, isDefault ? null : HigherOrLowerPaths.Default),
         ];
+        if (!isDefault)
+        {
+            Metadata.Breadcrumb = [.. Metadata.Breadcrumb, new BreadcrumbEntry(GameName, null)];
+        }
+
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
     }
 }

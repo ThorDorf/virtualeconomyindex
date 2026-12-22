@@ -3,6 +3,7 @@
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Pages.Movers.List
+@using VirtualEconomyIndex.Web.Pages.Support
 @inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Formatter
 @{
     var text = Model.Text;
@@ -33,13 +34,14 @@
     <h2 id="movers-table-heading">@Model.TableHeading</h2>
     @if (Model.Rows.Count == 0)
     {
-        <vc:empty-state title="@text["EmptyTitle"].Value" text="@text["EmptyText"].Value" action-text="@text["EmptyActionText"].Value" action-url="@Model.GameHubPath" />
+        <vc:empty-state title="@text["EmptyTitle"].Value" text="@text.ForGame("EmptyText", Model.Read.Game.ShortName)" action-text="@text["EmptyActionText"].Value" action-url="@Model.GameHubPath" />
     }
     else
     {
         <vc:data-table caption="@Model.TableCaption" columns="@Model.Columns" rows="@rows" caption-hidden="true" />
     }
     <p><a href="@Model.OppositePath">@Model.OppositeLinkText</a></p>
+    <p><a href="@VirtualEconomyIndex.Web.Pages.Movers.Overview.MoversOverviewModel.PagePath">@text["OverviewLink"]</a></p>
     <p><a href="@MoversPaths.Indexes">@text["IndexesLink"]</a></p>
 </section>
 <section class="page-section" aria-labelledby="movers-filter-heading">

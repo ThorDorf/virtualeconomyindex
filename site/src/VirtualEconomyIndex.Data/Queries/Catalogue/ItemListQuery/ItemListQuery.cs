@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Pricing;
 
 namespace VirtualEconomyIndex.Data.Queries.Catalogue;
@@ -58,7 +59,7 @@ internal sealed class ItemListQuery(
 
         var cacheKey = string.Create(
             CultureInfo.InvariantCulture,
-            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{filter.RarityKey}:{sort}:{page.PageNumber}:{page.PageSize}");
+            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{filter.RarityKey}:{filter.OnlyWeeklyGainers}:{sort}:{page.PageNumber}:{page.PageSize}");
 
         return await cachedQuery.GetOrCreateAsync(
             cacheKey,
@@ -158,6 +159,14 @@ internal sealed class ItemListQuery(
         if (filter.MaximumPrice is { } maximumPrice)
         {
             items = items.Where(row => row.ReferencePrice!.Price <= maximumPrice);
+        }
+
+        if (filter.OnlyWeeklyGainers)
+        {
+            items = items.Where(row => context.Set<MoversSnapshot>().Any(mover =>
+                mover.VariantIdentifier == row.Item!.DefaultVariantIdentifier
+                && mover.WindowKey == MoversWindowKeys.Days7
+                && mover.Direction == MoversDirection.Gainers));
         }
 
         return items;

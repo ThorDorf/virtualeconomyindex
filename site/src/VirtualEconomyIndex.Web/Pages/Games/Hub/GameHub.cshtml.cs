@@ -16,6 +16,8 @@ using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.Movers.List;
+using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
@@ -41,6 +43,7 @@ public sealed class GameHubModel(
     MarketMapBuilder marketMapBuilder,
     IPageIndexStateResolver indexStates,
     IPageSectionLoader<GameHubContext> sectionLoader,
+    HigherOrLowerGames playableGames,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter formatter,
@@ -48,9 +51,13 @@ public sealed class GameHubModel(
     IStringLocalizer<GameHubModel> text,
     IOptions<GameHubOptions> options,
     IOptions<ItemPriceListOptions> priceListOptions,
+    IOptions<MoversListOptions> moversOptions,
     IStringLocalizer<ItemPriceListModel> priceListText) : PublicPageModel
 {
     private const string ParagraphSeparator = "\n\n";
+
+    /// <summary>The colour of the price game for a game without pictures.</summary>
+    private const int PlayTint = 7;
 
     public string Heading { get; private set; } = string.Empty;
 
@@ -83,7 +90,7 @@ public sealed class GameHubModel(
     /// <summary>The short name that chooses the wording of the game.</summary>
     public string GameShortName { get; private set; } = string.Empty;
 
-    /// <summary>The background colour of the category cards.</summary>
+    /// <summary>The background colour of the category cards and of the items without a picture.</summary>
     public string Tint { get; private set; } = string.Empty;
 
     /// <summary>The heading over <see cref="Categories"/>.</summary>
@@ -94,6 +101,12 @@ public sealed class GameHubModel(
     public IReadOnlyList<RenderedPageSection> Sections { get; private set; } = [];
 
     public IReadOnlyList<string> IntroductionParagraphs { get; private set; } = [];
+
+    /// <summary>The price game with the items of this hub, or null while it has no round.</summary>
+    public StageContent? PricePlay { get; private set; }
+
+    /// <summary>The full list of the day's rises, or null while it is hidden.</summary>
+    public string? MoversPath { get; private set; }
 
     /// <summary>The list of all items, or null while it is empty.</summary>
     public string? AllItemsPath { get; private set; }
@@ -134,6 +147,16 @@ public sealed class GameHubModel(
             .ReplaceLineEndings("\n")
             .Split(ParagraphSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
+        var play = (await playableGames.GetPlayableAsync(cancellationToken)).FirstOrDefault(game => game.GameSlug == hub.Game.Slug);
+        var playPicture = items.FirstOrDefault(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl))?.ImageSourceUrl;
+        PricePlay = play is null ? null : new StageContent(
+            text["GameTitle"].Value,
+            Lead: text["GameLead"].Value,
+            ImageKey: playPicture,
+            Tint: playPicture is null ? PlayTint : pictureColour.GetHueStep(playPicture),
+            ActionText: text["GameAction"].Value,
+            ActionUrl: play.Path);
+        MoversPath = await indexStates.ResolveAsync(MoversPaths.Gainers(hub.Game.Slug), cancellationToken) == IndexState.Hidden ? null : MoversPaths.Gainers(hub.Game.Slug);
         FillMetadata(hub, listEntry, chartIndex);
         GameShortName = shortName;
         Tint = ItemTintColour.AttributeValue(pictureColour.GetHueStep(null, hub.Game.Slug));
@@ -152,7 +175,7 @@ public sealed class GameHubModel(
         var list = await itemListQuery.GetAsync(
             game.Slug,
             null,
-            new ItemListFilter(null, minimumPrice, null),
+            new ItemListFilter(null, minimumPrice, null, OnlyWeeklyGainers: moversOptions.Value.RulesOf(game.Slug).RequiresSteadyPrices),
             ItemListSort.Change7DaysDescending,
             new PagedRequest(1, options.Value.RisingItemCount + 1),
             cancellationToken);
@@ -190,6 +213,13 @@ public sealed class GameHubModel(
                 item.ChangePercent7Days,
                 item.Sparkline.Select(point => point.Value).ToList()))
             .ToList();
+    }
+
+    /// <summary>The colour of a mover: that of its picture, else that of the game.</summary>
+    public int? TintOf(GameHubMoverReadModel mover)
+    {
+        ArgumentNullException.ThrowIfNull(mover);
+        return pictureColour.GetHueStep(mover.ImageSourceUrl, GameSlug);
     }
 
     private void FillMetadata(GameHubReadModel hub, GameListEntryReadModel? listEntry, IndexPageReadModel? chartIndex)
@@ -285,12 +315,12 @@ public sealed class GameHubModel(
         return tiles;
     }
 
-    /// <summary>One card per item with a picture, by the size of the move.</summary>
+    /// <summary>One card per item, items with a picture first; the order of the largest move is kept within both.</summary>
     private List<GameHubMoverReadModel> SelectMovers(IReadOnlyList<GameHubMoverReadModel> movers, IReadOnlyList<GameHubMoverReadModel> shown) =>
         movers
-            .Where(mover => mover.ImageSourceUrl is not null)
             .ExceptBy(shown.Select(mover => mover.ItemIdentifier), mover => mover.ItemIdentifier)
             .DistinctBy(mover => mover.ItemIdentifier)
+            .OrderBy(mover => string.IsNullOrWhiteSpace(mover.ImageSourceUrl))
             .Take(options.Value.CardCount)
             .ToList();
 

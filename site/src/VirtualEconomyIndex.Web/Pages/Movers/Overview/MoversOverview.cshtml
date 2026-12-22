@@ -1,0 +1,43 @@
+@page "/movers/"
+@model VirtualEconomyIndex.Web.Pages.Movers.Overview.MoversOverviewModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Pages.Movers.List
+@using VirtualEconomyIndex.Web.Pages.Support
+<vc:stage content="@Model.Stage" />
+@if (Model.Games.Count == 0)
+{
+  <vc:empty-state title="@Model.Text["EmptyTitle"].Value" text="@Model.Text["EmptyText"].Value" action-text="@Model.Text["EmptyActionText"].Value" action-url="/" />
+}
+@foreach (var game in Model.Games)
+{
+  <section class="page-section" aria-labelledby="movers-@game.Slug">
+    <h2 id="movers-@game.Slug">@game.Name</h2>
+    @foreach (var (cards, heading, identifier) in new[] { (game.Gainers, "GainersHeading", "gainers-" + game.Slug), (game.Losers, "LosersHeading", "losers-" + game.Slug) })
+    {
+      if (cards.Count == 0)
+      {
+        continue;
+      }
+
+      <h3 class="item-grid-section__heading" id="@identifier">@Model.Text[heading]</h3>
+      <ul class="item-grid item-grid--row-of-four mb-10" aria-labelledby="@identifier">
+        @foreach (var card in cards)
+        {
+          <li><vc:item-card name="@card.Name" url="@card.Url" image-key="@card.ImageKey" price="@card.Price" change-percent="@card.ChangePercent" change-window="@card.ChangeWindow" note="@card.Note" tint="@card.Tint" currency-code="@card.CurrencyCode" /></li>
+        }
+      </ul>
+    }
+    <ul class="mt-10 flex list-none flex-wrap justify-center gap-3 p-0">
+      @foreach (var link in game.Links)
+      {
+        <li><a button-variant="Secondary" href="@link.Path">@link.Text</a></li>
+      }
+    </ul>
+  </section>
+}
+<section class="page-section" aria-labelledby="movers-rules-heading">
+  <h2 id="movers-rules-heading">@Model.Text["RulesHeading"]</h2>
+  <p>@Model.Text["RulesText"] <a href="@Model.MethodologyPath">@Model.Text["RulesLink"]</a></p>
+</section>
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Game, WhereNextPlace.Indexes })" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

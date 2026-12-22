@@ -165,7 +165,7 @@ public sealed class MarketplaceProfileModel(
         .DistinctBy(item => item.ItemSlug)
         .Take(options.Value.CheapestItemCount)
         .Select(item => new ItemGridEntry(
-            string.IsNullOrWhiteSpace(item.VariantLabel) ? item.ItemName : text["ItemWithVariant", item.ItemName, item.VariantLabel].Value,
+            VariantLabelText.Shown(item.VariantLabel) is { } label ? text["ItemWithVariant", item.ItemName, label].Value : item.ItemName,
             ItemPageBodyBuilder.ItemPath(item.GameSlug, item.ItemSlug),
             item.ImageSourceUrl,
             item.Price.Amount,

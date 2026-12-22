@@ -1,0 +1,28 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace VirtualEconomyIndex.Worker.Jobs.MoversJob;
+
+/// <summary>
+/// <c>Movers:Games:{gameSlug}</c>: the filters of a game that differ from the shared ones of the section. A game whose prices come
+/// from its own exchange has one marketplace and prices in its own currency (decisions URL-3 and PROD-5). A key left out keeps
+/// the shared filter.
+/// </summary>
+public sealed class MoversGameOptions
+{
+    /// <summary>The lowest price of an eligible variant, in the currency of the game.</summary>
+    [Range(typeof(decimal), "0", "1000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
+    public decimal? MinimumPrice { get; set; }
+
+    [Range(1, 100)]
+    public int? MinimumMarketplaces { get; set; }
+
+    [Range(0, 100)]
+    public int? MinimumLiquidityScore { get; set; }
+
+    /// <summary>The lowest value traded in 24 hours, in the currency of the game: a thin market is easy to push. Null for no such filter.</summary>
+    [Range(typeof(decimal), "0", "1000000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
+    public decimal? MinimumDailyTradedValue { get; set; }
+
+    /// <summary>Whether a move must hold for hours at both ends of its window (<see cref="MoverPriceRanges"/>), for a price that one trade can set.</summary>
+    public bool RequiresSteadyPrices { get; set; }
+}

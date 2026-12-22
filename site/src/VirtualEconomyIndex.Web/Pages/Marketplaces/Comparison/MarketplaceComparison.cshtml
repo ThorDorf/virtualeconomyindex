@@ -71,7 +71,7 @@
       foreach (var sample in Model.Comparison.SampleItems)
       {
         var itemPath = VirtualEconomyIndex.Web.Pages.Items.Item.ItemPageBodyBuilder.ItemPath(sample.GameSlug, sample.ItemSlug);
-        Func<object?, IHtmlContent> itemCell = @<text><a href="@itemPath">@sample.ItemName</a>@(string.IsNullOrWhiteSpace(sample.VariantLabel) ? null : " (" + sample.VariantLabel + ")")</text>;
+        Func<object?, IHtmlContent> itemCell = @<text><a href="@itemPath">@sample.ItemName</a>@(VirtualEconomyIndex.Web.Pages.Support.VariantLabelText.Shown(sample.VariantLabel) is { } label ? " (" + label + ")" : null)</text>;
         itemRows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
         {
           ["item"] = itemCell(null),

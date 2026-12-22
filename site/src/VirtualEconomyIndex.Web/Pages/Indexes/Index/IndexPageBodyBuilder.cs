@@ -277,9 +277,9 @@ public sealed class IndexPageBodyBuilder(
         constituent.ReferencePrice is { } price ? new DateTimeOffset(price.ObservedAtUtc, TimeSpan.Zero) : null,
         formatter.FormatChangePercent(constituent.ChangePercent24Hours));
 
-    private string NameOf(IndexPageConstituentReadModel constituent) => string.IsNullOrWhiteSpace(constituent.VariantLabel)
-        ? constituent.ItemName
-        : text["ConstituentName", constituent.ItemName, constituent.VariantLabel].Value;
+    private string NameOf(IndexPageConstituentReadModel constituent) => VariantLabelText.Shown(constituent.VariantLabel) is { } label
+        ? text["ConstituentName", constituent.ItemName, label].Value
+        : constituent.ItemName;
 
     /// <summary>The text of one index, or the general text when the resource has none for this index.</summary>
     private string TextByIndex(string key, string indexSlug)

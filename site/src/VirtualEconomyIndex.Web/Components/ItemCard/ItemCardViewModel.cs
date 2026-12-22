@@ -10,7 +10,8 @@ public sealed record ItemCardViewModel(
     string ChangeWindow,
     string? EdgeClass,
     string Tint,
-    string? Note = null)
+    string? Note = null,
+    string? CurrencyCode = null)
 {
     private const string Bar = " | ";
 
