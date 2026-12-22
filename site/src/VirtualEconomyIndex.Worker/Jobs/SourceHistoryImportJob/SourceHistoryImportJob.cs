@@ -73,7 +73,7 @@ public sealed partial class SourceHistoryImportJob(
             statisticCount += await ImportStatisticsAsync(client, game, state, context.DeadlineUtc, requestSource.Token, cancellationToken);
         }
 
-        var walks = StartWalks(enabledClients, state, SourceHistoryImportOrder.Create(variants, cohortPages.Pages));
+        var walks = StartWalks(enabledClients, state, SourceHistoryImportOrder.Create(variants, cohortPages.Pages, options.Value.MinimumMarketplacesOfFirstVariants));
         var importedCount = 0;
         var skippedCount = 0;
         while (importedCount + skippedCount < options.Value.VariantsPerStep)

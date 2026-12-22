@@ -15,6 +15,7 @@
     "MaximumDaysOfOtherVariants": 90,
     "FailuresBeforePause": 3,
     "FailurePauseMinutes": 60,
-    "VariantsPerStep": 50
+    "VariantsPerStep": 50,
+    "MinimumMarketplacesOfFirstVariants": 3
   }
 }

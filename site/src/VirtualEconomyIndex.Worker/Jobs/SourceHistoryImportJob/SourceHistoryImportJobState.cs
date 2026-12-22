@@ -84,7 +84,7 @@ internal sealed class SourceProgress
 
 /// <summary>
 /// The place of a variant in the walk, compared field by field. Group 0 holds the variants of pages in the open cohort, group 1
-/// those of the next cohort, group 2 all others.
+/// those of the next cohort, group 2 the default variants that enough marketplaces list, group 3 all others.
 /// </summary>
 internal sealed record VariantPosition(int Group, bool IsSecondary, decimal Rank, int VariantIdentifier) : IComparable<VariantPosition>
 {

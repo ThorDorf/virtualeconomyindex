@@ -30,7 +30,7 @@ public sealed partial class HistoryBackcastJob(
         var afterVariantIdentifier = ParsePosition(context.SavedState);
         // One second earlier, because job_state and the import times hold whole seconds.
         var importedSinceUtc = context.PreviousSuccessStartedAtUtc?.AddSeconds(-1);
-        var exchangeRates = await store.ReadExchangeRatesAsync(cancellationToken);
+        IReadOnlyDictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>>? exchangeRates = null;
         var variantCount = 0;
         var dayCount = 0;
         var unconvertedCount = 0;
@@ -41,6 +41,7 @@ public sealed partial class HistoryBackcastJob(
                 sourceNames, afterVariantIdentifier, importedSinceUtc, today, settings.VariantsPerBatch, cancellationToken);
             if (variants.Count > 0)
             {
+                exchangeRates ??= await store.ReadExchangeRatesAsync(cancellationToken);
                 var firstOwnCloses = await store.ReadFirstOwnClosesAsync(variants, cancellationToken);
                 var points = (await store.ReadSourcePointsAsync(sourceNames, variants, today.AddDays(-settings.MaximumDays), cancellationToken))
                     .ToLookup(point => point.VariantIdentifier);

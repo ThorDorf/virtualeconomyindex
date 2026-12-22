@@ -39,4 +39,11 @@ public sealed class SourceHistoryImportJobOptions
     /// <summary>The most series one step requests, over all sources.</summary>
     [Range(1, 1000)]
     public int VariantsPerStep { get; set; }
+
+    /// <summary>
+    /// A default variant that this many marketplaces list comes before the variants of no cohort page: its item page then only
+    /// waits for history. Keep it equal to <c>IndexationGate:Rules:Item:MinimumMarketplaces</c>.
+    /// </summary>
+    [Range(1, 50)]
+    public int MinimumMarketplacesOfFirstVariants { get; set; }
 }

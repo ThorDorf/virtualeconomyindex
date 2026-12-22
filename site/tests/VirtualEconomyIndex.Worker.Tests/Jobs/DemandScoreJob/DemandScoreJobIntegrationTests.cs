@@ -86,10 +86,26 @@ public sealed class DemandScoreJobIntegrationTests(DatabaseFixture fixture) : IA
     }
 
     [Fact]
+    public async Task The_sales_a_source_reports_for_the_window_are_the_volume_when_no_marketplace_reports_any()
+    {
+        var variant = await ScalarAsync("SELECT MIN(variant_identifier) FROM marketplace_listing_summaries");
+        await ExecuteAsync("UPDATE marketplace_listing_summaries SET sales_count_last_24_hours = NULL");
+        await ExecuteAsync(string.Create(
+            CultureInfo.InvariantCulture,
+            $"INSERT INTO source_sales_statistics (variant_identifier, source_name, window_days, volume, currency_code, observed_at_utc) VALUES ({variant}, 'Stub', 30, 41, 'USD', '2027-01-01'), ({variant}, 'Stub', 7, 12, 'USD', '2027-01-01')"));
+
+        var inputs = await ReadInputsAsync();
+
+        Assert.False(inputs.UsedObservationProxy);
+        Assert.Equal(41m, inputs.Variants.Single(input => input.VariantIdentifier == variant).TradingVolume);
+    }
+
+    [Fact]
     public async Task Without_any_sales_count_the_daily_observation_counts_of_the_window_are_the_proxy()
     {
         var variant = await ScalarAsync("SELECT MIN(variant_identifier) FROM price_rollups_daily");
         await ExecuteAsync("UPDATE marketplace_listing_summaries SET sales_count_last_24_hours = NULL");
+        await ExecuteAsync("DELETE FROM source_sales_statistics");
         await ExecuteAsync(string.Create(CultureInfo.InvariantCulture, $"UPDATE price_rollups_daily SET observation_count = 3 WHERE variant_identifier = {variant}"));
 
         var inputs = await ReadInputsAsync();
