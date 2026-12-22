@@ -1,0 +1,24 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@using VirtualEconomyIndex.Web.Features.Affiliates.Featured
+@using VirtualEconomyIndex.Web.Features.Affiliates.Links
+@model FeaturedMarketplaceModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<FeaturedMarketplace> Text
+<section class="callout callout--information" aria-label="@Text["Label"]">
+  <icon name="info" size="20" />
+  <div class="callout__body">
+    <p>@Text["Label"]</p>
+    <p><strong>@Model.Name</strong></p>
+    <p>@Model.Copy</p>
+    @if (Model.TotalBuyerPrice is { } price)
+    {
+      <p>@Text["TotalBuyerPrice"] <vc:price-display amount="price.Amount" observed-at="new DateTimeOffset(DateTime.SpecifyKind(price.ObservedAtUtc, DateTimeKind.Utc))" source="@Model.Name" /></p>
+    }
+    <p>
+      <a button-variant="Secondary" href="@Model.Url" rel="@OutboundMarketplaceLinkBuilder.AffiliateRelationship" target="_blank">@Text["Visit", Model.Name]<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
+      @if (Model.AffiliateLabel is not null)
+      {
+        <span class="affiliate-label">@Model.AffiliateLabel</span>
+      }
+    </p>
+  </div>
+</section>
