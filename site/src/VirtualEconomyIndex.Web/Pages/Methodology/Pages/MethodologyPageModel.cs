@@ -17,7 +17,6 @@ namespace VirtualEconomyIndex.Web.Pages.Methodology.Pages;
 [OutputCache(PolicyName = OutputCachePolicyNames.Editorial)]
 public sealed class MethodologyPageModel : EditorialPageModel
 {
-
     /// <summary>The URL slug of the only game whose tools exist (decisions section 5); a file for all games has no single tool folder.</summary>
     private const string Cs2GameSlug = "cs2";
 
