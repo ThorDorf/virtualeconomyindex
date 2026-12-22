@@ -19,6 +19,14 @@
       "TimeoutSeconds": 45
     }
   },
+  "HistoryBackcast": {
+    "SourceRules": {
+      "RelicsRun": {
+        "WindowDays": 5,
+        "MaximumAnchorDistanceDays": 7
+      }
+    }
+  },
   "Warframe": {
     "GameSlug": "warframe",
     "ItemClassKey": "Item",

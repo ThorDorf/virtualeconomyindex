@@ -32,7 +32,7 @@ internal static class HistoryBackcastSeries
         ArgumentNullException.ThrowIfNull(options);
         unconvertedCount = 0;
         var pointsBySource = points.ToLookup(point => point.SourceName, StringComparer.Ordinal);
-        var pricesBySource = new List<(List<(DateOnly Date, decimal Price, int Volume)> Prices, bool IsOwnExchange)>();
+        var pricesBySource = new List<(List<(DateOnly Date, decimal Price, int Volume)> Prices, int? MaximumAnchorDistanceDays)>();
         foreach (var sourceName in options.SourcePriority)
         {
             var isOwnExchange = pointsBySource[sourceName].Any() && pointsBySource[sourceName].All(point => point.CurrencyCode == SourcePriceDaily.GameCurrencyCode);
@@ -55,14 +55,16 @@ internal static class HistoryBackcastSeries
                 }
             }
 
-            // The averages of a game's own exchange are its real prices: neither smoothed nor scaled.
-            pricesBySource.Add((isOwnExchange ? prices : Smooth(prices, windowDays), isOwnExchange));
+            // The averages of a game's own exchange are its real prices: neither smoothed nor scaled. A rule for the source says that they are not.
+            var rule = options.SourceRules.TryGetValue(sourceName, out var ruleOfSource) ? ruleOfSource : null;
+            var isUsedAsIs = isOwnExchange && rule is null;
+            pricesBySource.Add((isUsedAsIs ? prices : Smooth(prices, rule?.WindowDays ?? windowDays), isUsedAsIs ? null : rule?.MaximumAnchorDistanceDays ?? options.MaximumAnchorDistanceDays));
         }
 
         var mostDays = pricesBySource.Max(source => source.Prices.Count);
-        foreach (var (prices, isOwnExchange) in pricesBySource.OrderBy(source => source.Prices.Count * 100 < mostDays * options.MinimumShareOfDaysPercent))
+        foreach (var (prices, maximumAnchorDistanceDays) in pricesBySource.OrderBy(source => source.Prices.Count * 100 < mostDays * options.MinimumShareOfDaysPercent))
         {
-            if ((isOwnExchange ? 1m : ScaleFactor(prices, firstOwnClose, options)) is not { } factor)
+            if ((maximumAnchorDistanceDays is { } distance ? ScaleFactor(prices, firstOwnClose, distance, options.MaximumScaleFactor) : 1m) is not { } factor)
             {
                 continue;
             }
@@ -119,16 +121,16 @@ internal static class HistoryBackcastSeries
 
     /// <summary>
     /// Own close / the last source price up to its day, or the first after it when there is none before, at most
-    /// <c>MaximumAnchorDistanceDays</c> away. Null without an own close or such a price, or when the two are so far apart that they cannot be the same item.
+    /// <paramref name="maximumAnchorDistanceDays"/> away. Null without an own close or such a price, or when the two are so far apart that they cannot be the same item.
     /// </summary>
-    private static decimal? ScaleFactor(List<(DateOnly Date, decimal Price, int Volume)> prices, FirstOwnClose? firstOwnClose, HistoryBackcastJobOptions options)
+    private static decimal? ScaleFactor(List<(DateOnly Date, decimal Price, int Volume)> prices, FirstOwnClose? firstOwnClose, int maximumAnchorDistanceDays, decimal maximumScaleFactor)
     {
         if (firstOwnClose is null)
         {
             return null;
         }
 
-        var near = prices.Where(price => Math.Abs(price.Date.DayNumber - firstOwnClose.Day.DayNumber) <= options.MaximumAnchorDistanceDays).ToList();
+        var near = prices.Where(price => Math.Abs(price.Date.DayNumber - firstOwnClose.Day.DayNumber) <= maximumAnchorDistanceDays).ToList();
         if (near.Count == 0)
         {
             return null;
@@ -136,7 +138,7 @@ internal static class HistoryBackcastSeries
 
         var before = near.Where(price => price.Date <= firstOwnClose.Day).ToList();
         var factor = firstOwnClose.Price / (before.Count > 0 ? before[^1] : near[0]).Price;
-        return factor <= options.MaximumScaleFactor && factor >= 1m / options.MaximumScaleFactor ? factor : null;
+        return factor <= maximumScaleFactor && factor >= 1m / maximumScaleFactor ? factor : null;
     }
 
     private static void CarryForward(List<BackcastDay> days, DateOnly lastDay)

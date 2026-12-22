@@ -121,6 +121,24 @@ public sealed class HistoryBackcastSeriesTests
     }
 
     [Fact]
+    public void A_source_may_have_its_own_window_and_a_last_day_further_back()
+    {
+        var options = CreateOptions();
+        var close = new FirstOwnClose(Friday.AddDays(20), 12m);
+        BackcastSourcePoint[] points = [CsFloat(Friday, 12m), CsFloat(Friday.AddDays(1), 90m), CsFloat(Friday.AddDays(2), 12m)];
+
+        Assert.Empty(HistoryBackcastSeries.Create(1, points, close, close.Day, Rates, options, out _));
+
+        options.SourceRules["CsFloatHistory"] = new HistoryBackcastSourceRule { WindowDays = 3, MaximumAnchorDistanceDays = 30 };
+        var days = HistoryBackcastSeries.Create(1, points, close, close.Day, Rates, options, out _);
+
+        // The middle of the last two days is 51, so the level of our own close is 12 / 51 of the source.
+        Assert.Equal(20, days.Count);
+        Assert.Equal([12m, 2.8235m, 12m], days.Take(3).Select(day => day.Price));
+        Assert.Equal(12m, days[^1].Price);
+    }
+
+    [Fact]
     public void The_averages_of_a_games_own_exchange_keep_every_move()
     {
         var rates = new Dictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>> { [SourcePriceDaily.GameCurrencyCode] = [] };
@@ -131,6 +149,12 @@ public sealed class HistoryBackcastSeriesTests
         var days = HistoryBackcastSeries.Create(1, points, new FirstOwnClose(Friday.AddDays(4), 300m), Friday.AddDays(5), rates, Options, out _);
 
         Assert.Equal([62m, 80m, 311m, 290m], days.Select(day => day.Price));
+
+        // Sales above the offers we show: with a rule for the source, the graph meets our own first close (150 / 300).
+        var options = CreateOptions();
+        options.SourceRules["PathOfExile"] = new HistoryBackcastSourceRule { WindowDays = 1, MaximumAnchorDistanceDays = 7 };
+        var scaled = HistoryBackcastSeries.Create(1, points, new FirstOwnClose(Friday.AddDays(4), 150m), Friday.AddDays(5), rates, options, out _);
+        Assert.Equal([31m, 40m, 155.5m, 145m], scaled.Select(day => day.Price));
     }
 
     [Fact]
