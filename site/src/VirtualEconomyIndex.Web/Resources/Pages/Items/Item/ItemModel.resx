@@ -48,4 +48,6 @@
   <data name="QualityNormal" xml:space="preserve"><value>Normal</value></data>
   <data name="QualityStatTrak" xml:space="preserve"><value>StatTrak</value></data>
   <data name="QualitySouvenir" xml:space="preserve"><value>Souvenir</value></data>
+  <data name="DescriptionContentsExteriors" xml:space="preserve"><value>the spread between markets and every exterior</value></data>
+  <data name="DescriptionContentsOneVersion" xml:space="preserve"><value>the spread between markets and the number of listings</value></data>
 </root>

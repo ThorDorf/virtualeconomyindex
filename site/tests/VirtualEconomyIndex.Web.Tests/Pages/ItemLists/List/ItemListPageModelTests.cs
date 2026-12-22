@@ -157,7 +157,7 @@ public sealed class ItemListPageModelTests : IDisposable
         Assert.IsType<PageResult>(result);
         Assert.Equal(2, query.LastPage!.PageNumber);
         Assert.Equal("AK-47 | Finish 551", model.Body.Rows[0].Name);
-        Assert.Empty(model.Metadata.Description);
+        Assert.StartsWith("Prices of all 620 AK-47 skins, with", model.Metadata.Description, StringComparison.Ordinal);
         Assert.Empty(model.Body.Summary);
     }
 
@@ -270,6 +270,18 @@ public sealed class ItemListPageModelTests : IDisposable
         {
             Assert.Equal(state, model.Metadata.IndexState);
         }
+    }
+
+    [Theory]
+    [InlineData("rifles/ak-47", "AK-47", "AK-47 Skins", "Skins", "AK-47 skins")]
+    [InlineData("knives", "Knives", "Knife Skins", "Skins", "Knife skins")]
+    [InlineData("stickers", "Stickers", "Stickers", "Stickers", "Stickers")]
+    [InlineData("music-kits", "Music kits", "Music Kits", "Music Kits", "Music kits")]
+    public void A_group_that_holds_no_skins_is_not_called_skins(string path, string name, string listName, string unitName, string sentenceStart)
+    {
+        var names = ItemListNames.For(scope.ServiceProvider.GetRequiredService<IStringLocalizer<ItemListText>>(), path, name);
+
+        Assert.Equal((listName, unitName, sentenceStart), (names.ListName, names.UnitName, names.SentenceStart));
     }
 
     [Fact]
