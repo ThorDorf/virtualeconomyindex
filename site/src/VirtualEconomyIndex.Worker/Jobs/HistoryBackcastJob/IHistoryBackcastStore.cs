@@ -1,0 +1,34 @@
+namespace VirtualEconomyIndex.Worker.Jobs.HistoryBackcastJob;
+
+/// <summary>The reads and writes of <see cref="HistoryBackcastJob"/>.</summary>
+public interface IHistoryBackcastStore
+{
+    /// <summary>
+    /// The next variants, in identifier order, whose newest day from one of the sources was imported at or after
+    /// <paramref name="importedSinceUtc"/>; every variant with a series when that is null.
+    /// </summary>
+    Task<IReadOnlyList<int>> ReadChangedVariantsAsync(
+        IReadOnlyList<string> sourceNames,
+        int afterVariantIdentifier,
+        DateTime? importedSinceUtc,
+        int batchSize,
+        CancellationToken cancellationToken);
+
+    /// <summary>The day of the first <c>Archive</c> row of each variant that has one.</summary>
+    Task<IReadOnlyDictionary<int, DateOnly>> ReadFirstArchiveDaysAsync(IReadOnlyList<int> variantIdentifiers, CancellationToken cancellationToken);
+
+    /// <summary>The imported prices of the variants from <paramref name="fromDate"/> on.</summary>
+    Task<IReadOnlyList<BackcastSourcePoint>> ReadSourcePointsAsync(
+        IReadOnlyList<string> sourceNames,
+        IReadOnlyList<int> variantIdentifiers,
+        DateOnly fromDate,
+        CancellationToken cancellationToken);
+
+    /// <summary>The units of each currency per United States dollar, by currency code, in date order.</summary>
+    Task<IReadOnlyDictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>>> ReadExchangeRatesAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Upserts the days with <c>history_basis</c> <c>Backcast</c>. A stored row with basis <c>Archive</c> keeps every value.
+    /// </summary>
+    Task UpsertAsync(IReadOnlyList<BackcastDay> days, int batchSize, CancellationToken cancellationToken);
+}

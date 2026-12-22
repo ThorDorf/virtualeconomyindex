@@ -1,7 +1,7 @@
 {
   "Jobs": {
     "Enabled": true,
-    "StepBudgetSeconds": 45,
+    "StepBudgetSeconds": 240,
     "MinimumStepSeconds": 10,
     "AbandonedStepGraceSeconds": 120,
     "CallIntervalSeconds": 300,

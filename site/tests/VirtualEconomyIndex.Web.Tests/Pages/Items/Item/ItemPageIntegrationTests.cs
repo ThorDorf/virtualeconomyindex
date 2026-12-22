@@ -29,7 +29,11 @@ public sealed class ItemPageIntegrationTests(DatabaseFixture fixture)
         Assert.NotNull(document.QuerySelector("table.variant-selector"));
         var rows = document.QuerySelectorAll(".marketplace-comparison-table tbody tr");
         Assert.NotEmpty(rows);
-        Assert.NotNull(document.QuerySelector("p.affiliate-disclosure"));
+        // The sentence stands with the label: always when a link earns a commission, never without one.
+        Assert.Equal(document.QuerySelector(".affiliate-label") is not null, document.QuerySelector("p.affiliate-disclosure") is not null);
+        Assert.Equal("Field-Tested, median of the lowest asks", document.QuerySelector(".product-hero__basis")!.TextContent);
+        // Field-Tested has no page of its own in the sample data, so its price stands without a link.
+        Assert.DoesNotContain(document.QuerySelectorAll(".variant-selector a"), link => link.GetAttribute("href") == "/cs2/items/ak-47-redline/field-tested/");
         Assert.All(document.QuerySelectorAll(".marketplace-comparison-table a.button"), link => Assert.StartsWith("/go/", link.GetAttribute("href"), StringComparison.Ordinal));
         Assert.DoesNotContain("\"Product\"", html, StringComparison.Ordinal);
     }

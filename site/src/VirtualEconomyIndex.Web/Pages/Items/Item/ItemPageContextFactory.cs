@@ -1,11 +1,14 @@
+using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Seo.IndexStates;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.Item;
 
 /// <summary>Builds the <see cref="ItemPageContext"/> of an item page from <see cref="IItemPageQuery"/> and <see cref="IMarketplaceComparisonQuery"/>.</summary>
-public sealed class ItemPageContextFactory(IItemPageQuery itemPageQuery, IMarketplaceComparisonQuery comparisonQuery)
+public sealed class ItemPageContextFactory(IItemPageQuery itemPageQuery, IMarketplaceComparisonQuery comparisonQuery, IPageIndexStateResolver indexStates)
 {
     /// <summary>The <c>range</c> values the page accepts (decision URL-4); the bare URL is 90 days.</summary>
     public static IReadOnlyDictionary<string, ChartRange> RangeValues { get; } = new Dictionary<string, ChartRange>(StringComparer.Ordinal)
@@ -42,6 +45,22 @@ public sealed class ItemPageContextFactory(IItemPageQuery itemPageQuery, IMarket
             ? null
             : await comparisonQuery.GetAsync(variant.Identifier, cancellationToken).ConfigureAwait(false);
 
+        item = item with { Breadcrumb = await WithoutHiddenListsAsync(item.Breadcrumb, cancellationToken).ConfigureAwait(false) };
         return new ItemPageContext(item, variant, IsVariantPage: false, comparison, range);
+    }
+
+    /// <summary>The breadcrumb whose list pages (everything between the game and the item) have no path when they are not served.</summary>
+    private async Task<IReadOnlyList<BreadcrumbEntryReadModel>> WithoutHiddenListsAsync(IReadOnlyList<BreadcrumbEntryReadModel> breadcrumb, CancellationToken cancellationToken)
+    {
+        var entries = breadcrumb.ToList();
+        for (var position = 1; position < entries.Count - 1; position++)
+        {
+            if (entries[position].Path is { } path && await indexStates.ResolveAsync(path, cancellationToken).ConfigureAwait(false) == IndexState.Hidden)
+            {
+                entries[position] = entries[position] with { Path = null };
+            }
+        }
+
+        return entries;
     }
 }

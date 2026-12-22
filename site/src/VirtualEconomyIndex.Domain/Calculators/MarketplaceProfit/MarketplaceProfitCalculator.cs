@@ -12,7 +12,10 @@ public static class MarketplaceProfitCalculator
     /// <summary>The highest quantity accepted.</summary>
     public const int MaximumQuantity = 1_000;
 
-    /// <summary>Calculates cost, proceeds, profit, return on investment and break-even sell price.</summary>
+    /// <summary>
+    /// Calculates cost, proceeds, profit, return on investment and break-even sell price. A fee that is not known (null in the
+    /// schedule) is left out, so the caller must say which fees are not confirmed.
+    /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">A price or the quantity is out of range, or a Steam sell price is below the Steam minimum.</exception>
     public static MarketplaceProfitResult Calculate(MarketplaceProfitInput input)
     {
@@ -34,8 +37,8 @@ public static class MarketplaceProfitCalculator
         long depositFeeCents = 0;
         if (buySide.FeeModel == MarketplaceFeeModel.Percentage)
         {
-            buyerFeeCents = CentRounding.PercentOf(buy, buySide.BuyerFeePercent);
-            depositFeeCents = CentRounding.PercentOf(buy, buySide.DepositFeePercent);
+            buyerFeeCents = CentRounding.PercentOf(buy, buySide.BuyerFeePercent ?? 0m);
+            depositFeeCents = CentRounding.PercentOf(buy, buySide.DepositFeePercent ?? 0m);
         }
 
         long costCents = buy + buyerFeeCents + depositFeeCents;
@@ -52,11 +55,11 @@ public static class MarketplaceProfitCalculator
         }
         else
         {
-            sellerFeeCents = CentRounding.PercentOf(sell, sellSide.SellerFeePercent);
+            sellerFeeCents = CentRounding.PercentOf(sell, sellSide.SellerFeePercent ?? 0m);
             long afterSellerFee = sell - sellerFeeCents;
             if (input.IncludeWithdrawal)
             {
-                withdrawalFeeCents = CentRounding.PercentOf(afterSellerFee, sellSide.WithdrawalFeePercent);
+                withdrawalFeeCents = CentRounding.PercentOf(afterSellerFee, sellSide.WithdrawalFeePercent ?? 0m);
             }
 
             proceedsCents = afterSellerFee - withdrawalFeeCents;
@@ -95,8 +98,8 @@ public static class MarketplaceProfitCalculator
         }
         else
         {
-            decimal sellerRate = sellSide.SellerFeePercent / 100m;
-            decimal withdrawalRate = input.IncludeWithdrawal ? sellSide.WithdrawalFeePercent / 100m : 0m;
+            decimal sellerRate = (sellSide.SellerFeePercent ?? 0m) / 100m;
+            decimal withdrawalRate = input.IncludeWithdrawal ? (sellSide.WithdrawalFeePercent ?? 0m) / 100m : 0m;
             decimal retained = (1m - sellerRate) * (1m - withdrawalRate);
             decimal ceiling = decimal.Ceiling(costCents / retained);
             if (ceiling > MoneyAmountParser.MaximumCents)

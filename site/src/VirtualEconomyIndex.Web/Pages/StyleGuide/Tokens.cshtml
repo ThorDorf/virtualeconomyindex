@@ -7,10 +7,8 @@
     var catalogue = Model.Catalogue;
 }
 @functions {
-    private static string SwatchStyle(string tokenName) => "background-color: var(" + tokenName + ")";
-
-    private static string TypeStyle(string step) =>
-        "font-size: var(--text-" + step + "); line-height: var(--text-" + step + "--line-height); font-weight: var(--text-" + step + "--font-weight)";
+    // Values reach the page as SVG attributes: the content security policy (style-src 'self') blocks style attributes.
+    private static string Token(string name) => "var(" + name + ")";
 }
 <div class="style-guide" data-style-guide-component="tokens">
     <h1>@Text["Title"]</h1>
@@ -50,7 +48,7 @@
                                 @foreach (var token in catalogue.ColoursIn(group))
                                 {
                                     <tr data-token="@token.Name">
-                                        <td class="p-2"><span class="inline-block h-8 w-16 rounded-small border border-border-strong" style="@SwatchStyle(token.Name)" aria-hidden="true"></span></td>
+                                        <td class="p-2"><svg class="inline-block h-8 w-16 rounded-small border border-border-strong" aria-hidden="true"><rect width="100%" height="100%" fill="@Token(token.Name)" /></svg></td>
                                         <td class="p-2"><code>@token.Name</code></td>
                                         <td class="p-2 numeric">@token.Dark.Value</td>
                                         @if (hasContrast)
@@ -80,7 +78,7 @@
                         <li class="mb-4" data-token="@("--text-" + step.Step)">
                             <code>@("--text-" + step.Step)</code>
                             <span class="numeric">@step.Size / @step.LineHeight / @step.Weight</span>
-                            <p class="m-0" style="@TypeStyle(step.Step)">@Text["TypeSample"]</p>
+                            <svg class="block w-full" height="@step.LineHeight" aria-hidden="true"><text y="50%" dy="0.35em" fill="currentColor" font-size="@Token("--text-" + step.Step)" font-weight="@Token("--text-" + step.Step + "--font-weight")">@Text["TypeSample"]</text></svg>
                         </li>
                     }
                 </ul>
@@ -96,7 +94,7 @@
                     {
                         <li class="mb-3" data-spacing-step="@step.Step">
                             <span class="numeric mb-1 block">@step.Step × @Text["SpacingUnitLabel"] = @step.Pixels px</span>
-                            <span class="inline-block h-4 bg-accent" style="width: calc(var(--spacing) * @step.Step)" aria-hidden="true"></span>
+                            <svg class="inline-block" width="@step.Pixels" height="16" aria-hidden="true"><rect width="100%" height="100%" fill="@Token("--color-accent")" /></svg>
                         </li>
                     }
                 </ul>
@@ -111,7 +109,7 @@
                     @foreach (var radius in catalogue.Radii)
                     {
                         <li data-token="@radius.Name">
-                            <span class="mb-2 block h-16 w-full bg-surface" style="border: var(--border-width) solid var(--color-border-strong); border-radius: @(radius.Name.StartsWith("--radius-", StringComparison.Ordinal) ? "var(" + radius.Name + ")" : "0")" aria-hidden="true"></span>
+                            <svg class="mb-2 block h-16 w-full overflow-visible" aria-hidden="true"><rect width="100%" height="100%" rx="@(radius.Name.StartsWith("--radius-", StringComparison.Ordinal) ? Token(radius.Name) : "0")" fill="@Token("--color-surface")" stroke="@Token("--color-border-strong")" /></svg>
                             <code>@radius.Name</code>
                             <span class="numeric">@radius.Value</span>
                         </li>
@@ -122,7 +120,7 @@
                     @foreach (var shadow in catalogue.Shadows)
                     {
                         <li data-token="@shadow.Name">
-                            <span class="mb-2 block h-16 w-full rounded-medium bg-surface" style="box-shadow: var(@shadow.Name)" aria-hidden="true"></span>
+                            <span class="mb-2 block h-16 w-full rounded-medium bg-surface style-guide-shadow@(shadow.Name.Replace("--shadow", string.Empty, StringComparison.Ordinal))" aria-hidden="true"></span>
                             <code>@shadow.Name</code>
                             <span class="block numeric">@Text["ColumnDark"]: @shadow.Dark</span>
                             <span class="block numeric">@Text["ColumnLight"]: @shadow.Light</span>
@@ -139,7 +137,7 @@
                     @foreach (var token in catalogue.ColoursIn(ColourTokenGroup.Series))
                     {
                         <li data-token="@token.Name">
-                            <span class="mb-2 block h-12 w-full rounded-small border border-border-strong" style="@SwatchStyle(token.Name)" aria-hidden="true"></span>
+                            <svg class="mb-2 block h-12 w-full rounded-small border border-border-strong" aria-hidden="true"><rect width="100%" height="100%" fill="@Token(token.Name)" /></svg>
                             <code>@token.Name</code>
                             <span class="block numeric">@Text["ColumnDark"]: @token.Dark.Value (@string.Join(" / ", token.Dark.Contrast.Select(TokensModel.FormatRatio)))</span>
                             <span class="block numeric">@Text["ColumnLight"]: @token.Light.Value (@string.Join(" / ", token.Light.Contrast.Select(TokensModel.FormatRatio)))</span>
@@ -157,7 +155,7 @@
                     @foreach (var token in catalogue.ColoursIn(ColourTokenGroup.Rarity))
                     {
                         <li data-token="@token.Name">
-                            <span class="mb-2 block h-8 w-full rounded-small border border-border-strong" style="@SwatchStyle(token.Name)" aria-hidden="true"></span>
+                            <svg class="mb-2 block h-8 w-full rounded-small border border-border-strong" aria-hidden="true"><rect width="100%" height="100%" fill="@Token(token.Name)" /></svg>
                             <code>@token.Name</code>
                             <span class="block numeric">@token.Dark.Value</span>
                         </li>
@@ -174,7 +172,7 @@
                     @foreach (var token in catalogue.Colours.Where(candidate => candidate.ChangePaletteDark is not null))
                     {
                         <li data-token="@token.Name">
-                            <span class="mb-2 block h-12 w-full rounded-small border border-border-strong" style="@SwatchStyle(token.Name)" aria-hidden="true"></span>
+                            <svg class="mb-2 block h-12 w-full rounded-small border border-border-strong" aria-hidden="true"><rect width="100%" height="100%" fill="@Token(token.Name)" /></svg>
                             <code>@token.Name</code>
                             <span class="block numeric">@Text["ColumnDefault"]: @token.Dark.Value / @token.Light.Value</span>
                             <span class="block numeric">@Text["ColumnBlueOrange"]: @token.ChangePaletteDark!.Value / @token.ChangePaletteLight!.Value</span>

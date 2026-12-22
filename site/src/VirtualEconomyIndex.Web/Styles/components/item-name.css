@@ -1,0 +1,9 @@
+/* ItemName: a long name breaks after the bar first, and the bar stays with the word before it. */
+
+.item-name__bar {
+  white-space: nowrap;
+}
+
+.item-name__part {
+  display: inline-block;
+}

@@ -61,7 +61,7 @@ public sealed class StyleGuideVisualTests(StyleGuideSiteFixture site)
         var failures = new List<string>();
         foreach (var pageCases in cases.GroupBy(found => found.PageKebabName))
         {
-            await using var context = await site.NewContextAsync(width, cookies: CookiesFor(themeLabel), bypassContentSecurityPolicy: true);
+            await using var context = await site.NewContextAsync(width, cookies: CookiesFor(themeLabel));
             var page = await context.NewPageAsync();
             await page.GotoAsync($"{StyleGuideCaseDiscovery.IndexPath}{pageCases.Key}/");
             await page.EvaluateAsync(AdoptStyleSheetScript, DisableMotionStyle);

@@ -1,0 +1,7 @@
+@page "/{gameSlug:game}/movers/gainers/"
+@model VirtualEconomyIndex.Web.Pages.Movers.List.GainersModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@section Rail {
+    <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
+<partial name="_MoversBody" model="Model" />

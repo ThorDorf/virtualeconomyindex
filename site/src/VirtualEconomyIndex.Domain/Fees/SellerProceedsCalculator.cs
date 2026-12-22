@@ -10,24 +10,29 @@ namespace VirtualEconomyIndex.Domain.Fees;
 /// </summary>
 public static class SellerProceedsCalculator
 {
-    /// <summary>The listed price plus the marketplace's buyer fee. A <see cref="MarketplaceFeeModel.SteamExact"/> price already is the total.</summary>
+    /// <summary>
+    /// The listed price plus the marketplace's buyer fee, or <c>null</c> when that fee is not known. A
+    /// <see cref="MarketplaceFeeModel.SteamExact"/> price already is the total.
+    /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The listed price is negative.</exception>
-    public static long TotalBuyerPriceCents(long listedPriceCents, MarketplaceFeeSchedule schedule)
+    public static long? TotalBuyerPriceCents(long listedPriceCents, MarketplaceFeeSchedule schedule)
     {
         ArgumentNullException.ThrowIfNull(schedule);
         ArgumentOutOfRangeException.ThrowIfNegative(listedPriceCents);
 
         return schedule.FeeModel switch
         {
-            MarketplaceFeeModel.Percentage => listedPriceCents + CentRounding.PercentOf(listedPriceCents, schedule.BuyerFeePercent),
+            MarketplaceFeeModel.Percentage => schedule.BuyerFeePercent is { } buyerFeePercent
+                ? listedPriceCents + CentRounding.PercentOf(listedPriceCents, buyerFeePercent)
+                : null,
             MarketplaceFeeModel.SteamExact => listedPriceCents,
             _ => throw new ArgumentOutOfRangeException(nameof(schedule), schedule.FeeModel, "The fee model is not supported."),
         };
     }
 
     /// <summary>
-    /// What the seller receives for the listed price, or <c>null</c> when a <see cref="MarketplaceFeeModel.SteamExact"/>
-    /// price is below the lowest price Steam accepts.
+    /// What the seller receives for the listed price, or <c>null</c> when the seller fee is not known or a
+    /// <see cref="MarketplaceFeeModel.SteamExact"/> price is below the lowest price Steam accepts.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The listed price is negative.</exception>
     public static long? SellerProceedsCents(long listedPriceCents, MarketplaceFeeSchedule schedule, SteamMarketFeeRates steamRates)
@@ -39,7 +44,9 @@ public static class SellerProceedsCalculator
         switch (schedule.FeeModel)
         {
             case MarketplaceFeeModel.Percentage:
-                return listedPriceCents - CentRounding.PercentOf(listedPriceCents, schedule.SellerFeePercent);
+                return schedule.SellerFeePercent is { } sellerFeePercent
+                    ? listedPriceCents - CentRounding.PercentOf(listedPriceCents, sellerFeePercent)
+                    : null;
             case MarketplaceFeeModel.SteamExact:
                 if (listedPriceCents < SteamMarketFeeCalculator.MinimumBuyerPriceCents(steamRates))
                 {

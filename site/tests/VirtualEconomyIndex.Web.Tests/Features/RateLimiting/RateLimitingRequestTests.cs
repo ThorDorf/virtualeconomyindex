@@ -1,7 +1,9 @@
 using System.Net;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Web.Tests.Hosting;
+using VirtualEconomyIndex.Worker.Jobs.LinkGraphJob;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.RateLimiting;
 
@@ -58,6 +60,25 @@ public sealed class RateLimitingRequestTests
     }
 
     [Fact]
+    public async Task Our_own_crawl_is_not_limited_by_Pages_but_a_guessed_value_is()
+    {
+        using var factory = CreateFactory(1);
+        var credential = factory.Services.GetRequiredService<LinkGraphCrawlerCredential>().Value;
+
+        for (var request = 0; request < 3; request++)
+        {
+            var crawled = await SendAsync(factory.Server, CheapPagePath, VisitorAddress, crawlerCredential: credential);
+            Assert.Equal(StatusCodes.Status200OK, crawled.Response.StatusCode);
+        }
+
+        var first = await SendAsync(factory.Server, CheapPagePath, VisitorAddress, crawlerCredential: "guess");
+        var second = await SendAsync(factory.Server, CheapPagePath, VisitorAddress, crawlerCredential: "guess");
+
+        Assert.Equal(StatusCodes.Status200OK, first.Response.StatusCode);
+        Assert.Equal(StatusCodes.Status429TooManyRequests, second.Response.StatusCode);
+    }
+
+    [Fact]
     public async Task A_not_found_page_counts_once()
     {
         using var factory = CreateFactory(2);
@@ -95,7 +116,7 @@ public sealed class RateLimitingRequestTests
         Assert.Equal(StatusCodes.Status429TooManyRequests, second.Response.StatusCode);
     }
 
-    private static Task<HttpContext> SendAsync(TestServer server, string path, IPAddress remoteAddress, string? forwardedFor = null)
+    private static Task<HttpContext> SendAsync(TestServer server, string path, IPAddress remoteAddress, string? forwardedFor = null, string? crawlerCredential = null)
     {
         return server.SendAsync(context =>
         {
@@ -105,6 +126,11 @@ public sealed class RateLimitingRequestTests
             if (forwardedFor is not null)
             {
                 context.Request.Headers["X-Forwarded-For"] = forwardedFor;
+            }
+
+            if (crawlerCredential is not null)
+            {
+                context.Request.Headers[LinkGraphCrawlerCredential.HeaderName] = crawlerCredential;
             }
         });
     }

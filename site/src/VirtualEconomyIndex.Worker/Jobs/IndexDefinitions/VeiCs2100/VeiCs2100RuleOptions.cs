@@ -54,7 +54,7 @@ public sealed class VeiCs2100RuleOptions : IValidatableObject
     /// <c>MaximumWeightPercent</c>: the cap on one weight. The selection rule does not read it: the rebalance (ING-036) passes it
     /// to the index weighting calculator. It is validated here because it belongs to this definition.
     /// </summary>
-    [Range(typeof(decimal), "0.0001", "100")]
+    [Range(typeof(decimal), "0.0001", "100", ParseLimitsInInvariantCulture = true)]
     public decimal MaximumWeightPercent { get; set; } = 5m;
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

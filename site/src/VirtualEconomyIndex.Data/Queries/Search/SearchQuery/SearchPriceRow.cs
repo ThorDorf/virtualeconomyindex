@@ -2,12 +2,10 @@
 namespace VirtualEconomyIndex.Data.Queries.Search;
 #pragma warning restore IDE0130
 
-/// <summary>The default variant reference price of an item, and of the container when the item belongs to one.</summary>
+/// <summary>The reference price of the default variant of an item or a container.</summary>
 internal sealed class SearchPriceRow
 {
-    public int ItemIdentifier { get; init; }
-
-    public int? ContainerIdentifier { get; init; }
+    public int EntityIdentifier { get; init; }
 
     public decimal Price { get; init; }
 

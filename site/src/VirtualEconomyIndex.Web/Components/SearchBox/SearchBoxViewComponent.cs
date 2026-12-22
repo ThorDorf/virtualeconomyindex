@@ -19,7 +19,8 @@ public sealed class SearchBoxViewComponent : ViewComponent
     /// <summary>Builds the search form.</summary>
     /// <param name="identifier">The <c>id</c> of the input. A second box on a page passes another value.</param>
     /// <param name="query">The text the input is prefilled with, if any.</param>
-    public IViewComponentResult Invoke(string identifier = "search-input", string? query = null)
+    /// <param name="shortPlaceholder">One word as the placeholder, for the header, where the field is narrow on a phone.</param>
+    public IViewComponentResult Invoke(string identifier = "search-input", string? query = null, bool shortPlaceholder = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(identifier);
 
@@ -27,7 +28,7 @@ public sealed class SearchBoxViewComponent : ViewComponent
             identifier,
             query,
             localizer["InputLabel"].Value,
-            localizer["Placeholder"].Value,
+            localizer[shortPlaceholder ? "PlaceholderShort" : "Placeholder"].Value,
             localizer["SubmitLabel"].Value);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.

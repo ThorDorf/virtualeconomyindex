@@ -19,13 +19,15 @@ else
 {
     @foreach (var group in Model.Groups)
     {
-        <section class="page-section" aria-labelledby="glossary-letter-@group.Letter.ToLowerInvariant()">
-            <h2 id="glossary-letter-@group.Letter.ToLowerInvariant()">@group.Letter</h2>
-            <dl class="prose">
+        <section class="letter-group" aria-labelledby="glossary-letter-@group.Letter.ToLowerInvariant()">
+            <h2 class="letter-group__letter" id="glossary-letter-@group.Letter.ToLowerInvariant()">@group.Letter</h2>
+            <dl class="letter-group__terms">
                 @foreach (var term in group.Terms)
                 {
-                    <dt><a href="@term.UrlPath">@term.Title</a></dt>
-                    <dd>@term.Description</dd>
+                    <div>
+                        <dt><a href="@term.UrlPath">@term.Title</a></dt>
+                        <dd>@term.Description</dd>
+                    </div>
                 }
             </dl>
         </section>

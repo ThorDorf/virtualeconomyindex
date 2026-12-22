@@ -28,8 +28,7 @@ public sealed class StyleGuideAccessibilityTests(StyleGuideSiteFixture site)
         {
             await using var context = await site.NewContextAsync(
                 Width,
-                cookies: new Dictionary<string, string> { [StyleGuideSiteFixture.ThemeCookieName] = theme },
-                bypassContentSecurityPolicy: true);
+                cookies: new Dictionary<string, string> { [StyleGuideSiteFixture.ThemeCookieName] = theme });
             var page = await context.NewPageAsync();
             await page.GotoAsync(styleGuidePage.Path);
 
