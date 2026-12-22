@@ -1,0 +1,44 @@
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@using VirtualEconomyIndex.Web.Pages.Tools.CaseExpectedValue
+@model CaseExpectedValueModel
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<CaseExpectedValueModel> Text
+@* The contents, one table per rarity. Prices and contributions are those of the calculation. *@
+@{
+    var container = Model.Container!;
+    var contributions = Model.Result?.Contributions.ToDictionary(entry => entry.ItemIdentifier) ?? [];
+    var columns = new List<ColumnDefinition>
+    {
+        new("item", Text["ItemColumn"].Value, Width: "40%"),
+        new("chance", Text["ProbabilityColumn"].Value, Numeric: true),
+        new("price", Text["PriceColumn"].Value, Numeric: true),
+        new("contribution", Text["ContributionColumn"].Value, Numeric: true, Priority: 2),
+    };
+    IHtmlContent Encoded(string value) => new HtmlContentBuilder().Append(value);
+    IHtmlContent Share(decimal? probability) => probability is { } value ? Encoded(Formatter.FormatSharePercent(value * 100m)) : Formatter.MissingValueHtml();
+}
+<h3>@Text["ContentsHeading", container.Container.Name]</h3>
+@foreach (var tier in container.Tiers.Where(tier => tier.Items.Count > 0))
+{
+    var rows = new List<DataTableRow>();
+    foreach (var item in tier.Items)
+    {
+        var contribution = contributions.GetValueOrDefault(item.Identifier);
+        rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+        {
+            ["item"] = new HtmlContentBuilder().AppendHtml($"<a href=\"/{Model.GameSlug}/items/{item.Slug}/\">").Append(item.Name).AppendHtml("</a>"),
+            ["chance"] = Share(contribution?.Value is null ? item.ItemProbability : contribution.Probability),
+            ["price"] = await Component.InvokeAsync("PriceDisplay", new { amount = contribution?.Value, size = PriceDisplaySize.Small }),
+            ["contribution"] = contribution?.Value is null ? Formatter.MissingValueHtml() : Encoded(Formatter.FormatPrice(contribution.Contribution)),
+        }));
+    }
+
+    var caption = tier.TierProbability is { } tierProbability
+        ? Text["TierCaption", tier.RarityName, Formatter.FormatSharePercent(tierProbability * 100m)].Value
+        : tier.RarityName;
+    <vc:data-table caption="@caption" columns="columns" rows="rows" density="Compact" show-all-columns="true" />
+}
+<p class="form-field__help">@Text["PricesNote"]</p>
