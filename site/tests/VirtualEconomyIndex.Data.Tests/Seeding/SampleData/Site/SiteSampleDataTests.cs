@@ -125,7 +125,7 @@ public sealed class SiteSampleDataTests : IClassFixture<SeededSampleDatabase>
         Assert.Equal(32, await CountAsync("SELECT COUNT(*) FROM page_index_states WHERE state = 'Indexable'"));
         Assert.Equal(1, await CountAsync("SELECT COUNT(*) FROM page_index_states WHERE state = 'Indexable' AND inbound_link_count = 2"));
         Assert.Equal(1, await CountAsync("SELECT COUNT(*) FROM page_index_states WHERE state = 'Indexable' AND click_depth = 5"));
-        Assert.Equal(29, await CountAsync("SELECT COUNT(*) FROM page_index_states WHERE state = 'Indexable' AND inbound_link_count = 8 AND click_depth = 2"));
+        Assert.Equal(30, await CountAsync("SELECT COUNT(*) FROM page_index_states WHERE state = 'Indexable' AND inbound_link_count = 8 AND click_depth = 2"));
     }
 
     [Fact]
