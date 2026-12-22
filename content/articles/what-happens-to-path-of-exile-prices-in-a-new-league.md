@@ -82,9 +82,3 @@ What does change is what your things are worth. In Standard they join a market w
 - **What you need it for.** If you want to use an item, waiting can save you something, and it also costs you days without it.
 
 How an order is placed and filled is explained in [How the Path of Exile currency exchange works](/learn/how-the-path-of-exile-currency-exchange-works/).
-
-## Sources
-
-- Path of Exile forum, What happens after a league ends?: what moves where. The guide is from 2018.
-- Path of Exile Wiki on Fandom, League: how temporary and permanent leagues differ.
-- Grinding Gear Games, API reference: hourly trades by league.
