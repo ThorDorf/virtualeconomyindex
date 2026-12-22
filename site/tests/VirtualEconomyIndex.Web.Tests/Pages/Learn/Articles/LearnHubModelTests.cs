@@ -22,7 +22,7 @@ public sealed class LearnHubModelTests
 
         Assert.IsType<PageResult>(await model.OnGetAsync(CancellationToken.None));
 
-        Assert.Equal(["/learn/a/", "/learn/b/"], model.Articles.Select(article => article.Path));
+        Assert.Equal(["/learn/a/", "/learn/b/"], model.Articles.Select(article => article.Content.Url));
         Assert.Equal("Learn: Counter-Strike 2 Trading Guides and Articles", model.Metadata.Title);
         Assert.InRange(model.Metadata.Description.Length, 120, 155);
         Assert.Equal("/learn/", model.Metadata.CanonicalPath);
@@ -39,7 +39,7 @@ public sealed class LearnHubModelTests
 
         await second.OnGetAsync(CancellationToken.None);
 
-        Assert.Equal(["/learn/c/"], second.Articles.Select(article => article.Path));
+        Assert.Equal(["/learn/c/"], second.Articles.Select(article => article.Content.Url));
         Assert.Equal("/learn/?page=2", second.Metadata.CanonicalPath);
         Assert.Contains("Page 2", second.Metadata.Title, StringComparison.Ordinal);
         var beyond = CreateModel(service, "?page=3");
@@ -55,6 +55,18 @@ public sealed class LearnHubModelTests
 
         Assert.IsType<PageResult>(await model.OnGetAsync(CancellationToken.None));
         Assert.Empty(model.Articles);
+        Assert.Null(model.Stage.ActionUrl);
+    }
+
+    [Fact]
+    public async Task The_stage_leads_to_the_newest_article()
+    {
+        var model = CreateModel(new FakeDocumentService([Article("a", "Article A"), Article("b", "Article B")], [Summary("a", "Article A"), Summary("b", "Article B")]));
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Equal("Learn", model.Stage.Name);
+        Assert.Equal("/learn/a/", model.Stage.ActionUrl);
     }
 
     [Fact]
@@ -94,6 +106,7 @@ public sealed class LearnHubModelTests
             PatternBuilder,
             new CanonicalPathBuilder(),
             new FakeWebPageNodeBuilder(),
+            new FakeShowcaseBuilder(),
             Options.Create(new LearnOptions { HubPageSize = 2 }),
             Localizer<LearnHubModel>())
         {

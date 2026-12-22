@@ -4,10 +4,12 @@ using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ArticleLayout;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Features.Content.Markdown;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport;
+using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Discovery;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
@@ -30,6 +32,7 @@ public sealed class ArticleModel(
     IArticleNodeBuilder articleNodeBuilder,
     ILinkModuleBuilder linkModuleBuilder,
     ToolCatalogue toolCatalogue,
+    IEditorialShowcaseBuilder showcaseBuilder,
     IStringLocalizerFactory localizerFactory,
     IStringLocalizer<ArticleModel> text) : EditorialPageModel(contentDocumentService, pagePatternBuilder)
 {
@@ -56,6 +59,12 @@ public sealed class ArticleModel(
 
     /// <summary>Whether the disclosure sentence is printed above the body.</summary>
     public bool ShowsAffiliateDisclosure { get; private set; }
+
+    /// <summary>The items the article is about, as cards below the text.</summary>
+    public IReadOnlyList<ItemGridEntry> Items { get; private set; } = [];
+
+    /// <summary>The articles to read next.</summary>
+    public IReadOnlyList<EditorialTile> NextArticles { get; private set; } = [];
 
     /// <summary>The data of the layout, also stored in the view data under <see cref="ArticleLayoutModel.ViewDataKey"/>.</summary>
     public ArticleLayoutModel LayoutData { get; private set; } = null!;
@@ -88,9 +97,13 @@ public sealed class ArticleModel(
         ReadingTimeText = text["ReadingTime", ReadingTime.Minutes(Document.Body.WordCount)].Value;
         ShowsAffiliateDisclosure = frontMatter.Disclosure == ContentDisclosure.Affiliate;
 
+        Items = await showcaseBuilder.BuildItemsAsync(Document, cancellationToken);
+        NextArticles = await showcaseBuilder.BuildTilesAsync(await FindNextPathsAsync(frontMatter, cancellationToken), cancellationToken);
+        IReadOnlyList<BreadcrumbItem> trail = [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))];
+        var showcase = await showcaseBuilder.BuildAsync(Document, cancellationToken);
         LayoutData = new ArticleLayoutModel(
             frontMatter.Title,
-            [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))],
+            trail,
             author?.Title ?? text["PublisherName"].Value,
             frontMatter.Author ?? string.Empty,
             AuthorPortraitUrl: null,
@@ -101,7 +114,8 @@ public sealed class ArticleModel(
             frontMatter.Takeaways,
             [.. Document.Body.Headings.Select(heading => new ArticleHeading(heading.Text, heading.Identifier))],
             [.. frontMatter.Sources.Select(source => new ArticleLink(source.Title, source.Url))],
-            await BuildRelatedAsync(frontMatter, cancellationToken));
+            BuildRelated(frontMatter),
+            showcase.ToStage(frontMatter.Title, frontMatter.Description, trail));
         ViewData[ArticleLayoutModel.ViewDataKey] = LayoutData;
 
         var personAuthor = string.Equals(frontMatter.Author, EditorialTeamSlug, StringComparison.Ordinal) ? null : author;
@@ -147,24 +161,27 @@ public sealed class ArticleModel(
         }
     }
 
-    /// <summary>The newest other articles, those about the same game first, then the first registered tool of <c>related-tools</c>.</summary>
-    private async Task<IReadOnlyList<ArticleLink>> BuildRelatedAsync(ContentFrontMatter frontMatter, CancellationToken cancellationToken)
+    /// <summary>The newest other articles, those about the same game first.</summary>
+    private async Task<IReadOnlyList<string>> FindNextPathsAsync(ContentFrontMatter frontMatter, CancellationToken cancellationToken)
     {
-        var gameSlug = frontMatter.Game == ContentGame.Cs2 ? Cs2GameSlug : null;
+        var gameSlug = GameSlug(frontMatter);
         var candidates = (await ArticleList.ReadAllAsync(contentDocuments, cancellationToken))
             .OrderByDescending(article => string.Equals(article.GameSlug, gameSlug, StringComparison.Ordinal))
             .Select(article => new LinkCandidate(article.Title, article.UrlPath, IndexState.Indexable));
         var module = linkModuleBuilder.Build(LinkModulePageType, RelatedArticlesModuleName, Metadata.CanonicalPath, candidates);
-        var links = module is null ? [] : module.Entries.Select(entry => new ArticleLink(entry.Text, entry.Path)).ToList();
+        return module is null ? [] : [.. module.Entries.Select(entry => entry.Path)];
+    }
 
-        var tool = gameSlug is null
+    /// <summary>The first registered tool of <c>related-tools</c>.</summary>
+    private IReadOnlyList<ArticleLink> BuildRelated(ContentFrontMatter frontMatter)
+    {
+        var tool = GameSlug(frontMatter) is not { } gameSlug
             ? null
             : frontMatter.RelatedTools.Select(toolSlug => toolCatalogue.Find(gameSlug, toolSlug)).FirstOrDefault(descriptor => descriptor is not null);
-        if (tool is not null)
-        {
-            links.Add(new ArticleLink(localizerFactory.Create(tool.ResourceType)[tool.TitleResourceKey].Value, ToolsDiscoveryPaths.ToolPagePath(tool)));
-        }
-
-        return links;
+        return tool is null
+            ? []
+            : [new ArticleLink(localizerFactory.Create(tool.ResourceType)[tool.TitleResourceKey].Value, ToolsDiscoveryPaths.ToolPagePath(tool))];
     }
+
+    private static string? GameSlug(ContentFrontMatter frontMatter) => frontMatter.Game == ContentGame.Cs2 ? Cs2GameSlug : null;
 }

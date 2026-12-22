@@ -14,7 +14,8 @@ machine-assisted: true
 term: "Drop pool"
 short-definition: "A drop pool is the full set of items that one case can give, grouped by rarity tier, which determines the case's expected value."
 related-tools: []
-related-items: []
+related-items:
+  - "operation-phoenix-weapon-case"
 related-terms: ["drop-rate", "expected-value", "case"]
 ---
 

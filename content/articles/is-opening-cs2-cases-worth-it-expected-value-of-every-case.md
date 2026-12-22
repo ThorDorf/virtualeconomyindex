@@ -18,7 +18,7 @@ takeaways:
   - "Expected value changes with every price update, so read it with its date and never as a forecast."
 related-tools:
   - case-expected-value
-related-items: []
+related-items: [operation-phoenix-weapon-case, kilowatt-case, recoil-case]
 related-terms:
   - expected-value
   - return-on-investment

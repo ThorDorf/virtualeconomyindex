@@ -14,7 +14,8 @@ machine-assisted: true
 term: "Case Hardened blue gem"
 short-definition: "A blue gem is a Case Hardened skin whose pattern shows a large, deep blue area, a rare pattern that is often priced far above typical Case Hardened skins."
 related-tools: []
-related-items: []
+related-items:
+  - "ak-47-case-hardened"
 related-terms:
   - pattern-index
   - finish

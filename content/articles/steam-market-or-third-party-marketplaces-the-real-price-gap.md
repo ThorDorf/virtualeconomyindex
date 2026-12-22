@@ -18,7 +18,7 @@ takeaways:
   - "The size of the gap changes with the marketplace, the item and the day, so every figure here is a dated live table and not a typed number."
 related-tools:
   - profit-calculator
-related-items: []
+related-items: [awp-dragon-lore, ak-47-redline, karambit-doppler]
 related-terms:
   - steam-wallet
   - reference-price

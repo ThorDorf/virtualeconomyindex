@@ -73,10 +73,10 @@
       {
         <section class="article-layout__related">
           <h2>Related</h2>
-          <ul class="article-layout__links">
+          <ul class="headline-list">
             @foreach (var link in example.Model.Related)
             {
-              <li><a href="@link.Url">@link.Text</a></li>
+              <li><a class="headline-list__link" href="@link.Url"><span class="headline-list__title">@link.Text</span></a></li>
             }
           </ul>
         </section>

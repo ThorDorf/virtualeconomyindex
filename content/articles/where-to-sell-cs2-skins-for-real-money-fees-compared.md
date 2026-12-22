@@ -18,7 +18,7 @@ takeaways:
   - "Fees, price levels and the number of marketplaces change, so every figure in this guide is a dated live table, not a typed number."
 related-tools:
   - profit-calculator
-related-items: []
+related-items: [karambit-doppler, ak-47-vulcan, awp-asiimov]
 related-terms:
   - cash-out
   - steam-wallet

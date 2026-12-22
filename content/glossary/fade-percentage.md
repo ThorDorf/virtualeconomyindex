@@ -14,7 +14,8 @@ machine-assisted: true
 term: "Fade percentage"
 short-definition: "Fade percentage is a measure, usually from an outside checking tool, of how much of a Fade skin's surface shows the colour blend."
 related-tools: []
-related-items: []
+related-items:
+  - "glock-18-fade"
 related-terms:
   - finish
   - pattern-index
