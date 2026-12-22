@@ -251,7 +251,7 @@ Longer-term source (not a launch task): our own parser of the game files `items_
 |---|---|
 | Phase | 0 (MIN-4), at the low request rate below; enabled from phase 0 and the first connector switched off on a complaint. |
 | Provides | The Steam price column that visitors expect: lowest ask and listed quantity for every item. No bids and no history through the endpoints we permit. |
-| Endpoint used | `GET https://steamcommunity.com/market/search/render/?appid=730&norender=1&start=<offset>&count=100&sort_column=name&sort_dir=asc&currency=1`. Undocumented. **Answers 404 since December 2026**; ING-068 replaces it with `GET https://steamcommunity.com/market/priceoverview/?appid=730&currency=1&market_hash_name=<name>` for the 500 most valuable variants, at 10 requests per minute. |
+| Endpoint used | `GET https://steamcommunity.com/market/search/render/?appid=730&norender=1&start=<offset>&count=100&sort_column=name&sort_dir=asc&currency=1`. Undocumented. **Answers 404 since December 2026**; ING-068 replaces it with `GET https://steamcommunity.com/market/priceoverview/?appid=730&currency=1&market_hash_name=<name>` for the 200 most valuable variants, at 10 requests per minute. |
 | Endpoints not used | `itemordershistogram` (needs an identifier scraped from each listing page), `pricehistory` (needs a logged-in session: prohibited by DATA-4), and any inventory call made by a crawler. |
 | Authentication | None. The crawler never sends a Steam session cookie and never uses the owner's Steam account. |
 | Documented limit | None is published. Community reports put the ceiling near 20 requests per minute per address with blocks of several minutes: Verify by observation only, never by probing. |
