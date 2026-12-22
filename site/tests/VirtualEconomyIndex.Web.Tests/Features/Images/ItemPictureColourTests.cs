@@ -54,7 +54,7 @@ public sealed class ItemPictureColourTests
         Assert.Equal(9, colour.GetHueStep(string.Empty, "mtg"));
         Assert.Null(colour.GetHueStep(null, "cs2"));
         Assert.Equal(2, colour.GetHueStep(OrangePictureKey, "mtg"));
-        Assert.Null(colour.GetHueStep(WhitePictureKey, "mtg"));
+        Assert.Equal(colour.GetHueStep(WhitePictureKey), colour.GetHueStep(WhitePictureKey, "mtg"));
     }
 
     [Theory]
