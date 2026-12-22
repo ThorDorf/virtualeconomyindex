@@ -75,6 +75,21 @@ public sealed class TradingCardSelectorTests
     }
 
     [Fact]
+    public void ACardWithoutAPriceIsNotFollowedButCountsForTheNamesOfTheOthers()
+    {
+        var card = CreateSet(1, "Old", 1999, 50)[0];
+        var item = Assert.Single(TradingCardSelector.Select(
+            [card, card with { ProductIdentifier = 99, SetIdentifier = 2, SetName = "Reprint", Prices = [] }],
+            new HashSet<string> { "10", "99" },
+            Today,
+            CreateOptions(),
+            YuGiOhCardsCatalogueImportJob.CreateCardNames,
+            YuGiOhCardsCatalogueImportJob.CreateCardAttributes));
+
+        Assert.Equal("Card 10 10/99 Old", item.Name);
+    }
+
+    [Fact]
     public void TheFactsOfACardAreStoredInFull()
     {
         var item = Assert.Single(TradingCardSelector.Select(

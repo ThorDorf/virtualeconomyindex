@@ -7,7 +7,7 @@
 
 ## Fixtures
 
-`*-recorded.json` are shortened real answers of 22 December 2026 (Yu-Gi-Oh!). `*-constructed.json` (Pokémon) are written by hand from the documentation, with invented prices. The archive fixture holds both and is packed by the 7-Zip program with PPMd, as the source's own files are.
+`*-recorded.json` are shortened real answers of 22 December 2026 (Yu-Gi-Oh!). `*-constructed.json` (Pokémon) are written by hand from the documentation, with invented prices. The archive fixture holds both and is packed with py7zr and PPMd (order 8, 16 megabytes), as the source's own files are, seven bytes of settings included.
 
 ## Behaviour
 

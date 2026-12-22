@@ -37,9 +37,6 @@ public sealed class TcgCsvOptions
     [Required]
     public IReadOnlyList<string> ExcludedSets { get; set; } = [];
 
-    /// <summary>True where the source writes the code of the series before the name of a set, as in "SWSH07: Evolving Skies". It is left out of the shown name.</summary>
-    public bool SetNamesStartWithSeriesCode { get; set; }
-
     /// <summary>Rarities that are not cards to collect, such as the code cards of the online game.</summary>
     [Required]
     public IReadOnlyList<string> ExcludedRarities { get; set; } = [];

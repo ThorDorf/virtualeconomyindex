@@ -27,6 +27,7 @@ internal static class TradingCardSelector
         foreach (var set in cards.GroupBy(card => card.SetName, StringComparer.Ordinal).OrderByDescending(set => set.Max(card => card.SetReleasedOn)).ThenBy(set => set.Key, StringComparer.Ordinal))
         {
             var ranked = set
+                .Where(card => card.Prices.Count > 0)
                 .Select(card => (Card: card, Prices: OrderFinishes(card.Prices, options.FinishOrder)))
                 .OrderByDescending(entry => entry.Prices[0].MarketPrice)
                 .ThenBy(entry => entry.Card.ProductIdentifier)

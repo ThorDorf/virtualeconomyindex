@@ -94,6 +94,27 @@ public sealed class TcgCsvConnectorTests : IDisposable
         Assert.Equal(new DateOnly(2021, 8, 27), umbreon.SetReleasedOn);
     }
 
+    [Theory]
+    [InlineData("Charizard ex - 199/165", "199/165", "Charizard ex")]
+    [InlineData("Pikachu - 6/12", "006/012", "Pikachu")]
+    [InlineData("Oshawott - 27/114 (Cosmos Holo)", "027/114", "Oshawott (Cosmos Holo)")]
+    [InlineData("Umbreon (H29)", "H29/H32", "Umbreon")]
+    [InlineData("Lugia EX (Team Plasma) (134 Full Art)", "134/135", "Lugia EX (Team Plasma) (Full Art)")]
+    [InlineData("Gengar - SWSH241 (Prerelease) (Staff)", "SWSH241", "Gengar (Prerelease) (Staff)")]
+    [InlineData("Pikachu (World Championships 2026)", "026/100", "Pikachu (World Championships 2026)")]
+    [InlineData("Porygon2", "002/100", "Porygon2")]
+    public void TheNumberIsRemovedFromACardName(string name, string number, string expected) =>
+        Assert.Equal(expected, TcgCsvResponseParser.RemoveNumber(name, number));
+
+    [Theory]
+    [InlineData("SWSH07: Evolving Skies", "Evolving Skies")]
+    [InlineData("ME: 30th Celebration", "30th Celebration")]
+    [InlineData("SM - Team Up", "Team Up")]
+    [InlineData("Hidden Fates: Shiny Vault", "Hidden Fates: Shiny Vault")]
+    [InlineData("XY Trainer Kit: Latias & Latios", "XY Trainer Kit: Latias & Latios")]
+    public void OnlyASeriesCodeIsRemovedFromASetName(string name, string expected) =>
+        Assert.Equal(expected, TcgCsvResponseParser.GetDisplayName(name));
+
     [Fact]
     public async Task ASecondCardGameHasItsOwnSnapshotWithAPricePerEdition()
     {
@@ -113,8 +134,9 @@ public sealed class TcgCsvConnectorTests : IDisposable
         var cards = await ReadCardsAsync(YuGiOhName);
         Assert.Equal(12, (await ReadCardsAsync()).Count);
 
-        // Without the booster packs, the card without a price and the set of 2027.
-        Assert.Equal(20, cards.Count);
+        // Without the booster packs and the set of 2027; the card without a price is kept for naming only.
+        Assert.Equal(21, cards.Count);
+        Assert.Empty(cards.Single(card => card.Number == "LOB-EN116").Prices);
         var exodia = cards.Single(card => card.Number == "LOB-124");
         Assert.Equal("Exodia the Forbidden One", exodia.Name);
         Assert.Equal("The Legend of Blue Eyes White Dragon", exodia.SetName);

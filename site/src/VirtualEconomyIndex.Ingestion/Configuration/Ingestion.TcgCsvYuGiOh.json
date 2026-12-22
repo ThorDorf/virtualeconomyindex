@@ -23,7 +23,6 @@
       "ProductsPath": "tcgplayer/{0}/{1}/products",
       "PricesPath": "tcgplayer/{0}/{1}/prices",
       "ProductUrlTemplate": "https://www.tcgplayer.com/product/{0}",
-      "SetNamesStartWithSeriesCode": false,
       "ExcludedSets": [],
       "ExcludedRarities": [],
       "StepSafetySeconds": 10,

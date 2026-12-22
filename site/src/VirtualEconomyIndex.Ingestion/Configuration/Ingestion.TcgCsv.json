@@ -23,7 +23,6 @@
       "ProductsPath": "tcgplayer/{0}/{1}/products",
       "PricesPath": "tcgplayer/{0}/{1}/prices",
       "ProductUrlTemplate": "https://www.tcgplayer.com/product/{0}",
-      "SetNamesStartWithSeriesCode": true,
       "ExcludedSets": [ "Jumbo Cards", "World Championship Decks", "Miscellaneous Cards & Products", "Blister Exclusives", "Deck Exclusives" ],
       "ExcludedRarities": [ "Code Card" ],
       "StepSafetySeconds": 10,
@@ -35,7 +34,9 @@
   "TcgCsvArchive": {
     "BaseAddress": "https://tcgcsv.com/",
     "Path": "archive/tcgplayer/prices-{0}.ppmd.7z",
-    "MaximumMegabytes": 30
+    "MaximumMegabytes": 30,
+    "ModelOrder": 8,
+    "ModelMegabytes": 16
   },
   "Marketplaces": {
     "TcgCsv": {

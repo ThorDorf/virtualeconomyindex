@@ -1,15 +1,16 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
 
 /// <summary>Reads the responses of TCGCSV (<c>docs/expansion/sources/pokemon-cards.md</c>, <c>docs/expansion/sources/yu-gi-oh-cards.md</c>). An answer without <c>results</c> is an error.</summary>
-internal static class TcgCsvResponseParser
+internal static partial class TcgCsvResponseParser
 {
     private const string NumberField = "Number";
+    private const string MissingNumber = "N/A";
     private const string RarityField = "Rarity";
     private const string CardTypeField = "Card Type";
-    private const string SeriesSeparator = ": ";
 
     public static async Task<IReadOnlyList<TcgCsvSet>> ParseSetsAsync(Stream body, CancellationToken cancellationToken)
     {
@@ -28,7 +29,7 @@ internal static class TcgCsvResponseParser
         return sets;
     }
 
-    /// <summary>The cards of a set that have a market price; sealed products carry no number and are left out.</summary>
+    /// <summary>The cards of a set, also those without a market price today, because the names of the others depend on them. Sealed products carry no number and are left out.</summary>
     public static async Task<IReadOnlyList<TcgCsvCard>> ParseCardsAsync(
         Stream body,
         TcgCsvSet set,
@@ -47,8 +48,7 @@ internal static class TcgCsvResponseParser
 
             string? number = GetExtendedText(product, NumberField);
             string? rarity = GetExtendedText(product, RarityField);
-            List<TcgCsvPrice> ofProduct = [.. prices[identifier]];
-            if (number is null || ofProduct.Count == 0 || (rarity is not null && options.ExcludedRarities.Contains(rarity)))
+            if (number is null or MissingNumber || (rarity is not null && options.ExcludedRarities.Contains(rarity)))
             {
                 continue;
             }
@@ -56,13 +56,13 @@ internal static class TcgCsvResponseParser
             cards.Add(new TcgCsvCard(
                 identifier,
                 set.Identifier,
-                options.SetNamesStartWithSeriesCode ? RemoveSeriesCode(set.Name) : set.Name,
+                GetDisplayName(set.Name),
                 set.PublishedOn,
                 RemoveNumber(name, number),
                 number,
                 rarity,
                 GetExtendedText(product, CardTypeField),
-                ofProduct));
+                [.. prices[identifier]]));
         }
 
         return cards;
@@ -92,27 +92,34 @@ internal static class TcgCsvResponseParser
         return prices;
     }
 
-    /// <summary>"SWSH07: Evolving Skies" is shown as "Evolving Skies".</summary>
-    internal static string RemoveSeriesCode(string setName)
-    {
-        int separator = setName.IndexOf(SeriesSeparator, StringComparison.Ordinal);
-        return separator > 0 && separator + SeriesSeparator.Length < setName.Length ? setName[(separator + SeriesSeparator.Length)..].Trim() : setName.Trim();
-    }
+    /// <summary>
+    /// "SWSH07: Evolving Skies" is shown as "Evolving Skies" and "SM - Team Up" as "Team Up". Only a series code is removed:
+    /// "Hidden Fates: Shiny Vault" and "Shining Fates: Shiny Vault" are two sets.
+    /// </summary>
+    internal static string GetDisplayName(string setName) => SeriesCodePattern().Replace(setName.Trim(), string.Empty);
 
-    /// <summary>Some names repeat the number: "Charizard ex - 199/165", "Tri-Horned Dragon (LOB-000)". Some hold two spaces in a row.</summary>
-    private static string RemoveNumber(string name, string number)
+    /// <summary>
+    /// Many names repeat the number, with or without its zeros: "Charizard ex - 199/165", "Pikachu - 6/12" for 006/012,
+    /// "Umbreon (H29)" for H29/H32 and "Lugia EX (134 Full Art)". The page shows the number once.
+    /// </summary>
+    internal static string RemoveNumber(string name, string number)
     {
-        foreach (string suffix in new[] { " - " + number, " (" + number + ")" })
+        string position = Regex.Escape(number.Split('/')[0].TrimStart('0'));
+        if (position.Length == 0)
         {
-            int position = name.IndexOf(suffix, StringComparison.Ordinal);
-            if (position > 0)
-            {
-                name = name.Remove(position, suffix.Length);
-            }
+            return CollapseSpaces(name);
         }
 
-        return string.Join(' ', name.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        string cleaned = Regex.Replace(name, $@" - 0*{position}(/\w+)?(?=\s|$)| \(#?0*{position}(/\w+)?\)", string.Empty, RegexOptions.CultureInvariant);
+        cleaned = Regex.Replace(cleaned, $@"\(#?0*{position}(/\w+)? ", "(", RegexOptions.CultureInvariant).Trim();
+        return CollapseSpaces(cleaned.Length == 0 ? name : cleaned);
     }
+
+    /// <summary>Some names hold two spaces in a row.</summary>
+    private static string CollapseSpaces(string name) => string.Join(' ', name.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+
+    [GeneratedRegex(@"^(?:[A-Z]{2,4}[0-9]{0,2}: |(?:SM|XY) - )", RegexOptions.CultureInvariant)]
+    private static partial Regex SeriesCodePattern();
 
     private static JsonElement ReadResults(JsonDocument document) =>
         document.RootElement.ValueKind == JsonValueKind.Object

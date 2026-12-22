@@ -1,10 +1,11 @@
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using SharpCompress.Archives.SevenZip;
 using SharpCompress.Common;
-using SharpCompress.Readers;
+using SharpCompress.Compressors.PPMd;
 using VirtualEconomyIndex.Ingestion.Shared;
 
 namespace VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
@@ -23,6 +24,7 @@ public sealed class TcgCsvArchiveClient(
 
     private const string PricesFileName = "prices";
     private const long BytesPerMegabyte = 1024 * 1024;
+    private const int SignatureLength = 32;
 
     public async Task<ILookup<int, TcgCsvPrice>?> GetPricesAsync(DateOnly day, IReadOnlyCollection<int> categories, CancellationToken cancellationToken)
     {
@@ -34,10 +36,10 @@ public sealed class TcgCsvArchiveClient(
         try
         {
             return await DownloadAsync(settings, date, path, cancellationToken)
-                ? await ReadAsync(path, date, categories, cancellationToken)
+                ? await ReadAsync(path, date, categories, settings, cancellationToken)
                 : null;
         }
-        catch (Exception exception) when (exception is SharpCompressException or IndexOutOfRangeException or NullReferenceException or ArgumentException or InvalidOperationException or JsonException or EndOfStreamException)
+        catch (Exception exception) when (exception is SharpCompressException or IndexOutOfRangeException or NullReferenceException or ArgumentException or InvalidOperationException or JsonException or EndOfStreamException or OverflowException)
         {
             // The library reports a cut-off file in all of these ways.
             throw new InvalidDataException($"The price archive of {date} cannot be read.", exception);
@@ -69,28 +71,57 @@ public sealed class TcgCsvArchiveClient(
         return true;
     }
 
-    private static async Task<ILookup<int, TcgCsvPrice>> ReadAsync(string path, string date, IReadOnlyCollection<int> categories, CancellationToken cancellationToken)
+    /// <summary>
+    /// The source writes seven bytes of PPMd settings where 7-Zip writes five, and SharpCompress then picks another PPMd variant
+    /// and fails. So the library only reads the list of files; the packed data, one block after the signature, is unpacked here.
+    /// </summary>
+    private static async Task<ILookup<int, TcgCsvPrice>> ReadAsync(string path, string date, IReadOnlyCollection<int> categories, TcgCsvArchiveOptions settings, CancellationToken cancellationToken)
     {
         Dictionary<string, int> folders = categories.Distinct().ToDictionary(category => string.Create(CultureInfo.InvariantCulture, $"{date}/{category}/"), StringComparer.Ordinal);
-        List<(int Category, TcgCsvPrice Price)> prices = [];
-        await using FileStream file = File.OpenRead(path);
-        using SevenZipArchive archive = SevenZipArchive.Open(file);
-
-        // The files are packed as one block, so they are read in order and never one by one.
-        using IReader reader = archive.ExtractAllEntries();
-        while (reader.MoveToNextEntry())
+        List<(string Name, int Size)> entries;
+        await using (FileStream file = File.OpenRead(path))
         {
-            string name = reader.Entry.Key?.Replace('\\', '/') ?? string.Empty;
-            string? folder = folders.Keys.FirstOrDefault(folder => name.StartsWith(folder, StringComparison.Ordinal));
-            if (folder is null || reader.Entry.IsDirectory || !name.EndsWith("/" + PricesFileName, StringComparison.Ordinal))
+            using SevenZipArchive archive = SevenZipArchive.Open(file);
+            entries = [.. archive.Entries
+                .Where(entry => !entry.IsDirectory && entry.Size > 0)
+                .Select(entry => (entry.Key?.Replace('\\', '/') ?? string.Empty, checked((int)entry.Size)))];
+        }
+
+        int remaining = entries.Count(entry => FindFolder(entry.Name) is not null);
+        byte[] modelSettings = new byte[1 + sizeof(int)];
+        modelSettings[0] = (byte)settings.ModelOrder;
+        BinaryPrimitives.WriteInt32LittleEndian(modelSettings.AsSpan(1), settings.ModelMegabytes * (int)BytesPerMegabyte);
+
+        await using FileStream packed = File.OpenRead(path);
+        packed.Position = SignatureLength;
+        await using PpmdStream unpacked = new(new PpmdProperties(modelSettings), packed, compress: false);
+        List<(int Category, TcgCsvPrice Price)> prices = [];
+        byte[] buffer = [];
+        foreach ((string Name, int Size) entry in entries)
+        {
+            if (remaining == 0)
             {
-                continue;
+                break;
             }
 
-            await using Stream body = reader.OpenEntryStream();
-            prices.AddRange((await TcgCsvResponseParser.ParsePricesAsync(body, cancellationToken)).Select(price => (folders[folder], price)));
+            cancellationToken.ThrowIfCancellationRequested();
+            if (buffer.Length < entry.Size)
+            {
+                buffer = new byte[entry.Size * 2];
+            }
+
+            unpacked.ReadExactly(buffer, 0, entry.Size);
+            if (FindFolder(entry.Name) is { } folder)
+            {
+                remaining--;
+                prices.AddRange((await TcgCsvResponseParser.ParsePricesAsync(new MemoryStream(buffer, 0, entry.Size, writable: false), cancellationToken)).Select(price => (folders[folder], price)));
+            }
         }
 
         return prices.ToLookup(entry => entry.Category, entry => entry.Price);
+
+        string? FindFolder(string name) => name.EndsWith("/" + PricesFileName, StringComparison.Ordinal)
+            ? folders.Keys.FirstOrDefault(folder => name.StartsWith(folder, StringComparison.Ordinal))
+            : null;
     }
 }
