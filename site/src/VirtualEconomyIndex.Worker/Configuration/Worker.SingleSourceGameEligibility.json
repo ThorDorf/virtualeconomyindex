@@ -1,7 +1,8 @@
 {
   "IndexationGate": {
     "SingleSourceGames": {
-      "osrs": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 90 }
+      "osrs": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 90 },
+      "gw2": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 91 }
     }
   }
 }

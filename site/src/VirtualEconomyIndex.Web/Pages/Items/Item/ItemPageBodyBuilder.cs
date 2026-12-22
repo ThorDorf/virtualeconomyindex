@@ -119,7 +119,7 @@ public sealed class ItemPageBodyBuilder(
             Tint: ItemTintColour.AttributeValue(options.Value.GameTints.TryGetValue(item.Game.Slug, out var gameTint)
                 ? gameTint
                 : pictureColour.GetHueStep(item.Item.ImageSourceUrl)),
-            HistoryFormat: formatter.PricesAreConvertible ? StageNumberFormat.Dollars : StageNumberFormat.Gold,
+            HistoryFormat: StageNumberFormat.ForPage(formatter.GameCurrencyCode),
             History: history?.Series ?? [],
             Ranges: history is { Series.Count: >= SvgChartRenderer.MinimumPoints } ? BuildRanges(context) : []);
     }

@@ -47,7 +47,8 @@ public sealed class StageGraphViewComponent : ViewComponent
             string.Join(' ', closes.Select(close => close.ToString("0.####", CultureInfo.InvariantCulture))),
             format.Prefix,
             format.Suffix,
-            format.Decimals);
+            format.Decimals,
+            format.IsCopper);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/StageGraph/Default.cshtml", model);

@@ -1,6 +1,6 @@
 @model VirtualEconomyIndex.Web.Components.StageGraph.StageGraphViewModel
 <require-script name="stage-graph" />
-<div class="stage-graph" aria-hidden="true" data-enhance="stage-graph" data-first-day="@Model.FirstDay" data-values="@Model.Values" data-prefix="@Model.Prefix" data-suffix="@Model.Suffix" data-decimals="@Model.Decimals">
+<div class="stage-graph" aria-hidden="true" data-enhance="stage-graph" data-first-day="@Model.FirstDay" data-values="@Model.Values" data-prefix="@Model.Prefix" data-suffix="@Model.Suffix" data-decimals="@Model.Decimals" data-copper="@Model.IsCopper">
   <svg class="stage-graph__plot" viewBox="@Model.ViewBox" preserveAspectRatio="none" focusable="false"><polygon class="stage-graph__ground" points="@Model.GroundPoints" /><polyline class="stage-graph__line" points="@Model.LinePoints" /></svg>
   <svg class="stage-graph__marker" focusable="false"><line class="stage-graph__rule" x1="100%" x2="100%" y1="@Model.DotTop" y2="100%" /><circle class="stage-graph__dot" cx="100%" cy="@Model.DotTop" r="7" /></svg>
 </div>
