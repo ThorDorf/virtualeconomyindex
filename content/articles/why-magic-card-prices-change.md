@@ -4,12 +4,12 @@ working-title: ""
 slug: "why-magic-card-prices-change"
 description: "The same Magic card can cost cents or hundreds of dollars depending on its printing. Learn what reprints, the Reserved List, foils and demand do."
 type: article
-status: published
+status: draft
 game: mtg
 author: editorial-team
 reviewer: ""
 reviewed: ""
-published: 2026-12-22
+published: 
 updated: 2026-12-22
 machine-assisted: true
 takeaways:
@@ -85,7 +85,7 @@ Several are in use, and they answer different questions.
 
 **The lowest offer** is what you can buy for now. Check its condition, because a played copy is cheaper for a reason.
 
-We use the market price. On our [Magic pages](/mtg/) each printing and finish has its own price in dollars, updated once a day from Scryfall, which passes on the TCGplayer market price. It is an estimate of value with a date on it and not an offer from a shop. For a card that sells every hour it is close to what you will pay. For a rare old card that sells twice a year it can be behind.
+We use the market price. On our [Magic pages](/mtg/) every price belongs to one printing without foil, which the page names. It is in dollars and comes from Scryfall, which passes on the TCGplayer market price and renews it daily. It is an estimate of value with a date on it and not an offer from a shop. For a card that sells every hour it is close to what you will pay. For a rare old card that sells twice a year it can be behind.
 
 ## What should you check before you buy or sell?
 

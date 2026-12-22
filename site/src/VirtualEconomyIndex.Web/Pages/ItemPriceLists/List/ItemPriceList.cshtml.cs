@@ -67,11 +67,12 @@ public sealed class ItemPriceListModel(
         Methods = await CompareMethodsAsync(gameSlug, listSlug, list, cancellationToken);
         if (Methods?.Lead is { } lead)
         {
-            View = View with { Stage = recipeComparisonBuilder.WithLead(View.Stage, lead) with
+            var stage = recipeComparisonBuilder.WithLead(View.Stage, lead) with
             {
                 ActionText = lead.Item.UrlPath is null ? null : text["StageItemLink", lead.Item.Name].Value,
                 ActionUrl = lead.Item.UrlPath,
-            } };
+            };
+            View = View with { Stage = stage };
         }
 
         var tableHeading = text[listSlug + ".TableHeading"];
