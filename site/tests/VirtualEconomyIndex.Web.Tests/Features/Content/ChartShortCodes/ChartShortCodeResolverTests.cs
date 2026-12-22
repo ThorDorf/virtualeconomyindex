@@ -13,6 +13,7 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Indexes;
+using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Features.Content.ChartShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
@@ -79,8 +80,10 @@ public sealed class ChartShortCodeResolverTests
     [Fact]
     public async Task A_market_capitalisation_chart_shows_the_listed_value()
     {
-        var model = await ResolveModelAsync(["market-capitalisation", "cs2", "1-year"]);
+        var block = await ResolveBlockAsync(["market-capitalisation", "cs2", "1-year"]);
+        var model = block.Select(null);
 
+        Assert.Contains("<figure", await RenderAsync(block), StringComparison.Ordinal);
         Assert.Equal([100m, 200m], model.Series.Select(point => point.Value));
         Assert.Equal(ChartRange.OneYear, model.Range);
         Assert.Null(model.SeriesUrl);
@@ -114,6 +117,28 @@ public sealed class ChartShortCodeResolverTests
     public async Task An_unknown_slug_kind_or_range_gives_no_chart(params string[] arguments) => Assert.Null(await ResolveAsync(arguments));
 
     [Fact]
+    public async Task The_default_variant_is_shown_and_named() =>
+        Assert.Equal("AK-47 | Redline (field-tested)", (await ResolveModelAsync(["item", "ak-47-redline", "90-days"])).Title);
+
+    [Fact]
+    public async Task A_hidden_index_page_is_not_linked()
+    {
+        var block = await ResolveBlockAsync(["index", "cs2-100", "90-days"], indexState: IndexState.Hidden);
+
+        var html = await RenderAsync(block);
+        Assert.DoesNotContain("/indexes/", html, StringComparison.Ordinal);
+        Assert.Contains("<figure", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task History_shorter_than_the_range_is_not_called_by_the_range()
+    {
+        var model = await ResolveModelAsync(["index", "cs2-100", "1-year"], new FakeIndexValuesQuery(pointCount: 40));
+
+        Assert.Contains("over the full history", model.Summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Fewer_than_two_points_render_the_empty_state()
     {
         var block = await ResolveBlockAsync(["index", "cs2-100", "90-days"], new FakeIndexValuesQuery(pointCount: 1));
@@ -145,14 +170,14 @@ public sealed class ChartShortCodeResolverTests
         Assert.Single(scope.ServiceProvider.GetServices<IShortCodeResolver>(), resolver => resolver.CanResolve(invocation));
     }
 
-    private static async Task<ChartBlockViewModel> ResolveBlockAsync(string[] arguments, FakeIndexValuesQuery? indexValues = null) =>
-        Assert.IsType<ChartBlockViewModel>(Assert.IsType<BlockShortCodeResult>(await ResolveAsync(arguments, indexValues)).Model);
+    private static async Task<ChartBlockViewModel> ResolveBlockAsync(string[] arguments, FakeIndexValuesQuery? indexValues = null, IndexState indexState = IndexState.Indexable) =>
+        Assert.IsType<ChartBlockViewModel>(Assert.IsType<BlockShortCodeResult>(await ResolveAsync(arguments, indexValues, indexState)).Model);
 
     /// <summary>The chart shown when the address names no range.</summary>
-    private static async Task<ChartBlockChart> ResolveModelAsync(string[] arguments, FakeIndexValuesQuery? indexValues = null) =>
-        (await ResolveBlockAsync(arguments, indexValues)).Select(null);
+    private static async Task<ChartBlockChart> ResolveModelAsync(string[] arguments, FakeIndexValuesQuery? indexValues = null, IndexState indexState = IndexState.Indexable) =>
+        (await ResolveBlockAsync(arguments, indexValues, indexState)).Select(null);
 
-    private static async Task<ShortCodeResult?> ResolveAsync(string[] arguments, FakeIndexValuesQuery? indexValues = null)
+    private static async Task<ShortCodeResult?> ResolveAsync(string[] arguments, FakeIndexValuesQuery? indexValues = null, IndexState indexState = IndexState.Indexable)
     {
         await using var provider = new ServiceCollection()
             .AddLogging()
@@ -163,13 +188,10 @@ public sealed class ChartShortCodeResolverTests
             new InlineFakes.FakeContainerPageQuery(ContainerPage(null)),
             new InlineFakes.FakeVariantPageQuery(VariantPage(null)),
             new FakePriceHistory(),
-            new InlineFakes.FakeIndexPageQuery(IndexPage()),
+            new InlineFakes.FakeIndexPageQuery(IndexPage() with { IndexState = indexState }),
             indexValues ?? new FakeIndexValuesQuery(),
             new InlineFakes.FakeGameHubQuery(HubSamples.Hub()),
-            new InlineFakes.FakeMarketCapitalisationQuery(new MarketCapitalisationReadModel(
-                CapitalisationScopeType.Game,
-                3,
-                [new(Now.UtcDateTime.AddDays(-1), true, 100m, null, 5, 5), new(Now.UtcDateTime, true, 200m, null, 5, 5)])),
+            new FakeCapitalisation(),
             new ChartSummaryBuilder(provider.GetRequiredService<IStringLocalizer<ChartSummaryBuilder>>()),
             Formatter,
             provider.GetRequiredService<IStringLocalizer<ChartShortCodesModule>>(),
@@ -200,7 +222,25 @@ public sealed class ChartShortCodeResolverTests
     private sealed class FakeItems : IItemPageQuery
     {
         public Task<ItemPageReadModel?> GetAsync(string gameSlug, string itemSlug, CancellationToken cancellationToken) =>
-            Task.FromResult(itemSlug is "ak-47-redline" or "kilowatt-case" ? ItemPage(Variant(7, "field-tested", Price(20m))) : null);
+            Task.FromResult(itemSlug is "ak-47-redline" or "kilowatt-case" ? ItemPage(Variant(6, "well-worn", Price(9m)), Variant(7, "field-tested", Price(20m))) with { DefaultVariantIdentifier = 7 } : null);
+    }
+
+    /// <summary>Two closes after a first one without a priced variant; hourly rows are never wanted, because a chart has one point a day.</summary>
+    private sealed class FakeCapitalisation : IMarketCapitalisationQuery
+    {
+        public Task<MarketCapitalisationReadModel?> GetAsync(
+            CapitalisationScopeType scopeType, int scopeIdentifier, DateTime fromUtc, DateTime toUtc, bool dailyClosesOnly, CancellationToken cancellationToken)
+        {
+            Assert.True(dailyClosesOnly);
+            return Task.FromResult<MarketCapitalisationReadModel?>(new MarketCapitalisationReadModel(
+                scopeType,
+                scopeIdentifier,
+                [
+                    new(Now.UtcDateTime.AddDays(-2), true, 0m, null, 5, 0),
+                    new(Now.UtcDateTime.AddDays(-1), true, 100m, null, 5, 5),
+                    new(Now.UtcDateTime, true, 200m, null, 5, 5),
+                ]));
+        }
     }
 
     /// <summary>A close for each of the last 400 days, whatever window is asked for.</summary>

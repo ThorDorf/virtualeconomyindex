@@ -145,7 +145,8 @@ public sealed class ChartShortCodeResolver(
         var index = page.Index;
         var values = await indexValuesQuery.GetAsync(index.Identifier, DateTime.UnixEpoch, Now, IndexValueGranularity.Daily, cancellationToken);
         var points = (values?.Values ?? []).Select(value => new ChartPoint(DateOnly.FromDateTime(value.PeriodStartUtc), value.Value));
-        var footer = new ChartBlockIndexFooter(
+        // A hidden index page answers 404, so its chart has no footer that links to it.
+        var footer = page.IndexState == IndexState.Hidden ? null : new ChartBlockIndexFooter(
             text["BaseStatement", formatter.FormatIndexValue(index.BaseValue), FormatDate(index.BaseDate)].Value,
             "/indexes/" + index.Slug + "/#constituents",
             page.MethodologyPath ?? indexPageOptions.Value.IndexMethodologyPath);
@@ -169,6 +170,7 @@ public sealed class ChartShortCodeResolver(
         var capitalisation = await marketCapitalisationQuery.GetAsync(
             CapitalisationScopeType.Game, hub.Game.Identifier, DateTime.UnixEpoch, Now, dailyClosesOnly: true, cancellationToken);
         var points = (capitalisation?.Snapshots ?? [])
+            .Where(snapshot => snapshot.PricedVariantCount > 0) // A day without a single priced variant is stored as 0 dollars.
             .Select(snapshot => new ChartPoint(DateOnly.FromDateTime(snapshot.SnapshotAtUtc), snapshot.ListedValue));
         return Build(text["MarketCapitalisationTitle", hub.Game.Name].Value, points, ChartUnit.Currency, requested, "MarketCapitalisationSource", [], _ => null);
     }
@@ -185,15 +187,19 @@ public sealed class ChartShortCodeResolver(
     {
         var all = values.OrderBy(point => point.Date).ToList();
         var source = text[sourceKey].Value;
+        var lastObserved = all.LastOrDefault(point => !point.CarriedForward);
+        var note = lastObserved is null ? text["SourceNoteWithoutDate", source].Value : text["SourceNote", source, FormatDate(lastObserved.Date)].Value;
         var charts = ChartRangeLinks.All.Except(lockedRanges).Select(range =>
         {
-            var points = Days(range) is { } days ? all.Where(point => point.Date >= ChartSeriesWindow.Create(Now, days).FirstDay).ToList() : all;
+            var firstDay = Days(range) is { } days ? ChartSeriesWindow.Create(Now, days).FirstDay : DateOnly.MinValue;
+            var points = all.Where(point => point.Date >= firstDay).ToList();
+
+            // History that starts inside the window does not cover it, so the sentence does not name the window.
+            var summaryRange = all.Count > 0 && all[0].Date > firstDay ? ChartRange.All : range;
             var summary = points.Count < SvgChartRenderer.MinimumPoints
                 ? string.Empty
-                : summaryBuilder.Build(title, points, unit, range, source, formatter);
-            var lastObserved = points.LastOrDefault(point => !point.CarriedForward);
-            var note = lastObserved is null ? null : text["SourceNote", source, FormatDate(lastObserved.Date)].Value;
-            return new ChartBlockChart(title, summary, points, unit, range, lockedRanges, seriesUrl(range), note, Index: null);
+                : summaryBuilder.Build(title, points, unit, summaryRange, source, formatter);
+            return new ChartBlockChart(title, summary, points, unit, range, lockedRanges, seriesUrl(range), all.Count == 0 ? null : note, Index: null);
         });
         return new ChartBlockViewModel(defaultRange, [.. charts]);
     }
