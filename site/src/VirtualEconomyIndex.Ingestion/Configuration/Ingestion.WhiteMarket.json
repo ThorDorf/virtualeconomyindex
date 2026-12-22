@@ -35,6 +35,7 @@
         "VerifiedOnDate": "2026-12-22",
         "SourceUrl": "https://white.market/faq"
       },
+      "ListingUrlTemplate": "https://white.market/item?appId=730&nameHash={encodedMarketHashName}",
       "AffiliateUrlTemplate": "",
       "AffiliateEnabled": false
     }

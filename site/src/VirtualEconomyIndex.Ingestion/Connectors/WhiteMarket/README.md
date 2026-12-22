@@ -27,6 +27,10 @@
 
 Every other field is discarded by the parser. Null fields stay null. A row without a usable `market_hash_name`, or with a price or count that is neither a number nor a numeric string, is skipped and counted. When several rows share a name, one observation is emitted with the lowest non-null price, the summed non-null quantities, and the listing link of the lowest-priced row.
 
+## Item pages
+
+`Marketplaces:WhiteMarket:ListingUrlTemplate` builds the documented item address, `https://white.market/item?appId=730&nameHash=<name>` (https://api.white.market/docs_partner/1-referral-program.html), and replaces `market_product_link`. Checked in a browser on 2026-12-22 for names with "★", "&", an apostrophe, "♥" and Chinese characters; an unknown name answers 404. The real values of `market_product_link` could not be read from the development environment, and on the live site `/go/white-market/` led to the front page for the three variants tried. The referral parameter is `&ref=<code>`; it stays off until White.market has confirmed a code.
+
 ## Fixture
 
 `Fixtures/prices-730-documentation-example.json` is written from the documented response shape. It is **not a live response**: no request was sent to the marketplace while developing.

@@ -37,6 +37,7 @@
         "VerifiedOnDate": "",
         "SourceUrl": ""
       },
+      "ListingUrlTemplate": "https://waxpeer.com/{marketHashNameSlug}/item",
       "AffiliateUrlTemplate": "",
       "AffiliateEnabled": false
     }
