@@ -11,4 +11,5 @@
   <data name="ImportedSource" xml:space="preserve"><value>imported prices</value></data>
   <data name="ImportedSource.cs2" xml:space="preserve"><value>sale prices from the Steam Community Market or CSFloat</value></data>
   <data name="ImportedSource.osrs" xml:space="preserve"><value>daily averages from the RuneScape Wiki real-time prices</value></data>
+  <data name="ImportedSource.rs3" xml:space="preserve"><value>daily averages from the RuneScape Wiki real-time prices</value></data>
 </root>

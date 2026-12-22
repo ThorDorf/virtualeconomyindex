@@ -125,7 +125,7 @@ public sealed class RuneScapeWikiConnectorTests
         await using var provider = CreateItemClientProvider(out var handler);
         handler.Map(HttpMethod.Get, MappingPath, FixturePath.For("RuneScapeWiki", "mapping-constructed.json"));
 
-        var items = await provider.GetRequiredService<IRuneScapeWikiItemClient>().GetItemsAsync(CancellationToken.None);
+        var items = await provider.GetRequiredService<IRuneScapeWikiItemClient>().GetItemsAsync("RuneScapeWiki", CancellationToken.None);
 
         Assert.Equal(5, items.Count);
         Assert.Equal(new RuneScapeWikiItem(4151, "Abyssal whip", true, 70, 48000, 72000, 120001), items[1]);
@@ -139,7 +139,7 @@ public sealed class RuneScapeWikiConnectorTests
         await using var provider = CreateItemClientProvider(out var handler);
         handler.Map(HttpMethod.Get, "/api/v1/osrs/timeseries?timestep=24h&id=4151", FixturePath.For("RuneScapeWiki", "daily-series-constructed.json"));
 
-        var points = await provider.GetRequiredService<IRuneScapeWikiItemClient>().GetDailySeriesAsync(4151, CancellationToken.None);
+        var points = await provider.GetRequiredService<IRuneScapeWikiItemClient>().GetDailySeriesAsync("RuneScapeWiki", 4151, CancellationToken.None);
 
         // 30 December has no trade; 1 January is today.
         Assert.Equal(
@@ -170,6 +170,7 @@ public sealed class RuneScapeWikiConnectorTests
         var configuration = new ConfigurationBuilder()
             .AddJsonFile(Path.Combine(folder, "Ingestion.Shared.json"), optional: false)
             .AddJsonFile(Path.Combine(folder, "Ingestion.RuneScapeWiki.json"), optional: false)
+            .AddJsonFile(Path.Combine(folder, "Ingestion.RuneScape3Wiki.json"), optional: false)
             .Build();
         var recorded = new RecordedResponseHandler();
         handler = recorded;

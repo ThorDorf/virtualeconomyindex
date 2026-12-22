@@ -32,12 +32,12 @@ public sealed class ItemPriceListViewBuilder(
         return new ItemPriceListView(
             BuildStage(gameSlug, listSlug, list, rows, lead) with
             {
-                Lead = text[listSlug + ".Introduction"].Value,
+                Lead = text.OfList(gameSlug, listSlug, "Introduction").Value,
                 ActionText = lead?.Row.UrlPath is null ? null : text["StageItemLink", lead.Row.Name].Value,
                 ActionUrl = lead?.Row.UrlPath,
                 Choices = [.. game.Lists
                     .OrderBy(choice => choice.Value.SortOrder)
-                    .Select(choice => new ChoiceItem(text[choice.Key + ".Choice"].Value, ItemPriceListReader.PathOf(gameSlug, choice.Key), choice.Key == listSlug))],
+                    .Select(choice => new ChoiceItem(text.OfList(gameSlug, choice.Key, "Choice").Value, ItemPriceListReader.PathOf(gameSlug, choice.Key), choice.Key == listSlug))],
                 ChoicesLabel = text["ChoicesLabel"].Value,
             },
             BuildTiles(rows, lead, isTraining, game.ExperienceForHighestLevel),
@@ -56,7 +56,7 @@ public sealed class ItemPriceListViewBuilder(
         return BuildStage(gameSlug, listSlug, list, rows, FindLead(definition, rows)) with
         {
             Kind = null,
-            ActionText = text[listSlug + ".Action"].Value,
+            ActionText = text.OfList(gameSlug, listSlug, "Action").Value,
             ActionUrl = ItemPriceListReader.PathOf(gameSlug, listSlug),
         };
     }
@@ -91,7 +91,7 @@ public sealed class ItemPriceListViewBuilder(
     private StageContent BuildStage(string gameSlug, string listSlug, ItemPriceListReadModel list, List<PricedRow> rows, PricedRow? lead)
     {
         var game = options.Value.Games[gameSlug];
-        var stage = new StageContent(text[listSlug + ".LinkText"].Value, list.GameName, Tint: game.Tint);
+        var stage = new StageContent(text.OfList(gameSlug, listSlug, "LinkText").Value, list.GameName, Tint: game.Tint);
         if (lead is null)
         {
             return stage;

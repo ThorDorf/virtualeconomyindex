@@ -26,7 +26,7 @@ disclosure: none
 
 A price in game gold is the latest price at which an item was bought on a game's own exchange, in the currency of that game and without any conversion to real money.
 
-It applies to games in which one exchange run by the game handles the trade. Today that is Old School RuneScape, with its Grand Exchange and its gold pieces.
+It applies to games in which one exchange run by the game handles the trade. Today those are Old School RuneScape and RuneScape 3. Both have a Grand Exchange and gold pieces, but they are separate games: the gold of one is worth nothing in the other, and we never compare the two.
 
 ## Formula
 
@@ -40,9 +40,9 @@ There is no median of marketplaces as in the [reference price](/methodology/refe
 
 ## Inputs and sources
 
-Prices from the RuneScape Wiki real-time prices ([source](https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices)), read every five minutes for all items at once. The number of items traded over the last 24 hours comes from the same source.
+Prices from the RuneScape Wiki real-time prices (sources: [Old School RuneScape](https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices), [RuneScape 3](https://runescape.wiki/w/RuneScape:Real-time_Prices)), read every five minutes for all items at once. The number of items traded over the last 24 hours comes from the same source.
 
-History before our first observation is the daily average published by that source, for up to 365 days, imported once for each of the 1,000 items with the most gold traded. All later days are our own daily closes.
+History before our first observation is the daily average published by that source, for up to 365 days, imported once for each of the 1,000 items with the most gold traded in each game. All later days are our own daily closes.
 
 ## Edge cases
 
@@ -63,6 +63,6 @@ Each change and dated correction is listed here with its date and reason.
 
 ## Related metrics
 
-- [VEI OSRS 100](/methodology/osrs-100/): the index calculated from these prices.
+- [VEI OSRS 100](/methodology/osrs-100/) and [VEI RS3 100](/methodology/rs3-100/): the indexes calculated from these prices.
 - [Spread](/methodology/spread/): the difference between the two prices.
 - [Data freshness](/methodology/data-freshness/): how the age of a price is shown.

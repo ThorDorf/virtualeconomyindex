@@ -17,28 +17,30 @@ using VirtualEconomyIndex.Worker.Jobs.HistoryBackcastJob;
 using VirtualEconomyIndex.Worker.Jobs.IndexCalculationJob.Contracts;
 using VirtualEconomyIndex.Worker.Jobs.IndexDefinitions.TradedValue;
 using VirtualEconomyIndex.Worker.Jobs.MarketplaceConfigurationSyncJob;
-using VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeCatalogueImportJob;
-using VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeDailyVolumeJob;
-using VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeHistoryImportJob;
+using VirtualEconomyIndex.Worker.Jobs.RuneScapeCatalogueImportJob;
+using VirtualEconomyIndex.Worker.Jobs.RuneScapeDailyVolumeJob;
+using VirtualEconomyIndex.Worker.Jobs.RuneScapeHistoryImportJob;
 using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 using VirtualEconomyIndex.Worker.Scheduling;
 
 namespace VirtualEconomyIndex.Worker.Tests.Jobs.RuneScape;
 
 /// <summary>
-/// Old School RuneScape from the item list to the reference price and the backcast history, through the real connector and
+/// Both RuneScape games from the item list to the reference price and the backcast history, through the real connector and
 /// the shipped configuration, with hand-written responses. The game's prices must arrive in coins, unconverted (URL-3).
 /// </summary>
 [Collection(DatabaseCollection.Name)]
 [Trait("Category", "Integration")]
-public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyncLifetime, IDisposable
+public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyncLifetime, IDisposable
 {
-    private const string OfGame = " JOIN item_variants AS variant ON variant.identifier = facts.variant_identifier JOIN games AS game ON game.identifier = variant.game_identifier AND game.slug = 'osrs' ";
+    private string gameSlug = string.Empty;
+    private string gameName = string.Empty;
+    private string connectorName = string.Empty;
 
     private static readonly DateTime NowUtc = DatabaseFixture.SampleNowUtc;
 
     private readonly FakeTimeProvider clock = new(new DateTimeOffset(NowUtc));
-    private readonly string folder = Directory.CreateTempSubdirectory("osrs-").FullName;
+    private readonly string folder = Directory.CreateTempSubdirectory("runescape-").FullName;
     private readonly RecordedResponseHandler handler = new();
 
     public void Dispose() => handler.Dispose();
@@ -51,57 +53,62 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
         await fixture.ResetAsync();
     }
 
-    [Fact]
-    public async Task PricesHistoryAndCatalogueArriveInTheCurrencyOfTheGame()
+    private string OfGame => $" JOIN item_variants AS variant ON variant.identifier = facts.variant_identifier JOIN games AS game ON game.identifier = variant.game_identifier AND game.slug = '{gameSlug}' ";
+
+    [Theory]
+    [InlineData("osrs", "OldSchoolRuneScape", "RuneScapeWiki", "/api/v1/osrs/", "timeseries?timestep=24h&id=")]
+    [InlineData("rs3", "RuneScape3", "RuneScape3Wiki", "/api/v1/rs/", "timeseries?timestep=24h&id=")]
+    public async Task PricesHistoryAndCatalogueArriveInTheCurrencyOfTheGame(string slug, string name, string connector, string address, string seriesPath)
     {
+        (gameSlug, gameName, connectorName) = (slug, name, connector);
         var now = new DateTimeOffset(NowUtc).ToUnixTimeSeconds();
         var today = new DateTimeOffset(NowUtc.Date, TimeSpan.Zero);
-        Answer("/api/v1/osrs/mapping", """
+        Answer(address + "mapping", """
             [{"id":554,"name":"Fire rune","members":false,"limit":25000,"lowalch":1,"highalch":2,"value":4},
              {"id":20011,"name":"3rd age axe","members":true,"value":55000},
              {"id":4151,"name":"Abyssal whip","members":true,"limit":70},
              {"id":4152,"name":"Abyssal whip","members":true}]
             """);
-        Answer("/api/v1/osrs/latest", string.Create(CultureInfo.InvariantCulture, $$$"""
+        Answer(address + "latest", string.Create(CultureInfo.InvariantCulture, $$$"""
             {"data":{"554":{"high":5,"highTime":{{{now}}},"low":4,"lowTime":{{{now}}} },
              "20011":{"high":8194000000,"highTime":{{{now}}},"low":8000000000,"lowTime":{{{now}}} },
              "4151":{"high":1500000,"highTime":{{{now}}},"low":null,"lowTime":null},
              "99999":{"high":7,"highTime":{{{now}}},"low":7,"lowTime":{{{now}}} } } }
             """));
-        Answer("/api/v1/osrs/24h", """{"data":{"554":{"highPriceVolume":10,"lowPriceVolume":5},"20011":{"highPriceVolume":1},"4151":{"highPriceVolume":400}}}""");
-        Answer("/api/v1/osrs/timeseries?timestep=24h&id=20011", string.Create(CultureInfo.InvariantCulture, $$"""
+        Answer(address + "24h", """{"data":{"554":{"highPriceVolume":10,"lowPriceVolume":5},"20011":{"highPriceVolume":1},"4151":{"highPriceVolume":400}}}""");
+        Answer(address + seriesPath + "20011", string.Create(CultureInfo.InvariantCulture, $$"""
             {"data":[{"timestamp":{{today.AddDays(-2).ToUnixTimeSeconds()}},"avgHighPrice":8100000000,"highPriceVolume":2,"lowPriceVolume":1}]}
             """));
-        Answer("/api/v1/osrs/timeseries?timestep=24h&id=4151", """{"error":"Not today."}""");
-        Answer("/api/v1/osrs/timeseries?timestep=24h&id=554", string.Create(CultureInfo.InvariantCulture, $$"""
+        Answer(address + seriesPath + "4151", """{"error":"Not today."}""");
+        Answer(address + seriesPath + "554", string.Create(CultureInfo.InvariantCulture, $$"""
             {"data":[{"timestamp":{{today.AddDays(-1).ToUnixTimeSeconds()}},"avgHighPrice":6,"highPriceVolume":2000}]}
             """));
         await using var provider = CreateProvider();
 
         await RunAsync(provider, "MarketplaceConfigurationSyncJob");
-        var import = await RunAsync(provider, "OldSchoolRuneScapeCatalogueImportJob");
+        var import = await RunAsync(provider, gameName + "CatalogueImportJob");
         Assert.Contains("4 added", import.Summary, StringComparison.Ordinal);
         Assert.Equal(3m, await ReadAsync("SELECT item_count FROM item_categories WHERE slug = 'members-items'"));
         Assert.Equal(1m, await ReadAsync("SELECT COUNT(*) FROM items WHERE slug = 'abyssal-whip-2' AND source_key = '4152' AND default_variant_identifier IS NOT NULL"));
 
         // The same list again changes nothing.
-        Assert.Contains("0 added, 0 changed", (await RunAsync(provider, "OldSchoolRuneScapeCatalogueImportJob")).Summary, StringComparison.Ordinal);
+        Assert.Contains("0 added, 0 changed", (await RunAsync(provider, gameName + "CatalogueImportJob")).Summary, StringComparison.Ordinal);
 
-        var poll = await RunAsync(provider, JobScheduleReader.ConnectorPollingJobNamePrefix + "RuneScapeWiki");
+        var poll = await RunAsync(provider, JobScheduleReader.ConnectorPollingJobNamePrefix + connectorName);
         Assert.Contains("matched=3 unmatched=1 invalid=0 changed=3 rejected=0 unconvertible=0", poll.Summary, StringComparison.Ordinal);
         await RunAsync(provider, "ReferencePriceJob");
         Assert.Equal(8194000000m, await ReadAsync("SELECT MAX(facts.price) FROM reference_prices AS facts" + OfGame));
         Assert.Equal(5m, await ReadAsync("SELECT MIN(facts.price) FROM reference_prices AS facts" + OfGame));
 
         // One item per run, first those on a price list page, then the highest traded value; an item without a usable answer is passed for a day, one without history for good.
-        Assert.Contains("Item 554: 1 days", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
-        Assert.Contains("Item 20011: 1 days", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
-        Assert.Contains("Item 4151: no usable answer", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
-        Assert.StartsWith("Every item", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
-        Assert.Equal(1m, await ReadAsync("UPDATE job_state SET updated_at_utc = updated_at_utc - INTERVAL 2 DAY WHERE job_name = 'OldSchoolRuneScapeHistoryImportFailed'; SELECT ROW_COUNT()"));
-        Answer("/api/v1/osrs/timeseries?timestep=24h&id=4151", """{"data":[]}""");
-        Assert.Contains("Item 4151: 0 days", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
-        Assert.StartsWith("Every item", (await RunAsync(provider, "OldSchoolRuneScapeHistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.Contains("Item 554: 1 days", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.Contains("Item 20011: 1 days", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.Contains("Item 4151: no usable answer", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.StartsWith("Every item", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.Equal(1m, await ReadAsync("UPDATE job_state SET updated_at_utc = updated_at_utc - INTERVAL 2 DAY WHERE job_name = '" + gameName + "HistoryImportFailed'; SELECT ROW_COUNT()"));
+        Answer(address + seriesPath + "4151", """{"data":[]}""");
+        Assert.Contains("Item 4151: 0 days", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.StartsWith("Every item", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
 
         // Our own closes of today, as the daily rollup writes them. The past is scaled to them: 8100000000 becomes 8194000000, 6 becomes 5.
         await ReadAsync("INSERT INTO reference_price_daily (variant_identifier, price_date, open_price, high_price, low_price, close_price, marketplace_count, total_quantity, listed_value, history_basis) "
@@ -112,11 +119,11 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
         Assert.Equal(5m, await ReadAsync("SELECT MIN(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.history_basis = 'Backcast'"));
 
         // The trades of the day are stored next to the imported ones, and both count for the index: 1 of 8194000000, 400 of 1500000, 15 of 5.
-        await RunAsync(provider, "OldSchoolRuneScapeDailyVolumeJob");
-        await RunAsync(provider, "OldSchoolRuneScapeDailyVolumeJob");
+        await RunAsync(provider, gameName + "DailyVolumeJob");
+        await RunAsync(provider, gameName + "DailyVolumeJob");
         Assert.Equal(3m, await ReadAsync("SELECT COUNT(*) FROM source_price_daily AS facts" + OfGame + "WHERE facts.source_name = 'GrandExchangeDailyVolume' AND facts.currency_code = 'XXX'"));
         await using var scope = provider.CreateAsyncScope();
-        var definition = IndexDefinitionOptions.Read(provider.GetRequiredService<IConfiguration>(), "osrs-100")!;
+        var definition = IndexDefinitionOptions.Read(provider.GetRequiredService<IConfiguration>(), gameSlug + "-100")!;
         var rule = scope.ServiceProvider.GetServices<IIndexSelectionRule>().Single(candidate => candidate.SelectionRuleName == definition.SelectionRule);
 
         // Two of 100 items is no basket yet.
@@ -138,9 +145,10 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
         var builder = new ConfigurationBuilder();
         foreach (var name in new[]
         {
-            "Ingestion.Shared", "Ingestion.RuneScapeWiki", "Worker.MarketplaceConfigurationSyncJob", "Worker.ConnectorPollingJob", "Worker.ReferencePriceJob",
+            "Ingestion.Shared", "Ingestion.RuneScapeWiki", "Ingestion.RuneScape3Wiki", "Worker.MarketplaceConfigurationSyncJob", "Worker.ConnectorPollingJob", "Worker.ReferencePriceJob",
             "Worker.HistoryBackcastJob", "Worker.OldSchoolRuneScapeCatalogueImportJob", "Worker.OldSchoolRuneScapeHistoryImportJob",
             "Worker.OldSchoolRuneScapeDailyVolumeJob", "Worker.IndexOsrs100",
+            "Worker.RuneScape3CatalogueImportJob", "Worker.RuneScape3HistoryImportJob", "Worker.RuneScape3DailyVolumeJob", "Worker.IndexRs3100",
         })
         {
             builder.AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", name + ".json"), optional: false);
@@ -150,13 +158,13 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:VirtualEconomyIndex"] = fixture.ConnectionString,
-                ["CatalogueImport:OldSchoolRuneScape:MinimumItems"] = "4",
-                ["CatalogueImport:OldSchoolRuneScape:BatchSize"] = "2",
-                ["Indexes:Definitions:osrs-100:Rule:MinimumTradedDays"] = "2",
-                ["Indexes:Definitions:osrs-100:Rule:MinimumHistoryDays"] = "2",
-                ["Connectors:RuneScapeWiki:RateLimit:TokenLimit"] = "1000",
-                ["HistoryImport:OldSchoolRuneScape:ItemsPerRun"] = "1",
-                ["ItemPriceLists:Games:osrs:Lists:runes:Items:0:Name"] = "Fire rune",
+                [$"CatalogueImport:{gameName}:MinimumItems"] = "4",
+                [$"CatalogueImport:{gameName}:BatchSize"] = "2",
+                [$"Indexes:Definitions:{gameSlug}-100:Rule:MinimumTradedDays"] = "2",
+                [$"Indexes:Definitions:{gameSlug}-100:Rule:MinimumHistoryDays"] = "2",
+                [$"Connectors:{connectorName}:RateLimit:TokenLimit"] = "1000",
+                [$"HistoryImport:{gameName}:ItemsPerRun"] = "1",
+                [$"ItemPriceLists:Games:{gameSlug}:Lists:runes:Items:0:Name"] = "Fire rune",
             })
             .Build();
         return fixture.CreateServiceProvider(services =>
@@ -167,7 +175,7 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
             services.AddCacheInvalidationEventWriter();
             services.AddMarketplaceConfigurationSyncJob(configuration);
             services.AddRuneScapeWikiConnector(configuration);
-            services.AddHttpClient("RuneScapeWiki").ConfigurePrimaryHttpMessageHandler(() => handler);
+            services.AddHttpClient(connectorName).ConfigurePrimaryHttpMessageHandler(() => handler);
             services.AddPriceObservationWriter(configuration);
             services.AddMarketplaceListingSummaryWriter(configuration);
             services.AddObservationChangeWriter(configuration);
@@ -175,10 +183,10 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
             services.AddConnectorHealthRecorder(configuration);
             services.AddConnectorPollingJob(configuration);
             services.AddReferencePriceJob(configuration);
-            services.AddOldSchoolRuneScapeCatalogueImportJob(configuration);
-            services.AddOldSchoolRuneScapeHistoryImportJob(configuration);
+            services.AddRuneScapeCatalogueImportJob(configuration);
+            services.AddRuneScapeHistoryImportJob(configuration);
             services.AddHistoryBackcastJob(configuration);
-            services.AddOldSchoolRuneScapeDailyVolumeJob(configuration);
+            services.AddRuneScapeDailyVolumeJob(configuration);
             new TradedValueModule().Register(services, configuration, null!);
         });
     }
@@ -208,7 +216,7 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
     {
         await using var connection = new MySqlConnection(fixture.ConnectionString);
         await connection.OpenAsync();
-#pragma warning disable CA2100 // The statements are constants of this class.
+#pragma warning disable CA2100 // The statements are constants of this class with the slug of the game.
         await using var command = new MySqlCommand(statement, connection);
 #pragma warning restore CA2100
         return Convert.ToDecimal(await command.ExecuteScalarAsync(), CultureInfo.InvariantCulture);

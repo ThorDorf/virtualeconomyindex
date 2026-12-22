@@ -54,10 +54,10 @@ public sealed class PriceListsSection(
             .ToList();
 
         return new PriceListsSectionModel(
-            text[lists[0] + ".LinkText"].Value,
+            text.OfList(gameSlug, lists[0], "LinkText").Value,
             sectionText["Note"].Value,
             items,
             text["OtherListsHeading"].Value,
-            [.. lists.Select(slug => new ChoiceItem(text[slug + ".LinkText"].Value, ItemPriceListReader.PathOf(gameSlug, slug)))]);
+            [.. lists.Select(slug => new ChoiceItem(text.OfList(gameSlug, slug, "LinkText").Value, ItemPriceListReader.PathOf(gameSlug, slug)))]);
     }
 }
