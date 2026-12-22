@@ -14,7 +14,6 @@
 @inject IModelMetadataProvider MetadataProvider
 @{
   var request = Model.Request;
-  var gameSlug = (string)ViewContext.RouteData.Values["gameSlug"]!;
   var rows = new List<DataTableRow>();
   foreach (var item in request.ShowAllColumns ? Model.Rows : [])
   {
@@ -96,10 +95,11 @@
   }
   else if (!request.ShowAllColumns)
   {
+    <p class="item-grid-period">@Model.CardPeriod</p>
     <ul class="item-grid item-grid--four-columns">
-      @foreach (var item in Model.Rows)
+      @foreach (var card in Model.Cards)
       {
-        <li><vc:item-card name="@item.Name" url="@ItemListPageModelBase.ItemPath(gameSlug, item.Slug)" image-key="@item.ImageSourceUrl" price="@(item.ReferencePrice?.Amount)" change-percent="@item.ChangePercent7Days" grade="@ItemPageBodyBuilder.ParseRarity(item.RarityName)" /></li>
+        <li><vc:item-card name="@card.Name" url="@card.Url" image-key="@card.ImageKey" price="@card.Price" change-percent="@card.ChangePercent" change-window="@card.ChangeWindow" grade="@card.Grade" /></li>
       }
     </ul>
     <vc:pagination current-page="@Model.Pagination.CurrentPage" total-pages="@Model.Pagination.TotalPages" base-url="@Model.Pagination.BaseUrl" page-size="@Model.Pagination.PageSize" />

@@ -42,7 +42,8 @@
   <data name="MethodologyReferencePrice" xml:space="preserve"><value>How we calculate this: reference price</value></data>
   <data name="MethodologyPriceChange" xml:space="preserve"><value>How we calculate this: price change</value></data>
   <data name="MethodologyLiquidityScore" xml:space="preserve"><value>How we calculate this: liquidity score</value></data>
-  <data name="StageNote" xml:space="preserve"><value>{0}, now {1}. The largest move in {2}</value></data>
+  <data name="GainersStageNote" xml:space="preserve"><value>{0}, now {1}. The largest rise on this list in {2}</value></data>
+  <data name="LosersStageNote" xml:space="preserve"><value>{0}, now {1}. The largest fall on this list in {2}</value></data>
   <data name="StageAction" xml:space="preserve"><value>See this skin</value></data>
   <data name="GainersCardsHeading" xml:space="preserve"><value>Also up in {0}</value></data>
   <data name="LosersCardsHeading" xml:space="preserve"><value>Also down in {0}</value></data>

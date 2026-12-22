@@ -14,8 +14,13 @@
   else
   {
     <h2 class="visually-hidden">@Model.ResultsHeading</h2>
+    @if (Model.RowsFirst)
+    {
+      <partial name="~/Components/SearchResults/_TextResults.cshtml" model="Model.Rows" />
+    }
     @if (Model.Cards.Count > 0)
     {
+      <p class="item-grid-period">@Model.CardPeriod</p>
       <ul class="item-grid item-grid--four-columns">
         @foreach (var card in Model.Cards)
         {
@@ -23,14 +28,9 @@
         }
       </ul>
     }
-    @if (Model.Rows.Count > 0)
+    @if (!Model.RowsFirst && Model.Rows.Count > 0)
     {
-      <ul class="headline-list">
-        @foreach (var row in Model.Rows)
-        {
-          <li><a class="headline-list__link" href="@row.Url"><span class="headline-list__title">@row.Name</span><span class="headline-list__text">@row.TypeLabel</span></a></li>
-        }
-      </ul>
+      <partial name="~/Components/SearchResults/_TextResults.cshtml" model="Model.Rows" />
     }
     @if (Model.Pagination is not null)
     {

@@ -42,7 +42,8 @@
           new CalculatorFact(Text["ReturnLabel"].Value, result.ReturnOnInvestmentPercent is { } percent ? Formatter.FormatChangePercent(percent) : null),
           new CalculatorFact(Text["ChanceLabel"].Value, result.ChanceOfProfitPercent is { } chance ? Formatter.FormatSharePercent(chance) : null),
           new CalculatorFact(Text["MeanFloatLabel"].Value, result.MeanFloat.ToString("F4", CultureInfo.InvariantCulture)),
-        ]))" />
+        ],
+        result.UnpricedOutcomeCount > 0 ? Text["Unpriced", result.UnpricedOutcomeCount].Value : null))" />
     }
     else if (Model.IsBlank)
     {

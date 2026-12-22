@@ -1,6 +1,7 @@
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.DataTable;
+using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.Pagination;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
@@ -16,6 +17,8 @@ public sealed record ItemListBodyModel(
     IReadOnlyList<ChoiceItem> SortChoices,
     IReadOnlyList<ChoiceItem> ViewChoices,
     IReadOnlyList<ItemListItemReadModel> Rows,
+    IReadOnlyList<ItemGridEntry> Cards,
+    string CardPeriod,
     IReadOnlyList<ColumnDefinition> Columns,
     PaginationModel Pagination,
     IReadOnlyList<string> Summary,

@@ -34,6 +34,15 @@ public sealed class FloatRangesPageTests : IDisposable
         Assert.Contains("A float of 0.1500 is Field-Tested", document.Results(), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task A_float_on_the_upper_end_of_the_range_is_named_although_its_exterior_has_no_part_of_the_range()
+    {
+        var document = await host.GetAsync(PagePath + "?minimum=0.00&maximum=0.07&float=0.07");
+
+        Assert.Equal("Minimal Wear", document.QuerySelector(".calculator__answer-value")!.TextContent);
+        Assert.Empty(document.QuerySelectorAll(".calculator__facts dd"));
+    }
+
     [Theory]
     [InlineData("minimum=abc", "minimum")]
     [InlineData("minimum=1", "minimum")]

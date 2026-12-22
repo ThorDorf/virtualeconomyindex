@@ -32,13 +32,20 @@
     <vc:form-error-summary />
     @if (Model.Result is { } answer)
     {
-        var receives = new CalculatorFact(Text["SellerReceives"].Value, Dollars(answer.PerItem.SellerReceivesCents));
-        var pays = new CalculatorFact(Text["BuyerPays"].Value, Dollars(answer.PerItem.BuyerPaysCents));
-        var (asked, other) = Model.Mode == SteamFeeCalculatorModel.SellerReceivesMode ? (pays, receives) : (receives, pays);
+        var paysLabel = Text[answer.UnreachableBuyerPriceCents is null ? "BuyerPays" : "ActualBuyerPrice"].Value;
+        var isBuyerAsked = Model.Mode == SteamFeeCalculatorModel.SellerReceivesMode;
+        var askedLabel = isBuyerAsked ? paysLabel : Text["SellerReceives"].Value;
+        var askedPerItem = isBuyerAsked ? answer.PerItem.BuyerPaysCents : answer.PerItem.SellerReceivesCents;
+        var askedTotal = isBuyerAsked ? answer.Total.BuyerPaysCents : answer.Total.SellerReceivesCents;
         <partial name="_CalculatorAnswer" model="@(new CalculatorAnswer(
-            asked.Label,
-            asked.Value!,
-            [other, new CalculatorFact(Text["EffectiveFee"].Value, answer.PerItem.EffectiveFeePercent.ToString("0.0", CultureInfo.InvariantCulture) + "%")]))" />
+            answer.Quantity > 1 ? Text["AnswerTotal", askedLabel, answer.Quantity.ToString("N0", CultureInfo.InvariantCulture)].Value : askedLabel,
+            Dollars(askedTotal),
+            [
+                new CalculatorFact(Text["PerItemColumn"].Value, answer.Quantity > 1 ? Dollars(askedPerItem) : null),
+                new CalculatorFact(isBuyerAsked ? Text["SellerReceives"].Value : paysLabel, Dollars(isBuyerAsked ? answer.Total.SellerReceivesCents : answer.Total.BuyerPaysCents)),
+                new CalculatorFact(Text["EffectiveFee"].Value, answer.PerItem.EffectiveFeePercent.ToString("0.0", CultureInfo.InvariantCulture) + "%"),
+            ],
+            answer.UnreachableBuyerPriceCents is { } entered ? Text["Unreachable", Dollars(entered), Dollars(answer.PerItem.BuyerPaysCents)].Value : null))" />
     }
 }
 @section Details {
@@ -67,10 +74,6 @@
             Row(Text["PublisherFee", Rate(Model.Rates.PublisherFeePercent)].Value, result.PerItem.PublisherFeeCents, result.Total.PublisherFeeCents),
             Row(Text[result.UnreachableBuyerPriceCents is null ? "BuyerPays" : "ActualBuyerPrice"].Value, result.PerItem.BuyerPaysCents, result.Total.BuyerPaysCents),
         };
-        @if (result.UnreachableBuyerPriceCents is { } entered)
-        {
-            <vc:callout body="@Encoded(Text["Unreachable", Dollars(entered), Dollars(result.PerItem.BuyerPaysCents)].Value)" />
-        }
         <vc:data-table caption="@Text["TableCaption"].Value" columns="columns" rows="rows" caption-hidden="true" />
     }
 }

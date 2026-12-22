@@ -33,7 +33,7 @@ public sealed class TradeUpCalculatorEndToEndTests(SiteFixture site)
 
             Assert.EndsWith("i10=famas-sergeant.field-tested:0.30:1.50&stattrak=0", page.Url.Split('#')[0], StringComparison.Ordinal);
             var result = page.Locator("output.calculator__results");
-            Assert.Equal("$18.50", (await result.Locator(".statistic-tile__value").First.InnerTextAsync()).Trim());
+            Assert.Equal("$18.50", (await result.Locator(".calculator__facts dd").First.InnerTextAsync()).Trim());
             Assert.Equal("AK-47 | Redline", (await result.Locator("table.data-table tbody th a").InnerTextAsync()).Trim());
             Assert.Equal("100.0%", (await result.Locator("table.data-table tbody td").First.InnerTextAsync()).Trim());
         });

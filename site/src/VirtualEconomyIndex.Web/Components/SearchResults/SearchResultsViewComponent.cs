@@ -63,11 +63,13 @@ public sealed class SearchResultsViewComponent : ViewComponent
             TabsLabel: localizer["TabsLabel"].Value,
             Tabs: tabs,
             ResultsHeading: localizer["Caption"].Value,
+            CardPeriod: localizer["CardPeriod"].Value,
             Cards: rows
                 .Where(HasCard)
                 .Select(row => new ItemGridEntry(row.Name, row.Url, row.ImageKey, row.Price, row.ChangePercent))
                 .ToList(),
             Rows: rows.Where(row => !HasCard(row)).ToList(),
+            RowsFirst: rows.Count > 0 && !HasCard(rows[0]),
             Pagination: pagination,
             EmptyTitle: localizer["EmptyTitle", query].Value,
             EmptyText: localizer["EmptyText"].Value,

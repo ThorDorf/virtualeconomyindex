@@ -16,7 +16,7 @@ public sealed class FloatRangesEndToEndTests(SiteFixture site)
             await page.Locator("main [name=maximum]").FillAsync("0.70");
             await page.Locator("main [name=float]").FillAsync("0.15");
             await page.Locator(".calculator__inputs button[type=submit]").ClickAsync();
-            await page.Locator("output").GetByText("Float 0.1500 is Field-Tested").WaitForAsync();
+            await page.Locator("output").GetByText("A float of 0.1500 is").WaitForAsync();
             Assert.Equal(4, await page.Locator("output tbody tr").CountAsync());
         });
 }

@@ -92,10 +92,13 @@
     <vc:form-error-summary />
     @if (Model.Result is { } answer)
     {
+        var count = Model.Input!.Quantity;
+        var label = Text[unconfirmed.Count > 0 ? "ProfitTileUnconfirmed" : "ProfitTile"].Value;
         <partial name="_CalculatorAnswer" model="@(new CalculatorAnswer(
-            Text[unconfirmed.Count > 0 ? "ProfitTileUnconfirmed" : "ProfitTile"].Value,
-            Formatter.FormatSignedAmount(answer.ProfitCents / 100m),
+            count > 1 ? Text["AnswerTotal", label, count.ToString("N0", CultureInfo.InvariantCulture)].Value : label,
+            Formatter.FormatSignedAmount(answer.TotalProfitCents / 100m),
             [
+                new CalculatorFact(Text["PerItemColumn"].Value, count > 1 ? Formatter.FormatSignedAmount(answer.ProfitCents / 100m) : null),
                 new CalculatorFact(Text["ReturnTile"].Value, Formatter.FormatChangePercent(answer.ReturnOnInvestmentPercent)),
                 new CalculatorFact(Text["BreakEvenTile"].Value, answer.BreakEvenSellPriceCents is { } breakEven ? Dollars(breakEven) : null),
             ],

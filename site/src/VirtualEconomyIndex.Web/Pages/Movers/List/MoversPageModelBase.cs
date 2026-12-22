@@ -199,7 +199,7 @@ public abstract class MoversPageModelBase(
             ImageAlternativeText = NameOf(largest),
             Tint = pictureColour.GetHueStep(largest.ImageSourceUrl),
             Number = displayFormatter.FormatChangePercent(largest.ChangePercent),
-            Note = text["StageNote", NameOf(largest), displayFormatter.FormatPrice(largest.Price.Amount), windowText].Value,
+            Note = text[Direction == MoversDirection.Gainers ? "GainersStageNote" : "LosersStageNote", NameOf(largest), displayFormatter.FormatPrice(largest.Price.Amount), windowText].Value,
             ActionText = text["StageAction"].Value,
             ActionUrl = PathOf(largest),
         };

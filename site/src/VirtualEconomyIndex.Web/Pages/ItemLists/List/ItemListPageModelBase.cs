@@ -8,8 +8,10 @@ using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.Pagination;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -110,6 +112,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             : services.Summaries.Build(ItemListFacts.StableIdentifier(barePath), facts, minimumSentences: 2, maximumSentences: 4).Sentences;
         var parentListPath = (list.Breadcrumb.Count > 1 ? list.Breadcrumb[^2].Path : null) ?? "/" + list.Game.Slug + "/";
 
+        var isWeekShown = request.Sort.Order == ItemListSort.Change7DaysDescending;
         Body = new ItemListBodyModel(
             request,
             barePath,
@@ -123,6 +126,15 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
                 new ChoiceItem(text["ViewTable"].Value, (request with { ShowAllColumns = true }).BuildUrl(barePath, request.Sort), request.ShowAllColumns, NoFollow),
             ],
             rows,
+            rows.Select(row => new ItemGridEntry(
+                row.Name,
+                ItemPath(list.Game.Slug, row.Slug),
+                row.ImageSourceUrl,
+                row.ReferencePrice?.Amount,
+                isWeekShown ? row.ChangePercent7Days : row.ChangePercent24Hours,
+                text[isWeekShown ? "CardWindow7Days" : "CardWindow24Hours"].Value,
+                ItemPageBodyBuilder.ParseRarity(row.RarityName))).ToList(),
+            text[isWeekShown ? "CardPeriod7Days" : "CardPeriod24Hours"].Value,
             BuildColumns(),
             new PaginationModel(window.CurrentPage, window.TotalPages, request.BuildUrl(barePath, request.Sort), options.PageSize),
             summary,
@@ -144,11 +156,13 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             Lead: introduction,
             UpdatedAt: dataUpdated is { } updated ? new DateTimeOffset(DateTime.SpecifyKind(updated, DateTimeKind.Utc)) : null,
             Breadcrumb: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
-        var mover = showMove
+        var movers = showMove
             ? list.Items
-                .Where(item => item is { ReferencePrice: not null, ChangePercent24Hours: not null } && !string.IsNullOrWhiteSpace(item.ImageSourceUrl))
-                .MaxBy(item => Math.Abs(item.ChangePercent24Hours!.Value))
-            : null;
+                .Where(item => item is { ReferencePrice: not null, ChangePercent24Hours: not null and not 0m })
+                .OrderByDescending(item => Math.Abs(item.ChangePercent24Hours!.Value))
+                .ToList()
+            : [];
+        var mover = movers.FirstOrDefault(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl));
         if (mover is null)
         {
             return stage;
@@ -163,7 +177,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             Number = services.Formatter.FormatPrice(mover.ReferencePrice!.Amount),
             ChangePercent = mover.ChangePercent24Hours,
             ChangeWindow = text["StageWindow"].Value,
-            Note = text[isWholeList ? "StageNoteLargest" : "StageNote", mover.Name].Value,
+            Note = text[isWholeList && mover == movers[0] ? "StageNoteLargest" : "StageNote", mover.Name].Value,
             Points = mover.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
             PointFormat = StageNumberFormat.Dollars,
             ActionText = text["StageAction"].Value,

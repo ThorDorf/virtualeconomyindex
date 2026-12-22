@@ -1,7 +1,6 @@
 @using System.Globalization
 @using Microsoft.AspNetCore.Html
 @using VirtualEconomyIndex.Domain.Catalogue
-@using VirtualEconomyIndex.Web.Components.Callout
 @using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Components.PriceDisplay
@@ -42,10 +41,6 @@
     <li>@Text["InputSummary", count, item.ItemName, item.VariantLabel]</li>
   }
 </ul>
-@if (result.UnpricedOutcomeCount > 0)
-{
-  @await Component.InvokeAsync("Callout", new { body = Encoded(Text["Unpriced", result.UnpricedOutcomeCount].Value), variant = CalloutVariant.Information })
-}
 @* The sticky header of DataTable would cover the first row inside this scroll container. *@
 <div class="[&_thead_th]:static">
   <vc:data-table caption="@Text["OutcomesCaption"].Value" columns="columns" rows="rows" show-all-columns="@(Context.Request.Query["columns"] == "all")" />

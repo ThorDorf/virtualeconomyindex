@@ -44,4 +44,5 @@ Going the other way, the calculator finds the largest seller amount r for which 
   <data name="PerItemColumn" xml:space="preserve"><value>Per item</value></data>
   <data name="TotalColumn" xml:space="preserve"><value>Total for {0}</value></data>
   <data name="Unreachable" xml:space="preserve"><value>Not every buyer price is possible on Steam. The nearest price at or below {0} is {1}.</value></data>
+  <data name="AnswerTotal" xml:space="preserve"><value>{0}, for {1} items</value></data>
 </root>
