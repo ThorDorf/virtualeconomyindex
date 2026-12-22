@@ -13,7 +13,7 @@ internal static class HistoryBackcastSeries
     /// <summary>
     /// One row per day from the first point to the day before the first own close, from one source: the first in the priority with
     /// enough days and a price around the day of that close. Each price is the median of the days around it, because a single dear sale
-    /// moves a day. The whole series is multiplied by own close / source price of the day of that close. Sources sit
+    /// moves a day; a price of a game's own exchange is the average of all its trades and stays as it is. The whole series is multiplied by own close / source price of the day of that close. Sources sit
     /// at different levels (the Steam Community Market above the cash marketplaces), so raw prices, or two sources in turn, would show
     /// moves that never happened. A day without a point repeats the day before, as <c>reference_price_daily</c> does everywhere.
     /// The history of a game's own exchange is neither smoothed nor scaled, because it is the exchange our prices come from; it needs no own close and

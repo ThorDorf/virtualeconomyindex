@@ -12,7 +12,7 @@ public sealed class ItemPriceListConfigurationTests
     private static readonly string[] RequiredTexts = ["LinkText", "Choice", "Action", "Heading", "Introduction", "PageTitle", "PageDescription"];
 
     [Theory]
-    [InlineData("osrs", "most-traded", "prayer-training", "runes", "raid-gear", "herblore-supplies")]
+    [InlineData("osrs", "most-traded", "prayer-training", "herblore-training", "construction-training", "crafting-training", "runes", "raid-gear", "herblore-supplies")]
     [InlineData("rs3", "most-traded", "rares", "boss-gear", "prayer-training", "herblore-supplies", "runes")]
     public void Every_list_has_its_texts_and_no_item_twice(string gameSlug, params string[] listSlugs)
     {
@@ -35,6 +35,13 @@ public sealed class ItemPriceListConfigurationTests
         Assert.All(lists["prayer-training"].Items, item => Assert.True(item.Experience > 0m, item.Name));
 
         var methods = lists["prayer-training"].Methods;
+        if (gameSlug == "rs3")
+        {
+            // The methods and recipes compared so far belong to Old School RuneScape.
+            Assert.All(lists.Values, list => Assert.Empty(list.Methods));
+            return;
+        }
+
         Assert.Equal(["gilded-altar", "bone-shards", "chaos-altar", "ensouled-heads"], methods.OrderBy(method => method.Value.SortOrder).Select(method => method.Key));
         foreach (var (key, method) in methods)
         {
@@ -45,6 +52,26 @@ public sealed class ItemPriceListConfigurationTests
             Assert.Equal(names.Count, names.Select(item => item.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
             Assert.All(names, item => Assert.True(item.Experience > 0m, item.Name));
             Assert.All(method.Groups.SelectMany(group => group.Materials), material => Assert.True(material.Quantity > 0, material.Name));
+        }
+
+        foreach (var (slug, list) in lists.Where(list => list.Value.Methods.Values.Any(method => method.Recipes.Count > 0)))
+        {
+            Assert.All([".MethodsTableHeading", ".MethodsTableText", ".TableHeading", ".Note"], suffix => Assert.False(text[slug + suffix].ResourceNotFound, slug + suffix));
+            Assert.All(list.Methods, method =>
+            {
+                Assert.False(text[slug + ".Method." + method.Key].ResourceNotFound, method.Key);
+                Assert.False(text[slug + ".Method." + method.Key + ".Text"].ResourceNotFound, method.Key);
+                Assert.StartsWith("https://oldschool.runescape.wiki/w/", method.Value.SourceUrl, StringComparison.Ordinal);
+            });
+            Assert.All(list.Methods.Values.SelectMany(method => method.Recipes), recipe =>
+            {
+                Assert.InRange(recipe.RequiredLevel, 1, 98);
+                Assert.True(recipe.Experience > 0m, recipe.Title);
+                Assert.NotEmpty(recipe.Title);
+                Assert.NotEmpty(recipe.Materials);
+                Assert.All(recipe.Materials, material => Assert.True(material.Quantity > 0m, recipe.Title));
+                Assert.True(recipe.Product is null or { Quantity: > 0m, Name.Length: > 0 }, recipe.Title);
+            });
         }
 
         // The shards are made of the bones of the list.

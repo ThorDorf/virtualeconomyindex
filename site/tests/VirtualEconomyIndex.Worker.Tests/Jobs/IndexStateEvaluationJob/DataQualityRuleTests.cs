@@ -96,4 +96,31 @@ public sealed class DataQualityRuleTests
         Assert.True(MoversDataQualityRule.Evaluate(1, 20, 20, 20).Passes);
         Assert.Equal("19 of 20 loser rows", MoversDataQualityRule.Evaluate(1, 50, 19, 20).Reason);
     }
+
+    [Fact]
+    public void A_marketplace_needs_prices_fees_checked_within_ninety_days_and_a_review()
+    {
+        var rule = new MarketplaceRule();
+
+        Assert.True(MarketplaceDataQualityRule.Evaluate(new MarketplaceFacts(1, true, 500, Today.AddDays(-90), true), rule, Today).Passes);
+        Assert.Equal(
+            $"499 of 500 items with a current price; fees last checked on {Today.AddDays(-91):yyyy-MM-dd}; no published review",
+            MarketplaceDataQualityRule.Evaluate(new MarketplaceFacts(1, true, 499, Today.AddDays(-91), false), rule, Today).Reason);
+        Assert.Equal(
+            "not displayed; fees not confirmed",
+            MarketplaceDataQualityRule.Evaluate(new MarketplaceFacts(1, false, 500, null, true), rule, Today).Reason);
+    }
+
+    [Theory]
+    [InlineData(true, true, 100, null)]
+    [InlineData(true, true, 99, "99 of 100 items priced on both")]
+    [InlineData(true, false, 100, "a marketplace is not displayed")]
+    [InlineData(false, true, 100, "not a chosen pair")]
+    public void A_comparison_needs_a_chosen_pair_and_a_hundred_shared_items(bool isChosen, bool isDisplayed, int sharedItems, string? reason)
+    {
+        var result = MarketplaceComparisonDataQualityRule.Evaluate(1, isChosen, isDisplayed, sharedItems, new MarketplaceComparisonRule().MinimumSharedItems);
+
+        Assert.Equal(reason is null, result.Passes);
+        Assert.Equal(reason, result.Reason);
+    }
 }

@@ -14,7 +14,7 @@
     "VariantMedianPriceDays": 30,
     "CohortFillBatchSize": 500,
     "CohortQuotas": {
-      "1": { "Container": 40, "Collection": 20, "Marketplace": 8 }
+      "1": { "Container": 40, "Collection": 20, "Marketplace": 8, "MarketplaceComparison": 0 }
     }
   }
 }

@@ -15,8 +15,8 @@
           "MinimumMarketplaces": 3,
           "WindowDays": 30,
           "MinimumEligibleDays": 25,
-          "FirstRebalanceWindowDays": 16,
-          "FirstRebalanceMinimumEligibleDays": 14,
+          "FirstRebalanceWindowDays": 1,
+          "FirstRebalanceMinimumEligibleDays": 1,
           "MinimumPrice": 5.00,
           "MinimumLiquidityScore": 50,
           "MaximumWeightPercent": 5

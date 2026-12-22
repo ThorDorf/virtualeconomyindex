@@ -8,5 +8,6 @@ public enum ContentGame
     Rs3,
     Poe,
     Poe2,
+    Mtg,
     All,
 }

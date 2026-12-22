@@ -14,7 +14,7 @@
   <data name="VerdictHeading" xml:space="preserve"><value>In short</value></data>
   <data name="Verdict.LowerPrice" xml:space="preserve"><value>The median item costs {0} less on {1} than on {2}.</value><comment>{0} a percentage, {1} the cheaper marketplace, {2} the other</comment></data>
   <data name="Verdict.LowerSellerFee" xml:space="preserve"><value>{0} takes {1} from the seller, {2} takes {3}.</value><comment>{0} and {2} marketplaces, {1} and {3} their seller fees</comment></data>
-  <data name="Verdict.LargerCoverage" xml:space="preserve"><value>{0} has a price for {1} items, {2} for {3}.</value><comment>{0} and {2} marketplaces, {1} and {3} item counts</comment></data>
+  <data name="Verdict.LargerCoverage" xml:space="preserve"><value>We track {1} prices on {0} and {3} on {2}.</value><comment>{0} and {2} marketplaces, {1} and {3} price counts</comment></data>
   <data name="PricesHeading" xml:space="preserve"><value>The largest price gaps</value></data>
   <data name="PricesText" xml:space="preserve"><value>Items that trade often and cost at least a dollar.</value></data>
   <data name="CheaperOn" xml:space="preserve"><value>Cheaper on {0}</value><comment>{0} the marketplace</comment></data>
@@ -27,7 +27,7 @@
   <data name="BuyerFee" xml:space="preserve"><value>Buyer fee</value></data>
   <data name="DepositFee" xml:space="preserve"><value>Deposit fee</value></data>
   <data name="WithdrawalFee" xml:space="preserve"><value>Withdrawal fee</value></data>
-  <data name="LiquidityHeading" xml:space="preserve"><value>Items with a price</value></data>
+  <data name="LiquidityHeading" xml:space="preserve"><value>Prices we track</value></data>
   <data name="OnBoth" xml:space="preserve"><value>Priced on both</value></data>
   <data name="MethodHeading" xml:space="preserve"><value>How we compare</value></data>
   <data name="Method" xml:space="preserve"><value>We take the lowest asking price of the same item, in the same condition, on both marketplaces, and count which one is lower. Only prices we have seen recently count. The prices are asking prices before any buyer fee. We do not rank marketplaces, and what a marketplace pays us never changes these numbers.</value></data>

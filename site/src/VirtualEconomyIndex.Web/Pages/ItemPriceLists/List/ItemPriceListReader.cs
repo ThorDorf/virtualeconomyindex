@@ -27,8 +27,9 @@ public sealed class ItemPriceListReader(IItemPriceListQuery query, IOptions<Item
     public async Task<ItemPriceListReadModel?> ReadMethodPricesAsync(string gameSlug, string listSlug, CancellationToken cancellationToken)
     {
         var game = options.Value.Games[gameSlug];
-        var groups = game.Lists[listSlug].Methods.Values.SelectMany(method => method.Groups).ToList();
-        var names = groups.SelectMany(group => group.Items.Select(item => item.Name).Concat(group.Materials.Select(material => material.Name)))
+        var methods = game.Lists[listSlug].Methods.Values;
+        var names = methods.SelectMany(method => method.Groups).SelectMany(group => group.Items.Select(item => item.Name).Concat(group.Materials.Select(material => material.Name)))
+            .Concat(methods.SelectMany(method => method.Recipes).SelectMany(recipe => recipe.Parts).Select(material => material.Name))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
         return names.Count == 0 ? null : await QueryAsync(gameSlug, listSlug + MethodsSuffix, names, game, cancellationToken);

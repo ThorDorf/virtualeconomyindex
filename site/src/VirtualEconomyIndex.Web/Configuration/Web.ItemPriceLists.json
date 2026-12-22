@@ -6,6 +6,9 @@
     "MinimumTradedDays": 25,
     "ChangeToleranceDays": 7,
     "MaximumDaysToBuyMethodItems": 30,
+    "MaximumRecipeBars": 9,
+    "RecipeAverageDays": 7,
+    "MaximumLeadLevel": 70,
     "ItemPageTimeLimitMilliseconds": 2000,
     "Games": {
       "osrs": {
@@ -13,6 +16,9 @@
         "SourceUrl": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
         "ChangeWindowDays": 365,
         "Tint": 3,
+        "SaleTaxPercent": 2,
+        "SaleTaxStartPrice": 50,
+        "MaximumSaleTax": 5000000,
         "ExperienceForHighestLevel": 13034431,
         "Lists": {
           "most-traded": {
@@ -158,8 +164,611 @@
               }
             }
           },
-          "runes": {
+          "herblore-training": {
             "SortOrder": 3,
+            "Items": [
+              { "Name": "Ranarr potion (unf)" },
+              { "Name": "Irit potion (unf)" },
+              { "Name": "Avantoe potion (unf)" },
+              { "Name": "Kwuarm potion (unf)" },
+              { "Name": "Snapdragon potion (unf)" },
+              { "Name": "Cadantine potion (unf)" },
+              { "Name": "Lantadyme potion (unf)" },
+              { "Name": "Dwarf weed potion (unf)" },
+              { "Name": "Torstol potion (unf)" },
+              { "Name": "Toadflax potion (unf)" },
+              { "Name": "Umbral potion (unf)" },
+              { "Name": "Cadantine blood potion (unf)" },
+              { "Name": "Torstol" }
+            ],
+            "Methods": {
+              "potions": {
+                "SortOrder": 1,
+                "SourceUrl": "https://oldschool.runescape.wiki/w/Herblore_training",
+                "Recipes": [
+                  {
+                    "Title": "Prayer potion",
+                    "Experience": 87.5,
+                    "RequiredLevel": 38,
+                    "Materials": [
+                      { "Name": "Ranarr potion (unf)", "Quantity": 1 },
+                      { "Name": "Snape grass", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Prayer potion(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Super attack",
+                    "Experience": 100,
+                    "RequiredLevel": 45,
+                    "Materials": [
+                      { "Name": "Irit potion (unf)", "Quantity": 1 },
+                      { "Name": "Eye of newt", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Super attack(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Superantipoison",
+                    "Experience": 106.3,
+                    "RequiredLevel": 48,
+                    "Materials": [
+                      { "Name": "Irit potion (unf)", "Quantity": 1 },
+                      { "Name": "Unicorn horn dust", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Superantipoison(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Super energy",
+                    "Experience": 117.5,
+                    "RequiredLevel": 52,
+                    "Materials": [
+                      { "Name": "Avantoe potion (unf)", "Quantity": 1 },
+                      { "Name": "Mort myre fungus", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Super energy(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Super strength",
+                    "Experience": 125,
+                    "RequiredLevel": 55,
+                    "Materials": [
+                      { "Name": "Kwuarm potion (unf)", "Quantity": 1 },
+                      { "Name": "Limpwurt root", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Super strength(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Super restore",
+                    "Experience": 142.5,
+                    "RequiredLevel": 63,
+                    "Materials": [
+                      { "Name": "Snapdragon potion (unf)", "Quantity": 1 },
+                      { "Name": "Red spiders' eggs", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Super restore(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Super defence",
+                    "Experience": 150,
+                    "RequiredLevel": 66,
+                    "Materials": [
+                      { "Name": "Cadantine potion (unf)", "Quantity": 1 },
+                      { "Name": "White berries", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Super defence(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Antifire potion",
+                    "Experience": 157.5,
+                    "RequiredLevel": 69,
+                    "Materials": [
+                      { "Name": "Lantadyme potion (unf)", "Quantity": 1 },
+                      { "Name": "Dragon scale dust", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Antifire potion(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Ranging potion",
+                    "Experience": 162.5,
+                    "RequiredLevel": 72,
+                    "Materials": [
+                      { "Name": "Dwarf weed potion (unf)", "Quantity": 1 },
+                      { "Name": "Wine of Zamorak", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Ranging potion(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Magic potion",
+                    "Experience": 172.5,
+                    "RequiredLevel": 76,
+                    "Materials": [
+                      { "Name": "Lantadyme potion (unf)", "Quantity": 1 },
+                      { "Name": "Potato cactus", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Magic potion(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Stamina potion",
+                    "Experience": 102,
+                    "RequiredLevel": 77,
+                    "Materials": [
+                      { "Name": "Super energy(4)", "Quantity": 1 },
+                      { "Name": "Amylase crystal", "Quantity": 4 }
+                    ],
+                    "Product": { "Name": "Stamina potion(4)", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Zamorak brew",
+                    "Experience": 175,
+                    "RequiredLevel": 78,
+                    "Materials": [
+                      { "Name": "Torstol potion (unf)", "Quantity": 1 },
+                      { "Name": "Jangerberries", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Zamorak brew(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Bastion potion",
+                    "Experience": 155,
+                    "RequiredLevel": 80,
+                    "Materials": [
+                      { "Name": "Cadantine blood potion (unf)", "Quantity": 1 },
+                      { "Name": "Wine of Zamorak", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Bastion potion(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Battlemage potion",
+                    "Experience": 155,
+                    "RequiredLevel": 80,
+                    "Materials": [
+                      { "Name": "Cadantine blood potion (unf)", "Quantity": 1 },
+                      { "Name": "Potato cactus", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Battlemage potion(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Saradomin brew",
+                    "Experience": 180,
+                    "RequiredLevel": 81,
+                    "Materials": [
+                      { "Name": "Toadflax potion (unf)", "Quantity": 1 },
+                      { "Name": "Crushed nest", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Saradomin brew(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Extended antifire",
+                    "Experience": 110,
+                    "RequiredLevel": 84,
+                    "Materials": [
+                      { "Name": "Antifire potion(4)", "Quantity": 1 },
+                      { "Name": "Lava scale shard", "Quantity": 4 }
+                    ],
+                    "Product": { "Name": "Extended antifire(4)", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Ancient brew",
+                    "Experience": 190,
+                    "RequiredLevel": 85,
+                    "Materials": [
+                      { "Name": "Dwarf weed potion (unf)", "Quantity": 1 },
+                      { "Name": "Nihil dust", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Ancient brew(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Anti-venom",
+                    "Experience": 120,
+                    "RequiredLevel": 87,
+                    "Materials": [
+                      { "Name": "Antidote++(4)", "Quantity": 1 },
+                      { "Name": "Zulrah's scales", "Quantity": 20 }
+                    ],
+                    "Product": { "Name": "Anti-venom(4)", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Armadyl brew",
+                    "Experience": 205,
+                    "RequiredLevel": 89,
+                    "Materials": [
+                      { "Name": "Umbral potion (unf)", "Quantity": 1 },
+                      { "Name": "Rainbow crab paste", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Armadyl brew(4)", "Quantity": 0.75 }
+                  },
+                  {
+                    "Title": "Super combat potion",
+                    "Experience": 150,
+                    "RequiredLevel": 90,
+                    "Materials": [
+                      { "Name": "Torstol", "Quantity": 1 },
+                      { "Name": "Super attack(4)", "Quantity": 1 },
+                      { "Name": "Super strength(4)", "Quantity": 1 },
+                      { "Name": "Super defence(4)", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Super combat potion(4)", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Super antifire potion",
+                    "Experience": 130,
+                    "RequiredLevel": 92,
+                    "Materials": [
+                      { "Name": "Crushed superior dragon bones", "Quantity": 1 },
+                      { "Name": "Antifire potion(4)", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Super antifire potion(4)", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Anti-venom+",
+                    "Experience": 125,
+                    "RequiredLevel": 94,
+                    "Materials": [
+                      { "Name": "Torstol", "Quantity": 1 },
+                      { "Name": "Anti-venom(4)", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Anti-venom+(4)", "Quantity": 1 }
+                  }
+                ]
+              }
+            }
+          },
+          "construction-training": {
+            "SortOrder": 4,
+            "Items": [
+              { "Name": "Plank" },
+              { "Name": "Oak plank" },
+              { "Name": "Teak plank" },
+              { "Name": "Mahogany plank" }
+            ],
+            "Methods": {
+              "mahogany-homes": {
+                "SortOrder": 1,
+                "SourceUrl": "https://oldschool.runescape.wiki/w/Mahogany_Homes",
+                "Recipes": [
+                  {
+                    "Title": "Mahogany Homes, normal",
+                    "Experience": 93.7,
+                    "RequiredLevel": 1,
+                    "Materials": [
+                      { "Name": "Plank", "Quantity": 1 },
+                      { "Name": "Steel bar", "Quantity": 0.054 }
+                    ]
+                  },
+                  {
+                    "Title": "Mahogany Homes, oak",
+                    "Experience": 200,
+                    "RequiredLevel": 20,
+                    "Materials": [
+                      { "Name": "Oak plank", "Quantity": 1 },
+                      { "Name": "Steel bar", "Quantity": 0.053 }
+                    ]
+                  },
+                  {
+                    "Title": "Mahogany Homes, teak",
+                    "Experience": 287.9,
+                    "RequiredLevel": 50,
+                    "Materials": [
+                      { "Name": "Teak plank", "Quantity": 1 },
+                      { "Name": "Steel bar", "Quantity": 0.044 }
+                    ]
+                  },
+                  {
+                    "Title": "Mahogany Homes, mahogany",
+                    "Experience": 346.1,
+                    "RequiredLevel": 70,
+                    "Materials": [
+                      { "Name": "Mahogany plank", "Quantity": 1 },
+                      { "Name": "Steel bar", "Quantity": 0.04 }
+                    ]
+                  }
+                ]
+              },
+              "own-house": {
+                "SortOrder": 2,
+                "SourceUrl": "https://oldschool.runescape.wiki/w/Construction_training",
+                "Recipes": [
+                  {
+                    "Title": "Oak larders",
+                    "Experience": 480,
+                    "RequiredLevel": 33,
+                    "Coins": 385,
+                    "Materials": [
+                      { "Name": "Oak plank", "Quantity": 8 }
+                    ]
+                  },
+                  {
+                    "Title": "Oak dungeon doors",
+                    "Experience": 600,
+                    "RequiredLevel": 74,
+                    "Coins": 481,
+                    "Materials": [
+                      { "Name": "Oak plank", "Quantity": 10 }
+                    ]
+                  },
+                  {
+                    "Title": "Teak garden benches",
+                    "Experience": 540,
+                    "RequiredLevel": 66,
+                    "Coins": 288,
+                    "Materials": [
+                      { "Name": "Teak plank", "Quantity": 6 }
+                    ]
+                  },
+                  {
+                    "Title": "Mounted mythical capes",
+                    "Experience": 370,
+                    "RequiredLevel": 50,
+                    "Coins": 144,
+                    "Materials": [
+                      { "Name": "Teak plank", "Quantity": 3 }
+                    ]
+                  },
+                  {
+                    "Title": "Mahogany tables",
+                    "Experience": 840,
+                    "RequiredLevel": 52,
+                    "Coins": 288,
+                    "Materials": [
+                      { "Name": "Mahogany plank", "Quantity": 6 }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "crafting-training": {
+            "SortOrder": 5,
+            "Items": [
+              { "Name": "Uncut sapphire" },
+              { "Name": "Uncut emerald" },
+              { "Name": "Uncut ruby" },
+              { "Name": "Uncut diamond" },
+              { "Name": "Uncut dragonstone" },
+              { "Name": "Molten glass" },
+              { "Name": "Battlestaff" },
+              { "Name": "Green dragon leather" },
+              { "Name": "Blue dragon leather" },
+              { "Name": "Red dragon leather" },
+              { "Name": "Black dragon leather" },
+              { "Name": "Amethyst" }
+            ],
+            "Methods": {
+              "gems": {
+                "SortOrder": 1,
+                "SourceUrl": "https://oldschool.runescape.wiki/w/Pay-to-play_Crafting_training",
+                "Recipes": [
+                  {
+                    "Title": "Cut sapphires",
+                    "Experience": 50,
+                    "RequiredLevel": 20,
+                    "Materials": [
+                      { "Name": "Uncut sapphire", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Sapphire", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Cut emeralds",
+                    "Experience": 67.5,
+                    "RequiredLevel": 27,
+                    "Materials": [
+                      { "Name": "Uncut emerald", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Emerald", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Cut rubies",
+                    "Experience": 85,
+                    "RequiredLevel": 34,
+                    "Materials": [
+                      { "Name": "Uncut ruby", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Ruby", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Cut diamonds",
+                    "Experience": 107.5,
+                    "RequiredLevel": 43,
+                    "Materials": [
+                      { "Name": "Uncut diamond", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Diamond", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Cut dragonstones",
+                    "Experience": 137.5,
+                    "RequiredLevel": 55,
+                    "Materials": [
+                      { "Name": "Uncut dragonstone", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Dragonstone", "Quantity": 1 }
+                  }
+                ]
+              },
+              "glass": {
+                "SortOrder": 2,
+                "SourceUrl": "https://oldschool.runescape.wiki/w/Pay-to-play_Crafting_training",
+                "Recipes": [
+                  {
+                    "Title": "Vials",
+                    "Experience": 35,
+                    "RequiredLevel": 33,
+                    "Materials": [
+                      { "Name": "Molten glass", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Vial", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Fishbowls",
+                    "Experience": 42.5,
+                    "RequiredLevel": 42,
+                    "Materials": [
+                      { "Name": "Molten glass", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Empty fishbowl", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Unpowered orbs",
+                    "Experience": 52.5,
+                    "RequiredLevel": 46,
+                    "Materials": [
+                      { "Name": "Molten glass", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Unpowered orb", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Lantern lenses",
+                    "Experience": 55,
+                    "RequiredLevel": 49,
+                    "Materials": [
+                      { "Name": "Molten glass", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Lantern lens", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Light orbs",
+                    "Experience": 70,
+                    "RequiredLevel": 87,
+                    "Materials": [
+                      { "Name": "Molten glass", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Light orb", "Quantity": 1 }
+                  }
+                ]
+              },
+              "battlestaves": {
+                "SortOrder": 3,
+                "SourceUrl": "https://oldschool.runescape.wiki/w/Pay-to-play_Crafting_training",
+                "Recipes": [
+                  {
+                    "Title": "Water battlestaves",
+                    "Experience": 100,
+                    "RequiredLevel": 54,
+                    "Materials": [
+                      { "Name": "Battlestaff", "Quantity": 1 },
+                      { "Name": "Water orb", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Water battlestaff", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Earth battlestaves",
+                    "Experience": 112.5,
+                    "RequiredLevel": 58,
+                    "Materials": [
+                      { "Name": "Battlestaff", "Quantity": 1 },
+                      { "Name": "Earth orb", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Earth battlestaff", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Fire battlestaves",
+                    "Experience": 125,
+                    "RequiredLevel": 62,
+                    "Materials": [
+                      { "Name": "Battlestaff", "Quantity": 1 },
+                      { "Name": "Fire orb", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Fire battlestaff", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Air battlestaves",
+                    "Experience": 137.5,
+                    "RequiredLevel": 66,
+                    "Materials": [
+                      { "Name": "Battlestaff", "Quantity": 1 },
+                      { "Name": "Air orb", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Air battlestaff", "Quantity": 1 }
+                  }
+                ]
+              },
+              "dragonhide": {
+                "SortOrder": 4,
+                "SourceUrl": "https://oldschool.runescape.wiki/w/Pay-to-play_Crafting_training",
+                "Recipes": [
+                  {
+                    "Title": "Green d'hide bodies",
+                    "Experience": 186,
+                    "RequiredLevel": 63,
+                    "Materials": [
+                      { "Name": "Green dragon leather", "Quantity": 3 }
+                    ],
+                    "Product": { "Name": "Green d'hide body", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Blue d'hide bodies",
+                    "Experience": 210,
+                    "RequiredLevel": 71,
+                    "Materials": [
+                      { "Name": "Blue dragon leather", "Quantity": 3 }
+                    ],
+                    "Product": { "Name": "Blue d'hide body", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Red d'hide bodies",
+                    "Experience": 234,
+                    "RequiredLevel": 77,
+                    "Materials": [
+                      { "Name": "Red dragon leather", "Quantity": 3 }
+                    ],
+                    "Product": { "Name": "Red d'hide body", "Quantity": 1 }
+                  },
+                  {
+                    "Title": "Black d'hide bodies",
+                    "Experience": 258,
+                    "RequiredLevel": 84,
+                    "Materials": [
+                      { "Name": "Black dragon leather", "Quantity": 3 }
+                    ],
+                    "Product": { "Name": "Black d'hide body", "Quantity": 1 }
+                  }
+                ]
+              },
+              "amethyst": {
+                "SortOrder": 5,
+                "SourceUrl": "https://oldschool.runescape.wiki/w/Amethyst",
+                "Recipes": [
+                  {
+                    "Title": "Amethyst bolt tips",
+                    "Experience": 60,
+                    "RequiredLevel": 83,
+                    "Materials": [
+                      { "Name": "Amethyst", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Amethyst bolt tips", "Quantity": 15 }
+                  },
+                  {
+                    "Title": "Amethyst arrowtips",
+                    "Experience": 60,
+                    "RequiredLevel": 85,
+                    "Materials": [
+                      { "Name": "Amethyst", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Amethyst arrowtips", "Quantity": 15 }
+                  },
+                  {
+                    "Title": "Amethyst javelin tips",
+                    "Experience": 60,
+                    "RequiredLevel": 87,
+                    "Materials": [
+                      { "Name": "Amethyst", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Amethyst javelin tips", "Quantity": 5 }
+                  },
+                  {
+                    "Title": "Amethyst dart tips",
+                    "Experience": 60,
+                    "RequiredLevel": 89,
+                    "Materials": [
+                      { "Name": "Amethyst", "Quantity": 1 }
+                    ],
+                    "Product": { "Name": "Amethyst dart tip", "Quantity": 8 }
+                  }
+                ]
+              }
+            }
+          },
+          "runes": {
+            "SortOrder": 6,
             "Items": [
               { "Name": "Air rune" },
               { "Name": "Water rune" },
@@ -189,7 +798,7 @@
             ]
           },
           "raid-gear": {
-            "SortOrder": 4,
+            "SortOrder": 7,
             "Items": [
               { "Name": "Twisted bow" },
               { "Name": "Kodai insignia" },
@@ -204,7 +813,7 @@
               { "Name": "Twisted buckler" },
               { "Name": "Dexterous prayer scroll" },
               { "Name": "Arcane prayer scroll" },
-              { "Name": "Scythe of vitur (uncharged)" },
+              { "Name": "Scythe of Vitur (uncharged)" },
               { "Name": "Ghrazi rapier" },
               { "Name": "Sanguinesti staff (uncharged)" },
               { "Name": "Avernic defender hilt" },
@@ -224,7 +833,7 @@
             ]
           },
           "herblore-supplies": {
-            "SortOrder": 5,
+            "SortOrder": 8,
             "Items": [
               { "Name": "Grimy guam leaf" },
               { "Name": "Grimy marrentill" },
@@ -251,7 +860,7 @@
               { "Name": "Snape grass" },
               { "Name": "Mort myre fungus" },
               { "Name": "Dragon scale dust" },
-              { "Name": "Wine of zamorak" },
+              { "Name": "Wine of Zamorak" },
               { "Name": "Potato cactus" },
               { "Name": "Crushed nest" },
               { "Name": "Amylase crystal" },

@@ -28,6 +28,11 @@ public sealed class MarketplaceListPageIntegrationTests(DatabaseFixture fixture)
         var document = new HtmlParser().ParseDocument(html);
         Assert.NotNull(document.QuerySelector("table.data-table tbody th a[href='/marketplaces/skinport/']"));
         Assert.NotNull(document.QuerySelector("a[href='/methodology/marketplace-fees/']"));
+
+        // One seller fee is confirmed and no buyer fee, so only the first has a column.
+        var headers = document.QuerySelectorAll("table.data-table thead th").Select(header => header.TextContent.Trim()).ToList();
+        Assert.Contains(headers, header => header.StartsWith("Seller fee", StringComparison.Ordinal));
+        Assert.DoesNotContain(headers, header => header.StartsWith("Buyer fee", StringComparison.Ordinal));
     }
 
     [Theory]
