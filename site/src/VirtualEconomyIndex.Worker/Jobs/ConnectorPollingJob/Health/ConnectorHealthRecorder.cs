@@ -123,8 +123,9 @@ public sealed partial class ConnectorHealthRecorder(MySqlDataSource dataSource, 
     }
 
     // The orchestrator ruled that a paused connector maps to Open: the CircuitState enum has no Paused value.
+    // A pause covers the whole connector, also for the row of one of its further games ("Waxpeer:rust").
     private CircuitState CircuitStateFor(string connectorName) =>
-        pauseRegistry.IsPaused(connectorName, out _) ? CircuitState.Open : CircuitState.Closed;
+        pauseRegistry.IsPaused(connectorName.Split(':')[0], out _) ? CircuitState.Open : CircuitState.Closed;
 
     // A query string runs from "?" to the next white space or quote inside a URL that starts with a scheme.
     [GeneratedRegex(@"(?<=\b[a-zA-Z][a-zA-Z0-9+.\-]*://[^\s?""'<>]*)\?[^\s""'<>]*")]

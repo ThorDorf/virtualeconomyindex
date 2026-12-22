@@ -10,5 +10,8 @@ public enum ContentGame
     Poe2,
     Mtg,
     Gw2,
+    Rust,
+    Dota2,
+    Tf2,
     All,
 }
