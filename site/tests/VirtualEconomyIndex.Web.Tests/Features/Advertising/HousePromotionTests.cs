@@ -38,6 +38,17 @@ public sealed class HousePromotionTests
     }
 
     [Fact]
+    public void The_style_guide_keeps_the_promotion_of_the_design_document()
+    {
+        using var factory = new HostingWebApplicationFactory();
+        using var scope = factory.Services.CreateScope();
+        var context = new ViewContext { HttpContext = new DefaultHttpContext() };
+        context.HttpContext.Items[AdvertisingSlotOverride.ItemKey] = new AdvertisingSlotOverride(true, "None");
+
+        Assert.Equal("CreateAlert", scope.ServiceProvider.GetRequiredService<IHousePromotionProvider>().GetPromotion(AdvertisingSlotName.Rail, context).Key);
+    }
+
+    [Fact]
     public void A_promotion_waits_for_its_feature()
     {
         using var factory = new HostingWebApplicationFactory(additionalSettings: new Dictionary<string, string?> { ["Features:Alerts"] = "true" });
