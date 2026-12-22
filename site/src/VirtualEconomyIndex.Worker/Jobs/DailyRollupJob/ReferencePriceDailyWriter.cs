@@ -2,7 +2,7 @@ using MySqlConnector;
 
 namespace VirtualEconomyIndex.Worker.Jobs.DailyRollupJob;
 
-/// <summary><see cref="IReferencePriceDailyWriter"/> with one parameterised statement through the singleton <see cref="MySqlDataSource"/> (rule 4).</summary>
+/// <summary><see cref="IReferencePriceDailyWriter"/> with parameterised statements through the singleton <see cref="MySqlDataSource"/> (rule 4).</summary>
 internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IReferencePriceDailyWriter
 {
     /// <summary>
@@ -12,12 +12,14 @@ internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IR
     /// previous day's close (carried forward); high and low are the extremes of the hourly prices and the open. A variant
     /// with neither an hourly price, nor a previous row, nor a current reference price older than the end of the day has no
     /// row. <c>listed_value</c> is the current value when the day is today; otherwise an existing value is kept and a new row
-    /// carries the previous day's value forward. The final select has no <c>GROUP BY</c>, so the update clause may name its
-    /// columns.
+    /// carries the previous day's value forward. Every row written here is our own close, so its <c>history_basis</c> is
+    /// <c>Archive</c>, also when it replaces an imported <c>Backcast</c> row; a <c>Backcast</c> close is another source's price, so
+    /// it is never carried forward into our archive (decision DATA-10). The final select has no <c>GROUP BY</c>, so the update
+    /// clause may name its columns.
     /// </summary>
     private const string ReferencePriceDailyStatement = """
         INSERT INTO reference_price_daily
-            (variant_identifier, price_date, open_price, high_price, low_price, close_price, marketplace_count, total_quantity, listed_value)
+            (variant_identifier, price_date, open_price, high_price, low_price, close_price, marketplace_count, total_quantity, listed_value, history_basis)
         WITH ranked_hourly AS (
             SELECT
                 variant_identifier,
@@ -38,7 +40,7 @@ internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IR
         previous_day AS (
             SELECT variant_identifier, close_price, marketplace_count, total_quantity, listed_value
             FROM reference_price_daily
-            WHERE price_date = @previousDate AND close_price IS NOT NULL
+            WHERE price_date = @previousDate AND close_price IS NOT NULL AND history_basis = 'Archive'
         ),
         current_price AS (
             SELECT variant_identifier, price, marketplace_count, total_quantity, listed_value
@@ -75,7 +77,8 @@ internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IR
             computed.close_value,
             computed.marketplace_count,
             computed.total_quantity,
-            computed.listed_value
+            computed.listed_value,
+            'Archive'
         FROM merged AS computed
         WHERE computed.close_value IS NOT NULL
         ON DUPLICATE KEY UPDATE
@@ -85,7 +88,24 @@ internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IR
             close_price = computed.close_value,
             marketplace_count = computed.marketplace_count,
             total_quantity = computed.total_quantity,
-            listed_value = IF(@isToday, computed.listed_value, reference_price_daily.listed_value)
+            listed_value = IF(@isToday OR reference_price_daily.history_basis = 'Backcast', computed.listed_value, reference_price_daily.listed_value),
+            history_basis = 'Archive'
+        """;
+
+    /// <summary>
+    /// Until a variant has its first own close, every day has a <c>Backcast</c> row (decision DATA-10): the one of the day before is
+    /// repeated under the same label, because the backcast itself returns to a variant only after its next import.
+    /// </summary>
+    private const string CarryBackcastForwardStatement = """
+        INSERT INTO reference_price_daily
+            (variant_identifier, price_date, open_price, high_price, low_price, close_price, marketplace_count, total_quantity, listed_value, history_basis)
+        SELECT previous_day.variant_identifier, @priceDate, previous_day.close_price, previous_day.close_price, previous_day.close_price,
+            previous_day.close_price, previous_day.marketplace_count, previous_day.total_quantity, 0, 'Backcast'
+        FROM reference_price_daily AS previous_day
+        LEFT JOIN reference_price_daily AS same_day
+            ON same_day.variant_identifier = previous_day.variant_identifier AND same_day.price_date = @priceDate
+        WHERE previous_day.price_date = @previousDate AND previous_day.history_basis = 'Backcast'
+            AND previous_day.close_price IS NOT NULL AND same_day.variant_identifier IS NULL
         """;
 
     public async Task<int> UpsertAsync(DateOnly priceDate, bool isToday, CancellationToken cancellationToken)
@@ -99,6 +119,12 @@ internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IR
         command.Parameters.AddWithValue("@dayStartUtc", dayStartUtc);
         command.Parameters.AddWithValue("@dayEndUtc", dayStartUtc.AddDays(1));
         command.Parameters.AddWithValue("@isToday", isToday);
-        return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        var writtenCount = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+
+        await using var carryCommand = connection.CreateCommand();
+        carryCommand.CommandText = CarryBackcastForwardStatement;
+        carryCommand.Parameters.AddWithValue("@priceDate", dayStartUtc.Date);
+        carryCommand.Parameters.AddWithValue("@previousDate", dayStartUtc.Date.AddDays(-1));
+        return writtenCount + await carryCommand.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 }
