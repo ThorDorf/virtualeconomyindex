@@ -155,7 +155,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             heading,
             Lead: introduction,
             UpdatedAt: dataUpdated is { } updated ? new DateTimeOffset(DateTime.SpecifyKind(updated, DateTimeKind.Utc)) : null,
-            Breadcrumb: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
+            Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
         var movers = showMove
             ? list.Items
                 .Where(item => item is { ReferencePrice: not null, ChangePercent24Hours: not null and not 0m })

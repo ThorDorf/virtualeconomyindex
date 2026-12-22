@@ -186,7 +186,7 @@ public abstract class MoversPageModelBase(
             UpdatedAt: Read.CalculatedAtUtc is { } calculated ? new DateTimeOffset(calculated, TimeSpan.Zero) : null,
             Choices: WindowChoices,
             ChoicesLabel: text["WindowTabsLabel"].Value,
-            Breadcrumb: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
+            Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
         if (Rows.Count == 0)
         {
             return stage;

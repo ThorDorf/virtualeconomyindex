@@ -80,7 +80,7 @@ public sealed class ToolsHubModel(ToolPageContext context, IStringLocalizer<Tool
             Lead: text["Purpose"].Value,
             Note: text["StageNote"].Value,
             UpdatedAt: new DateTimeOffset(updated),
-            Breadcrumb: Trail);
+            Trail: Trail);
         return Page();
     }
 }

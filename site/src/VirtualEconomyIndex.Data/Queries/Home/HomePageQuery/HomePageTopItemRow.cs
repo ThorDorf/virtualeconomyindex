@@ -23,4 +23,6 @@ internal sealed class HomePageTopItemRow
     public decimal ListedValue { get; init; }
 
     public DateTime CalculatedAtUtc { get; init; }
+
+    public int VariantIdentifier { get; init; }
 }

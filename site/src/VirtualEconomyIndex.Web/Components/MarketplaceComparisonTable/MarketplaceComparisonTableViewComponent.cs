@@ -55,7 +55,8 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
             .FirstOrDefault();
 
         // A column that says nothing new is left out: no marketplace adds a buyer fee, or none publishes buy orders.
-        var hasBuyerFees = offers.Any(offer => offer.TotalBuyerPrice != offer.LowestAsk);
+        var hasBuyerFees = offers.Any(offer => offer.TotalBuyerPrice is { } total && total != offer.LowestAsk);
+        var unconfirmed = offers.Where(offer => offer.TotalBuyerPrice is null && offer.LowestAsk is not null).Select(offer => offer.Name).ToList();
         var hasBids = offers.Any(offer => offer.HighestBid is not null);
 
         var now = clock.UtcNow;
@@ -63,11 +64,9 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
         {
             var listingsText = offer.Listings is null ? null : formatter.FormatCount(offer.Listings.Value, CountContext.Table);
             var summaryParts = new List<string>();
-            if (hasBuyerFees)
+            if (hasBuyerFees && offer.TotalBuyerPrice is not null)
             {
-                summaryParts.Add(offer.TotalBuyerPrice is null
-                    ? localizer["FeeNotConfirmed"].Value
-                    : localizer["SummaryAfterFees", formatter.FormatPrice(offer.TotalBuyerPrice)].Value);
+                summaryParts.Add(localizer["SummaryAfterFees", formatter.FormatPrice(offer.TotalBuyerPrice)].Value);
             }
 
             if (offer.Listings is not null)
@@ -82,8 +81,7 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
                 Rel: offer.IsAffiliate ? AffiliateRel : PlainRel,
                 ActionText: localizer["ViewOn", offer.Name].Value,
                 ListingsText: listingsText,
-                SummaryText: string.Concat(summaryParts.Select(part => part + " · ")),
-                FeeNotConfirmedText: offer.TotalBuyerPrice is null ? localizer["FeeNotConfirmed"].Value : null);
+                SummaryText: string.Concat(summaryParts.Select(part => part + " · ")));
         }).ToArray();
 
         ColumnDefinition[] columns =
@@ -103,6 +101,7 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
             Rows: rows,
             Sort: sort,
             HasBuyerFees: hasBuyerFees,
+            UnconfirmedFeesText: unconfirmed.Count == 0 ? null : localizer["UnconfirmedFees", string.Join(", ", unconfirmed)].Value,
             MethodologyUrl: methodologyUrl,
             MethodologyText: localizer["Methodology"].Value,
             LowestText: localizer["Lowest"].Value,
