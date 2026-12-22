@@ -6,6 +6,8 @@ public enum ContentGame
     Cs2,
     Osrs,
     Rs3,
+    Ffxiv,
+    Eve,
     Poe,
     Poe2,
     Mtg,

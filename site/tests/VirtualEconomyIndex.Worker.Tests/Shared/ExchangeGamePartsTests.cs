@@ -109,6 +109,13 @@ public sealed class ExchangeGamePartsTests(DatabaseFixture fixture) : IAsyncLife
         await importer.RunStepAsync(options, Read, Step(null), CancellationToken.None);
         Assert.Equal("1 from " + Yesterday.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), requests[0]);
         Assert.Equal("First,Later", await ReadAsync("SELECT GROUP_CONCAT(source_name ORDER BY price_date) FROM source_price_daily WHERE source_name IN ('First', 'Later')"));
+
+        // An item that was last traded long ago does not make the source send all the days since.
+        requests.Clear();
+        options.MaximumLaterDays = 1;
+        clock.Advance(TimeSpan.FromDays(5));
+        await importer.RunStepAsync(options, Read, Step(null), CancellationToken.None);
+        Assert.Equal("1 from " + Yesterday.AddDays(6).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), requests[0]);
     }
 
     private async Task CheckPollAsync(IServiceProvider services)

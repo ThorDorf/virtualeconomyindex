@@ -104,10 +104,10 @@ public sealed class ItemPriceListViewBuilder(
         var divisor = isTraining ? lead.Experience : 1m;
         var decimals = isTraining ? 1 : 0;
         var noteKey = isTraining ? listSlug + ".StageNote" : game.Lists[listSlug].Items.Count == 0 ? "StageNoteMostTraded" : "StageNoteMove";
-        var pageFormat = StageNumberFormat.ForPage(formatter.GameCurrencyCode);
+        var pageFormat = formatter.PageNumberFormat;
 
         // Gold is written out beside the number; every other currency is printed as on the item pages.
-        var isGold = isTraining || pageFormat == StageNumberFormat.Gold;
+        var isGold = isTraining || !pageFormat.IsCopper;
         return stage with
         {
             Number = !isGold ? formatter.FormatPrice(lead.Row.Price) : (lead.Row.Price / divisor).ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),

@@ -67,14 +67,19 @@ public sealed partial class DailySeriesImporter(
                 return JobStepResult.Completed(items, failed, Summarise(items, days, failed));
             }
 
-            // Items without any day ask for the whole history, so they go in a request of their own.
-            var missing = batch.Where(item => item.NewestDay is null || item.NewestDay < lastDay).GroupBy(item => item.NewestDay is null);
-            foreach (var group in missing.Select(group => group.ToList()))
+            var missing = batch.Where(item => item.NewestDay is null || item.NewestDay < lastDay).ToList();
+
+            // Items without any day are asked for on their own. Otherwise one that is never traded makes the source send the whole history of the others every day.
+            foreach (var group in missing.GroupBy(item => item.NewestDay is null).Select(group => group.ToList()))
             {
                 try
                 {
                     days += await ImportAsync(options, readSeries, group, lastDay, startedAtUtc, cancellationToken).ConfigureAwait(false);
                     items += group.Count;
+                }
+                catch (ConnectorPausedException paused)
+                {
+                    return JobStepResult.Completed(items, failed + 1, string.Create(CultureInfo.InvariantCulture, $"The source is paused until {paused.ResumeAtUtc:O}."));
                 }
                 catch (Exception exception) when (exception is HttpRequestException or ExecutionRejectedException or JsonException)
                 {
@@ -99,7 +104,8 @@ public sealed partial class DailySeriesImporter(
         CancellationToken cancellationToken)
     {
         var oldestDay = lastDay.AddDays(1 - options.MaximumDays);
-        DateOnly FirstDay(SeriesItem item) => item.NewestDay is { } newest && newest >= oldestDay ? newest.AddDays(1) : oldestDay;
+        var oldestLaterDay = lastDay.AddDays(1 - options.MaximumLaterDays);
+        DateOnly FirstDay(SeriesItem item) => item.NewestDay is not { } newest ? oldestDay : newest >= oldestLaterDay ? newest.AddDays(1) : oldestLaterDay;
 
         var series = await readSeries([.. items.Select(item => item.ExternalItemIdentifier)], items.Min(FirstDay), cancellationToken).ConfigureAwait(false);
         var importedAtUtc = new DateTime(nowUtc.Ticks - (nowUtc.Ticks % TimeSpan.TicksPerSecond), DateTimeKind.Utc);
