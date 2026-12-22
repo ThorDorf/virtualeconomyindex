@@ -259,7 +259,11 @@ internal sealed class ItemPageQuery(
                 join collection in context.Set<Collection>().AsNoTracking()
                     on collectionItem.CollectionIdentifier equals collection.Identifier
                 orderby collection.Name, collection.Identifier
-                select new ItemPageCollectionReadModel(collection.Name, collection.Slug))
+                select new ItemPageCollectionReadModel(
+                    collection.Name,
+                    collection.Slug,
+                    context.Set<PageIndexState>().Any(state =>
+                        state.PageType == PageType.Collection && state.EntityIdentifier == collection.Identifier && state.State != IndexState.Hidden)))
             .ToListAsync(cancellationToken);
     }
 
@@ -283,6 +287,9 @@ internal sealed class ItemPageQuery(
                 {
                     Name = container.Item!.Name,
                     Slug = container.Item!.Slug,
+                    ContainerType = container.ContainerType,
+                    IsPageServed = context.Set<PageIndexState>().Any(state =>
+                        state.PageType == PageType.Container && state.EntityIdentifier == container.Identifier && state.State != IndexState.Hidden),
                     RarityName = rarity!.Name,
                     IsSpecialItem = content.IsSpecialItem,
                     DropProbability = content.DropProbability,
@@ -297,6 +304,8 @@ internal sealed class ItemPageQuery(
             .Select(row => new ItemPageContainerReadModel(
                 row.Name,
                 row.Slug,
+                row.ContainerType,
+                row.IsPageServed,
                 row.RarityName,
                 row.IsSpecialItem,
                 row.DropProbability ?? (row is { RarityProbability: { } probability, RarityItemCount: > 0 }
@@ -316,6 +325,8 @@ internal sealed class ItemPageQuery(
                 select new ItemPageIndexMembershipReadModel(
                     constituent.Index!.Slug,
                     constituent.Index.Name,
+                    context.Set<PageIndexState>().Any(state =>
+                        state.PageType == PageType.Index && state.EntityIdentifier == constituent.IndexIdentifier && state.State != IndexState.Hidden),
                     constituent.VariantIdentifier,
                     constituent.Weight))
             .ToListAsync(cancellationToken);

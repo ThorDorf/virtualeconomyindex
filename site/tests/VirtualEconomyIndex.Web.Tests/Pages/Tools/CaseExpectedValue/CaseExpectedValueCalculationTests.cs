@@ -47,6 +47,25 @@ public sealed class CaseExpectedValueCalculationTests
     }
 
     [Fact]
+    public void Gloves_without_StatTrak_are_fully_priced_and_a_vanilla_knife_is_weighed_by_the_StatTrak_chance()
+    {
+        var gloves = Item(1, null) with
+        {
+            AttributesJson = GameAttributeSerializer.Serialize(new { minimumFloat = 0.00m, maximumFloat = 0.07m }),
+            Variants = [Variant(1, new CounterStrike2VariantAttributes(Exterior.FactoryNew, false, false), 10m)],
+        };
+        var knife = Item(2, null) with
+        {
+            Variants = [Variant(2, new CounterStrike2VariantAttributes(null, false, false), 100m), Variant(3, new CounterStrike2VariantAttributes(null, true, false), 200m)],
+        };
+
+        var result = CaseExpectedValueCalculation.Calculate(Container(Tier(1m, gloves, knife)), Attributes, 1m, 0.9m)!;
+
+        Assert.Equal(1m, result.PricedContentShare);
+        Assert.Equal([10m, 110m], result.Contributions.Select(contribution => contribution.Value));
+    }
+
+    [Fact]
     public void Too_few_prices_give_no_expected_value()
     {
         var result = CaseExpectedValueCalculation.Calculate(Container(Tier(1m, Item(1, 5m), Item(2, null))), Attributes, 1m, 0.9m)!;

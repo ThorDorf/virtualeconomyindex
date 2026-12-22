@@ -78,7 +78,7 @@ public sealed class CaseTableSourcesTests
     {
         public ContainerListSort? Sort { get; private set; }
 
-        public Task<ContainerListReadModel?> GetAsync(string gameSlug, ContainerListSort sort, PagedRequest page, CancellationToken cancellationToken)
+        public Task<ContainerListReadModel?> GetAsync(string gameSlug, ContainerType? containerType, ContainerListSort sort, PagedRequest page, CancellationToken cancellationToken)
         {
             Sort = sort;
             return Task.FromResult<ContainerListReadModel?>(
