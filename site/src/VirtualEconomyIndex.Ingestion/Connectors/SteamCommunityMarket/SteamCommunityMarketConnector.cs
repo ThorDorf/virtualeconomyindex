@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Net;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -29,8 +28,9 @@ public sealed partial class SteamCommunityMarketConnector(
     public ConnectorCapabilities Capabilities { get; } = new(ReturnsCompleteSnapshot: false, RequiresItemList: true);
 
     /// <summary>
-    /// Yields one observation for every requested name, with null prices when Steam has none, so the resume cursor
-    /// always moves on and a name without a price can never hold up a pass.
+    /// Yields one observation for every requested name, so the resume cursor always moves on. A name whose answer failed or could
+    /// not be read yields an observation without a name: the polling job keeps its cursor, counts it as invalid and drops it, so
+    /// the stored price stays.
     /// </summary>
     public async IAsyncEnumerable<MarketplaceObservation> FetchAsync(
         ConnectorFetchContext context,
@@ -48,7 +48,8 @@ public sealed partial class SteamCommunityMarketConnector(
             yield break;
         }
 
-        IReadOnlyList<string> names = context.RequestedMarketHashNames;
+        // The job orders the names by value, which changes during a pass; the cursor needs an order that does not.
+        List<string> names = [.. context.RequestedMarketHashNames.Order(StringComparer.Ordinal)];
         if (completedCount >= names.Count)
         {
             // The list became shorter during the pass; the rest of it is done, so a new pass starts.
@@ -64,15 +65,15 @@ public sealed partial class SteamCommunityMarketConnector(
             string marketHashName = names[index];
             SteamCommunityMarketPrice price = await RequestPriceAsync(client, context.SourceGameKey, marketHashName, cancellationToken).ConfigureAwait(false);
             DateTime observedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
-            if (price.IsMalformed)
+            if (!price.HasAnswer)
             {
-                LogMalformedResponse(marketHashName);
+                LogNoAnswer(marketHashName);
             }
 
             int nextIndex = index + 1;
             string position = nextIndex >= names.Count ? DoneMarker : nextIndex.ToString(CultureInfo.InvariantCulture);
             yield return new MarketplaceObservation(
-                MarketHashName: marketHashName,
+                MarketHashName: price.HasAnswer ? marketHashName : string.Empty,
                 ExternalItemIdentifier: null,
                 LowestPrice: price.LowestPrice,
                 CurrencyCode: SteamCommunityMarketResponseParser.CurrencyCode,
@@ -96,12 +97,6 @@ public sealed partial class SteamCommunityMarketConnector(
         // observations already yielded keeps the position, so the next run resumes from it.
         using HttpResponseMessage response = await client.GetAsync(new Uri(path, UriKind.Relative), cancellationToken).ConfigureAwait(false);
         string body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-        if (response.StatusCode == HttpStatusCode.InternalServerError && SteamCommunityMarketResponseParser.Parse(body) == SteamCommunityMarketPrice.None)
-        {
-            // Steam is reported to answer an unknown name with status 500 and {"success":false}: an answer, not an outage.
-            return SteamCommunityMarketPrice.None;
-        }
-
         response.EnsureSuccessStatusCode();
         return SteamCommunityMarketResponseParser.Parse(body);
     }
@@ -135,6 +130,6 @@ public sealed partial class SteamCommunityMarketConnector(
     [LoggerMessage(Level = LogLevel.Debug, Message = "Steam pass started at {PassStartedAtUtc:O} is younger than {PassIntervalSeconds} seconds; nothing requested.")]
     private partial void LogPassWaiting(DateTime passStartedAtUtc, int passIntervalSeconds);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "The Steam price overview of {MarketHashName} could not be read as United States dollars; no price is recorded.")]
-    private partial void LogMalformedResponse(string marketHashName);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The Steam price overview of {MarketHashName} was unsuccessful or not in United States dollars; the stored price stays.")]
+    private partial void LogNoAnswer(string marketHashName);
 }

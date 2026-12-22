@@ -3,12 +3,17 @@ using System.Text.Json;
 
 namespace VirtualEconomyIndex.Ingestion.Connectors.SteamCommunityMarket;
 
-/// <summary>What one response says about an item: null fields are unknown, and <see cref="IsMalformed"/> marks text that could not be read.</summary>
-internal sealed record SteamCommunityMarketPrice(decimal? LowestPrice, decimal? MedianPrice, int? SalesCountLast24Hours, bool IsMalformed)
+/// <summary>
+/// What one response says about an item. A null <see cref="LowestPrice"/> means that nothing is listed, unless the response is one
+/// of the two below, which say nothing about the price.
+/// </summary>
+internal sealed record SteamCommunityMarketPrice(decimal? LowestPrice, decimal? MedianPrice, int? SalesCountLast24Hours, bool HasAnswer = true)
 {
-    public static readonly SteamCommunityMarketPrice None = new(null, null, null, IsMalformed: false);
+    /// <summary>Steam answered <c>success</c> false: an unknown name or a passing failure.</summary>
+    public static readonly SteamCommunityMarketPrice Unsuccessful = new(null, null, null, HasAnswer: false);
 
-    public static readonly SteamCommunityMarketPrice Malformed = new(null, null, null, IsMalformed: true);
+    /// <summary>The response could not be read as United States dollars.</summary>
+    public static readonly SteamCommunityMarketPrice Malformed = new(null, null, null, HasAnswer: false);
 }
 
 /// <summary>Pure parser of one <c>market/priceoverview</c> response (data sources section 2.10).</summary>
@@ -19,7 +24,7 @@ internal static class SteamCommunityMarketResponseParser
     private const char DollarSign = '$';
 
     /// <summary>
-    /// A response without <c>success</c> or without <c>lowest_price</c> has no price. A price in any format other than
+    /// A successful response without <c>lowest_price</c> has a null price. A price in any format other than
     /// dollar text makes the whole response malformed: a currency is never guessed.
     /// </summary>
     public static SteamCommunityMarketPrice Parse(string json)
@@ -38,7 +43,7 @@ internal static class SteamCommunityMarketResponseParser
 
         if (overview is not { Success: true })
         {
-            return SteamCommunityMarketPrice.None;
+            return overview is null ? SteamCommunityMarketPrice.Malformed : SteamCommunityMarketPrice.Unsuccessful;
         }
 
         if (!TryReadDollars(overview.LowestPrice, out decimal? lowestPrice)
@@ -48,7 +53,7 @@ internal static class SteamCommunityMarketResponseParser
             return SteamCommunityMarketPrice.Malformed;
         }
 
-        return new SteamCommunityMarketPrice(lowestPrice, medianPrice, salesCount, IsMalformed: false);
+        return new SteamCommunityMarketPrice(lowestPrice, medianPrice, salesCount);
     }
 
     /// <summary>Reads <c>$1,234.56</c>. An absent text is a null amount; anything else that is not positive dollar text fails.</summary>

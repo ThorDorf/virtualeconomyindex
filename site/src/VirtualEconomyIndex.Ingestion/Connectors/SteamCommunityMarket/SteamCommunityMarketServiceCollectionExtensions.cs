@@ -20,7 +20,8 @@ public static class SteamCommunityMarketServiceCollectionExtensions
             {
                 AutomaticDecompression = DecompressionMethods.All,
                 UseCookies = false,
-            });
+            })
+            .AddHttpMessageHandler(() => new SteamCommunityMarketUnknownNameHandler());
         return services;
     }
 }

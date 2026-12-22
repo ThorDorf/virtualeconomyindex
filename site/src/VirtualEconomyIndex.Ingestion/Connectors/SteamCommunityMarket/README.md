@@ -11,18 +11,18 @@ No request was sent to Steam while developing (project rule), so these are not v
 
 - (a) response fields `success`, `lowest_price`, `volume`, `median_price`: not verified.
 - (b) dollar text for `currency=1`, with an optional ` USD` after the amount: not verified. Any other format gives no price and a warning in the log.
-- (c) status 500 with `{"success":false}` for an unknown name: not verified. It counts as "no price"; any other status 500 fails the run.
+- (c) status 500 with `{"success":false}` for an unknown name: not verified. The name is skipped without a retry; any other status 500 is retried and then fails the run.
 - (d) limit: community reports say about 20 requests per minute per address. This connector sends at most 10 and the history client of ING-063 at most 5.
 
 The fixtures are built by hand (`*-documentation-example.json`); they are not live responses.
 
 ## Behaviour
 
-- `ConnectorPollingJob` asks for the `MaximumItemsPerCycle` (500) variants with the highest listed value. Every requested name yields one observation, with null prices when Steam has none, so a name without a price never holds up a pass.
+- `ConnectorPollingJob` asks for the `MaximumItemsPerCycle` (200) variants with the highest listed value; the connector asks for them in name order, so a changed value does not move the cursor. A name with nothing listed gets a null price. A failed or unreadable answer is counted as invalid and leaves the stored price; the pass moves on.
 - Cursor: `<names completed>|<pass start, ISO 8601>`, then `done|<pass start>`. While the pass start is younger than `PollingIntervalSeconds`, nothing is sent.
 - `volume` is sales in 24 hours (`SalesCountLast24Hours`). The endpoint has no listing count, so `Quantity` is null.
 - HTTP 429 or 403 pauses the connector for `Backoff:InitialPauseSeconds` (1800, doubling); the next run resumes from the cursor.
-- One step sends about 7 requests (`TimeoutSeconds` 45), so a pass of 500 names needs about 70 steps.
+- One step sends about 7 requests (`TimeoutSeconds` 45), so a pass of 200 names needs about 30 steps, or 2.5 to 5 hours.
 
 ## Switches
 
