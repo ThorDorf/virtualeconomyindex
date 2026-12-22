@@ -120,7 +120,10 @@ public sealed partial class ConnectorPollingJob(
             game.SourceGameKey ?? string.Empty,
             pollStartedAtUtc,
             requestedMarketHashNames,
-            resumeCursor);
+            resumeCursor,
+            capabilities.RequiresItemList
+                ? await LoadRequestedExternalItemIdentifiersAsync(game.Identifier, marketplaceIdentifier, options.MaximumItemsPerCycle, cancellationToken).ConfigureAwait(false)
+                : null);
 
         // (c2) A snapshot prepared in steps (decision DATA-9): prepare first; apply only in the step that finds it ready.
         var preparesSnapshot = false;
@@ -437,6 +440,25 @@ public sealed partial class ConnectorPollingJob(
             select variant.MarketHashName!;
 
         return await query.Take(maximumItems).ToListAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// The identifiers this marketplace has for the variants of the game that have no market hash name, the most valuable first:
+    /// by price times the sales of the last 24 hours, then by variant. Empty for a game that is matched by name.
+    /// </summary>
+    private async Task<IReadOnlyList<string>> LoadRequestedExternalItemIdentifiersAsync(short gameIdentifier, short marketplaceIdentifier, int maximumItems, CancellationToken cancellationToken)
+    {
+        var query =
+            from mapping in databaseContext.Set<MarketplaceVariantMapping>().AsNoTracking()
+            join variant in databaseContext.Set<ItemVariant>().AsNoTracking() on mapping.VariantIdentifier equals variant.Identifier
+            where mapping.MarketplaceIdentifier == marketplaceIdentifier && variant.GameIdentifier == gameIdentifier && variant.MarketHashName == null
+            join summary in databaseContext.Set<MarketplaceListingSummary>().AsNoTracking().Where(summary => summary.MarketplaceIdentifier == marketplaceIdentifier)
+                on variant.Identifier equals summary.VariantIdentifier into summaries
+            from summary in summaries.DefaultIfEmpty()
+            orderby summary == null ? 0m : (summary.LowestPrice ?? 0m) * (summary.SalesCountLast24Hours ?? 0) descending, variant.Identifier
+            select mapping.ExternalItemIdentifier;
+
+        return await query.Take(Math.Max(0, maximumItems)).ToListAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private static int? StatusCodeOf(Exception? exception)
