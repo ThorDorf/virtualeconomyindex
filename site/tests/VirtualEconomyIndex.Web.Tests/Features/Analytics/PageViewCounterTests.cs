@@ -115,6 +115,35 @@ public sealed class PageViewCounterTests
     }
 
     [Fact]
+    public async Task Coming_back_to_an_unchanged_page_is_a_visit_but_no_page_view_and_a_reload_of_it_is_neither()
+    {
+        await using var fixture = await Fixture.StartAsync();
+
+        await fixture.Open("/unchanged/", referrer: null, "none");
+        await fixture.Open("/unchanged/", referrer: null, "none", cacheControl: "max-age=0");
+
+        Assert.Equal(1, fixture.Store.Peek(Today, VisitCounterKeys.Entries));
+        Assert.Equal(0, fixture.Store.Peek(Today, "AllPageViews"));
+    }
+
+    [Fact]
+    public async Task A_write_that_fails_partway_keeps_only_the_totals_that_were_not_written()
+    {
+        await using var fixture = await Fixture.StartAsync();
+        await fixture.Open("/cs2/", referrer: null, "none");
+        fixture.Writer.ThrowsAfter = 2;
+
+        Assert.False(await fixture.Flusher.FlushAsync(CancellationToken.None));
+        fixture.Writer.ThrowsAfter = null;
+        Assert.True(await fixture.Flusher.FlushAsync(CancellationToken.None));
+
+        Assert.Equal(
+            ["AllPageViews", "VisitEntries", "VisitEntries:Other", "VisitPages", "VisitPages:Other"],
+            fixture.Writer.Calls.Select(call => call.SourceKey));
+        Assert.All(fixture.Writer.Calls, call => Assert.Equal(1, call.Count));
+    }
+
+    [Fact]
     public async Task Scripts_crawlers_and_pages_fetched_ahead_are_not_part_of_the_estimate()
     {
         await using var fixture = await Fixture.StartAsync();
@@ -122,6 +151,8 @@ public sealed class PageViewCounterTests
         await fixture.Get("/cs2/", BrowserUserAgent);
         await fixture.Open("/cs2/", referrer: null, "none", userAgent: GooglebotUserAgent);
         await fixture.Open("/cs2/", referrer: null, "none", purpose: "prefetch");
+        await fixture.Open("/cs2/", referrer: null, "cross-site", destination: "iframe");
+        await fixture.Open("/cs2/", referrer: null, "none", userAgent: "Mozilla/5.0 HeadlessChrome/120.0 Safari/537.36");
 
         Assert.Equal(0, fixture.Store.Peek(Today, VisitCounterKeys.Pages));
         Assert.Equal(0, fixture.Store.Peek(Today, VisitCounterKeys.Entries));
@@ -317,12 +348,18 @@ public sealed class PageViewCounterTests
         }
 
         /// <summary>Opens a page the way a browser does.</summary>
-        public Task<HttpResponseMessage> Open(string address, string? referrer, string fetchSite, string? purpose = null, string userAgent = BrowserUserAgent)
+        public Task<HttpResponseMessage> Open(string address, string? referrer, string fetchSite, string? purpose = null, string userAgent = BrowserUserAgent, string destination = "document", string? cacheControl = null)
         {
             var request = new HttpRequestMessage(HttpMethod.Get, address);
             request.Headers.TryAddWithoutValidation("User-Agent", userAgent);
             request.Headers.TryAddWithoutValidation("Sec-Fetch-Mode", "navigate");
             request.Headers.TryAddWithoutValidation("Sec-Fetch-Site", fetchSite);
+            request.Headers.TryAddWithoutValidation("Sec-Fetch-Dest", destination);
+            if (cacheControl is not null)
+            {
+                request.Headers.TryAddWithoutValidation("Cache-Control", cacheControl);
+            }
+
             if (referrer is not null)
             {
                 request.Headers.TryAddWithoutValidation("Referer", referrer);
@@ -373,6 +410,11 @@ public sealed class PageViewCounterTests
                                 fixture!.handlerCalls["/cached/"] = fixture.handlerCalls.GetValueOrDefault("/cached/") + 1;
                                 return Results.Content("<html></html>", "text/html; charset=utf-8");
                             }).CacheOutput();
+                            endpoints.MapGet("/unchanged/", (HttpContext http) =>
+                            {
+                                http.Response.StatusCode = StatusCodes.Status304NotModified;
+                                http.Response.ContentType = "text/html; charset=utf-8";
+                            });
                             endpoints.MapMethods("{**path}", ["GET", "POST"], (HttpContext http) =>
                                 http.Request.Path.Value!.StartsWith("/missing", StringComparison.Ordinal)
                                     ? Results.NotFound()

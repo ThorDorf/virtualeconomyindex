@@ -24,7 +24,7 @@ public sealed class PageViewCounterMiddleware(
         await next(context);
 
         if (!HttpMethods.IsGet(context.Request.Method)
-            || context.Response.StatusCode != StatusCodes.Status200OK
+            || context.Response.StatusCode is not (StatusCodes.Status200OK or StatusCodes.Status304NotModified)
             || context.Response.ContentType?.StartsWith(HtmlContentTypePrefix, StringComparison.OrdinalIgnoreCase) != true
             || IsExcludedPath(context.Request.Path.Value)
             || crawlerFilter.IsCrawler(context.Request.Headers[HeaderNames.UserAgent].ToString()))
@@ -33,7 +33,11 @@ public sealed class PageViewCounterMiddleware(
         }
 
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        store.Add(today, PageViewCounterFlusher.SourceKey, 1);
+        if (context.Response.StatusCode == StatusCodes.Status200OK)
+        {
+            store.Add(today, PageViewCounterFlusher.SourceKey, 1);
+        }
+
         foreach (var key in VisitEstimator.KeysOf(context))
         {
             store.Add(today, key, 1);

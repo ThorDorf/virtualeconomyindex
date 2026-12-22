@@ -99,7 +99,7 @@ public sealed class OwnerStatusIntegrationTests : IClassFixture<OwnerStatusInteg
         Assert.Equal(["1,234", "40", "2.5", "11", "88"], pageViewRows[^1].QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()));
         Assert.Equal(["567", "0", "none", "0", "0"], pageViewRows[^2].QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()));
         var itemRow = document.QuerySelectorAll("#visit-page-types-heading ~ div tbody tr").Single(row => row.QuerySelector("th")!.TextContent.Trim() == "Items");
-        Assert.Equal(["35", "50", "40.0 percent"], itemRow.QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()));
+        Assert.Equal(["35", "50", "0.4"], itemRow.QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()));
 
         // Database size, facts, process.
         Assert.Contains("application_log", document.QuerySelector("#database-size-heading ~ div")!.TextContent, StringComparison.Ordinal);

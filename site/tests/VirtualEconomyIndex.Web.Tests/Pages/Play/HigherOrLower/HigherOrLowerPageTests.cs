@@ -115,6 +115,7 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
     {
         using var client = CreateClient();
         client.DefaultRequestHeaders.TryAddWithoutValidation("Sec-Fetch-Mode", "navigate");
+        client.DefaultRequestHeaders.TryAddWithoutValidation("Sec-Fetch-Dest", "document");
         foreach (var queryString in new[] { "", "?round=2026-12-21", "?round=2026-12-21&answers=h", "?round=2026-12-21&answers=hh" })
         {
             await GetAsync(client, PagePath + queryString);

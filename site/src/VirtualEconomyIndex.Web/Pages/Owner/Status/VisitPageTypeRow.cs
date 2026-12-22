@@ -9,6 +9,6 @@ namespace VirtualEconomyIndex.Web.Pages.Owner.Status;
 /// <param name="LedOn">Pages that were opened from such a page.</param>
 public sealed record VisitPageTypeRow(VisitPageType Type, long Entries, long Pages, long LedOn)
 {
-    /// <summary>How many other pages were opened from 100 such pages, or null when none was opened.</summary>
-    public double? LedOnPercent => Pages == 0 ? null : 100.0 * LedOn / Pages;
+    /// <summary>How many other pages were opened from one such page on average, or null when none was opened. More than 1 is possible.</summary>
+    public double? LedOnPerPage => Pages == 0 ? null : (double)LedOn / Pages;
 }

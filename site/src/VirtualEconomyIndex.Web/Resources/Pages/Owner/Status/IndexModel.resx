@@ -85,12 +85,12 @@
   <data name="ColumnPagesPerVisit" xml:space="preserve"><value>Pages per visit (estimate)</value></data>
   <data name="ColumnGamesStarted" xml:space="preserve"><value>Games started</value></data>
   <data name="ColumnQuestionsAnswered" xml:space="preserve"><value>Questions answered</value></data>
-  <data name="VisitEstimateNote" xml:space="preserve"><value>Visits and pages per visit are an estimate. Nothing is stored on the visitor's device: a page that was not opened from this site counts as a new visit. Known crawlers and most scripts are left out. The next question of a game is not another page.</value></data>
+  <data name="VisitEstimateNote" xml:space="preserve"><value>Every column except page views is an estimate. Nothing is stored on the visitor's device: a page that was not opened from this site counts as a new visit. Known crawlers and most scripts are left out. The next question of a game and the next page of a list are not another page. A reloaded first page counts as another visit.</value></data>
   <data name="VisitPageTypesHeading" xml:space="preserve"><value>Visits by kind of page, last {0} days (estimate)</value></data>
   <data name="ColumnPageType" xml:space="preserve"><value>Kind of page</value></data>
   <data name="ColumnVisitsStartedHere" xml:space="preserve"><value>Visits that started here</value></data>
   <data name="ColumnPagesOpened" xml:space="preserve"><value>Pages opened</value></data>
-  <data name="ColumnLedOn" xml:space="preserve"><value>Led on to another page</value></data>
+  <data name="ColumnLedOn" xml:space="preserve"><value>Other pages opened from each</value></data>
   <data name="VisitPageTypeHome" xml:space="preserve"><value>Home page</value></data>
   <data name="VisitPageTypeItem" xml:space="preserve"><value>Items</value></data>
   <data name="VisitPageTypeCase" xml:space="preserve"><value>Cases</value></data>

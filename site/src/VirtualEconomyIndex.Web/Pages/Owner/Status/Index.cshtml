@@ -323,7 +323,7 @@
                         <th scope="row">@Text["VisitPageType" + row.Type]</th>
                         <td>@Model.FormatNumber(row.Entries)</td>
                         <td>@Model.FormatNumber(row.Pages)</td>
-                        <td>@Model.FormatPercent(row.LedOnPercent)</td>
+                        <td>@Model.FormatRatio(row.LedOnPerPage)</td>
                     </tr>
                 }
             </tbody>
