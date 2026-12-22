@@ -7,7 +7,9 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Analytics;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -28,6 +30,7 @@ public sealed class HigherOrLowerModel(
     IWebPageNodeBuilder webPageNodeBuilder,
     IAbsoluteUrlBuilder absoluteUrlBuilder,
     IDisplayFormatter displayFormatter,
+    IItemPictureColour pictureColour,
     IOptions<HigherOrLowerOptions> options,
     IStringLocalizer<HigherOrLowerModel> text) : PublicPageModel
 {
@@ -45,6 +48,7 @@ public sealed class HigherOrLowerModel(
     /// <summary>The value of the layout's page type; the table of <see cref="WebPageTypes"/> has no row for games yet.</summary>
     public const string PageType = "Play";
 
+    private const string NameBar = " | ";
     private const string RoundFormat = "yyyy-MM-dd";
     private const string RightSymbol = "🟩";
     private const string WrongSymbol = "🟥";
@@ -151,11 +155,42 @@ public sealed class HigherOrLowerModel(
         return string.IsNullOrEmpty(item.VariantLabel) ? item.ItemName : text["ItemWithVariant", item.ItemName, item.VariantLabel].Value;
     }
 
-    /// <summary>The card of an item whose price is known.</summary>
-    public HigherOrLowerCard CreateKnownCard(HigherOrLowerItemReadModel item) => new(item, NameOf(item), PriceSourceText, ShowPrice: true);
+    /// <summary>The half of an item whose price is known.</summary>
+    public StageContent CreateKnownStage(HigherOrLowerItemReadModel item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return CreateStage(item) with { Number = displayFormatter.FormatPrice(item.ClosePrice), Note = PriceSourceText };
+    }
 
-    /// <summary>The card of the item whose price is asked for.</summary>
-    public HigherOrLowerCard CreateHiddenCard(HigherOrLowerItemReadModel item) => new(item, NameOf(item), text["HiddenPrice"].Value, ShowPrice: false);
+    /// <summary>The half of the item whose price is asked for: neither its price nor its page link may be in the HTML.</summary>
+    public StageContent CreateHiddenStage(HigherOrLowerItemReadModel item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return CreateStage(item) with { Note = text["HiddenPrice"].Value };
+    }
+
+    /// <summary>The end of a round, in the colour of its last item.</summary>
+    public StageContent CreateResultStage(HigherOrLowerProgress progress)
+    {
+        ArgumentNullException.ThrowIfNull(progress);
+        var name = !IsDaily && progress.CorrectCount == progress.QuestionCount ? "ResultNameComplete" : IsDaily ? "ResultNameDaily" : "ResultNameFree";
+        return new StageContent(
+            text[name].Value,
+            Tint: pictureColour.GetHueStep(progress.KnownItem.ImageSourceUrl),
+            Number: progress.CorrectCount.ToString(CultureInfo.InvariantCulture),
+            Unit: IsDaily ? text["ResultUnitDaily", progress.QuestionCount].Value : text["ResultUnitFree"].Value);
+    }
+
+    private StageContent CreateStage(HigherOrLowerItemReadModel item)
+    {
+        var name = NameOf(item);
+        var bar = name.IndexOf(NameBar, StringComparison.Ordinal);
+        return new StageContent(
+            bar > 0 ? name[(bar + NameBar.Length)..] : name,
+            Kind: bar > 0 ? name[..bar] : null,
+            ImageKey: item.ImageSourceUrl,
+            Tint: pictureColour.GetHueStep(item.ImageSourceUrl));
+    }
 
     private bool TryReadRound(out DateOnly priceDate, out int? freeGameNumber)
     {

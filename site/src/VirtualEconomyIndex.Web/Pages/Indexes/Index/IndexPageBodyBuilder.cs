@@ -9,6 +9,7 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.PriceChart;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -28,8 +29,9 @@ public sealed class IndexPageBodyBuilder(
 
     private const string DateOnlyFormat = "yyyy-MM-dd";
     private const string DefaultKeySuffix = "Default";
-    private const string DollarSign = "$";
     private const decimal Hundred = 100m;
+
+    private static readonly StageNumberFormat IndexPoints = new(Decimals: 2);
 
     public static string IndexPath(string indexSlug) => $"/indexes/{indexSlug}/";
 
@@ -49,7 +51,28 @@ public sealed class IndexPageBodyBuilder(
     /// <summary>The background hue of the index, 0 to 11.</summary>
     public int StageHue(string indexSlug) => options.Value.StageHues.TryGetValue(indexSlug, out var hue) ? hue : options.Value.DefaultStageHue;
 
-    public string ValuePrefix(string indexSlug) => IsMarketCapitalisation(indexSlug) ? DollarSign : string.Empty;
+    /// <summary>The opening of an index page and of the index list: the index stands on its own line.</summary>
+    public StageContent BuildStage(
+        string indexSlug,
+        string name,
+        IReadOnlyList<BreadcrumbItem> trail,
+        IReadOnlyList<ChartPoint> points,
+        string? valueText,
+        decimal? changePercent,
+        string note,
+        DateTime? updatedAtUtc) => new(
+            name,
+            Lead: Sentence(Definition(indexSlug)),
+            Tint: StageHue(indexSlug),
+            Number: valueText,
+            ChangePercent: valueText is null ? null : changePercent,
+            ChangeWindow: text["ChangeWindow"].Value,
+            Note: valueText is null ? text["NoValue"].Value : note,
+            UpdatedAt: updatedAtUtc is { } atUtc ? new DateTimeOffset(DateTime.SpecifyKind(atUtc, DateTimeKind.Utc)) : null,
+            Points: points,
+            PointFormat: IsMarketCapitalisation(indexSlug) ? StageNumberFormat.Dollars : IndexPoints,
+            Identifier: "chart",
+            Trail: trail);
 
     /// <summary>The other indexes as tiles; an index without a value has no tile.</summary>
     public IReadOnlyList<ItemGraphTileContent> BuildTilesOf(IEnumerable<IndexListEntryReadModel> indexes)
@@ -109,18 +132,19 @@ public sealed class IndexPageBodyBuilder(
 
         return new IndexPageBodyModel(
             Name: index.Name,
-            Stage: new IndexStageModel(
-                trail,
+            Stage: BuildStage(
+                index.Slug,
                 heading,
-                Sentence(Definition(index.Slug)),
-                StageHue(index.Slug),
+                trail,
                 EndAtCurrentValue(chart.Points, index.CurrentValue, index.CurrentValueAtUtc),
-                ValuePrefix(index.Slug),
                 currentValue,
                 ChangePercent(index.CurrentValue, index.PreviousCloseValue),
                 text[index.CurrentValue is null ? "NoteClose" : IsMarketCapitalisation(index.Slug) ? "NoteDollars" : "NotePoints"].Value,
-                index.CurrentValueAtUtc,
-                chart.Points.Count < SvgChartRenderer.MinimumPoints ? [] : BuildRanges(index.Slug, chart.Range)),
+                index.CurrentValueAtUtc) with
+            {
+                Choices = chart.Points.Count < SvgChartRenderer.MinimumPoints ? [] : BuildRanges(index.Slug, chart.Range),
+                ChoicesLabel = text["RangeLabel"].Value,
+            },
             CloseText: close is null ? null : text["LastDailyClose", closeValue!, FormatDate(close.Date)].Value,
             Unit: UnitOf(index.Slug),
             Chart: chart,
@@ -167,7 +191,7 @@ public sealed class IndexPageBodyBuilder(
         .ThenBy(constituent => constituent.Position)
         .Take(options.Value.MoverCount)
         .Select(constituent => new ItemGridEntry(
-            constituent.ItemName,
+            NameOf(constituent),
             constituent.PagePath!,
             constituent.ImageSourceUrl,
             constituent.ReferencePrice!.Amount,
@@ -183,9 +207,9 @@ public sealed class IndexPageBodyBuilder(
         var slug = page.Index.Slug;
         var tiles = new List<IndexPageTile>
         {
-            new(text["ChangeSevenDays"].Value, formatter.FormatChangePercent(statistics.ChangePercent7Days), changePath),
-            new(text["ChangeThirtyDays"].Value, formatter.FormatChangePercent(statistics.ChangePercent30Days), changePath),
-            new(text["ChangeOneYear"].Value, formatter.FormatChangePercent(statistics.ChangePercent1Year), changePath),
+            new(text["ChangeSevenDays"].Value, FormatOptionalChange(statistics.ChangePercent7Days), changePath),
+            new(text["ChangeThirtyDays"].Value, FormatOptionalChange(statistics.ChangePercent30Days), changePath),
+            new(text["ChangeOneYear"].Value, FormatOptionalChange(statistics.ChangePercent1Year), changePath),
             new(text["AllTimeHigh"].Value, FormatOptionalValue(slug, statistics.AllTimeHighValue), allTimePath, FormatOptionalDate(statistics.AllTimeHighDate)),
             new(text["AllTimeLow"].Value, FormatOptionalValue(slug, statistics.AllTimeLowValue), allTimePath, FormatOptionalDate(statistics.AllTimeLowDate)),
         };
@@ -221,7 +245,7 @@ public sealed class IndexPageBodyBuilder(
             [
                 new("rank", text["ColumnRank"].Value, Numeric: true),
                 new("item", text["ColumnItem"].Value),
-                new("weight", text["ColumnWeight"].Value, Numeric: true),
+                new("weight", text["ColumnWeight"].Value, Numeric: true, Priority: 2),
                 new("price", text["ColumnReferencePrice"].Value, Numeric: true),
                 new("change", text["ColumnChange"].Value, Numeric: true, Priority: 2),
             ],
@@ -231,14 +255,16 @@ public sealed class IndexPageBodyBuilder(
 
     private IndexPageConstituentRow BuildRow(IndexPageConstituentReadModel constituent) => new(
         constituent.Position.ToString(CultureInfo.InvariantCulture),
-        string.IsNullOrWhiteSpace(constituent.VariantLabel)
-            ? constituent.ItemName
-            : text["ConstituentName", constituent.ItemName, constituent.VariantLabel].Value,
+        NameOf(constituent),
         constituent.PagePath,
         formatter.FormatSharePercent(constituent.Weight * Hundred),
         constituent.ReferencePrice?.Amount,
         constituent.ReferencePrice is { } price ? new DateTimeOffset(price.ObservedAtUtc, TimeSpan.Zero) : null,
         formatter.FormatChangePercent(constituent.ChangePercent24Hours));
+
+    private string NameOf(IndexPageConstituentReadModel constituent) => string.IsNullOrWhiteSpace(constituent.VariantLabel)
+        ? constituent.ItemName
+        : text["ConstituentName", constituent.ItemName, constituent.VariantLabel].Value;
 
     /// <summary>The text of one index, or the general text when the resource has none for this index.</summary>
     private string TextByIndex(string key, string indexSlug)
@@ -251,6 +277,8 @@ public sealed class IndexPageBodyBuilder(
         string.Equals(indexSlug, options.Value.MarketCapitalisationIndexSlug, StringComparison.Ordinal);
 
     private string FormatOptionalValue(string indexSlug, decimal? value) => value is { } known ? FormatValue(indexSlug, known) : string.Empty;
+
+    private string FormatOptionalChange(decimal? changePercent) => changePercent is null ? string.Empty : formatter.FormatChangePercent(changePercent);
 
     private string? FormatOptionalDate(DateOnly? date) => date is { } known ? FormatDate(known) : null;
 

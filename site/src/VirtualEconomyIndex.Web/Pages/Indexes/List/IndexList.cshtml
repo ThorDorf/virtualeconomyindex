@@ -45,7 +45,7 @@
 }
 @if (Model.Stage is { } stage)
 {
-  <partial name="~/Pages/Indexes/Index/_IndexStage.cshtml" model="stage" />
+  <vc:stage content="@stage" />
 }
 else
 {

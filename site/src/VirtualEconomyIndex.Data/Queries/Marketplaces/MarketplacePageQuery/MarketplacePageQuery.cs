@@ -232,6 +232,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
                     ItemName = item.Name,
                     ItemSlug = item.Slug,
                     item.ImageSourceUrl,
+                    GameSlug = item.Game!.Slug,
                     VariantLabel = variant.Label,
                     VariantSlug = variant.Slug,
                     Price = summary.LowestPrice!.Value,
@@ -251,6 +252,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
                 CreatePrice(row.SecondLowestPrice, currencyCode, null, null, row.LastSeenAtUtc),
                 decimal.Round((row.SecondLowestPrice - row.Price) / row.SecondLowestPrice * Hundred, PercentDecimals, MidpointRounding.AwayFromZero))
             {
+                GameSlug = row.GameSlug,
                 ImageSourceUrl = row.ImageSourceUrl,
             })
             .ToList();

@@ -185,6 +185,7 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
                     ItemName = item.Name,
                     ItemSlug = item.Slug,
                     item.ImageSourceUrl,
+                    GameSlug = item.Game!.Slug,
                     VariantLabel = variant.Label,
                     FirstPrice = first.LowestPrice!.Value,
                     FirstObservedAtUtc = first.LastSeenAtUtc,
@@ -205,6 +206,7 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
                 new PriceReadModel(row.SecondPrice, row.SecondCurrencyCode, scope.Second.Name, scope.Second.Slug, DateTime.SpecifyKind(row.SecondObservedAtUtc, DateTimeKind.Utc)),
                 Round((row.SecondPrice - row.FirstPrice) / row.FirstPrice * Hundred))
             {
+                GameSlug = row.GameSlug,
                 ImageSourceUrl = row.ImageSourceUrl,
             })
             .ToList();

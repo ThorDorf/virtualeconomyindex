@@ -10,7 +10,7 @@
 @section Rail {
   <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
 }
-<partial name="~/Pages/Indexes/Index/_IndexStage.cshtml" model="body.Stage" />
+<vc:stage content="@body.Stage" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(body.Sections, 200, 300)" />
 @if (body.Movers.Count > 0)
 {
@@ -35,7 +35,7 @@
   </dl>
   @if (body.Chart.Points.Count >= SvgChartRenderer.MinimumPoints)
   {
-    <vc:price-chart series="@body.Chart.Points" title="@body.Name" summary="@body.Chart.Summary" range="@body.Chart.Range" unit="@body.Unit" table-only="true" />
+    <div class="price-history-table"><vc:price-chart series="@body.Chart.Points" title="@body.Name" summary="@body.Chart.Summary" range="@body.Chart.Range" unit="@body.Unit" table-only="true" /></div>
   }
 </section>
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />

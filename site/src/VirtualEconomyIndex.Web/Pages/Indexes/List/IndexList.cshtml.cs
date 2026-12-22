@@ -8,6 +8,7 @@ using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Pages.Indexes.Index;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -37,7 +38,7 @@ public sealed class IndexListModel(
     public IReadOnlyList<IndexListRow> Rows { get; private set; } = [];
 
     /// <summary>The first index with a value, on its own line; <c>null</c> without one.</summary>
-    public IndexStageModel? Stage { get; private set; }
+    public StageContent? Stage { get; private set; }
 
     /// <summary>The indexes that do not stand on the stage.</summary>
     public IReadOnlyList<ItemGraphTileContent> Tiles { get; private set; } = [];
@@ -81,24 +82,23 @@ public sealed class IndexListModel(
         return Page();
     }
 
-    private IndexStageModel BuildStage(IndexListRow row)
+    private StageContent BuildStage(IndexListRow row)
     {
         var index = row.Index;
         var closes = index.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList();
 
-        return new IndexStageModel(
-            Trail,
+        return indexPageBodyBuilder.BuildStage(
+            index.Slug,
             text["Heading"].Value,
-            IndexPageBodyBuilder.Sentence(row.Definition),
-            indexPageBodyBuilder.StageHue(index.Slug),
+            Trail,
             IndexPageBodyBuilder.EndAtCurrentValue(closes, index.CurrentValue, index.CurrentValueAtUtc),
-            indexPageBodyBuilder.ValuePrefix(index.Slug),
             row.ValueText,
             index.Change24HoursPercent,
             text["StageNote", index.Name].Value,
-            index.CurrentValueAtUtc,
-            [],
-            row.Path is null ? null : text["StageButton"].Value,
-            row.Path);
+            index.CurrentValueAtUtc) with
+        {
+            ActionText = text["StageButton"].Value,
+            ActionUrl = row.Path,
+        };
     }
 }

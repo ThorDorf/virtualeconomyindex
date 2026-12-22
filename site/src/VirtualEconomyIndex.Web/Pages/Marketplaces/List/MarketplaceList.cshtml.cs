@@ -6,6 +6,12 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ShareBars;
+using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Pages.Marketplaces.Comparison;
 using VirtualEconomyIndex.Web.Pages.Marketplaces.Profile;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -19,6 +25,9 @@ namespace VirtualEconomyIndex.Web.Pages.Marketplaces.List;
 /// <summary>One marketplace of the list. <paramref name="ProfilePath"/> is <c>null</c> while the profile page is not served.</summary>
 public sealed record MarketplaceListRow(MarketplaceListEntryReadModel Marketplace, string? ProfilePath);
 
+/// <summary>One link to the comparison of two marketplaces.</summary>
+public sealed record MarketplaceListComparison(string Title, string Text, string Path);
+
 /// <summary>
 /// The marketplace list <c>/marketplaces/</c> (task WEB-035). The order never depends on affiliate status (decision MON-5):
 /// the page does not read it.
@@ -29,9 +38,12 @@ public sealed class MarketplaceListModel(
     IPageIndexStateResolver indexStates,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
+    IDisplayFormatter formatter,
     IOptions<MarketplaceProfileOptions> profileOptions,
     IStringLocalizer<MarketplaceListModel> text) : PublicPageModel
 {
+    private const decimal Hundred = 100m;
+
     private static readonly IReadOnlyList<SortChoice> Choices =
     [
         new("name", "ascending", "SortName"),
@@ -43,6 +55,17 @@ public sealed class MarketplaceListModel(
     public IReadOnlyList<MarketplaceListRow> Rows { get; private set; } = [];
 
     public ListSort Sort { get; private set; } = null!;
+
+    public StageContent Stage { get; private set; } = null!;
+
+    /// <summary>The marketplaces by the share of items that are cheapest there, largest first; empty before the first prices.</summary>
+    public IReadOnlyList<ShareBar> Bars { get; private set; } = [];
+
+    /// <summary>The pairs with the most prices, as links to their comparison.</summary>
+    public IReadOnlyList<MarketplaceListComparison> Comparisons { get; private set; } = [];
+
+    public IReadOnlyList<ChoiceItem> SortChoices =>
+        Sort.BuildLinks(BarePath, text).Links.Select(link => new ChoiceItem(link.Text, link.Path, link.IsCurrent)).ToList();
 
     public string BarePath => MarketplaceProfileModel.MarketplaceListPath;
 
@@ -101,6 +124,57 @@ public sealed class MarketplaceListModel(
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata, description: Metadata.Description));
 
+        BuildStage(rows);
+        Comparisons = BuildComparisons(rows);
+
         return Page();
+    }
+
+    private void BuildStage(List<MarketplaceListRow> rows)
+    {
+        var ranked = rows.Where(row => row.Marketplace.CheapestCount > 0 || row.Marketplace.ItemCoverage > 0)
+            .OrderByDescending(row => row.Marketplace.CheapestShare)
+            .ThenBy(row => row.Marketplace.Name, StringComparer.Ordinal)
+            .ToList();
+        var leader = ranked.FirstOrDefault(row => row.Marketplace.CheapestCount > 0)?.Marketplace;
+
+        Stage = new StageContent(
+            Heading,
+            Lead: text["Lead"].Value,
+            Tint: leader is null ? null : profileOptions.Value.StageHue(leader.Slug),
+            Number: leader is null ? null : formatter.FormatSharePercent(leader.CheapestShare * Hundred),
+            Note: leader is null ? null : text["LeaderNote", leader.Name].Value,
+            UpdatedAt: Metadata.ContentModifiedAtUtc is { } updatedAt ? new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)) : null,
+            Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
+        Bars = leader is null
+            ? []
+            : ranked.Select(row => new ShareBar(
+                row.Marketplace.Name,
+                row.Marketplace.CheapestShare * Hundred,
+                formatter.FormatSharePercent(row.Marketplace.CheapestShare * Hundred),
+                row.ProfilePath)).ToList();
+    }
+
+    private List<MarketplaceListComparison> BuildComparisons(List<MarketplaceListRow> rows)
+    {
+        var priced = rows.Where(row => row.ProfilePath is not null && row.Marketplace.ItemCoverage > 0)
+            .Select(row => row.Marketplace)
+            .OrderByDescending(marketplace => marketplace.ItemCoverage)
+            .ThenBy(marketplace => marketplace.Slug, StringComparer.Ordinal)
+            .ToList();
+
+        // Pairs in the order of the smaller coverage of the two, so that the pairs with the most to compare come first.
+        return priced
+            .SelectMany((second, index) => priced.Take(index).Select(first => (First: first, Second: second)))
+            .Take(profileOptions.Value.ComparisonLinkCount)
+            .Select(pair => string.CompareOrdinal(pair.First.Slug, pair.Second.Slug) < 0 ? pair : (First: pair.Second, Second: pair.First))
+            .Select(pair => new MarketplaceListComparison(
+                text["ComparisonTitle", pair.First.Name, pair.Second.Name].Value,
+                text[
+                    "ComparisonText",
+                    formatter.FormatCount(pair.First.ItemCoverage, CountContext.Table),
+                    formatter.FormatCount(pair.Second.ItemCoverage, CountContext.Table)].Value,
+                MarketplaceComparisonModel.ComparisonPath(pair.First.Slug, pair.Second.Slug)))
+            .ToList();
     }
 }

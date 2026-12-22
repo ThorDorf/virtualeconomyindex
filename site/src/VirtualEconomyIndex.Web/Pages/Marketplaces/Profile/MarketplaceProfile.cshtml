@@ -2,51 +2,48 @@
 @model VirtualEconomyIndex.Web.Pages.Marketplaces.Profile.MarketplaceProfileModel
 @using Microsoft.AspNetCore.Html
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
-@using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.ChartRendering
 @using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Pages.Marketplaces.Profile
 @using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Marketplaces.Profile.MarketplaceProfileModel> Text
 @{
   var name = Model.Marketplace.Marketplace.Name;
-  var trail = new List<BreadcrumbItem>
-  {
-    new(Text["BreadcrumbHome"].Value, "/"),
-    new(Text["BreadcrumbMarketplaces"].Value, VirtualEconomyIndex.Web.Pages.Marketplaces.Profile.MarketplaceProfileModel.MarketplaceListPath),
-    new(name, null),
-  };
   IHtmlContent Cell(string value) => new HtmlContentBuilder().Append(value);
 }
 @section Rail {
   <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
 }
-<vc:breadcrumb trail="@trail" />
-<div class="page-header">
-  <h1>@Model.Heading</h1>
-  @if (Model.DataUpdatedAtUtc is not null)
-  {
-    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.DataUpdatedAtUtc.Value" />
-  }
-</div>
-<section class="page-section" aria-labelledby="marketplace-summary-heading">
-  <h2 id="marketplace-summary-heading" class="visually-hidden">@Text["SummaryHeading"]</h2>
-  <dl class="statistic-grid">
-    @foreach (var tile in Model.Tiles)
-    {
-      <vc:statistic-tile label="@tile.Label" value="@tile.Value" full-value="@tile.FullValue" note="@tile.Note" />
-    }
-  </dl>
-  <p>
-    <a button-variant="Primary" href="@Model.VisitLink.Url" rel="@Model.VisitLink.Rel">@Text["Visit", name]</a>
-    @if (Model.VisitLink.LabelText is not null)
-    {
-      <span class="affiliate-label">@Model.VisitLink.LabelText</span>
-    }
-  </p>
-</section>
+@{
+  var visitButton = await Html.PartialAsync("~/Pages/Marketplaces/Profile/_VisitButton.cshtml", new MarketplaceVisit(name, Model.VisitLink));
+}
+<vc:stage content="@(Model.Stage with { Extra = visitButton })" />
+<vc:share-bars label="@Text["BarsLabel"].Value" tint="@Model.Stage.Tint" bars="@Model.Bars" />
+@if (Model.VisitLink.IsAffiliate)
+{
+  <affiliate-disclosure />
+}
+@if (Model.CheapestItems.Count > 0)
+{
+  <section class="page-section" aria-labelledby="marketplace-cheapest-heading">
+    <h2 id="marketplace-cheapest-heading">@Text["CheapestHeading", name]</h2>
+    <p class="max-w-2xl text-lead text-ink-secondary">@Text["CheapestText"]</p>
+    <ul class="item-grid mt-6">
+      @foreach (var item in Model.CheapestItems)
+      {
+        <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@item.ChangeWindow" /></li>
+      }
+    </ul>
+  </section>
+}
 <section class="page-section" aria-labelledby="marketplace-fees-heading">
   <h2 id="marketplace-fees-heading">@Text["FeesHeading"]</h2>
-  @{
+  @if (Model.FeeRows.Count == 0)
+  {
+    <p>@Text["FeesUnknown", name]</p>
+  }
+  else
+  {
     var feeColumns = new List<ColumnDefinition>
     {
       new("fee", Text["ColumnFee"].Value),
@@ -61,8 +58,8 @@
         ["checked"] = Cell(row.LastChecked),
       }))
       .ToList();
+    <vc:data-table caption="@Text["FeeTableCaption", name].Value" columns="@feeColumns" rows="@feeRows" caption-hidden="true" />
   }
-  <vc:data-table caption="@Text["FeeTableCaption", name].Value" columns="@feeColumns" rows="@feeRows" caption-hidden="true" />
   <p><a href="@Model.FeeMethodologyPath">@Text["HowWeCalculate"]</a></p>
 </section>
 @if (Model.PriceLevel is { } priceLevel)
@@ -80,24 +77,14 @@
 {
   <section class="page-section" aria-labelledby="marketplace-coverage-heading">
     <h2 id="marketplace-coverage-heading">@Text["CoverageHeading"]</h2>
-    @{
-      var coverageColumns = new List<ColumnDefinition>
+    <dl class="statistic-grid">
+      @foreach (var row in Model.CoverageRows)
       {
-        new("game", Text["ColumnGame"].Value),
-        new("priced", Text["ColumnPriced"].Value, Numeric: true),
-        new("total", Text["ColumnTotal"].Value, Numeric: true),
-      };
-      var coverageRows = Model.CoverageRows
-        .Select(row => new DataTableRow(new Dictionary<string, IHtmlContent>
-        {
-          ["game"] = Cell(row.Game),
-          ["priced"] = Cell(row.PricedCount),
-          ["total"] = Cell(row.TotalCount),
-        }))
-        .ToList();
-    }
-    <vc:data-table caption="@Text["CoverageTableCaption", name].Value" columns="@coverageColumns" rows="@coverageRows" caption-hidden="true" />
+        <vc:statistic-tile label="@row.Game" value="@row.PricedCount" note="@Text["CoverageNote", row.TotalCount].Value" />
+      }
+    </dl>
   </section>
 }
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 400, int.MaxValue)" />
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Marketplaces, WhereNextPlace.Game })" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

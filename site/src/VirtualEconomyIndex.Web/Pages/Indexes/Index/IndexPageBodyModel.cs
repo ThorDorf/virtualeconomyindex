@@ -1,6 +1,7 @@
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Support;
 
@@ -24,7 +25,7 @@ namespace VirtualEconomyIndex.Web.Pages.Indexes.Index;
 /// <param name="Sections">The hosted sections.</param>
 public sealed record IndexPageBodyModel(
     string Name,
-    IndexStageModel Stage,
+    StageContent Stage,
     string? CloseText,
     ChartUnit Unit,
     IndexChartData Chart,

@@ -7,6 +7,10 @@
 }
 <div class="@Model.CssClass" id="@content.Identifier" data-stage data-item-tint="@Model.Tint">
   <div class="item-stage__ground"><vc:stage-graph points="@(content.Points ?? [])" format="@content.PointFormat" /></div>
+  @if (content.Trail is not null)
+  {
+    <vc:breadcrumb trail="@content.Trail" />
+  }
   <div class="item-stage__heading">
     @if (Model.HeadingTag == "h1")
     {
