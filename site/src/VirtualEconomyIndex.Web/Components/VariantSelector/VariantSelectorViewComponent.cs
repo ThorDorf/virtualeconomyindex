@@ -44,19 +44,18 @@ public sealed class VariantSelectorViewComponent : ViewComponent
             .ToArray();
 
         // Only the first matching cell is current, so each table has at most one aria-current element.
-        var currentCombination = FindCurrentCombination(variants, currentVariant);
+        var currentCombination = variants.Where(variant => variant.Shown).Select(variant => ((VariantQuality, VariantExterior)?)(variant.Quality, variant.Exterior)).FirstOrDefault()
+            ?? FindCurrentCombination(variants, currentVariant);
 
         VariantSelectorCellModel BuildCell(VariantQuality quality, VariantExterior exterior)
         {
-            if (!byCombination.TryGetValue((quality, exterior), out var variant)
-                || !variant.Available
-                || string.IsNullOrWhiteSpace(variant.Url))
+            if (!byCombination.TryGetValue((quality, exterior), out var variant) || !variant.Available)
             {
                 return new VariantSelectorCellModel(Url: null, PriceText: null, IsCurrent: false);
             }
 
             var priceText = variant.Price is null ? null : formatter.FormatPrice(variant.Price);
-            return new VariantSelectorCellModel(variant.Url, priceText, currentCombination == (quality, exterior));
+            return new VariantSelectorCellModel(string.IsNullOrWhiteSpace(variant.Url) ? null : variant.Url, priceText, currentCombination == (quality, exterior));
         }
 
         var qualityRows = qualities

@@ -34,7 +34,7 @@ internal static class HomePageSamples
         new(rank, "cs2", $"Item {rank}", $"item-{rank}", null, hasImage ? $"image-key-{rank}" : null, Price(1000 - rank), 1.5m, -2.5m, null, 5000);
 
     public static HomePageMoverReadModel Mover(int position, string itemSlug, decimal changePercent) =>
-        new(position, "cs2", $"Mover {itemSlug}", itemSlug, "Field-Tested", "field-tested", Price(12.34m), changePercent);
+        new(position, "cs2", $"Mover {itemSlug}", itemSlug, "Field-Tested", "field-tested", Price(12.34m), changePercent, IsVariantPageServed: true);
 
     public static HomePageIndexReadModel Index(params decimal[] dailyCloses) =>
         new("cs2-100", "VEI CS2 100", 1042.37m, 1038.11m, 0.4m, dailyCloses

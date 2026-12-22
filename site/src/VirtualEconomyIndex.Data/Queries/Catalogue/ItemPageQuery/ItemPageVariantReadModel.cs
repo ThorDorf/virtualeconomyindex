@@ -29,4 +29,7 @@ public sealed record ItemPageVariantReadModel(
 
     /// <summary>The highest daily close of the stored history; <c>null</c> without history.</summary>
     public decimal? HistoryHighPrice { get; init; }
+
+    /// <summary>False when the variant's own page is <c>Hidden</c> or has no state: it answers 404, so nothing may link to it.</summary>
+    public bool IsPageServed { get; init; }
 }

@@ -1,0 +1,37 @@
+@using VirtualEconomyIndex.Web.Components.CalculatorLayout
+@inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
+@{
+    var layout = ViewData[CalculatorLayoutModel.ViewDataKey] as CalculatorLayoutModel
+        ?? throw new InvalidOperationException("The calculator layout needs a CalculatorLayoutModel in the view data.");
+    var text = CalculatorLayoutText.Create(LoggerFactory);
+    Layout = "_Layout";
+
+    // The shared layout reserves a right rail as soon as the section exists, so it is passed on only when a page has one.
+    if (IsSectionDefined("Rail"))
+    {
+        DefineSection("Rail", async () => Write(await RenderSectionAsync("Rail")));
+    }
+}
+@section Head {
+    @await RenderSectionAsync("Head", required: false)
+}
+<require-script name="calculator" />
+<require-script name="copy-link" />
+<h1>@layout.Title</h1>
+<p class="calculator__purpose">@layout.Purpose</p>
+<form class="calculator" method="get" data-enhance="calculator">
+  <div class="calculator__inputs">
+    @RenderSection("Inputs")
+    <button type="submit" button-variant="Primary" button-size="Large">@text["CalculateButton"]</button>
+  </div>
+  <output class="calculator__results" aria-live="polite">
+    <h2 class="calculator__results-heading">@layout.ResultsHeading</h2>
+    @RenderSection("Results")
+  </output>
+</form>
+<button type="button" button-variant="Tertiary" class="calculator__copy-link" data-enhance="copy-link" data-copied-text="@text["LinkCopied"]" hidden>@text["CopyLinkButton"]</button>
+<details class="calculator__formula">
+  <summary>@text["FormulaSummary"]</summary>
+  @RenderSection("Formula")
+</details>
+@RenderBody()

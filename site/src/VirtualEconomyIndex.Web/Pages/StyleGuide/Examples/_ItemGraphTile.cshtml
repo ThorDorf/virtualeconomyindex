@@ -1,0 +1,88 @@
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="item-graph-tile--gain">
+  <h3>Gain</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <div class="style-guide-tiles"><vc:item-graph-tile content="@ItemGraphTileFixtures.Gain" /></div>
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-graph-tile--loss">
+  <h3>Loss</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <div class="style-guide-tiles"><vc:item-graph-tile content="@ItemGraphTileFixtures.Loss" /></div>
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-graph-tile--missing-picture">
+  <h3>No picture, no hue</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <div class="style-guide-tiles"><vc:item-graph-tile content="@ItemGraphTileFixtures.MissingPicture" /></div>
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-graph-tile--missing-graph">
+  <h3>No price history</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <div class="style-guide-tiles"><vc:item-graph-tile content="@ItemGraphTileFixtures.MissingGraph" /></div>
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-graph-tile--missing-price">
+  <h3>No price</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <div class="style-guide-tiles"><vc:item-graph-tile content="@ItemGraphTileFixtures.MissingPrice" /></div>
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-graph-tile--long-name">
+  <h3>Long name</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <div class="style-guide-tiles"><vc:item-graph-tile content="@ItemGraphTileFixtures.LongName" /></div>
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-graph-tile--every-hue">
+  <h3>Every background colour</h3>
+  <div class="style-guide-case__stage">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <div class="style-guide-tiles">
+        @foreach (var content in ItemGraphTileFixtures.EveryHue)
+        {
+            <vc:item-graph-tile content="@content" />
+        }
+      </div>
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-graph-tile--hover">
+  <h3>Hover</h3>
+  <div class="style-guide-case__stage" data-force-state="hover">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <div class="style-guide-tiles"><vc:item-graph-tile content="@ItemGraphTileFixtures.Gain" /></div>
+    }
+  </div>
+</section>
+<section class="style-guide-case" data-style-guide-case="item-graph-tile--focus">
+  <h3>Keyboard focus</h3>
+  <div class="style-guide-case__stage" data-force-state="focus">
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <div class="style-guide-tiles"><vc:item-graph-tile content="@ItemGraphTileFixtures.Gain" /></div>
+    }
+  </div>
+</section>

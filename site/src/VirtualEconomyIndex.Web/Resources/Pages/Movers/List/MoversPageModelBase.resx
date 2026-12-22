@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="BreadcrumbGainers" xml:space="preserve"><value>Price gainers</value></data>
+  <data name="BreadcrumbLosers" xml:space="preserve"><value>Price losers</value></data>
+  <data name="DirectionGainers" xml:space="preserve"><value>Gainers</value></data>
+  <data name="DirectionLosers" xml:space="preserve"><value>Losers</value></data>
+  <data name="DirectionLowerCaseGainers" xml:space="preserve"><value>gainers</value></data>
+  <data name="DirectionLowerCaseLosers" xml:space="preserve"><value>losers</value></data>
+  <data name="MovementRose" xml:space="preserve"><value>rose</value></data>
+  <data name="MovementFell" xml:space="preserve"><value>fell</value></data>
+  <data name="Window.24-hours" xml:space="preserve"><value>24 hours</value></data>
+  <data name="Window.7-days" xml:space="preserve"><value>7 days</value></data>
+  <data name="Window.30-days" xml:space="preserve"><value>30 days</value></data>
+  <data name="WindowTabsLabel" xml:space="preserve"><value>Time window</value></data>
+  <data name="GainersTableHeading" xml:space="preserve"><value>Gainers table</value></data>
+  <data name="LosersTableHeading" xml:space="preserve"><value>Losers table</value></data>
+  <data name="GainersCaption" xml:space="preserve"><value>Largest price gains over {0}</value></data>
+  <data name="LosersCaption" xml:space="preserve"><value>Largest price falls over {0}</value></data>
+  <data name="RankColumn" xml:space="preserve"><value>Rank</value></data>
+  <data name="ImageColumn" xml:space="preserve"><value>Image</value></data>
+  <data name="NameColumn" xml:space="preserve"><value>Skin</value></data>
+  <data name="PriceColumn" xml:space="preserve"><value>Reference price</value></data>
+  <data name="ChangeColumn" xml:space="preserve"><value>Change in {0}</value></data>
+  <data name="PreviousPriceColumn" xml:space="preserve"><value>Price at start</value></data>
+  <data name="LiquidityColumn" xml:space="preserve"><value>Liquidity score</value></data>
+  <data name="VariantNameFormat" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="ReferencePriceSource" xml:space="preserve"><value>Reference price</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No price moves to show</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>No skin passed the filters for this window.</value></data>
+  <data name="EmptyActionText" xml:space="preserve"><value>Back to the game overview</value></data>
+  <data name="GainersLink" xml:space="preserve"><value>See the price gainers</value></data>
+  <data name="LosersLink" xml:space="preserve"><value>See the price losers</value></data>
+  <data name="IndexesLink" xml:space="preserve"><value>See all price indexes</value></data>
+  <data name="FilteredHeading" xml:space="preserve"><value>How movers are filtered</value></data>
+  <data name="EligibilityFormat" xml:space="preserve"><value>A skin is listed only when its reference price is at least {0}. At least {1} marketplaces must offer it. Its liquidity score must be at least {2}.</value></data>
+  <data name="MethodologyMovers" xml:space="preserve"><value>How we calculate this: price movers</value></data>
+  <data name="MethodologyReferencePrice" xml:space="preserve"><value>How we calculate this: reference price</value></data>
+  <data name="MethodologyPriceChange" xml:space="preserve"><value>How we calculate this: price change</value></data>
+  <data name="MethodologyLiquidityScore" xml:space="preserve"><value>How we calculate this: liquidity score</value></data>
+</root>

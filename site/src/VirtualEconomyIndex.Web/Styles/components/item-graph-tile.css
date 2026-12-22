@@ -1,0 +1,97 @@
+/* ItemGraphTile: an item standing on its own price graph. */
+
+.item-graph-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--spacing) * 96);
+  padding: calc(var(--spacing) * 6);
+  overflow: hidden;
+  border-radius: calc(var(--spacing) * 7);
+  background: var(--color-tint-stage);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.item-graph-tile__name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  flex: none;
+  font-size: var(--text-heading-3);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: var(--text-heading-3--letter-spacing);
+  overflow-wrap: anywhere;
+}
+
+/* The picture takes the space between the name and the figures and reaches a little into the graph. */
+.item-graph-tile .item-graph-tile__image {
+  flex: 1 1 0;
+  align-self: center;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  margin-block: calc(var(--spacing) * 2) calc(var(--spacing) * 16);
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 12px rgb(0 0 0 / 0.22));
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+.item-graph-tile__graph {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  width: 100%;
+  height: calc(var(--spacing) * 44);
+}
+
+.item-graph-tile__ground {
+  fill: var(--color-tint-ground);
+}
+
+.item-graph-tile__line {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.item-graph-tile__figures {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+  margin-block-start: auto;
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+
+.item-graph-tile__price {
+  font-size: var(--text-heading-2);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: var(--text-heading-2--letter-spacing);
+}
+
+.item-graph-tile:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+[data-force-state="hover"] .item-graph-tile .item-graph-tile__image {
+  transform: translateY(-6px) scale(1.05);
+}
+
+@media (hover: hover) {
+  .item-graph-tile:hover .item-graph-tile__image {
+    transform: translateY(-6px) scale(1.05);
+  }
+}

@@ -23,6 +23,7 @@ using VirtualEconomyIndex.Web.Pages.Items.Variant;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
+using VirtualEconomyIndex.Web.Seo.IndexStates;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.Product;
 using VirtualEconomyIndex.Web.Tests.Components.Formatting;
@@ -47,7 +48,7 @@ internal static class VariantTestSupport
         new(amount, "USD", marketplace, marketplace?.ToLowerInvariant(), ObservedAtUtc);
 
     public static ItemPageVariantReadModel MakeVariant(int identifier, string slug, string label, PriceReadModel? lowest, decimal? change30Days = -4.1m, int? liquidity = 70) =>
-        new(identifier, slug, label, null, Price(31.20m, null), lowest, lowest is null ? 0 : 4, null, 0.8m, 5.1m, change30Days, liquidity, 1200, 31200m);
+        new(identifier, slug, label, null, Price(31.20m, null), lowest, lowest is null ? 0 : 4, null, 0.8m, 5.1m, change30Days, liquidity, 1200, 31200m) { IsPageServed = true };
 
     public static ItemPageReadModel MakeItem(params ItemPageVariantReadModel[] variants) => new(
         new ItemPageGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),
@@ -107,8 +108,8 @@ internal static class VariantTestSupport
         };
         var model = new VariantModel(
             new FakeVariantPageQuery(variantPage),
-            new ItemPageContextFactory(new FakeItemPageQuery(item), new FakeComparisonQuery()),
-            new ItemPageBodyBuilder(linkBuilder, formatter, Localizer<ItemModel>(), itemOptions),
+            new ItemPageContextFactory(new FakeItemPageQuery(item), new FakeComparisonQuery(), new FakeIndexStates()),
+            new ItemPageBodyBuilder(linkBuilder, formatter, Localizer<ItemModel>(), itemOptions, new FakeItemPictureColour()),
             new PageSectionLoader<ItemPageContext>(sections, NullLogger<PageSectionLoader<ItemPageContext>>.Instance),
             Services.GetRequiredService<IPagePatternBuilder>(),
             Services.GetRequiredService<IImageAlternativeTextBuilder>(),
@@ -140,6 +141,13 @@ internal static class VariantTestSupport
     public sealed class FakeItemPageQuery(ItemPageReadModel? item) : IItemPageQuery
     {
         public Task<ItemPageReadModel?> GetAsync(string gameSlug, string itemSlug, CancellationToken cancellationToken) => Task.FromResult(item);
+    }
+
+    /// <summary>Every page is served except the list page of the rifles.</summary>
+    public sealed class FakeIndexStates : IPageIndexStateResolver
+    {
+        public Task<IndexState> ResolveAsync(string urlPath, CancellationToken cancellationToken) =>
+            Task.FromResult(urlPath == "/cs2/rifles/" ? IndexState.Hidden : IndexState.Indexable);
     }
 
     public sealed class FakeComparisonQuery : IMarketplaceComparisonQuery
@@ -188,4 +196,10 @@ internal static class VariantTestSupport
             return nodes;
         }
     }
+}
+
+/// <summary>Every picture is neutral.</summary>
+internal sealed class FakeItemPictureColour : VirtualEconomyIndex.Web.Features.Images.IItemPictureColour
+{
+    public int? GetHueStep(string? imageSourceUrl) => null;
 }

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PageTitle" xml:space="preserve"><value>CS2 Skin Marketplaces Compared: Fees and Prices</value></data>
+  <data name="Heading" xml:space="preserve"><value>Counter-Strike 2 marketplaces compared</value></data>
+  <data name="Description" xml:space="preserve"><value>{0} Counter-Strike 2 marketplaces compared on seller fees, buyer fees and item coverage. Neutral data, no marketplace owns this site.</value></data>
+  <data name="DescriptionOne" xml:space="preserve"><value>One Counter-Strike 2 marketplace shown with its seller fee, buyer fee and item coverage. Neutral data, no marketplace owns this site.</value></data>
+  <data name="Introduction" xml:space="preserve"><value>Fees and coverage differ a lot between marketplaces. The last column of figures shows how often each one has the lowest asking price among the items we price.</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="BreadcrumbMarketplaces" xml:space="preserve"><value>Marketplaces</value></data>
+  <data name="ListHeading" xml:space="preserve"><value>All marketplaces</value></data>
+  <data name="SortLabel" xml:space="preserve"><value>Sort by</value></data>
+  <data name="SortName" xml:space="preserve"><value>Name</value></data>
+  <data name="SortSellerFee" xml:space="preserve"><value>Lowest seller fee</value></data>
+  <data name="SortItems" xml:space="preserve"><value>Most items</value></data>
+  <data name="SortCheapest" xml:space="preserve"><value>Most often cheapest</value></data>
+  <data name="ColumnName" xml:space="preserve"><value>Marketplace</value></data>
+  <data name="ColumnType" xml:space="preserve"><value>Type</value></data>
+  <data name="ColumnSellerFee" xml:space="preserve"><value>Seller fee</value></data>
+  <data name="ColumnBuyerFee" xml:space="preserve"><value>Buyer fee</value></data>
+  <data name="ColumnItems" xml:space="preserve"><value>Items tracked</value></data>
+  <data name="ColumnCheapest" xml:space="preserve"><value>Has lowest price</value></data>
+  <data name="ColumnUpdated" xml:space="preserve"><value>Updated</value></data>
+  <data name="NotConfirmed" xml:space="preserve"><value>Not confirmed</value></data>
+  <data name="Type.PeerToPeer" xml:space="preserve"><value>Player to player</value></data>
+  <data name="Type.OperatorStock" xml:space="preserve"><value>Sells its own stock</value></data>
+  <data name="Type.CommunityMarket" xml:space="preserve"><value>Community market</value></data>
+  <data name="Type.InGameExchange" xml:space="preserve"><value>In-game exchange</value></data>
+  <data name="Type.PriceAggregator" xml:space="preserve"><value>Price aggregator</value></data>
+  <data name="ExcludedHeading" xml:space="preserve"><value>What is not listed and why</value></data>
+  <data name="ExcludedGambling" xml:space="preserve"><value>We do not list gambling, case-opening or skin-betting sites, and we take no money from them.</value></data>
+  <data name="ExcludedPermission" xml:space="preserve"><value>A marketplace is also left out when we have no permitted way to read its prices.</value></data>
+  <data name="FeeMethodology" xml:space="preserve"><value>How we record marketplace fees</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No marketplaces yet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Marketplaces appear here once their prices have been collected.</value></data>
+</root>

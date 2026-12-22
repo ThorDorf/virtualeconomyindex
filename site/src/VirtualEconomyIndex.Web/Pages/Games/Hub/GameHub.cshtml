@@ -1,0 +1,67 @@
+@page "/{gameSlug:game}/"
+@model VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Pages.Games.Hub
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubModel> Text
+@{
+  var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+}
+<vc:breadcrumb trail="@trail" />
+<div class="page-header">
+  <h1>@Model.Heading</h1>
+  <vc:validation-slot name="hero-headline" />
+  @if (Model.Metadata.ContentModifiedAtUtc is { } updatedAt)
+  {
+    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="updatedAt" />
+  }
+</div>
+@if (Model.Tiles.Count > 0)
+{
+  <section class="page-section" aria-labelledby="market-heading">
+    <h2 id="market-heading">@Text["MarketHeading"]</h2>
+    <dl class="statistic-grid">
+      @foreach (var tile in Model.Tiles)
+      {
+        <vc:statistic-tile label="@tile.Label" value="@tile.Value" full-value="@tile.FullValue" change-percent="@tile.ChangePercent" methodology-url="@tile.MethodologyPath" note="@tile.Note" />
+      }
+    </dl>
+  </section>
+}
+@if (Model.Chart is { } chart)
+{
+  <div class="page-section">
+    <vc:index-chart series="@chart.Data.Points" title="@chart.Title" summary="@chart.Data.Summary" range="@chart.Data.Range" constituents-url="@chart.ConstituentsPath" methodology-url="@chart.MethodologyPath" base-statement="@chart.BaseStatement" locked-ranges="@IndexChartDataFactory.LockedRanges" series-url="@chart.Data.SeriesUrl" />
+  </div>
+}
+<section class="page-section" aria-labelledby="categories-heading">
+  <h2 id="categories-heading">@Text["CategoriesHeading"]</h2>
+  <ul class="grid list-none grid-cols-1 gap-4 p-0 medium:grid-cols-3">
+    @foreach (var category in Model.Categories)
+    {
+      <li>
+        <a href="@category.Path">@category.Name</a>
+        @if (category.ItemCountText is not null)
+        {
+          <p>@category.ItemCountText</p>
+        }
+      </li>
+    }
+  </ul>
+</section>
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 400, 600)" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 600, 1000)" />
+<section class="page-section" aria-labelledby="introduction-heading">
+  <h2 id="introduction-heading">@Text["IntroductionHeading"]</h2>
+  <div class="prose">
+    @foreach (var paragraph in Model.IntroductionParagraphs)
+    {
+      <p>@paragraph</p>
+    }
+    <p><a href="@Model.AllItemsPath">@Text["AllItemsLink"]</a></p>
+  </div>
+</section>
+<vc:validation-slot name="hub-footer" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

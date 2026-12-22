@@ -11,4 +11,8 @@ public sealed record IndexPageConstituentReadModel(
     string VariantSlug,
     decimal Weight,
     PriceReadModel? ReferencePrice,
-    decimal? ChangePercent24Hours);
+    decimal? ChangePercent24Hours)
+{
+    /// <summary>The served page of the item: the case page for a case, otherwise the item page. Null when neither is served, so nothing may link to it.</summary>
+    public string? PagePath { get; init; }
+}
