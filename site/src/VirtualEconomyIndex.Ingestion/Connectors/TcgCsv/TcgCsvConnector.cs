@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Polly;
 using VirtualEconomyIndex.Ingestion.Shared;
 
 namespace VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
@@ -46,7 +47,7 @@ public sealed partial class TcgCsvConnector(
         TcgCsvCursor? cursor = TcgCsvCursor.TryParse(context.ResumeCursor);
         if (cursor is null || cursor.IsComplete || !CanContinue(files, cursor))
         {
-            string build = await ReadBuildAsync(client, options, cancellationToken);
+            string build = await ReadBuildAsync(client, options, timeProvider.GetUtcNow(), cancellationToken);
             if (cursor is { IsComplete: true } && cursor.Build == build && files.Exists)
             {
                 return CreateResult(SnapshotPreparationStatus.Ready, cursor, $"unchanged since {build}");
@@ -55,6 +56,7 @@ public sealed partial class TcgCsvConnector(
             cursor = await StartAsync(client, options, files, build, cancellationToken);
         }
 
+        TcgCsvCursor start = cursor;
         List<TcgCsvSet> sets = JsonSerializer.Deserialize<List<TcgCsvSet>>(await File.ReadAllTextAsync(files.SetsPath, cancellationToken)) ?? [];
         await using (FileStream output = new(files.PartialPath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.None))
         {
@@ -62,13 +64,43 @@ public sealed partial class TcgCsvConnector(
             output.Seek(0, SeekOrigin.End);
             while (!cursor.IsComplete && timeProvider.GetUtcNow().UtcDateTime < stopAtUtc)
             {
-                foreach (TcgCsvCard card in await ReadCardsAsync(client, options, sets[cursor.NextSet], cancellationToken))
+                TcgCsvSet set = sets[cursor.NextSet];
+                IReadOnlyList<TcgCsvCard> cards;
+                bool isPassed = false;
+                try
+                {
+                    cards = await ReadCardsAsync(client, options, set, cancellationToken);
+                }
+                catch (ConnectorPausedException) when (cursor != start)
+                {
+                    // The sets read so far are kept; the next step meets the pause itself.
+                    break;
+                }
+                catch (Exception exception) when (exception is HttpRequestException or JsonException or ExecutionRejectedException)
+                {
+                    LogSetFailed(logger, exception, set.Name);
+                    if (cursor.FailedAttempts + 1 < options.MaximumAttemptsPerSet)
+                    {
+                        cursor = cursor with { FailedAttempts = cursor.FailedAttempts + 1 };
+                        break;
+                    }
+
+                    if (cursor.PassedSets >= options.MaximumPassedSets)
+                    {
+                        throw new InvalidDataException("Too many sets of the source have no usable answer; the previous snapshot stays.", exception);
+                    }
+
+                    isPassed = true;
+                    cards = await ReadFormerCardsAsync(files, set, cancellationToken);
+                }
+
+                foreach (TcgCsvCard card in cards)
                 {
                     await output.WriteAsync(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(card) + "\n"), cancellationToken);
                 }
 
                 await output.FlushAsync(cancellationToken);
-                cursor = cursor with { NextSet = cursor.NextSet + 1, WrittenBytes = output.Length };
+                cursor = cursor with { NextSet = cursor.NextSet + 1, WrittenBytes = output.Length, FailedAttempts = 0, PassedSets = cursor.PassedSets + (isPassed ? 1 : 0) };
             }
         }
 
@@ -166,12 +198,36 @@ public sealed partial class TcgCsvConnector(
         return await TcgCsvResponseParser.ParseCardsAsync(productsBody, set, prices, options.ExcludedRarities, cancellationToken);
     }
 
-    private static async Task<string> ReadBuildAsync(HttpClient client, TcgCsvOptions options, CancellationToken cancellationToken)
+    private static async Task<List<TcgCsvCard>> ReadFormerCardsAsync(TcgCsvSnapshot files, TcgCsvSet set, CancellationToken cancellationToken)
+    {
+        List<TcgCsvCard> cards = [];
+        if (files.Exists)
+        {
+            await foreach (TcgCsvCard card in files.ReadCardsAsync(cancellationToken))
+            {
+                if (card.SetIdentifier == set.Identifier)
+                {
+                    cards.Add(card);
+                }
+            }
+        }
+
+        return cards;
+    }
+
+    private static async Task<string> ReadBuildAsync(HttpClient client, TcgCsvOptions options, DateTimeOffset now, CancellationToken cancellationToken)
     {
         using HttpResponseMessage response = await client.GetAsync(new Uri(options.LastUpdatedPath, UriKind.Relative), cancellationToken);
         response.EnsureSuccessStatusCode();
         string build = (await response.Content.ReadAsStringAsync(cancellationToken)).Trim();
-        return build.Length is > 0 and <= MaximumBuildLength ? build : throw new InvalidDataException("The source names no time of its newest build.");
+        if (build.Length is 0 or > MaximumBuildLength)
+        {
+            throw new InvalidDataException("The source names no time of its newest build.");
+        }
+
+        return DateTimeOffset.TryParse(build, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out DateTimeOffset builtAt) && now - builtAt > TimeSpan.FromDays(options.MaximumBuildAgeDays)
+            ? throw new InvalidDataException($"The source has no build newer than {build}.")
+            : build;
     }
 
     private static async Task<Stream> GetAsync(HttpClient client, string path, CancellationToken cancellationToken)
@@ -183,6 +239,9 @@ public sealed partial class TcgCsvConnector(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "TCGCSV build {Build}: reading {SetCount} sets")]
     private static partial void LogPreparationStarted(ILogger logger, string build, int setCount);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "TCGCSV: the set {SetName} has no usable answer")]
+    private static partial void LogSetFailed(ILogger logger, Exception exception, string setName);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "TCGCSV poll read {PriceCount} prices from the snapshot")]
     private static partial void LogPollRead(ILogger logger, int priceCount);

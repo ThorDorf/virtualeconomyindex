@@ -90,7 +90,7 @@ News does the rest. An anniversary, a new game or a video can bring many buyers 
 
 On our [Pokémon pages](/pokemon/) you find the most valuable cards of the English sets, with one price for each finish. The prices are TCGplayer market prices in dollars for ungraded cards, collected once a day. You can go set by set, for example to [Evolving Skies](/pokemon/evolving-skies/), and see which cards carry its value.
 
-We do not list cheap cards. If you do not find yours, it is probably worth less than a few dollars, or it comes from a set in another language.
+We start with the 15 most valuable cards of a set and leave out everything below 3 dollars. A card you do not find here can still be worth money, so look it up at a shop before you sell it.
 
 And if you wonder how this compares with items that exist only on a screen: a [Counter-Strike 2 skin](/cs2/) also has a rarity, a finish and a condition, and its price is made [in much the same way](/learn/how-counter-strike-2-skin-prices-work/).
 

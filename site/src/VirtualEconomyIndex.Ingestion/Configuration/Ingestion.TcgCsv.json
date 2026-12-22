@@ -27,6 +27,9 @@
       "ExcludedSets": [ "Jumbo Cards", "World Championship Decks", "Miscellaneous Cards & Products", "Blister Exclusives", "Deck Exclusives" ],
       "ExcludedRarities": [ "Code Card" ],
       "StepSafetySeconds": 10,
+      "MaximumAttemptsPerSet": 3,
+      "MaximumPassedSets": 10,
+      "MaximumBuildAgeDays": 3,
       "MaximumArchiveMegabytes": 30
     }
   },

@@ -34,7 +34,7 @@ internal static class PokemonCardSelector
                 .ToList();
             var added = followed.Count == 0 && candidates.Count < options.MinimumCardsPerSet
                 ? []
-                : candidates.Except(followed).Take(Math.Max(0, options.MaximumCardsPerSet - followed.Count));
+                : candidates.Take(options.MaximumCardsPerSet).Except(followed);
             items.AddRange(followed.Concat(added).OrderByDescending(entry => entry.Prices[0].MarketPrice).Select(entry => CreateItem(entry.Card, entry.Prices)));
         }
 

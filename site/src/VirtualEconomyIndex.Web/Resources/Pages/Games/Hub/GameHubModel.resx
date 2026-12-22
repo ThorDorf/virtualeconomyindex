@@ -78,7 +78,7 @@ Virtual Economy Index sells no items and no gold, and it links to nobody who doe
   <data name="StageLead.Pokémon" xml:space="preserve"><value>{0} of the most valuable cards, priced every day.</value></data>
   <data name="StageAction.Pokémon" xml:space="preserve"><value>See this card</value></data>
   <data name="SurpriseLead.Pokémon" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
-  <data name="Introduction.Pokémon" xml:space="preserve"><value>This page is the starting point for Pokémon card prices on Virtual Economy Index. We follow the most valuable cards of every English set, from the first Base Set of 1999 to the newest release, and each set above leads to its price list.
+  <data name="Introduction.Pokémon" xml:space="preserve"><value>This page is the starting point for Pokémon card prices on Virtual Economy Index. We follow the most valuable cards of the English sets, from the first Base Set of 1999 to the newest release, and each set above leads to its price list.
 
 Every price is the TCGplayer market price in United States dollars for an ungraded card. It follows what buyers paid lately, not what sellers ask. A card printed in several finishes, such as holofoil and reverse holofoil, has a price for each.
 

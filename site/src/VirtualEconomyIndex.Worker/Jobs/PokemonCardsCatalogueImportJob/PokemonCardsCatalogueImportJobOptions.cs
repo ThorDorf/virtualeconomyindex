@@ -19,7 +19,7 @@ public sealed class PokemonCardsCatalogueImportJobOptions
     [Range(1, 1000)]
     public int BatchSize { get; set; }
 
-    /// <summary>The site follows at most this many cards of a set, the most valuable first. A card once followed stays.</summary>
+    /// <summary>This many cards of a set are followed, the most valuable first. A card once followed stays, so the list can grow longer.</summary>
     [Range(1, 1000)]
     public int MaximumCardsPerSet { get; set; }
 

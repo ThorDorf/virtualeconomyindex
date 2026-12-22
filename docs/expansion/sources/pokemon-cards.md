@@ -31,7 +31,7 @@ Task: EXP-038. Date of the record: 2026-12-22. Pages were read through a fetch t
 ## What we do
 
 - One reading of a new build: the list of sets and two requests per set, about 400 requests, at most 4 a second. Between builds: one request an hour.
-- History: one file a day of the past year, 5 files every 4 minutes at first, each once. The import keeps its place in the database.
+- History: one file a day of the past year, up to 10 files per call of the job runner, each once. The import keeps its place in the database.
 
 ## Addresses
 

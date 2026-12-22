@@ -27,11 +27,11 @@ public sealed class PokemonCardSelectorTests
     }
 
     [Fact]
-    public void AFollowedCardStaysWhenOthersPassItAndTheSetDoesNotGrow()
+    public void AFollowedCardStaysWhenOthersPassItAndTheNewMostValuableOneIsAdded()
     {
         var items = PokemonCardSelector.Select(CreateSet(1, "Old", 1999, 50, 40, 1), new HashSet<string> { "12", "10" }, Today, CreateOptions());
 
-        Assert.Equal(["10", "12"], items.Select(item => item.SourceKey));
+        Assert.Equal(["10", "11", "12"], items.Select(item => item.SourceKey));
     }
 
     [Fact]

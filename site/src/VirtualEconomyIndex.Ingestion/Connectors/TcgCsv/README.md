@@ -12,7 +12,8 @@ Check after the first deployment, before the game shows itself: the owner status
 ## Behaviour
 
 - A poll first asks for the time of the newest build. A new build is read over several steps into `cards.jsonl` in the connector's folder; until it is complete, and between builds, polls repeat the prices of the last complete file.
+- A set without a usable answer is tried in 3 steps; then its former prices stay. With more than 10 such sets the reading fails. When the newest build is over 3 days old, polls fail and prices expire.
 - One price per product and finish, matched by `<product>:<finish>`. A finish without a market price, sealed products, code cards and the sets in `ExcludedSets` are left out.
-- `PokemonCardsCatalogueImportJob` reads the same file and chooses the cards (`CatalogueImport:PokemonCards`): up to 15 per set from 3 dollars. A card once followed stays.
-- `PokemonCardsHistoryImportJob` imports the archive for the main finish of each card, newest day first (`HistoryImport:PokemonCards`). A card followed later has history from then on only.
+- `PokemonCardsCatalogueImportJob` reads the same file and chooses the cards (`CatalogueImport:PokemonCards`): the 15 most valuable of a set from 3 dollars. A card once followed stays, so a list can grow.
+- `PokemonCardsHistoryImportJob` imports the archive for the main finish of each card, oldest day first (`HistoryImport:PokemonCards`). A card followed later has history from then on only.
 - Switch everything off: `Connectors:TcgCsv:Enabled` false.

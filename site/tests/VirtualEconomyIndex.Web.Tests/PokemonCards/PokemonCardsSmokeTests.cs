@@ -45,7 +45,7 @@ public sealed class PokemonCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
     }
 
     [Fact]
-    public async Task TheAnswersOfTheSourceBecomeSetAndCardPagesWithAYearOfPrices()
+    public async Task TheAnswersOfTheSourceBecomeSetAndCardPagesWithHistory()
     {
         var clock = new FakeTimeProvider(new DateTimeOffset(DatabaseFixture.SampleNowUtc));
         using var hosting = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>
@@ -56,10 +56,11 @@ public sealed class PokemonCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
             ["HistoryImport:PokemonCards:SecondsBetweenDays"] = "0",
             ["GameRelease:Games:pokemon:MinimumPricedItems"] = "5",
         });
+        using var source = new FixtureHandler();
         using var factory = hosting.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(clock);
-            services.AddHttpClient("TcgCsv").ConfigurePrimaryHttpMessageHandler(() => new FixtureHandler());
+            services.AddHttpClient("TcgCsv").ConfigurePrimaryHttpMessageHandler(() => source);
         }));
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/pokemon/")).StatusCode);
@@ -72,8 +73,18 @@ public sealed class PokemonCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
         Assert.Contains("0 added, 0 changed", await RunJobAsync(factory.Services, clock, "PokemonCardsCatalogueImportJob"), StringComparison.Ordinal);
         Assert.Contains("matched=12", await RunJobAsync(factory.Services, clock, PollingJob), StringComparison.Ordinal);
 
+        // A finish without a price on the first day gets its variant when the price comes.
+        source.IsSecondBuild = true;
+        await RunJobAsync(factory.Services, clock, PollingJob);
+        Assert.Contains("0 added, 0 changed", await RunJobAsync(factory.Services, clock, "PokemonCardsCatalogueImportJob"), StringComparison.Ordinal);
+        Assert.Contains("matched=13", await RunJobAsync(factory.Services, clock, PollingJob), StringComparison.Ordinal);
+
+        // The history waits for a card import that ran to its end, as the job runner records it.
+        Assert.StartsWith("The history waits", await RunJobAsync(factory.Services, clock, "PokemonCardsHistoryImportJob"), StringComparison.Ordinal);
+        await ExecuteAsync("INSERT INTO job_state (job_name, has_pending_work, consecutive_failure_count, last_completed_at_utc, created_at_utc, updated_at_utc) VALUES ('PokemonCardsCatalogueImportJob', 0, 0, '2027-01-01', '2027-01-01', '2027-01-01')");
+
         // The day before yesterday has no file at the source, which is no error, and no day is asked for twice.
-        Assert.Equal("2 days read from 2026-12-31 back, 11 prices stored, 0 days left.", await RunJobAsync(factory.Services, clock, "PokemonCardsHistoryImportJob"));
+        Assert.Equal("2 days read from 2026-12-30 on, 11 prices stored, 0 days left.", await RunJobAsync(factory.Services, clock, "PokemonCardsHistoryImportJob"));
         Assert.Equal("Every day is imported.", await RunJobAsync(factory.Services, clock, "PokemonCardsHistoryImportJob"));
         foreach (var job in new[] { "ReferencePriceJob", "HourlyRollupJob", "DailyRollupJob", "HistoryBackcastJob", "IndexStateEvaluationJob", "GameReleaseJob" })
         {
@@ -165,13 +176,20 @@ public sealed class PokemonCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
             ["/archive/tcgplayer/prices-2026-12-31.ppmd.7z"] = "prices-2026-12-31-constructed.ppmd.7z",
         };
 
+        public bool IsSecondBuild { get; set; }
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Assert.Equal("tcgcsv.com", request.RequestUri!.Host);
             var path = request.RequestUri.AbsolutePath;
             byte[]? body = path == "/last-updated.txt"
-                ? Encoding.UTF8.GetBytes("2026-12-31T20:05:00+0000")
+                ? Encoding.UTF8.GetBytes(IsSecondBuild ? "2027-01-01T10:05:00+0000" : "2026-12-31T20:05:00+0000")
                 : Files.TryGetValue(path, out var file) ? File.ReadAllBytes(Path.Combine(FixtureFolder(), file)) : null;
+            if (IsSecondBuild && body is not null && path == "/tcgplayer/3/604/prices")
+            {
+                body = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(body).Replace("\"marketPrice\": null", "\"marketPrice\": 800.0", StringComparison.Ordinal));
+            }
+
             Assert.True(body is not null || path.StartsWith("/archive/", StringComparison.Ordinal), string.Create(CultureInfo.InvariantCulture, $"Unexpected request {path}"));
             return Task.FromResult(body is null
                 ? new HttpResponseMessage(HttpStatusCode.NotFound)

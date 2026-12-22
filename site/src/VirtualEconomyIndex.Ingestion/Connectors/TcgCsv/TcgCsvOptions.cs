@@ -52,6 +52,18 @@ public sealed class TcgCsvOptions
     [Range(1, 60)]
     public int StepSafetySeconds { get; set; } = 10;
 
+    /// <summary>A set without a usable answer is tried in this many steps; then its former prices stay.</summary>
+    [Range(1, 100)]
+    public int MaximumAttemptsPerSet { get; set; } = 3;
+
+    /// <summary>With more sets than this without a usable answer the whole reading fails, because the source has changed.</summary>
+    [Range(0, 1000)]
+    public int MaximumPassedSets { get; set; } = 10;
+
+    /// <summary>When the newest build is older than this, polls fail, so old prices are not shown as current.</summary>
+    [Range(1, 365)]
+    public int MaximumBuildAgeDays { get; set; } = 3;
+
     /// <summary>A daily archive larger than this is refused.</summary>
     [Range(1, 200)]
     public int MaximumArchiveMegabytes { get; set; } = 30;

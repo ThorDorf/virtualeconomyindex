@@ -3,7 +3,7 @@
     "PokemonCardsHistoryImportJob": {
       "Enabled": true,
       "IntervalSeconds": 240,
-      "TimeoutSeconds": 60
+      "TimeoutSeconds": 120
     }
   },
   "HistoryImport": {
@@ -12,7 +12,7 @@
       "MarketplaceSlug": "tcgplayer",
       "MinimumCards": 500,
       "MaximumDays": 365,
-      "DaysPerRun": 5,
+      "DaysPerRun": 10,
       "SecondsBetweenDays": 1,
       "MaximumAttemptsPerDay": 3
     }

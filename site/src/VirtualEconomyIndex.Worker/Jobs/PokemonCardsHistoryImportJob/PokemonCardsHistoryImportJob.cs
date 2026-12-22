@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -13,8 +14,9 @@ namespace VirtualEconomyIndex.Worker.Jobs.PokemonCardsHistoryImportJob;
 
 /// <summary>
 /// Imports the market prices of the last year from the daily archive of TCGCSV into <c>source_price_daily</c> (decision DATA-10),
-/// from where <see cref="HistoryBackcastJob.HistoryBackcastJob"/> takes them. It starts with yesterday and goes back; the source
-/// asks that no day is downloaded twice, so the progress is kept after every day.
+/// from where <see cref="HistoryBackcastJob.HistoryBackcastJob"/> takes them. It goes from the oldest day to
+/// yesterday, because the backcast looks at the newest imported day to see that a series has grown. The source asks that no day
+/// is downloaded twice, so the progress is kept after every day.
 /// </summary>
 public sealed partial class PokemonCardsHistoryImportJob(
     ITcgCsvArchiveClient archiveClient,
@@ -40,10 +42,15 @@ public sealed partial class PokemonCardsHistoryImportJob(
         }
 
         var yesterday = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime).AddDays(-1);
-        var progress = await store.ReadProgressAsync(cancellationToken) ?? new HistoryImportProgress(yesterday, yesterday.AddDays(1 - settings.MaximumDays), 0);
-        if (progress.NextDay < progress.LastDay)
+        var progress = await store.ReadProgressAsync(cancellationToken) ?? new HistoryImportProgress(yesterday.AddDays(1 - settings.MaximumDays), yesterday, 0);
+        if (progress.NextDay > progress.LastDay)
         {
             return JobStepResult.Completed(0, 0, "Every day is imported.");
+        }
+
+        if (!await store.IsCatalogueReadyAsync(nameof(PokemonCardsCatalogueImportJob), cancellationToken))
+        {
+            return JobStepResult.Completed(0, 0, "The history waits for the card import.");
         }
 
         var variants = await store.ReadMainVariantsAsync(settings.GameSlug, settings.MarketplaceSlug, cancellationToken);
@@ -54,40 +61,56 @@ public sealed partial class PokemonCardsHistoryImportJob(
 
         var firstDay = progress.NextDay;
         int dayCount = 0, priceCount = 0, failedCount = 0;
-        while (dayCount < settings.DaysPerRun && progress.NextDay >= progress.LastDay && timeProvider.GetUtcNow().UtcDateTime < context.DeadlineUtc)
+        var longestDay = TimeSpan.Zero;
+        while (dayCount < settings.DaysPerRun && progress.NextDay <= progress.LastDay && timeProvider.GetUtcNow().UtcDateTime + longestDay < context.DeadlineUtc)
         {
             if (dayCount > 0)
             {
                 await Task.Delay(TimeSpan.FromSeconds(settings.SecondsBetweenDays), timeProvider, cancellationToken);
             }
 
-            try
+            if (progress.FailedAttempts >= settings.MaximumAttemptsPerDay)
             {
-                priceCount += await ImportDayAsync(progress.NextDay, variants, cancellationToken);
-            }
-            catch (ConnectorPausedException paused)
-            {
-                return JobStepResult.Completed(dayCount, 0, string.Create(CultureInfo.InvariantCulture, $"The source is paused until {paused.ResumeAtUtc:O}."));
-            }
-            catch (Exception exception) when (exception is HttpRequestException or ExecutionRejectedException or JsonException or InvalidDataException or IOException)
-            {
+                LogPassed(Name, progress.NextDay);
                 failedCount++;
-                LogFailed(exception, Name, progress.NextDay);
-                if (progress.FailedAttempts + 1 < settings.MaximumAttemptsPerDay)
+            }
+            else
+            {
+                // Counted before the day starts, so a run that is cut off counts as well and one bad day never stops the import.
+                var startedAt = timeProvider.GetTimestamp();
+                await store.WriteProgressAsync(progress with { FailedAttempts = progress.FailedAttempts + 1 }, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
+                try
                 {
-                    await store.WriteProgressAsync(progress with { FailedAttempts = progress.FailedAttempts + 1 }, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
+                    priceCount += await ImportDayAsync(progress.NextDay, variants, cancellationToken);
+                }
+                catch (ConnectorPausedException paused)
+                {
+                    // A refusal may mean that the source has no such day; too many requests say nothing about the day.
+                    if (paused.StatusCode != (int)HttpStatusCode.Forbidden)
+                    {
+                        await store.WriteProgressAsync(progress, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
+                    }
+
+                    return JobStepResult.Completed(dayCount, 0, string.Create(CultureInfo.InvariantCulture, $"The source is paused until {paused.ResumeAtUtc:O}."));
+                }
+                catch (Exception exception) when (exception is HttpRequestException or ExecutionRejectedException or JsonException or InvalidDataException or IOException)
+                {
+                    LogFailed(exception, Name, progress.NextDay);
+                    failedCount++;
                     break;
                 }
+
+                longestDay = TimeSpan.FromTicks(Math.Max(longestDay.Ticks, timeProvider.GetElapsedTime(startedAt).Ticks));
             }
 
             dayCount++;
-            progress = progress with { NextDay = progress.NextDay.AddDays(-1), FailedAttempts = 0 };
+            progress = progress with { NextDay = progress.NextDay.AddDays(1), FailedAttempts = 0 };
             await store.WriteProgressAsync(progress, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
         }
 
         return JobStepResult.Completed(dayCount, failedCount, string.Create(
             CultureInfo.InvariantCulture,
-            $"{dayCount} days read from {firstDay:yyyy-MM-dd} back, {priceCount} prices stored, {Math.Max(0, progress.NextDay.DayNumber - progress.LastDay.DayNumber + 1)} days left."));
+            $"{dayCount} days read from {firstDay:yyyy-MM-dd} on, {priceCount} prices stored, {Math.Max(0, progress.LastDay.DayNumber - progress.NextDay.DayNumber + 1)} days left."));
     }
 
     private async Task<int> ImportDayAsync(DateOnly day, IReadOnlyDictionary<string, int> variants, CancellationToken cancellationToken)
@@ -123,4 +146,7 @@ public sealed partial class PokemonCardsHistoryImportJob(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "{JobName}: {Day} had no usable answer.")]
     private partial void LogFailed(Exception exception, string jobName, DateOnly day);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "{JobName}: {Day} is left out after its last attempt.")]
+    private partial void LogPassed(string jobName, DateOnly day);
 }

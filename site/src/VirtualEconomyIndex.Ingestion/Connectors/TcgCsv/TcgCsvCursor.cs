@@ -7,7 +7,9 @@ namespace VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
 /// <param name="NextSet">The position in the list of sets to continue at.</param>
 /// <param name="SetCount">The number of sets.</param>
 /// <param name="WrittenBytes">Length of the snapshot in preparation; anything after it is from a step that did not finish.</param>
-internal sealed record TcgCsvCursor(string Build, int NextSet, int SetCount, long WrittenBytes)
+/// <param name="FailedAttempts">Steps in which the next set had no usable answer.</param>
+/// <param name="PassedSets">Sets that keep the prices of the former snapshot for that reason.</param>
+internal sealed record TcgCsvCursor(string Build, int NextSet, int SetCount, long WrittenBytes, int FailedAttempts = 0, int PassedSets = 0)
 {
     public bool IsComplete => NextSet >= SetCount;
 

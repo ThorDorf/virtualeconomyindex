@@ -106,15 +106,31 @@ public sealed class TcgCsvConnectorTests : IDisposable
     }
 
     [Fact]
-    public async Task AFailedSetKeepsTheFormerPrices()
+    public async Task ASetThatKeepsFailingIsPassedWithItsFormerPrices()
     {
         var first = await PrepareAsync(null);
         MapBuild("2027-01-01T20:05:00+0000");
         handler.MapStatus(HttpMethod.Get, EvolvingSkiesPricesPath, HttpStatusCode.NotFound);
 
-        await Assert.ThrowsAsync<HttpRequestException>(() => PrepareAsync(first.ResumeCursor));
+        var second = await PrepareAsync(first.ResumeCursor);
+        var third = await PrepareAsync(second.ResumeCursor);
+        Assert.Equal([SnapshotPreparationStatus.InProgress, SnapshotPreparationStatus.InProgress], new[] { second.Status, third.Status });
+        var last = await PrepareAsync(third.ResumeCursor);
 
+        Assert.Equal(SnapshotPreparationStatus.Ready, last.Status);
         Assert.Equal(12, (await ReadCardsAsync()).Count);
+
+        // The set before it was read once and not again after each failure.
+        Assert.Equal(2, handler.ReceivedRequests.Count(request => request.RequestUri!.AbsolutePath == "/tcgplayer/3/604/prices"));
+    }
+
+    [Fact]
+    public async Task ASourceThatStoppedPublishingFailsThePollSoItsPricesExpire()
+    {
+        var first = await PrepareAsync(null);
+        clock.Advance(TimeSpan.FromDays(4));
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => PrepareAsync(first.ResumeCursor));
     }
 
     [Fact]

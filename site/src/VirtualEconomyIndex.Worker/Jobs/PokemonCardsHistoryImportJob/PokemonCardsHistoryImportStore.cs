@@ -1,12 +1,13 @@
+using System.Globalization;
 using System.Text.Json;
 using MySqlConnector;
 
 namespace VirtualEconomyIndex.Worker.Jobs.PokemonCardsHistoryImportJob;
 
 /// <summary>Which days are imported.</summary>
-/// <param name="NextDay">The day to read next; the import goes back in time.</param>
-/// <param name="LastDay">The oldest day to read.</param>
-/// <param name="FailedAttempts">Runs in which the next day had no usable answer.</param>
+/// <param name="NextDay">The day to read next; the import goes forward in time.</param>
+/// <param name="LastDay">The newest day to read.</param>
+/// <param name="FailedAttempts">Runs that started the next day and did not finish it.</param>
 public sealed record HistoryImportProgress(DateOnly NextDay, DateOnly LastDay, int FailedAttempts);
 
 /// <summary>The reads and the progress row of <see cref="PokemonCardsHistoryImportJob"/>, with parameterised statements (rule 4).</summary>
@@ -24,6 +25,8 @@ public sealed class PokemonCardsHistoryImportStore(MySqlDataSource dataSource)
         JOIN marketplace_variant_mappings AS mapping ON mapping.variant_identifier = item.default_variant_identifier
             AND mapping.marketplace_identifier = marketplace.identifier
         """;
+
+    private const string CatalogueIsReadyStatement = "SELECT COUNT(*) FROM job_state WHERE job_name = @jobName AND has_pending_work = 0 AND last_completed_at_utc IS NOT NULL";
 
     private const string ReadProgressStatement = "SELECT saved_state FROM job_state WHERE job_name = @jobName AND saved_state IS NOT NULL";
 
@@ -48,6 +51,16 @@ public sealed class PokemonCardsHistoryImportStore(MySqlDataSource dataSource)
         }
 
         return variants;
+    }
+
+    /// <summary>Whether the last card import ran to its end; a card added after a day is read never gets that day.</summary>
+    public async Task<bool> IsCatalogueReadyAsync(string catalogueJobName, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = CatalogueIsReadyStatement;
+        command.Parameters.AddWithValue("@jobName", catalogueJobName);
+        return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), CultureInfo.InvariantCulture) > 0;
     }
 
     public async Task<HistoryImportProgress?> ReadProgressAsync(CancellationToken cancellationToken)
