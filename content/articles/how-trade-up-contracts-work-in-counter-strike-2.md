@@ -56,11 +56,7 @@ The result is not chosen by you. It is drawn from the skins that exist one grade
 
 People use contracts for two main reasons. Some want a particular skin and use the contract to move toward it. Others compare the price of ten cheap inputs with the prices of the possible results, to see whether the contract looks worthwhile at current prices. Either way, the mechanics are the same, and the page on the [trade-up contract](/glossary/trade-up-contract/) in our glossary gives the short definition.
 
-Here is the price picture across grades. It matters because the price gap between one grade and the next is what makes a contract interesting in the first place.
-
-{{table:rarity-prices}}
-
-The table above shows typical prices for each rarity grade, taken from the site's own data as of {{as-of}}.
+The price gap between one grade and the next is what makes a contract interesting in the first place.
 
 ## Which items can you use?
 
@@ -96,11 +92,7 @@ An expected value is an average over many repeats. One contract gives one result
 
 The prices that go into such a calculation are reference prices. The [reference price](/methodology/reference-price/) is the median of the lowest asks across marketplaces, so it is a typical price and not a price you are sure to get when you sell.
 
-To see how the table above and the outcomes of a contract relate, look at what a contract does to value: ten inputs go in, one skin comes out, and the gap between the sum of the inputs and the one output is the whole question.
-
-{{table:rarity-prices}}
-
-The table above repeats the typical price of each rarity grade as of {{as-of}}, so you can set the price gap of one step against the cost of ten inputs.
+Look at what a contract does to value: ten inputs go in, one skin comes out, and the gap between the sum of the inputs and the one output is the whole question.
 
 ## How is the float of the result calculated?
 

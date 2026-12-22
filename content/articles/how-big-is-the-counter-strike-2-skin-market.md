@@ -60,11 +60,7 @@ The glossary entry for [market capitalisation](/glossary/market-capitalisation/)
 
 Skins are grouped into categories such as rifles, pistols, knives, gloves and cases. The value is not spread evenly across them. A small number of expensive items, in particular rare knives and gloves, can weigh as much as thousands of cheap ones, while the cheapest categories hold many copies at low prices. Counting items and counting value therefore give very different pictures of the same market.
 
-{{table:capitalisation-by-category}}
-
-The table shows the listed market capitalisation of each category, split from the total above, as of {{as-of}}.
-
-Read the table together with the price level of the category. A category with a large value and few listed copies is carried by high prices. A category with a large value and many copies is carried by volume. Neither tells you how easy it is to sell an item, which is a separate question that the glossary covers under [liquidity](/glossary/liquidity/).
+The price level of a category matters too. A category with a large value and few listed copies is carried by high prices. A category with a large value and many copies is carried by volume. Neither tells you how easy it is to sell an item, which is a separate question that the glossary covers under [liquidity](/glossary/liquidity/).
 
 ## How has it changed?
 
