@@ -426,12 +426,12 @@ jobs:
           printf 'cd App_Data/deploy-previous\nfind -l . > "%s"\n' "$previous_listing" > "$SWAP_FOLDER/list-previous.lftp"
           echo 'put infrastructure/publish/app_offline.htm -o app_offline.htm' > "$SWAP_FOLDER/offline.lftp"
           echo 'rm -f app_offline.htm' > "$SWAP_FOLDER/online.lftp"
-          infrastructure/publish/lftp_session.sh "$SWAP_FOLDER/offline.lftp"
           restored=false
           for attempt in 1 2 3 4 5; do
-            sleep "$APP_OFFLINE_WAIT_SECONDS"
             rm -f "$previous_listing"
-            if infrastructure/publish/lftp_session.sh "$SWAP_FOLDER/list-previous.lftp" \
+            if infrastructure/publish/lftp_session.sh "$SWAP_FOLDER/offline.lftp" \
+              && sleep "$APP_OFFLINE_WAIT_SECONDS" \
+              && infrastructure/publish/lftp_session.sh "$SWAP_FOLDER/list-previous.lftp" \
               && python3 infrastructure/publish/deploy_swap.py restore "$previous_listing" "$SWAP_FOLDER/new-files.txt" "$SWAP_FOLDER" --sessions "$FTP_PARALLEL_TRANSFERS" \
               && infrastructure/publish/lftp_session.sh "$SWAP_FOLDER/manifest-away.lftp" \
               && infrastructure/publish/lftp_session.sh "$SWAP_FOLDER"/restore-*.lftp \
@@ -440,10 +440,15 @@ jobs:
               break
             fi
             echo "Attempt $attempt of 5 did not put every file back."
+            sleep "$APP_OFFLINE_WAIT_SECONDS"
           done
-          infrastructure/publish/lftp_session.sh "$SWAP_FOLDER/online.lftp"
+          for attempt in 1 2 3 4 5; do
+            infrastructure/publish/lftp_session.sh "$SWAP_FOLDER/online.lftp" && break
+            sleep "$APP_OFFLINE_WAIT_SECONDS"
+          done
           if [ "$restored" = "false" ]; then
             echo "Some files could not be put back; App_Data/deploy-previous/ on the server still holds them." >&2
+            exit 1
           fi
           python3 infrastructure/publish/health_check.py "$SITE_URL/health" --seconds "$HEALTH_CHECK_SECONDS" --interval "$HEALTH_CHECK_INTERVAL_SECONDS" >> "$GITHUB_OUTPUT"
           echo "## This deploy failed. The previous files are back and /health answers 200. Revert the commit now: every later merge publishes it again." >> "$GITHUB_STEP_SUMMARY"
