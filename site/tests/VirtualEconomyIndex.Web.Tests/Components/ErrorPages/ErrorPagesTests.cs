@@ -2,6 +2,7 @@ using System.Net;
 using AngleSharp.Html.Parser;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Tests.Hosting;
@@ -47,7 +48,8 @@ public sealed class ErrorPagesTests : IDisposable
     [Fact]
     public async Task The_404_page_offers_search_and_only_the_home_link_while_no_game_page_or_tool_is_registered()
     {
-        using var client = factory.CreateClient();
+        using var withoutTools = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services => services.RemoveAll<IToolDescriptor>()));
+        using var client = withoutTools.CreateClient();
 
         using var response = await client.GetAsync(new Uri("/this-page-does-not-exist/", UriKind.Relative));
         var document = new HtmlParser().ParseDocument(await response.Content.ReadAsStringAsync());
@@ -63,7 +65,10 @@ public sealed class ErrorPagesTests : IDisposable
     public async Task The_404_page_links_the_game_once_its_menu_entry_exists_and_its_tools_once_a_tool_is_registered()
     {
         using var withGame = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
-            services.AddScoped<INavigationEntryProvider, GameMenuProvider>()));
+        {
+            services.RemoveAll<IToolDescriptor>();
+            services.AddScoped<INavigationEntryProvider, GameMenuProvider>();
+        }));
         using var withGameAndTool = withGame.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
             services.AddSingleton<IToolDescriptor, CounterStrikeTool>()));
 

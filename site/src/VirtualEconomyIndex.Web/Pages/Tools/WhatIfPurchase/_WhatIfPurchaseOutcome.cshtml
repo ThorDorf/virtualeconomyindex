@@ -1,0 +1,115 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.ChartRendering
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@using VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase
+@model WhatIfPurchaseOutcome
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<WhatIfPurchaseModel> Text
+@functions {
+    // A value label closer to the last-value marker than this is left out, because the marker would cover half of it.
+    private const decimal MarkerClearancePercent = 8m;
+
+    private static string Percent(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture) + "%";
+
+    private static string GridPosition(decimal percent) => (percent / 100m * SvgChartRenderer.ViewBoxHeight).ToString("0.0", CultureInfo.InvariantCulture);
+
+    private static HtmlString Encoded(string value) => new(System.Net.WebUtility.HtmlEncode(value));
+}
+@{
+    string Day(DateOnly date) => Formatter.FormatDate(WhatIfPurchaseModel.AsMoment(date));
+    decimal Worth(decimal close) => Model.Result.Quantity * close;
+
+    var result = Model.Result;
+    var amountText = Formatter.FormatPrice(Model.AmountCents / 100m);
+    var worthText = Formatter.FormatPrice(result.WorthCents / 100m);
+    var changeText = Formatter.FormatPrice(Math.Abs(result.ChangeCents) / 100m);
+    var changeKey = result.ChangeCents switch { > 0 => "GainSentence", < 0 => "LossSentence", _ => "SameSentence" };
+    var reconstructed = Model.Days.Count(day => day.IsReconstructed);
+    var sourceKey = reconstructed == 0 ? "AllOwnPrices" : reconstructed == Model.Days.Count ? "AllReconstructedPrices" : "SomeReconstructedPrices";
+    var firstOwn = Model.Days.FirstOrDefault(day => !day.IsReconstructed);
+
+    var chartTitle = Text["ChartTitle", amountText, Model.ItemName].Value;
+    var points = Model.Days.Select(day => new ChartPoint(day.Date, Worth(day.Close), false)).ToList();
+    var chart = SvgChartRenderer.Render([new NamedSeries(chartTitle, SvgChartRenderer.MinimumSlot, points)], ChartUnit.Currency, Formatter);
+    var highest = Model.Days.MaxBy(day => day.Close)!;
+    var lowest = Model.Days.MinBy(day => day.Close)!;
+    var chartSummary = Text["ChartSummary", Formatter.FormatPrice(Worth(lowest.Close)), Day(lowest.Date), Formatter.FormatPrice(Worth(highest.Close)), Day(highest.Date)].Value;
+
+    IReadOnlyList<ColumnDefinition> columns =
+    [
+        new("date", Text["ColumnDate"].Value),
+        new("price", Text["ColumnPrice"].Value, Numeric: true),
+        new("worth", Text["ColumnWorth"].Value, Numeric: true),
+        new("source", Text["ColumnSource"].Value),
+    ];
+    var rows = Model.Days
+        .Select(day => new DataTableRow(new Dictionary<string, IHtmlContent>
+        {
+            ["date"] = Encoded(Day(day.Date)),
+            ["price"] = Encoded(Formatter.FormatPrice(day.Close)),
+            ["worth"] = Encoded(Formatter.FormatPrice(Worth(day.Close))),
+            ["source"] = Encoded(Text[day.IsReconstructed ? "SourceReconstructed" : "SourceOwn"].Value),
+        }))
+        .ToList();
+}
+<p>@Text["Question", amountText, Model.ItemName, Day(Model.Purchase.Date)]</p>
+<p><vc:price-display amount="@(result.WorthCents / 100m)" change-percent="@result.ChangePercent" change-window="@Text["SinceDate", Day(Model.Purchase.Date)].Value" size="@PriceDisplaySize.Large" /></p>
+<p><strong>@Text[changeKey, worthText, Day(Model.Latest.Date), changeText]</strong></p>
+@if (Model.HasMixedPrices)
+{
+    <p role="note">@Text["MixedPrices", Day(Model.Purchase.Date), Day(Model.Latest.Date)]</p>
+}
+<dl>
+    <div><dt>@Text["PriceOnDay", Day(Model.Purchase.Date)]</dt><dd class="numeric">@Formatter.FormatPrice(Model.Purchase.Close)</dd></div>
+    <div><dt>@Text["PriceOnDay", Day(Model.Latest.Date)]</dt><dd class="numeric">@Formatter.FormatPrice(Model.Latest.Close)</dd></div>
+    <div><dt>@Text["QuantityLabel"]</dt><dd class="numeric">@(result.Quantity < 1m ? Formatter.FormatFloatValue(result.Quantity) : result.Quantity.ToString("#,##0.00", CultureInfo.InvariantCulture))</dd></div>
+</dl>
+<figure class="price-chart" id="chart">
+    <figcaption class="price-chart__header"><h3 class="price-chart__title">@chartTitle</h3></figcaption>
+    <div class="price-chart__frame">
+        <svg class="price-chart__plot" role="img" aria-label="@chartSummary" viewBox="0 0 1000 300" preserveAspectRatio="none">
+            @foreach (var tick in chart.ValueTicks)
+            {
+                <line class="price-chart__grid" x1="0" x2="1000" y1="@GridPosition(tick.PositionPercent)" y2="@GridPosition(tick.PositionPercent)" />
+            }
+            @foreach (var path in chart.Paths)
+            {
+                <path class="price-chart__area" d="@path.AreaPath" />
+                <path class="price-chart__line" d="@path.LinePath" />
+            }
+        </svg>
+        <svg class="price-chart__axis price-chart__axis--value" aria-hidden="true">
+            @foreach (var tick in chart.ValueTicks.Where(tick => Math.Abs(tick.PositionPercent - chart.LastValue!.TopPercent) >= MarkerClearancePercent))
+            {
+                @:<text class="price-chart__label numeric" x="8" y="@Percent(tick.PositionPercent)" dy="0.35em">@tick.Label</text>
+            }
+            <svg class="price-chart__last" y="@Percent(chart.LastValue!.TopPercent)">
+                <rect class="price-chart__last-background" x="0" y="-9" width="64" height="18" rx="6" />
+                <text class="price-chart__last-label numeric" x="32" dy="0.35em">@chart.LastValue.Label</text>
+            </svg>
+        </svg>
+        <svg class="price-chart__axis price-chart__axis--time" aria-hidden="true">
+            @foreach (var tick in chart.TimeTicks)
+            {
+                @:<text class="price-chart__label" x="@Percent(tick.PositionPercent)" y="17">@tick.Label</text>
+            }
+        </svg>
+        <svg class="price-chart__marker" aria-hidden="true">
+            <circle class="price-chart__dot" cx="@Percent(chart.LastValue.LeftPercent)" cy="@Percent(chart.LastValue.TopPercent)" r="5" />
+        </svg>
+    </div>
+    <p class="price-chart__summary">@chartSummary</p>
+    <details class="price-chart__data">
+        <summary>@Text["ShowDays"]</summary>
+        <vc:data-table caption="@chartTitle" columns="@columns" rows="@rows" density="Compact" caption-hidden="true" />
+    </details>
+</figure>
+<p>@Text[sourceKey, reconstructed, Model.Days.Count, firstOwn is null ? string.Empty : Day(firstOwn.Date)]</p>
+<p>@Text["FeesNotIncluded"]</p>
+@if (Model.ItemUrl is not null)
+{
+    <p><a href="@Model.ItemUrl">@Text["ItemPageLink", Model.ItemName]</a></p>
+}

@@ -1,0 +1,18 @@
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase
+@model (string HeadingKey, IReadOnlyList<WhatIfPurchaseOutcome> Examples)
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<WhatIfPurchaseModel> Text
+@if (Model.Examples.Count > 0)
+{
+    <h3>@Text[Model.HeadingKey]</h3>
+    <ul>
+        @foreach (var example in Model.Examples)
+        {
+            <li>
+                <a href="@example.Address" rel="nofollow">@Text["ExampleQuestion", Formatter.FormatPrice(example.AmountCents / 100m), example.ItemName]</a>
+                <vc:price-display amount="@(example.Result.WorthCents / 100m)" change-percent="@example.Result.ChangePercent" change-window="@Text["SinceDate", Formatter.FormatDate(WhatIfPurchaseModel.AsMoment(example.Purchase.Date))].Value" />
+            </li>
+        }
+    </ul>
+}

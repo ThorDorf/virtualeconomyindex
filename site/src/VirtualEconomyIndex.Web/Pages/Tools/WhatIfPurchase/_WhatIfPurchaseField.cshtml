@@ -1,0 +1,13 @@
+@model VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase.WhatIfPurchaseField
+@{
+    var describedBy = Model.Name + "-help" + (Model.Error is null ? null : " " + Model.Name + "-error");
+}
+<div class="form-field">
+    <label class="form-field__label" for="@Model.Name">@Model.Label</label>
+    <input class="form-field__input" type="@Model.InputType" id="@Model.Name" name="@Model.Name" value="@Model.Value" min="@Model.Minimum" max="@Model.Maximum" inputmode="@(Model.InputType == "text" ? "decimal" : null)" autocomplete="off" required aria-describedby="@describedBy" aria-invalid="@(Model.Error is null ? null : "true")" />
+    <p class="form-field__help" id="@(Model.Name)-help">@Model.Help</p>
+    @if (Model.Error is not null)
+    {
+        <p class="form-field__error" id="@(Model.Name)-error">@Model.Error</p>
+    }
+</div>

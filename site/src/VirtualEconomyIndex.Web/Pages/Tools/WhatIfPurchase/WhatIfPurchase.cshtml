@@ -1,0 +1,85 @@
+@page "/{gameSlug:game}/tools/what-if-you-had-bought/"
+@model VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase.WhatIfPurchaseModel
+@using VirtualEconomyIndex.Web.Components.CalculatorLayout
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared.ItemSuggestions
+@using VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<WhatIfPurchaseModel> Text
+@{
+    Layout = "_CalculatorLayout";
+    ViewData[CalculatorLayoutModel.ViewDataKey] = new CalculatorLayoutModel(Text["Heading"].Value, Text["Purpose"].Value);
+    var itemInput = new ToolItemInputModel(
+        Model.GameSlug,
+        WhatIfPurchaseModel.ItemField,
+        Text["ItemLabel"].Value,
+        Model.Item,
+        ToolItemSuggestionKind.Variants,
+        Model.Errors.GetValueOrDefault(WhatIfPurchaseModel.ItemField),
+        Text["ItemHelp"].Value);
+    var dateInput = new WhatIfPurchaseField(
+        WhatIfPurchaseModel.DateField,
+        "date",
+        Text["DateLabel"].Value,
+        Model.Date,
+        Text["DateHelp", Model.MaximumDays].Value,
+        Model.Errors.GetValueOrDefault(WhatIfPurchaseModel.DateField),
+        Model.EarliestDate,
+        Model.LatestDate);
+    var amountInput = new WhatIfPurchaseField(
+        WhatIfPurchaseModel.AmountField,
+        "text",
+        Text["AmountLabel"].Value,
+        Model.Amount,
+        Text["AmountHelp"].Value,
+        Model.Errors.GetValueOrDefault(WhatIfPurchaseModel.AmountField));
+}
+@section Inputs {
+    <partial name="~/Pages/Tools/Shared/ItemSuggestions/_ToolItemInput.cshtml" model="itemInput" />
+    <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseField.cshtml" model="dateInput" />
+    <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseField.cshtml" model="amountInput" />
+}
+@section Results {
+    @if (Model.Outcome is { } outcome)
+    {
+        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseOutcome.cshtml" model="outcome" />
+        @if (Model.OtherVariants.Count > 0)
+        {
+            <h3>@Text["OtherVariantsHeading"]</h3>
+            <ul>
+                @foreach (var variant in Model.OtherVariants)
+                {
+                    <li><a href="@variant.Address" rel="nofollow">@variant.Label</a></li>
+                }
+            </ul>
+        }
+    }
+    else if (Model.Errors.Count > 0)
+    {
+        <ul role="alert">
+            @foreach (var error in Model.Errors)
+            {
+                <li><a href="#@error.Key">@error.Value</a></li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p>@Text["NothingAsked"]</p>
+    }
+}
+@section Formula {
+    <p>@Text["FormulaText"]</p>
+    <p>@Text["FormulaPrices"]</p>
+}
+@if (Model.RisenExamples.Count + Model.FallenExamples.Count > 0)
+{
+    <section class="page-section" aria-labelledby="examples-heading">
+        <h2 id="examples-heading">@Text["ExamplesHeading", Model.ExampleDays]</h2>
+        <p>@Text["ExamplesText"]</p>
+        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseExamples.cshtml" model='("RisenHeading", Model.RisenExamples)' />
+        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseExamples.cshtml" model='("FallenHeading", Model.FallenExamples)' />
+    </section>
+}
+<partial name="~/Pages/Tools/Shared/_ToolRelatedLinks.cshtml" model="Model.Descriptor" />
+<partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />

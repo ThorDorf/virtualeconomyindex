@@ -1,0 +1,9 @@
+{
+  "Tools": {
+    "WhatIfPurchase": {
+      "MaximumDays": 90,
+      "DefaultAmountCents": 10000,
+      "ExamplesPerDirection": 3
+    }
+  }
+}
