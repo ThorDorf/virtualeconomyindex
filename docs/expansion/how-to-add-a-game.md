@@ -384,6 +384,7 @@ The owner confirms or decides these in the pull request of this guide. None of t
 | Final Fantasy XIV | `ffxiv` | `FinalFantasy14` | `InGameExchange` |
 | Path of Exile | `poe` | `PathOfExile` | `InGameExchange` |
 | Path of Exile 2 | `poe2` | `PathOfExile2` | `InGameExchange` |
+| Hypixel SkyBlock | `hypixel-skyblock` | `HypixelSkyBlock` | `InGameExchange` |
 | Warframe | `warframe` | `Warframe` | `InGameExchange` |
 | Magic: The Gathering | `mtg` | `MagicTheGathering` | `TradingCards` |
 | Pokémon cards | `pokemon` | `PokemonCards` | `TradingCards` |

@@ -9,7 +9,7 @@ namespace VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
 /// <param name="Number">The number printed on the card.</param>
 /// <param name="Rarity">The rarity, or null.</param>
 /// <param name="CardType">The kind of card, or null.</param>
-/// <param name="Prices">The market price in United States dollars per finish; never empty.</param>
+/// <param name="Prices">The market price in United States dollars per finish; empty when the card has none today.</param>
 public sealed record TcgCsvCard(
     int ProductIdentifier,
     int SetIdentifier,

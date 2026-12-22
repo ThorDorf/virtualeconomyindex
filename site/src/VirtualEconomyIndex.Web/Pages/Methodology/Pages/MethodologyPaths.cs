@@ -6,6 +6,9 @@ public static class MethodologyPaths
     /// <summary>The methodology hub.</summary>
     public const string Hub = "/methodology/";
 
+    /// <summary>The page about where the prices come from.</summary>
+    public const string DataSourcesSlug = "data-sources";
+
     /// <summary>The path of the page of one metric: <c>/methodology/{metricSlug}/</c>.</summary>
     public static string Metric(string metricSlug)
     {

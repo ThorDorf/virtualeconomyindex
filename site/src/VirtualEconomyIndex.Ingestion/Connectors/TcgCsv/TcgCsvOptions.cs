@@ -2,11 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
 
-/// <summary>The keys of <c>Connectors:TcgCsv</c> that only this connector reads. The paths are relative to the base address.</summary>
+/// <summary>The keys of <c>Connectors:&lt;ConnectorName&gt;</c> that only the connectors of TCGCSV read, bound under the connector name. The paths are relative to the base address.</summary>
 public sealed class TcgCsvOptions
 {
-    public const string SectionName = "Connectors:TcgCsv";
-
     /// <summary>The number of the card game at TCGplayer.</summary>
     [Range(1, int.MaxValue)]
     public int CategoryIdentifier { get; set; }
@@ -29,11 +27,6 @@ public sealed class TcgCsvOptions
     [Required]
     [RegularExpression(@".*\{0\}.*\{1\}.*")]
     public string PricesPath { get; set; } = string.Empty;
-
-    /// <summary>The prices of every set on one day; <c>{0}</c> is the date.</summary>
-    [Required]
-    [RegularExpression(@".*\{0\}.*")]
-    public string ArchivePath { get; set; } = string.Empty;
 
     /// <summary>The page of a product, which every shown price links to; <c>{0}</c> is the product.</summary>
     [Required]
@@ -63,16 +56,4 @@ public sealed class TcgCsvOptions
     /// <summary>When the newest build is older than this, polls fail, so old prices are not shown as current.</summary>
     [Range(1, 365)]
     public int MaximumBuildAgeDays { get; set; } = 3;
-
-    /// <summary>A daily archive larger than this is refused.</summary>
-    [Range(1, 200)]
-    public int MaximumArchiveMegabytes { get; set; } = 30;
-
-    /// <summary>The order of the PPMd model the source packs its archive with.</summary>
-    [Range(2, 32)]
-    public int ArchiveModelOrder { get; set; } = 8;
-
-    /// <summary>The memory of that model, which reading a day needs as well.</summary>
-    [Range(1, 256)]
-    public int ArchiveModelMegabytes { get; set; } = 16;
 }

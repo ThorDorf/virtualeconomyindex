@@ -34,6 +34,9 @@
   <data name="PriceSourceLead.poe2" xml:space="preserve"><value>From the public data of</value></data>
   <data name="PriceSourceName.poe" xml:space="preserve"><value>pathofexile.com</value></data>
   <data name="PriceSourceName.poe2" xml:space="preserve"><value>pathofexile.com</value></data>
+  <data name="PriceBasis.hypixel-skyblock" xml:space="preserve"><value>Cheapest Bazaar offer</value></data>
+  <data name="PriceSourceLead.hypixel-skyblock" xml:space="preserve"><value>From the public data of</value></data>
+  <data name="PriceSourceName.hypixel-skyblock" xml:space="preserve"><value>hypixel.net</value></data>
   <data name="PriceBasis.osrs" xml:space="preserve"><value>Grand Exchange price</value></data>
   <data name="PriceSourceLead.osrs" xml:space="preserve"><value>From the</value></data>
   <data name="PriceSourceName.osrs" xml:space="preserve"><value>RuneScape Wiki</value></data>
@@ -54,4 +57,11 @@
   <data name="PriceBasis.pokemon" xml:space="preserve"><value>Market price, ungraded</value></data>
   <data name="PriceSourceLead.pokemon" xml:space="preserve"><value>From</value></data>
   <data name="PriceSourceName.pokemon" xml:space="preserve"><value>TCGplayer</value></data>
+  <data name="VersionLabel.Yu-Gi-Oh!" xml:space="preserve"><value>Edition</value></data>
+  <data name="ViewOffer.Yu-Gi-Oh!" xml:space="preserve"><value>See this card on {1}</value></data>
+  <data name="PriceBasis.yu-gi-oh" xml:space="preserve"><value>Market price, ungraded</value></data>
+  <data name="PriceSourceLead.yu-gi-oh" xml:space="preserve"><value>From</value></data>
+  <data name="PriceSourceName.yu-gi-oh" xml:space="preserve"><value>TCGplayer</value></data>
+  <data name="PriceBasisVariant.pokemon" xml:space="preserve"><value>Market price, {0}</value></data>
+  <data name="PriceBasisVariant.yu-gi-oh" xml:space="preserve"><value>Market price, {0}</value></data>
 </root>

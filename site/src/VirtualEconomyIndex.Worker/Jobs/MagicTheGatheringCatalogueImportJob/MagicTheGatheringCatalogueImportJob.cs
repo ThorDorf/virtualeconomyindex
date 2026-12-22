@@ -465,7 +465,7 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
         foreach (var card in batch)
         {
             var itemIdentifier = itemIdentifierBySourceKey[card.OracleIdentifier];
-            var attributes = new MagicTheGatheringPrinting(card.ScryfallIdentifier, card.SetCode, card.SetName, card.CollectorNumber, MagicTheGatheringFinish.NonFoil);
+            var attributes = new MagicTheGatheringPrinting(card.ScryfallIdentifier, card.SetCode, card.SetName, card.CollectorNumber, MagicTheGatheringFinish.NonFoil, card.TcgplayerProductIdentifier);
             if (!variantByItem.TryGetValue(itemIdentifier, out var variant))
             {
                 variant = new ItemVariant

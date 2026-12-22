@@ -76,4 +76,10 @@
   <data name="IntroductionWithRange.Pokémon" xml:space="preserve"><value>The {0} most valuable cards of {1}, from {2} to {3}.</value></data>
   <data name="StageAction.Pokémon" xml:space="preserve"><value>See this card</value></data>
   <data name="LinkAllItems.Pokémon" xml:space="preserve"><value>All Pokémon cards</value></data>
+  <data name="LinkCategory.Yu-Gi-Oh!" xml:space="preserve"><value>{0}</value></data>
+  <data name="LinkGameHub.Yu-Gi-Oh!" xml:space="preserve"><value>Yu-Gi-Oh! card prices</value></data>
+  <data name="Introduction.Yu-Gi-Oh!" xml:space="preserve"><value>The {0} most valuable cards of {1}.</value></data>
+  <data name="IntroductionWithRange.Yu-Gi-Oh!" xml:space="preserve"><value>The {0} most valuable cards of {1}, from {2} to {3}.</value></data>
+  <data name="StageAction.Yu-Gi-Oh!" xml:space="preserve"><value>See this card</value></data>
+  <data name="LinkAllItems.Yu-Gi-Oh!" xml:space="preserve"><value>All Yu-Gi-Oh! cards</value></data>
 </root>
