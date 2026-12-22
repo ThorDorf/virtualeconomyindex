@@ -33,6 +33,12 @@ public sealed class AllItemsIntegrationTests(DatabaseFixture fixture) : IAsyncLi
         Assert.Equal("All Counter-Strike 2 items", document.QuerySelector("h1")!.TextContent.Trim());
         Assert.Contains(document.QuerySelectorAll("main a"), link => link.GetAttribute("href") == IndexableItemPath && link.TextContent.Trim() == "AK-47 | Redline");
         Assert.DoesNotContain(document.QuerySelectorAll("a"), link => link.GetAttribute("href") == NoIndexItemPath);
+
+        // The star of a knife is not a letter: it stands under K, between A and M, and every letter has a link.
+        var letters = document.QuerySelectorAll(".letter-group__letter").Select(letter => letter.TextContent.Trim()).ToList();
+        Assert.Equal(letters.Order(StringComparer.Ordinal), letters);
+        Assert.Contains("K", letters);
+        Assert.Equal(letters, document.QuerySelectorAll(".letter-links a").Select(link => link.TextContent.Trim()));
     }
 
     [Fact]

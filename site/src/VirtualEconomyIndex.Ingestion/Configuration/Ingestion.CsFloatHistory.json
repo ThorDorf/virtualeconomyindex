@@ -1,0 +1,17 @@
+{
+  "Connectors": {
+    "CsFloatHistory": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "BaseAddress": "https://csfloat.com/",
+      "PollingIntervalSeconds": 86400,
+      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 3 },
+      "MaximumItemsPerCycle": 2000,
+      "IncludeInReferencePrice": false,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "CSFloat sale history",
+      "TermsUrl": "https://csfloat.com/terms",
+      "TermsReviewedOnDate": ""
+    }
+  }
+}

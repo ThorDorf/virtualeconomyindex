@@ -36,6 +36,22 @@
   padding-left: 24px;
 }
 
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li {
+  margin: 8px 0;
+}
+
+.prose li::marker {
+  color: var(--color-ink-muted);
+}
+
 .prose img {
   max-width: 100%;
   height: auto;
@@ -55,6 +71,44 @@
 .prose__table-scroll {
   max-width: 100%;
   overflow-x: auto;
+}
+
+.prose table {
+  width: 100%;
+  margin: 24px 0;
+  border-collapse: collapse;
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+}
+
+.prose th,
+.prose td {
+  padding: 12px 24px 12px 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.prose th:last-child,
+.prose td:last-child {
+  padding-inline-end: 0;
+}
+
+.prose thead th {
+  color: var(--color-ink-secondary);
+  font-weight: 500;
+}
+
+/* A wide table keeps readable columns on a phone and scrolls inside its own frame. */
+@media (width < 48rem) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .prose table:has(th:nth-child(4)) :is(th, td) {
+    min-width: 9rem;
+  }
 }
 
 .prose code {

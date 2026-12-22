@@ -1,16 +1,14 @@
 {
   "Connectors": {
     "SteamCommunityMarket": {
-      "Enabled": false,
+      "Enabled": true,
       "DisplayEnabled": true,
       "BaseAddress": "https://steamcommunity.com/",
-      "PollingIntervalSeconds": 21600,
-      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 15 },
-      "MaximumItemsPerCycle": 2000,
+      "PollingIntervalSeconds": 14400,
+      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 6 },
+      "MaximumItemsPerCycle": 200,
       "IncludeInReferencePrice": true,
       "PriceBasis": "BuyerPays",
-      "PageSize": 100,
-      "ResumeAfterTooManyRequestsSeconds": 1800,
       "Backoff": { "InitialPauseSeconds": 1800 },
       "AttributionText": "Steam Community Market prices. Not affiliated with Valve Corporation.",
       "TermsUrl": "https://store.steampowered.com/agreement",
@@ -31,8 +29,8 @@
         "DepositFeePercent": null,
         "WithdrawalFeePercent": null,
         "MinimumFeeAmount": null,
-        "VerifiedOnDate": "",
-        "SourceUrl": ""
+        "VerifiedOnDate": "2026-12-22",
+        "SourceUrl": "https://help.steampowered.com/en/faqs/view/61F0-72B7-9A18-C70B"
       },
       "AffiliateUrlTemplate": "",
       "AffiliateEnabled": false
@@ -40,7 +38,7 @@
   },
   "Jobs": {
     "ConnectorPollingJob": {
-      "SteamCommunityMarket": { "Enabled": true, "IntervalSeconds": 300 }
+      "SteamCommunityMarket": { "Enabled": true, "IntervalSeconds": 300, "TimeoutSeconds": 45 }
     }
   }
 }

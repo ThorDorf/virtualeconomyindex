@@ -28,5 +28,7 @@ public sealed record ItemPageBodyModel(
     OutboundMarketplaceLink? CheapestLink,
     IReadOnlyList<VariantCell> VariantCells,
     string? CurrentVariantUrl,
+    string? ShownVariantUrl,
+    string? ShownVariantLabel,
     IReadOnlyList<MarketplaceOffer> Offers,
     string AfterFeesMethodologyPath);

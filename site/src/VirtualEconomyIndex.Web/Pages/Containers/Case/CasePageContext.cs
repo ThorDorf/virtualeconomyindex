@@ -12,8 +12,10 @@ namespace VirtualEconomyIndex.Web.Pages.Containers.Case;
 /// <param name="Comparison">The marketplace comparison of the container's variant, or null when the container has no variant.</param>
 /// <param name="Range">The chart range of the <c>range</c> parameter.</param>
 /// <param name="VariantSlug">The slug of the container's variant, used for outbound marketplace links; null when it has none.</param>
+/// <param name="ChangePercent24Hours">The change of the container's reference price in 24 hours, or null when it is not known.</param>
 public sealed record CasePageContext(
     ContainerPageReadModel Container,
     MarketplaceComparisonReadModel? Comparison,
     ChartRange Range,
-    string? VariantSlug);
+    string? VariantSlug,
+    decimal? ChangePercent24Hours = null);

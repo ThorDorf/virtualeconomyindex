@@ -1,5 +1,6 @@
 {
   "Sitemaps": {
-    "MaximumUrlsPerFile": 10000
+    "MaximumUrlsPerFile": 10000,
+    "OmittedFilePrefixes": [ "learn-" ]
   }
 }

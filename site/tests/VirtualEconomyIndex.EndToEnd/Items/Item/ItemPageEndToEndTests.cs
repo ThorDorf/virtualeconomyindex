@@ -30,6 +30,13 @@ public sealed class ItemPageEndToEndTests(SiteFixture site)
             Assert.True(await page.Locator("section[aria-labelledby=related-items-heading] a.item-card__link").CountAsync() >= 2, "The related items are missing.");
             var summary = await page.Locator("section[aria-labelledby=data-summary-heading] p.data-summary").InnerTextAsync();
             Assert.True(summary.Split(". ").Length >= 3, $"The data summary has fewer than 3 sentences: {summary}");
+
+            // The sticky header must not lie over the first row: that row is the cheapest offer.
+            var header = await page.Locator(".marketplace-comparison-table thead").BoundingBoxAsync();
+            var firstRow = await page.Locator(".marketplace-comparison-table tbody tr").First.BoundingBoxAsync();
+            Assert.NotNull(header);
+            Assert.NotNull(firstRow);
+            Assert.True(firstRow.Y >= header.Y + header.Height - 1, "The table header covers the first marketplace.");
         });
     }
 

@@ -145,6 +145,11 @@ public sealed class StyleGuideSiteFixture : IAsyncLifetime
         // (for example inside the Playwright container of infrastructure/update-visual-baselines.sh).
         startInformation.Environment["Database__MigrateAtStart"] = "false";
 
+        // The header and footer hide links to pages without a stored document, so with a reachable database the
+        // screenshots would change with the content that other tests import. The baselines are made without one.
+        startInformation.Environment["ConnectionStrings__VirtualEconomyIndex"] =
+            "Server=127.0.0.1;Port=1;Database=none;User ID=none;Password=none;Connection Timeout=2;";
+
         applicationProcess = Process.Start(startInformation)
             ?? throw new InvalidOperationException("The application process did not start.");
 

@@ -34,6 +34,9 @@
       }
       @Html.Raw(themeSwitchMarkup)
     </div>
-    <div class="navigation-drawer__account" data-account-region><a button-variant="Secondary" button-size="Small" href="@Model.SignInPath" data-sign-in-link>@Model.SignInLabel</a></div>
+    @if (Model.SignInPath is not null)
+    {
+        <div class="navigation-drawer__account" data-account-region><a button-variant="Secondary" button-size="Small" href="@Model.SignInPath" data-sign-in-link>@Model.SignInLabel</a></div>
+    }
   </div>
 </dialog>
