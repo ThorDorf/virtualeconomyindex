@@ -141,7 +141,7 @@ public sealed class SearchModel(
     private SearchResultRow ToRow(SearchResultReadModel result, string? type) => new(
         result.Title,
         result.UrlPath,
-        result.ImageFileName,
+        result.ImageSourceUrl ?? result.ImageFileName,
         text[type is null ? "TypeIndex" : Types.First(candidate => candidate.Type == type).RowKey].Value,
         result.ReferencePrice?.Amount,
         result.Change7DaysPercent,

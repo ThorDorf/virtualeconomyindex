@@ -1,13 +1,15 @@
 @page "/{gameSlug:game}/tools/trade-up-calculator/"
 @model VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator.TradeUpCalculatorModel
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
-@using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.CalculatorLayout
 @using VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator
+@using System.Globalization
+@using VirtualEconomyIndex.Web.Components.Formatting
+@inject IDisplayFormatter Formatter
 @inject Microsoft.Extensions.Localization.IStringLocalizer<TradeUpCalculatorModel> Text
 @{
   Layout = "_CalculatorLayout";
-  ViewData[CalculatorLayoutModel.ViewDataKey] = new CalculatorLayoutModel(Text["Heading"].Value, Text["Purpose"].Value, Text["ResultsHeading"].Value);
+  ViewData[CalculatorLayoutModel.ViewDataKey] = Model.BuildCalculatorLayout();
   var questions = new[] { "Odds", "Float", "StatTrak", "Fees", "Covert" };
 }
 @section Inputs {
@@ -27,15 +29,24 @@
   </div>
 }
 @section Results {
-  <div id="@TradeUpCalculatorModel.ResultIdentifier" class="flex scroll-mt-28 flex-col gap-4">
-    @if (Model.Result is not null)
+  <div id="@TradeUpCalculatorModel.ResultIdentifier" class="scroll-mt-28">
+    @if (Model.Result is { } result)
     {
-      <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpResult.cshtml" model="Model" />
+      var hasProfit = result.ProfitCents is not null;
+      <partial name="_CalculatorAnswer" model="@(new CalculatorAnswer(
+        Text[hasProfit ? "ProfitLabel" : "CostLabel"].Value,
+        hasProfit ? Formatter.FormatSignedAmount(result.ProfitCents!.Value / 100m) : Formatter.FormatPrice(result.CostCents / 100m),
+        [
+          new CalculatorFact(Text["CostLabel"].Value, hasProfit ? Formatter.FormatPrice(result.CostCents / 100m) : null),
+          new CalculatorFact(Text["ExpectedValueLabel"].Value, result.ExpectedValueCents is { } value ? Formatter.FormatPrice(value / 100m) : null),
+          new CalculatorFact(Text["ReturnLabel"].Value, result.ReturnOnInvestmentPercent is { } percent ? Formatter.FormatChangePercent(percent) : null),
+          new CalculatorFact(Text["ChanceLabel"].Value, result.ChanceOfProfitPercent is { } chance ? Formatter.FormatSharePercent(chance) : null),
+          new CalculatorFact(Text["MeanFloatLabel"].Value, result.MeanFloat.ToString("F4", CultureInfo.InvariantCulture)),
+        ]))" />
     }
     else if (Model.IsBlank)
     {
-      <h3>@Text["ExampleHeading"]</h3>
-      <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpWorkedExample.cshtml" />
+      <partial name="_CalculatorAnswer" model="@(new CalculatorAnswer(Text["ExampleHeading"].Value, Text["ExampleAnswer"].Value, [], Text["ExampleProfit"].Value))" />
     }
     else
     {
@@ -54,6 +65,12 @@
     }
   </div>
 }
+@section Details {
+  @if (Model.Result is not null)
+  {
+    <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpResult.cshtml" model="Model" />
+  }
+}
 @section Formula {
   <div class="flex flex-col gap-2">
     <p>@Text["FormulaChance"]</p>
@@ -62,13 +79,10 @@
     <p>@Text["FormulaProfitChance"]</p>
   </div>
 }
-@if (!Model.IsBlank)
-{
-  <section class="page-section" aria-labelledby="worked-example-heading">
-    <h2 id="worked-example-heading">@Text["ExampleHeading"]</h2>
-    <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpWorkedExample.cshtml" />
-  </section>
-}
+<section class="page-section" aria-labelledby="worked-example-heading">
+  <h2 id="worked-example-heading">@Text["ExampleHeading"]</h2>
+  <partial name="~/Pages/Tools/TradeUpCalculator/_TradeUpWorkedExample.cshtml" />
+</section>
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
 <section class="page-section" aria-labelledby="questions-heading">
   <h2 id="questions-heading">@Text["QuestionsHeading"]</h2>
@@ -85,6 +99,4 @@
 <partial name="~/Pages/Tools/Shared/_ToolRelatedLinks.cshtml" model="Model.Descriptor" />
 <div class="page-section">
   <partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
-  @* The calculator layout has no place for the breadcrumb above the heading. *@
-  <vc:breadcrumb trail="@Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList()" />
 </div>

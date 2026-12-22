@@ -7,6 +7,10 @@
 }
 <div class="@Model.CssClass" id="@content.Identifier" data-stage data-item-tint="@Model.Tint">
   <div class="item-stage__ground"><vc:stage-graph points="@(content.Points ?? [])" format="@content.PointFormat" /></div>
+  @if (content.Breadcrumb is not null)
+  {
+    <vc:breadcrumb trail="@content.Breadcrumb" />
+  }
   <div class="item-stage__heading">
     @if (Model.HeadingTag == "h1")
     {
@@ -36,7 +40,8 @@
       }
       @if (content.Note is not null || content.UpdatedAt is not null)
       {
-        <p class="item-stage__note"><span data-stage-note>@content.Note</span>
+        <p class="item-stage__note">@if (content.Note is not null)
+          {<span data-stage-note>@content.Note</span>}
           @if (content.UpdatedAt is not null)
           {
             <time relative-prefix="@Text["UpdatedPrefix"].Value" relative-to="@content.UpdatedAt.Value"></time>

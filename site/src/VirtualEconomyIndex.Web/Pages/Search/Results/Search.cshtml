@@ -21,7 +21,7 @@
 else
 {
   <section class="page-section">
-    <vc:search-results query="@Model.Query" groups="@Model.Groups" rows="@Model.Rows" current-type="@Model.CurrentType" pagination="@Model.Pagination" show-all-columns="@(HttpContext.Request.Query["columns"] == "all")" />
+    <vc:search-results query="@Model.Query" groups="@Model.Groups" rows="@Model.Rows" current-type="@Model.CurrentType" pagination="@Model.Pagination" />
   </section>
   @if (Model.Groups.Count == 0)
   {

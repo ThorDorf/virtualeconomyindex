@@ -18,7 +18,7 @@ public sealed class ProfitCalculatorPageTests : IDisposable
         Fee("Alpha", 0m, 2m, 1m, isConfirmed: true),
         Fee("Beta", 0m, 2m, 0m, isConfirmed: true),
         new ToolMarketplaceFee("Steam", "Steam", "steam", new MarketplaceFeeSchedule(MarketplaceFeeModel.SteamExact, 0m, 0m, 0m, 0m), CheckedOn, "https://example.test/", true),
-        Fee("Unknown", 0m, 0m, 0m, isConfirmed: false));
+        Fee("Unknown", null, null, null, isConfirmed: false));
 
     public void Dispose() => host.Dispose();
 
@@ -118,11 +118,11 @@ public sealed class ProfitCalculatorPageTests : IDisposable
         services.AddSingleton<IItemPageQuery>(new FakeItemPageQuery(new Dictionary<string, string> { ["ak-47-redline"] = "field-tested" }));
     });
 
-    private static ToolMarketplaceFee Fee(string name, decimal buyer, decimal seller, decimal withdrawal, bool isConfirmed) => new(
+    private static ToolMarketplaceFee Fee(string name, decimal? buyer, decimal? seller, decimal? withdrawal, bool isConfirmed) => new(
         name,
         name,
         name.ToLowerInvariant(),
-        new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, buyer, seller, 0m, withdrawal),
+        new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, buyer, seller, isConfirmed ? 0m : null, withdrawal),
         isConfirmed ? CheckedOn : null,
         isConfirmed ? "https://example.test/" : null,
         isConfirmed);

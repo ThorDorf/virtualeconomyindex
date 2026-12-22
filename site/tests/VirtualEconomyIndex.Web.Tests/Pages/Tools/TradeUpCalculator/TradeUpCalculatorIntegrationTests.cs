@@ -42,16 +42,16 @@ public sealed class TradeUpCalculatorIntegrationTests
     {
         using var hosting = new HostingWebApplicationFactory();
         using var client = CreateClient(hosting);
-        var rows = Enumerable.Range(1, 10).Select(number => $"i{number}={(number <= 7 ? "alpha" : "beta")}-input.field-tested:0.12:1.80");
+        var rows = Enumerable.Range(1, 10).Select(number => $"i{number}={(number <= 7 ? "alpha" : "beta")}-input.field-tested:0.19:1.80");
 
         var document = new HtmlParser().ParseDocument(await client.GetStringAsync(Path + "?" + string.Join('&', rows)));
 
-        var tiles = document.QuerySelectorAll(".statistic-tile__value").Select(tile => tile.TextContent.Trim()).ToList();
-        Assert.Equal(["$18.00", "$20.00", "+$2.00", "+11.1%", "45.0%", "0.1200"], tiles);
+        Assert.Equal("+$2.00", document.QuerySelector(".calculator__answer-value")!.TextContent);
+        Assert.Equal(["$18.00", "$20.00", "+11.1%", "45.0%", "0.1757"], document.QuerySelectorAll(".calculator__facts dd").Select(fact => fact.TextContent.Trim()));
         var table = document.QuerySelector("table.data-table")!;
         Assert.Equal(["35.0%", "35.0%", "10.0%", "10.0%", "10.0%"], table.QuerySelectorAll("tbody tr").Select(row => row.Children[1].TextContent.Trim()));
         Assert.Equal("/cs2/items/alpha-one/", table.QuerySelector("tbody a")!.GetAttribute("href"));
-        Assert.Contains("0.0960", table.TextContent, StringComparison.Ordinal);
+        Assert.Contains("0.1405", table.TextContent, StringComparison.Ordinal);
         Assert.Contains("Minimal Wear, The Sample Collection 1", table.TextContent, StringComparison.Ordinal);
     }
 

@@ -14,7 +14,7 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<FloatRangesModel> Text
 @{
     Layout = "_CalculatorLayout";
-    ViewData[CalculatorLayoutModel.ViewDataKey] = new CalculatorLayoutModel(Text["Heading"].Value, Text["Purpose"].Value);
+    ViewData[CalculatorLayoutModel.ViewDataKey] = Model.BuildCalculatorLayout();
     IHtmlContent Encoded(string value) => new HtmlContentBuilder().Append(value);
     string Label(WearBand band) => ExteriorFloatBands.GetLabel(Enum.Parse<Exterior>(band.ToString()));
     var columns = new List<ColumnDefinition>
@@ -44,10 +44,22 @@
     <vc:form-error-summary />
     @if (Model.Intervals.Count > 0)
     {
-        @if (Model.FloatValue is { } value)
-        {
-            <p><strong>@Text["FloatResult", value.ToString("0.0000##", CultureInfo.InvariantCulture), Label(FloatRangeCalculator.GetWearBand(value))]</strong></p>
-        }
+        var shown = Model.FloatValue is { } value
+            ? Model.Intervals.Single(interval => interval.WearBand == FloatRangeCalculator.GetWearBand(value))
+            : Model.Intervals.MaxBy(interval => interval.SharePercent)!;
+        <partial name="_CalculatorAnswer" model="@(new CalculatorAnswer(
+            Model.FloatValue is { } entered ? Text["FloatAnswerLabel", entered.ToString("0.0000##", CultureInfo.InvariantCulture)].Value : Text["WidestAnswerLabel"].Value,
+            Label(shown.WearBand),
+            [
+                new CalculatorFact(Text["FromColumn"].Value, Formatter.FormatFloatValue(shown.LowerFloat)),
+                new CalculatorFact(Text["ToColumn"].Value, Formatter.FormatFloatValue(shown.UpperFloat)),
+                new CalculatorFact(Text["ShareColumn"].Value, shown.SharePercent.ToString("0.0", CultureInfo.InvariantCulture) + "%"),
+            ]))" />
+    }
+}
+@section Details {
+    @if (Model.Intervals.Count > 0)
+    {
         <vc:data-table caption="@Text["ResultCaption", Formatter.FormatFloatValue(Model.MinimumFloat), Formatter.FormatFloatValue(Model.MaximumFloat)].Value" columns="resultColumns" rows="Rows(Model.Intervals)" />
         @if (Model.Intervals.Count < standard.Count)
         {

@@ -12,7 +12,7 @@
     var contributions = Model.Result?.Contributions.ToDictionary(entry => entry.ItemIdentifier) ?? [];
     var columns = new List<ColumnDefinition>
     {
-        new("item", Text["ItemColumn"].Value, Width: "40%"),
+        new("item", Text["ItemColumn"].Value),
         new("chance", Text["ProbabilityColumn"].Value, Numeric: true),
         new("price", Text["PriceColumn"].Value, Numeric: true),
         new("contribution", Text["ContributionColumn"].Value, Numeric: true, Priority: 2),

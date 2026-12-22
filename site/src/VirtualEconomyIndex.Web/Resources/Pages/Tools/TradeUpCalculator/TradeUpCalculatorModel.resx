@@ -72,4 +72,5 @@
   <data name="AnswerFees" xml:space="preserve"><value>Only when you tick the Steam fee box. Each result is then counted at what you would receive after selling it on the Steam Market. Your input prices stay as you enter them.</value></data>
   <data name="QuestionCovert" xml:space="preserve"><value>Can I trade up Covert skins to a knife or gloves?</value></data>
   <data name="AnswerCovert" xml:space="preserve"><value>An update in October 2025 added a contract that turns five Covert skins into a knife or gloves. This calculator does not cover it, because we have not confirmed how its odds and floats work. It refuses Covert skins instead of guessing.</value></data>
+  <data name="ExampleAnswer" xml:space="preserve"><value>+$2.00</value></data>
 </root>

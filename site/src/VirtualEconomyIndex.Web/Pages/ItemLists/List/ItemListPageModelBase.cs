@@ -4,9 +4,12 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Pagination;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -22,6 +25,8 @@ namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
 /// </summary>
 public abstract class ItemListPageModelBase(ItemListPageServices services) : PublicPageModel
 {
+    private const string NoFollow = "nofollow";
+
     public ItemListBodyModel Body { get; private set; } = null!;
 
     protected async Task<IActionResult> HandleAsync(string gameSlug, string categoryPath, CancellationToken cancellationToken)
@@ -108,10 +113,15 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         Body = new ItemListBodyModel(
             request,
             barePath,
-            Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList(),
             heading,
-            introduction,
-            dataUpdated,
+            BuildStage(list, heading, introduction, dataUpdated, showMove: !request.IsFiltered && request.PageNumber == 1, isWholeList: facts is not null),
+            ItemListSortChoice.All
+                .Select(choice => new ChoiceItem(text[choice.LabelKey].Value, request.BuildUrl(barePath, choice), choice == request.Sort, NoFollow))
+                .ToList(),
+            [
+                new ChoiceItem(text["ViewPictures"].Value, (request with { ShowAllColumns = false }).BuildUrl(barePath, request.Sort), !request.ShowAllColumns, NoFollow),
+                new ChoiceItem(text["ViewTable"].Value, (request with { ShowAllColumns = true }).BuildUrl(barePath, request.Sort), request.ShowAllColumns, NoFollow),
+            ],
             rows,
             BuildColumns(),
             new PaginationModel(window.CurrentPage, window.TotalPages, request.BuildUrl(barePath, request.Sort), options.PageSize),
@@ -125,6 +135,41 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
 
     /// <summary>The path of an item page (decision URL-2).</summary>
     public static string ItemPath(string gameSlug, string itemSlug) => "/" + gameSlug + "/items/" + itemSlug + "/";
+
+    /// <summary>The opening of the page: the heading beside the item that moved most in 24 hours, on its own line.</summary>
+    private StageContent BuildStage(ItemListReadModel list, string heading, string introduction, DateTime? dataUpdated, bool showMove, bool isWholeList)
+    {
+        var stage = new StageContent(
+            heading,
+            Lead: introduction,
+            UpdatedAt: dataUpdated is { } updated ? new DateTimeOffset(DateTime.SpecifyKind(updated, DateTimeKind.Utc)) : null,
+            Breadcrumb: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
+        var mover = showMove
+            ? list.Items
+                .Where(item => item is { ReferencePrice: not null, ChangePercent24Hours: not null } && !string.IsNullOrWhiteSpace(item.ImageSourceUrl))
+                .MaxBy(item => Math.Abs(item.ChangePercent24Hours!.Value))
+            : null;
+        if (mover is null)
+        {
+            return stage;
+        }
+
+        var text = services.Text;
+        return stage with
+        {
+            ImageKey = mover.ImageSourceUrl,
+            ImageAlternativeText = mover.Name,
+            Tint = services.PictureColour.GetHueStep(mover.ImageSourceUrl),
+            Number = services.Formatter.FormatPrice(mover.ReferencePrice!.Amount),
+            ChangePercent = mover.ChangePercent24Hours,
+            ChangeWindow = text["StageWindow"].Value,
+            Note = text[isWholeList ? "StageNoteLargest" : "StageNote", mover.Name].Value,
+            Points = mover.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
+            PointFormat = StageNumberFormat.Dollars,
+            ActionText = text["StageAction"].Value,
+            ActionUrl = ItemPath(list.Game.Slug, mover.Slug),
+        };
+    }
 
     private List<BreadcrumbEntry> BuildBreadcrumb(ItemListReadModel list)
     {

@@ -23,4 +23,6 @@ public sealed class FloatRangesToolDescriptor : IToolDescriptor
     public string? MethodologySlug => null;
 
     public DateOnly LastModifiedOn { get; } = new(2026, 12, 22);
+
+    public int? Tint => 9;
 }

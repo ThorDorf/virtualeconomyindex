@@ -11,7 +11,6 @@ using VirtualEconomyIndex.Domain.Calculators.Shared;
 using VirtualEconomyIndex.Domain.Calculators.TradeUpContract;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Seo;
 using ContractCalculator = VirtualEconomyIndex.Domain.Calculators.TradeUpContract.TradeUpCalculator;
@@ -65,11 +64,7 @@ public sealed class TradeUpCalculatorModel(
             return notFound;
         }
 
-        Metadata.Title = text["Title"].Value;
-        Metadata.Description = text["Description"].Value;
-        Metadata.ContentModifiedAtUtc = Descriptor!.LastModifiedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        ViewData[LayoutViewDataKeys.Title] = Metadata.Title;
-        ViewData[LayoutViewDataKeys.CurrentGameSlug] = GameSlug;
+        DescribePage();
 
         var isFormSubmission = Enumerable.Range(1, RowCount).Any(number => Request.Query.ContainsKey(TradeUpRow.FieldName(number, "variant")));
         Rows = Enumerable.Range(1, RowCount).Select(number => ReadRow(number, isFormSubmission)).ToList();

@@ -1,19 +1,14 @@
 @using System.Globalization
 @using Microsoft.Extensions.Localization
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
-@using VirtualEconomyIndex.Web.Components.Breadcrumb
-@using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Pages.Tools.Shared
 @model ToolPageModel
 @inject IStringLocalizer<ToolShared> Shared
 @inject IStringLocalizerFactory LocalizerFactory
-@inject IDisplayFormatter Formatter
 @* Everything below the calculator, the same on every tool page (product specification section 3.16). *@
 @{
     var descriptor = Model.Descriptor!;
     var text = LocalizerFactory.Create(descriptor.ResourceType);
-    var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
-    var updated = new DateTimeOffset(descriptor.LastModifiedOn.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
 }
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
 <section class="page-section" aria-labelledby="how-it-works-heading">
@@ -44,7 +39,4 @@
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
 <div class="prose">
     <partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
-    <p>@Shared["UpdatedLabel"] <time datetime="@descriptor.LastModifiedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Formatter.FormatDate(updated)</time></p>
 </div>
-@* The calculator layout has no place for the breadcrumb above the heading, so it stands at the end of the page. *@
-<vc:breadcrumb trail="@trail" />

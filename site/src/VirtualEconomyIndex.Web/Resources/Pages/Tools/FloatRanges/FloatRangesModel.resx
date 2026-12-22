@@ -30,8 +30,9 @@
   <data name="ToColumn" xml:space="preserve"><value>Float to</value></data>
   <data name="ShareColumn" xml:space="preserve"><value>Share of range</value></data>
   <data name="NotInRange" xml:space="preserve"><value>Not available in this range: {0}.</value></data>
-  <data name="FloatResult" xml:space="preserve"><value>Float {0} is {1}</value></data>
   <data name="StandardHeading" xml:space="preserve"><value>Standard float ranges</value></data>
   <data name="StandardIntro" xml:space="preserve"><value>Every skin has a float value from 0.00 to 1.00, and its exterior depends on where that value falls. The five exteriors use these intervals. The lower bound is included and the upper bound is not, except for Battle-Scarred, which includes 1.00.</value></data>
   <data name="StandardCaption" xml:space="preserve"><value>The five exteriors</value></data>
+  <data name="FloatAnswerLabel" xml:space="preserve"><value>A float of {0} is</value></data>
+  <data name="WidestAnswerLabel" xml:space="preserve"><value>Most of this range is</value></data>
 </root>

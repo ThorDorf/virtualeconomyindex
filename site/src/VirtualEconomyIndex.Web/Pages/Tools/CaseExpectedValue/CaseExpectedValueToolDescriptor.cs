@@ -23,4 +23,6 @@ public sealed class CaseExpectedValueToolDescriptor : IToolDescriptor
     public string? MethodologySlug => "case-expected-value";
 
     public DateOnly LastModifiedOn { get; } = new(2026, 12, 22);
+
+    public int? Tint => 3;
 }

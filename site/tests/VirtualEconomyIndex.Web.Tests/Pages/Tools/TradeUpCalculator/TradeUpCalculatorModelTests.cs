@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Web.Tests.Pages.Methodology.Pages;
 using System.Globalization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -185,7 +186,8 @@ public sealed class TradeUpCalculatorModelTests
             new ToolCatalogue([new TradeUpCalculatorToolDescriptor()]),
             new FakeGameListQuery(),
             services.GetRequiredService<IStringLocalizerFactory>(),
-            services.GetRequiredService<IStringLocalizer<ToolShared>>());
+            services.GetRequiredService<IStringLocalizer<ToolShared>>(),
+            new MethodologyTestSupport.FakeWebPageNodeBuilder());
         return new TradeUpCalculatorModel(
             context,
             query ?? new FakeTradeUpContractQuery(),

@@ -17,7 +17,7 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProfitCalculatorModel> Text
 @{
     Layout = "_CalculatorLayout";
-    ViewData[CalculatorLayoutModel.ViewDataKey] = new CalculatorLayoutModel(Text["Heading"].Value, Text["Purpose"].Value);
+    ViewData[CalculatorLayoutModel.ViewDataKey] = Model.BuildCalculatorLayout();
     var marketplaces = Model.Marketplaces.Select(marketplace => new SelectListItem(marketplace.Name, marketplace.Slug)).ToList();
     var itemInput = new ToolItemInputModel(
         Model.GameSlug,
@@ -34,6 +34,43 @@
     // A fee nobody has confirmed has neither a rate nor an amount.
     ProfitLine Fee(string labelKey, long cents, decimal? percent, ToolMarketplaceFee marketplace) =>
         percent is null ? new(labelKey, null, null, marketplace) : new(labelKey, cents, Text["Rate", Percent(percent)].Value, marketplace);
+
+    // What the visitor pays and gets, step by step; shared by the answer and the table.
+    var lines = new List<ProfitLine>();
+    if (Model.Result is { } steps)
+    {
+        var buy = Model.BuyMarketplace!;
+        var sell = Model.SellMarketplace!;
+        lines.AddRange(
+        [
+            new("BuyPriceLine", Model.Input!.BuyPriceCents),
+            Fee("BuyerFeeLine", steps.BuyerFeeCents, buy.Schedule.BuyerFeePercent, buy),
+            Fee("DepositFeeLine", steps.DepositFeeCents, buy.Schedule.DepositFeePercent, buy),
+            new("CostLine", steps.CostCents),
+            new("SellPriceLine", Model.Input!.SellPriceCents),
+            steps.ProceedsAreSteamWalletBalance
+                ? new ProfitLine("SellerFeeLine", steps.SellerFeeCents, Text["SteamRate", Percent(Model.SteamRates.SteamFeePercent), Percent(Model.SteamRates.PublisherFeePercent)].Value, sell)
+                : Fee("SellerFeeLine", steps.SellerFeeCents, sell.Schedule.SellerFeePercent, sell),
+        ]);
+        if (buy.Schedule.FeeModel == MarketplaceFeeModel.SteamExact)
+        {
+            // The Steam buyer price already contains every fee.
+            lines.RemoveRange(1, 2);
+        }
+
+        if (Model.IncludeWithdrawal && !steps.ProceedsAreSteamWalletBalance)
+        {
+            lines.Add(Fee("WithdrawalFeeLine", steps.WithdrawalFeeCents, sell.Schedule.WithdrawalFeePercent, sell));
+        }
+
+        lines.Add(new ProfitLine("ProceedsLine", steps.ProceedsCents));
+    }
+
+    var unconfirmed = lines
+        .Where(line => line.Cents is null)
+        .Select(line => line.Marketplace!.Name)
+        .Distinct()
+        .ToList();
 }
 @section Inputs {
     @if (Model.Marketplaces.Count == 0)
@@ -53,35 +90,23 @@
 }
 @section Results {
     <vc:form-error-summary />
+    @if (Model.Result is { } answer)
+    {
+        <partial name="_CalculatorAnswer" model="@(new CalculatorAnswer(
+            Text[unconfirmed.Count > 0 ? "ProfitTileUnconfirmed" : "ProfitTile"].Value,
+            Formatter.FormatSignedAmount(answer.ProfitCents / 100m),
+            [
+                new CalculatorFact(Text["ReturnTile"].Value, Formatter.FormatChangePercent(answer.ReturnOnInvestmentPercent)),
+                new CalculatorFact(Text["BreakEvenTile"].Value, answer.BreakEvenSellPriceCents is { } breakEven ? Dollars(breakEven) : null),
+            ],
+            Model.PricedVariant is { } variant ? Text["ItemPrices", variant.ItemName, variant.VariantLabel].Value : null))" />
+    }
+}
+@section Details {
     @if (Model.Result is { } result)
     {
         var buy = Model.BuyMarketplace!;
-        var sell = Model.SellMarketplace!;
         var quantity = Model.Input!.Quantity;
-        var lines = new List<ProfitLine>
-        {
-            new("BuyPriceLine", Model.Input.BuyPriceCents),
-            Fee("BuyerFeeLine", result.BuyerFeeCents, buy.Schedule.BuyerFeePercent, buy),
-            Fee("DepositFeeLine", result.DepositFeeCents, buy.Schedule.DepositFeePercent, buy),
-            new("CostLine", result.CostCents),
-            new("SellPriceLine", Model.Input.SellPriceCents),
-            result.ProceedsAreSteamWalletBalance
-                ? new ProfitLine("SellerFeeLine", result.SellerFeeCents, Text["SteamRate", Percent(Model.SteamRates.SteamFeePercent), Percent(Model.SteamRates.PublisherFeePercent)].Value, sell)
-                : Fee("SellerFeeLine", result.SellerFeeCents, sell.Schedule.SellerFeePercent, sell),
-        };
-        if (buy.Schedule.FeeModel == MarketplaceFeeModel.SteamExact)
-        {
-            // The Steam buyer price already contains every fee.
-            lines.RemoveRange(1, 2);
-        }
-
-        if (Model.IncludeWithdrawal && !result.ProceedsAreSteamWalletBalance)
-        {
-            lines.Add(Fee("WithdrawalFeeLine", result.WithdrawalFeeCents, sell.Schedule.WithdrawalFeePercent, sell));
-        }
-
-        lines.Add(new ProfitLine("ProceedsLine", result.ProceedsCents));
-
         var columns = new List<ColumnDefinition>
         {
             new("line", Text["LineColumn"].Value),
@@ -105,24 +130,10 @@
 
         var profitRow = new DataTableRow(new Dictionary<string, IHtmlContent>
         {
-            ["line"] = Encoded(Text[lines.Any(line => line.Cents is null) ? "ProfitTileUnconfirmed" : "ProfitLine"].Value),
+            ["line"] = Encoded(Text[unconfirmed.Count > 0 ? "ProfitTileUnconfirmed" : "ProfitLine"].Value),
             ["item"] = Encoded(Formatter.FormatSignedAmount(result.ProfitCents / 100m)),
             ["total"] = Encoded(Formatter.FormatSignedAmount(result.TotalProfitCents / 100m)),
         });
-        var unconfirmed = lines
-            .Where(line => line.Cents is null)
-            .Select(line => line.Marketplace!.Name)
-            .Distinct()
-            .ToList();
-        @if (Model.PricedVariant is { } variant)
-        {
-            <p>@Text["ItemPrices", variant.ItemName, variant.VariantLabel]</p>
-        }
-        <dl class="statistic-grid large:grid-cols-3">
-            <vc:statistic-tile label="@Text[unconfirmed.Count > 0 ? "ProfitTileUnconfirmed" : "ProfitTile"].Value" value="@Formatter.FormatSignedAmount(result.ProfitCents / 100m)" change-percent="result.ReturnOnInvestmentPercent" />
-            <vc:statistic-tile label="@Text["ReturnTile"].Value" value="@Formatter.FormatChangePercent(result.ReturnOnInvestmentPercent)" />
-            <vc:statistic-tile label="@Text["BreakEvenTile"].Value" value="@(result.BreakEvenSellPriceCents is { } breakEven ? Dollars(breakEven) : string.Empty)" />
-        </dl>
         @if (unconfirmed.Count > 0)
         {
             <vc:callout body="@Encoded(Text["UnconfirmedNote", string.Join(Text["NameJoiner"].Value, unconfirmed)].Value)" variant="Warning" />

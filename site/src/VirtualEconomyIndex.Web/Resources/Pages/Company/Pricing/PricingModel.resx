@@ -13,4 +13,7 @@
   <data name="IntroductionBeforeBilling" xml:space="preserve"><value>Everything you can open on Virtual Economy Index today is free: current prices, marketplace comparisons, 90 days of price history and the indexes. There is nothing to buy, and the site does not ask for payment details.</value></data>
   <data name="LongerHistory" xml:space="preserve"><value>If you came here from the 1 year or All button on a price chart: those two views are not open yet. No paid plan is on sale.</value></data>
   <data name="TermsLink" xml:space="preserve"><value>Terms of Use</value></data>
+  <data name="PriceNote" xml:space="preserve"><value>Everything on the site, today</value></data>
+  <data name="MarketLink" xml:space="preserve"><value>See today's prices</value></data>
+  <data name="PriceToday" xml:space="preserve"><value>Free</value></data>
 </root>

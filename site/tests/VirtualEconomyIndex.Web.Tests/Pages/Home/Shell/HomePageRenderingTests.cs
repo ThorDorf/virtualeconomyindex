@@ -115,7 +115,7 @@ public sealed class HomePageRenderingTests
         Assert.Equal(3, document.QuerySelectorAll(".home-figures dl > div").Length);
         Assert.All(document.QuerySelectorAll(".home-figures dl > div"), figure => Assert.Equal("DT", figure.FirstElementChild!.TagName));
         Assert.Contains("VEI CS2 100", document.QuerySelector(".home-chart[role='img']")!.GetAttribute("aria-label"), StringComparison.Ordinal);
-        Assert.Equal("/cs2/items/item-1/", document.QuerySelector("#gainers-heading ~ ol a")!.GetAttribute("href"));
+        Assert.Equal("/cs2/items/item-1/field-tested/", document.QuerySelector("#gainers-heading ~ ol a")!.GetAttribute("href"));
         Assert.Single(document.QuerySelectorAll("#losers-heading ~ ol a"));
         Assert.Empty(document.QuerySelectorAll("main [style]"));
     }

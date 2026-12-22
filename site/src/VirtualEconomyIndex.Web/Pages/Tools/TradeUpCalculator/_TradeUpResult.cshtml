@@ -13,7 +13,6 @@
   var result = Model.Result!;
   var groups = Model.Rows.GroupBy(row => (row.Item!.ItemSlug, row.Item.VariantSlug)).Select(group => (Count: group.Count(), Item: group.First().Item!));
   IHtmlContent Encoded(string value) => new HtmlContentBuilder().Append(value);
-  string Dollars(long? cents) => cents is null ? string.Empty : Formatter.FormatPrice(cents.Value / 100m);
   var source = Text[Model.IsSteamFeeApplied ? "SteamPriceSource" : "ReferencePriceSource"].Value;
   var columns = new ColumnDefinition[]
   {
@@ -43,14 +42,6 @@
     <li>@Text["InputSummary", count, item.ItemName, item.VariantLabel]</li>
   }
 </ul>
-<dl class="statistic-grid large:grid-cols-3">
-  <vc:statistic-tile label="@Text["CostLabel"].Value" value="@Dollars(result.CostCents)" />
-  <vc:statistic-tile label="@Text["ExpectedValueLabel"].Value" value="@Dollars(result.ExpectedValueCents)" />
-  <vc:statistic-tile label="@Text["ProfitLabel"].Value" value="@(result.ProfitCents is { } profit ? Formatter.FormatSignedAmount(profit / 100m) : string.Empty)" />
-  <vc:statistic-tile label="@Text["ReturnLabel"].Value" value="@(result.ReturnOnInvestmentPercent is { } percent ? Formatter.FormatChangePercent(percent) : string.Empty)" />
-  <vc:statistic-tile label="@Text["ChanceLabel"].Value" value="@(result.ChanceOfProfitPercent is { } chance ? Formatter.FormatSharePercent(chance) : string.Empty)" />
-  <vc:statistic-tile label="@Text["MeanFloatLabel"].Value" value="@result.MeanFloat.ToString("F4", CultureInfo.InvariantCulture)" />
-</dl>
 @if (result.UnpricedOutcomeCount > 0)
 {
   @await Component.InvokeAsync("Callout", new { body = Encoded(Text["Unpriced", result.UnpricedOutcomeCount].Value), variant = CalloutVariant.Information })

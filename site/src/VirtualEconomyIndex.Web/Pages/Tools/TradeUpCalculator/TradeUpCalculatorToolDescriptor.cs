@@ -25,4 +25,6 @@ public sealed class TradeUpCalculatorToolDescriptor : IToolDescriptor
     public string? MethodologySlug => "reference-price";
 
     public DateOnly LastModifiedOn => new(2026, 12, 22);
+
+    public int? Tint => 1;
 }

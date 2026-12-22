@@ -1,12 +1,10 @@
 @model VirtualEconomyIndex.Web.Pages.Movers.List.MoversPageModelBase
 @using Microsoft.AspNetCore.Html
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
-@using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Pages.Movers.List
 @inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Formatter
 @{
-    var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
     var text = Model.Text;
     var rows = new List<DataTableRow>();
     foreach (var row in Model.Rows)
@@ -26,15 +24,11 @@
         }));
     }
 }
-<vc:breadcrumb trail="@trail" />
-<div class="page-header">
-    <h1>@Model.Heading</h1>
-    @if (Model.Read.CalculatedAtUtc is not null)
-    {
-        <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.Read.CalculatedAtUtc.Value" />
-    }
-</div>
-<vc:tabs items="@Model.WindowTabs" label="@text["WindowTabsLabel"].Value" />
+<vc:stage content="@Model.Stage" />
+@if (Model.Cards.Count > 0)
+{
+    <vc:item-grid items="@Model.Cards" heading="@Model.CardsHeading" maximum-columns="4" />
+}
 <section class="page-section" aria-labelledby="movers-table-heading">
     <h2 id="movers-table-heading">@Model.TableHeading</h2>
     @if (Model.Rows.Count == 0)

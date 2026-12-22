@@ -13,7 +13,7 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<SteamFeeCalculatorModel> Text
 @{
     Layout = "_CalculatorLayout";
-    ViewData[CalculatorLayoutModel.ViewDataKey] = new CalculatorLayoutModel(Text["Heading"].Value, Text["Purpose"].Value);
+    ViewData[CalculatorLayoutModel.ViewDataKey] = Model.BuildCalculatorLayout();
     var modes = new List<SelectListItem>
     {
         new(Text["ModeBuyerPays"].Value, SteamFeeCalculatorModel.BuyerPaysMode),
@@ -30,6 +30,18 @@
 }
 @section Results {
     <vc:form-error-summary />
+    @if (Model.Result is { } answer)
+    {
+        var receives = new CalculatorFact(Text["SellerReceives"].Value, Dollars(answer.PerItem.SellerReceivesCents));
+        var pays = new CalculatorFact(Text["BuyerPays"].Value, Dollars(answer.PerItem.BuyerPaysCents));
+        var (asked, other) = Model.Mode == SteamFeeCalculatorModel.SellerReceivesMode ? (pays, receives) : (receives, pays);
+        <partial name="_CalculatorAnswer" model="@(new CalculatorAnswer(
+            asked.Label,
+            asked.Value!,
+            [other, new CalculatorFact(Text["EffectiveFee"].Value, answer.PerItem.EffectiveFeePercent.ToString("0.0", CultureInfo.InvariantCulture) + "%")]))" />
+    }
+}
+@section Details {
     @if (Model.Result is { } result)
     {
         var columns = new List<ColumnDefinition>
@@ -55,11 +67,6 @@
             Row(Text["PublisherFee", Rate(Model.Rates.PublisherFeePercent)].Value, result.PerItem.PublisherFeeCents, result.Total.PublisherFeeCents),
             Row(Text[result.UnreachableBuyerPriceCents is null ? "BuyerPays" : "ActualBuyerPrice"].Value, result.PerItem.BuyerPaysCents, result.Total.BuyerPaysCents),
         };
-        <dl class="statistic-grid large:grid-cols-3">
-            <vc:statistic-tile label="@Text["SellerReceives"].Value" value="@Dollars(result.PerItem.SellerReceivesCents)" />
-            <vc:statistic-tile label="@Text["BuyerPays"].Value" value="@Dollars(result.PerItem.BuyerPaysCents)" />
-            <vc:statistic-tile label="@Text["EffectiveFee"].Value" value="@(result.PerItem.EffectiveFeePercent.ToString("0.0", CultureInfo.InvariantCulture) + "%")" />
-        </dl>
         @if (result.UnreachableBuyerPriceCents is { } entered)
         {
             <vc:callout body="@Encoded(Text["Unreachable", Dollars(entered), Dollars(result.PerItem.BuyerPaysCents)].Value)" />

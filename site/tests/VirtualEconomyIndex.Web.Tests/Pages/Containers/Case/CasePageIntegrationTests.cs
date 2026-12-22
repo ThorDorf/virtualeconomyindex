@@ -34,9 +34,7 @@ public sealed class CasePageIntegrationTests(DatabaseFixture fixture)
             document.QuerySelectorAll(".case-contents__tier h3").Select(heading => heading.TextContent.Trim()));
         Assert.NotEmpty(document.QuerySelectorAll(".case-contents a.item-gallery__card[href^='/cs2/items/']"));
         Assert.All(document.QuerySelectorAll(".marketplace-comparison-table a.button"), link => Assert.StartsWith("/go/", link.GetAttribute("href"), StringComparison.Ordinal));
-        // The calculator page is not built: the button leads to the marketplaces instead of a 404.
-        Assert.DoesNotContain("/tools/case-expected-value/", html, StringComparison.Ordinal);
-        Assert.Equal("#case-marketplaces-heading", document.QuerySelector(".product-hero__action a")!.GetAttribute("href"));
+        Assert.StartsWith("/cs2/tools/case-expected-value/?case=", document.QuerySelector(".product-hero__action a")!.GetAttribute("href"), StringComparison.Ordinal);
         Assert.DoesNotContain("\"Product\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("open now", html, StringComparison.OrdinalIgnoreCase);
     }

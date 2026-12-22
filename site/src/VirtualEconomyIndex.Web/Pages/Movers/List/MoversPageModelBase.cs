@@ -5,9 +5,13 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Indexes;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.Tabs;
+using VirtualEconomyIndex.Web.Components.ItemGrid;
+using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
@@ -27,11 +31,15 @@ public abstract class MoversPageModelBase(
     IPagePatternBuilder pagePatternBuilder,
     IItemListNodeBuilder itemListNodeBuilder,
     IDisplayFormatter displayFormatter,
+    IItemPictureColour pictureColour,
     IOptions<MoversListOptions> options,
     IStringLocalizer<MoversPageModelBase> text) : PublicPageModel
 {
     /// <summary>The name of the window parameter.</summary>
     public const string WindowParameter = "window";
+
+    /// <summary>The picture cards below the stage: full rows of the grid. The table lists every entry.</summary>
+    private const int MaximumCards = 12;
 
     public const string RankColumn = "rank";
     public const string ImageColumn = "image";
@@ -50,8 +58,16 @@ public abstract class MoversPageModelBase(
     /// <summary>The rows shown: at most <c>Movers:ListSize</c>.</summary>
     public IReadOnlyList<MoversRowReadModel> Rows { get; private set; } = [];
 
+    /// <summary>The opening of the page: the largest move of the window.</summary>
+    public StageContent Stage { get; private set; } = null!;
+
+    /// <summary>The moves after the largest one, as picture cards.</summary>
+    public IReadOnlyList<ItemGridEntry> Cards { get; private set; } = [];
+
+    public string CardsHeading { get; private set; } = string.Empty;
+
     /// <summary>The links that switch the window.</summary>
-    public IReadOnlyList<TabItem> WindowTabs { get; private set; } = [];
+    public IReadOnlyList<ChoiceItem> WindowChoices { get; private set; } = [];
 
     /// <summary>The columns of the table.</summary>
     public IReadOnlyList<ColumnDefinition> Columns { get; private set; } = [];
@@ -99,8 +115,8 @@ public abstract class MoversPageModelBase(
         OppositeLinkText = text[gainers ? "LosersLink" : "GainersLink"].Value;
         TableHeading = text[gainers ? "GainersTableHeading" : "LosersTableHeading"].Value;
         TableCaption = text[gainers ? "GainersCaption" : "LosersCaption", windowText].Value;
-        WindowTabs = MoversWindowKeys.All
-            .Select(key => new TabItem(
+        WindowChoices = MoversWindowKeys.All
+            .Select(key => new ChoiceItem(
                 text["Window." + key].Value,
                 key == MoversWindowKeys.Hours24 ? barePath : barePath + "?" + WindowParameter + "=" + key,
                 key == windowKey))
@@ -132,6 +148,13 @@ public abstract class MoversPageModelBase(
         };
         Heading = pagePatternBuilder.BuildHeading(PagePatternType.Movers, values);
 
+        CardsHeading = text[gainers ? "GainersCardsHeading" : "LosersCardsHeading", windowText].Value;
+        Cards = Rows
+            .Skip(1)
+            .Take(MaximumCards)
+            .Select(row => new ItemGridEntry(NameOf(row), PathOf(row), row.ImageSourceUrl, row.Price.Amount, row.ChangePercent, windowText))
+            .ToList();
+
         this.SetPageType(WebPageTypes.Movers);
         this.SetGame(read.Game.Slug, read.Game.Identifier);
         Metadata.CacheTags.Add(CacheTags.Catalogue(read.Game.Identifier));
@@ -152,7 +175,34 @@ public abstract class MoversPageModelBase(
             Metadata.StructuredData.Add(node);
         }
 
+        Stage = BuildStage(windowText);
         return Page();
+    }
+
+    private StageContent BuildStage(string windowText)
+    {
+        var stage = new StageContent(
+            Heading,
+            UpdatedAt: Read.CalculatedAtUtc is { } calculated ? new DateTimeOffset(calculated, TimeSpan.Zero) : null,
+            Choices: WindowChoices,
+            ChoicesLabel: text["WindowTabsLabel"].Value,
+            Breadcrumb: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
+        if (Rows.Count == 0)
+        {
+            return stage;
+        }
+
+        var largest = Rows[0];
+        return stage with
+        {
+            ImageKey = largest.ImageSourceUrl,
+            ImageAlternativeText = NameOf(largest),
+            Tint = pictureColour.GetHueStep(largest.ImageSourceUrl),
+            Number = displayFormatter.FormatChangePercent(largest.ChangePercent),
+            Note = text["StageNote", NameOf(largest), displayFormatter.FormatPrice(largest.Price.Amount), windowText].Value,
+            ActionText = text["StageAction"].Value,
+            ActionUrl = PathOf(largest),
+        };
     }
 
     /// <summary>The name of the variant: the item name, followed by the variant label when there is one.</summary>

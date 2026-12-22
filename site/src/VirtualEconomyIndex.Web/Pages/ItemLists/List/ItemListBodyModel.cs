@@ -1,7 +1,8 @@
 using VirtualEconomyIndex.Data.Queries.Catalogue;
-using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Pagination;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
@@ -10,10 +11,10 @@ namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
 public sealed record ItemListBodyModel(
     ItemListRequest Request,
     string BarePath,
-    IReadOnlyList<BreadcrumbItem> Breadcrumb,
     string Heading,
-    string Introduction,
-    DateTime? DataUpdatedAtUtc,
+    StageContent Stage,
+    IReadOnlyList<ChoiceItem> SortChoices,
+    IReadOnlyList<ChoiceItem> ViewChoices,
     IReadOnlyList<ItemListItemReadModel> Rows,
     IReadOnlyList<ColumnDefinition> Columns,
     PaginationModel Pagination,

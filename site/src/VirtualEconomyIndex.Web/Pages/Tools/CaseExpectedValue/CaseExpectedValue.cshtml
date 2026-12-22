@@ -12,7 +12,7 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<CaseExpectedValueModel> Text
 @{
     Layout = "_CalculatorLayout";
-    ViewData[CalculatorLayoutModel.ViewDataKey] = new CalculatorLayoutModel(Text["Heading"].Value, Text["Purpose"].Value);
+    ViewData[CalculatorLayoutModel.ViewDataKey] = Model.BuildCalculatorLayout();
     var cases = Model.Cases.Select(entry => new SelectListItem(entry.Name, entry.Slug)).ToList();
     IHtmlContent Encoded(string value) => new HtmlContentBuilder().Append(value);
 }
@@ -48,15 +48,25 @@
                 ? Text["CostNote", Formatter.FormatPrice(casePrice), Formatter.FormatPrice(Model.KeyPrice)].Value
                 : Text["CostNoteWithoutKey"].Value;
             var expectedResult = Formatter.FormatSignedAmount(Model.Quantity * (expectedValue - result.Cost));
-            <dl class="statistic-grid large:grid-cols-2">
-                <vc:statistic-tile label="@Text["CostTile"].Value" value="@Formatter.FormatPrice(result.Cost)" note="@costNote" />
-                <vc:statistic-tile label="@Text["ExpectedValueTile"].Value" value="@Formatter.FormatPrice(expectedValue)" />
-                <vc:statistic-tile label="@Text["ReturnTile"].Value" value="@(result.ReturnOnInvestment is { } share ? Formatter.FormatChangePercent(share * 100m) : string.Empty)" />
-                <vc:statistic-tile label="@Text["ChanceTile"].Value" value="@(result.ChanceOfProfit is { } chance ? Formatter.FormatSharePercent(chance * 100m) : string.Empty)" />
-            </dl>
-            <p>@Text["LongRunAverage"]</p>
-            <p><strong>@(Model.Quantity == 1 ? Text["ExpectedResultOne", expectedResult] : Text["ExpectedResult", Model.Quantity.ToString("N0", CultureInfo.InvariantCulture), expectedResult])</strong></p>
+            var resultText = Model.Quantity == 1
+                ? Text["ExpectedResultOne", expectedResult].Value
+                : Text["ExpectedResult", Model.Quantity.ToString("N0", CultureInfo.InvariantCulture), expectedResult].Value;
+            <partial name="_CalculatorAnswer" model="@(new CalculatorAnswer(
+                Text["ExpectedValueTile"].Value,
+                Formatter.FormatPrice(expectedValue),
+                [
+                    new CalculatorFact(Text["CostTile"].Value, Formatter.FormatPrice(result.Cost), costNote),
+                    new CalculatorFact(Text["ReturnTile"].Value, result.ReturnOnInvestment is { } share ? Formatter.FormatChangePercent(share * 100m) : null),
+                    new CalculatorFact(Text["ChanceTile"].Value, result.ChanceOfProfit is { } chance ? Formatter.FormatSharePercent(chance * 100m) : null),
+                ],
+                resultText))" />
         }
+    }
+}
+@section Details {
+    @if (Model.Container is not null && !Model.HasFieldErrors)
+    {
+        <p>@Text["LongRunAverage"]</p>
         <partial name="~/Pages/Tools/CaseExpectedValue/_CaseContents.cshtml" model="Model" />
     }
 }

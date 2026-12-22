@@ -31,7 +31,7 @@ public sealed class FloatRangesPageTests : IDisposable
         Assert.Equal(["0.38", "0.45", "11.7%"], document.ResultRow("Well-Worn"));
         Assert.Equal(["0.45", "0.70", "41.7%"], document.ResultRow("Battle-Scarred"));
         Assert.Equal(4, document.QuerySelectorAll("output tbody tr").Length);
-        Assert.Contains("Float 0.1500 is Field-Tested", document.Results(), StringComparison.Ordinal);
+        Assert.Contains("A float of 0.1500 is Field-Tested", document.Results(), StringComparison.Ordinal);
     }
 
     [Theory]
