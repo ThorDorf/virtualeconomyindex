@@ -242,7 +242,7 @@ public sealed class MarketplaceProfileModelTests : IDisposable
             name.ToLowerInvariant().Replace(' ', '-'),
             "https://example.invalid/",
             MarketplaceType.PeerToPeer,
-            new MarketplaceFeeSettings(name, new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, 0m, 0m, 0m), null, null, false),
+            new MarketplaceFeeSettings(name, new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, 0m, 0m, 0m), MarketplaceFeeNotes.None, null, null, false),
             coverage,
             0,
             share,

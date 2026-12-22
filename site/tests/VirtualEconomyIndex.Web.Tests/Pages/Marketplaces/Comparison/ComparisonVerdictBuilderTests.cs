@@ -56,5 +56,5 @@ public sealed class ComparisonVerdictBuilderTests
         name,
         name.ToLowerInvariant(),
         MarketplaceType.PeerToPeer,
-        new MarketplaceFeeSettings(name, new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, sellerFee, 0m, 0m), null, null, confirmed));
+        new MarketplaceFeeSettings(name, new MarketplaceFeeSchedule(MarketplaceFeeModel.Percentage, 0m, sellerFee, 0m, 0m), MarketplaceFeeNotes.None, null, null, confirmed));
 }

@@ -30,7 +30,9 @@ internal sealed class FakeHomePageQuery(HomePageReadModel? overview = null) : IH
 /// <summary>Every picture is neutral but those of the third and the fourth item.</summary>
 internal sealed class FakePictureColour : IItemPictureColour
 {
-    public int? GetHueStep(string? imageSourceUrl) => imageSourceUrl is "image-key-3" or "image-key-4" ? 1 : null;
+    public int? GetHueStep(string? imageSourceUrl) => HasClearColour(imageSourceUrl) ? 1 : null;
+
+    public bool HasClearColour(string? imageSourceUrl) => imageSourceUrl is "image-key-3" or "image-key-4";
 }
 
 /// <summary>Answers no history, as in the first days of the site.</summary>
