@@ -57,6 +57,27 @@ An index follows a fixed group of items over time. It starts at a round base val
 Virtual Economy Index sells no items and no gold, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
   <data name="AllItemsLink" xml:space="preserve"><value>All items, listed alphabetically</value></data>
   <data name="MarketplaceCountInWords" xml:space="preserve"><value>several</value><comment>Takes the place of the number in "from {n} marketplaces" of the page description.</comment></data>
+  <data name="Introduction.Rust" xml:space="preserve"><value>This page is the starting point for {0} skin prices on Virtual Economy Index. The groups above lead to the price lists, and every skin has its own page with its current price and its history.
+
+Prices come from three marketplaces where players sell skins to each other: Waxpeer, Skinport and rust.tm, the sister site of Market.CSGO for Rust. We read their public price lists every half hour and keep the lowest asking price in United States dollars and the number of copies for sale. The table on each page shows what every one of them asks. The Steam Community Market is not among them and is usually more expensive.
+
+A low asking price is not always a trade that went through. When only one or two copies are for sale, a single seller sets the price, and it can jump from one day to the next. The number for sale on each page tells you how much weight to give it. We keep every daily price, and the chart on each page grows from the day we started.
+
+Virtual Economy Index sells no skins and owns no marketplace. Nothing here is advice to buy or sell. Rust is a game by Facepunch Studios. This site is not affiliated with them or endorsed by them.</value></data>
+  <data name="Introduction.Dota 2" xml:space="preserve"><value>This page is the starting point for {0} item prices on Virtual Economy Index. The groups above lead to the price lists, and every item has its own page with its current price and its history.
+
+Prices come from three marketplaces where players sell items to each other: Waxpeer, Skinport and market.dota2.net, the sister site of Market.CSGO for Dota 2. We read their public price lists every half hour and keep the lowest asking price in United States dollars and the number of copies for sale. The table on each page shows what every one of them asks. The Steam Community Market is not among them and is usually more expensive.
+
+A low asking price is not always a trade that went through. When only one or two copies are for sale, a single seller sets the price, and it can jump from one day to the next. The number for sale on each page tells you how much weight to give it. We keep every daily price, and the chart on each page grows from the day we started.
+
+Virtual Economy Index sells no items and owns no marketplace. Nothing here is advice to buy or sell. Dota 2 is a game by Valve Corporation. This site is not affiliated with them or endorsed by them.</value></data>
+  <data name="Introduction.TF2" xml:space="preserve"><value>This page is the starting point for {0} item prices on Virtual Economy Index. The groups above lead to the price lists, and every item has its own page with its current price and its history.
+
+Prices come from three marketplaces where players sell items to each other: Waxpeer, Skinport and tf2.tm, the sister site of Market.CSGO for Team Fortress 2. We read their public price lists every half hour and keep the lowest asking price in United States dollars and the number of copies for sale. The table on each page shows what every one of them asks. The Steam Community Market is not among them and is usually more expensive.
+
+A low asking price is not always a trade that went through. When only one or two copies are for sale, a single seller sets the price, and it can jump from one day to the next. The number for sale on each page tells you how much weight to give it. We keep every daily price, and the chart on each page grows from the day we started.
+
+Virtual Economy Index sells no items and owns no marketplace. Nothing here is advice to buy or sell. Team Fortress 2 is a game by Valve Corporation. This site is not affiliated with them or endorsed by them.</value></data>
   <data name="ItemCount.Magic" xml:space="preserve"><value>{0} cards</value></data>
   <data name="ItemCountOne.Magic" xml:space="preserve"><value>{0} card</value></data>
   <data name="ItemsTrackedLabel.Magic" xml:space="preserve"><value>Cards tracked</value></data>

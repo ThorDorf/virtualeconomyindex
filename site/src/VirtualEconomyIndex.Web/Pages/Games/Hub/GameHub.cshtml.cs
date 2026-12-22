@@ -137,7 +137,7 @@ public sealed class GameHubModel(
         FillMetadata(hub, listEntry, chartIndex);
         GameShortName = shortName;
         Tint = ItemTintColour.AttributeValue(pictureColour.GetHueStep(null, hub.Game.Slug));
-        if (hub.Indexes.Count == 0 && hub.CapitalisationSeries.Count == 0)
+        if (hub.Indexes.Count == 0)
         {
             await FillRisingItemsAsync(hub.Game, shortName, listEntry?.ItemCount, cancellationToken);
         }

@@ -2,6 +2,9 @@
   "ItemPage": {
     "GameTints": {
       "osrs": 3,
+      "rust": 1,
+      "dota2": 0,
+      "tf2": 2,
       "mtg": 9
     },
     "PriceSourceUrls": {

@@ -124,7 +124,7 @@ Each entry lists: purpose and target queries; sections top to bottom; title, met
 - **Links out:** every variant, weapon list, category, collection, each containing case, up to 3 indexes, 3 tools, 8 related items, every marketplace profile in the table.
 - **Call to action:** `View on {CheapestMarketplace}`; second: watchlist.
 - **Structured data:** `WebPage` and `BreadcrumbList` only. The item page lists several variants, and Google does not allow one `AggregateOffer` across variants, so this page carries no `Product` markup (SEO-4); `Product` is on variant pages only (section 3.5).
-- **Gate:** default variant has at least 3 marketplaces with a current price, at least 30 days of history, an image, and a known weapon and rarity.
+- **Gate:** default variant has at least 3 marketplaces with a current price, at least 30 days of history, an image, and a known weapon and rarity (the rarity only in a game whose catalogue has rarities).
 - **Advertising:** A1, A2, A3 between sections 6 and 7, A5.
 
 ### 3.5 Variant page `/cs2/items/{item}/{variant}/` (Phase 1, `noindex, follow` at release, URL-2)

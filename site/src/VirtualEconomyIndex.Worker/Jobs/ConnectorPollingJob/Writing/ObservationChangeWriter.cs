@@ -41,7 +41,7 @@ internal sealed partial class ObservationChangeWriter(
         var settings = options.Value;
 
         // Rule a, then rule b.
-        var summaries = await summaryWriter.GetCurrentStatesAsync(batch.MarketplaceIdentifier, cancellationToken).ConfigureAwait(false);
+        var summaries = await summaryWriter.GetCurrentStatesAsync(batch.MarketplaceIdentifier, batch.GameIdentifier, cancellationToken).ConfigureAwait(false);
         var exchangeRates = NeedsConversion(batch)
             ? await LoadNewestExchangeRatesAsync(cancellationToken).ConfigureAwait(false)
             : new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);

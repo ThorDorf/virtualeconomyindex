@@ -14,4 +14,7 @@
   <data name="Chart" xml:space="preserve"><value>{0} price history from {1} to {2}</value></data>
   <data name="MarketplaceLogo" xml:space="preserve"><value>{0}</value></data>
   <data name="DecorativeIcon" xml:space="preserve"><value></value></data>
+  <data name="Item.Rust" xml:space="preserve"><value>{0} skin for {1}</value></data>
+  <data name="Item.Dota 2" xml:space="preserve"><value>{0} item for {1}</value></data>
+  <data name="Item.Team Fortress 2" xml:space="preserve"><value>{0} item for {1}</value></data>
 </root>

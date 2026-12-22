@@ -26,7 +26,8 @@ public sealed class AffiliateDestinationBuilderTests
         AffiliateMarketplaceOptions? configured,
         string? listingUrl = ListingUrl,
         string storedWebsiteUrl = WebsiteUrl,
-        string? marketHashName = null)
+        string? marketHashName = null,
+        string? gameSlug = null)
     {
         var options = new AffiliateDestinationOptions();
         if (configured is not null)
@@ -35,7 +36,7 @@ public sealed class AffiliateDestinationBuilderTests
         }
 
         return new AffiliateDestinationBuilder(
-            new FakeStore(new AffiliateMarketplaceRecord(7, ConnectorName, storedWebsiteUrl, listingUrl, marketHashName)),
+            new FakeStore(new AffiliateMarketplaceRecord(7, ConnectorName, storedWebsiteUrl, listingUrl, marketHashName, gameSlug)),
             Options.Create(options),
             NullLogger<AffiliateDestinationBuilder>.Instance);
     }
@@ -172,6 +173,21 @@ public sealed class AffiliateDestinationBuilderTests
         var destination = await builder.BuildAsync(Slug, 1, CancellationToken.None);
 
         Assert.Equal($"https://sample.example.test/{slug}/item", destination?.Url.OriginalString);
+    }
+
+    [Theory]
+    [InlineData("rust", "https://sample.example.test/rust/crate-box/item")]
+    [InlineData("cs2", "https://sample.example.test/crate-box/item")]
+    [InlineData(null, "https://sample.example.test/crate-box/item")]
+    public async Task A_game_with_its_own_listing_template_uses_it(string? gameSlug, string expected)
+    {
+        var configured = WithListingTemplate("https://sample.example.test/{marketHashNameSlug}/item");
+        configured.GameListingUrlTemplates["rust"] = "https://sample.example.test/rust/{marketHashNameSlug}/item";
+        var builder = Create(configured, marketHashName: "Crate Box", gameSlug: gameSlug);
+
+        var destination = await builder.BuildAsync(Slug, 1, CancellationToken.None);
+
+        Assert.Equal(expected, destination?.Url.OriginalString);
     }
 
     [Fact]
