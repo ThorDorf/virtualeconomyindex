@@ -16,7 +16,7 @@
     <h2 class="visually-hidden">@Model.ResultsHeading</h2>
     @if (Model.RowsFirst)
     {
-      <partial name="~/Components/SearchResults/_TextResults.cshtml" model="Model.Rows" />
+      @await Html.PartialAsync("~/Components/SearchResults/_TextResults.cshtml", Model.Rows)
     }
     @if (Model.Cards.Count > 0)
     {
@@ -30,7 +30,7 @@
     }
     @if (!Model.RowsFirst && Model.Rows.Count > 0)
     {
-      <partial name="~/Components/SearchResults/_TextResults.cshtml" model="Model.Rows" />
+      @await Html.PartialAsync("~/Components/SearchResults/_TextResults.cshtml", Model.Rows)
     }
     @if (Model.Pagination is not null)
     {
