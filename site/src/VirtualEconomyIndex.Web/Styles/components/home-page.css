@@ -143,10 +143,7 @@ body:has(.home-hero) .site-header__search {
 }
 
 /* Renders stand directly on the tile: no box of their own. */
-.home-showcase .home-showcase__image,
-.home-gallery /* Renders stand directly on the tile: no box of their own. */
-.home-showcase .home-showcase__image,
-.home-gallery .home-gallery__image {
+.home-showcase .home-showcase__image {
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 3;
@@ -360,69 +357,8 @@ h2.home-index__name {
   gap: calc(var(--spacing) * 4);
 }
 
-.home-gallery-section {
+.item-gallery-section {
   margin-block-start: calc(var(--spacing) * 20);
-}
-
-/* Gallery: item renders on square surface stages. */
-.home-gallery {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-gallery__card {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 1);
-  color: var(--color-ink);
-  text-decoration: none;
-}
-
-.home-gallery__stage {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
-  margin-block-end: calc(var(--spacing) * 3);
-  padding: calc(var(--spacing) * 3);
-  border-radius: var(--radius-large);
-  background: var(--color-surface);
-  transition: background-color var(--duration-fast) var(--ease-standard);
-}
-
-.home-gallery__image {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: contain;
-  filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.2));
-  transition: transform var(--duration-slow) var(--ease-standard);
-}
-
-.home-gallery__name {
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
-  font-weight: 600;
-}
-
-.home-gallery__figures {
-  display: flex;
-  flex-direction: column;
-  font-size: var(--text-data);
-}
-
-.home-gallery__price {
-  color: var(--color-ink);
-  font-size: var(--text-body);
-  font-weight: 500;
-}
-
-.home-gallery__period {
-  color: var(--color-ink-muted);
-  font-weight: 400;
 }
 
 /* Movers: two ranked lists with thumbnails. */
@@ -492,26 +428,19 @@ h2.home-index__name {
   margin-block-start: calc(var(--spacing) * 20);
 }
 
-[data-theme="dark"] .home-showcase__image,
-[data-theme="dark"] .home-gallery__image {
+[data-theme="dark"] .home-showcase .home-showcase__image {
   filter: drop-shadow(0 24px 32px rgb(0 0 0 / 0.6));
 }
 
 @media (prefers-color-scheme: dark) {
-  [data-theme="system"] .home-showcase__image,
-  [data-theme="system"] .home-gallery__image {
+  [data-theme="system"] .home-showcase .home-showcase__image {
     filter: drop-shadow(0 24px 32px rgb(0 0 0 / 0.6));
   }
 }
 
 @media (hover: hover) {
-  .home-showcase__tile:hover .home-showcase__image,
-  .home-gallery__card:hover .home-gallery__image {
+  .home-showcase__tile:hover .home-showcase__image {
     transform: scale(1.04);
-  }
-
-  .home-gallery__card:hover .home-gallery__stage {
-    background: var(--color-raised);
   }
 
   .home-movers__row:hover .home-movers__name {
@@ -520,14 +449,12 @@ h2.home-index__name {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-showcase__image,
-  .home-gallery__image {
+  .home-showcase__image {
     transition: none;
   }
 }
 
 .home-showcase__tile:focus-visible,
-.home-gallery__card:focus-visible,
 .home-movers__row:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -593,24 +520,13 @@ h2.home-index__name {
   }
 
   .home-index,
-  .home-gallery-section,
+  .item-gallery-section,
   .home-movers {
     margin-block-start: calc(var(--spacing) * 32);
   }
 
   .home-chart {
     height: 20rem;
-  }
-
-  .home-gallery {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: calc(var(--spacing) * 10) calc(var(--spacing) * 5);
-  }
-
-  .home-gallery__figures {
-    flex-direction: row;
-    align-items: baseline;
-    gap: calc(var(--spacing) * 2);
   }
 
   .home-movers__figures {

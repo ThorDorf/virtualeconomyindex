@@ -20,4 +20,11 @@
   <data name="ProductDescription" xml:space="preserve"><value>{0} is a tradable {1} container listing {2} weapon skins, priced on {3} marketplaces.</value></data>
   <data name="ProductCategory" xml:space="preserve"><value>Containers</value></data>
   <data name="FactUpdated" xml:space="preserve"><value>Updated</value></data>
+  <data name="NoPrice" xml:space="preserve"><value>No price yet</value></data>
+  <data name="NoPriceDetail" xml:space="preserve"><value>It appears here as soon as a marketplace lists this case.</value></data>
+  <data name="PriceBasis" xml:space="preserve"><value>Median of the lowest asks</value></data>
+  <data name="Window24Hours" xml:space="preserve"><value>24 hours</value></data>
+  <data name="FactLowestPrice" xml:space="preserve"><value>Lowest ask</value></data>
+  <data name="FactLowestPriceOn" xml:space="preserve"><value>on {0}</value></data>
+  <data name="ComparePrices" xml:space="preserve"><value>Compare prices</value></data>
 </root>

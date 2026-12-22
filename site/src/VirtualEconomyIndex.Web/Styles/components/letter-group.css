@@ -58,3 +58,28 @@
     padding-block-start: calc(var(--spacing) * 8);
   }
 }
+
+.letter-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1);
+  margin-block-end: calc(var(--spacing) * 8);
+  margin-inline-start: calc(var(--spacing) * -3);
+}
+
+.letter-links__link {
+  display: grid;
+  place-items: center;
+  min-width: calc(var(--spacing) * 10);
+  min-height: calc(var(--spacing) * 10);
+  border-radius: var(--radius-medium);
+  color: var(--color-accent);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .letter-links__link:hover {
+    background: var(--color-surface);
+  }
+}

@@ -16,7 +16,11 @@
   <data name="VariantsHeading" xml:space="preserve"><value>Variants</value></data>
   <data name="MarketplacesHeading" xml:space="preserve"><value>Price by marketplace</value></data>
   <data name="RarityProperty" xml:space="preserve"><value>Rarity</value></data>
-  <data name="FactLowestPrice" xml:space="preserve"><value>Lowest price</value></data>
+  <data name="FactLowestPrice" xml:space="preserve"><value>Lowest ask</value></data>
   <data name="FactLowestPriceOn" xml:space="preserve"><value>on {0}</value></data>
   <data name="FactUpdated" xml:space="preserve"><value>Updated</value></data>
+  <data name="NoPrice" xml:space="preserve"><value>No price yet</value></data>
+  <data name="NoPriceDetail" xml:space="preserve"><value>It appears here as soon as a marketplace lists this item.</value></data>
+  <data name="PriceBasis" xml:space="preserve"><value>Median of the lowest asks</value></data>
+  <data name="PriceBasisVariant" xml:space="preserve"><value>{0}, median of the lowest asks</value></data>
 </root>

@@ -124,7 +124,7 @@
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 200, 500)" />
 @if (Model.GalleryItems.Count > 0)
 {
-    <section class="page-section home-gallery-section" aria-labelledby="gallery-heading">
+    <section class="page-section item-gallery-section" aria-labelledby="gallery-heading">
         <div class="home-section-heading">
             <h2 id="gallery-heading">@Text["GalleryHeading"]</h2>
             @if (Model.AllItemsPath is not null)
@@ -132,18 +132,18 @@
                 <a href="@Model.AllItemsPath">@Text["GallerySeeAll"]</a>
             }
         </div>
-        <ul class="home-gallery">
+        <ul class="item-gallery">
             @foreach (var item in Model.GalleryItems)
             {
                 <li>
-                    <a class="home-gallery__card" href="@HomeModel.ItemPath(item.GameSlug, item.ItemSlug)">
-                        <span class="home-gallery__stage"><item-image class="home-gallery__image" image-key="@item.ImageSourceUrl" alt="" size="256" /></span>
-                        <span class="home-gallery__name">@item.ItemName</span>
-                        <span class="home-gallery__figures">
-                            <span class="home-gallery__price numeric">@Format.FormatPrice(item.ReferencePrice.Amount, item.ReferencePrice.CurrencyCode)</span>
+                    <a class="item-gallery__card" href="@HomeModel.ItemPath(item.GameSlug, item.ItemSlug)">
+                        <span class="item-gallery__stage"><item-image class="item-gallery__image" image-key="@item.ImageSourceUrl" alt="" size="256" /></span>
+                        <span class="item-gallery__name">@item.ItemName</span>
+                        <span class="item-gallery__figures">
+                            <span class="item-gallery__price numeric">@Format.FormatPrice(item.ReferencePrice.Amount, item.ReferencePrice.CurrencyCode)</span>
                             @if (item.ChangePercent7Days is not null)
                             {
-                                <span class="@ChangeClass(item.ChangePercent7Days) numeric">@Format.FormatChangePercent(item.ChangePercent7Days) <span class="home-gallery__period">@Text["GalleryChange"]</span></span>
+                                <span class="@ChangeClass(item.ChangePercent7Days) numeric">@Format.FormatChangePercent(item.ChangePercent7Days) <span class="item-gallery__period">@Text["GalleryChange"]</span></span>
                             }
                         </span>
                     </a>

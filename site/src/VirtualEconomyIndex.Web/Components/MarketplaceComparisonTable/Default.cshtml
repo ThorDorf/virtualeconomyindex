@@ -36,5 +36,8 @@
 }
 <div class="marketplace-comparison-table">
   @await Component.InvokeAsync("DataTable", new { caption = Model.Caption, columns = Model.Columns, rows = tableRows, sort = Model.Sort, captionHidden = true })
-  <p class="marketplace-comparison-table__note"><a href="@Model.MethodologyUrl">@Model.MethodologyText</a></p>
+  @if (Model.HasBuyerFees)
+  {
+    <p class="marketplace-comparison-table__note"><a href="@Model.MethodologyUrl">@Model.MethodologyText</a></p>
+  }
 </div>

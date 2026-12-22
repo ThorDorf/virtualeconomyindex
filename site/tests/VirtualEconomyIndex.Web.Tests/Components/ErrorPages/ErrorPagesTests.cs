@@ -41,7 +41,7 @@ public sealed class ErrorPagesTests : IDisposable
     }
 
     [Fact]
-    public async Task The_404_page_offers_search_and_the_three_links()
+    public async Task The_404_page_offers_search_and_links_to_pages_that_exist()
     {
         using var client = factory.CreateClient();
 
@@ -52,7 +52,7 @@ public sealed class ErrorPagesTests : IDisposable
         Assert.NotNull(form);
         Assert.NotNull(form.QuerySelector("input#error-search-input"));
         var links = document.QuerySelectorAll(".error-page__links a").Select(link => link.GetAttribute("href") ?? string.Empty).ToArray();
-        Assert.Equal(["/", "/cs2/", "/cs2/tools/"], links);
+        Assert.Equal(["/", "/cs2/all-items/"], links);
     }
 
     [Fact]

@@ -17,27 +17,19 @@
   font-weight: var(--text-caption--font-weight);
 }
 
-.marketplace-comparison-table__action-short {
-  display: none;
+/* The button says "View" at every width, so all buttons are equal; the full link text stays for assistive technology. */
+.marketplace-comparison-table__action-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/* On a phone the marketplace, its price and a short button share the row; the full link text stays for assistive technology. */
 @media (width < 48rem) {
   .marketplace-comparison-table__summary {
     display: block;
-  }
-
-  .marketplace-comparison-table__action-short {
-    display: inline;
-  }
-
-  .marketplace-comparison-table__action-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   .marketplace-comparison-table .data-table tbody th {

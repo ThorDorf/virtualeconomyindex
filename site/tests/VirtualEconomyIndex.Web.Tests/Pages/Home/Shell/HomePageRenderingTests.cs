@@ -111,7 +111,7 @@ public sealed class HomePageRenderingTests
             document.QuerySelectorAll(".home-showcase a").Select(link => link.GetAttribute("href")).ToList());
         Assert.Equal(3, document.QuerySelectorAll(".home-showcase img").Length);
         Assert.Equal("high", document.QuerySelector(".home-showcase img")!.GetAttribute("fetchpriority"));
-        Assert.Equal(8, document.QuerySelectorAll(".home-gallery img[loading='lazy']").Length);
+        Assert.Equal(8, document.QuerySelectorAll(".item-gallery img[loading='lazy']").Length);
         Assert.Equal(3, document.QuerySelectorAll(".home-figures dl > div").Length);
         Assert.All(document.QuerySelectorAll(".home-figures dl > div"), figure => Assert.Equal("DT", figure.FirstElementChild!.TagName));
         Assert.Contains("VEI CS2 100", document.QuerySelector(".home-chart[role='img']")!.GetAttribute("aria-label"), StringComparison.Ordinal);

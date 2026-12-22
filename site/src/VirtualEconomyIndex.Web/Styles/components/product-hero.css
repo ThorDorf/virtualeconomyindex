@@ -40,19 +40,26 @@
 }
 
 /* Container renders fill less of their picture than weapons do. */
-.product-hero--container .product-hero__image {
+.product-hero--container .product-hero__image,
+.product-hero--key .product-hero__image {
   scale: 1.35;
 }
 
-.product-hero .item-image--missing {
-  aspect-ratio: 4 / 3;
-  color: var(--color-ink-muted);
+/* An agent is cut at the waist: the cut stands on the edge of the stage, without a shadow under it. */
+.product-hero--agent .product-hero__stage {
+  align-items: end;
+  padding-block-end: 0;
+}
+
+.product-hero--agent .product-hero__image,
+[data-theme="dark"] .product-hero--agent .product-hero__image {
+  display: block;
   filter: none;
 }
 
-.product-hero .item-image--missing .item-image__icon {
-  width: 64px;
-  height: 64px;
+/* Without a picture there is no empty stage: the name takes its place. */
+.product-hero:has(.item-image--missing) .product-hero__stage {
+  display: none;
 }
 
 [data-theme="dark"] .product-hero .product-hero__image {
@@ -76,6 +83,37 @@
 
 .product-hero__price .price-display--large .price-display__value {
   letter-spacing: var(--text-display--letter-spacing);
+}
+
+.product-hero__empty {
+  margin: 0 0 calc(var(--spacing) * 2);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-heading-2);
+  line-height: var(--text-heading-2--line-height);
+  font-weight: 600;
+}
+
+/* The hero has room for the period of the change; the sign already says up or down. */
+.product-hero__price .price-display__change .icon {
+  display: none;
+}
+
+.product-hero__price .price-display__change .visually-hidden {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: pre;
+}
+
+.product-hero__price .price-display__change {
+  gap: 0;
+}
+
+.product-hero__basis {
+  margin: calc(var(--spacing) * 2) 0 0;
+  color: var(--color-ink-secondary);
 }
 
 .product-hero__note {
@@ -107,6 +145,11 @@
 .product-hero__facts dd {
   margin: 0;
   font-weight: 500;
+}
+
+.product-hero__facts .freshness-badge {
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .product-hero__detail {
@@ -153,5 +196,19 @@
   .product-hero__price {
     grid-row: 3;
     grid-column: 2;
+  }
+
+  .product-hero:has(.item-image--missing) {
+    grid-template-rows: auto;
+    padding-block-start: calc(var(--spacing) * 16);
+  }
+
+  .product-hero:has(.item-image--missing) .product-hero__heading {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .product-hero:has(.item-image--missing) .product-hero__price {
+    grid-row: 1;
   }
 }

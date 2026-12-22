@@ -7,7 +7,8 @@
   background-color: var(--color-surface);
   padding-block: calc(var(--spacing) * 12);
   padding-inline: max(calc(var(--spacing) * 5), calc((100% - var(--container-page)) / 2 + var(--spacing) * 8));
-  margin-block-start: calc(var(--spacing) * 16);
+  /* The footer closes a short page at the bottom of the window; the page keeps the space above it. */
+  margin-block-start: auto;
   color: var(--color-ink-secondary);
   font-size: var(--text-label);
   line-height: var(--text-label--line-height);

@@ -9,6 +9,7 @@ public sealed record MarketplaceComparisonTableViewModel(
     IReadOnlyList<ColumnDefinition> Columns,
     IReadOnlyList<MarketplaceComparisonRowModel> Rows,
     SortState? Sort,
+    bool HasBuyerFees,
     string MethodologyUrl,
     string MethodologyText,
     string LowestText,

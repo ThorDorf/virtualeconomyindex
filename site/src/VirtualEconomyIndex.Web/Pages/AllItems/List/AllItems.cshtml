@@ -16,6 +16,15 @@
 }
 else
 {
+    if (Model.Groups.Count > 1)
+    {
+        <nav class="letter-links" aria-label="@Model.Text["LettersLabel"].Value">
+            @foreach (var group in Model.Groups)
+            {
+                <a class="letter-links__link" href="#@group.AnchorIdentifier">@group.Letter</a>
+            }
+        </nav>
+    }
     foreach (var group in Model.Groups)
     {
         <div class="letter-group">

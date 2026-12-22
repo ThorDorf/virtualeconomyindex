@@ -25,7 +25,8 @@ public sealed class CasePageEndToEndTests(SiteFixture site)
             Assert.Equal("Kilowatt Case", (await page.Locator("h1").InnerTextAsync()).Trim());
             Assert.StartsWith("$", await page.Locator(".price-display--large data.price-display__value").InnerTextAsync(), StringComparison.Ordinal);
             Assert.True(await page.Locator(".marketplace-comparison-table tbody tr").CountAsync() >= 1, "The marketplace comparison has no row.");
-            Assert.True(await page.GetByText("Open the expected value calculator").CountAsync() >= 1, "The calculator button is missing.");
+            Assert.True(await page.Locator(".product-hero__action a").CountAsync() == 1, "The button of the case page is missing.");
+            Assert.True(await page.Locator(".case-contents a.item-gallery__card").CountAsync() >= 1, "The contents of the case are missing.");
         });
     }
 
