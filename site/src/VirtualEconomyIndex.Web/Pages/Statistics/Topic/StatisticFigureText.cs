@@ -15,6 +15,11 @@ public sealed class StatisticFigureText(IDisplayFormatter formatter)
             return figure.TextValue;
         }
 
+        if (figure.Unit == StatisticsFigureUnit.Date)
+        {
+            return figure.ObservedAtUtc is { } observedAtUtc ? formatter.FormatDate(new DateTimeOffset(observedAtUtc, TimeSpan.Zero)) : null;
+        }
+
         return figure.Value is not { } value
             ? null
             : figure.Unit switch

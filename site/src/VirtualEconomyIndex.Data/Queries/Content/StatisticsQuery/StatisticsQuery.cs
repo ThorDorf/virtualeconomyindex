@@ -12,14 +12,14 @@ using VirtualEconomyIndex.Domain.Pricing;
 namespace VirtualEconomyIndex.Data.Queries.Content;
 
 /// <summary>
-/// The case, index and marketplace figures come from the read models of the pages that show the same numbers, so a statistics
+/// Cached as long as the lists that show the same prices. The case, index and marketplace figures come from the read models of the pages that show the same numbers, so a statistics
 /// page never disagrees with the page it links to. Only the figures over all skins have statements of their own.
 /// </summary>
 internal sealed class StatisticsQuery(
     VirtualEconomyIndexDbContext context,
     ICachedQuery cachedQuery,
     IContainerListQuery containerListQuery,
-    IIndexPageQuery indexPageQuery,
+    IIndexListQuery indexListQuery,
     IMarketplaceListQuery marketplaceListQuery,
     IOptions<StatisticsOptions> options) : IStatisticsQuery
 {
@@ -46,7 +46,7 @@ internal sealed class StatisticsQuery(
 
         return read is null
             ? Task.FromResult<StatisticsReadModel?>(null)
-            : cachedQuery.GetOrCreateAsync($"{CacheKeyPrefix}:{topicSlug}", QueryCachePolicyNames.Editorial, CacheTagNames, read, cancellationToken);
+            : cachedQuery.GetOrCreateAsync($"{CacheKeyPrefix}:{topicSlug}", QueryCachePolicyNames.ItemList, CacheTagNames, read, cancellationToken);
     }
 
     public async Task<IReadOnlyList<StatisticsExpensiveItemReadModel>> GetMostExpensiveSkinsAsync(int count, CancellationToken cancellationToken)
@@ -55,7 +55,7 @@ internal sealed class StatisticsQuery(
 
         return await cachedQuery.GetOrCreateAsync<IReadOnlyList<StatisticsExpensiveItemReadModel>>(
             string.Create(CultureInfo.InvariantCulture, $"{CacheKeyPrefix}:MostExpensiveSkins:{count}"),
-            QueryCachePolicyNames.Editorial,
+            QueryCachePolicyNames.ItemList,
             CacheTagNames,
             async token => await ReadExpensiveItemsAsync(count, token),
             cancellationToken) ?? [];
@@ -65,7 +65,7 @@ internal sealed class StatisticsQuery(
     {
         var list = await containerListQuery.GetAsync(
             StatisticsTopics.GameSlug, ContainerType.Case, ContainerListSort.PriceDescending, new PagedRequest(1, ContainerPageSize), cancellationToken);
-        var index = await indexPageQuery.GetAsync(StatisticsTopics.CaseIndexSlug, cancellationToken);
+        var closes = await ReadIndexClosesAsync(StatisticsTopics.CaseIndexSlug, cancellationToken);
 
         var priced = (list?.Containers ?? []).Where(container => container.ReferencePrice is not null).ToList();
         var dearest = priced.Count == 0 ? null : priced[0];
@@ -84,8 +84,9 @@ internal sealed class StatisticsQuery(
         figures.Add("cases-up-30-days", changes.Count == 0 ? null : changes.Count(change => change > 0m), StatisticsFigureUnit.Count);
         figures.Add("cases-down-30-days", changes.Count == 0 ? null : changes.Count(change => change < 0m), StatisticsFigureUnit.Count);
         figures.Add("median-change-30-days", Median(changes), StatisticsFigureUnit.ChangePercent);
+        figures.Add("cases-valued", returnRatios.Count == 0 ? null : returnRatios.Count, StatisticsFigureUnit.Count);
         figures.Add("median-return-ratio", Median(returnRatios) * 100m, StatisticsFigureUnit.Percent);
-        AddIndexClose(figures, "case-index-value", index);
+        AddIndexClose(figures, "case-index-value", closes);
         return figures.ToReadModel();
     }
 
@@ -117,25 +118,36 @@ internal sealed class StatisticsQuery(
     {
         var marketplaces = (await marketplaceListQuery.GetAsync(cancellationToken)).Marketplaces;
         var confirmed = marketplaces
-            .Where(marketplace => marketplace.Fees is { IsConfirmed: true, Schedule.SellerFeePercent: not null })
-            .Select(marketplace => (marketplace.Name, Fee: marketplace.Fees.Schedule.SellerFeePercent!.Value, marketplace.Fees.VerifiedOn))
+            .Where(marketplace => marketplace.Fees.IsConfirmed && (marketplace.Fees.Schedule.SellerFeePercent is not null || marketplace.Fees.Notes.Seller is not null))
             .ToList();
-        decimal? lowest = confirmed.Count == 0 ? null : confirmed.Min(marketplace => marketplace.Fee);
-        decimal? highest = confirmed.Count == 0 ? null : confirmed.Max(marketplace => marketplace.Fee);
 
-        var figures = new FigureList(StatisticsTopics.MarketplaceFees, confirmed.Max(marketplace => marketplace.VerifiedOn)?.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc));
+        // A fee that varies is confirmed, but has no single number to compare.
+        var fixedFees = confirmed
+            .Where(marketplace => marketplace.Fees.Schedule.SellerFeePercent is not null && marketplace.Fees.Notes.Seller is null)
+            .Select(marketplace => (marketplace.Name, Fee: marketplace.Fees.Schedule.SellerFeePercent!.Value))
+            .ToList();
+        if (fixedFees.Count < options.Value.MinimumFixedFeeCount)
+        {
+            fixedFees.Clear();
+        }
+
+        decimal? lowest = fixedFees.Count == 0 ? null : fixedFees.Min(marketplace => marketplace.Fee);
+        decimal? highest = fixedFees.Count == 0 ? null : fixedFees.Max(marketplace => marketplace.Fee);
+
+        var figures = new FigureList(StatisticsTopics.MarketplaceFees, confirmed.Max(marketplace => marketplace.Fees.VerifiedOn)?.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc));
         figures.Add("marketplaces-tracked", marketplaces.Count == 0 ? null : marketplaces.Count, StatisticsFigureUnit.Count);
         figures.Add("fees-confirmed", confirmed.Count == 0 ? null : confirmed.Count, StatisticsFigureUnit.Count);
+        figures.Add("fixed-fees", fixedFees.Count == 0 ? null : fixedFees.Count, StatisticsFigureUnit.Count);
         figures.Add("lowest-seller-fee", lowest, StatisticsFigureUnit.Percent);
         figures.AddText("lowest-seller-fee-marketplaces", NamesOf(lowest));
         figures.Add("highest-seller-fee", highest, StatisticsFigureUnit.Percent);
         figures.AddText("highest-seller-fee-marketplaces", NamesOf(highest));
-        figures.Add("median-seller-fee", Median(confirmed.Select(marketplace => marketplace.Fee)), StatisticsFigureUnit.Percent);
+        figures.Add("median-seller-fee", Median(fixedFees.Select(marketplace => marketplace.Fee)), StatisticsFigureUnit.Percent);
         return figures.ToReadModel();
 
         string? NamesOf(decimal? fee)
         {
-            var names = confirmed.Where(marketplace => marketplace.Fee == fee).Select(marketplace => marketplace.Name).ToList();
+            var names = fixedFees.Where(marketplace => marketplace.Fee == fee).Select(marketplace => marketplace.Name).ToList();
             return names.Count switch
             {
                 0 => null,
@@ -148,7 +160,7 @@ internal sealed class StatisticsQuery(
 
     private async Task<StatisticsReadModel?> ReadSkinPriceTrendsAsync(CancellationToken cancellationToken)
     {
-        var index = await indexPageQuery.GetAsync(StatisticsTopics.SkinIndexSlug, cancellationToken);
+        var closes = await ReadIndexClosesAsync(StatisticsTopics.SkinIndexSlug, cancellationToken);
         var changes = await PricedSkins()
             .Where(row => row.Price.ChangePercent30Days != null)
             .GroupBy(row => 1)
@@ -162,11 +174,9 @@ internal sealed class StatisticsQuery(
             .FirstOrDefaultAsync(cancellationToken);
 
         var figures = new FigureList(StatisticsTopics.SkinPriceTrends, changes?.CalculatedAtUtc);
-        AddIndexClose(figures, "cs2-100-value", index);
-        var indexAtUtc = index?.Index.CurrentValueAtUtc;
-        figures.Add("cs2-100-change-7-days", index?.Statistics.ChangePercent7Days, StatisticsFigureUnit.ChangePercent, indexAtUtc);
-        figures.Add("cs2-100-change-30-days", index?.Statistics.ChangePercent30Days, StatisticsFigureUnit.ChangePercent, indexAtUtc);
-        figures.Add("cs2-100-change-1-year", index?.Statistics.ChangePercent1Year, StatisticsFigureUnit.ChangePercent, indexAtUtc);
+        AddIndexClose(figures, "cs2-100-value", closes);
+        AddIndexChange(figures, "cs2-100-change-7-days", closes, 7);
+        AddIndexChange(figures, "cs2-100-change-30-days", closes, 30);
         figures.Add("versions-compared", changes?.Total, StatisticsFigureUnit.Count);
         figures.Add("gainers-share-30-days", Share(changes?.Up, changes?.Total), StatisticsFigureUnit.Percent);
         figures.Add("losers-share-30-days", Share(changes?.Down, changes?.Total), StatisticsFigureUnit.Percent);
@@ -215,9 +225,25 @@ internal sealed class StatisticsQuery(
                select new PricedVariant { Price = price, Variant = variant };
     }
 
+    /// <summary>The final daily closes of the last 90 days, oldest first; empty while the index is not live.</summary>
+    private async Task<IReadOnlyList<SparklinePointReadModel>> ReadIndexClosesAsync(string indexSlug, CancellationToken cancellationToken) =>
+        (await indexListQuery.GetAsync(cancellationToken)).Indexes.FirstOrDefault(index => index.Slug == indexSlug)?.Sparkline ?? [];
+
     /// <summary>The last daily close: the value that never changes afterwards, so the one to quote.</summary>
-    private static void AddIndexClose(FigureList figures, string name, IndexPageReadModel? index) =>
-        figures.Add(name, index?.LastFinalClose?.Value, StatisticsFigureUnit.IndexValue, index?.LastFinalClose?.Date.ToDateTime(TimeOnly.MinValue));
+    private static void AddIndexClose(FigureList figures, string name, IReadOnlyList<SparklinePointReadModel> closes)
+    {
+        var last = closes.Count == 0 ? null : closes[^1];
+        figures.Add(name, last?.Value, StatisticsFigureUnit.IndexValue, last?.Date.ToDateTime(TimeOnly.MinValue));
+    }
+
+    /// <summary>From close to close, so that a reader can check it in the table of daily closes.</summary>
+    private static void AddIndexChange(FigureList figures, string name, IReadOnlyList<SparklinePointReadModel> closes, int days)
+    {
+        var last = closes.Count == 0 ? null : closes[^1];
+        var earlier = last is null ? null : closes.FirstOrDefault(close => close.Date == last.Date.AddDays(-days));
+        decimal? change = last is null || earlier is null || earlier.Value == 0m ? null : 100m * (last.Value - earlier.Value) / earlier.Value;
+        figures.Add(name, change, StatisticsFigureUnit.ChangePercent, last?.Date.ToDateTime(TimeOnly.MinValue));
+    }
 
     private static decimal? Share(int? part, int? total) => part is { } some && total is > 0 and { } all ? 100m * some / all : null;
 
@@ -236,7 +262,10 @@ internal sealed class StatisticsQuery(
 
     private sealed class FigureList(string topicSlug, DateTime? observedAtUtc)
     {
-        private readonly List<StatisticsFigureReadModel> figures = [];
+        private readonly List<StatisticsFigureReadModel> figures =
+        [
+            new(topicSlug + ".as-of", null, null, StatisticsFigureUnit.Date, AsUtc(observedAtUtc)),
+        ];
 
         public void Add(string name, decimal? value, StatisticsFigureUnit unit) => Add(name, value, unit, observedAtUtc);
 
@@ -246,7 +275,7 @@ internal sealed class StatisticsQuery(
         public void AddText(string name, string? text) =>
             figures.Add(new StatisticsFigureReadModel(topicSlug + "." + name, null, text, StatisticsFigureUnit.Text, text is null ? null : AsUtc(observedAtUtc)));
 
-        public StatisticsReadModel ToReadModel() => new(topicSlug, figures.Max(figure => figure.ObservedAtUtc), figures);
+        public StatisticsReadModel ToReadModel() => new(topicSlug, AsUtc(observedAtUtc), figures);
 
         private static DateTime? AsUtc(DateTime? value) => value is { } time ? DateTime.SpecifyKind(time, DateTimeKind.Utc) : null;
     }

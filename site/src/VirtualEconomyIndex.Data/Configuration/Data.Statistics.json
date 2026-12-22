@@ -1,7 +1,8 @@
 {
   "Data": {
     "Statistics": {
-      "MinimumMarketplaceCount": 2,
+      "MinimumMarketplaceCount": 3,
+      "MinimumFixedFeeCount": 3,
       "MaximumNamedMarketplaces": 3
     }
   }

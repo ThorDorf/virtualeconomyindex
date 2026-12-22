@@ -32,7 +32,7 @@ public sealed record StatisticsTopicDescriptor(
         new(
             StatisticsTopics.MarketplaceFees,
             "median-seller-fee",
-            ["lowest-seller-fee", "highest-seller-fee", "marketplaces-tracked", "fees-confirmed"],
+            ["lowest-seller-fee", "highest-seller-fee", "median-seller-fee", "fees-confirmed"],
             "/methodology/marketplace-fees/"),
         new(
             StatisticsTopics.SkinPriceTrends,

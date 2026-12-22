@@ -8,9 +8,13 @@ public sealed class StatisticsOptions
 {
     public const string SectionName = "Data:Statistics";
 
-    /// <summary>A price counts only when at least this many marketplaces ask for the item, so one seller's wish price never sets a record.</summary>
+    /// <summary>A price counts only when at least this many marketplaces ask for the item, so the wish price of one seller does not set the price.</summary>
     [Range(1, 20)]
-    public int MinimumMarketplaceCount { get; set; } = 2;
+    public int MinimumMarketplaceCount { get; set; } = 3;
+
+    /// <summary>The lowest, median and highest fee are given only when at least this many marketplaces charge one fixed fee.</summary>
+    [Range(1, 20)]
+    public int MinimumFixedFeeCount { get; set; } = 3;
 
     /// <summary>The most marketplaces named together when they share the lowest or highest fee; more are not named.</summary>
     [Range(1, 10)]

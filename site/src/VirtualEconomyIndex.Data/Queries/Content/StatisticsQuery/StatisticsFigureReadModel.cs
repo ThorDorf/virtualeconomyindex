@@ -9,5 +9,5 @@ namespace VirtualEconomyIndex.Data.Queries.Content;
 /// <param name="ObservedAtUtc">When the figure was observed.</param>
 public sealed record StatisticsFigureReadModel(string Key, decimal? Value, string? TextValue, StatisticsFigureUnit Unit, DateTime? ObservedAtUtc)
 {
-    public bool HasValue => Value is not null || TextValue is not null;
+    public bool HasValue => Value is not null || TextValue is not null || (Unit == StatisticsFigureUnit.Date && ObservedAtUtc is not null);
 }

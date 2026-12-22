@@ -9,7 +9,7 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.Company.Press;
 [Trait("Category", "Integration")]
 public sealed class PressIntegrationTests(DatabaseFixture fixture) : IAsyncLifetime
 {
-    private const string SentenceToPaste = "Virtual Economy Index, an independent data site that sells no items and takes no money from gambling sites";
+    private const string SentenceToPaste = "Virtual Economy Index, a data site that sells no items and takes no money from gambling sites";
 
     public Task InitializeAsync() => fixture.ResetAsync();
 

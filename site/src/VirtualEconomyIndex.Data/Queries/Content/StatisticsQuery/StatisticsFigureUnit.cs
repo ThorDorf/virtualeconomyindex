@@ -16,5 +16,8 @@ public enum StatisticsFigureUnit
 
     IndexValue,
 
+    /// <summary>The day the figures of the topic were observed.</summary>
+    Date,
+
     Text,
 }

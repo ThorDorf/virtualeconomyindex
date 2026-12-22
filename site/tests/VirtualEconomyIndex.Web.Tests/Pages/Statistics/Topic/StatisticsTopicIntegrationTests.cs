@@ -16,7 +16,7 @@ public sealed class StatisticsTopicIntegrationTests(DatabaseFixture fixture) : I
     {
         { "cs2-case-prices", 8 },
         { "most-expensive-cs2-skins", 5 },
-        { "cs2-marketplace-fees", 4 },
+        { "cs2-marketplace-fees", 2 },
         { "cs2-skin-price-trends", 5 },
     };
 
@@ -38,7 +38,7 @@ public sealed class StatisticsTopicIntegrationTests(DatabaseFixture fixture) : I
         Assert.True(sentences.Count >= minimumSentences, string.Join('\n', sentences));
         Assert.All(sentences, sentence => Assert.DoesNotContain("{{", sentence, StringComparison.Ordinal));
         Assert.All(sentences, sentence => Assert.DoesNotContain("—", sentence, StringComparison.Ordinal));
-        Assert.True(page.QuerySelectorAll("article .statistic-tile").Length >= 3);
+        Assert.True(page.QuerySelectorAll("article .statistic-tile").Length >= (topic == "cs2-marketplace-fees" ? 1 : 3));
         Assert.NotEmpty(page.QuerySelectorAll("article table tbody tr"));
         Assert.Contains($"https://virtualeconomyindex.com/statistics/{topic}/", page.QuerySelector("[data-citation]")!.TextContent, StringComparison.Ordinal);
         Assert.Contains("\"Dataset\"", page.QuerySelector("script[type='application/ld+json']")!.TextContent, StringComparison.Ordinal);

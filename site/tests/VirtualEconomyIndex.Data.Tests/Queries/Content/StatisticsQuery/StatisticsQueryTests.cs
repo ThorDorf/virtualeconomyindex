@@ -17,10 +17,10 @@ public sealed class StatisticsQueryTests(DatabaseFixture fixture)
     }
 
     [Theory]
-    [InlineData(StatisticsTopics.CasePrices, "median-case-price,cheapest-case-price,cheapest-case-name,most-expensive-case-price,cases-up-30-days,cases-down-30-days,median-return-ratio,case-index-value")]
+    [InlineData(StatisticsTopics.CasePrices, "median-case-price,cheapest-case-price,cheapest-case-name,most-expensive-case-price,cases-up-30-days,cases-down-30-days,cases-valued,median-return-ratio,case-index-value")]
     [InlineData(StatisticsTopics.MostExpensiveSkins, "top-price,top-item-name,items-above-100,items-above-1000,items-above-10000")]
-    [InlineData(StatisticsTopics.MarketplaceFees, "marketplaces-tracked,fees-confirmed,lowest-seller-fee,highest-seller-fee,median-seller-fee")]
-    [InlineData(StatisticsTopics.SkinPriceTrends, "cs2-100-value,cs2-100-change-30-days,gainers-share-30-days,losers-share-30-days,versions-compared")]
+    [InlineData(StatisticsTopics.MarketplaceFees, "as-of,marketplaces-tracked,fees-confirmed")]
+    [InlineData(StatisticsTopics.SkinPriceTrends, "as-of,cs2-100-value,cs2-100-change-30-days,gainers-share-30-days,losers-share-30-days,versions-compared")]
     public async Task A_topic_has_its_figures_with_their_times(string topic, string expectedNames)
     {
         await using var provider = CreateProvider();
@@ -41,14 +41,16 @@ public sealed class StatisticsQueryTests(DatabaseFixture fixture)
     [Fact]
     public async Task A_figure_without_data_is_kept_without_a_value()
     {
-        await using var provider = CreateProvider();
+        // More marketplaces with one fixed fee than the sample has.
+        await using var provider = fixture.CreateServiceProvider(services => services
+            .AddStatisticsQuery(fixture.SampleConfiguration)
+            .PostConfigure<StatisticsOptions>(options => options.MinimumFixedFeeCount = 20));
 
-        // The sample index has 120 days of history.
-        var statistics = await provider.GetRequiredService<IStatisticsQuery>().GetAsync(StatisticsTopics.SkinPriceTrends, CancellationToken.None);
+        var statistics = await provider.GetRequiredService<IStatisticsQuery>().GetAsync(StatisticsTopics.MarketplaceFees, CancellationToken.None);
 
-        var change = Assert.Single(statistics!.Figures, figure => figure.Key == "cs2-skin-price-trends.cs2-100-change-1-year");
-        Assert.False(change.HasValue);
-        Assert.Null(change.ObservedAtUtc);
+        var lowest = Assert.Single(statistics!.Figures, figure => figure.Key == "cs2-marketplace-fees.lowest-seller-fee");
+        Assert.False(lowest.HasValue);
+        Assert.Null(lowest.ObservedAtUtc);
     }
 
     [Fact]
@@ -75,7 +77,7 @@ public sealed class StatisticsQueryTests(DatabaseFixture fixture)
         Assert.Equal(10, items.Count);
         Assert.Equal(items.Count, items.Select(item => item.ItemSlug).Distinct().Count());
         Assert.Equal(items.OrderByDescending(item => item.Price.Amount), items);
-        Assert.All(items, item => Assert.True(item.MarketplaceCount >= 2));
+        Assert.All(items, item => Assert.True(item.MarketplaceCount >= 3));
         Assert.Equal(items[0].Price.Amount, statistics!.Figures.Single(figure => figure.Key == "most-expensive-cs2-skins.top-price").Value);
     }
 

@@ -27,13 +27,13 @@ Every figure below is worked out from the prices we collect across marketplaces,
 
 ## Key figures
 
-- As of {{as-of}}, we follow the prices of {{statistic:cs2-case-prices.cases-tracked}} Counter-Strike 2 cases.
+- As of {{statistic:cs2-case-prices.as-of}}, we follow the prices of {{statistic:cs2-case-prices.cases-tracked}} Counter-Strike 2 cases.
 - The median case costs {{statistic:cs2-case-prices.median-case-price}}: half of all cases cost less, half cost more.
 - The cheapest case is the {{statistic:cs2-case-prices.cheapest-case-name}} at {{statistic:cs2-case-prices.cheapest-case-price}}.
 - The most expensive case is the {{statistic:cs2-case-prices.most-expensive-case-name}} at {{statistic:cs2-case-prices.most-expensive-case-price}}.
-- Over the last 30 days, {{statistic:cs2-case-prices.cases-up-30-days}} cases rose in price and {{statistic:cs2-case-prices.cases-down-30-days}} fell.
+- Cases that rose in price over the last 30 days: {{statistic:cs2-case-prices.cases-up-30-days}}. Cases that fell: {{statistic:cs2-case-prices.cases-down-30-days}}.
 - The median case changed by {{statistic:cs2-case-prices.median-change-30-days}} in those 30 days.
-- Opening the median case returns {{statistic:cs2-case-prices.median-return-ratio}} of what the case and its key cost, on average over many openings.
+- Across the {{statistic:cs2-case-prices.cases-valued}} cases whose contents we can value, the median return of an opening is {{statistic:cs2-case-prices.median-return-ratio}} of the price of the case and its key, on average over many openings.
 - The VEI CS2 Case Index, which follows cases as a group, stood at {{statistic:cs2-case-prices.case-index-value}} points at the last daily close.
 
 {{chart:index:cs2-case-index:90-days}}
@@ -48,7 +48,7 @@ What you get back from opening each of them, and why it is almost always less th
 
 The price of a case is its [reference price](/methodology/reference-price/): the median of the lowest asking prices on the marketplaces we follow. It is what sellers ask, not what buyers have paid, and it does not include any fee a marketplace adds.
 
-A case without a current price is left out of every count. A case whose price moved by less than a cent counts as neither up nor down, which matters for cases that cost only a few cents. The average return uses the published drop odds and today's prices of the contents, as described in the [case expected value method](/methodology/case-expected-value/). A single opening usually returns far less than the average, because rare items carry much of it.
+A case without a current price is left out of every count. We began collecting prices in December 2026. For days before that, the comparison uses an estimate made from published past sale prices, adjusted to the level of our first own price. For a case that costs a few cents, a move of one cent is already a large percentage. The average return uses the published drop odds and today's prices of the contents, as described in the [case expected value method](/methodology/case-expected-value/). A single opening usually returns far less than the average, because rare items carry much of it.
 
 The index has its own rules for which cases count and how much, set out in the [VEI CS2 Case Index method](/methodology/cs2-case-index/).
 

@@ -27,12 +27,14 @@ A seller fee comes straight out of what you get for a skin. These figures count 
 
 ## Key figures
 
-- As of {{as-of}}, we follow {{statistic:cs2-marketplace-fees.marketplaces-tracked}} marketplaces that sell Counter-Strike 2 items, and have confirmed the seller fee of {{statistic:cs2-marketplace-fees.fees-confirmed}} of them.
-- The lowest confirmed seller fee is {{statistic:cs2-marketplace-fees.lowest-seller-fee}}.
-- That lowest fee is charged by {{statistic:cs2-marketplace-fees.lowest-seller-fee-marketplaces}}.
-- The highest confirmed seller fee is {{statistic:cs2-marketplace-fees.highest-seller-fee}}.
-- That highest fee is charged by {{statistic:cs2-marketplace-fees.highest-seller-fee-marketplaces}}.
-- The median seller fee is {{statistic:cs2-marketplace-fees.median-seller-fee}}.
+- We follow {{statistic:cs2-marketplace-fees.marketplaces-tracked}} marketplaces that sell Counter-Strike 2 items.
+- We have read the seller fee of {{statistic:cs2-marketplace-fees.fees-confirmed}} of them on their own pages, most recently on {{statistic:cs2-marketplace-fees.as-of}}.
+- Of those, {{statistic:cs2-marketplace-fees.fixed-fees}} charge one fixed rate; the others vary it by item, price or account.
+- The lowest fixed seller fee is {{statistic:cs2-marketplace-fees.lowest-seller-fee}}.
+- That lowest fixed fee is charged by {{statistic:cs2-marketplace-fees.lowest-seller-fee-marketplaces}}.
+- The highest fixed seller fee is {{statistic:cs2-marketplace-fees.highest-seller-fee}}.
+- That highest fixed fee is charged by {{statistic:cs2-marketplace-fees.highest-seller-fee-marketplaces}}.
+- The median of the fixed seller fees is {{statistic:cs2-marketplace-fees.median-seller-fee}}.
 
 ## Every fee
 
@@ -42,7 +44,9 @@ A low fee does not always leave you with more money, because prices differ betwe
 
 ## Method and limits
 
-Each fee is read from the marketplace's own fee page or help page, never from a forum or a third party, and carries the date we checked it. Some marketplaces charge different fees for different items, prices or accounts. Those are described in words in the table and are not part of the lowest, highest and median figures.
+Each fee is read from the marketplace's own fee page or help page, never from a forum or a third party, and carries the date we checked it. Fees that differ by item, price or account are described in words in the table and are not part of the lowest, highest and median figures.
+
+Steam states its fee in another way than most: it adds the percentage on top of what the seller asks for. Seen from the price the buyer pays, its share is therefore smaller than the rate in the table.
 
 A seller fee is only one part of the cost. Buyers may pay a fee of their own, and taking your money out can cost extra. On the Steam Community Market the proceeds stay in the Steam Wallet and cannot be paid out at all.
 

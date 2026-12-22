@@ -16,7 +16,7 @@ public static class StatisticsQueryServiceCollectionExtensions
 
         services.AddQueryInfrastructure(configuration);
         services.AddContainerListQuery(configuration);
-        services.AddIndexPageQuery(configuration);
+        services.AddIndexListQuery(configuration);
         services.AddMarketplaceListQuery(configuration);
         services
             .AddOptions<StatisticsOptions>()

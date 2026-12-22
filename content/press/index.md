@@ -16,11 +16,11 @@ machine-assisted: true
 
 ## About us
 
-Virtual Economy Index publishes prices, price history and indexes for the items and currencies that players trade in games. We started with Counter-Strike 2 skins and cases, and other games follow. Every figure names the marketplaces it comes from and the time we read it, and the way we calculate it is [described in the open](/methodology/).
+Virtual Economy Index publishes prices, price history and indexes for the items and currencies that players trade in games. We started with Counter-Strike 2 skins and cases, and other games follow. Every price page names the marketplaces its prices come from and when we read them, and the way we calculate it is [described in the open](/methodology/).
 
-To introduce us in one sentence, you can use this: "Virtual Economy Index, an independent data site that sells no items and takes no money from gambling sites".
+To introduce us in one sentence, you can use this: "Virtual Economy Index, a data site that sells no items and takes no money from gambling sites".
 
-How we earn money: some links to marketplaces pay us a commission. Those links are labelled, and they never change a price or the order of a table.
+How we earn money: some marketplaces pay us when a visitor follows our link and signs up or trades there. A few of those marketplaces also hold prize draws for their customers. Such links are labelled, and they never change a price or the order of a table. By gambling sites we mean casinos, skin betting and case opening sites: we do not link to them, advertise them or take their money.
 
 ## Contact
 
@@ -41,7 +41,7 @@ Name Virtual Economy Index as the source, give the date, and link to the page th
 
 > Virtual Economy Index, VEI CS2 100, daily close of (date): (value). https://virtualeconomyindex.com/indexes/cs2-100/
 
-Our index values and daily closes are free to use, also commercially, under the [Creative Commons Attribution 4.0 licence](https://creativecommons.org/licenses/by/4.0/). Naming us with a link is the only condition.
+Our index values and daily closes are free to use, also commercially, under the [Creative Commons Attribution 4.0 licence](https://creativecommons.org/licenses/by/4.0/). Name us, link to us, and say so if you changed the figures.
 
 Please keep two things apart. Our prices are what sellers ask, not what buyers paid. Our market value counts items that are for sale, not every item that exists, so it is lower than the totals some other sites publish.
 
