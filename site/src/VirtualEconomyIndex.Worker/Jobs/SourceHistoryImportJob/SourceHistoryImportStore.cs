@@ -14,7 +14,8 @@ public sealed class SourceHistoryImportStore(MySqlDataSource dataSource) : ISour
 
     private const string VariantsStatement = """
         SELECT variant.identifier, variant.item_identifier, variant.market_hash_name,
-            variant.identifier <=> item.default_variant_identifier, container.identifier, COALESCE(reference_price.listed_value, 0)
+            variant.identifier <=> item.default_variant_identifier, container.identifier, COALESCE(reference_price.listed_value, 0),
+            EXISTS (SELECT 1 FROM index_constituents AS constituent WHERE constituent.variant_identifier = variant.identifier)
         FROM item_variants AS variant
         JOIN items AS item ON item.identifier = variant.item_identifier
         LEFT JOIN containers AS container ON container.item_identifier = item.identifier
@@ -74,7 +75,8 @@ public sealed class SourceHistoryImportStore(MySqlDataSource dataSource) : ISour
                 reader.GetString(2),
                 Convert.ToInt32(reader.GetValue(3), CultureInfo.InvariantCulture) != 0,
                 reader.IsDBNull(4) ? null : reader.GetInt32(4),
-                reader.GetDecimal(5)),
+                reader.GetDecimal(5),
+                Convert.ToInt32(reader.GetValue(6), CultureInfo.InvariantCulture) != 0),
             cancellationToken).ConfigureAwait(false);
 
     public async Task<CohortPages> ReadCohortPagesAsync(short gameIdentifier, CancellationToken cancellationToken)

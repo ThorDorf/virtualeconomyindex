@@ -70,7 +70,7 @@ public sealed class HistoryBackcastSeriesTests
         Assert.Equal(3600, schedule.IntervalSeconds);
         var options = configuration.GetSection(HistoryBackcastJobOptions.SectionName).Get<HistoryBackcastJobOptions>()!;
         Assert.Equal(Priority, options.SourcePriority);
-        Assert.Equal(3650, options.MaximumDays);
+        Assert.Equal(365, options.MaximumDays);
     }
 
     private static BackcastSourcePoint Steam(DateOnly day, decimal price, string currency, int? volume = null) =>

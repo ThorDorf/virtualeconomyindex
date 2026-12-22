@@ -111,7 +111,7 @@ public sealed class IndexBackcastJobTests
         var schedule = JobScheduleReader.Read(configuration, "IndexBackcastJob");
         Assert.True(schedule.Enabled);
         Assert.Equal(3600, schedule.IntervalSeconds);
-        Assert.Equal(3650, configuration.GetSection(IndexBackcastJobOptions.SectionName).Get<IndexBackcastJobOptions>()!.MaximumDays);
+        Assert.Equal(365, configuration.GetSection(IndexBackcastJobOptions.SectionName).Get<IndexBackcastJobOptions>()!.MaximumDays);
     }
 
     private Task<JobStepResult> RunAsync(string? savedState = null, int secondsToDeadline = 45)

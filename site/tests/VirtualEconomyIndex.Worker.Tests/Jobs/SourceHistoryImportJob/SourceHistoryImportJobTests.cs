@@ -32,7 +32,7 @@ public sealed class SourceHistoryImportJobTests
 
         await RunToEndAsync(client);
 
-        Assert.Equal(["Name 4", "Name 3", "Name 2", "Name 1"], client.RequestedNames);
+        Assert.Equal(["Name 4", "Name 2", "Name 3", "Name 1"], client.RequestedNames);
         Assert.All(client.RequestedGames, game => Assert.Equal("730", game));
     }
 
@@ -49,6 +49,22 @@ public sealed class SourceHistoryImportJobTests
         await RunToEndAsync(client);
 
         Assert.Equal(["Name 2", "Name 1", "Name 4", "Name 3"], client.RequestedNames);
+    }
+
+    [Fact]
+    public async Task A_default_variant_and_an_index_constituent_keep_more_days_than_the_other_variants()
+    {
+        store.Variants.Add(new ImportVariant(1, 10, "Name 1", true, null, 5m));
+        store.Variants.Add(new ImportVariant(2, 10, "Name 2", false, null, 1m));
+        store.Variants.Add(new ImportVariant(3, 10, "Name 3", false, null, 1m, IsIndexConstituent: true));
+        var today = DateOnly.FromDateTime(Now);
+        var client = new StubClient("Fast") { Days = [today.AddDays(-366), today.AddDays(-365), today.AddDays(-91), today.AddDays(-90)] };
+
+        await RunToEndAsync(client);
+
+        Assert.Equal([today.AddDays(-365), today.AddDays(-91), today.AddDays(-90)], writer.Daily.Where(row => row.VariantIdentifier == 1).Select(row => row.PriceDate));
+        Assert.Equal(3, writer.Daily.Count(row => row.VariantIdentifier == 3));
+        Assert.Equal([today.AddDays(-90)], writer.Daily.Where(row => row.VariantIdentifier == 2).Select(row => row.PriceDate));
     }
 
     [Fact]
@@ -203,7 +219,8 @@ public sealed class SourceHistoryImportJobTests
         Assert.Equal(300, schedule.IntervalSeconds);
         Assert.True(schedule.RunAtStartup);
         var options = configuration.GetSection(SourceHistoryImportJobOptions.SectionName).Get<SourceHistoryImportJobOptions>()!;
-        Assert.Equal(("cs2", 6, 7, 50), (options.GameSlug, options.StatisticsRefreshHours, options.SeriesRefreshDays, options.VariantsPerStep));
+        Assert.Equal(("cs2", 6, 30, 50), (options.GameSlug, options.StatisticsRefreshHours, options.SeriesRefreshDays, options.VariantsPerStep));
+        Assert.Equal((365, 90), (options.MaximumDays, options.MaximumDaysOfOtherVariants));
     }
 
     private static SourceWindowStatistic Statistic(string name, short days) => new(name, days, 1m, 3m, 2m, 2m, 12, "USD");
@@ -225,7 +242,7 @@ public sealed class SourceHistoryImportJobTests
 
     private Task<JobStepResult> RunStepAsync(string? savedState, int seconds, int variantsPerStep, params StubClient[] clients)
     {
-        var options = new SourceHistoryImportJobOptions { GameSlug = "cs2", StatisticsRefreshHours = 6, SeriesRefreshDays = 7, VariantsPerStep = variantsPerStep };
+        var options = new SourceHistoryImportJobOptions { GameSlug = "cs2", StatisticsRefreshHours = 6, SeriesRefreshDays = 7, VariantsPerStep = variantsPerStep, MaximumDays = 365, MaximumDaysOfOtherVariants = 90 };
         var job = new Job(clients, store, writer, new StubConnectorOptions(), Options.Create(options), clock, NullLogger<Job>.Instance);
         var now = clock.GetUtcNow().UtcDateTime;
         return job.RunStepAsync(new JobStepContext(1, now, now.AddSeconds(seconds), now, null, savedState), CancellationToken.None);
@@ -240,6 +257,8 @@ public sealed class SourceHistoryImportJobTests
         public List<string> RequestedNames { get; } = [];
 
         public List<string> RequestedGames { get; } = [];
+
+        public IReadOnlyList<DateOnly> Days { get; init; } = [new DateOnly(2026, 12, 1)];
 
         public HashSet<string> EmptyNames { get; } = [];
 
@@ -268,7 +287,7 @@ public sealed class SourceHistoryImportJobTests
                 throw failure;
             }
 
-            return EmptyNames.Contains(marketHashName) ? [] : [new SourceDailyPoint(new DateOnly(2026, 12, 1), "MedianSale", 2.5m, "EUR", 4)];
+            return EmptyNames.Contains(marketHashName) ? [] : [.. Days.Select(day => new SourceDailyPoint(day, "MedianSale", 2.5m, "EUR", 4))];
         }
 
         public Task<IReadOnlyList<SourceWindowStatistic>> GetWindowStatisticsAsync(string gameSlug, CancellationToken cancellationToken)

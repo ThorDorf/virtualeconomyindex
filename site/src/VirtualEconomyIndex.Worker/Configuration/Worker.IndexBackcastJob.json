@@ -8,7 +8,7 @@
     }
   },
   "IndexBackcast": {
-    "MaximumDays": 3650,
+    "MaximumDays": 365,
     "DaysPerBatch": 90
   }
 }

@@ -2,7 +2,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.SourceHistoryImportJob;
 
 /// <summary>
 /// The order in which daily series are imported (task ING-062 step 3, decision DATA-10): variants of pages in the open cohort, then of
-/// the next cohort (lowest <c>release_priority</c> first), then all others by listed market capitalisation, largest first. In
+/// the next cohort (highest <c>release_priority</c> first), then all others by listed market capitalisation, largest first. In
 /// the first two groups an item's default variant comes before its other variants, because the indexation gate of the item and
 /// container pages reads that variant only.
 /// </summary>
@@ -40,5 +40,5 @@ internal static class SourceHistoryImportOrder
 
     private static VariantPosition ToPosition(CohortPage page, int variantIdentifier, bool isSecondary) => page.IsInOpenCohort
         ? new VariantPosition(0, isSecondary, -page.ReleasePriority, variantIdentifier)
-        : new VariantPosition(1, isSecondary, page.ReleasePriority, variantIdentifier);
+        : new VariantPosition(1, isSecondary, -page.ReleasePriority, variantIdentifier);
 }

@@ -9,7 +9,7 @@
   },
   "HistoryBackcast": {
     "SourcePriority": [ "SteamListingHistory", "CsFloatHistory" ],
-    "MaximumDays": 3650,
+    "MaximumDays": 365,
     "MaximumRateAgeDays": 10,
     "VariantsPerBatch": 20,
     "WriteBatchSize": 1000

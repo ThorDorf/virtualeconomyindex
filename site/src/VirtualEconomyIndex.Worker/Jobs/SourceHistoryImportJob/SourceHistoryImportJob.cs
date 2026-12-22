@@ -221,7 +221,8 @@ public sealed partial class SourceHistoryImportJob(
         return walks;
     }
 
-    /// <summary>The next variant whose series is not fresh, or null at the end of the walk; fresh ones are passed.</summary>
+    /// <summary>The next variant whose series is not fresh, or null at the end of the walk; fresh ones are passed. Fresh is half the refresh
+    /// interval, because a walk starts one interval after the previous one started, not after each variant was imported.</summary>
     private async Task<(VariantPosition Position, ImportVariant Variant)?> NextVariantAsync(SourceWalk walk, DateTime nowUtc, CancellationToken cancellationToken)
     {
         while (walk.Batch.Count == 0)
@@ -235,7 +236,7 @@ public sealed partial class SourceHistoryImportJob(
             var fresh = await store.ReadFreshVariantsAsync(
                 walk.Client.SourceName,
                 [.. batch.Select(entry => entry.Variant.VariantIdentifier)],
-                nowUtc.AddDays(-options.Value.SeriesRefreshDays),
+                nowUtc.AddDays(-options.Value.SeriesRefreshDays / 2.0),
                 cancellationToken);
             foreach (var entry in batch.Where(entry => !fresh.Contains(entry.Variant.VariantIdentifier)))
             {
@@ -294,20 +295,23 @@ public sealed partial class SourceHistoryImportJob(
             return false;
         }
 
-        var rows = ToRows(points, variant.VariantIdentifier, sourceName, WholeSeconds(UtcNow()));
+        var importedAtUtc = WholeSeconds(UtcNow());
+        var keptDays = variant.IsDefaultVariant || variant.IsIndexConstituent ? options.Value.MaximumDays : options.Value.MaximumDaysOfOtherVariants;
+        var firstDay = DateOnly.FromDateTime(importedAtUtc).AddDays(-keptDays);
+        var rows = ToRows(points, variant.VariantIdentifier, sourceName, firstDay, importedAtUtc);
         await writer.UpsertDailyAsync(rows, cancellationToken);
         walk.MoveTo(next.Position);
         LogSeries(sourceName, variant.VariantIdentifier, rows.Count);
         return true;
     }
 
-    private static List<SourcePriceDaily> ToRows(IReadOnlyList<SourceDailyPoint> points, int variantIdentifier, string sourceName, DateTime importedAtUtc)
+    private static List<SourcePriceDaily> ToRows(IReadOnlyList<SourceDailyPoint> points, int variantIdentifier, string sourceName, DateOnly firstDay, DateTime importedAtUtc)
     {
         var rows = new List<SourcePriceDaily>(points.Count);
         foreach (var point in points)
         {
             var price = Math.Round(point.Price, PriceDecimalPlaces, MidpointRounding.AwayFromZero);
-            if (price <= 0m)
+            if (price <= 0m || point.Date < firstDay)
             {
                 continue;
             }

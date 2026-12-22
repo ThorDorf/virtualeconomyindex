@@ -19,6 +19,15 @@ public sealed class SourceHistoryImportJobOptions
     [Range(1, 365)]
     public int SeriesRefreshDays { get; set; }
 
+    /// <summary>The days of a daily series kept for an item's default variant, the one item and container pages show,
+    /// and for the variants of an index, whose history starts where the shortest one does.</summary>
+    [Range(1, 3650)]
+    public int MaximumDays { get; set; }
+
+    /// <summary>The days of a daily series kept for every other variant; fewer, because these are most of the rows.</summary>
+    [Range(1, 3650)]
+    public int MaximumDaysOfOtherVariants { get; set; }
+
     /// <summary>The most series one step requests, over all sources.</summary>
     [Range(1, 1000)]
     public int VariantsPerStep { get; set; }
