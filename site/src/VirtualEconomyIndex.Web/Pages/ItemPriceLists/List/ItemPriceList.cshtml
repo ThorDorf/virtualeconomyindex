@@ -1,0 +1,98 @@
+@page "/{gameSlug:game}/prices/{listSlug}/"
+@model VirtualEconomyIndex.Web.Pages.ItemPriceLists.List.ItemPriceListModel
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@{
+    var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+}
+<vc:stage content="@(Model.View.Stage with { Trail = trail })" />
+@if (Model.View.Rows.Count == 0)
+{
+    <section class="page-section">
+        <vc:empty-state title="@Model.Text["EmptyTitle"].Value" text="@Model.Text["EmptyText"].Value" />
+    </section>
+}
+else
+{
+    @if (Model.Methods is { } methods)
+    {
+        <section class="page-section">
+            <h2>@Model.Text["MethodsHeading"].Value</h2>
+            <ol class="method-bars">
+                @foreach (var bar in methods.Bars)
+                {
+                    <li class="method-bars__item">
+                        <span class="method-bars__name">@bar.Name</span>
+                        <span class="method-bars__cost">@bar.CostText</span>
+                        <svg class="method-bars__bar" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width="@bar.LengthPercent" height="1" /></svg>
+                        <span class="method-bars__note">@bar.Note</span>
+                    </li>
+                }
+            </ol>
+            <p>@Model.Text["MethodsNote", Model.MaximumDaysToBuyMethodItems].Value</p>
+        </section>
+        @foreach (var table in methods.Tables)
+        {
+            <section class="page-section">
+                <h2>@table.Heading</h2>
+                <p class="method-introduction">@(table == methods.Tables[0] && methods.Example is not null ? methods.Example : table.Introduction)</p>
+                <vc:data-table caption="@table.Heading" columns="@table.Columns" rows="@table.Rows" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+            </section>
+        }
+        <section class="page-section">
+            <h2>@Model.Text["MethodsExplanationHeading"].Value</h2>
+            <div class="prose">
+                @foreach (var explanation in methods.Explanations)
+                {
+                    <h3>@explanation.Name</h3>
+                    <p>@explanation.Text <a href="@explanation.SourceUrl">@Model.Text["MethodSourceLink", explanation.Name].Value</a></p>
+                }
+            </div>
+        </section>
+    }
+    @if (Model.View.Chart is not null)
+    {
+        <section class="page-section">
+            <h2>@Model.Text["ChartHeading"].Value</h2>
+            <partial name="~/Pages/ItemPriceLists/List/_ComparisonChart.cshtml" model="Model.View.Chart" />
+            <p>@Model.Text["ChartNote"].Value</p>
+        </section>
+    }
+    <section class="page-section">
+        <h2>@Model.TableHeading</h2>
+        <vc:data-table caption="@Model.Heading" columns="@Model.View.Columns" rows="@Model.View.Rows" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+    </section>
+    @if (Model.View.Tiles.Count > (Model.Methods is null ? 0 : 1))
+    {
+        <section class="page-section">
+            <h2>@Model.Text["FiguresHeading"].Value</h2>
+            <dl class="statistic-grid">
+                @foreach (var tile in Model.View.Tiles)
+                {
+                    <vc:statistic-tile label="@tile.Label" value="@tile.Value" note="@tile.ItemName" />
+                }
+            </dl>
+        </section>
+    }
+    <section class="page-section">
+        <h2>@Model.Text["NotesHeading"].Value</h2>
+        <div class="prose">
+            @foreach (var note in Model.Notes)
+            {
+                <p>@note</p>
+            }
+            <p><a href="https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices">@Model.Text["SourceLink"].Value</a></p>
+        </div>
+    </section>
+}
+@if (Model.NextStages.Count > 0)
+{
+    <section class="page-section">
+        <h2>@Model.Text["OtherListsHeading"].Value</h2>
+        <div class="stage-pair">
+            @foreach (var next in Model.NextStages)
+            {
+                <vc:stage content="@next" heading-level="2" />
+            }
+        </div>
+    </section>
+}

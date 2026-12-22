@@ -1,0 +1,16 @@
+using VirtualEconomyIndex.Ingestion.History.Contract;
+
+namespace VirtualEconomyIndex.Ingestion.Connectors.RuneScapeWiki;
+
+/// <summary>The item list and the published history of the RuneScape wiki. Both share the rate limit and the pause of the price connector.</summary>
+public interface IRuneScapeWikiItemClient
+{
+    /// <summary>Every item that is traded on the Grand Exchange, in the order of the source.</summary>
+    Task<IReadOnlyList<RuneScapeWikiItem>> GetItemsAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The published average price of each day of one item, oldest first. The source asks not to loop over items, so a
+    /// caller requests each item once and spreads the requests out (<c>docs/expansion/sources/runescape-wiki.md</c>).
+    /// </summary>
+    Task<IReadOnlyList<SourceDailyPoint>> GetDailySeriesAsync(int itemIdentifier, CancellationToken cancellationToken);
+}

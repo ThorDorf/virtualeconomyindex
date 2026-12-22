@@ -59,7 +59,9 @@ public sealed class MarketCapitalisationJobIntegrationTests(DatabaseFixture fixt
 
         await RunJobAsync(SampleNow.AddMinutes(10));
 
-        Assert.Equal(before, await ReadRowsAsync(Midnight));
+        // A game without items gets its own empty row; the sample row stays.
+        var after = await ReadRowsAsync(Midnight);
+        Assert.All(before, row => Assert.Contains(row, after));
     }
 
     [Fact]

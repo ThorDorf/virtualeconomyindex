@@ -2,6 +2,7 @@ using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -32,9 +33,13 @@ public sealed record ItemPageBodyModel(
     string? CurrentVariantUrl,
     string? ShownVariantUrl,
     string? ShownVariantLabel,
+    ChoiceItem? PriceListLink,
+    string? PriceSourceUrl,
     IReadOnlyList<MarketplaceOffer> Offers,
+    bool HasMarketplaceComparison,
     string AfterFeesMethodologyPath,
     string Tint,
+    StageNumberFormat HistoryFormat,
     IReadOnlyList<ChartPoint> History,
     IReadOnlyList<ChoiceItem> Ranges,
     IReadOnlyList<ChoiceItem> Qualities,

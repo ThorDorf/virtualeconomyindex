@@ -5302,6 +5302,17 @@ namespace VirtualEconomyIndex.Data.Migrations
                             PageCount = 0,
                             SizeLimit = 20000,
                             Status = "Planned"
+                        },
+                        new
+                        {
+                            Identifier = (short)90,
+                            CohortNumber = (short)90,
+                            CreatedAtUtc = new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IndexedPageCount = 0,
+                            IndexedShare = 0m,
+                            PageCount = 0,
+                            SizeLimit = 5000,
+                            Status = "Open"
                         });
                 });
 

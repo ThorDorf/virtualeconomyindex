@@ -41,6 +41,10 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
         ORDER BY summary.variant_identifier, summary.marketplace_identifier
         """;
 
+    /// <summary>
+    /// Leaves out the variants that a game's own exchange prices: there is one official price and no single false listing, so a rise
+    /// to more than the outlier factor is real, and no second marketplace could ever confirm it.
+    /// </summary>
     private const string PreviousDailyClosesStatement = """
         SELECT daily.variant_identifier, daily.close_price
         FROM reference_price_daily AS daily
@@ -50,6 +54,10 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
             WHERE candidate.variant_identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
                 AND candidate.price_date < @beforeDate
                 AND candidate.close_price > 0
+                AND NOT EXISTS (
+                    SELECT 1 FROM marketplace_listing_summaries AS summary
+                    INNER JOIN marketplaces AS marketplace ON marketplace.identifier = summary.marketplace_identifier
+                    WHERE summary.variant_identifier = candidate.variant_identifier AND marketplace.marketplace_type = 'InGameExchange')
             GROUP BY candidate.variant_identifier
         ) AS newest ON newest.variant_identifier = daily.variant_identifier AND newest.price_date = daily.price_date
         """;

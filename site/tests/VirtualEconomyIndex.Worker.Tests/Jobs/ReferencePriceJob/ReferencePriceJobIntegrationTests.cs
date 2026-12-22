@@ -104,6 +104,20 @@ public sealed class ReferencePriceJobIntegrationTests(DatabaseFixture fixture) :
         Assert.Equal(31.20m, (await ReadPinnedAsync()).Price);
     }
 
+    [Theory]
+    [InlineData("InGameExchange", 1)]
+    [InlineData("PeerToPeer", 0)]
+    public async Task Only_a_game_s_own_exchange_sets_a_price_alone_that_is_far_above_the_last_close(string marketplaceType, long expectedCount)
+    {
+        await ExecuteAsync($"UPDATE marketplaces SET marketplace_type = '{marketplaceType}' WHERE identifier = {Skinport}");
+        await ExecuteAsync($"DELETE FROM marketplace_listing_summaries WHERE variant_identifier = {pinnedVariant} AND marketplace_identifier <> {Skinport}");
+        await ExecuteAsync($"UPDATE marketplace_listing_summaries SET lowest_price = 900 WHERE variant_identifier = {pinnedVariant}");
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow), previousSuccess: null);
+
+        Assert.Equal(expectedCount, await ScalarAsync($"SELECT COUNT(*) FROM reference_prices WHERE variant_identifier = {pinnedVariant} AND price = 900"));
+    }
+
     [Fact]
     public async Task A_hidden_marketplace_is_ignored()
     {

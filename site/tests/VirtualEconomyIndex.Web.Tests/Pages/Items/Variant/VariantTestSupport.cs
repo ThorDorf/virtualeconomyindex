@@ -204,4 +204,6 @@ internal sealed class FakeItemPictureColour : VirtualEconomyIndex.Web.Features.I
     public int? GetHueStep(string? imageSourceUrl) => null;
 
     public bool HasClearColour(string? imageSourceUrl) => false;
+
+    public int? GetHueStep(string? imageSourceUrl, string gameSlug) => null;
 }

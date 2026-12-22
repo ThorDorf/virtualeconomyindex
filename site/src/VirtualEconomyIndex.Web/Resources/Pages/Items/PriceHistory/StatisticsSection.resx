@@ -8,6 +8,9 @@
   <data name="HighestBid" xml:space="preserve"><value>Highest buy order</value></data>
   <data name="Listings" xml:space="preserve"><value>For sale now</value></data>
   <data name="LiquidityScore" xml:space="preserve"><value>Liquidity score, out of 100</value></data>
+  <data name="HeadingInGameCurrency" xml:space="preserve"><value>Price range</value></data>
+  <data name="HighThirtyDays" xml:space="preserve"><value>30 day high</value></data>
+  <data name="LowThirtyDays" xml:space="preserve"><value>30 day low</value></data>
   <data name="LiquidityVeryLow" xml:space="preserve"><value>Very low</value></data>
   <data name="LiquidityLow" xml:space="preserve"><value>Low</value></data>
   <data name="LiquidityMedium" xml:space="preserve"><value>Medium</value></data>

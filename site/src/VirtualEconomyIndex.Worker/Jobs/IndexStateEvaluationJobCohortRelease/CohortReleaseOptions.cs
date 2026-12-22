@@ -33,6 +33,10 @@ public sealed class CohortReleaseOptions : IValidatableObject
     [Range(1, 100)]
     public int MinimumAgreeingMarketplaces { get; set; } = 3;
 
+    /// <summary><c>IndexationGate:FirstPilotCohort</c>: cohorts from this number on belong to one game each (EXP-045) and stay outside the sequence (default 90).</summary>
+    [Range(2, 1000)]
+    public int FirstPilotCohort { get; set; } = 90;
+
     /// <summary><c>IndexationGate:VariantMinimumMedianPrice</c>: a variant that is no knife or glove needs a higher median price, in United States dollars (default 500).</summary>
     [Range(0, 1000000)]
     public decimal VariantMinimumMedianPrice { get; set; } = 500m;

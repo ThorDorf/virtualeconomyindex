@@ -1,0 +1,268 @@
+{
+  "ItemPriceLists": {
+    "MaximumItems": 50,
+    "ChartItemCount": 5,
+    "VolumeWindowDays": 30,
+    "MinimumTradedDays": 25,
+    "ChangeToleranceDays": 7,
+    "MaximumDaysToBuyMethodItems": 30,
+    "ItemPageTimeLimitMilliseconds": 2000,
+    "Games": {
+      "osrs": {
+        "VolumeSourceNames": [ "RuneScapeWiki", "GrandExchangeDailyVolume" ],
+        "Tint": 3,
+        "ExperienceForHighestLevel": 13034431,
+        "Lists": {
+          "most-traded": {
+            "SortOrder": 1
+          },
+          "prayer-training": {
+            "SortOrder": 2,
+            "ExperienceMultiplier": 3.5,
+            "Items": [
+              { "Name": "Bones", "Experience": 4.5 },
+              { "Name": "Bat bones", "Experience": 5.3 },
+              { "Name": "Big bones", "Experience": 15 },
+              { "Name": "Jogre bones", "Experience": 15 },
+              { "Name": "Zogre bones", "Experience": 22.5 },
+              { "Name": "Babydragon bones", "Experience": 30 },
+              { "Name": "Wyrm bones", "Experience": 50 },
+              { "Name": "Strykewyrm bones", "Experience": 60 },
+              { "Name": "Wyvern bones", "Experience": 72 },
+              { "Name": "Dragon bones", "Experience": 72 },
+              { "Name": "Drake bones", "Experience": 80 },
+              { "Name": "Fayrg bones", "Experience": 84 },
+              { "Name": "Lava dragon bones", "Experience": 85 },
+              { "Name": "Raurg bones", "Experience": 96 },
+              { "Name": "Frost dragon bones", "Experience": 100 },
+              { "Name": "Hydra bones", "Experience": 110 },
+              { "Name": "Dagannoth bones", "Experience": 125 },
+              { "Name": "Ourg bones", "Experience": 140 },
+              { "Name": "Superior dragon bones", "Experience": 150 }
+            ],
+            "MethodExampleItem": "Dragon bones",
+            "Methods": {
+              "gilded-altar": {
+                "SortOrder": 1,
+                "SourceUrl": "https://oldschool.runescape.wiki/w/Gilded_altar",
+                "ExperienceMultiplier": 3.5
+              },
+              "bone-shards": {
+                "SortOrder": 2,
+                "SourceUrl": "https://oldschool.runescape.wiki/w/Blessed_bone_shards",
+                "Groups": [
+                  {
+                    "ExperienceMultiplier": 6,
+                    "ExperiencePerMaterialSet": 400,
+                    "Materials": [
+                      { "Name": "Jug of wine", "Quantity": 1 },
+                      { "Name": "Sunfire splinters", "Quantity": 2 }
+                    ],
+                    "Items": [
+                      { "Name": "Bones", "Experience": 4 },
+                      { "Name": "Bat bones", "Experience": 5 },
+                      { "Name": "Big bones", "Experience": 12 },
+                      { "Name": "Zogre bones", "Experience": 18 },
+                      { "Name": "Babydragon bones", "Experience": 24 },
+                      { "Name": "Strykewyrm bones", "Experience": 37 },
+                      { "Name": "Wyrm bones", "Experience": 42 },
+                      { "Name": "Dragon bones", "Experience": 58 },
+                      { "Name": "Wyvern bones", "Experience": 58 },
+                      { "Name": "Drake bones", "Experience": 67 },
+                      { "Name": "Fayrg bones", "Experience": 67 },
+                      { "Name": "Lava dragon bones", "Experience": 68 },
+                      { "Name": "Raurg bones", "Experience": 77 },
+                      { "Name": "Frost dragon bones", "Experience": 84 },
+                      { "Name": "Hydra bones", "Experience": 93 },
+                      { "Name": "Dagannoth bones", "Experience": 100 },
+                      { "Name": "Ourg bones", "Experience": 112 },
+                      { "Name": "Superior dragon bones", "Experience": 121 }
+                    ]
+                  }
+                ]
+              },
+              "chaos-altar": {
+                "SortOrder": 3,
+                "SourceUrl": "https://oldschool.runescape.wiki/w/Chaos_Temple_(hut)",
+                "ExperienceMultiplier": 7
+              },
+              "ensouled-heads": {
+                "SortOrder": 4,
+                "SourceUrl": "https://oldschool.runescape.wiki/w/Ensouled_head",
+                "Groups": [
+                  {
+                    "RequiredLevel": 16,
+                    "Materials": [
+                      { "Name": "Body rune", "Quantity": 4 },
+                      { "Name": "Nature rune", "Quantity": 2 }
+                    ],
+                    "Items": [
+                      { "Name": "Ensouled goblin head", "Experience": 130 },
+                      { "Name": "Ensouled monkey head", "Experience": 182 },
+                      { "Name": "Ensouled imp head", "Experience": 286 },
+                      { "Name": "Ensouled minotaur head", "Experience": 364 },
+                      { "Name": "Ensouled scorpion head", "Experience": 454 },
+                      { "Name": "Ensouled bear head", "Experience": 480 },
+                      { "Name": "Ensouled unicorn head", "Experience": 494 }
+                    ]
+                  },
+                  {
+                    "RequiredLevel": 41,
+                    "Materials": [
+                      { "Name": "Body rune", "Quantity": 4 },
+                      { "Name": "Nature rune", "Quantity": 3 },
+                      { "Name": "Soul rune", "Quantity": 1 }
+                    ],
+                    "Items": [
+                      { "Name": "Ensouled dog head", "Experience": 520 },
+                      { "Name": "Ensouled chaos druid head", "Experience": 584 },
+                      { "Name": "Ensouled giant head", "Experience": 650 },
+                      { "Name": "Ensouled ogre head", "Experience": 716 },
+                      { "Name": "Ensouled elf head", "Experience": 754 },
+                      { "Name": "Ensouled troll head", "Experience": 780 },
+                      { "Name": "Ensouled horror head", "Experience": 832 }
+                    ]
+                  },
+                  {
+                    "RequiredLevel": 72,
+                    "Materials": [
+                      { "Name": "Blood rune", "Quantity": 1 },
+                      { "Name": "Nature rune", "Quantity": 3 },
+                      { "Name": "Soul rune", "Quantity": 2 }
+                    ],
+                    "Items": [
+                      { "Name": "Ensouled kalphite head", "Experience": 884 },
+                      { "Name": "Ensouled dagannoth head", "Experience": 936 },
+                      { "Name": "Ensouled bloodveld head", "Experience": 1040 },
+                      { "Name": "Ensouled tzhaar head", "Experience": 1104 },
+                      { "Name": "Ensouled demon head", "Experience": 1170 },
+                      { "Name": "Ensouled hellhound head", "Experience": 1200 }
+                    ]
+                  },
+                  {
+                    "RequiredLevel": 90,
+                    "Materials": [
+                      { "Name": "Blood rune", "Quantity": 2 },
+                      { "Name": "Nature rune", "Quantity": 4 },
+                      { "Name": "Soul rune", "Quantity": 4 }
+                    ],
+                    "Items": [
+                      { "Name": "Ensouled aviansie head", "Experience": 1234 },
+                      { "Name": "Ensouled abyssal head", "Experience": 1300 },
+                      { "Name": "Ensouled dragon head", "Experience": 1560 }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "runes": {
+            "SortOrder": 3,
+            "Items": [
+              { "Name": "Air rune" },
+              { "Name": "Water rune" },
+              { "Name": "Earth rune" },
+              { "Name": "Fire rune" },
+              { "Name": "Mind rune" },
+              { "Name": "Body rune" },
+              { "Name": "Cosmic rune" },
+              { "Name": "Chaos rune" },
+              { "Name": "Astral rune" },
+              { "Name": "Nature rune" },
+              { "Name": "Law rune" },
+              { "Name": "Death rune" },
+              { "Name": "Blood rune" },
+              { "Name": "Soul rune" },
+              { "Name": "Wrath rune" },
+              { "Name": "Sunfire rune" },
+              { "Name": "Aether rune" },
+              { "Name": "Mist rune" },
+              { "Name": "Dust rune" },
+              { "Name": "Mud rune" },
+              { "Name": "Smoke rune" },
+              { "Name": "Steam rune" },
+              { "Name": "Lava rune" },
+              { "Name": "Rune essence" },
+              { "Name": "Pure essence" }
+            ]
+          },
+          "raid-gear": {
+            "SortOrder": 4,
+            "Items": [
+              { "Name": "Twisted bow" },
+              { "Name": "Kodai insignia" },
+              { "Name": "Kodai wand" },
+              { "Name": "Elder maul" },
+              { "Name": "Ancestral hat" },
+              { "Name": "Ancestral robe top" },
+              { "Name": "Ancestral robe bottom" },
+              { "Name": "Dragon claws" },
+              { "Name": "Dragon hunter crossbow" },
+              { "Name": "Dinh's bulwark" },
+              { "Name": "Twisted buckler" },
+              { "Name": "Dexterous prayer scroll" },
+              { "Name": "Arcane prayer scroll" },
+              { "Name": "Scythe of vitur (uncharged)" },
+              { "Name": "Ghrazi rapier" },
+              { "Name": "Sanguinesti staff (uncharged)" },
+              { "Name": "Avernic defender hilt" },
+              { "Name": "Justiciar faceguard" },
+              { "Name": "Justiciar chestguard" },
+              { "Name": "Justiciar legguards" },
+              { "Name": "Tumeken's shadow (uncharged)" },
+              { "Name": "Osmumten's fang" },
+              { "Name": "Elidinis' ward" },
+              { "Name": "Lightbearer" },
+              { "Name": "Masori mask" },
+              { "Name": "Masori body" },
+              { "Name": "Masori chaps" },
+              { "Name": "Masori mask (f)" },
+              { "Name": "Masori body (f)" },
+              { "Name": "Masori chaps (f)" }
+            ]
+          },
+          "herblore-supplies": {
+            "SortOrder": 5,
+            "Items": [
+              { "Name": "Grimy guam leaf" },
+              { "Name": "Grimy marrentill" },
+              { "Name": "Grimy tarromin" },
+              { "Name": "Grimy harralander" },
+              { "Name": "Grimy ranarr weed" },
+              { "Name": "Grimy toadflax" },
+              { "Name": "Grimy irit leaf" },
+              { "Name": "Grimy avantoe" },
+              { "Name": "Grimy kwuarm" },
+              { "Name": "Grimy huasca" },
+              { "Name": "Grimy snapdragon" },
+              { "Name": "Grimy cadantine" },
+              { "Name": "Grimy lantadyme" },
+              { "Name": "Grimy dwarf weed" },
+              { "Name": "Grimy torstol" },
+              { "Name": "Eye of newt" },
+              { "Name": "Unicorn horn dust" },
+              { "Name": "Limpwurt root" },
+              { "Name": "Red spiders' eggs" },
+              { "Name": "White berries" },
+              { "Name": "Toad's legs" },
+              { "Name": "Goat horn dust" },
+              { "Name": "Snape grass" },
+              { "Name": "Mort myre fungus" },
+              { "Name": "Dragon scale dust" },
+              { "Name": "Wine of zamorak" },
+              { "Name": "Potato cactus" },
+              { "Name": "Crushed nest" },
+              { "Name": "Amylase crystal" },
+              { "Name": "Lava scale shard" },
+              { "Name": "Zulrah's scales" },
+              { "Name": "Crushed superior dragon bones" },
+              { "Name": "Nihil dust" },
+              { "Name": "Ancient essence" },
+              { "Name": "Aldarium" }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

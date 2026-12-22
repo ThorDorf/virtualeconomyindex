@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>About this card</value></data>
+  <data name="Printing" xml:space="preserve"><value>The price is for the non-foil printing from the set {0}, collector number {1}. Other printings of this card have other prices.</value></data>
+  <data name="Type" xml:space="preserve"><value>Type: {0}</value></data>
+  <data name="Rarity" xml:space="preserve"><value>Rarity: {0}</value></data>
+  <data name="ManaCost" xml:space="preserve"><value>Mana cost: {0}</value></data>
+  <data name="FanContentNotice" xml:space="preserve"><value>Virtual Economy Index is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast.</value></data>
+</root>

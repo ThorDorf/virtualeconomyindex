@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Pricing;
 
 namespace VirtualEconomyIndex.Data.Queries.Catalogue;
 
@@ -35,7 +36,8 @@ internal sealed class GameListQuery(
                 game.Slug,
                 game.Name,
                 game.ShortName,
-                context.Set<Item>().Count(item => item.GameIdentifier == game.Identifier)))
+                context.Set<Item>().Count(item => item.GameIdentifier == game.Identifier),
+                context.Set<Currency>().Where(currency => currency.Identifier == game.NativeCurrencyIdentifier).Select(currency => currency.Code).FirstOrDefault()))
             .ToListAsync(cancellationToken);
 
         return new GameListReadModel(games);

@@ -31,11 +31,14 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             document.url_path AS UrlPath,
             document.image_file_name AS ImageFileName,
             game.slug AS GameSlug,
+            native_currency.code AS NativeCurrencyCode,
             (document.title LIKE {1}) AS IsPrefixMatch
         FROM search_documents AS document
         LEFT JOIN games AS game ON game.identifier = document.game_identifier
+        LEFT JOIN currencies AS native_currency ON native_currency.identifier = game.native_currency_identifier
         LEFT JOIN page_index_states AS page ON page.url_path = document.url_path
-        WHERE (MATCH(document.title, document.search_text) AGAINST ({0} IN NATURAL LANGUAGE MODE) > 0
+        WHERE (game.identifier IS NULL OR game.is_released = 1 OR document.document_type = 'Content')
+            AND (MATCH(document.title, document.search_text) AGAINST ({0} IN NATURAL LANGUAGE MODE) > 0
                 OR document.title LIKE {1})
             AND ({2} IS NULL OR document.document_type = {2})
             AND ({3} IS NULL OR game.slug = {3})
@@ -99,7 +102,7 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
                         ? null
                         : new PriceReadModel(
                             price,
-                            ReferenceCurrencyCode,
+                            row.NativeCurrencyCode ?? ReferenceCurrencyCode,
                             null,
                             null,
                             DateTime.SpecifyKind(detail.CalculatedAtUtc!.Value, DateTimeKind.Utc)),

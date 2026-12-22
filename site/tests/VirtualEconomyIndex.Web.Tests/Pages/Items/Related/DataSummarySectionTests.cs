@@ -8,6 +8,7 @@ using VirtualEconomyIndex.Web.Hosting;
 using VirtualEconomyIndex.Web.Pages.Items.Related;
 using VirtualEconomyIndex.Web.Seo.DescriptiveText.Engine;
 using VirtualEconomyIndex.Web.Seo.DescriptiveText.Item;
+using VirtualEconomyIndex.Web.Tests.Components.Formatting;
 using static VirtualEconomyIndex.Web.Tests.Pages.Items.Variant.VariantTestSupport;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Items.Related;
@@ -106,6 +107,7 @@ public sealed class DataSummarySectionTests
                 ItemMaximumSentences = 6,
                 VariantMaximumSentences = 2,
             }),
+            DisplayFormatterFactory.Create(),
             Localizer<DataSummarySection>());
         var context = Context(item, 2, isVariantPage) with
         {

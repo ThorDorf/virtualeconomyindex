@@ -26,7 +26,7 @@ public interface IHistoryBackcastStore
         DateOnly fromDate,
         CancellationToken cancellationToken);
 
-    /// <summary>The units of each currency per United States dollar, by currency code, in date order.</summary>
+    /// <summary>The units of each currency per United States dollar, by currency code, in date order; an empty list for a game's own currency, which is never converted (decision URL-3).</summary>
     Task<IReadOnlyDictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>>> ReadExchangeRatesAsync(CancellationToken cancellationToken);
 
     /// <summary>

@@ -154,6 +154,12 @@ internal static class HistoryBackcastSeries
             return null;
         }
 
+        // A game's own currency has no rate: the price stays as it is (decision URL-3).
+        if (rates.Count == 0)
+        {
+            return point.PriceAmount;
+        }
+
         // Binary search for the last rate on or before the day of the price.
         var low = 0;
         var high = rates.Count;

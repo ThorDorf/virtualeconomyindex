@@ -82,7 +82,7 @@ internal sealed class MarketplaceListQuery : IMarketplaceListQuery
 
         List<MarketplaceListQuerySourceRow> marketplaces = await context.Set<Marketplace>()
             .AsNoTracking()
-            .Where(marketplace => marketplace.IsDisplayed)
+            .Where(marketplace => marketplace.IsDisplayed && marketplace.MarketplaceType != MarketplaceType.InGameExchange)
             .OrderBy(marketplace => marketplace.Name)
             .ThenBy(marketplace => marketplace.Identifier)
             .Select(marketplace => new MarketplaceListQuerySourceRow(

@@ -7,7 +7,7 @@ namespace VirtualEconomyIndex.Web.Components.PriceDisplay;
 
 /// <summary>
 /// The one component that prints a price (design document section 4.1), with optional change, source and observation
-/// time. Amounts are United States dollars (decision URL-3); <c>currency.js</c> converts <c>[data-currency-amount]</c>.
+/// time. Amounts are in the currency of the page, United States dollars except for a game with its own (decision URL-3); <c>currency.js</c> converts <c>[data-currency-amount]</c>.
 /// Only the change is coloured; the price stays in an ink colour.
 /// </summary>
 public sealed class PriceDisplayViewComponent : ViewComponent
@@ -72,7 +72,8 @@ public sealed class PriceDisplayViewComponent : ViewComponent
                 ChangeDirection.Loss => IconNames.ArrowDown,
                 _ => null,
             } : null,
-            ChangeWindowText: hasChange ? localizer["InWindow", changeWindow].Value : null);
+            ChangeWindowText: hasChange ? localizer["InWindow", changeWindow].Value : null,
+            IsConvertible: formatter.PricesAreConvertible);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/PriceDisplay/Default.cshtml", model);

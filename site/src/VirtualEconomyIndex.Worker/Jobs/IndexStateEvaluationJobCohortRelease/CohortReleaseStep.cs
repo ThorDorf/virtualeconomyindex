@@ -134,7 +134,7 @@ internal sealed partial class CohortReleaseStep(
     }
 
     /// <summary>The newest weekly check of the open cohort and of every closed one says <c>OpenNextCohort</c> and is newer than the opening.</summary>
-    private static async Task<bool> PassesThresholdAsync(MySqlConnection connection, MySqlTransaction transaction, CohortRow open, CancellationToken cancellationToken)
+    private async Task<bool> PassesThresholdAsync(MySqlConnection connection, MySqlTransaction transaction, CohortRow open, CancellationToken cancellationToken)
     {
         await using var command = CreateCommand(
             connection,
@@ -142,13 +142,14 @@ internal sealed partial class CohortReleaseStep(
             """
             SELECT COUNT(*)
             FROM release_cohorts AS cohort
-            WHERE (cohort.identifier = @cohortIdentifier OR cohort.status = 'Closed')
+            WHERE (cohort.identifier = @cohortIdentifier OR cohort.status = 'Closed') AND cohort.cohort_number < @firstPilotCohort
                 AND NOT EXISTS (SELECT 1 FROM indexation_checks AS newest
                     WHERE newest.cohort_identifier = cohort.identifier
                         AND newest.check_date = (SELECT MAX(other.check_date) FROM indexation_checks AS other WHERE other.cohort_identifier = cohort.identifier)
                         AND newest.decision = 'OpenNextCohort' AND newest.check_date > @openedAtUtc)
             """);
         command.Parameters.AddWithValue("@cohortIdentifier", open.Identifier);
+        command.Parameters.AddWithValue("@firstPilotCohort", options.Value.FirstPilotCohort);
         command.Parameters.AddWithValue("@openedAtUtc", open.OpenedAtUtc ?? (object)DBNull.Value);
         return Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), CultureInfo.InvariantCulture) == 0;
     }
@@ -375,6 +376,7 @@ internal sealed partial class CohortReleaseStep(
                 AND {(needsInboundLinks ? "page.inbound_link_count >= @minimumInboundLinks" : "TRUE")}
                 AND page.page_type NOT IN ({excludedNames})
                 AND {AgreeingPriceCondition}
+                AND NOT EXISTS (SELECT 1 FROM games AS game WHERE game.identifier = page.game_identifier AND game.is_released = 0)
                 AND {(takesVariants ? VariantCondition : "TRUE")}
             ORDER BY page.release_priority DESC, page.identifier
             LIMIT @limit
@@ -424,13 +426,14 @@ internal sealed partial class CohortReleaseStep(
         return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>All cohorts in the order of their number, locked until the transaction ends.</summary>
-    private static async Task<List<CohortRow>> ReadCohortsAsync(MySqlConnection connection, MySqlTransaction transaction, CancellationToken cancellationToken)
+    /// <summary>The cohorts of the sequence in the order of their number, without the pilot cohorts of single games, locked until the transaction ends.</summary>
+    private async Task<List<CohortRow>> ReadCohortsAsync(MySqlConnection connection, MySqlTransaction transaction, CancellationToken cancellationToken)
     {
         await using var command = CreateCommand(
             connection,
             transaction,
-            "SELECT identifier, cohort_number, status, opened_at_utc, page_count, size_limit FROM release_cohorts ORDER BY cohort_number FOR UPDATE");
+            "SELECT identifier, cohort_number, status, opened_at_utc, page_count, size_limit FROM release_cohorts WHERE cohort_number < @firstPilotCohort ORDER BY cohort_number FOR UPDATE");
+        command.Parameters.AddWithValue("@firstPilotCohort", options.Value.FirstPilotCohort);
         var cohorts = new List<CohortRow>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))

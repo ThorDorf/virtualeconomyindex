@@ -10,18 +10,36 @@
   <data name="GameHub.Description" xml:space="preserve"><value>Live {gameName} skin prices from {marketplaceCount} marketplaces, the VEI {gameTag} 100 index, today's movers and free trading calculators.</value></data>
   <data name="GameHub.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="GameHub.Heading" xml:space="preserve"><value>{gameName} skin prices</value></data>
+  <data name="GameHubInGameCurrency.Title" xml:space="preserve"><value>{gameTag} Item Prices and Price History</value></data>
+  <data name="GameHubInGameCurrency.TitleWithoutGameTag" xml:space="preserve"><value>Item Prices and Price History</value></data>
+  <data name="GameHubInGameCurrency.TitleShortest" xml:space="preserve"><value>Item Prices</value></data>
+  <data name="GameHubInGameCurrency.Description" xml:space="preserve"><value>{gameName} item prices in game gold, with daily price history, what moved today and price lists for the items that are traded most.</value></data>
+  <data name="GameHubInGameCurrency.DescriptionExtension" xml:space="preserve"><value>Updated through the day.</value></data>
+  <data name="GameHubInGameCurrency.Heading" xml:space="preserve"><value>{gameName} item prices</value></data>
   <data name="ItemList.Title" xml:space="preserve"><value>{weapon} Skins: Prices for All {count} Skins ({gameTag})</value></data>
   <data name="ItemList.TitleWithoutGameTag" xml:space="preserve"><value>{weapon} Skins: Prices for All {count} Skins</value></data>
   <data name="ItemList.TitleShortest" xml:space="preserve"><value>{weapon} Skins: Prices for All {count}</value></data>
   <data name="ItemList.Description" xml:space="preserve"><value>All {count} {weapon} skins from {low} to {high}, with 30-day change, cheapest marketplace and liquidity for each.</value></data>
   <data name="ItemList.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="ItemList.Heading" xml:space="preserve"><value>{weapon} skins and prices</value></data>
+  <data name="ItemListInGameCurrency.Title" xml:space="preserve"><value>{gameTag} {weapon}: Prices for All {count}</value></data>
+  <data name="ItemListInGameCurrency.TitleWithoutGameTag" xml:space="preserve"><value>{weapon}: Prices for All {count}</value></data>
+  <data name="ItemListInGameCurrency.TitleShortest" xml:space="preserve"><value>{weapon}: Prices</value></data>
+  <data name="ItemListInGameCurrency.Description" xml:space="preserve"><value>{weapon} in {gameTag}: {count} prices from {low} to {high}, each with its change over a day, a week and a month.</value></data>
+  <data name="ItemListInGameCurrency.DescriptionExtension" xml:space="preserve"><value>Updated through the day.</value></data>
+  <data name="ItemListInGameCurrency.Heading" xml:space="preserve"><value>{weapon} and their prices</value></data>
   <data name="Item.Title" xml:space="preserve"><value>{item} Price, Chart and Markets ({gameTag})</value></data>
   <data name="Item.TitleWithoutGameTag" xml:space="preserve"><value>{item} Price, Chart and Markets</value></data>
   <data name="Item.TitleShortest" xml:space="preserve"><value>{item} Price and Chart</value></data>
   <data name="Item.Description" xml:space="preserve"><value>{item} costs from {low} across {marketplaceCount} marketplaces. See {historyLength} of price history, the spread between markets and every exterior.</value></data>
   <data name="Item.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Item.Heading" xml:space="preserve"><value>{item}</value></data>
+  <data name="ItemInGameCurrency.Title" xml:space="preserve"><value>{item} Price and History ({gameTag})</value></data>
+  <data name="ItemInGameCurrency.TitleWithoutGameTag" xml:space="preserve"><value>{item} Price and History</value></data>
+  <data name="ItemInGameCurrency.TitleShortest" xml:space="preserve"><value>{item} Price</value></data>
+  <data name="ItemInGameCurrency.Description" xml:space="preserve"><value>{item} costs {low} in {gameName}. See how the price moved over a week, a month and three months, and compare similar items.</value></data>
+  <data name="ItemInGameCurrency.DescriptionExtension" xml:space="preserve"><value>Updated through the day.</value></data>
+  <data name="ItemInGameCurrency.Heading" xml:space="preserve"><value>{item}</value></data>
   <data name="Variant.Title" xml:space="preserve"><value>{item} ({variant}) Price and Chart ({gameTag})</value></data>
   <data name="Variant.TitleWithoutGameTag" xml:space="preserve"><value>{item} ({variant}) Price and Chart</value></data>
   <data name="Variant.TitleShortest" xml:space="preserve"><value>{item} ({variant}) Price</value></data>
@@ -94,6 +112,19 @@
   <data name="Methodology.Description" xml:space="preserve"><value>{summary}</value></data>
   <data name="Methodology.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Methodology.Heading" xml:space="preserve"><value>How {metric} is calculated</value></data>
+  <data name="GameHub.Title.Magic" xml:space="preserve"><value>{gameName} Card Prices</value></data>
+  <data name="GameHub.TitleWithoutGameTag.Magic" xml:space="preserve"><value>Magic Card Prices</value></data>
+  <data name="GameHub.TitleShortest.Magic" xml:space="preserve"><value>Magic Card Prices</value></data>
+  <data name="GameHub.Description.Magic" xml:space="preserve"><value>Prices of the most played {gameName} cards in US dollars, updated once a day, with a price history for every card.</value></data>
+  <data name="GameHub.Heading.Magic" xml:space="preserve"><value>{gameName} card prices</value></data>
+  <data name="ItemList.Title.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Prices for {count} Cards</value></data>
+  <data name="ItemList.TitleWithoutGameTag.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Prices for {count} Cards</value></data>
+  <data name="ItemList.TitleShortest.Magic" xml:space="preserve"><value>{gameTag} {weapon}: Card Prices</value></data>
+  <data name="ItemList.Description.Magic" xml:space="preserve"><value>{count} Magic: The Gathering cards of the group {weapon}, priced from {low} to {high}, with the 30-day change of each card.</value></data>
+  <data name="ItemList.Heading.Magic" xml:space="preserve"><value>{gameTag} {weapon}: card prices</value></data>
+  <data name="Item.Title.Magic" xml:space="preserve"><value>{item} Price and Chart ({gameTag} Card)</value></data>
+  <data name="Item.TitleWithoutGameTag.Magic" xml:space="preserve"><value>{item} Price and Chart</value></data>
+  <data name="Item.Description.Magic" xml:space="preserve"><value>{item}, a Magic: The Gathering card, costs {low}. See the price of the non-foil printing we follow and {historyLength} of price history.</value></data>
   <data name="BrandSuffix" xml:space="preserve"><value> - Virtual Economy Index</value></data>
   <data name="PageSuffix" xml:space="preserve"><value> - Page {pageNumber}</value></data>
 </root>

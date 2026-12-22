@@ -79,7 +79,7 @@ internal sealed class ItemPageQuery(
             return null;
         }
 
-        var variants = await ReadVariantsAsync(itemIdentifier, cancellationToken);
+        var variants = await ReadVariantsAsync(itemIdentifier, header.NativeCurrencyCode ?? ReferenceCurrencyCode, cancellationToken);
         var collections = await ReadCollectionsAsync(itemIdentifier, cancellationToken);
         var containers = await ReadContainersAsync(itemIdentifier, cancellationToken);
         var indexMemberships = await ReadIndexMembershipsAsync(itemIdentifier, cancellationToken);
@@ -131,6 +131,7 @@ internal sealed class ItemPageQuery(
                 GameSlug = item.Game.Slug,
                 GameName = item.Game.Name,
                 GameShortName = item.Game.ShortName,
+                NativeCurrencyCode = context.Set<Currency>().Where(currency => currency.Identifier == item.Game.NativeCurrencyIdentifier).Select(currency => currency.Code).FirstOrDefault(),
                 ItemIdentifier = item.Identifier,
                 Name = item.Name,
                 Slug = item.Slug,
@@ -161,7 +162,7 @@ internal sealed class ItemPageQuery(
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    private async Task<IReadOnlyList<ItemPageVariantReadModel>> ReadVariantsAsync(int itemIdentifier, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<ItemPageVariantReadModel>> ReadVariantsAsync(int itemIdentifier, string referenceCurrencyCode, CancellationToken cancellationToken)
     {
         var rows = await (
                 from variant in context.Set<ItemVariant>().AsNoTracking()
@@ -208,13 +209,13 @@ internal sealed class ItemPageQuery(
         var expiredBeforeUtc = timeProvider.GetUtcNow().UtcDateTime
             .AddMinutes(-freshnessOptions.Value.ExpiredAfterMinutes);
 
-        return rows.Select(row => ToVariant(row, expiredBeforeUtc)).ToList();
+        return rows.Select(row => ToVariant(row, referenceCurrencyCode, expiredBeforeUtc)).ToList();
     }
 
-    private static ItemPageVariantReadModel ToVariant(ItemPageVariantRow row, DateTime expiredBeforeUtc)
+    private static ItemPageVariantReadModel ToVariant(ItemPageVariantRow row, string referenceCurrencyCode, DateTime expiredBeforeUtc)
     {
         PriceReadModel? referencePrice = row is { ReferencePrice: { } amount, CalculatedAtUtc: { } calculatedAtUtc }
-            ? new PriceReadModel(amount, ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
+            ? new PriceReadModel(amount, referenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
             : null;
 
         PriceReadModel? lowestPrice = row is
@@ -381,11 +382,11 @@ internal sealed class ItemPageQuery(
         }
 
         var rows = await query.ToListAsync(cancellationToken);
-        return SelectRelatedItems(rows);
+        return SelectRelatedItems(rows, header.NativeCurrencyCode);
     }
 
     /// <summary>Takes the groups in order, each up to its count, skipping items already taken.</summary>
-    internal static IReadOnlyList<ItemPageRelatedItemReadModel> SelectRelatedItems(IReadOnlyList<ItemPageRelatedItemRow> rows)
+    internal static IReadOnlyList<ItemPageRelatedItemReadModel> SelectRelatedItems(IReadOnlyList<ItemPageRelatedItemRow> rows, string? nativeCurrencyCode = null)
     {
         var selected = new List<ItemPageRelatedItemRow>(RelatedItemCount);
         var takenIdentifiers = new HashSet<int>();
@@ -422,7 +423,7 @@ internal sealed class ItemPageQuery(
                 row.ImageSourceUrl,
                 row.ImageFileName,
                 row is { ReferencePrice: { } amount, CalculatedAtUtc: { } calculatedAtUtc }
-                    ? new PriceReadModel(amount, ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
+                    ? new PriceReadModel(amount, nativeCurrencyCode ?? ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
                     : null,
                 row.ChangePercent7Days,
                 row.RarityName))

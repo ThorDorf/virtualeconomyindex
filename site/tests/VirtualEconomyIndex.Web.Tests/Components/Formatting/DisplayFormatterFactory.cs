@@ -6,16 +6,16 @@ using VirtualEconomyIndex.Web.Hosting;
 
 namespace VirtualEconomyIndex.Web.Tests.Components.Formatting;
 
-/// <summary>Builds a <see cref="DisplayFormatter"/> with the real resource file and the default or given thresholds.</summary>
+/// <summary>Builds a <see cref="DisplayFormatter"/> with the real resource file and the default or given thresholds and page currency.</summary>
 internal static class DisplayFormatterFactory
 {
-    public static DisplayFormatter Create(FreshnessOptions? freshnessOptions = null)
+    public static DisplayFormatter Create(FreshnessOptions? freshnessOptions = null, IPageCurrency? pageCurrency = null)
     {
         var provider = new ServiceCollection()
             .AddLogging()
             .AddLocalization(options => options.ResourcesPath = WebHostServiceCollectionExtensions.ResourcesPath)
             .BuildServiceProvider();
         var localizer = provider.GetRequiredService<IStringLocalizer<DisplayFormatter>>();
-        return new DisplayFormatter(localizer, Options.Create(freshnessOptions ?? new FreshnessOptions()));
+        return new DisplayFormatter(localizer, Options.Create(freshnessOptions ?? new FreshnessOptions()), pageCurrency);
     }
 }

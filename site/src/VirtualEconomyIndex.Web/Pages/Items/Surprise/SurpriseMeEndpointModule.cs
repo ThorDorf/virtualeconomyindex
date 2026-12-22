@@ -6,7 +6,7 @@ using VirtualEconomyIndex.Web.Pages.Items.Item;
 namespace VirtualEconomyIndex.Web.Pages.Items.Surprise;
 
 /// <summary>
-/// "Surprise me": <c>GET /{game}/surprise-me/</c> leads to a random item that has a picture and a current price, or to the game hub while no item has both. The answer
+/// "Surprise me": <c>GET /{game}/surprise-me/</c> leads to a random item with a current price (and a picture, in a game that has pictures), or to the game hub while there is none. The answer
 /// is never cached and never indexed.
 /// </summary>
 public sealed class SurpriseMeEndpointModule : IEndpointModule

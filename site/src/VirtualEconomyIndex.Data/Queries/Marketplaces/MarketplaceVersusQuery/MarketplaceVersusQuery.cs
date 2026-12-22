@@ -86,7 +86,7 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
     {
         var rows = await context.Set<Marketplace>()
             .AsNoTracking()
-            .Where(marketplace => marketplace.IsDisplayed && (marketplace.Slug == firstSlug || marketplace.Slug == secondSlug))
+            .Where(marketplace => marketplace.IsDisplayed && marketplace.MarketplaceType != MarketplaceType.InGameExchange && (marketplace.Slug == firstSlug || marketplace.Slug == secondSlug))
             .Select(marketplace => new
             {
                 marketplace.Identifier,

@@ -173,12 +173,14 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
             _ => { },
             reader => (Code: reader.GetString(0), Date: DateOnly.FromDateTime(reader.GetDateTime(1)), Units: reader.GetDecimal(2)),
             cancellationToken).ConfigureAwait(false);
-        return rows
+        var ratesByCode = rows
             .GroupBy(row => row.Code, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(
                 group => group.Key,
                 IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)> (group) => [.. group.Select(row => (row.Date, row.Units))],
                 StringComparer.OrdinalIgnoreCase);
+        ratesByCode[SourcePriceDaily.GameCurrencyCode] = [];
+        return ratesByCode;
     }
 
     public async Task UpsertAsync(IReadOnlyList<BackcastDay> days, int batchSize, CancellationToken cancellationToken)
