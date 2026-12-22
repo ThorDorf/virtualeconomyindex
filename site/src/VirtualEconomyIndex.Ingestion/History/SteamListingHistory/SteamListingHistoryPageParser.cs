@@ -1,61 +1,117 @@
+using System.Buffers;
 using System.Globalization;
-using System.Net;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using VirtualEconomyIndex.Ingestion.History.Contract;
 
 namespace VirtualEconomyIndex.Ingestion.History.SteamListingHistory;
 
-/// <summary>The daily series read from one listing page and the number of points that were skipped.</summary>
-public sealed record SteamListingHistoryParseResult(IReadOnlyList<SourceDailyPoint> Points, string? CurrencyCode, int SkippedPointCount);
+/// <summary>The daily series read from one listing page, by market hash name, and the number of points that were skipped.</summary>
+public sealed record SteamListingHistoryParseResult(IReadOnlyDictionary<string, IReadOnlyList<SourceDailyPoint>> SeriesByName, int SkippedPointCount);
 
 /// <summary>
-/// Reads the <c>prices</c> array (objects with <c>time</c> in Unix seconds, <c>price_median</c> and <c>purchases</c>) and
-/// the <c>eCurrency</c> value out of the serialised query state of a public listing page, and aggregates the hourly
-/// points to one point per Coordinated Universal Time day. Pure: no network, no conversion. A page without a
-/// <c>prices</c> array, or with an unknown currency, yields no points.
+/// Reads the price histories out of a public listing page. The page carries its data as a JSON text inside a JSON string,
+/// <c>"queryData":"{\"queries\":[...]}"</c>. A query with the key <c>["market", "pricehistory", application, name]</c> holds the history
+/// of one market hash name, and the page of one weapon finish holds one for every exterior, StatTrak and Souvenir version. Hourly
+/// points are aggregated to one point per Coordinated Universal Time day. Pure: no network, no conversion.
 /// </summary>
-public static partial class SteamListingHistoryPageParser
+public static class SteamListingHistoryPageParser
 {
     public const string PriceKind = "MedianSale";
 
-    public static SteamListingHistoryParseResult Parse(string pageText)
+    private const string PriceHistoryQueryName = "pricehistory";
+
+    /// <exception cref="InvalidDataException">The page has no query data: Steam has changed the page, or answered with another one.</exception>
+    /// <exception cref="JsonException">The query data is not JSON.</exception>
+    public static SteamListingHistoryParseResult Parse(ReadOnlySpan<byte> page)
     {
-        ArgumentNullException.ThrowIfNull(pageText);
-
-        string text = pageText.Contains("&quot;prices&quot;", StringComparison.Ordinal) ? WebUtility.HtmlDecode(pageText) : pageText;
-
-        string? currencyCode = null;
-        Match currencyMatch = CurrencyPattern().Match(text);
-        if (currencyMatch.Success
-            && int.TryParse(currencyMatch.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out int identifier)
-            && SteamCurrencies.TryGetCode(identifier, out string code))
+        ReadOnlySpan<byte> marker = "\"queryData\":"u8;
+        int markerIndex = page.IndexOf(marker);
+        if (markerIndex < 0)
         {
-            currencyCode = code;
+            throw new InvalidDataException("The Steam listing page has no query data.");
         }
 
-        string? arrayText = FindPricesArray(text);
-        if (arrayText is null || currencyCode is null)
+        Utf8JsonReader literal = new(page[(markerIndex + marker.Length)..]);
+        if (!literal.Read() || literal.TokenType != JsonTokenType.String)
         {
-            return new SteamListingHistoryParseResult([], currencyCode, 0);
+            throw new InvalidDataException("The query data of the Steam listing page is not a text.");
         }
 
-        List<SteamListingHistoryPoint> points = [];
+        // The page is several megabytes, so the text is unescaped into a rented buffer and never becomes a string.
+        byte[] buffer = ArrayPool<byte>.Shared.Rent(literal.ValueSpan.Length);
+        try
+        {
+            int length = literal.CopyString(buffer);
+            using JsonDocument document = JsonDocument.Parse(buffer.AsMemory(0, length));
+            return ReadQueries(document.RootElement);
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
+    }
+
+    private static SteamListingHistoryParseResult ReadQueries(JsonElement queryData)
+    {
+        Dictionary<string, IReadOnlyList<SourceDailyPoint>> seriesByName = new(StringComparer.Ordinal);
         int skippedPointCount = 0;
-        using JsonDocument document = JsonDocument.Parse(arrayText);
-        foreach (JsonElement element in document.RootElement.EnumerateArray())
+        if (queryData.ValueKind != JsonValueKind.Object
+            || !queryData.TryGetProperty("queries", out JsonElement queries)
+            || queries.ValueKind != JsonValueKind.Array)
         {
-            if (TryReadPoint(element, out SteamListingHistoryPoint? point))
-            {
-                points.Add(point);
-            }
-            else
-            {
-                skippedPointCount++;
-            }
+            throw new InvalidDataException("The query data of the Steam listing page has no queries.");
         }
 
-        return new SteamListingHistoryParseResult(Aggregate(points, currencyCode), currencyCode, skippedPointCount);
+        foreach (JsonElement query in queries.EnumerateArray())
+        {
+            if (ReadPriceHistoryName(query) is not { } name
+                || !query.TryGetProperty("state", out JsonElement state)
+                || state.ValueKind != JsonValueKind.Object
+                || !state.TryGetProperty("data", out JsonElement data)
+                || data.ValueKind != JsonValueKind.Object
+                || !data.TryGetProperty("prices", out JsonElement prices)
+                || prices.ValueKind != JsonValueKind.Array
+                || !data.TryGetProperty("ecurrency", out JsonElement currency)
+                || !currency.TryGetInt32(out int currencyIdentifier)
+                || !SteamCurrencies.TryGetCode(currencyIdentifier, out string currencyCode))
+            {
+                continue;
+            }
+
+            List<SteamListingHistoryPoint> points = new(prices.GetArrayLength());
+            foreach (JsonElement element in prices.EnumerateArray())
+            {
+                if (TryReadPoint(element, out SteamListingHistoryPoint? point))
+                {
+                    points.Add(point);
+                }
+                else
+                {
+                    skippedPointCount++;
+                }
+            }
+
+            seriesByName[name] = Aggregate(points, currencyCode);
+        }
+
+        return new SteamListingHistoryParseResult(seriesByName, skippedPointCount);
+    }
+
+    /// <summary>The market hash name of a price history query; null for every other query.</summary>
+    private static string? ReadPriceHistoryName(JsonElement query)
+    {
+        if (query.ValueKind != JsonValueKind.Object
+            || !query.TryGetProperty("queryKey", out JsonElement key)
+            || key.ValueKind != JsonValueKind.Array
+            || key.GetArrayLength() != 4
+            || key[1].ValueKind != JsonValueKind.String
+            || !key[1].ValueEquals(PriceHistoryQueryName)
+            || key[3].ValueKind != JsonValueKind.String)
+        {
+            return null;
+        }
+
+        return key[3].GetString();
     }
 
     /// <summary>
@@ -138,87 +194,4 @@ public static partial class SteamListingHistoryPageParser
             _ => false,
         };
     }
-
-    /// <summary>Returns the text of the first <c>"prices": [ ... ]</c> array of the page, or null.</summary>
-    private static string? FindPricesArray(string text)
-    {
-        int searchFrom = 0;
-        while (true)
-        {
-            int keyIndex = text.IndexOf("\"prices\"", searchFrom, StringComparison.Ordinal);
-            if (keyIndex < 0)
-            {
-                return null;
-            }
-
-            searchFrom = keyIndex + 1;
-            int position = keyIndex + "\"prices\"".Length;
-            while (position < text.Length && char.IsWhiteSpace(text[position]))
-            {
-                position++;
-            }
-
-            if (position >= text.Length || text[position] != ':')
-            {
-                continue;
-            }
-
-            position++;
-            while (position < text.Length && char.IsWhiteSpace(text[position]))
-            {
-                position++;
-            }
-
-            if (position < text.Length && text[position] == '[')
-            {
-                return ReadBalancedArray(text, position);
-            }
-        }
-    }
-
-    private static string? ReadBalancedArray(string text, int start)
-    {
-        int depth = 0;
-        bool inString = false;
-        for (int index = start; index < text.Length; index++)
-        {
-            char current = text[index];
-            if (inString)
-            {
-                if (current == '\\')
-                {
-                    index++;
-                }
-                else if (current == '"')
-                {
-                    inString = false;
-                }
-
-                continue;
-            }
-
-            switch (current)
-            {
-                case '"':
-                    inString = true;
-                    break;
-                case '[':
-                    depth++;
-                    break;
-                case ']':
-                    depth--;
-                    if (depth == 0)
-                    {
-                        return text[start..(index + 1)];
-                    }
-
-                    break;
-            }
-        }
-
-        return null;
-    }
-
-    [GeneratedRegex("\"eCurrency\"\\s*:\\s*\"?(\\d+)", RegexOptions.CultureInvariant)]
-    private static partial Regex CurrencyPattern();
 }
