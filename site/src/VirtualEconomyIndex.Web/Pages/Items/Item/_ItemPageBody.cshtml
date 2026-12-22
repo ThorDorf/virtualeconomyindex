@@ -14,6 +14,9 @@
 }
 @{
   var item = Model.Context.Item;
+
+  // Beside the line stands the change over the days it draws; an old price has none.
+  var periodChange = Model.HasCurrentPrice ? VirtualEconomyIndex.Web.Components.Stage.PeriodChange.Over(Model.History) : null;
   var trail = new List<BreadcrumbItem> { new(Text["BreadcrumbHome"].Value, "/") };
   trail.AddRange(item.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Name, Endpoints.BreadcrumbPath(entry.Path))));
   if (trail[^1].Text != item.Item.Name)
@@ -64,7 +67,7 @@
       }
       else
       {
-        <vc:price-display amount="@Model.HeadlineAmount" change-percent="@Model.ChangePercent24Hours" change-window="@Text["Window24Hours"].Value" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
+        <vc:price-display amount="@Model.HeadlineAmount" change-percent="@(periodChange?.Percent ?? Model.ChangePercent24Hours)" change-window="@(periodChange is null ? Text["Window24Hours"].Value : Text["WindowDays", periodChange.Days].Value)" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
         <p class="item-stage__note"><span data-stage-note>@(Model.LastKnownPriceText ?? (Model.ShownVariantLabel is null ? (Model.PriceSourceUrl is null ? Text.ForGame("PriceBasis", item.Game.ShortName) : Text["PriceBasis." + item.Game.Slug].Value) : Text.ForGame("PriceBasisVariant", item.Game.Slug, Model.ShownVariantLabel)))</span>
           @if (Model.PriceSourceUrl is not null)
           {

@@ -215,7 +215,7 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
     }
 
     [Fact]
-    public void TheFragmentSwitchesTheJobOffAndSetsTheGameAndTheNumbers()
+    public void TheFragmentLeavesTheJobOffAndSetsTheGameAndTheNumbers()
     {
         var configuration = new ConfigurationBuilder()
             .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Worker.MagicTheGatheringCatalogueImportJob.json"), optional: false)

@@ -36,11 +36,11 @@ public sealed class VeiCs2100RuleOptions : IValidatableObject
 
     /// <summary><c>FirstRebalanceWindowDays</c>: <see cref="WindowDays"/> while the index has no constituents.</summary>
     [Range(1, 366)]
-    public int FirstRebalanceWindowDays { get; set; } = 16;
+    public int FirstRebalanceWindowDays { get; set; } = 1;
 
     /// <summary><c>FirstRebalanceMinimumEligibleDays</c>: <see cref="MinimumEligibleDays"/> while the index has no constituents.</summary>
     [Range(1, 366)]
-    public int FirstRebalanceMinimumEligibleDays { get; set; } = 14;
+    public int FirstRebalanceMinimumEligibleDays { get; set; } = 1;
 
     /// <summary><c>MinimumPrice</c>: the least reference price (the newest daily close of the window), in dollars.</summary>
     [Range(typeof(decimal), "0", "1000000")]

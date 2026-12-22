@@ -5,7 +5,7 @@ namespace VirtualEconomyIndex.Data.Queries.Pricing;
 /// <param name="ItemName">The item name.</param>
 /// <param name="VariantLabel">The label of the variant, such as "Field-Tested".</param>
 /// <param name="ImageSourceUrl">The image key of the item; never empty.</param>
-/// <param name="ClosePrice">The closing reference price of the day, in United States dollars.</param>
+/// <param name="ClosePrice">The closing reference price of the day, or the reference price of the hour, in United States dollars.</param>
 /// <param name="ItemPagePath">The path of the item page, or null while that page is hidden.</param>
 public sealed record HigherOrLowerItemReadModel(
     int VariantIdentifier,

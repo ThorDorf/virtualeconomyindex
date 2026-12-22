@@ -30,6 +30,7 @@ public sealed class CachedPageEndpointModule : IEndpointModule
     public const string CachedPath = "/testing/cached-page/";
     public const string CookiePath = "/testing/cached-cookie-page/";
     public const string ErrorPath = "/testing/cached-error-page/";
+    public const string MissingPath = "/testing/cached-missing-page/";
     public const string Tag = "item:test";
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
@@ -52,5 +53,7 @@ public sealed class CachedPageEndpointModule : IEndpointModule
             context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
             return "unavailable";
         }).CacheOutput(OutputCachePolicyNames.ItemPage);
+
+        endpoints.MapGet(MissingPath, () => Results.NotFound()).CacheOutput(OutputCachePolicyNames.ItemPage);
     }
 }

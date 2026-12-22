@@ -207,10 +207,70 @@ public sealed class IndexStateEvaluationJobIntegrationTests(DatabaseFixture fixt
         Assert.Equal(oneCall, await ChecksumAsync("page_index_states"));
     }
 
+    [Fact]
+    public async Task Marketplaces_and_their_comparisons_get_rows_and_are_indexed_together()
+    {
+        await ExecuteAsync("DELETE FROM page_index_states WHERE page_type IN ('Marketplace', 'MarketplaceComparison')");
+        var settings = new Dictionary<string, string?>
+        {
+            ["IndexationGate:Rules:Marketplace:MinimumPricedItems"] = "1",
+            ["IndexationGate:Rules:MarketplaceComparison:MinimumSharedItems"] = "1",
+            ["IndexationGate:Rules:MarketplaceComparison:Marketplaces:0"] = "skinport",
+            ["IndexationGate:Rules:MarketplaceComparison:Marketplaces:1"] = "waxpeer",
+        };
+        foreach (var connectorName in new[] { "Skinport", "Waxpeer" })
+        {
+            settings[$"Marketplaces:{connectorName}:Fees:VerifiedOnDate"] = "2026-12-22";
+            settings[$"Marketplaces:{connectorName}:Fees:SourceUrl"] = "https://example.invalid/fees";
+        }
+
+        await ExecuteAsync(
+            "INSERT INTO content_pages (created_at_utc, content_type, source_path, url_path, title, description, related_entity_type, related_entity_identifier, published_on, updated_on, is_draft, content_hash) "
+            + "SELECT '2027-01-01 00:00:00', 'MarketplaceProfile', CONCAT('test/', slug), CONCAT('/test/', slug, '/'), name, name, 'Marketplace', identifier, '2027-01-01', '2027-01-01', 0, REPEAT('0', 64) "
+            + "FROM marketplaces WHERE slug IN ('skinport', 'waxpeer')");
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)), settings: settings);
+
+        // Without a cohort a page is served and stays out of search engines.
+        Assert.Equal("NoIndex", await StringAsync(StateOf("/marketplaces/skinport/")));
+        Assert.Equal("NoIndex", await StringAsync(StateOf("/marketplaces/skinport-vs-waxpeer/")));
+        Assert.Equal(1, await ScalarAsync("SELECT passes_data_quality FROM page_index_states WHERE url_path = '/marketplaces/skinport-vs-waxpeer/'"));
+
+        await ExecuteAsync("UPDATE page_index_states SET cohort_identifier = (SELECT MIN(identifier) FROM release_cohorts WHERE status <> 'Planned') WHERE url_path IN ('/marketplaces/skinport-vs-waxpeer/', '/marketplaces/skinport/')");
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(20)), settings: settings);
+        Assert.Equal("Indexable", await StringAsync(StateOf("/marketplaces/skinport/")));
+        Assert.Equal("NoIndex", await StringAsync(StateOf("/marketplaces/skinport-vs-waxpeer/")));
+
+        await ExecuteAsync("UPDATE page_index_states SET cohort_identifier = (SELECT MIN(identifier) FROM release_cohorts WHERE status <> 'Planned') WHERE url_path = '/marketplaces/waxpeer/'");
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(30)), settings: settings);
+        Assert.Equal("Indexable", await StringAsync(StateOf("/marketplaces/skinport-vs-waxpeer/")));
+
+        // A marketplace that is no longer displayed answers 404, so its pages leave the sitemap without the days of grace.
+        await ExecuteAsync("UPDATE marketplaces SET is_displayed = 0 WHERE slug = 'waxpeer'");
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(40)), settings: settings);
+        Assert.Equal("NoIndex", await StringAsync(StateOf("/marketplaces/waxpeer/")));
+        Assert.Equal("NoIndex", await StringAsync(StateOf("/marketplaces/skinport-vs-waxpeer/")));
+        Assert.Equal("Indexable", await StringAsync(StateOf("/marketplaces/skinport/")));
+    }
+
+    [Fact]
+    public async Task A_comparison_without_a_shared_item_is_hidden()
+    {
+        await ExecuteAsync("DELETE FROM page_index_states WHERE page_type = 'MarketplaceComparison'");
+        await ExecuteAsync("DELETE FROM marketplace_listing_summaries WHERE marketplace_identifier = (SELECT identifier FROM marketplaces WHERE slug = 'waxpeer')");
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)));
+
+        Assert.Equal("Hidden", await StringAsync(StateOf("/marketplaces/skinport-vs-waxpeer/")));
+        Assert.NotEqual("Hidden", await StringAsync(StateOf("/marketplaces/waxpeer/")));
+    }
+
+    private static string StateOf(string path) => $"SELECT state FROM page_index_states WHERE url_path = '{path}'";
+
     private static string ItemPage(string itemSlug, string column) =>
         $"SELECT page.{column} FROM page_index_states AS page JOIN items AS item ON item.identifier = page.entity_identifier WHERE page.page_type = 'Item' AND item.slug = '{itemSlug}'";
 
-    private async Task RunJobAsync(FakeTimeProvider clock, bool paused = false, int batchSize = 1000)
+    private async Task RunJobAsync(FakeTimeProvider clock, bool paused = false, int batchSize = 1000, Dictionary<string, string?>? settings = null)
     {
         var configuration = new ConfigurationBuilder()
             .AddConfiguration(fixture.SampleConfiguration)
@@ -219,6 +279,7 @@ public sealed class IndexStateEvaluationJobIntegrationTests(DatabaseFixture fixt
                 ["IndexationGate:Paused"] = paused ? "true" : "false",
                 ["IndexationGate:WriteBatchSize"] = batchSize.ToString(CultureInfo.InvariantCulture),
             })
+            .AddInMemoryCollection(settings ?? [])
             .Build();
         await using var provider = fixture.CreateServiceProvider(services =>
         {

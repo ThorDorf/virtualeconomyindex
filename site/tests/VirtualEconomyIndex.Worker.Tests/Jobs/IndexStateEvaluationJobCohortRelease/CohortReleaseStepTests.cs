@@ -31,7 +31,7 @@ public sealed class CohortReleaseStepTests
         var quotas = Assert.Single(options.CohortQuotas);
         Assert.Equal(1, quotas.Key);
         Assert.Equal(
-            new Dictionary<PageType, int> { [PageType.Container] = 40, [PageType.Collection] = 20, [PageType.Marketplace] = 8 },
+            new Dictionary<PageType, int> { [PageType.Container] = 40, [PageType.Collection] = 20, [PageType.Marketplace] = 8, [PageType.MarketplaceComparison] = 0 },
             quotas.Value);
     }
 

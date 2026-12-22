@@ -41,6 +41,15 @@
   vector-effect: non-scaling-stroke;
 }
 
+/* Where the period began: above it the price is up, below it down. */
+.stage-graph__start {
+  stroke: var(--color-ink);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+  opacity: 0.45;
+  vector-effect: non-scaling-stroke;
+}
+
 .stage-graph__dot {
   fill: var(--color-ink);
   stroke: var(--color-tint-ground);

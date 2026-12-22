@@ -1,5 +1,6 @@
 @page "/methodology/{metricSlug}/"
 @model VirtualEconomyIndex.Web.Pages.Methodology.Pages.MethodologyPageModel
+@using VirtualEconomyIndex.Web.Pages.Support
 @using Microsoft.Extensions.Localization
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
@@ -62,4 +63,5 @@
         </ul>
     </section>
 }
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Game, WhereNextPlace.Marketplaces })" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

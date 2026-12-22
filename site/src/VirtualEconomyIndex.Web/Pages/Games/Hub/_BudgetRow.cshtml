@@ -7,7 +7,7 @@
   <ul class="budget-row__items" tabindex="0" aria-labelledby="budget-heading">
     @foreach (var item in Model)
     {
-      <li>
+      <li data-start="@(item.IsStart ? "true" : "false")">
         <a class="budget-row__item" href="@item.Path">
           <item-image class="budget-row__image" image-key="@item.ImageKey" alt="" size="256" />
           <span class="budget-row__name"><item-name text="@item.Name" /></span>

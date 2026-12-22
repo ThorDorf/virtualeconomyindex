@@ -46,7 +46,7 @@
   <data name="GainSentence" xml:space="preserve"><value>{0} spent on {1} was worth {2} on {3}. That is a gain of {4}, before selling fees.</value></data>
   <data name="LossSentence" xml:space="preserve"><value>{0} spent on {1} was worth {2} on {3}. That is a loss of {4}, before selling fees.</value></data>
   <data name="SameSentence" xml:space="preserve"><value>{0} spent on {1} was worth {2} on {3}, the same as you paid, before selling fees.</value></data>
-  <data name="SinceDate" xml:space="preserve"><value>since {0}</value></data>
+  <data name="SinceDate" xml:space="preserve"><value>the time since {0}</value><comment>The card reads "in {0}" to screen readers.</comment></data>
   <data name="NoteOwnPrices" xml:space="preserve"><value>At our price on {0}</value></data>
   <data name="TryAnother" xml:space="preserve"><value>Try another item</value></data>
   <data name="FormHeading" xml:space="preserve"><value>Now try yours</value></data>
