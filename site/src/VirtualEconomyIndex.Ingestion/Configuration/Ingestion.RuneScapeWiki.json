@@ -3,6 +3,7 @@
     "RuneScapeWiki": {
       "Enabled": true,
       "DisplayEnabled": true,
+      "GameSlug": "osrs",
       "BaseAddress": "https://prices.runescape.wiki/",
       "PollingIntervalSeconds": 300,
       "RateLimit": {
@@ -34,11 +35,6 @@
       "QuoteCurrencyCode": "OSRSCOINS",
       "AffiliateUrlTemplate": "",
       "AffiliateEnabled": false
-    }
-  },
-  "ConnectorPolling": {
-    "GameSlugs": {
-      "RuneScapeWiki": "osrs"
     }
   },
   "Jobs": {

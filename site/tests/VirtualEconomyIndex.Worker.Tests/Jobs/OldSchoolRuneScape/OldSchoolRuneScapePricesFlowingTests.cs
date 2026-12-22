@@ -14,8 +14,11 @@ using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Matching;
 using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Polling;
 using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Writing;
 using VirtualEconomyIndex.Worker.Jobs.HistoryBackcastJob;
+using VirtualEconomyIndex.Worker.Jobs.IndexCalculationJob.Contracts;
+using VirtualEconomyIndex.Worker.Jobs.IndexDefinitions.TradedValue;
 using VirtualEconomyIndex.Worker.Jobs.MarketplaceConfigurationSyncJob;
 using VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeCatalogueImportJob;
+using VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeDailyVolumeJob;
 using VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeHistoryImportJob;
 using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 using VirtualEconomyIndex.Worker.Scheduling;
@@ -100,6 +103,17 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
         Assert.StartsWith("2 variants, 5 backcast days written, 0 prices without", (await RunAsync(provider, "HistoryBackcastJob")).Summary, StringComparison.Ordinal);
         Assert.Equal(8100000000m, await ReadAsync("SELECT MAX(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.history_basis = 'Backcast'"));
         Assert.Equal(6m, await ReadAsync("SELECT MIN(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.history_basis = 'Backcast'"));
+
+        // The trades of the day are stored next to the imported ones, and both count for the index: 1 of 8194000000, 400 of 1500000, 15 of 5.
+        await RunAsync(provider, "OldSchoolRuneScapeDailyVolumeJob");
+        await RunAsync(provider, "OldSchoolRuneScapeDailyVolumeJob");
+        Assert.Equal(3m, await ReadAsync("SELECT COUNT(*) FROM source_price_daily AS facts" + OfGame + "WHERE facts.source_name = 'GrandExchangeDailyVolume' AND facts.currency_code = 'OSRSCOINS'"));
+        await using var scope = provider.CreateAsyncScope();
+        var definition = IndexDefinitionOptions.Read(provider.GetRequiredService<IConfiguration>(), "osrs-100")!;
+        var selected = await scope.ServiceProvider.GetServices<IIndexSelectionRule>()
+            .Single(rule => rule.SelectionRuleName == definition.SelectionRule)
+            .SelectAsync(definition, 1, DateOnly.FromDateTime(NowUtc), CancellationToken.None);
+        Assert.Equal([1083133333.3333m, 402.5m], selected.Select(candidate => Math.Round(candidate.WeightingValue, 4)));
     }
 
     private void Answer(string path, string body)
@@ -116,6 +130,7 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
         {
             "Ingestion.Shared", "Ingestion.RuneScapeWiki", "Worker.MarketplaceConfigurationSyncJob", "Worker.ConnectorPollingJob", "Worker.ReferencePriceJob",
             "Worker.HistoryBackcastJob", "Worker.OldSchoolRuneScapeCatalogueImportJob", "Worker.OldSchoolRuneScapeHistoryImportJob",
+            "Worker.OldSchoolRuneScapeDailyVolumeJob", "Worker.IndexOsrs100",
         })
         {
             builder.AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", name + ".json"), optional: false);
@@ -127,6 +142,8 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
                 ["ConnectionStrings:VirtualEconomyIndex"] = fixture.ConnectionString,
                 ["CatalogueImport:OldSchoolRuneScape:MinimumItems"] = "4",
                 ["CatalogueImport:OldSchoolRuneScape:BatchSize"] = "2",
+                ["Indexes:Definitions:osrs-100:Rule:MinimumTradedDays"] = "2",
+                ["Indexes:Definitions:osrs-100:Rule:MinimumHistoryDays"] = "2",
                 ["Connectors:RuneScapeWiki:RateLimit:TokenLimit"] = "1000",
             })
             .Build();
@@ -149,6 +166,8 @@ public sealed class OldSchoolRuneScapePricesFlowingTests(DatabaseFixture fixture
             services.AddOldSchoolRuneScapeCatalogueImportJob(configuration);
             services.AddOldSchoolRuneScapeHistoryImportJob(configuration);
             services.AddHistoryBackcastJob(configuration);
+            services.AddOldSchoolRuneScapeDailyVolumeJob(configuration);
+            new TradedValueModule().Register(services, configuration, null!);
         });
     }
 

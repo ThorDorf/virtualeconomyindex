@@ -1,0 +1,15 @@
+{
+  "Jobs": {
+    "OldSchoolRuneScapeDailyVolumeJob": {
+      "Enabled": true,
+      "DailyAtUtc": "23:50"
+    }
+  },
+  "DailyVolume": {
+    "OldSchoolRuneScape": {
+      "MarketplaceSlug": "grand-exchange",
+      "SourceName": "GrandExchangeDailyVolume",
+      "MaximumItems": 1000
+    }
+  }
+}

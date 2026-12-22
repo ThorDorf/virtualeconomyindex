@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Seo.Routing;
 
@@ -7,7 +8,7 @@ namespace VirtualEconomyIndex.Web.Tests.Components.Formatting;
 /// <summary>Prices on the pages of a game with its own currency are whole numbers of that currency and are never converted (decision URL-3).</summary>
 public sealed class PageCurrencyTests
 {
-    private static DisplayFormatter CreateFormatter(string? gameSlug)
+    private static DisplayFormatter CreateFormatter(string? gameSlug, string? indexSlug = null)
     {
         var httpContext = new DefaultHttpContext();
         if (gameSlug is not null)
@@ -15,8 +16,16 @@ public sealed class PageCurrencyTests
             httpContext.Request.RouteValues["gameSlug"] = gameSlug;
         }
 
+        if (indexSlug is not null)
+        {
+            httpContext.Request.RouteValues["indexSlug"] = indexSlug;
+        }
+
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Indexes:Definitions:osrs-100:GameSlug"] = "osrs", ["Indexes:Definitions:cs2-100:GameSlug"] = "cs2" })
+            .Build();
         return DisplayFormatterFactory.Create(
-            pageCurrency: new PageCurrency(new HttpContextAccessor { HttpContext = httpContext }, new FakeGameSlugCache()));
+            pageCurrency: new PageCurrency(new HttpContextAccessor { HttpContext = httpContext }, new FakeGameSlugCache(), configuration));
     }
 
     [Fact]
@@ -38,6 +47,14 @@ public sealed class PageCurrencyTests
 
         Assert.Equal("$12.50", formatter.FormatPrice(12.5m));
         Assert.True(formatter.PricesAreConvertible);
+    }
+
+    [Fact]
+    public void The_page_of_an_index_shows_the_currency_of_its_game()
+    {
+        Assert.Equal("1,234 gp", CreateFormatter(null, "osrs-100").FormatPrice(1234m));
+        Assert.Equal("$1,234.00", CreateFormatter(null, "cs2-100").FormatPrice(1234m));
+        Assert.Equal("$1,234.00", CreateFormatter(null, "unknown").FormatPrice(1234m));
     }
 
     [Fact]

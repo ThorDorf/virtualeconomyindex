@@ -24,7 +24,7 @@ public static class FormattingServiceCollectionExtensions
             serviceProvider.GetRequiredService<IStringLocalizer<DisplayFormatter>>(),
             serviceProvider.GetRequiredService<IOptions<FreshnessOptions>>(),
             serviceProvider.GetService<IGameSlugCache>() is { } gameSlugCache
-                ? new PageCurrency(serviceProvider.GetRequiredService<IHttpContextAccessor>(), gameSlugCache)
+                ? new PageCurrency(serviceProvider.GetRequiredService<IHttpContextAccessor>(), gameSlugCache, serviceProvider.GetRequiredService<IConfiguration>())
                 : null));
         services.AddScoped<IDisplayClock, DisplayClock>();
         return services;
