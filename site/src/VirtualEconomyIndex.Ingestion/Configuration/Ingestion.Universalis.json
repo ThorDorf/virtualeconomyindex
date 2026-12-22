@@ -10,7 +10,7 @@
     "PricesPath": "api/v2/aggregated/{0}/{1}",
     "SalesPath": "api/v2/history/{0}/{1}?entriesWithin={2}&entriesToReturn=9999",
     "ItemUrlTemplate": "https://universalis.app/market/{0}",
-    "ItemsPerRequest": 100,
+    "ItemsPerRequest": 50,
     "ParallelRequests": 6,
     "CurrencyCode": "FFXIVGIL",
     "MaximumPriceAgeHours": 72
@@ -146,19 +146,23 @@
     "ConnectorPollingJob": {
       "UniversalisAether": {
         "Enabled": true,
-        "IntervalSeconds": 7200
+        "IntervalSeconds": 7200,
+        "TimeoutSeconds": 200
       },
       "UniversalisLight": {
         "Enabled": true,
-        "IntervalSeconds": 7200
+        "IntervalSeconds": 7200,
+        "TimeoutSeconds": 200
       },
       "UniversalisMana": {
         "Enabled": true,
-        "IntervalSeconds": 7200
+        "IntervalSeconds": 7200,
+        "TimeoutSeconds": 200
       },
       "UniversalisMateria": {
         "Enabled": true,
-        "IntervalSeconds": 7200
+        "IntervalSeconds": 7200,
+        "TimeoutSeconds": 200
       }
     }
   }

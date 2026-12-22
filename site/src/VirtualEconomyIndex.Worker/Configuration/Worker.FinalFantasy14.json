@@ -47,7 +47,9 @@
         "MinimumPricedItems": 1000,
         "MaximumPriceAgeMinutes": 360,
         "PlausiblePrices": {
-          "Fire Shard": { "Minimum": 5, "Maximum": 5000 }
+          "Fire Shard": { "Minimum": 5, "Maximum": 1000 },
+          "Darksteel Ore": { "Minimum": 50, "Maximum": 20000 },
+          "General-purpose Jet Black Dye": { "Minimum": 50000, "Maximum": 5000000 }
         }
       }
     }

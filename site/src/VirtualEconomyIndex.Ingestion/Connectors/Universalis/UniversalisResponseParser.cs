@@ -43,7 +43,11 @@ internal static class UniversalisResponseParser
             foreach ((string name, bool isHighQuality) in Qualities)
             {
                 JsonElement? quality = Child(result, name);
-                if (Child(Child(quality, "minListing"), "dc") is not { } lowest || ReadNumber(lowest, "price") is not ({ } price and > 0m))
+                JsonElement? lowest = Child(Child(quality, "minListing"), "dc");
+                decimal? price = ReadNumber(lowest, "price") is > 0m and var listed ? listed : null;
+
+                // Every item has a normal quality. High quality exists when it is for sale or was sold.
+                if (price is null && isHighQuality && Child(Child(quality, "recentPurchase"), "dc") is null)
                 {
                     continue;
                 }

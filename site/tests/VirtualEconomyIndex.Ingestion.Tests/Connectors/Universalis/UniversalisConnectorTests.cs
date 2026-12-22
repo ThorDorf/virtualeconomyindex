@@ -12,7 +12,7 @@ namespace VirtualEconomyIndex.Ingestion.Tests.Connectors.Universalis;
 public sealed class UniversalisConnectorTests
 {
     private const string MarketablePath = "/api/v2/marketable";
-    private const string PricesPath = "/api/v2/aggregated/Aether/2,5057,44162,39727";
+    private const string PricesPath = "/api/v2/aggregated/Aether/2,5057,39727,44162";
 
     [Fact]
     public async Task EveryQualityForSaleGivesOneObservationInGil()
@@ -21,26 +21,47 @@ public sealed class UniversalisConnectorTests
 
         var observations = await harness.FetchAllAsync();
 
-        // The normal quality of 5057 was uploaded nine days ago; 39727 is not known in the data centre.
-        Assert.Equal(["2", "5057-hq", "44162-hq"], observations.Select(observation => observation.ExternalItemIdentifier));
+        // The normal quality of 5057 was uploaded nine days ago, so its price is not current. Nobody sells the normal quality of 44162; 39727 is not known in the data centre.
+        Assert.Equal(["2", "5057", "5057-hq", "44162", "44162-hq"], observations.Select(observation => observation.ExternalItemIdentifier));
         Assert.All(observations, observation => Assert.True(MarketplaceObservationValidator.IsValid(observation, out var reason), reason));
         Assert.All(observations, observation => Assert.Equal("FFXIVGIL", observation.CurrencyCode));
-        Assert.Equal([55m, 1500m, 13500m], observations.Select(observation => observation.LowestPrice));
-        Assert.Equal([250432, 0, 8000], observations.Select(observation => observation.SalesCountLast24Hours));
+        Assert.Equal([55m, null, 1500m, null, 13500m], observations.Select(observation => observation.LowestPrice));
+        Assert.Equal([250432, 12, 0, null, 8000], observations.Select(observation => observation.SalesCountLast24Hours));
         Assert.Equal("https://universalis.app/market/5057", observations[1].ListingUrl);
     }
 
     [Fact]
-    public async Task ItemsAreAskedInGroups()
+    public async Task APollThatIsCutShortGoesOnWhereItStopped()
     {
-        using var harness = CreateHarness(new() { ["Universalis:ItemsPerRequest"] = "3" });
+        using var harness = CreateHarness(new() { ["Universalis:ItemsPerRequest"] = "1", ["Universalis:ParallelRequests"] = "1" });
         harness.Handler.Map(HttpMethod.Get, MarketablePath, Fixture("marketable-constructed.json"));
-        harness.Handler.Map(HttpMethod.Get, "/api/v2/aggregated/Aether/2,5057,44162", Fixture("aggregated-constructed.json"));
-        harness.Handler.MapStatus(HttpMethod.Get, "/api/v2/aggregated/Aether/39727", HttpStatusCode.NotFound);
+        foreach (var item in new[] { 2, 5057, 39727, 44162 })
+        {
+            harness.Handler.Map(HttpMethod.Get, $"/api/v2/aggregated/Aether/{item}", Fixture("aggregated-constructed.json"));
+        }
 
-        // A snapshot with a missing part must not be taken for a complete one.
+        // The cursor is the last item of the round before; the last round has none, so that the next poll starts at the beginning.
+        var whole = await harness.FetchAllAsync();
+        Assert.Equal([null, "2", "5057", null], whole.Select(observation => observation.NextResumeCursor).Chunk(5).Select(round => round[0]));
+
+        var requests = harness.Handler.ReceivedRequests.Count;
+        var rest = await harness.FetchAllAsync(new ConnectorFetchContext("ffxiv", "ffxiv", harness.TimeProvider.GetUtcNow().UtcDateTime, [], "5057"));
+        Assert.Equal(["5057", null], rest.Select(observation => observation.NextResumeCursor).Chunk(5).Select(round => round[0]));
+        Assert.Equal(3, harness.Handler.ReceivedRequests.Count - requests);
+    }
+
+    [Fact]
+    public async Task AGroupWithoutAnAnswerIsLeftOutAndNoAnswerAtAllFails()
+    {
+        using var harness = CreateHarness(new() { ["Universalis:ItemsPerRequest"] = "2" });
+        harness.Handler.Map(HttpMethod.Get, MarketablePath, Fixture("marketable-constructed.json"));
+        harness.Handler.Map(HttpMethod.Get, "/api/v2/aggregated/Aether/2,5057", Fixture("aggregated-constructed.json"));
+        harness.Handler.MapStatus(HttpMethod.Get, "/api/v2/aggregated/Aether/39727,44162", HttpStatusCode.NotFound);
+
+        Assert.Equal(5, (await harness.FetchAllAsync()).Count);
+
+        harness.Handler.MapStatus(HttpMethod.Get, "/api/v2/aggregated/Aether/2,5057", HttpStatusCode.NotFound);
         await Assert.ThrowsAsync<HttpRequestException>(() => harness.FetchAllAsync());
-        Assert.Equal(3, harness.Handler.ReceivedRequests.Count);
     }
 
     [Fact]
