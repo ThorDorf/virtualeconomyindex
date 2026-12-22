@@ -22,10 +22,10 @@
         "marketplace-link",
         "chart",
         "table",
-        "cookie-register",
-        "user-agent",
         "stattrak",
-        "training"
+        "training",
+        "cookie-register",
+        "user-agent"
       ]
     }
   }

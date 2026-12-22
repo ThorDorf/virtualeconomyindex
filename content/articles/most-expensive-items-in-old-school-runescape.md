@@ -14,7 +14,7 @@ updated: 2026-12-22
 machine-assisted: true
 takeaways:
   - "Two kinds of items share the top: 3rd Age pieces that hardly exist, and raid weapons that strong players use every day."
-  - "The two behave differently. A Twisted bow sells many times a day, a 3rd Age pickaxe perhaps once in weeks."
+  - "The two behave differently. A Twisted bow sells many times a day, a 3rd Age piece only now and then."
   - "The less an item is traded, the less its price means. The last sale can be far from the next one."
 related-tools: []
 related-items: []
@@ -34,7 +34,7 @@ sources:
 disclosure: none
 ---
 
-At the top of the Grand Exchange you find 3rd Age equipment from clue scrolls and the great raid weapons, led by the Twisted bow. The table shows the most expensive items in Old School RuneScape today, with their price in gold pieces.
+At the top of the Grand Exchange you find 3rd Age equipment from clue scrolls and the rare weapons from raids, such as the Obligator and the Twisted bow. The table shows the most expensive items in Old School RuneScape today, with their price in gold pieces.
 
 ## What are the most expensive items today?
 
@@ -42,7 +42,7 @@ At the top of the Grand Exchange you find 3rd Age equipment from clue scrolls an
 
 The prices are from {{as-of}} and change through the day. Every item in the list has its own page with a graph, and all [Old School RuneScape items](/osrs/) can be sorted by price.
 
-The list only knows what is sold on the Grand Exchange. Items that cannot be traded are missing, however much work they take. So are the rarest things in the game, the discontinued party hats of the older RuneScape, because they do not exist in Old School.
+The list only knows what is sold on the Grand Exchange. Items that cannot be traded are missing, however much work they take. The party hats of the older RuneScape are missing too, because they do not exist in Old School.
 
 ## Why is 3rd Age so expensive?
 
@@ -56,11 +56,12 @@ That makes the price fragile. There may be only a few buyers for a certain piece
 
 For the opposite reason: many players want them and use them.
 
+- The **Obligator** comes from The Fractured Archive, the raid added in October 2026. It is a two-handed crush weapon that works without charges, but deals more damage to large monsters with them.
 - The **[Twisted bow](/osrs/items/twisted-bow/)** comes from the Chambers of Xeric. It hits harder the more magic its target has, which makes it the best choice against many of the strongest bosses.
 - The **Scythe of Vitur** comes from the Theatre of Blood. It hits large monsters up to three times in one swing. It has to be charged, so it goes on costing gold after you buy it.
 - **Tumeken's shadow** comes from the Tombs of Amascut. It is a magic weapon that multiplies the bonuses of the rest of your gear.
 
-Each of the three opened a way to do certain fights faster. A player who earns gold in those fights gets some of the price back. That is something no 3rd Age item offers.
+Each of these opened a way to do certain fights faster. A player who earns gold in those fights gets some of the price back. That is something no 3rd Age item offers.
 
 This is the Twisted bow over a year:
 

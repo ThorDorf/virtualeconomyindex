@@ -42,13 +42,15 @@ Four skills in Old School RuneScape are mostly a matter of gold: Prayer, Constru
 
 A skill that shows that it earns gold has a method where the finished items sell for more than the materials cost. The prices are from {{as-of}}, and each skill has its own page with every method we follow.
 
+Many methods need a certain level first. The figure shows what all the experience would cost with that one method, so the first levels will cost something else.
+
 We only name a method when its materials are traded often enough to buy them all within about a month. We also count from zero. If you already have levels, you pay for what is left. Do not expect a big discount for a level in the middle, though: level 92 is only halfway to 99 in experience.
 
 ## Why are Prayer and Construction so expensive?
 
 Because everything you put in is gone.
 
-When you offer a bone on an altar, the bone disappears. When you build a table in your house and tear it down to build the next one, the planks disappear. Nobody buys anything from you at the end. Economists of the game call that an [item sink](/glossary/item-sink/), and it is why prices of bones and planks never collapse, however many are produced.
+When you offer a bone on an altar, the bone disappears. When you build a table in your house and tear it down to build the next one, the planks disappear. Nobody buys anything from you at the end. Economists of the game call that an [item sink](/glossary/item-sink/), and it is one reason why bones and planks keep a price although so many are produced.
 
 **Prayer** offers the widest choice between gold and risk. These are its methods today:
 
@@ -74,7 +76,7 @@ Our figures already take off the [exchange tax](/glossary/grand-exchange-tax/) o
 
 Two warnings come with these tables.
 
-1. **Small differences flip quickly.** If the ingredients cost 5,000 and the potion sells for 4,900, a move of two percent turns a loss into a gain. That is why we use the average of a week and not the last price. Look at the [Herblore](/osrs/prices/herblore-training/) and [Crafting](/osrs/prices/crafting-training/) pages again just before you buy.
+1. **Small differences flip quickly.** If the ingredients cost 5,000 and the potion brings in 4,950 after tax, a rise of two percent in its price turns a loss into a gain. That is why we use the average of a week and not the last price. Look at the [Herblore](/osrs/prices/herblore-training/) and [Crafting](/osrs/prices/crafting-training/) pages again just before you buy.
 2. **You need a buyer.** To get the gold back you have to sell tens of thousands of the same item. If you do it in one day, you will sell below the price in the table.
 
 ## Which skill is worth buying first?
@@ -82,8 +84,8 @@ Two warnings come with these tables.
 That depends on what you play for, but the order in which most accounts feel the gain is fairly clear.
 
 - **Prayer to 70 or 77** helps in nearly every fight, and those levels cost only a small part of 99.
-- **Herblore to the level of the potions you use** pays for itself if you would otherwise buy them.
-- **Construction to the mid 80s** gives you a house with teleports and a pool that restores your character. After that, the last levels are for the cape.
+- **Herblore to the level of the potions you use** lets you make your own, including some that cannot be bought.
+- **Construction to the mid 80s**, with temporary boosts, gives you a house with teleports and a pool that restores your character. After that, the last levels are for the cape.
 - **Crafting** is needed for a few items along the way, and otherwise a relaxed way to train while you watch something.
 
 Buying all four to 99 is a goal for a long time. The most expensive one alone can cost as much as a very good weapon.

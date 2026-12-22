@@ -32,7 +32,7 @@ sources:
 disclosure: none
 ---
 
-The best items to high alch today are in the table, sorted by what you can earn before the buy limit stops you. The nature rune is already paid for in every figure. Items that hardly anybody sells are left out, because a profit you cannot buy is no profit.
+The best items to high alch today are in the table, sorted by what you can earn before the buy limit stops you. Battlestaves, mystic staves and enchanted jewellery are often among them. The nature rune is already paid for in every figure. Items that hardly anybody sells are left out, because a profit you cannot buy is no profit.
 
 ## What should you alch right now?
 

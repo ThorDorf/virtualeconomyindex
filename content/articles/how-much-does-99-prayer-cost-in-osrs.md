@@ -88,7 +88,7 @@ If you already have some levels, take your experience off first. Half of the exp
 
 - **Buy over several days.** The [buy limit](/glossary/buy-limit/) stops you from buying everything at once anyway. Put in an offer a little below the going price and let it wait.
 - **Do not buy after an update.** When a new boss or a new Prayer unlock makes everybody train at the same time, bones go up. They usually calm down again.
-- **Stop earlier.** Many players only need a certain prayer. Piety needs level 70, Rigour needs 74 and Augury needs 77. All three together cost a small part of 99.
+- **Stop earlier.** Many players only need a certain prayer. Piety needs level 70, Rigour needs 74 and Augury needs 77. The experience for all three costs a small part of 99, but Rigour and Augury also need a scroll that you buy or find.
 - **Use the bones you find.** If you fight dragons anyway, keep the bones. What you do not buy is worth the full price to you, because selling them would cost you the [exchange tax](/glossary/grand-exchange-tax/).
 
 ## Why has the price changed so much?

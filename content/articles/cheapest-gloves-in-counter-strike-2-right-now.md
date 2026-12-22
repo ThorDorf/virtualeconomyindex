@@ -13,7 +13,7 @@ published: 2026-12-22
 updated: 2026-12-22
 machine-assisted: true
 takeaways:
-  - "The cheapest gloves are mostly Hydra Gloves, Driver Gloves and Moto Gloves in muted colours."
+  - "The cheapest gloves are mostly pairs in muted colours, in a used exterior."
   - "Field-Tested is often the cheapest exterior, because most gloves have it. Clean gloves are where prices climb."
   - "Every pair of gloves shows its wear on the back of the hand, right in front of you, so look at the picture before you save a dollar."
 related-tools:
@@ -35,7 +35,7 @@ sources:
 disclosure: none
 ---
 
-The cheapest gloves in Counter-Strike 2 are mostly Hydra Gloves, Driver Gloves and Moto Gloves in muted colours, in a used exterior. The table shows the twenty cheapest pairs today, the exterior to look for and the marketplace that asks the least.
+The cheapest gloves in Counter-Strike 2 are mostly pairs in muted colours, in a used exterior. The table shows the twenty cheapest pairs today, the exterior to look for and the marketplace that asks the least.
 
 ## What are the cheapest gloves today?
 
@@ -75,7 +75,7 @@ Inspect the pair in the game if the marketplace lets you. It takes a minute, and
 
 The model and the colour do most of the work, as with knives. Sport Gloves and Specialist Gloves are the types most players want, and strong colours such as those of the Vice or Fade designs are asked for more than brown or olive.
 
-Where the gloves come from matters as well. Gloves are only found in certain [cases](/cs2/cases/). When a case is still dropped and still opened in large numbers, new pairs arrive every day and hold the price down. When it is not, the pairs that exist are nearly all there will ever be from that source.
+Where the gloves come from matters as well. Gloves come from certain [cases](/cs2/cases/) and, since 2026, from the Dead Hand Terminal, which offers you items at a set price. When a case is still dropped and still opened in large numbers, new pairs arrive every day and hold the price down. When it is not, the pairs that exist are nearly all there will ever be from that source.
 
 Since October 2025 there is a third source. Five Covert skins can be traded up to a knife or a pair of gloves, which gave many more players a way to make a pair. You can see what such a [trade-up](/glossary/trade-up-contract/) can give in the [trade-up calculator](/cs2/tools/trade-up-calculator/).
 
@@ -93,4 +93,4 @@ We look at every pair of gloves in every exterior and keep those that are for sa
 
 The prices do not include fees. If you plan to sell the pair again some day, the [profit calculator](/cs2/tools/profit-calculator/) shows what would be left on each marketplace.
 
-If you want both hands and blade on a small budget, the [cheapest knives](/learn/cheapest-knives-in-counter-strike-2-right-now/) are listed in the same way. The two lists start at similar prices, so for many players the choice is which of them to buy first.
+If you want both hands and blade on a small budget, the [cheapest knives](/learn/cheapest-knives-in-counter-strike-2-right-now/) are listed in the same way.

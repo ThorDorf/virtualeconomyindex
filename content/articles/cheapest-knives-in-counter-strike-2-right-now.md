@@ -63,7 +63,7 @@ Two things explain it. Buyers at this price want any knife, so there is a price 
 
 So once you have picked a knife in the table, open its page and look at all the exteriors. For a small difference you may get a much cleaner blade. If you want to know what a [float value](/glossary/float-value/) does to a certain finish, the [float range tool](/cs2/tools/float-ranges/) shows it.
 
-A few finishes barely show wear at all. Others, such as Rust Coat, are meant to look worn from the start, and there a better grade changes little.
+A few finishes barely show wear at all. Others, such as Rust Coat, only exist in the two most worn exteriors.
 
 ## Why are these knives cheap?
 

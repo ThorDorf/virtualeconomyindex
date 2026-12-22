@@ -52,7 +52,7 @@ The prices are from {{as-of}}. They are [reference prices](/methodology/referenc
 
 Two names have been at the top for years.
 
-The [AWP | Dragon Lore](/cs2/items/awp-dragon-lore/) comes from the Cobblestone collection. That collection was given out in souvenir packages at tournaments and as a drop, and the map has long left the rotation. The skin became the symbol of a rich inventory, and its price followed.
+The [AWP | Dragon Lore](/cs2/items/awp-dragon-lore/) comes from the Cobblestone collection. That collection was given out in souvenir packages at tournaments and as a drop. The map came back in November 2026, but not to the tournament pool. The skin became the symbol of a rich inventory, and its price followed.
 
 The [M4A4 | Howl](/cs2/items/m4a4-howl/) has a story of its own. The artwork turned out to be copied, so in 2014 Valve replaced it, took the skin out of its case and gave it a rarity grade that no other skin has: [Contraband](/glossary/contraband/). No new ones can be found. Every trade since then has been about the copies that already existed.
 

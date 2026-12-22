@@ -70,10 +70,6 @@
   .data-table td:last-child {
     padding-inline-end: 0;
   }
-
-  .data-table thead th {
-    white-space: normal;
-  }
 }
 
 .data-table--compact th,
@@ -92,6 +88,12 @@
   line-height: var(--text-label--line-height);
   font-weight: var(--text-label--font-weight);
   white-space: nowrap;
+}
+
+@media (width < 48rem) {
+  .data-table thead th {
+    white-space: normal;
+  }
 }
 
 .data-table tbody th {

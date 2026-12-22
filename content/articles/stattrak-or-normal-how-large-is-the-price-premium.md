@@ -53,7 +53,7 @@ We compared {{stattrak:compared}} pairs: the same skin in the same exterior, onc
 
 Read it from top to bottom. The typical difference is the middle one, so half of the skins in the row are above it and half below. We use the middle and not the average, because a handful of rare skins at many times the normal price would pull an average up.
 
-The pattern makes sense once you see it. On a skin for fifty cents, the counter is a small luxury that costs a few cents. On a knife for a thousand dollars, few buyers want to add hundreds more for a number on the handle.
+The pattern makes sense once you see it. On a cheap skin, even a large percentage is little money. On a knife for a thousand dollars, few buyers want to add hundreds more for a number on the handle.
 
 ## Where is the premium largest?
 
