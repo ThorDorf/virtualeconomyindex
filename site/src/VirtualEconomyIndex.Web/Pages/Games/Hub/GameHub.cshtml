@@ -60,11 +60,16 @@ else
       @foreach (var category in Model.Categories)
       {
         <li>
-          <article class="item-card" data-item-tint="@Model.Tint">
+          <article class="item-card@(Model.Categories.Any(card => card.DearestPriceText is not null) ? " item-card--price" : null)" data-item-tint="@Model.Tint">
             <p class="item-card__name"><a class="item-card__link" href="@category.Path">@category.Name</a></p>
             @if (category.ItemCountText is not null)
             {
               <p class="item-stage__note">@category.ItemCountText</p>
+            }
+            @if (category.DearestPriceText is not null)
+            {
+              <p class="item-card__figure numeric">@category.DearestPriceText</p>
+              <p class="item-card__note"><span class="visually-hidden">@Text["DearestItem"] </span>@category.DearestItemName</p>
             }
           </article>
         </li>
@@ -93,9 +98,9 @@ else
     </ul>
   </section>
 }
-@if (Model.BudgetItems.Count > 0)
+@if (Model.Budget is not null)
 {
-  <partial name="_BudgetRow" model="Model.BudgetItems" />
+  <partial name="_BudgetRow" model="Model.Budget" />
 }
 @if (Model.Chart is { ValueText: not null } chart)
 {

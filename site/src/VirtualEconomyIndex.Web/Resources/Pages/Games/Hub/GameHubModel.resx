@@ -98,4 +98,5 @@ The history before we started is the average price of the trades that players re
   <data name="SurpriseLead" xml:space="preserve"><value>Open a random item and see what it is worth.</value></data>
   <data name="SurpriseAction" xml:space="preserve"><value>Surprise me</value></data>
   <data name="SurpriseLead.Magic" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
+  <data name="DearestItem" xml:space="preserve"><value>Most expensive:</value></data>
 </root>

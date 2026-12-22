@@ -1,0 +1,33 @@
+/* Coin: gold, silver and copper as drawn coins behind a number. The letter stays in the text, unseen. */
+
+.coin {
+  --coin-face: var(--color-coin-gold);
+  --coin-edge: var(--color-coin-gold-edge);
+
+  position: relative;
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-inline: 0.14em 0.06em;
+  overflow: hidden;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.75) 0 9%, transparent 24%),
+    radial-gradient(circle, transparent 0 48%, var(--coin-edge) 50% 56%, transparent 58%),
+    linear-gradient(140deg, var(--coin-face) 35%, var(--coin-edge));
+  box-shadow: inset 0 0 0 0.05em var(--coin-edge);
+  color: transparent;
+  text-indent: 2em;
+  letter-spacing: 0;
+  vertical-align: -0.02em;
+}
+
+.coin--silver {
+  --coin-face: var(--color-coin-silver);
+  --coin-edge: var(--color-coin-silver-edge);
+}
+
+.coin--copper {
+  --coin-face: var(--color-coin-copper);
+  --coin-edge: var(--color-coin-copper-edge);
+}

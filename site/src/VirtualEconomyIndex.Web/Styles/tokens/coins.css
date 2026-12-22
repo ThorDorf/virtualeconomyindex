@@ -1,0 +1,9 @@
+/* The three coins of Guild Wars 2 as this site draws them: the face and the darker edge. The same in both themes, as metal is. */
+:root {
+  --color-coin-gold: #f2c14e;
+  --color-coin-gold-edge: #a8741a;
+  --color-coin-silver: #d5d9df;
+  --color-coin-silver-edge: #7d8590;
+  --color-coin-copper: #dd8f5f;
+  --color-coin-copper-edge: #8f4a24;
+}

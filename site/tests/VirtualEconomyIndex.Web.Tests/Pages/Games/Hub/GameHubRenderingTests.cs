@@ -196,6 +196,39 @@ public sealed class GameHubRenderingTests
     }
 
     [Fact]
+    public async Task Quick_choices_lead_to_an_item_of_about_that_price_and_the_price_stands_in_for_a_missing_picture()
+    {
+        var items = Enumerable.Range(1, 40).Select(rank => HubSamples.MarketItem(rank * 24) with { ImageSourceUrl = null }).ToArray();
+        using var host = new HubTestHost(HubSamples.Hub(), marketItems: items, settings: new Dictionary<string, string?>
+        {
+            [$"GameHub:BudgetQuickPrices:{HubSamples.GameSlug}:0"] = "50",
+            [$"GameHub:BudgetQuickPrices:{HubSamples.GameSlug}:1"] = "500",
+            [$"GameHub:BudgetQuickPrices:{HubSamples.GameSlug}:2"] = "90000",
+        });
+
+        var document = await host.GetAsync(Path);
+
+        // Nothing costs about 90,000, so that choice is left out.
+        var choices = document.QuerySelectorAll(".budget-row__choice");
+        Assert.Equal(["$50.00", "$500.00"], choices.Select(Text).ToList());
+        Assert.Equal(["$40.00", "$496.00"], choices.Select(choice => Text(document.QuerySelector(Address(choice) + " .budget-row__price")!)).ToList());
+        Assert.Equal("$496.00", Text(document.QuerySelector("[data-start=true] .budget-row__figure")!));
+        Assert.Empty(document.QuerySelectorAll(".budget-row img"));
+    }
+
+    [Fact]
+    public async Task A_category_without_a_picture_shows_its_most_expensive_item()
+    {
+        using var host = new HubTestHost(HubSamples.Hub());
+
+        var cards = (await host.GetAsync(Path)).QuerySelectorAll("section[aria-labelledby=categories-heading] .item-card");
+
+        Assert.Equal("$1,234.00", Text(cards[0].QuerySelector(".item-card__figure")!));
+        Assert.Contains("Rifle | Gold Finish", cards[0].TextContent, StringComparison.Ordinal);
+        Assert.Null(cards[1].QuerySelector(".item-card__figure"));
+    }
+
+    [Fact]
     public async Task A_young_price_history_shows_the_longest_range_it_has_and_none_shows_the_picture_colours()
     {
         using var young = new HubTestHost(HubSamples.Hub(), marketItems: Enumerable.Range(1, 12).Select(rank => HubSamples.MarketItem(rank, change7: 5m)).ToArray());

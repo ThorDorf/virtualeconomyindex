@@ -69,6 +69,13 @@ public sealed class GameHubOptions
     [Range(1, 10000)]
     public decimal BudgetStartPrice { get; set; } = 50m;
 
+    /// <summary>
+    /// The quick choices of the budget row in the currency of the game, by game slug; the slider starts at the middle one. In a
+    /// game named here items without a picture stand in the row too, and the row climbs in even steps from the cheapest to the
+    /// most expensive. For Guild Wars 2 in copper: 1, 100 and 2,000 gold.
+    /// </summary>
+    public Dictionary<string, IReadOnlyList<decimal>> BudgetQuickPrices { get; } = new(StringComparer.Ordinal) { ["gw2"] = [10_000m, 1_000_000m, 20_000_000m] };
+
     /// <summary>The number of cards of the risers, the fallers and the newest cases.</summary>
     [Range(1, 10)]
     public int CardCount { get; set; } = 4;

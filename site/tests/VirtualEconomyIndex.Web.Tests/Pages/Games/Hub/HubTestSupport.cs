@@ -90,6 +90,15 @@ internal sealed class FakeMarketMapQuery(params MarketMapItemReadModel[] items) 
         Task.FromResult<IReadOnlyList<MarketMapItemReadModel>>(items);
 }
 
+internal sealed class FakeDearestItemQuery : IDearestItemQuery
+{
+    public Task<IReadOnlyDictionary<string, DearestItemReadModel>> GetAsync(short gameIdentifier, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyDictionary<string, DearestItemReadModel>>(new Dictionary<string, DearestItemReadModel>(StringComparer.Ordinal)
+        {
+            ["rifles"] = new("Rifle | Gold Finish", 1234m),
+        });
+}
+
 internal static class HubSamples
 {
     public const string GameSlug = "sample-game";
@@ -192,6 +201,8 @@ internal sealed class HubTestHost : IDisposable
             services.AddScoped<IAllItemsPageQuery>(_ => new FixedAllItemsPageQuery(totalCount: 1));
             services.RemoveAll<IItemListQuery>();
             services.AddScoped<IItemListQuery>(_ => new FixedItemListQuery(items ?? []));
+            services.RemoveAll<IDearestItemQuery>();
+            services.AddScoped<IDearestItemQuery, FakeDearestItemQuery>();
             services.RemoveAll<IMarketMapQuery>();
             services.AddScoped<IMarketMapQuery>(_ => new FakeMarketMapQuery(marketItems ?? []));
             services.RemoveAll<IPageIndexStateResolver>();

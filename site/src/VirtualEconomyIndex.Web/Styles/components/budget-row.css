@@ -73,3 +73,59 @@
 .budget-row__slider[hidden] {
   display: none;
 }
+
+/* Without a picture the price is the object: large, on a round ground in the colour of the game. */
+.budget-row__figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--spacing) * 48);
+  height: calc(var(--spacing) * 48);
+  margin-block-end: calc(var(--spacing) * 3);
+  border-radius: var(--radius-full);
+  background: var(--color-tint-stage);
+}
+
+.budget-row__figure > .budget-row__price {
+  color: var(--color-ink);
+  font-size: var(--text-heading-3);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.budget-row__choices {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.budget-row__choice {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: calc(var(--spacing) * 5);
+  border-radius: var(--radius-full);
+  color: var(--color-ink);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.budget-row__choice[data-current] {
+  background: color-mix(in oklch, var(--color-ink) 14%, transparent);
+}
+
+.budget-row__choice:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .budget-row__choice:hover {
+    background: color-mix(in oklch, var(--color-ink) 8%, transparent);
+  }
+}
