@@ -2,6 +2,8 @@ using System.Globalization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MySqlConnector;
+using VirtualEconomyIndex.Data.Writers;
+using VirtualEconomyIndex.Domain.SourceHistory;
 using VirtualEconomyIndex.Ingestion.History.Contract;
 using VirtualEconomyIndex.Testing;
 using VirtualEconomyIndex.Worker.Jobs.SourceHistoryImportJob;
@@ -57,12 +59,44 @@ public sealed class SourceHistoryImportJobIntegrationTests(DatabaseFixture fixtu
         Assert.NotNull(game);
         var pages = await store.ReadCohortPagesAsync(game.Identifier, CancellationToken.None);
 
-        var order = SourceHistoryImportOrder.Create(await store.ReadVariantsAsync(game.Identifier, CancellationToken.None), pages.Pages);
+        var order = SourceHistoryImportOrder.Create(await store.ReadVariantsAsync(game.Identifier, CancellationToken.None), pages.Pages, minimumMarketplaces: 3);
 
         Assert.Equal("730", game.SourceGameKey);
         Assert.True(expected > 0);
         Assert.All(order.Take((int)expected), entry => Assert.Equal(0, entry.Position.Group));
         Assert.All(order.Skip((int)expected), entry => Assert.NotEqual(0, entry.Position.Group));
+    }
+
+    [Fact]
+    public async Task A_variant_carries_its_priced_marketplaces_and_the_value_traded_in_thirty_days()
+    {
+        var variant = await ScalarAsync("SELECT MIN(summary.variant_identifier) FROM marketplace_listing_summaries AS summary JOIN item_variants AS variant ON variant.identifier = summary.variant_identifier WHERE variant.market_hash_name IS NOT NULL AND summary.lowest_price IS NOT NULL");
+        var expectedCount = await ScalarAsync(
+            "SELECT COUNT(*) FROM marketplace_listing_summaries AS summary JOIN marketplaces AS marketplace ON marketplace.identifier = summary.marketplace_identifier AND marketplace.is_displayed = 1 "
+            + $"WHERE summary.lowest_price IS NOT NULL AND summary.variant_identifier = {variant}");
+        await using var provider = CreateProvider(new StubClient());
+        await using var scope = provider.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ISourceHistoryWriter>().UpsertStatisticsAsync(
+            [Statistic((int)variant, 7, 900), Statistic((int)variant, 30, 40)],
+            CancellationToken.None);
+        var store = scope.ServiceProvider.GetRequiredService<ISourceHistoryImportStore>();
+        var game = await store.ReadGameAsync("cs2", CancellationToken.None);
+
+        var read = (await store.ReadVariantsAsync(game!.Identifier, CancellationToken.None)).Single(candidate => candidate.VariantIdentifier == variant);
+
+        Assert.True(expectedCount > 0);
+        Assert.Equal((expectedCount, 100m), (read.PricedMarketplaceCount, read.TradedValue));
+
+        static SourceSalesStatistic Statistic(int variantIdentifier, short days, int volume) => new()
+        {
+            VariantIdentifier = variantIdentifier,
+            SourceName = "Stub",
+            WindowDays = days,
+            AveragePrice = 2.5m,
+            Volume = volume,
+            CurrencyCode = "USD",
+            ObservedAtUtc = new DateTime(2026, 12, 22, 0, 0, 0, DateTimeKind.Utc),
+        };
     }
 
     private async Task RunToEndAsync(StubClient client)

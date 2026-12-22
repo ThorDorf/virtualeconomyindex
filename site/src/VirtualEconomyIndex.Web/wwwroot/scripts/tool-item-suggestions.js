@@ -18,7 +18,7 @@ for (const input of document.querySelectorAll('[data-enhance="tool-item-suggesti
         const entries = await response.json();
         list.replaceChildren(...entries.map((entry) => {
           const option = document.createElement("option");
-          option.value = entry.slug;
+          option.value = entry[input.dataset.fill || "slug"];
           option.label = entry.name;
           return option;
         }));

@@ -59,6 +59,9 @@ public sealed partial class SourceHistoryImportJob(
             foreach (var progress in state.Sources.Values)
             {
                 progress.WalkStartedAtUtc = null;
+                progress.ConsecutiveFailureCount = 0;
+                progress.PositionBeforeFailures = null;
+                progress.ReturnedToVariantIdentifier = null;
             }
         }
 
@@ -73,7 +76,7 @@ public sealed partial class SourceHistoryImportJob(
             statisticCount += await ImportStatisticsAsync(client, game, state, context.DeadlineUtc, requestSource.Token, cancellationToken);
         }
 
-        var walks = StartWalks(enabledClients, state, SourceHistoryImportOrder.Create(variants, cohortPages.Pages));
+        var walks = StartWalks(enabledClients, state, SourceHistoryImportOrder.Create(variants, cohortPages.Pages, options.Value.MinimumMarketplacesOfFirstVariants));
         var importedCount = 0;
         var skippedCount = 0;
         while (importedCount + skippedCount < options.Value.VariantsPerStep)
@@ -215,7 +218,7 @@ public sealed partial class SourceHistoryImportJob(
         {
             var progress = state.For(client.SourceName);
             if (progress.WalkStartedAtUtc is null
-                || (progress.IsWalkComplete && progress.WalkStartedAtUtc <= nowUtc.AddDays(-options.Value.SeriesRefreshDays)))
+                || (progress.IsWalkComplete && progress.WalkStartedAtUtc <= nowUtc.AddDays(-options.Value.WalkRestartDays)))
             {
                 progress.WalkStartedAtUtc = nowUtc;
                 progress.IsWalkComplete = false;
@@ -230,7 +233,7 @@ public sealed partial class SourceHistoryImportJob(
     }
 
     /// <summary>The next variant whose series is not fresh, or null at the end of the walk; fresh ones are passed. Fresh is half the refresh
-    /// interval, because a walk starts one interval after the previous one started, not after each variant was imported.</summary>
+    /// interval. Walks start more often than that, because the order changes during a walk and a variant can move to a place it has passed.</summary>
     private async Task<(VariantPosition Position, ImportVariant Variant)?> NextVariantAsync(SourceWalk walk, DateTime nowUtc, CancellationToken cancellationToken)
     {
         while (walk.Batch.Count == 0)

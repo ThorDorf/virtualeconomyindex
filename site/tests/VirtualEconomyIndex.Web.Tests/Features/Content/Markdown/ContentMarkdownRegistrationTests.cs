@@ -11,6 +11,7 @@ public sealed class ContentMarkdownRegistrationTests
     public void The_module_registers_one_shared_renderer()
     {
         var services = new ServiceCollection();
+        services.AddOptions();
         new ContentMarkdownModule().Register(services, new ConfigurationBuilder().Build(), new TestHostEnvironment());
         using var provider = services.BuildServiceProvider();
 

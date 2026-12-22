@@ -90,7 +90,7 @@ public sealed class RelatedItemsSectionTests
             Options.Create(new ItemPageOptions()));
         var item = StandardItem() with
         {
-            Collections = [new ItemPageCollectionReadModel("The Phoenix Collection", "the-phoenix-collection")],
+            Collections = [new ItemPageCollectionReadModel("The Phoenix Collection", "the-phoenix-collection", true)],
             RelatedItems = related,
         };
 

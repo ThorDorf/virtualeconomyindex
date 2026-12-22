@@ -96,9 +96,4 @@ Counter-Strike 2 items are sold on many marketplaces, each with its own prices a
 
 There is one more difference. Gold pieces cannot be sold for money within the rules of the game. We therefore show Old School RuneScape prices in gold pieces and never as dollars.
 
-## Sources
-
-- Old School RuneScape Wiki: how offers are matched, slots, tax and exemptions.
-- Jagex, December 2021: why the tax and the item sink were introduced.
-- Jagex, September 2026: larger offers and faster guide prices.
-- The prices in the examples are round numbers for illustration.
+The prices in the examples are round numbers for illustration.

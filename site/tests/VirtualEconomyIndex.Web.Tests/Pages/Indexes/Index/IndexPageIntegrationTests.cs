@@ -31,8 +31,8 @@ public sealed class IndexPageIntegrationTests(DatabaseFixture fixture)
             PublicPageAssertions.AssertPublicPage(response, html, path, "index, follow, max-image-preview:large", "public");
             var document = new HtmlParser().ParseDocument(html);
             Assert.Equal(index.Name, document.QuerySelector("h1")!.TextContent.Trim());
-            Assert.Matches(@"^[\d,]+\.\d{2}$", document.QuerySelector("[data-index-value]")!.TextContent);
-            Assert.NotEmpty(document.QuerySelectorAll("main .index-chart .price-chart__data tbody tr"));
+            Assert.Matches(@"^[\d,]+\.\d{2}$", document.QuerySelector("[data-stage] .price-display__value")!.TextContent);
+            Assert.NotEmpty(document.QuerySelectorAll("#figures-heading ~ .price-history-table tbody tr"));
             Assert.Matches("^/cs2/(items|cases)/", document.QuerySelector("#constituents tbody a")!.GetAttribute("href"));
             Assert.StartsWith($"Virtual Economy Index, {index.Name}, close of ", document.QuerySelector("[data-citation]")!.TextContent, StringComparison.Ordinal);
         }

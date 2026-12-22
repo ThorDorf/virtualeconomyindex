@@ -115,8 +115,7 @@ public sealed class CatalogueImportJobContainersIntegrationTests : IClassFixture
 
         await RunToCompletionAsync(
             ContainerTestCatalogue.Build("test-hash-1"),
-            oddsFile,
-            new Dictionary<string, string?> { ["CatalogueImport:Containers:OddsTierRarityKeys:RareSpecial"] = ContainerTestCatalogue.SpecialRarityKey });
+            oddsFile);
 
         await using var scope = await CreateScopeAsync();
         var odds = await scope.Database.Set<ContainerRarityOdds>().AsNoTracking().ToListAsync();

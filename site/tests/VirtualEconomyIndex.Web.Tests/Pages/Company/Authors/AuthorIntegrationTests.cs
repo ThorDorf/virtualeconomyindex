@@ -1,9 +1,14 @@
 using System.Net;
 using AngleSharp.Html.Parser;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using MySqlConnector;
+using VirtualEconomyIndex.Testing;
+using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Tests.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Tests.Hosting;
-using VirtualEconomyIndex.Testing;
+using VirtualEconomyIndex.Web.Tests.Pages.Home.Shell;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Company.Authors;
 
@@ -60,7 +65,7 @@ public sealed class AuthorIntegrationTests : IAsyncLifetime, IDisposable
     private string databaseConnectionString = string.Empty;
 
     private readonly TemporaryContentRoot contentRoot = new();
-    private HostingWebApplicationFactory? factory;
+    private WebApplicationFactory<Program>? factory;
 
     public async Task InitializeAsync()
     {
@@ -71,7 +76,8 @@ public sealed class AuthorIntegrationTests : IAsyncLifetime, IDisposable
         {
             ["Database:MigrateAtStart"] = "true",
             ["Content:RootDirectory"] = contentRoot.ContentDirectory,
-        });
+        }).WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.AddScoped<INavigationEntryProvider, FakeArticleHubNavigationEntryProvider>()));
 
         // The first client starts the host, which migrates the database before it answers.
         using var warmUp = factory.CreateClient();

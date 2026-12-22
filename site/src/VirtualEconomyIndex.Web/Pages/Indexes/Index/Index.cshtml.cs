@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -17,6 +18,7 @@ namespace VirtualEconomyIndex.Web.Pages.Indexes.Index;
 [OutputCache(PolicyName = OutputCachePolicyNames.Index)]
 public sealed class IndexModel(
     IIndexPageQuery indexPageQuery,
+    IIndexListQuery indexListQuery,
     IndexChartDataFactory chartDataFactory,
     IPageSectionLoader<IndexPageContext> sectionLoader,
     IndexPageBodyBuilder bodyBuilder,
@@ -47,9 +49,16 @@ public sealed class IndexModel(
         var chart = await chartDataFactory.CreateAsync(
             index.Identifier, index.Slug, index.Name, chartRange, bodyBuilder.UnitOf(index.Slug), cancellationToken);
         var sections = await sectionLoader.LoadAsync(new IndexPageContext(page, chartRange), cancellationToken);
-        Body = bodyBuilder.Build(page, chart, sections);
+        var indexes = await indexListQuery.GetAsync(cancellationToken);
 
         FillMetadata(page);
+        Body = bodyBuilder.Build(
+            page,
+            chart,
+            sections,
+            indexes.Indexes.Where(other => other.Identifier != index.Identifier),
+            Heading,
+            Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
         return Page();
     }
 

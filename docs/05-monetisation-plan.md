@@ -373,7 +373,7 @@ Open programmes pay little; direct deals pay. On a credited trade expect 0.4 to 
 ### 5.2 Link format rules
 
 1. **Every** outbound link to a marketplace goes through `GET /go/{marketplace}/`, whether or not an affiliate deal exists, so all clicks are measured. Optional query parameters: `item` (item slug), `variant` (variant slug), `placement` (one of `ComparisonTable`, `ItemSummary`, `MarketplaceProfile`, `FeaturedModule`, `Newsletter`, `Tool`).
-2. The endpoint looks up the marketplace by slug and builds the destination from the stored listing URL or the `Marketplaces:<Name>:AffiliateUrlTemplate` configuration value. It never redirects to a URL taken from the request. Unknown marketplace or item returns status 404.
+2. The endpoint looks up the marketplace by slug and builds the destination from `Marketplaces:<Name>:ListingUrlTemplate`, the stored listing URL or the `Marketplaces:<Name>:AffiliateUrlTemplate` configuration value. It never redirects to a URL taken from the request. Unknown marketplace or item returns status 404.
 3. Response: status 302, `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow`. `/go/` is disallowed in `robots.txt`.
 4. Click log (`affiliate_clicks` table, `docs/07-data-model.md` section 2.6): time in Coordinated Universal Time, marketplace, variant, page type, placement, whether the link carried affiliate parameters. No user identifier is stored (the session cookie is not sent to `/go/`, decision HOST-2) and no cookie is set. Requests from known crawlers are not logged.
 5. Link markup when an affiliate or paid relationship exists: `rel="sponsored nofollow noopener"` and a visible label at the link (decision MON-5). When none exists: `rel="nofollow noopener"` and no label.

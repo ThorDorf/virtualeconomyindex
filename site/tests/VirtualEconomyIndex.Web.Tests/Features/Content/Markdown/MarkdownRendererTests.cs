@@ -1,10 +1,22 @@
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.Markdown;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.Content.Markdown;
 
 public sealed class MarkdownRendererTests
 {
-    private readonly MarkdownRenderer renderer = new();
+    private readonly MarkdownRenderer renderer = new(Options.Create(new ContentOptions()));
+
+    [Fact]
+    public void A_link_to_a_page_that_is_not_published_is_shown_as_text()
+    {
+        var renderer = new MarkdownRenderer(Options.Create(new ContentOptions { UnpublishedPaths = ["/cs2/tools/float-ranges/"] }));
+
+        var html = Assert.Single(renderer.Render("Use the [**float** ranges](/cs2/tools/float-ranges/#wear) tool or [all tools](/cs2/tools/).").Blocks).Html;
+
+        Assert.Equal("<p>Use the <strong>float</strong> ranges tool or <a href=\"/cs2/tools/\">all tools</a>.</p>", html);
+    }
 
     [Fact]
     public void A_script_element_in_the_source_is_shown_as_text()

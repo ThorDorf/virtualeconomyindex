@@ -130,7 +130,11 @@ public sealed class ContainerValuationBuilder(ContainerValuationJobOptions optio
         var cost = Math.Round(ownReferencePrice + keyPrice, 4, MidpointRounding.AwayFromZero);
 
         var result = CaseExpectedValueCalculator.Calculate(
-            new CaseExpectedValueInput(tiers, cost, options.MinimumPricedSharePercent / 100m));
+            new CaseExpectedValueInput(
+                tiers,
+                cost,
+                options.MinimumPricedSharePercent / 100m,
+                options.MinimumPricedSharePercentPerRarity / 100m));
         if (result.ExpectedValue is not { } expectedValue)
         {
             return Skip(ContainerValuationSkipReason.BelowMinimumPricedShare);

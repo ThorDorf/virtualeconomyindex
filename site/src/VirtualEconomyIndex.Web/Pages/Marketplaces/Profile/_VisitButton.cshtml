@@ -1,0 +1,7 @@
+@model VirtualEconomyIndex.Web.Pages.Marketplaces.Profile.MarketplaceVisit
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Marketplaces.Profile.MarketplaceProfileModel> Text
+@if (Model.Link.LabelText is not null)
+{
+  <span class="affiliate-label">@Model.Link.LabelText</span>
+}
+<a class="item-stage__button" href="@Model.Link.Url" rel="@Model.Link.Rel" target="_blank">@Text["Visit", Model.MarketplaceName]<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>

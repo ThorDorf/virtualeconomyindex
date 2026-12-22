@@ -37,7 +37,7 @@ Item value = sum over exteriors of [P(exterior) × (P(StatTrak) × StatTrak pric
 
 The tier probabilities are the odds the game's publisher in China announced in 2017; Valve has not published others. The 10 percent StatTrak chance is our own setting, not a published figure. The exterior probabilities come from the float bands mapped onto each item's float range.
 
-Prices are reference prices. A variant without one uses its last daily close if that is at most 7 days old; otherwise it is left out and its probability is spread over the other variants of the same item. If fewer than 90 percent of the variants are priced, no expected value is shown.
+Prices are reference prices. A variant without one uses its last daily close if that is at most 7 days old; otherwise it is left out and its probability is spread over the other variants of the same item. An expected value is shown only when prices cover at least 90 percent of all openings and at least half of the openings of every rarity.
 
 The cost is the case price plus the key price. The key price is set in configuration, and cases that need no key cost only the case price. The return on investment is (expected value − cost) ÷ cost. The chance of profit is the total probability of outcomes priced above the cost.
 
@@ -61,4 +61,4 @@ Yes. The key is part of the cost, so a higher key price lowers the return.
 
 ### Why is no expected value shown?
 
-The calculator needs prices for at least 90 percent of the variants in the case. When fewer are priced, it shows the contents without an expected value.
+The calculator needs prices that cover at least 90 percent of all openings and at least half of the openings of every rarity. With fewer prices, it shows the contents without an expected value.

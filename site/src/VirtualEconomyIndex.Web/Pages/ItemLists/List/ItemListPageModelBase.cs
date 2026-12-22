@@ -111,7 +111,8 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             Metadata.StructuredData.Add(node);
         }
 
-        var summary = facts is null || request.IsFiltered
+        // The sentences are written in dollars.
+        var summary = facts is null || request.IsFiltered || isInGameCurrency
             ? []
             : services.Summaries.Build(ItemListFacts.StableIdentifier(barePath), facts, minimumSentences: 2, maximumSentences: 4).Sentences;
         var parentListPath = (list.Breadcrumb.Count > 1 ? list.Breadcrumb[^2].Path : null) ?? "/" + list.Game.Slug + "/";
@@ -140,7 +141,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
                 isWeekShown ? row.ChangePercent7Days : row.ChangePercent24Hours,
                 text[isWeekShown ? "CardWindow7Days" : "CardWindow24Hours"].Value,
                 ItemPageBodyBuilder.ParseRarity(row.RarityName),
-                services.PictureColour.GetHueStep(row.ImageSourceUrl, list.Game.Slug))).ToList(),
+                Tint: services.PictureColour.GetHueStep(row.ImageSourceUrl, list.Game.Slug))).ToList(),
             hasPictures ? [] : rows.Select(row => ItemGraphTileOf(list.Game.Slug, row)).ToList(),
             text[!hasPictures ? "CardPeriod30Days" : isWeekShown ? "CardPeriod7Days" : "CardPeriod24Hours"].Value,
             BuildColumns(list.Game.Slug, isInGameCurrency),

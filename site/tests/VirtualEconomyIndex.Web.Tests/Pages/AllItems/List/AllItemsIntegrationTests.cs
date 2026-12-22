@@ -20,7 +20,7 @@ public sealed class AllItemsIntegrationTests(DatabaseFixture fixture) : IAsyncLi
     public Task DisposeAsync() => Task.CompletedTask;
 
     [Fact]
-    public async Task The_page_lists_the_indexable_items_and_not_the_noindex_item()
+    public async Task The_page_lists_every_served_item_the_noindex_item_included()
     {
         using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>());
         using var client = factory.CreateClient();
@@ -32,7 +32,7 @@ public sealed class AllItemsIntegrationTests(DatabaseFixture fixture) : IAsyncLi
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("All Counter-Strike 2 items", document.QuerySelector("h1")!.TextContent.Trim());
         Assert.Contains(document.QuerySelectorAll("main a"), link => link.GetAttribute("href") == IndexableItemPath && link.TextContent.Trim() == "AK-47 | Redline");
-        Assert.DoesNotContain(document.QuerySelectorAll("a"), link => link.GetAttribute("href") == NoIndexItemPath);
+        Assert.Contains(document.QuerySelectorAll("main a"), link => link.GetAttribute("href") == NoIndexItemPath);
 
         // The star of a knife is not a letter: it stands under K, between A and M, and every letter has a link.
         var letters = document.QuerySelectorAll(".letter-group__letter").Select(letter => letter.TextContent.Trim()).ToList();

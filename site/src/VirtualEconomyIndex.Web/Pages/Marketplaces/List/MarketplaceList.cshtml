@@ -2,27 +2,27 @@
 @model VirtualEconomyIndex.Web.Pages.Marketplaces.List.MarketplaceListModel
 @using Microsoft.AspNetCore.Html
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
-@using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Pages.Marketplaces.List
+@using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<MarketplaceListModel> Text
 @inject IDisplayFormatter Formatter
 @{
-  var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
   var columns = new ColumnDefinition[]
   {
-    new("name", Text["ColumnName"].Value),
+    new("name", Text["ColumnName"].Value, Sortable: true),
     new("type", Text["ColumnType"].Value, Priority: 3),
-    new("seller-fee", Text["ColumnSellerFee"].Value, Numeric: true),
+    new("seller-fee", Text["ColumnSellerFee"].Value, Numeric: true, Sortable: true),
     new("buyer-fee", Text["ColumnBuyerFee"].Value, Numeric: true, Priority: 2),
-    new("items", Text["ColumnItems"].Value, Numeric: true),
-    new("cheapest", Text["ColumnCheapest"].Value, Numeric: true, Priority: 2),
+    new("items", Text["ColumnItems"].Value, Numeric: true, Sortable: true),
+    new("cheapest", Text["ColumnCheapest"].Value, Numeric: true, Sortable: true, Priority: 2),
     new("updated", Text["ColumnUpdated"].Value, Priority: 3),
   };
 
-  IHtmlContent Fee(MarketplaceListRow row, decimal? percent) => new StringHtmlContent(
-    row.Marketplace.Fees.IsConfirmed && percent is { } known ? Formatter.FormatSharePercent(known) : Text["NotConfirmed"].Value);
+  var hasUnknownFee = Model.Rows.Any(row => !row.Marketplace.Fees.IsConfirmed || row.Marketplace.Fees.Schedule.SellerFeePercent is null || row.Marketplace.Fees.Schedule.BuyerFeePercent is null);
+  IHtmlContent Fee(MarketplaceListRow row, decimal? percent) =>
+    row.Marketplace.Fees.IsConfirmed && percent is { } known ? new StringHtmlContent(Formatter.FormatSharePercent(known)) : Formatter.MissingValueHtml();
 
   var rows = new List<DataTableRow>();
   foreach (var row in Model.Rows)
@@ -47,7 +47,7 @@
     rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
     {
       ["name"] = name,
-      ["type"] = await Component.InvokeAsync("Badge", new { text = Text["Type." + marketplace.MarketplaceType].Value }),
+      ["type"] = new StringHtmlContent(Text["Type." + marketplace.MarketplaceType].Value),
       ["seller-fee"] = Fee(row, marketplace.Fees.Schedule.SellerFeePercent),
       ["buyer-fee"] = Fee(row, marketplace.Fees.Schedule.BuyerFeePercent),
       ["items"] = new StringHtmlContent(Formatter.FormatCount(marketplace.ItemCoverage, CountContext.Table)),
@@ -56,15 +56,8 @@
     }));
   }
 }
-<vc:breadcrumb trail="@trail" />
-<div class="page-header">
-  <h1>@Model.Heading</h1>
-  <p>@Text["Introduction"]</p>
-  @if (Model.Metadata.ContentModifiedAtUtc is { } updatedAt)
-  {
-    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="updatedAt" />
-  }
-</div>
+<vc:stage content="@Model.Stage" />
+<vc:share-bars label="@Text["BarsLabel"].Value" tint="@Model.Stage.Tint" bars="@Model.Bars" />
 <section class="page-section" aria-labelledby="marketplace-list-heading">
   <h2 id="marketplace-list-heading">@Text["ListHeading"]</h2>
   @if (rows.Count == 0)
@@ -73,11 +66,26 @@
   }
   else
   {
-    <partial name="~/Pages/Support/_SortLinks.cshtml" model="Model.Sort.BuildLinks(Model.BarePath, Text)" />
-    <vc:data-table caption="@Model.Heading" columns="@columns" rows="@rows" show-all-columns="@Model.Sort.ShowAllColumns" caption-hidden="true" />
+    <vc:data-table caption="@Text["ListHeading"].Value" columns="@columns" rows="@rows" sort="@Model.TableSort" show-all-columns="@Model.Sort.ShowAllColumns" caption-hidden="true" />
+    @if (hasUnknownFee)
+    {
+      <p class="mt-3 text-data text-ink-secondary" data-unknown-fee>@Text["UnknownFee"]</p>
+    }
   }
 </section>
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+@if (Model.Comparisons.Count > 0)
+{
+  <section class="page-section" aria-labelledby="marketplace-comparisons-heading">
+    <h2 id="marketplace-comparisons-heading">@Text["ComparisonsHeading"]</h2>
+    <ul class="headline-list">
+      @foreach (var comparison in Model.Comparisons)
+      {
+        <li><a class="headline-list__link" href="@comparison.Path"><span class="headline-list__title">@comparison.Title</span><span class="headline-list__text">@comparison.Text</span></a></li>
+      }
+    </ul>
+  </section>
+}
 <section class="page-section" aria-labelledby="marketplace-excluded-heading">
   <h2 id="marketplace-excluded-heading">@Text["ExcludedHeading"]</h2>
   <div class="prose">
@@ -86,3 +94,4 @@
     <p><a href="@Model.FeeMethodologyPath">@Text["FeeMethodology"]</a></p>
   </div>
 </section>
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Indexes, WhereNextPlace.Game })" />

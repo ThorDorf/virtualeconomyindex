@@ -4,8 +4,8 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Phrasing1" xml:space="preserve"><value>Over the last 30 days the {item} has {direction} {percent} percent, from {from} to {to}.</value></data>
-  <data name="Phrasing2" xml:space="preserve"><value>{item} costs {to} today, having {direction} {percent} percent from {from} 30 days ago.</value></data>
-  <data name="Phrasing3" xml:space="preserve"><value>30 days ago the {item} cost {from}; today it costs {to}, so the price has {direction} {percent} percent.</value></data>
-  <data name="Phrasing4" xml:space="preserve"><value>Since 30 days ago the price of the {item} has {direction} {percent} percent, and it now stands at {to} against {from} then.</value></data>
+  <data name="Phrasing1" xml:space="preserve"><value>Over the last 30 days the reference price of the {item} has {direction} {percent} percent, from {from} to {to}.</value></data>
+  <data name="Phrasing2" xml:space="preserve"><value>The reference price of the {item} is {to}, having {direction} {percent} percent from {from} 30 days ago.</value></data>
+  <data name="Phrasing3" xml:space="preserve"><value>30 days ago the reference price of the {item} was {from}; now it is {to}, so it has {direction} {percent} percent.</value></data>
+  <data name="Phrasing4" xml:space="preserve"><value>The {item} now has a reference price of {to} against {from} 30 days ago: it has {direction} {percent} percent.</value></data>
 </root>
