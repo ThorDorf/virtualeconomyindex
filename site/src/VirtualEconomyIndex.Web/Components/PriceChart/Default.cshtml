@@ -15,10 +15,8 @@
 }
 @if (Model.TableOnly)
 {
-  <h2>@Model.Title</h2>
-  <p class="price-chart__summary">@Model.Summary</p>
   <details class="price-chart__data" open="@Model.DataTableOpen">
-    <summary>@Model.DataSummaryText</summary>
+    <summary>@Model.Summary<icon name="chevron-down" size="16" /></summary>
     <vc:data-table caption="@Model.DataCaption" columns="@Model.DataColumns" rows="@Model.DataRows" density="Compact" caption-hidden="true" />
   </details>
   return;

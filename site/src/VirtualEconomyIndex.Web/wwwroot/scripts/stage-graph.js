@@ -27,7 +27,9 @@ for (const graph of document.querySelectorAll('[data-enhance="stage-graph"]')) {
     note.textContent = noteText;
   };
 
-  graph.addEventListener("pointermove", (event) => {
+  // The whole ground answers, not only the thin line; the text and the buttons on it do not.
+  const ground = graph.parentElement;
+  ground.addEventListener("pointermove", (event) => {
     const box = graph.getBoundingClientRect();
     const share = ((event.clientX - box.left) / box.width) * (100 / right);
     const index = Math.max(0, Math.min(values.length - 1, Math.round(share * (values.length - 1))));
@@ -40,7 +42,7 @@ for (const graph of document.querySelectorAll('[data-enhance="stage-graph"]')) {
     );
   });
 
-  graph.addEventListener("pointerleave", () => {
+  ground.addEventListener("pointerleave", () => {
     stage.toggleAttribute("data-reading", false);
     show(values.length - 1, ...current);
   });

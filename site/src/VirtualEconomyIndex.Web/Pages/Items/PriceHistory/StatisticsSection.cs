@@ -48,7 +48,6 @@ public sealed class StatisticsSection(
 
         var tiles = new List<StatisticModel>
         {
-            Tile("LowestAsk", Price(variant.LowestPrice?.Amount), paths.LowestAskMethodologyPath),
             Tile("HighestBid", Price(highestBid), paths.HighestBidMethodologyPath),
             Tile(
                 "Spread",
@@ -67,10 +66,9 @@ public sealed class StatisticsSection(
                 paths.LiquidityScoreMethodologyPath,
                 score is { } labelled ? text["Liquidity" + LiquidityScoreCalculator.GetLabel(labelled)].Value : null),
             Tile("MarketCapitalisation", string.Empty, paths.MarketCapitalisationMethodologyPath),
-            Count("MarketplacesTracked", variant.MarketplaceCount, paths.ReferencePriceMethodologyPath),
         };
 
-        // A number that is not known yet is left out, and without a price there is nothing to tell.
+        // The lowest price and the marketplaces are in the comparison above. A number that is not known yet is left out, and without a price there is nothing to tell.
         return variant.LowestPrice is null
             ? null
             : new StatisticsModel(text["Heading"].Value, tiles.Where(tile => tile.Value.Length > 0).ToList());

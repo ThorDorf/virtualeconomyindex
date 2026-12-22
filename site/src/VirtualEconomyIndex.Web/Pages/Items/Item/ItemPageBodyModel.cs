@@ -43,9 +43,9 @@ public sealed record ItemPageBodyModel(
     /// <summary>False when the item has no picture address: the stage then shows no empty frame.</summary>
     public bool HasPicture => !string.IsNullOrWhiteSpace(Context.Item.Item.ImageSourceUrl);
 
-    /// <summary>The part of the heading before its first bar ("AK-47"), or null when it has none.</summary>
-    public string? HeadingKind => Heading.IndexOf(Bar, StringComparison.Ordinal) is > 0 and var bar ? Heading[..bar] : null;
+    /// <summary>The part of the heading before its first bar ("AK-47"), without the star of a knife or glove, or null when it has none.</summary>
+    public string? HeadingKind => Heading.IndexOf(Bar, StringComparison.Ordinal) is > 0 and var bar ? Heading[..bar].TrimStart('★', ' ') : null;
 
     /// <summary>The rest of the heading ("Redline").</summary>
-    public string HeadingName => HeadingKind is null ? Heading : Heading[(HeadingKind.Length + Bar.Length)..];
+    public string HeadingName => HeadingKind is null ? Heading.TrimStart('★', ' ') : Heading[(Heading.IndexOf(Bar, StringComparison.Ordinal) + Bar.Length)..];
 }

@@ -20,7 +20,10 @@
   inset-block: 0;
   inset-inline: var(--stage-bleed);
   z-index: -1;
+  overflow: clip;
   background: var(--color-tint-stage);
+  cursor: crosshair;
+  touch-action: pan-y;
 }
 
 .item-stage .breadcrumb {
@@ -39,7 +42,7 @@
   font-size: clamp(2.5rem, 11vw, 3rem);
   line-height: 1;
   font-weight: 650;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   overflow-wrap: anywhere;
 }
 
@@ -59,7 +62,7 @@
   height: 0;
   min-height: 13rem;
   max-width: 44rem;
-  margin-block: calc(var(--spacing) * 4) calc(var(--spacing) * 16);
+  margin-block: calc(var(--spacing) * 4) 8rem;
   background: transparent;
   border-radius: 0;
   overflow: visible;
@@ -73,11 +76,6 @@
   flex-direction: column;
   gap: calc(var(--spacing) * 4);
   margin-block-start: auto;
-  pointer-events: none;
-}
-
-.item-stage__foot :is(a, button) {
-  pointer-events: auto;
 }
 
 .item-stage .price-display {
@@ -97,6 +95,7 @@
 /* Ink with an arrow: green and red are not readable on every ground. The age of the price is stated once, below. */
 .item-stage .price-display__change {
   column-gap: 0.3em;
+  margin-inline-start: calc(var(--spacing) * 2);
   color: var(--color-ink);
   font-weight: 500;
 }
@@ -119,15 +118,19 @@
   font-weight: 500;
 }
 
-.item-stage__facts {
+.item-stage__note {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 calc(var(--spacing) * 5);
-  margin: calc(var(--spacing) * 1) 0 0;
+  gap: 0 calc(var(--spacing) * 4);
 }
 
-.item-stage__facts .freshness-badge,
-.item-stage__facts .freshness-badge * {
+/* While a past day is read, nothing about now stands beside it. */
+[data-reading] .item-stage__note .freshness-badge {
+  display: none;
+}
+
+.item-stage__note .freshness-badge,
+.item-stage__note .freshness-badge * {
   color: inherit;
   font-size: inherit;
   line-height: inherit;
@@ -149,20 +152,24 @@
 }
 
 .item-stage__actions .choice-control {
-  margin-inline-start: calc(var(--spacing) * -3.5);
+  margin-inline-start: calc(var(--spacing) * -2);
 }
 
 .item-stage__actions .choice-control__link {
   color: var(--color-ink);
 }
 
+/* Quieter than elsewhere: the solid button beside it is the one action of the stage. */
 .item-stage__actions .choice-control__link[aria-current] {
-  color: var(--color-canvas);
+  background: color-mix(in oklch, var(--color-ink) 14%, transparent);
+  color: var(--color-ink);
 }
 
 .item-stage__button {
-  display: inline-flex;
+  display: flex;
+  flex: 1 1 auto;
   align-items: center;
+  justify-content: center;
   min-height: 48px;
   padding-inline: calc(var(--spacing) * 6);
   border-radius: var(--radius-full);
@@ -184,8 +191,30 @@
   min-height: 40rem;
 }
 
+/* The page after the stage: wide steps, large headings. */
+.item-stage ~ .page-section {
+  margin-block-start: calc(var(--spacing) * 16);
+}
+
+.item-stage ~ .page-section > h2 {
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
 @media (width >= 48rem) {
+  .item-stage ~ .page-section {
+    margin-block-start: calc(var(--spacing) * 26);
+  }
+
+  .item-stage ~ .page-section > h2 {
+    font-size: 2.75rem;
+  }
+
   .item-stage {
+    --stage-graph-foot: 11.5rem;
+    --stage-graph-height: 9.5rem;
+
     min-height: clamp(36rem, calc(100vh - 5rem), 47rem);
     padding-block-end: calc(var(--spacing) * 8);
   }
@@ -230,6 +259,11 @@
 
   .item-stage__actions {
     justify-content: end;
+    column-gap: calc(var(--spacing) * 8);
+  }
+
+  .item-stage__button {
+    flex: 0 0 auto;
   }
 
   .item-stage--without-picture .item-stage__heading {
@@ -243,7 +277,7 @@
     margin-inline-end: calc((var(--container-rail) + var(--spacing) * 8) * -1);
   }
 
-  .page--with-rail:has(.item-stage) .page__rail {
+  .page--with-rail:has(.page__rail > *):has(.item-stage) .page__rail {
     margin-block-start: 52rem;
   }
 }

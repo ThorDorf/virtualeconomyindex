@@ -1,0 +1,19 @@
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+@functions {
+  // Razor prints data- attributes with a null value, so the optional ones are written whole.
+  private static Microsoft.AspNetCore.Html.IHtmlContent StageAttributes(string? forcedState, bool usesChangePalette) => new Microsoft.AspNetCore.Html.HtmlString(
+      (forcedState is null ? null : "data-force-state=\"" + forcedState + "\"") + (usesChangePalette ? " data-style-guide-palette=\"change\"" : null));
+}
+@foreach (var found in ItemCardFixtures.Cases)
+{
+<section class="style-guide-case" data-style-guide-case="item-card--@found.CaseName">
+  <h3>@found.Title</h3>
+  <div class="style-guide-case__stage" @StageAttributes(found.ForcedState, found.Entry.ChangePercent is not null)>
+    @using (ItemImageFixtures.Scope(Context, ItemImageMode.SteamHotLink))
+    {
+      <vc:item-card name="@found.Entry.Name" url="@found.Entry.Url" image-key="@found.Entry.ImageKey" price="@found.Entry.Price" change-percent="@found.Entry.ChangePercent" grade="@found.Entry.Grade" />
+    }
+  </div>
+</section>
+}

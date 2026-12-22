@@ -84,18 +84,13 @@
   color: var(--color-ink-muted);
 }
 
+/* The label is the link to how the number is calculated. */
 .statistic-tile__method {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-width: 24px;
-  min-height: 24px;
-  margin-inline-start: var(--spacing);
-  border-radius: var(--radius-small);
-  color: var(--color-ink-muted);
-  text-decoration: none;
-  vertical-align: middle;
+  display: inline-block;
+  padding-block: calc(var(--spacing) * 1.5);
+  color: inherit;
+  text-decoration: underline dotted var(--color-border-strong, currentColor);
+  text-underline-offset: 0.3em;
 }
 
 @media (hover: hover) {

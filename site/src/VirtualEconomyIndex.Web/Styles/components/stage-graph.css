@@ -2,10 +2,17 @@
 
 .stage-graph {
   position: absolute;
-  inset: auto 0 0;
-  height: 27rem;
-  cursor: crosshair;
-  touch-action: pan-y;
+  inset: auto 0 var(--stage-graph-foot, 14.5rem);
+  height: var(--stage-graph-height, 7.5rem);
+}
+
+/* The ground goes on below the line; the price is printed on it. */
+.stage-graph::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: 100vh;
+  background: var(--color-tint-ground);
 }
 
 .stage-graph > svg {
@@ -14,6 +21,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
 
 .stage-graph__ground {
@@ -39,12 +47,6 @@
   stroke: var(--color-ink);
   stroke-width: 1.5;
   opacity: 0;
-}
-
-@media (width >= 48rem) {
-  .stage-graph {
-    height: 46%;
-  }
 }
 
 [data-reading] .stage-graph__rule {

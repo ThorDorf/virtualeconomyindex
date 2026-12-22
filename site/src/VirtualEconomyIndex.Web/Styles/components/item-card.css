@@ -1,0 +1,107 @@
+/* ItemCard (design document section 4.4): one item; the name is the only link and its hit area covers the card. */
+
+.item-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(var(--spacing) * 4);
+  border-radius: var(--radius-large);
+  background: var(--color-tint-stage);
+}
+
+/* One modifier per rarity: the content security policy blocks style attributes. */
+.item-card--rarity-consumer { --item-card-edge: var(--color-rarity-consumer); }
+.item-card--rarity-industrial { --item-card-edge: var(--color-rarity-industrial); }
+.item-card--rarity-mil-spec { --item-card-edge: var(--color-rarity-mil-spec); }
+.item-card--rarity-restricted { --item-card-edge: var(--color-rarity-restricted); }
+.item-card--rarity-classified { --item-card-edge: var(--color-rarity-classified); }
+.item-card--rarity-covert { --item-card-edge: var(--color-rarity-covert); }
+.item-card--rarity-extraordinary { --item-card-edge: var(--color-rarity-extraordinary); }
+
+.item-card .item-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin-block-end: calc(var(--spacing) * 3);
+  background: transparent;
+  object-fit: contain;
+  transition: transform 240ms ease-out;
+}
+
+.item-card > .item-card__name {
+  flex: 1;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.item-card__link {
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* The rarity is a dot before the name, never a stripe along the edge. */
+.item-card[class*="--rarity-"] .item-card__link::before {
+  content: "";
+  float: inline-end;
+  width: 8px;
+  height: 8px;
+  margin-block-start: 6px;
+  border-radius: var(--radius-full);
+  background: var(--item-card-edge);
+}
+
+.item-card__kind {
+  display: block;
+  color: var(--color-ink-secondary);
+  font-weight: 500;
+}
+
+.item-card .price-display {
+  margin-block-start: calc(var(--spacing) * 2);
+  font-size: var(--text-body);
+}
+
+/* Ink with an arrow: green and red are not readable on every ground. */
+.item-card .price-display__change {
+  color: var(--color-ink);
+}
+
+.item-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.item-card:has(.item-card__link:focus-visible),
+[data-force-state="focus"] .item-card {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.item-card__link:focus-visible {
+  outline: none;
+}
+
+[data-force-state="hover"] .item-card {
+  background: var(--color-tint-ground);
+}
+
+@media (hover: hover) {
+  .item-card:hover {
+    background: var(--color-tint-ground);
+  }
+
+  .item-card:hover .item-image {
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-card .item-image {
+    transition: none;
+  }
+}

@@ -14,11 +14,8 @@ public sealed class StageGraphViewComponent : ViewComponent
     private const int LineWidth = 1000;
     private const int LineHeight = 100;
 
-    /// <summary>The ground below the lowest point of the line, where the price is printed.</summary>
-    private const int GroundHeight = 130;
-
     /// <summary>The room right of the last point, so that its dot is whole.</summary>
-    private const int EndGap = 16;
+    private const int EndGap = 40;
 
     /// <summary>The empty edge the renderer leaves around the line.</summary>
     private const int RendererPadding = 2;
@@ -37,7 +34,7 @@ public sealed class StageGraphViewComponent : ViewComponent
         }
 
         var viewWidth = LineWidth - RendererPadding + EndGap;
-        var viewHeight = LineHeight + GroundHeight;
+        var viewHeight = LineHeight;
         var lastTop = decimal.Parse(line.PolylinePoints[(line.PolylinePoints.LastIndexOf(',') + 1)..], CultureInfo.InvariantCulture);
         var right = RendererPadding + viewWidth;
 
