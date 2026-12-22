@@ -1,0 +1,28 @@
+#pragma warning disable IDE0130 // The namespace is the project name plus the area folder (conventions of workstream DAT).
+namespace VirtualEconomyIndex.Data.Queries.Pricing;
+
+/// <summary>One item of a price list. Prices are in the currency the game is stored in (decision URL-3).</summary>
+/// <param name="Name">The name of the item.</param>
+/// <param name="UrlPath">The item page, or null while that page is hidden.</param>
+/// <param name="Price">The latest daily close.</param>
+/// <param name="PriceMonthAgo">The close 30 days earlier, or null.</param>
+/// <param name="PriceYearAgo">The close 365 days earlier, or null.</param>
+/// <param name="DailyVolume">The units traded per day, on average over the window, or null when none are known.</param>
+/// <param name="DailyValue">The value traded per day, on average over the window, or null when none is known.</param>
+/// <param name="Closes">The daily closes of the last year, oldest first; empty for a row that is not in the chart.</param>
+public sealed record ItemPriceListRowReadModel(
+    string Name,
+    string? UrlPath,
+    decimal Price,
+    decimal? PriceMonthAgo,
+    decimal? PriceYearAgo,
+    decimal? DailyVolume,
+    decimal? DailyValue,
+    IReadOnlyList<ItemPriceListCloseReadModel> Closes)
+{
+    public decimal? ChangeMonthPercent => ChangePercent(PriceMonthAgo);
+
+    public decimal? ChangeYearPercent => ChangePercent(PriceYearAgo);
+
+    private decimal? ChangePercent(decimal? earlier) => earlier is > 0m ? (Price - earlier.Value) / earlier.Value * 100m : null;
+}

@@ -1,0 +1,45 @@
+@model VirtualEconomyIndex.Web.Pages.ItemPriceLists.List.ComparisonChart
+@functions {
+    // Positions are SVG attributes in percent, because the content security policy does not allow style attributes.
+    private static string Percent(decimal value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+    // Written whole, because Razor keeps the text element for itself.
+    private static Microsoft.AspNetCore.Html.IHtmlContent Label(string position, string x, string y, int offset, string label) =>
+        new Microsoft.AspNetCore.Html.HtmlString(
+            $"<text class=\"comparison-chart__label comparison-chart__label--{position}\" x=\"{x}\" y=\"{y}\" dy=\"{offset}\">{System.Net.WebUtility.HtmlEncode(label)}</text>");
+
+    /// <summary>100.00 as 100; a tick between two whole numbers keeps its decimals.</summary>
+    private static string WholeNumber(string label) => label.EndsWith(".00", StringComparison.Ordinal) ? label[..^3] : label;
+
+    private static string TimePosition(decimal percent) => percent switch { 0m => "first", 100m => "last", _ => "middle" };
+}
+<figure class="comparison-chart">
+    <figcaption>
+        <ul class="comparison-chart__legend">
+            @foreach (var entry in Model.Legend)
+            {
+                <li><span class="comparison-chart__key comparison-chart__key--@entry.Slot" aria-hidden="true"></span>@entry.Name <span class="numeric">@entry.ChangeText</span></li>
+            }
+        </ul>
+    </figcaption>
+    <svg class="comparison-chart__frame" role="img" aria-label="@Model.Summary">
+        @foreach (var tick in Model.Rendering.ValueTicks)
+        {
+            <line class="comparison-chart__grid" x1="0" x2="100%" y1="@Percent(tick.PositionPercent)" y2="@Percent(tick.PositionPercent)" />
+        }
+        <svg viewBox="0 0 1000 300" width="100%" height="100%" preserveAspectRatio="none">
+            @foreach (var path in Model.Rendering.Paths)
+            {
+                <path class="comparison-chart__line comparison-chart__line--@path.Slot" d="@path.LinePath"><title>@Model.Legend[path.Slot - 1].Name @Model.Legend[path.Slot - 1].ChangeText</title></path>
+            }
+        </svg>
+        @foreach (var tick in Model.Rendering.ValueTicks)
+        {
+            @Label("first", "0", Percent(tick.PositionPercent), -6, WholeNumber(tick.Label))
+        }
+        @foreach (var tick in Model.Rendering.TimeTicks)
+        {
+            @Label(TimePosition(tick.PositionPercent), Percent(tick.PositionPercent), "100%", 24, tick.Label)
+        }
+    </svg>
+</figure>
