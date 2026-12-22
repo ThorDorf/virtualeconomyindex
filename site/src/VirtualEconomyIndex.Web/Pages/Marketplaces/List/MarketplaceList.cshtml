@@ -1,0 +1,88 @@
+@page "/marketplaces/"
+@model VirtualEconomyIndex.Web.Pages.Marketplaces.List.MarketplaceListModel
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Marketplaces.List
+@inject Microsoft.Extensions.Localization.IStringLocalizer<MarketplaceListModel> Text
+@inject IDisplayFormatter Formatter
+@{
+  var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+  var columns = new ColumnDefinition[]
+  {
+    new("name", Text["ColumnName"].Value),
+    new("type", Text["ColumnType"].Value, Priority: 3),
+    new("seller-fee", Text["ColumnSellerFee"].Value, Numeric: true),
+    new("buyer-fee", Text["ColumnBuyerFee"].Value, Numeric: true, Priority: 2),
+    new("items", Text["ColumnItems"].Value, Numeric: true),
+    new("cheapest", Text["ColumnCheapest"].Value, Numeric: true, Priority: 2),
+    new("updated", Text["ColumnUpdated"].Value, Priority: 3),
+  };
+
+  IHtmlContent Fee(MarketplaceListRow row, decimal percent) => new StringHtmlContent(
+    row.Marketplace.Fees.IsConfirmed ? Formatter.FormatSharePercent(percent) : Text["NotConfirmed"].Value);
+
+  var rows = new List<DataTableRow>();
+  foreach (var row in Model.Rows)
+  {
+    var marketplace = row.Marketplace;
+    IHtmlContent name = new StringHtmlContent(marketplace.Name);
+    if (row.ProfilePath is not null)
+    {
+      var link = new TagBuilder("a");
+      link.Attributes["href"] = row.ProfilePath;
+      link.InnerHtml.Append(marketplace.Name);
+      name = link;
+    }
+
+    IHtmlContent updated = Formatter.MissingValueHtml();
+    if (marketplace.LastSeenAtUtc is { } lastSeen)
+    {
+      Func<object?, IHtmlContent> time = @<time relative-to="@(new DateTimeOffset(DateTime.SpecifyKind(lastSeen, DateTimeKind.Utc)))"></time>;
+      updated = time(null);
+    }
+
+    rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+    {
+      ["name"] = name,
+      ["type"] = await Component.InvokeAsync("Badge", new { text = Text["Type." + marketplace.MarketplaceType].Value }),
+      ["seller-fee"] = Fee(row, marketplace.Fees.Schedule.SellerFeePercent),
+      ["buyer-fee"] = Fee(row, marketplace.Fees.Schedule.BuyerFeePercent),
+      ["items"] = new StringHtmlContent(Formatter.FormatCount(marketplace.ItemCoverage, CountContext.Table)),
+      ["cheapest"] = new StringHtmlContent(Formatter.FormatSharePercent(marketplace.CheapestShare * 100m)),
+      ["updated"] = updated,
+    }));
+  }
+}
+<vc:breadcrumb trail="@trail" />
+<div class="page-header">
+  <h1>@Model.Heading</h1>
+  <p>@Text["Introduction"]</p>
+  @if (Model.Metadata.ContentModifiedAtUtc is { } updatedAt)
+  {
+    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="updatedAt" />
+  }
+</div>
+<section class="page-section" aria-labelledby="marketplace-list-heading">
+  <h2 id="marketplace-list-heading">@Text["ListHeading"]</h2>
+  @if (rows.Count == 0)
+  {
+    <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" />
+  }
+  else
+  {
+    <partial name="~/Pages/Support/_SortLinks.cshtml" model="Model.Sort.BuildLinks(Model.BarePath, Text)" />
+    <vc:data-table caption="@Model.Heading" columns="@columns" rows="@rows" show-all-columns="@Model.Sort.ShowAllColumns" caption-hidden="true" />
+  }
+</section>
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+<section class="page-section" aria-labelledby="marketplace-excluded-heading">
+  <h2 id="marketplace-excluded-heading">@Text["ExcludedHeading"]</h2>
+  <div class="prose">
+    <p>@Text["ExcludedGambling"]</p>
+    <p>@Text["ExcludedPermission"]</p>
+    <p><a href="@Model.FeeMethodologyPath">@Text["FeeMethodology"]</a></p>
+  </div>
+</section>
