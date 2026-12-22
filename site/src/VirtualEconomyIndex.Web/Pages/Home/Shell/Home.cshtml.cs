@@ -99,8 +99,8 @@ public sealed class HomeModel : PublicPageModel
 
     public IReadOnlyList<HomePageMoverReadModel> Losers { get; private set; } = [];
 
-    /// <summary>The list of every item of the first game, for the hero and gallery links; <c>null</c> before the first game.</summary>
-    public string? AllItemsPath { get; private set; }
+    /// <summary>The hub of the first game, for the hero and gallery links; <c>null</c> while no hub answers. Not the all-items page: it lists only indexable items, so it can be empty.</summary>
+    public string? BrowsePath { get; private set; }
 
     /// <summary>The number of items tracked across the released games.</summary>
     public int ItemCount { get; private set; }
@@ -163,10 +163,10 @@ public sealed class HomeModel : PublicPageModel
         imageKeysByItem = itemsWithImage
             .GroupBy(item => item.GameSlug + "/" + item.ItemSlug, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First().ImageSourceUrl!, StringComparer.Ordinal);
-        MarketGame = overview.Games.FirstOrDefault(game => game.LatestListedCapitalisation is not null);
+        MarketGame = overview.Games.FirstOrDefault(game => game.LatestListedCapitalisation > 0m);
         FeaturedIndex = overview.Indexes.FirstOrDefault(index => index.Value is not null);
         FeaturedIndexChart = FeaturedIndex is null ? null : HomeIndexChart.Build(FeaturedIndex.Sparkline, FeaturedIndex.Value);
-        AllItemsPath = overview.Games.Count > 0 ? "/" + overview.Games[0].Slug + "/all-items/" : null;
+        BrowsePath = Games.Count > 0 ? GameHubPath(Games[0].Slug) : null;
         Gainers = overview.Gainers.Take(options.MoverCount).ToList();
         Losers = overview.Losers.Take(options.MoverCount).ToList();
         ItemCount = overview.ItemCount;

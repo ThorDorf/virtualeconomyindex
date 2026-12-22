@@ -1,6 +1,9 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Data.Queries.Home;
+using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Data.Tests.Queries.Home;
@@ -95,6 +98,22 @@ public sealed class HomePageQueryTests
         Assert.Equal(5.1495m, redline.ChangePercent7Days);
         Assert.Equal(-4.0909m, redline.ChangePercent30Days);
         Assert.Null(redline.ReferencePrice.MarketplaceSlug);
+    }
+
+    [Fact]
+    public async Task AnItemPricedByFewerThanThreeMarketplacesIsNoTopItem()
+    {
+        var home = await GetAsync();
+        await using var context = fixture.CreateContext();
+        var slugs = home.TopItems.Select(item => item.ItemSlug).ToList();
+
+        var counts = await context.Set<ReferencePrice>()
+            .Where(price => context.Set<Item>().Any(item => slugs.Contains(item.Slug) && item.DefaultVariantIdentifier == price.VariantIdentifier))
+            .Select(price => price.MarketplaceCount)
+            .ToListAsync();
+
+        Assert.NotEmpty(counts);
+        Assert.All(counts, count => Assert.True(count >= 3));
     }
 
     [Fact]

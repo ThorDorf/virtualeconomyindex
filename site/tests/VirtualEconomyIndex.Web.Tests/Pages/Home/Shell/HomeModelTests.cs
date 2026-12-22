@@ -118,6 +118,17 @@ public sealed class HomeModelTests
     }
 
     [Fact]
+    public async Task A_market_value_of_zero_is_not_shown()
+    {
+        var overview = HomePageSamples.Overview([]);
+        var model = CreateModel(out _, overview: overview with { Games = [overview.Games[0] with { LatestListedCapitalisation = 0m }] });
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Null(model.MarketGame);
+    }
+
+    [Fact]
     public async Task With_no_article_and_no_tool_the_page_is_still_found_and_both_lists_are_empty()
     {
         var model = CreateModel(out _, descriptors: []);
@@ -153,7 +164,7 @@ public sealed class HomeModelTests
         Assert.Equal([5, 6, 7], model.GalleryItems.Select(item => item.Rank).ToList());
         Assert.Equal("image-key-1", model.ImageKeyFor(model.Gainers[0]));
         Assert.Null(model.ImageKeyFor(model.Losers[0]));
-        Assert.Equal("/cs2/all-items/", model.AllItemsPath);
+        Assert.Equal("/cs2/", model.BrowsePath);
         Assert.NotNull(model.FeaturedIndexChart);
     }
 
@@ -169,7 +180,7 @@ public sealed class HomeModelTests
         Assert.Null(model.MarketGame);
         Assert.Null(model.FeaturedIndex);
         Assert.Null(model.FeaturedIndexChart);
-        Assert.Null(model.AllItemsPath);
+        Assert.Null(model.BrowsePath);
     }
 
     private static ContentSummary Article(string slug, DateOnly publishedOn) =>

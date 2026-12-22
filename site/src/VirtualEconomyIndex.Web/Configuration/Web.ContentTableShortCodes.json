@@ -31,7 +31,7 @@
         },
         "SteamCommunityMarket": {
           "Taken": "Lowest ask and number of listings",
-          "Frequency": "Every 6 hours",
+          "Frequency": "Every 4 hours",
           "Attribution": "Steam Community Market prices. Not affiliated with Valve Corporation.",
           "TermsReadOn": "2026-12-17"
         }

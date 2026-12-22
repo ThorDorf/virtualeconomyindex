@@ -20,6 +20,10 @@ internal sealed class HomePageQuery(
     internal const int SparklineDayCount = 90;
     internal const int MoversListSize = 5;
     internal const int TopItemCount = 50;
+
+    /// <summary>One marketplace can hold a single joke ask (a graffiti at $145,080); a top item needs the asks of several.</summary>
+    internal const int TopItemMinimumMarketplaces = 3;
+
     internal const int LatestContentCount = 3;
     internal const int ChangePercentDecimals = 4;
     internal const int CapitalisationComparisonHours = 24;
@@ -227,7 +231,7 @@ internal sealed class HomePageQuery(
                 from item in context.Set<Item>().AsNoTracking()
                 join game in context.Set<Game>().AsNoTracking() on item.GameIdentifier equals game.Identifier
                 join price in context.Set<ReferencePrice>().AsNoTracking() on item.DefaultVariantIdentifier equals (int?)price.VariantIdentifier
-                where game.IsReleased && item.Status == ItemStatus.Active && price.Price != null
+                where game.IsReleased && item.Status == ItemStatus.Active && price.Price != null && price.MarketplaceCount >= TopItemMinimumMarketplaces
                 // A case, capsule or package has its page under /cases/, not under the item address the home page links to.
                 where !context.Set<Container>().Any(container => container.ItemIdentifier == item.Identifier)
                 orderby price.ListedValue descending, item.Identifier

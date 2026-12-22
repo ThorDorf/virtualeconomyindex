@@ -24,8 +24,8 @@ public sealed class VariantPageIntegrationTests(DatabaseFixture fixture) : IAsyn
     [Fact]
     public async Task A_noindex_variant_page_has_the_variant_heading_noindex_follow_and_its_own_canonical()
     {
-        await SetVariantStateAsync("field-tested", IndexState.NoIndex);
-        await SetVariantStateAsync("minimal-wear", IndexState.NoIndex);
+        await fixture.SetVariantStateAsync("field-tested", IndexState.NoIndex);
+        await fixture.SetVariantStateAsync("minimal-wear", IndexState.NoIndex);
         using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
