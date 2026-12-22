@@ -107,6 +107,7 @@ else
 {
   <partial name="_BudgetRow" model="Model.BudgetItems" />
 }
+<vc:latest-updates game-slug="@Model.GameSlug" />
 @if (Model.Chart is { ValueText: not null } chart)
 {
   <div class="page-section hub-index">

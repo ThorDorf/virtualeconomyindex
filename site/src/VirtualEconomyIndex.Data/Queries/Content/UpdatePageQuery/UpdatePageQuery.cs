@@ -140,6 +140,7 @@ internal sealed class UpdatePageQuery(
                 FirstObservedAtUtc = entity.FirstObservedAtUtc,
                 ReferencePrice = reference == null ? null : reference.Price,
                 ReferenceCalculatedAtUtc = reference == null ? null : (DateTime?)reference.CalculatedAtUtc,
+                UrlPath = ServedPages(PageType.Item).Where(page => page.EntityIdentifier == entity.EntityIdentifier).Select(page => page.UrlPath).FirstOrDefault(),
             };
 
         IQueryable<UpdatePageEntityRow> containerRows =
@@ -161,6 +162,7 @@ internal sealed class UpdatePageQuery(
                 FirstObservedAtUtc = entity.FirstObservedAtUtc,
                 ReferencePrice = reference == null ? null : reference.Price,
                 ReferenceCalculatedAtUtc = reference == null ? null : (DateTime?)reference.CalculatedAtUtc,
+                UrlPath = ServedPages(PageType.Container).Where(page => page.EntityIdentifier == entity.EntityIdentifier).Select(page => page.UrlPath).FirstOrDefault(),
             };
 
         IQueryable<UpdatePageEntityRow> collectionRows =
@@ -179,6 +181,7 @@ internal sealed class UpdatePageQuery(
                 FirstObservedAtUtc = null,
                 ReferencePrice = null,
                 ReferenceCalculatedAtUtc = null,
+                UrlPath = ServedPages(PageType.Collection).Where(page => page.EntityIdentifier == entity.EntityIdentifier).Select(page => page.UrlPath).FirstOrDefault(),
             };
 
         List<UpdatePageEntityRow> entityRows = await itemRows.Concat(containerRows).Concat(collectionRows).ToListAsync(cancellationToken);
@@ -197,6 +200,9 @@ internal sealed class UpdatePageQuery(
         return new UpdatePageReadModel(game, updateReadModel, content, entities, indexEffect, gainers, losers);
     }
 
+    private IQueryable<PageIndexState> ServedPages(PageType pageType) =>
+        context.Set<PageIndexState>().Where(page => page.PageType == pageType && page.State != IndexState.Hidden);
+
     private static UpdatePageEntityReadModel ToEntityReadModel(UpdatePageEntityRow row)
     {
         PriceReadModel? current = row.ReferencePrice is { } price && row.ReferenceCalculatedAtUtc is { } calculatedAtUtc
@@ -213,7 +219,10 @@ internal sealed class UpdatePageQuery(
             row.FirstObservedPrice,
             AsUtcOrNull(row.FirstObservedAtUtc),
             current,
-            ChangePercent(row.FirstObservedPrice, current?.Amount));
+            ChangePercent(row.FirstObservedPrice, current?.Amount))
+        {
+            UrlPath = row.UrlPath,
+        };
     }
 
     private async Task<UpdatePageIndexEffectReadModel?> ReadIndexEffectAsync(short gameIdentifier, decimal? valueBefore, CancellationToken cancellationToken)
@@ -280,6 +289,13 @@ internal sealed class UpdatePageQuery(
                     ClosePrice = candidate.Close,
                     CurrentPrice = candidate.Current,
                     CalculatedAtUtc = candidate.CalculatedAtUtc,
+
+                    // A case is an item too, but its page is the page of the container.
+                    UrlPath = ServedPages(PageType.Item).Where(page => page.EntityIdentifier == candidate.item.Identifier).Select(page => page.UrlPath).FirstOrDefault()
+                        ?? ServedPages(PageType.Container)
+                            .Where(page => context.Set<Container>().Any(container => container.Identifier == page.EntityIdentifier && container.ItemIdentifier == candidate.item.Identifier))
+                            .Select(page => page.UrlPath)
+                            .FirstOrDefault(),
                 });
         }
 
@@ -297,7 +313,10 @@ internal sealed class UpdatePageQuery(
                     mover.VariantSlug,
                     mover.ClosePrice,
                     new PriceReadModel(mover.CurrentPrice, ReferenceCurrencyCode, null, null, AsUtc(mover.CalculatedAtUtc)),
-                    ChangePercent(mover.ClosePrice, mover.CurrentPrice)!.Value));
+                    ChangePercent(mover.ClosePrice, mover.CurrentPrice)!.Value)
+                {
+                    UrlPath = mover.UrlPath,
+                });
 
             return (isGainer ? models.OrderByDescending(model => model.ChangePercent) : models.OrderBy(model => model.ChangePercent)).ToList();
         }

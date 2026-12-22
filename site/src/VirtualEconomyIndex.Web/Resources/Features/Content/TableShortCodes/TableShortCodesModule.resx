@@ -14,6 +14,8 @@
   <data name="ReferencePriceSource" xml:space="preserve"><value>Source: this site’s reference price across marketplaces. Last updated {0}.</value></data>
   <data name="GainersCaption" xml:space="preserve"><value>Largest price rises over {0}</value></data>
   <data name="LosersCaption" xml:space="preserve"><value>Largest price falls over {0}</value></data>
+  <data name="SinceUpdateCaption" xml:space="preserve"><value>Largest price changes since the update</value></data>
+  <data name="ColumnPriceBefore" xml:space="preserve"><value>On the day of the update</value></data>
   <data name="Window24h" xml:space="preserve"><value>24 hours</value></data>
   <data name="Window7d" xml:space="preserve"><value>7 days</value></data>
   <data name="Window30d" xml:space="preserve"><value>30 days</value></data>

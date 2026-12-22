@@ -1,0 +1,54 @@
+@page "/{gameSlug:game}/updates/{updateSlug}/"
+@model VirtualEconomyIndex.Web.Pages.Updates.Update.UpdateModel
+@using Microsoft.Extensions.Localization
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Pages.Updates.List
+@using VirtualEconomyIndex.Web.Pages.Updates.Update
+@inject IStringLocalizer<UpdateModel> Text
+@{
+  Layout = "_ArticleLayout";
+}
+@if (Model.ShowsAffiliateDisclosure)
+{
+  <affiliate-disclosure />
+}
+@if (Model.NewItems is { } newItems)
+{
+  <h2 id="@UpdateModel.NewItemsHeadingIdentifier">@Text["NewItemsHeading"]</h2>
+  <partial name="~/Pages/EditorialBlocks/Tables/_TableBlock.cshtml" model="newItems" />
+}
+@if (Model.ReleaseLinks.Count > 0)
+{
+  <h2 id="@UpdateModel.ReleaseHeadingIdentifier">@Text["ReleaseHeading"]</h2>
+  <ul>
+    @foreach (var release in Model.ReleaseLinks)
+    {
+      <li><a href="@release.Url">@release.Text</a></li>
+    }
+  </ul>
+}
+<partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyView" />
+@if (Model.HasMarketEffect)
+{
+  <h2 id="@UpdateModel.MarketHeadingIdentifier">@Text["MarketHeading"]</h2>
+  @if (Model.IndexEffect is { } effect)
+  {
+    <p>@effect.Before <a href="@effect.Url">@effect.LinkText</a></p>
+  }
+  @if (Model.Movers is { } movers)
+  {
+    <partial name="~/Pages/EditorialBlocks/Tables/_TableBlock.cshtml" model="movers" />
+  }
+}
+@section Next {
+  @if (Model.NextUpdates.Count > 0)
+  {
+    <section class="page-section" aria-labelledby="next-heading">
+      <h2 id="next-heading">@Text["NextHeading"]</h2>
+      <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="Model.NextUpdates" />
+    </section>
+  }
+}
+@section AfterContent {
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+}

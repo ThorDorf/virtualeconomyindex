@@ -10,4 +10,7 @@ public sealed record UpdatePageMoverReadModel(
     string VariantSlug,
     decimal PriceOnUpdateDate,
     PriceReadModel CurrentReferencePrice,
-    decimal ChangePercent);
+    decimal ChangePercent)
+{    /// <summary>The path of the page, or null when it is not served.</summary>
+    public string? UrlPath { get; init; }
+}
