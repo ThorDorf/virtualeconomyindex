@@ -90,9 +90,4 @@ Then check how many are traded in a day. High volume means that the price is tes
 
 Last, compare with Jita. If the price in front of you is 15 percent higher, somebody is asking you to pay for the transport. That can be fair. If it is 80 percent higher, make the trip.
 
-## Sources
-
-- EVE University Wiki, Trading: kinds of orders, skills and the relist fee.
-- EVE Online support: the rates of the broker fee and the sales tax and the skills that lower them.
-- EVE University Wiki, Tax: who pays which charge.
-- The prices in the examples are round numbers for illustration.
+The prices in the examples are round numbers for illustration.

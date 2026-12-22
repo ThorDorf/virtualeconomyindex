@@ -87,8 +87,4 @@ Check the other Worlds of your data center for anything expensive. Ten percent o
 
 And check the quality. Normal and high quality stand in the same list, and the difference in price can be large. For equipment you will replace in two levels, normal quality is nearly always enough.
 
-## Sources
-
-- Final Fantasy XIV Online Wiki: taxes, cities and where to find a market board, and how many offers a retainer holds.
-- The Lodestone: what visitors to another World can and cannot do.
-- The prices in the examples are round numbers for illustration.
+The prices in the examples are round numbers for illustration.

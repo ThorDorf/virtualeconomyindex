@@ -82,9 +82,4 @@ Other games have similar items. World of Warcraft has a token, and Old School Ru
 
 Yes, in ISK. The offers come from the one market PLEX has for the whole game, and on the price page they stand beside Jita, the largest [trade hub](/glossary/trade-hub/). We never calculate a dollar price for ISK or for the items in the game either. All EVE Online prices on this site are in ISK.
 
-## Sources
-
-- CCP Games, 7 July 2025: the single market for PLEX.
-- EVE University Wiki, Trading: orders and skills.
-- EVE University Wiki, Tax: what a seller pays.
-- The prices in the examples are round numbers for illustration.
+The prices in the examples are round numbers for illustration.

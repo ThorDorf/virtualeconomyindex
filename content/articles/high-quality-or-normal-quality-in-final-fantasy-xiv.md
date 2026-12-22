@@ -83,8 +83,4 @@ An example with round numbers: a pair of boots costs 45,000 gil in high quality 
 
 An item page on this site shows the price of normal quality first and lists high quality beside it, with its own page, price and history. Counting them together would mix two different things. We chose normal quality as the main version because every item has one, although for the newest equipment most of the sales are in high quality.
 
-## Sources
-
-- Final Fantasy XIV Online Wiki, High Quality: where it comes from, the difference in values and the change in Endwalker.
-- Final Fantasy XIV Online Wiki, Market Board: how items are offered.
-- The prices in the examples are round numbers for illustration.
+The prices in the examples are round numbers for illustration.

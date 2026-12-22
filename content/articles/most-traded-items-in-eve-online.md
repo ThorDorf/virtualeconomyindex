@@ -95,8 +95,4 @@ Trades by contract are not included. Players use contracts for things the market
 
 How we collect prices is described in [How we measure EVE Online prices](/learn/how-we-measure-eve-online-prices/).
 
-## Sources
-
-- CCP Games, EVE Swagger Interface: prices and volumes per region and day.
-- EVE University Wiki, Trading: orders and contracts.
-- The prices in the table of examples are round numbers for illustration.
+The prices in the table of examples are round numbers for illustration.

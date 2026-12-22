@@ -99,9 +99,4 @@ This site reads the offers in the main station of each of the five hubs and show
 
 The main figure of an item is the median of the hubs that have it for sale. If you want the price that most players use as a reference, look at the line for Jita.
 
-## Sources
-
-- EVE University Wiki, Trade hubs: stations, regions and the value of the offers.
-- EVE University Wiki, Trading: regions and orders.
-- EVE Online support: the rates of tax and fees.
-- The prices in the examples are round numbers for illustration.
+The prices in the examples are round numbers for illustration.

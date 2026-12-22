@@ -99,9 +99,4 @@ Since it is calculated in ISK, the index also reacts when ISK itself loses value
 
 If you see a price that looks wrong, write to us through the [contact page](/contact/) and name the item, the hub and the time.
 
-## Sources
-
-- CCP Games, EVE Swagger Interface: open orders and daily trades.
-- EVE University Wiki, Trade hubs: stations and regions.
-- EVE Online support: tax and fees.
-- © 2014 CCP hf. All rights reserved. "EVE", "EVE Online", "CCP", and all related logos and images are trademarks or registered trademarks of CCP hf. This site is not affiliated with CCP hf.
+© 2014 CCP hf. All rights reserved. "EVE", "EVE Online", "CCP", and all related logos and images are trademarks or registered trademarks of CCP hf. This site is not affiliated with CCP hf.
