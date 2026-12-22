@@ -57,7 +57,7 @@
 <output class="what-if__answer" form="@FormIdentifier" aria-live="off">
     @if (Model.Outcome is { } answer)
     {
-        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseAnswer.cshtml" model="(answer, Model.IsExample, Model.Trail)" />
+        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseAnswer.cshtml" model="(answer, Model)" />
     }
     else
     {

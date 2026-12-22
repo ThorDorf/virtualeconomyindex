@@ -20,10 +20,6 @@ public static class KnownFailures
         new("/play/higher-or-lower/", nameof(CommonChecks.Robots), "give the sample data enough items with a picture and a daily close (follow-up for workstream DAT); HigherOrLowerPageTests cover the full page"),
         new("/play/higher-or-lower/", nameof(CommonChecks.Freshness), "the same: without a round there is no price date"),
 
-        // An answer of this calculator is not indexed: only the page without a question is.
-        new("/cs2/tools/what-if-you-had-bought/?", nameof(CommonChecks.Robots), "answers are noindex on purpose (TLS-021); a page without a stored state is expected to be indexable"),
-        new("/cs2/tools/what-if-you-had-bought/?", nameof(CommonChecks.Title), "the title of an answer names the item and is not shown in search results"),
-        new("/cs2/tools/what-if-you-had-bought/?", nameof(CommonChecks.Description), "the same for the description"),
 
         // Pages that differ from the playbook.
         new("/pricing/$", nameof(CommonChecks.Robots), "not indexed while billing is off (WEB-053); a page without a stored state is expected to be indexable"),
@@ -31,6 +27,7 @@ public static class KnownFailures
         new("/play/higher-or-lower/$", nameof(CommonChecks.Robots), "not indexed while the prices give no full game, as with the sample data (WEB-060); a page without a stored state is expected to be indexable"),
         new("/play/higher-or-lower/$", nameof(CommonChecks.Freshness), "a game has no update time"),
         new("/$", nameof(CommonChecks.Freshness), "the home page shows no update time and sends no Last-Modified (WEB-008 follow-up)"),
+        new("/learn/$", nameof(CommonChecks.Freshness), "the sample articles have no text, so the hub is empty and has no update time (follow-up for workstream DAT)"),
         new("/glossary/", nameof(CommonChecks.Freshness), "the glossary hub and term pages show no update time (WEB-042 follow-up)"),
     ];
 
