@@ -24,6 +24,7 @@ namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 public sealed class ItemPriceListModel(
     ItemPriceListReader reader,
     ItemPriceListViewBuilder viewBuilder,
+    ItemPriceListMethodComparisonBuilder methodComparisonBuilder,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter formatter,
@@ -33,6 +34,11 @@ public sealed class ItemPriceListModel(
     private const int NextStageCount = 2;
 
     public ItemPriceListView View { get; private set; } = null!;
+
+    /// <summary>The training methods side by side; null for a list without them.</summary>
+    public ItemPriceListMethodComparison? Methods { get; private set; }
+
+    public string TableHeading { get; private set; } = string.Empty;
 
     public string Heading { get; private set; } = string.Empty;
 
@@ -45,6 +51,8 @@ public sealed class ItemPriceListModel(
     /// <summary>True for <c>?columns=all</c>: a narrow screen shows every column and scrolls sideways.</summary>
     public bool ShowAllColumns { get; private set; }
 
+    public int MaximumDaysToBuyMethodItems => options.Value.MaximumDaysToBuyMethodItems;
+
     public IStringLocalizer<ItemPriceListModel> Text => text;
 
     public async Task<IActionResult> OnGetAsync(string gameSlug, string listSlug, string? columns, CancellationToken cancellationToken)
@@ -56,6 +64,9 @@ public sealed class ItemPriceListModel(
         }
 
         View = viewBuilder.Build(gameSlug, listSlug, list);
+        Methods = methodComparisonBuilder.Build(gameSlug, listSlug, list, await reader.ReadMethodPricesAsync(gameSlug, listSlug, cancellationToken));
+        var tableHeading = text[listSlug + ".TableHeading"];
+        TableHeading = tableHeading.ResourceNotFound ? text["TableHeading"].Value : tableHeading.Value;
         ShowAllColumns = columns == DataTableUrlBuilder.AllColumnsValue;
         Heading = text[listSlug + ".Heading"].Value;
         var lastDate = new DateTimeOffset(list.LastDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
