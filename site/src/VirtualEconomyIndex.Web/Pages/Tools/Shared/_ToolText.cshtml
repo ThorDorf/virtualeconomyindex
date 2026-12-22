@@ -1,0 +1,22 @@
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@model string
+@* One text of a tool's resource file: every line is a paragraph, and lines that start with "- " form a list. *@
+@{
+    var lines = Model.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
+@for (var index = 0; index < lines.Length; index++)
+{
+    if (!lines[index].StartsWith("- ", StringComparison.Ordinal))
+    {
+        <p>@lines[index]</p>
+        continue;
+    }
+
+    <ul>
+        @for (; index < lines.Length && lines[index].StartsWith("- ", StringComparison.Ordinal); index++)
+        {
+            <li>@lines[index][2..]</li>
+        }
+    </ul>
+    index--;
+}

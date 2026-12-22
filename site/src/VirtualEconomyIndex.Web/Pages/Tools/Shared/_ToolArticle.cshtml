@@ -1,0 +1,46 @@
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@model ToolPageModel
+@inject IStringLocalizer<ToolShared> Shared
+@inject IStringLocalizerFactory LocalizerFactory
+@inject IDisplayFormatter Formatter
+@* Everything below the calculator, the same on every tool page (product specification section 3.16). *@
+@{
+    var descriptor = Model.Descriptor!;
+    var text = LocalizerFactory.Create(descriptor.ResourceType);
+    var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+    var updated = new DateTimeOffset(descriptor.LastModifiedOn.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+}
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+<section class="page-section" aria-labelledby="how-it-works-heading">
+    <h2 id="how-it-works-heading">@Shared["HowItWorksHeading"]</h2>
+    <div class="prose">
+        <partial name="~/Pages/Tools/Shared/_ToolText.cshtml" model="@(text["HowItWorks"].Value)" />
+    </div>
+</section>
+<section class="page-section" aria-labelledby="worked-example-heading">
+    <h2 id="worked-example-heading">@Shared["WorkedExampleHeading"]</h2>
+    <div class="prose">
+        <partial name="~/Pages/Tools/Shared/_ToolText.cshtml" model="@(text["WorkedExample"].Value)" />
+    </div>
+</section>
+<section class="page-section" aria-labelledby="questions-heading">
+    <h2 id="questions-heading">@Shared["QuestionsHeading"]</h2>
+    <div class="prose">
+        @for (var number = 1; !text["Question" + number.ToString(CultureInfo.InvariantCulture)].ResourceNotFound; number++)
+        {
+            <h3>@text["Question" + number.ToString(CultureInfo.InvariantCulture)]</h3>
+            <partial name="~/Pages/Tools/Shared/_ToolText.cshtml" model="@(text["Answer" + number.ToString(CultureInfo.InvariantCulture)].Value)" />
+        }
+    </div>
+</section>
+<partial name="~/Pages/Tools/Shared/_ToolRelatedLinks.cshtml" model="descriptor" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+<partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
+<p>@Shared["UpdatedLabel"] <time datetime="@descriptor.LastModifiedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Formatter.FormatDate(updated)</time></p>
+@* The calculator layout has no place for the breadcrumb above the heading, so it stands at the end of the page. *@
+<vc:breadcrumb trail="@trail" />
