@@ -13,7 +13,7 @@ public sealed class SearchEndToEndTests(SiteFixture site)
     public async Task Searching_from_the_header_form_finds_the_item()
     {
         var page = await site.NewPageAsync(javaScriptEnabled: false);
-        await page.GotoAsync("/about/");
+        await page.GotoAsync("/cs2/cases/");
 
         await page.Locator("header form.search-box input[name=q]").First.FillAsync("redline");
         await page.Locator("header form.search-box input[name=q]").First.PressAsync("Enter");
