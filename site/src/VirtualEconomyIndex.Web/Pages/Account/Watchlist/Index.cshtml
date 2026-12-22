@@ -1,0 +1,25 @@
+@page "/account/watchlist/"
+@model VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel
+@using VirtualEconomyIndex.Web.Pages.Account.Watchlist
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel> Text
+<require-script name="stage-graph" />
+<require-script name="watchlist" />
+<div class="watchlist" data-watchlist-page>
+  <vc:stage content="@WatchlistViewBuilder.BuildEmptyStage(Text)" />
+</div>
+<p class="watchlist__notice" role="alert" data-watchlist-failed hidden>@Text["Failed"]</p>
+<noscript><p class="watchlist__notice">@Text["WithoutScript"]</p></noscript>
+@if (Model.Suggestions.Count > 0)
+{
+  <section class="page-section" aria-labelledby="watchlist-suggestions-heading">
+    <h2 id="watchlist-suggestions-heading">@Text["SuggestionsHeading"]</h2>
+    <ul class="item-grid item-grid--four-columns">
+      @foreach (var item in Model.Suggestions)
+      {
+        <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@item.ChangeWindow" /></li>
+      }
+    </ul>
+  </section>
+}
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Game, WhereNextPlace.Indexes })" />
