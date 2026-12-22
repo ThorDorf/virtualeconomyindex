@@ -115,6 +115,7 @@ public sealed class SourceHistoryImportJobTests
             {
                 "Name 1" => new System.Text.Json.JsonException("not JSON"),
                 "Name 2" => null,
+                "Name 3" => new Polly.CircuitBreaker.BrokenCircuitException(),
                 _ => new HttpRequestException("broken", null, HttpStatusCode.InternalServerError),
             },
         };
@@ -125,9 +126,13 @@ public sealed class SourceHistoryImportJobTests
         Assert.Equal(["Name 1", "Name 2", "Name 3", "Name 4", "Name 5"], broken.RequestedNames);
         Assert.Equal(6, working.RequestedNames.Count);
 
+        // After the rest the walk returns to the first of the three once, then passes them.
         clock.Advance(TimeSpan.FromMinutes(61));
         await RunToEndAsync(broken, working);
-        Assert.Equal("Name 6", broken.RequestedNames[^1]);
+        Assert.Equal(["Name 3", "Name 4", "Name 5"], broken.RequestedNames.Skip(5));
+        clock.Advance(TimeSpan.FromMinutes(61));
+        await RunToEndAsync(broken, working);
+        Assert.Equal(["Name 6"], broken.RequestedNames.Skip(8));
         Assert.Equal(6, working.RequestedNames.Count);
     }
 

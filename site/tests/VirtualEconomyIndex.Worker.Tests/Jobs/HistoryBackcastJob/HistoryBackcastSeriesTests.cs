@@ -20,10 +20,14 @@ public sealed class HistoryBackcastSeriesTests
     [Fact]
     public void A_series_is_scaled_to_the_first_own_close()
     {
-        // Steam sits a quarter above the own close of the same day; yesterday it was 20 percent lower.
-        var days = Create([Steam(Friday, 10m, "USD", 9), Steam(Friday.AddDays(1), 12.5m, "USD")], new FirstOwnClose(Friday.AddDays(1), 10m), out _);
+        // Steam sits a quarter above the own close, and one odd sale on the day itself does not count.
+        var days = Create(
+            [Steam(Friday.AddDays(-1), 20m, "USD", 9), Steam(Friday, 12.5m, "USD"), Steam(Friday.AddDays(1), 12.5m, "USD"), Steam(Friday.AddDays(2), 30m, "USD")],
+            new FirstOwnClose(Friday.AddDays(2), 10m),
+            out _);
 
-        Assert.Equal((Friday, 8m, 9), (Assert.Single(days).PriceDate, days[0].Price, days[0].TotalQuantity));
+        Assert.Equal([16m, 10m, 10m], days.Select(day => day.Price));
+        Assert.Equal(9, days[0].TotalQuantity);
     }
 
     [Fact]
@@ -40,7 +44,7 @@ public sealed class HistoryBackcastSeriesTests
     public void One_source_gives_the_whole_series()
     {
         var days = Create(
-            [CsFloat(Friday, 7m), Steam(Friday, 5m, "USD"), CsFloat(Friday.AddDays(1), 8m), Steam(Friday.AddDays(2), 6m, "USD")], new FirstOwnClose(Friday.AddDays(2), 6m), out _);
+            [CsFloat(Friday, 7m), Steam(Friday, 5m, "USD"), CsFloat(Friday.AddDays(1), 8m), Steam(Friday.AddDays(2), 6m, "USD")], new FirstOwnClose(Friday.AddDays(2), 5.5m), out _);
 
         Assert.Equal([5m, 5m], days.Select(day => day.Price));
     }
@@ -48,7 +52,7 @@ public sealed class HistoryBackcastSeriesTests
     [Fact]
     public void A_source_without_a_price_near_the_first_own_close_or_far_from_it_gives_way_to_the_next()
     {
-        var close = new FirstOwnClose(Friday, 10m);
+        var close = new FirstOwnClose(Friday, 9.5m);
 
         Assert.Equal([9m], Create([Steam(Friday.AddDays(-8), 10m, "USD"), CsFloat(Friday.AddDays(-1), 9m), CsFloat(Friday, 10m)], close, out _).Select(day => day.Price));
         Assert.Equal([9m], Create([Steam(Friday.AddDays(-1), 51m, "USD"), CsFloat(Friday.AddDays(-1), 9m), CsFloat(Friday, 10m)], close, out _).Select(day => day.Price));
@@ -67,7 +71,7 @@ public sealed class HistoryBackcastSeriesTests
     [Fact]
     public void A_day_without_a_point_repeats_the_day_before_up_to_the_first_own_close()
     {
-        var days = Create([Steam(Friday, 5m, "USD", 9), Steam(Friday.AddDays(2), 6m, "USD")], new FirstOwnClose(Friday.AddDays(4), 6m), out _);
+        var days = Create([Steam(Friday, 5m, "USD", 9), Steam(Friday.AddDays(2), 6m, "USD")], new FirstOwnClose(Friday.AddDays(4), 5.5m), out _);
 
         Assert.Equal([(5m, 9), (5m, 9), (6m, 0), (6m, 0)], days.Select(day => (day.Price, day.TotalQuantity)));
         Assert.Equal(Enumerable.Range(0, 4).Select(Friday.AddDays), days.Select(day => day.PriceDate));

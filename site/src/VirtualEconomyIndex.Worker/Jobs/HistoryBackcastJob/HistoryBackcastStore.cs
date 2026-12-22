@@ -24,15 +24,15 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
         """;
 
     /// <summary>
-    /// The first own close is new (no backcast before it yet), or its day ended since the previous run, so that it is final. Every
-    /// lookup is by primary key.
+    /// The first own close is new (no backcast before it yet), or it has become final since the previous run: the rollup still writes
+    /// a day during the day after it. Every lookup is by primary key.
     /// </summary>
     private const string OwnCloseChanged = """
         (SELECT IF(first_row.history_basis = 'Archive' AND first_row.price_date >= @previousDay, 1, 0) FROM reference_price_daily AS first_row
             WHERE first_row.variant_identifier = variant.identifier ORDER BY first_row.price_date LIMIT 1) = 1
         OR EXISTS (
             SELECT 1 FROM reference_price_daily AS ended
-            WHERE ended.variant_identifier = variant.identifier AND ended.price_date >= @previousDay AND ended.price_date < @today AND ended.history_basis = 'Archive'
+            WHERE ended.variant_identifier = variant.identifier AND ended.price_date >= @previousDay AND ended.price_date < @lastOpenDay AND ended.history_basis = 'Archive'
                 AND NOT EXISTS (
                     SELECT 1 FROM reference_price_daily AS earlier
                     WHERE earlier.variant_identifier = ended.variant_identifier AND earlier.price_date = DATE_SUB(ended.price_date, INTERVAL 1 DAY) AND earlier.history_basis = 'Archive'))
@@ -109,8 +109,8 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
                 if (importedSinceUtc is { } since)
                 {
                     command.Parameters.AddWithValue("@importedSinceUtc", since);
-                    command.Parameters.AddWithValue("@previousDay", since.Date);
-                    command.Parameters.AddWithValue("@today", today.ToDateTime(TimeOnly.MinValue));
+                    command.Parameters.AddWithValue("@previousDay", since.Date.AddDays(-1));
+                    command.Parameters.AddWithValue("@lastOpenDay", today.AddDays(-1).ToDateTime(TimeOnly.MinValue));
                 }
             },
             reader => reader.GetInt32(0),

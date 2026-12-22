@@ -3,6 +3,7 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Polly;
 using VirtualEconomyIndex.Data.Writers;
 using VirtualEconomyIndex.Domain.SourceHistory;
 using VirtualEconomyIndex.Ingestion.History.Contract;
@@ -198,6 +199,7 @@ public sealed partial class SourceHistoryImportJob(
         }
 
         progress.StatisticsImportedAtUtc = nowUtc;
+        progress.ConsecutiveFailureCount = 0;
         await store.WriteProgressAsync(state.Serialise(), nowUtc, cancellationToken);
         return rows.Count;
     }
@@ -302,6 +304,12 @@ public sealed partial class SourceHistoryImportJob(
         }
         catch (Exception exception) when (IsUnusableAnswer(exception))
         {
+            if (progress.ConsecutiveFailureCount == 0)
+            {
+                progress.FirstFailedVariantIdentifier = variant.VariantIdentifier;
+                progress.PositionBeforeFailures = progress.Position;
+            }
+
             walk.MoveTo(next.Position);
             LogSkipped(sourceName, variant.VariantIdentifier, "the source gave no usable answer");
             CountFailure(sourceName, progress, exception);
@@ -320,9 +328,9 @@ public sealed partial class SourceHistoryImportJob(
         return true;
     }
 
-    /// <summary>An error status, a broken connection, or a body that is not what the source documents.</summary>
+    /// <summary>An error status, a broken connection, a body that is not what the source documents, or a request the resilience handler gave up on.</summary>
     private static bool IsUnusableAnswer(Exception exception) =>
-        exception is HttpRequestException or JsonException or FormatException or InvalidDataException or IOException;
+        exception is HttpRequestException or ExecutionRejectedException or JsonException or FormatException or InvalidDataException or IOException;
 
     private void CountFailure(string sourceName, SourceProgress progress, Exception exception)
     {
@@ -333,6 +341,13 @@ public sealed partial class SourceHistoryImportJob(
             progress.ConsecutiveFailureCount = 0;
             progress.PausedUntilUtc = UtcNow().AddMinutes(options.Value.FailurePauseMinutes);
             LogPaused(sourceName, progress.PausedUntilUtc.Value);
+
+            // An outage costs no variant its history; variants that fail again after the rest are passed.
+            if (progress.FirstFailedVariantIdentifier is { } firstFailed && firstFailed != progress.ReturnedToVariantIdentifier)
+            {
+                progress.ReturnedToVariantIdentifier = firstFailed;
+                progress.Position = progress.PositionBeforeFailures;
+            }
         }
     }
 

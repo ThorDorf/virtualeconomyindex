@@ -6,6 +6,8 @@ internal static class HistoryBackcastSeries
     /// <summary>The decimals of the price columns (<c>DECIMAL(18,4)</c>).</summary>
     private const int PriceDecimalPlaces = 4;
 
+    private const int AnchorPriceCount = 3;
+
     private const string DollarCode = "USD";
 
     /// <summary>
@@ -69,8 +71,8 @@ internal static class HistoryBackcastSeries
     }
 
     /// <summary>
-    /// Own close / source price of the same day, else of the last day before it, else of the first day after it, each at most
-    /// <c>MaximumAnchorDistanceDays</c> away. Null without such a price, or when the two are so far apart that they cannot be the same item.
+    /// Own close / the median of the last three source prices up to its day, or of the first three after it when there is none before,
+    /// all at most <c>MaximumAnchorDistanceDays</c> away: one odd sale must not set the level of a whole history. Null without such a price, or when the two are so far apart that they cannot be the same item.
     /// </summary>
     private static decimal? ScaleFactor(List<(DateOnly Date, decimal Price, int Volume)> prices, FirstOwnClose firstOwnClose, HistoryBackcastJobOptions options)
     {
@@ -80,8 +82,10 @@ internal static class HistoryBackcastSeries
             return null;
         }
 
-        var before = near.FindLastIndex(price => price.Date <= firstOwnClose.Day);
-        var factor = firstOwnClose.Price / near[Math.Max(before, 0)].Price;
+        var before = near.Where(price => price.Date <= firstOwnClose.Day).TakeLast(AnchorPriceCount).ToList();
+        var anchors = (before.Count > 0 ? before : [.. near.Take(AnchorPriceCount)]).Select(price => price.Price).Order().ToList();
+        var median = (anchors[(anchors.Count - 1) / 2] + anchors[anchors.Count / 2]) / 2m;
+        var factor = firstOwnClose.Price / median;
         return factor <= options.MaximumScaleFactor && factor >= 1m / options.MaximumScaleFactor ? factor : null;
     }
 
