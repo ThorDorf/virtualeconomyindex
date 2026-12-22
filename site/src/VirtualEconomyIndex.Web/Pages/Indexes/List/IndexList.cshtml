@@ -62,12 +62,16 @@ else
   }
   else
   {
-    <ul class="m-0 mb-8 grid list-none grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-4 p-0">
-      @foreach (var tile in Model.Tiles)
-      {
-        <li><vc:item-graph-tile content="@tile" /></li>
-      }
-    </ul>
+    @* One tile alone would only repeat its row of the table. *@
+    @if (Model.Tiles.Count > 1)
+    {
+      <ul class="m-0 mb-8 grid list-none grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-4 p-0">
+        @foreach (var tile in Model.Tiles)
+        {
+          <li><vc:item-graph-tile content="@tile" /></li>
+        }
+      </ul>
+    }
     <vc:data-table caption="@Text["EveryIndexHeading"].Value" columns="@columns" rows="@rows" show-all-columns="@showAllColumns" caption-hidden="true" />
   }
 </section>
