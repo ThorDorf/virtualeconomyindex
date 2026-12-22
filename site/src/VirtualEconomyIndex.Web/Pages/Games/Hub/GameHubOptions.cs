@@ -25,4 +25,36 @@ public sealed class GameHubOptions
     /// <summary>The methodology page of the index tiles, and of the chart when the index has no page of its own.</summary>
     [Required]
     public string IndexMethodologyPath { get; set; } = "/methodology/index-rules/";
+
+    /// <summary>The number of items read for the market map, the category pictures and the budget row.</summary>
+    [Range(1, 1000)]
+    public int MarketItemReadCount { get; set; } = 200;
+
+    /// <summary>The number of tiles of the market map; 5 large, 6 wide and 16 small ones fill its grid.</summary>
+    [Range(1, 60)]
+    public int MarketMapItemCount { get; set; } = 27;
+
+    /// <summary>With fewer items than this the hub has no market map.</summary>
+    [Range(1, 60)]
+    public int MarketMapMinimumItemCount { get; set; } = 11;
+
+    /// <summary>From this change on, up or down, a tile has the middle colour.</summary>
+    [Range(0.1, 100)]
+    public decimal MarketMapMediumChangePercent { get; set; } = 3m;
+
+    /// <summary>From this change on, up or down, a tile has the strongest colour.</summary>
+    [Range(0.1, 1000)]
+    public decimal MarketMapLargeChangePercent { get; set; } = 8m;
+
+    /// <summary>The number of items of the "What does your budget buy?" row.</summary>
+    [Range(2, 60)]
+    public int BudgetItemCount { get; set; } = 24;
+
+    /// <summary>With fewer items than this the hub has no budget row.</summary>
+    [Range(2, 60)]
+    public int BudgetMinimumItemCount { get; set; } = 8;
+
+    /// <summary>The number of cards of the risers, the fallers and the newest cases.</summary>
+    [Range(1, 10)]
+    public int CardCount { get; set; } = 3;
 }
