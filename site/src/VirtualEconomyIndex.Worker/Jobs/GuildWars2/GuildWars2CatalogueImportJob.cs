@@ -32,10 +32,7 @@ public sealed class GuildWars2CatalogueImportJob(
         }
 
         var target = new ExchangeCatalogueTarget(settings.GameSlug, settings.ItemClassKey, [settings.MarketplaceSlug], GuildWars2Categories.Names, settings.BatchSize);
-        if (!await writer.IsReadyAsync(target, cancellationToken))
-        {
-            return JobStepResult.Completed(0, 0, "The game or its exchange does not exist yet.");
-        }
+        await writer.EnsureReadyAsync(target, cancellationToken);
 
         // A paused source fails the step, so that the next call tries again; a finished run would wait a week.
         var sales = await client.GetSalesAsync(cancellationToken);
