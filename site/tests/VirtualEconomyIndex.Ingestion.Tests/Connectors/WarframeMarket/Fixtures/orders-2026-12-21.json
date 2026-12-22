@@ -1,0 +1,6 @@
+{"apiVersion":"0.25.0","data":{"sell":[
+{"id":"1","type":"sell","platinum":125,"quantity":1,"perTrade":1,"rank":5,"visible":true,"itemId":"a","user":{"ingameName":"player removed","status":"ingame"}},
+{"id":"2","type":"sell","platinum":120,"quantity":20,"perTrade":1,"rank":5,"visible":true,"itemId":"a","user":{"ingameName":"player removed","status":"online"}}],
+"buy":[
+{"id":"3","type":"buy","platinum":80,"quantity":1,"perTrade":1,"rank":5,"visible":true,"itemId":"a","user":{"ingameName":"player removed","status":"ingame"}},
+{"id":"4","type":"buy","platinum":82,"quantity":1,"perTrade":1,"rank":5,"visible":true,"itemId":"a","user":{"ingameName":"player removed","status":"ingame"}}]},"error":null}

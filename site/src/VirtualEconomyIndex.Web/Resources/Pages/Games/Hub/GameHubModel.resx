@@ -108,6 +108,13 @@ Prices come from three marketplaces where players sell items to each other: Waxp
 A low asking price is not always a trade that went through. When only one or two copies are for sale, a single seller sets the price, and it can jump from one day to the next. The number for sale on each page tells you how much weight to give it. We keep every daily price, and the chart on each page grows from the day we started.
 
 Virtual Economy Index sells no items and owns no marketplace. Nothing here is advice to buy or sell. Team Fortress 2 is a game by Valve Corporation. This site is not affiliated with them or endorsed by them.</value></data>
+  <data name="Introduction.Warframe" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
+
+Prices are in platinum and come from warframe.market, where players offer items to each other. Each one is the lowest price asked by a seller who is online. We follow the items that players spend the most platinum on: prime sets and their parts, arcanes, mods and rare weapons.
+
+A mod or an arcane has two prices, one unranked and one at its highest rank. On the page of a set you can see whether it is cheaper to buy it whole or part by part.
+
+The history before we started is the average price of the trades that players reported each day. From then on, every day closes with a price of our own, and those closes draw the graphs.</value></data>
   <data name="ItemCount.Magic" xml:space="preserve"><value>{0} cards</value></data>
   <data name="ItemCountOne.Magic" xml:space="preserve"><value>{0} card</value></data>
   <data name="ItemsTrackedLabel.Magic" xml:space="preserve"><value>Cards tracked</value></data>

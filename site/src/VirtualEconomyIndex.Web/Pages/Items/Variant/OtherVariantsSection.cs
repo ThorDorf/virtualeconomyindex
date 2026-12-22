@@ -9,7 +9,7 @@ namespace VirtualEconomyIndex.Web.Pages.Items.Variant;
 
 /// <summary>
 /// "Other variants" (playbook 3.3; product specification 3.5): every variant of the item with its reference price, 30 day
-/// change, listings and liquidity score. The current variant and variants without a served page are plain text, the others link to their pages.
+/// change, listings and liquidity score, the last two not for a game with its own exchange. The current variant and variants without a served page are plain text, the others link to their pages.
 /// </summary>
 public sealed class OtherVariantsSection(IDisplayFormatter formatter, IStringLocalizer<OtherVariantsSection> text) : IPageSection<ItemPageContext>
 {
@@ -20,14 +20,14 @@ public sealed class OtherVariantsSection(IDisplayFormatter formatter, IStringLoc
     public ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
+        var item = context.Item;
 
-        // The item page of Counter-Strike 2 has the selector by exterior; other games lead to their variants with this table.
-        if (!context.IsVariantPage && (formatter.PricesAreConvertible || context.Item.Variants.Count < 2))
+        // The item page has its own table of the wears of a skin. Versions of another kind, such as ranks, are listed here.
+        if (!context.IsVariantPage && (item.Variants.Count < 2 || formatter.PricesAreConvertible))
         {
             return ValueTask.FromResult<object?>(null);
         }
 
-        var item = context.Item;
         var rows = new List<OtherVariantRow>(item.Variants.Count);
         foreach (var variant in item.Variants)
         {
@@ -44,22 +44,22 @@ public sealed class OtherVariantsSection(IDisplayFormatter formatter, IStringLoc
                 LiquidityText: variant.LiquidityScore is { } score ? formatter.FormatCount(score, CountContext.Table) : null));
         }
 
-        List<ColumnDefinition> columns =
+        ColumnDefinition[] columns =
         [
-            new("variant", text["ColumnVariant"].Value),
+            new("variant", text.ForGame("ColumnVariant", item.Game.Slug)),
             new("price", text["ColumnPrice"].Value, Numeric: true),
             new("change", text["ColumnChange"].Value, Numeric: true),
-            new("listings", text["ColumnListings"].Value, Numeric: true, Priority: 2),
-            new("liquidity", text["ColumnLiquidity"].Value, Numeric: true, Priority: 2),
+            .. formatter.PricesAreConvertible
+                ? (ColumnDefinition[])
+                [
+                    new("listings", text["ColumnListings"].Value, Numeric: true, Priority: 2),
+                    new("liquidity", text["ColumnLiquidity"].Value, Numeric: true, Priority: 2),
+                ]
+                : [], // The exchange inside a game does not tell how many are for sale, and the score compares marketplaces.
         ];
-        if (!formatter.PricesAreConvertible)
-        {
-            // The exchange inside a game does not tell how many are for sale, and the score compares marketplaces.
-            columns.RemoveAll(column => column.Key is "listings" or "liquidity");
-        }
 
         object model = new OtherVariantsModel(
-            text["Heading"].Value,
+            text.ForGame("Heading", item.Game.Slug),
             text["Caption", item.Item.Name].Value,
             columns,
             rows,

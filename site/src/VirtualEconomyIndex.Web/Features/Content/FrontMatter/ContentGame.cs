@@ -15,5 +15,6 @@ public enum ContentGame
     Rust,
     Dota2,
     Tf2,
+    Warframe,
     All,
 }

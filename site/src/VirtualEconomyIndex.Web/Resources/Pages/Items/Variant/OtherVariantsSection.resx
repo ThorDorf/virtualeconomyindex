@@ -11,4 +11,6 @@
   <data name="ColumnChange" xml:space="preserve"><value>30 days</value></data>
   <data name="ColumnListings" xml:space="preserve"><value>Listings</value></data>
   <data name="ColumnLiquidity" xml:space="preserve"><value>Liquidity score</value></data>
+  <data name="Heading.warframe" xml:space="preserve"><value>Price by rank</value></data>
+  <data name="ColumnVariant.warframe" xml:space="preserve"><value>Rank</value></data>
 </root>

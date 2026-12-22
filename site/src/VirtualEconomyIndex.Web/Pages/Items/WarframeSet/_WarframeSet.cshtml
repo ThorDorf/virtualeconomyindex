@@ -1,0 +1,24 @@
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.DataTable
+@model VirtualEconomyIndex.Web.Pages.Items.WarframeSet.WarframeSetSectionModel
+@{
+  var tableRows = new List<DataTableRow>();
+  foreach (var row in Model.Rows)
+  {
+    Func<object?, IHtmlContent> name = row.Path is not null
+      ? @<a href="@row.Path">@row.Name</a>
+      : row.IsCurrent ? @<strong aria-current="true">@row.Name</strong> : @<span>@row.Name</span>;
+    Func<string, IHtmlContent> number = @<span class="numeric">@item</span>;
+    tableRows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+    {
+      ["part"] = name(null),
+      ["quantity"] = number(row.QuantityText),
+      ["price"] = number(row.PriceText),
+    }));
+  }
+}
+<section class="page-section" aria-labelledby="warframe-set-heading">
+  <h2 id="warframe-set-heading">@Model.Heading</h2>
+  <p>@Model.Comparison</p>
+  @await Component.InvokeAsync("DataTable", new { caption = Model.Caption, columns = Model.Columns, rows = tableRows, captionHidden = true })
+</section>

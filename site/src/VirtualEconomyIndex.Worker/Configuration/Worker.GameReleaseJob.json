@@ -34,6 +34,14 @@
           "Bond": { "Minimum": 40000000, "Maximum": 500000000 },
           "Ek-ZekKil": { "Minimum": 400000000, "Maximum": 8000000000 }
         }
+      },
+      "warframe": {
+        "MinimumPricedItems": 100,
+        "MaximumPriceAgeMinutes": 360,
+        "PlausiblePrices": {
+          "Frost Prime Set": { "Minimum": 20, "Maximum": 300 },
+          "Arcane Energize": { "Minimum": 2, "Maximum": 100 }
+        }
       }
     }
   }

@@ -59,6 +59,7 @@ public sealed class DisplayFormatter : IDisplayFormatter
         ["RSCOINS"] = new("gp", SymbolPlacement.AfterWithSpace, HasDecimals: false),
         ["FFXIVGIL"] = new("gil", SymbolPlacement.AfterWithSpace, HasDecimals: false),
         ["EVEISK"] = new("ISK", SymbolPlacement.AfterWithSpace),
+        ["PLATINUM"] = new("platinum", SymbolPlacement.AfterWithSpace, HasDecimals: false),
         ["POECHAOS"] = new("chaos", SymbolPlacement.AfterWithSpace),
         ["POEEXALTED"] = new("exalted", SymbolPlacement.AfterWithSpace),
     };
