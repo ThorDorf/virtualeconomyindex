@@ -1,7 +1,10 @@
 using System.Globalization;
 using AngleSharp.Html.Parser;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using MySqlConnector;
 using VirtualEconomyIndex.Testing;
+using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Items.PriceLists;
@@ -37,7 +40,8 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
 
         var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/osrs/", UriKind.Relative)));
 
-        Assert.Equal(5, document.QuerySelectorAll("main a[href^='/osrs/prices/']").Select(link => link.GetAttribute("href")).Distinct().Count());
+        var listCount = factory.Services.GetRequiredService<IOptions<ItemPriceListOptions>>().Value.Games["osrs"].Lists.Count;
+        Assert.Equal(listCount, document.QuerySelectorAll("main a[href^='/osrs/prices/']").Select(link => link.GetAttribute("href")).Distinct().Count());
         Assert.DoesNotContain("$", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
     }
 
