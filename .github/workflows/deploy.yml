@@ -8,7 +8,10 @@
 # Until the owner has set the GitHub secrets (OWN-036), FTP_HOST is empty and every step after checkout is skipped,
 # so the workflow passes without publishing.
 #
-# Order: the unit tests and the publish build run as two parallel jobs; the site goes offline only after both passed.
+# Order: the unit tests and the publish build run as two parallel jobs; the deploy starts only after both passed. The
+# changed files are uploaded to App_Data/deploy-incoming/ while the site runs; the site is offline only while they are
+# renamed into place (infrastructure/publish/deploy_swap.py). The replaced files stay in App_Data/deploy-previous/ and go
+# back when the swap or the health check fails, provided the site was healthy before the deploy.
 # After the upload a smoke test requests /health, the home page and every header and footer link
 # (infrastructure/publish/smoke_test.py) and names each address that did not answer 200 in the job summary; it fails
 # the run only when SMOKE_TEST_FAILS_DEPLOY is "true".
@@ -57,8 +60,8 @@ env:
   HEALTH_CHECK_INTERVAL_SECONDS: "10"
   APP_OFFLINE_WAIT_SECONDS: "5"
   # "false" while known broken links are being fixed: the smoke test then only reports (job summary, warning) and the
-  # deploy stays green. Set to "true" once a live run is clean, so any new broken link fails the deploy. Nothing is
-  # ever reverted automatically either way.
+  # deploy stays green. Set to "true" once a live run is clean, so any new broken link fails the deploy. Broken links
+  # never put the previous files back either way.
   SMOKE_TEST_FAILS_DEPLOY: "false"
   # "true" writes the application's console output to App_Data/logs/stdout*.log (web.config stdoutLogEnabled). When the
   # health check fails, the newest log is fetched and printed with secrets removed. Diagnostic for the 500.30 of
@@ -173,6 +176,7 @@ jobs:
     timeout-minutes: 25
     env:
       FTP_HOST: ${{ secrets.FTP_HOST }}
+      SWAP_FOLDER: ${{ github.workspace }}/../deploy-swap
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -268,32 +272,22 @@ jobs:
           python3 infrastructure/publish/deploy_plan.py "$PUBLISH_FOLDER" "$RUNNER_TEMP/deploy-manifest.txt" "$RUNNER_TEMP/changed-files.txt" --previous-manifest "$previous_manifest" --server-listing "$server_listing" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
-      - name: Take the site offline (app_offline.htm)
-        id: offline
-        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true' && steps.plan.outputs.offline-needed == 'true'
-        env:
-          FTP_USER: ${{ secrets.FTP_USER }}
-          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      # Only a site that is healthy now has files worth putting back. When it is down already, a failed deploy leaves the
+      # new files in place, as before.
+      - name: Is the site healthy before the deploy
+        id: before
+        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true' && steps.plan.outputs.changed-count != '0'
         run: |
-          set -euo pipefail
-          echo "Uploading app_offline.htm to $SITE_FOLDER"
-          lftp <<LFTP_COMMANDS
-          set cmd:fail-exit true
-          set ftp:ssl-force true
-          set ftp:ssl-protect-data true
-          set ftp:ssl-protect-list true
-          set ssl:verify-certificate true
-          set ftp:passive-mode true
-          set net:max-retries 2
-          set net:timeout 30
-          open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
-          cd "$SITE_FOLDER"
-          put infrastructure/publish/app_offline.htm -o app_offline.htm
-          LFTP_COMMANDS
-          echo "Waiting $APP_OFFLINE_WAIT_SECONDS seconds for IIS to stop the application"
-          sleep "$APP_OFFLINE_WAIT_SECONDS"
+          if python3 infrastructure/publish/health_check.py "$SITE_URL/health" --seconds 20 --interval 5; then
+            echo "healthy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "healthy=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::The site was not healthy before this deploy, so its files are not put back if the deploy fails."
+          fi
 
-      - name: Upload the changed files
+      # The changed files go to App_Data/deploy-incoming/ while the site runs, so a slow or broken upload never touches
+      # the site.
+      - name: Upload the changed files beside the site
         id: upload
         if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true' && steps.plan.outputs.changed-count != '0'
         env:
@@ -302,39 +296,51 @@ jobs:
           CHANGED_COUNT: ${{ steps.plan.outputs.changed-count }}
         run: |
           set -euo pipefail
-          # One mput of every changed file (paths relative to the publish folder, directories created as needed), then
-          # the new manifest, written only when every file arrived.
+          python3 infrastructure/publish/deploy_swap.py swap "$RUNNER_TEMP/changed-files.txt" "$RUNNER_TEMP/server-listing.txt" "$SWAP_FOLDER" --sessions "$FTP_PARALLEL_TRANSFERS"
           file_arguments=""
           while IFS= read -r changed_file; do
             file_arguments="$file_arguments \"$changed_file\""
           done < "$RUNNER_TEMP/changed-files.txt"
+          {
+            echo "lcd \"$GITHUB_WORKSPACE/$PUBLISH_FOLDER\""
+            echo "mput -d -P $FTP_PARALLEL_TRANSFERS -O App_Data/deploy-incoming $file_arguments"
+            echo "put \"$RUNNER_TEMP/deploy-manifest.txt\" -o App_Data/deploy-incoming/App_Data/deploy-manifest.txt"
+          } > "$SWAP_FOLDER/upload.lftp"
           for attempt in 1 2; do
-            echo "Uploading $CHANGED_COUNT changed files to $SITE_FOLDER (attempt $attempt of 2)"
-            if lftp <<LFTP_COMMANDS
-          set cmd:fail-exit true
-          set ftp:ssl-force true
-          set ftp:ssl-protect-data true
-          set ftp:ssl-protect-list true
-          set ssl:verify-certificate true
-          set ftp:passive-mode true
-          set net:max-retries 2
-          set net:timeout 30
-          open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
-          cd "$SITE_FOLDER"
-          lcd "$PUBLISH_FOLDER"
-          mput -d -P $FTP_PARALLEL_TRANSFERS $file_arguments
-          mkdir -p -f App_Data
-          put "$RUNNER_TEMP/deploy-manifest.txt" -o App_Data/deploy-manifest.txt
-          LFTP_COMMANDS
-            then
+            echo "Uploading $CHANGED_COUNT changed files (attempt $attempt of 2)"
+            if infrastructure/publish/lftp_session.sh "$SWAP_FOLDER/prepare.lftp" && infrastructure/publish/lftp_session.sh "$SWAP_FOLDER/upload.lftp"; then
               echo "uploaded-files=$CHANGED_COUNT" >> "$GITHUB_OUTPUT"
-              echo "Uploaded $CHANGED_COUNT files."
               exit 0
             fi
-            echo "The upload failed on attempt $attempt."
           done
-          echo "The upload failed twice; the site is put back online by the next step." >&2
+          echo "The upload failed twice; the site was not touched." >&2
           exit 1
+
+      - name: Take the site offline (app_offline.htm)
+        id: offline
+        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true' && steps.plan.outputs.offline-needed == 'true'
+        env:
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          echo "OFFLINE_SINCE=$(date +%s)" >> "$GITHUB_ENV"
+          echo 'put infrastructure/publish/app_offline.htm -o app_offline.htm' > "$SWAP_FOLDER/offline.lftp"
+          infrastructure/publish/lftp_session.sh "$SWAP_FOLDER/offline.lftp"
+          echo "Waiting $APP_OFFLINE_WAIT_SECONDS seconds for IIS to stop the application"
+          sleep "$APP_OFFLINE_WAIT_SECONDS"
+
+      # Renames only: the replaced files are kept in App_Data/deploy-previous/.
+      - name: Swap the changed files in
+        id: swap
+        if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true' && steps.plan.outputs.changed-count != '0'
+        env:
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          infrastructure/publish/lftp_session.sh "$SWAP_FOLDER"/swap-*.lftp
+          infrastructure/publish/lftp_session.sh "$SWAP_FOLDER/manifest.lftp"
 
       # Runs on every deploy, so the copy uploaded before msquic.dll was left out is deleted even when nothing changed.
       # Nothing loads msquic.dll any more, so it is never locked; a missing file is not an error.
@@ -358,52 +364,20 @@ jobs:
           LFTP_COMMANDS
 
       - name: Put the site back online (remove app_offline.htm)
-        if: always() && env.FTP_HOST != '' && steps.offline.conclusion != 'skipped'
+        if: always() && env.FTP_HOST != '' && steps.offline.conclusion != 'skipped' && steps.offline.conclusion != ''
         env:
           FTP_USER: ${{ secrets.FTP_USER }}
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           set -euo pipefail
-          echo "Removing app_offline.htm from $SITE_FOLDER"
-          lftp <<LFTP_COMMANDS
-          set cmd:fail-exit true
-          set ftp:ssl-force true
-          set ftp:ssl-protect-data true
-          set ftp:ssl-protect-list true
-          set ssl:verify-certificate true
-          set ftp:passive-mode true
-          set net:max-retries 2
-          set net:timeout 30
-          open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
-          cd "$SITE_FOLDER"
-          rm -f app_offline.htm
-          LFTP_COMMANDS
+          echo 'rm -f app_offline.htm' > "$SWAP_FOLDER/online.lftp"
+          infrastructure/publish/lftp_session.sh "$SWAP_FOLDER/online.lftp"
+          echo "The site was offline for $(( $(date +%s) - OFFLINE_SINCE )) seconds."
 
       - name: Health check
         id: health
         if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
-        run: |
-          set -euo pipefail
-          health_url="$SITE_URL/health"
-          body_file=$(mktemp)
-          deadline=$(( $(date +%s) + HEALTH_CHECK_SECONDS ))
-          status=000
-          while :; do
-            status=$(curl --silent --show-error --location --max-time "$HEALTH_CHECK_INTERVAL_SECONDS" --output "$body_file" --write-out '%{http_code}' "$health_url" || true)
-            echo "$(date -u +%H:%M:%S) $health_url answered $status"
-            if [ "$status" = "200" ]; then
-              echo "result=200" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            if [ "$(date +%s)" -ge "$deadline" ]; then
-              break
-            fi
-            sleep "$HEALTH_CHECK_INTERVAL_SECONDS"
-          done
-          echo "result=$status" >> "$GITHUB_OUTPUT"
-          echo "$health_url did not answer 200 within $HEALTH_CHECK_SECONDS seconds. Last response body:" >&2
-          cat "$body_file" >&2
-          exit 1
+        run: python3 infrastructure/publish/health_check.py "$SITE_URL/health" --seconds "$HEALTH_CHECK_SECONDS" --interval "$HEALTH_CHECK_INTERVAL_SECONDS" >> "$GITHUB_OUTPUT"
 
       - name: Startup log after a failed health check (secrets removed)
         if: always() && env.FTP_HOST != '' && steps.health.outcome == 'failure' && env.STDOUT_LOG == 'true'
@@ -444,6 +418,36 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # The files the site ran on before this deploy go back when the swap or the health check failed. The database keeps
+      # the new schema: migrations are expand-only (decision REPO-4), so the previous code runs on it, and neither
+      # MigrateAsync nor /health objects to an applied migration the running code does not know. The run still fails, so
+      # GitHub emails the owner. The next deploy of main tries the new code again.
+      - name: Put the previous files back
+        id: restore
+        if: always() && steps.before.outputs.healthy == 'true' && (steps.swap.outcome == 'failure' || steps.health.outcome == 'failure')
+        env:
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          previous_listing="$RUNNER_TEMP/previous-listing.txt"
+          rm -f "$previous_listing"
+          printf 'cd App_Data/deploy-previous\nfind -l . > "%s"\n' "$previous_listing" > "$SWAP_FOLDER/list-previous.lftp"
+          infrastructure/publish/lftp_session.sh "$SWAP_FOLDER/list-previous.lftp"
+          python3 infrastructure/publish/deploy_swap.py restore "$previous_listing" "$SWAP_FOLDER/new-files.txt" "$SWAP_FOLDER" --sessions "$FTP_PARALLEL_TRANSFERS"
+          echo 'put infrastructure/publish/app_offline.htm -o app_offline.htm' > "$SWAP_FOLDER/offline.lftp"
+          infrastructure/publish/lftp_session.sh "$SWAP_FOLDER/offline.lftp"
+          sleep "$APP_OFFLINE_WAIT_SECONDS"
+          restored=true
+          infrastructure/publish/lftp_session.sh "$SWAP_FOLDER"/restore-*.lftp || restored=false
+          echo 'rm -f app_offline.htm' > "$SWAP_FOLDER/online.lftp"
+          infrastructure/publish/lftp_session.sh "$SWAP_FOLDER/online.lftp"
+          if [ "$restored" = "false" ]; then
+            echo "Some files could not be put back; App_Data/deploy-previous/ on the server still holds them." >&2
+          fi
+          python3 infrastructure/publish/health_check.py "$SITE_URL/health" --seconds "$HEALTH_CHECK_SECONDS" --interval "$HEALTH_CHECK_INTERVAL_SECONDS" >> "$GITHUB_OUTPUT"
+          echo "## This deploy failed; the previous files are back and /health answers 200" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Smoke test of the live site
         id: smoke
         if: env.FTP_HOST != '' && needs.publish.outputs.present == 'true'
@@ -456,6 +460,7 @@ jobs:
           UPLOADED_FILES: ${{ steps.upload.outputs.uploaded-files }}
           HEALTH_RESULT: ${{ steps.health.outputs.result }}
           SMOKE_RESULT: ${{ steps.smoke.outcome }}
+          RESTORE_RESULT: ${{ steps.restore.outcome }}
         run: |
           seconds_taken=$(( $(date +%s) - DEPLOY_STARTED_AT ))
-          echo "Publish summary: commit $GITHUB_SHA, $seconds_taken seconds, ${UPLOADED_FILES:-0} files uploaded, health ${HEALTH_RESULT:-not checked}, smoke test ${SMOKE_RESULT:-not run}"
+          echo "Publish summary: commit $GITHUB_SHA, $seconds_taken seconds, ${UPLOADED_FILES:-0} files uploaded, health ${HEALTH_RESULT:-not checked}, smoke test ${SMOKE_RESULT:-not run}, previous files put back: ${RESTORE_RESULT:-no}"

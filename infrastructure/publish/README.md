@@ -6,7 +6,10 @@ Files that turn the output of `dotnet publish` into what the simply.com suite ru
 |---|---|
 | `production.environment` | Values that are not secret, one `NAME=value` per line. Each line becomes an environment variable in `web.config`; `DATABASE_HOST` and `DATABASE_NAME` also build the connection string. Secrets never go in this file. |
 | `complete_web_config.py` | Completes the published `web.config`: `hostingModel="inprocess"`, the `www` to apex redirect with status 301, and the environment variables (`ConnectionStrings__VirtualEconomyIndex`, `Owner__Key`, every line of `production.environment`, every GitHub secret whose name contains `__` except names starting with `ARBITRAGE_`). Prints names, never values. |
-| `app_offline.htm` | Uploaded first, deleted last: IIS stops the application while it is present and shows this page. |
+| `app_offline.htm` | On the server while files are swapped: IIS stops the application while it is present and shows this page. |
+| `deploy_swap.py` | Writes the FTP renames that move the new files from `App_Data/deploy-incoming/` into place and keep the replaced ones in `App_Data/deploy-previous/`, and the renames that put them back after a failed health check. |
+| `lftp_session.sh` | Runs such command files in the site folder over FTP with TLS. |
+| `health_check.py` | Waits until `/health` answers 200; gives up early when the application does not start. |
 
 ## Running the script
 
