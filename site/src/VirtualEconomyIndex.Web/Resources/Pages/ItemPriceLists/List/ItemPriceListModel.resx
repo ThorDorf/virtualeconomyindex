@@ -75,4 +75,7 @@
   <data name="NoteTrades.warframe" xml:space="preserve"><value>The platinum and units traded are daily averages over {0} days. They count trades that players marked as closed on warframe.market, so trades agreed elsewhere are missing.</value></data>
   <data name="SourceLink.warframe" xml:space="preserve"><value>Trades and price history from relics.run</value></data>
   <data name="OtherListsHeading.warframe" xml:space="preserve"><value>More Warframe prices</value></data>
+  <data name="ColumnDailyValue.warframe" xml:space="preserve"><value>Platinum traded a day</value></data>
+  <data name="TileMostTraded.warframe" xml:space="preserve"><value>Most platinum traded a day</value></data>
+  <data name="ChartNote.warframe" xml:space="preserve"><value>The items with the most platinum traded on this page. Every line starts at 100, so a line at 200 means the price has doubled.</value></data>
 </root>

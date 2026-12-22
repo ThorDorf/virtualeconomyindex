@@ -36,11 +36,7 @@ public sealed class WarframeCatalogueImportJob(
         }
 
         var target = new ExchangeCatalogueTarget(settings.GameSlug, settings.ItemClassKey, [settings.MarketplaceSlug], WarframeCategories.Names, settings.BatchSize);
-        if (!await writer.IsReadyAsync(target, cancellationToken))
-        {
-            return JobStepResult.Completed(0, 0, "The game or its exchange does not exist yet.");
-        }
-
+        await writer.EnsureReadyAsync(target, cancellationToken);
         var tradedValues = await ReadTradedValuesAsync(cancellationToken);
         var items = (await client.GetItemsAsync(cancellationToken))
             .Where(item => tradedValues.ContainsKey(item.Name))

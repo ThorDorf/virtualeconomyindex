@@ -48,6 +48,11 @@ public sealed partial class WarframeSetPartsImportJob(
                 .FirstOrDefaultAsync(cancellationToken);
             if (set is null)
             {
+                if (position == 0 && !await database.Set<ItemVariant>().AnyAsync(variant => variant.Item!.SourceKey.EndsWith(SetSuffix), cancellationToken))
+                {
+                    throw new InvalidOperationException("The catalogue has no sets yet; the next call tries again.");
+                }
+
                 return JobStepResult.Completed(stored, failed, Summarise(stored, failed));
             }
 

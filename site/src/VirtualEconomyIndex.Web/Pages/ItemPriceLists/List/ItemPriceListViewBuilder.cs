@@ -7,6 +7,7 @@ using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 
@@ -40,9 +41,9 @@ public sealed class ItemPriceListViewBuilder(
         }
 
         return new ItemPriceListView(
-            BuildTiles(rows, isTraining),
+            BuildTiles(rows, isTraining, gameSlug),
             BuildChart(list.Rows),
-            BuildColumns(isTraining, definition.Items.Count == 0),
+            BuildColumns(isTraining, definition.Items.Count == 0, gameSlug),
             [.. rows.Select(entry => BuildRow(entry.Row, entry.Experience, game.ExperienceForHighestLevel))],
             [.. game.Lists
                 .Where(other => other.Key != listSlug)
@@ -50,7 +51,7 @@ public sealed class ItemPriceListViewBuilder(
                 .Select(other => new ItemPriceListLink(text[other.Key + ".LinkText"].Value, ItemPriceListReader.PathOf(gameSlug, other.Key)))]);
     }
 
-    private List<ItemPriceListTile> BuildTiles(List<(ItemPriceListRowReadModel Row, decimal Experience)> rows, bool isTraining)
+    private List<ItemPriceListTile> BuildTiles(List<(ItemPriceListRowReadModel Row, decimal Experience)> rows, bool isTraining, string gameSlug)
     {
         var tiles = new List<ItemPriceListTile>();
         if (isTraining && rows.Count > 0)
@@ -60,7 +61,7 @@ public sealed class ItemPriceListViewBuilder(
         }
         else if (rows.Count > 0 && rows[0].Row.DailyValue is { } dailyValue)
         {
-            tiles.Add(new ItemPriceListTile(text["TileMostTraded"].Value, formatter.FormatCompactPrice(dailyValue), rows[0].Row.Name));
+            tiles.Add(new ItemPriceListTile(text.ForGame("TileMostTraded", gameSlug), formatter.FormatCompactPrice(dailyValue), rows[0].Row.Name));
         }
 
         var changed = rows.Select(entry => entry.Row).Where(row => row.ChangeYearPercent is not null).ToList();
@@ -100,7 +101,7 @@ public sealed class ItemPriceListViewBuilder(
         return new ComparisonChart(rendering, legend, summary);
     }
 
-    private List<ColumnDefinition> BuildColumns(bool isTraining, bool isRankedByValue) => isTraining
+    private List<ColumnDefinition> BuildColumns(bool isTraining, bool isRankedByValue, string gameSlug) => isTraining
         ?
         [
             new("name", text["ColumnItem"].Value),
@@ -117,7 +118,7 @@ public sealed class ItemPriceListViewBuilder(
             new("price", text["ColumnPrice"].Value, Numeric: true, Priority: isRankedByValue ? 2 : 1),
             new("month", text["ColumnMonth"].Value, Numeric: true, Priority: 2),
             new("year", text["ColumnYear"].Value, Numeric: true),
-            new("value", text["ColumnDailyValue"].Value, Numeric: true, Priority: isRankedByValue ? 1 : 2),
+            new("value", text.ForGame("ColumnDailyValue", gameSlug), Numeric: true, Priority: isRankedByValue ? 1 : 2),
             new("volume", text["ColumnDailyVolume"].Value, Numeric: true, Priority: 3),
         ];
 

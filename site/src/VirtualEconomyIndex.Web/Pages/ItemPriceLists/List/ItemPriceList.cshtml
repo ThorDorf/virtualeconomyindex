@@ -35,7 +35,7 @@ else
         <section class="page-section">
             <h2>@Model.Text["ChartHeading"].Value</h2>
             <partial name="~/Pages/ItemPriceLists/List/_ComparisonChart.cshtml" model="Model.View.Chart" />
-            <p>@Model.Text["ChartNote"].Value</p>
+            <p>@Model.Text.ForGame("ChartNote", Model.GameSlug)</p>
         </section>
     }
     <section class="page-section">

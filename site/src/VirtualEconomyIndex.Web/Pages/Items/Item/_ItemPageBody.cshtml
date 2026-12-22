@@ -50,7 +50,7 @@
       else
       {
         <vc:price-display amount="@Model.HeadlineAmount" change-percent="@Model.ChangePercent24Hours" change-window="@Text["Window24Hours"].Value" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
-        <p class="item-stage__note"><span data-stage-note>@(Model.LastKnownPriceText ?? (Model.ShownVariantLabel is null ? priceBasis : Text["PriceBasisVariant", Model.ShownVariantLabel].Value))</span>
+        <p class="item-stage__note"><span data-stage-note>@(Model.LastKnownPriceText ?? (Model.ShownVariantLabel is null ? priceBasis : Text["PriceBasisVariant", priceBasis, Model.ShownVariantLabel].Value))</span>
           @if (Model.PriceSourceUrl is not null)
           {
             <span>@Text["PriceSourceLead." + item.Game.Slug] <a href="@Model.PriceSourceUrl">@Text["PriceSourceName." + item.Game.Slug]</a></span>
