@@ -82,7 +82,8 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
             Number = (lead.Cost * sign / size).ToString("N1", CultureInfo.InvariantCulture) + suffix,
             Unit = text[lead.Cost < 0m ? "UnitEarned" : "UnitToHighestLevel"].Value,
             ChangePercent = canChange ? ((points[^1].Value / points[0].Value) - 1m) * 100m : null,
-            Note = lead.RequiredLevel is { } level ? text["StageNoteRecipe", lead.Title, level].Value : lead.Title,
+            HasMeaningfulChange = canChange,
+            Note = lead.RequiredLevel is { } level and > 1 ? text["StageNoteRecipe", lead.Title, level].Value : lead.Title,
             Points = points,
             PointFormat = new StageNumberFormat(Decimals: 1, Suffix: suffix),
         };

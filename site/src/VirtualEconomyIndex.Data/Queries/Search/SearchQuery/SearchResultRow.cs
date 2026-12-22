@@ -11,6 +11,8 @@ internal sealed class SearchResultRow
 
     public string Title { get; init; } = string.Empty;
 
+    public string SearchText { get; init; } = string.Empty;
+
     public string UrlPath { get; init; } = string.Empty;
 
     public string? ImageFileName { get; init; }

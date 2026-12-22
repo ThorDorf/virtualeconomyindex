@@ -6,10 +6,11 @@ public enum ContentGame
     Cs2,
     Osrs,
     Rs3,
-    Mtg,
-    Pokemon,
     Poe,
     Poe2,
+    HypixelSkyblock,
+    Mtg,
+    Pokemon,
     YuGiOh,
     All,
 }
