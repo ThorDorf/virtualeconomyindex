@@ -16,16 +16,13 @@
   <data name="Verdict.LowerSellerFee" xml:space="preserve"><value>{0} takes {1} from the seller, {2} takes {3}.</value><comment>{0} and {2} marketplaces, {1} and {3} their seller fees</comment></data>
   <data name="Verdict.LargerCoverage" xml:space="preserve"><value>{0} has a price for {1} items, {2} for {3}.</value><comment>{0} and {2} marketplaces, {1} and {3} item counts</comment></data>
   <data name="PricesHeading" xml:space="preserve"><value>The largest price gaps</value></data>
-  <data name="PricesText" xml:space="preserve"><value>Items that trade often and cost at least a dollar. The arrow shows how far the price is below the other marketplace.</value></data>
+  <data name="PricesText" xml:space="preserve"><value>Items that trade often and cost at least a dollar.</value></data>
   <data name="CheaperOn" xml:space="preserve"><value>Cheaper on {0}</value><comment>{0} the marketplace</comment></data>
-  <data name="GapWindow" xml:space="preserve"><value>against {0}</value><comment>{0} the other marketplace</comment></data>
   <data name="AllGaps" xml:space="preserve"><value>Both prices of all {0}</value><comment>{0} the number of items in the folded table</comment></data>
   <data name="ColumnItem" xml:space="preserve"><value>Item</value></data>
-  <data name="ColumnDifference" xml:space="preserve"><value>Difference</value></data>
   <data name="ColumnFee" xml:space="preserve"><value>Fee</value></data>
   <data name="FeesHeading" xml:space="preserve"><value>Fees</value></data>
-  <data name="FeesUnknown" xml:space="preserve"><value>We have not confirmed the fees of these marketplaces yet.</value></data>
-  <data name="UnknownFee" xml:space="preserve"><value>A dash means that we have not confirmed that fee yet.</value></data>
+  <data name="FeesUnknown" xml:space="preserve"><value>We have not confirmed the fees of both marketplaces yet.</value></data>
   <data name="SellerFee" xml:space="preserve"><value>Seller fee</value></data>
   <data name="BuyerFee" xml:space="preserve"><value>Buyer fee</value></data>
   <data name="DepositFee" xml:space="preserve"><value>Deposit fee</value></data>
@@ -39,5 +36,8 @@
   <data name="ProfileText" xml:space="preserve"><value>What is cheapest on {0} right now</value><comment>{0} the marketplace</comment></data>
   <data name="Pair" xml:space="preserve"><value>{0} vs {1}</value><comment>{0} and {1} marketplaces</comment></data>
   <data name="ItemWithVariant" xml:space="preserve"><value>{0} ({1})</value><comment>{0} the item, {1} the variant, such as Field-Tested</comment></data>
-  <data name="LargestGap" xml:space="preserve"><value>{0} for {1}, {2} less than on {3}.</value><comment>{0} the item with the largest gap, {1} its price here, {2} how much lower that is than on {3}, the other marketplace</comment></data>
+  <data name="LargestGap" xml:space="preserve"><value>{0} for {1}, {2}.</value></data>
+  <data name="Equal" xml:space="preserve"><value>{0} cost the same on both.</value></data>
+  <data name="Description" xml:space="preserve"><value>{0} is cheaper on {1} of {2} items shared with {3}. See the largest price gaps, the fees and how many items each one has.</value></data>
+  <data name="Gap" xml:space="preserve"><value>{0} below {1}</value></data>
 </root>

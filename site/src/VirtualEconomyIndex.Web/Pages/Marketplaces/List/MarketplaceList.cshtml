@@ -11,12 +11,12 @@
 @{
   var columns = new ColumnDefinition[]
   {
-    new("name", Text["ColumnName"].Value),
+    new("name", Text["ColumnName"].Value, Sortable: true),
     new("type", Text["ColumnType"].Value, Priority: 3),
-    new("seller-fee", Text["ColumnSellerFee"].Value, Numeric: true),
+    new("seller-fee", Text["ColumnSellerFee"].Value, Numeric: true, Sortable: true),
     new("buyer-fee", Text["ColumnBuyerFee"].Value, Numeric: true, Priority: 2),
-    new("items", Text["ColumnItems"].Value, Numeric: true),
-    new("cheapest", Text["ColumnCheapest"].Value, Numeric: true, Priority: 2),
+    new("items", Text["ColumnItems"].Value, Numeric: true, Sortable: true),
+    new("cheapest", Text["ColumnCheapest"].Value, Numeric: true, Sortable: true, Priority: 2),
     new("updated", Text["ColumnUpdated"].Value, Priority: 3),
   };
 
@@ -66,8 +66,7 @@
   }
   else
   {
-    <vc:choice-control label="@Text["SortLabel"].Value" items="@Model.SortChoices" />
-    <vc:data-table caption="@Text["ListHeading"].Value" columns="@columns" rows="@rows" show-all-columns="@Model.Sort.ShowAllColumns" caption-hidden="true" />
+    <vc:data-table caption="@Text["ListHeading"].Value" columns="@columns" rows="@rows" sort="@Model.TableSort" show-all-columns="@Model.Sort.ShowAllColumns" caption-hidden="true" />
     @if (hasUnknownFee)
     {
       <p class="mt-3 text-data text-ink-secondary" data-unknown-fee>@Text["UnknownFee"]</p>

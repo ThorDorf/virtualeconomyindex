@@ -7,7 +7,7 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
-using VirtualEconomyIndex.Web.Components.ChoiceControl;
+using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ShareBars;
 using VirtualEconomyIndex.Web.Components.Stage;
@@ -44,12 +44,17 @@ public sealed class MarketplaceListModel(
 {
     private const decimal Hundred = 100m;
 
+    /// <summary>The headers of the table are the links, so no choice needs a text of its own.</summary>
     private static readonly IReadOnlyList<SortChoice> Choices =
     [
-        new("name", "ascending", "SortName"),
-        new("seller-fee", "ascending", "SortSellerFee"),
-        new("items", "descending", "SortItems"),
-        new("cheapest", "descending", "SortCheapest"),
+        new("cheapest", DataTableUrlBuilder.DescendingValue, string.Empty),
+        new("cheapest", DataTableUrlBuilder.AscendingValue, string.Empty),
+        new("name", DataTableUrlBuilder.AscendingValue, string.Empty),
+        new("name", DataTableUrlBuilder.DescendingValue, string.Empty),
+        new("seller-fee", DataTableUrlBuilder.AscendingValue, string.Empty),
+        new("seller-fee", DataTableUrlBuilder.DescendingValue, string.Empty),
+        new("items", DataTableUrlBuilder.DescendingValue, string.Empty),
+        new("items", DataTableUrlBuilder.AscendingValue, string.Empty),
     ];
 
     public IReadOnlyList<MarketplaceListRow> Rows { get; private set; } = [];
@@ -64,8 +69,9 @@ public sealed class MarketplaceListModel(
     /// <summary>The pairs with the most prices, as links to their comparison.</summary>
     public IReadOnlyList<MarketplaceListComparison> Comparisons { get; private set; } = [];
 
-    public IReadOnlyList<ChoiceItem> SortChoices =>
-        Sort.BuildLinks(BarePath, text).Links.Select(link => new ChoiceItem(link.Text, link.Path, link.IsCurrent)).ToList();
+    public SortState TableSort => new(
+        Sort.Current.Sort,
+        Sort.Current.Direction == DataTableUrlBuilder.DescendingValue ? SortDirection.Descending : SortDirection.Ascending);
 
     public string BarePath => MarketplaceProfileModel.MarketplaceListPath;
 
@@ -84,11 +90,18 @@ public sealed class MarketplaceListModel(
         Sort = sort;
 
         // The read model is ordered by name, and these orders are stable.
-        var ordered = sort.Current.Sort switch
+        // An unknown fee comes last in both directions.
+        var isDescending = sort.Current.Direction == DataTableUrlBuilder.DescendingValue;
+        var knownFeesFirst = read.Marketplaces.OrderBy(entry => !entry.Fees.IsConfirmed || entry.Fees.Schedule.SellerFeePercent is null);
+        IEnumerable<MarketplaceListEntryReadModel> ordered = (sort.Current.Sort, isDescending) switch
         {
-            "seller-fee" => read.Marketplaces.OrderBy(entry => !entry.Fees.IsConfirmed || entry.Fees.Schedule.SellerFeePercent is null).ThenBy(entry => entry.Fees.Schedule.SellerFeePercent).ToList(),
-            "items" => read.Marketplaces.OrderByDescending(entry => entry.ItemCoverage).ToList(),
-            "cheapest" => read.Marketplaces.OrderByDescending(entry => entry.CheapestShare).ToList(),
+            ("seller-fee", false) => knownFeesFirst.ThenBy(entry => entry.Fees.Schedule.SellerFeePercent),
+            ("seller-fee", true) => knownFeesFirst.ThenByDescending(entry => entry.Fees.Schedule.SellerFeePercent),
+            ("items", false) => read.Marketplaces.OrderBy(entry => entry.ItemCoverage),
+            ("items", true) => read.Marketplaces.OrderByDescending(entry => entry.ItemCoverage),
+            ("cheapest", false) => read.Marketplaces.OrderBy(entry => entry.CheapestShare),
+            ("cheapest", true) => read.Marketplaces.OrderByDescending(entry => entry.CheapestShare),
+            (_, true) => read.Marketplaces.Reverse(),
             _ => read.Marketplaces,
         };
 

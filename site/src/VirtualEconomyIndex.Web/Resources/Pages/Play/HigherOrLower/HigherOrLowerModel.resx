@@ -11,11 +11,11 @@
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="QuestionNumberDaily" xml:space="preserve"><value>Question {0} of {1}</value></data>
   <data name="QuestionNumberFree" xml:space="preserve"><value>Question {0}</value></data>
-  <data name="Score" xml:space="preserve"><value>{0} right so far, {1} in a row</value></data>
+  <data name="Score" xml:space="preserve"><value>{0} right, {1} in a row</value></data>
   <data name="Right" xml:space="preserve"><value>Right.</value></data>
   <data name="Wrong" xml:space="preserve"><value>Wrong.</value></data>
-  <data name="CostsMore" xml:space="preserve"><value>{0} costs more.</value></data>
-  <data name="CostsLess" xml:space="preserve"><value>{0} costs less.</value></data>
+  <data name="CostsMore" xml:space="preserve"><value>It costs more.</value></data>
+  <data name="CostsLess" xml:space="preserve"><value>It costs less.</value></data>
   <data name="ItemWithVariant" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="Question" xml:space="preserve"><value>Does {0} cost more or less?</value></data>
   <data name="Higher" xml:space="preserve"><value>Higher</value></data>
@@ -39,4 +39,5 @@
   <data name="ResultNameComplete" xml:space="preserve"><value>You finished the whole game</value></data>
   <data name="ResultUnitDaily" xml:space="preserve"><value>of {0} right</value></data>
   <data name="ResultUnitFree" xml:space="preserve"><value>in a row</value></data>
+  <data name="ResultNameOlder" xml:space="preserve"><value>Round of {0}</value></data>
 </root>

@@ -31,7 +31,7 @@
     <ul class="item-grid mt-6">
       @foreach (var item in Model.CheapestItems)
       {
-        <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@item.ChangeWindow" /></li>
+        <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" note="@item.Note" /></li>
       }
     </ul>
   </section>

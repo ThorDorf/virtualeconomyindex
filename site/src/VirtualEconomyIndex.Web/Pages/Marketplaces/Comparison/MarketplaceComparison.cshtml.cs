@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
@@ -22,8 +21,8 @@ using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
 
 namespace VirtualEconomyIndex.Web.Pages.Marketplaces.Comparison;
 
-/// <summary>One fee of both marketplaces; a text is <c>null</c> while the fee is not confirmed.</summary>
-public sealed record ComparisonFeeRow(string Name, string? First, string? Second);
+/// <summary>One fee that is confirmed for both marketplaces.</summary>
+public sealed record ComparisonFeeRow(string Name, string First, string Second);
 
 /// <summary>
 /// Two marketplaces side by side, <c>/marketplaces/{a}-vs-{b}/</c> (task WEB-038; product specification section 3.13). The
@@ -61,7 +60,10 @@ public sealed class MarketplaceComparisonModel(
 
     public IReadOnlyList<ItemGridEntry> CheaperOnSecond { get; private set; } = [];
 
-    /// <summary>Empty while no fee of either marketplace is confirmed.</summary>
+    /// <summary>Shared items that cost the same on both.</summary>
+    public int EqualCount => Comparison.OverlapCount - Comparison.CheaperCountFirst - Comparison.CheaperCountSecond;
+
+    /// <summary>The fees that are confirmed for both; a fee of one alone compares nothing.</summary>
     public IReadOnlyList<ComparisonFeeRow> FeeRows { get; private set; } = [];
 
     /// <summary>Items with a current price on each marketplace; <c>null</c> while there are none.</summary>
@@ -99,8 +101,15 @@ public sealed class MarketplaceComparisonModel(
             return NotFound();
         }
 
+        var firstState = await indexStates.ResolveAsync(ProfilePath(firstSlug), cancellationToken);
+        var secondState = await indexStates.ResolveAsync(ProfilePath(secondSlug), cancellationToken);
+        if (firstState == IndexState.Hidden || secondState == IndexState.Hidden)
+        {
+            return NotFound();
+        }
+
         Comparison = comparison;
-        var marketplaces = (await marketplaceListQuery.GetAsync(cancellationToken)).Marketplaces;
+        var marketplaces = await ServedAsync((await marketplaceListQuery.GetAsync(cancellationToken)).Marketplaces, indexStates, cancellationToken);
         FirstCoverage = CoverageOf(marketplaces, comparison.First);
         SecondCoverage = CoverageOf(marketplaces, comparison.Second);
         FirstVisit = VisitOf(comparison.First);
@@ -118,8 +127,32 @@ public sealed class MarketplaceComparisonModel(
         FirstStage = BuildStage(comparison, comparison.First, comparison.CheaperCountFirst, CheaperOnFirst is [var firstGap, ..] ? firstGap : null, firstHue);
         SecondStage = BuildStage(comparison, comparison.Second, comparison.CheaperCountSecond, CheaperOnSecond is [var secondGap, ..] ? secondGap : null, secondHue == firstHue ? null : secondHue);
 
-        await FillMetadataAsync(comparison, updatedAtUtc, cancellationToken);
+        // The gate of playbook section 2.2: both profiles indexable and enough items priced on both. No job stores a state for
+        // a pair yet, so the page applies the gate itself. A pair that does not pass is served but kept out of search engines.
+        var isIndexable = comparison.OverlapCount >= options.Value.MinimumSharedItemCount
+            && firstState == IndexState.Indexable
+            && secondState == IndexState.Indexable;
+        FillMetadata(comparison, updatedAtUtc, isIndexable ? IndexState.Indexable : IndexState.NoIndex);
         return Page();
+    }
+
+    /// <summary>The marketplaces whose profile page answers: a link to any other comparison would lead to a 404.</summary>
+    public static async Task<IReadOnlyList<MarketplaceListEntryReadModel>> ServedAsync(
+        IEnumerable<MarketplaceListEntryReadModel> marketplaces, IPageIndexStateResolver indexStates, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(marketplaces);
+        ArgumentNullException.ThrowIfNull(indexStates);
+
+        var served = new List<MarketplaceListEntryReadModel>();
+        foreach (var marketplace in marketplaces)
+        {
+            if (await indexStates.ResolveAsync(ProfilePath(marketplace.Slug), cancellationToken) != IndexState.Hidden)
+            {
+                served.Add(marketplace);
+            }
+        }
+
+        return served;
     }
 
     private static int? CoverageOf(IReadOnlyList<MarketplaceListEntryReadModel> marketplaces, MarketplaceVersusMarketplaceReadModel marketplace) =>
@@ -128,15 +161,12 @@ public sealed class MarketplaceComparisonModel(
     private static bool IsOneOf(MarketplaceVersusReadModel comparison, short identifier) =>
         identifier == comparison.First.Identifier || identifier == comparison.Second.Identifier;
 
-    private async Task FillMetadataAsync(MarketplaceVersusReadModel comparison, DateTime? updatedAtUtc, CancellationToken cancellationToken)
+    private void FillMetadata(MarketplaceVersusReadModel comparison, DateTime? updatedAtUtc, IndexState indexState)
     {
-        var share = comparison.OverlapCount == 0 ? 0m : (decimal)comparison.CheaperCountFirst / comparison.OverlapCount * Hundred;
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["first"] = comparison.First.Name,
             ["second"] = comparison.Second.Name,
-            ["percentage"] = decimal.Round(share, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture),
-            ["count"] = formatter.FormatCount(comparison.OverlapCount, CountContext.Table),
         };
         Heading = pagePatternBuilder.BuildHeading(PagePatternType.Comparison, values);
 
@@ -144,9 +174,9 @@ public sealed class MarketplaceComparisonModel(
         Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.Comparison, values);
         Metadata.Description = comparison.OverlapCount == 0
             ? text["DescriptionWithoutPrices", comparison.First.Name, comparison.Second.Name].Value
-            : pagePatternBuilder.BuildDescription(PagePatternType.Comparison, values);
+            : LeaderDescription(comparison);
         Metadata.CanonicalPath = ComparisonPath(comparison.First.Slug, comparison.Second.Slug);
-        Metadata.IndexState = await IndexStateAsync(comparison, cancellationToken);
+        Metadata.IndexState = indexState;
         Metadata.ContentModifiedAtUtc = updatedAtUtc;
         Metadata.Breadcrumb =
         [
@@ -159,16 +189,20 @@ public sealed class MarketplaceComparisonModel(
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata, description: Metadata.Description));
     }
 
-    /// <summary>
-    /// The gate of playbook section 2.2: both profiles indexable and enough items priced on both. No job stores a state for a
-    /// pair yet, so the page applies the gate itself. A pair that does not pass is served but kept out of search engines.
-    /// </summary>
-    private async Task<IndexState> IndexStateAsync(MarketplaceVersusReadModel comparison, CancellationToken cancellationToken) =>
-        comparison.OverlapCount >= options.Value.MinimumSharedItemCount
-        && await indexStates.ResolveAsync(ProfilePath(comparison.First.Slug), cancellationToken) == IndexState.Indexable
-        && await indexStates.ResolveAsync(ProfilePath(comparison.Second.Slug), cancellationToken) == IndexState.Indexable
-            ? IndexState.Indexable
-            : IndexState.NoIndex;
+    /// <summary>Not the playbook's description pattern: it always names the first marketplace and promises payout methods and listing depth.</summary>
+    private string LeaderDescription(MarketplaceVersusReadModel comparison)
+    {
+        var isFirst = comparison.CheaperCountFirst >= comparison.CheaperCountSecond;
+        var (leader, other, count) = isFirst
+            ? (comparison.First, comparison.Second, comparison.CheaperCountFirst)
+            : (comparison.Second, comparison.First, comparison.CheaperCountSecond);
+        return text[
+            "Description",
+            leader.Name,
+            formatter.FormatSharePercent((decimal)count / comparison.OverlapCount * Hundred),
+            formatter.FormatCount(comparison.OverlapCount, CountContext.Table),
+            other.Name].Value;
+    }
 
     private MarketplaceVisit VisitOf(MarketplaceVersusMarketplaceReadModel marketplace) =>
         new(marketplace.Name, linkBuilder.Build(marketplace.Slug, null, null, AffiliatePlacement.MarketplaceProfile));
@@ -182,7 +216,7 @@ public sealed class MarketplaceComparisonModel(
             marketplace.Name,
             Lead: largestGap is null
                 ? null
-                : text["LargestGap", largestGap.Name, formatter.FormatPrice(largestGap.Price), formatter.FormatSharePercent(-largestGap.ChangePercent!.Value), marketplace == comparison.First ? comparison.Second.Name : comparison.First.Name].Value,
+                : text["LargestGap", largestGap.Name, formatter.FormatPrice(largestGap.Price), largestGap.Note!].Value,
             ImageKey: largestGap?.ImageKey,
             Tint: hue,
             Number: comparison.OverlapCount == 0 ? null : formatter.FormatSharePercent((decimal)cheaperCount / comparison.OverlapCount * Hundred),
@@ -199,6 +233,7 @@ public sealed class MarketplaceComparisonModel(
 
     /// <summary>The largest gaps in favour of one marketplace, one card per item: its price there and how far that is below the other.</summary>
     private List<ItemGridEntry> BuildCards(MarketplaceVersusReadModel comparison, bool cheaperOnFirst) => comparison.SampleItems
+        .Where(item => !string.IsNullOrEmpty(item.ImageSourceUrl))
         .Where(item => cheaperOnFirst ? item.FirstPrice.Amount < item.SecondPrice.Amount : item.SecondPrice.Amount < item.FirstPrice.Amount)
         .Select(item => (Item: item, Lower: cheaperOnFirst ? item.FirstPrice.Amount : item.SecondPrice.Amount, Higher: cheaperOnFirst ? item.SecondPrice.Amount : item.FirstPrice.Amount))
         .OrderByDescending(gap => (gap.Higher - gap.Lower) / gap.Higher)
@@ -209,25 +244,29 @@ public sealed class MarketplaceComparisonModel(
             ItemPageBodyBuilder.ItemPath(gap.Item.GameSlug, gap.Item.ItemSlug),
             gap.Item.ImageSourceUrl,
             gap.Lower,
-            -(gap.Higher - gap.Lower) / gap.Higher * Hundred,
-            text["GapWindow", cheaperOnFirst ? comparison.Second.Name : comparison.First.Name].Value))
+            Note: text["Gap", formatter.FormatSharePercent((gap.Higher - gap.Lower) / gap.Higher * Hundred), cheaperOnFirst ? comparison.Second.Name : comparison.First.Name].Value))
         .ToList();
 
     private List<ComparisonFeeRow> BuildFeeRows(MarketplaceVersusReadModel comparison)
     {
         var first = comparison.First.Fees;
         var second = comparison.Second.Fees;
-        string? Text(bool confirmed, decimal? percent) => confirmed && percent is { } known ? formatter.FormatSharePercent(known) : null;
-        ComparisonFeeRow Row(string key, decimal? firstPercent, decimal? secondPercent) =>
-            new(text[key].Value, Text(first.IsConfirmed, firstPercent), Text(second.IsConfirmed, secondPercent));
-
-        return new[]
+        if (!first.IsConfirmed || !second.IsConfirmed)
         {
-            Row("SellerFee", first.Schedule.SellerFeePercent, second.Schedule.SellerFeePercent),
-            Row("BuyerFee", first.Schedule.BuyerFeePercent, second.Schedule.BuyerFeePercent),
-            Row("DepositFee", first.Schedule.DepositFeePercent, second.Schedule.DepositFeePercent),
-            Row("WithdrawalFee", first.Schedule.WithdrawalFeePercent, second.Schedule.WithdrawalFeePercent),
-        }.Where(row => row.First is not null || row.Second is not null).ToList();
+            return [];
+        }
+
+        var fees = new (string Key, decimal? First, decimal? Second)[]
+        {
+            ("SellerFee", first.Schedule.SellerFeePercent, second.Schedule.SellerFeePercent),
+            ("BuyerFee", first.Schedule.BuyerFeePercent, second.Schedule.BuyerFeePercent),
+            ("DepositFee", first.Schedule.DepositFeePercent, second.Schedule.DepositFeePercent),
+            ("WithdrawalFee", first.Schedule.WithdrawalFeePercent, second.Schedule.WithdrawalFeePercent),
+        };
+        return fees
+            .Where(fee => fee.First is not null && fee.Second is not null)
+            .Select(fee => new ComparisonFeeRow(text[fee.Key].Value, formatter.FormatSharePercent(fee.First!.Value), formatter.FormatSharePercent(fee.Second!.Value)))
+            .ToList();
     }
 
     private List<(string Text, string Path)> BuildOtherComparisons(IReadOnlyList<MarketplaceListEntryReadModel> marketplaces, MarketplaceVersusReadModel comparison)

@@ -144,11 +144,12 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
     }
 
     [Theory]
-    [InlineData("2026-12-20", true)]
-    [InlineData("2026-12-21", false)]
-    public async Task Only_a_finished_older_daily_round_leads_on_to_the_newest_one(string round, bool isExpected)
+    [InlineData("2026-12-20", "2026-12-21", true)]
+    [InlineData("2026-12-21", "2026-12-21", false)]
+    [InlineData("2026-12-20", "2026-12-20", false)]
+    public async Task Only_a_finished_older_daily_round_leads_on_to_the_newest_one(string round, string newestWithPrices, bool isExpected)
     {
-        query.PriceDate = DateOnly.Parse(round, CultureInfo.InvariantCulture);
+        query.PriceDate = DateOnly.Parse(newestWithPrices, CultureInfo.InvariantCulture);
         using var client = CreateClient();
         var (document, _) = await GetAsync(client, $"{PagePath}?round={round}&answers=hhhhhhhhhh");
 
@@ -236,6 +237,7 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
 
     private sealed class FakeItemsQuery : IHigherOrLowerItemsQuery
     {
+        /// <summary>The newest day with prices; a request for one day gets that day.</summary>
         public DateOnly PriceDate { get; set; } = new(2026, 12, 21);
 
         public int ItemCount { get; set; } = 60;
@@ -247,7 +249,8 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         public Task<HigherOrLowerItemsReadModel?> GetAsync(HigherOrLowerItemsRequest request, CancellationToken cancellationToken)
         {
             LastRequest = request;
-            return Task.FromResult<HigherOrLowerItemsReadModel?>(HigherOrLowerTestItems.ReadModel(PriceDate, ItemCount));
+            var priceDate = request.OldestPriceDate == request.NewestPriceDate ? request.NewestPriceDate : PriceDate;
+            return Task.FromResult<HigherOrLowerItemsReadModel?>(HigherOrLowerTestItems.ReadModel(priceDate, ItemCount));
         }
     }
 }

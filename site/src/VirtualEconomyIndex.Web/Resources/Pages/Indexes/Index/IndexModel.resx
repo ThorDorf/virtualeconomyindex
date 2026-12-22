@@ -54,4 +54,5 @@
   <data name="MethodologyHeading" xml:space="preserve"><value>How it is calculated</value></data>
   <data name="CitationHeading" xml:space="preserve"><value>Quote it</value></data>
   <data name="OtherIndexesHeading" xml:space="preserve"><value>The other indexes</value></data>
+  <data name="AllDailyCloses" xml:space="preserve"><value>All daily closes of this range</value></data>
 </root>

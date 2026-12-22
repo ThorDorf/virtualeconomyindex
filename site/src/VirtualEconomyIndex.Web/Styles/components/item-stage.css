@@ -370,10 +370,15 @@
   }
 }
 
+/* The room below the picture is for the line; without one the picture takes it. */
+.stage-pair .item-stage:not(:has(.stage-graph)) .item-stage__image {
+  margin-block-end: calc(var(--spacing) * 6);
+}
+
 /* A pair that is the whole page, such as a game: both halves fit one phone screen, without scrolling. */
 @media (width < 48rem) {
   .stage-pair--screen .item-stage {
-    min-height: max(17rem, calc((100svh - 13rem) / 2));
+    min-height: max(13.5rem, calc((100svh - 11rem) / 2));
     padding-block: calc(var(--spacing) * 4);
   }
 
@@ -390,11 +395,11 @@
   }
 
   /* The picture fills the right side of its half; the words stand left of it and below. */
-  .stage-pair--screen .item-stage .item-stage__image {
+  .stage-pair--screen .item-stage:not(:has(.stage-graph)) .item-stage__image {
     position: absolute;
     inset-block: calc(var(--spacing) * 2) 5.5rem;
     inset-inline-end: calc(var(--spacing) * 3);
-    width: 62%;
+    width: 50%;
     height: auto;
     min-height: 0;
     margin: 0;
@@ -420,5 +425,13 @@
 
   .stage-pair--screen .item-stage__actions:has(form) {
     width: 100%;
+  }
+}
+
+/* A tall phone has room below the name: the picture gets the width instead. */
+@media (width < 48rem) and (height >= 46rem) {
+  .stage-pair--screen .item-stage:not(:has(.stage-graph)) .item-stage__image {
+    inset-block: 5rem 5.5rem;
+    width: 68%;
   }
 }

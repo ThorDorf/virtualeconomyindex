@@ -75,6 +75,11 @@
   color: var(--color-ink);
 }
 
+.item-card__note {
+  margin: 0;
+  font-size: var(--text-data);
+}
+
 .item-card__link::after {
   content: "";
   position: absolute;

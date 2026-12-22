@@ -142,7 +142,7 @@ public sealed class IndexPageBodyBuilder(
                 text[index.CurrentValue is null ? "NoteClose" : IsMarketCapitalisation(index.Slug) ? "NoteDollars" : "NotePoints"].Value,
                 index.CurrentValueAtUtc) with
             {
-                Choices = chart.Points.Count < SvgChartRenderer.MinimumPoints ? [] : BuildRanges(index.Slug, chart.Range),
+                Choices = chart.Points.Count < SvgChartRenderer.MinimumPoints && chart.Range == ChartRangeLinks.Default ? [] : BuildRanges(index.Slug, chart.Range),
                 ChoicesLabel = text["RangeLabel"].Value,
             },
             CloseText: close is null ? null : text["LastDailyClose", closeValue!, FormatDate(close.Date)].Value,
@@ -186,7 +186,7 @@ public sealed class IndexPageBodyBuilder(
 
     /// <summary>The pull of an item is its weight times its change. Only items with a page are shown: every card is a link.</summary>
     private List<ItemGridEntry> BuildMovers(IndexPageReadModel page) => page.Constituents
-        .Where(constituent => constituent is { PagePath: not null, ReferencePrice: not null, ChangePercent24Hours: not (null or 0m) })
+        .Where(constituent => constituent is { PagePath: not null, ImageSourceUrl.Length: > 0, ReferencePrice: not null, ChangePercent24Hours: not (null or 0m) })
         .OrderByDescending(constituent => Math.Abs(constituent.Weight * constituent.ChangePercent24Hours!.Value))
         .ThenBy(constituent => constituent.Position)
         .Take(options.Value.MoverCount)

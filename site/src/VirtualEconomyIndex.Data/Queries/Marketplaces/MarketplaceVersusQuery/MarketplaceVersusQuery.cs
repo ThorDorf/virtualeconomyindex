@@ -178,8 +178,12 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
                     && second.LowestPrice != null
                     && referencePrice.LiquidityScore >= MinimumSampleLiquidityScore
                     && referencePrice.Price >= MinimumSamplePrice
-                let difference = (second.LowestPrice!.Value - first.LowestPrice!.Value) / first.LowestPrice!.Value
-                orderby (difference < 0m ? -difference : difference) descending, variant.Identifier
+
+                // Against the higher of the two, so that a gap counts the same whichever side is cheaper.
+                let gap = second.LowestPrice!.Value > first.LowestPrice!.Value
+                    ? (second.LowestPrice!.Value - first.LowestPrice!.Value) / second.LowestPrice!.Value
+                    : (first.LowestPrice!.Value - second.LowestPrice!.Value) / first.LowestPrice!.Value
+                orderby gap descending, variant.Identifier
                 select new
                 {
                     ItemName = item.Name,

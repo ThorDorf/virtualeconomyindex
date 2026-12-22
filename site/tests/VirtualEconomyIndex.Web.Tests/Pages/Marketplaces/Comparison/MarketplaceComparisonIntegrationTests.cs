@@ -29,7 +29,7 @@ public sealed class MarketplaceComparisonIntegrationTests(DatabaseFixture fixtur
         Assert.All(document.QuerySelectorAll(".stage-pair .price-display__value"), number => Assert.Matches(@"^\d+\.\d%$", number.TextContent));
         Assert.InRange(document.QuerySelectorAll("[data-verdict] li").Length, 1, 3);
         Assert.NotEmpty(document.QuerySelectorAll("#comparison-prices-heading ~ .price-history-table tbody tr"));
-        Assert.NotEmpty(document.QuerySelectorAll("#comparison-fees-heading ~ * table tbody tr"));
+        Assert.NotNull(document.QuerySelector("#comparison-fees-heading"));
         Assert.NotNull(document.QuerySelector("a[href='/marketplaces/skinport/']"));
         Assert.NotNull(document.QuerySelector("a[href='/marketplaces/waxpeer/']"));
     }

@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Features.Images;
@@ -121,7 +122,7 @@ public sealed class HigherOrLowerModel(
         {
             var answers = Request.Query[AnswersParameter].ToString();
             Progress = HigherOrLowerProgress.Create(round.Items, answers, endsAtFirstMistake: !IsDaily);
-            IsOlderRound = round.PriceDate < roundReader.NewestPriceDate;
+            IsOlderRound = round.PriceDate < roundReader.NewestPriceDate && await HasNewerRoundAsync(round.PriceDate, cancellationToken);
             SetPriceDate(round.PriceDate);
         }
 
@@ -173,10 +174,12 @@ public sealed class HigherOrLowerModel(
     public StageContent CreateResultStage(HigherOrLowerProgress progress)
     {
         ArgumentNullException.ThrowIfNull(progress);
-        var name = !IsDaily && progress.CorrectCount == progress.QuestionCount ? "ResultNameComplete" : IsDaily ? "ResultNameDaily" : "ResultNameFree";
+        var name = IsDaily
+            ? IsOlderRound ? "ResultNameOlder" : "ResultNameDaily"
+            : progress.CorrectCount == progress.QuestionCount ? "ResultNameComplete" : "ResultNameFree";
         return new StageContent(
-            text[name].Value,
-            Tint: pictureColour.GetHueStep(progress.KnownItem.ImageSourceUrl),
+            text[name, PriceDateText].Value,
+            Tint: TintOf(progress.KnownItem),
             Number: progress.CorrectCount.ToString(CultureInfo.InvariantCulture),
             Unit: IsDaily ? text["ResultUnitDaily", progress.QuestionCount].Value : text["ResultUnitFree"].Value);
     }
@@ -189,8 +192,16 @@ public sealed class HigherOrLowerModel(
             bar > 0 ? name[(bar + NameBar.Length)..] : name,
             Kind: bar > 0 ? name[..bar] : null,
             ImageKey: item.ImageSourceUrl,
-            Tint: pictureColour.GetHueStep(item.ImageSourceUrl));
+            Tint: TintOf(item));
     }
+
+    /// <summary>The colour of the picture. A picture without one gets a colour that stays the same for the item, never grey.</summary>
+    private int TintOf(HigherOrLowerItemReadModel item) =>
+        pictureColour.GetHueStep(item.ImageSourceUrl) ?? item.VariantIdentifier % ItemTintColour.HueCount;
+
+    /// <summary>False when the closing prices of a later day are late: then this round is still the round of the day.</summary>
+    private async Task<bool> HasNewerRoundAsync(DateOnly priceDate, CancellationToken cancellationToken) =>
+        await roundReader.ReadAsync(null, null, cancellationToken) is { } newest && newest.PriceDate > priceDate;
 
     private bool TryReadRound(out DateOnly priceDate, out int? freeGameNumber)
     {

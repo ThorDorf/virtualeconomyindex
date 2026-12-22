@@ -35,7 +35,7 @@
   </dl>
   @if (body.Chart.Points.Count >= SvgChartRenderer.MinimumPoints)
   {
-    <div class="price-history-table"><vc:price-chart series="@body.Chart.Points" title="@body.Name" summary="@body.Chart.Summary" range="@body.Chart.Range" unit="@body.Unit" table-only="true" /></div>
+    <div class="price-history-table"><vc:price-chart series="@body.Chart.Points" title="@body.Name" summary="@Text["AllDailyCloses"].Value" range="@body.Chart.Range" unit="@body.Unit" table-only="true" /></div>
   }
 </section>
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
@@ -69,7 +69,7 @@
 {
   <section class="page-section" aria-labelledby="other-indexes-heading">
     <h2 id="other-indexes-heading">@Text["OtherIndexesHeading"]</h2>
-    <ul class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(18rem,1fr))] gap-4 p-0">
+    <ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-4 p-0">
       @foreach (var other in body.OtherIndexes)
       {
         <li><vc:item-graph-tile content="@other" /></li>

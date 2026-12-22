@@ -19,9 +19,10 @@
   <data name="MethodologyLink" xml:space="preserve"><value>How the indexes are calculated</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No indexes yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>Indexes appear here once they have been calculated.</value></data>
-  <data name="Heading" xml:space="preserve"><value>The market in one number</value></data>
+  <data name="Heading" xml:space="preserve"><value>The CS2 market in one number</value></data>
   <data name="StageButton" xml:space="preserve"><value>See what moves it</value></data>
   <data name="EveryIndexHeading" xml:space="preserve"><value>Every index</value></data>
   <data name="DailyCloseHeading" xml:space="preserve"><value>Free to quote</value></data>
   <data name="StageNote" xml:space="preserve"><value>{0}, index points</value><comment>{0} the name of the index</comment></data>
+  <data name="StageNoteDollars" xml:space="preserve"><value>{0}, US dollars</value></data>
 </root>

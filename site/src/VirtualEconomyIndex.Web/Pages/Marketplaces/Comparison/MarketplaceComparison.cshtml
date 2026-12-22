@@ -16,7 +16,7 @@
   var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
   var firstButton = await Html.PartialAsync("~/Pages/Marketplaces/Profile/_VisitButton.cshtml", Model.FirstVisit);
   var secondButton = await Html.PartialAsync("~/Pages/Marketplaces/Profile/_VisitButton.cshtml", Model.SecondVisit);
-  IHtmlContent Value(string? value) => value is null ? Formatter.MissingValueHtml() : new HtmlContentBuilder().Append(value);
+  IHtmlContent Cell(string value) => new HtmlContentBuilder().Append(value);
 }
 @section Rail {
   <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
@@ -24,7 +24,10 @@
 <vc:breadcrumb trail="@trail" />
 <div class="page-header mb-8">
   <h1>@Model.Heading</h1>
-  <p>@Text["Lead"]</p>
+  @if (Model.Comparison.OverlapCount > 0)
+  {
+    <p>@Text["Lead"]@if (Model.EqualCount > 0) {<text> @Text["Equal", Formatter.FormatCount(Model.EqualCount, CountContext.Table)]</text>}</p>
+  }
   @if (Model.Metadata.ContentModifiedAtUtc is { } updatedAtUtc)
   {
     <p class="text-data text-ink-secondary"><time relative-prefix="@Text["UpdatedPrefix"].Value" relative-to="@(new DateTimeOffset(DateTime.SpecifyKind(updatedAtUtc, DateTimeKind.Utc)))"></time></p>
@@ -50,7 +53,7 @@
     </ul>
   </section>
 }
-@if (Model.CheaperOnFirst.Count + Model.CheaperOnSecond.Count > 0)
+@if (Model.Comparison.SampleItems.Count > 0)
 {
   <section class="page-section" aria-labelledby="comparison-prices-heading">
     <h2 id="comparison-prices-heading">@Text["PricesHeading"]</h2>
@@ -63,7 +66,6 @@
         new("item", Text["ColumnItem"].Value),
         new("first", first.Name, Numeric: true),
         new("second", second.Name, Numeric: true),
-        new("difference", Text["ColumnDifference"].Value, Numeric: true, Priority: 2),
       };
       var itemRows = new List<DataTableRow>();
       foreach (var sample in Model.Comparison.SampleItems)
@@ -75,7 +77,6 @@
           ["item"] = itemCell(null),
           ["first"] = await Component.InvokeAsync("PriceDisplay", new { amount = sample.FirstPrice.Amount, size = PriceDisplaySize.Small, observedAt = new DateTimeOffset(DateTime.SpecifyKind(sample.FirstPrice.ObservedAtUtc, DateTimeKind.Utc)), source = first.Name }),
           ["second"] = await Component.InvokeAsync("PriceDisplay", new { amount = sample.SecondPrice.Amount, size = PriceDisplaySize.Small, observedAt = new DateTimeOffset(DateTime.SpecifyKind(sample.SecondPrice.ObservedAtUtc, DateTimeKind.Utc)), source = second.Name }),
-          ["difference"] = Value(Formatter.FormatChangePercent(sample.DifferencePercent)),
         }));
       }
     }
@@ -105,16 +106,12 @@
     var feeRows = Model.FeeRows
       .Select(row => new DataTableRow(new Dictionary<string, IHtmlContent>
       {
-        ["fee"] = Value(row.Name),
-        ["first"] = Value(row.First),
-        ["second"] = Value(row.Second),
+        ["fee"] = Cell(row.Name),
+        ["first"] = Cell(row.First),
+        ["second"] = Cell(row.Second),
       }))
       .ToList();
     <vc:data-table caption="@Text["FeesHeading"].Value" columns="@feeColumns" rows="@feeRows" caption-hidden="true" />
-    @if (Model.FeeRows.Any(row => row.First is null || row.Second is null))
-    {
-      <p class="mt-3 text-data text-ink-secondary">@Text["UnknownFee"]</p>
-    }
   }
 </section>
 @if (Model.FirstCoverage is not null && Model.SecondCoverage is not null)

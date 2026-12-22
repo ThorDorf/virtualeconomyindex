@@ -94,7 +94,7 @@ public sealed class IndexListModel(
             IndexPageBodyBuilder.EndAtCurrentValue(closes, index.CurrentValue, index.CurrentValueAtUtc),
             row.ValueText,
             index.Change24HoursPercent,
-            text["StageNote", index.Name].Value,
+            text[indexPageBodyBuilder.UnitOf(index.Slug) == ChartUnit.Currency ? "StageNoteDollars" : "StageNote", index.Name].Value,
             index.CurrentValueAtUtc) with
         {
             ActionText = text["StageButton"].Value,

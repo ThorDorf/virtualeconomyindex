@@ -16,6 +16,7 @@ using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Marketplaces.Comparison;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
+using VirtualEconomyIndex.Web.Seo.IndexStates;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
@@ -32,6 +33,7 @@ public sealed class MarketplaceProfileModel(
     IMarketplacePageQuery marketplacePageQuery,
     IMarketplaceListQuery marketplaceListQuery,
     IPageSectionLoader<MarketplaceProfileContext> sectionLoader,
+    IPageIndexStateResolver indexStates,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IOutboundMarketplaceLinkBuilder linkBuilder,
@@ -104,7 +106,8 @@ public sealed class MarketplaceProfileModel(
             .ToList();
         VisitLink = linkBuilder.Build(marketplace.Slug, null, null, AffiliatePlacement.MarketplaceProfile);
         CheapestItems = BuildCheapestItems(page);
-        Bars = BuildBars(page, await marketplaceListQuery.GetAsync(cancellationToken));
+        var others = (await marketplaceListQuery.GetAsync(cancellationToken)).Marketplaces.Where(other => other.MarketplaceIdentifier != marketplace.Identifier && other.ItemCoverage > 0);
+        Bars = BuildBars(page, await MarketplaceComparisonModel.ServedAsync(others, indexStates, cancellationToken));
         Sections = await sectionLoader.LoadAsync(new MarketplaceProfileContext(page), cancellationToken);
 
         this.SetPageType(WebPageTypes.MarketplaceProfile);
@@ -135,8 +138,7 @@ public sealed class MarketplaceProfileModel(
         UpdatedAt: DataUpdatedAtUtc is { } updatedAt ? new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)) : null,
         Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
 
-    private List<ShareBar> BuildBars(MarketplacePageReadModel page, MarketplaceListReadModel list) => list.Marketplaces
-        .Where(other => other.MarketplaceIdentifier != page.Marketplace.Identifier && other.ItemCoverage > 0)
+    private List<ShareBar> BuildBars(MarketplacePageReadModel page, IReadOnlyList<MarketplaceListEntryReadModel> others) => others
         .OrderByDescending(other => other.CheapestShare)
         .ThenBy(other => other.Name, StringComparer.Ordinal)
         .Select(other => new ShareBar(
@@ -147,9 +149,9 @@ public sealed class MarketplaceProfileModel(
             text["CompareWith", page.Marketplace.Name].Value))
         .ToList();
 
-    /// <summary>One card per item: the variant with the largest saving.</summary>
+    /// <summary>One card per item: the variant with the largest saving. An item without a picture would be an empty frame.</summary>
     private List<ItemGridEntry> BuildCheapestItems(MarketplacePageReadModel page) => page.CheapestItems
-        .Where(item => item.SavingPercent > 0m)
+        .Where(item => item.SavingPercent > 0m && !string.IsNullOrEmpty(item.ImageSourceUrl))
         .DistinctBy(item => item.ItemSlug)
         .Take(options.Value.CheapestItemCount)
         .Select(item => new ItemGridEntry(
@@ -157,8 +159,7 @@ public sealed class MarketplaceProfileModel(
             ItemPageBodyBuilder.ItemPath(item.GameSlug, item.ItemSlug),
             item.ImageSourceUrl,
             item.Price.Amount,
-            -item.SavingPercent,
-            text["SavingWindow"].Value))
+            Note: text["Saving", formatter.FormatSharePercent(item.SavingPercent)].Value))
         .ToList();
 
     private List<MarketplaceProfileFeeRow> BuildFeeRows(MarketplacePageReadModel page)
@@ -173,18 +174,18 @@ public sealed class MarketplaceProfileModel(
             ? formatter.FormatDate(new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))
             : text["NotYetChecked"].Value;
 
-        MarketplaceProfileFeeRow Row(string key, decimal? percent) => new(
-            text[key].Value,
-            percent is { } known ? formatter.FormatSharePercent(known) : text["NotConfirmed"].Value,
-            lastChecked);
-
-        return
-        [
-            Row("SellerFee", fees.Schedule.SellerFeePercent),
-            Row("BuyerFee", fees.Schedule.BuyerFeePercent),
-            Row("DepositFee", fees.Schedule.DepositFeePercent),
-            Row("WithdrawalFee", fees.Schedule.WithdrawalFeePercent),
-        ];
+        // A fee that is not known has no row: neither an amount nor a date would be true.
+        var rows = new (string Key, decimal? Percent)[]
+        {
+            ("SellerFee", fees.Schedule.SellerFeePercent),
+            ("BuyerFee", fees.Schedule.BuyerFeePercent),
+            ("DepositFee", fees.Schedule.DepositFeePercent),
+            ("WithdrawalFee", fees.Schedule.WithdrawalFeePercent),
+        };
+        return rows
+            .Where(row => row.Percent is not null)
+            .Select(row => new MarketplaceProfileFeeRow(text[row.Key].Value, formatter.FormatSharePercent(row.Percent!.Value), lastChecked))
+            .ToList();
     }
 
     private MarketplaceProfilePriceLevel? BuildPriceLevel(MarketplacePageReadModel page, ChartRange range)

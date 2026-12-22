@@ -9,7 +9,8 @@ public sealed record ItemCardViewModel(
     decimal? ChangePercent,
     string ChangeWindow,
     string? EdgeClass,
-    string Tint)
+    string Tint,
+    string? Note)
 {
     private const string Bar = " | ";
 

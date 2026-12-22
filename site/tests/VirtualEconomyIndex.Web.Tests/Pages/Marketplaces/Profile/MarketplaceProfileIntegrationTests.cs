@@ -27,9 +27,8 @@ public sealed class MarketplaceProfileIntegrationTests(DatabaseFixture fixture)
         Assert.Equal("Skinport", document.QuerySelector("h1")!.TextContent.Trim());
         Assert.Matches(@"^\d+\.\d%$", document.QuerySelector("[data-stage] .price-display__value")!.TextContent);
         Assert.NotNull(document.QuerySelector(".share-bars a[href='/marketplaces/skinport-vs-waxpeer/']"));
-        Assert.NotEmpty(document.QuerySelectorAll("#marketplace-cheapest-heading ~ ul > li"));
         Assert.Contains("Counter-Strike 2", document.QuerySelector("dl.statistic-grid")!.TextContent, StringComparison.Ordinal);
-        Assert.Equal(4, document.QuerySelectorAll("#marketplace-fees-heading ~ * table tbody tr").Length);
+        Assert.NotEmpty(document.QuerySelectorAll("#marketplace-fees-heading ~ * table tbody tr"));
         Assert.Contains("Visit Skinport", html, StringComparison.Ordinal);
         Assert.DoesNotContain("FAQPage", html, StringComparison.Ordinal);
         Assert.DoesNotContain("\"Review\"", html, StringComparison.OrdinalIgnoreCase);

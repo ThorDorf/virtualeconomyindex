@@ -22,6 +22,7 @@ using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
 using VirtualEconomyIndex.Web.Tests.Hosting;
+using VirtualEconomyIndex.Web.Tests.Pages.Games.Hub;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Marketplaces.Profile;
 
@@ -63,6 +64,7 @@ public sealed class MarketplaceProfileModelTests : IDisposable
             new FakeQuery(readModel),
             new FakeListQuery(),
             new PageSectionLoader<MarketplaceProfileContext>([], NullLogger<PageSectionLoader<MarketplaceProfileContext>>.Instance),
+            new FixedIndexStates("/marketplaces/hidden/"),
             services.GetRequiredService<IPagePatternBuilder>(),
             services.GetRequiredService<IWebPageNodeBuilder>(),
             new FakeLinkBuilder(),
@@ -229,6 +231,7 @@ public sealed class MarketplaceProfileModelTests : IDisposable
             Entry(4, "Alpha", 100, 0.05m),
             Entry(5, "Waxpeer", 100, 0.7m),
             Entry(6, "Without prices", 0, 0m),
+            Entry(7, "Hidden", 100, 0.1m),
         ]));
 
         private static MarketplaceListEntryReadModel Entry(short identifier, string name, int coverage, decimal share) => new(
