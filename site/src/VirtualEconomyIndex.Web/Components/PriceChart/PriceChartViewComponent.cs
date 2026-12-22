@@ -133,7 +133,7 @@ public sealed class PriceChartViewComponent : ViewComponent
                 IHtmlContent close = cell.Close is null
                     ? formatter.MissingValueHtml()
                     : new HtmlString(System.Net.WebUtility.HtmlEncode(FormatValue(cell.Close.Value, unit)));
-                var source = localizer[cell.CarriedForward ? "SourceCarriedForward" : "SourceObserved"].Value;
+                var source = localizer[cell.Imported ? "SourceImported" : cell.CarriedForward ? "SourceCarriedForward" : "SourceObserved"].Value;
 
                 return new DataTableRow(new Dictionary<string, IHtmlContent>
                 {
