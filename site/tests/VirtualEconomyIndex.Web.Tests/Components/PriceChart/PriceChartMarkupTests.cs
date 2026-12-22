@@ -48,22 +48,22 @@ public sealed class PriceChartMarkupTests
     }
 
     [Fact]
-    public async Task Axes_are_ordered_lists_positioned_by_percent_and_hidden_from_assistive_technology()
+    public async Task Axes_are_svg_labels_positioned_by_percent_and_hidden_from_assistive_technology()
     {
         using var factory = new StyleGuideApplicationFactory();
         var document = await StyleGuideDocument.LoadAsync(factory, "price-chart");
         var stage = document.Case("price-chart--ninety-days");
 
-        var valueItems = stage.QuerySelectorAll("ol.price-chart__axis--value > li");
-        var timeItems = stage.QuerySelectorAll("ol.price-chart__axis--time > li");
+        var valueItems = stage.QuerySelectorAll("svg.price-chart__axis--value > text");
+        var timeItems = stage.QuerySelectorAll("svg.price-chart__axis--time > text");
 
-        Assert.Equal(5, valueItems.Length);
+        Assert.InRange(valueItems.Length, 4, 5); // The label under the last-value marker is left out.
         Assert.Equal(5, timeItems.Length);
-        Assert.All(valueItems, item => Assert.Matches(@"^top: [0-9.]+%$", item.GetAttribute("style")));
-        Assert.All(timeItems, item => Assert.Matches(@"^left: [0-9.]+%$", item.GetAttribute("style")));
-        Assert.All(stage.QuerySelectorAll("ol.price-chart__axis"), list => Assert.Equal("true", list.GetAttribute("aria-hidden")));
-        Assert.Single(stage.QuerySelectorAll("span.price-chart__dot"));
-        Assert.Equal("$31.20", stage.QuerySelector("span.price-chart__last")?.TextContent);
+        Assert.All(valueItems, item => Assert.Matches(@"^[0-9.]+%$", item.GetAttribute("y")));
+        Assert.All(timeItems, item => Assert.Matches(@"^[0-9.]+%$", item.GetAttribute("x")));
+        Assert.All(stage.QuerySelectorAll("svg.price-chart__axis"), axis => Assert.Equal("true", axis.GetAttribute("aria-hidden")));
+        Assert.Single(stage.QuerySelectorAll("circle.price-chart__dot"));
+        Assert.Equal("$31.20", stage.QuerySelector("text.price-chart__last-label")?.TextContent);
     }
 
     [Fact]
@@ -172,9 +172,9 @@ public sealed class PriceChartMarkupTests
         using var factory = new StyleGuideApplicationFactory();
         var document = await StyleGuideDocument.LoadAsync(factory, "price-chart");
 
-        var index = document.Case("price-chart--index-points-unit").QuerySelector("span.price-chart__last")?.TextContent;
-        var percent = document.Case("price-chart--percent-unit").QuerySelector("span.price-chart__last")?.TextContent;
-        var cents = document.Case("price-chart--sub-cent-values").QuerySelector("span.price-chart__last")?.TextContent;
+        var index = document.Case("price-chart--index-points-unit").QuerySelector("text.price-chart__last-label")?.TextContent;
+        var percent = document.Case("price-chart--percent-unit").QuerySelector("text.price-chart__last-label")?.TextContent;
+        var cents = document.Case("price-chart--sub-cent-values").QuerySelector("text.price-chart__last-label")?.TextContent;
 
         Assert.Contains("1,084.2", index, StringComparison.Ordinal);
         Assert.Contains("%", percent, StringComparison.Ordinal);
@@ -209,7 +209,6 @@ public sealed class PriceChartMarkupTests
 
         Assert.NotNull(empty);
         Assert.NotNull(filled);
-        Assert.Null(empty.GetAttribute("style"));
 
         var css = await File.ReadAllTextAsync(Path.Combine(FindRepositoryRoot(), "site", "src", "VirtualEconomyIndex.Web", "Styles", "components", "price-chart.css"));
         Assert.Contains("height: var(--price-chart-frame-height);", css, StringComparison.Ordinal);

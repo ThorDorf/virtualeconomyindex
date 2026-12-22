@@ -1,9 +1,10 @@
-/* Breadcrumb (design document section 4.5). Caption size; the separator is generated content. */
+/* Breadcrumb (design document section 4.5). Label size; the separator is generated content. */
 
 .breadcrumb {
-  font-size: var(--text-caption);
-  line-height: var(--text-caption--line-height);
-  font-weight: var(--text-caption--font-weight);
+  padding-block-start: calc(var(--spacing) * 5);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: 400;
   color: var(--color-ink-secondary);
 }
 
@@ -61,5 +62,14 @@
   .breadcrumb__list {
     flex-wrap: nowrap;
     white-space: nowrap;
+  }
+
+  /* The heading directly below repeats the current page; the trail keeps the ways back in view. */
+  .breadcrumb__item[aria-current="page"]:not(:first-child) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

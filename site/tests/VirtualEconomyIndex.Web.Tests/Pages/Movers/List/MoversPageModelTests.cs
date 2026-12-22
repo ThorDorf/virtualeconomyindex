@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Logging.Abstractions;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
 using VirtualEconomyIndex.Web.Pages.Support;
+using VirtualEconomyIndex.Web.Tests.Pages.Games.Hub;
 using static VirtualEconomyIndex.Web.Tests.Pages.Movers.List.MoversTestSupport;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Movers.List;
@@ -130,10 +132,15 @@ public sealed class MoversPageModelTests
     [Fact]
     public async Task The_footer_entries_link_both_pages_under_the_game_hub()
     {
-        var entries = await new MoversNavigationEntryProvider().GetEntriesAsync(CancellationToken.None);
+        var entries = await FooterEntriesAsync();
 
         Assert.Equal(
             [("/cs2/movers/gainers/", "/cs2/", NavigationArea.Footer), ("/cs2/movers/losers/", "/cs2/", NavigationArea.Footer)],
             entries.Select(entry => (entry.Path, entry.ParentPath, entry.Area)));
+        Assert.Equal("/cs2/movers/losers/", Assert.Single(await FooterEntriesAsync("/cs2/movers/gainers/")).Path);
     }
+
+    private static async Task<IReadOnlyList<NavigationEntry>> FooterEntriesAsync(params string[] hiddenPaths) =>
+        await new MoversNavigationEntryProvider(new FixedIndexStates(hiddenPaths), NullLogger<MoversNavigationEntryProvider>.Instance)
+            .GetEntriesAsync(CancellationToken.None);
 }

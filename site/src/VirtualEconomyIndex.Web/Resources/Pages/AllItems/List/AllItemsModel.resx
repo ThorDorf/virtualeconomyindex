@@ -13,4 +13,5 @@
   <data name="EmptyTitle" xml:space="preserve"><value>No items are listed yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>Items appear here once their price pages are released. The game hub shows the prices that are available now.</value></data>
   <data name="EmptyActionText" xml:space="preserve"><value>Counter-Strike 2 prices</value></data>
+  <data name="LettersLabel" xml:space="preserve"><value>First letter</value></data>
 </root>

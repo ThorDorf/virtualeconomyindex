@@ -334,6 +334,15 @@ public static class CommonChecks
         }
     });
 
+    /// <summary>No <c>style</c> attribute or element: the content security policy (<c>style-src 'self'</c>) blocks them.</summary>
+    public static IReadOnlyList<CrawlFailure> InlineStyles(CrawledPage page) => Check(page, nameof(InlineStyles), (document, fail) =>
+    {
+        foreach (var element in document.QuerySelectorAll("[style], style"))
+        {
+            fail($"{element.LocalName} '{element.ClassName}' has an inline style");
+        }
+    });
+
     /// <summary>Runs a check on an HTML page; an address that did not answer with a page is the business of <see cref="SiteGraphChecks"/>.</summary>
     internal static IReadOnlyList<CrawlFailure> Check(CrawledPage page, string rule, Action<IHtmlDocument, Action<string>> check)
     {

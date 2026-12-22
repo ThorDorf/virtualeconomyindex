@@ -110,7 +110,7 @@ public sealed class AllItemsPageQueryTests
                 join item in context.Set<Item>().AsNoTracking() on state.EntityIdentifier equals (int?)item.Identifier
                 join game in context.Set<Game>().AsNoTracking() on state.GameIdentifier equals game.Identifier
                 where game.Slug == GameSlug && state.PageType == PageType.Item && state.State == IndexState.Indexable
-                orderby item.Name, item.Identifier
+                orderby item.Name.Replace("★ ", string.Empty), item.Identifier
                 select item.Name)
             .ToListAsync();
     }

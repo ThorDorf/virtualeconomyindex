@@ -44,7 +44,7 @@ public sealed class CheckboxViewComponentTests
             "alert-options",
             "Email me",
             value: "email",
-            @checked: true,
+            isChecked: true,
             disabled: true,
             identifier: "alerts",
             error: "Tick this box."));

@@ -7,8 +7,9 @@ namespace VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
 
 /// <summary>
 /// The <c>static</c> sitemap section (playbook section 4.6): every hand-made page that has no row in
-/// <c>page_index_states</c>, sorted by path and split into files <c>static-1.xml</c>, <c>static-2.xml</c>, … of at most
-/// <see cref="SitemapOptions.MaximumUrlsPerFile"/> URLs.
+/// <c>page_index_states</c>, sorted by path and split into files <c>pages-1.xml</c>, <c>pages-2.xml</c>, … of at most
+/// <see cref="SitemapOptions.MaximumUrlsPerFile"/> URLs. The files are not named <c>static-*</c>, because the sitemap
+/// assignment job stores that name for content pages and the catalogue serves each file name only once.
 /// </summary>
 public sealed class StaticPagesSitemapProvider(
     IEnumerable<IStaticSitemapPathSource> sources,
@@ -16,7 +17,7 @@ public sealed class StaticPagesSitemapProvider(
     IOptions<SitemapOptions> options) : ISitemapSectionProvider
 {
     private const string Section = "static";
-    private const string FileNamePrefix = Section + "-";
+    private const string FileNamePrefix = "pages-";
     private const string FileNameSuffix = ".xml";
 
     private readonly int maximumUrlsPerFile = options.Value.MaximumUrlsPerFile;

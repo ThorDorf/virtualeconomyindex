@@ -8,8 +8,14 @@ public interface INavigationTargetAvailability
 {
     /// <summary>
     /// True when a content document is served at <paramref name="path"/>: a stored row whose file is published, or a draft
-    /// while <c>Content:ShowDrafts</c> is on. False when there is none, and when the lookup fails (the failure is logged and
-    /// not remembered, so the next call asks again).
+    /// while <c>Content:ShowDrafts</c> is on. False when there is none, when the lookup fails, and
+    /// for a path not yet looked up while lookups are paused after a failure (<see cref="IsPausedAfterFailure"/>).
     /// </summary>
     ValueTask<bool> IsContentAvailableAsync(string path, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// True for <see cref="NavigationOptions.FailurePauseSeconds"/> after a failed lookup. Links may then be hidden although their
+    /// pages exist, so a caller must not remember a list built meanwhile for longer than that.
+    /// </summary>
+    bool IsPausedAfterFailure { get; }
 }

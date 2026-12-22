@@ -25,6 +25,14 @@ public sealed class GameHubRegistrationTests
     }
 
     [Fact]
+    public async Task A_category_whose_list_is_hidden_has_no_footer_entry()
+    {
+        var entries = await Provider(new FixedGameListQuery(HubSamples.Game), HubSamples.GameSlug, "/sample-game/knives/").GetEntriesAsync(CancellationToken.None);
+
+        Assert.Equal("Rifles", Assert.Single(entries, entry => entry.Area == NavigationArea.Footer).LabelResourceKey);
+    }
+
+    [Fact]
     public async Task A_game_that_is_not_the_header_game_gives_only_its_menu_entry()
     {
         var entries = await Provider(new FixedGameListQuery(HubSamples.Game), "another-game").GetEntriesAsync(CancellationToken.None);
@@ -40,9 +48,10 @@ public sealed class GameHubRegistrationTests
         Assert.Empty(entries);
     }
 
-    private static GameHubNavigationEntryProvider Provider(IGameListQuery games, string headerGameSlug) => new(
+    private static GameHubNavigationEntryProvider Provider(IGameListQuery games, string headerGameSlug, params string[] hiddenPaths) => new(
         games,
         new FakeGameHubQuery(HubSamples.Hub()),
+        new FixedIndexStates(hiddenPaths),
         Options.Create(new GameHubOptions { HeaderGameSlug = headerGameSlug }),
         NullLogger<GameHubNavigationEntryProvider>.Instance);
 }

@@ -11,9 +11,13 @@ internal sealed class FakeGameListQuery : IGameListQuery
 
     public int CallCount { get; private set; }
 
+    /// <summary>Runs before every answer, so that a test can hold a load open.</summary>
+    public Action? BeforeAnswer { get; set; }
+
     public Task<GameListReadModel> GetAsync(CancellationToken cancellationToken)
     {
         CallCount++;
+        BeforeAnswer?.Invoke();
         if (Fails)
         {
             throw new InvalidOperationException("The database did not answer.");

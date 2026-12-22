@@ -1,0 +1,20 @@
+namespace VirtualEconomyIndex.Worker.Jobs.SourceHistoryImportJob;
+
+/// <summary>The game to import, with the key its sources know it by (730 for Counter-Strike 2).</summary>
+public sealed record ImportGame(short Identifier, string Slug, string SourceGameKey);
+
+/// <summary>One variant that has a market hash name.</summary>
+public sealed record ImportVariant(
+    int VariantIdentifier,
+    int ItemIdentifier,
+    string MarketHashName,
+    bool IsDefaultVariant,
+    int? ContainerIdentifier,
+    decimal ListedValue,
+    bool IsIndexConstituent = false);
+
+/// <summary>One price page of the open cohort (<paramref name="IsInOpenCohort"/>) or of the next one.</summary>
+public sealed record CohortPage(string PageType, int EntityIdentifier, int ReleasePriority, bool IsInOpenCohort);
+
+/// <summary>The pages that come first, and a key that changes when a cohort opens or closes.</summary>
+public sealed record CohortPages(string CohortKey, IReadOnlyList<CohortPage> Pages);

@@ -7,8 +7,7 @@
   <data name="NotFoundTitle" xml:space="preserve"><value>Page not found</value></data>
   <data name="NotFoundText" xml:space="preserve"><value>The address may be wrong, or the page may have moved.</value></data>
   <data name="LinkHome" xml:space="preserve"><value>Home</value></data>
-  <data name="LinkCounterStrike" xml:space="preserve"><value>Counter-Strike 2</value></data>
-  <data name="LinkTools" xml:space="preserve"><value>Tools</value></data>
+  <data name="LinkAllItems" xml:space="preserve"><value>All items</value></data>
   <data name="ServerErrorTitle" xml:space="preserve"><value>Something went wrong</value></data>
   <data name="ServerErrorText" xml:space="preserve"><value>The error is on our side and has been logged. Try again in a minute.</value></data>
   <data name="ReloadPage" xml:space="preserve"><value>Reload page</value></data>

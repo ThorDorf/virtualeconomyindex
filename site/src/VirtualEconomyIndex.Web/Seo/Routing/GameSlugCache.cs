@@ -6,7 +6,8 @@ namespace VirtualEconomyIndex.Web.Seo.Routing;
 /// <summary>
 /// Keeps the released game slugs in an ordinal set. The set is read again through <see cref="IGameListQuery"/> when the
 /// copy is older than <see cref="RoutingOptions.GameSlugCacheSeconds"/>. A failed read keeps the previous set; the failed
-/// attempt also counts as the last attempt, so a failing database is asked at most once per interval.
+/// attempt also counts as the last attempt, so a failing database is asked at most once per interval. Until a first read
+/// succeeds every slug is let through.
 /// </summary>
 public sealed partial class GameSlugCache(
     IServiceScopeFactory serviceScopeFactory,
@@ -15,7 +16,7 @@ public sealed partial class GameSlugCache(
     ILogger<GameSlugCache> logger) : IGameSlugCache
 {
     private readonly object loadGate = new();
-    private volatile HashSet<string> slugs = new(StringComparer.Ordinal);
+    private volatile HashSet<string>? slugs;
     private long lastAttemptUtcTicks = long.MinValue;
 
     public bool Contains(string slug)
@@ -27,7 +28,9 @@ public sealed partial class GameSlugCache(
             Reload();
         }
 
-        return slugs.Contains(slug);
+        // Without any set the answer is unknown. A "no" would be a 404 that search engines and the output cache may keep, so the
+        // page decides: it asks the database itself and answers with an error while the database does not.
+        return slugs?.Contains(slug) ?? true;
     }
 
     private bool IsStale()
@@ -51,7 +54,14 @@ public sealed partial class GameSlugCache(
                 return;
             }
 
-            Volatile.Write(ref lastAttemptUtcTicks, timeProvider.GetUtcNow().UtcTicks);
+            // A refresh lets other requests go on with the previous set. The first load has no previous set, so they wait for it:
+            // otherwise every game page answers 404 while the application starts.
+            var isFirstLoad = Volatile.Read(ref lastAttemptUtcTicks) == long.MinValue;
+            if (!isFirstLoad)
+            {
+                Volatile.Write(ref lastAttemptUtcTicks, timeProvider.GetUtcNow().UtcTicks);
+            }
+
             try
             {
                 slugs = LoadSlugsAsync(CancellationToken.None).GetAwaiter().GetResult();
@@ -59,6 +69,13 @@ public sealed partial class GameSlugCache(
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
                 LogReloadFailed(exception);
+            }
+            finally
+            {
+                if (isFirstLoad)
+                {
+                    Volatile.Write(ref lastAttemptUtcTicks, timeProvider.GetUtcNow().UtcTicks);
+                }
             }
         }
     }

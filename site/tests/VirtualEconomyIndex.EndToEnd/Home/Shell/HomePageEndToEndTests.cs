@@ -12,7 +12,7 @@ public sealed class HomePageEndToEndTests(SiteFixture site)
     {
         await PageSmoke.RunAsync(site, "/", async page =>
         {
-            Assert.Equal("Virtual Economy Index", await page.Locator("h1").InnerTextAsync());
+            Assert.Equal("The index of virtual economies.", await page.Locator("h1").InnerTextAsync());
             // A game is linked only once its hub answers (owner report 2026-12-20); the Counter-Strike 2 hub is not built yet.
             var gameLinkCount = await page.Locator("main a[href='/cs2/']").CountAsync();
             var hubResponse = await page.APIRequest.GetAsync("/cs2/");

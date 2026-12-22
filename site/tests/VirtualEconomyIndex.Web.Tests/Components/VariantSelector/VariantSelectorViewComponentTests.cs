@@ -63,7 +63,9 @@ public sealed class VariantSelectorViewComponentTests
         var cells = Model(Create().Invoke(variants)).QualityRows[0].Cells;
 
         Assert.False(cells[0].IsLink);
+        Assert.Null(cells[0].PriceText);
         Assert.False(cells[1].IsLink);
+        Assert.NotNull(cells[1].PriceText);
         Assert.True(cells[2].IsLink);
     }
 

@@ -10,7 +10,7 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 namespace VirtualEconomyIndex.Web.Components.PriceChart;
 
 /// <summary>
-/// The default price chart (design document sections 4.2, 6.1 and 6.5): an SVG drawn on the server with HTML axes,
+/// The default price chart (design document sections 4.2, 6.1 and 6.5): a plot and axes drawn on the server as SVG,
 /// range links, a printed summary and a data table. It is complete without script. Locked data is never sent: the page
 /// passes only the closes of an open range, and a locked range is only a link to the pricing page.
 /// </summary>
@@ -19,7 +19,6 @@ public sealed class PriceChartViewComponent : ViewComponent
     /// <summary>The most comparison series that can be passed next to the main series (design document section 4.2).</summary>
     public const int MaximumComparisonSeries = SvgChartRenderer.MaximumSeries - 1;
 
-    private const string PercentFormat = "0.##";
     private const string CoordinateFormat = "0.0";
     private const string DateFormat = "yyyy-MM-dd";
 
@@ -92,8 +91,6 @@ public sealed class PriceChartViewComponent : ViewComponent
             GridLinePositions: rendering.ValueTicks
                 .Select(tick => (tick.PositionPercent / 100m * SvgChartRenderer.ViewBoxHeight).ToString(CoordinateFormat, CultureInfo.InvariantCulture))
                 .ToList(),
-            LastLeft: rendering.LastValue?.LeftPercent.ToString(PercentFormat, CultureInfo.InvariantCulture),
-            LastTop: rendering.LastValue?.TopPercent.ToString(PercentFormat, CultureInfo.InvariantCulture),
             DataSummaryText: localizer["ShowDataTable"].Value,
             DataCaption: localizer["DataCaption", title].Value,
             DataTableOpen: tableOpen,

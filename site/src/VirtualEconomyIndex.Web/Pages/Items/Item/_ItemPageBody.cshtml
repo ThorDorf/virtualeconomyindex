@@ -4,6 +4,8 @@
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.PriceDisplay
 @using VirtualEconomyIndex.Web.Pages.Support
+@using VirtualEconomyIndex.Web.Components.Formatting
+@inject IDisplayFormatter Format
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Item.ItemModel> Text
 @{
   var item = Model.Context.Item;
@@ -15,73 +17,99 @@
   }
 }
 <vc:breadcrumb trail="@trail" />
-<div class="page-header">
-  <h1>@Model.Heading</h1>
-  @if (Model.Rarity is not null)
-  {
-    <vc:rarity-badge grade="@Model.Rarity.Value" />
-  }
-  <item-image image-key="@item.Item.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="256" priority="true" />
-  @if (Model.DataUpdatedAtUtc is not null)
-  {
-    <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="Model.DataUpdatedAtUtc.Value" />
-  }
-</div>
-<section class="page-section" aria-labelledby="item-price-heading">
-  <h2 id="item-price-heading" class="visually-hidden">@Text["PriceHeading"]</h2>
-  @if (Model.LastKnownPriceText is not null)
-  {
-    <p>@Model.LastKnownPriceText</p>
-  }
-  <vc:price-display amount="@Model.HeadlineAmount" change-percent="@Model.ChangePercent24Hours" change-window="@Text["Window24Hours"].Value" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
-  <p>
-    @Text["Change7Days"]
-    <vc:price-display amount="@Model.HeadlineAmount" change-percent="@Model.ChangePercent7Days" change-window="@Text["Window7Days"].Value" size="Small" />
-  </p>
-  @if (Model.CheapestMarketplaceName is not null)
-  {
-    <p>
-      @Text["CheapestOn", Model.CheapestMarketplaceName]
-      <vc:price-display amount="@Model.CheapestPrice" size="Small" observed-at="@Model.CheapestObservedAt" source="@Model.CheapestMarketplaceName" />
-    </p>
-  }
-  @if (Model.HeadlineObservedAt is not null)
-  {
-    <vc:freshness-badge observed-at="@Model.HeadlineObservedAt.Value" />
-  }
-  @if (Model.IsLowConfidence)
-  {
-    <vc:badge text="@Text["LowConfidence"].Value" variant="Warning" />
-  }
-  <p>
+<div class="product-hero product-hero--@item.Item.ClassKey.ToLowerInvariant()">
+  <div class="product-hero__heading">
+    <h1><item-name text="@Model.Heading" /></h1>
+    @if (Model.Rarity is not null)
+    {
+      <vc:rarity-badge grade="@Model.Rarity.Value" />
+    }
+  </div>
+  <div class="product-hero__stage">
+    <item-image class="product-hero__image" image-key="@item.Item.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
+  </div>
+  <section class="product-hero__price" aria-labelledby="item-price-heading">
+    <h2 id="item-price-heading" class="visually-hidden">@Text["PriceHeading"]</h2>
+    @if (Model.LastKnownPriceText is not null)
+    {
+      <p class="product-hero__note">@Model.LastKnownPriceText</p>
+    }
+    @if (Model.HeadlineAmount is null)
+    {
+      <p class="product-hero__empty">@Text["NoPrice"]</p>
+      <p class="product-hero__note">@Text["NoPriceDetail"]</p>
+    }
+    else
+    {
+      <vc:price-display amount="@Model.HeadlineAmount" change-percent="@Model.ChangePercent24Hours" change-window="@Text["Window24Hours"].Value" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
+    }
+    @if (Model.HeadlineAmount is not null && Model.LastKnownPriceText is null)
+    {
+      <p class="product-hero__basis">@(Model.ShownVariantLabel is null ? Text["PriceBasis"] : Text["PriceBasisVariant", Model.ShownVariantLabel])</p>
+    }
+    @if (Model.IsLowConfidence)
+    {
+      <vc:badge text="@Text["LowConfidence"].Value" variant="Warning" />
+    }
+    <dl class="product-hero__facts">
+      @if (Model.CheapestMarketplaceName is not null)
+      {
+        <div>
+          <dt>@Text["FactLowestPrice"]</dt>
+          <dd><span class="numeric">@Format.FormatPrice(Model.CheapestPrice)</span> @Text["FactLowestPriceOn", Model.CheapestMarketplaceName]</dd>
+        </div>
+      }
+      @if (Model.ChangePercent7Days is not null)
+      {
+        <div>
+          <dt>@Text["Window7Days"]</dt>
+          <dd><span class="change-figure change-figure--@Format.GetChangeDirection(Model.ChangePercent7Days).ToString().ToLowerInvariant() numeric">@Format.FormatChangePercent(Model.ChangePercent7Days)</span></dd>
+        </div>
+      }
+      @if (Model.HeadlineObservedAt is not null)
+      {
+        <div>
+          <dt>@Text["FactUpdated"]</dt>
+          <dd><vc:freshness-badge observed-at="@Model.HeadlineObservedAt.Value" /></dd>
+        </div>
+      }
+    </dl>
     @if (Model.CheapestLink is not null)
     {
-      <a button-variant="Primary" href="@Model.CheapestLink.Url" rel="@Model.CheapestLink.Rel" target="_blank">@Text["ViewOn", Model.CheapestMarketplaceName!]<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
-      @if (Model.CheapestLink.LabelText is not null)
-      {
-        <span class="affiliate-label">@Model.CheapestLink.LabelText</span>
-      }
+      <p class="product-hero__action">
+        <a button-variant="Primary" href="@Model.CheapestLink.Url" rel="@Model.CheapestLink.Rel" target="_blank">@Text["ViewOn", Model.CheapestMarketplaceName!]<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
+        @if (Model.CheapestLink.LabelText is not null)
+        {
+          <span class="affiliate-label">@Model.CheapestLink.LabelText</span>
+        }
+      </p>
     }
-    else if (!Model.HasCurrentPrice)
+    else if (Model.LastKnownPriceText is not null)
     {
-      <a button-variant="Primary" href="#chart">@Text["ViewPriceHistory"]</a>
+      <p class="product-hero__action"><a button-variant="Primary" href="#chart">@Text["ViewPriceHistory"]</a></p>
     }
-  </p>
-</section>
+  </section>
+</div>
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />
 @if (Model.VariantCells.Count > 1)
 {
   <section class="page-section" aria-labelledby="item-variants-heading">
     <h2 id="item-variants-heading">@Text["VariantsHeading"]</h2>
-    <vc:variant-selector variants="@Model.VariantCells" current-variant="@Model.CurrentVariantUrl" />
+    <vc:variant-selector variants="@Model.VariantCells" current-variant="@Model.ShownVariantUrl" is-variant-page="@(Model.CurrentVariantUrl is not null)" />
   </section>
 }
-<section class="page-section" aria-labelledby="item-marketplaces-heading">
-  <h2 id="item-marketplaces-heading">@Text["MarketplacesHeading"]</h2>
-  <affiliate-disclosure />
-  <vc:marketplace-comparison-table offers="@Model.Offers" item-name="@item.Item.Name" methodology-url="@Model.AfterFeesMethodologyPath" />
-  <vc:validation-slot name="item-page-after-comparison" />
-</section>
+@if (Model.Offers.Count > 0)
+{
+  <section class="page-section" aria-labelledby="item-marketplaces-heading">
+    <h2 id="item-marketplaces-heading">@Text["MarketplacesHeading"]</h2>
+    @if (Model.CheapestLink is { IsAffiliate: true } || Model.Offers.Any(offer => offer.IsAffiliate))
+    {
+      <affiliate-disclosure />
+    }
+    <vc:marketplace-comparison-table offers="@Model.Offers" item-name="@item.Item.Name" methodology-url="@Model.AfterFeesMethodologyPath" />
+  </section>
+}
+<vc:validation-slot name="item-page-after-comparison" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 550, 700)" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 700, 1200)" />

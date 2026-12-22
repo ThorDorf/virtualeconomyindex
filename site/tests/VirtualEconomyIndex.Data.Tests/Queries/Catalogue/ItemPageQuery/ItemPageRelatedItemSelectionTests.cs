@@ -4,26 +4,27 @@ namespace VirtualEconomyIndex.Data.Tests.Queries.Catalogue;
 
 public sealed class ItemPageRelatedItemSelectionTests
 {
-    private static readonly int[] SameCollectionIdentifiers = [1, 2, 5, 6, 7];
-    private static readonly int[] NearestPriceIdentifiers = [5, 3, 8, 9, 10];
-
     [Fact]
-    public void TakesFourTwoAndTwoSkippingItemsAlreadyTaken()
+    public void TakesEightOfTheCollectionThenSixOfTheWeaponThenSixNearestInPriceSkippingItemsAlreadyTaken()
     {
         var rows = new List<ItemPageRelatedItemRow>();
-        rows.AddRange(Enumerable.Range(1, 4).Select(identifier => Row(1, identifier)));
-        rows.AddRange(SameCollectionIdentifiers.Select(identifier => Row(2, identifier)));
-        rows.AddRange(NearestPriceIdentifiers.Select(identifier => Row(3, identifier)));
+        rows.AddRange(Enumerable.Range(1, 8).Select(identifier => Row(ItemPageRelatedItemGroup.SameCollection, identifier)));
+        rows.AddRange(Enumerable.Range(7, 14).Select(identifier => Row(ItemPageRelatedItemGroup.SameCategory, identifier)));
+        rows.AddRange(Enumerable.Range(13, 20).Select(identifier => Row(ItemPageRelatedItemGroup.NearestPrice, identifier)));
 
         var selected = ItemPageQuery.SelectRelatedItems(rows);
 
-        Assert.Equal([1, 2, 3, 4, 5, 6, 8, 9], selected.Select(item => item.Identifier));
+        Assert.Equal(Enumerable.Range(1, 20), selected.Select(item => item.Identifier));
+        Assert.Equal(8, selected.Count(item => item.Group == ItemPageRelatedItemGroup.SameCollection));
+        Assert.Equal(6, selected.Count(item => item.Group == ItemPageRelatedItemGroup.SameCategory));
+        Assert.Equal(6, selected.Count(item => item.Group == ItemPageRelatedItemGroup.NearestPrice));
     }
 
     [Fact]
     public void FewerCandidatesGiveFewerItems()
     {
-        var selected = ItemPageQuery.SelectRelatedItems([Row(1, 1), Row(3, 1), Row(3, 2)]);
+        var selected = ItemPageQuery.SelectRelatedItems(
+            [Row(ItemPageRelatedItemGroup.SameCollection, 1), Row(ItemPageRelatedItemGroup.NearestPrice, 1), Row(ItemPageRelatedItemGroup.NearestPrice, 2)]);
 
         Assert.Equal([1, 2], selected.Select(item => item.Identifier));
     }
@@ -33,7 +34,7 @@ public sealed class ItemPageRelatedItemSelectionTests
     {
         var row = new ItemPageRelatedItemRow
         {
-            Group = 1,
+            Group = ItemPageRelatedItemGroup.SameCollection,
             Identifier = 7,
             Name = "Item",
             Slug = "item",
@@ -50,6 +51,6 @@ public sealed class ItemPageRelatedItemSelectionTests
         Assert.Equal(DateTimeKind.Utc, price.ObservedAtUtc.Kind);
     }
 
-    private static ItemPageRelatedItemRow Row(int group, int identifier) =>
+    private static ItemPageRelatedItemRow Row(ItemPageRelatedItemGroup group, int identifier) =>
         new() { Group = group, Identifier = identifier, Name = $"Item {identifier}", Slug = $"item-{identifier}" };
 }

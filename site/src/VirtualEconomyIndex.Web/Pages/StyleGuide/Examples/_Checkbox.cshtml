@@ -5,7 +5,7 @@
 </section>
 <section class="style-guide-case" data-style-guide-case="checkbox--checked">
   <h3>Checked</h3>
-  <div class="style-guide-case__stage">@await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.Label, identifier = CheckboxFixtures.CheckedIdentifier, @checked = true })</div>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.Label, identifier = CheckboxFixtures.CheckedIdentifier, isChecked = true })</div>
 </section>
 <section class="style-guide-case" data-style-guide-case="checkbox--disabled">
   <h3>Disabled</h3>
@@ -13,7 +13,7 @@
 </section>
 <section class="style-guide-case" data-style-guide-case="checkbox--disabled-checked">
   <h3>Disabled, checked</h3>
-  <div class="style-guide-case__stage">@await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.Label, identifier = CheckboxFixtures.DisabledCheckedIdentifier, @checked = true, disabled = true })</div>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.Label, identifier = CheckboxFixtures.DisabledCheckedIdentifier, isChecked = true, disabled = true })</div>
 </section>
 <section class="style-guide-case" data-style-guide-case="checkbox--error">
   <h3>Error</h3>
@@ -29,7 +29,7 @@
 </section>
 <section class="style-guide-case" data-style-guide-case="checkbox--long-label">
   <h3>Long label</h3>
-  <div class="style-guide-case__stage">@await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.LongLabel, identifier = CheckboxFixtures.LongLabelIdentifier, @checked = true })</div>
+  <div class="style-guide-case__stage">@await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.LongLabel, identifier = CheckboxFixtures.LongLabelIdentifier, isChecked = true })</div>
 </section>
 <section class="style-guide-case" data-style-guide-case="checkbox--group-of-four">
   <h3>Group of four</h3>
@@ -38,7 +38,7 @@
       <legend>@CheckboxFixtures.GroupLegend</legend>
       @for (var index = 0; index < CheckboxFixtures.GroupLabels.Length; index++)
       {
-        @await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.GroupLabels[index], identifier = CheckboxFixtures.GroupIdentifiers[index], @checked = index == 0 })
+        @await Component.InvokeAsync("Checkbox", new { name = CheckboxFixtures.Name, label = CheckboxFixtures.GroupLabels[index], identifier = CheckboxFixtures.GroupIdentifiers[index], isChecked = index == 0 })
       }
     </fieldset>
   </div>

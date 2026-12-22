@@ -108,4 +108,25 @@ public sealed class ProgrammaticPagesSitemapIntegrationTests : IAsyncLifetime, I
         Assert.True(missingPaths.Count == 0, $"Missing: {string.Join(", ", missingPaths)}; listed {listedPaths.Count}, indexable {indexablePaths.Count}");
         Assert.DoesNotContain(listedPaths, excludedPaths.Contains);
     }
+
+    /// <summary>The assignment job names the file of published company and legal pages static-1.</summary>
+    [Fact]
+    public async Task Pages_without_a_row_stay_listed_when_the_assignment_job_uses_the_static_file_name()
+    {
+        await using (var scope = factory!.Services.CreateAsyncScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>();
+            await context.Set<PageIndexState>()
+                .Where(state => state.State == IndexState.Indexable && state.SitemapFileName != null)
+                .ExecuteUpdateAsync(update => update.SetProperty(state => state.SitemapFileName, "static-1"));
+        }
+
+        using var client = factory!.CreateClient();
+        var index = XDocument.Parse(await client.GetStringAsync("/sitemap.xml"));
+        var filePaths = index.Descendants(Sitemap + "loc").Select(element => new Uri(element.Value).AbsolutePath).ToList();
+        Assert.Contains("/sitemaps/static-1.xml", filePaths);
+
+        var pages = XDocument.Parse(await client.GetStringAsync("/sitemaps/pages-1.xml"));
+        Assert.Contains("/", pages.Descendants(Sitemap + "loc").Select(element => new Uri(element.Value).AbsolutePath));
+    }
 }

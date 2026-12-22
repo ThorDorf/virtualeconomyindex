@@ -6,10 +6,13 @@ namespace VirtualEconomyIndex.Web.Components.Navigation;
 /// <summary>
 /// Resolves every <see cref="INavigationEntryProvider"/> from a new scope, merges their entries, sorts them by
 /// <see cref="NavigationEntry.Order"/> then <see cref="NavigationEntry.Path"/> (ordinal) and caches the merged list.
+/// A list built while link targets could not be looked up may lack links, so it is kept only for
+/// <see cref="NavigationOptions.FailurePauseSeconds"/>.
 /// </summary>
 public sealed class NavigationService(
     IServiceScopeFactory scopeFactory,
     IMemoryCache memoryCache,
+    INavigationTargetAvailability availability,
     IOptions<NavigationOptions> options) : INavigationService
 {
     internal const string CacheKey = "VirtualEconomyIndex.Navigation.Entries";
@@ -20,8 +23,10 @@ public sealed class NavigationService(
             CacheKey,
             async entry =>
             {
-                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(options.Value.CacheSeconds);
-                return await MergeAsync(cancellationToken).ConfigureAwait(false);
+                var entries = await MergeAsync(cancellationToken).ConfigureAwait(false);
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(
+                    availability.IsPausedAfterFailure ? options.Value.FailurePauseSeconds : options.Value.CacheSeconds);
+                return entries;
             }).ConfigureAwait(false);
 
         return merged is null
