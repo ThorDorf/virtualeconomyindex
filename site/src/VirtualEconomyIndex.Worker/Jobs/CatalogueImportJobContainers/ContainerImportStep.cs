@@ -75,8 +75,9 @@ public sealed partial class ContainerImportStep(
             var type = Enum.Parse<ContainerType>(source.ContainerType.ToString());
             int? keyItemIdentifier = source.KeySourceKey is not null && items.TryGetValue(source.KeySourceKey, out var key) ? key.Identifier : null;
 
+            // Every case needs a key, also when the source names none: its value would otherwise look better than it is.
             var attributesJson = type == ContainerType.Case
-                ? GameAttributeSerializer.Serialize(new CounterStrike2ContainerAttributes(odds!.StatTrakProbability, keyItemIdentifier is not null))
+                ? GameAttributeSerializer.Serialize(new CounterStrike2ContainerAttributes(odds!.StatTrakProbability, RequiresKey: true))
                 : null;
 
             if (!existing.TryGetValue(itemIdentifier, out var container))

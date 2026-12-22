@@ -16,16 +16,16 @@ public sealed class CollectionPageEndToEndTests(SiteFixture site)
     private const string KilowattPath = "/cs2/collections/the-kilowatt-collection/";
 
     [Fact]
-    public async Task The_collection_page_shows_the_tiles_and_a_tier_table_that_links_to_item_pages()
+    public async Task The_collection_page_shows_the_stage_and_cards_that_link_to_item_pages()
     {
         await SeedSampleDataAsync();
 
         await PageSmoke.RunAsync(site, KilowattPath, async page =>
         {
             Assert.Equal("The Kilowatt Collection", (await page.Locator("h1").InnerTextAsync()).Trim());
-            Assert.Equal(5, await page.Locator("dl.statistic-grid .statistic-tile").CountAsync());
-            var links = page.Locator("table.data-table tbody th a");
-            Assert.True(await links.CountAsync() >= 1, "No tier table has a row.");
+            Assert.StartsWith("$", await page.Locator("[data-stage] .price-display__value").InnerTextAsync(), StringComparison.Ordinal);
+            var links = page.Locator("section[aria-labelledby=collection-items-heading] a.item-card__link");
+            Assert.True(await links.CountAsync() >= 1, "The collection shows no item.");
             Assert.StartsWith("/cs2/items/", await links.First.GetAttributeAsync("href"), StringComparison.Ordinal);
         });
     }

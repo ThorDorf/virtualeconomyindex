@@ -10,6 +10,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Layout;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Hosting;
 using VirtualEconomyIndex.Web.Pages.Collections.Collection;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -88,6 +89,16 @@ public sealed class CollectionModelTests
         Assert.Equal("/cs2/items/covert-one/", list.Entries[0].Path);
         Assert.Equal(4, list.TotalItemCount);
         Assert.Equal(2, model.SummarySentences.Count);
+        Assert.Equal("$110.00", model.Stage.Number);
+        Assert.Equal("4 items, from $8.00 to $90.00. Released 6 Feb 2025.", model.Stage.Lead);
+        Assert.Equal("Cost of one of each of the 3 items with a price, of 4", model.Stage.Note);
+        Assert.Equal(["Item classified-one", "Item classified-two"], model.Tiers[1].Items.Select(item => item.Name));
+        Assert.Equal("Wear 0.00 to 0.80", model.Tiers[0].Items[0].Note);
+        Assert.Null(model.Tiers[0].Items[1].Url);
+        var caseCard = Assert.Single(model.CaseCards);
+        Assert.Equal("/cs2/cases/kilowatt-case/", caseCard.Url);
+        Assert.Equal(0.9m, caseCard.Price);
+        Assert.Equal("$0.80 inside on average", caseCard.Note);
     }
 
     [Fact]
@@ -147,6 +158,8 @@ public sealed class CollectionModelTests
             itemList,
             Services.GetRequiredService<IDataSummaryBuilder<GroupSummaryFacts>>(),
             Services.GetRequiredService<ILinkModuleBuilder>(),
+            new FakeContainerListQuery(),
+            new NeutralPictureColour(),
             new ToolCatalogue(tools is null ? [] : [tools]),
             DisplayFormatterFactory.Create(),
             Services.GetRequiredService<IStringLocalizer<CollectionModel>>(),
@@ -157,6 +170,13 @@ public sealed class CollectionModelTests
             ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary()),
         };
         return (model, itemList);
+    }
+
+    private sealed class NeutralPictureColour : IItemPictureColour
+    {
+        public int? GetHueStep(string? imageSourceUrl) => null;
+
+        public bool HasClearColour(string? imageSourceUrl) => false;
     }
 
     private sealed class FakeItemListNodeBuilder : IItemListNodeBuilder

@@ -54,6 +54,8 @@ public sealed class ContainerPageQueryTests
 
         Assert.NotNull(page);
         Assert.Equal(5, page.Tiers.Count);
+        Assert.Equal("standard", page.DefaultVariant!.Slug);
+        Assert.NotNull(page.DefaultVariant.ChangePercent24Hours);
         Assert.Equal(["MilSpec", "Restricted", "Classified", "Covert", "RareSpecialItem"], page.Tiers.Select(tier => tier.RarityKey));
         Assert.Equal(1m, page.Tiers.Sum(tier => tier.TierProbability!.Value));
         Assert.All(page.Tiers, tier =>

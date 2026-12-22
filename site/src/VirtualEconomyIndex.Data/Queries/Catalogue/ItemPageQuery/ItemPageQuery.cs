@@ -197,6 +197,9 @@ internal sealed class ItemPageQuery(
                     LiquidityScore = (int?)referencePrice.LiquidityScore,
                     TotalQuantity = (int?)referencePrice.TotalQuantity,
                     ListedValue = (decimal?)referencePrice.ListedValue,
+                    HistoryDays = context.Set<ReferencePriceDaily>().Count(daily => daily.VariantIdentifier == variant.Identifier && daily.ClosePrice != null),
+                    HistoryLowPrice = context.Set<ReferencePriceDaily>().Where(daily => daily.VariantIdentifier == variant.Identifier).Min(daily => daily.ClosePrice),
+                    HistoryHighPrice = context.Set<ReferencePriceDaily>().Where(daily => daily.VariantIdentifier == variant.Identifier).Max(daily => daily.ClosePrice),
                     IsPageServed = context.Set<PageIndexState>().Any(state =>
                         state.PageType == PageType.Variant && state.EntityIdentifier == variant.Identifier && state.State != IndexState.Hidden),
                 })
@@ -241,6 +244,9 @@ internal sealed class ItemPageQuery(
             row.HasReferencePriceRow ? row.TotalQuantity ?? 0 : 0,
             row.HasReferencePriceRow ? row.ListedValue ?? 0m : 0m)
         {
+            HistoryDays = row.HistoryDays,
+            HistoryLowPrice = row.HistoryLowPrice,
+            HistoryHighPrice = row.HistoryHighPrice,
             IsPageServed = row.IsPageServed,
         };
     }
@@ -253,7 +259,11 @@ internal sealed class ItemPageQuery(
                 join collection in context.Set<Collection>().AsNoTracking()
                     on collectionItem.CollectionIdentifier equals collection.Identifier
                 orderby collection.Name, collection.Identifier
-                select new ItemPageCollectionReadModel(collection.Name, collection.Slug))
+                select new ItemPageCollectionReadModel(
+                    collection.Name,
+                    collection.Slug,
+                    context.Set<PageIndexState>().Any(state =>
+                        state.PageType == PageType.Collection && state.EntityIdentifier == collection.Identifier && state.State != IndexState.Hidden)))
             .ToListAsync(cancellationToken);
     }
 
@@ -277,6 +287,9 @@ internal sealed class ItemPageQuery(
                 {
                     Name = container.Item!.Name,
                     Slug = container.Item!.Slug,
+                    ContainerType = container.ContainerType,
+                    IsPageServed = context.Set<PageIndexState>().Any(state =>
+                        state.PageType == PageType.Container && state.EntityIdentifier == container.Identifier && state.State != IndexState.Hidden),
                     RarityName = rarity!.Name,
                     IsSpecialItem = content.IsSpecialItem,
                     DropProbability = content.DropProbability,
@@ -291,6 +304,8 @@ internal sealed class ItemPageQuery(
             .Select(row => new ItemPageContainerReadModel(
                 row.Name,
                 row.Slug,
+                row.ContainerType,
+                row.IsPageServed,
                 row.RarityName,
                 row.IsSpecialItem,
                 row.DropProbability ?? (row is { RarityProbability: { } probability, RarityItemCount: > 0 }
@@ -310,6 +325,8 @@ internal sealed class ItemPageQuery(
                 select new ItemPageIndexMembershipReadModel(
                     constituent.Index!.Slug,
                     constituent.Index.Name,
+                    context.Set<PageIndexState>().Any(state =>
+                        state.PageType == PageType.Index && state.EntityIdentifier == constituent.IndexIdentifier && state.State != IndexState.Hidden),
                     constituent.VariantIdentifier,
                     constituent.Weight))
             .ToListAsync(cancellationToken);
