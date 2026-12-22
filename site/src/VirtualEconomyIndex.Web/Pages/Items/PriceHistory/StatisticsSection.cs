@@ -83,6 +83,6 @@ public sealed class StatisticsSection(
     {
         var shown = formatter.FormatCount(count, CountContext.Tile);
         var full = formatter.FormatCount(count, CountContext.Table);
-        return new(text[key].Value, shown, shown == full ? null : full, methodologyPath, null);
+        return new(text[key].Value, count == 0 ? string.Empty : shown, shown == full ? null : full, methodologyPath, null);
     }
 }

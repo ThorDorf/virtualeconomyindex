@@ -1,5 +1,9 @@
 using System.Net;
 using AngleSharp.Html.Parser;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.StyleGuide;
 
@@ -125,6 +129,47 @@ public sealed class ErrorPagesTests : IDisposable
         var document = await StyleGuideDocument.LoadAsync(styleGuideFactory, "error-page");
 
         Assert.Equal(heading, document.Case(caseName).QuerySelector("h1")?.TextContent);
+    }
+
+    private static async Task<string[]> NotFoundLinksAsync(Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program> host)
+    {
+        using var client = host.CreateClient();
+        using var response = await client.GetAsync(new Uri("/this-page-does-not-exist/", UriKind.Relative));
+        var document = new HtmlParser().ParseDocument(await response.Content.ReadAsStringAsync());
+        return document.QuerySelectorAll(".error-page__links a").Select(link => link.GetAttribute("href") ?? string.Empty).ToArray();
+    }
+
+    private sealed class GameMenuProvider : INavigationEntryProvider
+    {
+        public ValueTask<IReadOnlyList<NavigationEntry>> GetEntriesAsync(CancellationToken cancellationToken)
+        {
+            IReadOnlyList<NavigationEntry> entries =
+                [new NavigationEntry(NavigationArea.HeaderGameMenu, "LinkCounterStrike", typeof(GameMenuProvider), "/cs2/", 1, null)];
+            return ValueTask.FromResult(entries);
+        }
+    }
+
+    private sealed class CounterStrikeTool : IToolDescriptor
+    {
+        public string ToolSlug => "probe";
+
+        public string GameSlug => "cs2";
+
+        public string TitleResourceKey => "Title";
+
+        public string SummaryResourceKey => "Summary";
+
+        public Type ResourceType => typeof(CounterStrikeTool);
+
+        public int Order => 1;
+
+        public IReadOnlyList<string> RelatedToolSlugs => [];
+
+        public IReadOnlyList<string> RelatedGlossarySlugs => [];
+
+        public string? MethodologySlug => null;
+
+        public DateOnly LastModifiedOn => new(2026, 12, 20);
     }
 
     private static string RepositoryRoot()

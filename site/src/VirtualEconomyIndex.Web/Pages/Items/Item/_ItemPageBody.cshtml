@@ -21,7 +21,7 @@
   }
 }
 <div class="item-stage@(Model.HasPicture ? null : " item-stage--without-picture")" id="chart" data-stage data-item-tint="@Model.Tint">
-  <div class="item-stage__ground"><vc:stage-graph points="@Model.History" /></div>
+  <div class="item-stage__ground"><vc:stage-graph points="@Model.History" format="@Model.HistoryFormat" /></div>
   <vc:breadcrumb trail="@trail" />
   <div class="item-stage__heading">
     <h1 class="@(Model.Heading.Length > LongNameLength ? "item-stage__long-name" : null)">@if (Model.HeadingKind is not null)
@@ -69,6 +69,10 @@
           <span class="affiliate-label">@Model.CheapestLink.LabelText</span>
         }
         <a class="item-stage__button" href="@Model.CheapestLink.Url" rel="@Model.CheapestLink.Rel" target="_blank">@Text["ViewOffer", Format.FormatPrice(Model.CheapestPrice), Model.CheapestMarketplaceName!]<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
+      }
+      else if (Model.PriceListLink is not null)
+      {
+        <a class="item-stage__button" href="@Model.PriceListLink.Url">@Model.PriceListLink.Text</a>
       }
     </div>
   </div>

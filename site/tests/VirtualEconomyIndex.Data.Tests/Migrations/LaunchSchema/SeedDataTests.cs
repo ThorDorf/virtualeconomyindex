@@ -23,7 +23,7 @@ public sealed class SeedDataTests(MySqlContainerFixture fixture)
         Assert.Equal(1, await CountAsync("games", "identifier = 1"));
         Assert.Equal(12, await CountAsync("item_classes", "game_identifier = 1"));
         Assert.Equal(ExpectedCurrencyCount, await CountAsync("currencies", "game_identifier IS NULL"));
-        Assert.Equal(5, await CountAsync("release_cohorts"));
+        Assert.Equal(6, await CountAsync("release_cohorts"));
         Assert.Equal(1, await CountAsync("operational_flags"));
     }
 

@@ -1,5 +1,7 @@
 {
   "IndexationGate": {
-    "SingleSourceGames": {}
+    "SingleSourceGames": {
+      "osrs": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 90 }
+    }
   }
 }

@@ -9,11 +9,13 @@ using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
+using VirtualEconomyIndex.Web.Pages.Items.PriceLists;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.Item;
@@ -54,8 +56,10 @@ public sealed class ItemPageBodyBuilder(
         var history = sections.Select(section => section.Model).OfType<PriceHistoryModel>().FirstOrDefault();
         DateTime? dataUpdated = new[] { reference?.ObservedAtUtc, lowest?.ObservedAtUtc }.Max();
 
+        // Prices in a game's own currency come from the exchange inside the game: there is nothing to compare and no shop to send anyone to.
+        var isOnlyOnOwnExchange = !formatter.PricesAreConvertible;
         OutboundMarketplaceLink? cheapestLink = null;
-        if (hasCurrentPrice && lowest!.MarketplaceSlug is not null && variant is not null)
+        if (!isOnlyOnOwnExchange && hasCurrentPrice && lowest!.MarketplaceSlug is not null && variant is not null)
         {
             cheapestLink = linkBuilder.Build(lowest.MarketplaceSlug, item.Item.Slug, variant.Slug, AffiliatePlacement.ItemSummary);
         }
@@ -67,7 +71,7 @@ public sealed class ItemPageBodyBuilder(
         }
 
         var offers = new List<MarketplaceOffer>();
-        foreach (var row in context.Comparison?.Rows ?? [])
+        foreach (var row in isOnlyOnOwnExchange ? [] : context.Comparison?.Rows ?? [])
         {
             var link = linkBuilder.Build(row.MarketplaceSlug, item.Item.Slug, variant?.Slug, AffiliatePlacement.ComparisonTable);
             offers.Add(new MarketplaceOffer(
@@ -102,16 +106,20 @@ public sealed class ItemPageBodyBuilder(
             CheapestMarketplaceName: hasCurrentPrice ? lowest!.MarketplaceName : null,
             CheapestPrice: lowest?.Amount,
             CheapestObservedAt: lowest is null ? null : AsUtc(lowest.ObservedAtUtc),
-            IsLowConfidence: hasCurrentPrice && marketplaceCount >= 1 && marketplaceCount <= options.Value.LowConfidenceMaximumMarketplaces,
+            IsLowConfidence: !isOnlyOnOwnExchange && hasCurrentPrice && marketplaceCount >= 1 && marketplaceCount <= options.Value.LowConfidenceMaximumMarketplaces,
             DataUpdatedAtUtc: dataUpdated,
             CheapestLink: cheapestLink,
             VariantCells: BuildVariantCells(item, variant?.Identifier),
             CurrentVariantUrl: context.IsVariantPage && variant is not null ? VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug) : null,
             ShownVariantUrl: variant is null ? null : VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
             ShownVariantLabel: item.Variants.Count > 1 ? variant?.Label : null,
+            PriceListLink: sections.Select(section => section.Model).OfType<PriceListsSectionModel>().FirstOrDefault()?.Lists[0],
             Offers: offers,
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath,
-            Tint: ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.Item.ImageSourceUrl)),
+            Tint: ItemTintColour.AttributeValue(options.Value.GameTints.TryGetValue(item.Game.Slug, out var gameTint)
+                ? gameTint
+                : pictureColour.GetHueStep(item.Item.ImageSourceUrl)),
+            HistoryFormat: formatter.PricesAreConvertible ? StageNumberFormat.Dollars : StageNumberFormat.Gold,
             History: history?.Series ?? [],
             Ranges: history is { Series.Count: >= SvgChartRenderer.MinimumPoints } ? BuildRanges(context) : []);
     }
