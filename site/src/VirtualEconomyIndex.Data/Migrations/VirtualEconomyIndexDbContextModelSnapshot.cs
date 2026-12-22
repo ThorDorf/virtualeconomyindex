@@ -1972,6 +1972,17 @@ namespace VirtualEconomyIndex.Data.Migrations
                             Slug = "cs2",
                             SortOrder = (short)1,
                             SourceGameKey = "730"
+                        },
+                        new
+                        {
+                            Identifier = (short)2,
+                            CreatedAtUtc = new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Utc),
+                            EconomyType = "TradingCards",
+                            IsReleased = false,
+                            Name = "Magic: The Gathering",
+                            ShortName = "Magic",
+                            Slug = "mtg",
+                            SortOrder = (short)2
                         });
                 });
 
@@ -2344,6 +2355,17 @@ namespace VirtualEconomyIndex.Data.Migrations
                             Name = "Other item",
                             PluralName = "Other items",
                             SortOrder = (short)12,
+                            TemplateName = "Item"
+                        },
+                        new
+                        {
+                            Identifier = (short)13,
+                            ClassKey = "Card",
+                            CreatedAtUtc = new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GameIdentifier = (short)2,
+                            Name = "Card",
+                            PluralName = "Cards",
+                            SortOrder = (short)13,
                             TemplateName = "Item"
                         });
                 });
@@ -5301,6 +5323,17 @@ namespace VirtualEconomyIndex.Data.Migrations
                             IndexedShare = 0m,
                             PageCount = 0,
                             SizeLimit = 20000,
+                            Status = "Planned"
+                        },
+                        new
+                        {
+                            Identifier = (short)90,
+                            CohortNumber = (short)90,
+                            CreatedAtUtc = new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IndexedPageCount = 0,
+                            IndexedShare = 0m,
+                            PageCount = 0,
+                            SizeLimit = 500,
                             Status = "Planned"
                         });
                 });

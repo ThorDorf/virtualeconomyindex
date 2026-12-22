@@ -99,7 +99,8 @@ internal sealed partial class SingleSourceGameEligibilityStep(
             batchSize,
             null,
             cancellationToken).ConfigureAwait(false);
-        LogEvaluated(logger, gameSlug, rows.Count, rows.Count(row => row.Result.Passes));
+        var passingCount = rows.Count(row => row.Result.Passes);
+        LogEvaluated(logger, gameSlug, rows.Count, passingCount);
 
         if (rows.Count == batchSize)
         {
