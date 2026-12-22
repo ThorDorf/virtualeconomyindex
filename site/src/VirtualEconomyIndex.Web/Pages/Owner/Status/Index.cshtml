@@ -331,6 +331,38 @@
     </div>
 </section>
 
+<section class="page-section" aria-labelledby="outbound-clicks-heading">
+    <h2 id="outbound-clicks-heading">@Text["OutboundClicksHeading", Model.PageViewDays]</h2>
+    @if (report.OutboundClicks.Count == 0)
+    {
+        <p>@Text["NoRows"]</p>
+    }
+    else
+    {
+        <div class="prose__table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@Text["ColumnMarketplace"]</th>
+                        <th scope="col">@Text["ColumnClicks"]</th>
+                        <th scope="col">@Text["ColumnAffiliateClicks"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in report.OutboundClicks)
+                    {
+                        <tr>
+                            <th scope="row">@row.MarketplaceName</th>
+                            <td>@Model.FormatNumber(row.ClickCount)</td>
+                            <td>@Model.FormatNumber(row.AffiliateClickCount)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
 <section class="page-section" aria-labelledby="database-size-heading">
     <h2 id="database-size-heading">@Text["DatabaseSizeHeading"]</h2>
     <p>@Text["DatabaseSizeTotal", Model.LevelLabel(evaluator.DatabaseSize(databaseBytes)), Model.FormatMegabytes(databaseBytes), Model.FormatPercent(evaluator.DatabaseSizePercent(databaseBytes))]</p>

@@ -68,6 +68,10 @@ public sealed class GameHubOptions
     [Range(2, 60)]
     public int BudgetMinimumItemCount { get; set; } = 8;
 
+    /// <summary>The slider starts at the item nearest to this price in US dollars.</summary>
+    [Range(1, 10000)]
+    public decimal BudgetStartPrice { get; set; } = 50m;
+
     /// <summary>The number of cards of the risers, the fallers and the newest cases.</summary>
     [Range(1, 10)]
     public int CardCount { get; set; } = 4;

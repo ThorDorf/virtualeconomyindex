@@ -102,7 +102,7 @@ public sealed class CasePageBodyBuilder(
             ImageAlternativeText: imageAlternativeText,
             Tint: pictureColour.GetHueStep(container.Container.ImageSourceUrl),
             Number: reference is null ? null : formatter.FormatPrice(reference.Amount),
-            ChangePercent: hasCurrentPrice ? context.ChangePercent24Hours : null,
+            ChangePercent: hasCurrentPrice && !hasLine ? context.ChangePercent24Hours : null,
             ChangeWindow: text["Window24Hours"].Value,
             Note: note,
             UpdatedAt: hasCurrentPrice ? AsUtc(reference!.ObservedAtUtc) : null,

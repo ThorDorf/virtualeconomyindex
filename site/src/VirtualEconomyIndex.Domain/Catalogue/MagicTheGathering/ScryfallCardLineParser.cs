@@ -40,6 +40,7 @@ public static class ScryfallCardLineParser
                 ReadDate(root, "released_at"),
                 ReadString(root, "set") ?? string.Empty,
                 ReadString(root, "set_name") ?? string.Empty,
+                ReadString(root, "set_type") ?? string.Empty,
                 ReadString(root, "collector_number") ?? string.Empty,
                 ReadString(root, "rarity") ?? string.Empty,
                 ReadString(root, "type_line") ?? (firstFace is { } typeFace ? ReadString(typeFace, "type_line") : null) ?? string.Empty,
