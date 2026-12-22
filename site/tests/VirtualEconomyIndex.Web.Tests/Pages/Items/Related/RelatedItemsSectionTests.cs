@@ -80,7 +80,7 @@ public sealed class RelatedItemsSectionTests
             new LinkModuleBuilder(options, new AnchorTextRules(options), NullLogger<LinkModuleBuilder>.Instance),
             Localizer<RelatedItemsSection>(),
             new FakeItemPictureColour(),
-            Options.Create(new ItemsRelatedOptions { SimilarPriceMaximumRatio = 2m }));
+            Options.Create(new ItemPageOptions()));
         var item = StandardItem() with
         {
             Collections = [new ItemPageCollectionReadModel("The Phoenix Collection", "the-phoenix-collection", true)],

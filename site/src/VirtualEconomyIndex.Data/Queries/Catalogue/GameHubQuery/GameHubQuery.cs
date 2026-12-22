@@ -118,8 +118,8 @@ internal sealed class GameHubQuery(
             .AsNoTracking()
             .Where(snapshot => snapshot.ScopeType == CapitalisationScopeType.Game
                 && snapshot.ScopeIdentifier == gameIdentifier
-                && snapshot.IsDailyClose
-                && snapshot.ListedValue > 0m) // A close of 0 was taken before the first prices.
+                && snapshot.PricedVariantCount > 0
+                && snapshot.IsDailyClose)
             .OrderByDescending(snapshot => snapshot.SnapshotAtUtc)
             .Take(CapitalisationDayCount)
             .Select(snapshot => new { snapshot.SnapshotAtUtc, snapshot.ListedValue })
