@@ -1,0 +1,401 @@
+{
+ "totalItems": 8,
+ "success": true,
+ "errors": [],
+ "results": [
+  {
+   "productId": 486054,
+   "name": "Blue-Eyes White Dragon",
+   "cleanName": "Blue Eyes White Dragon",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/486054_200w.jpg",
+   "categoryId": 2,
+   "groupId": 23050,
+   "url": "https://www.tcgplayer.com/product/486054/yugioh-legend-of-blue-eyes-white-dragon-25th-anniversary-edition-blue-eyes-white-dragon",
+   "modifiedOn": "2026-06-16T06:35:38.627",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Number",
+     "displayName": "Number",
+     "value": "LOB-EN001"
+    },
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Ultra Rare"
+    },
+    {
+     "name": "Attribute",
+     "displayName": "Attribute",
+     "value": "LIGHT"
+    },
+    {
+     "name": "MonsterType",
+     "displayName": "Monster Type",
+     "value": "Dragon"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Normal Monster"
+    },
+    {
+     "name": "Attack",
+     "displayName": "Attack",
+     "value": "3000"
+    },
+    {
+     "name": "Defense",
+     "displayName": "Defense",
+     "value": "2500"
+    }
+   ]
+  },
+  {
+   "productId": 486144,
+   "name": "Red-Eyes Black Dragon",
+   "cleanName": "Red Eyes Black Dragon",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/486144_200w.jpg",
+   "categoryId": 2,
+   "groupId": 23050,
+   "url": "https://www.tcgplayer.com/product/486144/yugioh-legend-of-blue-eyes-white-dragon-25th-anniversary-edition-red-eyes-black-dragon",
+   "modifiedOn": "2023-07-19T20:03:56.753",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Number",
+     "displayName": "Number",
+     "value": "LOB-EN070"
+    },
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Ultra Rare"
+    },
+    {
+     "name": "Attribute",
+     "displayName": "Attribute",
+     "value": "DARK"
+    },
+    {
+     "name": "MonsterType",
+     "displayName": "Monster Type",
+     "value": "Dragon"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Normal Monster"
+    },
+    {
+     "name": "Attack",
+     "displayName": "Attack",
+     "value": "2400"
+    },
+    {
+     "name": "Defense",
+     "displayName": "Defense",
+     "value": "2000"
+    }
+   ]
+  },
+  {
+   "productId": 486055,
+   "name": "Dark Magician",
+   "cleanName": "Dark Magician",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/486055_200w.jpg",
+   "categoryId": 2,
+   "groupId": 23050,
+   "url": "https://www.tcgplayer.com/product/486055/yugioh-legend-of-blue-eyes-white-dragon-25th-anniversary-edition-dark-magician",
+   "modifiedOn": "2023-07-28T15:15:45.357",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Number",
+     "displayName": "Number",
+     "value": "LOB-EN005"
+    },
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Ultra Rare"
+    },
+    {
+     "name": "Attribute",
+     "displayName": "Attribute",
+     "value": "DARK"
+    },
+    {
+     "name": "MonsterType",
+     "displayName": "Monster Type",
+     "value": "Spellcaster"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Normal Monster"
+    },
+    {
+     "name": "Attack",
+     "displayName": "Attack",
+     "value": "2500"
+    },
+    {
+     "name": "Defense",
+     "displayName": "Defense",
+     "value": "2100"
+    }
+   ]
+  },
+  {
+   "productId": 486201,
+   "name": "Left Arm of the Forbidden One",
+   "cleanName": "Left Arm of the Forbidden One",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/486201_200w.jpg",
+   "categoryId": 2,
+   "groupId": 23050,
+   "url": "https://www.tcgplayer.com/product/486201/yugioh-legend-of-blue-eyes-white-dragon-25th-anniversary-edition-left-arm-of-the-forbidden-one",
+   "modifiedOn": "2025-10-21T19:58:04.697",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Number",
+     "displayName": "Number",
+     "value": "LOB-EN123"
+    },
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Ultra Rare"
+    },
+    {
+     "name": "Attribute",
+     "displayName": "Attribute",
+     "value": "DARK"
+    },
+    {
+     "name": "MonsterType",
+     "displayName": "Monster Type",
+     "value": "Spellcaster"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Normal Monster"
+    },
+    {
+     "name": "Attack",
+     "displayName": "Attack",
+     "value": "200"
+    },
+    {
+     "name": "Defense",
+     "displayName": "Defense",
+     "value": "300"
+    }
+   ]
+  },
+  {
+   "productId": 486200,
+   "name": "Right Arm of the Forbidden One",
+   "cleanName": "Right Arm of the Forbidden One",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/486200_200w.jpg",
+   "categoryId": 2,
+   "groupId": 23050,
+   "url": "https://www.tcgplayer.com/product/486200/yugioh-legend-of-blue-eyes-white-dragon-25th-anniversary-edition-right-arm-of-the-forbidden-one",
+   "modifiedOn": "2025-12-05T22:42:46.763",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Number",
+     "displayName": "Number",
+     "value": "LOB-EN122"
+    },
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Ultra Rare"
+    },
+    {
+     "name": "Attribute",
+     "displayName": "Attribute",
+     "value": "DARK"
+    },
+    {
+     "name": "MonsterType",
+     "displayName": "Monster Type",
+     "value": "Spellcaster"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Normal Monster"
+    },
+    {
+     "name": "Attack",
+     "displayName": "Attack",
+     "value": "200"
+    },
+    {
+     "name": "Defense",
+     "displayName": "Defense",
+     "value": "300"
+    }
+   ]
+  },
+  {
+   "productId": 486202,
+   "name": "Exodia the Forbidden One",
+   "cleanName": "Exodia the Forbidden One",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/486202_200w.jpg",
+   "categoryId": 2,
+   "groupId": 23050,
+   "url": "https://www.tcgplayer.com/product/486202/yugioh-legend-of-blue-eyes-white-dragon-25th-anniversary-edition-exodia-the-forbidden-one",
+   "modifiedOn": "2025-11-13T00:16:56.787",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Number",
+     "displayName": "Number",
+     "value": "LOB-EN124"
+    },
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Ultra Rare"
+    },
+    {
+     "name": "Attribute",
+     "displayName": "Attribute",
+     "value": "DARK"
+    },
+    {
+     "name": "MonsterType",
+     "displayName": "Monster Type",
+     "value": "Spellcaster"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Effect Monster"
+    },
+    {
+     "name": "Attack",
+     "displayName": "Attack",
+     "value": "1000"
+    },
+    {
+     "name": "Defense",
+     "displayName": "Defense",
+     "value": "1000"
+    }
+   ]
+  },
+  {
+   "productId": 486078,
+   "name": "The Furious Sea King",
+   "cleanName": "The Furious Sea King",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/486078_200w.jpg",
+   "categoryId": 2,
+   "groupId": 23050,
+   "url": "https://www.tcgplayer.com/product/486078/yugioh-legend-of-blue-eyes-white-dragon-25th-anniversary-edition-the-furious-sea-king",
+   "modifiedOn": "2024-08-12T19:48:18.093",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Number",
+     "displayName": "Number",
+     "value": "LOB-EN033"
+    },
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Common"
+    },
+    {
+     "name": "Attribute",
+     "displayName": "Attribute",
+     "value": "WATER"
+    },
+    {
+     "name": "MonsterType",
+     "displayName": "Monster Type",
+     "value": "Aqua"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Normal Monster"
+    },
+    {
+     "name": "Attack",
+     "displayName": "Attack",
+     "value": "800"
+    },
+    {
+     "name": "Defense",
+     "displayName": "Defense",
+     "value": "700"
+    }
+   ]
+  },
+  {
+   "productId": 478122,
+   "name": "Legend of Blue Eyes White Dragon Booster Pack (25th Anniversary Edition)",
+   "cleanName": "Legend of Blue Eyes White Dragon Booster Pack 25th Anniversary Edition",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/478122_200w.jpg",
+   "categoryId": 2,
+   "groupId": 23050,
+   "url": "https://www.tcgplayer.com/product/478122/yugioh-legend-of-blue-eyes-white-dragon-25th-anniversary-edition-legend-of-blue-eyes-white-dragon-booster-pack-25th-anniversary-edition",
+   "modifiedOn": "2023-04-21T04:04:56.53",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": "2023-04-21T00:00:00",
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "UPC",
+     "displayName": "UPC",
+     "value": "083717885092"
+    }
+   ]
+  }
+ ]
+}

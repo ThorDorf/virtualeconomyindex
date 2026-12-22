@@ -8,10 +8,11 @@ using VirtualEconomyIndex.Ingestion.Tests.Shared.Testing;
 
 namespace VirtualEconomyIndex.Ingestion.Tests.Connectors.TcgCsv;
 
-/// <summary>The fixtures are written from the documentation with invented prices; no real response of the source has been seen (the connector's README).</summary>
+/// <summary>The Pokémon fixtures are written from the documentation with invented prices. The Yu-Gi-Oh! fixtures are shortened real answers of 22 December 2026.</summary>
 public sealed class TcgCsvConnectorTests : IDisposable
 {
     private const string Name = "TcgCsv";
+    private const string YuGiOhName = "TcgCsvYuGiOh";
     private const string LastUpdatedPath = "/last-updated.txt";
     private const string EvolvingSkiesPricesPath = "/tcgplayer/3/2848/prices";
     private const string ArchivePath = "/archive/tcgplayer/prices-2026-12-31.ppmd.7z";
@@ -29,14 +30,16 @@ public sealed class TcgCsvConnectorTests : IDisposable
         var configuration = new ConfigurationBuilder()
             .AddJsonFile(Path.Combine(configurationFolder, "Ingestion.Shared.json"), optional: false)
             .AddJsonFile(Path.Combine(configurationFolder, "Ingestion.TcgCsv.json"), optional: false)
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["Connectors:TcgCsv:Enabled"] = "true", ["Connectors:TcgCsv:RateLimit:TokenLimit"] = "1000" })
+            .AddJsonFile(Path.Combine(configurationFolder, "Ingestion.TcgCsvYuGiOh.json"), optional: false)
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Connectors:TcgCsv:Enabled"] = "true", ["Connectors:TcgCsv:RateLimit:TokenLimit"] = "1000", ["Connectors:TcgCsvYuGiOh:RateLimit:TokenLimit"] = "1000" })
             .Build();
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<TimeProvider>(clock);
         services.AddSingleton<IConnectorDataDirectory>(new FixedDataDirectory(folder));
-        services.AddTcgCsvConnector(configuration);
+        services.AddTcgCsvConnectors(configuration);
         services.AddHttpClient(Name).ConfigurePrimaryHttpMessageHandler(() => handler);
+        services.AddHttpClient(YuGiOhName).ConfigurePrimaryHttpMessageHandler(() => handler);
         services.AddHttpClient("TcgCsvArchive").ConfigurePrimaryHttpMessageHandler(() => handler);
         provider = services.BuildServiceProvider();
 
@@ -113,6 +116,36 @@ public sealed class TcgCsvConnectorTests : IDisposable
         Assert.Equal(expected, TcgCsvResponseParser.GetDisplayName(name));
 
     [Fact]
+    public async Task ASecondCardGameHasItsOwnSnapshotWithAPricePerEdition()
+    {
+        await PrepareAsync(null);
+        handler.Map(HttpMethod.Get, "/tcgplayer/2/groups", FixturePath.For(Name, "groups-yu-gi-oh-recorded.json"));
+        foreach (var set in new[] { "330", "22881", "23050" })
+        {
+            handler.Map(HttpMethod.Get, $"/tcgplayer/2/{set}/products", FixturePath.For(Name, $"products-yu-gi-oh-{set}-recorded.json"));
+            handler.Map(HttpMethod.Get, $"/tcgplayer/2/{set}/prices", FixturePath.For(Name, $"prices-yu-gi-oh-{set}-recorded.json"));
+        }
+
+        var connector = provider.GetRequiredService<TcgCsvYuGiOhConnector>();
+        var context = new ConnectorFetchContext("yu-gi-oh", string.Empty, Now.UtcDateTime, [], null);
+        var prepared = await connector.PrepareSnapshotAsync(context, Now.UtcDateTime.AddSeconds(45), CancellationToken.None);
+
+        Assert.Equal(SnapshotPreparationStatus.Ready, prepared.Status);
+        var cards = await ReadCardsAsync(YuGiOhName);
+        Assert.Equal(12, (await ReadCardsAsync()).Count);
+
+        // Without the booster packs and the set of 2027; the card without a price is kept for naming only.
+        Assert.Equal(21, cards.Count);
+        Assert.Empty(cards.Single(card => card.Number == "LOB-EN116").Prices);
+        var exodia = cards.Single(card => card.Number == "LOB-124");
+        Assert.Equal("Exodia the Forbidden One", exodia.Name);
+        Assert.Equal("The Legend of Blue Eyes White Dragon", exodia.SetName);
+        Assert.Equal("Ultra Rare", exodia.Rarity);
+        Assert.Equal([673.33m, 63.36m], exodia.Prices.OrderBy(price => price.Finish, StringComparer.Ordinal).Select(price => price.MarketPrice));
+        Assert.Equal("Tri-Horned Dragon", cards.Single(card => card.Number == "LOB-EN000").Name);
+    }
+
+    [Fact]
     public async Task TheSameBuildIsNotReadAgainAndANewOneIs()
     {
         var first = await PrepareAsync(null);
@@ -160,7 +193,7 @@ public sealed class TcgCsvConnectorTests : IDisposable
     {
         var started = await Connector.PrepareSnapshotAsync(CreateContext(null), Now.UtcDateTime, CancellationToken.None);
         Assert.Equal(SnapshotPreparationStatus.InProgress, started.Status);
-        Assert.False(provider.GetRequiredService<TcgCsvSnapshot>().Exists);
+        Assert.False(provider.GetRequiredKeyedService<TcgCsvSnapshot>(Name).Exists);
 
         var finished = await PrepareAsync(started.ResumeCursor);
 
@@ -169,15 +202,18 @@ public sealed class TcgCsvConnectorTests : IDisposable
     }
 
     [Fact]
-    public async Task ADayOfTheArchiveGivesThePricesOfThisCardGameOnly()
+    public async Task ADayOfTheArchiveGivesThePricesOfTheWantedCardGamesOnly()
     {
         handler.Map(HttpMethod.Get, ArchivePath, FixturePath.For(Name, "prices-2026-12-31-constructed.ppmd.7z"));
 
-        var prices = await provider.GetRequiredService<ITcgCsvArchiveClient>().GetPricesAsync(new DateOnly(2026, 12, 31), CancellationToken.None);
+        var prices = await provider.GetRequiredService<ITcgCsvArchiveClient>().GetPricesAsync(new DateOnly(2026, 12, 31), [3, 2], CancellationToken.None);
 
-        Assert.Equal(16, prices!.Count);
-        Assert.Equal(210.12m, Assert.Single(prices, price => price.ProductIdentifier == 42004).MarketPrice);
-        Assert.Equal(600m, prices.Single(price => price.ExternalItemIdentifier == "246701:Holofoil").MarketPrice);
+        Assert.NotNull(prices);
+        Assert.Equal([2, 3], prices.Select(category => category.Key).Order());
+        Assert.Equal(118.91m, prices[2].Single(price => price.ExternalItemIdentifier == "21792:Unlimited").MarketPrice);
+        Assert.Equal(16, prices[3].Count());
+        Assert.Equal(210.12m, Assert.Single(prices[3], price => price.ProductIdentifier == 42004).MarketPrice);
+        Assert.Equal(600m, prices[3].Single(price => price.ExternalItemIdentifier == "246701:Holofoil").MarketPrice);
         Assert.Empty(Directory.EnumerateFiles(folder, "archive-*", SearchOption.AllDirectories));
     }
 
@@ -187,7 +223,7 @@ public sealed class TcgCsvConnectorTests : IDisposable
         handler.MapStatus(HttpMethod.Get, ArchivePath, HttpStatusCode.Forbidden);
 
         var refused = await Assert.ThrowsAsync<HttpRequestException>(
-            () => provider.GetRequiredService<ITcgCsvArchiveClient>().GetPricesAsync(new DateOnly(2026, 12, 31), CancellationToken.None));
+            () => provider.GetRequiredService<ITcgCsvArchiveClient>().GetPricesAsync(new DateOnly(2026, 12, 31), [3, 2], CancellationToken.None));
 
         Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
         Assert.Equal(SnapshotPreparationStatus.Ready, (await PrepareAsync(null)).Status);
@@ -198,7 +234,7 @@ public sealed class TcgCsvConnectorTests : IDisposable
     {
         var client = provider.GetRequiredService<ITcgCsvArchiveClient>();
         handler.MapStatus(HttpMethod.Get, ArchivePath, HttpStatusCode.NotFound);
-        Assert.Null(await client.GetPricesAsync(new DateOnly(2026, 12, 31), CancellationToken.None));
+        Assert.Null(await client.GetPricesAsync(new DateOnly(2026, 12, 31), [3, 2], CancellationToken.None));
 
         var whole = await File.ReadAllBytesAsync(FixturePath.For(Name, "prices-2026-12-31-constructed.ppmd.7z"));
         foreach (var content in new[] { "<html>Busy</html>"u8.ToArray(), whole[..(whole.Length / 2)], [] })
@@ -206,7 +242,7 @@ public sealed class TcgCsvConnectorTests : IDisposable
             var broken = Path.Combine(folder, Guid.NewGuid().ToString("N"));
             await File.WriteAllBytesAsync(broken, content);
             handler.Map(HttpMethod.Get, ArchivePath, broken);
-            await Assert.ThrowsAsync<InvalidDataException>(() => client.GetPricesAsync(new DateOnly(2026, 12, 31), CancellationToken.None));
+            await Assert.ThrowsAsync<InvalidDataException>(() => client.GetPricesAsync(new DateOnly(2026, 12, 31), [3, 2], CancellationToken.None));
         }
     }
 
@@ -226,10 +262,10 @@ public sealed class TcgCsvConnectorTests : IDisposable
         return observations;
     }
 
-    private async Task<List<TcgCsvCard>> ReadCardsAsync()
+    private async Task<List<TcgCsvCard>> ReadCardsAsync(string connectorName = Name)
     {
         var cards = new List<TcgCsvCard>();
-        await foreach (var card in provider.GetRequiredService<TcgCsvSnapshot>().ReadCardsAsync(CancellationToken.None))
+        await foreach (var card in provider.GetRequiredKeyedService<TcgCsvSnapshot>(connectorName).ReadCardsAsync(CancellationToken.None))
         {
             cards.Add(card);
         }
