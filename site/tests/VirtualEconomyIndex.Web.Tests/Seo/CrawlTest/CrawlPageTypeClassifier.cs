@@ -7,7 +7,8 @@ public static class CrawlPageTypeClassifier
 
     /// <summary>
     /// Page types whose pages are programmatic and so always have a stored index state (playbook section 2.1). Every other
-    /// type is cohort 0: indexable when published.
+    /// type is cohort 0: indexable when published. A marketplace comparison has no stored state either: the page applies the
+    /// gate of playbook section 2.2 itself (task WEB-038), and its own tests cover that.
     /// </summary>
     private static readonly HashSet<CrawlPageType> ProgrammaticTypes =
     [
@@ -17,7 +18,6 @@ public static class CrawlPageTypeClassifier
         CrawlPageType.Collection,
         CrawlPageType.ItemList,
         CrawlPageType.Marketplace,
-        CrawlPageType.Comparison,
         CrawlPageType.Index,
         CrawlPageType.Movers,
         CrawlPageType.Statistics,
@@ -49,7 +49,7 @@ public static class CrawlPageTypeClassifier
             "legal" => segments.Length == 2 ? CrawlPageType.Legal : CrawlPageType.Other,
             "authors" => segments.Length == 2 ? CrawlPageType.Company : CrawlPageType.Other,
             "about" or "press" or "contact" or "pricing" => segments.Length == 1 ? CrawlPageType.Company : CrawlPageType.Other,
-            "account" or "api" or "embed" or "errors" or "go" or "owner" or "profiles" or "search" or "share" or "sitemaps" or "style-guide" => CrawlPageType.Other,
+            "account" or "api" or "embed" or "errors" or "go" or "owner" or "play" or "profiles" or "search" or "share" or "sitemaps" or "style-guide" => CrawlPageType.Other,
 
             // Every other first segment is a game (decision URL-1: each game reuses the same templates).
             _ => ClassifyGamePath(segments),

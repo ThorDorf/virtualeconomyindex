@@ -7,6 +7,7 @@
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="BreadcrumbMarketplaces" xml:space="preserve"><value>Marketplaces</value></data>
   <data name="Lead" xml:space="preserve"><value>The same items, two price tags. This is how often each marketplace has the lower one.</value></data>
+  <data name="UpdatedPrefix" xml:space="preserve"><value>Updated</value></data>
   <data name="DescriptionWithoutPrices" xml:space="preserve"><value>{0} and {1} side by side: seller fees, buyer fees and the number of items priced on each marketplace, from neutral data that is updated daily.</value><comment>{0} and {1} the marketplaces</comment></data>
   <data name="CheaperNote" xml:space="preserve"><value>of shared items cost less here: {0} of {1}</value><comment>{0} the items cheaper here, {1} all items priced on both</comment></data>
   <data name="NoOverlap" xml:space="preserve"><value>No item has a current price on both right now</value></data>

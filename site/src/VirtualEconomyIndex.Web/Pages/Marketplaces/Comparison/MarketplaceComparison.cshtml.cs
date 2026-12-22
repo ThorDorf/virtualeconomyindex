@@ -115,8 +115,8 @@ public sealed class MarketplaceComparisonModel(
             .Max(marketplace => marketplace.LastSeenAtUtc);
         var firstHue = options.Value.StageHue(comparison.First.Slug);
         var secondHue = options.Value.StageHue(comparison.Second.Slug);
-        FirstStage = BuildStage(comparison, comparison.First, comparison.CheaperCountFirst, CheaperOnFirst is [var firstGap, ..] ? firstGap : null, firstHue, updatedAtUtc);
-        SecondStage = BuildStage(comparison, comparison.Second, comparison.CheaperCountSecond, CheaperOnSecond is [var secondGap, ..] ? secondGap : null, secondHue == firstHue ? null : secondHue, updatedAtUtc);
+        FirstStage = BuildStage(comparison, comparison.First, comparison.CheaperCountFirst, CheaperOnFirst is [var firstGap, ..] ? firstGap : null, firstHue);
+        SecondStage = BuildStage(comparison, comparison.Second, comparison.CheaperCountSecond, CheaperOnSecond is [var secondGap, ..] ? secondGap : null, secondHue == firstHue ? null : secondHue);
 
         await FillMetadataAsync(comparison, updatedAtUtc, cancellationToken);
         return Page();
@@ -178,8 +178,7 @@ public sealed class MarketplaceComparisonModel(
         MarketplaceVersusMarketplaceReadModel marketplace,
         int cheaperCount,
         ItemGridEntry? largestGap,
-        int? hue,
-        DateTime? updatedAtUtc) => new(
+        int? hue) => new(
             marketplace.Name,
             Lead: largestGap is null
                 ? null
@@ -189,8 +188,7 @@ public sealed class MarketplaceComparisonModel(
             Number: comparison.OverlapCount == 0 ? null : formatter.FormatSharePercent((decimal)cheaperCount / comparison.OverlapCount * Hundred),
             Note: comparison.OverlapCount == 0
                 ? text["NoOverlap"].Value
-                : text["CheaperNote", formatter.FormatCount(cheaperCount, CountContext.Table), formatter.FormatCount(comparison.OverlapCount, CountContext.Table)].Value,
-            UpdatedAt: updatedAtUtc is { } atUtc ? new DateTimeOffset(DateTime.SpecifyKind(atUtc, DateTimeKind.Utc)) : null);
+                : text["CheaperNote", formatter.FormatCount(cheaperCount, CountContext.Table), formatter.FormatCount(comparison.OverlapCount, CountContext.Table)].Value);
 
     private string VerdictText(ComparisonVerdict verdict) => verdict.Kind switch
     {

@@ -10,14 +10,14 @@ namespace VirtualEconomyIndex.EndToEnd.Marketplaces.Profile;
 public sealed class MarketplaceProfileEndToEndTests(SiteFixture site)
 {
     [Fact]
-    public async Task The_profile_shows_the_heading_the_seller_fee_tile_and_the_fee_table()
+    public async Task The_profile_shows_the_heading_the_share_and_the_fee_table()
     {
         await SeedSampleDataAsync();
 
         await PageSmoke.RunAsync(site, "/marketplaces/skinport/", async page =>
         {
             Assert.Equal("Skinport", (await page.Locator("h1").InnerTextAsync()).Trim());
-            Assert.Contains("Seller fee", await page.Locator("dl.statistic-grid").InnerTextAsync(), StringComparison.OrdinalIgnoreCase);
+            Assert.True(await page.Locator("[data-stage] .price-display__value").IsVisibleAsync(), "The stage shows no share.");
             Assert.True(await page.Locator("table tbody th").GetByText("Seller fee").CountAsync() == 1, "The fee table has no seller fee row.");
         });
     }

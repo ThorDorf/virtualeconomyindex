@@ -25,6 +25,10 @@
 <div class="page-header mb-8">
   <h1>@Model.Heading</h1>
   <p>@Text["Lead"]</p>
+  @if (Model.Metadata.ContentModifiedAtUtc is { } updatedAtUtc)
+  {
+    <p class="text-data text-ink-secondary"><time relative-prefix="@Text["UpdatedPrefix"].Value" relative-to="@(new DateTimeOffset(DateTime.SpecifyKind(updatedAtUtc, DateTimeKind.Utc)))"></time></p>
+  }
 </div>
 <div class="stage-pair">
   <vc:stage content="@(Model.FirstStage with { Extra = firstButton })" heading-level="2" />
