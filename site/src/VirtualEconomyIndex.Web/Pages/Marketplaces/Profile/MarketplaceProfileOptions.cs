@@ -26,9 +26,5 @@ public sealed class MarketplaceProfileOptions
     [Range(1, 24)]
     public int GapCardCount { get; set; } = 12;
 
-    /// <summary>A comparison with fewer items priced on both marketplaces stays out of search engines (playbook section 2.2).</summary>
-    [Range(1, 100000)]
-    public int MinimumSharedItemCount { get; set; } = 100;
-
     public int? StageHue(string marketplaceSlug) => StageHues.TryGetValue(marketplaceSlug, out var hue) ? hue : null;
 }

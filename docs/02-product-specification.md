@@ -189,7 +189,7 @@ These reuse the item list and item page templates. Differences: no variant selec
 - **Purpose:** "{a} vs {b}". Alphabetical order is canonical; the reverse order redirects with status 301.
 - **Sections:** (1) H1 and verdict, 3 bullets generated from data (lower fees, lower median price, larger coverage); (2) side-by-side fee table; (3) basket comparison: total lowest ask of the VEI CS2 100 constituents available on both, and the difference; (4) payment and cash-out methods; (5) item table, 50 rows with the largest absolute price difference among items with liquidity score at least 50: item, price on each, difference; (6) editorial paragraph, 100 to 200 words; (7) links to both profiles.
 - **Title:** `{A} vs {B}: Fees and Prices Compared ({Year})`. **Meta:** `{A} or {B}? Seller fee {FeeA} against {FeeB}; on {CommonItemCount} shared items {CheaperMarketplace} is cheaper by a median {MedianDifference}.` **H1:** `{A} vs {B}`.
-- **Links out:** both profiles, 50 items, profit calculator prefilled with both. **Call to action:** `Calculate profit between {A} and {B}`. **Gate:** both profiles `Indexable`; at least 500 shared items with current prices; at least 50 shared index constituents; 14 days of history. **Advertising:** A1, A3.
+- **Links out:** both profiles, 50 items, profit calculator prefilled with both. **Call to action:** `Calculate profit between {A} and {B}`. **Gate:** both profiles `Indexable`; at least 100 items with a current price on both (search playbook section 2.2); one of the chosen pairs (search playbook section 7.3). **Advertising:** A1, A3.
 
 ### 3.14 Index list `/indexes/` and index page `/indexes/{index}/` (Phase 1)
 

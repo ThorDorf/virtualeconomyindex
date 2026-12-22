@@ -138,14 +138,14 @@ public sealed class MarketplaceListModel(
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata, description: Metadata.Description));
 
         BuildStage(rows);
-        Comparisons = BuildComparisons(rows);
+        Comparisons = await BuildComparisonsAsync(rows, cancellationToken);
 
         return Page();
     }
 
     private void BuildStage(List<MarketplaceListRow> rows)
     {
-        var ranked = rows.Where(row => row.Marketplace.CheapestCount > 0 || row.Marketplace.ItemCoverage > 0)
+        var ranked = rows.Where(row => row.Marketplace.ItemCoverage > 0)
             .OrderByDescending(row => row.Marketplace.CheapestShare)
             .ThenBy(row => row.Marketplace.Name, StringComparer.Ordinal)
             .ToList();
@@ -168,26 +168,39 @@ public sealed class MarketplaceListModel(
                 row.ProfilePath)).ToList();
     }
 
-    private List<MarketplaceListComparison> BuildComparisons(List<MarketplaceListRow> rows)
+    /// <summary>Pairs in the order of the smaller coverage of the two, so that the pairs with the most to compare come first.</summary>
+    private async Task<IReadOnlyList<MarketplaceListComparison>> BuildComparisonsAsync(List<MarketplaceListRow> rows, CancellationToken cancellationToken)
     {
-        var priced = rows.Where(row => row.ProfilePath is not null && row.Marketplace.ItemCoverage > 0)
+        var priced = rows.Where(row => row.Marketplace.ItemCoverage > 0)
             .Select(row => row.Marketplace)
             .OrderByDescending(marketplace => marketplace.ItemCoverage)
             .ThenBy(marketplace => marketplace.Slug, StringComparer.Ordinal)
             .ToList();
-
-        // Pairs in the order of the smaller coverage of the two, so that the pairs with the most to compare come first.
-        return priced
+        var pairs = priced
             .SelectMany((second, index) => priced.Take(index).Select(first => (First: first, Second: second)))
-            .Take(profileOptions.Value.ComparisonLinkCount)
-            .Select(pair => string.CompareOrdinal(pair.First.Slug, pair.Second.Slug) < 0 ? pair : (First: pair.Second, Second: pair.First))
-            .Select(pair => new MarketplaceListComparison(
-                text["ComparisonTitle", pair.First.Name, pair.Second.Name].Value,
-                text[
-                    "ComparisonText",
-                    formatter.FormatCount(pair.First.ItemCoverage, CountContext.Table),
-                    formatter.FormatCount(pair.Second.ItemCoverage, CountContext.Table)].Value,
-                MarketplaceComparisonModel.ComparisonPath(pair.First.Slug, pair.Second.Slug)))
-            .ToList();
+            .Select(pair => string.CompareOrdinal(pair.First.Slug, pair.Second.Slug) < 0 ? pair : (First: pair.Second, Second: pair.First));
+
+        var comparisons = new List<MarketplaceListComparison>();
+        foreach (var (first, second) in pairs)
+        {
+            if (comparisons.Count == profileOptions.Value.ComparisonLinkCount)
+            {
+                break;
+            }
+
+            var path = MarketplaceComparisonModel.ComparisonPath(first.Slug, second.Slug);
+            if (await indexStates.ResolveAsync(path, cancellationToken) != IndexState.Hidden)
+            {
+                comparisons.Add(new MarketplaceListComparison(
+                    text["ComparisonTitle", first.Name, second.Name].Value,
+                    text[
+                        "ComparisonText",
+                        formatter.FormatCount(first.ItemCoverage, CountContext.Table),
+                        formatter.FormatCount(second.ItemCoverage, CountContext.Table)].Value,
+                    path));
+            }
+        }
+
+        return comparisons;
     }
 }

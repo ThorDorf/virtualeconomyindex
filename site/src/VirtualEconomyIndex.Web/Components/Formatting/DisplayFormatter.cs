@@ -128,6 +128,11 @@ public sealed class DisplayFormatter : IDisplayFormatter
 
     public string FormatSharePercent(decimal percent)
     {
+        if (percent == 0m)
+        {
+            return "0%";
+        }
+
         var absolute = Math.Abs(percent);
         var sign = percent < 0 && Round(absolute, 2) != 0m ? MinusSign : string.Empty;
         var twoDecimals = Round(absolute, 2);

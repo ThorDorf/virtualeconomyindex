@@ -188,6 +188,14 @@ internal sealed class SiteSampleDataPart : ISampleDataPart
             pages.Add(Released(PageType.Marketplace, marketplace.Identifier, null, $"/marketplaces/{marketplace.Slug}/", marketplace.Name, SearchDocumentType.Marketplace, "marketplace", false));
         }
 
+        foreach (var first in marketplaces)
+        {
+            foreach (var second in marketplaces.Where(second => string.CompareOrdinal(first.Slug, second.Slug) < 0))
+            {
+                pages.Add(Released(PageType.MarketplaceComparison, MarketplacePairIdentifier.Combine(first.Identifier, second.Identifier), null, $"/marketplaces/{first.Slug}-vs-{second.Slug}/", $"{first.Name} vs {second.Name}", null, string.Empty, false));
+            }
+        }
+
         foreach (var index in indexes)
         {
             pages.Add(Released(PageType.Index, index.Identifier, game.Identifier, $"/indexes/{index.Slug}/", index.Name, SearchDocumentType.Index, "index", false));

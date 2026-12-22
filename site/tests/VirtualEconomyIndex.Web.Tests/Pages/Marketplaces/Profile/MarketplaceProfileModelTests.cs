@@ -64,7 +64,7 @@ public sealed class MarketplaceProfileModelTests : IDisposable
             new FakeQuery(readModel),
             new FakeListQuery(),
             new PageSectionLoader<MarketplaceProfileContext>([], NullLogger<PageSectionLoader<MarketplaceProfileContext>>.Instance),
-            new FixedIndexStates("/marketplaces/hidden/"),
+            new FixedIndexStates("/marketplaces/hidden-vs-skinport/"),
             services.GetRequiredService<IPagePatternBuilder>(),
             services.GetRequiredService<IWebPageNodeBuilder>(),
             new FakeLinkBuilder(),
@@ -161,8 +161,8 @@ public sealed class MarketplaceProfileModelTests : IDisposable
         await GetAsync(model);
 
         Assert.Equal("25.0%", model.Stage.Number);
-        Assert.Equal(["Waxpeer", "Alpha"], model.Bars.Select(bar => bar.Name));
-        Assert.Equal(["/marketplaces/skinport-vs-waxpeer/", "/marketplaces/alpha-vs-skinport/"], model.Bars.Select(bar => bar.Url));
+        Assert.Equal(["Waxpeer", "Hidden", "Alpha"], model.Bars.Select(bar => bar.Name));
+        Assert.Equal(["/marketplaces/skinport-vs-waxpeer/", null, "/marketplaces/alpha-vs-skinport/"], model.Bars.Select(bar => bar.Url));
     }
 
     [Fact]

@@ -625,7 +625,7 @@ All formatting happens on the server through one service (`IDisplayFormatter` in
 
 ### 5.2 Percentages
 
-One decimal place below 100 in absolute value, none from 100; always a sign for changes (`+4.1%`, `−12.3%`, `0.0%`); values above 999 show `>+999%`. No space before `%`. Shares and odds (not changes) have no sign; odds below 1 percent show two decimals (`0.26%`).
+One decimal place below 100 in absolute value, none from 100; always a sign for changes (`+4.1%`, `−12.3%`, `0.0%`); values above 999 show `>+999%`. No space before `%`. Shares and odds (not changes) have no sign; odds below 1 percent show two decimals (`0.26%`), and exactly zero shows `0%`.
 
 ### 5.3 Large numbers and units
 

@@ -1,6 +1,7 @@
 using System.Net;
 using AngleSharp.Html.Parser;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Testing;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.Pages.Support;
@@ -59,16 +60,43 @@ public sealed class MarketplaceComparisonIntegrationTests(DatabaseFixture fixtur
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    [Fact]
-    public async Task A_pair_with_too_few_shared_items_stays_out_of_search_engines()
+    [Theory]
+    [InlineData("NoIndex", HttpStatusCode.OK)]
+    [InlineData("Hidden", HttpStatusCode.NotFound)]
+    public async Task The_stored_state_of_the_pair_decides_whether_it_is_served_and_indexed(string state, HttpStatusCode expected)
     {
-        using var factory = new HostingWebApplicationFactory(
-            fixture.ConnectionString,
-            additionalSettings: new Dictionary<string, string?> { ["MarketplaceProfilePage:MinimumSharedItemCount"] = "100000" });
-        using var client = factory.CreateClient();
+        await SetStateAsync(state);
+        try
+        {
+            using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
+            using var client = factory.CreateClient();
 
-        var document = await new HtmlParser().ParseDocumentAsync(await client.GetStringAsync(new Uri(Path, UriKind.Relative)));
+            using var response = await client.GetAsync(new Uri(Path, UriKind.Relative));
+            var listHtml = await client.GetStringAsync(new Uri("/marketplaces/", UriKind.Relative));
+            var profileHtml = await client.GetStringAsync(new Uri("/marketplaces/skinport/", UriKind.Relative));
 
-        Assert.StartsWith("noindex", document.QuerySelector("meta[name='robots']")!.GetAttribute("content"), StringComparison.Ordinal);
+            Assert.Equal(expected, response.StatusCode);
+            if (expected == HttpStatusCode.OK)
+            {
+                var document = await new HtmlParser().ParseDocumentAsync(await response.Content.ReadAsStringAsync());
+                Assert.StartsWith("noindex", document.QuerySelector("meta[name='robots']")!.GetAttribute("content"), StringComparison.Ordinal);
+                Assert.Contains($"href=\"{Path}\"", profileHtml, StringComparison.Ordinal);
+            }
+            else
+            {
+                Assert.DoesNotContain($"href=\"{Path}\"", listHtml, StringComparison.Ordinal);
+                Assert.DoesNotContain($"href=\"{Path}\"", profileHtml, StringComparison.Ordinal);
+            }
+        }
+        finally
+        {
+            await SetStateAsync("Indexable");
+        }
+    }
+
+    private async Task SetStateAsync(string state)
+    {
+        await using var context = fixture.CreateContext();
+        await context.Database.ExecuteSqlAsync($"UPDATE page_index_states SET state = {state} WHERE url_path = {Path}");
     }
 }

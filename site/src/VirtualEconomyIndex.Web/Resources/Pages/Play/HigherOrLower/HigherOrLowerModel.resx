@@ -22,7 +22,7 @@
   <data name="Lower" xml:space="preserve"><value>Lower</value></data>
   <data name="PriceSource" xml:space="preserve"><value>Closing reference price of {0}</value></data>
   <data name="PriceNote" xml:space="preserve"><value>All prices are our closing reference prices of {0}.</value></data>
-  <data name="NextDaily" xml:space="preserve"><value>There is a new daily round every day. Free games never run out.</value></data>
+  <data name="NextDaily" xml:space="preserve"><value>A new daily round starts every day at {0} UTC. Free games never run out.</value></data>
   <data name="PlayFree" xml:space="preserve"><value>Play a free game</value></data>
   <data name="PlayFreeAgain" xml:space="preserve"><value>Play again</value></data>
   <data name="PlayDaily" xml:space="preserve"><value>Play the daily round</value></data>
@@ -40,4 +40,8 @@
   <data name="ResultUnitDaily" xml:space="preserve"><value>of {0} right</value></data>
   <data name="ResultUnitFree" xml:space="preserve"><value>in a row</value></data>
   <data name="ResultNameOlder" xml:space="preserve"><value>Round of {0}</value></data>
+  <data name="TrackLabel" xml:space="preserve"><value>Your answers so far</value></data>
+  <data name="TrackOpen" xml:space="preserve"><value>Not answered yet</value></data>
+  <data name="PlayRoundOf" xml:space="preserve"><value>Play the round of {0}</value></data>
+  <data name="LastItem" xml:space="preserve"><value>The last item, {0}, costs {1}.</value></data>
 </root>

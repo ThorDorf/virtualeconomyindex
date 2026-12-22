@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text;
+using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
@@ -77,6 +79,34 @@ public sealed class HigherOrLowerModel(
     /// <summary>Where the prices come from, for the title of each price.</summary>
     public string PriceSourceText { get; private set; } = string.Empty;
 
+    /// <summary>The daily round of the day before, offered after a finished daily round; null when there is none.</summary>
+    public string? PreviousRoundPath { get; private set; }
+
+    /// <summary>The day of the prices of <see cref="PreviousRoundPath"/>, formatted for display.</summary>
+    public string PreviousRoundDateText { get; private set; } = string.Empty;
+
+    /// <summary>When a new daily round starts, in Coordinated Universal Time.</summary>
+    public string NewRoundTimeText => new TimeOnly(options.Value.NewPricesFromHourUtc, 0).ToString("HH:mm", CultureInfo.InvariantCulture);
+
+    /// <summary>The start tag of the known card. After an answer the script moves its price on from the one before; Razor prints an empty data attribute for null.</summary>
+    public IHtmlContent KnownCardStart
+    {
+        get
+        {
+            var card = new TagBuilder("div") { TagRenderMode = TagRenderMode.StartTag };
+            card.AddCssClass("grid");
+            card.MergeAttribute("data-card", "known");
+            if (Progress is { PreviousItem: { } previousItem } progress)
+            {
+                card.MergeAttribute("data-enhance", "count-up");
+                card.MergeAttribute("data-count-from", previousItem.ClosePrice.ToString(CultureInfo.InvariantCulture));
+                card.MergeAttribute("data-count-to", progress.KnownItem.ClosePrice.ToString(CultureInfo.InvariantCulture));
+            }
+
+            return card;
+        }
+    }
+
     /// <summary>The address of a new free game on the same prices.</summary>
     public string FreeGamePath { get; private set; } = string.Empty;
 
@@ -134,6 +164,7 @@ public sealed class HigherOrLowerModel(
         if (Progress is { IsFinished: true } && IsDaily)
         {
             ResultText = CreateResultText(Progress);
+            await SetPreviousRoundAsync(round!.PriceDate.AddDays(-1), cancellationToken);
         }
 
         if (Progress is { AnswerCount: > 0 })
@@ -179,6 +210,8 @@ public sealed class HigherOrLowerModel(
             : progress.CorrectCount == progress.QuestionCount ? "ResultNameComplete" : "ResultNameFree";
         return new StageContent(
             text[name, PriceDateText].Value,
+            Lead: text["LastItem", NameOf(progress.KnownItem), displayFormatter.FormatPrice(progress.KnownItem.ClosePrice)].Value,
+            ImageKey: progress.KnownItem.ImageSourceUrl,
             Tint: TintOf(progress.KnownItem),
             Number: progress.CorrectCount.ToString(CultureInfo.InvariantCulture),
             Unit: IsDaily ? text["ResultUnitDaily", progress.QuestionCount].Value : text["ResultUnitFree"].Value);
@@ -202,6 +235,17 @@ public sealed class HigherOrLowerModel(
     /// <summary>False when the closing prices of a later day are late: then this round is still the round of the day.</summary>
     private async Task<bool> HasNewerRoundAsync(DateOnly priceDate, CancellationToken cancellationToken) =>
         await roundReader.ReadAsync(null, null, cancellationToken) is { } newest && newest.PriceDate > priceDate;
+
+    private async Task SetPreviousRoundAsync(DateOnly priceDate, CancellationToken cancellationToken)
+    {
+        if (priceDate >= roundReader.OldestPriceDate && await roundReader.ReadAsync(priceDate, null, cancellationToken) is not null)
+        {
+            PreviousRoundPath = $"{PagePath}?{RoundParameter}={priceDate.ToString(RoundFormat, CultureInfo.InvariantCulture)}";
+            PreviousRoundDateText = FormatDay(priceDate);
+        }
+    }
+
+    private string FormatDay(DateOnly day) => displayFormatter.FormatDate(new DateTimeOffset(day.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero));
 
     private bool TryReadRound(out DateOnly priceDate, out int? freeGameNumber)
     {
@@ -229,7 +273,7 @@ public sealed class HigherOrLowerModel(
     private void SetPriceDate(DateOnly priceDate)
     {
         Round = priceDate.ToString(RoundFormat, CultureInfo.InvariantCulture);
-        PriceDateText = displayFormatter.FormatDate(new DateTimeOffset(priceDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero));
+        PriceDateText = FormatDay(priceDate);
         PriceSourceText = text["PriceSource", PriceDateText].Value;
         var nextGameNumber = Random.Shared.Next(1, int.MaxValue).ToString(CultureInfo.InvariantCulture);
         FreeGamePath = $"{PagePath}?{RoundParameter}={Round}&{GameParameter}={nextGameNumber}";

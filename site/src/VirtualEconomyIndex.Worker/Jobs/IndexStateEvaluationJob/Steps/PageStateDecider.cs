@@ -9,7 +9,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Steps;
 /// <item><c>NoIndex</c> when pruned, when its inbound links are below <c>LinkGraph:MinimumInboundLinks</c>, or when it does not qualify.</item>
 /// <item><c>Indexable</c> when its cohort is <c>Open</c> or <c>Closed</c> and it passes, or it was <c>Indexable</c> and has failed for
 /// fewer than <c>Pruning:FailedDataQualityDays</c> days (product specification section 2.3).</item>
-/// <item>A variant page qualifies only when its parent item page is <c>Indexable</c> (product specification section 3.5).</item>
+/// <item>A variant page qualifies only when its parent item page is <c>Indexable</c> (product specification section 3.5), and a
+/// comparison only when both marketplace profiles are (section 3.13).</item>
 /// <item>While <c>IndexationGate:Paused</c> is true no page newly becomes <c>Indexable</c>. A released page is never <c>Hidden</c>.</item>
 /// </list>
 /// </summary>
