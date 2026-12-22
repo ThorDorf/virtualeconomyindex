@@ -1,0 +1,164 @@
+{
+  "Universalis": {
+    "DataCentres": {
+      "UniversalisAether": "Aether",
+      "UniversalisLight": "Light",
+      "UniversalisMana": "Mana",
+      "UniversalisMateria": "Materia"
+    },
+    "MarketableItemsPath": "api/v2/marketable",
+    "PricesPath": "api/v2/aggregated/{0}/{1}",
+    "SalesPath": "api/v2/history/{0}/{1}?entriesWithin={2}&entriesToReturn=99999",
+    "ItemUrlTemplate": "https://universalis.app/market/{0}",
+    "ItemsPerRequest": 100,
+    "CurrencyCode": "FFXIVGIL",
+    "MaximumPriceAgeHours": 72
+  },
+  "Connectors": {
+    "UniversalisAether": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "ffxiv",
+      "BaseAddress": "https://universalis.app/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": {
+        "TokenLimit": 5,
+        "TokensPerPeriod": 5,
+        "PeriodSeconds": 1
+      },
+      "MaximumItemsPerCycle": 40000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BeforeBuyerFee",
+      "AttributionText": "Prices from Universalis, uploaded by players",
+      "TermsUrl": "https://universalis.app/about",
+      "TermsReviewedOnDate": "2026-12-18"
+    },
+    "UniversalisLight": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "ffxiv",
+      "BaseAddress": "https://universalis.app/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": {
+        "TokenLimit": 5,
+        "TokensPerPeriod": 5,
+        "PeriodSeconds": 1
+      },
+      "MaximumItemsPerCycle": 40000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BeforeBuyerFee",
+      "AttributionText": "Prices from Universalis, uploaded by players",
+      "TermsUrl": "https://universalis.app/about",
+      "TermsReviewedOnDate": "2026-12-18"
+    },
+    "UniversalisMana": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "ffxiv",
+      "BaseAddress": "https://universalis.app/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": {
+        "TokenLimit": 5,
+        "TokensPerPeriod": 5,
+        "PeriodSeconds": 1
+      },
+      "MaximumItemsPerCycle": 40000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BeforeBuyerFee",
+      "AttributionText": "Prices from Universalis, uploaded by players",
+      "TermsUrl": "https://universalis.app/about",
+      "TermsReviewedOnDate": "2026-12-18"
+    },
+    "UniversalisMateria": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "ffxiv",
+      "BaseAddress": "https://universalis.app/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": {
+        "TokenLimit": 5,
+        "TokensPerPeriod": 5,
+        "PeriodSeconds": 1
+      },
+      "MaximumItemsPerCycle": 40000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BeforeBuyerFee",
+      "AttributionText": "Prices from Universalis, uploaded by players",
+      "TermsUrl": "https://universalis.app/about",
+      "TermsReviewedOnDate": "2026-12-18"
+    },
+    "XivApi": {
+      "Enabled": true,
+      "DisplayEnabled": false,
+      "GameSlug": "ffxiv",
+      "BaseAddress": "https://v2.xivapi.com/",
+      "PollingIntervalSeconds": 86400,
+      "RateLimit": {
+        "TokenLimit": 5,
+        "TokensPerPeriod": 5,
+        "PeriodSeconds": 1
+      },
+      "IncludeInReferencePrice": false,
+      "TermsUrl": "https://v2.xivapi.com/docs/",
+      "ItemsPath": "api/sheet/Item?fields=Name,CanBeHq,LevelItem@as(raw),ItemSearchCategory.Name,ItemSearchCategory.Category&limit=500&after={0}"
+    }
+  },
+  "Marketplaces": {
+    "UniversalisAether": {
+      "Name": "Aether, North America",
+      "Slug": "ffxiv-aether",
+      "WebsiteUrl": "https://universalis.app/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "FFXIVGIL",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    },
+    "UniversalisLight": {
+      "Name": "Light, Europe",
+      "Slug": "ffxiv-light",
+      "WebsiteUrl": "https://universalis.app/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "FFXIVGIL",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    },
+    "UniversalisMana": {
+      "Name": "Mana, Japan",
+      "Slug": "ffxiv-mana",
+      "WebsiteUrl": "https://universalis.app/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "FFXIVGIL",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    },
+    "UniversalisMateria": {
+      "Name": "Materia, Oceania",
+      "Slug": "ffxiv-materia",
+      "WebsiteUrl": "https://universalis.app/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "FFXIVGIL",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "UniversalisAether": {
+        "Enabled": true,
+        "IntervalSeconds": 3600
+      },
+      "UniversalisLight": {
+        "Enabled": true,
+        "IntervalSeconds": 3600
+      },
+      "UniversalisMana": {
+        "Enabled": true,
+        "IntervalSeconds": 3600
+      },
+      "UniversalisMateria": {
+        "Enabled": true,
+        "IntervalSeconds": 3600
+      }
+    }
+  }
+}
