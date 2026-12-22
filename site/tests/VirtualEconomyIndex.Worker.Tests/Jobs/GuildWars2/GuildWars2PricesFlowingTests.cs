@@ -88,13 +88,13 @@ public sealed class GuildWars2PricesFlowingTests(DatabaseFixture fixture) : IAsy
         await RunAsync(provider, "GuildWars2HistoryImportJob");
         Assert.Equal(3m, await ReadAsync("SELECT COUNT(*) FROM source_price_daily AS facts" + OfGame + "WHERE facts.source_name = 'DataWars2' AND facts.currency_code = 'XXX'"));
 
-        // Our own closes of today, as the daily rollup writes them. The past is scaled to them: 1982 becomes 1998.
+        // Our own closes of today, as the daily rollup writes them. The past stays as the exchange had it, unscaled: 1982.
         await ReadAsync("INSERT INTO reference_price_daily (variant_identifier, price_date, open_price, high_price, low_price, close_price, marketplace_count, total_quantity, listed_value, history_basis) "
             + string.Create(CultureInfo.InvariantCulture, $"SELECT facts.variant_identifier, '{NowUtc:yyyy-MM-dd}', facts.price, facts.price, facts.price, facts.price, 1, 1, 0, 'Archive' FROM reference_prices AS facts")
             + OfGame + "WHERE facts.price > 0; SELECT ROW_COUNT()");
         await RunAsync(provider, "HistoryBackcastJob");
         Assert.Equal(3m, await ReadAsync("SELECT COUNT(*) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.history_basis = 'Backcast'"));
-        Assert.InRange(await ReadAsync("SELECT MIN(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.price_date = '" + yesterday.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "'"), 1990m, 2005m);
+        Assert.Equal(1982m, await ReadAsync("SELECT MIN(facts.close_price) FROM reference_price_daily AS facts" + OfGame + "WHERE facts.price_date = '" + yesterday.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "'"));
 
         await using var scope = provider.CreateAsyncScope();
         var definition = IndexDefinitionOptions.Read(provider.GetRequiredService<IConfiguration>(), "gw2-100")!;
