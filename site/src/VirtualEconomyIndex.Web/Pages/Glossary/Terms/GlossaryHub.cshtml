@@ -2,15 +2,21 @@
 @model VirtualEconomyIndex.Web.Pages.Glossary.Terms.GlossaryHubModel
 @using Microsoft.Extensions.Localization
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.ChoiceControl
+@using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase
 @using VirtualEconomyIndex.Web.Pages.Glossary.Terms
 @inject IStringLocalizer<GlossaryHubModel> Text
 @{
+    static string LetterIdentifier(string letter) => "glossary-letter-" + letter.ToLowerInvariant();
+
     var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+    var stage = EditorialShowcase.Empty.ToStage(Text["Heading"].Value, Text["Introduction"].Value, trail) with
+    {
+        Choices = Model.Groups.Select(group => new ChoiceItem(group.Letter, "#" + LetterIdentifier(group.Letter))).ToList(),
+        ChoicesLabel = Text["LettersLabel"].Value,
+    };
 }
-<vc:breadcrumb trail="@trail" />
-<div class="page-header">
-    <h1>@Text["Heading"]</h1>
-</div>
+<vc:stage content="@stage" />
 @if (Model.Groups.Count == 0)
 {
     <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" action-text="@Text["EmptyActionText"].Value" action-url="/" />
@@ -19,13 +25,13 @@ else
 {
     @foreach (var group in Model.Groups)
     {
-        <section class="letter-group" aria-labelledby="glossary-letter-@group.Letter.ToLowerInvariant()">
-            <h2 class="letter-group__letter" id="glossary-letter-@group.Letter.ToLowerInvariant()">@group.Letter</h2>
+        <section class="letter-group" aria-labelledby="@LetterIdentifier(group.Letter)">
+            <h2 class="letter-group__letter" id="@LetterIdentifier(group.Letter)">@group.Letter</h2>
             <dl class="letter-group__terms">
                 @foreach (var term in group.Terms)
                 {
                     <div>
-                        <dt><a href="@term.UrlPath">@term.Title</a></dt>
+                        <dt><a class="letter-group__link" href="@term.UrlPath">@term.Title</a></dt>
                         <dd>@term.Description</dd>
                     </div>
                 }

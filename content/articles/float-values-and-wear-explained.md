@@ -18,7 +18,7 @@ takeaways:  # exactly 3 strings
   - "Each wear of a skin has its own price, and the float value of a skin stays the same when you use it."
 related-tools:  # optional list of tool slugs, unknown slug fails the build
   - float-ranges
-related-items: []  # optional list of item slugs, unknown slug fails the build
+related-items: [ak-47-redline, awp-asiimov, desert-eagle-blaze]  # optional list of item slugs, unknown slug fails the build
 related-terms:  # optional list of glossary slugs, unknown slug fails the build
   - float-value
   - wear

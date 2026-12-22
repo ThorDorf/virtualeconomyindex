@@ -15,7 +15,8 @@ term: "Case"
 short-definition: "A case is a Counter-Strike 2 container item that holds a set of skins, and opening it gives one random item from its drop pool."  # at most 50 words
 related-tools:
   - case-expected-value
-related-items: []
+related-items:
+  - "kilowatt-case"
 related-terms:
   - case-key
   - drop-pool

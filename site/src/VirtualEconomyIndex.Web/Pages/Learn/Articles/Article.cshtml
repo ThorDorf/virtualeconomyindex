@@ -22,6 +22,16 @@
     <affiliate-disclosure />
 }
 <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyView" />
+@section Next {
+    <vc:item-grid items="Model.Items" heading="@Text["ItemsHeading"].Value" maximum-columns="4" />
+    @if (Model.NextArticles.Count > 0)
+    {
+        <section class="page-section" aria-labelledby="next-heading">
+            <h2 id="next-heading">@Text["NextHeading"]</h2>
+            <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="Model.NextArticles" />
+        </section>
+    }
+}
 @section AfterContent {
     <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
 }

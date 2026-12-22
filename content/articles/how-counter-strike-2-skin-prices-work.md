@@ -18,7 +18,7 @@ takeaways:  # exactly 3 strings
   - "Price history shows what happened, never what will happen: use it to see context, not to expect a result."
 related-tools:  # optional list of tool slugs, unknown slug fails the build
   - float-ranges
-related-items: []  # optional list of item slugs, unknown slug fails the build
+related-items: [awp-asiimov, ak-47-redline, usp-s-kill-confirmed]  # optional list of item slugs, unknown slug fails the build
 related-terms:  # optional list of glossary slugs, unknown slug fails the build
   - float-value
   - wear

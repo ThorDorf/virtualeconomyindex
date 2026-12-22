@@ -14,6 +14,8 @@ term: "Case key"
 short-definition: "A case key is an item that some weapon cases require before they can be opened."
 related-tools:
   - "case-expected-value"
+related-items:
+  - "kilowatt-case-key"
 related-terms:
   - "case"
   - "drop-pool"

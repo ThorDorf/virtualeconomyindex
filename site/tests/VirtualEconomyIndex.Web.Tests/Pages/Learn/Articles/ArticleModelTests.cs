@@ -39,6 +39,8 @@ public sealed class ArticleModelTests
         var layout = Assert.IsType<ArticleLayoutModel>(model.ViewData[ArticleLayoutModel.ViewDataKey]);
         Assert.Equal("Editorial team", layout.AuthorName);
         Assert.Equal("Writes the texts.", layout.AuthorBiography);
+        Assert.Equal("Float", layout.Stage!.Name);
+        Assert.Equal("The description of the article.", layout.Stage.Lead);
         Assert.Equal(3, layout.Takeaways.Count);
         Assert.Equal([new ArticleHeading("One", "one")], layout.Headings);
         Assert.Equal(new DateTimeOffset(2026, 12, 20, 0, 0, 0, TimeSpan.Zero), layout.UpdatedOn);
@@ -83,7 +85,7 @@ public sealed class ArticleModelTests
 
         await model.OnGetAsync("float", CancellationToken.None);
 
-        Assert.Equal(["/learn/a/", "/learn/b/", "/learn/c/"], model.LayoutData.Related.Select(link => link.Url));
+        Assert.Equal(["/learn/a/", "/learn/b/", "/learn/c/"], model.NextArticles.Select(article => article.Content.Url));
     }
 
     [Fact]
@@ -143,6 +145,7 @@ public sealed class ArticleModelTests
             nodeBuilder ?? new FakeArticleNodeBuilder(),
             LinkModuleBuilder(),
             new ToolCatalogue([]),
+            new FakeShowcaseBuilder(),
             LocalizerFactory,
             Localizer<ArticleModel>())
         {
