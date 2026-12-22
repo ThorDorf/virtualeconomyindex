@@ -13,6 +13,8 @@
     "SeriesRefreshDays": 30,
     "MaximumDays": 365,
     "MaximumDaysOfOtherVariants": 90,
+    "FailuresBeforePause": 3,
+    "FailurePauseMinutes": 60,
     "VariantsPerStep": 50
   }
 }
