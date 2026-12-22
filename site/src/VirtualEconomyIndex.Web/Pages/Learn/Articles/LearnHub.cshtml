@@ -14,6 +14,11 @@
 <div class="page-header">
     <h1>@Text["Heading"]</h1>
     <p>@Text["Introduction"]</p>
+    @if (Model.Metadata.ContentModifiedAtUtc is { } updatedAt)
+    {
+        var updated = new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc));
+        <p>@Text["LastUpdated"] <time datetime="@updated.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Formatter.FormatDate(updated)</time></p>
+    }
 </div>
 <section class="page-section">
 @if (Model.Articles.Count == 0)
@@ -30,10 +35,6 @@ else
                 <p class="my-2">@article.Description</p>
                 <p class="m-0 text-caption text-ink-muted">
                     <time datetime="@article.PublishedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Formatter.FormatDate(article.PublishedOn)</time>
-                    @if (article.ReadingTimeMinutes is { } minutes)
-                    {
-                        <span class="ml-4">@Text["ReadingTime", minutes]</span>
-                    }
                 </p>
             </li>
         }
