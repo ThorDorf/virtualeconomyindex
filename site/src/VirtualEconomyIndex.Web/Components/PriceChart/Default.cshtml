@@ -13,6 +13,16 @@
   // Positions are SVG attributes: the content security policy (style-src 'self') blocks style attributes.
   private static string Percent(decimal value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
 }
+@if (Model.TableOnly)
+{
+  <h2>@Model.Title</h2>
+  <p class="price-chart__summary">@Model.Summary</p>
+  <details class="price-chart__data" open="@Model.DataTableOpen">
+    <summary>@Model.DataSummaryText</summary>
+    <vc:data-table caption="@Model.DataCaption" columns="@Model.DataColumns" rows="@Model.DataRows" density="Compact" caption-hidden="true" />
+  </details>
+  return;
+}
 @FigureStart(Model.SeriesUrl)
   <figcaption class="price-chart__header">
     <h2 class="price-chart__title">@Model.Title</h2>

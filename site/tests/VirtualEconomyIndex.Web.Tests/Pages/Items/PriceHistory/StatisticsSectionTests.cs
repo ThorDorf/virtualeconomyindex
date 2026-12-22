@@ -13,21 +13,17 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.Items.PriceHistory;
 
 public sealed class StatisticsSectionTests
 {
-    private static readonly string[] Labels =
-    [
-        "Lowest ask", "Highest bid", "Spread", "30 day high", "30 day low", "All-time high", "All-time low",
-        "24 hour volume", "Listings", "Liquidity score", "Listed market capitalisation", "Marketplaces tracked",
-    ];
+    private static async Task<StatisticsModel> BuildAsync(VariantPageReadModel? page) =>
+        Assert.IsType<StatisticsModel>(await BuildModelAsync(page, variantIdentifier: 2));
 
-    private static async Task<StatisticsModel> BuildAsync(VariantPageReadModel? page, int variantIdentifier = 2)
+    private static ValueTask<object?> BuildModelAsync(VariantPageReadModel? page, int variantIdentifier)
     {
         var section = new StatisticsSection(
             new FakeVariantPageQuery(page),
             DisplayFormatterFactory.Create(),
             Localizer<StatisticsSection>(),
             Options.Create(new ItemPriceHistoryOptions()));
-        return Assert.IsType<StatisticsModel>(
-            await section.BuildModelAsync(Context(StandardItem(), variantIdentifier), CancellationToken.None));
+        return section.BuildModelAsync(Context(StandardItem(), variantIdentifier), CancellationToken.None);
     }
 
     private static string Value(StatisticsModel model, string label) => model.Tiles.Single(tile => tile.Label == label).Value;
@@ -36,12 +32,12 @@ public sealed class StatisticsSectionTests
         Row(name, 31m) with { HighestBuyOrderPrice = Price(bid, name), Freshness = freshness };
 
     [Fact]
-    public async Task Every_tile_is_there_with_a_methodology_link()
+    public async Task Every_known_number_is_there_with_a_methodology_link_and_an_unknown_one_is_left_out()
     {
         var model = await BuildAsync(VariantPage(StandardItem(), 2, IndexState.NoIndex));
 
         Assert.Equal("Liquidity and volume", model.Heading);
-        Assert.Equal(Labels, model.Tiles.Select(tile => tile.Label));
+        Assert.Equal(["Lowest ask", "Listings", "Liquidity score", "Marketplaces tracked"], model.Tiles.Select(tile => tile.Label));
         Assert.All(model.Tiles, tile => Assert.StartsWith("/methodology/", tile.MethodologyPath, StringComparison.Ordinal));
     }
 
@@ -59,7 +55,7 @@ public sealed class StatisticsSectionTests
         Assert.Equal("$31.20", Value(model, "Lowest ask"));
         Assert.Equal("$29.50", Value(model, "Highest bid"));
         Assert.Equal("5.4%", Value(model, "Spread"));
-        Assert.Null(model.Tiles[2].Note);
+        Assert.Null(model.Tiles.Single(tile => tile.Label == "Spread").Note);
         Assert.Equal("$33.10", Value(model, "30 day high"));
         Assert.Equal("$28.40", Value(model, "30 day low"));
         Assert.Equal("1,200", Value(model, "Listings"));
@@ -69,15 +65,9 @@ public sealed class StatisticsSectionTests
     }
 
     [Fact]
-    public async Task A_value_no_read_model_holds_is_empty_and_the_tile_stays()
+    public async Task A_variant_without_a_price_has_no_numbers_section()
     {
-        var model = await BuildAsync(VariantPage(StandardItem(), 3, IndexState.NoIndex), variantIdentifier: 3);
-
-        Assert.Equal(Labels.Length, model.Tiles.Count);
-        foreach (var label in new[] { "Lowest ask", "Highest bid", "Spread", "30 day high", "All-time high", "24 hour volume", "Liquidity score", "Listed market capitalisation" })
-        {
-            Assert.Empty(Value(model, label));
-        }
+        Assert.Null(await BuildModelAsync(VariantPage(StandardItem(), 3, IndexState.NoIndex), variantIdentifier: 3));
     }
 
     [Fact]
@@ -86,7 +76,7 @@ public sealed class StatisticsSectionTests
         var model = await BuildAsync(VariantPage(StandardItem(), 2, IndexState.NoIndex) with { SpreadPercent = -2m });
 
         Assert.Equal("\u22122.0%", Value(model, "Spread"));
-        Assert.Equal("Crossed market", model.Tiles[2].Note);
+        Assert.Equal("Crossed market", model.Tiles.Single(tile => tile.Label == "Spread").Note);
     }
 
     [Fact]

@@ -70,7 +70,10 @@ public sealed class StatisticsSection(
             Count("MarketplacesTracked", variant.MarketplaceCount, paths.ReferencePriceMethodologyPath),
         };
 
-        return new StatisticsModel(text["Heading"].Value, tiles);
+        // A number that is not known yet is left out, and without a price there is nothing to tell.
+        return variant.LowestPrice is null
+            ? null
+            : new StatisticsModel(text["Heading"].Value, tiles.Where(tile => tile.Value.Length > 0).ToList());
     }
 
     private string Price(decimal? amount) => amount is null ? string.Empty : formatter.FormatPrice(amount);

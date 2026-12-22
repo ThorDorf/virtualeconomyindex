@@ -1,3 +1,5 @@
+using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
@@ -31,4 +33,19 @@ public sealed record ItemPageBodyModel(
     string? ShownVariantUrl,
     string? ShownVariantLabel,
     IReadOnlyList<MarketplaceOffer> Offers,
-    string AfterFeesMethodologyPath);
+    string AfterFeesMethodologyPath,
+    string Tint,
+    IReadOnlyList<ChartPoint> History,
+    IReadOnlyList<ChoiceItem> Ranges)
+{
+    private const string Bar = " | ";
+
+    /// <summary>False when the item has no picture address: the stage then shows no empty frame.</summary>
+    public bool HasPicture => !string.IsNullOrWhiteSpace(Context.Item.Item.ImageSourceUrl);
+
+    /// <summary>The part of the heading before its first bar ("AK-47"), or null when it has none.</summary>
+    public string? HeadingKind => Heading.IndexOf(Bar, StringComparison.Ordinal) is > 0 and var bar ? Heading[..bar] : null;
+
+    /// <summary>The rest of the heading ("Redline").</summary>
+    public string HeadingName => HeadingKind is null ? Heading : Heading[(HeadingKind.Length + Bar.Length)..];
+}
