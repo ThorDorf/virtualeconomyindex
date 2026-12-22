@@ -5,5 +5,6 @@ public enum ContentGame
 {
     Cs2,
     Osrs,
+    Poe,
     All,
 }
