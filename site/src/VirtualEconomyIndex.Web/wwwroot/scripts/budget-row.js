@@ -25,7 +25,7 @@ for (const section of document.querySelectorAll('[data-enhance="budget-row"]')) 
 
   slider.hidden = false;
   section.dataset.ready = "";
-  const start = Math.floor(items.length / 2);
+  const start = Math.max(0, items.findIndex((item) => item.dataset.start === "true"));
   centre(start);
   show(start);
 }

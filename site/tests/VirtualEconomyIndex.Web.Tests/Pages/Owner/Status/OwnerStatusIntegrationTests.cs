@@ -54,6 +54,14 @@ public sealed class OwnerStatusIntegrationTests : IClassFixture<OwnerStatusInteg
             + "(@today, 'VisitEntries:Item', 30), (@yesterday, 'VisitEntries:Item', 5), (@today, 'VisitPages:Item', 50), (@today, 'VisitOpenedFrom:Item', 20)",
             ("@today", NowUtc.Date),
             ("@yesterday", NowUtc.Date.AddDays(-1)));
+        await ExecuteAsync("DELETE FROM affiliate_clicks");
+        const string insertClick =
+            "INSERT INTO affiliate_clicks (created_at_utc, clicked_at_utc, marketplace_identifier, page_type, placement, is_affiliate_link, address_hash, device_class) "
+            + "VALUES (@at, @at, (SELECT MIN(identifier) FROM marketplaces), 'Item', 'ComparisonTable', @isAffiliateLink, REPEAT('0', 64), 'Desktop')";
+        await ExecuteAsync(insertClick, ("@at", NowUtc), ("@isAffiliateLink", false));
+        await ExecuteAsync(insertClick, ("@at", NowUtc.AddDays(-1)), ("@isAffiliateLink", false));
+        await ExecuteAsync(insertClick, ("@at", NowUtc.AddDays(-13)), ("@isAffiliateLink", true));
+        await ExecuteAsync(insertClick, ("@at", NowUtc.AddDays(-20)), ("@isAffiliateLink", true));
         await ExecuteAsync(
             "UPDATE connector_health SET last_success_at_utc = @stale WHERE connector_name = (SELECT connector_name FROM (SELECT connector_name FROM connector_health ORDER BY connector_name LIMIT 1) AS first_connector)",
             ("@stale", NowUtc.AddHours(-3)));
@@ -72,7 +80,7 @@ public sealed class OwnerStatusIntegrationTests : IClassFixture<OwnerStatusInteg
         var document = await OwnerStatusTestHost.ParseAsync(response);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(10, document.QuerySelectorAll("section h2").Length);
+        Assert.Equal(11, document.QuerySelectorAll("section h2").Length);
         var text = document.Body!.TextContent;
 
         // Last call, jobs (a job with a state row and one with only run rows).
@@ -100,6 +108,10 @@ public sealed class OwnerStatusIntegrationTests : IClassFixture<OwnerStatusInteg
         Assert.Equal(["567", "0", "none", "0", "0"], pageViewRows[^2].QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()));
         var itemRow = document.QuerySelectorAll("#visit-page-types-heading ~ div tbody tr").Single(row => row.QuerySelector("th")!.TextContent.Trim() == "Items");
         Assert.Equal(["35", "50", "0.4"], itemRow.QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()));
+
+        // Clicks to marketplaces: the days of the page views only, so not the click of 20 days ago.
+        var clickRow = Assert.Single(document.QuerySelectorAll("#outbound-clicks-heading ~ div tbody tr"));
+        Assert.Equal(["3", "1"], clickRow.QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()));
 
         // Database size, facts, process.
         Assert.Contains("application_log", document.QuerySelector("#database-size-heading ~ div")!.TextContent, StringComparison.Ordinal);

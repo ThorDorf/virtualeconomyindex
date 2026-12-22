@@ -2,6 +2,7 @@
 @model VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel
 @using System.Globalization
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.ChartRendering
 @using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Components.Stage
 @using VirtualEconomyIndex.Web.Features.Images
@@ -23,7 +24,7 @@
             ImageAlternativeText: today.ItemName,
             Tint: PictureColour.GetHueStep(today.ImageSourceUrl),
             Number: Format.FormatPrice(today.ReferencePrice.Amount, today.ReferencePrice.CurrencyCode),
-            ChangePercent: today.ChangePercent24Hours,
+            ChangePercent: Model.ItemOfTheDayPoints.Count < SvgChartRenderer.MinimumPoints ? today.ChangePercent24Hours : null,
             ChangeWindow: Text["Window24Hours"].Value,
             Note: Text["ItemOfTheDayNote", today.ItemName].Value,
             Points: Model.ItemOfTheDayPoints,
@@ -56,7 +57,7 @@
         <ul class="item-grid item-grid--row-of-four">
             @foreach (var mover in movers)
             {
-                <li><vc:item-card name="@mover.ItemName" url="@(mover.IsVariantPageServed ? HomeModel.VariantPath(mover.GameSlug, mover.ItemSlug, mover.VariantSlug) : HomeModel.ItemPath(mover.GameSlug, mover.ItemSlug))" image-key="@mover.ImageSourceUrl" price="@mover.Price.Amount" change-percent="@mover.ChangePercent" change-window="@Text["Window24Hours"].Value" /></li>
+                <li><vc:item-card name="@mover.ItemName" url="@HomeModel.MoverPath(mover)" image-key="@mover.ImageSourceUrl" price="@mover.Price.Amount" change-percent="@mover.ChangePercent" change-window="@Text["CardWindow24Hours"].Value" note="@mover.VariantLabel" /></li>
             }
         </ul>
     </section>
@@ -64,7 +65,7 @@
 @if (Model.FeaturedIndex is { Value: not null } index)
 {
     <div class="page-section home-index">
-        <vc:stage heading-level="2" content="@(new StageContent(index.Name, Lead: Text["IndexLead"].Value, Tint: IndexTint, Number: Format.FormatIndexValue(index.Value.Value), ChangePercent: index.ChangePercent, ChangeWindow: Text["Window24Hours"].Value, Note: Text["IndexNote"].Value, Points: Model.FeaturedIndexPoints, PointFormat: new StageNumberFormat("", 2), ActionText: Text["IndexAction"].Value, ActionUrl: HomeModel.IndexPath(index.Slug)))" />
+        <vc:stage heading-level="2" content="@(new StageContent(index.Name, Lead: Text["IndexLead"].Value, Tint: IndexTint, Number: Format.FormatIndexValue(index.Value.Value), ChangePercent: Model.FeaturedIndexPoints.Count < SvgChartRenderer.MinimumPoints ? index.ChangePercent : null, ChangeWindow: Text["Window24Hours"].Value, Note: Text["IndexNote"].Value, Points: Model.FeaturedIndexPoints, PointFormat: new StageNumberFormat("", 2), ActionText: Text["IndexAction"].Value, ActionUrl: HomeModel.IndexPath(index.Slug)))" />
     </div>
 }
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 200, 500)" />
@@ -75,7 +76,7 @@
         <ul class="item-grid item-grid--four-columns">
             @foreach (var item in Model.ValuableItems)
             {
-                <li><vc:item-card name="@item.ItemName" url="@HomeModel.ItemPath(item.GameSlug, item.ItemSlug)" image-key="@item.ImageSourceUrl" price="@item.ReferencePrice.Amount" change-percent="@item.ChangePercent24Hours" change-window="@Text["Window24Hours"].Value" /></li>
+                <li><vc:item-card name="@item.ItemName" url="@HomeModel.ItemPath(item.GameSlug, item.ItemSlug)" image-key="@item.ImageSourceUrl" price="@item.ReferencePrice.Amount" change-percent="@item.ChangePercent24Hours" change-window="@Text["CardWindow24Hours"].Value" /></li>
             }
         </ul>
         @if (Model.AllItemsPath is not null)
@@ -86,11 +87,15 @@
 }
 @if (Model.ItemOfTheDay is { } surprise)
 {
-    <div class="page-section">
-        <vc:stage heading-level="2" content="@(new StageContent(Text["SurpriseHeading"].Value, Lead: Text["SurpriseLead"].Value, Tint: SurpriseTint, ActionText: Text["SurpriseAction"].Value, ActionUrl: SurpriseMeEndpointModule.PathFor(surprise.GameSlug)))" />
+    var gamePicture = Model.ValuableItems.FirstOrDefault(item => item.ImageSourceUrl != surprise.ImageSourceUrl)?.ImageSourceUrl;
+    var surprisePicture = Model.ValuableItems.LastOrDefault(item => item.ImageSourceUrl != surprise.ImageSourceUrl)?.ImageSourceUrl;
+    <div class="page-section stage-pair">
+        <vc:stage heading-level="2" content="@(new StageContent(Text["GameTitle"].Value, Lead: Text["GameLead"].Value, ImageKey: gamePicture, Tint: PictureColour.GetHueStep(gamePicture), ActionText: Text["GameAction"].Value, ActionUrl: WhereNext.Path(WhereNextPlace.Game)))" />
+        <vc:stage heading-level="2" content="@(new StageContent(Text["SurpriseHeading"].Value, Lead: Text["SurpriseLead"].Value, ImageKey: surprisePicture, Tint: PictureColour.GetHueStep(surprisePicture) ?? SurpriseTint, ActionText: Text["SurpriseAction"].Value, ActionUrl: SurpriseMeEndpointModule.PathFor(surprise.GameSlug)))" />
     </div>
 }
-@if (Model.Games.Count > 0)
+@* One game whose prices already lead the page needs no list of its own. *@
+@if (Model.Games.Count > 1 || (Model.Games.Count == 1 && Model.ItemOfTheDay is null))
 {
     <section class="page-section" aria-labelledby="games-heading">
         <h2 id="games-heading">@Text["GamesHeading"]</h2>

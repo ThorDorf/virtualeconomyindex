@@ -294,7 +294,7 @@ public sealed class GameHubModel(
             .Take(options.Value.CardCount)
             .ToList();
 
-    /// <summary>The picture of a category is that of its item with the highest listed value.</summary>
+    /// <summary>The picture of a category is that of its item with the highest listed value, or of any item when none of the map is in it.</summary>
     private List<GameHubCategoryCard> BuildCategories(
         GameHubReadModel hub, string shortName, IReadOnlyList<GameHubCategoryReadModel> linkable, IReadOnlyList<MarketMapItemReadModel> items)
     {
@@ -306,7 +306,8 @@ public sealed class GameHubModel(
                 category.Name,
                 GameHubPaths.Category(slug, category.Path),
                 text.ForGame(category.ItemCount == 1 ? "ItemCountOne" : "ItemCount", shortName, formatter.FormatCount(category.ItemCount, CountContext.Table)),
-                items.FirstOrDefault(item => item.ImageSourceUrl is not null && IsWithin(item.CategoryPath, category.Path))?.ImageSourceUrl)))
+                items.FirstOrDefault(item => item.ImageSourceUrl is not null && IsWithin(item.CategoryPath, category.Path))?.ImageSourceUrl
+                    ?? hub.Categories.FirstOrDefault(candidate => candidate.ImageSourceUrl is not null && IsWithin(candidate.Path, category.Path))?.ImageSourceUrl)))
             .ToList();
         if (options.Value.GamesWithCases.Contains(slug, StringComparer.Ordinal))
         {

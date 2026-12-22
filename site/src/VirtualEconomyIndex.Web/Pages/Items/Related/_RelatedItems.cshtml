@@ -2,7 +2,7 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Related.RelatedItemsSection> Text
 <section class="page-section" aria-labelledby="related-items-heading">
   <h2 id="related-items-heading">@Model.Heading</h2>
-  @if (Model.Groups.Count > 0)
+  @if (Model.Groups.Any(group => group.Items.Any(item => item.ChangePercent is not null)))
   {
     <p class="item-grid-period">@Text["ChangePeriod"]</p>
   }

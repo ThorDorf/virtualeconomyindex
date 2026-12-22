@@ -22,14 +22,14 @@ public sealed class ScryfallConfigurationTests
     }
 
     [Fact]
-    public void The_fragment_ships_switched_off_with_display_off_and_every_key()
+    public void The_fragment_ships_switched_on_with_display_off_and_every_key()
     {
         IConfiguration configuration = new ConfigurationBuilder()
             .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Ingestion.Scryfall.json"), optional: false)
             .Build();
 
         IConfigurationSection connector = configuration.GetSection("Connectors:Scryfall");
-        Assert.False(bool.Parse(connector["Enabled"]!));
+        Assert.True(bool.Parse(connector["Enabled"]!));
         Assert.False(bool.Parse(connector["DisplayEnabled"]!));
         Assert.True(bool.Parse(connector["IncludeInReferencePrice"]!));
         Assert.Equal("https://api.scryfall.com/", connector["BaseAddress"]);
@@ -70,7 +70,7 @@ public sealed class ScryfallConfigurationTests
         ConnectorOptions connector = provider.GetRequiredService<IOptionsMonitor<ConnectorOptions>>().Get("Scryfall");
         ScryfallConnectorOptions scryfall = provider.GetRequiredService<IOptions<ScryfallConnectorOptions>>().Value;
 
-        Assert.False(connector.Enabled);
+        Assert.True(connector.Enabled);
         Assert.False(connector.DisplayEnabled);
         Assert.Equal(5, scryfall.StepSafetySeconds);
         Assert.Equal(32768, scryfall.DownloadChunkKilobytes);
