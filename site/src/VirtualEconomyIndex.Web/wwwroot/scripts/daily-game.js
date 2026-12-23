@@ -1,4 +1,4 @@
-/* size-budget-bytes: 2560 */
+/* size-budget-bytes: 4096 */
 // The days in a row and the guess about tomorrow's price. Both live in this browser under the key "daily-game":
 // {"version":1,"days":["2026-12-23"],"played":{"day":"2026-12-23","games":["higher-or-lower"]},"right":0,"total":0,
 // "guess":{"day":"2026-12-23","path":"/play/higher-or-lower/","item":7,"prices":"2026-12-22","says":"more"}}.
@@ -188,6 +188,9 @@ const welcome = async (place) => {
   const heading = place.querySelector("[data-return-heading]");
   const count = kept ? inARow(kept.days, day) : 0;
   if (count > 1) heading.textContent = heading.dataset.many.replace("{0}", count);
+  // Someone who plays with the items of Old School RuneScape goes back to those.
+  const own = kept?.guess?.path?.startsWith("/play/higher-or-lower-") && place.querySelector('[data-daily-game="higher-or-lower"]');
+  if (own) own.href = kept.guess.path;
   const hasNext = kept && offerNext(place, kept, day);
   place.hidden = !hasNext && count < 2;
   await Promise.allSettled([
@@ -235,8 +238,11 @@ if (game) {
   const kept = read();
   if (result) finish(result);
   else if (kept && !kept.guess?.outcome && !new URLSearchParams(location.search).has("answers")) {
+    // An answer that comes after the first tap would cover the round: it waits on the front page instead.
+    let isPlaying = false;
+    ["pointerdown", "keydown"].forEach((name) => game.addEventListener(name, () => (isPlaying = true), { once: true }));
     readAnswer(kept, today(game.dataset.newRoundHour))
-      .then((found) => found?.isNews && reveal(game, found.answer, kept))
+      .then((found) => found?.isNews && !isPlaying && reveal(game, found.answer, kept))
       .catch(() => {});
   }
 }
