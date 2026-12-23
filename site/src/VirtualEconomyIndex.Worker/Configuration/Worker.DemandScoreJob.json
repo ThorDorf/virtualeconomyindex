@@ -3,7 +3,7 @@
     "DemandScoreJob": {
       "Enabled": true,
       "RunAtStartup": true,
-      "DailyAtUtc": "04:45"
+      "IntervalSeconds": 21600
     }
   },
   "DemandScore": {
