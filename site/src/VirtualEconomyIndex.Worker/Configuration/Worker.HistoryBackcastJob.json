@@ -16,6 +16,10 @@
     "MaximumScaleFactor": 5,
     "MedianSaleWindowDays": 5,
     "AverageSaleWindowDays": 15,
+    "MinimumNeighbourPrices": 3,
+    "MaximumOutlierFactor": 2,
+    "OutlierNeighbourPrices": 5,
+    "MinimumPriceDays": 10,
     "MinimumShareOfDaysPercent": 50,
     "VariantsPerBatch": 20,
     "WriteBatchSize": 1000

@@ -17,6 +17,9 @@ public sealed class NiceScale
 
     private static readonly decimal[] StepMultipliers = [1m, 2m, 2.5m, 5m];
 
+    /// <summary>More steps, so that lines around zero fill the plot.</summary>
+    private static readonly decimal[] FineStepMultipliers = [1m, 1.5m, 2m, 2.5m, 3m, 4m, 5m, 6m, 8m];
+
     private NiceScale(decimal step, IReadOnlyList<decimal> ticks)
     {
         Step = step;
@@ -39,9 +42,9 @@ public sealed class NiceScale
     /// The scale for data from <paramref name="dataMinimum"/> to <paramref name="dataMaximum"/>. When
     /// <paramref name="resolution"/> is above zero, only steps that are whole multiples of it are used, so that every
     /// tick prints a distinct label at the precision of the unit (one cent for prices). A flat series is padded by
-    /// 8 percent of its value, or by 1 when the value is zero.
+    /// 8 percent of its value, or by 1 when the value is zero. <paramref name="hasFineSteps"/> allows steps such as 15 and 30.
     /// </summary>
-    public static NiceScale Create(decimal dataMinimum, decimal dataMaximum, decimal resolution = 0m)
+    public static NiceScale Create(decimal dataMinimum, decimal dataMaximum, decimal resolution = 0m, bool hasFineSteps = false)
     {
         if (dataMinimum > dataMaximum)
         {
@@ -79,7 +82,7 @@ public sealed class NiceScale
 
         while (true)
         {
-            foreach (var multiplier in StepMultipliers)
+            foreach (var multiplier in hasFineSteps ? FineStepMultipliers : StepMultipliers)
             {
                 var step = multiplier * power;
                 if (step < rawStep || (resolution > 0m && (step < resolution || step % resolution != 0m)))

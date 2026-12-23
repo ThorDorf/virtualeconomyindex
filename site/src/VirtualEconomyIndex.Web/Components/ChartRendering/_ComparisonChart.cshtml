@@ -1,4 +1,4 @@
-@model VirtualEconomyIndex.Web.Pages.ItemPriceLists.List.ComparisonChart
+@model VirtualEconomyIndex.Web.Components.ChartRendering.ComparisonChart
 <require-style name="comparison-chart" />
 @functions {
     // Positions are SVG attributes in percent, because the content security policy does not allow style attributes.
@@ -9,17 +9,24 @@
         new Microsoft.AspNetCore.Html.HtmlString(
             $"<text class=\"comparison-chart__label comparison-chart__label--{position}\" x=\"{x}\" y=\"{y}\" dy=\"{offset}\">{System.Net.WebUtility.HtmlEncode(label)}</text>");
 
-    /// <summary>100.00 as 100; a tick between two whole numbers keeps its decimals.</summary>
-    private static string WholeNumber(string label) => label.EndsWith(".00", StringComparison.Ordinal) ? label[..^3] : label;
+    /// <summary>100.00 as 100 and +20.0% as +20%; a tick between two whole numbers keeps its decimals.</summary>
+    private static string WholeNumber(string label) =>
+        label.EndsWith(".00", StringComparison.Ordinal) ? label[..^3] : label.EndsWith(".0%", StringComparison.Ordinal) ? label[..^3] + "%" : label;
 
     private static string TimePosition(decimal percent) => percent switch { 0m => "first", 100m => "last", _ => "middle" };
 }
-<figure class="comparison-chart">
+<figure class="comparison-chart" data-first-day="@Model.FirstDay?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">
     <figcaption>
         <ul class="comparison-chart__legend">
             @foreach (var entry in Model.Legend)
             {
-                <li><span class="comparison-chart__key comparison-chart__key--@entry.Slot" aria-hidden="true"></span>@entry.Name <span class="numeric">@entry.ChangeText</span></li>
+                <li><span class="comparison-chart__key comparison-chart__key--@entry.Slot" aria-hidden="true"></span>@if (entry.Url is null)
+                {@entry.Name}else
+                {<a href="@entry.Url">@entry.Name</a>} <span class="numeric" data-values="@entry.Values">@entry.ChangeText</span></li>
+            }
+            @if (Model.PeriodText is not null)
+            {
+                <li class="comparison-chart__period" data-period>@Model.PeriodText</li>
             }
         </ul>
     </figcaption>
@@ -37,6 +44,10 @@
         @foreach (var tick in Model.Rendering.ValueTicks)
         {
             @Label("first", "0", Percent(tick.PositionPercent), -6, WholeNumber(tick.Label))
+        }
+        @if (Model.FirstDay is not null)
+        {
+            <line class="comparison-chart__rule" x1="0" x2="0" y1="0" y2="100%" />
         }
         @foreach (var tick in Model.Rendering.TimeTicks)
         {

@@ -4,7 +4,7 @@ using VirtualEconomyIndex.Domain.Site;
 namespace VirtualEconomyIndex.Data.Queries.Search;
 #pragma warning restore IDE0130
 
-/// <summary>Ranked site search over <c>search_documents</c>: full-text score, then prefix match, then popularity (data model section 7).</summary>
+/// <summary>Ranked site search over <c>search_documents</c>: exact title, start of the title, whole words, parts of words, then popularity (data model section 7).</summary>
 public interface ISearchQuery
 {
     /// <summary>

@@ -32,7 +32,7 @@ public sealed class GlossaryHubModel(
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
         var terms = await GlossaryTermList.ReadAllAsync(contentDocumentService, cancellationToken);
-        Groups = await BuildGroupsAsync(terms, cancellationToken);
+        Groups = await BuildGroupsAsync(terms, await gameListQuery.GetAsync(cancellationToken), cancellationToken);
 
         this.SetPageType(WebPageTypes.EditorialHub);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["Title"].Value);
@@ -54,9 +54,8 @@ public sealed class GlossaryHubModel(
         return Page();
     }
 
-    private async Task<IReadOnlyList<GameGroup<GlossaryLink>>> BuildGroupsAsync(IReadOnlyList<ContentSummary> terms, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<GameGroup<GlossaryLink>>> BuildGroupsAsync(IReadOnlyList<ContentSummary> terms, GameListReadModel games, CancellationToken cancellationToken)
     {
-        var games = await gameListQuery.GetAsync(cancellationToken);
         var groups = new List<GameGroup<GlossaryLink>>();
         foreach (var group in GameGroups.Create(terms, term => term.GameSlug, games))
         {

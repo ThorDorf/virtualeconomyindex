@@ -2178,3 +2178,29 @@ What was built without a task of its own, and the gaps that are known.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
 
 **Out of scope.** Changing the limit of 8 percent.
+
+### ING-074 Collected history travels with a release
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: job:CollectedHistoryLoadJob
+- Depends on: ING-062, ING-064, ING-066, ING-069, TLS-021
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/CollectedHistoryLoadJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.CollectedHistoryLoadJob.json`, `site/src/VirtualEconomyIndex.Worker/Jobs/HistoryBackcastJob/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.CsFloatHistory.json`, `site/src/VirtualEconomyIndex.Ingestion/History/CsFloatHistory/README.md`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/History/CsFloatHistory/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/CollectedHistoryLoadJob/`, `infrastructure/collected_history.py`, `docs/tasks/ING-ingestion-and-calculation.md`, `docs/tasks/index.md`
+- Read first: `docs/01-decisions.md` DATA-5 and DATA-10; tasks ING-062 and ING-066
+
+**Goal.** Added 2026-12-23 (owner: "Why do we still only have a couple of days of data"). The sources give history one item at a time, so the server needs days to fill the graphs. The history is collected before a release, travels with it as files, and fills the graphs in the first job calls.
+
+**Steps.**
+1. `infrastructure/collected_history.py` writes the history that the import jobs collected in a local database into compressed files, one source per item, the best-known items first.
+2. The files go into `App_Data/collected-history` of the published site. They are never committed: the repository is public and holds no source's own series (DATA-5).
+3. `CollectedHistoryLoadJob` stores each batch as the import jobs do and draws its graphs at once, with the calculation of `HistoryBackcastJob`.
+4. A file whose game is not in the catalogue yet waits. Import jobs and this job pass what the other has stored.
+
+**Acceptance.**
+- [ ] Loading twice changes no row, and a step ends at its deadline and goes on where it stopped.
+- [ ] Without files the job does nothing.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** New history sources.

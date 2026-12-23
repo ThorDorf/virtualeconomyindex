@@ -23,7 +23,7 @@ public sealed class PagePatternBuilderTests
         { PagePatternType.ItemListInGameCurrency, ["weapon=Members items", "count=3400", "gameTag=OSRS", "low=1 gp", "high=1,500,000,000 gp"],
             "OSRS Members items: Prices for All 3400",
             "Members items in OSRS: 3400 prices from 1 gp to 1,500,000,000 gp, each with its change over a day, a week and a month.",
-            "Members items: prices" },
+            "Members items price list" },
         { PagePatternType.ItemInGameCurrency, ["item=Dragon bones", "gameTag=OSRS", "gameName=Old School RuneScape", "low=3,954 gp"],
             "Dragon bones Price and History (OSRS)",
             "Dragon bones costs 3,954 gp in Old School RuneScape. See how the price moved over a week, a month and three months, and compare similar items.",
