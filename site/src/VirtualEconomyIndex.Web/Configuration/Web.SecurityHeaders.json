@@ -22,7 +22,7 @@
     ],
     "ContentSecurityPolicy": {
       "ScriptHashes": [
-        "sha256-YsGoLSi6uxjg1rRKbRHSHVPMbAAKv40rycpK4cv3OMs="
+        "sha256-20Mc+H5vN1O6AlnF3crFNL4d7k3yyKiksT5Na2hV/tc="
       ],
       "AdditionalScriptSources": [ "'unsafe-inline'", "'unsafe-eval'", "https:" ],
       "AdditionalStyleSources": [ "'unsafe-inline'", "https:" ],

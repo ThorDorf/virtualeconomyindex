@@ -282,7 +282,8 @@ public sealed class OwnerStatusReader(
                 counts.GetValueOrDefault((date, VisitCounterKeys.Entries)),
                 counts.GetValueOrDefault((date, VisitCounterKeys.Pages)),
                 counts.GetValueOrDefault((date, VisitCounterKeys.GamesStarted)),
-                counts.GetValueOrDefault((date, VisitCounterKeys.QuestionsAnswered))))
+                counts.GetValueOrDefault((date, VisitCounterKeys.QuestionsAnswered)),
+                counts.GetValueOrDefault((date, VisitCounterKeys.ReturnedForAnswer))))
             .ToList();
 
     private static List<VisitPageTypeRow> BuildVisitPageTypeRows(Dictionary<(DateOnly Date, string SourceKey), long> counts)

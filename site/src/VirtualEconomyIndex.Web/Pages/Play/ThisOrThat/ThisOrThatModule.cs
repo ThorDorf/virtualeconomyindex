@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Composition;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
 
 namespace VirtualEconomyIndex.Web.Pages.Play.ThisOrThat;
@@ -21,6 +22,7 @@ public sealed class ThisOrThatModule : IFeatureModule
             .Validate(options => options.Games.Count > 0 && options.Games.Values.All(IsValid), "ThisOrThat:Games is empty or has a value outside its range.")
             .ValidateOnStart();
         services.AddGameListQuery(configuration);
+        services.AddSingleton(new DailyGame(ThisOrThatModel.DailyGameKey, ThisOrThatModel.PagePath, "This or that", 2));
         services.TryAddScoped<ThisOrThatRounds>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<INavigationEntryProvider, ThisOrThatNavigationEntryProvider>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IStaticSitemapPathSource, ThisOrThatSitemapPathSource>());

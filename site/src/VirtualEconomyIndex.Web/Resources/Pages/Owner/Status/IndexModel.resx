@@ -88,6 +88,7 @@
   <data name="ColumnPagesPerVisit" xml:space="preserve"><value>Pages per visit (estimate)</value></data>
   <data name="ColumnGamesStarted" xml:space="preserve"><value>Games started</value></data>
   <data name="ColumnQuestionsAnswered" xml:space="preserve"><value>Questions answered</value></data>
+  <data name="ColumnReturnedForAnswer" xml:space="preserve"><value>Came back for the answer</value></data>
   <data name="VisitEstimateNote" xml:space="preserve"><value>Every column except page views is an estimate. Nothing is stored on the visitor's device: a page that was not opened from this site counts as a new visit. Known crawlers and most scripts are left out. The next question of a game and the next page of a list are not another page. A reloaded first page counts as another visit.</value></data>
   <data name="VisitPageTypesHeading" xml:space="preserve"><value>Visits by kind of page, last {0} days (estimate)</value></data>
   <data name="ColumnPageType" xml:space="preserve"><value>Kind of page</value></data>

@@ -17,12 +17,14 @@
 else
 {
     <require-style name="price-game" />
+    <require-style name="daily-game" />
     <require-style name="this-or-that" />
     <require-script name="copy-link" />
+    <require-script name="daily-game" />
     <require-script name="this-or-that" />
     var outcomes = Model.Outcomes(Model.Answers).ToList();
     <p class="visually-hidden" id="play-status" role="status"></p>
-    <section class="price-game this-or-that" id="play" aria-labelledby="play-heading">
+    <section class="price-game this-or-that" id="play" aria-labelledby="play-heading" data-new-round-hour="@Model.NewRoundHourUtc">
         <div class="price-game__bar@(Model.IsFinished ? " price-game__bar--result" : null)">
             <h1 class="price-game__heading" id="play-heading">@text["Name"]</h1>
             <ol class="price-game__marks" aria-label="@text["TrackLabel"]">
@@ -84,10 +86,11 @@ else
             else
             {
                 <div class="price-game__track">
-                    <div class="price-game__result">
+                    <div class="price-game__result" data-daily="@Model.Daily?.Game" data-day="@Model.Daily?.Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" data-next="@Model.Daily?.NextRoundAtUtc.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture)">
                         <div class="price-game__score">
                             <h2 tabindex="-1">@Model.CorrectCount <small>@text["ScoreOf", Model.Questions.Count]</small></h2>
                             <p>@Model.Verdict</p>
+                            <partial name="~/Pages/Play/TomorrowPrice/_DaysInARow.cshtml" />
                             <div class="price-game__actions">
                                 <form method="get" action="@ThisOrThatModel.PagePath">
                                     <input type="hidden" name="@HigherOrLowerModel.SourceParameter" value="@HigherOrLowerModel.SharedResultSource" />
@@ -104,8 +107,15 @@ else
                                     <a class="price-game__button price-game__button--quiet" href="@HigherOrLowerPaths.Default">@text["HigherOrLower"]</a>
                                 }
                             </div>
-                            <a class="this-or-that__other" href="@VirtualEconomyIndex.Web.Pages.Play.OnePriceIsALie.OnePriceIsALieModel.PagePath">@text["OtherGame"]</a>
+                            @if (Model.Daily?.Question is null)
+                            {
+                                <a class="this-or-that__other" href="@VirtualEconomyIndex.Web.Pages.Play.OnePriceIsALie.OnePriceIsALieModel.PagePath">@text["OtherGame"]</a>
+                            }
                         </div>
+                        @if (Model.Daily is not null)
+                        {
+                            <partial name="~/Pages/Play/TomorrowPrice/_TomorrowPrice.cshtml" model="Model.Daily" />
+                        }
                         <div>
                             <ol class="price-game__played">
                                 @for (var position = 0; position < Model.Questions.Count; position++)

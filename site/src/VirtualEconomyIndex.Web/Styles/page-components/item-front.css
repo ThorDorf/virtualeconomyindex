@@ -328,7 +328,9 @@
   margin: 0;
 }
 
+/* Two amounts that are too long to stand side by side with room around them take a row each. */
 .item-front__button > strong {
+  padding-inline: calc(var(--spacing) * 2);
   font-size: var(--text-body);
   font-weight: 600;
   letter-spacing: -0.02em;

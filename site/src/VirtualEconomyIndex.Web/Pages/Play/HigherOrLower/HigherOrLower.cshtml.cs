@@ -13,6 +13,7 @@ using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Features.ShareCards;
+using VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -38,6 +39,7 @@ public sealed class HigherOrLowerModel(
     IItemPictureColour pictureColour,
     IItemPictureEdges pictureEdges,
     ShareCardLinks shareCardLinks,
+    TomorrowPrices tomorrowPrices,
     IOptions<HigherOrLowerOptions> options,
     IStringLocalizer<HigherOrLowerModel> text) : PublicPageModel
 {
@@ -65,6 +67,13 @@ public sealed class HigherOrLowerModel(
     /// <summary>The value of the layout's page type; the table of <see cref="WebPageTypes"/> has no row for games yet.</summary>
     public const string PageType = "Play";
 
+
+    /// <summary>The key of <see cref="DailyGame"/>.</summary>
+    public const string DailyGameKey = "higher-or-lower";
+
+    /// <summary>The two values of <c>says</c> in <see cref="OnGetAnswerAsync"/>.</summary>
+    public const string SaysMore = "more";
+    public const string SaysLess = "less";
 
     /// <summary>Two steps are 60 degrees: the two halves never look alike.</summary>
     private const int SmallestHueDistance = 2;
@@ -116,6 +125,12 @@ public sealed class HigherOrLowerModel(
 
     /// <summary>The hue step 0 to 11 of the ground of each item: the colour of its picture, moved on where it is too close to the item before.</summary>
     public IReadOnlyList<int> Hues { get; private set; } = [];
+
+    /// <summary>The hour (Coordinated Universal Time) at which the rounds of a day start.</summary>
+    public int NewRoundHourUtc => tomorrowPrices.NextRoundAtUtc.Hour;
+
+    /// <summary>Set on the result of a round of today, or of yesterday for a visitor who played past the hour of the new round.</summary>
+    public DailyRound? Daily { get; private set; }
 
     public IStringLocalizer<HigherOrLowerModel> Text => text;
 
@@ -189,6 +204,7 @@ public sealed class HigherOrLowerModel(
         {
             SharedResult = HigherOrLowerResult.Write(Progress.Outcomes);
             ShareText = CreateShareText(Progress, gameName);
+            Daily = await ReadDailyRoundAsync(round!, cancellationToken);
         }
 
         // The script fetches the pages behind both answers ahead; such a request says that the question before it was reached.
@@ -216,6 +232,36 @@ public sealed class HigherOrLowerModel(
 
         FillMetadata(isStart, shortName, gameName);
         return Page();
+    }
+
+    /// <summary>
+    /// The answer to the question of an earlier day, for <c>daily-game.js</c>. The browser sends what it kept: the item, the day of
+    /// the price and what the visitor said. Nothing of it is stored here. No content while there is no answer yet.
+    /// </summary>
+    public async Task<IActionResult> OnGetAnswerAsync([FromRoute] string? gameSlug, [FromQuery] int item, [FromQuery] string? says, [FromQuery] bool first, CancellationToken cancellationToken)
+    {
+        if (HttpContext.Features.Get<IOutputCacheFeature>() is { } outputCache)
+        {
+            outputCache.Context.AllowCacheStorage = false;
+        }
+
+        Response.Headers.CacheControl = "no-store";
+        if (!TryReadRound(out var priceDate, out _) || says is not (SaysMore or SaysLess))
+        {
+            return NotFound();
+        }
+
+        if (await tomorrowPrices.GetAnswerAsync(gameSlug ?? options.Value.GameSlug, item, priceDate, says == SaysMore, cancellationToken) is not { } answer)
+        {
+            return new NoContentResult();
+        }
+
+        if (first)
+        {
+            HttpContext.AddVisitEvent(VisitCounterKeys.ReturnedForAnswer);
+        }
+
+        return Partial("~/Pages/Play/TomorrowPrice/_TomorrowPriceAnswer.cshtml", answer);
     }
 
     /// <summary>What a panel shows of the item at <paramref name="position"/> of the round; never its price.</summary>
@@ -254,6 +300,18 @@ public sealed class HigherOrLowerModel(
             var share = (decimal)correctCount / Progress.QuestionCount;
             return text[share switch { 1m => "VerdictPerfect", >= 0.8m => "VerdictGood", >= 0.5m => "VerdictFair", _ => "VerdictPoor" }].Value;
         }
+    }
+
+    private async Task<DailyRound?> ReadDailyRoundAsync(HigherOrLowerDrawnRound finished, CancellationToken cancellationToken)
+    {
+        if (FreeGameNumber is not null)
+        {
+            return null;
+        }
+
+        var newest = await roundReader.ReadAsync(GameSlug, null, null, cancellationToken);
+        var day = newest?.PriceDate == finished.PriceDate ? tomorrowPrices.Today : finished.PriceDate.AddDays(1);
+        return await tomorrowPrices.GetRoundAsync(DailyGameKey, day, GameSlug, [.. finished.Items.Select(item => item.VariantIdentifier)], cancellationToken);
     }
 
     private int[] ChooseHues(IReadOnlyList<HigherOrLowerItemReadModel> items)
