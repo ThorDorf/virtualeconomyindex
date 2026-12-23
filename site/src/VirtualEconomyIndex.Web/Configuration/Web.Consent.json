@@ -1,7 +1,7 @@
 {
   "Consent": {
     "Enabled": true,
-    "BannerVersion": 1,
+    "BannerVersion": 2,
     "MaximumAgeDays": 365,
     "ExcludedPathPrefixes": [
       "/owner/",
