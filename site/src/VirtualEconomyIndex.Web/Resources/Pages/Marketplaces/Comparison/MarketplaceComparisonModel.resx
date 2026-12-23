@@ -16,7 +16,7 @@
   <data name="Verdict.LowerSellerFee" xml:space="preserve"><value>{0} takes {1} from the seller, {2} takes {3}.</value><comment>{0} and {2} marketplaces, {1} and {3} their seller fees</comment></data>
   <data name="Verdict.LargerCoverage" xml:space="preserve"><value>We track {1} prices on {0} and {3} on {2}.</value><comment>{0} and {2} marketplaces, {1} and {3} price counts</comment></data>
   <data name="PricesHeading" xml:space="preserve"><value>The largest price gaps</value></data>
-  <data name="PricesText" xml:space="preserve"><value>Items that trade often and cost at least a dollar.</value></data>
+  <data name="PricesText" xml:space="preserve"><value>Items that trade often and cost at least a dollar. Prices far from the reference price are left out.</value></data>
   <data name="CheaperOn" xml:space="preserve"><value>Cheaper on {0}</value><comment>{0} the marketplace</comment></data>
   <data name="AllGaps" xml:space="preserve"><value>Both prices of all {0}</value><comment>{0} the number of items in the folded table</comment></data>
   <data name="ColumnItem" xml:space="preserve"><value>Item</value></data>

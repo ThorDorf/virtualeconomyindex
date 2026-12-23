@@ -12,7 +12,7 @@ public sealed class ContentShortCodesRegistrationTests
     [
         "price", "lowest-ask", "change", "case-price", "case-expected-value", "case-return", "key-price",
         "index-value", "index-change", "index-base-date", "market-capitalisation", "fee", "fee-checked", "count",
-        "statistic", "first-observation-date", "as-of", "marketplace-link", "chart", "table",
+        "statistic", "first-observation-date", "as-of", "marketplace-link", "chart", "table", "stattrak", "training",
     ];
 
     [Fact]

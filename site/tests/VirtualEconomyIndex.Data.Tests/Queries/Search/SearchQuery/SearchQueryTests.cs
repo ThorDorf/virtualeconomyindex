@@ -40,6 +40,17 @@ public sealed class SearchQueryTests
         Assert.Equal(5.1495m, first.Change7DaysPercent);
     }
 
+    [Theory]
+    [InlineData("redline", 1)]
+    [InlineData("AK redline", 1)]
+    [InlineData("redlime", 2)]
+    public void ResultsHoldEveryWordWhereOneDoes(string text, int expectedCount)
+    {
+        List<SearchResultRow> rows = [new() { Title = RedlineTitle }, new() { Title = "Needle", SearchText = "Old School RuneScape" }];
+
+        Assert.Equal(expectedCount, SearchQuery.KeepCompleteMatches(rows, text).Count);
+    }
+
     [Fact]
     public async Task TwoCharacterTextReturnsAkItems()
     {

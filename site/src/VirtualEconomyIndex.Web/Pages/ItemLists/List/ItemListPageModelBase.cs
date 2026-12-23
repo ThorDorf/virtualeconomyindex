@@ -78,20 +78,28 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var count = services.Formatter.FormatCount(list.TotalCount, CountContext.Table);
 
         var wording = GameText.WordingOf(list.Game.ShortName, list.Items.Count == 0 ? null : list.Items[0].AttributesJson);
+        var names = ItemListNames.For(text, list.Category.Path, list.Category.Name);
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["wording"] = wording,
             ["weapon"] = list.Category.Name,
+            ["listName"] = names.ListName,
+            ["unitName"] = names.UnitName,
+            ["listPhrase"] = names.ListPhrase,
+            ["sentenceStart"] = names.SentenceStart,
             ["count"] = list.TotalCount.ToString(CultureInfo.InvariantCulture),
             ["gameTag"] = list.Game.ShortName,
         };
         var isInGameCurrency = !services.Formatter.PricesAreConvertible;
-        var pattern = isInGameCurrency ? PagePatternType.ItemListInGameCurrency : PagePatternType.ItemList;
+
+        // "AK-47 skins" is right for a weapon. A whole category holds stickers, keys or rifles, which "skins" does not fit.
+        var isWholeCategory = !list.Category.Path.Contains('/', StringComparison.Ordinal);
+        var pattern = isInGameCurrency || isWholeCategory ? PagePatternType.ItemListInGameCurrency : PagePatternType.ItemList;
         var textSuffix = isInGameCurrency ? ItemListText.InGameCurrencySuffix : string.Empty;
         var heading = services.Patterns.BuildHeading(pattern, values);
         var introduction = lowest is not null && highest is not null
-            ? text.ForGame("IntroductionWithRange" + textSuffix, wording, count, list.Category.Name, lowest, highest)
-            : text.ForGame("Introduction" + textSuffix, wording, count, list.Category.Name);
+            ? text.ForGame("IntroductionWithRange" + textSuffix, wording, count, list.Category.Name, lowest, highest, names.ListPhrase)
+            : text.ForGame("Introduction" + textSuffix, wording, count, list.Category.Name, string.Empty, string.Empty, names.ListPhrase);
         DateTime? dataUpdated = list.Items.Max(item => item.ReferencePrice?.ObservedAtUtc);
 
         this.SetPageType(WebPageTypes.ItemList);
@@ -103,6 +111,10 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             values["low"] = lowest;
             values["high"] = highest;
             Metadata.Description = services.Patterns.BuildDescription(pattern, values);
+        }
+        else if (!request.IsFiltered && facts is null)
+        {
+            Metadata.Description = text.ForGame("DescriptionWithoutRange" + textSuffix, wording, count, names.ListPhrase);
         }
 
         Metadata.CanonicalPath = services.CanonicalPaths.Build(barePath, Request.Query);

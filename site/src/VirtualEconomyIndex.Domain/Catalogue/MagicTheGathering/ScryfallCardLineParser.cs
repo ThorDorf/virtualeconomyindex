@@ -45,7 +45,8 @@ public static class ScryfallCardLineParser
                 ReadString(root, "rarity") ?? string.Empty,
                 ReadString(root, "type_line") ?? (firstFace is { } typeFace ? ReadString(typeFace, "type_line") : null) ?? string.Empty,
                 ReadString(root, "mana_cost") ?? (firstFace is { } costFace ? ReadString(costFace, "mana_cost") : null),
-                root.TryGetProperty("colors", out _) ? ReadStrings(root, "colors") : firstFace is { } colourFace ? ReadStrings(colourFace, "colors") : []);
+                root.TryGetProperty("colors", out _) ? ReadStrings(root, "colors") : firstFace is { } colourFace ? ReadStrings(colourFace, "colors") : [],
+                ReadInteger(root, "tcgplayer_id"));
         }
         catch (JsonException exception)
         {
