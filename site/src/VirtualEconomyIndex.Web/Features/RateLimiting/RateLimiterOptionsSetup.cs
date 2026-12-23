@@ -20,9 +20,10 @@ public sealed class RateLimiterOptionsSetup(
     /// <summary>
     /// Never limited by <see cref="RateLimitingPolicyNames.Pages"/>: the health probe of the publish workflow, and the
     /// URL cron, which always comes from the same simply.com address (<c>/jobs/run</c> limits itself with
-    /// <see cref="RateLimitingPolicyNames.SignIn"/>).
+    /// <see cref="RateLimitingPolicyNames.SignIn"/>), and the commands of the Discord bot, which all come from the addresses
+    /// of Discord, are signed and are limited per server.
     /// </summary>
-    public static IReadOnlyList<PathString> ExemptPaths { get; } = [new("/health"), new("/jobs/run")];
+    public static IReadOnlyList<PathString> ExemptPaths { get; } = [new("/health"), new("/jobs/run"), new("/webhooks/discord")];
 
     private const string ExemptPartitionKey = "exempt";
 

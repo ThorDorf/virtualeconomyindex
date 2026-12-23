@@ -223,7 +223,7 @@ public abstract class MoversPageModelBase(
     public string PathOf(MoversRowReadModel row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        return MoversPaths.Item(Read.Game.Slug, row.ItemSlug);
+        return row.ContainerUrlPath ?? MoversPaths.Item(Read.Game.Slug, row.ItemSlug);
     }
 
     /// <summary>

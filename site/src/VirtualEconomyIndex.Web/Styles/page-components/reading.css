@@ -4,7 +4,7 @@
 */
 
 .article-layout,
-.page__main:has(> .prose, > article > .prose) {
+.page__main:has(> .prose) {
   --reading-width: var(--container-prose);
   --reading-wide: 60rem;
 }
@@ -42,8 +42,7 @@
 
 /* The text. */
 .article-layout > .prose,
-.page__main > .prose,
-.page__main > article > .prose {
+.page__main > .prose {
   max-width: none;
   padding-block-start: calc(var(--spacing) * 10);
   font-size: 1.125rem;
@@ -60,8 +59,7 @@
 }
 
 .article-layout > .prose > *,
-.page__main > .prose > *,
-.page__main > article > .prose > * {
+.page__main > .prose > * {
   max-width: var(--reading-width);
   margin-inline: auto;
 }
@@ -70,7 +68,7 @@
   margin-block: 1.25em;
 }
 
-.prose > h2 {
+:is(.prose, .prose > section) > h2 {
   margin-block: calc(var(--spacing) * 16) calc(var(--spacing) * 4);
   text-wrap: balance;
   scroll-margin-block-start: calc(var(--spacing) * 20);
@@ -95,10 +93,18 @@
 }
 
 /* What the numbers are and where they come from stands right below them. */
-.prose > :is(table, figure, div, section) + p:has(> small:only-child) {
+.prose > :is(table, figure, div, section, .data-table__all-columns) + p:has(> small:only-child) {
+  max-width: var(--reading-wide);
+  color: var(--color-ink-muted);
+}
+
+.prose > .data-table__all-columns {
   max-width: var(--reading-wide);
   margin-block-start: calc(var(--spacing) * -7);
-  color: var(--color-ink-muted);
+}
+
+.prose > :is(table, figure, div, section) + p:has(> small:only-child) {
+  margin-block-start: calc(var(--spacing) * -7);
 }
 
 .prose > p > small:only-child {
@@ -153,8 +159,7 @@
   padding-block-start: calc(var(--spacing) * 8);
 }
 
-.article-contents summary::-webkit-details-marker,
-.article-layout__sources summary::-webkit-details-marker {
+.article-layout summary::-webkit-details-marker {
   display: none;
 }
 
@@ -241,13 +246,12 @@
 
 @media (width >= 48rem) {
   .article-layout > .prose,
-  .page__main > .prose,
-  .page__main > article > .prose {
+  .page__main > .prose {
     font-size: 1.1875rem;
     line-height: 1.7;
   }
 
-  .prose > h2 {
+  :is(.prose, .prose > section) > h2 {
     margin-block: calc(var(--spacing) * 20) calc(var(--spacing) * 5);
     font-size: 2.25rem;
     line-height: 1.15;
@@ -256,13 +260,17 @@
 
 /* A stage without a graph gives its height to the picture. */
 @media (width >= 48rem) {
-  .item-stage:has(~ :is(.article-layout, .glossary-term)):not(:has(.stage-graph)) .item-stage__image {
+  .item-stage:has(~ :is(.article-layout, .glossary-term, .prose)):not(:has(.stage-graph)) .item-stage__image {
     inset-block: calc(var(--spacing) * 10);
     width: 46%;
   }
 }
 
-.item-stage:has(~ :is(.article-layout, .glossary-term)):not(:has(.stage-graph)) .item-stage__image {
+.item-stage:has(+ .prose) {
+  min-height: 26rem;
+}
+
+.item-stage:has(~ :is(.article-layout, .glossary-term, .prose)):not(:has(.stage-graph)) .item-stage__image {
   margin-block-end: 0;
 }
 
@@ -311,6 +319,10 @@
 }
 
 @media (width >= 48rem) {
+  .item-stage:has(~ .text-group) {
+    min-height: 34rem;
+  }
+
   .item-stage:has(~ .text-group) .item-stage__foot {
     max-width: 44%;
     margin-block-start: calc(var(--spacing) * 6);
@@ -353,9 +365,16 @@
   }
 }
 
+/* A game with one or two articles takes half a row, so that small games stand beside each other. */
 @media (width >= 80rem) {
-  .editorial-shelf .editorial-tiles {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .editorial-shelves {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--spacing) * 5);
+  }
+
+  .editorial-shelf:has(li + li + li) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -369,8 +388,10 @@
   list-style: none;
 }
 
-.term-list > li {
-  margin: 0;
+@media (width < 48rem) {
+  .article-links .term-list.term-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 .term-list .term-list__link {
@@ -400,7 +421,6 @@
   height: 2.75rem;
   background: transparent;
   object-fit: contain;
-  transition: transform var(--duration-slow) var(--ease-standard);
 }
 
 .term-list__link:focus-visible {
@@ -413,10 +433,6 @@
   .term-list__link:hover {
     text-decoration: underline;
     text-underline-offset: 0.25em;
-  }
-
-  .term-list__link:hover .item-image {
-    transform: scale(1.12);
   }
 }
 
@@ -438,128 +454,6 @@
 }
 
 /* A term: the definition is on the stage, the text stands in the reading column. */
-.glossary-term.glossary-term {
-  max-width: none;
-  padding-block-start: calc(var(--spacing) * 12);
-  font-size: 1.125rem;
-  line-height: 1.65;
-}
-
-.glossary-term.glossary-term > * {
+.glossary-term.glossary-term > section {
   max-width: var(--container-prose);
-  margin-inline: auto;
-}
-
-.glossary-term.glossary-term h2 {
-  margin-block: calc(var(--spacing) * 12) calc(var(--spacing) * 3);
-  font-size: var(--text-heading-2);
-  line-height: 1.2;
-}
-
-.glossary-term.glossary-term > h2:first-child {
-  margin-block-start: 0;
-}
-
-.glossary-term__definition {
-  font-size: var(--text-lead);
-  line-height: var(--text-lead--line-height);
-}
-
-/* The overview of the methods: every list is a grid of cards, the whole card is the link. */
-.prose--cards.prose--cards > ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
-  gap: calc(var(--spacing) * 3);
-  max-width: var(--reading-wide);
-  padding: 0;
-  list-style: none;
-}
-
-.prose--cards > ul > li {
-  position: relative;
-  margin: 0;
-  padding: calc(var(--spacing) * 5);
-  border-radius: var(--radius-large);
-  background: var(--color-surface);
-  color: var(--color-ink-secondary);
-  font-size: var(--text-data);
-  line-height: 1.5;
-}
-
-.prose--cards > ul > li > a:first-child {
-  display: block;
-  margin-block-end: calc(var(--spacing) * 2);
-  color: var(--color-ink);
-  font-size: var(--text-heading-3);
-  line-height: 1.25;
-  font-weight: 600;
-  letter-spacing: var(--text-heading-3--letter-spacing);
-  text-decoration: none;
-}
-
-.prose--cards > ul > li > a:first-child::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-@media (width >= 48rem) {
-  .prose--cards > ul > li {
-    min-height: 9rem;
-  }
-}
-
-@media (hover: hover) {
-  .prose--cards > ul > li:has(> a:first-child:hover) {
-    background: var(--color-raised);
-  }
-}
-
-/* A number written in bold at the head of a list entry is a large figure. */
-.prose--figures.prose--figures > ul:has(> li > strong:first-child) {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: calc(var(--spacing) * 8);
-  max-width: var(--reading-wide);
-  margin-block: calc(var(--spacing) * 12);
-  padding: 0;
-  list-style: none;
-}
-
-.prose--figures > ul > li > strong:first-child {
-  display: block;
-  font-size: clamp(2.75rem, 5vw, 4rem);
-  line-height: 1.05;
-  font-weight: 650;
-  letter-spacing: -0.04em;
-}
-
-.reading-details {
-  max-width: var(--container-prose);
-  margin-inline: auto;
-}
-
-.reading-details summary {
-  min-height: 48px;
-  cursor: pointer;
-}
-
-.reading-details summary h2 {
-  display: inline;
-  font-size: var(--text-heading-3);
-}
-
-.reading-details dl > div {
-  padding-block: calc(var(--spacing) * 3);
-  border-block-end: var(--border-width) solid var(--color-border);
-}
-
-.reading-details dt {
-  color: var(--color-ink-muted);
-  font-size: var(--text-data);
-}
-
-.reading-details dd {
-  margin: 0;
 }

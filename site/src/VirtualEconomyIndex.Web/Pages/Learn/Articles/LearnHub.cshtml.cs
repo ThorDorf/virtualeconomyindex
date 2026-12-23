@@ -82,7 +82,7 @@ public sealed class LearnHubModel(
     private async Task<StageContent> BuildStageAsync(IReadOnlyList<ContentSummary> articles, GameListReadModel games, CancellationToken cancellationToken)
     {
         IReadOnlyList<BreadcrumbItem> trail = [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))];
-        var newestOpen = articles.FirstOrDefault(article => article.GameSlug is null || games.Games.Any(game => game.Slug == article.GameSlug));
+        var newestOpen = articles.FirstOrDefault(article => GameGroups.IsOpen(article.GameSlug, games));
         var newest = newestOpen is null ? null : await contentDocumentService.GetByUrlPathAsync(newestOpen.UrlPath, cancellationToken);
         var showcase = newest is null ? EditorialShowcase.Empty : await showcaseBuilder.BuildAsync(newest, cancellationToken);
         var stage = showcase.ToStage(text["Heading"].Value, text["Introduction"].Value, trail) with

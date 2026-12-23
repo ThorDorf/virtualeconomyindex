@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.GlossaryTermLayout;
 using VirtualEconomyIndex.Web.Components.Layout;
@@ -10,7 +9,6 @@ using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Pages.Glossary.Terms;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
-using VirtualEconomyIndex.Web.Tests.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Tests.Pages.Learn.Articles;
 using static VirtualEconomyIndex.Web.Tests.Pages.Glossary.Terms.GlossaryTestSupport;
 
@@ -89,8 +87,8 @@ public sealed class GlossaryTermModelTests
     [Fact]
     public async Task Related_terms_are_the_published_ones_with_their_titles_up_to_the_configured_maximum()
     {
-        var document = Term("float-value", "Float value", relatedTerms: ["wear", "unpublished", "factory-new", "minimal-wear", "field-tested"]);
-        var summaries = new[] { Summary("wear", "Wear (exterior)"), Summary("factory-new", "Factory New"), Summary("minimal-wear", "Minimal Wear"), Summary("field-tested", "Field-Tested") };
+        var document = Term("float-value", "Float value", relatedTerms: ["wear", "unpublished", "isk", "factory-new", "minimal-wear", "field-tested"]);
+        var summaries = new[] { Summary("wear", "Wear (exterior)"), Summary("isk", "ISK", gameSlug: "not-open"), Summary("factory-new", "Factory New"), Summary("minimal-wear", "Minimal Wear"), Summary("field-tested", "Field-Tested") };
         var model = CreateModel(new FakeDocumentService([document], summaries, pageSize: 2));
 
         await model.OnGetAsync("float-value", CancellationToken.None);
@@ -134,8 +132,8 @@ public sealed class GlossaryTermModelTests
             new ToolCatalogue([]),
             LocalizerFactory,
             new ArticleTestSupport.FakeShowcaseBuilder(),
-            Localizer<GlossaryTermModel>(),
-            new FixedGameListQuery(new GameListEntryReadModel(1, "cs2", "Counter-Strike 2", "CS2", 10)));
+            ArticleTestSupport.ReleasedGames,
+            Localizer<GlossaryTermModel>());
         model.PageContext = new PageContext
         {
             ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary()),

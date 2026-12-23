@@ -31,7 +31,7 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
     /// <summary>Bounds the work for a long text without a match.</summary>
     private const int MaximumLetterPairs = 24;
 
-    private const int FirstLettersLength = 3;
+    private const int EndLength = 3;
     private const int MinimumGameTextLength = 3;
 
     private static readonly string ReferenceCurrencyCode = CurrencyCode.UnitedStatesDollar.Value;
@@ -60,7 +60,8 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
         WHERE (game.identifier IS NULL OR game.is_released = 1 OR document.document_type = 'Content')
             AND ({0} IS NULL OR document.document_type = {0})
             AND ({1} IS NULL OR game.slug = {1})
-            AND (document.document_type NOT IN ('Item', 'Container', 'Collection', 'Index') OR page.state <> 'Hidden')
+            AND (document.document_type NOT IN ('Item', 'Container', 'Collection', 'Index', 'ItemList') OR page.state <> 'Hidden'
+                OR (document.document_type = 'ItemList' AND document.entity_identifier < 0))
         """;
 
     public async Task<SearchReadModel> GetAsync(
@@ -132,8 +133,9 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
     }
 
     /// <summary>
-    /// The documents that hold every word of the text. A game that is named comes first, then the title decides: the whole title, its start, whole
-    /// words, parts of words, and last the documents that need their search text to hold every word. The search text starts with the normalized title
+    /// The documents that hold every word of the text. A game or a list that is named comes first, then the title
+    /// decides: the whole title, whole words, its start, parts of words, and last the documents that need their search text
+    /// to hold every word. Equal titles are ordered by price, money before the currencies of games. The search text starts with the normalized title
     /// (<c>SearchDocumentBuilder</c>), so the filter compares plain columns and stays fast over every document. The full-text score
     /// is not used here: it counts pairs of letters, so long texts such as "Battle-Scarred" outrank "Kilowatt Case", and
     /// the index leaves out every pair with an "a" or an "i", so it cannot find "Titan" at all.
@@ -146,22 +148,27 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
         var joinedTitle = $"REPLACE({title}, ' ', '')";
         var joinedText = EscapeLikePattern(string.Concat(searchText.Words));
         var start = parameters.Add(joinedText + "%");
+        // "glock" is a whole word of "Glock-18 | Fade", so a hyphen ends a word here.
+        var titleWords = $"CONCAT(' ', REPLACE(document.title, '-', ' '), ' ', {title}, ' ')";
+        var wholeWords = new List<string>();
         var startsOfWords = new List<string>();
         var partsOfTitle = new List<string>();
         var partsOfDocument = new List<string>();
         foreach (var word in searchText.Words)
         {
             var escaped = EscapeLikePattern(word);
+            wholeWords.Add($"{titleWords} LIKE {parameters.Add("% " + escaped + " %")}");
             startsOfWords.Add($"CONCAT(' ', {title}) LIKE {parameters.Add("% " + escaped + "%")}");
             partsOfTitle.Add($"{title} LIKE {parameters.Add("%" + escaped + "%")}");
             partsOfDocument.Add(HoldsWord(parameters, word));
         }
 
         // "osrs" and "old" mean the game; "ring" does not mean Magic: The Gathering.
-        var shortName = parameters.Add("% " + EscapeLikePattern(searchText.Value));
+        var name = parameters.Add("% " + EscapeLikePattern(searchText.Value) + " %");
+        var isNamed = $"CONCAT(document.search_text, ' ') LIKE {name}";
         var isGame = searchText.Value.Length >= MinimumGameTextLength
-            ? $"(document.search_text LIKE {shortName} OR {string.Join(" AND ", startsOfWords)})"
-            : $"document.search_text LIKE {shortName}";
+            ? $"({isNamed} OR {string.Join(" AND ", startsOfWords)})"
+            : isNamed;
 
         return new Statement(
             $"""
@@ -172,15 +179,18 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             ORDER BY
                 CASE
                     WHEN document.document_type = 'Game' AND {isGame} THEN 0
-                    WHEN {joinedTitle} LIKE {parameters.Add(joinedText)} THEN 0
-                    WHEN {joinedTitle} LIKE {start} THEN 1
-                    WHEN {string.Join(" AND ", startsOfWords)} THEN 2
-                    WHEN {string.Join(" AND ", partsOfTitle)} THEN 3
-                    ELSE 4
+                    WHEN document.document_type = 'ItemList' AND {string.Join(" AND ", wholeWords)} THEN 0
+                    WHEN document.document_type <> 'Content' AND {joinedTitle} LIKE {parameters.Add(joinedText)} THEN 1
+                    WHEN {string.Join(" AND ", wholeWords)} THEN 2
+                    WHEN {joinedTitle} LIKE {start} THEN 3
+                    WHEN {string.Join(" AND ", startsOfWords)} THEN 4
+                    WHEN {string.Join(" AND ", partsOfTitle)} THEN 5
+                    ELSE 6
                 END,
-                CASE document.document_type WHEN 'Content' THEN 3 WHEN 'Item' THEN 2 WHEN 'Collection' THEN 1 ELSE 0 END,
-                document.popularity_score DESC,
+                CASE document.document_type WHEN 'Content' THEN 5 WHEN 'Item' THEN 4 WHEN 'Collection' THEN 3 WHEN 'Container' THEN 2 WHEN 'Game' THEN 0 ELSE 1 END,
+                native_currency.code IS NOT NULL,
                 reference_price.price DESC,
+                document.popularity_score DESC,
                 CHAR_LENGTH(document.title),
                 document.title,
                 document.identifier
@@ -191,7 +201,7 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
 
     /// <summary>
     /// For text that no document holds, such as a misspelt name: the documents that could be meant, for
-    /// <see cref="SimilarTitleRanking"/> to choose from. The full-text index and the first letters of each word give the
+    /// <see cref="SimilarTitleRanking"/> to choose from. The full-text index and the first and last letters of each word give the
     /// candidates; a word the document holds counts with all its pairs of letters, another with the pairs the title holds.
     /// </summary>
     private static Statement SimilarTitles(SearchText searchText)
@@ -212,8 +222,11 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             }
 
             pairCount += pairs.Count;
-            var firstLetters = EscapeLikePattern(word[..Math.Min(FirstLettersLength, word.Length)]);
-            candidates.Add($"document.title LIKE {parameters.Add("%" + firstLetters + "%")}");
+            foreach (var end in new[] { word[..Math.Min(EndLength, word.Length)], word[^Math.Min(EndLength, word.Length)..] })
+            {
+                candidates.Add($"document.title LIKE {parameters.Add("%" + EscapeLikePattern(end) + "%")}");
+            }
+
             var sharedPairs = pairs.Select(pair => $"(document.title LIKE {parameters.Add("%" + EscapeLikePattern(pair) + "%")})");
             shares.Add($"IF({HoldsWord(parameters, word)}, {pairs.Count}, {string.Join(" + ", sharedPairs)})");
         }

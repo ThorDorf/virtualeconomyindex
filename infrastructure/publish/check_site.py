@@ -28,7 +28,7 @@ from collections import Counter, deque
 from html.parser import HTMLParser
 
 USER_AGENT = "VirtualEconomyIndexSiteCheck/1.0"
-SKIPPED_PREFIXES = ("/go/", "/share/", "/account/", "/api/", "/owner/", "/surprise")
+SKIPPED_PREFIXES = ("/go/", "/share/", "/embed/", "/account/", "/api/", "/owner/", "/surprise")
 MINIMUM_WORDS = 40
 FAR_OFF_FACTOR = 3
 SHOWN_PER_PROBLEM = 25

@@ -17,7 +17,11 @@ takeaways:
   - "Only stackable items can be traded. Weapons, armour and jewellery cannot."
   - "Every order costs gold, which cannot be traded, and cancelling does not return it."
 related-tools: []
-related-items: [divine-orb, mirror-of-kalandra]
+related-items:
+  - divine-orb
+  - mirror-of-kalandra
+  - hinekoras-lock
+  - fracturing-orb
 related-terms:
   - currency-exchange
   - chaos-orb
@@ -30,35 +34,35 @@ sources:
 disclosure: none
 ---
 
-You offer some of one stackable item for some of another. When another player wants the opposite, the game swaps them. You never meet, and you can be offline.
+You offer some of one stackable item for some of another. When another player wants the opposite, the game swaps the two. You never meet, and both of you can be offline.
 
-{{items:pick:divine-orb:exalted-orb:mirror-of-kalandra}}
+One Divine Orb costs {{price:divine-orb}} right now. The price in this league:
 
-You find it with Faustus in Kingsmarch, and later in your hideout. Everything that stacks can be traded: orbs, essences, fossils, fragments, oils, divination cards. Weapons and armour cannot, because no two are the same.
+{{chart:item:divine-orb:90-days}}
+
+## How do you place an order?
+
+1. **Find Faustus.** He runs the exchange in the town of Kingsmarch. Once you have spoken to him, you can invite him to your hideout.
+2. **Choose what you give and what you want.** Anything that stacks works: orbs, essences, fossils, oils, divination cards.
+3. **Take the best ratio, or name your own.** The best one on offer is normally filled at once. Your own waits until somebody accepts it.
+4. **Collect.** Orders can be filled in parts. You can have ten open at a time.
+
+Every order costs gold, and cancelling does not return it. Weapons, armour and jewellery are not traded here, because no two are the same.
 
 ## How do you read a ratio?
 
-"200 : 1" for Chaos Orbs against Divine Orbs means that 200 Chaos Orbs are given for one Divine Orb.
+| You see | It means |
+|---|---|
+| 200 : 1, Chaos Orbs for Divine Orbs | 200 Chaos Orbs for one Divine Orb |
+| 1 : 200 | The same market from the other side |
+| 90 : 40, Chaos Orbs for essences | 2.25 Chaos Orbs for one essence |
 
-1. **Check the direction.** From the other side it reads 1 : 200.
-2. **Work out the price of one.** 90 Chaos Orbs for 40 essences is 2.25 each.
-3. **Look at the amount.** A great ratio for three pieces does not help if you need 300.
+Always work out the price of one piece. That is the number to compare with the list below.
 
-Take the best ratio and you are normally served at once. Ask for a better one and you wait, perhaps for ever.
+{{table:most-expensive:currency:10}}
 
-## What does it cost?
+## Why do two markets for one item disagree?
 
-Gold, for every order. You find gold while playing and cannot trade it. If you cancel, it is gone, so moving an order every few minutes gets expensive. You can have ten orders open.
+An item can be sold for [Chaos Orbs](/glossary/chaos-orb/) and for [Divine Orbs](/glossary/divine-orb/), in two separate lists. When one is cheaper, players buy there and sell in the other until the gap closes. For rare items that can take a long time, so check both.
 
-## Where is the better deal?
-
-The same item can be sold for Chaos Orbs and for Divine Orbs, and the two lists do not always agree. With a Divine Orb at 200:
-
-| Offer | In Chaos Orbs |
-|---|---:|
-| 2 Divine Orbs | 400 |
-| 380 Chaos Orbs | 380, the cheaper one |
-
-Our prices are the average of all trades of the last full hour for both, so you can check any item on the [Path of Exile pages](/poe/) before you trade. See also [the currency ranking](/learn/path-of-exile-currency-ranked-by-value/).
-
-A ratio is only good for the [league](/glossary/challenge-league/) you play in. In the first week, yesterday's price can already be wrong.
+Compare any two currencies on the [currency ladder](/poe/).

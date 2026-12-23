@@ -13,11 +13,15 @@ published: 2026-12-22
 updated: 2026-12-23
 machine-assisted: true
 takeaways:
-  - "A challenge league has its own economy, so prices from the last league say nothing about the new one."
-  - "Early prices are high for what everybody needs and low for what nobody can use yet."
-  - "At the end everything you own moves to a permanent league. Nothing is deleted."
+  - "Every league has its own economy, so old prices say nothing about the new one."
+  - "If nearly everything rises at once, it is the money that lost value."
+  - "At the end your items move to a permanent league. Nothing is deleted."
 related-tools: []
-related-items: [divine-orb, mirror-of-kalandra]
+related-items:
+  - divine-orb
+  - mirror-of-kalandra
+  - hinekoras-lock
+  - fracturing-orb
 related-terms:
   - challenge-league
   - divine-orb
@@ -32,37 +36,29 @@ sources:
 disclosure: none
 ---
 
-When a new Path of Exile league starts, nobody owns anything and all prices begin again. They form within hours, and those of the last league say nothing about them.
+Every [challenge league](/glossary/challenge-league/) starts with an empty economy. Nobody owns anything, so prices form from nothing within hours. This is the Divine Orb since the first full day of the current league, in Chaos Orbs:
 
-{{chart:item:divine-orb:all}}
+{{chart:item:divine-orb:90-days}}
 
-This is a Divine Orb in Chaos Orbs since the first full day of the current league.
+And this is a Mirror of Kalandra, which hardly anybody can afford in the first weeks:
 
-## What is expensive when?
+{{chart:item:mirror-of-kalandra:90-days}}
 
-| Time | What happens |
+## What moves when?
+
+| Time | What usually happens |
 |---|---|
-| First days | Dear: what everybody needs on the same evening, and rare items few can reach yet. Cheap: crafting items nobody has the equipment for |
-| The weeks after | More of everything is found. Prices in Chaos Orbs often rise, because the orbs themselves lose value |
-| The end | Fewer buyers. Your items move to a permanent league, normally Standard, where many are ordinary |
+| First days | What everybody needs at once is expensive. Rare items are hardly found yet |
+| First weeks | Players find more every day. Everyday items get cheaper, and [Chaos Orbs](/glossary/chaos-orb/) buy less |
+| Later | The best equipment gets better, so the rarest crafting items stay in demand |
+| The end | Trading becomes quieter. Everything you own moves to a permanent league, normally Standard |
 
-Nothing you own is deleted.
+## Did the item get dearer, or the money cheaper?
 
-## Is it the item or the money?
+Compare it with the [Divine Orb](/glossary/divine-orb/). If both went up by the same amount, the item is worth what it was. If nearly everything rises at once, it is the money.
 
-If an item goes from 50 to 100 [Chaos Orbs](/glossary/chaos-orb/), look at the [Divine Orb](/glossary/divine-orb/). If that doubled too, the money lost value and the item did not change.
+## Can you use prices from the last league?
 
-{{items:most-expensive:currency:6}}
+No. The two economies have no connection, and new content changes what people want. That is why our graphs start with the current league.
 
-## Before you trade early
-
-- Look at the hour of a price, not only the day.
-- Look at how many were traded. A price from three trades is an anecdote.
-- Never use a price from a guide that does not name its league.
-- If you want to use the item, waiting costs you days without it.
-
-To compare two leagues, compare week two with week two, and count in Divine Orbs.
-
-Prices now: [currency ranked by value](/learn/path-of-exile-currency-ranked-by-value/). How to trade: [the currency exchange](/learn/how-the-path-of-exile-currency-exchange-works/).
-
-This is information, not financial advice.
+In the first days, even a price from this morning can be out of date. See [today's prices](/poe/) before you trade.
