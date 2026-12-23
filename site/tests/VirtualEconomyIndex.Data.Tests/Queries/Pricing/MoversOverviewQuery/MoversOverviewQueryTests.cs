@@ -58,15 +58,17 @@ public sealed class MoversOverviewQueryTests(DatabaseFixture fixture) : IAsyncLi
         Assert.All(game.Gainers.Take(2).Concat(game.Losers.Take(2)), item => Assert.Contains(wall, tile => tile.ItemSlug == item.ItemSlug));
     }
 
-    [Fact]
-    public async Task A_game_without_a_move_in_a_day_has_its_week()
+    [Theory]
+    [InlineData(MoversWindowKeys.Days7)]
+    [InlineData(MoversWindowKeys.Days30)]
+    public async Task A_game_without_a_move_in_a_day_has_its_week_or_month(string windowKey)
     {
         await ExecuteAsync("DELETE FROM movers_snapshots WHERE window_key <> '24-hours'");
-        await ExecuteAsync("UPDATE movers_snapshots SET window_key = '7-days'");
+        await ExecuteAsync($"UPDATE movers_snapshots SET window_key = '{windowKey}'");
 
         var game = Assert.Single((await GetAsync()).Games);
 
-        Assert.Equal(MoversWindowKeys.Days7, game.WindowKey);
+        Assert.Equal(windowKey, game.WindowKey);
         Assert.NotEmpty(game.Gainers);
         Assert.NotEmpty(game.WallItems);
     }

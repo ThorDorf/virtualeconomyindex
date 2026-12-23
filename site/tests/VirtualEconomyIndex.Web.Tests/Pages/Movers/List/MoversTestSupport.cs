@@ -75,14 +75,15 @@ internal static class MoversTestSupport
                 Services.GetRequiredService<IStringLocalizer<MoversPageModelBase>>()),
             query);
 
-    public sealed class FakeMoversQuery(MoversReadModel? read) : IMoversQuery
+    /// <summary>Answers every window with <paramref name="read"/>, or only <paramref name="onlyWindowKey"/> and the others with an empty list.</summary>
+    public sealed class FakeMoversQuery(MoversReadModel? read, string? onlyWindowKey = null) : IMoversQuery
     {
         public List<(string GameSlug, string WindowKey, MoversDirection Direction)> Calls { get; } = [];
 
         public Task<MoversReadModel?> GetAsync(string gameSlug, string windowKey, MoversDirection direction, CancellationToken cancellationToken)
         {
             Calls.Add((gameSlug, windowKey, direction));
-            return Task.FromResult(read);
+            return Task.FromResult(onlyWindowKey is null || windowKey == onlyWindowKey ? read : Read(direction));
         }
     }
 

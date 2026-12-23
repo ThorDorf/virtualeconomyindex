@@ -1,0 +1,13 @@
+@model VirtualEconomyIndex.Web.Components.GameTiles.GameTilesViewModel
+@if (Model.Tiles.Count > 0)
+{
+  <section class="page-section" aria-labelledby="game-tiles-heading">
+    <h2 id="game-tiles-heading">@Model.Heading</h2>
+    <ul class="item-grid item-grid--games">
+      @foreach (var tile in Model.Tiles)
+      {
+        <li><vc:item-graph-tile content="@tile" /></li>
+      }
+    </ul>
+  </section>
+}

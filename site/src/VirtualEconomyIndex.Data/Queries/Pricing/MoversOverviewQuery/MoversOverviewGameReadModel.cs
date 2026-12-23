@@ -4,7 +4,7 @@ namespace VirtualEconomyIndex.Data.Queries.Pricing;
 /// <param name="Slug">The slug of the game.</param>
 /// <param name="Name">The full name of the game.</param>
 /// <param name="NativeCurrencyCode">The code of the game's own currency when its prices are in that (decision URL-3), otherwise null.</param>
-/// <param name="WindowKey">The window of the moves, one of <c>MoversWindowKeys</c>: 24 hours, or 7 days for a game without a move in 24 hours.</param>
+/// <param name="WindowKey">The window of the moves, one of <c>MoversWindowKeys</c>: the shortest one with a move.</param>
 /// <param name="Gainers">The largest rises first.</param>
 /// <param name="Losers">The largest falls first.</param>
 /// <param name="WallItems">

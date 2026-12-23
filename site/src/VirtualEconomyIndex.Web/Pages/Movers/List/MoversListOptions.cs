@@ -45,18 +45,6 @@ public sealed class MoversListOptions
     [Required]
     public string MethodologyPath { get; set; } = "/methodology/movers/";
 
-    /// <summary>The methodology page of the change in a window.</summary>
-    [Required]
-    public string PriceChangeMethodologyPath { get; set; } = "/methodology/price-change/";
-
-    /// <summary>The methodology page of the reference price.</summary>
-    [Required]
-    public string ReferencePriceMethodologyPath { get; set; } = "/methodology/reference-price/";
-
-    /// <summary>The methodology page of the liquidity score.</summary>
-    [Required]
-    public string LiquidityScoreMethodologyPath { get; set; } = "/methodology/liquidity-score/";
-
     /// <summary>The filters of one game.</summary>
     public MoversRules RulesOf(string gameSlug) =>
         new MoversRules(MinimumPrice, MinimumMarketplaces, MinimumLiquidityScore).For(gameSlug, Games);
