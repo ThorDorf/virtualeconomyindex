@@ -2,7 +2,7 @@
   "Jobs": {
     "PathOfExile2CatalogueImportJob": {
       "Enabled": true,
-      "IntervalSeconds": 86400,
+      "IntervalSeconds": 14400,
       "RunAtStartup": true
     }
   },
