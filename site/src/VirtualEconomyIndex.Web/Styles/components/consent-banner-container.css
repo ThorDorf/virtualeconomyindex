@@ -3,7 +3,7 @@
   position: fixed;
   z-index: var(--layer-consent);
   inset-inline: 12px;
-  bottom: 12px;
+  bottom: calc(12px + var(--foot-inset, 0px));
   box-sizing: border-box;
   max-width: 26rem;
   max-height: 60vh;
@@ -31,6 +31,10 @@
   text-decoration: underline;
 }
 
+.consent-banner__foot {
+  display: contents;
+}
+
 /* Two equal buttons: declining is as easy as accepting. */
 .consent-banner__actions {
   display: grid;
@@ -46,7 +50,7 @@
 @media (min-width: 48rem) {
   .consent-banner:not([hidden]) {
     inset-inline: 24px auto;
-    bottom: 24px;
+    bottom: calc(24px + var(--foot-inset, 0px));
   }
 }
 
@@ -70,6 +74,43 @@
 
   .consent-banner__actions {
     flex: none;
+  }
+}
+
+/* On a phone a low strip on the edge of the window, over the bar at the foot, so that the page stays free: two lines, then the two buttons. */
+@media (width < 48rem) {
+  .consent-banner:not([hidden]) {
+    inset: auto 0 0;
+    max-width: none;
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+    border-width: var(--border-width) 0 0;
+    border-radius: 0;
+    font-size: var(--text-caption);
+    line-height: 1.35;
+  }
+
+  .consent-banner__text {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .consent-banner__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block-start: 6px;
+  }
+
+  .consent-banner__foot a {
+    display: block;
+    width: fit-content;
+  }
+
+  .consent-banner__actions .button.button--small {
+    min-width: 5.75rem;
+    height: 36px;
   }
 }
 

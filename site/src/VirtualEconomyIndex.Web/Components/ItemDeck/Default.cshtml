@@ -1,0 +1,45 @@
+@model VirtualEconomyIndex.Web.Components.ItemDeck.ItemDeckContent
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.ItemDeck
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.ItemDeck.ItemDeckViewComponent> Text
+@{ var hasDetails = Model.Items.Any(item => item.Detail is not null); }
+<require-style name="item-deck" />
+<require-script name="item-deck" />
+<section class="item-deck" data-enhance="item-deck">
+  <div class="item-deck__head">
+    <div>
+      <vc:breadcrumb trail="@Model.Trail" />
+      <h1>@Model.Heading</h1>
+    </div>
+    @if (Model.ActionUrl is not null)
+    {
+      <a class="item-deck__all" href="@Model.ActionUrl">@Model.ActionText</a>
+    }
+  </div>
+  <div class="item-deck__frame">
+    <ul class="item-deck__items">
+      @for (var position = 0; position < Model.Items.Count; position++)
+      {
+        var item = Model.Items[position];
+        var isGain = item.ChangePercent > 0m;
+        <li>
+          <a class="item-deck__item" href="@item.Url" data-item-tint="@ItemTintColour.AttributeValue(item.TintHue)">
+            <item-image class="item-deck__image" image-key="@item.ImageKey" alt="" size="512" priority="@(position == 0)" />
+            <span class="item-deck__name@(ItemDeckViewComponent.NameClassOf(item.Name))">@item.Name</span>
+            @if (hasDetails)
+            {
+              <span class="item-deck__detail">@item.Detail</span>
+            }
+            <span class="item-deck__price numeric@(ItemDeckViewComponent.PriceClassOf(item.PriceText))" data-deck-price>@item.PriceText</span>
+            <span class="item-deck__change numeric@(item.ChangePercent is null ? null : isGain ? " item-deck__change--gain" : " item-deck__change--loss")">@if (item.ChangePercent is not null)
+              {<text>@(isGain ? "▲" : "▼") @Formatter.FormatChangePercent(item.ChangePercent) @item.ChangeWindow</text>}</span>
+          </a>
+        </li>
+      }
+    </ul>
+    <button class="item-deck__step item-deck__step--back" type="button" aria-label="@Text["Back"]" data-deck-step="-1" hidden>‹</button>
+    <button class="item-deck__step" type="button" aria-label="@Text["Next"]" data-deck-step="1" hidden>›</button>
+  </div>
+</section>

@@ -37,23 +37,23 @@
   aspect-ratio: 4 / 3;
 }
 
+/* A picture of 96 by 96 pixels, enlarged without blur. */
+.item-image--pixels:not(.item-image--64) {
+  image-rendering: pixelated;
+}
+
+/* A painting of about 100 pixels blurs when it fills a stage. */
+@media (width >= 48rem) {
+  .item-image--small.item-stage__image {
+    scale: 0.6;
+  }
+}
+
 picture.item-image > img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-
-.item-image--missing {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-ink-disabled);
-}
-
-.item-image__icon {
-  width: 24px;
-  height: 24px;
 }
 
 /* The picture of a real card has square corners where the card is round; the mask lies on the picture as "contain" lays it in the box. */

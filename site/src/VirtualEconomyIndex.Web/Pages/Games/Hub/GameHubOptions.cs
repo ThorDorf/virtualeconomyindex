@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using VirtualEconomyIndex.Domain.Catalogue;
 
 namespace VirtualEconomyIndex.Web.Pages.Games.Hub;
 
@@ -113,14 +112,6 @@ public sealed class GameHubOptions
     [Range(1, 200)]
     public int SurprisePictureRank { get; set; } = 8;
 
-    /// <summary>The picture of the "Surprise me" stage by game slug, one of our own drawings, for a game whose items give none.</summary>
-    public Dictionary<string, string> SurpriseDrawings { get; } = new(StringComparer.Ordinal)
-    {
-        ["mtg"] = ItemDrawing.KeyOf("pack", "teal"),
-        ["osrs"] = ItemDrawing.KeyOf("potion", "red"),
-        ["rs3"] = ItemDrawing.KeyOf("crown", "blue"),
-    };
-
     /// <summary>With fewer items than this the hub has no budget row.</summary>
     [Range(2, 60)]
     public int BudgetMinimumItemCount { get; set; } = 8;
@@ -139,4 +130,26 @@ public sealed class GameHubOptions
     /// <summary>The number of cards of the risers, the fallers and the newest cases.</summary>
     [Range(1, 10)]
     public int CardCount { get; set; } = 4;
+
+    /// <summary>The items that open the start page of a game, in order: the ones every player knows. Web.GameDecks.json.</summary>
+    public Dictionary<string, IReadOnlyList<string>> DeckItemSlugs { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>With fewer items the page opens with one item instead.</summary>
+    [Range(1, 24)]
+    public int DeckMinimumItemCount { get; set; } = 4;
+
+    [Range(1, 24)]
+    public int DeckItemCount { get; set; } = 10;
+
+    /// <summary>A rise or fall below this is no news, so it has no place in the deck.</summary>
+    [Range(0, 100)]
+    public decimal DeckMoverMinimumChangePercent { get; set; } = 5m;
+
+    /// <summary>A row of rises or falls with fewer items looks broken and is left out.</summary>
+    [Range(1, 24)]
+    public int MoverMinimumItemCount { get; set; } = 4;
+
+    /// <summary>This many of the most valuable items are read to fill a deck that has too few chosen ones.</summary>
+    [Range(1, 200)]
+    public int DeckCandidateCount { get; set; } = 40;
 }

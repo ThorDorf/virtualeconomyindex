@@ -2,7 +2,7 @@
   "Jobs": {
     "PathOfExile2CatalogueImportJob": {
       "Enabled": true,
-      "IntervalSeconds": 86400,
+      "IntervalSeconds": 14400,
       "RunAtStartup": true
     }
   },
@@ -11,6 +11,7 @@
       "GameSlug": "poe2",
       "ItemClassKey": "Item",
       "MarketplaceSlug": "path-of-exile-2-currency-exchange",
+      "PictureBaseAddress": "https://repoe-fork.github.io/poe2/",
       "BatchSize": 200
     }
   }

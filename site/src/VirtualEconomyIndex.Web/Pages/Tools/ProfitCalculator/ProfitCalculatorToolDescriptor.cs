@@ -19,6 +19,4 @@ public sealed class ProfitCalculatorToolDescriptor : IToolDescriptor
     public DateOnly LastModifiedOn { get; } = new(2026, 12, 23);
 
     public int? Tint => 5;
-
-    public string? ImageKey => "object:crate-green";
 }

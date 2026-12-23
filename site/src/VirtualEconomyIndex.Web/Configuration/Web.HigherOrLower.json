@@ -15,7 +15,7 @@
         "MinimumQuantity": 0,
         "MaximumItemCount": 300,
         "FirstRoundMinimumItemCount": 100,
-        "RequiresPicture": false,
+        "RequiresPicture": true,
         "TradeSourceNames": [ "RuneScapeWiki", "GrandExchangeDailyVolume" ],
         "TradeDayCount": 7,
         "MinimumTradesPerDay": 100
@@ -26,7 +26,7 @@
         "MinimumQuantity": 0,
         "MaximumItemCount": 400,
         "FirstRoundMinimumItemCount": 50,
-        "RequiresPicture": false
+        "RequiresPicture": true
       },
       "poe2": {
         "MinimumPrice": 1,
@@ -34,13 +34,17 @@
         "MinimumQuantity": 0,
         "MaximumItemCount": 400,
         "FirstRoundMinimumItemCount": 50,
-        "RequiresPicture": false
+        "RequiresPicture": true
       }
     },
-    "DailyQuestionCount": 10,
-    "FreePlayQuestionCount": 50,
-    "MinimumPriceDifferencePercent": 15,
-    "MaximumPriceRatio": 10,
+    "QuestionCount": 10,
+    "Difficulty": {
+      "FirstMinimumRatio": 2.2,
+      "FirstMaximumRatio": 7,
+      "LastMinimumRatio": 1.18,
+      "LastMaximumRatio": 1.8,
+      "SameAnswerAtMost": 3
+    },
     "NewPricesFromHourUtc": 3,
     "MaximumPriceAgeDays": 14
   }

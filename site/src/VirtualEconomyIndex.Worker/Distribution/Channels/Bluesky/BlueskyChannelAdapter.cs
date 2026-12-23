@@ -5,7 +5,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Worker.Distribution.Dispatch;
-using VirtualEconomyIndex.Worker.Distribution.PriceNews;
 
 namespace VirtualEconomyIndex.Worker.Distribution.Channels.Bluesky;
 
@@ -65,7 +64,7 @@ public sealed class BlueskyChannelAdapter(IHttpClientFactory clients, IOptions<B
 
     private Dictionary<string, object> RecordOf(ChannelPost post, JsonElement blob)
     {
-        var richText = BlueskyRichText.Create(post.Text, post.TargetUrl);
+        var richText = BlueskyRichText.Create(post.Text);
         return new Dictionary<string, object>
         {
             ["$type"] = PostCollection,
@@ -73,13 +72,11 @@ public sealed class BlueskyChannelAdapter(IHttpClientFactory clients, IOptions<B
             ["createdAt"] = timeProvider.GetUtcNow().UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture),
             ["langs"] = new[] { "en" },
             ["facets"] = richText.Facets,
+            // A link card: the whole picture opens the page. An attached picture would only open itself.
             ["embed"] = new Dictionary<string, object>
             {
-                ["$type"] = "app.bsky.embed.images",
-                ["images"] = new[]
-                {
-                    new { alt = post.AlternativeText, image = blob, aspectRatio = new { width = PriceCardSvg.Size, height = PriceCardSvg.Size } },
-                },
+                ["$type"] = "app.bsky.embed.external",
+                ["external"] = new { uri = post.TargetUrl, title = options.Value.LinkTitle, description = string.Empty, thumb = blob },
             },
         };
     }

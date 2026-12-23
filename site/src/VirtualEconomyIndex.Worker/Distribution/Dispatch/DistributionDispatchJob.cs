@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -17,6 +18,7 @@ public sealed partial class DistributionDispatchJob(
     IDistributionPostStore store,
     DistributionImageStore images,
     IEnumerable<IDistributionChannelAdapter> adapters,
+    IHttpClientFactory clients,
     IOptions<DistributionOptions> options,
     TimeProvider timeProvider,
     ILogger<DistributionDispatchJob> logger) : IBackgroundJob
@@ -136,6 +138,14 @@ public sealed partial class DistributionDispatchJob(
 
         try
         {
+            // A link that leads nowhere is worse than no post.
+            using var client = clients.CreateClient(DistributionDispatchServiceCollectionExtensions.TargetPageClientName);
+            using var page = await client.GetAsync(new Uri(post.TargetUrl!), HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+            if (page.StatusCode != HttpStatusCode.OK)
+            {
+                return ChannelSendResult.NotYet($"The page answered {(int)page.StatusCode}");
+            }
+
             return await adapter.SendAsync(new ChannelPost(post.Text, post.TargetUrl!, image, post.AlternativeText ?? string.Empty), cancellationToken).ConfigureAwait(false);
         }
         catch (HttpRequestException exception)
