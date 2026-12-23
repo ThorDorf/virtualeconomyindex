@@ -1,6 +1,4 @@
-using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
-using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.Board;
 
@@ -19,16 +17,4 @@ public sealed record ExchangeBoardContent(
     string DailyValueLabel,
     IReadOnlyList<ExchangeBoardRow> Rows,
     ChoiceItem? Link,
-    int Tint) : IPageOpening
-{
-    /// <summary>The name of the page, when the board opens it.</summary>
-    public string? PageName { get; init; }
-
-    /// <summary>The way to the page, when the board opens it.</summary>
-    public IReadOnlyList<BreadcrumbItem> Trail { get; init; } = [];
-
-    /// <summary>The day of the newest prices; printed when the board opens the page.</summary>
-    public DateTime? UpdatedAtUtc { get; init; }
-
-    public IPageOpening OpenPage(string pageName, IReadOnlyList<BreadcrumbItem> trail) => this with { PageName = pageName, Trail = trail };
-}
+    int Tint);

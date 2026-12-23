@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Html;
 using VirtualEconomyIndex.Web.Components.DataTable;
 
 namespace VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
@@ -17,5 +16,4 @@ public sealed record MarketplaceComparisonTableViewModel(
     string SponsoredText,
     string AffiliateLabel,
     string ActionShortText,
-    string OpensInNewTab,
-    IHtmlContent MissingValue);
+    string OpensInNewTab);
