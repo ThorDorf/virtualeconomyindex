@@ -1,7 +1,7 @@
 {
   "IndexationGate": {
     "SingleSourceGames": {
-      "hypixel-skyblock": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 98 }
+      "hypixel-skyblock": { "MinimumHistoryDays": 0, "RequiresImage": false, "CohortNumber": 98 }
     }
   },
   "GameRelease": {

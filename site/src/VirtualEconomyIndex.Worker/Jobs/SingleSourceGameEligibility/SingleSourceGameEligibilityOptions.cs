@@ -14,9 +14,9 @@ public sealed class SingleSourceGameEligibilityOptions : IValidatableObject
     {
         foreach (var (gameSlug, rule) in SingleSourceGames)
         {
-            if (rule.MinimumHistoryDays < 1)
+            if (rule.MinimumHistoryDays < 0)
             {
-                yield return new ValidationResult($"IndexationGate:SingleSourceGames:{gameSlug}:MinimumHistoryDays must be at least 1.", [nameof(SingleSourceGames)]);
+                yield return new ValidationResult($"IndexationGate:SingleSourceGames:{gameSlug}:MinimumHistoryDays must not be negative.", [nameof(SingleSourceGames)]);
             }
         }
     }
@@ -25,6 +25,7 @@ public sealed class SingleSourceGameEligibilityOptions : IValidatableObject
 /// <summary>The rule of one game with one price source (product specification section 2.7).</summary>
 public sealed class SingleSourceGameRule
 {
+    /// <summary>The days of history a page needs; 0 opens a page as soon as it has a current price.</summary>
     public int MinimumHistoryDays { get; set; } = 30;
 
     /// <summary>False for a game whose pages show no images.</summary>
