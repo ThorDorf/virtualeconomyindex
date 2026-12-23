@@ -113,6 +113,24 @@ public sealed class JobSchedulerTests
     }
 
     [Theory]
+    [InlineData(-60, "BravoJob")]
+    [InlineData(-901, "AlphaJob")]
+    public void A_failed_job_steps_back_for_a_while_and_then_gets_its_turn_again(int failedSeconds, string firstJobName)
+    {
+        var scheduler = CreateScheduler(
+            new Dictionary<string, string?> { ["Jobs:AlphaJob:IntervalSeconds"] = "60", ["Jobs:BravoJob:IntervalSeconds"] = "60" },
+            "AlphaJob",
+            "BravoJob");
+        var snapshots = new Dictionary<string, JobProgressSnapshot>
+        {
+            ["AlphaJob"] = new(false, NowUtc.AddSeconds(failedSeconds), null, NowUtc.AddDays(-1), HasFailed: true),
+            ["BravoJob"] = new(false, null, NowUtc.AddSeconds(-90), NowUtc.AddDays(-1)),
+        };
+
+        Assert.Equal(firstJobName, scheduler.GetDueJobs(snapshots, NowUtc)[0].JobName);
+    }
+
+    [Theory]
     [InlineData(-180, true)]
     [InlineData(-179, false)]
     public void An_interval_job_starts_a_little_early_so_that_it_does_not_miss_every_second_call(int lastStartSeconds, bool isDue)

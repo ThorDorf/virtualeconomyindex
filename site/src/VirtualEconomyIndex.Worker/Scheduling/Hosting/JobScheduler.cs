@@ -25,7 +25,7 @@ public sealed class JobScheduler(JobRegistry registry, IConfiguration configurat
 
     /// <summary>
     /// The due jobs ordered by their place in the call (<see cref="JobRunnerOptions.FirstJobs"/>, the others,
-    /// <see cref="JobRunnerOptions.LastJobs"/>), then those that did not fail last time, then by the time they became due, oldest first,
+    /// <see cref="JobRunnerOptions.LastJobs"/>), then those that did not fail in the last <see cref="JobRunnerOptions.FailedJobStepsBackSeconds"/>, then by the time they became due, oldest first,
     /// then by name (ordinal). A job that never completed is due since it was first seen, so without the failures it would be
     /// first in every call and could use up all of them.
     /// A job without a snapshot counts as first seen at <paramref name="nowUtc"/>.
@@ -45,12 +45,14 @@ public sealed class JobScheduler(JobRegistry registry, IConfiguration configurat
             if (JobScheduleReader.GetDueSinceUtc(schedule, snapshot, dueBeforeUtc) is { } dueSinceUtc)
             {
                 var isLast = settings.LastJobs.Any(pattern => Matches(pattern, schedule.Name));
+                var hasFailed = snapshot.HasFailed && nowUtc - (snapshot.LastStepFinishedAtUtc ?? nowUtc) < TimeSpan.FromSeconds(settings.FailedJobStepsBackSeconds);
                 dueJobs.Add(new DueJob(
                     schedule.Name,
                     dueSinceUtc,
                     isLast ? settings.FirstJobs.Count + 1 : GetPosition(settings, schedule.Name),
-                    isLast && !snapshot.HasFailed && nowUtc - dueSinceUtc > TimeSpan.FromSeconds(settings.LastJobMaximumWaitSeconds),
-                    snapshot.HasFailed));
+                    isLast && !hasFailed && nowUtc - dueSinceUtc > TimeSpan.FromSeconds(settings.LastJobMaximumWaitSeconds),
+                    hasFailed,
+                    GetNeededTime(schedule, snapshot, settings)));
             }
         }
 
@@ -65,6 +67,15 @@ public sealed class JobScheduler(JobRegistry registry, IConfiguration configurat
             .ThenBy(job => job.JobName, StringComparer.Ordinal)
             .ToList();
     }
+
+    /// <summary>
+    /// A step with a <c>TimeoutSeconds</c> of its own cannot stop halfway, so with the short rest of a call it is cut off and fails,
+    /// call after call. It waits for a call with enough time, and so does a job that failed. Others can do with any time.
+    /// </summary>
+    private static TimeSpan GetNeededTime(JobScheduleOptions schedule, JobProgressSnapshot snapshot, JobRunnerOptions settings) =>
+        schedule.TimeoutSeconds == JobScheduleOptions.DefaultTimeoutSeconds && !snapshot.HasFailed
+            ? settings.MinimumStep
+            : TimeSpan.FromSeconds(Math.Min(Math.Min(schedule.TimeoutSeconds, settings.StepSeconds), settings.StepBudgetSeconds / 2));
 
     private static int GetPosition(JobRunnerOptions settings, string jobName)
     {

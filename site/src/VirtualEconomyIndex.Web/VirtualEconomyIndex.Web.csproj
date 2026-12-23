@@ -3,6 +3,8 @@
   <PropertyGroup>
     <!-- Decision HOST-1: the site runs inside the IIS worker process; the arbitrage application is the suite's out-of-process one. -->
     <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
+    <!-- The web default keeps one memory heap per processor; the host has 1 GB for the whole suite (HOST-1). -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
   </PropertyGroup>
 
   <!--

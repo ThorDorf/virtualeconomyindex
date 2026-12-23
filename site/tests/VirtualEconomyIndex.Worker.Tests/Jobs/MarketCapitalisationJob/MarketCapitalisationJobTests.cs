@@ -147,6 +147,30 @@ public sealed class MarketCapitalisationJobTests
     }
 
     [Fact]
+    public async Task Recompute_daily_close_and_hourly_row_get_a_step_each_when_time_is_short()
+    {
+        var harness = new Harness(new DateTime(2027, 1, 1, 14, 5, 0, DateTimeKind.Utc));
+        string? savedState = null;
+
+        for (var step = 0; step < 2; step++)
+        {
+            var result = await harness.Job.RunStepAsync(harness.Context(savedState, harness.Now.AddTicks(-1)), CancellationToken.None);
+            Assert.False(result.IsComplete);
+            Assert.Equal(step == 0, harness.Store.DailyCloseRows.Count == 0);
+            Assert.Empty(harness.Store.HourlyRows);
+            savedState = result.SavedState;
+        }
+
+        harness.Store.GamesWithDailyClose.Add(1);
+        var last = await harness.Job.RunStepAsync(harness.Context(savedState, harness.Now.AddTicks(-1)), CancellationToken.None);
+
+        Assert.True(last.IsComplete);
+        Assert.Single(harness.Rollups.RollUps);
+        Assert.NotEmpty(harness.Store.HourlyRows);
+        Assert.Contains("1 games", last.Summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Yesterday_is_recomputed_once_per_run_however_many_games_need_a_close()
     {
         var harness = new Harness(new DateTime(2027, 1, 1, 0, 20, 0, DateTimeKind.Utc), secondGame: true);
@@ -195,6 +219,7 @@ public sealed class MarketCapitalisationJobTests
         Assert.Equal(7, options.SupplyMedianDays);
         Assert.Equal(2, options.MinimumMarketplaces);
         Assert.Equal(1000, options.BatchSize);
+        Assert.Equal(5000, options.VariantsPerStatement);
     }
 
     [Fact]

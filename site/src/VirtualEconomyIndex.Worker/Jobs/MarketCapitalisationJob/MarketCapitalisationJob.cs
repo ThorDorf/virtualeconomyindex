@@ -42,32 +42,50 @@ public sealed partial class MarketCapitalisationJob(
         var midnightUtc = today.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var games = await store.ReadGameIdentifiersAsync(settings.MinimumMarketplaces, cancellationToken).ConfigureAwait(false);
         var stepGameCount = 0;
+        var stepStartedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
+
+        // The recompute, the daily close and the hourly row each read the days of every variant; together they are too long for one step.
+        bool IsHalfOfTheStepUsed()
+        {
+            var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
+            return nowUtc - stepStartedAtUtc > context.DeadlineUtc - nowUtc;
+        }
+
+        JobStepResult ContinueLater() => JobStepResult.Continue(
+            JsonSerializer.Serialize(state),
+            stepGameCount,
+            0,
+            games.Count(remaining => remaining > state.LastGameIdentifier),
+            string.Create(
+                CultureInfo.InvariantCulture,
+                $"Stored {state.GameCount} games so far ({state.HourlyRowCount} hourly rows, {state.DailyCloseRowCount} daily close rows); more to go."));
 
         foreach (var game in games.Where(game => game > state.LastGameIdentifier))
         {
             if (stepGameCount > 0 && timeProvider.GetUtcNow().UtcDateTime >= context.DeadlineUtc)
             {
-                return JobStepResult.Continue(
-                    JsonSerializer.Serialize(state),
-                    stepGameCount,
-                    0,
-                    games.Count(remaining => remaining > state.LastGameIdentifier),
-                    string.Create(
-                        CultureInfo.InvariantCulture,
-                        $"Stored {state.GameCount} games so far ({state.HourlyRowCount} hourly rows, {state.DailyCloseRowCount} daily close rows); more to go."));
+                return ContinueLater();
             }
 
             var catalogue = await store.ReadCatalogueAsync(game, cancellationToken).ConfigureAwait(false);
-            var dailyCloseRowCount = 0;
             if (!await store.DailyCloseExistsAsync(game, midnightUtc, cancellationToken).ConfigureAwait(false))
             {
                 if (!state.RecomputedYesterday)
                 {
                     await dailyRollupRecomputer.RecomputeAsync(today.AddDays(-1), today.AddDays(-1), cancellationToken).ConfigureAwait(false);
                     state = state with { RecomputedYesterday = true };
+                    if (IsHalfOfTheStepUsed())
+                    {
+                        return ContinueLater();
+                    }
                 }
 
-                dailyCloseRowCount = await WriteDailyCloseAsync(catalogue, today, midnightUtc, settings, cancellationToken).ConfigureAwait(false);
+                var dailyCloseRowCount = await WriteDailyCloseAsync(catalogue, today, midnightUtc, settings, cancellationToken).ConfigureAwait(false);
+                state = state with { DailyCloseRowCount = state.DailyCloseRowCount + dailyCloseRowCount };
+                if (snapshotAtUtc != midnightUtc && IsHalfOfTheStepUsed())
+                {
+                    return ContinueLater();
+                }
             }
 
             var hourlyRowCount = 0;
@@ -82,7 +100,6 @@ public sealed partial class MarketCapitalisationJob(
                 LastGameIdentifier = game,
                 GameCount = state.GameCount + 1,
                 HourlyRowCount = state.HourlyRowCount + hourlyRowCount,
-                DailyCloseRowCount = state.DailyCloseRowCount + dailyCloseRowCount,
             };
         }
 

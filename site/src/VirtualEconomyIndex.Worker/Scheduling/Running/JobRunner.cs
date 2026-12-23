@@ -83,11 +83,18 @@ public sealed partial class JobRunner(
             // first nor last, so that a long download keeps neither the other prices nor those jobs waiting.
             var otherPosition = settings.FirstJobs.Count;
             var turn = 0;
+            var waitingCount = 0;
             var queue = new PriorityQueue<DueJob, (int Position, int Turn)>(dueJobs.Where(job => !IsStuck(job)).Select(job => (job, (job.IsOverdue ? -1 : job.Position, turn++))));
 
             while (queue.Count > 0 && !callToken.IsCancellationRequested && budgetEndUtc - UtcNow() >= settings.MinimumStep)
             {
                 var job = queue.Dequeue();
+                if (onlyJobName is null && budgetEndUtc - UtcNow() < job.NeededTime)
+                {
+                    waitingCount++;
+                    continue;
+                }
+
                 var jobName = job.JobName;
                 var (step, state) = await RunStepAsync(jobName, states[jobName], budgetEndUtc, callToken).ConfigureAwait(false);
                 states[jobName] = state;
@@ -99,7 +106,7 @@ public sealed partial class JobRunner(
                 }
             }
 
-            stillDueCount = queue.Count;
+            stillDueCount = queue.Count + waitingCount;
             outcome = JobRunCallOutcome.Completed;
         }
         catch (JobTableMissingException exception)
