@@ -130,7 +130,7 @@ public sealed class ItemPriceListViewBuilder(
         return stage with
         {
             ImageKey = image,
-            Tint = pictureColour.GetHueStep(image, gameSlug) ?? stage.Tint,
+            Tint = image is null ? stage.Tint : pictureColour.GetHueStep(image, gameSlug) ?? stage.Tint,
             Number = !isGold ? formatter.FormatPrice(lead.Row.Price) : isTraining ? (lead.Row.Price / divisor).ToString("N1", CultureInfo.InvariantCulture) : scale.Print(lead.Row.Price),
             Unit = !isGold ? null : text[isTraining ? "UnitPerExperience" : "UnitGold"].Value,
             ChangePercent = lead.Row.ChangeWindowPercent,
