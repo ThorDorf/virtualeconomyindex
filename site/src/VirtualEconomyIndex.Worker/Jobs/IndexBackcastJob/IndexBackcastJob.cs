@@ -1,10 +1,12 @@
 using System.Globalization;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Worker.CacheInvalidation;
 using VirtualEconomyIndex.Worker.Jobs.IndexCalculationJob;
+using VirtualEconomyIndex.Worker.Jobs.IndexCalculationJob.Contracts;
 using VirtualEconomyIndex.Worker.Jobs.IndexDailyCloseJob;
 using VirtualEconomyIndex.Worker.Scheduling;
 
@@ -24,6 +26,7 @@ public sealed partial class IndexBackcastJob(
     ICacheInvalidationEventWriter cacheInvalidationEventWriter,
     IOptions<IndexBackcastJobOptions> options,
     IOptions<IndexCalculationJobOptions> indexOptions,
+    IConfiguration configuration,
     TimeProvider timeProvider,
     ILogger<IndexBackcastJob> logger) : IBackgroundJob
 {
@@ -40,6 +43,11 @@ public sealed partial class IndexBackcastJob(
         var details = new List<string>();
         foreach (var index in await store.ReadIndexesAsync(ParsePosition(context.SavedState), cancellationToken))
         {
+            if (IndexDefinitionOptions.Read(configuration, index.Slug) is { HasNoPastLine: true })
+            {
+                continue;
+            }
+
             var (count, isComplete) = await BackcastAsync(index, context.DeadlineUtc, cancellationToken);
             if (count > 0)
             {

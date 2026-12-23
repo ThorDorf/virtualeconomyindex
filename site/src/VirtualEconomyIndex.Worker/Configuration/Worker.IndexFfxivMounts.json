@@ -1,0 +1,27 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "ffxiv-mounts": {
+        "Name": "VEI FFXIV Mount Index",
+        "GameSlug": "ffxiv",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 7,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "43590": 1,
+            "46829": 1,
+            "52266": 1,
+            "16564": 1,
+            "52257": 1,
+            "50447": 1,
+            "44502": 1
+          }
+        }
+      }
+    }
+  }
+}
