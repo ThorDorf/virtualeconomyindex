@@ -1,5 +1,7 @@
 using System.Globalization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Ingestion.Connectors.GuildWars2;
 using VirtualEconomyIndex.Ingestion.Shared;
@@ -14,6 +16,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.GuildWars2;
 /// An item that falls out of that list stays. While the connector is switched off it does nothing.
 /// </summary>
 public sealed class GuildWars2CatalogueImportJob(
+    VirtualEconomyIndexDbContext database,
     GuildWars2Client client,
     ExchangeCatalogueWriter writer,
     IOptionsMonitor<ConnectorOptions> connectorOptions,
@@ -43,7 +46,12 @@ public sealed class GuildWars2CatalogueImportJob(
             .Take(settings.MaximumItems)
             .Select(item => item.ItemIdentifier)
             .ToList();
-        var facts = await client.GetItemsAsync(mostTraded, cancellationToken);
+        // An item that fell out of the list still gets its new name or picture.
+        var stored = await database.Set<Item>()
+            .Where(item => database.Set<Game>().Any(game => game.Identifier == item.GameIdentifier && game.Slug == settings.GameSlug))
+            .Select(item => item.SourceKey)
+            .ToListAsync(cancellationToken);
+        var facts = await client.GetItemsAsync([.. mostTraded.Union(stored, StringComparer.Ordinal)], cancellationToken);
 
         if (facts.Count < settings.MinimumItems)
         {

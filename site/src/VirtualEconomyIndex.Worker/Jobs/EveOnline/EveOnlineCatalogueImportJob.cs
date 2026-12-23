@@ -21,6 +21,8 @@ public sealed class EveOnlineCatalogueImportJob(
     /// <summary>The state from which <see cref="ExchangeCatalogueWriter"/> starts at the first item.</summary>
     private const string FirstBatch = "0";
 
+    private const string BlueprintEnding = " Blueprint";
+
     public string Name => nameof(EveOnlineCatalogueImportJob);
 
     public async Task<JobStepResult> RunStepAsync(JobStepContext context, CancellationToken cancellationToken)
@@ -65,6 +67,7 @@ public sealed class EveOnlineCatalogueImportJob(
         item.CategoryName,
         GameAttributeSerializer.Serialize(new EveOnlineItem(item.Identifier, item.GroupName)))
     {
-        Picture = item.Identifier.ToString(CultureInfo.InvariantCulture),
+        // The picture service keeps a blueprint under another kind than the thing it makes.
+        Picture = item.Identifier.ToString(CultureInfo.InvariantCulture) + (item.Name.EndsWith(BlueprintEnding, StringComparison.Ordinal) ? "/bp" : "/icon"),
     };
 }

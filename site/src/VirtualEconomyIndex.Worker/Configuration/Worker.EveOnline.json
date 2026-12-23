@@ -15,7 +15,7 @@
   },
   "EveOnline": {
     "GameSlug": "eve",
-    "PictureAddressPattern": "https://images.evetech.net/types/{0}/icon?size=512",
+    "PictureAddressPattern": "https://images.evetech.net/types/{0}?size=512",
     "ItemClassKey": "Item",
     "MarketplaceSlugs": [
       "eve-jita",
