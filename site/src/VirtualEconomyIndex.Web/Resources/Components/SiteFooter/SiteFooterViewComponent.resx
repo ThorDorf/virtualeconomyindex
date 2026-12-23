@@ -5,6 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="NavigationLabel" xml:space="preserve"><value>Site</value></data>
+  <data name="Heading/indexes/" xml:space="preserve"><value>Explore</value></data>
   <data name="LegalPrivacy" xml:space="preserve"><value>Privacy</value></data>
   <data name="LegalTerms" xml:space="preserve"><value>Terms</value></data>
   <data name="LegalCookies" xml:space="preserve"><value>Cookies</value></data>
@@ -35,5 +36,4 @@
   <data name="Disclaimeryu-gi-oh" xml:space="preserve"><value>virtualeconomyindex.com is an independent price index. It is not affiliated with, endorsed by or sponsored by Konami Digital Entertainment, Shueisha, Studio Dice, TV Tokyo or TCGplayer. Yu-Gi-Oh! and its card names are trademarks of their owners. All other trademarks belong to their owners. Prices come from the sources named beside them, may be delayed and are for information only.</value></data>
   <data name="Disclaimerdota2" xml:space="preserve"><value>virtualeconomyindex.com is an independent price index. It is not affiliated with, endorsed by or sponsored by Valve Corporation or any marketplace listed. Steam and Dota 2 are trademarks or registered trademarks of Valve Corporation. All other trademarks belong to their owners. Prices come from the sources named beside them, may be delayed and are for information only.</value></data>
   <data name="Disclaimertf2" xml:space="preserve"><value>virtualeconomyindex.com is an independent price index. It is not affiliated with, endorsed by or sponsored by Valve Corporation or any marketplace listed. Steam and Team Fortress 2 are trademarks or registered trademarks of Valve Corporation. All other trademarks belong to their owners. Prices come from the sources named beside them, may be delayed and are for information only.</value></data>
-  <data name="GamesHeading" xml:space="preserve"><value>Games</value></data>
 </root>

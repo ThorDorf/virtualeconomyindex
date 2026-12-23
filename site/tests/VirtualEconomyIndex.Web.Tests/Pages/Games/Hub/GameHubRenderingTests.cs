@@ -31,11 +31,9 @@ public sealed class GameHubRenderingTests
         Assert.NotNull(stage.QuerySelector(".stage-graph"));
         Assert.Equal("/indexes/sample-index/", Address(stage.QuerySelector("a.item-stage__button")!));
 
-        var words = document.QuerySelector("#introduction-heading")!.ParentElement!.QuerySelectorAll("p")
-            .SkipLast(1)
-            .Sum(paragraph => paragraph.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length);
-        Assert.InRange(words, 20, 90);
-        Assert.NotNull(document.QuerySelector("main a[href='/sample-game/all-items/']"));
+        var source = Assert.Single(document.QuerySelectorAll(".hub-source p"));
+        Assert.StartsWith("Lowest asking prices from public marketplaces, read every half hour.", Text(source), StringComparison.Ordinal);
+        Assert.Equal("/methodology/data-sources/", Address(source.QuerySelector("a")!));
         Assert.DoesNotContain("{0}", document.Body!.TextContent, StringComparison.Ordinal);
     }
 
@@ -120,18 +118,14 @@ public sealed class GameHubRenderingTests
     }
 
     [Fact]
-    public async Task The_header_shows_items_as_current_when_the_hub_is_the_header_game()
+    public async Task The_bar_shows_the_pages_of_the_game_with_the_start_page_as_current()
     {
-        using var host = new HubTestHost(
-            HubSamples.Hub(),
-            HubSamples.IndexPage(),
-            settings: new Dictionary<string, string?> { ["GameHub:HeaderGameSlug"] = HubSamples.GameSlug });
+        using var host = new HubTestHost(HubSamples.Hub(), HubSamples.IndexPage());
 
         var document = await host.GetAsync(Path);
 
-        var link = document.QuerySelectorAll("header a[aria-current]").First(anchor => Text(anchor) == "Items");
-        Assert.Equal(Path, Address(link));
-        Assert.NotNull(document.QuerySelector("footer a[href='/sample-game/rifles/']"));
+        var link = Assert.Single(document.QuerySelectorAll(".site-header__list a[aria-current]"));
+        Assert.Equal((Path, "Overview"), (Address(link), Text(link)));
     }
 
     [Fact]

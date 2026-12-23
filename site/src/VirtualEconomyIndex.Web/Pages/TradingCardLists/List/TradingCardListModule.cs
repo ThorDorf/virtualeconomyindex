@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Composition;
 using VirtualEconomyIndex.Data.Pricing.PriceConfirmation;
+using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
@@ -28,6 +29,7 @@ public sealed class TradingCardListModule : IFeatureModule
         services.TryAddScoped<TradingCardListReader>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<GameHubContext>, TradingCardListsSection>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IStaticSitemapPathSource, TradingCardListSitemapPathSource>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<INavigationEntryProvider, TradingCardListNavigationEntryProvider>());
     }
 
     /// <summary>The gainers of a card game are one of its lists. The order puts this page before the gainers page of the other games.</summary>

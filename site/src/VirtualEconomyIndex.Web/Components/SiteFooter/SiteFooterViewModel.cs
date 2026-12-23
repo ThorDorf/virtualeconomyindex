@@ -5,9 +5,11 @@ namespace VirtualEconomyIndex.Web.Components.SiteFooter;
 /// sources page is not served; the data line is then printed without its link.
 /// </summary>
 public sealed record SiteFooterViewModel(
+    string SiteName,
     string NavigationLabel,
     IReadOnlyList<SiteFooterColumn> Columns,
     IReadOnlyList<SiteFooterLink> LegalLinks,
+    bool ShowCurrencySelector,
     bool ShowConsentSettings,
     string ConsentSettingsLabel,
     string DataLineText,

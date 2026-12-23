@@ -3,7 +3,7 @@ using VirtualEconomyIndex.Web.Pages.Games.Hub;
 
 namespace VirtualEconomyIndex.Web.Pages.Containers.List;
 
-/// <summary>The header and footer entry "Cases" (navigation table of <c>docs/tasks/WEB-pages.md</c>).</summary>
+/// <summary>The entry "Cases" of the pages of Counter-Strike 2 (navigation table of <c>docs/tasks/WEB-pages.md</c>).</summary>
 public sealed class CasesNavigationEntryProvider : INavigationEntryProvider
 {
     private const string GameSlug = "cs2";
@@ -13,8 +13,7 @@ public sealed class CasesNavigationEntryProvider : INavigationEntryProvider
         var path = GameHubPaths.Cases(GameSlug);
         IReadOnlyList<NavigationEntry> entries =
         [
-            new NavigationEntry(NavigationArea.Header, "Cases", typeof(CasesNavigationEntryProvider), path, 20, null),
-            new NavigationEntry(NavigationArea.Footer, "Cases", typeof(CasesNavigationEntryProvider), path, 20, GameHubPaths.Hub(GameSlug)),
+            new NavigationEntry(NavigationArea.Game, "Cases", typeof(CasesNavigationEntryProvider), path, 20, GameHubPaths.Hub(GameSlug)),
         ];
         return ValueTask.FromResult(entries);
     }

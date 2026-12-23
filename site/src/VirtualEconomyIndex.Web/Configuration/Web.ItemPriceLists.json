@@ -1,5 +1,6 @@
 {
   "ItemPriceLists": {
+    "NavigationListCount": 1,
     "MaximumItems": 50,
     "BoardExcerptItems": 10,
     "ChartItemCount": 5,

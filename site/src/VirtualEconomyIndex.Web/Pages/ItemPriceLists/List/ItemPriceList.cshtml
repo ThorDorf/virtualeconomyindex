@@ -26,6 +26,7 @@ else
     @if (Model.Methods is { } methods)
     {
         <require-script name="level-bar" />
+        <require-style name="level-bar" />
         <section class="page-section" data-enhance="level-bar" data-experience="@Model.ExperienceForHighestLevel">
             <h2>@Model.Text["MethodsHeading"].Value</h2>
             <div class="level-bar" hidden>

@@ -1,0 +1,23 @@
+{
+  "GamesMenu": {
+    "Games": {
+      "cs2": { "ShortName": "CS2", "Drawing": "crate-orange", "Tint": 3 },
+      "osrs": { "ShortName": "OSRS", "Drawing": "coins-orange", "Tint": 2 },
+      "rs3": { "ShortName": "RS3", "Drawing": "crown-blue", "Tint": 8 },
+      "mtg": { "ShortName": "Magic", "Drawing": "card-red", "Tint": 0 },
+      "pokemon": { "ShortName": "Pokémon", "Drawing": "pack-teal", "Tint": 6 },
+      "yu-gi-oh": { "ShortName": "Yu-Gi-Oh!", "Drawing": "card-violet", "Tint": 9 },
+      "poe": { "ShortName": "PoE", "Drawing": "orb-orange", "Tint": 1 },
+      "poe2": { "ShortName": "PoE 2", "Drawing": "orb-teal", "Tint": 5 },
+      "hypixel-skyblock": { "ShortName": "SkyBlock", "Drawing": "pickaxe-teal", "Tint": 5 },
+      "albion": { "ShortName": "Albion", "Drawing": "shield-green", "Tint": 4 },
+      "ffxiv": { "ShortName": "FFXIV", "Drawing": "crystal-blue", "Tint": 7 },
+      "eve": { "ShortName": "EVE", "Drawing": "ship-violet", "Tint": 9 },
+      "gw2": { "ShortName": "GW2", "Drawing": "ring-red", "Tint": 0 },
+      "warframe": { "ShortName": "Warframe", "Drawing": "helmet-violet", "Tint": 8 },
+      "rust": { "ShortName": "Rust", "Drawing": "gear-orange", "Tint": 1 },
+      "dota2": { "ShortName": "Dota 2", "Drawing": "axe-red", "Tint": 0 },
+      "tf2": { "ShortName": "TF2", "Drawing": "key-orange", "Tint": 2 }
+    }
+  }
+}

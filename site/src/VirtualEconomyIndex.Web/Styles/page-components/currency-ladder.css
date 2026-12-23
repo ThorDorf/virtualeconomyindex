@@ -25,7 +25,7 @@
   order: 1;
   margin: 0 0 calc(var(--spacing) * 5);
   /* Room for the site header, which comes back when the visitor scrolls up. */
-  padding-block: calc(52px + var(--spacing) * 3) calc(var(--spacing) * 3);
+  padding-block: calc(56px + var(--spacing) * 3) calc(var(--spacing) * 3);
   background: var(--color-canvas);
   font-size: var(--text-heading-2);
   line-height: 1.15;

@@ -146,7 +146,7 @@ public sealed class HomePageRenderingTests
         Assert.Equal("Old School RuneScape", tiles[1].QuerySelector("h3")!.TextContent);
         Assert.Contains("Twisted bow", tiles[1].TextContent, StringComparison.Ordinal);
         Assert.Equal("/images/objects/bow-orange-256.webp", tiles[1].QuerySelector("img")!.GetAttribute("src"));
-        Assert.Equal(["/cs2/", "/osrs/"], document.QuerySelector(".site-footer__list")!.QuerySelectorAll("a").Select(link => link.GetAttribute("href")));
+        Assert.Equal(["/cs2/", "/osrs/"], document.QuerySelectorAll(".games-menu__tile").Select(link => link.GetAttribute("href")));
     }
 
     private static ContentSummary Article(string slug, DateOnly publishedOn) =>

@@ -250,12 +250,14 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
     }
 
     [Fact]
-    public async Task The_page_is_in_the_sitemap_and_in_the_footer()
+    public async Task The_page_is_in_the_sitemap_the_bar_and_the_footer()
     {
         Assert.Equal([PagePath], await SitemapPathsAsync());
 
-        var entry = Assert.Single(await new HigherOrLowerNavigationEntryProvider().GetEntriesAsync(CancellationToken.None));
-        Assert.Equal((NavigationArea.Footer, PagePath, "/learn/"), (entry.Area, entry.Path, entry.ParentPath));
+        var entries = await new HigherOrLowerNavigationEntryProvider().GetEntriesAsync(CancellationToken.None);
+        Assert.Equal(
+            [(NavigationArea.Header, PagePath, null), (NavigationArea.Footer, PagePath, "/indexes/")],
+            entries.Select(entry => (entry.Area, entry.Path, entry.ParentPath)));
     }
 
     [Fact]

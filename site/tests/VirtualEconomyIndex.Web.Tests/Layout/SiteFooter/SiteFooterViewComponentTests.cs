@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewComponents;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -54,6 +55,17 @@ public sealed class SiteFooterViewComponentTests
 
         var column = Assert.Single(model.Columns);
         Assert.Equal("Terms", column.Heading);
+    }
+
+    [Fact]
+    public async Task The_footer_may_name_a_column_itself()
+    {
+        var footer = new[] { Entry(NavigationArea.Footer, "LegalCookies", "/marketplaces/", 1, "/indexes/") };
+        var header = new[] { Entry(NavigationArea.Header, "LegalTerms", "/indexes/", 5, null) };
+
+        var (model, _) = await InvokeAsync(footer, header);
+
+        Assert.Equal("Explore", Assert.Single(model.Columns).Heading);
     }
 
     [Fact]
@@ -156,6 +168,8 @@ public sealed class SiteFooterViewComponentTests
             availability ?? FakeNavigationTargetAvailability.All,
             new FakeLocalizerFactory(resources),
             new FakeLocalizer(resources),
+            new FakeSharedLocalizer(),
+            new ConfigurationBuilder().Build(),
             new FixedClock(new DateTimeOffset(2031, 3, 4, 5, 6, 7, TimeSpan.Zero)),
             Options.Create(new ConsentOptions()),
             logger);
@@ -194,6 +208,15 @@ public sealed class SiteFooterViewComponentTests
                 NavigationArea.Header => header,
                 _ => [],
             });
+    }
+
+    private sealed class FakeSharedLocalizer : IStringLocalizer<Shared>
+    {
+        public LocalizedString this[string name] => new(name, name);
+
+        public LocalizedString this[string name, params object[] arguments] => this[name];
+
+        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => [];
     }
 
     private sealed class FixedClock(DateTimeOffset now) : IDisplayClock

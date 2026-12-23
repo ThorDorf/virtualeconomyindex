@@ -5,19 +5,22 @@ namespace VirtualEconomyIndex.Web.Tests.Components.Navigation;
 public sealed class GameNavigationTests
 {
     private static readonly NavigationEntry[] Games = [Entry("/cs2/"), Entry("/osrs/")];
-    private static readonly NavigationEntry[] Entries = [Entry("/cs2/"), Entry("/cs2/cases/"), Entry("/indexes/"), Entry("/learn/", "/cs2/")];
-
-    [Fact]
-    public void On_a_page_of_another_game_its_hub_replaces_the_hub_and_foreign_lists_are_left_out() =>
-        Assert.Equal(["/osrs/", "/indexes/"], GameNavigation.ForGame(Entries, Games, "osrs").Select(entry => entry.Path));
+    private static readonly NavigationEntry[] Pages = [Entry("/cs2/", "/cs2/"), Entry("/cs2/cases/", "/cs2/"), Entry("/osrs/", "/osrs/")];
 
     [Theory]
-    [InlineData("cs2")]
-    [InlineData(null)]
-    [InlineData("not-a-game")]
-    public void On_the_pages_of_the_game_itself_and_of_no_game_everything_stays(string? currentGameSlug) =>
-        Assert.Equal(Entries, GameNavigation.ForGame(Entries, Games, currentGameSlug));
+    [InlineData("osrs", "/osrs/")]
+    [InlineData(null, null)]
+    [InlineData("not-a-game", null)]
+    public void The_start_page_is_that_of_a_released_game(string? currentGameSlug, string? hub) =>
+        Assert.Equal(hub, GameNavigation.HubOf(Games, currentGameSlug));
+
+    [Fact]
+    public void A_game_gets_its_own_pages_and_no_game_gets_none()
+    {
+        Assert.Equal(["/cs2/", "/cs2/cases/"], GameNavigation.PagesOf(Pages, "/cs2/").Select(entry => entry.Path));
+        Assert.Empty(GameNavigation.PagesOf(Pages, null));
+    }
 
     private static NavigationEntry Entry(string path, string? parentPath = null) =>
-        new(NavigationArea.Header, "Label", typeof(GameNavigationTests), path, 0, parentPath);
+        new(NavigationArea.Game, "Label", typeof(GameNavigationTests), path, 0, parentPath);
 }

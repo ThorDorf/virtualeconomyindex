@@ -20,7 +20,7 @@ public sealed class BodyEndPartialCatalogue
         viewPaths = new Lazy<IReadOnlyList<string>>(() => FindViewPaths(applicationPartManager));
     }
 
-    /// <summary>The application-relative paths of the views, for example <c>/Pages/Shared/BodyEnd/_NavigationDrawer.cshtml</c>.</summary>
+    /// <summary>The application-relative paths of the views, for example <c>/Pages/Shared/BodyEnd/_AdvertisingLoader.cshtml</c>.</summary>
     public IReadOnlyList<string> ViewPaths => viewPaths.Value;
 
     private static List<string> FindViewPaths(ApplicationPartManager applicationPartManager)

@@ -21,6 +21,10 @@ public sealed class TradingCardListOptions
     [Range(1, 10)]
     public int ReadFactor { get; set; } = 3;
 
+    /// <summary>The lists of a game that are named in the bar of its pages.</summary>
+    [Range(0, 5)]
+    public int NavigationListCount { get; set; } = 2;
+
     /// <summary>The lists of each game by its slug, each under a name that is the prefix of its texts and the last part of its address.</summary>
     public Dictionary<string, Dictionary<string, TradingCardListDefinition>> Games { get; } = new(StringComparer.Ordinal);
 

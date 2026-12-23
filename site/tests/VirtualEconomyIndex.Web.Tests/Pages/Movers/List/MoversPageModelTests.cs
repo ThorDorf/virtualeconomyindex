@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging.Abstractions;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Layout;
@@ -144,17 +145,13 @@ public sealed class MoversPageModelTests
     }
 
     [Fact]
-    public async Task The_footer_entries_link_both_pages_under_the_game_hub()
+    public async Task Every_released_game_links_its_gainers_while_the_page_is_served()
     {
-        var entries = await FooterEntriesAsync();
-
-        Assert.Equal(
-            [("/cs2/movers/gainers/", "/cs2/", NavigationArea.Footer), ("/cs2/movers/losers/", "/cs2/", NavigationArea.Footer)],
-            entries.Select(entry => (entry.Path, entry.ParentPath, entry.Area)));
-        Assert.Equal("/cs2/movers/losers/", Assert.Single(await FooterEntriesAsync("/cs2/movers/gainers/")).Path);
+        Assert.Equal([("/cs2/movers/gainers/", "/cs2/", NavigationArea.Game)], (await EntriesAsync()).Select(entry => (entry.Path, entry.ParentPath!, entry.Area)));
+        Assert.Empty(await EntriesAsync("/cs2/movers/gainers/"));
     }
 
-    private static async Task<IReadOnlyList<NavigationEntry>> FooterEntriesAsync(params string[] hiddenPaths) =>
-        await new MoversNavigationEntryProvider(new FixedIndexStates(hiddenPaths), NullLogger<MoversNavigationEntryProvider>.Instance)
+    private static async Task<IReadOnlyList<NavigationEntry>> EntriesAsync(params string[] hiddenPaths) =>
+        await new MoversNavigationEntryProvider(new FixedGameListQuery(new GameListEntryReadModel(1, "cs2", "Counter-Strike 2", "CS2", 1)), new FixedIndexStates(hiddenPaths), NullLogger<MoversNavigationEntryProvider>.Instance)
             .GetEntriesAsync(CancellationToken.None);
 }

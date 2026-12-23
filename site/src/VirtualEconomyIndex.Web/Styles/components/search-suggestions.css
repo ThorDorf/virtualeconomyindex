@@ -31,7 +31,7 @@
 @media (width < 48rem) {
   .search-suggestions[data-in-header] {
     position: fixed;
-    inset-block-start: calc(52px + var(--spacing) * 2);
+    inset-block-start: calc(56px + var(--spacing) * 2);
     inset-inline: calc(var(--spacing) * 2);
     width: auto;
   }

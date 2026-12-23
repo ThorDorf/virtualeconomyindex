@@ -73,6 +73,10 @@
   text-decoration: none;
 }
 
+.market-map__tile:not([data-item-tint="none"]) {
+  background: var(--color-tint-stage);
+}
+
 .market-map__tile:is([data-change-step="1"], [data-change-step="2"], [data-change-step="3"]) {
   --market-map-colour: var(--color-gain);
 }

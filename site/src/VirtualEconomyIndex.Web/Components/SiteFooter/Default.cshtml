@@ -1,20 +1,23 @@
 @addTagHelper *, VirtualEconomyIndex.Web
 @model VirtualEconomyIndex.Web.Components.SiteFooter.SiteFooterViewModel
 <footer class="site-footer">
-  <nav id="site-navigation" class="site-footer__navigation" aria-label="@Model.NavigationLabel">
-    @foreach (var column in Model.Columns)
-    {
-        <details class="site-footer__column" open>
-          <summary class="site-footer__heading">@column.Heading</summary>
-          <ul class="site-footer__list">
-            @foreach (var link in column.Links)
-            {
-                <li><a class="site-footer__link" href="@link.Path">@link.Text</a></li>
-            }
-          </ul>
-        </details>
-    }
-  </nav>
+  <div class="site-footer__top">
+    <a class="site-footer__brand" href="/"><img src="/images/logo-mark.svg" alt="" width="28" height="28" loading="lazy">@Model.SiteName</a>
+    <nav id="site-navigation" class="site-footer__navigation" aria-label="@Model.NavigationLabel">
+      @foreach (var column in Model.Columns)
+      {
+          <div class="site-footer__column">
+            <p class="site-footer__heading">@column.Heading</p>
+            <ul class="site-footer__list">
+              @foreach (var link in column.Links)
+              {
+                  <li><a class="site-footer__link" href="@link.Path">@link.Text</a></li>
+              }
+            </ul>
+          </div>
+      }
+    </nav>
+  </div>
   <div class="site-footer__legal">
     @if (Model.LegalLinks.Count > 0)
     {
@@ -29,6 +32,13 @@
     {
         <button type="button" class="site-footer__link site-footer__button" data-consent-settings>@Model.ConsentSettingsLabel</button>
     }
+    <div class="site-footer__preferences">
+      @if (Model.ShowCurrencySelector)
+      {
+          @await Component.InvokeAsync("CurrencySelector")
+      }
+      @await Component.InvokeAsync("ThemeSwitch")
+    </div>
   </div>
   @if (Model.DataLineLinkPath is not null)
   {

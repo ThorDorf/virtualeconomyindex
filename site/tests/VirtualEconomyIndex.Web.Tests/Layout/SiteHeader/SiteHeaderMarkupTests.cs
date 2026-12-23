@@ -22,23 +22,21 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
     }
 
     [Fact]
-    public async Task The_regions_are_in_the_desktop_order_with_the_currency_selector_on()
+    public async Task The_regions_are_in_the_desktop_order()
     {
-        var (document, _) = await LoadAsync(host.WithCurrency);
+        var (document, _) = await LoadAsync(host.WithProvider);
 
         var header = document.QuerySelector("header.site-header")!;
         Assert.Equal(
-            ["a.site-header__logo", "div.site-header__games", "nav.site-header__navigation", "div.site-header__search", "a.watchlist-link", "div.site-header__preferences", "a.site-header__menu-button"],
+            ["a.site-header__logo", "details.games-menu", "nav.site-header__navigation", "div.site-header__search", "a.watchlist-link"],
             header.Children.Select(child => $"{child.LocalName}.{child.ClassName}"));
-        Assert.Equal(["currency-selector", "theme-switch"], header.QuerySelector(".site-header__preferences")!.Children.Select(child => child.ClassName));
-        Assert.NotNull(header.QuerySelector(".site-header__games .game-switcher"));
         Assert.NotNull(header.QuerySelector(".site-header__search form.search-box"));
     }
 
     [Fact]
     public async Task The_logo_links_home_with_the_sized_mark_and_the_live_text_wordmark()
     {
-        var (document, _) = await LoadAsync(host.WithCurrency);
+        var (document, _) = await LoadAsync(host.WithProvider);
 
         var logo = document.QuerySelector("a.site-header__logo")!;
         Assert.Equal("/", logo.GetAttribute("href"));
@@ -53,31 +51,30 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
     [Fact]
     public async Task One_primary_navigation_marks_the_current_section_and_the_games_come_from_the_menu_entries()
     {
-        var (document, _) = await LoadAsync(host.WithCurrency);
+        var (document, _) = await LoadAsync(host.WithProvider);
 
         var navigations = document.QuerySelectorAll("nav[aria-label=Primary]").ToList();
         Assert.Single(navigations);
-        Assert.Single(document.QuerySelectorAll("header nav"));
         var links = navigations[0].QuerySelectorAll("a").ToList();
         Assert.Equal(["/other/", "/testing/", "/testing/layout-probe/deeper/"], links.Select(link => link.GetAttribute("href")));
         var current = links.Where(link => link.HasAttribute("aria-current")).ToList();
         Assert.Equal(["/testing/"], current.Select(link => link.GetAttribute("href")));
         Assert.Equal("page", current[0].GetAttribute("aria-current"));
-        var gameLinks = document.QuerySelectorAll(".site-header__games .menu__item").Select(link => link.GetAttribute("href"));
-        Assert.Equal(["/", "/cs2/"], gameLinks);
+        var gameLinks = document.QuerySelectorAll(".games-menu__tile").Select(link => link.GetAttribute("href"));
+        Assert.Equal(["/cs2/"], gameLinks);
     }
 
     [Fact]
     public async Task There_is_no_account_region_and_no_sign_in_link_while_accounts_are_off()
     {
-        var (document, _) = await LoadAsync(host.WithCurrency);
+        var (document, _) = await LoadAsync(host.WithProvider);
 
         Assert.Null(document.QuerySelector(".site-header__account"));
         Assert.Empty(document.QuerySelectorAll("[data-sign-in-link], a[href^='/account/sign-in']"));
     }
 
     [Fact]
-    public async Task With_accounts_on_the_account_region_holds_the_sign_in_link_and_the_menu_button_targets_the_footer_navigation()
+    public async Task With_accounts_on_the_account_region_holds_the_sign_in_link()
     {
         var (document, _) = await LoadAsync(host.WithAccounts);
 
@@ -87,28 +84,43 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
         Assert.Equal("/account/sign-in/", signIn.GetAttribute("href"));
         Assert.Equal("button button--secondary button--small", signIn.ClassName);
         Assert.Equal("Sign in", signIn.TextContent.Trim());
-        var menuButton = document.QuerySelector("a.site-header__menu-button")!;
-        Assert.Equal("#site-navigation", menuButton.GetAttribute("href"));
-        Assert.Equal("header-menu", menuButton.GetAttribute("data-enhance"));
-        Assert.Equal("Menu", menuButton.QuerySelector("span")!.TextContent);
-        Assert.NotNull(menuButton.QuerySelector("svg"));
-        Assert.NotNull(document.QuerySelector("footer #site-navigation"));
     }
 
     [Fact]
-    public async Task The_currency_selector_is_absent_while_the_flag_is_off()
+    public async Task On_a_page_of_no_game_the_menu_reads_games_and_the_links_of_the_bar_are_also_in_it()
     {
-        var (document, _) = await LoadAsync(host.WithoutCurrency);
+        var (document, _) = await LoadAsync(host.WithProvider);
 
-        Assert.Null(document.QuerySelector("header .currency-selector"));
-        Assert.Equal(["theme-switch"], document.QuerySelector(".site-header__preferences")!.Children.Select(child => child.ClassName));
+        Assert.Equal("Games", document.QuerySelector("summary.games-menu__trigger")!.TextContent.Trim());
+        Assert.Equal(
+            document.QuerySelectorAll(".site-header__list a").Select(link => link.GetAttribute("href")),
+            document.QuerySelectorAll(".games-menu__site-links--in-header a").Select(link => link.GetAttribute("href")));
+        Assert.Null(document.QuerySelector(".games-menu__game-links"));
+        Assert.Null(document.QuerySelector(".games-menu[open]"));
+    }
+
+    [Fact]
+    public async Task On_a_page_of_a_game_the_bar_names_the_game_and_holds_only_its_pages()
+    {
+        var (document, _) = await LoadAsync(host.WithProvider, gameSlug: "cs2");
+
+        var trigger = document.QuerySelector("summary.games-menu__trigger--game")!;
+        Assert.Equal("3", trigger.GetAttribute("data-item-tint"));
+        Assert.Equal("/images/objects/crate-orange-256.webp", trigger.QuerySelector("img")!.GetAttribute("src"));
+        Assert.Equal("Privacy", trigger.QuerySelector(".games-menu__name")!.TextContent);
+        Assert.Equal("CS2", trigger.QuerySelector(".games-menu__short-name")!.TextContent);
+        string[] pages = ["/cs2/", "/cs2/cases/"];
+        Assert.Equal(pages, document.QuerySelectorAll(".site-header__list a").Select(link => link.GetAttribute("href")));
+        Assert.Equal(pages, document.QuerySelectorAll(".games-menu__game-links a").Select(link => link.GetAttribute("href")));
+        Assert.Equal(["/other/", "/testing/", "/testing/layout-probe/deeper/"], document.QuerySelectorAll(".games-menu__site-links a").Select(link => link.GetAttribute("href")));
+        Assert.Equal("true", Assert.Single(document.QuerySelectorAll(".games-menu__tile")).GetAttribute("aria-current"));
     }
 
     [Fact]
     public async Task The_header_sets_no_cookie_and_is_identical_with_or_without_cookies()
     {
-        var (plain, plainResponse) = await LoadAsync(host.WithCurrency);
-        var (withCookies, _) = await LoadAsync(host.WithCurrency, "theme=light; display-currency=EUR; advertising-free=1; session=abc");
+        var (plain, plainResponse) = await LoadAsync(host.WithProvider);
+        var (withCookies, _) = await LoadAsync(host.WithProvider, "theme=light; display-currency=EUR; advertising-free=1; session=abc");
 
         Assert.False(plainResponse.Headers.Contains("Set-Cookie"));
         Assert.Equal(plain.QuerySelector("header.site-header")!.OuterHtml, withCookies.QuerySelector("header.site-header")!.OuterHtml);
@@ -124,14 +136,14 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
         Assert.Empty(header.QuerySelectorAll("ul.site-header__list"));
         Assert.Empty(header.QuerySelectorAll("nav"));
         Assert.Equal(["/"], header.QuerySelectorAll("a.site-header__logo, [data-sign-in-link]").Select(link => link.GetAttribute("href")));
-        Assert.Equal(["/"], header.QuerySelectorAll(".site-header__games .menu__item").Select(link => link.GetAttribute("href")));
+        Assert.Empty(header.QuerySelectorAll(".games-menu__tile"));
         Assert.All(header.QuerySelectorAll("ul"), list => Assert.NotEmpty(list.Children));
     }
 
-    private static async Task<(IHtmlDocument Document, HttpResponseMessage Response)> LoadAsync(WebApplicationFactory<Program> factory, string? cookie = null)
+    private static async Task<(IHtmlDocument Document, HttpResponseMessage Response)> LoadAsync(WebApplicationFactory<Program> factory, string? cookie = null, string? gameSlug = null)
     {
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
-        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(LayoutProbePage.RoutePath, UriKind.Relative));
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(LayoutProbePage.RoutePath + (gameSlug is null ? null : "?game=" + gameSlug), UriKind.Relative));
         if (cookie is not null)
         {
             request.Headers.Add("Cookie", cookie);
@@ -148,29 +160,25 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
 
         public Host()
         {
-            WithCurrency = Create(true, withProvider: true);
-            WithoutCurrency = Create(false, withProvider: true);
-            WithoutProvider = Create(false, withProvider: false);
-            WithAccounts = Create(true, withProvider: true, accountsEnabled: true);
+            WithProvider = Create(withProvider: true);
+            WithoutProvider = Create(withProvider: false);
+            WithAccounts = Create(withProvider: true, accountsEnabled: true);
         }
 
-        public WebApplicationFactory<Program> WithCurrency { get; }
-
-        public WebApplicationFactory<Program> WithoutCurrency { get; }
+        public WebApplicationFactory<Program> WithProvider { get; }
 
         public WebApplicationFactory<Program> WithoutProvider { get; }
 
-        /// <summary>The currency selector and accounts switched on.</summary>
+        /// <summary>Accounts switched on.</summary>
         public WebApplicationFactory<Program> WithAccounts { get; }
 
         public void Dispose() => layout.Dispose();
 
-        private WebApplicationFactory<Program> Create(bool currencyEnabled, bool withProvider, bool accountsEnabled = false) => layout.Factory.WithWebHostBuilder(builder =>
+        private WebApplicationFactory<Program> Create(bool withProvider, bool accountsEnabled = false) => layout.Factory.WithWebHostBuilder(builder =>
         {
             builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(
                 new Dictionary<string, string?>
                 {
-                    ["Features:CurrencySelector"] = currencyEnabled ? "true" : "false",
                     ["Features:Accounts"] = accountsEnabled ? "true" : "false",
                 }));
             builder.ConfigureTestServices(services =>
@@ -195,12 +203,15 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
                 Entry(NavigationArea.Header, "LegalPrivacy", "/other/", 1),
                 Entry(NavigationArea.Header, "LegalCookies", "/testing/layout-probe/deeper/", 3),
                 Entry(NavigationArea.HeaderGameMenu, "LegalPrivacy", "/cs2/", 1),
+                Entry(NavigationArea.Game, "LegalTerms", "/cs2/", 0, "/cs2/"),
+                Entry(NavigationArea.Game, "LegalCookies", "/cs2/cases/", 1, "/cs2/"),
+                Entry(NavigationArea.Game, "LegalCookies", "/osrs/", 0, "/osrs/"),
                 Entry(NavigationArea.Footer, "LegalTerms", "/footer-only/", 1),
             ];
             return ValueTask.FromResult(entries);
         }
 
-        private static NavigationEntry Entry(NavigationArea area, string key, string path, int order) =>
-            new(area, key, typeof(SiteFooterViewComponent), path, order, null);
+        private static NavigationEntry Entry(NavigationArea area, string key, string path, int order, string? parentPath = null) =>
+            new(area, key, typeof(SiteFooterViewComponent), path, order, parentPath);
     }
 }

@@ -5,3 +5,21 @@
   justify-content: center;
   margin: calc(var(--spacing) * 10) 0 0;
 }
+
+/* Where the prices of a game come from: one line, and the words a source asks for. */
+.hub-source {
+  margin-block: calc(var(--spacing) * 10) calc(var(--spacing) * 4);
+  color: var(--color-ink-secondary);
+}
+
+.hub-source p {
+  margin: 0;
+}
+
+.hub-source .hub-source__notice {
+  max-width: 60rem;
+  margin-block-start: calc(var(--spacing) * 1);
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}

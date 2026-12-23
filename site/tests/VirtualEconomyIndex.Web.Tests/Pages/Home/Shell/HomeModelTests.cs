@@ -204,7 +204,7 @@ public sealed class HomeModelTests
         Assert.Equal(["Counter-Strike 2", "Old School RuneScape"], model.GameTiles.Select(tile => tile.Name));
         Assert.Equal(["AWP | Dragon Lore", "Twisted bow"], model.GameTiles.Select(tile => tile.Note));
         Assert.Equal("/osrs/", model.GameTiles[1].Url);
-        Assert.Contains("1.61B", model.GameTiles[1].ValueText, StringComparison.Ordinal);
+        Assert.Contains("1.6B", model.GameTiles[1].ValueText, StringComparison.Ordinal);
     }
 
     [Fact]

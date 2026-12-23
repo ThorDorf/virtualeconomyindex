@@ -75,3 +75,19 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
+
+/* In the header the field is a pill. */
+.site-header .search-box {
+  border-radius: var(--radius-full);
+}
+
+.site-header .search-box input[type="search"] {
+  padding-inline-start: calc(var(--spacing) * 4);
+  border-radius: var(--radius-full);
+}
+
+@media (width >= 64rem) {
+  .site-header .search-box input[type="search"] {
+    font-size: var(--text-data);
+  }
+}

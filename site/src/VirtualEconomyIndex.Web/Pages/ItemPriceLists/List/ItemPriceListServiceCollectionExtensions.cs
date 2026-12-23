@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Board;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Cards;
@@ -31,6 +32,7 @@ public static class ItemPriceListServiceCollectionExtensions
         services.TryAddScoped<ItemPriceListRecipeComparisonBuilder>();
         services.TryAddScoped<ItemPriceListMethodComparer>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IStaticSitemapPathSource, ItemPriceListSitemapPathSource>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<INavigationEntryProvider, ItemPriceListNavigationEntryProvider>());
         return services;
     }
 }

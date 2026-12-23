@@ -16,14 +16,14 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.Methodology.Pages;
 public sealed class MethodologyRegistrationTests
 {
     [Fact]
-    public async Task The_footer_entry_is_methodology_under_indexes()
+    public async Task The_footer_entry_is_methodology_under_learn()
     {
         var entries = await new MethodologyNavigationEntryProvider(FakeNavigationTargetAvailability.Only("/methodology/")).GetEntriesAsync(CancellationToken.None);
 
         var entry = Assert.Single(entries);
         Assert.Equal(NavigationArea.Footer, entry.Area);
         Assert.Equal("/methodology/", entry.Path);
-        Assert.Equal("/indexes/", entry.ParentPath);
+        Assert.Equal("/learn/", entry.ParentPath);
         Assert.Equal("Methodology", Localizer<MethodologyNavigationEntryProvider>()[entry.LabelResourceKey].Value);
         Assert.Equal(typeof(MethodologyNavigationEntryProvider), entry.ResourceType);
     }

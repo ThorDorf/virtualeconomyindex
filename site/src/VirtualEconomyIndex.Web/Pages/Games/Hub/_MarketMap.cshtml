@@ -1,7 +1,13 @@
 @* The market map: the more money is listed for an item, the larger its tile; the colour is its change over the chosen range. *@
+@using System.Globalization
 @model VirtualEconomyIndex.Web.Pages.Games.Hub.MarketMapModel
 @using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.MarketMapBuilder> Text
+@inject VirtualEconomyIndex.Web.Features.Images.IItemPictureColour PictureColour
+@{
+  // Before the first changes are known a tile stands in the colour of its picture instead of in grey.
+  var hasChanges = Model.Tiles.Any(tile => tile.Step is not null and not 0);
+}
 <require-script name="item-panel" />
 <require-script name="stage-graph" />
 <section class="market-map" aria-labelledby="@(Model.Identifier)-heading" data-enhance="item-panel">
@@ -16,7 +22,7 @@
     @foreach (var tile in Model.Tiles)
     {
       <li>
-        <a class="market-map__tile" href="@tile.Path" data-item-tint="none" data-change-step="@tile.Step">
+        <a class="market-map__tile" href="@tile.Path" data-item-tint="@(hasChanges ? "none" : PictureColour.GetHueStep(tile.ImageKey)?.ToString(CultureInfo.InvariantCulture) ?? "none")" data-change-step="@tile.Step">
           @if (!string.IsNullOrWhiteSpace(tile.ImageKey))
           {
             <item-image class="market-map__image" image-key="@tile.ImageKey" alt="" size="256" />

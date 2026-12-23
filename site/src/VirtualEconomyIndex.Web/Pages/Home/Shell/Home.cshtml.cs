@@ -186,7 +186,7 @@ public sealed class HomeModel : PublicPageModel
                 pictureColour.GetHueStep(showpiece.ImageSourceUrl, game.Slug),
                 DailyCloses: [.. showpiece.Closes.Select(close => close.Value)])
             {
-                ValueText = formatter.FormatMarketValue(showpiece.Price, showpiece.CurrencyCode),
+                ValueText = formatter.FormatShortPrice(showpiece.Price, showpiece.CurrencyCode),
                 Note = showpiece.ItemName,
             })
             .ToList();

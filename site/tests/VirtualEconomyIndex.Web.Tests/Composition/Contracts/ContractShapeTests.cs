@@ -68,7 +68,7 @@ public sealed class ContractShapeTests
     public void NavigationArea_values()
     {
         Assert.Equal(
-            ["Header", "HeaderGameMenu", "Footer", "AccountMenu"],
+            ["Header", "HeaderGameMenu", "Game", "Footer", "AccountMenu"],
             Enum.GetNames<NavigationArea>());
         Assert.Equal(typeof(int), Enum.GetUnderlyingType(typeof(NavigationArea)));
     }

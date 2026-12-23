@@ -15,6 +15,8 @@ namespace VirtualEconomyIndex.Data.Seeding;
 /// </summary>
 internal sealed class CatalogueSampleDataPart : ISampleDataPart
 {
+    private static readonly string[] PictureColours = ["red", "orange", "green", "teal", "blue", "violet"];
+
     public const int PartOrder = 100;
 
     private const string ItemEntityType = "Item";
@@ -233,6 +235,8 @@ internal sealed class CatalogueSampleDataPart : ISampleDataPart
                 Slug = itemSlugs[sample.SourceKey],
                 ReleasedOn = sample.ReleasedOn,
                 Status = ItemStatus.Active,
+                // Our own drawing: the parts that show pictures, such as the market map, work on the sample data too.
+                ImageSourceUrl = ItemDrawing.KeyOf(sample.WeaponName is null ? "crate" : "gem", PictureColours[itemIdentifier % PictureColours.Length]),
                 AttributesJson = sample.WeaponName is null
                     ? null
                     : GameAttributeSerializer.Serialize(new CounterStrike2ItemAttributes(

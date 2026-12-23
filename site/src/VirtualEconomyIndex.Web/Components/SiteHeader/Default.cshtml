@@ -1,14 +1,14 @@
 @addTagHelper *, VirtualEconomyIndex.Web
-@using VirtualEconomyIndex.Web.Components.TagHelpers
 @model VirtualEconomyIndex.Web.Components.SiteHeader.SiteHeaderViewModel
-<header class="site-header">
+<require-script name="header-menu" />
+<header class="@(Model.CurrentGamePath is null ? "site-header" : "site-header site-header--game")">
   <a class="site-header__logo" href="@Model.HomePath"><img class="site-header__logo-mark" src="@Model.MarkLogoPath" alt="" width="28" height="28"><span class="site-header__wordmark">@Model.SiteName</span></a>
-  <div class="site-header__games">@await Component.InvokeAsync("GameSwitcher", new { games = Model.Games, currentGame = Model.CurrentGameSlug })</div>
-  @if (Model.Links.Count > 0)
+  @await Component.InvokeAsync("GamesMenu", new { games = Model.Games, currentGamePath = Model.CurrentGamePath, gameLinks = Model.GameLinks, siteLinks = Model.SiteLinks, signInLabel = Model.SignInLabel, signInPath = Model.SignInPath })
+  @if (Model.BarLinks.Count > 0)
   {
       <nav class="site-header__navigation" aria-label="@Model.NavigationLabel">
         <ul class="site-header__list">
-          @foreach (var link in Model.Links)
+          @foreach (var link in Model.BarLinks)
           {
               <li><a class="site-header__link" href="@link.Path" aria-current="@(link.IsCurrent ? "page" : null)">@link.Text</a></li>
           }
@@ -17,16 +17,8 @@
   }
   <div class="site-header__search">@await Component.InvokeAsync("SearchBox", new { shortPlaceholder = true })</div>
   @await Component.InvokeAsync("WatchlistLink")
-  <div class="site-header__preferences">
-    @if (Model.ShowCurrencySelector)
-    {
-        @await Component.InvokeAsync("CurrencySelector")
-    }
-    @await Component.InvokeAsync("ThemeSwitch")
-  </div>
   @if (Model.SignInPath is not null)
   {
       <div class="site-header__account" data-account-region><a button-variant="Secondary" button-size="Small" href="@Model.SignInPath" data-sign-in-link>@Model.SignInLabel</a></div>
   }
-  <a class="site-header__menu-button" href="#@Model.MenuTargetIdentifier" data-enhance="header-menu"><icon name="@IconNames.Menu" size="20" /><span>@Model.MenuLabel</span></a>
 </header>

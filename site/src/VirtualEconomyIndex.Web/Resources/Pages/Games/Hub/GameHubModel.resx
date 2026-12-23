@@ -17,48 +17,32 @@
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value><comment>{0} is 1</comment></data>
   <data name="CasesCard" xml:space="preserve"><value>Cases</value></data>
   <data name="CollectionsCard" xml:space="preserve"><value>Collections</value></data>
-  <data name="IntroductionHeading" xml:space="preserve"><value>About these prices</value></data>
-  <data name="Introduction" xml:space="preserve"><value>A reference price is the median of the lowest asks at the marketplaces we follow, so one odd price moves it very little. Old prices are marked and left out.
-
-We sell no items. A link that pays us never changes the order of a table, and nothing here is advice to buy or sell.</value><comment>{0} the game, {1} the number of category cards. An empty line starts a new paragraph. At most 90 words, without the lines a rights holder asks for.</comment></data>
-  <data name="Introduction.Magic" xml:space="preserve"><value>The TCGplayer market price of one non-foil printing per card, read from Scryfall once a day. The page of a card names the printing and shows what the others cost.
-
-This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Virtual Economy Index sells no cards.
-
-Virtual Economy Index is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast.</value><comment>{0} the game. An empty line starts a new paragraph. The last paragraph is the notice the Fan Content Policy asks for (docs/expansion/sources/scryfall.md, point 9).</comment></data>
-  <data name="Introduction.PoE" xml:space="preserve"><value>What players paid on the in-game Currency Exchange in the last hour with a trade, in Chaos Orbs. Current league, PC.</value></data>
-  <data name="Introduction.PoE2" xml:space="preserve"><value>What players paid on the in-game Currency Exchange in the last hour with a trade, in Exalted Orbs. Current league.</value></data>
-  <data name="Introduction.SkyBlock" xml:space="preserve"><value>The cheapest Bazaar offer right now, in coins. The Auction House, with its weapons, armour and pets, is not listed.</value></data>
-  <data name="Introduction.OSRS" xml:space="preserve"><value>Grand Exchange prices from the RuneScape Wiki, closed once a day.
-
-We sell no items and no gold.</value></data>
-  <data name="Introduction.RS3" xml:space="preserve"><value>{0} prices as items trade on the Grand Exchange, from the real-time prices of the RuneScape Wiki. We sell no items and no gold.</value></data>
-  <data name="Introduction.FFXIV" xml:space="preserve"><value>Prices are in gil, from one data center in each region: Aether, Light, Mana and Materia. Players upload them to Universalis from the market board.
-
-Virtual Economy Index sells no items and no gil, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
-  <data name="Introduction.EVE" xml:space="preserve"><value>Prices are in ISK: the lowest sell order in Jita, read from CCP's own interface. The map compares it with Amarr, Dodixie, Rens and Hek.
-
-Virtual Economy Index sells no items and no ISK, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
-  <data name="Introduction.Albion" xml:space="preserve"><value>{0} prices in silver, normal quality, European server. Players share what they see on the market through the Albion Online Data Project, and a price nobody has seen for a day is left out.
-
-Every city has a market of its own. The price of an item is the middle of the seven.
-
-We sell no items and no silver.</value></data>
-  <data name="AllItemsLink" xml:space="preserve"><value>All items, listed alphabetically</value></data>
   <data name="MarketplaceCountInWords" xml:space="preserve"><value>several</value><comment>Takes the place of the number in "from {n} marketplaces" of the page description.</comment></data>
-  <data name="Introduction.GW2" xml:space="preserve"><value>Every price is the lowest sell offer on the trading post, read from the game every hour. Older days come from DataWars2, a project of the community.
-
-The trading post keeps 15 percent of every sale. We sell no items and no gold, and nothing here is advice to buy or sell.</value></data>
-  <data name="Introduction.Rust" xml:space="preserve"><value>{0} skin prices from Waxpeer, Skinport and rust.tm, read every half hour. They are what sellers ask, not what was paid. The more copies are for sale, the more the price can be trusted.</value></data>
-  <data name="Introduction.Dota 2" xml:space="preserve"><value>{0} item prices from Waxpeer, Skinport and market.dota2.net, read every half hour. They are what sellers ask, not what was paid. The more copies are for sale, the more the price can be trusted.</value></data>
-  <data name="Introduction.TF2" xml:space="preserve"><value>{0} item prices from Waxpeer, Skinport and tf2.tm, read every half hour. They are what sellers ask, not what was paid. The more copies are for sale, the more the price can be trusted.</value></data>
-  <data name="Introduction.Warframe" xml:space="preserve"><value>Every price is the lowest offer in platinum of a player who is online on warframe.market. Older days are averages of the trades players reported there.
-
-Mods and arcanes have two prices: unranked and at their highest rank.</value></data>
   <data name="ItemCount.Magic" xml:space="preserve"><value>{0} cards</value></data>
   <data name="ItemCountOne.Magic" xml:space="preserve"><value>{0} card</value></data>
   <data name="ItemsTrackedLabel.Magic" xml:space="preserve"><value>Cards tracked</value></data>
-  <data name="AllItemsLink.Magic" xml:space="preserve"><value>All cards, listed alphabetically</value></data>
+  <data name="Source" xml:space="preserve"><value>Lowest asking prices from public marketplaces, read every half hour.</value></data>
+  <data name="Source.Magic" xml:space="preserve"><value>The TCGplayer market price of one regular printing of each card, from Scryfall, updated once a day.</value></data>
+  <data name="Source.PoE" xml:space="preserve"><value>Prices in Chaos Orbs from trades on the Currency Exchange, read every hour. Current challenge league, PC.</value></data>
+  <data name="Source.PoE2" xml:space="preserve"><value>Prices in Exalted Orbs from trades on the Currency Exchange, read every hour. Current challenge league.</value></data>
+  <data name="Source.SkyBlock" xml:space="preserve"><value>Prices in coins: the cheapest offer on the Bazaar, read several times an hour.</value></data>
+  <data name="Source.OSRS" xml:space="preserve"><value>Grand Exchange prices in gold, from the real-time prices of the RuneScape Wiki.</value></data>
+  <data name="Source.RS3" xml:space="preserve"><value>Grand Exchange prices in gold, from the real-time prices of the RuneScape Wiki.</value></data>
+  <data name="Source.FFXIV" xml:space="preserve"><value>Market board prices in gil from Aether, Light, Mana and Materia, uploaded by players to Universalis.</value></data>
+  <data name="Source.EVE" xml:space="preserve"><value>Prices in ISK: the lowest sell order in Jita, read from the game itself.</value></data>
+  <data name="Source.Albion" xml:space="preserve"><value>Prices in silver, shared by players through the Albion Online Data Project. The middle of the seven cities, European server.</value></data>
+  <data name="Source.GW2" xml:space="preserve"><value>The lowest sell offer on the trading post, read every hour. Older history: DataWars2.</value></data>
+  <data name="Source.Rust" xml:space="preserve"><value>Lowest asking prices on Waxpeer, Skinport and rust.tm, read every half hour.</value></data>
+  <data name="Source.Dota 2" xml:space="preserve"><value>Lowest asking prices on Waxpeer, Skinport and market.dota2.net, read every half hour.</value></data>
+  <data name="Source.TF2" xml:space="preserve"><value>Lowest asking prices on Waxpeer, Skinport and tf2.tm, read every half hour.</value></data>
+  <data name="Source.Warframe" xml:space="preserve"><value>Prices in platinum: the lowest offer of a seller who is online on warframe.market.</value></data>
+  <data name="Source.Pokémon" xml:space="preserve"><value>TCGplayer market prices for ungraded cards, collected by TCGCSV once a day.</value></data>
+  <data name="Source.Yu-Gi-Oh!" xml:space="preserve"><value>TCGplayer market prices for ungraded cards, collected by TCGCSV once a day.</value></data>
+  <data name="SourceNotice" xml:space="preserve"><value></value><comment>Only the words a source or a publisher asks for.</comment></data>
+  <data name="SourceNotice.Magic" xml:space="preserve"><value>This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Virtual Economy Index is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast.</value><comment>The notice the Fan Content Policy asks for (docs/expansion/sources/scryfall.md, point 9).</comment></data>
+  <data name="SourceNotice.Pokémon" xml:space="preserve"><value>This site uses TCGplayer data but is not endorsed or certified by TCGplayer.</value></data>
+  <data name="SourceNotice.Yu-Gi-Oh!" xml:space="preserve"><value>This site uses TCGplayer data but is not endorsed or certified by TCGplayer.</value></data>
+  <data name="SourceMethod" xml:space="preserve"><value>How we price</value></data>
   <data name="StageLead" xml:space="preserve"><value>{0} items, priced every day.</value></data>
   <data name="StageLead.Albion" xml:space="preserve"><value>{0} items in seven cities.</value></data>
   <data name="StageLead.Magic" xml:space="preserve"><value>{0} of the most played cards, priced every day.</value></data>
@@ -90,23 +74,15 @@ Mods and arcanes have two prices: unranked and at their highest rank.</value></d
   <data name="ItemCount.Pokémon" xml:space="preserve"><value>{0} cards</value></data>
   <data name="ItemCountOne.Pokémon" xml:space="preserve"><value>{0} card</value></data>
   <data name="ItemsTrackedLabel.Pokémon" xml:space="preserve"><value>Cards and products tracked</value></data>
-  <data name="AllItemsLink.Pokémon" xml:space="preserve"><value>All cards and sealed products, listed alphabetically</value></data>
-  <data name="StageLead.Pokémon" xml:space="preserve"><value>{0} cards and sealed products</value></data>
+  <data name="StageLead.Pokémon" xml:space="preserve"><value>{0} cards and sealed products, priced every day.</value></data>
   <data name="StageAction.Pokémon" xml:space="preserve"><value>See this card</value></data>
   <data name="SurpriseLead.Pokémon" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
-  <data name="Introduction.Pokémon" xml:space="preserve"><value>The most valuable cards of every English set since 1999, and sealed products, at the TCGplayer market price. Cards are ungraded and products unopened.
-
-Updated once a day by TCGCSV. This site is not endorsed or certified by TCGplayer.</value></data>
   <data name="MoreCategoriesHeading.Yu-Gi-Oh!" xml:space="preserve"><value>Older sets</value></data>
   <data name="CategoriesHeading.Yu-Gi-Oh!" xml:space="preserve"><value>The most valuable cards of every set</value></data>
   <data name="ItemCount.Yu-Gi-Oh!" xml:space="preserve"><value>{0} cards</value></data>
   <data name="ItemCountOne.Yu-Gi-Oh!" xml:space="preserve"><value>{0} card</value></data>
   <data name="ItemsTrackedLabel.Yu-Gi-Oh!" xml:space="preserve"><value>Cards tracked</value></data>
-  <data name="AllItemsLink.Yu-Gi-Oh!" xml:space="preserve"><value>All cards, listed alphabetically</value></data>
   <data name="StageLead.Yu-Gi-Oh!" xml:space="preserve"><value>{0} of the most valuable cards, priced every day.</value></data>
   <data name="StageAction.Yu-Gi-Oh!" xml:space="preserve"><value>See this card</value></data>
   <data name="SurpriseLead.Yu-Gi-Oh!" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
-  <data name="Introduction.Yu-Gi-Oh!" xml:space="preserve"><value>The most valuable cards of every English set since 2002, at the TCGplayer market price for an ungraded card. The code after a name, such as LOB-EN005, names the set.
-
-Updated once a day by TCGCSV. This site is not endorsed or certified by TCGplayer.</value></data>
 </root>
