@@ -14,6 +14,7 @@ public sealed class StoryShortCodesModule : IFeatureModule
         services.AddScoped<StoryPanelFactory>();
         services.AddScoped<CaseOpeningStory>();
         services.AddScoped<IShortCodeResolver, ItemStoryShortCodeResolver>();
+        services.AddScoped<IShortCodeResolver, TimesShortCodeResolver>();
         services.AddScoped<IShortCodeResolver, CaseStoryShortCodeResolver>();
         services.AddScoped<IShortCodeResolver, CaseOpeningShortCodeResolver>();
     }

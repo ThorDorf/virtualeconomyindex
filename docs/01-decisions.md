@@ -116,6 +116,7 @@ Lowercase, hyphenated, trailing slash, no file extensions, no query parameters o
 /cs2/updates/                                  list of game updates and releases
 /cs2/updates/{slug}/                           release pages for new cases, collections and game updates
 /cs2/tools/{tool}/                             calculators
+/tools/                                        the tools of every game (owner decision 2026-12-23)
 /marketplaces/  /marketplaces/{marketplace}/  /marketplaces/{a}-vs-{b}/   (alphabetical order is canonical)
 /indexes/  /indexes/{index}/
 /currencies/  /currencies/{currency}/          game currencies in real money (later phase)

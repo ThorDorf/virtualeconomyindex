@@ -164,7 +164,9 @@ Articles told in pictures. When one of these is the first thing in a text, it op
 
 | Code | Renders |
 |---|---|
-| `{{pair:<item-slug>:<item-slug>}}` | Two items against each other on their own colours, with picture and price. `<item-slug>/<variant-slug>` picks a variant. |
+| `{{pair:<item-slug>:<item-slug>}}` | Two items against each other on their own colours, with picture and price. `<item-slug>/<variant-slug>` picks a variant, `<item-slug>@<game-slug>` an item of another game. |
+| `{{board:<item-slug>:<item-slug>…}}` | Up to 12 items beside each other. |
+| `{{times:<item-slug>:<item-slug>}}` | In a sentence: how many of the second item the first one buys. |
 | `{{show:<item-slug>}}` | One item, as large as the screen. |
 | `{{case-story:knife:<case-slug>}}` | What a knife costs from the case, and what the middle knife of the case costs to buy. |
 | `{{case-story:key:<case-slug>}}` | The case against its key. |

@@ -47,25 +47,26 @@
 }
 
 /* The grounds reach both edges; the body clips what is too much. */
-.article-layout > .prose > :is(.story-panels, .case-wall, .case-board) {
+.article-layout > .prose > :is(.story-panels, .case-wall, .story-board) {
   width: 100vw;
   max-width: none;
   margin-inline: calc(50% - 50vw);
   margin-block: calc(var(--spacing) * 10);
 }
 
-.article-layout--open > .prose > .story-panels:first-child {
+.article-layout--open > .prose > :first-child:first-child {
   margin-block-start: 0;
 }
 
 .story-panels {
   display: grid;
-  grid-auto-rows: minmax(15rem, calc(50svh - 5.75rem));
+  grid-auto-rows: minmax(14rem, calc((100svh - 11.5rem - var(--foot-inset, 0px)) / 2));
 }
 
 .prose .story-panel {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  grid-template-rows: minmax(0, 1fr);
+  grid-auto-rows: auto;
   justify-items: center;
   padding: calc(var(--spacing) * 5) var(--spacing-page, 1rem) calc(var(--spacing) * 5);
   background: oklch(var(--story-lightness) 0.105 var(--tint-hue));
@@ -86,6 +87,12 @@
   object-fit: contain;
   filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.24));
   transition: scale var(--duration-base) var(--ease-standard);
+}
+
+/* Without a picture the words stand in the middle. */
+.story-panel:not(:has(.story-panel__picture)) {
+  grid-template-rows: none;
+  align-content: center;
 }
 
 .story-panel__label {
@@ -204,8 +211,8 @@
   text-align: center;
 }
 
-/* Every case, the least bad first. */
-.prose .case-board__list {
+/* Up to twelve things beside each other. */
+.prose .story-board__list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
@@ -213,12 +220,12 @@
   list-style: none;
 }
 
-.prose .case-board__list > li {
+.prose .story-board__list > li {
   display: grid;
   margin: 0;
 }
 
-.prose .case-board__case {
+.prose .story-board__entry {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -229,7 +236,7 @@
   text-decoration: none;
 }
 
-.case-board .case-board__picture {
+.story-board .story-board__picture {
   width: 100%;
   max-width: 10rem;
   height: auto;
@@ -238,20 +245,20 @@
   overflow: visible;
 }
 
-.case-board__number {
+.story-board__number {
   font-size: 1.75rem;
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.03em;
 }
 
-.case-board__name {
+.story-board__name {
   font-size: 0.875rem;
   line-height: 1.3;
   text-wrap: balance;
 }
 
-:is(.story-panel, .case-wall__finds a, .case-board__case):focus-visible {
+:is(.story-panel, .case-wall__finds a, .story-board__entry):focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: -3px;
 }
@@ -268,7 +275,7 @@
     font-size: clamp(3rem, 5vw, 4rem);
   }
 
-  .article-layout > .prose > :is(.story-panels, .case-wall, .case-board) {
+  .article-layout > .prose > :is(.story-panels, .case-wall, .story-board) {
     margin-block: calc(var(--spacing) * 16);
   }
 
@@ -313,7 +320,7 @@
     max-width: 80rem;
   }
 
-  .prose .case-board__list {
+  .prose .story-board__list {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
