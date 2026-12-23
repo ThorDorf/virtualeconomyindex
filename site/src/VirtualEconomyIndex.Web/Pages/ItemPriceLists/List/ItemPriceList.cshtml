@@ -1,12 +1,15 @@
 @page "/{gameSlug:game}/prices/{listSlug}/"
 @model VirtualEconomyIndex.Web.Pages.ItemPriceLists.List.ItemPriceListModel
 @using System.Globalization
-@using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Pages.Support
-@{
-    var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+@if (Model.Showroom is not null)
+{
+    <vc:item-showroom content="@Model.Showroom" />
 }
-<vc:stage content="@(Model.View.Stage with { Trail = trail })" />
+else
+{
+    <vc:stage content="@Model.View.Stage" />
+}
 @if (Model.View.Rows.Count == 0)
 {
     <section class="page-section">
@@ -64,6 +67,22 @@ else
                     <p>@explanation.Text <a href="@explanation.SourceUrl">@Model.Text["MethodSourceLink", explanation.Name].Value</a></p>
                 }
             </div>
+        </section>
+    }
+    @if (Model.TileGroups.Count > 0)
+    {
+        <section class="page-section">
+            <h2>@Model.Text.ForGame("TilesHeading", Model.GameSlug)</h2>
+            <p class="item-grid-period">@Model.Text["TilesPeriod", Model.ChangeWindowDays].Value</p>
+            @foreach (var tiles in Model.TileGroups)
+            {
+                <ul class="item-grid item-grid--four-columns">
+                    @foreach (var tile in tiles)
+                    {
+                        <li><vc:item-graph-tile content="@tile" /></li>
+                    }
+                </ul>
+            }
         </section>
     }
     @if (Model.View.Chart is not null)

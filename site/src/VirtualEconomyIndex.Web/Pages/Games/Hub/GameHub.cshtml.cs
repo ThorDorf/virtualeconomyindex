@@ -13,6 +13,7 @@ using VirtualEconomyIndex.Web.Components.ColourWall;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemTint;
+using VirtualEconomyIndex.Web.Components.ItemShowroom;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.TradingCardBinder;
@@ -20,6 +21,7 @@ using VirtualEconomyIndex.Web.Components.TradingCardFan;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.ColourWalls;
 using VirtualEconomyIndex.Web.Pages.ItemLists.List;
+using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
 using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
@@ -62,8 +64,10 @@ public sealed class GameHubModel(
     ICategoryHighlightsQuery categoryHighlightsQuery,
     IStringLocalizer<GameHubModel> text,
     IOptions<GameHubOptions> options,
-    IOptions<MoversListOptions> moversOptions) : PublicPageModel
+    IOptions<MoversListOptions> moversOptions,
+    ItemPriceListShowroomBuilder showroomBuilder) : PublicPageModel
 {
+    private const char NoBreakSpace = '\u00A0';
     private const string ParagraphSeparator = "\n\n";
 
     /// <summary>The colour of the price game for a game without pictures.</summary>
@@ -98,6 +102,9 @@ public sealed class GameHubModel(
 
     /// <summary>The opening of a game without an index: the item that rose most this week. Null when the game has an index or nothing rose.</summary>
     public StageContent? Stage { get; private set; }
+
+    /// <summary>The famous items that open the hub in place of <see cref="Stage"/>; usually null.</summary>
+    public ItemShowroomContent? Showroom { get; private set; }
 
     /// <summary>The items that rose most this week, after the one on the stage.</summary>
     public IReadOnlyList<ItemGraphTileContent> RisingItems { get; private set; } = [];
@@ -162,6 +169,22 @@ public sealed class GameHubModel(
         Tiles = BuildTiles(hub, listEntry);
         Chart = chartIndex is null ? null : await BuildChartAsync(chartIndex, chartRange, cancellationToken);
         var items = await marketMapQuery.GetAsync(hub.Game.Slug, options.Value.MarketItemReadCount, cancellationToken);
+        FillMetadata(hub, listEntry, chartIndex);
+
+        // The name of the game stays in one row; a number at its end does not start the next.
+        Showroom = await showroomBuilder.BuildAsync(
+            hub.Game.Slug,
+            new StageContent(
+                string.Empty,
+                Kind: Heading.Replace(hub.Game.Name, hub.Game.Name.Replace(' ', NoBreakSpace), StringComparison.Ordinal),
+                Trail: [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))]),
+            cancellationToken);
+        if (Showroom is not null)
+        {
+            // Only these few items have pictures, so a map or a row of pictures would show them once more.
+            items = [];
+        }
+
         MarketMap = marketMapBuilder.BuildMap(hub.Game.Slug, items, chartRange, isRangeChosen: range is not null);
         ColourWall = await colourWalls.ReadForGameAsync(hub.Game.Slug, cancellationToken);
         RouteMap = await routeMaps.BuildForGameAsync(hub.Game.Slug, cancellationToken);
@@ -197,7 +220,6 @@ public sealed class GameHubModel(
             ActionText: text["GameAction"].Value,
             ActionUrl: play.Path);
         MoversPath = await indexStates.ResolveAsync(MoversPaths.Gainers(hub.Game.Slug), cancellationToken) == IndexState.Hidden ? null : MoversPaths.Gainers(hub.Game.Slug);
-        FillMetadata(hub, listEntry, chartIndex);
         GameShortName = shortName;
         Tint = ItemTintColour.AttributeValue(pictureColour.GetHueStep(null, hub.Game.Slug));
         if (hub.Indexes.Count == 0)
@@ -262,7 +284,7 @@ public sealed class GameHubModel(
                 .ToList();
         }
 
-        RisingItems = RisingCards.Count > 0 ? [] : rising.Skip(1)
+        RisingItems = RisingCards.Count > 0 ? [] : rising.Skip(Showroom is null ? 1 : 0).Take(options.Value.RisingItemCount)
             .Select(item => new ItemGraphTileContent(
                 item.Name,
                 ItemPageBodyBuilder.ItemPath(game.Slug, item.Slug),

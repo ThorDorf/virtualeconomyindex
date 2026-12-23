@@ -25,6 +25,11 @@ public sealed class ItemPictureColour(IOptions<ItemPageOptions> options) : IItem
             return null;
         }
 
+        if (ItemImageUrlProvider.IsDrawn(imageSourceUrl))
+        {
+            return options.Value.PictureTints.TryGetValue(imageSourceUrl, out var drawnStep) ? drawnStep : null;
+        }
+
         var hash = GetHash(imageSourceUrl);
         return steps.TryGetValue(GetLineKey(hash), out var step) ? step : hash[^1] % ItemTintColour.HueCount;
     }

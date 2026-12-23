@@ -20,7 +20,11 @@
 @{
   var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 }
-@if (Model.Stage is not null)
+@if (Model.Showroom is not null)
+{
+  <vc:item-showroom content="@Model.Showroom" />
+}
+else if (Model.Stage is not null)
 {
   <vc:stage content="@Model.Stage" />
 }
@@ -37,7 +41,7 @@ else
   </div>
 }
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 400)" />
-@if (Model.Categories.Any(category => category.ImageKey is not null))
+@if (Model.Showroom is null && Model.Categories.Any(category => category.ImageKey is not null))
 {
   <vc:picture-navigation label="@Model.CategoriesHeading" items="@Model.Categories.Select(category => new PictureNavigationItem(category.Name, category.Path, category.ImageKey)).ToList()" />
 }
@@ -86,7 +90,7 @@ else
     </ul>
   </section>
 }
-@if (Model.Categories.Count > 0 && Model.Categories.All(category => category.ImageKey is null))
+@if (Model.Categories.Count > 0 && (Model.Showroom is not null || Model.Categories.All(category => category.ImageKey is null)))
 {
   <section class="page-section" aria-labelledby="categories-heading">
     <h2 id="categories-heading">@Model.CategoriesHeading</h2>

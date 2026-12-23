@@ -10,7 +10,7 @@
     "RuneScape3": {
       "ConnectorName": "RuneScape3Wiki",
       "MarketplaceSlug": "runescape-3-grand-exchange",
-      "MaximumItems": 1000,
+      "MaximumItems": 2500,
       "ListedItemsSection": "ItemPriceLists:Games:rs3:Lists",
       "MaximumDays": 365,
       "ItemsPerRun": 10,

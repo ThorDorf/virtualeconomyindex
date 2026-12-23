@@ -37,7 +37,7 @@ public sealed class ItemPriceListRecipeComparisonBuilderTests
         Assert.Equal("earns 24.0M", comparison.Bars[0].CostText.Replace("$", string.Empty, StringComparison.Ordinal));
         var stage = builder.WithLead(new StageContent("Crafting"), comparison.Lead!);
         Assert.Equal("24.0M", stage.Number);
-        Assert.Equal("gold profit", stage.Unit);
+        Assert.Equal("gp profit", stage.Unit);
         Assert.Equal("Cut sapphires, from level 20", stage.Note);
     }
 

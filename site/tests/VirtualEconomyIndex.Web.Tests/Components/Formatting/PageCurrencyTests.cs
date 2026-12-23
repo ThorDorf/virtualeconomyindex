@@ -28,6 +28,14 @@ public sealed class PageCurrencyTests
             pageCurrency: new PageCurrency(new HttpContextAccessor { HttpContext = httpContext }, new FakeGameSlugCache(), configuration));
     }
 
+    [Theory]
+    [InlineData("osrs", 1_234_567, "1.2M gp")]
+    [InlineData("osrs", 12_345_678_901, "12.3B gp")]
+    [InlineData("osrs", 476_800, "476,800 gp")]
+    [InlineData("cs2", 12_345, "$12,345")]
+    public void A_tile_shortens_a_price_of_many_digits(string gameSlug, long price, string expected) =>
+        Assert.Equal(expected, CreateFormatter(gameSlug).FormatShortPrice(price));
+
     [Fact]
     public void A_page_of_a_game_with_its_own_currency_shows_whole_gold_pieces()
     {
