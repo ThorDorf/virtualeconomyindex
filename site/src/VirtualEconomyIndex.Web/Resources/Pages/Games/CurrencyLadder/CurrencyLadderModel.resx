@@ -7,5 +7,5 @@
   <data name="Heading" xml:space="preserve"><value>The currency ladder</value></data>
   <data name="IsWorth" xml:space="preserve"><value>is worth</value></data>
   <data name="Hint" xml:space="preserve"><value>Pick any two to compare them.</value></data>
-  <data name="Note" xml:space="preserve"><value>The further apart two rungs are, the bigger the jump in value.</value></data>
+  <data name="Note" xml:space="preserve"><value>A bigger gap is a bigger jump in value, up to about 50 times.</value></data>
 </root>
