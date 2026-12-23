@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Web.Tests.Components.TradingCard;
 using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -356,6 +357,7 @@ public sealed class ItemListPageModelTests : IDisposable
                 new FixedAllItemsPageQuery(totalCount: 1)),
             formatter,
             new FakeItemPictureColour(),
+            TradingCardFactoryFixture.Create(),
             text,
             provider.GetRequiredService<IOptions<ItemListOptions>>(),
             Options.Create(new ItemPageOptions()));

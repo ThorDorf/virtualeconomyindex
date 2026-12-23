@@ -82,7 +82,7 @@
   content: "\2212";
 }
 
-.more-categories > summary h3 {
+.more-categories > summary :is(h2, h3) {
   margin: 0;
 }
 

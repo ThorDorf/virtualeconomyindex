@@ -32,7 +32,7 @@ public sealed class ItemPriceListViewBuilder(
         return new ItemPriceListView(
             BuildStage(gameSlug, listSlug, list, rows, lead) with
             {
-                Lead = text.OfGame(gameSlug, listSlug + ".Introduction").Value,
+                Lead = text.OfGame(gameSlug, listSlug + ".Introduction") is { ResourceNotFound: false } introduction ? introduction.Value : null,
                 ActionText = lead?.Row.UrlPath is null ? null : text["StageItemLink", lead.Row.Name].Value,
                 ActionUrl = lead?.Row.UrlPath,
                 Choices = [.. game.Lists
@@ -108,7 +108,7 @@ public sealed class ItemPriceListViewBuilder(
     private StageContent BuildStage(string gameSlug, string listSlug, ItemPriceListReadModel list, List<PricedRow> rows, PricedRow? lead)
     {
         var game = options.Value.Games[gameSlug];
-        var stage = new StageContent(text.OfGame(gameSlug, listSlug + ".LinkText").Value, list.GameName, Tint: game.Lists[listSlug].Tint ?? game.Tint);
+        var stage = new StageContent(text.OfGame(gameSlug, listSlug + ".LinkText").Value, list.GameName, Tint: game.Lists[listSlug].Tint ?? game.Tint) { HasSmallKind = true };
         if (lead is null)
         {
             return stage;

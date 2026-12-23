@@ -69,4 +69,6 @@
   <data name="PriceSourceName.yu-gi-oh" xml:space="preserve"><value>TCGplayer</value></data>
   <data name="PriceBasisVariant.pokemon" xml:space="preserve"><value>Market price, {0}</value></data>
   <data name="PriceBasisVariant.yu-gi-oh" xml:space="preserve"><value>Market price, {0}</value></data>
+  <data name="ViewOffer.Pokémon.Sealed" xml:space="preserve"><value>See this product on {1}</value></data>
+  <data name="PriceBasis.pokemon.Sealed" xml:space="preserve"><value>Market price, sealed</value></data>
 </root>

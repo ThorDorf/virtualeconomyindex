@@ -82,6 +82,9 @@ public sealed class ItemPriceListModel(
     /// <summary>True for <c>?columns=all</c>: a narrow screen shows every column and scrolls sideways.</summary>
     public bool ShowAllColumns { get; private set; }
 
+    /// <summary>The first this many methods of a long table are open, the others folded.</summary>
+    public int OpenMethodRows => options.Value.OpenMethodRows;
+
     public IStringLocalizer<ItemPriceListModel> Text => text;
 
     public async Task<IActionResult> OnGetAsync(string gameSlug, string listSlug, string? columns, CancellationToken cancellationToken)

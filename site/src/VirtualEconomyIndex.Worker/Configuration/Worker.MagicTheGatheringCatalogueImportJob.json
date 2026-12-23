@@ -17,6 +17,7 @@
       "ExcludedSetTypes": [ "box", "masterpiece", "memorabilia", "promo" ],
       "ExcludedSetCodes": [ "sum" ],
       "PreferredPrintingAgeDays": 365,
+      "PictureAddressPattern": "https://cards.scryfall.io/normal/front/{0}/{1}/{2}.jpg",
       "Rarities": {
         "common": { "Name": "Common", "ColourHex": "#1a1718", "SortOrder": 1 },
         "uncommon": { "Name": "Uncommon", "ColourHex": "#707883", "SortOrder": 2 },

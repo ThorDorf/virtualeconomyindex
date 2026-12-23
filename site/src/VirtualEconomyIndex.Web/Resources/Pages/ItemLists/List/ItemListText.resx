@@ -66,6 +66,9 @@
   <data name="CardWindow7Days" xml:space="preserve"><value>7 days</value></data>
   <data name="CardPeriod24Hours" xml:space="preserve"><value>Change in 24 hours</value></data>
   <data name="CardPeriod7Days" xml:space="preserve"><value>Change in 7 days</value></data>
+  <data name="StageWindow30Days" xml:space="preserve"><value>in 30 days</value></data>
+  <data name="StageNoteMostValuable" xml:space="preserve"><value>{0}, the most valuable here</value></data>
+  <data name="ViewCards" xml:space="preserve"><value>Cards</value></data>
   <data name="ViewLines" xml:space="preserve"><value>Price lines</value></data>
   <data name="CardPeriod30Days" xml:space="preserve"><value>Change in 30 days</value></data>
   <data name="StageAction.Magic" xml:space="preserve"><value>See this card</value></data>
@@ -123,4 +126,7 @@
   <data name="LinkAllItems.Yu-Gi-Oh!" xml:space="preserve"><value>All Yu-Gi-Oh! cards</value></data>
   <data name="DescriptionWithoutRange.Pokémon" xml:space="preserve"><value>Prices of {0} Pokémon cards of this set, with the change of each card over a day, a week and a month.</value></data>
   <data name="DescriptionWithoutRange.Yu-Gi-Oh!" xml:space="preserve"><value>Prices of {0} Yu-Gi-Oh! cards of this set, with the change of each card over a day, a week and a month.</value></data>
+  <data name="Introduction.Pokémon.Sealed" xml:space="preserve"><value>{0} sealed products, the most valuable first.</value></data>
+  <data name="IntroductionWithRange.Pokémon.Sealed" xml:space="preserve"><value>{0} sealed products, from {2} to {3}.</value></data>
+  <data name="StageAction.Pokémon.Sealed" xml:space="preserve"><value>See this product</value></data>
 </root>

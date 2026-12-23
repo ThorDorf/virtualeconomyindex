@@ -8,6 +8,7 @@
     "ChangeToleranceDays": 7,
     "MaximumDaysToBuyMethodItems": 30,
     "MaximumRecipeBars": 9,
+    "OpenMethodRows": 8,
     "RecipeAverageDays": 7,
     "MaximumLeadLevel": 70,
     "ItemPageTimeLimitMilliseconds": 2000,

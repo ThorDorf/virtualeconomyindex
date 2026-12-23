@@ -49,6 +49,8 @@ public sealed class TcgCsvConnectorTests : IDisposable
         handler.Map(HttpMethod.Get, "/tcgplayer/3/604/prices", FixturePath.For(Name, "prices-base-set-constructed.json"));
         handler.Map(HttpMethod.Get, "/tcgplayer/3/2848/products", FixturePath.For(Name, "products-evolving-skies-constructed.json"));
         handler.Map(HttpMethod.Get, EvolvingSkiesPricesPath, FixturePath.For(Name, "prices-evolving-skies-constructed.json"));
+        handler.Map(HttpMethod.Get, "/tcgplayer/3/2374/products", FixturePath.For(Name, "products-miscellaneous-constructed.json"));
+        handler.Map(HttpMethod.Get, "/tcgplayer/3/2374/prices", FixturePath.For(Name, "prices-miscellaneous-constructed.json"));
     }
 
     private TcgCsvConnector Connector => provider.GetRequiredService<TcgCsvConnector>();
@@ -69,8 +71,9 @@ public sealed class TcgCsvConnectorTests : IDisposable
         var observations = await FetchAsync(prepared.ResumeCursor);
         Assert.All(observations, observation => Assert.True(MarketplaceObservationValidator.IsValid(observation, out var reason), reason));
 
-        // Six cards of each set; the box, the code card, the finish without a price and the two sets that are not followed are left out.
-        Assert.Equal(14, observations.Count);
+        // Six cards of each set, the booster box and the tin; the code cards, the finish without a price, the jumbo cards and the set
+        // that is not out yet are left out.
+        Assert.Equal(16, observations.Count);
         var charizard = Assert.Single(observations, observation => observation.ExternalItemIdentifier!.StartsWith("42004:", StringComparison.Ordinal));
         Assert.Equal("42004:Unlimited Holofoil", charizard.ExternalItemIdentifier);
         Assert.Equal(420.25m, charizard.LowestPrice);
@@ -92,6 +95,19 @@ public sealed class TcgCsvConnectorTests : IDisposable
         Assert.Equal("Secret Rare", umbreon.Rarity);
         Assert.Equal("Darkness", umbreon.CardType);
         Assert.Equal(new DateOnly(2021, 8, 27), umbreon.SetReleasedOn);
+    }
+
+    [Fact]
+    public async Task ASealedProductHasNoNumberAndAGroupThatIsNoSetGivesOnlySealedProducts()
+    {
+        await PrepareAsync(null);
+
+        var sealedProducts = (await ReadCardsAsync()).Where(card => card.IsSealed).OrderBy(card => card.ProductIdentifier).ToList();
+
+        Assert.Equal(["Base Set Booster Box", "Kanto Power Mini Tin"], sealedProducts.Select(product => product.Name));
+        Assert.All(sealedProducts, product => Assert.Empty(product.Number));
+        Assert.Equal("Base Set", sealedProducts[0].SetName);
+        Assert.DoesNotContain(await ReadCardsAsync(), card => card.Name.Contains("Jumbo", StringComparison.Ordinal));
     }
 
     [Theory]
@@ -132,7 +148,7 @@ public sealed class TcgCsvConnectorTests : IDisposable
 
         Assert.Equal(SnapshotPreparationStatus.Ready, prepared.Status);
         var cards = await ReadCardsAsync(YuGiOhName);
-        Assert.Equal(12, (await ReadCardsAsync()).Count);
+        Assert.Equal(14, (await ReadCardsAsync()).Count);
 
         // Without the booster packs and the set of 2027; the card without a price is kept for naming only.
         Assert.Equal(21, cards.Count);
@@ -173,7 +189,7 @@ public sealed class TcgCsvConnectorTests : IDisposable
         var last = await PrepareAsync(third.ResumeCursor);
 
         Assert.Equal(SnapshotPreparationStatus.Ready, last.Status);
-        Assert.Equal(12, (await ReadCardsAsync()).Count);
+        Assert.Equal(14, (await ReadCardsAsync()).Count);
 
         // The set before it was read once and not again after each failure.
         Assert.Equal(2, handler.ReceivedRequests.Count(request => request.RequestUri!.AbsolutePath == "/tcgplayer/3/604/prices"));
@@ -198,7 +214,7 @@ public sealed class TcgCsvConnectorTests : IDisposable
         var finished = await PrepareAsync(started.ResumeCursor);
 
         Assert.Equal(SnapshotPreparationStatus.Ready, finished.Status);
-        Assert.Equal(12, (await ReadCardsAsync()).Count);
+        Assert.Equal(14, (await ReadCardsAsync()).Count);
     }
 
     [Fact]

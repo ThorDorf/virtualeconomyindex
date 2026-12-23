@@ -1,9 +1,23 @@
 @model VirtualEconomyIndex.Web.Pages.ItemPriceLists.Board.ExchangeBoardContent
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.ItemPriceLists.List.ItemPriceListModel> Text
 <require-script name="exchange-board" />
-<section class="page-section exchange-board" aria-labelledby="exchange-board-heading" data-enhance="exchange-board" data-ground="board" data-item-tint="@Model.Tint">
-  <h2 id="exchange-board-heading">@Model.Heading</h2>
-  <p class="exchange-board__note">@Model.Note</p>
+<section class="page-section exchange-board@(Model.PageName is null ? null : " exchange-board--opening")" aria-labelledby="exchange-board-heading" data-enhance="exchange-board" data-ground="board" data-item-tint="@Model.Tint">
+  @if (Model.PageName is null)
+  {
+    <h2 id="exchange-board-heading">@Model.Heading</h2>
+  }
+  else
+  {
+    <vc:breadcrumb trail="@Model.Trail" />
+    <h1 id="exchange-board-heading"><span class="exchange-board__page">@Model.PageName<span class="visually-hidden">: </span></span>@Model.Heading</h1>
+  }
+  <div class="exchange-board__note">
+    <p>@Model.Note</p>
+    @if (Model.UpdatedAtUtc is { } updatedAt)
+    {
+      <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="updatedAt" />
+    }
+  </div>
   <table class="exchange-board__table numeric">
     <caption class="visually-hidden">@Text["most-traded.LinkText"]</caption>
     <thead>

@@ -1,0 +1,42 @@
+@model VirtualEconomyIndex.Web.Components.TradingCard.TradingCardViewModel
+@{
+  var card = Model.Content;
+  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> body = @<span class="trading-card__body">
+    <span class="trading-card__face">
+      @if (Model.Ridges.Count > 0)
+      {
+        <svg class="trading-card__landscape" viewBox="@Model.ViewBox" preserveAspectRatio="none" aria-hidden="true" focusable="false">@foreach (var ridge in Model.Ridges)
+          {<polygon points="@ridge" />}</svg>
+      }
+      <span class="trading-card__foil"></span>
+      <span class="trading-card__text">
+        <span class="trading-card__name">@card.Name@if (card.Edition is not null)
+          {<span class="trading-card__edition"> @card.Edition</span>}</span>
+        <span class="trading-card__foot"><span class="trading-card__set">@card.SetName</span> <span>@card.Number</span></span>
+      </span>
+    </span>
+  </span>;
+}
+@if (card.Picture is not null)
+{
+  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> picture = @<img class="trading-card__picture" src="@card.Picture.Url" srcset="@card.Picture.SourceSet" sizes="@(card.Picture.IsMain ? "(width >= 48rem) 21rem, 48vw" : "auto, (width >= 48rem) 16rem, 48vw")" width="488" height="680" loading="@(card.Picture.IsMain ? "eager" : "lazy")" fetchpriority="@(card.Picture.IsMain ? "high" : null)" decoding="async" alt="@card.Name">;
+  if (card.Url is null)
+  {
+    <span class="trading-card trading-card--picture">@picture(null)</span>
+  }
+  else
+  {
+    <a class="trading-card trading-card--picture" href="@card.Url">@picture(null)</a>
+  }
+
+  return;
+}
+<require-script name="trading-card" />
+@if (card.Url is null)
+{
+  <span class="@Model.CssClass" data-item-tint="@Model.Tint" data-enhance="trading-card">@body(null)</span>
+}
+else
+{
+  <a class="@Model.CssClass" href="@card.Url" data-item-tint="@Model.Tint" data-enhance="trading-card">@body(null)</a>
+}

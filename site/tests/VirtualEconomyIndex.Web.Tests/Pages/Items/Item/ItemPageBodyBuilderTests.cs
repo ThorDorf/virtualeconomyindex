@@ -14,6 +14,7 @@ using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Tests.Components.TradingCard;
 using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
@@ -33,7 +34,7 @@ public sealed class ItemPageBodyBuilderTests : IDisposable
         factory.Services.GetRequiredService<IDisplayFormatter>(),
         factory.Services.GetRequiredService<IStringLocalizer<ItemModel>>(),
         Options.Create(new ItemPageOptions()),
-        new FakeItemPictureColour());
+        new FakeItemPictureColour(), TradingCardFactoryFixture.Create());
 
     private static PriceReadModel Price(decimal amount, string? marketplace = null) =>
         new(amount, "USD", marketplace, marketplace?.ToLowerInvariant(), ObservedAtUtc);

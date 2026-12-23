@@ -1,0 +1,261 @@
+/*
+  TradingCard: a card drawn by us. Every length is a share of the width of the card (cqw), so it looks the same in a stage, a fan
+  and a pocket. It is an object: it keeps its colours in the light and in the dark theme. The script sets the --trading-card-* values.
+*/
+
+.trading-card {
+  --trading-card-light-x: 30%;
+  --trading-card-light-y: 18%;
+  --trading-card-turn-x: 0deg;
+  --trading-card-turn-y: 0deg;
+  --trading-card-lit: 0;
+  --trading-card-chroma: 0.13;
+  --trading-card-lightness: 0.4;
+  --trading-card-frame-chroma: 0.045;
+  --trading-card-frame-lightness: 0.9;
+  --trading-card-foil: 0;
+
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  container-type: inline-size;
+  perspective: 60rem;
+  color: white;
+  text-decoration: none;
+}
+
+[data-item-tint="none"].trading-card {
+  --trading-card-chroma: 0.02;
+  --trading-card-frame-chroma: 0.004;
+  --tint-hue: 285;
+}
+
+.trading-card--dark { --trading-card-lightness: 0.33; }
+.trading-card--light { --trading-card-lightness: 0.52; }
+.trading-card--frame-silver { --trading-card-frame-chroma: 0.004; }
+.trading-card--frame-gold { --trading-card-frame-chroma: 0.09; }
+.trading-card--frame-black { --trading-card-frame-lightness: 0.36; --trading-card-frame-chroma: 0.004; }
+.trading-card--foil-soft { --trading-card-foil: 0.3; }
+.trading-card--foil-strong { --trading-card-foil: 0.62; }
+.trading-card--foil-full { --trading-card-foil: 0.95; }
+
+.trading-card__body {
+  --frame-hue: var(--tint-hue);
+  --frame-colour: var(--trading-card-frame-chroma) var(--frame-hue);
+
+  position: absolute;
+  inset: 0;
+  border-radius: 4.6cqw;
+  background: linear-gradient(
+    135deg,
+    oklch(calc(var(--trading-card-frame-lightness) + 0.05) var(--frame-colour)),
+    oklch(calc(var(--trading-card-frame-lightness) - 0.16) var(--frame-colour)) 32%,
+    oklch(var(--trading-card-frame-lightness) var(--frame-colour)) 52%,
+    oklch(calc(var(--trading-card-frame-lightness) - 0.26) var(--frame-colour)) 78%,
+    oklch(calc(var(--trading-card-frame-lightness) - 0.04) var(--frame-colour))
+  );
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.2),
+    inset 0 0 0 0.35cqw rgb(255 255 255 / 0.5),
+    0 0.4cqw 0.8cqw rgb(0 0 0 / 0.25),
+    0 3cqw 5cqw rgb(0 0 0 / 0.2),
+    0 9cqw 14cqw -3cqw rgb(0 0 0 / 0.4);
+  transform: rotateX(var(--trading-card-turn-x)) rotateY(var(--trading-card-turn-y));
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+.trading-card--frame-gold .trading-card__body {
+  --frame-hue: 88;
+}
+
+.trading-card__face {
+  position: absolute;
+  inset: 3cqw;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 2.4cqw;
+  background: linear-gradient(
+    165deg,
+    oklch(calc(var(--trading-card-lightness) + 0.2) var(--trading-card-chroma) var(--tint-hue)),
+    oklch(var(--trading-card-lightness) var(--trading-card-chroma) var(--tint-hue)) 46%,
+    oklch(calc(var(--trading-card-lightness) - 0.17) calc(var(--trading-card-chroma) * 0.6) var(--tint-hue))
+  );
+  box-shadow: 0 0 0 0.3cqw rgb(0 0 0 / 0.28);
+}
+
+.trading-card__landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.trading-card__landscape polygon {
+  fill: rgb(0 0 0 / 0.18);
+  stroke: rgb(255 255 255 / 0.3);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.trading-card__landscape polygon:first-child {
+  stroke: white;
+  stroke-width: 2;
+}
+
+/* A card whose price hardly moves has only the soft echoes: one lone step as a bright line looks like a fault. */
+.trading-card--quiet .trading-card__landscape polygon:first-child {
+  stroke: rgb(255 255 255 / 0.3);
+  stroke-width: 1;
+}
+
+/* The colour shift, and over it a fine grain: strongest where the light falls. */
+.trading-card__foil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: repeating-linear-gradient(
+    115deg,
+    oklch(0.62 0.2 0),
+    oklch(0.68 0.17 60) 7%,
+    oklch(0.72 0.17 130) 14%,
+    oklch(0.66 0.15 200) 21%,
+    oklch(0.58 0.2 270) 28%,
+    oklch(0.6 0.22 330) 35%,
+    oklch(0.62 0.2 0) 42%
+  );
+  background-position: var(--trading-card-light-x) var(--trading-card-light-y);
+  background-size: 220% 220%;
+  mix-blend-mode: color-dodge;
+  mask-image: radial-gradient(farthest-corner at var(--trading-card-light-x) var(--trading-card-light-y), black, rgb(0 0 0 / 0.35) 45%, rgb(0 0 0 / 0.12));
+  opacity: calc(var(--trading-card-foil) * (0.55 + 0.45 * var(--trading-card-lit)));
+}
+
+.trading-card__face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(70% 55% at var(--trading-card-light-x) var(--trading-card-light-y), rgb(255 255 255 / 0.8), transparent),
+    repeating-linear-gradient(25deg, rgb(255 255 255 / 0.4) 0 0.18cqw, rgb(0 0 0 / 0.25) 0.18cqw 0.5cqw);
+  mix-blend-mode: soft-light;
+  opacity: calc(0.45 + 0.45 * var(--trading-card-lit));
+}
+
+/* The words stand above the foil on a darker edge, so they are readable however bright it shines. */
+.trading-card__text {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6cqw 5.6cqw 5.2cqw;
+  background: linear-gradient(rgb(0 0 0 / 0.45), transparent 34%, transparent 70%, rgb(0 0 0 / 0.55));
+}
+
+.trading-card__name {
+  font-size: 9.4cqw;
+  line-height: 1.04;
+  font-weight: 680;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  text-shadow: 0 0.2cqw 1cqw rgb(0 0 0 / 0.4);
+}
+
+.trading-card__edition {
+  display: block;
+  margin-block-start: 1.6cqw;
+  font-size: max(0.75rem, 4.6cqw);
+  line-height: 1.2;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+}
+
+.trading-card__foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4cqw;
+  font-size: max(0.75rem, 4.6cqw);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* In a pocket the words are larger in proportion; in the small fan of a set only the name is left. */
+@container (width < 14rem) {
+  .trading-card__name { font-size: 10.6cqw; }
+  .trading-card__edition,
+  .trading-card__foot { font-size: max(0.75rem, 6.6cqw); }
+}
+
+@container (width < 8.5rem) {
+  .trading-card__name { font-size: 12cqw; }
+  .trading-card__edition,
+  .trading-card__foot { display: none; }
+}
+
+a.trading-card:focus-visible {
+  outline: none;
+}
+
+a.trading-card:focus-visible .trading-card__body {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .trading-card:hover {
+    --trading-card-lit: 1;
+  }
+}
+
+/* The card on a stage takes the place of the picture. */
+.item-stage__cards {
+  align-self: center;
+  width: min(15rem, 62%);
+  margin-block: calc(var(--spacing) * 6) calc(var(--spacing) * 10);
+}
+
+.item-stage__cards:has(.trading-card-fan) {
+  width: min(12rem, 48%);
+}
+
+@media (width >= 48rem) {
+  .item-stage__cards {
+    position: absolute;
+    inset-block-start: calc(var(--spacing) * 14);
+    inset-inline-end: 12%;
+    width: min(21rem, 27vw);
+    margin: 0;
+  }
+
+  .item-stage__cards:has(.trading-card-fan) {
+    inset-block-start: calc(var(--spacing) * 20);
+    inset-inline-end: 18%;
+    width: min(17rem, 20vw);
+  }
+}
+
+/* The picture of a real card: whole, unaltered, with nothing over it. Its corners are those of the printed card. */
+.trading-card--picture {
+  perspective: none;
+}
+
+.trading-card__picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4.75cqw;
+  box-shadow:
+    0 0.4cqw 0.8cqw rgb(0 0 0 / 0.25),
+    0 6cqw 12cqw -3cqw rgb(0 0 0 / 0.4);
+}
+
+a.trading-card--picture:focus-visible .trading-card__picture {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}

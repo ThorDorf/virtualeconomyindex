@@ -39,7 +39,7 @@ public sealed class StageViewComponent(IDisplayFormatter formatter, IStringLocal
         var model = new StageViewModel(
             content with { ImageKey = hasPicture ? content.ImageKey : null },
             headingLevel == 1 ? "h1" : "h2",
-            string.Join(' ', new[] { hasPicture ? "item-stage" : "item-stage item-stage--without-picture", LongNumberClass(content.Number) }.OfType<string>()),
+            string.Join(' ', new[] { hasPicture || content.Cards is { Count: > 0 } ? "item-stage" : "item-stage item-stage--without-picture", LongNumberClass(content.Number) }.OfType<string>()),
             content.Name.Length + (content.HasSmallKind ? 0 : content.Kind?.Length ?? 0) > LongNameLength ? "item-stage__long-name" : null,
             ItemTintColour.AttributeValue(content.Tint),
             content.ChangePercent is null ? null : formatter.FormatChangePercent(content.ChangePercent),

@@ -39,6 +39,10 @@ public sealed class ItemPriceListOptions
     [Range(2, 20)]
     public int MaximumRecipeBars { get; set; }
 
+    /// <summary>The first this many rows of a long table of methods are open, the others folded.</summary>
+    [Range(2, 100)]
+    public int OpenMethodRows { get; set; }
+
     /// <summary>The days the prices of a recipe are averaged over.</summary>
     [Range(1, 31)]
     public int RecipeAverageDays { get; set; }

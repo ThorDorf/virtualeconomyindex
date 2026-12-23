@@ -32,12 +32,17 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
             return imageKey;
         }
 
-        if (string.IsNullOrWhiteSpace(imageKey) || options.Mode == ItemImageMode.Placeholder || !sizes.Contains(widthPixels))
+        if (string.IsNullOrWhiteSpace(imageKey) || options.Mode == ItemImageMode.Placeholder)
         {
             return null;
         }
 
-        var key = GetKey(imageKey);
+        if (IsCard(imageKey))
+        {
+            return options.ScryfallSizeNames.TryGetValue(widthPixels, out var sizeName) ? CardUrl(imageKey, sizeName) : null;
+        }
+
+        var key = sizes.Contains(widthPixels) ? GetKey(imageKey) : null;
         if (key is null)
         {
             return null;
@@ -58,6 +63,22 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 
     /// <summary>Whether the picture is one of our own, which no size, format or image host applies to.</summary>
     internal static bool IsDrawn([NotNullWhen(true)] string? imageKey) => imageKey?.StartsWith(DrawnPicturePath, StringComparison.Ordinal) == true;
+
+    public string? GetCardSourceSet(string? imageKey) =>
+        imageKey is null || options.Mode == ItemImageMode.Placeholder || !IsCard(imageKey) || options.ScryfallWidths.Count == 0
+            ? null
+            : string.Join(", ", options.ScryfallWidths
+                .OrderBy(size => size.Value)
+                .Select(size => string.Create(CultureInfo.InvariantCulture, $"{CardUrl(imageKey, size.Key)} {size.Value}w")));
+
+    private bool IsCard(string imageKey) => options.ScryfallBaseUrl.Length > 0 && imageKey.StartsWith(options.ScryfallBaseUrl, StringComparison.Ordinal);
+
+    /// <summary>The stored address is {host}/{size}/front/7/1/{identifier}.jpg.</summary>
+    private string CardUrl(string imageKey, string sizeName)
+    {
+        var path = imageKey[options.ScryfallBaseUrl.Length..];
+        return options.ScryfallBaseUrl + sizeName + Path.ChangeExtension(path[path.IndexOf('/', StringComparison.Ordinal)..], options.ScryfallExtension);
+    }
 
     /// <summary>
     /// The catalogue import stores the whole address, so a Steam address is cut back to its key. A picture on another host
