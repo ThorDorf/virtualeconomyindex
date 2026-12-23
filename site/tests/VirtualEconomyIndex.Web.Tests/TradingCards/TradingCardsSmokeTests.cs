@@ -143,12 +143,15 @@ public sealed class TradingCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
 
         var yuGiOhHub = await ReadPageAsync(releasedClient, "/yu-gi-oh/");
         Assert.Contains("/yu-gi-oh/the-legend-of-blue-eyes-white-dragon/", yuGiOhHub, StringComparison.Ordinal);
+        Assert.Contains("$118.91", yuGiOhHub, StringComparison.Ordinal);
+        Assert.Contains("Blue-Eyes White Dragon LOB-001", yuGiOhHub, StringComparison.Ordinal);
         Assert.Contains("Konami", yuGiOhHub, StringComparison.Ordinal);
         var exodia = await ReadPageAsync(releasedClient, "/yu-gi-oh/items/exodia-the-forbidden-one-lob-124/");
         Assert.Contains("$63.36", exodia, StringComparison.Ordinal);
         Assert.Contains("1st Edition", exodia, StringComparison.Ordinal);
         Assert.Contains("Market price, Unlimited", exodia, StringComparison.Ordinal);
         Assert.Contains("Set code: LOB-124", exodia, StringComparison.Ordinal);
+        Assert.Contains("1st Edition costs $609.97 more than Unlimited. That is about 11 times the price.", exodia, StringComparison.Ordinal);
         Assert.DoesNotContain("Pokémon", exodia, StringComparison.Ordinal);
         Assert.DoesNotContain("item-marketplaces-heading", exodia, StringComparison.Ordinal);
 

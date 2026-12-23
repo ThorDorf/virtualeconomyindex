@@ -117,6 +117,7 @@
 
   .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__name {
     font-size: var(--text-body);
+    -webkit-line-clamp: 2;
   }
 
   /* A price of millions with its unit is wider than the tile, so the unit may go to a second line. */

@@ -16,12 +16,12 @@
   <data name="GameHubInGameCurrency.Description" xml:space="preserve"><value>{gameName} item prices in the game's own currency, with daily price history and a chart for every item we follow.</value></data>
   <data name="GameHubInGameCurrency.DescriptionExtension" xml:space="preserve"><value>Updated through the day.</value></data>
   <data name="GameHubInGameCurrency.Heading" xml:space="preserve"><value>{gameName} item prices</value></data>
-  <data name="ItemList.Title" xml:space="preserve"><value>{weapon} Skins: Prices for All {count} Skins ({gameTag})</value></data>
-  <data name="ItemList.TitleWithoutGameTag" xml:space="preserve"><value>{weapon} Skins: Prices for All {count} Skins</value></data>
-  <data name="ItemList.TitleShortest" xml:space="preserve"><value>{weapon} Skins: Prices for All {count}</value></data>
-  <data name="ItemList.Description" xml:space="preserve"><value>All {count} {weapon} skins from {low} to {high}, with 30-day change, cheapest marketplace and liquidity for each.</value></data>
+  <data name="ItemList.Title" xml:space="preserve"><value>{listName}: Prices for All {count} {unitName} ({gameTag})</value></data>
+  <data name="ItemList.TitleWithoutGameTag" xml:space="preserve"><value>{listName}: Prices for All {count} {unitName}</value></data>
+  <data name="ItemList.TitleShortest" xml:space="preserve"><value>{listName}: Prices for All {count}</value></data>
+  <data name="ItemList.Description" xml:space="preserve"><value>All {count} {listPhrase} from {low} to {high}, with 30-day change, cheapest marketplace and liquidity for each.</value></data>
   <data name="ItemList.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
-  <data name="ItemList.Heading" xml:space="preserve"><value>{weapon} skins and prices</value></data>
+  <data name="ItemList.Heading" xml:space="preserve"><value>{sentenceStart} and prices</value></data>
   <data name="ItemListInGameCurrency.Title" xml:space="preserve"><value>{gameTag} {weapon}: Prices for All {count}</value></data>
   <data name="ItemListInGameCurrency.TitleWithoutGameTag" xml:space="preserve"><value>{weapon}: Prices for All {count}</value></data>
   <data name="ItemListInGameCurrency.TitleShortest" xml:space="preserve"><value>{weapon}: Prices</value></data>
@@ -31,7 +31,7 @@
   <data name="Item.Title" xml:space="preserve"><value>{item} Price, Chart and Markets ({gameTag})</value></data>
   <data name="Item.TitleWithoutGameTag" xml:space="preserve"><value>{item} Price, Chart and Markets</value></data>
   <data name="Item.TitleShortest" xml:space="preserve"><value>{item} Price and Chart</value></data>
-  <data name="Item.Description" xml:space="preserve"><value>{item} costs from {low} across {marketplaceCount} marketplaces. See {historyLength} of price history, the spread between markets and every exterior.</value></data>
+  <data name="Item.Description" xml:space="preserve"><value>{item} costs from {low} across {marketplaceCount} marketplaces. See {historyLength} of price history, {contents}.</value></data>
   <data name="Item.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Item.Heading" xml:space="preserve"><value>{item}</value></data>
   <data name="ItemInGameCurrency.Title" xml:space="preserve"><value>{item} Price and History ({gameTag})</value></data>
@@ -49,13 +49,13 @@
   <data name="Case.Title" xml:space="preserve"><value>{case} Price, Contents and Expected Value ({gameTag})</value></data>
   <data name="Case.TitleWithoutGameTag" xml:space="preserve"><value>{case} Price, Contents and Expected Value</value></data>
   <data name="Case.TitleShortest" xml:space="preserve"><value>{case} Price and Contents</value></data>
-  <data name="Case.Description" xml:space="preserve"><value>{case} costs {price}. It contains {count} skins; see each item's price and the computed expected value.</value></data>
+  <data name="Case.Description" xml:space="preserve"><value>{case} costs {price}. It contains {count} items; see each item's price and the computed expected value.</value></data>
   <data name="Case.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Case.Heading" xml:space="preserve"><value>{case}</value></data>
   <data name="CaseWithoutExpectedValue.Title" xml:space="preserve"><value>{case} Price and Contents ({gameTag})</value></data>
   <data name="CaseWithoutExpectedValue.TitleWithoutGameTag" xml:space="preserve"><value>{case} Price and Contents</value></data>
   <data name="CaseWithoutExpectedValue.TitleShortest" xml:space="preserve"><value>{case} Price</value></data>
-  <data name="CaseWithoutExpectedValue.Description" xml:space="preserve"><value>{case} costs {price}. It contains {count} skins; see every item by rarity with its current price.</value></data>
+  <data name="CaseWithoutExpectedValue.Description" xml:space="preserve"><value>{case} costs {price}. It contains {count} items; see every item by rarity with its current price.</value></data>
   <data name="CaseWithoutExpectedValue.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="CaseWithoutExpectedValue.Heading" xml:space="preserve"><value>{case}</value></data>
   <data name="Collection.Title" xml:space="preserve"><value>{collection}: All Skins and Prices ({gameTag})</value></data>

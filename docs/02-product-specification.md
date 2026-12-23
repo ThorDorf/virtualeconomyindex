@@ -144,7 +144,7 @@ Each entry lists: purpose and target queries; sections top to bottom; title, met
 - **Title:** `{Case}: Price, Contents and Expected Value`. **Meta:** `{Case} costs {ReferencePrice}. Expected value {ExpectedValue} per opening including the key, return {ReturnOnInvestment}. Full contents with odds and prices.` **H1:** `{Case}: price, contents and expected value`. List title: `CS2 Case Prices and Expected Value: All {CaseCount} Cases`.
 - **Links out:** every content item, collection, case index, expected value tool prefilled, 4 similar cases. **Call to action:** `Open the expected value calculator`.
 - **Structured data:** `Product` on a test batch of 10 cases first (SEO-4); breadcrumb only for the rest until the test is read. Google's restricted list for product snippets names gambling-related products and weapons, so the markup may never show a price; no forecast depends on it.
-- **Gate:** at least 3 marketplaces with a current case price, 30 days of history, complete contents list, and an expected value for today (section 4.1: prices cover at least 90 percent of openings). **Advertising:** A1, A2, A3 after section 9.
+- **Gate:** at least 3 marketplaces with a current case price, 30 days of history, complete contents list, and an expected value for today (section 4.1: prices cover at least 90 percent of openings). A capsule or package has no published odds and so no expected value; there 90 percent of its items need a price. **Advertising:** A1, A2, A3 after section 9.
 
 ### 3.7 Collection list and page `/cs2/collections/{collection}/` (Phase 1)
 

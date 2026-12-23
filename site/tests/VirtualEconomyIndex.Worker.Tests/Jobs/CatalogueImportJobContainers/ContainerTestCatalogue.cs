@@ -70,4 +70,25 @@ internal static class ContainerTestCatalogue
         var snapshot = TestCatalogue.Snapshot(skins, variants, simpleItems, containers, contentHash);
         return snapshot with { Collections = collections };
     }
+
+    /// <summary>The first skin a second time under the same names, as the source lists two models of one skin; the case and the collection name the second.</summary>
+    public static CounterStrike2CatalogueSnapshot WithTwinOfTheFirstSkin(string contentHash)
+    {
+        const string twinKey = "test-skin-twin";
+        var snapshot = Build(contentHash);
+        var first = snapshot.Skins.Single(skin => skin.SourceKey == "test-skin-0");
+        return snapshot with
+        {
+            Skins = [.. snapshot.Skins, first with { SourceKey = twinKey }],
+            Variants = [.. snapshot.Variants, TestCatalogue.Variant(twinKey, first.Name + " (Field-Tested)", "Field-Tested")],
+            Containers =
+            [
+                .. snapshot.Containers.Select(container => container with
+                {
+                    Contents = [.. container.Contents.Select(content => content.ItemSourceKey == "test-skin-0" ? content with { ItemSourceKey = twinKey } : content)],
+                }),
+            ],
+            Collections = [.. snapshot.Collections.Select(collection => collection with { ItemSourceKeys = [.. collection.ItemSourceKeys.Select(key => key == "test-skin-0" ? twinKey : key)] })],
+        };
+    }
 }
