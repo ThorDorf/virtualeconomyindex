@@ -43,12 +43,25 @@ public sealed class ExchangeBoardBuilderTests
         Assert.Contains("12", excerpt.Link.Text, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("osrs", "Gold traded a day", "1,000,000")]
+    [InlineData("gw2", "Gold traded a day", "100")]
+    [InlineData("warframe", "Platinum traded a day", "1,000,000")]
+    public void The_value_traded_is_counted_in_the_money_of_its_heading(string gameSlug, string heading, string expected)
+    {
+        var board = Build(gameSlug, null, Row("Item", 100_000m, 100_000m))!;
+
+        Assert.Equal((heading, expected), (board.DailyValueLabel, board.Rows[0].DailyValue.Text));
+    }
+
     [Fact]
     public void Without_trades_there_is_no_board() => Assert.Null(Build());
 
     private static ExchangeBoardContent? Build(params ItemPriceListRowReadModel[] rows) => Build(null, rows);
 
-    private static ExchangeBoardContent? Build(int? maximumRows, params ItemPriceListRowReadModel[] rows)
+    private static ExchangeBoardContent? Build(int? maximumRows, params ItemPriceListRowReadModel[] rows) => Build("osrs", maximumRows, rows);
+
+    private static ExchangeBoardContent? Build(string gameSlug, int? maximumRows, params ItemPriceListRowReadModel[] rows)
     {
         using var factory = new HostingWebApplicationFactory();
         using var scope = factory.Services.CreateScope();
@@ -56,7 +69,7 @@ public sealed class ExchangeBoardBuilderTests
         Assert.Equal("most-traded", builder.FindListSlug("osrs"));
         Assert.Null(builder.FindListSlug("cs2"));
         return builder.Build(
-            "osrs",
+            gameSlug,
             "most-traded",
             new ItemPriceListReadModel(20, "Old School RuneScape", new DateOnly(2026, 12, 21), rows) { TotalDailyValue = 1_400_000_000_000m, TotalItemCount = 215 },
             maximumRows);

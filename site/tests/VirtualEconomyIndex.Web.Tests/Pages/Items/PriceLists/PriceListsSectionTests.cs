@@ -70,6 +70,7 @@ public sealed class PriceListsSectionTests
             new ItemPriceListReader(new FakeQuery(answer), Options.Create(options)),
             Options.Create(options),
             Options.Create(new ItemPageOptions()),
+            new VirtualEconomyIndex.Web.Tests.Pages.Items.Variant.FakeItemPictureColour(),
             Localizer<ItemPriceListModel>(),
             Localizer<PriceListsSection>(),
             TimeProvider.System,

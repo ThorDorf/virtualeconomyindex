@@ -21,6 +21,10 @@ public sealed class ItemPriceListGameOptions
     [Range(31, 365)]
     public int ChangeWindowDays { get; set; }
 
+    /// <summary>The units of the stored prices in one unit of the value traded: prices of Guild Wars 2 are in copper, its trade is counted in gold.</summary>
+    [Range(1, 1000000)]
+    public int UnitsPerTradedValue { get; set; } = 1;
+
     /// <summary>The colour of the game on its stages: a hue step of the design system.</summary>
     [Range(0, ItemTintColour.HueCount - 1)]
     public int Tint { get; set; }

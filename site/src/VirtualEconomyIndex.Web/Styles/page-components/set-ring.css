@@ -74,9 +74,9 @@
   font-size: var(--text-heading-3);
 }
 
-/* The lines of the longest sentence are kept free, so that the list does not jump when the sentence changes. */
+/* Two lines are kept free on a phone, so that the list does not jump when the sentence changes. */
 .set-ring__comparison {
-  min-height: 4.35em;
+  min-height: 2.9em;
   margin: calc(var(--spacing) * 4) 0 0;
   font-size: 1.1875rem;
   line-height: 1.45;
@@ -96,7 +96,29 @@
   font-weight: 600;
 }
 
-.set-ring__part:has(:enabled) {
+.set-ring__whole {
+  margin: calc(var(--spacing) * 2) 0 0;
+  padding-block-start: calc(var(--spacing) * 2);
+  border-block-start: 1px solid var(--color-border);
+}
+
+a.set-ring__name {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+a.set-ring__name:not(:hover, :focus-visible) {
+  text-decoration: none;
+}
+
+/* The colour dot is small; the finger gets the whole height of the line. */
+.set-ring__box::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+
+.set-ring__box:enabled {
   cursor: pointer;
 }
 
@@ -131,7 +153,6 @@
   border: 2px solid var(--set-ring-colour, var(--color-tint-step-6));
   border-radius: var(--radius-full);
   background: var(--set-ring-colour, var(--color-tint-step-6));
-  cursor: inherit;
 }
 
 .set-ring__box:checked {
@@ -187,7 +208,7 @@
   }
 
   .set-ring__comparison {
-    min-height: 2.9em;
+    min-height: 1.45em;
   }
 
   .item-stage.set-ring h2 {

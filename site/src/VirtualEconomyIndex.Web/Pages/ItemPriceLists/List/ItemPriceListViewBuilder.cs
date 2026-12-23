@@ -9,6 +9,7 @@ using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
@@ -17,6 +18,7 @@ namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 public sealed class ItemPriceListViewBuilder(
     IDisplayFormatter formatter,
     IStringLocalizer<ItemPriceListModel> text,
+    IItemPictureColour pictureColour,
     IOptions<ItemPriceListOptions> options)
 {
     private const decimal ChartStart = 100m;
@@ -124,10 +126,13 @@ public sealed class ItemPriceListViewBuilder(
 
         // Gold is written out beside the number; every other currency is printed as on the item pages.
         var isGold = isTraining || !pageFormat.IsCopper;
+        var image = game.Lists[listSlug].IsRankedByValue ? lead.Row.ImageSourceUrl : null;
         return stage with
         {
+            ImageKey = image,
+            Tint = pictureColour.GetHueStep(image, gameSlug) ?? stage.Tint,
             Number = !isGold ? formatter.FormatPrice(lead.Row.Price) : (lead.Row.Price / divisor).ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),
-            Unit = !isGold ? null : text[isTraining ? "UnitPerExperience" : "UnitGold"].Value,
+            Unit = !isGold ? null : isTraining ? text["UnitPerExperience"].Value : text.ForGame("UnitGold", gameSlug),
             ChangePercent = lead.Row.ChangeWindowPercent,
             ChangeWindow = text.ForGame("StageChangeWindow", gameSlug),
             Note = noteKey == "StageNoteMove" && lead.Row.ChangeWindowPercent is null ? lead.Row.Name : text.ForGame(noteKey, gameSlug, lead.Row.Name),

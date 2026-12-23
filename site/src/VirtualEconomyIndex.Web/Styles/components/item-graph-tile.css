@@ -153,3 +153,16 @@
     white-space: nowrap;
   }
 }
+
+/* A price in coins fills the row of a narrow tile, so the change stands below it. */
+@media (width < 40rem) {
+  .item-graph-tile__figures:has(.coin) {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .item-graph-tile__figures:has(.coin) .item-graph-tile__price {
+    font-size: min(var(--text-heading-3), 4.4vw);
+    white-space: nowrap;
+  }
+}

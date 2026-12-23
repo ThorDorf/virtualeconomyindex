@@ -111,6 +111,7 @@ internal sealed class ItemPriceListQuery(
             item.DailyValue,
             beforeWindow is null ? [] : [.. closes.Where(close => close.Date >= beforeWindow.Date)])
         {
+            ImageSourceUrl = item.ImageSourceUrl,
             MonthCloses = [.. closes.Where(close => close.Date >= latest.Date.AddDays(-MonthDays)).Select(close => close.Price)],
         };
     }
@@ -155,7 +156,7 @@ internal sealed class ItemPriceListQuery(
 
         // The text holds only fixed SQL and generated parameter numbers.
         var statement = $$"""
-            SELECT item.default_variant_identifier AS VariantIdentifier, item.name AS Name, state.url_path AS UrlPath,
+            SELECT item.default_variant_identifier AS VariantIdentifier, item.name AS Name, state.url_path AS UrlPath, item.image_source_url AS ImageSourceUrl,
                 IF(traded.traded_days >= {5}, traded.traded_volume / {1}, NULL) AS DailyVolume,
                 IF(traded.traded_days >= {5}, traded.traded_value / {1}, NULL) AS DailyValue,
                 SUM(traded.traded_value) OVER () / {1} AS TotalDailyValue, CAST(COUNT(*) OVER () AS SIGNED) AS TotalItemCount
