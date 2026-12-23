@@ -55,6 +55,20 @@
   <data name="IntroductionWithRange.Magic" xml:space="preserve"><value>{1}: {0} cards, priced from {2} to {3}.</value></data>
   <data name="LinkGameHubInGameCurrency" xml:space="preserve"><value>{0} item prices</value></data>
   <data name="LinkAllItems" xml:space="preserve"><value>All {0} items</value></data>
+  <data name="PriceFromLabel.gwcopper" xml:space="preserve"><value>Price from (gold)</value></data>
+  <data name="PriceToLabel.gwcopper" xml:space="preserve"><value>Price to (gold)</value></data>
+  <data name="LinkCategory.Rust" xml:space="preserve"><value>{0}</value></data>
+  <data name="LinkGameHub.Rust" xml:space="preserve"><value>{0} skin prices</value></data>
+  <data name="Introduction.Rust" xml:space="preserve"><value>{1}: {0} skins with prices.</value></data>
+  <data name="IntroductionWithRange.Rust" xml:space="preserve"><value>{1}: {0} skins, priced from {2} to {3}.</value></data>
+  <data name="LinkCategory.Dota 2" xml:space="preserve"><value>{0}</value></data>
+  <data name="LinkGameHub.Dota 2" xml:space="preserve"><value>{0} item prices</value></data>
+  <data name="Introduction.Dota 2" xml:space="preserve"><value>{1}: {0} items with prices.</value></data>
+  <data name="IntroductionWithRange.Dota 2" xml:space="preserve"><value>{1}: {0} items, priced from {2} to {3}.</value></data>
+  <data name="LinkCategory.TF2" xml:space="preserve"><value>{0}</value></data>
+  <data name="LinkGameHub.TF2" xml:space="preserve"><value>{0} item prices</value></data>
+  <data name="Introduction.TF2" xml:space="preserve"><value>{1}: {0} items with prices.</value></data>
+  <data name="IntroductionWithRange.TF2" xml:space="preserve"><value>{1}: {0} items, priced from {2} to {3}.</value></data>
   <data name="ViewLabel" xml:space="preserve"><value>View</value></data>
   <data name="ViewPictures" xml:space="preserve"><value>Pictures</value></data>
   <data name="ViewTable" xml:space="preserve"><value>Table</value></data>

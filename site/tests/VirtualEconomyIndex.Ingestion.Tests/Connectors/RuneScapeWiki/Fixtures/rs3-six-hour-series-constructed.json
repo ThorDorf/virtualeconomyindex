@@ -1,0 +1,29 @@
+{
+  "data": [
+    {
+      "timestamp": 1784764800,
+      "avgHighPrice": 386.04,
+      "avgLowPrice": 382.36,
+      "highPriceVolume": 1508506,
+      "lowPriceVolume": 882519
+    },
+    {
+      "timestamp": 1784851200,
+      "avgHighPrice": 388.66,
+      "avgLowPrice": 383.64,
+      "highPriceVolume": 4734016,
+      "lowPriceVolume": 2163177
+    },
+    {
+      "timestamp": 1784937600,
+      "avgHighPrice": 392.1,
+      "avgLowPrice": 385.21,
+      "highPriceVolume": 5451397,
+      "lowPriceVolume": 2774430
+    }
+  ],
+  "itemId": 561,
+  "startTimestamp": 1766361600,
+  "endTimestamp": 1797897600,
+  "timestep": 21600
+}

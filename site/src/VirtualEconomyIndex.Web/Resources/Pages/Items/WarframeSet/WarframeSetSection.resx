@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>Whole set or single parts?</value></data>
+  <data name="SetIsCheaper" xml:space="preserve"><value>The whole set costs {0}. Bought one by one, its parts cost {1}, which is {2} more.</value></data>
+  <data name="PartsAreCheaper" xml:space="preserve"><value>The whole set costs {0}. Bought one by one, its parts cost {1}, which is {2} less.</value></data>
+  <data name="Same" xml:space="preserve"><value>The whole set costs {0}, exactly what its parts cost one by one.</value></data>
+  <data name="Incomplete" xml:space="preserve"><value>We do not have a price for the set and all of its parts, so they cannot be compared.</value></data>
+  <data name="Caption" xml:space="preserve"><value>{0} and its parts with their prices</value></data>
+  <data name="ColumnPart" xml:space="preserve"><value>Part</value></data>
+  <data name="ColumnQuantity" xml:space="preserve"><value>Needed</value></data>
+  <data name="ColumnPrice" xml:space="preserve"><value>Price of one</value></data>
+</root>

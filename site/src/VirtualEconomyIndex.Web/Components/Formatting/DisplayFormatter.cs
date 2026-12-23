@@ -38,6 +38,12 @@ public sealed class DisplayFormatter : IDisplayFormatter
     private const int HoursPerDay = 24;
     private const int DaysBeforeDateIsShown = 7;
 
+    /// <summary>The prices of Guild Wars 2 are stored in copper: 100 copper are 1 silver, 100 silver are 1 gold.</summary>
+    internal const string CopperCode = "GWCOPPER";
+    private const decimal CopperPerSilver = 100m;
+    internal const decimal CopperPerGold = 10_000m;
+    private const decimal GoldOnlyStart = 100m;
+
     private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("en-US");
 
     private static readonly Dictionary<string, CurrencyStyle> CurrencyStyles = new(StringComparer.Ordinal)
@@ -50,8 +56,10 @@ public sealed class DisplayFormatter : IDisplayFormatter
         ["SEK"] = new("kr", SymbolPlacement.BeforeWithSpace),
         ["NOK"] = new("kr", SymbolPlacement.BeforeWithSpace),
         ["OSRSCOINS"] = new("gp", SymbolPlacement.AfterWithSpace, HasDecimals: false),
+        ["RSCOINS"] = new("gp", SymbolPlacement.AfterWithSpace, HasDecimals: false),
         ["FFXIVGIL"] = new("gil", SymbolPlacement.AfterWithSpace, HasDecimals: false),
         ["EVEISK"] = new("ISK", SymbolPlacement.AfterWithSpace),
+        ["PLATINUM"] = new("platinum", SymbolPlacement.AfterWithSpace, HasDecimals: false),
         ["POECHAOS"] = new("chaos", SymbolPlacement.AfterWithSpace),
         ["POEEXALTED"] = new("exalted", SymbolPlacement.AfterWithSpace),
     };
@@ -70,10 +78,13 @@ public sealed class DisplayFormatter : IDisplayFormatter
         this.pageCurrency = pageCurrency;
     }
 
-    public bool PricesAreConvertible => pageCurrency?.GameCurrencyCode is null;
+    public string? GameCurrencyCode => pageCurrency?.GameCurrencyCode;
+
+    public bool PricesAreConvertible => GameCurrencyCode is null;
 
     public StageNumberFormat PageNumberFormat =>
-        pageCurrency?.GameCurrencyCode is { } code && CurrencyStyles.TryGetValue(code, out var style)
+        GameCurrencyCode == CopperCode ? StageNumberFormat.Copper
+        : GameCurrencyCode is { } code && CurrencyStyles.TryGetValue(code, out var style)
             ? new StageNumberFormat(Decimals: style.HasDecimals ? 2 : 0, Suffix: " " + style.Symbol)
             : StageNumberFormat.Dollars;
 
@@ -82,6 +93,11 @@ public sealed class DisplayFormatter : IDisplayFormatter
         if (amount is null)
         {
             return EmDash;
+        }
+
+        if (CodeOrPageCurrency(currencyCode) == CopperCode)
+        {
+            return (amount < 0m && Round(amount.Value, 0) != 0m ? MinusSign : string.Empty) + FormatCopper(Math.Abs(amount.Value));
         }
 
         return WithCurrency(amount.Value, FormatPriceDigits(Math.Abs(amount.Value), currencyCode), currencyCode);
@@ -95,6 +111,14 @@ public sealed class DisplayFormatter : IDisplayFormatter
             return FormatPrice(amount, currencyCode);
         }
 
+        if (CodeOrPageCurrency(currencyCode) == CopperCode)
+        {
+            // "2.5M gold" and never "2.5Mg", which reads as a weight.
+            return absolute < CopperPerGold * Million
+                ? FormatPrice(amount, currencyCode)
+                : (amount < 0m ? MinusSign : string.Empty) + FormatCompact(absolute / CopperPerGold, 1) + " gold";
+        }
+
         return WithCurrency(amount, FormatCompact(absolute, 1), currencyCode);
     }
 
@@ -103,6 +127,11 @@ public sealed class DisplayFormatter : IDisplayFormatter
 
     public string FormatSignedAmount(decimal amount, string? currencyCode = null)
     {
+        if (CodeOrPageCurrency(currencyCode) == CopperCode)
+        {
+            return (Round(amount, 0) == 0m ? string.Empty : Sign(amount)) + FormatCopper(Math.Abs(amount));
+        }
+
         var digits = FormatPriceDigits(Math.Abs(amount), currencyCode);
         if (IsZeroText(digits))
         {
@@ -177,6 +206,11 @@ public sealed class DisplayFormatter : IDisplayFormatter
 
     public string FormatMarketValue(decimal amount, string? currencyCode = null)
     {
+        if (CodeOrPageCurrency(currencyCode) == CopperCode)
+        {
+            return FormatCompactPrice(amount, currencyCode);
+        }
+
         var absolute = Math.Abs(amount);
         if (Round(absolute, 0) < Million)
         {
@@ -336,6 +370,26 @@ public sealed class DisplayFormatter : IDisplayFormatter
         return rounded >= FullDecimalsLimit
             ? Round(absolute, 0).ToString("N0", Culture)
             : rounded.ToString("N2", Culture);
+    }
+
+    /// <summary>The coins as the game shows them, without the empty ones: "2g 9s 99c", "19s 98c"; from a hundred gold on only the gold.</summary>
+    private static string FormatCopper(decimal absolute)
+    {
+        var copper = Round(absolute, 0);
+        if (copper >= CopperPerGold * GoldOnlyStart)
+        {
+            return Round(copper / CopperPerGold, 0).ToString("N0", Culture) + "g";
+        }
+
+        var coins = new[]
+        {
+            (Count: Math.Floor(copper / CopperPerGold), Name: "g"),
+            (Count: Math.Floor(copper / CopperPerSilver) % CopperPerSilver, Name: "s"),
+            (Count: copper % CopperPerSilver, Name: "c"),
+        };
+        return copper == 0m
+            ? "0c"
+            : string.Join(' ', coins.Where(coin => coin.Count > 0m).Select(coin => coin.Count.ToString("N0", Culture) + coin.Name));
     }
 
     /// <summary>Four significant digits, trailing zeros dropped: 0.0004312 stays, 0.00400049 becomes 0.004.</summary>

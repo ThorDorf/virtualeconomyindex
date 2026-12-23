@@ -8,7 +8,7 @@
     }
   },
   "HistoryBackcast": {
-    "SourcePriority": [ "SteamListingHistory", "CsFloatHistory", "RuneScapeWiki", "PathOfExile", "PathOfExile2" ],
+    "SourcePriority": [ "SteamListingHistory", "CsFloatHistory", "RuneScapeWiki", "RuneScape3Wiki", "PathOfExile", "PathOfExile2", "DataWars2", "RelicsRun" ],
     "MaximumDays": 365,
     "MaximumRateAgeDays": 10,
     "MaximumAnchorDistanceDays": 7,

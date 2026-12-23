@@ -317,6 +317,7 @@ public sealed class ObservationChangeDetectorTests
     private static PollBatch Batch(bool isCompleteSnapshot, params (int VariantIdentifier, MarketplaceObservation Observation)[] observations) =>
         new(
             MarketplaceIdentifier,
+            GameIdentifier: 1,
             "Test",
             observations.Select(pair => new MatchedObservation(pair.VariantIdentifier, pair.Observation)).ToList(),
             isCompleteSnapshot,

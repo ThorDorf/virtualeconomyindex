@@ -1,0 +1,27 @@
+{
+  "GameRelease": {
+    "Games": {
+      "rust": {
+        "MinimumPricedItems": 1000,
+        "MaximumPriceAgeMinutes": 120,
+        "PlausiblePrices": {
+          "Tempered AK47": { "Minimum": 5, "Maximum": 500 }
+        }
+      },
+      "dota2": {
+        "MinimumPricedItems": 1000,
+        "MaximumPriceAgeMinutes": 120,
+        "PlausiblePrices": {
+          "Exalted Manifold Paradox": { "Minimum": 5, "Maximum": 200 }
+        }
+      },
+      "tf2": {
+        "MinimumPricedItems": 1000,
+        "MaximumPriceAgeMinutes": 120,
+        "PlausiblePrices": {
+          "Mann Co. Supply Crate Key": { "Minimum": 1, "Maximum": 5 }
+        }
+      }
+    }
+  }
+}

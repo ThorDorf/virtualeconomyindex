@@ -83,7 +83,7 @@ public sealed class SiteFooterViewComponentTests
     public async Task The_default_disclaimer_is_used_without_a_game_or_when_the_game_has_no_text()
     {
         var (withoutGame, _) = await InvokeAsync([], [], gameSlug: null);
-        var (unknownGame, _) = await InvokeAsync([], [], gameSlug: "rust");
+        var (unknownGame, _) = await InvokeAsync([], [], gameSlug: "game-without-text");
 
         Assert.Equal(SiteFooterMarkupTests.DisclaimerText, withoutGame.Disclaimer);
         Assert.Equal(SiteFooterMarkupTests.DisclaimerText, unknownGame.Disclaimer);

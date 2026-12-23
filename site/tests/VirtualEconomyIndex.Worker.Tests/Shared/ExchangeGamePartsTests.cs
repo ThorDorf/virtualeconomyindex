@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Ingestion.Shared;
 using VirtualEconomyIndex.Testing;
 using VirtualEconomyIndex.Worker.DailySeriesImport;
 using VirtualEconomyIndex.Worker.ExchangeCatalogue;
+using VirtualEconomyIndex.Worker.Jobs.CatalogueImportJob;
 using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Health;
 using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Matching;
 using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Polling;
@@ -51,8 +52,8 @@ public sealed class ExchangeGamePartsTests(DatabaseFixture fixture) : IAsyncLife
         ];
 
         await services.GetServices<IBackgroundJob>().Single(job => job.Name == "MarketplaceConfigurationSyncJob").RunStepAsync(Step(null), CancellationToken.None);
-        Assert.True(await writer.IsReadyAsync(target, CancellationToken.None));
-        Assert.False(await writer.IsReadyAsync(target with { MarketplaceSlugs = ["grand-exchange", "missing"] }, CancellationToken.None));
+        await writer.EnsureReadyAsync(target, CancellationToken.None);
+        await Assert.ThrowsAsync<CatalogueImportException>(() => writer.EnsureReadyAsync(target with { MarketplaceSlugs = ["grand-exchange", "missing"] }, CancellationToken.None));
         Assert.Equal("3 items listed, 3 added, 0 changed.", (await writer.WriteAsync(target, items, Step(null), CancellationToken.None)).Summary);
 
         // The same facts in another order are no change; a moved item is.

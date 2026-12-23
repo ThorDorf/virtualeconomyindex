@@ -17,13 +17,13 @@ public sealed record ExchangeCatalogueTarget(
 /// <param name="SourceKey">The stable key of the item (<c>items.source_key</c>).</param>
 /// <param name="Name">The display name.</param>
 /// <param name="CategoryName">One of <see cref="ExchangeCatalogueTarget.CategoryNames"/>.</param>
-/// <param name="AttributesJson">The facts of the game about the item, from <c>GameAttributeSerializer</c>.</param>
+/// <param name="AttributesJson">The facts of the game about the item, from <c>GameAttributeSerializer</c>, or null.</param>
 /// <param name="Variants">What is priced; the first is the default.</param>
 public sealed record ExchangeCatalogueItem(
     string SourceKey,
     string Name,
     string CategoryName,
-    string AttributesJson,
+    string? AttributesJson,
     IReadOnlyList<ExchangeCatalogueVariant> Variants)
 {
     /// <summary>An item with one price, whose key is also its identifier at the exchange.</summary>

@@ -5,12 +5,17 @@
       "DisplayEnabled": true,
       "BaseAddress": "https://api.skinport.com/",
       "PollingIntervalSeconds": 300,
-      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 150 },
+      "RateLimit": { "TokenLimit": 4, "TokensPerPeriod": 1, "PeriodSeconds": 100 },
       "MaximumItemsPerCycle": 2000,
       "IncludeInReferencePrice": true,
       "PriceBasis": "BuyerPays",
       "AttributionText": "Prices from Skinport",
       "TermsUrl": "https://docs.skinport.com/items",
+      "Games": {
+        "rust": { "Enabled": true },
+        "dota2": { "Enabled": true },
+        "tf2": { "Enabled": true }
+      },
       "TermsReviewedOnDate": "2026-12-17"
     }
   },
@@ -38,7 +43,13 @@
   },
   "Jobs": {
     "ConnectorPollingJob": {
-      "Skinport": { "Enabled": true, "IntervalSeconds": 300 }
+      "Skinport": {
+        "Enabled": true,
+        "IntervalSeconds": 300,
+        "rust": { "Enabled": true, "IntervalSeconds": 1800 },
+        "dota2": { "Enabled": true, "IntervalSeconds": 1800 },
+        "tf2": { "Enabled": true, "IntervalSeconds": 1800 }
+      }
     }
   }
 }

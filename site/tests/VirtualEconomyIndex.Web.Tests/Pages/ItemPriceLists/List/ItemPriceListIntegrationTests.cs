@@ -19,15 +19,20 @@ public sealed class ItemPriceListIntegrationTests(DatabaseFixture fixture) : IAs
             SELECT 900001, identifier, 60, '536', 'Dragon bones', 'dragon-bones', 'Active', UTC_TIMESTAMP(), UTC_TIMESTAMP() FROM games WHERE slug = 'osrs';
         INSERT INTO item_variants (identifier, game_identifier, item_identifier, slug, label, sort_order, status, created_at_utc)
             SELECT 900001, identifier, 900001, 'standard', 'Standard', 1, 'Active', UTC_TIMESTAMP() FROM games WHERE slug = 'osrs';
-        UPDATE items SET default_variant_identifier = 900001 WHERE identifier = 900001;
+        INSERT INTO items (identifier, game_identifier, item_class_identifier, source_key, name, slug, status, updated_at_utc, created_at_utc)
+            SELECT 900002, identifier, 62, '1038', 'Red partyhat', 'red-partyhat', 'Active', UTC_TIMESTAMP(), UTC_TIMESTAMP() FROM games WHERE slug = 'rs3';
+        INSERT INTO item_variants (identifier, game_identifier, item_identifier, slug, label, sort_order, status, created_at_utc)
+            SELECT 900002, identifier, 900002, 'standard', 'Standard', 1, 'Active', UTC_TIMESTAMP() FROM games WHERE slug = 'rs3';
+        UPDATE items SET default_variant_identifier = identifier WHERE identifier IN (900001, 900002);
         INSERT INTO reference_price_daily (variant_identifier, price_date, close_price, marketplace_count, total_quantity, listed_value)
-            VALUES (900001, DATE_SUB(DATE(UTC_TIMESTAMP()), INTERVAL 366 DAY), 1474, 1, 0, 0), (900001, DATE_SUB(DATE(UTC_TIMESTAMP()), INTERVAL 1 DAY), 3954, 1, 0, 0);
+            VALUES (900002, DATE_SUB(DATE(UTC_TIMESTAMP()), INTERVAL 366 DAY), 40000000000, 1, 0, 0), (900002, DATE_SUB(DATE(UTC_TIMESTAMP()), INTERVAL 1 DAY), 50000000000, 1, 0, 0),
+                (900001, DATE_SUB(DATE(UTC_TIMESTAMP()), INTERVAL 366 DAY), 1474, 1, 0, 0), (900001, DATE_SUB(DATE(UTC_TIMESTAMP()), INTERVAL 1 DAY), 3954, 1, 0, 0);
         """);
 
     public async Task DisposeAsync()
     {
         // The games are kept by the reset.
-        await ExecuteAsync("UPDATE games SET is_released = 0 WHERE slug = 'osrs'");
+        await ExecuteAsync("UPDATE games SET is_released = 0 WHERE slug IN ('osrs', 'rs3')");
         await fixture.ResetAsync();
     }
 
@@ -64,6 +69,22 @@ public sealed class ItemPriceListIntegrationTests(DatabaseFixture fixture) : IAs
 
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(new Uri("/osrs/prices/no-such-list/", UriKind.Relative))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(new Uri("/cs2/prices/runes/", UriKind.Relative))).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_second_game_has_its_own_lists_texts_and_source()
+    {
+        await ExecuteAsync("UPDATE games SET is_released = 1 WHERE slug = 'rs3'");
+
+        var (status, html) = await GetAsync("/rs3/prices/rares/");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        var main = new HtmlParser().ParseDocument(html).QuerySelector("main")!;
+        Assert.Contains("50.0B gp", main.QuerySelector("tbody tr")!.TextContent, StringComparison.Ordinal);
+        Assert.NotNull(main.QuerySelector("a[href='https://runescape.wiki/w/RuneScape:Real-time_Prices']"));
+        Assert.DoesNotContain("Old School", main.TextContent, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await GetAsync("/rs3/prices/raid-gear/")).Status);
+        Assert.Equal(HttpStatusCode.NotFound, (await GetAsync("/osrs/prices/rares/")).Status);
     }
 
     private async Task<(HttpStatusCode Status, string Html)> GetAsync(string path)

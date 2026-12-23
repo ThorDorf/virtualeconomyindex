@@ -11,10 +11,11 @@ namespace VirtualEconomyIndex.Worker.Tests.Jobs.HistoryBackcastJob;
 public sealed class HistoryBackcastSeriesTests
 {
     private static readonly DateOnly Friday = new(2026, 11, 6);
-    private static readonly string[] Priority = ["SteamListingHistory", "CsFloatHistory", "RuneScapeWiki", "PathOfExile", "PathOfExile2"];
+    private static readonly string[] Priority = ["SteamListingHistory", "CsFloatHistory", "RuneScapeWiki", "RuneScape3Wiki", "PathOfExile", "PathOfExile2", "DataWars2", "RelicsRun"];
 
     private static readonly Dictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>> Rates = new()
     {
+        [SourcePriceDaily.GameCurrencyCode] = [],
         ["EUR"] = [(Friday.AddDays(-1), 0.5m), (Friday, 0.8m), (Friday.AddDays(3), 0.9m)],
     };
 
@@ -41,6 +42,16 @@ public sealed class HistoryBackcastSeriesTests
 
         Assert.Equal([20m, 12.5m, 12.5m], days.Select(day => day.Price));
         Assert.Equal(0, unconverted);
+    }
+
+    [Fact]
+    public void The_history_of_the_games_own_exchange_is_not_scaled_and_needs_no_own_close()
+    {
+        BackcastSourcePoint[] points = [new(1, "RuneScape3Wiki", Friday, SourcePriceKind.AverageSale, 140m, SourcePriceDaily.GameCurrencyCode, 3)];
+
+        Assert.Equal([140m, 140m], Create(points, new FirstOwnClose(Friday.AddDays(2), 147m), out _).Select(day => day.Price));
+        Assert.Equal(Friday.AddDays(4), Create(points, null, out _)[^1].PriceDate);
+        Assert.Empty(Create([Steam(Friday, 5m, "USD")], null, out _));
     }
 
     [Fact]
@@ -101,8 +112,8 @@ public sealed class HistoryBackcastSeriesTests
         decimal[] prices = [10m, 10m, 90m, 80m, 12m, 12m, 12m];
         var close = new FirstOwnClose(Friday.AddDays(6), 12m);
 
-        var median = HistoryBackcastSeries.Create(1, prices.Select((price, index) => Steam(Friday.AddDays(index), price, "USD", index)), close, Rates, options, out _);
-        var average = HistoryBackcastSeries.Create(1, prices.Select((price, index) => CsFloat(Friday.AddDays(index), price)), close, Rates, options, out _);
+        var median = HistoryBackcastSeries.Create(1, prices.Select((price, index) => Steam(Friday.AddDays(index), price, "USD", index)), close, close.Day, Rates, options, out _);
+        var average = HistoryBackcastSeries.Create(1, prices.Select((price, index) => CsFloat(Friday.AddDays(index), price)), close, close.Day, Rates, options, out _);
 
         Assert.Equal([10m, 10m, 80m, 80m, 12m, 12m], median.Select(day => day.Price));
         Assert.Equal([0, 1, 2, 3, 4, 5], median.Select(day => day.TotalQuantity));
@@ -117,7 +128,7 @@ public sealed class HistoryBackcastSeriesTests
         var points = prices.Select((price, index) =>
             new BackcastSourcePoint(1, "PathOfExile", Friday.AddDays(index), SourcePriceKind.AverageSale, price, SourcePriceDaily.GameCurrencyCode, null));
 
-        var days = HistoryBackcastSeries.Create(1, points, new FirstOwnClose(Friday.AddDays(4), 300m), rates, Options, out _);
+        var days = HistoryBackcastSeries.Create(1, points, new FirstOwnClose(Friday.AddDays(4), 300m), Friday.AddDays(5), rates, Options, out _);
 
         Assert.Equal([62m, 80m, 311m, 290m], days.Select(day => day.Price));
     }
@@ -131,9 +142,9 @@ public sealed class HistoryBackcastSeriesTests
         BackcastSourcePoint[] steam = [Steam(Friday, 9m, "USD"), Steam(Friday.AddDays(4), 5m, "USD")];
         var csFloat = Enumerable.Range(0, 5).Select(index => CsFloat(Friday.AddDays(index), index == 4 ? 5m : 6m)).ToList();
 
-        Assert.All(HistoryBackcastSeries.Create(1, [.. steam, .. csFloat], close, Rates, options, out _), day => Assert.Equal(6m, day.Price));
-        Assert.All(HistoryBackcastSeries.Create(1, [.. steam, .. csFloat.Take(4)], close, Rates, options, out _), day => Assert.Equal(9m, day.Price));
-        Assert.All(HistoryBackcastSeries.Create(1, steam, close, Rates, options, out _), day => Assert.Equal(9m, day.Price));
+        Assert.All(HistoryBackcastSeries.Create(1, [.. steam, .. csFloat], close, close.Day, Rates, options, out _), day => Assert.Equal(6m, day.Price));
+        Assert.All(HistoryBackcastSeries.Create(1, [.. steam, .. csFloat.Take(4)], close, close.Day, Rates, options, out _), day => Assert.Equal(9m, day.Price));
+        Assert.All(HistoryBackcastSeries.Create(1, steam, close, close.Day, Rates, options, out _), day => Assert.Equal(9m, day.Price));
     }
 
     /// <summary>
@@ -151,7 +162,7 @@ public sealed class HistoryBackcastSeriesTests
         var csFloat = ReadPoints(fixture, "csFloatAverageSale").Select(point => CsFloat(point.Day, point.Price)).ToList();
         var close = new FirstOwnClose(new DateOnly(2026, 12, 20), 22.17m);
 
-        var days = HistoryBackcastSeries.Create(1, hasSteam ? [.. steam, .. csFloat] : csFloat, close, Rates, options, out _);
+        var days = HistoryBackcastSeries.Create(1, hasSteam ? [.. steam, .. csFloat] : csFloat, close, close.Day, Rates, options, out _);
 
         Assert.Equal(new DateOnly(2026, 8, 24), days[0].PriceDate);
         Assert.Equal(new DateOnly(2026, 12, 19), days[^1].PriceDate);
@@ -204,6 +215,6 @@ public sealed class HistoryBackcastSeriesTests
         return options;
     }
 
-    private static IReadOnlyList<BackcastDay> Create(IReadOnlyList<BackcastSourcePoint> points, FirstOwnClose firstOwnClose, out int unconverted) =>
-        HistoryBackcastSeries.Create(1, points, firstOwnClose, Rates, Options, out unconverted);
+    private static IReadOnlyList<BackcastDay> Create(IReadOnlyList<BackcastSourcePoint> points, FirstOwnClose? firstOwnClose, out int unconverted) =>
+        HistoryBackcastSeries.Create(1, points, firstOwnClose, Friday.AddDays(5), Rates, Options, out unconverted);
 }
