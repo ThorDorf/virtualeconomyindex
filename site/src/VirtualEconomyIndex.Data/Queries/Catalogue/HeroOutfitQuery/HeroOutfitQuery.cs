@@ -34,21 +34,23 @@ internal sealed class HeroOutfitQuery(VirtualEconomyIndexDbContext context, ICac
                 $"{CacheKeyPrefix}:{gameSlug}:{minimumParts}",
                 QueryCachePolicyNames.ItemList,
                 [CacheTags.Prices(game.Identifier), CacheTags.Catalogue(game.Identifier)],
-                token => ReadAsync(game.Identifier, minimumParts, maximumTotalToWholeSet, token),
+                token => ReadAsync(game, minimumParts, maximumTotalToWholeSet, token),
                 cancellationToken) ?? [];
     }
 
-    private async Task<IReadOnlyList<HeroOutfitReadModel>?> ReadAsync(short gameIdentifier, int minimumParts, decimal maximumTotalToWholeSet, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<HeroOutfitReadModel>?> ReadAsync(ItemListGameReadModel game, int minimumParts, decimal maximumTotalToWholeSet, CancellationToken cancellationToken)
     {
         var attributes = await context.Set<Item>()
             .AsNoTracking()
-            .Where(item => item.GameIdentifier == gameIdentifier && item.AttributesJson != null && item.AttributesJson.Contains(SetPartsAttribute))
+            .Where(item => item.GameIdentifier == game.Identifier && item.AttributesJson != null && item.AttributesJson.Contains(SetPartsAttribute))
             .Select(item => item.AttributesJson)
             .ToListAsync(cancellationToken);
         var sets = attributes
             .Select(GameAttributeSerializer.Deserialize<SteamGameItem>)
-            .Where(item => item is { Hero: not null, SetName: not null, SetParts: not null } && item.SetParts.Count >= minimumParts)
+            .Where(item => item is { Hero: not null, SetName: not null, SetParts: not null })
             .Select(item => (Hero: item!.Hero!, SetName: item.SetName!, Parts: item.SetParts!))
+            .Concat(KnownHeroSets.Of(game.Slug))
+            .Where(set => set.Parts.Count >= minimumParts)
             .DistinctBy(set => (set.Hero, set.SetName))
             .ToList();
         if (sets.Count == 0)
@@ -63,7 +65,7 @@ internal sealed class HeroOutfitQuery(VirtualEconomyIndexDbContext context, ICac
                     on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier
                 join page in context.Set<PageIndexState>().AsNoTracking()
                     on item.Identifier equals page.EntityIdentifier
-                where item.GameIdentifier == gameIdentifier
+                where item.GameIdentifier == game.Identifier
                     && names.Contains(item.Name)
                     && item.ImageSourceUrl != null
                     && page.PageType == PageType.Item
