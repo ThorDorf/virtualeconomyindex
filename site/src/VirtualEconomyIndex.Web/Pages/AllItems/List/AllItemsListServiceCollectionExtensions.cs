@@ -9,6 +9,7 @@ public static class AllItemsListServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddLocalization();
+        services.AddSingleton<AllItemsWallBuilder>();
         services
             .AddOptions<AllItemsListOptions>()
             .Bind(configuration.GetSection(AllItemsListOptions.SectionName))

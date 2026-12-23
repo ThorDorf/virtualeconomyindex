@@ -1,27 +1,18 @@
-using VirtualEconomyIndex.Web.Components.ItemGrid;
-using VirtualEconomyIndex.Web.Pages.Games.Hub;
-
 namespace VirtualEconomyIndex.Web.Pages.Movers.Overview;
 
-/// <summary>The rows of one game on <c>/movers/</c>.</summary>
+/// <summary>One game on <c>/movers/</c>: the rise and the fall with the most money in them, large and side by side, and a few more moves.</summary>
 /// <param name="Slug">The slug of the game.</param>
 /// <param name="Name">The full name of the game.</param>
-/// <param name="Gainers">The cards of the largest rises.</param>
-/// <param name="Losers">The cards of the largest falls.</param>
-/// <param name="Wall">The wall of tiles, or null for a game with too few moves to fill one: then the cards are shown.</param>
-/// <param name="WindowKey">The window of the moves, one of <c>MoversWindowKeys</c>.</param>
-/// <param name="Links">The ways into the game: its full lists while they are served, and its hub.</param>
+/// <param name="WindowText">The window of the moves, such as "this week".</param>
+/// <param name="Tiles">The moves; the first two stand large.</param>
+/// <param name="Links">The full lists of the game, while they are served.</param>
 public sealed record MoversOverviewGame(
     string Slug,
     string Name,
-    IReadOnlyList<ItemGridEntry> Gainers,
-    IReadOnlyList<ItemGridEntry> Losers,
-    MarketMapModel? Wall,
-    string WindowKey,
+    string WindowText,
+    IReadOnlyList<MoversOverviewTile> Tiles,
     IReadOnlyList<MoversOverviewLink> Links)
 {
-    public const string SectionPrefix = "movers-";
-
     /// <summary>The identifier of the section of the game.</summary>
-    public string SectionIdentifier => SectionPrefix + Slug;
+    public string SectionIdentifier => "movers-" + Slug;
 }
