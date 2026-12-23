@@ -222,7 +222,7 @@ Targets: the planning value is zero citations, and no traffic figure depends on 
 
 ## 4. Retention product loops
 
-The numbering below is the order of the earlier research, not the build order. POS-4 now fixes the build order: retention features are built in the order the validation experiments justify, not all at once, and a loop that fails its demand test is not built (EVD-3, gate C). Free-tier limits come from MON-1: 50 alerts on every channel, one watchlist of 200 entries, three portfolios, 90 days of history. A competitor gives alerts and portfolios away without limit, so these are acquisition features, not paid features.
+The numbering below is the order of the earlier research, not the build order. POS-4 now fixes the build order: retention features are built in the order the validation experiments justify, not all at once, and a loop that fails its demand test is not built (EVD-3, gate C). Free-tier limits come from MON-1: 50 alerts on every channel, one watchlist of 200 entries, three portfolios, up to a year of history in graphs. A competitor gives alerts and portfolios away without limit, so these are acquisition features, not paid features.
 
 | # | Loop | Phase | Trigger | Action | Reward | Return path | Metric | Deliberately excluded |
 |---|---|---|---|---|---|---|---|---|
@@ -473,7 +473,7 @@ Exact behaviour:
 - Responses carry `X-Robots-Tag: noindex`, allow framing on any site, and are cached for 5 minutes.
 - The attribution link sits in the host page's own HTML, outside the iframe, so it is a real link on that page. The anchor text is always the brand name, never a keyword, and carries no `nofollow`. A second small logo link inside the iframe opens the canonical page in a new tab.
 - The embed keeps working if the host removes the outer link; there is no punitive behaviour. The terms ask for the link.
-- Parameters: `theme` (`dark`, `light`), `range` (`30-days`, `90-days`; embeds never show more than the 90 days of history that are free, MON-1). Unknown values fall back to defaults.
+- Parameters: `theme` (`dark`, `light`), `range` (`30-days`, `90-days`; embeds never show more than 90 days of history, MON-1). Unknown values fall back to defaults.
 - Embeds for retired items keep showing the last known history (URL-5).
 
 **Open dataset.** Monthly, on the first day at 02:00: daily index values and daily cross-market aggregates (median price, volume estimate) per item, as CSV and Parquet, under Creative Commons Attribution 4.0, published to GitHub, Kaggle and Hugging Face, with a digital object identifier from Zenodo. It contains only the project's derived data, never a marketplace's raw feed (DATA-5).

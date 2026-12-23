@@ -410,7 +410,7 @@ Full drawing rules are in section 6.
 </figure>
 ```
 
-Range buttons are links (range parameter values `7-days`, `30-days`, `90-days`, `1-year`, `all`); the default range is 90 days (bare URL; product specification section 3.4); row of 36 px tall buttons, horizontally scrollable on mobile. Locked ranges (MON-1: free tier has 90 days) link to `/pricing/` with a lock icon; locked data is never in the HTML. Frame height is fixed: 320 px desktop, 240 px mobile. States: loading is not used for the SVG; empty (fewer than two points) shows the empty state "Not enough price history yet" in the frame; error keeps the SVG. Upgrade script `price-chart.js` (4 KB) plus the vendored library (section 6.3). Keyboard: range links are ordinary links; the upgraded chart adds zoom buttons.
+Range buttons are links (range parameter values `7-days`, `30-days`, `90-days`, `1-year`, `all`); the default range is 90 days (bare URL; product specification section 3.4); row of 36 px tall buttons, horizontally scrollable on mobile. Locked ranges (MON-1: free tier has a year) link to `/pricing/` with a lock icon; locked data is never in the HTML. Frame height is fixed: 320 px desktop, 240 px mobile. States: loading is not used for the SVG; empty (fewer than two points) shows the empty state "Not enough price history yet" in the frame; error keeps the SVG. Upgrade script `price-chart.js` (4 KB) plus the vendored library (section 6.3). Keyboard: range links are ordinary links; the upgraded chart adds zoom buttons.
 
 **IndexChart** (`<vc:index-chart>`). PriceChart with `Unit = IndexPoints`, plus a footer line with links "Constituents" and "Methodology" and the base statement ("Base 1,000 on 1 January 2027" as supplied). Same script.
 

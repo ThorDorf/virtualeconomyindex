@@ -11,6 +11,5 @@
   <data name="ItemWithVariant" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="BaseStatement" xml:space="preserve"><value>Base {0} on {1}.</value></data>
   <data name="SourceNote" xml:space="preserve"><value>Source: {0}. Last observation {1}.</value></data>
-  <data name="CutSummary" xml:space="preserve"><value>{0} The chart shows the last {1} days.</value></data>
   <data name="SourceNoteWithoutDate" xml:space="preserve"><value>Source: {0}. No new price has been observed in this period.</value></data>
 </root>

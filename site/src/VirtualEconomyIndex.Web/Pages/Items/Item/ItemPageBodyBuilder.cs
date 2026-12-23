@@ -160,7 +160,7 @@ public sealed class ItemPageBodyBuilder(
             Tint: ItemTintColour.AttributeValue(card is null ? pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug) : card.Look.Hue),
             HistoryFormat: formatter.PageNumberFormat,
             History: history?.Series ?? [],
-            Ranges: BuildRanges(context, history?.Series),
+            Ranges: BuildRanges(context, history),
             Qualities: BuildQualityChoices(context, cells),
             Exteriors: BuildExteriorChoices(context, cells),
             Versions: cells.Count == 0 ? BuildVersionChoices(context) : [],
@@ -276,19 +276,20 @@ public sealed class ItemPageBodyBuilder(
     }
 
     /// <summary>The open ranges as plain links to the same page; the default range is left out of the address.</summary>
-    private List<ChoiceItem> BuildRanges(ItemPageContext context, IReadOnlyList<ChartPoint>? series)
+    private List<ChoiceItem> BuildRanges(ItemPageContext context, PriceHistoryModel? history)
     {
         // A young history looks the same over every range, so there is nothing to choose.
-        if (!PeriodChange.IsLine(series) && context.Range == ChartRangeLinks.Default)
+        if (history is null || history.Offered.Count < 2)
         {
             return [];
         }
 
-        return new[] { ChartRange.SevenDays, ChartRange.ThirtyDays, ChartRange.NinetyDays }
-            .Select(range => new ChoiceItem(
-                text["Range" + range].Value,
-                SamePagePath(context, range, context.Compare),
-                range == context.Range))
+        var shown = ItemHistoryRanges.Shown(history.Offered, context.Range);
+        return history.Offered
+            .Select(offered => new ChoiceItem(
+                offered.Months is { } months ? text["RangeMonths", months].Value : text["Range" + offered.Range].Value,
+                SamePagePath(context, offered.Range, context.Compare),
+                offered.Range == shown))
             .ToList();
     }
 

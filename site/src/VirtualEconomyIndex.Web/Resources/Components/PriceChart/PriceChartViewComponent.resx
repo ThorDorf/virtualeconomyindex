@@ -15,6 +15,7 @@
   <data name="EmptyText" xml:space="preserve"><value>This chart appears after {0} days of data.</value><comment>{0} the fewest points a chart needs, from the chart renderer.</comment></data>
   <data name="ShowDataTable" xml:space="preserve"><value>Show data table</value></data>
   <data name="DataCaption" xml:space="preserve"><value>{0}: daily closes</value><comment>{0} the chart title. The caption is the accessible name of the table.</comment></data>
+  <data name="DataCaptionByWeek" xml:space="preserve"><value>{0}: closes by the week</value><comment>{0} the chart title. For a line of more than 90 days.</comment></data>
   <data name="ColumnDate" xml:space="preserve"><value>Date</value></data>
   <data name="ColumnClose" xml:space="preserve"><value>Close</value></data>
   <data name="ColumnSource" xml:space="preserve"><value>Source</value></data>

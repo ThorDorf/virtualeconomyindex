@@ -26,10 +26,6 @@ public sealed class ItemPageOptions
     [Range(1, 4096)]
     public int ProductImageWidthPixels { get; set; } = 512;
 
-    /// <summary>The history length named in the description pattern, matching the default chart range.</summary>
-    [Required]
-    public string DescriptionHistoryLength { get; set; } = "90 days";
-
     /// <summary>The background colour (hue step 0 to 11) by game slug, for games whose items have no pictures to take one from.</summary>
     public Dictionary<string, int> GameTints { get; } = new(StringComparer.Ordinal);
 
