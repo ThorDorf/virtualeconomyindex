@@ -14,9 +14,9 @@ public sealed class SteamInventoryOptions
     [Range(1, 20)]
     public int MaximumPages { get; set; } = 5;
 
-    /// <summary>The time one read may take with all its pages and waiting; a visitor is waiting for it.</summary>
-    [Range(1, 45)]
-    public int MaximumReadSeconds { get; set; } = 20;
+    /// <summary>The time one read may take with all its pages and waiting; the line of visitors waits for it.</summary>
+    [Range(1, 300)]
+    public int MaximumReadSeconds { get; set; } = 90;
 
     /// <summary>The Steam application and inventory context of each game, by game slug.</summary>
     public IDictionary<string, SteamInventoryGameOptions> Games { get; init; } = new Dictionary<string, SteamInventoryGameOptions>(StringComparer.Ordinal);
