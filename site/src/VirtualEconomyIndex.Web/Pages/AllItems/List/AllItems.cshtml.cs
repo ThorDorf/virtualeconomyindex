@@ -12,7 +12,7 @@ using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.QueryParameters;
-using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
+using VirtualEconomyIndex.Web.Seo.StructuredData.ItemList;
 
 namespace VirtualEconomyIndex.Web.Pages.AllItems.List;
 
@@ -22,7 +22,7 @@ public sealed class AllItemsModel(
     IAllItemsPageQuery allItemsPageQuery,
     IPagePatternBuilder pagePatternBuilder,
     ICanonicalPathBuilder canonicalPathBuilder,
-    IWebPageNodeBuilder webPageNodeBuilder,
+    IItemListNodeBuilder itemListNodeBuilder,
     IDisplayFormatter displayFormatter,
     IOptions<AllItemsListOptions> options,
     IStringLocalizer<AllItemsModel> text) : PublicPageModel
@@ -45,11 +45,11 @@ public sealed class AllItemsModel(
     /// <summary>The total count of listed items, formatted for display.</summary>
     public string TotalCountText { get; private set; } = string.Empty;
 
-    /// <summary>The interface text of the page.</summary>
-    public IStringLocalizer<AllItemsModel> Text => text;
-
     /// <summary>The visible breadcrumb trail.</summary>
     public IReadOnlyList<BreadcrumbEntry> Trail => Metadata.Breadcrumb;
+
+    /// <summary>A text of the page in the words of the game; the arguments default to the name of the game.</summary>
+    public string TextOf(string key, string? argument = null) => text.ForGame(key, Read!.Game.Slug, argument ?? Read.Game.Name, Read.Game.ShortName);
 
     public async Task<IActionResult> OnGetAsync(string gameSlug, CancellationToken cancellationToken)
     {
@@ -70,23 +70,28 @@ public sealed class AllItemsModel(
         Groups = GroupByLetter(page.Items);
         TotalCountText = string.Format(
             CultureInfo.InvariantCulture,
-            text["TotalCountFormat"].Value,
+            TextOf("TotalCountFormat", "{0}"),
             displayFormatter.FormatCount(page.TotalCount, CountContext.Table));
 
         this.SetPageType(WebPageTypes.AllItems);
         this.SetGame(page.Game.Slug, page.Game.GameIdentifier);
         Metadata.CacheTags.Add(CacheTags.Catalogue(page.Game.GameIdentifier));
-        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle"].Value, pageNumber);
-        Metadata.Description = text["PageDescription"].Value;
+        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(TextOf("PageTitle"), pageNumber);
+        Metadata.Description = TextOf("PageDescription");
         Metadata.CanonicalPath = canonicalPathBuilder.Build(BarePath, Request.Query);
         Metadata.IndexState = IndexState.Indexable;
         Metadata.Breadcrumb =
         [
             new BreadcrumbEntry(text["BreadcrumbHome"].Value, "/"),
             new BreadcrumbEntry(page.Game.Name, GameHubPath),
-            new BreadcrumbEntry(text["BreadcrumbAllItems"].Value, null),
+            new BreadcrumbEntry(TextOf("BreadcrumbAllItems"), null),
         ];
-        Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
+        Metadata.ContentModifiedAtUtc = page.ContentModifiedAtUtc;
+        var entries = page.Items.Select(item => new ItemListEntry(item.Name, item.UrlPath)).ToList();
+        foreach (var node in itemListNodeBuilder.Build(Metadata, TextOf("Heading"), page.TotalCount, entries, ((pageNumber - 1) * PageSize) + 1))
+        {
+            Metadata.StructuredData.Add(node);
+        }
 
         return Page();
     }
@@ -102,7 +107,9 @@ public sealed class AllItemsModel(
 
     private static string LetterOf(string name)
     {
-        var first = name.Length > 0 ? name[0] : ' ';
+        // The star of knives and gloves is not part of the alphabet.
+        var letters = name.TrimStart('★', ' ');
+        var first = letters.Length > 0 ? letters[0] : ' ';
         return char.IsLetter(first)
             ? char.ToUpperInvariant(first).ToString()
             : AllItemsLetterGroup.OtherLetter;

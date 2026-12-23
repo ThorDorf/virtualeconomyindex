@@ -1,0 +1,44 @@
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared.ItemSuggestions
+@using VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator
+@model (TradeUpCalculatorModel Page, TradeUpRow Row)
+@inject Microsoft.Extensions.Localization.IStringLocalizer<TradeUpCalculatorModel> Text
+@{
+  var (page, row) = Model;
+  var isFilled = page.IsFilledFromAbove(row);
+  var input = new ToolItemInputModel(
+    page.GameSlug,
+    row.VariantField,
+    $"{row.Number}. {Text["ItemLabel"].Value}",
+    isFilled ? string.Empty : row.DisplayName,
+    ToolItemSuggestionKind.Variants,
+    page.ErrorFor(row.VariantField),
+    FillsName: true);
+  var fields = new (string Name, string Label, string Value, string? Placeholder)[]
+  {
+    (row.FloatField, Text["FloatLabel"].Value, isFilled ? string.Empty : row.FloatText, null),
+    (row.PriceField, Text["PriceLabel"].Value, isFilled ? string.Empty : row.Price, Text["PricePlaceholder"].Value),
+  };
+}
+<fieldset class="m-0 min-w-0 border-0 p-0">
+  <legend class="visually-hidden">@Text["RowLegend", row.Number]</legend>
+  <div class="grid grid-cols-2 items-start gap-2 medium:grid-cols-[minmax(0,1fr)_5.5rem_7rem]">
+    <div class="col-span-2 min-w-0 medium:col-span-1">
+      <partial name="~/Pages/Tools/Shared/ItemSuggestions/_ToolItemInput.cshtml" model="input" />
+    </div>
+    @foreach (var field in fields)
+    {
+      var error = page.ErrorFor(field.Name);
+      <div class="form-field" data-state="@(error is null ? null : "error")">
+        <label class="form-field__label" for="@field.Name">@field.Label</label>
+        <input class="form-field__input" type="text" inputmode="decimal" autocomplete="off" id="@field.Name" name="@field.Name" value="@field.Value" placeholder="@field.Placeholder" aria-invalid="@(error is null ? null : "true")" aria-describedby="@(error is null ? null : field.Name + "-error")" />
+      </div>
+    }
+    @foreach (var field in fields)
+    {
+      if (page.ErrorFor(field.Name) is { } error)
+      {
+        <p class="form-field__error col-span-full" id="@(field.Name)-error">@error</p>
+      }
+    }
+  </div>
+</fieldset>

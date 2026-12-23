@@ -1,0 +1,7 @@
+/* The home page: the stages carry it; only the distance around them is its own. */
+
+.home-more {
+  display: flex;
+  justify-content: center;
+  margin: calc(var(--spacing) * 10) 0 0;
+}

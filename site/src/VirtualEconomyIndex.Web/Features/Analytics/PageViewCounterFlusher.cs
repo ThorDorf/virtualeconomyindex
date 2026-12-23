@@ -4,7 +4,7 @@ using VirtualEconomyIndex.Data.Writers;
 namespace VirtualEconomyIndex.Web.Features.Analytics;
 
 /// <summary>
-/// Adds the counted page views to <c>visit_counters</c> under <see cref="SourceKey"/>. There is no timer and no
+/// Adds the counts to <c>visit_counters</c>, every page view under <see cref="SourceKey"/>. There is no timer and no
 /// background service (shared IIS hosting keeps no process running, TECH-4): the first counted request after the flush
 /// interval starts one flush that the request does not await, and the application stopping starts a last one.
 /// </summary>
@@ -79,9 +79,9 @@ public sealed partial class PageViewCounterFlusher
             {
                 using var scope = scopeFactory.CreateScope();
                 var writer = scope.ServiceProvider.GetRequiredService<IVisitCounterWriter>();
-                foreach (var (day, count) in taken)
+                foreach (var (day, sourceKey, count) in taken)
                 {
-                    await writer.AddAsync(day, SourceKey, count, cancellationToken);
+                    await writer.AddAsync(day, sourceKey, count, cancellationToken);
                     written++;
                 }
 
@@ -91,7 +91,7 @@ public sealed partial class PageViewCounterFlusher
             {
                 for (var index = written; index < taken.Count; index++)
                 {
-                    store.Add(taken[index].Key, taken[index].Value);
+                    store.Add(taken[index].Day, taken[index].SourceKey, taken[index].Count);
                 }
 
                 LogFlushFailed(logger, exception);

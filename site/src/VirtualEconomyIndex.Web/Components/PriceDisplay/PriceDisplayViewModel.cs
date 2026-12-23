@@ -12,6 +12,7 @@ namespace VirtualEconomyIndex.Web.Components.PriceDisplay;
 /// <param name="ChangeText">The signed percentage, or null when there is no change.</param>
 /// <param name="ChangeClass">The lower-case direction modifier of the change, or null.</param>
 /// <param name="ChangeIcon">The arrow icon of the change, or null for neutral.</param>
+/// <param name="IsConvertible">False for a price in a game's own currency, which the currency selector leaves as it is.</param>
 /// <param name="ChangeWindowText">The hidden text " in {window}", or null.</param>
 public sealed record PriceDisplayViewModel(
     string SizeClass,
@@ -23,8 +24,14 @@ public sealed record PriceDisplayViewModel(
     string? ChangeText,
     string? ChangeClass,
     string? ChangeIcon,
-    string? ChangeWindowText)
+    string? ChangeWindowText,
+    bool IsConvertible = true)
 {
+    /// <summary>The attribute <c>currency.js</c> converts by; empty for a price in a game's own currency. Razor prints a data attribute even when it is null.</summary>
+    public IHtmlContent ConversionAttribute => IsConvertible && InvariantAmount is not null
+        ? new HtmlString("data-currency-amount=\"" + InvariantAmount + "\"")
+        : HtmlString.Empty;
+
     /// <summary><c>stale</c> when the observation is at the stale level, otherwise null (no attribute).</summary>
     public string? State => StaleObservedAt is null ? null : "stale";
 }

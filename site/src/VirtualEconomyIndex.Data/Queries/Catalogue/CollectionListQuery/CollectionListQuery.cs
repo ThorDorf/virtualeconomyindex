@@ -11,7 +11,8 @@ namespace VirtualEconomyIndex.Data.Queries.Catalogue;
 /// </summary>
 /// <remarks>
 /// The item count and total value are correlated subqueries on <c>collection_items</c>, which is read through its primary key
-/// <c>(collection_identifier, item_identifier)</c>. The total value sums the reference price of each item's default variant.
+/// <c>(collection_identifier, item_identifier)</c>. The total value sums the reference price of each item's default variant,
+/// and the picture is that of the item with the highest of those prices.
 /// </remarks>
 internal sealed class CollectionListQuery(
     VirtualEconomyIndexDbContext context,
@@ -84,6 +85,22 @@ internal sealed class CollectionListQuery(
                         .Where(referencePrice => referencePrice.VariantIdentifier == collectionItem.Item!.DefaultVariantIdentifier)
                         .Select(referencePrice => referencePrice.Price)
                         .FirstOrDefault()),
+                NewestPriceAtUtc = context.Set<CollectionItem>()
+                    .Where(collectionItem => collectionItem.CollectionIdentifier == collection.Identifier)
+                    .Max(collectionItem => context.Set<ReferencePrice>()
+                        .Where(referencePrice => referencePrice.VariantIdentifier == collectionItem.Item!.DefaultVariantIdentifier
+                            && referencePrice.Price != null)
+                        .Select(referencePrice => (DateTime?)referencePrice.CalculatedAtUtc)
+                        .FirstOrDefault()),
+                DearestItemImageSourceUrl = context.Set<CollectionItem>()
+                    .Where(collectionItem => collectionItem.CollectionIdentifier == collection.Identifier && collectionItem.Item!.ImageSourceUrl != null)
+                    .OrderByDescending(collectionItem => context.Set<ReferencePrice>()
+                        .Where(referencePrice => referencePrice.VariantIdentifier == collectionItem.Item!.DefaultVariantIdentifier)
+                        .Select(referencePrice => referencePrice.Price)
+                        .FirstOrDefault())
+                    .ThenBy(collectionItem => collectionItem.ItemIdentifier)
+                    .Select(collectionItem => collectionItem.Item!.ImageSourceUrl)
+                    .FirstOrDefault(),
             });
 
     private static CollectionListCollectionReadModel ToCollection(CollectionListRow row) =>
@@ -94,7 +111,9 @@ internal sealed class CollectionListQuery(
             row.ImageSourceUrl,
             ToDate(row.ReleasedOnYear, row.ReleasedOnMonth, row.ReleasedOnDay),
             row.ItemCount,
-            row.TotalValue);
+            row.TotalValue,
+            row.NewestPriceAtUtc is { } newest ? DateTime.SpecifyKind(newest, DateTimeKind.Utc) : null,
+            row.DearestItemImageSourceUrl);
 
     private static DateOnly? ToDate(int? year, int? month, int? day) =>
         year is { } y && month is { } m && day is { } d ? new DateOnly(y, m, d) : null;

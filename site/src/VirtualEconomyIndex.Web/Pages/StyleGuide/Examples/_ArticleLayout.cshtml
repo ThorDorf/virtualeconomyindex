@@ -1,0 +1,87 @@
+@using System.Globalization
+@using VirtualEconomyIndex.Web.Components.ArticleLayout
+@using VirtualEconomyIndex.Web.Components.Callout
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+@inject IDisplayFormatter Formatter
+@* The layout is a Razor layout, so this example repeats its frame with fixture content (convention C11). *@
+@{
+    var cases = new (string Name, string Title, ArticleLayoutModel Model, bool ContentsOpen)[]
+    {
+        ("full", "Full", ArticleLayoutFixtures.Full, false),
+        ("without-takeaways", "Without takeaways", ArticleLayoutFixtures.WithoutTakeaways, false),
+        ("without-update-date", "Without update date", ArticleLayoutFixtures.WithoutUpdateDate, false),
+        ("long-title", "Long title", ArticleLayoutFixtures.WithLongTitle, false),
+        ("contents-open-mobile", "Contents open on mobile", ArticleLayoutFixtures.Full, true),
+    };
+}
+@foreach (var example in cases)
+{
+<section class="style-guide-case" data-style-guide-case="article-layout--@example.Name">
+  <h3>@example.Title</h3>
+  <div class="style-guide-case__stage">
+    <div class="article-layout">
+      @await Component.InvokeAsync("Breadcrumb", new { trail = example.Model.Breadcrumb })
+      <div class="page-header">
+        <h1>@example.Model.Title</h1>
+      </div>
+      <div class="article-layout__byline">
+        @if (example.Model.AuthorPortraitUrl is not null)
+        {
+          <img class="article-layout__portrait" src="@example.Model.AuthorPortraitUrl" width="40" height="40" alt="" decoding="async" />
+        }
+        <a class="article-layout__author" href="@example.Model.AuthorUrl">@example.Model.AuthorName</a>
+        <span>Published <time datetime="@example.Model.PublishedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Formatter.FormatDate(example.Model.PublishedOn)</time></span>
+        @if (example.Model.UpdatedOn is { } updatedOn)
+        {
+          <span>Updated <time datetime="@updatedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Formatter.FormatDate(updatedOn)</time></span>
+        }
+      </div>
+      @if (example.Model.Takeaways.Count > 0)
+      {
+        @await Component.InvokeAsync("Callout", new { body = example.Model.TakeawaysBody(), variant = CalloutVariant.Takeaways })
+      }
+      @if (example.Model.Headings.Count > 0)
+      {
+        <nav class="article-contents" aria-label="On this page">
+          <details open="@example.ContentsOpen">
+            <summary class="article-contents__title">On this page</summary>
+            <ol class="article-contents__list">
+              @foreach (var heading in example.Model.Headings)
+              {
+                <li><a class="article-contents__link" href="#@heading.Identifier">@heading.Text</a></li>
+              }
+            </ol>
+          </details>
+        </nav>
+      }
+      <article class="prose">@ArticleLayoutFixtures.Body</article>
+      @if (example.Model.Sources.Count > 0)
+      {
+        <section class="article-layout__sources">
+          <h2>Sources</h2>
+          <ol class="article-layout__links">
+            @foreach (var source in example.Model.Sources)
+            {
+              <li><a href="@source.Url" rel="noopener">@source.Text</a></li>
+            }
+          </ol>
+        </section>
+      }
+      <vc:author-box name="@example.Model.AuthorName" role="@example.Model.AuthorRole" biography="@example.Model.AuthorBiography" profile-url="@example.Model.AuthorUrl" portrait-url="@example.Model.AuthorPortraitUrl" />
+      @if (example.Model.Related.Count > 0)
+      {
+        <section class="article-layout__related">
+          <h2>Related</h2>
+          <ul class="headline-list">
+            @foreach (var link in example.Model.Related)
+            {
+              <li><a class="headline-list__link" href="@link.Url"><span class="headline-list__title">@link.Text</span></a></li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  </div>
+</section>
+}

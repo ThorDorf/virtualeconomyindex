@@ -15,7 +15,7 @@ using VirtualEconomyIndex.Worker.Scheduling;
 namespace VirtualEconomyIndex.Worker.Jobs.MagicTheGatheringCatalogueImportJob;
 
 /// <summary>
-/// Creates the catalogue rows of the pilot Magic: The Gathering cards from the frozen list <c>pilot-cards.json</c>
+/// Creates the catalogue rows of the pilot Magic: The Gathering cards from the frozen list of <see cref="PilotCardListStore"/>
 /// (EXP-043; the pattern of <see cref="CatalogueImportJob.CatalogueImportJob"/>). While no <c>games</c> row has the slug
 /// <c>CatalogueImport:MagicTheGathering:GameSlug</c> the job does nothing. Otherwise, in one transaction per step: the
 /// rarities and the top-level categories, then batches of cards (item, its one <c>standard</c> variant, its mapping to the
@@ -23,7 +23,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.MagicTheGatheringCatalogueImportJob;
 /// </summary>
 public sealed partial class MagicTheGatheringCatalogueImportJob(
     VirtualEconomyIndexDbContext database,
-    IPilotCardListSource pilotCardListSource,
+    PilotCardListStore pilotCardListStore,
     ISlugAllocator slugAllocator,
     ICacheInvalidationEventWriter cacheInvalidationEventWriter,
     IOptions<MagicTheGatheringCatalogueImportJobOptions> options,
@@ -73,7 +73,23 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
         }
 
         var marketplaceIdentifier = marketplaceIdentifiers[0];
-        var cards = await pilotCardListSource.ReadAsync(cancellationToken);
+        var cards = await pilotCardListStore.ReadAsync(cancellationToken);
+        if (cards is null)
+        {
+            // The list's file is gone but its cards are imported: the rule must not run a second time and choose other cards.
+            var importedCount = await database.Set<Item>().CountAsync(item => item.GameIdentifier == gameIdentifier, cancellationToken);
+            if (importedCount >= settings.MinimumCards)
+            {
+                return JobStepResult.Completed(0, 0, "the pilot cards are already imported");
+            }
+
+            cards = await pilotCardListStore.SelectAsync(context.DeadlineUtc, cancellationToken);
+            if (cards is null)
+            {
+                return JobStepResult.Completed(0, 0, "no prepared Scryfall file yet");
+            }
+        }
+
         if (cards.Count < settings.MinimumCards || cards.Count > settings.MaximumCards)
         {
             throw new CatalogueImportException(string.Create(
@@ -449,7 +465,7 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
         foreach (var card in batch)
         {
             var itemIdentifier = itemIdentifierBySourceKey[card.OracleIdentifier];
-            var attributes = new MagicTheGatheringPrinting(card.ScryfallIdentifier, card.SetCode, card.SetName, card.CollectorNumber, MagicTheGatheringFinish.NonFoil);
+            var attributes = new MagicTheGatheringPrinting(card.ScryfallIdentifier, card.SetCode, card.SetName, card.CollectorNumber, MagicTheGatheringFinish.NonFoil, card.TcgplayerProductIdentifier);
             if (!variantByItem.TryGetValue(itemIdentifier, out var variant))
             {
                 variant = new ItemVariant

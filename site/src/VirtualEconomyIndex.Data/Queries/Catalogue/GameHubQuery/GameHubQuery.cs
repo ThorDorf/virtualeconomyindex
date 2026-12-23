@@ -81,11 +81,24 @@ internal sealed class GameHubQuery(
             .Where(category => category.GameIdentifier == gameIdentifier)
             .OrderBy(category => category.SortOrder)
             .ThenBy(category => category.Path)
-            .Select(category => new { category.Path, category.Name, category.ItemCount })
+            .Select(category => new
+            {
+                category.Path,
+                category.Name,
+                category.ItemCount,
+                ImageSourceUrl = context.Set<Item>()
+                    .Where(item => item.CategoryIdentifier == category.Identifier && item.ImageSourceUrl != null)
+                    .OrderBy(item => item.Identifier)
+                    .Select(item => item.ImageSourceUrl)
+                    .FirstOrDefault(),
+            })
             .ToListAsync(cancellationToken);
 
         return rows
-            .Select(row => new GameHubCategoryReadModel(row.Path, row.Name, row.ItemCount, row.Path.Count(character => character == '/') + 1))
+            .Select(row => new GameHubCategoryReadModel(row.Path, row.Name, row.ItemCount, row.Path.Count(character => character == '/') + 1)
+            {
+                ImageSourceUrl = row.ImageSourceUrl,
+            })
             .ToList();
     }
 
@@ -118,7 +131,8 @@ internal sealed class GameHubQuery(
             .AsNoTracking()
             .Where(snapshot => snapshot.ScopeType == CapitalisationScopeType.Game
                 && snapshot.ScopeIdentifier == gameIdentifier
-                && snapshot.IsDailyClose)
+                && snapshot.IsDailyClose
+                && snapshot.ListedValue > 0m) // A close of 0 was taken before the first prices.
             .OrderByDescending(snapshot => snapshot.SnapshotAtUtc)
             .Take(CapitalisationDayCount)
             .Select(snapshot => new { snapshot.SnapshotAtUtc, snapshot.ListedValue })
@@ -230,7 +244,9 @@ internal sealed class GameHubQuery(
         var rows = await (
                 from container in context.Set<Container>().AsNoTracking()
                 let item = container.Item!
-                where item.GameIdentifier == gameIdentifier && item.ReleasedOn != null
+                where item.GameIdentifier == gameIdentifier
+                    && item.ReleasedOn != null
+                    && context.Set<ReferencePrice>().Any(price => price.VariantIdentifier == item.DefaultVariantIdentifier && price.Price != null)
                 orderby item.ReleasedOn descending, container.Identifier descending
                 select new GameHubItemRow
                 {

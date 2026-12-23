@@ -35,10 +35,12 @@ public sealed class IconTagHelper : TagHelper
 
         var sizeText = Size.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
+        var givenClass = output.Attributes.TryGetAttribute("class", out var attribute) ? " " + attribute.Value : null;
+
         output.TagName = "svg";
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Attributes.Clear();
-        output.Attributes.Add("class", $"icon icon--{sizeText}");
+        output.Attributes.Add("class", $"icon icon--{sizeText}{givenClass}");
         output.Attributes.Add("width", sizeText);
         output.Attributes.Add("height", sizeText);
         output.Attributes.Add("aria-hidden", "true");

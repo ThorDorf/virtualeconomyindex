@@ -1,0 +1,64 @@
+@model VirtualEconomyIndex.Web.Components.Stage.StageViewModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.Stage.StageViewComponent> Text
+@{
+  var content = Model.Content;
+  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> name = @<text>@if (content.Kind is not null)
+    {<span class="item-stage__kind">@content.Kind<span class="visually-hidden"> | </span></span>}@content.Name</text>;
+}
+<div class="@Model.CssClass" id="@content.Identifier" data-stage data-item-tint="@Model.Tint">
+  <div class="item-stage__ground"><vc:stage-graph points="@(content.Points ?? [])" format="@content.PointFormat" /></div>
+  @if (content.Trail is not null)
+  {
+    <vc:breadcrumb trail="@content.Trail" />
+  }
+  <div class="item-stage__heading">
+    @if (Model.HeadingTag == "h1")
+    {
+      <h1 class="@Model.HeadingClass">@name(null)</h1>
+    }
+    else
+    {
+      <h2 class="@Model.HeadingClass">@name(null)</h2>
+    }
+    @if (content.Lead is not null)
+    {
+      <p class="item-stage__lead">@content.Lead</p>
+    }
+  </div>
+  @if (content.ImageKey is not null)
+  {
+    <item-image class="item-stage__image" image-key="@content.ImageKey" alt="@content.ImageAlternativeText" size="512" priority="@(Model.HeadingTag == "h1")" />
+  }
+  <div class="item-stage__foot">
+    <div>
+      @if (content.Number is not null)
+      {
+        <p class="price-display price-display--large"><span class="item-stage__number"><span class="price-display__value numeric">@content.Number</span>@if (content.Unit is not null)
+        {<span class="item-stage__unit"> @content.Unit</span>}</span>@if (Model.ChangeText is not null)
+        {<span class="price-display__change numeric">@if (Model.ChangeIcon is not null)
+          {<icon name="@Model.ChangeIcon" size="16" />}@Model.ChangeText @content.ChangeWindow</span>}</p>
+      }
+      @if (content.Note is not null || content.UpdatedAt is not null)
+      {
+        <p class="item-stage__note">@if (content.Note is not null)
+          {<span data-stage-note>@content.Note</span>}
+          @if (content.UpdatedAt is not null)
+          {
+            <time relative-prefix="@Text["UpdatedPrefix"].Value" relative-to="@content.UpdatedAt.Value"></time>
+          }
+        </p>
+      }
+    </div>
+    <div class="item-stage__actions">
+      @if (content.Choices is { Count: > 0 })
+      {
+        <vc:choice-control label="@(content.ChoicesLabel ?? Text["ChoicesLabel"].Value)" items="@content.Choices" />
+      }
+      @if (content.ActionUrl is not null)
+      {
+        <a class="item-stage__button" href="@content.ActionUrl">@content.ActionText</a>
+      }
+      @content.Extra
+    </div>
+  </div>
+</div>

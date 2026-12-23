@@ -1,6 +1,8 @@
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Html;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.Markdown;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Tests.Components.Formatting;
@@ -66,11 +68,11 @@ public sealed class ContentBodyBuilderTests
     }
 
     [Fact]
-    public async Task An_unknown_inline_code_shows_the_missing_value_and_is_logged()
+    public async Task An_unknown_inline_code_in_a_table_shows_the_missing_value_and_is_logged()
     {
         var builder = CreateBuilder(Price("$31.20"));
 
-        var body = await builder.BuildAsync("Value: {{no-such-code:x}}.", Context, CancellationToken.None);
+        var body = await builder.BuildAsync("| Item | Value |\n|---|---|\n| Redline | {{no-such-code:x}} |\n", Context, CancellationToken.None);
 
         var html = Html(Assert.IsType<HtmlContentSegment>(Assert.Single(body.Segments)));
         Assert.Contains(MissingValueMark, html, StringComparison.Ordinal);
@@ -100,9 +102,7 @@ public sealed class ContentBodyBuilderTests
 
         var body = await builder.BuildAsync("The price is {{price:ak-47-redline}} today.", Context, CancellationToken.None);
 
-        var html = Html(Assert.IsType<HtmlContentSegment>(Assert.Single(body.Segments)));
-        Assert.StartsWith("<p>The price is ", html, StringComparison.Ordinal);
-        Assert.Contains(MissingValueMark, html, StringComparison.Ordinal);
+        Assert.Empty(body.Segments);
         Assert.Equal(["{{price:ak-47-redline}}"], body.UnresolvedCodes);
         Assert.Contains(logger.Entries, entry => entry.Level == LogLevel.Warning && entry.Exception is InvalidOperationException);
         AssertWarning("{{price:ak-47-redline}}");
@@ -110,13 +110,13 @@ public sealed class ContentBodyBuilderTests
     }
 
     [Fact]
-    public async Task A_null_result_shows_the_missing_value()
+    public async Task A_sentence_without_its_value_is_left_out_and_the_others_stay()
     {
         var builder = CreateBuilder(new FakeShortCodeResolver("price", _ => null));
 
-        var body = await builder.BuildAsync("Price {{price:ak-47-redline}}.", Context, CancellationToken.None);
+        var body = await builder.BuildAsync("It opened at 1,000.00. Its **price** is {{price:ak-47-redline}}.\nIt moves daily.", Context, CancellationToken.None);
 
-        Assert.Contains(MissingValueMark, Html(Assert.IsType<HtmlContentSegment>(Assert.Single(body.Segments))), StringComparison.Ordinal);
+        Assert.Equal("<p>It opened at 1,000.00. It moves daily.</p>", Html(Assert.IsType<HtmlContentSegment>(Assert.Single(body.Segments))));
         Assert.Equal(["{{price:ak-47-redline}}"], body.UnresolvedCodes);
     }
 
@@ -145,7 +145,7 @@ public sealed class ContentBodyBuilderTests
         Assert.Equal(3, body.Segments.Count);
         Assert.Equal([false, true, false], body.Segments.Cast<HtmlContentSegment>().Select(segment => segment.IsParagraph));
         Assert.Equal("Why prices move", Assert.Single(body.Headings).Text);
-        Assert.Equal(new MarkdownRenderer().Render("## Why prices move\n\nOne paragraph here.\n\n- a list").WordCount, body.WordCount);
+        Assert.Equal(new MarkdownRenderer(Options.Create(new ContentOptions())).Render("## Why prices move\n\nOne paragraph here.\n\n- a list").WordCount, body.WordCount);
         Assert.Empty(body.UnresolvedCodes);
         Assert.Empty(resolver.Resolved);
         Assert.Empty(logger.Entries);
@@ -165,13 +165,13 @@ public sealed class ContentBodyBuilderTests
     }
 
     [Fact]
-    public async Task A_block_result_for_an_inline_code_shows_the_missing_value()
+    public async Task A_block_result_for_an_inline_code_counts_as_missing()
     {
         var builder = CreateBuilder(new FakeShortCodeResolver("chart", _ => new BlockShortCodeResult(ChartPartialPath, new object())));
 
         var body = await builder.BuildAsync("See {{chart:item:ak-47-redline:all}} here.", Context, CancellationToken.None);
 
-        Assert.Contains(MissingValueMark, Html(Assert.IsType<HtmlContentSegment>(Assert.Single(body.Segments))), StringComparison.Ordinal);
+        Assert.Empty(body.Segments);
         Assert.Equal(["{{chart:item:ak-47-redline:all}}"], body.UnresolvedCodes);
         AssertNoTokenCharacters(body);
     }
@@ -213,7 +213,7 @@ public sealed class ContentBodyBuilderTests
     }
 
     private ContentBodyBuilder CreateBuilder(params IShortCodeResolver[] resolvers) =>
-        new(new MarkdownRenderer(), resolvers, DisplayFormatterFactory.Create(), logger);
+        new(new MarkdownRenderer(Options.Create(new ContentOptions())), resolvers, DisplayFormatterFactory.Create(), logger);
 
     private static FakeShortCodeResolver Price(string text) => new("price", _ => Inline(text));
 

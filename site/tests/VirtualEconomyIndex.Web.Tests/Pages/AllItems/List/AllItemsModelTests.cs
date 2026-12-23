@@ -61,8 +61,21 @@ public sealed class AllItemsModelTests
         Assert.Equal(
             [("Home", "/"), ("Counter-Strike 2", "/cs2/"), ("All items", null)],
             model.Metadata.Breadcrumb.Select(entry => (entry.Text, entry.Path)));
-        Assert.Equal("WebPage", Assert.Single(model.Metadata.StructuredData)["@type"]!.GetValue<string>());
-        Assert.Null(model.Metadata.ContentModifiedAtUtc);
+        Assert.Equal("ItemList", Assert.Single(model.Metadata.StructuredData)["@type"]!.GetValue<string>());
+        Assert.Equal(ModifiedAtUtc, model.Metadata.ContentModifiedAtUtc);
+    }
+
+    [Fact]
+    public async Task The_texts_name_the_game_of_the_page()
+    {
+        var page = Page(1, 1, 4, SampleItems);
+        var model = CreateModel(new FakeAllItemsPageQuery(page with { Game = page.Game with { Slug = "poe", Name = "Path of Exile", ShortName = "PoE" } }));
+
+        await model.OnGetAsync("poe", CancellationToken.None);
+
+        Assert.StartsWith("All PoE Items: Complete Price List", model.Metadata.Title, StringComparison.Ordinal);
+        Assert.StartsWith("Every Path of Exile item with a price page", model.Metadata.Description, StringComparison.Ordinal);
+        Assert.Equal("All Path of Exile items", model.TextOf("Heading"));
     }
 
     [Fact]
@@ -76,6 +89,7 @@ public sealed class AllItemsModelTests
         Assert.Contains("- Page 2", model.Metadata.Title, StringComparison.Ordinal);
         Assert.Equal("/cs2/all-items/", model.BarePath);
         Assert.Equal(500, model.PageSize);
+        Assert.Equal(501, Assert.Single(model.Metadata.StructuredData)["firstPosition"]!.GetValue<int>());
     }
 
     [Fact]
@@ -109,5 +123,18 @@ public sealed class AllItemsModelTests
     public void The_page_size_defaults_to_500_links()
     {
         Assert.Equal(500, new AllItemsListOptions().PageSize);
+    }
+
+    [Fact]
+    public async Task Another_game_is_named_in_its_own_words()
+    {
+        var page = AllItemsTestSupport.Page(1, 1, 0) with { Game = new AllItemsPageGameReadModel(21, "mtg", "Magic: The Gathering", "Magic") };
+        var model = AllItemsTestSupport.CreateModel(new FakeAllItemsPageQuery(page));
+
+        await model.OnGetAsync("mtg", CancellationToken.None);
+
+        Assert.Equal("All Magic: The Gathering cards", model.TextOf("Heading"));
+        Assert.DoesNotContain("CS2", model.Metadata.Title, StringComparison.Ordinal);
+        Assert.DoesNotContain("Counter-Strike", model.Metadata.Description, StringComparison.Ordinal);
     }
 }

@@ -9,6 +9,9 @@ internal sealed class RecordingVisitCounterWriter : IVisitCounterWriter
 
     public bool Throws { get; set; }
 
+    /// <summary>Throws once this many calls were recorded; null never throws.</summary>
+    public int? ThrowsAfter { get; set; }
+
     public IReadOnlyList<(DateOnly Day, string SourceKey, long Count)> Calls
     {
         get
@@ -25,7 +28,7 @@ internal sealed class RecordingVisitCounterWriter : IVisitCounterWriter
 
     public Task AddAsync(DateOnly visitDate, string sourceKey, long count, CancellationToken cancellationToken)
     {
-        if (Throws)
+        if (Throws || Calls.Count >= ThrowsAfter)
         {
             throw new InvalidOperationException("The database is down.");
         }

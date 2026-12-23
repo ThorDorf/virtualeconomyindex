@@ -9,6 +9,7 @@ using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Pages.Glossary.Terms;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
+using VirtualEconomyIndex.Web.Tests.Pages.Learn.Articles;
 using static VirtualEconomyIndex.Web.Tests.Pages.Glossary.Terms.GlossaryTestSupport;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Glossary.Terms;
@@ -116,6 +117,7 @@ public sealed class GlossaryTermModelTests
             LinkModuleBuilder(),
             new ToolCatalogue([]),
             LocalizerFactory,
+            new ArticleTestSupport.FakeShowcaseBuilder(),
             Localizer<GlossaryTermModel>());
         model.PageContext = new PageContext
         {

@@ -1,0 +1,81 @@
+@page "/{gameSlug:game}/collections/{collectionSlug}/"
+@model VirtualEconomyIndex.Web.Pages.Collections.Collection.CollectionModel
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Collections.Collection
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<CollectionModel> Text
+@{
+  var read = Model.Read;
+  var tradeUpColumns = new ColumnDefinition[]
+  {
+    new("step", Text["ColumnStep"].Value),
+    new("input", Text["ColumnCheapestInput"].Value),
+    new("outcomes", Text["ColumnOutcomes"].Value, Numeric: true),
+  };
+
+  string OutcomeRange(TradeUpPath path)
+  {
+    var low = path.Outcomes.Min(outcome => outcome.ReferencePrice!.Amount);
+    var high = path.Outcomes.Max(outcome => outcome.ReferencePrice!.Amount);
+    return low == high ? Formatter.FormatPrice(low) : Text["PriceRange", Formatter.FormatPrice(low), Formatter.FormatPrice(high)].Value;
+  }
+
+  var tradeUpRows = Model.TradeUpPaths.Select(path => new DataTableRow(new Dictionary<string, IHtmlContent>
+  {
+    ["step"] = new HtmlContentBuilder().Append(Text["TradeUpPathHeading", path.InputRarityName, path.OutcomeRarityName].Value),
+    ["input"] = new HtmlContentBuilder().AppendHtml("<a href=\"").Append(CollectionModel.ItemPath(read.Game.Slug, path.Input.Slug)).AppendHtml("\">").Append(path.Input.Name).AppendHtml("</a> <span class=\"numeric\">").Append(Formatter.FormatPrice(path.Input.ReferencePrice!.Amount)).AppendHtml("</span>"),
+    ["outcomes"] = new HtmlContentBuilder().Append(OutcomeRange(path)),
+  })).ToList();
+}
+@section Rail {
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
+<vc:stage content="@Model.Stage" />
+<section class="page-section" aria-labelledby="collection-items-heading">
+  <h2 id="collection-items-heading">@Text["ItemsHeading"]</h2>
+  @if (Model.Tiers.Count == 0)
+  {
+    <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" action-text="@Text["EmptyActionText"].Value" action-url="@Model.CollectionListPath" />
+  }
+  else
+  {
+    <partial name="~/Pages/Containers/Contents/_ContentsTiers.cshtml" model="Model.Tiers" />
+  }
+</section>
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+@if (Model.CaseCards.Count > 0)
+{
+  <section class="page-section" aria-labelledby="collection-cases-heading">
+    <h2 id="collection-cases-heading">@Text["CasesHeading"]</h2>
+    <partial name="~/Pages/Containers/Contents/_ContentsGrid.cshtml" model="Model.CaseCards" />
+  </section>
+}
+@if (tradeUpRows.Count > 0)
+{
+  <section class="page-section" aria-labelledby="collection-trade-up-heading">
+    <h2 id="collection-trade-up-heading">@Text["TradeUpHeading"]</h2>
+    <vc:data-table caption="@Text["TradeUpCaption"].Value" columns="@tradeUpColumns" rows="@tradeUpRows" />
+  </section>
+}
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+@if (Model.SummarySentences.Count > 0)
+{
+  <section class="page-section" aria-labelledby="collection-summary-heading">
+    <h2 id="collection-summary-heading">@Text["SummaryHeading"]</h2>
+    <p>@string.Join(" ", Model.SummarySentences)</p>
+    <p><a href="@Model.ReferencePriceMethodologyPath">@Text["ReferencePriceMethodology"]</a></p>
+    <p><a href="@Model.PriceChangeMethodologyPath">@Text["PriceChangeMethodology"]</a></p>
+  </section>
+}
+<section class="page-section" aria-labelledby="collection-related-heading">
+  <h2 id="collection-related-heading">@Text[Model.SiblingCards.Count > 0 ? "RelatedHeading" : "RelatedHeadingWithoutCollections"]</h2>
+  @if (Model.SiblingCards.Count > 0)
+  {
+    <partial name="~/Pages/Containers/Contents/_ContentsGrid.cshtml" model="Model.SiblingCards" />
+  }
+  <partial name="~/Pages/Items/Surprise/_SurpriseMeLink.cshtml" model="read.Game.Slug" />
+</section>
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

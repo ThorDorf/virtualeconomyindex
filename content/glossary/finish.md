@@ -14,7 +14,8 @@ machine-assisted: true
 term: "Finish"
 short-definition: "A finish is the named pattern style of a skin, such as Fade, Doppler or Case Hardened, that sets its colours and how its pattern is laid out."
 related-tools: []
-related-items: []
+related-items:
+  - "awp-asiimov"
 related-terms:
   - pattern-index
   - doppler-phase

@@ -144,6 +144,20 @@ public sealed class DailyRollupJobIntegrationTests(DatabaseFixture fixture) : IA
     }
 
     [Fact]
+    public async Task The_counts_of_today_follow_the_marketplaces_while_the_price_stays_and_those_of_yesterday_are_kept()
+    {
+        var variant = variants[4];
+        await InsertReferencePriceAsync(variant, price: 14.00m, marketplaceCount: 4, totalQuantity: 90, listedValue: 700m, changedAtUtc: CurrentHour.AddDays(-12));
+        await InsertDailyAsync(variant, Yesterday, close: 14.00m, marketplaceCount: 3, totalQuantity: 50, listedValue: 500m);
+        await InsertHourlyAsync((variant, Yesterday.ToDateTime(new TimeOnly(3, 0)), 14.00m, 1, 10));
+
+        await RunJobAsync();
+
+        Assert.Equal(new Daily(14.00m, 14.00m, 14.00m, 14.00m, 3, 50), await ReadDailyAsync(variant, Yesterday));
+        Assert.Equal(new Daily(14.00m, 14.00m, 14.00m, 14.00m, 4, 90), await ReadDailyAsync(variant, Today));
+    }
+
+    [Fact]
     public async Task A_new_row_of_yesterday_carries_the_previous_listed_value_forward()
     {
         var variant = variants[5];
@@ -153,6 +167,45 @@ public sealed class DailyRollupJobIntegrationTests(DatabaseFixture fixture) : IA
 
         Assert.Equal(320m, await ReadListedValueAsync(variant, Yesterday));
     }
+
+    [Fact]
+    public async Task An_own_close_replaces_an_imported_day_as_archive_and_never_opens_at_the_imported_price()
+    {
+        var variant = variants[0];
+        await InsertDailyAsync(variant, DayBeforeYesterday, close: 50.00m, marketplaceCount: 1, totalQuantity: 9, listedValue: 0m, historyBasis: "Backcast");
+        await InsertDailyAsync(variant, Yesterday, close: 51.00m, marketplaceCount: 1, totalQuantity: 9, listedValue: 0m, historyBasis: "Backcast");
+        await InsertReferencePriceAsync(variant, price: 12.00m, marketplaceCount: 2, totalQuantity: 5, listedValue: 600m, changedAtUtc: Yesterday.ToDateTime(new TimeOnly(9, 0)));
+        await InsertHourlyAsync(
+            (variant, Yesterday.ToDateTime(new TimeOnly(3, 0)), 10.00m, 1, 4),
+            (variant, Yesterday.ToDateTime(new TimeOnly(9, 0)), 12.00m, 2, 5));
+
+        await RunJobAsync();
+
+        Assert.Equal(new Daily(10.00m, 12.00m, 10.00m, 12.00m, 2, 5), await ReadDailyAsync(variant, Yesterday));
+        Assert.Equal(new Daily(12.00m, 12.00m, 12.00m, 12.00m, 2, 5), await ReadDailyAsync(variant, Today));
+        Assert.Equal(600m, await ReadListedValueAsync(variant, Yesterday));
+        Assert.Equal(600m, await ReadListedValueAsync(variant, Today));
+        Assert.Equal(2, await CountByBasisAsync(variant, "Archive"));
+        Assert.Equal(1, await CountByBasisAsync(variant, "Backcast"));
+    }
+
+    [Fact]
+    public async Task An_imported_close_is_carried_forward_as_imported_and_never_as_our_own()
+    {
+        var variant = variants[1];
+        await InsertDailyAsync(variant, DayBeforeYesterday, close: 50.00m, marketplaceCount: 1, totalQuantity: 9, listedValue: 0m, historyBasis: "Backcast");
+        await InsertDailyAsync(variant, Yesterday, close: 51.00m, marketplaceCount: 1, totalQuantity: 9, listedValue: 0m, historyBasis: "Backcast");
+
+        await RunJobAsync();
+
+        Assert.Equal(new Daily(51.00m, 51.00m, 51.00m, 51.00m, 1, 9), await ReadDailyAsync(variant, Yesterday));
+        Assert.Equal(new Daily(51.00m, 51.00m, 51.00m, 51.00m, 1, 9), await ReadDailyAsync(variant, Today));
+        Assert.Equal(0, await CountByBasisAsync(variant, "Archive"));
+        Assert.Equal(3, await CountByBasisAsync(variant, "Backcast"));
+    }
+
+    private Task<long> CountByBasisAsync(int variant, string historyBasis) =>
+        ScalarAsync($"SELECT COUNT(*) FROM reference_price_daily WHERE variant_identifier = {variant} AND history_basis = '{historyBasis}'");
 
     private async Task RunJobAsync()
     {
@@ -209,12 +262,13 @@ public sealed class DailyRollupJobIntegrationTests(DatabaseFixture fixture) : IA
         }
     }
 
-    private Task InsertDailyAsync(int variant, DateOnly date, decimal close, int marketplaceCount, int totalQuantity, decimal listedValue)
+    private Task InsertDailyAsync(int variant, DateOnly date, decimal close, int marketplaceCount, int totalQuantity, decimal listedValue, string historyBasis = "Archive")
     {
         return ExecuteAsync(
             "INSERT INTO reference_price_daily (variant_identifier, price_date, open_price, high_price, low_price, close_price, "
-            + "marketplace_count, total_quantity, listed_value) VALUES (@variant, @date, @close, @close, @close, @close, "
-            + "@marketplaceCount, @totalQuantity, @listedValue)",
+            + "marketplace_count, total_quantity, listed_value, history_basis) VALUES (@variant, @date, @close, @close, @close, @close, "
+            + "@marketplaceCount, @totalQuantity, @listedValue, @historyBasis)",
+            ("@historyBasis", historyBasis),
             ("@variant", variant),
             ("@date", date.ToDateTime(TimeOnly.MinValue)),
             ("@close", close),

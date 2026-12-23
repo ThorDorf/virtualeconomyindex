@@ -6,25 +6,40 @@
 }
 <vc:breadcrumb trail="@trail" />
 <div class="page-header">
-    <h1>@Model.Text["Heading"].Value</h1>
+    <h1>@Model.TextOf("Heading")</h1>
     <p>@Model.TotalCountText</p>
+    @if (Model.Read!.ContentModifiedAtUtc is { } modifiedAtUtc)
+    {
+        <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="modifiedAtUtc" />
+    }
 </div>
 <section class="page-section">
 @if (Model.Read!.TotalCount == 0)
 {
-    <vc:empty-state title="@Model.Text["EmptyTitle"].Value" text="@Model.Text["EmptyText"].Value" action-text="@Model.Text["EmptyActionText"].Value" action-url="@Model.GameHubPath" />
+    <vc:empty-state title="@Model.TextOf("EmptyTitle")" text="@Model.TextOf("EmptyText")" action-text="@Model.TextOf("EmptyActionText")" action-url="@Model.GameHubPath" />
 }
 else
 {
+    if (Model.Groups.Count > 1)
+    {
+        <nav class="letter-links" aria-label="@Model.TextOf("LettersLabel")">
+            @foreach (var group in Model.Groups)
+            {
+                <a class="letter-links__link" href="#@group.AnchorIdentifier">@group.Letter</a>
+            }
+        </nav>
+    }
     foreach (var group in Model.Groups)
     {
-        <h2 id="@group.AnchorIdentifier">@group.Letter</h2>
-        <ul>
-            @foreach (var item in group.Items)
-            {
-                <li><a href="@item.UrlPath">@item.Name</a></li>
-            }
-        </ul>
+        <div class="letter-group">
+            <h2 class="letter-group__letter" id="@group.AnchorIdentifier">@group.Letter</h2>
+            <ul class="letter-group__list">
+                @foreach (var item in group.Items)
+                {
+                    <li><a class="letter-group__link" href="@item.UrlPath">@item.Name</a></li>
+                }
+            </ul>
+        </div>
     }
     <vc:pagination current-page="@Model.Read.PageNumber" total-pages="@Model.Read.PageCount" base-url="@Model.BarePath" page-size="@Model.PageSize" />
 }

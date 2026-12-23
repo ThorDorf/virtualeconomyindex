@@ -1,0 +1,42 @@
+@* The market map: the more money is listed for an item, the larger its tile; the colour is its change over the chosen range. *@
+@model VirtualEconomyIndex.Web.Pages.Games.Hub.MarketMapModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.MarketMapBuilder> Text
+<require-script name="item-panel" />
+<require-script name="stage-graph" />
+<section class="market-map" aria-labelledby="market-map-heading" data-enhance="item-panel">
+  <div class="market-map__head">
+    <h2 id="market-map-heading">@Text["Heading"]</h2>
+    @if (Model.Ranges.Count > 0)
+    {
+      <vc:choice-control label="@Text["RangeLabel"].Value" items="@Model.Ranges" />
+    }
+  </div>
+  <ol class="market-map__tiles">
+    @foreach (var tile in Model.Tiles)
+    {
+      <li>
+        <a class="market-map__tile@(Model.HasChanges ? null : " market-map__tile--picture-colour")" href="@tile.Path" data-change-step="@tile.Step" data-item-tint="@tile.Tint">
+          <item-image class="market-map__image" image-key="@tile.ImageKey" alt="" size="256" />
+          <span class="market-map__text">
+            <span class="market-map__name"><item-name text="@tile.Name" /></span>
+            @if (tile.ChangeText is not null)
+            {
+              <span class="market-map__change numeric">@tile.ChangeText</span>
+            }
+          </span>
+        </a>
+      </li>
+    }
+  </ol>
+  <p class="market-map__caption">@(Model.HasChanges ? Text["Caption"] : Text["CaptionWithoutChanges"])</p>
+  @* Without JavaScript the panel never opens and a tile leads to the page of its item. *@
+  <dialog class="item-panel">
+    <div class="item-panel__bar">
+      <button class="item-panel__button" type="button" data-panel-step="-1" aria-label="@Text["PanelPrevious"]"><icon name="chevron-left" size="20" /></button>
+      <button class="item-panel__button" type="button" data-panel-step="1" aria-label="@Text["PanelNext"]"><icon name="chevron-right" size="20" /></button>
+      <a class="item-panel__page" href="@Model.Tiles[0].Path" data-panel-page>@Text["PanelPage"]</a>
+      <button class="item-panel__button" type="button" data-panel-close aria-label="@Text["PanelClose"]"><icon name="x" size="20" /></button>
+    </div>
+    <div class="item-panel__content" data-panel-content></div>
+  </dialog>
+</section>

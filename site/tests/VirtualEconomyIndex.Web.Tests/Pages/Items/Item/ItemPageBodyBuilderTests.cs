@@ -14,6 +14,7 @@ using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Items.Item;
@@ -31,13 +32,14 @@ public sealed class ItemPageBodyBuilderTests : IDisposable
         linkBuilder,
         factory.Services.GetRequiredService<IDisplayFormatter>(),
         factory.Services.GetRequiredService<IStringLocalizer<ItemModel>>(),
-        Options.Create(new ItemPageOptions()));
+        Options.Create(new ItemPageOptions()),
+        new FakeItemPictureColour());
 
     private static PriceReadModel Price(decimal amount, string? marketplace = null) =>
         new(amount, "USD", marketplace, marketplace?.ToLowerInvariant(), ObservedAtUtc);
 
     private static ItemPageVariantReadModel Variant(int identifier, string slug, string attributesJson, PriceReadModel? lowest, int marketplaceCount = 4) =>
-        new(identifier, slug, slug, attributesJson, Price(31.20m), lowest, marketplaceCount, null, 4.1m, -1.2m, null, null, 100, 3120m);
+        new(identifier, slug, slug, attributesJson, Price(31.20m), lowest, marketplaceCount, null, 4.1m, -1.2m, null, null, 100, 3120m) { IsPageServed = true };
 
     private static ItemPageReadModel Item(params ItemPageVariantReadModel[] variants) => new(
         new ItemPageGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),
@@ -128,10 +130,20 @@ public sealed class ItemPageBodyBuilderTests : IDisposable
 
         Assert.Equal(
             [
-                new VariantCell(VariantQuality.Normal, VariantExterior.FieldTested, 31.20m, "/cs2/items/ak-47-redline/field-tested/", true),
-                new VariantCell(VariantQuality.StatTrak, VariantExterior.FieldTested, 31.20m, "/cs2/items/ak-47-redline/stattrak-field-tested/", true),
+                new VariantCell(VariantQuality.Normal, VariantExterior.FieldTested, 31.20m, "/cs2/items/ak-47-redline/field-tested/", true, Slug: "field-tested"),
+                new VariantCell(VariantQuality.StatTrak, VariantExterior.FieldTested, 31.20m, "/cs2/items/ak-47-redline/stattrak-field-tested/", true, Slug: "stattrak-field-tested"),
             ],
             cells);
+    }
+
+    [Fact]
+    public void A_variant_whose_page_is_not_served_keeps_its_price_and_has_no_path()
+    {
+        var item = Item(Variant(1, "field-tested", FieldTested, Price(31.20m, "Skinport")) with { IsPageServed = false });
+
+        Assert.Equal(
+            new VariantCell(VariantQuality.Normal, VariantExterior.FieldTested, 31.20m, null, true, Slug: "field-tested"),
+            Assert.Single(ItemPageBodyBuilder.BuildVariantCells(item)));
     }
 
     [Theory]

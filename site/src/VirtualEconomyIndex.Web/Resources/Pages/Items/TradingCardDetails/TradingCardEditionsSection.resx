@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>One card, several finishes</value></data>
+  <data name="Heading.yu-gi-oh" xml:space="preserve"><value>The same card, edition by edition</value></data>
+  <data name="Gap" xml:space="preserve"><value>{0} costs {1} more than {2}.</value></data>
+  <data name="GapWithRatio" xml:space="preserve"><value>{0} costs {1} more than {2}. That is about {3} times the price.</value></data>
+</root>

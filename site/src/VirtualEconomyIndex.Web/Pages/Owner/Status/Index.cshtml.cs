@@ -56,6 +56,9 @@ public sealed class IndexModel : PublicPageModel
         this.text = text;
     }
 
+    /// <summary>The number of days the page views and the clicks cover.</summary>
+    public int PageViewDays => options.Value.PageViewDays;
+
     /// <summary>True when the request carries a valid <c>owner-key</c> cookie and <see cref="Report"/> is filled.</summary>
     public bool IsSignedIn { get; private set; }
 
@@ -160,6 +163,9 @@ public sealed class IndexModel : PublicPageModel
     public string FormatDate(DateOnly date) => date.ToString("O", CultureInfo.InvariantCulture);
 
     public string FormatNumber(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
+
+    public string FormatRatio(double? value) =>
+        value is { } ratio ? ratio.ToString("0.0", CultureInfo.InvariantCulture) : text["NotAvailable"].Value;
 
     public string FormatPercent(double? value) =>
         value is { } percent ? Format("PercentFormat", percent) : text["NotAvailable"].Value;

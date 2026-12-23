@@ -1,0 +1,13 @@
+{
+  "Tools": {
+    "TradeUpCalculator": {
+      "NormaliseInputFloats": true,
+      "CovertRarityName": "Covert",
+      "Examples": [
+        { "Name": "Glock-18 | Vogue (Field-Tested)", "FloatValue": "0.20" },
+        { "Name": "XM1014 | XOXO (Field-Tested)", "FloatValue": "0.20" },
+        { "Name": "P90 | Trigon (Field-Tested)", "FloatValue": "0.20" }
+      ]
+    }
+  }
+}

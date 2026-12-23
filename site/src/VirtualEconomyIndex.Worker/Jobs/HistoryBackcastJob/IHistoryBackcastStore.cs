@@ -1,0 +1,47 @@
+namespace VirtualEconomyIndex.Worker.Jobs.HistoryBackcastJob;
+
+/// <summary>The reads and writes of <see cref="HistoryBackcastJob"/>.</summary>
+public interface IHistoryBackcastStore
+{
+    /// <summary>
+    /// The next variants, in identifier order, whose newest day from one of the sources was imported at or after
+    /// <paramref name="importedSinceUtc"/>, or whose first own close is new or has become final since that day; every variant with a
+    /// series when it is null.
+    /// </summary>
+    Task<IReadOnlyList<int>> ReadChangedVariantsAsync(
+        IReadOnlyList<string> sourceNames,
+        int afterVariantIdentifier,
+        DateTime? importedSinceUtc,
+        DateOnly today,
+        int batchSize,
+        CancellationToken cancellationToken);
+
+    /// <summary>The first <c>Archive</c> close of each variant that has one.</summary>
+    Task<IReadOnlyDictionary<int, FirstOwnClose>> ReadFirstOwnClosesAsync(IReadOnlyList<int> variantIdentifiers, CancellationToken cancellationToken);
+
+    /// <summary>The imported prices of the variants from <paramref name="fromDate"/> on.</summary>
+    Task<IReadOnlyList<BackcastSourcePoint>> ReadSourcePointsAsync(
+        IReadOnlyList<string> sourceNames,
+        IReadOnlyList<int> variantIdentifiers,
+        DateOnly fromDate,
+        CancellationToken cancellationToken);
+
+    /// <summary>The units of each currency per United States dollar, by currency code, in date order; an empty list for a game's own currency, which is never converted (decision URL-3).</summary>
+    Task<IReadOnlyDictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>>> ReadExchangeRatesAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Upserts the days with <c>history_basis</c> <c>Backcast</c>. A stored row with basis <c>Archive</c> keeps every value.
+    /// </summary>
+    Task UpsertAsync(IReadOnlyList<BackcastDay> days, int batchSize, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Deletes the <c>Backcast</c> days of each variant from <paramref name="fromDate"/> to the day before its given first day: they came
+    /// from another source, at another level.
+    /// </summary>
+    Task DeleteEarlierBackcastAsync(IReadOnlyDictionary<int, DateOnly> firstDays, DateOnly fromDate, CancellationToken cancellationToken);
+
+    /// <summary>The rules all stored backcast days were calculated with; null before the first complete run.</summary>
+    Task<string?> ReadCalculationKeyAsync(CancellationToken cancellationToken);
+
+    Task WriteCalculationKeyAsync(string calculationKey, DateTime nowUtc, CancellationToken cancellationToken);
+}

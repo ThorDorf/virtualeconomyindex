@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Layout;
+using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Pages.Methodology.Pages;
 using VirtualEconomyIndex.Web.Pages.Support;
-using VirtualEconomyIndex.Web.Components.Layout;
 using static VirtualEconomyIndex.Web.Tests.Pages.Methodology.Pages.MethodologyTestSupport;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Methodology.Pages;
@@ -36,9 +38,19 @@ public sealed class MethodologyPageModelTests
         Assert.Equal("How Reference price Is Calculated - Methodology", model.Metadata.Title);
         Assert.Equal(ReferencePricePath, model.Metadata.CanonicalPath);
         Assert.Equal(IndexState.Indexable, model.Metadata.IndexState);
-        Assert.Equal("article", model.Metadata.OpenGraph.Type);
+        Assert.Equal("website", model.Metadata.OpenGraph.Type);
         Assert.Equal(["content"], model.Metadata.CacheTags);
         Assert.InRange(model.Metadata.Description.Length, 120, 155);
+    }
+
+    [Fact]
+    public async Task The_page_about_the_sources_has_its_own_title_as_heading()
+    {
+        var model = CreateModel(new FakeDocumentService(Document("/methodology/data-sources/", "Data Sources and Attribution")), out _);
+
+        await model.OnGetAsync("data-sources", CancellationToken.None);
+
+        Assert.Equal("Data Sources and Attribution", model.Heading);
     }
 
     [Fact]
@@ -108,14 +120,14 @@ public sealed class MethodologyPageModelTests
     }
 
     [Fact]
-    public async Task Related_terms_and_tools_become_links()
+    public async Task Related_terms_and_published_tools_become_links()
     {
         var document = Document(
             ReferencePricePath,
             "Reference price: methodology",
             relatedTerms: ["lowest-ask"],
-            relatedTools: ["steam-market-fee-calculator"]);
-        var model = CreateModel(new FakeDocumentService(document), out _);
+            relatedTools: ["steam-market-fee-calculator", "float-ranges"]);
+        var model = CreateModel(new FakeDocumentService(document), out _, null, "/cs2/tools/float-ranges/");
 
         await model.OnGetAsync("reference-price", CancellationToken.None);
 
@@ -177,7 +189,7 @@ public sealed class MethodologyPageModelTests
         Assert.Equal(IndexState.NoIndex, model.Metadata.IndexState);
     }
 
-    private static MethodologyPageModel CreateModel(FakeDocumentService service, out FakeWebPageNodeBuilder webPageBuilder, FakeArticleNodeBuilder? articleBuilder = null)
+    private static MethodologyPageModel CreateModel(FakeDocumentService service, out FakeWebPageNodeBuilder webPageBuilder, FakeArticleNodeBuilder? articleBuilder = null, params string[] unpublishedPaths)
     {
         webPageBuilder = new FakeWebPageNodeBuilder();
         var model = new MethodologyPageModel(
@@ -185,6 +197,7 @@ public sealed class MethodologyPageModelTests
             PatternBuilder,
             webPageBuilder,
             Localizer<MethodologyPageModel>(),
+            Options.Create(new ContentOptions { UnpublishedPaths = [.. unpublishedPaths] }),
             articleBuilder);
         model.PageContext = new Microsoft.AspNetCore.Mvc.RazorPages.PageContext
         {

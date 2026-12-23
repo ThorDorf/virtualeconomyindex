@@ -90,6 +90,7 @@ public sealed partial class CatalogueImportJob(
         }
 
         snapshotCache.Clear();
+        GiveMemoryBack();
         foreach (var counts in state.Counts)
         {
             LogCounts(Name, counts.TableName, counts.Added, counts.Changed, counts.Unchanged);
@@ -140,6 +141,13 @@ public sealed partial class CatalogueImportJob(
             ? identifiers[0]
             : throw new CatalogueImportException($"No games row has the slug '{gameSlug}' (CatalogueImport:GameSlug).");
     }
+
+    /// <summary>
+    /// The import needs hundreds of megabytes for the downloaded files and then nothing; without this the process keeps them,
+    /// because a quiet site rarely collects. The host has 1 GB for everything (decision HOST-1).
+    /// </summary>
+    private static void GiveMemoryBack() =>
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
 
     private JobStepResult Continue(CatalogueImportJobState state)
     {

@@ -1,0 +1,114 @@
+@page "/marketplaces/"
+@model VirtualEconomyIndex.Web.Pages.Marketplaces.List.MarketplaceListModel
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Marketplaces.List
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject Microsoft.Extensions.Localization.IStringLocalizer<MarketplaceListModel> Text
+@inject IDisplayFormatter Formatter
+@{
+  // A fee column appears with its first confirmed value: a column of dashes says nothing.
+  var hasSellerFee = Model.Rows.Any(row => row.Marketplace.Fees is { IsConfirmed: true, Schedule.SellerFeePercent: not null });
+  var hasBuyerFee = Model.Rows.Any(row => row.Marketplace.Fees is { IsConfirmed: true, Schedule.BuyerFeePercent: not null });
+  var columns = new List<ColumnDefinition>
+  {
+    new("name", Text["ColumnName"].Value, Sortable: true),
+    new("type", Text["ColumnType"].Value, Priority: 3),
+  };
+  if (hasSellerFee)
+  {
+    columns.Add(new("seller-fee", Text["ColumnSellerFee"].Value, Numeric: true, Sortable: true));
+  }
+
+  if (hasBuyerFee)
+  {
+    columns.Add(new("buyer-fee", Text["ColumnBuyerFee"].Value, Numeric: true, Priority: 2));
+  }
+
+  columns.AddRange(
+  [
+    new("items", Text["ColumnItems"].Value, Numeric: true, Sortable: true),
+    new("cheapest", Text["ColumnCheapest"].Value, Numeric: true, Sortable: true, Priority: 2),
+    new("updated", Text["ColumnUpdated"].Value, Priority: 3),
+  ]);
+
+  var hasUnknownFee = Model.Rows.Any(row =>
+    (hasSellerFee && row.Marketplace.Fees is not { IsConfirmed: true, Schedule.SellerFeePercent: not null })
+    || (hasBuyerFee && row.Marketplace.Fees is not { IsConfirmed: true, Schedule.BuyerFeePercent: not null }));
+  IHtmlContent Fee(MarketplaceListRow row, decimal? percent) =>
+    row.Marketplace.Fees.IsConfirmed && percent is { } known ? new StringHtmlContent(Formatter.FormatSharePercent(known)) : Formatter.MissingValueHtml();
+
+  var rows = new List<DataTableRow>();
+  foreach (var row in Model.Rows)
+  {
+    var marketplace = row.Marketplace;
+    IHtmlContent name = new StringHtmlContent(marketplace.Name);
+    if (row.ProfilePath is not null)
+    {
+      var link = new TagBuilder("a");
+      link.Attributes["href"] = row.ProfilePath;
+      link.InnerHtml.Append(marketplace.Name);
+      name = link;
+    }
+
+    IHtmlContent updated = Formatter.MissingValueHtml();
+    if (marketplace.LastSeenAtUtc is { } lastSeen)
+    {
+      Func<object?, IHtmlContent> time = @<time relative-to="@(new DateTimeOffset(DateTime.SpecifyKind(lastSeen, DateTimeKind.Utc)))"></time>;
+      updated = time(null);
+    }
+
+    rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+    {
+      ["name"] = name,
+      ["type"] = new StringHtmlContent(Text["Type." + marketplace.MarketplaceType].Value),
+      ["seller-fee"] = Fee(row, marketplace.Fees.Schedule.SellerFeePercent),
+      ["buyer-fee"] = Fee(row, marketplace.Fees.Schedule.BuyerFeePercent),
+      ["items"] = new StringHtmlContent(Formatter.FormatCount(marketplace.ItemCoverage, CountContext.Table)),
+      ["cheapest"] = new StringHtmlContent(Formatter.FormatSharePercent(marketplace.CheapestShare * 100m)),
+      ["updated"] = updated,
+    }));
+  }
+}
+<vc:stage content="@Model.Stage" />
+<vc:share-bars label="@Text["BarsLabel"].Value" tint="@Model.Stage.Tint" bars="@Model.Bars" />
+<section class="page-section" aria-labelledby="marketplace-list-heading">
+  <h2 id="marketplace-list-heading">@Text["ListHeading"]</h2>
+  @if (rows.Count == 0)
+  {
+    <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" />
+  }
+  else
+  {
+    <vc:data-table caption="@Text["ListHeading"].Value" columns="@columns" rows="@rows" sort="@Model.TableSort" show-all-columns="@Model.Sort.ShowAllColumns" caption-hidden="true" />
+    @if (hasUnknownFee)
+    {
+      <p class="mt-3 text-data text-ink-secondary" data-unknown-fee>@Text["UnknownFee"]</p>
+    }
+  }
+</section>
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+@if (Model.Comparisons.Count > 0)
+{
+  <section class="page-section" aria-labelledby="marketplace-comparisons-heading">
+    <h2 id="marketplace-comparisons-heading">@Text["ComparisonsHeading"]</h2>
+    <ul class="headline-list">
+      @foreach (var comparison in Model.Comparisons)
+      {
+        <li><a class="headline-list__link" href="@comparison.Path"><span class="headline-list__title">@comparison.Title</span><span class="headline-list__text">@comparison.Text</span></a></li>
+      }
+    </ul>
+  </section>
+}
+<section class="page-section" aria-labelledby="marketplace-excluded-heading">
+  <h2 id="marketplace-excluded-heading">@Text["ExcludedHeading"]</h2>
+  <div class="prose">
+    <p>@Text["ExcludedGambling"]</p>
+    <p>@Text["ExcludedPermission"]</p>
+    <p><a href="@Model.FeeMethodologyPath">@Text["FeeMethodology"]</a></p>
+  </div>
+</section>
+<vc:related-articles />
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Indexes, WhereNextPlace.Game })" />

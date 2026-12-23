@@ -127,7 +127,7 @@ public sealed class OwnerStatusPageTests
         Assert.Equal(HttpStatusCode.OK, pageResponse.StatusCode);
         Assert.Empty(document.QuerySelectorAll("input[type='password']"));
         Assert.Equal(1, reader.CallCount);
-        Assert.Equal(9, document.QuerySelectorAll("section h2").Length);
+        Assert.Equal(11, document.QuerySelectorAll("section h2").Length);
         AssertPrivateAndNotIndexable(pageResponse);
         var text = document.Body!.TextContent;
         Assert.Contains("FakeFailingJob", text, StringComparison.Ordinal);

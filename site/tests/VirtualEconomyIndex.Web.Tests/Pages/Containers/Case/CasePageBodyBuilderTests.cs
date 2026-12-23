@@ -7,12 +7,14 @@ using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Domain.Site;
-using VirtualEconomyIndex.Web.Components.Badge;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Containers.Case;
+using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
+using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Containers.Case;
@@ -30,7 +32,8 @@ public sealed class CasePageBodyBuilderTests : IDisposable
         linkBuilder ?? new FakeLinkBuilder(),
         factory.Services.GetRequiredService<IDisplayFormatter>(),
         factory.Services.GetRequiredService<IStringLocalizer<CaseModel>>(),
-        Options.Create(new CasePageOptions()));
+        Options.Create(new CasePageOptions()),
+        factory.Services.GetRequiredService<IItemPictureColour>());
 
     private static PriceReadModel Price(decimal amount, string? marketplace = null) =>
         new(amount, "USD", marketplace, marketplace?.ToLowerInvariant(), ObservedAtUtc);
@@ -56,20 +59,35 @@ public sealed class CasePageBodyBuilderTests : IDisposable
         new(container, new MarketplaceComparisonReadModel(3, rows), ChartRange.NinetyDays, "kilowatt-case");
 
     [Fact]
-    public void The_headline_holds_the_price_the_expected_value_with_its_ratio_and_the_calculator_link()
+    public void The_stage_holds_the_price_the_average_contents_next_to_the_full_cost_and_the_best_offer()
     {
         var valuation = new ContainerPageValuationReadModel(0.80m, 3.39m, 0.236m, 1m, ObservedAtUtc);
-        var context = Context(Container(reference: Price(0.90m), valuation: valuation), Row("Skinport", 0.90m));
+        var context = Context(Container(reference: Price(0.90m), valuation: valuation), Row("Skinport", 0.88m)) with { ChangePercent24Hours = 1.5m };
 
         var body = CreateBuilder().Build(context, [], "Kilowatt Case", "alt");
 
-        Assert.True(body.HasCurrentPrice);
-        Assert.Equal(0.90m, body.PriceAmount);
-        Assert.Equal(0.80m, body.ExpectedValueAmount);
-        Assert.Contains("23.6%", body.ExpectedValueRatioText, StringComparison.Ordinal);
-        Assert.Contains("$3.39", body.ExpectedValueRatioText, StringComparison.Ordinal);
-        Assert.Equal("/cs2/tools/case-expected-value/?case=kilowatt-case", body.CalculatorPath);
+        Assert.Equal("Kilowatt Case", body.Stage.Name);
+        Assert.Equal("$0.90", body.Stage.Number);
+        Assert.Equal(1.5m, body.Stage.ChangePercent);
+        Assert.Equal("What is inside is worth $0.80 on average. Opening one costs $3.39.", body.Stage.Lead);
+        Assert.Equal("Skinport", body.CheapestOffer!.Name);
+        Assert.Equal("/go/skinport/kilowatt-case/kilowatt-case/ItemSummary/", body.CheapestLink!.Url);
         Assert.Equal(ObservedAtUtc, body.DataUpdatedAtUtc);
+        Assert.Null(body.Stage.Points);
+        Assert.Null(body.Stage.Choices);
+    }
+
+    [Fact]
+    public void The_price_history_is_the_line_of_the_stage_with_the_free_ranges_beside_it()
+    {
+        ChartPoint[] series = [new(new DateOnly(2026, 12, 31), 0.80m), new(new DateOnly(2027, 1, 1), 0.90m)];
+        var section = new RenderedPageSection(500, "partial", new PriceHistoryModel("Price history", series, "summary", ChartRange.NinetyDays, [], null));
+
+        var body = CreateBuilder().Build(Context(Container(reference: Price(0.90m)), Row("Skinport", 0.90m)), [section], "h", "alt");
+
+        Assert.Equal(series, body.Stage.Points);
+        Assert.Equal(3, body.Stage.Choices!.Count);
+        Assert.Equal("/cs2/cases/kilowatt-case/", Assert.Single(body.Stage.Choices, choice => choice.IsCurrent).Url);
     }
 
     [Fact]
@@ -86,34 +104,27 @@ public sealed class CasePageBodyBuilderTests : IDisposable
     }
 
     [Fact]
-    public void Without_a_current_price_the_headline_says_last_known_price()
+    public void Without_a_current_price_the_stage_says_last_known_price_and_has_no_change_or_offer()
     {
-        var body = CreateBuilder().Build(Context(Container(reference: Price(0.90m))), [], "h", "alt");
+        var body = CreateBuilder().Build(Context(Container(reference: Price(0.90m))) with { ChangePercent24Hours = 1.5m }, [], "h", "alt");
 
-        Assert.False(body.HasCurrentPrice);
-        Assert.Equal("Last known price, 1 Jan 2027", body.LastKnownPriceText);
+        Assert.Equal("Last known price, 1 Jan 2027", body.Stage.Note);
+        Assert.Null(body.Stage.ChangePercent);
+        Assert.Null(body.Stage.UpdatedAt);
+        Assert.Null(body.CheapestLink);
         Assert.Empty(body.Offers);
     }
 
-    [Fact]
-    public void Without_a_valuation_the_expected_value_is_missing()
-    {
-        var body = CreateBuilder().Build(Context(Container(reference: Price(0.90m)), Row("Skinport", 0.90m)), [], "h", "alt");
-
-        Assert.Null(body.ExpectedValueAmount);
-        Assert.Null(body.ExpectedValueRatioText);
-    }
-
     [Theory]
-    [InlineData(ItemStatus.Active, "Active drop pool", BadgeVariant.Gain)]
-    [InlineData(ItemStatus.Discontinued, "Discontinued", BadgeVariant.Neutral)]
-    [InlineData(ItemStatus.Untradable, "Not tradable", BadgeVariant.Warning)]
-    public void The_drop_status_badge_follows_the_item_status(ItemStatus status, string expectedText, BadgeVariant expectedVariant)
+    [InlineData(ItemStatus.Active, null)]
+    [InlineData(ItemStatus.Discontinued, "It no longer drops in the game.")]
+    [InlineData(ItemStatus.Untradable, "It cannot be traded.")]
+    public void Without_a_valuation_and_a_price_the_stage_only_tells_the_drop_status(ItemStatus status, string? expectedLead)
     {
         var body = CreateBuilder().Build(Context(Container(status)), [], "h", "alt");
 
-        Assert.Equal(expectedText, body.DropStatusText);
-        Assert.Equal(expectedVariant, body.DropStatusVariant);
+        Assert.Equal(expectedLead, body.Stage.Lead);
+        Assert.Null(body.Stage.Number);
     }
 
     [Fact]
@@ -121,8 +132,7 @@ public sealed class CasePageBodyBuilderTests : IDisposable
     {
         var comparison = new FakeComparisonQuery();
         var factoryUnderTest = new CasePageContextFactory(
-            new FakeContainerQuery(Container(reference: Price(0.90m))),
-            new FakeItemQuery(hasVariant: true),
+            new FakeContainerQuery(Container(reference: Price(0.90m)) with { DefaultVariant = new ContainerPageDefaultVariantReadModel(3, "kilowatt-case", 1.5m, -2m) }),
             comparison);
 
         var context = await factoryUnderTest.CreateAsync("cs2", "kilowatt-case", ChartRange.NinetyDays, CancellationToken.None);
@@ -130,15 +140,17 @@ public sealed class CasePageBodyBuilderTests : IDisposable
         Assert.NotNull(context);
         Assert.Equal(3, comparison.RequestedVariantIdentifier);
         Assert.Equal("kilowatt-case", context.VariantSlug);
+        Assert.Equal(1.5m, context.ChangePercent24Hours);
+        Assert.Equal(-2m, context.ChangePercent30Days);
     }
 
     [Fact]
     public async Task An_unknown_container_has_no_context_and_a_container_without_a_variant_has_no_comparison()
     {
-        var unknown = new CasePageContextFactory(new FakeContainerQuery(null), new FakeItemQuery(hasVariant: true), new FakeComparisonQuery());
+        var unknown = new CasePageContextFactory(new FakeContainerQuery(null), new FakeComparisonQuery());
         Assert.Null(await unknown.CreateAsync("cs2", "nothing", ChartRange.NinetyDays, CancellationToken.None));
 
-        var withoutVariant = new CasePageContextFactory(new FakeContainerQuery(Container()), new FakeItemQuery(hasVariant: false), new FakeComparisonQuery());
+        var withoutVariant = new CasePageContextFactory(new FakeContainerQuery(Container()), new FakeComparisonQuery());
         var context = await withoutVariant.CreateAsync("cs2", "kilowatt-case", ChartRange.NinetyDays, CancellationToken.None);
         Assert.NotNull(context);
         Assert.Null(context.Comparison);
@@ -147,27 +159,6 @@ public sealed class CasePageBodyBuilderTests : IDisposable
     private sealed class FakeContainerQuery(ContainerPageReadModel? result) : IContainerPageQuery
     {
         public Task<ContainerPageReadModel?> GetAsync(string gameSlug, string containerSlug, CancellationToken cancellationToken) => Task.FromResult(result);
-    }
-
-    private sealed class FakeItemQuery(bool hasVariant) : IItemPageQuery
-    {
-        public Task<ItemPageReadModel?> GetAsync(string gameSlug, string itemSlug, CancellationToken cancellationToken)
-        {
-            var variants = hasVariant
-                ? new[] { new ItemPageVariantReadModel(3, "kilowatt-case", "kilowatt-case", null, Price(0.90m), null, 4, null, null, null, null, null, 100, 90m) }
-                : [];
-            return Task.FromResult<ItemPageReadModel?>(new ItemPageReadModel(
-                new ItemPageGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),
-                new ItemPageItemReadModel(9, "Kilowatt Case", "kilowatt-case", null, null, null, null, ItemStatus.Active, "container", ItemClassTemplate.Item, null, null, null),
-                IndexState.Indexable,
-                [],
-                hasVariant ? 3 : null,
-                variants,
-                [],
-                [],
-                [],
-                []));
-        }
     }
 
     private sealed class FakeComparisonQuery : IMarketplaceComparisonQuery

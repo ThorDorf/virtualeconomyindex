@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using MySqlConnector;
+using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 
 namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJobChanges;
 
@@ -241,11 +242,11 @@ internal sealed class ReferencePriceChangeStore(MySqlDataSource dataSource) : IR
             text.Append("ROW(");
             AppendParameter(command, text, "variant", position, row.VariantIdentifier, MySqlDbType.Int32, "SIGNED");
             text.Append(", ");
-            AppendParameter(command, text, "change24Hours", position, row.ChangePercent24Hours, MySqlDbType.NewDecimal, "DECIMAL(9,4)");
+            AppendParameter(command, text, "change24Hours", position, PercentColumn.InRange(row.ChangePercent24Hours), MySqlDbType.NewDecimal, "DECIMAL(9,4)");
             text.Append(", ");
-            AppendParameter(command, text, "change7Days", position, row.ChangePercent7Days, MySqlDbType.NewDecimal, "DECIMAL(9,4)");
+            AppendParameter(command, text, "change7Days", position, PercentColumn.InRange(row.ChangePercent7Days), MySqlDbType.NewDecimal, "DECIMAL(9,4)");
             text.Append(", ");
-            AppendParameter(command, text, "change30Days", position, row.ChangePercent30Days, MySqlDbType.NewDecimal, "DECIMAL(9,4)");
+            AppendParameter(command, text, "change30Days", position, PercentColumn.InRange(row.ChangePercent30Days), MySqlDbType.NewDecimal, "DECIMAL(9,4)");
             text.Append(", ");
             AppendParameter(command, text, "liquidity", position, row.LiquidityScore, MySqlDbType.UByte, "UNSIGNED");
             text.Append(')');

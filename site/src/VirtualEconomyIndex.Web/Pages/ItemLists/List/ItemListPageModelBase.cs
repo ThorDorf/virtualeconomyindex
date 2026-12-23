@@ -1,0 +1,263 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Mvc;
+using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
+using VirtualEconomyIndex.Web.Components.DataTable;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemGraphTile;
+using VirtualEconomyIndex.Web.Components.ItemGrid;
+using VirtualEconomyIndex.Web.Components.Pagination;
+using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.Support;
+using VirtualEconomyIndex.Web.Seo;
+using VirtualEconomyIndex.Web.Seo.Metadata;
+using VirtualEconomyIndex.Web.Seo.Patterns;
+using VirtualEconomyIndex.Web.Seo.QueryParameters;
+using VirtualEconomyIndex.Web.Seo.StructuredData.ItemList;
+
+namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
+
+/// <summary>
+/// The list of a category or of one weapon (task WEB-019; product specification section 3.3): filters, orders and pages are
+/// GET requests rendered on the server.
+/// </summary>
+public abstract class ItemListPageModelBase(ItemListPageServices services) : PublicPageModel
+{
+    private const string NoFollow = "nofollow";
+
+    public ItemListBodyModel Body { get; private set; } = null!;
+
+    protected async Task<IActionResult> HandleAsync(string gameSlug, string categoryPath, CancellationToken cancellationToken)
+    {
+        var options = services.Options.Value;
+        var text = services.Text;
+        var request = ItemListRequest.Parse(Request.Query, categoryPath, FiltersOf(gameSlug));
+        if (request is null)
+        {
+            return NotFound();
+        }
+
+        var offset = (long)(request.PageNumber - 1) * options.PageSize;
+        if (offset > int.MaxValue - options.ReadBlockSize)
+        {
+            return NotFound();
+        }
+
+        var block = new PagedRequest((int)(offset / options.ReadBlockSize) + 1, options.ReadBlockSize);
+        var list = await services.Query.GetAsync(gameSlug, categoryPath, request.Filter, request.Sort.Order, block, cancellationToken);
+        if (list?.Category is null
+            || PaginationWindow.Create(request.PageNumber, list.TotalCount, options.PageSize) is not { } window
+            || (request.IsFiltered && list.TotalCount == 0))
+        {
+            return NotFound();
+        }
+
+        var barePath = "/" + list.Game.Slug + "/" + list.Category.Path + "/";
+        var indexState = await services.IndexStates.ResolveAsync(barePath, cancellationToken);
+        if (indexState == IndexState.Hidden)
+        {
+            return NotFound();
+        }
+
+        var rows = list.Items.Skip((int)(offset % options.ReadBlockSize)).Take(options.PageSize).ToList();
+
+        // The price figures are told only when the read above holds every item of the list.
+        var facts = list.TotalCount <= options.ReadBlockSize && block.PageNumber == 1
+            ? ItemListFacts.From(list.Category.Name, list.Items)
+            : null;
+        var lowest = facts?.CheapestItemPrice is { } cheapest ? services.Formatter.FormatPrice(cheapest) : null;
+        var highest = facts?.DearestItemPrice is { } dearest ? services.Formatter.FormatPrice(dearest) : null;
+        var count = services.Formatter.FormatCount(list.TotalCount, CountContext.Table);
+
+        var names = ItemListNames.For(text, list.Category.Path, list.Category.Name);
+        var values = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["weapon"] = list.Category.Name,
+            ["listName"] = names.ListName,
+            ["unitName"] = names.UnitName,
+            ["listPhrase"] = names.ListPhrase,
+            ["sentenceStart"] = names.SentenceStart,
+            ["count"] = list.TotalCount.ToString(CultureInfo.InvariantCulture),
+            ["gameTag"] = list.Game.ShortName,
+        };
+        var isInGameCurrency = !services.Formatter.PricesAreConvertible;
+
+        // "AK-47 skins" is right for a weapon. A whole category holds stickers, keys or rifles, which "skins" does not fit.
+        var isWholeCategory = !list.Category.Path.Contains('/', StringComparison.Ordinal);
+        var pattern = isInGameCurrency || isWholeCategory ? PagePatternType.ItemListInGameCurrency : PagePatternType.ItemList;
+        var textSuffix = isInGameCurrency ? ItemListText.InGameCurrencySuffix : string.Empty;
+        var heading = services.Patterns.BuildHeading(pattern, values);
+        var introduction = lowest is not null && highest is not null
+            ? text.ForGame("IntroductionWithRange" + textSuffix, list.Game.ShortName, count, list.Category.Name, lowest, highest, names.ListPhrase)
+            : text.ForGame("Introduction" + textSuffix, list.Game.ShortName, count, list.Category.Name, string.Empty, string.Empty, names.ListPhrase);
+        DateTime? dataUpdated = list.Items.Max(item => item.ReferencePrice?.ObservedAtUtc);
+
+        this.SetPageType(WebPageTypes.ItemList);
+        this.SetGame(list.Game.Slug, list.Game.Identifier);
+        Metadata.CacheTags.Add(CacheTags.Catalogue(list.Game.Identifier));
+        Metadata.Title = services.Patterns.BuildTitle(pattern, values, request.PageNumber);
+        if (!request.IsFiltered && lowest is not null && highest is not null)
+        {
+            values["low"] = lowest;
+            values["high"] = highest;
+            Metadata.Description = services.Patterns.BuildDescription(pattern, values);
+        }
+        else if (!request.IsFiltered && facts is null)
+        {
+            Metadata.Description = text.ForGame("DescriptionWithoutRange" + textSuffix, list.Game.ShortName, count, names.ListPhrase);
+        }
+
+        Metadata.CanonicalPath = services.CanonicalPaths.Build(barePath, Request.Query);
+        Metadata.IndexState = indexState;
+        Metadata.ContentModifiedAtUtc = dataUpdated;
+        Metadata.Breadcrumb = BuildBreadcrumb(list);
+        var firstPosition = ((request.PageNumber - 1) * options.PageSize) + 1;
+        var entries = rows.Select(row => new ItemListEntry(row.Name, ItemPath(list.Game.Slug, row.Slug))).ToList();
+        foreach (var node in services.StructuredData.Build(Metadata, heading, list.TotalCount, entries, firstPosition))
+        {
+            Metadata.StructuredData.Add(node);
+        }
+
+        // The sentences are written in dollars.
+        var summary = facts is null || request.IsFiltered || isInGameCurrency
+            ? []
+            : services.Summaries.Build(ItemListFacts.StableIdentifier(barePath), facts, minimumSentences: 2, maximumSentences: 4).Sentences;
+        var parentListPath = (list.Breadcrumb.Count > 1 ? list.Breadcrumb[^2].Path : null) ?? "/" + list.Game.Slug + "/";
+
+        // Items without pictures stand on their own 30 day line instead, so the change is that of the same days.
+        var hasPictures = rows.Any(row => !string.IsNullOrWhiteSpace(row.ImageSourceUrl));
+        var isWeekShown = request.Sort.Order == ItemListSort.Change7DaysDescending;
+        Body = new ItemListBodyModel(
+            request,
+            barePath,
+            heading,
+            BuildStage(list, heading, introduction, dataUpdated, showMove: !request.IsFiltered && request.PageNumber == 1, isWholeList: facts is not null),
+            ItemListSortChoice.All
+                .Select(choice => new ChoiceItem(text[choice.LabelKey].Value, request.BuildUrl(barePath, choice), choice == request.Sort, NoFollow))
+                .ToList(),
+            [
+                new ChoiceItem(text[hasPictures ? "ViewPictures" : "ViewLines"].Value, (request with { ShowAllColumns = false }).BuildUrl(barePath, request.Sort), !request.ShowAllColumns, NoFollow),
+                new ChoiceItem(text["ViewTable"].Value, (request with { ShowAllColumns = true }).BuildUrl(barePath, request.Sort), request.ShowAllColumns, NoFollow),
+            ],
+            rows,
+            rows.Select(row => new ItemGridEntry(
+                row.Name,
+                ItemPath(list.Game.Slug, row.Slug),
+                row.ImageSourceUrl,
+                row.ReferencePrice?.Amount,
+                isWeekShown ? row.ChangePercent7Days : row.ChangePercent24Hours,
+                text[isWeekShown ? "CardWindow7Days" : "CardWindow24Hours"].Value,
+                ItemPageBodyBuilder.ParseRarity(row.RarityName),
+                Tint: services.PictureColour.GetHueStep(row.ImageSourceUrl, list.Game.Slug))).ToList(),
+            hasPictures ? [] : rows.Select(row => ItemGraphTileOf(list.Game.Slug, list.Category?.Name, row)).ToList(),
+            text[!hasPictures ? "CardPeriod30Days" : isWeekShown ? "CardPeriod7Days" : "CardPeriod24Hours"].Value,
+            BuildColumns(list.Game.Slug, isInGameCurrency),
+            new PaginationModel(window.CurrentPage, window.TotalPages, request.BuildUrl(barePath, request.Sort), options.PageSize),
+            summary,
+            await services.Links.BuildRelatedGroupsAsync(list, barePath, cancellationToken),
+            services.Links.BuildTools(list.Game.Slug, barePath),
+            parentListPath);
+
+        return Page();
+    }
+
+    /// <summary>The path of an item page (decision URL-2).</summary>
+    public static string ItemPath(string gameSlug, string itemSlug) => "/" + gameSlug + "/items/" + itemSlug + "/";
+
+    /// <summary>A name that ends with the name of the page, as a card's does with its set, stands on the tile without it.</summary>
+    internal static string TileNameOf(string itemName, string? categoryName) =>
+        categoryName is { Length: > 0 } && itemName.EndsWith(" " + categoryName, StringComparison.Ordinal)
+            ? itemName[..^(categoryName.Length + 1)]
+            : itemName;
+
+    private ItemGraphTileContent ItemGraphTileOf(string gameSlug, string? categoryName, ItemListItemReadModel item) => new(
+        TileNameOf(item.Name, categoryName),
+        ItemPath(gameSlug, item.Slug),
+        TintHue: services.PictureColour.GetHueStep(null, gameSlug),
+        Price: item.ReferencePrice?.Amount,
+        ChangePercent: item.ChangePercent30Days,
+        DailyCloses: item.Sparkline.Select(point => point.Value).ToList());
+
+    private IEnumerable<IItemListFilterDefinition> FiltersOf(string gameSlug) =>
+        services.Options.Value.GamesWithRarityFilter.Contains(gameSlug, StringComparer.Ordinal)
+            ? services.Filters
+            : services.Filters.Where(filter => filter is not RarityFilterDefinition);
+
+    /// <summary>The opening of the page: the heading beside the item that moved most in 24 hours, on its own line.</summary>
+    private StageContent BuildStage(ItemListReadModel list, string heading, string introduction, DateTime? dataUpdated, bool showMove, bool isWholeList)
+    {
+        var stage = new StageContent(
+            heading,
+            Lead: introduction,
+            Tint: services.PictureColour.GetHueStep(null, list.Game.Slug),
+            UpdatedAt: dataUpdated is { } updated ? new DateTimeOffset(DateTime.SpecifyKind(updated, DateTimeKind.Utc)) : null,
+            Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
+        var movers = showMove
+            ? list.Items
+                .Where(item => item is { ReferencePrice: not null, ChangePercent24Hours: not null and not 0m })
+                .OrderByDescending(item => Math.Abs(item.ChangePercent24Hours!.Value))
+                .ToList()
+            : [];
+        var mover = movers.FirstOrDefault(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl)) ?? movers.FirstOrDefault();
+        if (mover is null)
+        {
+            return stage;
+        }
+
+        var text = services.Text;
+        return stage with
+        {
+            ImageKey = mover.ImageSourceUrl,
+            ImageAlternativeText = mover.Name,
+            Tint = services.PictureColour.GetHueStep(mover.ImageSourceUrl, list.Game.Slug),
+            Number = services.Formatter.FormatPrice(mover.ReferencePrice!.Amount),
+            ChangePercent = mover.ChangePercent24Hours,
+            ChangeWindow = text["StageWindow"].Value,
+            Note = text[isWholeList && mover == movers[0] ? "StageNoteLargest" : "StageNote", mover.Name].Value,
+            Points = mover.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
+            PointFormat = services.Formatter.PricesAreConvertible ? StageNumberFormat.Dollars : StageNumberFormat.Gold,
+            ActionText = text.ForGame("StageAction", list.Game.ShortName),
+            ActionUrl = ItemPath(list.Game.Slug, mover.Slug),
+        };
+    }
+
+    private List<BreadcrumbEntry> BuildBreadcrumb(ItemListReadModel list)
+    {
+        var trail = new List<BreadcrumbEntry> { new(services.Text["BreadcrumbHome"].Value, "/") };
+        trail.AddRange(list.Breadcrumb.Select((entry, index) =>
+            new BreadcrumbEntry(entry.Name, index == list.Breadcrumb.Count - 1 ? null : entry.Path)));
+        return trail;
+    }
+
+    private List<ColumnDefinition> BuildColumns(string gameSlug, bool isInGameCurrency)
+    {
+        var text = services.Text;
+        List<ColumnDefinition> columns =
+        [
+            new("name", text["ColumnName"].Value),
+            new("rarity", text["ColumnRarity"].Value, Priority: 2),
+            new("price", text["ColumnPrice"].Value, Numeric: true),
+            new("change-24-hours", text["ColumnChange24Hours"].Value, Numeric: true, Priority: 2),
+            new("change-7-days", text["ColumnChange7Days"].Value, Numeric: true, Priority: 2),
+            new("change-30-days", text["ColumnChange30Days"].Value, Numeric: true),
+            new("listings", text["ColumnListings"].Value, Numeric: true, Priority: 3),
+            new("trend", text["ColumnTrend"].Value, Priority: 3),
+        ];
+
+        // The exchange inside a game counts no listings, and its items have no rarity.
+        if (isInGameCurrency)
+        {
+            return columns.Where(column => column.Key is not ("rarity" or "listings")).ToList();
+        }
+
+        // A price source that is not a shop has no listings either.
+        return services.ItemPageOptions.Value.GamesWithOnePriceSource.Contains(gameSlug, StringComparer.Ordinal)
+            ? columns.Where(column => column.Key != "listings").ToList()
+            : columns;
+    }
+}

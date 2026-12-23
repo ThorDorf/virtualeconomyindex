@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
@@ -9,7 +10,7 @@ namespace VirtualEconomyIndex.Data.Queries.Search;
 #pragma warning restore IDE0130
 
 /// <summary>
-/// Searches in at most 2 statements: the ranked documents (full-text index <c>ft_search_documents_title_search_text</c>
+/// Searches in at most 3 statements: the ranked documents (full-text index <c>ft_search_documents_title_search_text</c>
 /// or prefix index <c>ix_search_documents_title</c>), then the reference prices of the item and container results.
 /// Not cached: the search page is not cached (architecture section 3.3).
 /// </summary>
@@ -28,16 +29,22 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             document.document_type AS DocumentType,
             document.entity_identifier AS EntityIdentifier,
             document.title AS Title,
+            document.search_text AS SearchText,
             document.url_path AS UrlPath,
             document.image_file_name AS ImageFileName,
             game.slug AS GameSlug,
+            native_currency.code AS NativeCurrencyCode,
             (document.title LIKE {1}) AS IsPrefixMatch
         FROM search_documents AS document
         LEFT JOIN games AS game ON game.identifier = document.game_identifier
-        WHERE (MATCH(document.title, document.search_text) AGAINST ({0} IN NATURAL LANGUAGE MODE) > 0
+        LEFT JOIN currencies AS native_currency ON native_currency.identifier = game.native_currency_identifier
+        LEFT JOIN page_index_states AS page ON page.url_path = document.url_path
+        WHERE (game.identifier IS NULL OR game.is_released = 1 OR document.document_type = 'Content')
+            AND (MATCH(document.title, document.search_text) AGAINST ({0} IN NATURAL LANGUAGE MODE) > 0
                 OR document.title LIKE {1})
             AND ({2} IS NULL OR document.document_type = {2})
             AND ({3} IS NULL OR game.slug = {3})
+            AND (document.document_type NOT IN ('Item', 'Container', 'Collection', 'Index') OR page.state <> 'Hidden')
         ORDER BY
             MATCH(document.title, document.search_text) AGAINST ({0} IN NATURAL LANGUAGE MODE) DESC,
             (document.title LIKE {1}) DESC,
@@ -64,7 +71,7 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             return new SearchReadModel(trimmed, []);
         }
 
-        var rows = await context.Database
+        var found = await context.Database
             .SqlQueryRaw<SearchResultRow>(
                 SearchSql,
                 trimmed,
@@ -74,15 +81,16 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
                 limit)
             .ToListAsync(cancellationToken);
 
-        var prices = await ReadPricesAsync(rows, cancellationToken);
+        var rows = KeepCompleteMatches(found, trimmed);
+        var details = await ReadDetailsAsync(rows, cancellationToken);
 
         var results = rows
             .Select(row =>
             {
                 var documentTypeValue = Enum.Parse<SearchDocumentType>(row.DocumentType);
-                var price = documentTypeValue is SearchDocumentType.Item or SearchDocumentType.Container
-                    && prices.TryGetValue((documentTypeValue, row.EntityIdentifier), out var found)
-                        ? found
+                var detail = documentTypeValue is SearchDocumentType.Item or SearchDocumentType.Container
+                    && details.TryGetValue((documentTypeValue, row.EntityIdentifier), out var match)
+                        ? match
                         : null;
 
                 return new SearchResultReadModel(
@@ -93,20 +101,37 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
                     row.ImageFileName,
                     row.GameSlug,
                     row.IsPrefixMatch,
-                    price is null
+                    detail?.Price is not { } price
                         ? null
                         : new PriceReadModel(
-                            price.Price,
-                            ReferenceCurrencyCode,
+                            price,
+                            row.NativeCurrencyCode ?? ReferenceCurrencyCode,
                             null,
                             null,
-                            DateTime.SpecifyKind(price.CalculatedAtUtc, DateTimeKind.Utc)),
-                    price?.ChangePercent7Days);
+                            DateTime.SpecifyKind(detail.CalculatedAtUtc!.Value, DateTimeKind.Utc)),
+                    detail?.Price is null ? null : detail.ChangePercent7Days,
+                    detail?.ImageSourceUrl);
             })
             .ToList();
 
         return new SearchReadModel(trimmed, results);
     }
+
+    /// <summary>
+    /// The full-text index compares pairs of letters, so "redline" also finds "Needle". Where at least one document holds
+    /// every word of the text, only such documents are results. Otherwise all are kept: the text may be misspelt.
+    /// </summary>
+    internal static List<SearchResultRow> KeepCompleteMatches(List<SearchResultRow> rows, string text)
+    {
+        var words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var complete = rows
+            .Where(row => words.All(word => ContainsWord(row.Title, word) || ContainsWord(row.SearchText, word)))
+            .ToList();
+        return complete.Count > 0 ? complete : rows;
+    }
+
+    private static bool ContainsWord(string text, string word) =>
+        CultureInfo.InvariantCulture.CompareInfo.IndexOf(text, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
 
     /// <summary>Escapes <c>\</c>, <c>%</c> and <c>_</c> so the text is matched literally by <c>LIKE</c>.</summary>
     internal static string EscapeLikePattern(string text) => text
@@ -115,10 +140,10 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
         .Replace("_", "\\_", StringComparison.Ordinal);
 
     /// <summary>
-    /// One statement for item and container results: items by primary key, containers through their item, each joined to the
-    /// reference price of the default variant. No statement runs when no result is an item or a container.
+    /// One statement for the item results and one for the container results, each by primary key: the picture and, where
+    /// there is one, the reference price of the default variant. Neither runs without results of its kind.
     /// </summary>
-    private async Task<Dictionary<(SearchDocumentType DocumentType, int EntityIdentifier), SearchPriceRow>> ReadPricesAsync(
+    private async Task<Dictionary<(SearchDocumentType DocumentType, int EntityIdentifier), SearchDetailRow>> ReadDetailsAsync(
         List<SearchResultRow> rows,
         CancellationToken cancellationToken)
     {
@@ -131,40 +156,55 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             .Select(row => row.EntityIdentifier)
             .ToList();
 
-        var prices = new Dictionary<(SearchDocumentType, int), SearchPriceRow>();
-        if (itemIdentifiers.Count == 0 && containerIdentifiers.Count == 0)
+        var details = new Dictionary<(SearchDocumentType, int), SearchDetailRow>();
+        var items = context.Set<Item>().AsNoTracking();
+        if (itemIdentifiers.Count > 0)
         {
-            return prices;
-        }
-
-        var found = await (
-                from item in context.Set<Item>().AsNoTracking()
-                join container in context.Set<Container>().AsNoTracking() on item.Identifier equals container.ItemIdentifier into containers
-                from container in containers.DefaultIfEmpty()
-                join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
-                    on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier
-                where referencePrice.Price != null
-                    && (itemIdentifiers.Contains(item.Identifier)
-                        || (container != null && containerIdentifiers.Contains(container.Identifier)))
-                select new SearchPriceRow
-                {
-                    ItemIdentifier = item.Identifier,
-                    ContainerIdentifier = container == null ? null : (int?)container.Identifier,
-                    Price = referencePrice.Price!.Value,
-                    CalculatedAtUtc = referencePrice.CalculatedAtUtc,
-                    ChangePercent7Days = referencePrice.ChangePercent7Days,
-                })
-            .ToListAsync(cancellationToken);
-
-        foreach (var row in found)
-        {
-            prices[(SearchDocumentType.Item, row.ItemIdentifier)] = row;
-            if (row.ContainerIdentifier is { } containerIdentifier)
+            var found = await (
+                    from item in items
+                    join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
+                        on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier into referencePrices
+                    from referencePrice in referencePrices.DefaultIfEmpty()
+                    where itemIdentifiers.Contains(item.Identifier)
+                    select new SearchDetailRow
+                    {
+                        EntityIdentifier = item.Identifier,
+                        ImageSourceUrl = item.ImageSourceUrl,
+                        Price = referencePrice.Price,
+                        CalculatedAtUtc = (DateTime?)referencePrice.CalculatedAtUtc,
+                        ChangePercent7Days = referencePrice.ChangePercent7Days,
+                    })
+                .ToListAsync(cancellationToken);
+            foreach (var row in found)
             {
-                prices[(SearchDocumentType.Container, containerIdentifier)] = row;
+                details[(SearchDocumentType.Item, row.EntityIdentifier)] = row;
             }
         }
 
-        return prices;
+        if (containerIdentifiers.Count > 0)
+        {
+            var found = await (
+                    from container in context.Set<Container>().AsNoTracking()
+                    join item in items on container.ItemIdentifier equals item.Identifier
+                    join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
+                        on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier into referencePrices
+                    from referencePrice in referencePrices.DefaultIfEmpty()
+                    where containerIdentifiers.Contains(container.Identifier)
+                    select new SearchDetailRow
+                    {
+                        EntityIdentifier = container.Identifier,
+                        ImageSourceUrl = item.ImageSourceUrl,
+                        Price = referencePrice.Price,
+                        CalculatedAtUtc = (DateTime?)referencePrice.CalculatedAtUtc,
+                        ChangePercent7Days = referencePrice.ChangePercent7Days,
+                    })
+                .ToListAsync(cancellationToken);
+            foreach (var row in found)
+            {
+                details[(SearchDocumentType.Container, row.EntityIdentifier)] = row;
+            }
+        }
+
+        return details;
     }
 }

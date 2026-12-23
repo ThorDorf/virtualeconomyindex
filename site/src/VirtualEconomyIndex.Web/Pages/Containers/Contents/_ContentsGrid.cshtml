@@ -1,0 +1,7 @@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Components.ItemGrid.ItemGridEntry>
+<ul class="item-grid item-grid--four-columns">
+  @foreach (var item in Model)
+  {
+    <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@item.ChangeWindow" grade="@item.Grade" note="@item.Note" /></li>
+  }
+</ul>

@@ -308,7 +308,7 @@ IIS receives the request and hands it to the application inside the same process
 | Limiter (`RateLimiting:<Name>`) | Scope | Default |
 |---|---|---|
 | `Pages` | per address, all page requests | 120 per minute |
-| `Search` | per address | 30 per minute |
+| `Search` | per address | 120 per minute |
 | `SignIn` | per address, sign-in starts, owner-key attempts on `/owner/status/`, and every call of `/jobs/run` (section 4.1) | 10 per 15 minutes |
 | `MagicLink` | per email address | 3 per hour |
 | `AccountWrite` | per user, POST under `/account/` | 60 per minute |
@@ -331,7 +331,7 @@ Additional sources for advertising and consent come from `Security:ContentSecuri
 
 Anti-forgery: every POST under `/account/` validates the anti-forgery token (form field, or header `RequestVerificationToken` taken from `state.json`). `/webhooks/…` is exempt and validates a provider signature instead.
 
-Health (HOST-7): `GET /health` answers 200 with `Healthy` when the process is up, the database answers within 2 seconds and migrations are applied, otherwise 503. It is exempt from the trailing-slash rule (like `/robots.txt` and `/sitemap.xml`), is not rate limited, and is called by the publish workflow after every upload (section 9.4).
+Health (HOST-7): `GET /health` answers 200 with `Healthy` when the process is up, the database answers within 2 seconds and migrations are applied, otherwise 503. It is exempt from the trailing-slash rule (like `/robots.txt` and `/sitemap.xml`), is not rate limited, and is called by the publish workflow after every upload (section 9.4). The healthy answer also says, from memory, when the process started, when `/jobs/run` was last called, when a call last found the lock held, when the last step ended and which step runs now; stopped jobs do not make it 503.
 
 ### 3.9 Share cards and the rasteriser
 
@@ -408,8 +408,8 @@ The job runner reads and writes both tables with parameterised SQL through `MySq
    - an interval job (`IntervalSeconds`) has no completed run, or `last_completed_run_started_at_utc` plus the interval is at or before now; missed intervals are never replayed, and an interval shorter than the call interval means "at every call";
    - a daily job (`DailyAtUtc`, with `DaysOfWeek` or `DayOfMonth` when set) has a scheduled time at or before now that is later than its `last_completed_run_started_at_utc` (or, when it has never completed, later than `job_state.created_at_utc`, so a new daily job waits for its first time; `RunAtStartup` true makes a job that has never completed due at once).
 
-   A failed step leaves `saved_state` unchanged, so the job is due again at the next call; it is not retried in the same call. Due jobs are ordered by the time they became due, oldest first, then by name.
-6. **Steps until the budget is used.** The call budget is `Jobs:StepBudgetSeconds` (45). While a due job remains and at least `Jobs:MinimumStepSeconds` (10) of the budget is left, the runner: inserts a `Running` row into `job_runs`; resolves the job in a new dependency-injection scope; sets `DeadlineUtc` to the earlier of the end of the budget and now plus `Jobs:<Name>:TimeoutSeconds`; calls `RunStepAsync` with a token that is cancelled 5 seconds after `DeadlineUtc` or when the application stops; then records the result:
+   A failed step leaves `saved_state` unchanged, so the job is due again at the next call; it is not retried in the same call. Due jobs are ordered by their place (`Jobs:FirstJobs` in that order, all others, `Jobs:LastJobs`), then those whose last step did not fail, then by the time they became due, oldest first, then by name; when last jobs waited longer than `Jobs:LastJobMaximumWaitSeconds`, the one that waited longest goes before all. A job that has more to do in the same call goes behind the others of its place, and a first job then behind the jobs that are neither first nor last.
+6. **Steps until the budget is used.** The call budget is `Jobs:StepBudgetSeconds` (240). While a due job remains and at least `Jobs:MinimumStepSeconds` (10) of the budget is left, the runner: inserts a `Running` row into `job_runs`; resolves the job in a new dependency-injection scope; sets `DeadlineUtc` to the earliest of the end of the budget, now plus `Jobs:<Name>:TimeoutSeconds` and now plus `Jobs:StepSeconds` (45); calls `RunStepAsync` with a token that is cancelled 5 seconds after the timeout or the end of the budget, or when the application stops, and leaves a step behind that has not ended 10 seconds later, so that the call ends and frees the lock (the job starts no new step while the old one still runs); then records the result:
    - success: the `job_runs` row becomes `Succeeded` with the counts and summary; `job_state` gets the new `saved_state`, `has_pending_work`, `remaining_count` and step times, and, when `IsComplete` is true, the completed-run times, with `saved_state` cleared. A job that returned `IsComplete = false` goes to the back of the queue, so a long backfill uses spare budget without starving other jobs;
    - exception or cancellation: the row becomes `Failed` with the error text; `job_state.consecutive_failure_count` goes up by one; `saved_state` stays as it was. The runner logs `Error`, and `Critical` from the third failure in a row. A failing job never stops the call or the process.
 
@@ -418,7 +418,7 @@ The job runner reads and writes both tables with parameterised SQL through `MySq
 
 `GET /jobs/run?key=<Owner:Key>&job=<Name>` runs only the named job, due or not, under the same lock and budget. It is the owner's way to rerun a job in production, for example a failed daily close (section 4.2), from a browser.
 
-**Budget and timeouts.** 45 seconds stays below the request timeout of the ASP.NET Core Module (`requestTimeout`, 2 minutes by default) and, presumably, below the URL cron's own timeout (verify). If the cron gives up waiting first, the call still finishes its steps in the process. The budget is configuration, so it follows what the host allows.
+**Budget and timeouts.** 240 seconds use most of the 300 seconds between two calls and leave a minute of quiet for the last step to finish. The URL cron may stop waiting earlier; the call does not use the request's cancellation token, so it still finishes its steps in the process. A long backfill sets `Jobs:<Name>:TimeoutSeconds` to 45, so it goes to the back of the queue after each step and never holds the whole call. If `/owner/status/` shows abandoned steps, or page response times rise while jobs run, lower the budget in configuration.
 
 **Recycles and idle stops.** IIS may stop the process at any moment, including in the middle of a step. Then: the step's work is lost or half written; the lock is freed with its connection; the `job_runs` row is marked abandoned at the next call (step 4); `job_state` still holds the state from before the step, so the next call repeats the step. Two rules make this safe:
 
@@ -455,7 +455,7 @@ Every schedule below is the earliest time a job becomes due; it runs at the firs
 | `MarketCapitalisationJob` | 3600; the first run after 00:00 also writes the daily close | `reference_prices`, summaries → `market_capitalisation_snapshots` | Upsert by `(scope, snapshot_at_utc)` | Retry |
 | `IndexStateEvaluationJob` | daily 05:00 | catalogue, summaries, history → `page_index_states` (including `data_quality_failed_since_date`), `release_cohorts`. Fills an open cohort in `release_priority` order (from `DemandScoreJob`), admits release-day pages of a `game_updates` row up to `IndexationGate:MaximumReleaseDayPages`, leaves a page `NoIndex` while its `inbound_link_count` is below `LinkGraph:MinimumInboundLinks` or `pruned_at_utc` is set, and opens the next cohort only when the newest `indexation_checks` rows say `OpenNextCohort` | State is a pure function of data, rules and cohort state; a released page is never reverted to `Hidden` | Keep states. Logs counts per state and type, cohort fill |
 | `SearchConsoleInspectionJob` | daily 06:00 | Search Console URL Inspection API → `page_index_states.search_engine_*`, `release_cohorts.indexed_share` | Upsert by page | Skip the day. Verify quota (believed 2,000 per day). Logs inspected, indexed share |
-| `SitemapAssignmentJob` | daily 05:30 | `page_index_states` → `sitemap_file_name`, `content_changed_at_utc` | A page keeps its file once assigned; a file holds at most 10,000 (SEO-5) | Keep assignment |
+| `SitemapAssignmentJob` | every 30 minutes | `page_index_states` → `sitemap_file_name`, `content_changed_at_utc` | A page keeps its file once assigned; a file holds at most 10,000 (SEO-5) | Keep assignment |
 | `IndexNowSubmissionJob` | 900 | pages with `content_changed_at_utc` after `index_now_submitted_at_utc`, at most once per page per day → IndexNow | Marks submitted only after HTTP 200 or 202 | Retry next tick. Logs submitted count |
 | `SearchDocumentRefreshJob` | daily 04:30 | catalogue, content → `search_documents` | Upsert by `(document_type, entity_identifier)` | Keep previous |
 | `ContentMetadataImportJob` | at the first call, then 3600 | `Content:Directory` (the published `content/` folder in the web space) `**/*.md` front matter → `content_pages` | Upsert by path; hash comparison | Keep previous. Logs files read, changed, invalid |
@@ -663,7 +663,7 @@ Senders are discovered through dependency injection; each has a switch `Notifica
 
 **Owner pages.** A user in the Identity role `Owner` sees `/account/owner/` with the review pages for `distribution_posts` (approve, reject, manual queue), provisional index closes, and the weekly indexation dashboard at `/account/owner/indexation/` (page folder `Pages/Owner/Indexation/`; `indexation_checks`, `link_graph_reports`, `crawler_hits_daily`), where the hand-entered columns are filled in. They follow every rule of `/account/` pages. They need accounts (phase 2, TECH-11); the operational page of phase 0 is `/owner/status/` (section 9.7), protected by `Owner:Key` instead.
 
-**Outbound marketplace links (MON-5).** Every link to a marketplace is `GET /go/{marketplaceSlug}/` with the query parameters `item`, `variant` and `placement` (section 5 of the decisions file; monetisation plan section 5.2) (`Web/Features/Affiliates/`), rendered with `rel="sponsored nofollow noopener"` and a visible label when `AffiliateEnabled` is true. The endpoint inserts an `affiliate_clicks` row (with `country_code` null at launch, because without Cloudflare no country header exists; it is filled from `CF-IPCountry` once the content delivery network upgrade of section 13 is on; and a `device_class` derived from the request; requests from known crawlers are not logged), builds the target from `listing_url` or `AffiliateUrlTemplate`, and answers 302 with `no-store`. `/go/` is disallowed in `robots.txt`.
+**Outbound marketplace links (MON-5).** Every link to a marketplace is `GET /go/{marketplaceSlug}/` with the query parameters `item`, `variant` and `placement` (section 5 of the decisions file; monetisation plan section 5.2) (`Web/Features/Affiliates/`), rendered with `rel="sponsored nofollow noopener"` and a visible label when `AffiliateEnabled` is true. The endpoint inserts an `affiliate_clicks` row (with `country_code` null at launch, because without Cloudflare no country header exists; it is filled from `CF-IPCountry` once the content delivery network upgrade of section 13 is on; and a `device_class` derived from the request; requests from known crawlers are not logged), builds the target from `ListingUrlTemplate`, `listing_url` or `AffiliateUrlTemplate`, and answers 302 with `no-store`. `/go/` is disallowed in `robots.txt`.
 
 **Billing webhook.** `POST /webhooks/billing/{providerName}` (`Web/Features/Billing/`): verify the signature, insert the raw event into `billing_webhook_events` (unique provider event identifier; a duplicate returns 200), then apply it to `subscriptions` and `entitlements` in one transaction. The provider is hidden behind `IBillingProvider` (`CreateCheckoutUrlAsync`, `CreateCustomerPortalUrlAsync`, `ParseWebhookAsync`, `GetSubscriptionAsync`); the implementation is chosen by `Billing:Provider`. The handler accepts only a signature that validates against `Billing:WebhookSecret` with a timestamp within `Billing:WebhookToleranceSeconds`, then fetches the current subscription from the provider and writes that state. `SubscriptionReconciliationJob` (section 4.2) repeats that fetch for every live subscription each night. The provider, products and prices are decided in `docs/05-monetisation-plan.md` (MON-3).
 
@@ -691,10 +691,17 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `ConnectorPolling:MinimumSnapshotApplySeconds` | int | 20 | Time a step must have left to apply a prepared snapshot in the same step (section 5.2, DATA-9) |
 | `Marketplaces:<Name>:Name`, `Slug`, `WebsiteUrl`, `MarketplaceType`, `QuoteCurrencyCode` | string | per marketplace; `USD` | Source of the `marketplaces` row |
 | `Marketplaces:<Name>:Fees:FeeModel` (`Percentage` or `SteamExact`), `SellerFeePercent`, `BuyerFeePercent`, `DepositFeePercent`, `WithdrawalFeePercent`, `MinimumFeeAmount` | string, decimal | Verify per marketplace (Steam seller fee 15) | Fee mathematics inputs |
+| `Marketplaces:<Name>:Fees:SellerFeeNote`, `BuyerFeeNote`, `DepositFeeNote`, `WithdrawalFeeNote` | string | none | A published fee that one number cannot state, in about 60 characters. Shown instead of the number; calculations ignore it |
 | `Marketplaces:<Name>:Fees:VerifiedOnDate`, `SourceUrl` | string | none | Shown beside fees |
+| `Marketplaces:<Name>:ListingUrlTemplate` | string | empty | Page of one item at the marketplace, used instead of the stored listing URL; placeholders `{encodedMarketHashName}`, `{marketHashNameSlug}` |
 | `Marketplaces:<Name>:AffiliateUrlTemplate`, `AffiliateEnabled` | string, bool | empty, false | Outbound link (MON-5) |
 | `Jobs:Enabled` | bool | true; false in `appsettings.Development.json` | Master switch of `/jobs/run` (TECH-4, section 4.1) |
-| `Jobs:StepBudgetSeconds` | int | 45 | Time one `/jobs/run` call may spend on steps (TECH-4) |
+| `Jobs:StepBudgetSeconds` | int | 240 | Time one `/jobs/run` call may spend on steps (TECH-4) |
+| `Jobs:StepSeconds` | int | 45 | Time after which a step is told to stop, so that long jobs share a call |
+| `Jobs:FirstJobs`, `Jobs:LastJobs` | string[] | in the file | Jobs that go first in a call (prices) and jobs that use the time left (history imports, link crawl); `*` stands for any text |
+| `Jobs:LastJobMaximumWaitSeconds` | int | 900 | When last jobs waited longer, the one that waited longest goes first, one in each call |
+| `Jobs:HandlerSeconds` | int | 30 | What follows a step (removing cached pages) is left behind after this long |
+| `Jobs:EarlyStartSeconds` | int | 120 | How much before the end of its interval a job may start, at most half the interval |
 | `Jobs:MinimumStepSeconds` | int | 10 | No new step starts with less budget left |
 | `Jobs:AbandonedStepGraceSeconds` | int | 120 | A `Running` step older than the budget plus this is marked abandoned |
 | `Jobs:RateLimitPolicyName` | string | `SignIn` | Rate limit policy on `/jobs/run` (section 4.1) |
@@ -715,6 +722,7 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `Freshness:AgeingAfterMinutes`, `Freshness:StaleAfterMinutes`, `Freshness:ExpiredAfterMinutes` | int | 15, 360, 4320 | Display states of a price: ageing dot, "Stale" label, row not shown (product specification section 2.3; design system section 4.0) |
 | `ReferencePrice:MinimumMarketplaces` | int | 1 | Sources needed for a reference price to exist (a page needs 3 to be eligible for the index, PROD-5: `IndexationGate:Rules`) |
 | `ReferencePrice:OutlierFactor` | decimal | 2.0 | Reference price rule of PROD-4: with 3 or more sources, exclude an ask above factor × median or below median ÷ factor |
+| `ReferencePrice:TwoAskFactor` | decimal | 3.0 | Reference price rule of PROD-4: with exactly 2 sources, exclude the higher ask when it is above factor × the lower |
 | `Ingestion:OutlierRejectionFactor` | decimal | 10 | Ingestion rule of PROD-4: reject and log an observation more than this many times away from the last reference price (section 5.2) |
 | `Jobs:ReferencePriceJob:IntervalSeconds` | int | 300 | The reference price interval (PROD-3) |
 | `Jobs:IndexCalculationJob:IntervalSeconds` | int | 3600 | Hourly index values (PROD-3) |
@@ -726,6 +734,9 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `IndexationGate:CohortSizes` | list | 300, 1500, 5000, 10000, 20000 (pages added per cohort) | SEO-2 |
 | `IndexationGate:RequiredIndexedPercent`, `MinimumCohortAgeDays` | int | 70, 14 | Condition to open the next cohort |
 | `IndexationGate:Rules:<PageType>:MinimumMarketplaces`, `MinimumHistoryDays` | int | Item 3, 30; Variant 3, 30; Container 3, 30 | Data-quality rule (SEO-1, PROD-5; product specification section 3). Only marketplaces with a current price count (`Freshness:StaleAfterMinutes`) |
+| `IndexationGate:OpenFirstCohort` | bool | true | Cohort 1 opens at the next evaluation (SEO-2) |
+| `IndexationGate:FirstInboundLinkCohort` | int | 1000 | The first cohort whose pages need `LinkGraph:MinimumInboundLinks`; 1000 means none, because SEO-2 names only the data rule and an open cohort. The link graph still reports pages below the minimum |
+| `IndexationGate:MinimumAgreeingMarketplaces` | int | 3 | An item or container page enters a cohort only when its reference price rests on this many marketplaces after the outlier rule |
 | `IndexationGate:MaximumReleaseDayPages` | int | 60 | Release-day exception per game update (SEO-2) |
 | `IndexationGate:MaximumCrawledNotIndexedPercent`, `StallIndexedPercent`, `SpotCheckPageCount` | int | 20, 40, 200 | Weekly check (search playbook section 2.5); Verify |
 | `IndexationGate:MaximumCrawlerErrorPercent`, `MaximumMedianCrawlerResponseMilliseconds` | decimal, int | 0.5, 200 | Weekly check, from `crawler_hits_daily` |
@@ -947,7 +958,7 @@ Load, assuming peak = 10 × average and crawler traffic equal to human traffic:
 
 **Why the shared database is acceptable at launch.** Most page views are output-cache hits and never touch the database. A miss runs at most 8 statements, each a primary-key read of `reference_prices`, `marketplace_listing_summaries` or rollups, and each read model is also cached in memory (section 3.2). The database is inside simply.com, close to the web server; its round-trip time is measured after the first publish (section 2.4). The jobs are batch work in bounded steps, where a few milliseconds per statement do not matter.
 
-**Why steps are acceptable at launch.** At the launch catalogue size (DATA-2) one call of 45 seconds every 5 minutes is about 9 minutes of work an hour. The jobs of section 4.2 need far less than that on a normal hour; the first catalogue import and backfills take several calls, which is accepted (TECH-4). `/owner/status/` shows when that stops being true (pending work for more than an hour, jobs not completed for 3 intervals).
+**Why steps are acceptable at launch.** At the launch catalogue size (DATA-2) one call of up to 240 seconds every 5 minutes is up to 48 minutes of work an hour. The jobs of section 4.2 need far less than that on a normal hour; the first catalogue import and backfills take several calls, which is accepted (TECH-4). `/owner/status/` shows when that stops being true (pending work for more than an hour, jobs not completed for 3 intervals).
 
 **Trigger to move the database** to a larger database (section 13): any one of, measured for a week: the miss budget above is exceeded at the 95th percentile; the database reaches 70 percent of the plan's size limit; or the catalogue grows towards the full scale of DATA-2 (about 40 GB). **Trigger to move background work** to a small server of its own (section 13): jobs no longer fit in the steps, that is `ReferencePriceJob` or `HourlyRollupJob` have pending work at most calls for a week, or the budget is used up at most calls.
 

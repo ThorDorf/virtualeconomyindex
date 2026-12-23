@@ -119,6 +119,18 @@ public sealed class MarketplaceProfitCalculatorTests
     }
 
     [Fact]
+    public void A_fee_that_is_not_known_is_left_out()
+    {
+        MarketplaceFeeSchedule unknown = new(MarketplaceFeeModel.Percentage, null, null, null, null);
+
+        MarketplaceProfitResult result = MarketplaceProfitCalculator.Calculate(
+            Input(5000, 5600, unknown, unknown, includeWithdrawal: true));
+
+        Assert.Equal(600, result.ProfitCents);
+        Assert.Equal(5000, result.BreakEvenSellPriceCents);
+    }
+
+    [Fact]
     public void Steam_sell_price_below_the_minimum_throws()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() =>

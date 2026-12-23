@@ -22,9 +22,11 @@ namespace VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Polling;
 /// <remarks>
 /// <para>Kill switch: <c>Connectors:&lt;ConnectorName&gt;:Enabled</c> is read with <see cref="IOptionsMonitor{TOptions}"/> at
 /// every step; when it is false the step sends, writes and records nothing.</para>
-/// <para>Empty catalogue: while the game has no variant with a market hash name (before the first catalogue import has
+/// <para>Game: <c>Connectors:&lt;ConnectorName&gt;:GameSlug</c>, else <c>ConnectorPolling:DefaultGameSlug</c>. Observations are
+/// matched against the variants of that game only.</para>
+/// <para>Empty catalogue: while the game has no variant the connector can match (before the first catalogue import has
 /// written its variants) the step requests, writes and records nothing and completes, so the call budget goes to
-/// <c>CatalogueImportJob</c>.</para>
+/// <c>CatalogueImportJob</c>. Only a connector that prepares its snapshot in steps still prepares it.</para>
 /// <para>Step budget: the enumeration stops at <see cref="JobStepContext.DeadlineUtc"/>. A connector that is not a
 /// complete snapshot writes what it received and stores its last resume cursor, so the next <c>/jobs/run</c> call continues
 /// from there. A complete-snapshot connector whose fetch did not finish is a failed enumeration.</para>
@@ -66,6 +68,9 @@ public sealed partial class ConnectorPollingJob(
     /// <summary>The saved state of a step that leaves a prepared snapshot for the next step; the job never reads it.</summary>
     public const string SnapshotInPreparationSavedState = "{\"snapshotInPreparation\":true}";
 
+    /// <summary>The saved state while a pass over the requested names is under way; the position itself is the connector's resume cursor.</summary>
+    public const string PassInProgressSavedState = "{\"passInProgress\":true}";
+
     /// <summary>The start of the summary of a step whose snapshot is still in preparation.</summary>
     public const string SnapshotInPreparationSummaryPrefix = "snapshot in preparation";
 
@@ -93,14 +98,17 @@ public sealed partial class ConnectorPollingJob(
         var capabilities = connector.Capabilities;
 
         // (b) The game and the marketplace row.
-        var game = await LoadGameAsync(polling.DefaultGameSlug, cancellationToken).ConfigureAwait(false);
+        var game = await LoadGameAsync(connectorName, options.GameSlug ?? polling.DefaultGameSlug, cancellationToken).ConfigureAwait(false);
 
         // (b2) No variant to match yet: the first catalogue import has not written any, so a poll could match nothing.
-        // The step ends before any request, so it leaves the call budget to CatalogueImportJob.
-        if (!await HasMatchableVariantsAsync(game.Identifier, cancellationToken).ConfigureAwait(false))
+        // The step ends before any request, so it leaves the call budget to CatalogueImportJob. A connector that prepares its
+        // snapshot in steps prepares it all the same, because the catalogue import of its game may read the prepared file.
+        var hasMatchableVariants = await HasMatchableVariantsAsync(game.Identifier, connectorName, cancellationToken).ConfigureAwait(false);
+        var noVariantsResult = JobStepResult.Completed(0, 0, string.Create(CultureInfo.InvariantCulture, $"{NoVariantsSummaryPrefix} {game.Slug}"));
+        if (!hasMatchableVariants && connector is not ISnapshotPreparingConnector)
         {
             LogNoVariants(logger, connectorName, game.Slug);
-            return JobStepResult.Completed(0, 0, string.Create(CultureInfo.InvariantCulture, $"{NoVariantsSummaryPrefix} {game.Slug}"));
+            return noVariantsResult;
         }
 
         var marketplaceIdentifier = await LoadMarketplaceIdentifierAsync(connectorName, cancellationToken).ConfigureAwait(false);
@@ -115,7 +123,10 @@ public sealed partial class ConnectorPollingJob(
             game.SourceGameKey ?? string.Empty,
             pollStartedAtUtc,
             requestedMarketHashNames,
-            resumeCursor);
+            resumeCursor,
+            capabilities.RequiresItemList
+                ? await LoadRequestedExternalItemIdentifiersAsync(game.Identifier, marketplaceIdentifier, options.MaximumItemsPerCycle, cancellationToken).ConfigureAwait(false)
+                : null);
 
         // (c2) A snapshot prepared in steps (decision DATA-9): prepare first; apply only in the step that finds it ready.
         var preparesSnapshot = false;
@@ -126,6 +137,13 @@ public sealed partial class ConnectorPollingJob(
             if (preparation.StepResult is not null)
             {
                 return preparation.StepResult;
+            }
+
+            if (!hasMatchableVariants)
+            {
+                await healthRecorder.RecordInProgressAsync(connectorName, pollStartedAtUtc, preparation.ResumeCursor, cancellationToken).ConfigureAwait(false);
+                LogNoVariants(logger, connectorName, game.Slug);
+                return noVariantsResult;
             }
 
             preparesSnapshot = true;
@@ -220,6 +238,12 @@ public sealed partial class ConnectorPollingJob(
             }
 
             throw failure;
+        }
+
+        // A connector that asks name by name goes on in the same call of the runner, after the other due jobs; its cursor is stored.
+        if (enumeration.StoppedByStepBudget && capabilities.RequiresItemList && tally.FetchedCount > 0)
+        {
+            return JobStepResult.Continue(PassInProgressSavedState, tally.FetchedCount, tally.InvalidCount, null, Summarise(tally, writeResult, enumeration.StoppedByStepBudget));
         }
 
         return JobStepResult.Completed(tally.FetchedCount, tally.InvalidCount, Summarise(tally, writeResult, enumeration.StoppedByStepBudget));
@@ -362,23 +386,26 @@ public sealed partial class ConnectorPollingJob(
         }
     }
 
-    private async Task<Game> LoadGameAsync(string gameSlug, CancellationToken cancellationToken)
+    private async Task<Game> LoadGameAsync(string connectorName, string gameSlug, CancellationToken cancellationToken)
     {
         return await databaseContext.Set<Game>()
             .AsNoTracking()
             .FirstOrDefaultAsync(game => game.Slug == gameSlug, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new InvalidOperationException(
-                $"No games row has the slug '{gameSlug}' named by {ConnectorPollingOptions.SectionName}:{nameof(ConnectorPollingOptions.DefaultGameSlug)}.");
+                $"No games row has the slug '{gameSlug}' named by Connectors:{connectorName}:{nameof(ConnectorOptions.GameSlug)} "
+                + $"or, without it, {ConnectorPollingOptions.SectionName}:{nameof(ConnectorPollingOptions.DefaultGameSlug)}.");
     }
 
-    /// <summary>Whether the game has at least one variant with a market hash name, the key every connector matches on.</summary>
-    private async Task<bool> HasMatchableVariantsAsync(short gameIdentifier, CancellationToken cancellationToken)
+    /// <summary>Whether the game has a variant the connector can match: by market hash name, or by a mapping of its marketplace.</summary>
+    private async Task<bool> HasMatchableVariantsAsync(short gameIdentifier, string connectorName, CancellationToken cancellationToken)
     {
-        return await databaseContext.Set<ItemVariant>()
-            .AsNoTracking()
-            .AnyAsync(variant => variant.GameIdentifier == gameIdentifier && variant.MarketHashName != null, cancellationToken)
-            .ConfigureAwait(false);
+        var variants = databaseContext.Set<ItemVariant>().AsNoTracking().Where(variant => variant.GameIdentifier == gameIdentifier);
+        return await variants.AnyAsync(variant => variant.MarketHashName != null, cancellationToken).ConfigureAwait(false)
+            || await variants.AnyAsync(
+                variant => databaseContext.Set<MarketplaceVariantMapping>().Any(mapping => mapping.VariantIdentifier == variant.Identifier
+                    && databaseContext.Set<Marketplace>().Any(marketplace => marketplace.Identifier == mapping.MarketplaceIdentifier && marketplace.ConnectorName == connectorName)),
+                cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<short> LoadMarketplaceIdentifierAsync(string connectorName, CancellationToken cancellationToken)
@@ -422,6 +449,25 @@ public sealed partial class ConnectorPollingJob(
             select variant.MarketHashName!;
 
         return await query.Take(maximumItems).ToListAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// The identifiers this marketplace has for the variants of the game that have no market hash name, the most valuable first:
+    /// by price times the sales of the last 24 hours, then by variant. Empty for a game that is matched by name.
+    /// </summary>
+    private async Task<IReadOnlyList<string>> LoadRequestedExternalItemIdentifiersAsync(short gameIdentifier, short marketplaceIdentifier, int maximumItems, CancellationToken cancellationToken)
+    {
+        var query =
+            from mapping in databaseContext.Set<MarketplaceVariantMapping>().AsNoTracking()
+            join variant in databaseContext.Set<ItemVariant>().AsNoTracking() on mapping.VariantIdentifier equals variant.Identifier
+            where mapping.MarketplaceIdentifier == marketplaceIdentifier && variant.GameIdentifier == gameIdentifier && variant.MarketHashName == null
+            join summary in databaseContext.Set<MarketplaceListingSummary>().AsNoTracking().Where(summary => summary.MarketplaceIdentifier == marketplaceIdentifier)
+                on variant.Identifier equals summary.VariantIdentifier into summaries
+            from summary in summaries.DefaultIfEmpty()
+            orderby summary == null ? 0m : (summary.LowestPrice ?? 0m) * (summary.SalesCountLast24Hours ?? 0) descending, variant.Identifier
+            select mapping.ExternalItemIdentifier;
+
+        return await query.Take(Math.Max(0, maximumItems)).ToListAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private static int? StatusCodeOf(Exception? exception)

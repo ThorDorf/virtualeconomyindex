@@ -4802,6 +4802,42 @@ namespace VirtualEconomyIndex.Data.Migrations
                     b.ToTable("internal_links", (string)null);
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.InternalLinkCandidate", b =>
+                {
+                    b.Property<long>("JobRunIdentifier")
+                        .HasColumnType("bigint")
+                        .HasColumnName("job_run_identifier");
+
+                    b.Property<int>("SourcePageIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("source_page_identifier");
+
+                    b.Property<string>("TargetUrlPath")
+                        .HasMaxLength(255)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("target_url_path")
+                        .UseCollation("utf8mb4_0900_bin");
+
+                    b.Property<short>("LinkCount")
+                        .HasColumnType("smallint")
+                        .HasColumnName("link_count");
+
+                    b.Property<int?>("TargetPageIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("target_page_identifier");
+
+                    b.Property<string>("TargetStatus")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("target_status");
+
+                    b.HasKey("JobRunIdentifier", "SourcePageIdentifier", "TargetUrlPath");
+
+                    b.ToTable("internal_link_candidates", (string)null);
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.JobRun", b =>
                 {
                     b.Property<long>("Identifier")
@@ -5266,6 +5302,17 @@ namespace VirtualEconomyIndex.Data.Migrations
                             PageCount = 0,
                             SizeLimit = 20000,
                             Status = "Planned"
+                        },
+                        new
+                        {
+                            Identifier = (short)90,
+                            CohortNumber = (short)90,
+                            CreatedAtUtc = new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IndexedPageCount = 0,
+                            IndexedShare = 0m,
+                            PageCount = 0,
+                            SizeLimit = 5000,
+                            Status = "Open"
                         });
                 });
 

@@ -13,6 +13,10 @@ public sealed class HomeShellOptionsTests
         Assert.Equal("cs2", options.ToolsGameSlug);
         Assert.Equal(6, options.ToolLinkCount);
         Assert.Equal(3, options.LatestArticleCount);
+        Assert.Equal(6, options.ValuableItemCount);
+        Assert.Equal(30, options.ItemOfTheDayCandidateCount);
+        Assert.Equal(90, options.ItemOfTheDayHistoryDays);
+        Assert.Equal(4, options.MoverCount);
         Assert.True(Validator.TryValidateObject(options, new ValidationContext(options), null, validateAllProperties: true));
     }
 

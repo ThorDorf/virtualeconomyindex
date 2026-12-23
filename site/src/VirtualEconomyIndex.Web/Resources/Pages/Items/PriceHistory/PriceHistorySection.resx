@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Price history</value></data>
+  <data name="Summary" xml:space="preserve"><value>{0} price history from {1} to {2}</value></data>
+  <data name="SubjectWithVariant" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="ImportedDays" xml:space="preserve"><value>Before {0}: {1}, scaled to our own price.</value><comment>Under the graph. {0} our first own day, {1} one of the ImportedSource texts.</comment></data>
+  <data name="ImportedSource" xml:space="preserve"><value>imported prices</value></data>
+  <data name="ImportedSource.cs2" xml:space="preserve"><value>sale prices from the Steam Community Market or CSFloat</value></data>
+  <data name="ImportedSource.pokemon" xml:space="preserve"><value>daily TCGplayer market prices, collected by TCGCSV</value></data>
+  <data name="ImportedSource.mtg" xml:space="preserve"><value>daily TCGplayer market prices, collected by TCGCSV</value></data>
+  <data name="ImportedSource.osrs" xml:space="preserve"><value>daily averages from the RuneScape Wiki real-time prices</value></data>
+  <data name="ImportedSource.yu-gi-oh" xml:space="preserve"><value>daily TCGplayer market prices, collected by TCGCSV</value></data>
+</root>

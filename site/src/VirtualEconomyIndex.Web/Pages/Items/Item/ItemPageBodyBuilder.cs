@@ -2,12 +2,21 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
+using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
+using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
+using VirtualEconomyIndex.Web.Pages.Items.PriceLists;
+using VirtualEconomyIndex.Web.Pages.Items.Related;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.Item;
@@ -21,7 +30,8 @@ public sealed class ItemPageBodyBuilder(
     IOutboundMarketplaceLinkBuilder linkBuilder,
     IDisplayFormatter formatter,
     IStringLocalizer<ItemModel> text,
-    IOptions<ItemPageOptions> options)
+    IOptions<ItemPageOptions> options,
+    IItemPictureColour pictureColour)
 {
     /// <summary>The path of the item page.</summary>
     public static string ItemPath(string gameSlug, string itemSlug) => "/" + gameSlug + "/items/" + itemSlug + "/";
@@ -44,10 +54,13 @@ public sealed class ItemPageBodyBuilder(
         var reference = variant?.ReferencePrice;
         var hasCurrentPrice = lowest is not null;
 
+        var history = sections.Select(section => section.Model).OfType<PriceHistoryModel>().FirstOrDefault();
         DateTime? dataUpdated = new[] { reference?.ObservedAtUtc, lowest?.ObservedAtUtc }.Max();
 
+        // Prices in a game's own currency come from the exchange inside the game: there is nothing to compare and no shop to send anyone to.
+        var isOnlyOnOwnExchange = !formatter.PricesAreConvertible;
         OutboundMarketplaceLink? cheapestLink = null;
-        if (hasCurrentPrice && lowest!.MarketplaceSlug is not null && variant is not null)
+        if (!isOnlyOnOwnExchange && hasCurrentPrice && lowest!.MarketplaceSlug is not null && variant is not null)
         {
             cheapestLink = linkBuilder.Build(lowest.MarketplaceSlug, item.Item.Slug, variant.Slug, AffiliatePlacement.ItemSummary);
         }
@@ -59,7 +72,7 @@ public sealed class ItemPageBodyBuilder(
         }
 
         var offers = new List<MarketplaceOffer>();
-        foreach (var row in context.Comparison?.Rows ?? [])
+        foreach (var row in isOnlyOnOwnExchange ? [] : context.Comparison?.Rows ?? [])
         {
             var link = linkBuilder.Build(row.MarketplaceSlug, item.Item.Slug, variant?.Slug, AffiliatePlacement.ComparisonTable);
             offers.Add(new MarketplaceOffer(
@@ -69,7 +82,7 @@ public sealed class ItemPageBodyBuilder(
                 LogoUrl: null,
                 LowestAsk: row.ListedAsk.Amount,
                 HighestBid: row.HighestBuyOrderPrice?.Amount,
-                TotalBuyerPrice: row.TotalBuyerPrice.Amount,
+                TotalBuyerPrice: row.TotalBuyerPrice?.Amount,
                 Listings: row.Quantity,
                 ObservedAt: AsUtc(row.ListedAsk.ObservedAtUtc),
                 OutboundUrl: link.Url,
@@ -77,10 +90,12 @@ public sealed class ItemPageBodyBuilder(
                 IsSponsored: false));
         }
 
+        var hasOnePriceSource = options.Value.GamesWithOnePriceSource.Contains(item.Game.Slug, StringComparer.Ordinal);
         var marketplaceCount = variant?.MarketplaceCount ?? 0;
+        var cells = BuildVariantCells(item, variant?.Identifier);
         return new ItemPageBodyModel(
             Context: context,
-            Sections: sections,
+            Sections: WithoutRepeatedItems(sections),
             Heading: heading,
             ImageAlternativeText: imageAlternativeText,
             Rarity: ParseRarity(item.Item.RarityName),
@@ -94,17 +109,125 @@ public sealed class ItemPageBodyBuilder(
             CheapestMarketplaceName: hasCurrentPrice ? lowest!.MarketplaceName : null,
             CheapestPrice: lowest?.Amount,
             CheapestObservedAt: lowest is null ? null : AsUtc(lowest.ObservedAtUtc),
-            IsLowConfidence: hasCurrentPrice && marketplaceCount >= 1 && marketplaceCount <= options.Value.LowConfidenceMaximumMarketplaces,
+            IsLowConfidence: !isOnlyOnOwnExchange && hasCurrentPrice && !hasOnePriceSource && marketplaceCount >= 1 && marketplaceCount <= options.Value.LowConfidenceMaximumMarketplaces,
             DataUpdatedAtUtc: dataUpdated,
             CheapestLink: cheapestLink,
-            VariantCells: BuildVariantCells(item),
+            VariantCells: cells,
             CurrentVariantUrl: context.IsVariantPage && variant is not null ? VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug) : null,
+            ShownVariantUrl: variant is null ? null : VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
+            ShownVariantLabel: item.Variants.Count > 1 ? variant?.Label : null,
+            PriceListLink: sections.Select(section => section.Model).OfType<PriceListsSectionModel>().FirstOrDefault()?.StageLink,
+            PriceSourceUrl: options.Value.PriceSourceUrls.GetValueOrDefault(item.Game.Slug),
             Offers: offers,
-            AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath);
+            HasMarketplaceComparison: !hasOnePriceSource,
+            AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath,
+            Tint: ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug)),
+            HistoryFormat: formatter.PricesAreConvertible ? StageNumberFormat.Dollars : StageNumberFormat.Gold,
+            History: history?.Series ?? [],
+            Ranges: history is { Series.Count: >= SvgChartRenderer.MinimumPoints } ? BuildRanges(context) : [],
+            Qualities: BuildQualityChoices(context, cells),
+            Exteriors: BuildExteriorChoices(context, cells),
+            Versions: cells.Count == 0 ? BuildVersionChoices(context) : [],
+            IsNameFirst: item.Breadcrumb.Any(entry => options.Value.NameFirstCategories.Contains(entry.Name)));
+    }
+
+    /// <summary>Takes the items of the price list tiles out of the related items, so no item is offered twice.</summary>
+    private static List<RenderedPageSection> WithoutRepeatedItems(IReadOnlyList<RenderedPageSection> sections)
+    {
+        var shown = sections.Select(section => section.Model).OfType<PriceListsSectionModel>()
+            .SelectMany(model => model.Items)
+            .Select(item => item.Url)
+            .ToHashSet(StringComparer.Ordinal);
+        return sections
+            .Select(section => section.Model is RelatedItemsModel related ? section with { Model = related.Without(shown) } : section)
+            .ToList();
+    }
+
+    /// <summary>The qualities of the item, each leading to the same exterior where that exists; empty when there is only one.</summary>
+    private List<ChoiceItem> BuildQualityChoices(ItemPageContext context, IReadOnlyList<VariantCell> cells)
+    {
+        var shown = cells.FirstOrDefault(cell => cell.Shown);
+        var qualities = cells.GroupBy(cell => cell.Quality).OrderBy(quality => quality.Key).ToList();
+        return shown is null || qualities.Count < 2
+            ? []
+            : qualities
+                .Select(quality => new ChoiceItem(
+                    text["Quality" + quality.Key].Value,
+                    ChoicePath(context, quality.FirstOrDefault(cell => cell.Exterior == shown.Exterior) ?? quality.OrderBy(cell => cell.Exterior).First()),
+                    quality.Key == shown.Quality))
+                .ToList();
+    }
+
+    /// <summary>The exteriors of the shown quality; empty when there is only one.</summary>
+    private List<ChoiceItem> BuildExteriorChoices(ItemPageContext context, IReadOnlyList<VariantCell> cells)
+    {
+        var shown = cells.FirstOrDefault(cell => cell.Shown);
+        var exteriors = shown is null ? [] : cells.Where(cell => cell.Quality == shown.Quality).OrderBy(cell => cell.Exterior).ToList();
+        return exteriors.Count < 2
+            ? []
+            : exteriors.Select(cell => new ChoiceItem(text["Exterior" + cell.Exterior].Value, ChoicePath(context, cell), cell.Shown)).ToList();
+    }
+
+    /// <summary>The versions of an item of a game without exteriors, such as the finishes of a card; empty when there is only one.</summary>
+    private static List<ChoiceItem> BuildVersionChoices(ItemPageContext context) => context.Item.Variants.Count < 2
+        ? []
+        : context.Item.Variants
+            .Select(variant => new ChoiceItem(
+                variant.Label,
+                ChoicePath(context, variant.Slug, variant.IsPageServed),
+                variant.Identifier == context.SelectedVariant?.Identifier))
+            .ToList();
+
+    /// <summary>The page of a variant where it is served, else the item page showing that variant, with the chosen range kept.</summary>
+    private static string ChoicePath(ItemPageContext context, VariantCell cell) => ChoicePath(context, cell.Slug ?? string.Empty, cell.Url is not null);
+
+    private static string ChoicePath(ItemPageContext context, string variantSlug, bool isPageServed)
+    {
+        var item = context.Item;
+        var isDefault = item.Variants.Any(variant => variant.Identifier == item.DefaultVariantIdentifier && variant.Slug == variantSlug);
+        return WithParameters(
+            isPageServed ? VariantPath(item.Game.Slug, item.Item.Slug, variantSlug) : ItemPath(item.Game.Slug, item.Item.Slug),
+            !isPageServed && !isDefault ? variantSlug : null,
+            context.Range);
+    }
+
+    private static string WithParameters(string path, string? variantSlug, ChartRange range)
+    {
+        var parameters = new List<string>();
+        if (variantSlug is not null)
+        {
+            parameters.Add(ItemPageContextFactory.VariantParameter + "=" + variantSlug);
+        }
+
+        if (range != ChartRangeLinks.Default)
+        {
+            parameters.Add(ChartRangeLinks.RangeParameter + "=" + ChartRangeLinks.Value(range));
+        }
+
+        return parameters.Count == 0 ? path : path + "?" + string.Join('&', parameters);
+    }
+
+    /// <summary>The open ranges as plain links to the same page; the default range is left out of the address.</summary>
+    private List<ChoiceItem> BuildRanges(ItemPageContext context)
+    {
+        var path = context.IsVariantPage && context.SelectedVariant is not null
+            ? VariantPath(context.Item.Game.Slug, context.Item.Item.Slug, context.SelectedVariant.Slug)
+            : ItemPath(context.Item.Game.Slug, context.Item.Item.Slug);
+
+        var chosenVariant = !context.IsVariantPage && context.SelectedVariant is { } selected && selected.Identifier != context.Item.DefaultVariantIdentifier
+            ? selected.Slug
+            : null;
+
+        return new[] { ChartRange.SevenDays, ChartRange.ThirtyDays, ChartRange.NinetyDays }
+            .Select(range => new ChoiceItem(
+                text["Range" + range].Value,
+                WithParameters(path, chosenVariant, range),
+                range == context.Range))
+            .ToList();
     }
 
     /// <summary>The cells of the variant selector: one per variant whose attributes give a quality and an exterior.</summary>
-    public static IReadOnlyList<VariantCell> BuildVariantCells(ItemPageReadModel item)
+    public static IReadOnlyList<VariantCell> BuildVariantCells(ItemPageReadModel item, int? shownVariantIdentifier = null)
     {
         ArgumentNullException.ThrowIfNull(item);
 
@@ -138,8 +261,10 @@ public sealed class ItemPageBodyBuilder(
                 quality,
                 cellExterior,
                 variant.ReferencePrice?.Amount,
-                VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
-                Available: true));
+                variant.IsPageServed ? VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug) : null,
+                Available: true,
+                Shown: variant.Identifier == shownVariantIdentifier,
+                Slug: variant.Slug));
         }
 
         return cells;

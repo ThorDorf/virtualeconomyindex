@@ -1,0 +1,54 @@
+/* size-budget-bytes: 1536 */
+// Moving over the graph shows the price of that day in place of the current price; leaving it brings the current price back.
+const enhance = (graph) => {
+  const stage = graph.closest("[data-stage]");
+  const price = stage?.querySelector(".price-display__value");
+  const note = stage?.querySelector("[data-stage-note]");
+  const dot = graph.querySelector("circle");
+  const rule = graph.querySelector(".stage-graph__rule");
+  if (!price || !note || !dot || !rule) return;
+
+  const values = graph.dataset.values.split(" ").map(Number);
+  const firstDay = Date.parse(graph.dataset.firstDay);
+  const points = graph.querySelector("polyline").getAttribute("points").split(" ").map((pair) => Number(pair.split(",")[1]));
+  const height = graph.querySelector("svg").viewBox.baseVal.height;
+  const right = parseFloat(dot.getAttribute("cx"));
+  const current = [price.textContent, note.textContent];
+
+  const show = (index, priceText, noteText) => {
+    const left = (right * index) / (values.length - 1) + "%";
+    const top = (points[index] / height) * 100 + "%";
+    dot.setAttribute("cx", left);
+    dot.setAttribute("cy", top);
+    rule.setAttribute("x1", left);
+    rule.setAttribute("x2", left);
+    rule.setAttribute("y1", top);
+    price.textContent = priceText;
+    note.textContent = noteText;
+  };
+
+  // The whole ground answers, not only the thin line; the text and the buttons on it do not.
+  const ground = graph.parentElement;
+  ground.addEventListener("pointermove", (event) => {
+    const box = graph.getBoundingClientRect();
+    const share = ((event.clientX - box.left) / box.width) * (100 / right);
+    const index = Math.max(0, Math.min(values.length - 1, Math.round(share * (values.length - 1))));
+    const digits = values[index] < 10000 ? Number(graph.dataset.decimals) : 0;
+    stage.toggleAttribute("data-reading", true);
+    show(
+      index,
+      graph.dataset.prefix + values[index].toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }) + graph.dataset.suffix,
+      new Date(firstDay + index * 864e5).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }),
+    );
+  });
+
+  ground.addEventListener("pointerleave", () => {
+    stage.toggleAttribute("data-reading", false);
+    show(values.length - 1, ...current);
+  });
+};
+
+const enhanceIn = (root) => root.querySelectorAll('[data-enhance="stage-graph"]').forEach(enhance);
+enhanceIn(document);
+// The calculator replaces its answer, and the item panel its stage, without loading the page again.
+["calculator-answer", "stage-added"].forEach((name) => document.addEventListener(name, (event) => enhanceIn(event.target)));

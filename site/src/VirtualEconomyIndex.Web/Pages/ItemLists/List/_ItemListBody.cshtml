@@ -1,0 +1,142 @@
+@model VirtualEconomyIndex.Web.Pages.ItemLists.List.ItemListBodyModel
+@using Microsoft.AspNetCore.Html
+@using Microsoft.AspNetCore.Mvc.ModelBinding
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@using VirtualEconomyIndex.Web.Pages.ItemLists.List
+@using VirtualEconomyIndex.Web.Pages.Items.Item
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ItemListText> Text
+@inject IDisplayFormatter Formatter
+@inject IModelMetadataProvider MetadataProvider
+@{
+  var request = Model.Request;
+  var rows = new List<DataTableRow>();
+  foreach (var item in request.ShowAllColumns ? Model.Rows : [])
+  {
+    var rarity = ItemPageBodyBuilder.ParseRarity(item.RarityName);
+    var cells = new Dictionary<string, IHtmlContent>
+    {
+      ["name"] = await Html.PartialAsync("_ItemListNameCell", item),
+      ["rarity"] = rarity is { } grade
+        ? await Component.InvokeAsync("RarityBadge", new { grade })
+        : item.RarityName is null ? Formatter.MissingValueHtml() : new StringHtmlContent(item.RarityName),
+      ["price"] = await Component.InvokeAsync("PriceDisplay", new
+      {
+        amount = item.ReferencePrice?.Amount,
+        size = PriceDisplaySize.Small,
+        observedAt = item.ReferencePrice is null ? (DateTimeOffset?)null : new DateTimeOffset(item.ReferencePrice.ObservedAtUtc),
+        source = item.ReferencePrice is null ? null : Text["PriceSource"].Value,
+      }),
+      ["change-24-hours"] = await Html.PartialAsync("_ItemListChangeCell", item.ChangePercent24Hours),
+      ["change-7-days"] = await Html.PartialAsync("_ItemListChangeCell", item.ChangePercent7Days),
+      ["change-30-days"] = await Html.PartialAsync("_ItemListChangeCell", item.ChangePercent30Days),
+      ["listings"] = item.ReferencePrice is null
+        ? Formatter.MissingValueHtml()
+        : new StringHtmlContent(Formatter.FormatCount(item.TotalQuantity, CountContext.Table)),
+      ["trend"] = await Component.InvokeAsync("Sparkline", new { points = item.Sparkline.Select(point => point.Value).ToList() }),
+    };
+    rows.Add(new DataTableRow(cells));
+  }
+}
+<vc:stage content="@Model.Stage" />
+<div class="page-section item-list-controls">
+  @if (Model.Rows.Count > 0)
+  {
+    <vc:choice-control label="@Text["SortLabel"].Value" items="@Model.SortChoices" />
+    <vc:choice-control label="@Text["ViewLabel"].Value" items="@Model.ViewChoices" />
+  }
+  <details class="item-list-controls__filters" open="@request.IsFiltered">
+    <summary>@Text["FiltersSummary"]</summary>
+    <form class="flex flex-wrap items-end gap-4" method="get" action="@Model.BarePath">
+      @foreach (var filter in request.Filters)
+      {
+        var value = request.FilterValues.GetValueOrDefault(filter.ParameterName, string.Empty);
+        var expression = new ModelExpression(filter.ParameterName, MetadataProvider.GetModelExplorerForType(typeof(string), value));
+        if (filter.Control == ItemListFilterControl.Select)
+        {
+          var options = filter.AllowedValues
+            .Select(allowed => new SelectListItem(filter.ValueLabel(allowed), allowed))
+            .Prepend(new SelectListItem(Text["AnyValue"].Value, string.Empty))
+            .ToList();
+          @await Component.InvokeAsync("Select", new { @for = expression, label = filter.Label, options })
+        }
+        else if (filter.Control == ItemListFilterControl.Checkbox)
+        {
+          <vc:checkbox name="@filter.ParameterName" label="@filter.Label" is-checked="@(value.Length > 0)" />
+        }
+        else
+        {
+          @await Component.InvokeAsync("FormField", new { @for = expression, label = filter.Label })
+        }
+      }
+      @if (request.Sort != ItemListSortChoice.Default)
+      {
+        <input type="hidden" name="sort" value="@request.Sort.Sort">
+        <input type="hidden" name="direction" value="@request.Sort.Direction">
+      }
+      @if (request.ShowAllColumns)
+      {
+        <input type="hidden" name="columns" value="all">
+      }
+      <button type="submit" button-variant="Secondary">@Text["ApplyFilters"]</button>
+      <a href="@Model.BarePath" rel="nofollow">@Text["ClearFilters"]</a>
+    </form>
+  </details>
+</div>
+<section aria-labelledby="item-list-items-heading">
+  <h2 class="visually-hidden" id="item-list-items-heading">@Text["ItemsHeading"]</h2>
+  @if (Model.Rows.Count == 0)
+  {
+    <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" action-text="@Text["EmptyActionText"].Value" action-url="@Model.ParentListPath" />
+  }
+  else if (!request.ShowAllColumns)
+  {
+    <p class="item-grid-period">@Model.CardPeriod</p>
+    <ul class="item-grid item-grid--four-columns">
+      @foreach (var tile in Model.GraphTiles)
+      {
+        <li><vc:item-graph-tile content="@tile" /></li>
+      }
+      @foreach (var card in Model.GraphTiles.Count > 0 ? [] : Model.Cards)
+      {
+        <li><vc:item-card name="@card.Name" url="@card.Url" image-key="@card.ImageKey" price="@card.Price" change-percent="@card.ChangePercent" change-window="@card.ChangeWindow" grade="@card.Grade" /></li>
+      }
+    </ul>
+    <vc:pagination current-page="@Model.Pagination.CurrentPage" total-pages="@Model.Pagination.TotalPages" base-url="@Model.Pagination.BaseUrl" page-size="@Model.Pagination.PageSize" />
+  }
+  else
+  {
+    <vc:data-table caption="@Model.Heading" columns="@Model.Columns" rows="@rows" pagination="@Model.Pagination" show-all-columns="true" caption-hidden="true" />
+  }
+</section>
+@if (Model.Summary.Count > 0)
+{
+  <section class="page-section" aria-labelledby="item-list-summary-heading">
+    <h2 id="item-list-summary-heading">@Text["SummaryHeading"]</h2>
+    <p>@string.Join(' ', Model.Summary)</p>
+  </section>
+}
+@if (Model.RelatedGroups is not null || Model.Tools is not null)
+{
+  <section class="page-section" aria-labelledby="item-list-related-heading">
+    <h2 id="item-list-related-heading">@Text["RelatedHeading"]</h2>
+    @foreach (var module in new[] { Model.RelatedGroups, Model.Tools })
+    {
+      if (module is not null)
+      {
+        <ul class="flex flex-wrap gap-x-4 gap-y-2">
+          @foreach (var link in module.Entries)
+          {
+            <li><a href="@link.Path">@link.Text</a></li>
+          }
+        </ul>
+      }
+    }
+  </section>
+}
+<vc:related-articles />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

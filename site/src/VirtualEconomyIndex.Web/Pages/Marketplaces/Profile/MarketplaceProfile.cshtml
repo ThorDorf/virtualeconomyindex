@@ -1,0 +1,90 @@
+@page "/marketplaces/{marketplaceSlug}/"
+@model VirtualEconomyIndex.Web.Pages.Marketplaces.Profile.MarketplaceProfileModel
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.ChartRendering
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Pages.Marketplaces.Profile
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Marketplaces.Profile.MarketplaceProfileModel> Text
+@{
+  var name = Model.Marketplace.Marketplace.Name;
+  IHtmlContent Cell(string value) => new HtmlContentBuilder().Append(value);
+}
+@section Rail {
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
+@{
+  var visitButton = await Html.PartialAsync("~/Pages/Marketplaces/Profile/_VisitButton.cshtml", new MarketplaceVisit(name, Model.VisitLink));
+}
+<vc:stage content="@(Model.Stage with { Extra = visitButton })" />
+<vc:share-bars label="@Text["BarsLabel"].Value" tint="@Model.Stage.Tint" bars="@Model.Bars" />
+@if (Model.VisitLink.IsAffiliate)
+{
+  <affiliate-disclosure />
+}
+@if (Model.CheapestItems.Count > 0)
+{
+  <section class="page-section" aria-labelledby="marketplace-cheapest-heading">
+    <h2 id="marketplace-cheapest-heading">@Text["CheapestHeading", name]</h2>
+    <p class="max-w-2xl text-lead text-ink-secondary">@Text["CheapestText"]</p>
+    <ul class="item-grid mt-6">
+      @foreach (var item in Model.CheapestItems)
+      {
+        <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" note="@item.Note" /></li>
+      }
+    </ul>
+  </section>
+}
+<section class="page-section" aria-labelledby="marketplace-fees-heading">
+  <h2 id="marketplace-fees-heading">@Text["FeesHeading"]</h2>
+  @if (Model.FeeRows.Count == 0)
+  {
+    <p>@Text["FeesUnknown", name]</p>
+  }
+  else
+  {
+    var feeColumns = new List<ColumnDefinition>
+    {
+      new("fee", Text["ColumnFee"].Value),
+      new("amount", Text["ColumnAmount"].Value, Numeric: true),
+      new("checked", Text["ColumnLastChecked"].Value),
+    };
+    var feeRows = Model.FeeRows
+      .Select(row => new DataTableRow(new Dictionary<string, IHtmlContent>
+      {
+        ["fee"] = Cell(row.Name),
+        ["amount"] = Cell(row.Amount),
+        ["checked"] = Cell(row.LastChecked),
+      }))
+      .ToList();
+    <vc:data-table caption="@Text["FeeTableCaption", name].Value" columns="@feeColumns" rows="@feeRows" caption-hidden="true" />
+  }
+  <p><a href="@Model.FeeMethodologyPath">@Text["HowWeCalculate"]</a></p>
+</section>
+@if (Model.PriceLevel is { } priceLevel)
+{
+  <section class="page-section" aria-labelledby="marketplace-price-level-heading">
+    <h2 id="marketplace-price-level-heading">@Text["PriceLevelHeading"]</h2>
+    @{
+      var lockedRanges = new List<ChartRange> { ChartRange.OneYear, ChartRange.All };
+    }
+    <vc:price-chart series="@priceLevel.Points" title="@priceLevel.Title" summary="@priceLevel.Summary" range="@priceLevel.Range" locked-ranges="@lockedRanges" unit="Percent" />
+  </section>
+}
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+@if (Model.CoverageRows.Count > 0)
+{
+  <section class="page-section" aria-labelledby="marketplace-coverage-heading">
+    <h2 id="marketplace-coverage-heading">@Text["CoverageHeading"]</h2>
+    <dl class="statistic-grid">
+      @foreach (var row in Model.CoverageRows)
+      {
+        <vc:statistic-tile label="@row.Game" value="@row.PricedCount" note="@Text["CoverageNote", row.TotalCount].Value" />
+      }
+    </dl>
+  </section>
+}
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 400, int.MaxValue)" />
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Marketplaces, WhereNextPlace.Game })" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

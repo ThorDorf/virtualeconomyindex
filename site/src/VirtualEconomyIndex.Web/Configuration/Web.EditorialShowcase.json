@@ -1,0 +1,17 @@
+{
+  "EditorialShowcase": {
+    "GameTints": {
+      "rust": 1,
+      "dota2": 0,
+      "tf2": 2,
+      "gw2": 4,
+      "warframe": 8,
+      "mtg": 9,
+      "pokemon": 11,
+      "osrs": 3,
+      "rs3": 5,
+      "poe": 6,
+      "ffxiv": 10
+    }
+  }
+}

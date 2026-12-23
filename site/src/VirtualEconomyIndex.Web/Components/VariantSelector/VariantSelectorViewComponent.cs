@@ -23,8 +23,9 @@ public sealed class VariantSelectorViewComponent : ViewComponent
 
     /// <summary>Builds both tables.</summary>
     /// <param name="variants">The variants of the skin. Required. A quality without any variant gets no row.</param>
-    /// <param name="currentVariant">The URL of the variant page the visitor is on; <c>null</c> on the canonical item page.</param>
-    public IViewComponentResult Invoke(IReadOnlyList<VariantCell> variants, string? currentVariant = null)
+    /// <param name="currentVariant">The URL of the variant page the visitor is on; or the one the item page shows.</param>
+    /// <param name="isVariantPage">False on the item page: the marked variant is the one shown, not the page itself.</param>
+    public IViewComponentResult Invoke(IReadOnlyList<VariantCell> variants, string? currentVariant = null, bool isVariantPage = true)
     {
         ArgumentNullException.ThrowIfNull(variants);
 
@@ -43,19 +44,18 @@ public sealed class VariantSelectorViewComponent : ViewComponent
             .ToArray();
 
         // Only the first matching cell is current, so each table has at most one aria-current element.
-        var currentCombination = FindCurrentCombination(variants, currentVariant);
+        var currentCombination = variants.Where(variant => variant.Shown).Select(variant => ((VariantQuality, VariantExterior)?)(variant.Quality, variant.Exterior)).FirstOrDefault()
+            ?? FindCurrentCombination(variants, currentVariant);
 
         VariantSelectorCellModel BuildCell(VariantQuality quality, VariantExterior exterior)
         {
-            if (!byCombination.TryGetValue((quality, exterior), out var variant)
-                || !variant.Available
-                || string.IsNullOrWhiteSpace(variant.Url))
+            if (!byCombination.TryGetValue((quality, exterior), out var variant) || !variant.Available)
             {
                 return new VariantSelectorCellModel(Url: null, PriceText: null, IsCurrent: false);
             }
 
             var priceText = variant.Price is null ? null : formatter.FormatPrice(variant.Price);
-            return new VariantSelectorCellModel(variant.Url, priceText, currentCombination == (quality, exterior));
+            return new VariantSelectorCellModel(string.IsNullOrWhiteSpace(variant.Url) ? null : variant.Url, priceText, currentCombination == (quality, exterior));
         }
 
         var qualityRows = qualities
@@ -79,7 +79,8 @@ public sealed class VariantSelectorViewComponent : ViewComponent
             Exteriors.Select(ExteriorName).ToArray(),
             qualityRows,
             qualities.Select(QualityName).ToArray(),
-            exteriorRows);
+            exteriorRows,
+            isVariantPage ? "page" : "true");
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/VariantSelector/Default.cshtml", model);

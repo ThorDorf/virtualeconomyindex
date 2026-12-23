@@ -15,7 +15,8 @@ term: "Float value"
 short-definition: "A float value is a number between 0.00 and 1.00 that shows how worn a Counter-Strike 2 skin is and sets its exterior."  # at most 50 words
 related-tools:
   - float-ranges
-related-items: []
+related-items:
+  - "ak-47-redline"
 related-terms:
   - wear
   - factory-new

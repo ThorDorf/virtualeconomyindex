@@ -17,9 +17,23 @@
   font-weight: var(--text-caption--font-weight);
 }
 
+/* The button says "View" at every width, so all buttons are equal; the full link text stays for assistive technology. */
+.marketplace-comparison-table__action-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @media (width < 48rem) {
   .marketplace-comparison-table__summary {
     display: block;
+  }
+
+  .marketplace-comparison-table .data-table tbody th {
+    padding-block: calc(var(--spacing) * 4);
   }
 }
 
@@ -35,4 +49,99 @@
 .marketplace-comparison-table__marketplace a,
 .marketplace-comparison-table__note a {
   text-decoration: underline;
+}
+
+/* An offer is a choice, not a cell: taller rows, the marketplace and what the buyer pays in body size. */
+.marketplace-comparison-table .data-table tbody th,
+.marketplace-comparison-table .data-table tbody td {
+  height: 64px;
+}
+
+.marketplace-comparison-table .data-table tr > :first-child {
+  padding-inline-start: 0;
+}
+
+.marketplace-comparison-table .data-table tr > :last-child {
+  padding-inline-end: 0;
+  text-align: end;
+}
+
+.marketplace-comparison-table__marketplace {
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 600;
+}
+
+.marketplace-comparison-table__marketplace .badge {
+  margin-inline-start: calc(var(--spacing) * 1);
+  vertical-align: middle;
+}
+
+.marketplace-comparison-table .price-display--small {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+.marketplace-comparison-table__note {
+  margin: calc(var(--spacing) * 3) 0 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+}
+
+.affiliate-disclosure {
+  max-width: var(--container-prose);
+  margin: 0 0 calc(var(--spacing) * 6);
+  color: var(--color-ink-secondary);
+}
+
+@media (width >= 48rem) {
+  .marketplace-comparison-table__marketplace {
+    white-space: nowrap;
+  }
+}
+
+/* The first offer is the cheapest and leads: larger type and the solid button. */
+.marketplace-comparison-table .data-table tbody tr:first-child > * {
+  height: 96px;
+}
+
+.marketplace-comparison-table .data-table tbody tr:first-child :is(.marketplace-comparison-table__marketplace, td:nth-child(2) .price-display) {
+  font-size: var(--text-heading-2);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.marketplace-comparison-table .data-table tbody tr:first-child .button {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+.marketplace-comparison-table .data-table tbody .button {
+  min-height: 40px;
+  padding-inline: calc(var(--spacing) * 5);
+}
+
+.price-history-table {
+  margin-block-start: calc(var(--spacing) * 6);
+}
+
+.price-history-table .price-chart__data > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  min-height: 44px;
+  color: var(--color-ink-secondary);
+  list-style: none;
+  cursor: pointer;
+}
+
+.price-history-table summary::-webkit-details-marker {
+  display: none;
+}
+
+.price-history-table [open] > summary .icon {
+  transform: rotate(180deg);
 }

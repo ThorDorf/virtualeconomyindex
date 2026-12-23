@@ -1,0 +1,63 @@
+/* ChoiceControl: a row of plain words, the current one filled. No track, border or underline; scrolls sideways when it does not fit. */
+
+.choice-control {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.choice-control__list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The link is a full thumb target; the filled shape inside it is lower. */
+.choice-control__link {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 calc(var(--spacing) * 3.5);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.choice-control__link[aria-current] {
+  color: var(--color-canvas);
+}
+
+.choice-control__link[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset: 5px 0;
+  z-index: -1;
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+}
+
+/* A row that does not fit starts scrolled to the current choice; browsers without this start at the left. */
+.choice-control__link[aria-current] {
+  scroll-initial-target: nearest;
+}
+
+.choice-control__link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-full);
+}
+
+[data-force-state="hover"] .choice-control__link:not([aria-current]) {
+  color: var(--color-ink);
+}
+
+@media (hover: hover) {
+  .choice-control__link:not([aria-current]):hover {
+    color: var(--color-ink);
+  }
+}

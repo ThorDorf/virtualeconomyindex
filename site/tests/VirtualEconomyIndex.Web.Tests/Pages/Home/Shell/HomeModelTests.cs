@@ -2,8 +2,11 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Data.Queries.Home;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Pages.Home.Shell;
@@ -15,6 +18,8 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.Home.Shell;
 
 public sealed class HomeModelTests
 {
+    private static readonly DateTimeOffset Now = new(2026, 12, 22, 12, 0, 0, TimeSpan.Zero);
+
     private static readonly GameListEntryReadModel CounterStrike = new(7, "cs2", "Counter-Strike 2", "CS2", 1200);
 
     [Fact]
@@ -106,6 +111,27 @@ public sealed class HomeModelTests
     }
 
     [Fact]
+    public async Task No_article_is_listed_while_the_article_pages_are_not_served()
+    {
+        var model = CreateModel(out _, contentService: new FakeContentDocumentService(Article("newest", new DateOnly(2026, 6, 1))), articlesServed: false);
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Empty(model.Articles);
+    }
+
+    [Fact]
+    public async Task A_market_value_of_zero_is_not_shown()
+    {
+        var overview = HomePageSamples.Overview([]);
+        var model = CreateModel(out _, overview: overview with { Games = [overview.Games[0] with { LatestListedCapitalisation = 0m }] });
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Null(model.MarketGame);
+    }
+
+    [Fact]
     public async Task With_no_article_and_no_tool_the_page_is_still_found_and_both_lists_are_empty()
     {
         var model = CreateModel(out _, descriptors: []);
@@ -129,6 +155,39 @@ public sealed class HomeModelTests
         Assert.Empty(loader.ReceivedContext!.Games);
     }
 
+    [Fact]
+    public async Task The_item_of_the_day_has_a_colourful_picture_and_the_next_day_brings_another_one()
+    {
+        var topItems = Enumerable.Range(1, 8).Select(rank => HomePageSamples.TopItem(rank, hasImage: rank != 2)).ToList();
+        var model = CreateModel(out _, overview: HomePageSamples.Overview(topItems), options: new HomeShellOptions { ValuableItemCount = 3 });
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Equal([1, 3, 4], model.ValuableItems.Select(item => item.Rank).ToList());
+        Assert.InRange(model.ItemOfTheDay!.Rank, 3, 4);
+        var nextDay = CreateModel(out _, overview: HomePageSamples.Overview(topItems), now: Now.AddDays(1));
+        await nextDay.OnGetAsync(CancellationToken.None);
+        Assert.InRange(nextDay.ItemOfTheDay!.Rank, 3, 4);
+        Assert.NotEqual(model.ItemOfTheDay.ItemSlug, nextDay.ItemOfTheDay.ItemSlug);
+        Assert.Equal("/cs2/all-items/", model.AllItemsPath);
+        Assert.Equal(3, model.FeaturedIndexPoints.Count);
+    }
+
+    [Fact]
+    public async Task Before_the_first_snapshot_the_market_parts_are_empty()
+    {
+        var model = CreateModel(out _, gameHubPaths: []);
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Null(model.ItemOfTheDay);
+        Assert.Empty(model.ValuableItems);
+        Assert.Null(model.MarketGame);
+        Assert.Null(model.FeaturedIndex);
+        Assert.Empty(model.FeaturedIndexPoints);
+        Assert.Null(model.AllItemsPath);
+    }
+
     private static ContentSummary Article(string slug, DateOnly publishedOn) =>
         new($"Title {slug}", $"Description {slug}", $"/learn/{slug}/", null, null, publishedOn, publishedOn);
 
@@ -138,12 +197,16 @@ public sealed class HomeModelTests
         IReadOnlyList<IToolDescriptor>? descriptors = null,
         FakeContentDocumentService? contentService = null,
         HomeShellOptions? options = null,
-        string[]? gameHubPaths = null)
+        string[]? gameHubPaths = null,
+        HomePageReadModel? overview = null,
+        DateTimeOffset? now = null,
+        bool articlesServed = true)
     {
         loader = new FakeSectionLoader();
         var model = new HomeModel(
             new FakeGameListQuery((games ?? [CounterStrike]).ToArray()),
-            new FakeNavigationService(new FakeGameHubNavigationEntryProvider(gameHubPaths ?? ["/cs2/"])),
+            new FakeHomePageQuery(overview),
+            new FakeNavigationService([new FakeGameHubNavigationEntryProvider(gameHubPaths ?? ["/cs2/"]), .. articlesServed ? [new FakeArticleHubNavigationEntryProvider()] : Array.Empty<INavigationEntryProvider>()]),
             contentService ?? new FakeContentDocumentService(),
             new ToolCatalogue(descriptors ?? [new FakeToolDescriptor("cs2", "sample-tool")]),
             loader,
@@ -151,7 +214,10 @@ public sealed class HomeModelTests
             new FakeOrganizationNodeBuilder(),
             new KeyLocalizerFactory(),
             new KeyLocalizer<HomeModel>(),
-            Options.Create(options ?? new HomeShellOptions()));
+            Options.Create(options ?? new HomeShellOptions()),
+            new FakePriceHistoryQuery(),
+            new FakeTimeProvider(now ?? Now),
+            new FakePictureColour());
         model.PageContext = new PageContext
         {
             ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary()),

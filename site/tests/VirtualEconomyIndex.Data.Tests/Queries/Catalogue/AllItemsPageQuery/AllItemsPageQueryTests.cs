@@ -21,7 +21,7 @@ public sealed class AllItemsPageQueryTests
     }
 
     [Fact]
-    public async Task FirstPageListsIndexableItemsInNameOrder()
+    public async Task FirstPageListsServedItemsInNameOrder()
     {
         await using var provider = CreateProvider();
         var page = await provider.GetRequiredService<IAllItemsPageQuery>().GetAsync(GameSlug, 1, CancellationToken.None);
@@ -31,14 +31,14 @@ public sealed class AllItemsPageQueryTests
         Assert.Equal(1, page.PageNumber);
         Assert.Equal(1, page.PageCount);
 
-        var expectedNames = await IndexableItemNamesAsync();
+        var expectedNames = await ServedItemNamesAsync();
         Assert.Equal(expectedNames.Count, page.TotalCount);
         Assert.Equal(expectedNames.Count, page.Items.Count);
 
         Assert.Equal(expectedNames, page.Items.Select(item => item.Name).ToList());
 
         Assert.Contains(page.Items, item => item.UrlPath == "/cs2/items/ak-47-redline/");
-        Assert.DoesNotContain(page.Items, item => item.UrlPath == "/cs2/items/sticker-crown-foil/");
+        Assert.Contains(page.Items, item => item.UrlPath == "/cs2/items/sticker-crown-foil/");
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public sealed class AllItemsPageQueryTests
     }
 
     [Fact]
-    public async Task IndexableItemLookupUsesThePageIndexStateIndex()
+    public async Task ServedItemLookupUsesThePageIndexStateIndex()
     {
         await using var context = fixture.CreateContext();
 
@@ -101,7 +101,7 @@ public sealed class AllItemsPageQueryTests
         Assert.IsType<AllItemsPageQuery>(scope.ServiceProvider.GetRequiredService<IAllItemsPageQuery>());
     }
 
-    private async Task<List<string>> IndexableItemNamesAsync()
+    private async Task<List<string>> ServedItemNamesAsync()
     {
         await using var context = fixture.CreateContext();
 
@@ -109,8 +109,8 @@ public sealed class AllItemsPageQueryTests
                 from state in context.Set<PageIndexState>().AsNoTracking()
                 join item in context.Set<Item>().AsNoTracking() on state.EntityIdentifier equals (int?)item.Identifier
                 join game in context.Set<Game>().AsNoTracking() on state.GameIdentifier equals game.Identifier
-                where game.Slug == GameSlug && state.PageType == PageType.Item && state.State == IndexState.Indexable
-                orderby item.Name, item.Identifier
+                where game.Slug == GameSlug && state.PageType == PageType.Item && state.State != IndexState.Hidden
+                orderby item.Name.Replace("★ ", string.Empty), item.Identifier
                 select item.Name)
             .ToListAsync();
     }

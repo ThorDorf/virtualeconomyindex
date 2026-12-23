@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>Where the money is</value></data>
+  <data name="RangeLabel" xml:space="preserve"><value>Time range</value></data>
+  <data name="RangeSevenDays" xml:space="preserve"><value>1W</value></data>
+  <data name="RangeThirtyDays" xml:space="preserve"><value>1M</value></data>
+  <data name="RangeNinetyDays" xml:space="preserve"><value>3M</value></data>
+  <data name="Caption" xml:space="preserve"><value>The bigger the tile, the more money is listed for that item. Green rose, red fell.</value></data>
+  <data name="CaptionWithoutChanges" xml:space="preserve"><value>The bigger the tile, the more money is listed for that item.</value></data>
+  <data name="BudgetHeading" xml:space="preserve"><value>What does your budget buy?</value></data>
+  <data name="BudgetHeadingWithPrice" xml:space="preserve"><value>What does {0} buy?</value></data>
+  <data name="BudgetLabel" xml:space="preserve"><value>Budget</value></data>
+  <data name="PanelPrevious" xml:space="preserve"><value>Previous item</value></data>
+  <data name="PanelNext" xml:space="preserve"><value>Next item</value></data>
+  <data name="PanelPage" xml:space="preserve"><value>Open the full page</value></data>
+  <data name="PanelClose" xml:space="preserve"><value>Close</value></data>
+</root>

@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Tests.Components.Navigation;
 
 namespace VirtualEconomyIndex.Web.Tests.Layout.SiteFooter;
 
@@ -31,15 +33,12 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
         Assert.Equal("NAV", navigation.TagName);
         Assert.Equal("Site", navigation.GetAttribute("aria-label"));
         var columns = navigation.QuerySelectorAll("details.site-footer__column").ToList();
-        var registeredEntries = await RegisteredFooterEntriesAsync(host.Disabled);
-        var registeredColumnCount = registeredEntries.Count(entry => entry.ParentPath is null);
-        var registeredLinkPaths = registeredEntries.Where(entry => entry.ParentPath is not null).Select(entry => entry.Path).ToHashSet(StringComparer.Ordinal);
-        Assert.Equal(2 + registeredColumnCount, columns.Count);
+        Assert.Equal(2, columns.Count);
         Assert.All(columns, column => Assert.True(column.HasAttribute("open")));
-        Assert.Equal(["Privacy", "Terms"], columns.Select(column => column.QuerySelector("summary")!.TextContent.Trim()).Take(2));
+        Assert.Equal(["Privacy", "Terms"], columns.Select(column => column.QuerySelector("summary")!.TextContent.Trim()));
         Assert.Equal(
-            ["/cs2/cases/", "/cs2/movers/", "/tools/fees/"],
-            navigation.QuerySelectorAll("a").Select(link => link.GetAttribute("href")!).Where(path => !registeredLinkPaths.Contains(path)));
+            ["/cs2/sample/", "/cs2/movers/", "/tools/fees/"],
+            navigation.QuerySelectorAll("a").Select(link => link.GetAttribute("href")));
     }
 
     [Fact]
@@ -65,6 +64,16 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
         Assert.Equal(
             ["Privacy", "Terms", "Cookies", "Affiliate disclosure", "Accessibility"],
             links.Select(link => link.TextContent));
+    }
+
+    [Fact]
+    public async Task Without_served_pages_the_legal_row_and_the_data_line_have_no_links()
+    {
+        var document = await LoadAsync(host.NothingServed);
+
+        Assert.Empty(document.QuerySelectorAll(".site-footer__legal a"));
+        Assert.Null(document.QuerySelector("p.site-footer__data-line a"));
+        Assert.StartsWith("Prices come from the marketplaces named beside each price.", document.QuerySelector("p.site-footer__data-line")!.TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -121,19 +130,6 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
         Assert.Same(document.QuerySelector(".site-footer__legal"), button.ParentElement);
     }
 
-    /// <summary>The footer entries of the providers the site registers itself (for example the "Company" column of WEB-010).</summary>
-    private static async Task<IReadOnlyList<NavigationEntry>> RegisteredFooterEntriesAsync(WebApplicationFactory<Program> factory)
-    {
-        using var scope = factory.Services.CreateScope();
-        var entries = new List<NavigationEntry>();
-        foreach (var provider in scope.ServiceProvider.GetServices<INavigationEntryProvider>().Where(provider => provider is not FooterProvider))
-        {
-            entries.AddRange((await provider.GetEntriesAsync(CancellationToken.None)).Where(entry => entry.Area == NavigationArea.Footer));
-        }
-
-        return entries;
-    }
-
     private static async Task<IHtmlDocument> LoadAsync(WebApplicationFactory<Program> factory)
     {
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
@@ -148,21 +144,33 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
 
         public Host()
         {
-            Disabled = Create(false);
-            Enabled = Create(true);
+            Disabled = Create(false, FakeNavigationTargetAvailability.All);
+            Enabled = Create(true, FakeNavigationTargetAvailability.All);
+            NothingServed = Create(false, FakeNavigationTargetAvailability.None);
         }
 
+        /// <summary>Consent off; every link target answers.</summary>
         public WebApplicationFactory<Program> Disabled { get; }
 
+        /// <summary>Consent on; every link target answers.</summary>
         public WebApplicationFactory<Program> Enabled { get; }
+
+        /// <summary>Consent off; no content page is served.</summary>
+        public WebApplicationFactory<Program> NothingServed { get; }
 
         public void Dispose() => layout.Dispose();
 
-        private WebApplicationFactory<Program> Create(bool consentEnabled) => layout.Factory.WithWebHostBuilder(builder =>
+        private WebApplicationFactory<Program> Create(bool consentEnabled, INavigationTargetAvailability availability) => layout.Factory.WithWebHostBuilder(builder =>
         {
             builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(
                 new Dictionary<string, string?> { ["Consent:Enabled"] = consentEnabled ? "true" : "false" }));
-            builder.ConfigureTestServices(services => services.AddScoped<INavigationEntryProvider, FooterProvider>());
+            builder.ConfigureTestServices(services =>
+            {
+                // The site's own pages register entries too; without them these tests do not change when a page is added.
+                services.RemoveAll<INavigationEntryProvider>();
+                services.AddScoped<INavigationEntryProvider, FooterProvider>();
+                services.AddSingleton(availability);
+            });
         });
     }
 
@@ -174,7 +182,7 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
             [
                 Entry(NavigationArea.Footer, "LegalTerms", "/tools/", 20, null),
                 Entry(NavigationArea.Footer, "LegalPrivacy", "/cs2/", 10, null),
-                Entry(NavigationArea.Footer, "LegalCookies", "/cs2/cases/", 1, "/cs2/"),
+                Entry(NavigationArea.Footer, "LegalCookies", "/cs2/sample/", 1, "/cs2/"),
                 Entry(NavigationArea.Footer, "LegalAccessibility", "/cs2/movers/", 2, "/cs2/"),
                 Entry(NavigationArea.Footer, "LegalAffiliateDisclosure", "/tools/fees/", 1, "/tools/"),
             ];

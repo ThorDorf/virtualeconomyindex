@@ -93,6 +93,10 @@ internal sealed class IndexPageQuery(
                     .Where(game => game.Identifier == index.GameIdentifier)
                     .Select(game => game.Slug)
                     .FirstOrDefault(),
+                NativeCurrencyCode = (from game in context.Set<Game>()
+                                      join currency in context.Set<Currency>() on game.NativeCurrencyIdentifier equals currency.Identifier
+                                      where game.Identifier == index.GameIdentifier
+                                      select currency.Code).FirstOrDefault(),
                 IndexState = context.Set<PageIndexState>()
                     .Where(state => state.PageType == PageType.Index && state.EntityIdentifier == index.Identifier)
                     .Select(state => (IndexState?)state.State)
@@ -121,6 +125,15 @@ internal sealed class IndexPageQuery(
                 from referencePrice in context.Set<ReferencePrice>().AsNoTracking()
                     .Where(candidate => candidate.VariantIdentifier == variant.Identifier)
                     .DefaultIfEmpty()
+                from itemPage in context.Set<PageIndexState>().AsNoTracking()
+                    .Where(state => state.PageType == PageType.Item && state.EntityIdentifier == item.Identifier && state.State != IndexState.Hidden)
+                    .DefaultIfEmpty()
+                from container in context.Set<Container>().AsNoTracking()
+                    .Where(candidate => candidate.ItemIdentifier == item.Identifier)
+                    .DefaultIfEmpty()
+                from containerPage in context.Set<PageIndexState>().AsNoTracking()
+                    .Where(state => state.PageType == PageType.Container && state.EntityIdentifier == container.Identifier && state.State != IndexState.Hidden)
+                    .DefaultIfEmpty()
                 where constituent.IndexIdentifier == indexIdentifier && constituent.EffectiveToDate == null
                 orderby constituent.Position, variant.Identifier
                 select new
@@ -129,6 +142,7 @@ internal sealed class IndexPageQuery(
                     constituent.VariantIdentifier,
                     ItemName = item.Name,
                     ItemSlug = item.Slug,
+                    item.ImageSourceUrl,
                     VariantLabel = variant.Label,
                     VariantSlug = variant.Slug,
                     constituent.Weight,
@@ -138,6 +152,7 @@ internal sealed class IndexPageQuery(
                     Price = (decimal?)referencePrice.Price,
                     CalculatedAtUtc = (DateTime?)referencePrice.CalculatedAtUtc,
                     Change24Hours = referencePrice.ChangePercent24Hours,
+                    PagePath = containerPage.UrlPath ?? itemPage.UrlPath,
                 })
             .ToListAsync(cancellationToken);
 
@@ -168,9 +183,13 @@ internal sealed class IndexPageQuery(
                 row.VariantSlug,
                 row.Weight,
                 row is { Price: { } amount, CalculatedAtUtc: { } calculatedAtUtc }
-                    ? new PriceReadModel(amount, ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
+                    ? new PriceReadModel(amount, header.NativeCurrencyCode ?? ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
                     : null,
-                row.Change24Hours))
+                row.Change24Hours)
+            {
+                PagePath = row.PagePath,
+                ImageSourceUrl = row.ImageSourceUrl,
+            })
             .ToList();
 
         DateOnly? lastRebalanceDate = constituentRows.Count == 0

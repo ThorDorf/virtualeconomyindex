@@ -11,11 +11,15 @@ internal sealed class SearchResultRow
 
     public string Title { get; init; } = string.Empty;
 
+    public string SearchText { get; init; } = string.Empty;
+
     public string UrlPath { get; init; } = string.Empty;
 
     public string? ImageFileName { get; init; }
 
     public string? GameSlug { get; init; }
+
+    public string? NativeCurrencyCode { get; init; }
 
     public bool IsPrefixMatch { get; init; }
 }

@@ -17,6 +17,7 @@
       "GameHub:NewestReleasePages": 5,
       "List:Tools": 3,
       "Item:SameCollection": 8,
+      "Item:SimilarNames": 6,
       "Item:SameWeapon": 6,
       "Item:SamePriceBand": 6,
       "Item:CategoryMovers": 4,
@@ -31,7 +32,8 @@
       "Comparison:OtherComparisons": 4,
       "Article:RelatedArticles": 3,
       "Glossary:RelatedTerms": 3,
-      "Glossary:AppliedPages": 2
+      "Glossary:AppliedPages": 2,
+      "Glossary:Articles": 3
     }
   }
 }

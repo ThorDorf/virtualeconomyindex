@@ -26,19 +26,21 @@ internal sealed class ConfigurationMarketplaceFeeScheduleProvider : IMarketplace
         IConfigurationSection fees = configuration.GetSection(prefix);
 
         MarketplaceFeeModel feeModel = ReadFeeModel(fees, prefix);
-        decimal buyerFeePercent = ReadPercent(fees, prefix, "BuyerFeePercent");
-        decimal sellerFeePercent = ReadPercent(fees, prefix, "SellerFeePercent");
-        decimal depositFeePercent = ReadPercent(fees, prefix, "DepositFeePercent");
-        decimal withdrawalFeePercent = ReadPercent(fees, prefix, "WithdrawalFeePercent");
+        decimal? buyerFeePercent = ReadPercent(fees, prefix, "BuyerFeePercent");
+        decimal? sellerFeePercent = ReadPercent(fees, prefix, "SellerFeePercent");
+        decimal? depositFeePercent = ReadPercent(fees, prefix, "DepositFeePercent");
+        decimal? withdrawalFeePercent = ReadPercent(fees, prefix, "WithdrawalFeePercent");
         DateOnly? verifiedOn = ReadDate(fees, prefix, "VerifiedOnDate");
-        string? sourceUrl = fees["SourceUrl"];
-        if (string.IsNullOrWhiteSpace(sourceUrl))
-        {
-            sourceUrl = null;
-        }
+        string? sourceUrl = ReadText(fees, "SourceUrl");
 
-        var schedule = new MarketplaceFeeSchedule(feeModel, buyerFeePercent, sellerFeePercent, depositFeePercent, withdrawalFeePercent);
-        return new MarketplaceFeeSettings(connectorName, schedule, verifiedOn, sourceUrl, verifiedOn.HasValue && sourceUrl is not null);
+        bool isConfirmed = verifiedOn.HasValue && sourceUrl is not null;
+        MarketplaceFeeSchedule schedule = isConfirmed
+            ? new(feeModel, buyerFeePercent, sellerFeePercent, depositFeePercent, withdrawalFeePercent)
+            : new(feeModel, null, null, null, null);
+        MarketplaceFeeNotes notes = isConfirmed
+            ? new(ReadText(fees, "SellerFeeNote"), ReadText(fees, "BuyerFeeNote"), ReadText(fees, "DepositFeeNote"), ReadText(fees, "WithdrawalFeeNote"))
+            : MarketplaceFeeNotes.None;
+        return new MarketplaceFeeSettings(connectorName, schedule, notes, verifiedOn, sourceUrl, isConfirmed);
     }
 
     public IReadOnlyList<MarketplaceFeeSettings> GetAll()
@@ -50,6 +52,12 @@ internal sealed class ConfigurationMarketplaceFeeScheduleProvider : IMarketplace
             .Order(StringComparer.Ordinal)
             .Select(Get)
             .ToList();
+    }
+
+    private static string? ReadText(IConfigurationSection fees, string key)
+    {
+        string? text = fees[key];
+        return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
     }
 
     private static MarketplaceFeeModel ReadFeeModel(IConfigurationSection fees, string prefix)
@@ -68,12 +76,12 @@ internal sealed class ConfigurationMarketplaceFeeScheduleProvider : IMarketplace
         return feeModel;
     }
 
-    private static decimal ReadPercent(IConfigurationSection fees, string prefix, string key)
+    private static decimal? ReadPercent(IConfigurationSection fees, string prefix, string key)
     {
         string? text = fees[key];
         if (string.IsNullOrWhiteSpace(text))
         {
-            return 0m;
+            return null;
         }
 
         if (!decimal.TryParse(text.Trim(), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal percent)

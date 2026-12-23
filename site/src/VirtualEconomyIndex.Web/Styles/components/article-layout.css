@@ -1,0 +1,164 @@
+/*
+  ArticleLayout (design document section 4.8): the byline row, the contents block, the sources and the related links.
+  The prose rules (width, body size, heading margins, links) come from base/prose.css.
+  The wide breakpoint is 80rem (tokens.css; media queries cannot read custom properties).
+*/
+
+.article-layout {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 6);
+}
+
+.article-layout > * {
+  width: 100%;
+  max-width: var(--container-prose);
+}
+
+.article-layout__byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+.article-layout__portrait {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
+.article-layout__author {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
+.article-layout__author,
+.article-layout__links a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.article-contents__link {
+  color: var(--color-ink-secondary);
+  text-decoration: none;
+}
+
+/* Below a stage the text starts after a wide step. */
+.item-stage + .article-layout,
+.item-stage + .glossary-term {
+  margin-block-start: calc(var(--spacing) * 12);
+}
+
+/* The three takeaways are the summary of the article: large, on the page itself, one hairline between them. */
+.article-layout > .callout--takeaways {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.article-layout > .callout--takeaways > .icon {
+  display: none;
+}
+
+.article-layout > .callout--takeaways ul {
+  margin: calc(var(--spacing) * 2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-layout > .callout--takeaways li {
+  padding-block: calc(var(--spacing) * 4);
+  border-block-end: var(--border-width) solid var(--color-border);
+  font-size: var(--text-lead);
+  line-height: var(--text-lead--line-height);
+}
+
+.article-layout__links {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-layout__sources .article-layout__links {
+  padding-inline-start: calc(var(--spacing) * 6);
+  list-style: decimal;
+}
+
+.article-contents {
+  font-size: var(--text-data);
+}
+
+.article-contents__title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-heading-4);
+  line-height: var(--text-heading-4--line-height);
+  font-weight: var(--text-heading-4--font-weight);
+}
+
+summary.article-contents__title {
+  cursor: pointer;
+}
+
+.article-contents__list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-contents__link {
+  display: inline-block;
+  min-height: 1.5rem;
+}
+
+/* 72 px: below the sticky header (design document section 4.8). */
+.article-contents--rail {
+  position: sticky;
+  top: calc(var(--spacing) * 18);
+}
+
+@media (hover: hover) {
+  .article-layout__author:hover,
+  .article-layout__links a:hover,
+  .article-contents__link:hover {
+    color: var(--color-accent-hover);
+  }
+}
+
+.article-layout__author:focus-visible,
+.article-layout__links a:focus-visible,
+.article-contents__link:focus-visible,
+summary.article-contents__title:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* From 80 rem the rail shows the contents block, so the block in the text column is not needed. */
+@media (width >= 80rem) {
+  .article-layout > .article-contents {
+    display: none;
+  }
+}
+
+/* The author is a signature under the text, not a card. */
+.article-layout > .author-box {
+  padding: calc(var(--spacing) * 6) 0 0;
+  border: 0;
+  border-block-start: var(--border-width) solid var(--color-border);
+  border-radius: 0;
+  background: none;
+}

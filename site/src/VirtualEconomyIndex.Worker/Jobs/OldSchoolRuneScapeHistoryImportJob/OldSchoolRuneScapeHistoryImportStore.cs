@@ -1,0 +1,99 @@
+using System.Text.Json;
+using MySqlConnector;
+using VirtualEconomyIndex.Ingestion.Connectors.RuneScapeWiki;
+
+namespace VirtualEconomyIndex.Worker.Jobs.OldSchoolRuneScapeHistoryImportJob;
+
+/// <summary>The item whose history is imported next.</summary>
+public sealed record NextHistoryItem(int VariantIdentifier, int ItemIdentifier);
+
+/// <summary>The reads and the progress row of <see cref="OldSchoolRuneScapeHistoryImportJob"/>, with parameterised statements (rule 4).</summary>
+public sealed class OldSchoolRuneScapeHistoryImportStore(MySqlDataSource dataSource)
+{
+    /// <summary>The <c>job_state</c> row with the variants the source had no history for. It is not a job, so the runner never runs or changes it.</summary>
+    internal const string ProgressName = "OldSchoolRuneScapeHistoryImportProgress";
+
+    /// <summary>The <c>job_state</c> row with the variants whose request failed; it counts until a day passed without a failure.</summary>
+    internal const string FailedName = "OldSchoolRuneScapeHistoryImportFailed";
+
+    /// <summary>The items on the price list pages first, then those with the most traded value; one that has a series, or for which the source had none, is passed.</summary>
+    private const string NextItemStatement = """
+        SELECT leading_item.variant_identifier, leading_item.external_item_identifier
+        FROM (
+            SELECT mapping.variant_identifier, mapping.external_item_identifier, item.name MEMBER OF(CAST(@listedNames AS JSON)) AS is_listed,
+                COALESCE(summary.lowest_price * summary.sales_count_last_24_hours, 0) AS traded_value,
+                summary.lowest_price IS NOT NULL AS has_price
+            FROM marketplace_variant_mappings AS mapping
+            JOIN marketplaces AS marketplace ON marketplace.identifier = mapping.marketplace_identifier AND marketplace.slug = @marketplaceSlug
+            JOIN item_variants AS variant ON variant.identifier = mapping.variant_identifier
+            JOIN items AS item ON item.identifier = variant.item_identifier
+            LEFT JOIN marketplace_listing_summaries AS summary ON summary.variant_identifier = mapping.variant_identifier
+                AND summary.marketplace_identifier = mapping.marketplace_identifier
+            HAVING is_listed OR has_price
+            ORDER BY is_listed DESC, traded_value DESC, mapping.variant_identifier
+            LIMIT @maximumItems
+        ) AS leading_item
+        WHERE NOT EXISTS (SELECT 1 FROM source_price_daily AS daily WHERE daily.variant_identifier = leading_item.variant_identifier AND daily.source_name = @sourceName)
+            AND NOT JSON_CONTAINS(@withoutHistory, CAST(leading_item.variant_identifier AS JSON))
+        ORDER BY leading_item.is_listed DESC, leading_item.traded_value DESC, leading_item.variant_identifier
+        LIMIT 1
+        """;
+
+    private const string ReadProgressStatement = "SELECT saved_state FROM job_state WHERE job_name = @jobName AND saved_state IS NOT NULL AND updated_at_utc >= @updatedSinceUtc";
+
+    private const string WriteProgressStatement = """
+        INSERT INTO job_state (job_name, saved_state, has_pending_work, consecutive_failure_count, created_at_utc, updated_at_utc)
+        VALUES (@jobName, @progress, 0, 0, @nowUtc, @nowUtc)
+        ON DUPLICATE KEY UPDATE saved_state = @progress, updated_at_utc = @nowUtc
+        """;
+
+    public async Task<NextHistoryItem?> ReadNextAsync(string marketplaceSlug, int maximumItems, string listedNames, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var withoutHistory = await ReadListAsync(ProgressName, DateTime.UnixEpoch, cancellationToken).ConfigureAwait(false);
+        var failed = await ReadListAsync(FailedName, nowUtc.AddDays(-1), cancellationToken).ConfigureAwait(false);
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = NextItemStatement;
+        command.Parameters.AddWithValue("@marketplaceSlug", marketplaceSlug);
+        command.Parameters.AddWithValue("@maximumItems", maximumItems);
+        command.Parameters.AddWithValue("@listedNames", listedNames);
+        command.Parameters.AddWithValue("@sourceName", RuneScapeWikiConnector.StaticConnectorName);
+        command.Parameters.AddWithValue("@withoutHistory", JsonSerializer.Serialize(withoutHistory.Union(failed)));
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        return await reader.ReadAsync(cancellationToken).ConfigureAwait(false)
+            ? new NextHistoryItem(reader.GetInt32(0), int.Parse(reader.GetString(1), System.Globalization.CultureInfo.InvariantCulture))
+            : null;
+    }
+
+    /// <summary>Remembers that the source has no history of the variant, so that it is requested only once.</summary>
+    public Task AddWithoutHistoryAsync(int variantIdentifier, DateTime nowUtc, CancellationToken cancellationToken) =>
+        AddToListAsync(ProgressName, DateTime.UnixEpoch, variantIdentifier, nowUtc, cancellationToken);
+
+    /// <summary>Passes the variant until a day went by without a failure.</summary>
+    public Task AddFailedAsync(int variantIdentifier, DateTime nowUtc, CancellationToken cancellationToken) =>
+        AddToListAsync(FailedName, nowUtc.AddDays(-1), variantIdentifier, nowUtc, cancellationToken);
+
+    private async Task AddToListAsync(string name, DateTime updatedSinceUtc, int variantIdentifier, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var variants = await ReadListAsync(name, updatedSinceUtc, cancellationToken).ConfigureAwait(false);
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = WriteProgressStatement;
+        command.Parameters.AddWithValue("@jobName", name);
+        command.Parameters.AddWithValue("@progress", JsonSerializer.Serialize(variants.Append(variantIdentifier).Distinct()));
+        command.Parameters.AddWithValue("@nowUtc", nowUtc);
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyList<int>> ReadListAsync(string name, DateTime updatedSinceUtc, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = ReadProgressStatement;
+        command.Parameters.AddWithValue("@jobName", name);
+        command.Parameters.AddWithValue("@updatedSinceUtc", updatedSinceUtc);
+        return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is string progress
+            ? JsonSerializer.Deserialize<List<int>>(progress) ?? []
+            : [];
+    }
+}

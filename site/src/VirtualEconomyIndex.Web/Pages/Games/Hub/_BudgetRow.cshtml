@@ -1,0 +1,20 @@
+@* What a budget buys: the items from the cheapest to the most expensive. The row swipes; the script adds the slider. *@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Games.Hub.BudgetItem>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.MarketMapBuilder> Text
+<require-script name="budget-row" />
+<section class="page-section budget-row" aria-labelledby="budget-heading" data-enhance="budget-row" data-heading="@Text["BudgetHeadingWithPrice"]">
+  <h2 id="budget-heading">@Text["BudgetHeading"]</h2>
+  <ul class="budget-row__items" tabindex="0" aria-labelledby="budget-heading">
+    @foreach (var item in Model)
+    {
+      <li data-start="@(item.IsStart ? "true" : "false")">
+        <a class="budget-row__item" href="@item.Path">
+          <item-image class="budget-row__image" image-key="@item.ImageKey" alt="" size="256" />
+          <span class="budget-row__name"><item-name text="@item.Name" /></span>
+          <span class="budget-row__price numeric">@item.PriceText</span>
+        </a>
+      </li>
+    }
+  </ul>
+  <input class="budget-row__slider" type="range" min="0" max="@(Model.Count - 1)" step="1" aria-label="@Text["BudgetLabel"]" hidden>
+</section>

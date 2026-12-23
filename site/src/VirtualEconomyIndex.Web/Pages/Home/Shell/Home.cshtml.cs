@@ -3,9 +3,14 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Data.Queries.Home;
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
+using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Seo;
@@ -30,6 +35,7 @@ public sealed class HomeModel : PublicPageModel
     public const string AllPricesCacheTag = "prices:all";
 
     private readonly IGameListQuery gameListQuery;
+    private readonly IHomePageQuery homePageQuery;
     private readonly INavigationService navigationService;
     private readonly IContentDocumentService contentDocumentService;
     private readonly ToolCatalogue toolCatalogue;
@@ -39,9 +45,13 @@ public sealed class HomeModel : PublicPageModel
     private readonly IStringLocalizerFactory localizerFactory;
     private readonly IStringLocalizer<HomeModel> text;
     private readonly HomeShellOptions options;
+    private readonly IPriceHistoryQuery priceHistoryQuery;
+    private readonly TimeProvider timeProvider;
+    private readonly IItemPictureColour pictureColour;
 
     public HomeModel(
         IGameListQuery gameListQuery,
+        IHomePageQuery homePageQuery,
         INavigationService navigationService,
         IContentDocumentService contentDocumentService,
         ToolCatalogue toolCatalogue,
@@ -50,9 +60,13 @@ public sealed class HomeModel : PublicPageModel
         IOrganizationNodeBuilder organizationNodeBuilder,
         IStringLocalizerFactory localizerFactory,
         IStringLocalizer<HomeModel> text,
-        IOptions<HomeShellOptions> options)
+        IOptions<HomeShellOptions> options,
+        IPriceHistoryQuery priceHistoryQuery,
+        TimeProvider timeProvider,
+        IItemPictureColour pictureColour)
     {
         this.gameListQuery = gameListQuery;
+        this.homePageQuery = homePageQuery;
         this.navigationService = navigationService;
         this.contentDocumentService = contentDocumentService;
         this.toolCatalogue = toolCatalogue;
@@ -62,6 +76,9 @@ public sealed class HomeModel : PublicPageModel
         this.localizerFactory = localizerFactory;
         this.text = text;
         this.options = options.Value;
+        this.priceHistoryQuery = priceHistoryQuery;
+        this.timeProvider = timeProvider;
+        this.pictureColour = pictureColour;
     }
 
     public string Heading => text["Heading"].Value;
@@ -76,6 +93,37 @@ public sealed class HomeModel : PublicPageModel
 
     public IReadOnlyList<HomeToolLink> Tools { get; private set; } = [];
 
+    /// <summary>The item on the opening stage: a valuable one with a colourful picture, every day another one. <c>null</c> before the first prices.</summary>
+    public HomePageTopItemReadModel? ItemOfTheDay { get; private set; }
+
+    /// <summary>The daily closes of <see cref="ItemOfTheDay"/>; empty while its history is younger than two days.</summary>
+    public IReadOnlyList<ChartPoint> ItemOfTheDayPoints { get; private set; } = [];
+
+    /// <summary>The most expensive of the top items that have a picture.</summary>
+    public IReadOnlyList<HomePageTopItemReadModel> ValuableItems { get; private set; } = [];
+
+    /// <summary>The first game with a market value, for the market strip; <c>null</c> before the first snapshot.</summary>
+    public HomePageGameReadModel? MarketGame { get; private set; }
+
+    /// <summary>The first live index with a value, for the market strip and the index section.</summary>
+    public HomePageIndexReadModel? FeaturedIndex { get; private set; }
+
+    /// <summary>The daily closes of <see cref="FeaturedIndex"/>.</summary>
+    public IReadOnlyList<ChartPoint> FeaturedIndexPoints { get; private set; } = [];
+
+    public IReadOnlyList<HomePageMoverReadModel> Gainers { get; private set; } = [];
+
+    public IReadOnlyList<HomePageMoverReadModel> Losers { get; private set; } = [];
+
+    /// <summary>The list of every item of the first game; <c>null</c> before the first prices.</summary>
+    public string? AllItemsPath { get; private set; }
+
+    /// <summary>The number of items tracked across the released games.</summary>
+    public int ItemCount { get; private set; }
+
+    /// <summary>The number of marketplaces whose prices are shown.</summary>
+    public int MarketplaceCount { get; private set; }
+
     public IReadOnlyList<HomeArticleLink> Articles { get; private set; } = [];
 
     public IReadOnlyList<RenderedPageSection> Sections { get; private set; } = [];
@@ -86,6 +134,7 @@ public sealed class HomeModel : PublicPageModel
         var context = new HomePageContext(games.Games);
         Games = await SelectGamesWithHubAsync(context.Games, cancellationToken);
         Tools = BuildTools();
+        await LoadOverviewAsync(cancellationToken);
         Articles = await BuildArticlesAsync(cancellationToken);
         Sections = await sectionLoader.LoadAsync(context, cancellationToken);
 
@@ -111,6 +160,81 @@ public sealed class HomeModel : PublicPageModel
         return games.Where(game => hubPaths.Contains(GameHubPath(game.Slug))).ToList();
     }
 
+    private async Task LoadOverviewAsync(CancellationToken cancellationToken)
+    {
+        var overview = await homePageQuery.GetAsync(cancellationToken);
+        var itemsWithImage = overview.TopItems
+            .Where(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl))
+            .OrderByDescending(item => item.ReferencePrice.Amount)
+            .ThenBy(item => item.Rank)
+            .ToList();
+        ValuableItems = itemsWithImage.Take(options.ValuableItemCount).ToList();
+        await LoadItemOfTheDayAsync(itemsWithImage, cancellationToken);
+        MarketGame = overview.Games.FirstOrDefault(game => game.LatestListedCapitalisation > 0m);
+        FeaturedIndex = overview.Indexes.FirstOrDefault(index => index.Value is not null);
+        FeaturedIndexPoints = FeaturedIndex?.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList() ?? [];
+        AllItemsPath = overview.Games.Count > 0 ? "/" + overview.Games[0].Slug + "/all-items/" : null;
+        Gainers = SelectMovers(overview.Gainers, []);
+        Losers = SelectMovers(overview.Losers, Gainers);
+        ItemCount = overview.ItemCount;
+        MarketplaceCount = overview.MarketplaceCount;
+    }
+
+    /// <summary>One card per item, items with a picture first; the order of the largest move is kept within both.</summary>
+    private List<HomePageMoverReadModel> SelectMovers(IReadOnlyList<HomePageMoverReadModel> movers, IReadOnlyList<HomePageMoverReadModel> shown) =>
+        movers
+            .ExceptBy(shown.Select(ItemKey), ItemKey)
+            .DistinctBy(ItemKey)
+            .OrderBy(mover => string.IsNullOrWhiteSpace(mover.ImageSourceUrl))
+            .Take(options.MoverCount)
+            .ToList();
+
+    private static string ItemKey(HomePageMoverReadModel mover) => mover.GameSlug + "/" + mover.ItemSlug;
+
+    private async Task LoadItemOfTheDayAsync(List<HomePageTopItemReadModel> itemsWithImage, CancellationToken cancellationToken)
+    {
+        if (itemsWithImage.Count == 0)
+        {
+            return;
+        }
+
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var valuable = itemsWithImage.Where(item => item.ReferencePrice.Amount >= options.ItemOfTheDayMinimumPrice).ToList();
+        var striking = valuable.Where(item => pictureColour.HasClearColour(item.ImageSourceUrl)).ToList();
+        var candidates = striking.Count > 0 ? striking : valuable.Count > 0 ? valuable : itemsWithImage;
+        ItemOfTheDay = candidates[DateOnly.FromDateTime(now).DayNumber % Math.Min(candidates.Count, options.ItemOfTheDayCandidateCount)];
+        var history = await priceHistoryQuery.GetAsync(
+            ItemOfTheDay.VariantIdentifier,
+            marketplaceIdentifier: null,
+            now.Date.AddDays(-options.ItemOfTheDayHistoryDays),
+            now,
+            PriceHistoryGranularity.Daily,
+            cancellationToken);
+        ItemOfTheDayPoints = (history?.Points ?? [])
+            .Select(point => new ChartPoint(DateOnly.FromDateTime(point.PeriodStartUtc), point.Close, point.IsCarriedForward))
+            .ToList();
+    }
+
+    /// <summary>The page of an item, for example <c>/cs2/items/ak-47-redline/</c>.</summary>
+    public static string ItemPath(string gameSlug, string itemSlug) => "/" + gameSlug + "/items/" + itemSlug + "/";
+
+    /// <summary>The page of an index, for example <c>/indexes/cs2-100/</c>.</summary>
+    public static string IndexPath(string indexSlug) => "/indexes/" + indexSlug + "/";
+
+    /// <summary>The page of a variant, for example <c>/cs2/items/ak-47-redline/field-tested/</c>.</summary>
+    public static string VariantPath(string gameSlug, string itemSlug, string variantSlug) => ItemPath(gameSlug, itemSlug) + variantSlug + "/";
+
+    /// <summary>
+    /// The page that shows the price of a mover: its variant page while that is served, else the item page on that variant.
+    /// </summary>
+    public static string MoverPath(HomePageMoverReadModel mover)
+    {
+        ArgumentNullException.ThrowIfNull(mover);
+        return mover.IsVariantPageServed
+            ? VariantPath(mover.GameSlug, mover.ItemSlug, mover.VariantSlug)
+            : ItemPageBodyBuilder.ItemPath(mover.GameSlug, mover.ItemSlug);
+    }
+
     private List<HomeToolLink> BuildTools()
     {
         var links = new List<HomeToolLink>();
@@ -128,6 +252,11 @@ public sealed class HomeModel : PublicPageModel
 
     private async Task<List<HomeArticleLink>> BuildArticlesAsync(CancellationToken cancellationToken)
     {
+        if (!await navigationService.AreArticlesServedAsync(cancellationToken))
+        {
+            return [];
+        }
+
         var summaries = await contentDocumentService.ListAsync(ContentType.Article, 1, cancellationToken);
         return summaries
             .OrderByDescending(summary => summary.PublishedOn ?? summary.UpdatedOn)

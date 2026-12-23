@@ -27,6 +27,15 @@ internal static class PricesSampleSettings
     /// <summary>Gainers and losers per movers window.</summary>
     public const int MoversListSize = 10;
 
+    /// <summary>The lowest price of a mover, like <c>Movers:MinimumPrice</c> of the job, so that a local page shows what a visitor sees.</summary>
+    public const decimal MoversMinimumPrice = 1.00m;
+
+    /// <summary>The fewest marketplaces behind the price of a mover, like <c>Movers:MinimumMarketplaces</c>.</summary>
+    public const int MoversMinimumMarketplaces = 3;
+
+    /// <summary>The lowest liquidity score of a mover, like <c>Movers:MinimumLiquidityScore</c>.</summary>
+    public const int MoversMinimumLiquidityScore = 40;
+
     /// <summary>Largest relative move of a price level from one day to the next (data model section 5: at most 2 percent per day).</summary>
     public const decimal MaximumDailyStep = 0.02m;
 
@@ -64,7 +73,7 @@ internal static class PricesSampleSettings
     public const string ExchangeRateSourceName = "EuropeanCentralBank";
 
     /// <summary>The reference price rule of the sample data (and of the tests that recompute it).</summary>
-    public static ReferencePriceRule ReferencePriceRule { get; } = new(TimeSpan.FromMinutes(360), 2.0m, 1);
+    public static ReferencePriceRule ReferencePriceRule { get; } = new(TimeSpan.FromMinutes(360), 2.0m, 3.0m, 1);
 
     /// <summary>Price factor per marketplace, by marketplace identifier 1 to 4: Skinport, Waxpeer, BitSkins, Steam Community Market.</summary>
     public static IReadOnlyDictionary<short, decimal> MarketplaceFactors { get; } = new Dictionary<short, decimal>

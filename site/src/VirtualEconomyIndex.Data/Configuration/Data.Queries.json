@@ -18,9 +18,35 @@
     "StaleAfterMinutes": 360,
     "ExpiredAfterMinutes": 4320
   },
+  "HomePage": {
+    "TopItemClassKeys": [ "WeaponSkin", "Knife", "Gloves" ],
+    "TopItemMinimumMarketplaces": 3
+  },
   "Movers": {
     "MinimumPrice": 1.00,
     "MinimumMarketplaces": 3
+  },
+  "MarketplaceGaps": {
+    "MaximumFactorFromReferencePrice": 2.0
+  },
+  "RelatedItems": {
+    "CommonWordPercent": 1.0,
+    "CommonWordMinimumItems": 12,
+    "Games": {
+      "osrs": { "SameCategory": false },
+      "rs3": { "SameCategory": false },
+      "mtg": { "SameCategory": true },
+      "pokemon": { "SameCategory": true },
+      "rust": { "SameCategory": true },
+      "dota2": { "SameCategory": true },
+      "tf2": { "SameCategory": true },
+      "gw2": { "SameCategory": true },
+      "warframe": { "SameCategory": true, "CategoriesWithoutSimilarNames": [ "prime-sets", "prime-parts" ] },
+      "poe": { "SameCategory": true },
+      "poe2": { "SameCategory": true },
+      "ffxiv": { "SameCategory": true },
+      "eve": { "SameCategory": false }
+    }
   },
   "LinkGraph": {
     "MinimumInboundLinks": 5,

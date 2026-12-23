@@ -60,7 +60,7 @@ public sealed class NavigationDrawerViewComponent : ViewComponent
             Links: linkList,
             ShowCurrencySelector: configuration.GetValue<bool>(SiteHeaderViewComponent.CurrencySelectorEnabledKey),
             SignInLabel: localizer["SignIn"].Value,
-            SignInPath: SignInPath);
+            SignInPath: configuration.GetValue<bool>(SiteHeaderViewComponent.AccountsEnabledKey) ? SignInPath : null);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/NavigationDrawer/Default.cshtml", model);

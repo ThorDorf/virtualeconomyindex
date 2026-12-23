@@ -13,4 +13,7 @@ public sealed class SitemapOptions
     /// <summary>The most URLs one sitemap file may hold (decision SEO-5: 10,000).</summary>
     [Range(1, ProtocolMaximumUrlsPerFile)]
     public int MaximumUrlsPerFile { get; set; } = 10000;
+
+    /// <summary>Assigned sitemap files whose name starts with one of these are left out, because their pages are not served yet.</summary>
+    public IReadOnlyList<string> OmittedFilePrefixes { get; init; } = [];
 }

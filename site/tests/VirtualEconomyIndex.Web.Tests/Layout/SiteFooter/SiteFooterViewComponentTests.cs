@@ -6,13 +6,15 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewComponents;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Components.SiteFooter;
+using VirtualEconomyIndex.Web.Features.Consent;
+using VirtualEconomyIndex.Web.Tests.Components.Navigation;
 
 namespace VirtualEconomyIndex.Web.Tests.Layout.SiteFooter;
 
@@ -87,12 +89,44 @@ public sealed class SiteFooterViewComponentTests
         Assert.Equal(SiteFooterMarkupTests.DisclaimerText, unknownGame.Disclaimer);
     }
 
+    [Theory]
+    [InlineData("osrs", "not affiliated with, endorsed by or sponsored by Jagex Limited")]
+    [InlineData("poe", "isn't affiliated with or endorsed by Grinding Gear Games in any way")]
+    [InlineData("poe2", "isn't affiliated with or endorsed by Grinding Gear Games in any way")]
+    [InlineData("hypixel-skyblock", "not affiliated with, endorsed by or sponsored by Hypixel Inc., Mojang or Microsoft")]
+    public async Task The_disclaimer_of_another_game_names_its_owner(string gameSlug, string statement)
+    {
+        var (model, _) = await InvokeAsync([], [], gameSlug: gameSlug);
+
+        Assert.Contains(statement, model.Disclaimer, StringComparison.Ordinal);
+        Assert.DoesNotContain("Valve", model.Disclaimer, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task The_disclaimer_of_the_current_game_is_used_when_the_resource_exists()
     {
         var (model, _) = await InvokeAsync([], [], gameSlug: "cs2", extraResources: new Dictionary<string, string> { ["Disclaimercs2"] = "Game text." });
 
         Assert.Equal("Game text.", model.Disclaimer);
+    }
+
+    [Fact]
+    public async Task A_legal_page_that_is_not_served_has_no_link()
+    {
+        var (model, _) = await InvokeAsync([], [], availability: FakeNavigationTargetAvailability.Only("/legal/terms/", "/legal/cookies/"));
+
+        Assert.Equal(["/legal/terms/", "/legal/cookies/"], model.LegalLinks.Select(link => link.Path));
+    }
+
+    [Fact]
+    public async Task The_data_line_has_no_link_while_the_data_sources_page_is_not_served()
+    {
+        var (withoutPage, _) = await InvokeAsync([], [], availability: FakeNavigationTargetAvailability.None);
+        var (withPage, _) = await InvokeAsync([], [], availability: FakeNavigationTargetAvailability.Only("/methodology/data-sources/"));
+
+        Assert.Empty(withoutPage.LegalLinks);
+        Assert.Null(withoutPage.DataLineLinkPath);
+        Assert.Equal("/methodology/data-sources/", withPage.DataLineLinkPath);
     }
 
     [Fact]
@@ -107,7 +141,8 @@ public sealed class SiteFooterViewComponentTests
         IReadOnlyList<NavigationEntry> footer,
         IReadOnlyList<NavigationEntry> header,
         string? gameSlug = null,
-        IReadOnlyDictionary<string, string>? extraResources = null)
+        IReadOnlyDictionary<string, string>? extraResources = null,
+        INavigationTargetAvailability? availability = null)
     {
         var resources = SiteFooterResources.Read();
         foreach (var resource in extraResources ?? new Dictionary<string, string>())
@@ -118,10 +153,11 @@ public sealed class SiteFooterViewComponentTests
         var logger = new CapturingLogger();
         var component = new SiteFooterViewComponent(
             new FakeNavigationService(footer, header),
+            availability ?? FakeNavigationTargetAvailability.All,
             new FakeLocalizerFactory(resources),
             new FakeLocalizer(resources),
             new FixedClock(new DateTimeOffset(2031, 3, 4, 5, 6, 7, TimeSpan.Zero)),
-            new ConfigurationBuilder().Build(),
+            Options.Create(new ConsentOptions()),
             logger);
 
         var httpContext = new DefaultHttpContext();

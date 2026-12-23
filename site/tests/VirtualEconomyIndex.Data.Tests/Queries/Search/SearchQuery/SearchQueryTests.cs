@@ -40,6 +40,17 @@ public sealed class SearchQueryTests
         Assert.Equal(5.1495m, first.Change7DaysPercent);
     }
 
+    [Theory]
+    [InlineData("redline", 1)]
+    [InlineData("AK redline", 1)]
+    [InlineData("redlime", 2)]
+    public void ResultsHoldEveryWordWhereOneDoes(string text, int expectedCount)
+    {
+        List<SearchResultRow> rows = [new() { Title = RedlineTitle }, new() { Title = "Needle", SearchText = "Old School RuneScape" }];
+
+        Assert.Equal(expectedCount, SearchQuery.KeepCompleteMatches(rows, text).Count);
+    }
+
     [Fact]
     public async Task TwoCharacterTextReturnsAkItems()
     {
@@ -151,12 +162,23 @@ public sealed class SearchQueryTests
         Assert.Empty(result.Results);
     }
 
+    [Fact]
+    public async Task AHiddenPageIsNotFound()
+    {
+        await using var provider = CreateProvider();
+        var query = provider.GetRequiredService<ISearchQuery>();
+
+        var result = await query.GetAsync("Lil' Ava", null, null, 50, CancellationToken.None);
+
+        Assert.DoesNotContain(result.Results, candidate => candidate.UrlPath == "/cs2/items/charm-lil-ava/");
+    }
+
     [Theory]
     [InlineData("redline", null, null)]
     [InlineData("ak", "cs2", null)]
     [InlineData("kilowatt", null, SearchDocumentType.Container)]
     [InlineData("nothing-matches-this", null, null)]
-    public async Task EachSearchUsesAtMostTwoStatements(string text, string? gameSlug, SearchDocumentType? documentType)
+    public async Task EachSearchUsesAtMostThreeStatements(string text, string? gameSlug, SearchDocumentType? documentType)
     {
         await using var provider = CreateProvider();
         var query = provider.GetRequiredService<ISearchQuery>();
@@ -164,7 +186,7 @@ public sealed class SearchQueryTests
         fixture.StatementCounter.Reset();
         await query.GetAsync(text, gameSlug, documentType, 20, CancellationToken.None);
 
-        Assert.True(fixture.StatementCounter.Count <= 2, $"{text} used {fixture.StatementCounter.Count} statements.");
+        Assert.True(fixture.StatementCounter.Count <= 3, $"{text} used {fixture.StatementCounter.Count} statements.");
     }
 
     [Fact]

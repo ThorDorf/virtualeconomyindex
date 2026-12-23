@@ -6,7 +6,8 @@ namespace VirtualEconomyIndex.Worker.Tests.Jobs.CatalogueImportJobContainers;
 /// <summary>Builds catalogue snapshots with containers and collections for the tests; every source key starts with <c>test-</c>.</summary>
 internal static class ContainerTestCatalogue
 {
-    public const string SpecialRarityKey = "rarity_special_test";
+    /// <summary>The source gives a knife the rarity of Covert.</summary>
+    public const string KnifeRarityKey = "rarity_ancient_weapon";
 
     private static readonly string[] SkinRarityKeys =
         ["rarity_rare_weapon", "rarity_mythical_weapon", "rarity_legendary_weapon", "rarity_ancient_weapon"];
@@ -15,7 +16,7 @@ internal static class ContainerTestCatalogue
         new(sourceKey, name, rarityKey, rarityKey, isSpecial);
 
     /// <summary>
-    /// Four rifle skins (one per tier), a knife of the special rarity, a sticker, a key, the case "Test Case One" with all
+    /// Four rifle skins (one per tier), a knife with the rarity of Covert, a sticker, a key, the case "Test Case One" with all
     /// of them (and the key), a sticker capsule and a collection of the first three skins. The options add a second case,
     /// a second collection or take the knife out of the first case.
     /// </summary>
@@ -27,7 +28,7 @@ internal static class ContainerTestCatalogue
     {
         var skins = SkinRarityKeys
             .Select((rarityKey, index) => TestCatalogue.Skin($"test-skin-{index}", $"Test Rifle | Finish {index}", "Test Rifle") with { RarityKey = rarityKey })
-            .Append(TestCatalogue.Skin("test-skin-knife", "★ Test Knife | Fade", "Test Knife", TestCatalogue.KnivesKey, "Knives") with { RarityKey = SpecialRarityKey })
+            .Append(TestCatalogue.Skin("test-skin-knife", "★ Test Knife | Fade", "Test Knife", TestCatalogue.KnivesKey, "Knives") with { RarityKey = KnifeRarityKey, HasStatTrak = true })
             .ToList();
         var variants = skins.Select(skin => TestCatalogue.Variant(skin.SourceKey, skin.Name + " (Field-Tested)", "Field-Tested")).ToList();
         var simpleItems = new List<CatalogueSimpleItem>
@@ -42,7 +43,7 @@ internal static class ContainerTestCatalogue
             .ToList();
         if (!withoutKnifeInFirstCase)
         {
-            firstCaseContents.Add(Content("test-skin-knife", "★ Test Knife | Fade", SpecialRarityKey, isSpecial: true));
+            firstCaseContents.Add(Content("test-skin-knife", "★ Test Knife | Fade", KnifeRarityKey, isSpecial: true));
         }
 
         var containers = new List<CatalogueContainer>
@@ -68,5 +69,26 @@ internal static class ContainerTestCatalogue
 
         var snapshot = TestCatalogue.Snapshot(skins, variants, simpleItems, containers, contentHash);
         return snapshot with { Collections = collections };
+    }
+
+    /// <summary>The first skin a second time under the same names, as the source lists two models of one skin; the case and the collection name the second.</summary>
+    public static CounterStrike2CatalogueSnapshot WithTwinOfTheFirstSkin(string contentHash)
+    {
+        const string twinKey = "test-skin-twin";
+        var snapshot = Build(contentHash);
+        var first = snapshot.Skins.Single(skin => skin.SourceKey == "test-skin-0");
+        return snapshot with
+        {
+            Skins = [.. snapshot.Skins, first with { SourceKey = twinKey }],
+            Variants = [.. snapshot.Variants, TestCatalogue.Variant(twinKey, first.Name + " (Field-Tested)", "Field-Tested")],
+            Containers =
+            [
+                .. snapshot.Containers.Select(container => container with
+                {
+                    Contents = [.. container.Contents.Select(content => content.ItemSourceKey == "test-skin-0" ? content with { ItemSourceKey = twinKey } : content)],
+                }),
+            ],
+            Collections = [.. snapshot.Collections.Select(collection => collection with { ItemSourceKeys = [.. collection.ItemSourceKeys.Select(key => key == "test-skin-0" ? twinKey : key)] })],
+        };
     }
 }

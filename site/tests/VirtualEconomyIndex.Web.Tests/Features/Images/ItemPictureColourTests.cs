@@ -1,0 +1,68 @@
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
+
+namespace VirtualEconomyIndex.Web.Tests.Features.Images;
+
+/// <summary>Reads the real embedded file that <c>infrastructure/item_picture_colours.py</c> wrote.</summary>
+public sealed class ItemPictureColourTests
+{
+    /// <summary>Desert Eagle | Blaze: orange flames, hue 48 degrees.</summary>
+    private const string OrangePictureKey = "i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL1m5fn8Sdk7vORbqhsLfWAMWuZxuZi_uI_TX6wxxkjsGXXnImsJ37COlUoWcByEOMOtxa5kdXmNu3htVPZjN1bjXKpkHLRfQU";
+
+    /// <summary>MP7 | Whiteout: a white weapon.</summary>
+    private const string WhitePictureKey = "i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8jsHf7i1k-PqnfKFiNeSsAm6Xyfo4teU9Hirmx0gh4GXdy9atInqfOAcgCscmRrNetxewl9HjP7_jsgfei5UFk3u-0OOK7w";
+
+    private readonly ItemPictureColour colour = new(Options.Create(new ItemPageOptions { GameTints = { ["mtg"] = 9 } }));
+
+    [Theory]
+    [InlineData("https://community.akamai.steamstatic.com/economy/image/")]
+    [InlineData("https://community.cloudflare.steamstatic.com/economy/image/")]
+    [InlineData("")]
+    public void A_measured_picture_has_the_step_of_its_colour_on_every_host(string addressStart)
+    {
+        Assert.Equal(2, colour.GetHueStep(addressStart + OrangePictureKey));
+        Assert.True(colour.HasClearColour(addressStart + OrangePictureKey));
+    }
+
+    [Fact]
+    public void A_picture_without_a_clear_colour_has_the_same_step_on_every_host()
+    {
+        var step = colour.GetHueStep(WhitePictureKey);
+
+        Assert.False(colour.HasClearColour(WhitePictureKey));
+        Assert.NotNull(step);
+        Assert.Equal(step, colour.GetHueStep("https://community.akamai.steamstatic.com/economy/image/" + WhitePictureKey));
+        Assert.Equal(step, colour.GetHueStep("https://community.cloudflare.steamstatic.com/economy/image/" + WhitePictureKey));
+    }
+
+    [Fact]
+    public void Unmeasured_pictures_have_steps_across_the_colour_circle()
+    {
+        var pictureSteps = Enumerable.Range(0, 200)
+            .Select(number => colour.GetHueStep($"https://cdn.steamstatic.com/apps/730/icons/econ/tools/{number}.png"))
+            .ToList();
+
+        Assert.All(pictureSteps, step => Assert.InRange(step!.Value, 0, 11));
+        Assert.Equal(12, pictureSteps.Distinct().Count());
+    }
+
+    [Fact]
+    public void Only_an_item_without_a_picture_takes_the_colour_of_its_game()
+    {
+        Assert.Equal(9, colour.GetHueStep(null, "mtg"));
+        Assert.Equal(9, colour.GetHueStep(string.Empty, "mtg"));
+        Assert.Null(colour.GetHueStep(null, "cs2"));
+        Assert.Equal(2, colour.GetHueStep(OrangePictureKey, "mtg"));
+        Assert.Equal(colour.GetHueStep(WhitePictureKey), colour.GetHueStep(WhitePictureKey, "mtg"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void No_picture_has_no_step(string? address)
+    {
+        Assert.Null(colour.GetHueStep(address));
+        Assert.False(colour.HasClearColour(address));
+    }
+}

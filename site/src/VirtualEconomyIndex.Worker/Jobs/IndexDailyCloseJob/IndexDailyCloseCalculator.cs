@@ -95,6 +95,22 @@ public sealed partial class IndexDailyCloseCalculator(
         return true;
     }
 
+    /// <summary>True when every <c>Live</c> index has a <c>Daily</c> row of <paramref name="day"/>, final or not. An index that became live after that day needs none.</summary>
+    public async Task<bool> HasEveryCloseAsync(DateOnly day, CancellationToken cancellationToken)
+    {
+        foreach (var index in await store.ReadIndexesAsync(cancellationToken).ConfigureAwait(false))
+        {
+            if (index.Status == nameof(IndexStatus.Live)
+                && index.BaseDate <= day
+                && await store.ReadDailyCloseAsync(index.Identifier, day, cancellationToken).ConfigureAwait(false) is null)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Closes one index for <paramref name="day"/>.</summary>
     public async Task<IndexCloseResult> CloseDayAsync(CloseIndexRow index, DateOnly day, CancellationToken cancellationToken)
     {
@@ -202,9 +218,9 @@ public sealed partial class IndexDailyCloseCalculator(
         var hourly = await store.ReadHourlyValuesAsync(index.Identifier, day, cancellationToken).ConfigureAwait(false);
         var (open, high, low) = IndexValueCalculator.DailySummary([.. hourly, value]);
         var staleAfterMinutes = configuration.GetValue("Freshness:StaleAfterMinutes", 360);
-        var liveMarketplaces = await store.CountLiveMarketplacesAsync(timeProvider.GetUtcNow().UtcDateTime.AddMinutes(-staleAfterMinutes), cancellationToken).ConfigureAwait(false);
+        var liveMarketplaces = await store.CountLiveMarketplacesAsync(timeProvider.GetUtcNow().UtcDateTime.AddMinutes(-staleAfterMinutes), index.IsInGameExchange, cancellationToken).ConfigureAwait(false);
         var previousFinal = await store.ReadPreviousFinalCloseAsync(index.Identifier, day, cancellationToken).ConfigureAwait(false);
-        var (passed, change) = IndexDailyCloseRules.EvaluateGate(value, coveragePercent, liveMarketplaces, previousFinal, gateOptions.Value);
+        var (passed, change) = IndexDailyCloseRules.EvaluateGate(value, coveragePercent, liveMarketplaces, previousFinal, gateOptions.Value, index.IsInGameExchange);
 
         await store.UpsertDailyCloseAsync(
             new DailyCloseRow(index.Identifier, day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), value, open, high, low, coveragePercent, constituentCount, passed),
@@ -242,9 +258,11 @@ public sealed partial class IndexDailyCloseCalculator(
             .GroupBy(candidate => candidate.VariantIdentifier)
             .Select(group => group.First())
             .ToList();
-        if (priced.Count == 0)
+        // The same minimum at every rebalance: after a marketplace outage the index keeps its constituents instead of shrinking to a few.
+        var minimum = Math.Max(1, definition.MinimumConstituents > 0 ? definition.MinimumConstituents : definition.ConstituentCount);
+        if (priced.Count < minimum)
         {
-            LogNoCandidates(logger, index.Slug, day);
+            LogNoCandidates(logger, index.Slug, priced.Count, minimum, day);
             return false;
         }
 
@@ -285,8 +303,8 @@ public sealed partial class IndexDailyCloseCalculator(
     [LoggerMessage(EventId = 5, Level = LogLevel.Warning, Message = "Index {IndexSlug}: no selection rule '{SelectionRule}' is registered; no rebalance.")]
     private static partial void LogNoSelectionRule(ILogger logger, string indexSlug, string? selectionRule);
 
-    [LoggerMessage(EventId = 6, Level = LogLevel.Warning, Message = "Index {IndexSlug}: no candidate with a close on {Day:yyyy-MM-dd}; no rebalance.")]
-    private static partial void LogNoCandidates(ILogger logger, string indexSlug, DateOnly day);
+    [LoggerMessage(EventId = 6, Level = LogLevel.Warning, Message = "Index {IndexSlug}: {CandidateCount} candidates with a close on {Day:yyyy-MM-dd}, {MinimumCount} needed; no rebalance.")]
+    private static partial void LogNoCandidates(ILogger logger, string indexSlug, int candidateCount, int minimumCount, DateOnly day);
 
     [LoggerMessage(EventId = 7, Level = LogLevel.Warning, Message = "Index {IndexSlug}: no close of {Day:yyyy-MM-dd} to rebalance at.")]
     private static partial void LogNoCloseForRebalance(ILogger logger, string indexSlug, DateOnly day);

@@ -1,0 +1,10 @@
+@model VirtualEconomyIndex.Web.Pages.Items.Provenance.WearRangeModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Provenance.WearRangeSection> Text
+<section class="page-section" aria-labelledby="wear-range-heading">
+  <h2 id="wear-range-heading">@Text["Heading"]</h2>
+  <dl class="statistic-grid">
+    <vc:statistic-tile label="@Text["MinimumFloat"].Value" value="@Model.MinimumText" />
+    <vc:statistic-tile label="@Text["MaximumFloat"].Value" value="@Model.MaximumText" />
+  </dl>
+  <p>@Text["Exteriors", Model.ExteriorsText]</p>
+</section>

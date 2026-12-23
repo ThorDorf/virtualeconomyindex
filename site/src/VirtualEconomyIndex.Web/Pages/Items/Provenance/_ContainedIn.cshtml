@@ -1,0 +1,37 @@
+@model VirtualEconomyIndex.Web.Pages.Items.Provenance.ContainedInModel
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Items.Provenance
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ContainedInSection> Text
+@{
+  var columns = new List<ColumnDefinition>
+  {
+    new("name", Text["NameColumn"].Value),
+    new("kind", Text["KindColumn"].Value),
+    new("rarity", Text["RarityColumn"].Value),
+    new("chance", Text["ChanceColumn"].Value, Numeric: true),
+  };
+  var rows = new List<DataTableRow>();
+  foreach (var row in Model.Rows)
+  {
+    rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+    {
+      ["name"] = ProvenanceCells.Link(row.Name, row.Path),
+      ["kind"] = ProvenanceCells.Text(row.Kind),
+      ["rarity"] = row.Rarity is { } grade
+        ? await Component.InvokeAsync("RarityBadge", new { grade })
+        : row.RarityName is null ? Formatter.MissingValueHtml() : ProvenanceCells.Text(row.RarityName),
+      ["chance"] = row.ChanceText is null ? Formatter.MissingValueHtml() : ProvenanceCells.Text(row.ChanceText),
+    }));
+  }
+}
+<section class="page-section" aria-labelledby="contained-in-heading">
+  <h2 id="contained-in-heading">@Text["Heading"]</h2>
+  <vc:data-table caption="@Text["Caption", Model.ItemName].Value" caption-hidden="true" columns="columns" rows="rows" />
+  @if (Model.MethodologyPath is not null)
+  {
+    <p>@Text["ChanceNote"] <a href="@Model.MethodologyPath">@Text["HowWeCalculate"]</a></p>
+  }
+</section>

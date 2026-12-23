@@ -6,8 +6,27 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>Virtual Economy Index: Virtual Item Prices and Indexes</value></data>
   <data name="Description" xml:space="preserve"><value>Neutral prices, price history and marketplace comparison for virtual items, starting with Counter-Strike 2 skins, cases and indexes.</value></data>
-  <data name="Heading" xml:space="preserve"><value>Virtual Economy Index</value></data>
+  <data name="Heading" xml:space="preserve"><value>The index of virtual economies.</value></data>
   <data name="GamesHeading" xml:space="preserve"><value>Games</value></data>
   <data name="ToolsHeading" xml:space="preserve"><value>Tools</value></data>
   <data name="ArticlesHeading" xml:space="preserve"><value>Latest articles</value></data>
+  <data name="GameItemCount" xml:space="preserve"><value>{0:N0} items tracked</value></data>
+  <data name="Lead" xml:space="preserve"><value>Live prices for {0} Counter-Strike 2 items, compared across {1} marketplaces.</value></data>
+  <data name="CardWindow24Hours" xml:space="preserve"><value>24 hours</value><comment>The card reads "in {0}" to screen readers.</comment></data>
+  <data name="GameTitle" xml:space="preserve"><value>Higher or lower?</value></data>
+  <data name="GameLead" xml:space="preserve"><value>Two items, one price. Guess whether the other one costs more, ten times in a row.</value></data>
+  <data name="GameAction" xml:space="preserve"><value>Play today&apos;s round</value></data>
+  <data name="Window24Hours" xml:space="preserve"><value>in 24 hours</value></data>
+  <data name="ItemOfTheDayNote" xml:space="preserve"><value>{0}, the item of the day</value></data>
+  <data name="ItemOfTheDayAction" xml:space="preserve"><value>See this item</value></data>
+  <data name="GainersHeading" xml:space="preserve"><value>Rose most today</value></data>
+  <data name="LosersHeading" xml:space="preserve"><value>Fell most today</value></data>
+  <data name="IndexLead" xml:space="preserve"><value>The whole market in one number.</value></data>
+  <data name="IndexNote" xml:space="preserve"><value>Daily close, last 90 days</value></data>
+  <data name="IndexAction" xml:space="preserve"><value>See the index</value></data>
+  <data name="ValuableHeading" xml:space="preserve"><value>Most valuable</value></data>
+  <data name="BrowseEveryItem" xml:space="preserve"><value>Browse every item</value></data>
+  <data name="SurpriseHeading" xml:space="preserve"><value>Not sure what to look for?</value></data>
+  <data name="SurpriseLead" xml:space="preserve"><value>Open a random item and see what it is worth.</value></data>
+  <data name="SurpriseAction" xml:space="preserve"><value>Surprise me</value></data>
 </root>

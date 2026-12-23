@@ -18,6 +18,11 @@ namespace VirtualEconomyIndex.Data.Queries.Marketplaces;
 internal sealed class MarketplacePageQuery : IMarketplacePageQuery
 {
     internal const int CheapestItemCount = 20;
+    internal const int MinimumCheapestItemLiquidityScore = 50;
+
+    /// <summary>Below this price one cent is a large percentage, so the largest savings would all be items worth cents.</summary>
+    internal const decimal MinimumCheapestItemPrice = 1m;
+
     internal const int PercentDecimals = 4;
 
     private const string CacheKeyPrefix = "MarketplacePage";
@@ -31,6 +36,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
     private readonly ICachedQuery cachedQuery;
     private readonly TimeProvider timeProvider;
     private readonly FreshnessOptions freshnessOptions;
+    private readonly MarketplaceGapOptions gapOptions;
     private readonly IMarketplaceFeeScheduleProvider feeScheduleProvider;
 
     public MarketplacePageQuery(
@@ -38,14 +44,17 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
         ICachedQuery cachedQuery,
         TimeProvider timeProvider,
         IOptions<FreshnessOptions> freshnessOptions,
+        IOptions<MarketplaceGapOptions> gapOptions,
         IMarketplaceFeeScheduleProvider feeScheduleProvider)
     {
         ArgumentNullException.ThrowIfNull(freshnessOptions);
+        ArgumentNullException.ThrowIfNull(gapOptions);
 
         this.context = context ?? throw new ArgumentNullException(nameof(context));
         this.cachedQuery = cachedQuery ?? throw new ArgumentNullException(nameof(cachedQuery));
         this.timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
         this.freshnessOptions = freshnessOptions.Value;
+        this.gapOptions = gapOptions.Value;
         this.feeScheduleProvider = feeScheduleProvider ?? throw new ArgumentNullException(nameof(feeScheduleProvider));
     }
 
@@ -61,7 +70,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
             {
                 short? identifier = await context.Set<Marketplace>()
                     .AsNoTracking()
-                    .Where(marketplace => marketplace.Slug == marketplaceSlug && marketplace.IsDisplayed)
+                    .Where(marketplace => marketplace.Slug == marketplaceSlug && marketplace.IsDisplayed && marketplace.MarketplaceType != MarketplaceType.InGameExchange && marketplace.MarketplaceType != MarketplaceType.PriceAggregator)
                     .Select(marketplace => (short?)marketplace.Identifier)
                     .FirstOrDefaultAsync(token);
                 return identifier is { } found ? new MarketplacePageCacheScope(found) : null;
@@ -126,7 +135,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
 
         IReadOnlyList<MarketplacePageOtherMarketplaceReadModel> otherMarketplaces = await context.Set<Marketplace>()
             .AsNoTracking()
-            .Where(marketplace => marketplace.IsDisplayed && marketplace.Identifier != marketplaceIdentifier)
+            .Where(marketplace => marketplace.IsDisplayed && marketplace.MarketplaceType != MarketplaceType.InGameExchange && marketplace.MarketplaceType != MarketplaceType.PriceAggregator && marketplace.Identifier != marketplaceIdentifier)
             .OrderBy(marketplace => marketplace.Name)
             .ThenBy(marketplace => marketplace.Identifier)
             .Select(marketplace => new MarketplacePageOtherMarketplaceReadModel(marketplace.Name, marketplace.Slug))
@@ -174,6 +183,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
                     gameGroup.Key.Slug,
                     gameGroup.Key.Name,
                     PricedVariantCount = gameGroup.Count(),
+                    LastSeenAtUtc = gameGroup.Max(summary => summary.LastSeenAtUtc),
                     VariantCount = context.Set<ItemVariant>().Count(candidate => candidate.GameIdentifier == gameGroup.Key.Identifier),
                 })
             .ToListAsync(cancellationToken);
@@ -181,7 +191,10 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
         return rows
             .OrderBy(row => row.Name, StringComparer.Ordinal)
             .ThenBy(row => row.Identifier)
-            .Select(row => new MarketplacePageCoverageReadModel(row.Slug, row.Name, row.PricedVariantCount, row.VariantCount))
+            .Select(row => new MarketplacePageCoverageReadModel(row.Slug, row.Name, row.PricedVariantCount, row.VariantCount)
+            {
+                LastSeenAtUtc = DateTime.SpecifyKind(row.LastSeenAtUtc, DateTimeKind.Utc),
+            })
             .ToList();
     }
 
@@ -193,6 +206,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
         DateTime currentAfterUtc,
         CancellationToken cancellationToken)
     {
+        decimal maximumFactor = gapOptions.MaximumFactorFromReferencePrice;
         var otherPrices =
             from other in context.Set<MarketplaceListingSummary>().AsNoTracking()
             join otherMarketplace in context.Set<Marketplace>().AsNoTracking() on other.MarketplaceIdentifier equals otherMarketplace.Identifier
@@ -206,6 +220,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
                 from summary in context.Set<MarketplaceListingSummary>().AsNoTracking()
                 join variant in context.Set<ItemVariant>().AsNoTracking() on summary.VariantIdentifier equals variant.Identifier
                 join item in context.Set<Item>().AsNoTracking() on variant.ItemIdentifier equals item.Identifier
+                join referencePrice in context.Set<ReferencePrice>().AsNoTracking() on summary.VariantIdentifier equals referencePrice.VariantIdentifier
                 let secondLowestPrice = otherPrices
                     .Where(other => other.VariantIdentifier == summary.VariantIdentifier)
                     .Min(other => other.LowestPrice)
@@ -214,11 +229,17 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
                     && summary.LowestPrice != null
                     && secondLowestPrice != null
                     && summary.LowestPrice <= secondLowestPrice
+                    && referencePrice.LiquidityScore >= MinimumCheapestItemLiquidityScore
+                    && referencePrice.Price >= MinimumCheapestItemPrice
+                    && summary.LowestPrice * maximumFactor >= referencePrice.Price
+                    && secondLowestPrice <= referencePrice.Price * maximumFactor
                 orderby (secondLowestPrice - summary.LowestPrice) / secondLowestPrice descending, variant.Identifier
                 select new
                 {
                     ItemName = item.Name,
                     ItemSlug = item.Slug,
+                    item.ImageSourceUrl,
+                    GameSlug = item.Game!.Slug,
                     VariantLabel = variant.Label,
                     VariantSlug = variant.Slug,
                     Price = summary.LowestPrice!.Value,
@@ -236,7 +257,11 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
                 row.VariantSlug,
                 CreatePrice(row.Price, currencyCode, marketplaceName, marketplaceSlug, row.LastSeenAtUtc),
                 CreatePrice(row.SecondLowestPrice, currencyCode, null, null, row.LastSeenAtUtc),
-                decimal.Round((row.SecondLowestPrice - row.Price) / row.SecondLowestPrice * Hundred, PercentDecimals, MidpointRounding.AwayFromZero)))
+                decimal.Round((row.SecondLowestPrice - row.Price) / row.SecondLowestPrice * Hundred, PercentDecimals, MidpointRounding.AwayFromZero))
+            {
+                GameSlug = row.GameSlug,
+                ImageSourceUrl = row.ImageSourceUrl,
+            })
             .ToList();
     }
 

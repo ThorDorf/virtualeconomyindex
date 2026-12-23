@@ -60,7 +60,7 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
     [Fact]
     public async Task TheFirstImportCreatesRaritiesCategoriesItemsVariantsMappingsAndSlugs()
     {
-        var result = await RunToCompletionAsync(new FakePilotCardListSource(StandardCards()));
+        var result = await RunToCompletionAsync(StandardCards());
 
         Assert.True(result.IsComplete);
         Assert.Contains("rarities: 4 added", result.Summary, StringComparison.Ordinal);
@@ -94,7 +94,7 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
         Assert.Equal(variants.Single(variant => variant.ItemIdentifier == items["oracle-bolt"].Identifier).Identifier, items["oracle-bolt"].DefaultVariantIdentifier);
         var boltPrinting = GameAttributeSerializer.Deserialize<MagicTheGatheringPrinting>(
             variants.Single(variant => variant.ItemIdentifier == items["oracle-bolt"].Identifier).AttributesJson);
-        Assert.Equal(new MagicTheGatheringPrinting("card-bolt", "m10", "Magic 2010", "146", MagicTheGatheringFinish.NonFoil), boltPrinting);
+        Assert.Equal(new MagicTheGatheringPrinting("card-bolt", "m10", "Magic 2010", "146", MagicTheGatheringFinish.NonFoil, 200146), boltPrinting);
 
         var mappings = await database.Set<MarketplaceVariantMapping>().AsNoTracking().ToListAsync();
         Assert.Equal(["card-birds", "card-bolt", "card-sol-ring", "card-wrath"], mappings.Select(mapping => mapping.ExternalItemIdentifier).Order(StringComparer.Ordinal));
@@ -122,7 +122,7 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
     [Fact]
     public async Task ASecondImportOfTheSameListChangesNothing()
     {
-        var source = new FakePilotCardListSource(StandardCards());
+        var source = StandardCards();
         await RunToCompletionAsync(source);
         var before = await ReadAllRowsAsync();
 
@@ -145,7 +145,7 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
         var cards = StandardCards().ToList();
         cards.Add(Card("card-bolt-2", "oracle-bolt-2", "Lightning Bolt", "Instant", "rare", 5));
 
-        await RunToCompletionAsync(new FakePilotCardListSource(cards));
+        await RunToCompletionAsync(cards);
 
         await using var scope = await CreateScopeAsync();
         var items = await ReadItemsAsync(scope.Database);
@@ -156,11 +156,11 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
     [Fact]
     public async Task ARenamedCardKeepsItsSlug()
     {
-        var source = new FakePilotCardListSource(StandardCards());
+        var source = StandardCards();
         await RunToCompletionAsync(source);
 
-        source.Cards = StandardCards().Select(card => card.OracleIdentifier == "oracle-bolt" ? card with { Name = "Lightning Bolt Renamed" } : card).ToList();
-        var second = await RunToCompletionAsync(source);
+        var renamed = StandardCards().Select(card => card.OracleIdentifier == "oracle-bolt" ? card with { Name = "Lightning Bolt Renamed" } : card).ToList();
+        var second = await RunToCompletionAsync(renamed);
 
         Assert.Contains("items: 0 added, 1 changed, 3 unchanged", second.Summary, StringComparison.Ordinal);
         await using var scope = await CreateScopeAsync();
@@ -172,19 +172,19 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
     [Fact]
     public async Task AnImportCutIntoManyStepsGivesTheSameRows()
     {
-        var steps = await RunToCompletionAsync(new FakePilotCardListSource(StandardCards()), deadlineInThePast: true, batchSize: 1);
+        var steps = await RunToCompletionAsync(StandardCards(), deadlineInThePast: true, batchSize: 1);
 
         Assert.True(steps.IsComplete);
         Assert.Contains("items: 4 added, 0 changed, 0 unchanged", steps.Summary, StringComparison.Ordinal);
         Assert.Contains("marketplace_variant_mappings: 4 added", steps.Summary, StringComparison.Ordinal);
-        var second = await RunToCompletionAsync(new FakePilotCardListSource(StandardCards()));
+        var second = await RunToCompletionAsync(StandardCards());
         Assert.Contains("items: 0 added, 0 changed, 4 unchanged", second.Summary, StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task FewerCardsThanTheMinimumAbortsAndWritesNothing()
     {
-        var source = new FakePilotCardListSource(StandardCards());
+        var source = StandardCards();
 
         await Assert.ThrowsAsync<CatalogueImportException>(() => RunToCompletionAsync(source, minimumCards: 5));
 
@@ -197,7 +197,7 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
     [Fact]
     public async Task WhileNoGameRowHasTheSlugTheJobDoesNothing()
     {
-        var result = await RunToCompletionAsync(new FakePilotCardListSource(StandardCards()), gameSlug: "test-no-such-game");
+        var result = await RunToCompletionAsync(StandardCards(), gameSlug: "test-no-such-game");
 
         Assert.True(result.IsComplete);
         Assert.Equal("game missing", result.Summary);
@@ -206,31 +206,23 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
     }
 
     [Fact]
-    public void TheModuleRegistersTheJobAndTheCommand()
+    public async Task WithoutAListAndAPreparedFileTheJobWaitsAndNeverChoosesTwice()
     {
-        using var provider = fixture.CreateServiceProvider(services =>
-        {
-            services.AddSingleton<IPilotCardListSource>(new FakePilotCardListSource(StandardCards()));
-            services.AddMagicTheGatheringCatalogueImportJob(CreateConfiguration(null, null, null));
-            services.AddSingleton<IConnectorDataDirectory>(new StubConnectorDataDirectory());
-        });
-        using var scope = provider.CreateScope();
+        Assert.Equal("no prepared Scryfall file yet", (await RunToCompletionAsync(null)).Summary);
 
-        Assert.Contains(scope.ServiceProvider.GetServices<IBackgroundJob>(), job => job.Name == "MagicTheGatheringCatalogueImportJob");
-        Assert.Contains(
-            scope.ServiceProvider.GetServices<VirtualEconomyIndex.Data.Composition.Commands.IHostCommand>(),
-            command => command.Name == "select-magic-pilot-cards");
+        await RunToCompletionAsync(StandardCards());
+        Assert.Equal("the pilot cards are already imported", (await RunToCompletionAsync(null)).Summary);
     }
 
     [Fact]
-    public void TheFragmentSwitchesTheJobOffAndSetsTheGameAndTheNumbers()
+    public void TheFragmentLeavesTheJobOffAndSetsTheGameAndTheNumbers()
     {
         var configuration = new ConfigurationBuilder()
             .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Worker.MagicTheGatheringCatalogueImportJob.json"), optional: false)
             .Build();
 
         Assert.Equal("false", configuration["Jobs:MagicTheGatheringCatalogueImportJob:Enabled"], ignoreCase: true);
-        Assert.Equal("04:30", configuration["Jobs:MagicTheGatheringCatalogueImportJob:DailyAtUtc"]);
+        Assert.Equal("3600", configuration["Jobs:MagicTheGatheringCatalogueImportJob:IntervalSeconds"]);
         Assert.Equal("400", configuration["CatalogueImport:MagicTheGathering:MaximumCards"]);
         Assert.Equal("300", configuration["CatalogueImport:MagicTheGathering:MinimumCards"]);
         Assert.Equal("1.00", configuration["CatalogueImport:MagicTheGathering:MinimumPriceUnitedStatesDollars"]);
@@ -254,7 +246,7 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
         string setCode = "set",
         string setName = "Set",
         string collectorNumber = "1") =>
-        new(identifier, oracleIdentifier, name, setCode, setName, collectorNumber, rarity, typeLine, "{R}", ["R"], rank);
+        new(identifier, oracleIdentifier, name, setCode, setName, collectorNumber, rarity, typeLine, "{R}", ["R"], rank, 200146);
 
     private static IConfiguration CreateConfiguration(string? gameSlug, int? batchSize, int? minimumCards)
     {
@@ -277,16 +269,22 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
 
     /// <summary>Calls the job, passing back its saved state, until it completes; returns the last result.</summary>
     private async Task<JobStepResult> RunToCompletionAsync(
-        FakePilotCardListSource source,
+        IReadOnlyList<PilotCard>? cards,
         bool deadlineInThePast = false,
         int? batchSize = null,
         int? minimumCards = null,
         string? gameSlug = null)
     {
         var configuration = CreateConfiguration(gameSlug, batchSize, minimumCards);
+        using var connectorDataDirectory = new TemporaryConnectorDataDirectory();
+        if (cards is not null)
+        {
+            await File.WriteAllTextAsync(Path.Combine(connectorDataDirectory.Path, PilotCardListStore.FileName), PilotCardList.Serialize(cards));
+        }
+
         await using var provider = fixture.CreateServiceProvider(services =>
         {
-            services.AddSingleton<IPilotCardListSource>(source);
+            services.AddSingleton<IConnectorDataDirectory>(connectorDataDirectory);
             services.AddMagicTheGatheringCatalogueImportJob(configuration);
         });
 
@@ -432,20 +430,6 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
             await provider.DisposeAsync();
         }
     }
-}
-
-/// <summary>A connector folder that is never touched, for the registration test.</summary>
-internal sealed class StubConnectorDataDirectory : IConnectorDataDirectory
-{
-    public string GetDirectory(string connectorName) => Path.GetTempPath();
-}
-
-/// <summary>A list the test sets, instead of the file.</summary>
-internal sealed class FakePilotCardListSource(IReadOnlyList<PilotCard> cards) : IPilotCardListSource
-{
-    public IReadOnlyList<PilotCard> Cards { get; set; } = cards;
-
-    public Task<IReadOnlyList<PilotCard>> ReadAsync(CancellationToken cancellationToken) => Task.FromResult(Cards);
 }
 
 /// <summary>

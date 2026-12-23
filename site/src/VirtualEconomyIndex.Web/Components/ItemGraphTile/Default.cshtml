@@ -1,0 +1,37 @@
+@model VirtualEconomyIndex.Web.Components.ItemGraphTile.ItemGraphTileViewModel
+<a class="item-graph-tile" href="@Model.Url" data-item-tint="@Model.Tint">
+  @if (Model.Caption is null)
+  {
+      <span class="item-graph-tile__name"><item-name text="@Model.Name" /></span>
+  }
+  else
+  {
+      <h3 class="item-graph-tile__name">@Model.Name</h3>
+  }
+  @if (Model.ImageKey is not null)
+  {
+      <item-image image-key="@Model.ImageKey" alt="" size="256" class="item-graph-tile__image" />
+  }
+  @if (Model.LinePoints is not null)
+  {
+      <svg class="item-graph-tile__graph" viewBox="@Model.ViewBox" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon class="item-graph-tile__ground" points="@Model.GroundPoints" /><polyline class="item-graph-tile__line" points="@Model.LinePoints" /></svg>
+  }
+  <span class="item-graph-tile__figures">
+    @if (Model.Caption is not null)
+    {
+        <span>@Model.Caption</span>
+    }
+    else if (Model.PriceText is null)
+    {
+        <span>No price yet</span>
+    }
+    else
+    {
+        <span class="item-graph-tile__price numeric">@Model.PriceText</span>
+        @if (Model.ChangeText is not null)
+        {
+            <span class="numeric">@Model.ChangeText</span>
+        }
+    }
+  </span>
+</a>

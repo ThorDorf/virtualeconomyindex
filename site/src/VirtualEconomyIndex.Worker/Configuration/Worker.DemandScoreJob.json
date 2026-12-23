@@ -1,0 +1,31 @@
+{
+  "Jobs": {
+    "DemandScoreJob": {
+      "Enabled": true,
+      "RunAtStartup": true,
+      "DailyAtUtc": "04:45"
+    }
+  },
+  "DemandScore": {
+    "Weights": {
+      "TradingVolume": 0.40,
+      "ListingCount": 0.25,
+      "MedianPrice": 0.20,
+      "Recency": 0.15
+    },
+    "VolumeWindowDays": 30,
+    "RecencyDays": 90,
+    "EntryTiers": {
+      "ItemList": 9,
+      "Container": 8,
+      "Collection": 7,
+      "Index": 6,
+      "Movers": 6,
+      "Marketplace": 5,
+      "MarketplaceComparison": 4,
+      "Item": 3,
+      "Variant": 1
+    },
+    "WriteBatchSize": 1000
+  }
+}

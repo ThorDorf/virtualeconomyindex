@@ -18,6 +18,10 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
 {
     internal const int SampleItemCount = 50;
     internal const int MinimumSampleLiquidityScore = 50;
+
+    /// <summary>Below this price one cent is a large percentage, so the largest differences would all be items worth cents.</summary>
+    internal const decimal MinimumSamplePrice = 1m;
+
     internal const int PercentDecimals = 4;
 
     private const string CacheKeyPrefix = "MarketplaceVersus";
@@ -30,6 +34,7 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
     private readonly ICachedQuery cachedQuery;
     private readonly TimeProvider timeProvider;
     private readonly FreshnessOptions freshnessOptions;
+    private readonly MarketplaceGapOptions gapOptions;
     private readonly IMarketplaceFeeScheduleProvider feeScheduleProvider;
 
     public MarketplaceVersusQuery(
@@ -37,14 +42,17 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
         ICachedQuery cachedQuery,
         TimeProvider timeProvider,
         IOptions<FreshnessOptions> freshnessOptions,
+        IOptions<MarketplaceGapOptions> gapOptions,
         IMarketplaceFeeScheduleProvider feeScheduleProvider)
     {
         ArgumentNullException.ThrowIfNull(freshnessOptions);
+        ArgumentNullException.ThrowIfNull(gapOptions);
 
         this.context = context ?? throw new ArgumentNullException(nameof(context));
         this.cachedQuery = cachedQuery ?? throw new ArgumentNullException(nameof(cachedQuery));
         this.timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
         this.freshnessOptions = freshnessOptions.Value;
+        this.gapOptions = gapOptions.Value;
         this.feeScheduleProvider = feeScheduleProvider ?? throw new ArgumentNullException(nameof(feeScheduleProvider));
     }
 
@@ -82,7 +90,7 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
     {
         var rows = await context.Set<Marketplace>()
             .AsNoTracking()
-            .Where(marketplace => marketplace.IsDisplayed && (marketplace.Slug == firstSlug || marketplace.Slug == secondSlug))
+            .Where(marketplace => marketplace.IsDisplayed && marketplace.MarketplaceType != MarketplaceType.InGameExchange && marketplace.MarketplaceType != MarketplaceType.PriceAggregator && (marketplace.Slug == firstSlug || marketplace.Slug == secondSlug))
             .Select(marketplace => new
             {
                 marketplace.Identifier,
@@ -157,6 +165,7 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
     {
         short firstIdentifier = scope.First.Identifier;
         short secondIdentifier = scope.Second.Identifier;
+        decimal maximumFactor = gapOptions.MaximumFactorFromReferencePrice;
 
         var rows = await (
                 from first in context.Set<MarketplaceListingSummary>().AsNoTracking()
@@ -173,12 +182,23 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
                     && second.LastSeenAtUtc >= currentAfterUtc
                     && second.LowestPrice != null
                     && referencePrice.LiquidityScore >= MinimumSampleLiquidityScore
-                let difference = (second.LowestPrice!.Value - first.LowestPrice!.Value) / first.LowestPrice!.Value
-                orderby (difference < 0m ? -difference : difference) descending, variant.Identifier
+                    && referencePrice.Price >= MinimumSamplePrice
+                    && first.LowestPrice <= referencePrice.Price * maximumFactor
+                    && second.LowestPrice <= referencePrice.Price * maximumFactor
+                    && first.LowestPrice * maximumFactor >= referencePrice.Price
+                    && second.LowestPrice * maximumFactor >= referencePrice.Price
+
+                // Against the higher of the two, so that a gap counts the same whichever side is cheaper.
+                let gap = second.LowestPrice!.Value > first.LowestPrice!.Value
+                    ? (second.LowestPrice!.Value - first.LowestPrice!.Value) / second.LowestPrice!.Value
+                    : (first.LowestPrice!.Value - second.LowestPrice!.Value) / first.LowestPrice!.Value
+                orderby gap descending, variant.Identifier
                 select new
                 {
                     ItemName = item.Name,
                     ItemSlug = item.Slug,
+                    item.ImageSourceUrl,
+                    GameSlug = item.Game!.Slug,
                     VariantLabel = variant.Label,
                     FirstPrice = first.LowestPrice!.Value,
                     FirstObservedAtUtc = first.LastSeenAtUtc,
@@ -197,7 +217,11 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
                 row.VariantLabel,
                 new PriceReadModel(row.FirstPrice, row.CurrencyCode, scope.First.Name, scope.First.Slug, DateTime.SpecifyKind(row.FirstObservedAtUtc, DateTimeKind.Utc)),
                 new PriceReadModel(row.SecondPrice, row.SecondCurrencyCode, scope.Second.Name, scope.Second.Slug, DateTime.SpecifyKind(row.SecondObservedAtUtc, DateTimeKind.Utc)),
-                Round((row.SecondPrice - row.FirstPrice) / row.FirstPrice * Hundred)))
+                Round((row.SecondPrice - row.FirstPrice) / row.FirstPrice * Hundred))
+            {
+                GameSlug = row.GameSlug,
+                ImageSourceUrl = row.ImageSourceUrl,
+            })
             .ToList();
     }
 

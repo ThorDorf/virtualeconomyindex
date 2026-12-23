@@ -1,0 +1,87 @@
+@page "/{gameSlug:game}/cases/"
+@model VirtualEconomyIndex.Web.Pages.Containers.List.CaseListModel
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@using VirtualEconomyIndex.Web.Pages.Collections.Collection
+@using VirtualEconomyIndex.Web.Pages.Containers.List
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject Microsoft.Extensions.Localization.IStringLocalizer<CaseListModel> Text
+@inject IDisplayFormatter Formatter
+@{
+  var read = Model.Read;
+  var columns = new ColumnDefinition[]
+  {
+    new("name", Text["ColumnName"].Value),
+    new("released", Text["ColumnReleased"].Value, Priority: 3),
+    new("price", Text["ColumnPrice"].Value, Numeric: true),
+    new("change-7-days", Text["ColumnChange7Days"].Value, Numeric: true, Priority: 2),
+    new("change-30-days", Text["ColumnChange30Days"].Value, Numeric: true, Priority: 2),
+    new("listings", Text["ColumnListings"].Value, Numeric: true, Priority: 3),
+    new("expected-value", Text["ColumnExpectedValue"].Value, Numeric: true),
+    new("return", Text["ColumnReturn"].Value, Numeric: true, Priority: 2),
+    new("trend", Text["ColumnTrend"].Value, Priority: 3),
+  };
+
+  var rows = new List<DataTableRow>();
+  foreach (var container in Model.Sort.ShowAllColumns ? read.Containers : [])
+  {
+    var price = container.ReferencePrice;
+    rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+    {
+      ["name"] = await Html.PartialAsync("~/Pages/Collections/Collection/_ItemNameCell.cshtml", new ItemNameCellModel(container.ItemName, price is null ? null : CaseListModel.CasePath(read.Game.Slug, container.Slug), container.ImageSourceUrl)),
+      ["released"] = container.ReleasedOn is { } releasedOn
+        ? new StringHtmlContent(Formatter.FormatDate(new DateTimeOffset(releasedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc))))
+        : Formatter.MissingValueHtml(),
+      ["price"] = await Component.InvokeAsync("PriceDisplay", new
+      {
+        amount = price?.Amount,
+        size = PriceDisplaySize.Small,
+        observedAt = price is null ? (DateTimeOffset?)null : new DateTimeOffset(DateTime.SpecifyKind(price.ObservedAtUtc, DateTimeKind.Utc)),
+        source = price is null ? null : Text["PriceSource"].Value,
+      }),
+      ["change-7-days"] = await Html.PartialAsync("~/Pages/Collections/Collection/_ChangeCell.cshtml", new ChangeCellModel(container.ChangePercent7Days)),
+      ["change-30-days"] = await Html.PartialAsync("~/Pages/Collections/Collection/_ChangeCell.cshtml", new ChangeCellModel(container.ChangePercent30Days)),
+      ["listings"] = price is null ? Formatter.MissingValueHtml() : new StringHtmlContent(Formatter.FormatCount(container.TotalQuantity, CountContext.Table)),
+      ["expected-value"] = container.ExpectedValue is { } expected ? new StringHtmlContent(Formatter.FormatPrice(expected)) : Formatter.MissingValueHtml(),
+      ["return"] = container.ReturnRatio is { } ratio ? new StringHtmlContent(Formatter.FormatSharePercent(ratio * 100m)) : Formatter.MissingValueHtml(),
+      ["trend"] = await Component.InvokeAsync("Sparkline", new { points = container.Sparkline.Select(point => point.Value).ToList() }),
+    }));
+  }
+}
+@section Rail {
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
+<vc:stage content="@Model.Stage" />
+@if (Model.Cards.Count == 0)
+{
+  <section class="page-section" aria-labelledby="case-list-heading">
+    <h2 id="case-list-heading">@Text["ListHeading"]</h2>
+    <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" />
+  </section>
+}
+else
+{
+  <div class="page-section item-list-controls">
+    <vc:choice-control label="@Text["SortLabel"].Value" items="@Model.Sort.BuildSortChoices(Model.BarePath, Text)" />
+    <vc:choice-control label="@Text["ViewLabel"].Value" items="@Model.Sort.BuildViewChoices(Model.BarePath, Text)" />
+  </div>
+  <section aria-labelledby="case-list-heading">
+    <h2 class="visually-hidden" id="case-list-heading">@Text["ListHeading"]</h2>
+    @if (Model.Sort.ShowAllColumns)
+    {
+      <vc:data-table caption="@Model.Heading" columns="@columns" rows="@rows" pagination="@Model.Pagination" show-all-columns="true" caption-hidden="true" />
+    }
+    else
+    {
+      <p class="item-grid-period">@Text["CardPeriod"]</p>
+      <partial name="~/Pages/Containers/Contents/_ContentsGrid.cshtml" model="Model.Cards" />
+      <vc:pagination current-page="@Model.Pagination.CurrentPage" total-pages="@Model.Pagination.TotalPages" base-url="@Model.Pagination.BaseUrl" page-size="@Model.Pagination.PageSize" />
+    }
+  </section>
+}
+<vc:related-articles />
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Marketplaces, WhereNextPlace.Indexes })" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

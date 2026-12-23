@@ -1,6 +1,10 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Testing;
 
@@ -81,12 +85,32 @@ public sealed class ItemPageQueryTests
         var page = await GetAsync(GameSlug, RedlineSlug);
 
         Assert.NotNull(page);
-        Assert.Contains(page.Collections, collection => collection.Slug == "the-phoenix-collection");
+        Assert.Contains(page.Collections, collection => collection is { Slug: "the-phoenix-collection", IsPageServed: true });
         var container = Assert.Single(page.Containers, container => container.Slug == "operation-phoenix-weapon-case");
+        Assert.Equal(ContainerType.Case, container.ContainerType);
+        Assert.True(container.IsPageServed);
         Assert.Equal("Classified", container.RarityName);
         Assert.False(container.IsSpecialItem);
         Assert.NotNull(container.DropProbability);
         Assert.InRange(container.DropProbability.Value, 0.0000000001m, 0.0320m);
+    }
+
+    [Fact]
+    public async Task RedlineHasItsStoredHistory()
+    {
+        var page = await GetAsync(GameSlug, RedlineSlug);
+
+        Assert.NotNull(page);
+        await using var context = fixture.CreateContext();
+        var variant = Assert.Single(page.Variants, candidate => candidate.Identifier == page.DefaultVariantIdentifier);
+        var closes = await context.Set<ReferencePriceDaily>()
+            .Where(daily => daily.VariantIdentifier == variant.Identifier && daily.ClosePrice != null)
+            .Select(daily => daily.ClosePrice)
+            .ToListAsync();
+        Assert.NotEmpty(closes);
+        Assert.Equal(closes.Count, variant.HistoryDays);
+        Assert.Equal(closes.Min(), variant.HistoryLowPrice);
+        Assert.Equal(closes.Max(), variant.HistoryHighPrice);
     }
 
     [Fact]
@@ -97,17 +121,20 @@ public sealed class ItemPageQueryTests
         Assert.NotNull(page);
         var membership = Assert.Single(page.IndexMemberships, membership => membership.IndexSlug == "cs2-100");
         Assert.Equal(0.05m, membership.Weight);
+        Assert.True(membership.IsPageServed);
         Assert.Contains(page.Variants, variant => variant.Identifier == membership.VariantIdentifier);
     }
 
     [Fact]
-    public async Task RelatedItemsAreAtMostEightDistinctOtherItems()
+    public async Task RelatedItemsAreDistinctOtherItemsWithTheirRarityStartingWithTheCollection()
     {
         var page = await GetAsync(GameSlug, RedlineSlug);
 
         Assert.NotNull(page);
         Assert.NotEmpty(page.RelatedItems);
-        Assert.InRange(page.RelatedItems.Count, 1, 8);
+        Assert.Equal(ItemPageRelatedItemGroup.SameCollection, page.RelatedItems[0].Group);
+        Assert.NotNull(page.RelatedItems[0].RarityName);
+        Assert.InRange(page.RelatedItems.Count, 1, 20);
         Assert.DoesNotContain(page.RelatedItems, related => related.Slug == RedlineSlug);
         Assert.Equal(page.RelatedItems.Count, page.RelatedItems.Select(related => related.Identifier).Distinct().Count());
     }
@@ -159,6 +186,40 @@ public sealed class ItemPageQueryTests
         Assert.Equal(0, fixture.StatementCounter.Count);
     }
 
+    [Theory]
+    [InlineData("2")]
+    [InlineData("1")] // Every shared word is common then, and is used all the same.
+    public async Task AGameListedForSimilarNamesRelatesItemsByTheirRarestWordAndCanLeaveOutTheCategory(string commonWordMinimumItems)
+    {
+        await using var context = fixture.CreateContext();
+        var names = await context.Set<Item>().Where(item => item.Game!.Slug == GameSlug).Select(item => new { item.Name, item.Slug }).ToListAsync();
+        var pair = names
+            .Select(item => (item.Slug, Word: ItemNameWords.Read(item.Name).FirstOrDefault(word => names.Count(other => ItemNameWords.Read(other.Name).Contains(word, StringComparer.OrdinalIgnoreCase)) == 2)))
+            .First(item => item.Word is not null);
+        await using var provider = CreateProvider(
+            ("RelatedItems:Games:cs2:SameCategory", "false"),
+            ("RelatedItems:CommonWordPercent", "0"),
+            ("RelatedItems:CommonWordMinimumItems", commonWordMinimumItems));
+
+        var page = await provider.GetRequiredService<IItemPageQuery>().GetAsync(GameSlug, pair.Slug, CancellationToken.None);
+
+        Assert.NotNull(page);
+        Assert.DoesNotContain(page.RelatedItems, related => related.Group == ItemPageRelatedItemGroup.SameCategory);
+        Assert.All(
+            page.RelatedItems.Where(related => related.Group == ItemPageRelatedItemGroup.SimilarName),
+            related => Assert.Contains(ItemNameWords.Read(related.Name), word => names.Single(item => item.Slug == pair.Slug).Name.Contains(word, StringComparison.OrdinalIgnoreCase)));
+        Assert.Contains(page.RelatedItems, related => related.Name.Contains(pair.Word!, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task AnUnlistedGameHasNoSimilarNames()
+    {
+        var page = await GetAsync(GameSlug, RedlineSlug);
+
+        Assert.NotNull(page);
+        Assert.DoesNotContain(page.RelatedItems, related => related.Group == ItemPageRelatedItemGroup.SimilarName);
+    }
+
     [Fact]
     public async Task ItemLookupCanUseTheGameAndSlugKey()
     {
@@ -181,8 +242,14 @@ public sealed class ItemPageQueryTests
         Assert.NotNull(scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>());
     }
 
-    private ServiceProvider CreateProvider() =>
-        fixture.CreateServiceProvider(services => services.AddItemPageQuery(fixture.SampleConfiguration));
+    private ServiceProvider CreateProvider(params (string Key, string Value)[] settings)
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddConfiguration(fixture.SampleConfiguration)
+            .AddInMemoryCollection(settings.Select(setting => KeyValuePair.Create(setting.Key, (string?)setting.Value)))
+            .Build();
+        return fixture.CreateServiceProvider(services => services.AddItemPageQuery(configuration));
+    }
 
     private async Task<ItemPageReadModel?> GetAsync(string gameSlug, string itemSlug)
     {

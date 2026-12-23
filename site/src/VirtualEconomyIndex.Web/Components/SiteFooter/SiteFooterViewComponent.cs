@@ -2,9 +2,11 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Features.Consent;
 
 namespace VirtualEconomyIndex.Web.Components.SiteFooter;
 
@@ -14,13 +16,11 @@ namespace VirtualEconomyIndex.Web.Components.SiteFooter;
 /// without such an entry is skipped and logged as a warning, once per group in the life of the process: the navigation
 /// entries are fixed at start, so the same group is missing on every page until the feature that owns its heading ships
 /// (for example <c>/indexes/</c> before the index list page, task WEB-039), and one line says so. Footer entries without a parent path are the headings
-/// themselves and are not printed as links.
+/// themselves and are not printed as links. A legal link, and the link of the data line, is printed only while its content
+/// file is served (<see cref="INavigationTargetAvailability"/>), so the footer never links to a page that answers 404.
 /// </summary>
 public sealed partial class SiteFooterViewComponent : ViewComponent
 {
-    /// <summary>Configuration key that switches the cookie settings button on (architecture document section 8).</summary>
-    public const string ConsentEnabledKey = "Consent:Enabled";
-
     private const string DisclaimerKey = "Disclaimer";
     private const string DataSourcesPath = "/methodology/data-sources/";
     private const string TradingViewUrl = "https://www.tradingview.com/";
@@ -41,25 +41,28 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
     private static readonly ConcurrentDictionary<string, bool> LoggedGroupsWithoutHeading = new(StringComparer.Ordinal);
 
     private readonly INavigationService navigationService;
+    private readonly INavigationTargetAvailability availability;
     private readonly IStringLocalizerFactory localizerFactory;
     private readonly IStringLocalizer<SiteFooterViewComponent> localizer;
     private readonly IDisplayClock clock;
-    private readonly IConfiguration configuration;
+    private readonly ConsentOptions consent;
     private readonly ILogger<SiteFooterViewComponent> logger;
 
     public SiteFooterViewComponent(
         INavigationService navigationService,
+        INavigationTargetAvailability availability,
         IStringLocalizerFactory localizerFactory,
         IStringLocalizer<SiteFooterViewComponent> localizer,
         IDisplayClock clock,
-        IConfiguration configuration,
+        IOptions<ConsentOptions> consent,
         ILogger<SiteFooterViewComponent> logger)
     {
         this.navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
+        this.availability = availability ?? throw new ArgumentNullException(nameof(availability));
         this.localizerFactory = localizerFactory ?? throw new ArgumentNullException(nameof(localizerFactory));
         this.localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
         this.clock = clock ?? throw new ArgumentNullException(nameof(clock));
-        this.configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+        this.consent = consent?.Value ?? throw new ArgumentNullException(nameof(consent));
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -70,7 +73,16 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         var headerEntries = await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken);
 
         var columns = BuildColumns(footerEntries, headerEntries);
-        var legalLinks = LegalPages.Select(page => new SiteFooterLink(localizer[page.ResourceKey].Value, page.Path)).ToList();
+        var legalLinks = new List<SiteFooterLink>();
+        foreach (var page in LegalPages)
+        {
+            if (await availability.IsContentAvailableAsync(page.Path, cancellationToken))
+            {
+                legalLinks.Add(new SiteFooterLink(localizer[page.ResourceKey].Value, page.Path));
+            }
+        }
+
+        var dataSourcesAvailable = await availability.IsContentAvailableAsync(DataSourcesPath, cancellationToken);
         var year = clock.UtcNow.Year.ToString(CultureInfo.InvariantCulture);
         var operatorDetails = OperatorDetailKeys
             .Select(key => localizer[key].Value)
@@ -81,11 +93,11 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
             NavigationLabel: localizer["NavigationLabel"].Value,
             Columns: columns,
             LegalLinks: legalLinks,
-            ShowConsentSettings: configuration.GetValue<bool>(ConsentEnabledKey),
+            ShowConsentSettings: consent.AppliesTo(HttpContext.RequestedPath()),
             ConsentSettingsLabel: localizer["CookieSettings"].Value,
             DataLineText: localizer["DataLine"].Value,
             DataLineLinkText: localizer["DataLineLink"].Value,
-            DataLineLinkPath: DataSourcesPath,
+            DataLineLinkPath: dataSourcesAvailable ? DataSourcesPath : null,
             Disclaimer: ResolveDisclaimer(),
             OperatorDetails: operatorDetails,
             CopyrightText: string.Format(CultureInfo.CurrentCulture, localizer["Copyright"].Value, year),

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -27,19 +28,20 @@ public sealed class ItemModel(
     IProductNodeBuilder productNodeBuilder,
     Features.Images.IItemImageUrlProvider imageUrlProvider,
     Components.Formatting.IDisplayFormatter formatter,
+    ShareCardLinks shareCardLinks,
     IStringLocalizer<ItemModel> text,
     IOptions<ItemPageOptions> options) : PublicPageModel
 {
     public ItemPageBodyModel Body { get; private set; } = null!;
 
-    public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string? range, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string? range, CancellationToken cancellationToken, [FromQuery(Name = ItemPageContextFactory.VariantParameter)] string? variantSlug = null)
     {
         if (!ItemPageContextFactory.TryParseRange(range, out var chartRange))
         {
             return NotFound();
         }
 
-        var context = await contextFactory.CreateAsync(gameSlug, itemSlug, chartRange, cancellationToken);
+        var context = await contextFactory.CreateAsync(gameSlug, itemSlug, chartRange, cancellationToken, variantSlug);
         if (context is null)
         {
             return NotFound();
@@ -52,20 +54,25 @@ public sealed class ItemModel(
         {
             ["item"] = item.Item.Name,
             ["gameTag"] = item.Game.ShortName,
+            ["gameName"] = item.Game.Name,
             ["low"] = formatter.FormatPrice(variant?.LowestPrice?.Amount ?? variant?.ReferencePrice?.Amount),
             ["marketplaceCount"] = (variant?.MarketplaceCount ?? 0).ToString(CultureInfo.InvariantCulture),
             ["historyLength"] = options.Value.DescriptionHistoryLength,
+            ["contents"] = text[item.Variants.Count > 1 ? "DescriptionContentsExteriors" : "DescriptionContentsOneVersion"].Value,
         };
 
-        var heading = pagePatternBuilder.BuildHeading(PagePatternType.Item, values);
-        var imageAlternativeText = imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name);
+        var pattern = formatter.PricesAreConvertible ? PagePatternType.Item : PagePatternType.ItemInGameCurrency;
+        var heading = pagePatternBuilder.BuildHeading(pattern, values);
+        var imageAlternativeText = formatter.PricesAreConvertible
+            ? imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name, variantSlug is null ? null : variant?.Label)
+            : item.Item.Name;
         var sections = await sectionLoader.LoadAsync(context, cancellationToken);
         Body = bodyBuilder.Build(context, sections, heading, imageAlternativeText);
 
         this.SetPageType(WebPageTypes.Item);
         this.SetGame(item.Game.Slug, item.Game.Identifier);
-        Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.Item, values);
-        Metadata.Description = pagePatternBuilder.BuildDescription(PagePatternType.Item, values);
+        Metadata.Title = pagePatternBuilder.BuildTitle(pattern, values);
+        Metadata.Description = pagePatternBuilder.BuildDescription(pattern, values);
         Metadata.CanonicalPath = path;
         Metadata.IndexState = item.IndexState;
         Metadata.Breadcrumb = BuildBreadcrumb(item.Breadcrumb, item.Item.Name);
@@ -73,6 +80,11 @@ public sealed class ItemModel(
         Metadata.CacheTags.Add(CacheTags.Prices(item.Game.Identifier));
         Metadata.ContentModifiedAtUtc = Body.DataUpdatedAtUtc;
         Metadata.OpenGraph.ImageAlternativeText = imageAlternativeText;
+        // The card shows the default variant.
+        if (variantSlug is null && variant?.ReferencePrice is not null)
+        {
+            Metadata.OpenGraph.ImagePath = shareCardLinks.ForItem(item.Game.Slug, item.Item.Slug);
+        }
 
         // The Product node needs an image path on this site; the structured data builder makes it absolute.
         var productImagePath = imageUrlProvider.GetUrl(item.Item.ImageSourceUrl, options.Value.ProductImageWidthPixels);
@@ -84,7 +96,9 @@ public sealed class ItemModel(
                 Path: path,
                 CategoryTrail: [item.Game.Name, .. item.Breadcrumb.Skip(1).Select(entry => entry.Name)],
                 Properties: item.Item.RarityName is null ? [] : [new KeyValuePair<string, string>(text["RarityProperty"].Value, item.Item.RarityName)],
-                LowestPrice: variant.LowestPrice?.Amount,
+
+                // An offer needs an international currency; a price in a game's own currency is not one.
+                LowestPrice: formatter.PricesAreConvertible ? variant.LowestPrice?.Amount : null,
                 HighestPrice: null,
                 OfferCount: variant.TotalQuantity))
             : productNodeBuilder.BuildForItemPage(Metadata, Metadata.Description);

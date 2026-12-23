@@ -1,0 +1,73 @@
+/* StageGraph: the price line an item stands on. The dot and the rule follow the pointer. */
+
+.stage-graph {
+  position: absolute;
+  inset: auto 0 var(--stage-graph-foot, 16.25rem);
+  height: var(--stage-graph-height, 7.5rem);
+}
+
+/* The ground goes on below the line; the price is printed on it. */
+.stage-graph::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: 100vh;
+  background: var(--color-tint-ground);
+}
+
+.stage-graph > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Above the ground, so that the dot of a lowest price is whole. */
+.stage-graph__marker {
+  z-index: 1;
+}
+
+.stage-graph__ground {
+  fill: var(--color-tint-ground);
+}
+
+.stage-graph__line {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Where the period began: above it the price is up, below it down. */
+.stage-graph__start {
+  stroke: var(--color-ink);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+  opacity: 0.45;
+  vector-effect: non-scaling-stroke;
+}
+
+.stage-graph__dot {
+  fill: var(--color-ink);
+  stroke: var(--color-tint-ground);
+  stroke-width: 5;
+  paint-order: stroke;
+}
+
+/* The line runs off the edge of the page; the dot appears where the pointer reads a day. */
+.stage-graph__marker {
+  opacity: 0;
+}
+
+[data-reading] .stage-graph__marker {
+  opacity: 1;
+}
+
+.stage-graph__rule {
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  opacity: 0.35;
+}

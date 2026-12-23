@@ -4,18 +4,66 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="UpdatedPrefix" xml:space="preserve"><value>Updated</value></data>
+  <data name="RangeLabel" xml:space="preserve"><value>Time range</value></data>
+  <data name="RangeSevenDays" xml:space="preserve"><value>1W</value></data>
+  <data name="RangeThirtyDays" xml:space="preserve"><value>1M</value></data>
+  <data name="RangeNinetyDays" xml:space="preserve"><value>3M</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="PriceHeading" xml:space="preserve"><value>Price</value></data>
   <data name="LastKnownPrice" xml:space="preserve"><value>Last known price, {0}</value></data>
+  <data name="WindowDays" xml:space="preserve"><value>{0} days</value></data>
   <data name="Window24Hours" xml:space="preserve"><value>24 hours</value></data>
   <data name="Window7Days" xml:space="preserve"><value>7 days</value></data>
-  <data name="Change7Days" xml:space="preserve"><value>7 days:</value></data>
-  <data name="CheapestOn" xml:space="preserve"><value>Cheapest on {0}:</value></data>
   <data name="LowConfidence" xml:space="preserve"><value>Low confidence</value></data>
-  <data name="ViewOn" xml:space="preserve"><value>View on {0}</value></data>
+  <data name="ViewOffer" xml:space="preserve"><value>View {0} offer on {1}</value></data>
   <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
   <data name="ViewPriceHistory" xml:space="preserve"><value>View price history</value></data>
   <data name="VariantsHeading" xml:space="preserve"><value>Variants</value></data>
   <data name="MarketplacesHeading" xml:space="preserve"><value>Price by marketplace</value></data>
   <data name="RarityProperty" xml:space="preserve"><value>Rarity</value></data>
+  <data name="FactUpdated" xml:space="preserve"><value>Updated</value></data>
+  <data name="NoPrice" xml:space="preserve"><value>No price yet</value></data>
+  <data name="NoPriceDetail" xml:space="preserve"><value>It appears here as soon as a marketplace lists this item.</value></data>
+  <data name="ViewOffer.Magic" xml:space="preserve"><value>See this card on {1}</value></data>
+  <data name="PriceBasis.Magic" xml:space="preserve"><value>Market price, non-foil</value></data>
+  <data name="PriceBasis" xml:space="preserve"><value>Typical price</value></data>
+  <data name="PriceBasis.poe" xml:space="preserve"><value>Currency Exchange price</value></data>
+  <data name="PriceBasis.poe2" xml:space="preserve"><value>Currency Exchange price</value></data>
+  <data name="PriceSourceLead.poe" xml:space="preserve"><value>From the public data of</value></data>
+  <data name="PriceSourceLead.poe2" xml:space="preserve"><value>From the public data of</value></data>
+  <data name="PriceSourceName.poe" xml:space="preserve"><value>pathofexile.com</value></data>
+  <data name="PriceSourceName.poe2" xml:space="preserve"><value>pathofexile.com</value></data>
+  <data name="PriceBasis.hypixel-skyblock" xml:space="preserve"><value>Cheapest Bazaar offer</value></data>
+  <data name="PriceSourceLead.hypixel-skyblock" xml:space="preserve"><value>From the public data of</value></data>
+  <data name="PriceSourceName.hypixel-skyblock" xml:space="preserve"><value>hypixel.net</value></data>
+  <data name="PriceBasis.osrs" xml:space="preserve"><value>Grand Exchange price</value></data>
+  <data name="PriceSourceLead.osrs" xml:space="preserve"><value>From the</value></data>
+  <data name="PriceSourceName.osrs" xml:space="preserve"><value>RuneScape Wiki</value></data>
+  <data name="PriceBasisVariant" xml:space="preserve"><value>Typical price, {0}</value></data>
+  <data name="QualityLabel" xml:space="preserve"><value>Quality</value></data>
+  <data name="ExteriorLabel" xml:space="preserve"><value>Wear</value></data>
+  <data name="ExteriorFactoryNew" xml:space="preserve"><value>Factory New</value></data>
+  <data name="ExteriorMinimalWear" xml:space="preserve"><value>Minimal Wear</value></data>
+  <data name="ExteriorFieldTested" xml:space="preserve"><value>Field-Tested</value></data>
+  <data name="ExteriorWellWorn" xml:space="preserve"><value>Well-Worn</value></data>
+  <data name="ExteriorBattleScarred" xml:space="preserve"><value>Battle-Scarred</value></data>
+  <data name="QualityNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="QualityStatTrak" xml:space="preserve"><value>StatTrak</value></data>
+  <data name="QualitySouvenir" xml:space="preserve"><value>Souvenir</value></data>
+  <data name="DescriptionContentsExteriors" xml:space="preserve"><value>the spread between markets and every exterior</value></data>
+  <data name="DescriptionContentsOneVersion" xml:space="preserve"><value>the spread between markets and the number of listings</value></data>
+  <data name="VersionLabel" xml:space="preserve"><value>Version</value></data>
+  <data name="VersionLabel.Pokémon" xml:space="preserve"><value>Finish</value></data>
+  <data name="ViewOffer.Pokémon" xml:space="preserve"><value>See this card on {1}</value></data>
+  <data name="PriceBasis.pokemon" xml:space="preserve"><value>Market price, ungraded</value></data>
+  <data name="PriceSourceLead.pokemon" xml:space="preserve"><value>From</value></data>
+  <data name="PriceSourceName.pokemon" xml:space="preserve"><value>TCGplayer</value></data>
+  <data name="VersionLabel.Yu-Gi-Oh!" xml:space="preserve"><value>Edition</value></data>
+  <data name="ViewOffer.Yu-Gi-Oh!" xml:space="preserve"><value>See this card on {1}</value></data>
+  <data name="PriceBasis.yu-gi-oh" xml:space="preserve"><value>Market price, ungraded</value></data>
+  <data name="PriceSourceLead.yu-gi-oh" xml:space="preserve"><value>From</value></data>
+  <data name="PriceSourceName.yu-gi-oh" xml:space="preserve"><value>TCGplayer</value></data>
+  <data name="PriceBasisVariant.pokemon" xml:space="preserve"><value>Market price, {0}</value></data>
+  <data name="PriceBasisVariant.yu-gi-oh" xml:space="preserve"><value>Market price, {0}</value></data>
 </root>

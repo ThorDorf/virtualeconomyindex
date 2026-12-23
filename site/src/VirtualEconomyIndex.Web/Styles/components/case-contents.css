@@ -1,0 +1,63 @@
+/*
+  CaseContents (decision TECH-15): what a case holds, one grid of picture cards for each rarity, the rarest first. A rarity is
+  as wide as its items, so small ones share a row. Two columns on a phone, three from 40rem, like the item grid.
+*/
+
+.case-contents__tiers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 12) calc(var(--spacing) * 3);
+  margin-block-start: calc(var(--spacing) * 8);
+}
+
+.case-contents__tier {
+  grid-column: 1 / -1;
+}
+
+.case-contents__tier--1 {
+  grid-column: span 1;
+}
+
+.case-contents__tier--1 .item-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.case-contents__tier > h3 {
+  margin: 0;
+}
+
+.case-contents__tier > h3 + .item-grid {
+  margin-block-start: calc(var(--spacing) * 4);
+}
+
+.case-contents__chance {
+  margin: calc(var(--spacing) * 1) 0 calc(var(--spacing) * 4);
+  color: var(--color-ink-secondary);
+}
+
+.case-contents__more > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--spacing) * 11);
+  margin-block: calc(var(--spacing) * 4);
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.case-contents__more > summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (width >= 40rem) {
+  .case-contents__tiers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .case-contents__tier--2 {
+    grid-column: span 2;
+  }
+
+  .case-contents__tier--2 .item-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

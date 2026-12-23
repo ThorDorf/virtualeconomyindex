@@ -1,0 +1,14 @@
+{
+  "ItemPage": {
+    "GameTints": {
+      "osrs": 3,
+      "mtg": 9,
+      "pokemon": 1
+    },
+    "PriceSourceUrls": {
+      "osrs": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
+      "pokemon": "https://www.tcgplayer.com/"
+    },
+    "SimilarPriceMaximumRatio": 2
+  }
+}

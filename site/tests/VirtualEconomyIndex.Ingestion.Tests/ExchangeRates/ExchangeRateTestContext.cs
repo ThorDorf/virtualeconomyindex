@@ -42,6 +42,7 @@ internal sealed class ExchangeRateTestContext : IDisposable
         }
 
         Handler.Map(HttpMethod.Get, RequestPathPrefix + "eurofxref-hist-90d.xml", NinetyDaysFixturePath);
+        Handler.Map(HttpMethod.Get, RequestPathPrefix + "eurofxref-hist.xml", FullHistoryFixturePath);
 
         ServiceCollection services = new();
         services.AddLogging();
@@ -56,6 +57,8 @@ internal sealed class ExchangeRateTestContext : IDisposable
     public static string DailyFixturePath => Path.Combine(AppContext.BaseDirectory, "ExchangeRates", "Fixtures", "eurofxref-daily-documentation-example.xml");
 
     public static string NinetyDaysFixturePath => Path.Combine(AppContext.BaseDirectory, "ExchangeRates", "Fixtures", "eurofxref-hist-90d-documentation-example.xml");
+
+    public static string FullHistoryFixturePath => Path.Combine(AppContext.BaseDirectory, "ExchangeRates", "Fixtures", "eurofxref-hist-documentation-example.xml");
 
     public FakeTimeProvider TimeProvider { get; }
 

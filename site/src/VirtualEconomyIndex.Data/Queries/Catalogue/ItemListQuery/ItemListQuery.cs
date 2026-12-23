@@ -50,9 +50,15 @@ internal sealed class ItemListQuery(
             return null;
         }
 
+        // Visitors can type any price, so those lists are not cached: each would be an entry of its own.
+        if (filter.MinimumPrice is not null || filter.MaximumPrice is not null)
+        {
+            return await ReadAsync(scope, filter, sort, page, cancellationToken);
+        }
+
         var cacheKey = string.Create(
             CultureInfo.InvariantCulture,
-            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{filter.RarityKey}:{filter.MinimumPrice}:{filter.MaximumPrice}:{sort}:{page.PageNumber}:{page.PageSize}");
+            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{filter.RarityKey}:{sort}:{page.PageNumber}:{page.PageSize}");
 
         return await cachedQuery.GetOrCreateAsync(
             cacheKey,
@@ -118,12 +124,13 @@ internal sealed class ItemListQuery(
     private async Task<IQueryable<ItemListFilterRow>> FilteredItemsAsync(ItemListScope scope, ItemListFilter filter, CancellationToken cancellationToken)
     {
         var gameIdentifier = scope.GameIdentifier;
+        // An item without a variant is the second record of a skin the source lists twice (DATA-8); its page is never served.
         var items =
             from item in context.Set<Item>().AsNoTracking()
             join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
                 on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier into referencePrices
             from referencePrice in referencePrices.DefaultIfEmpty()
-            where item.GameIdentifier == gameIdentifier
+            where item.GameIdentifier == gameIdentifier && item.DefaultVariantIdentifier != null
             select new ItemListFilterRow { Item = item, ReferencePrice = referencePrice };
 
         if (scope.CategoryPath is { } categoryPath)
