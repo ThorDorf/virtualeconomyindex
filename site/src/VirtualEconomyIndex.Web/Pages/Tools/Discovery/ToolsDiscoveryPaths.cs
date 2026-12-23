@@ -5,9 +5,6 @@ namespace VirtualEconomyIndex.Web.Pages.Tools.Discovery;
 /// <summary>The site-relative paths of the tools hub and of tool pages, shared by the sitemap section and the navigation.</summary>
 public static class ToolsDiscoveryPaths
 {
-    /// <summary>The game whose tools appear in the header navigation entry.</summary>
-    public const string HeaderGameSlug = "cs2";
-
     /// <summary>The tools hub of one game, for example <c>/cs2/tools/</c>.</summary>
     public static string HubPath(string gameSlug)
     {

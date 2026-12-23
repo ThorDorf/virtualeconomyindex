@@ -211,18 +211,12 @@ else
     </dl>
   </section>
 }
-<section class="page-section" aria-labelledby="introduction-heading">
-  <h2 id="introduction-heading">@Text["IntroductionHeading"]</h2>
-  <div class="prose">
-    @foreach (var paragraph in Model.IntroductionParagraphs)
-    {
-      <p>@paragraph</p>
-    }
-    @if (Model.AllItemsPath is not null)
-    {
-      <p><a href="@Model.AllItemsPath">@Text.ForGame("AllItemsLink", Model.GameShortName)</a></p>
-    }
-  </div>
+<section class="hub-source" aria-label="@Text["SourceMethod"]">
+  <p>@Text.ForGame("Source", Model.GameShortName) <a href="@Model.SourceMethodologyPath">@Text["SourceMethod"]</a></p>
+  @if (Text.ForGame("SourceNotice", Model.GameShortName) is { Length: > 0 } notice)
+  {
+    <p class="hub-source__notice">@notice</p>
+  }
 </section>
 <vc:validation-slot name="hub-footer" />
 <vc:related-articles />

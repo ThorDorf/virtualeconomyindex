@@ -1,0 +1,219 @@
+/*
+  GamesMenu (design document section 4.6): the one menu of the header. Closed it is a chip in the colour of the game, or the
+  word "Games"; open it covers the page below the bar with a picture for every game. Breakpoint: large 64rem.
+*/
+
+.games-menu {
+  flex: none;
+}
+
+.games-menu__trigger {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  height: 40px;
+  padding-inline: calc(var(--spacing) * 2.5);
+  border-radius: var(--radius-full);
+  color: var(--color-ink);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.games-menu__trigger::-webkit-details-marker {
+  display: none;
+}
+
+.games-menu__trigger--game {
+  padding-inline: 6px calc(var(--spacing) * 2.5);
+  background: var(--color-tint-stage);
+}
+
+.games-menu__trigger > .icon {
+  transition: rotate var(--duration-fast) var(--ease-standard);
+}
+
+.games-menu[open] .games-menu__trigger > .icon {
+  rotate: 180deg;
+}
+
+.games-menu__menu-icon {
+  display: none;
+}
+
+.games-menu__trigger:focus-visible,
+.games-menu__panel a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.games-menu__panel {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  box-sizing: border-box;
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+  align-content: start;
+  max-height: calc(100dvh - 56px);
+  padding: calc(var(--spacing) * 5) max(calc(var(--spacing) * 5), calc((100% - var(--container-page)) / 2 + var(--spacing) * 8)) calc(var(--spacing) * 9);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-canvas);
+  box-shadow: var(--shadow-overlay);
+}
+
+.games-menu__panel a {
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.games-menu__site-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--spacing) * 7);
+  font-size: var(--text-heading-4);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.games-menu__site-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.games-menu__games {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.games-menu__tile {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 1);
+  height: 100%;
+  min-height: 116px;
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-large);
+  background: var(--color-tint-stage);
+  font-size: var(--text-caption);
+  line-height: 1.25;
+  font-weight: 600;
+  text-align: center;
+}
+
+.games-menu__tile img {
+  width: 64px;
+  height: 64px;
+  margin-block: auto;
+  transition: scale var(--duration-base) var(--ease-standard);
+}
+
+.games-menu__tile > span {
+  display: grid;
+  place-items: center;
+  min-height: 2.5em;
+}
+
+.games-menu__tile[aria-current] {
+  background: var(--color-tint-ground);
+}
+
+@media (hover: hover) {
+  .games-menu__tile:hover {
+    background: var(--color-tint-ground);
+  }
+
+  .games-menu__tile:hover img {
+    scale: 1.08;
+  }
+
+  .games-menu__site-links a:hover {
+    color: var(--color-ink-secondary);
+  }
+}
+
+@media (width < 64rem) {
+  /* The page behind the open menu stays where it is. */
+  html:has(.site-header .games-menu[open]) {
+    overflow: hidden;
+  }
+
+  .games-menu__panel {
+    height: calc(100dvh - 56px);
+  }
+
+  .games-menu__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .games-menu__menu-icon {
+    display: inline-flex;
+  }
+
+  .games-menu__menu-icon ~ .icon {
+    display: none;
+  }
+
+  .games-menu__game-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .games-menu__game-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding-inline: calc(var(--spacing) * 4);
+    border-radius: var(--radius-full);
+    background: var(--color-tint-stage);
+    font-size: var(--text-data);
+    font-weight: 600;
+  }
+
+  .games-menu__game-links a[aria-current] {
+    background: var(--color-tint-ground);
+  }
+}
+
+@media (width >= 64rem) {
+  /* These stand in the bar. */
+  .games-menu__game-links,
+  .games-menu__site-links--in-header,
+  .games-menu__account {
+    display: none;
+  }
+
+  .games-menu__games {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .games-menu__tile {
+    min-height: 148px;
+    font-size: var(--text-data);
+  }
+
+  .games-menu__tile img {
+    width: 84px;
+    height: 84px;
+  }
+}

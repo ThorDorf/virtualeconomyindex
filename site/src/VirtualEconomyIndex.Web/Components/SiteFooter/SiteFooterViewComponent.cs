@@ -6,13 +6,14 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Components.SiteHeader;
 using VirtualEconomyIndex.Web.Features.Consent;
 
 namespace VirtualEconomyIndex.Web.Components.SiteFooter;
 
 /// <summary>
-/// The site footer (design document section 3.3). With several games the first column lists them. Every other column is one distinct <see cref="NavigationEntry.ParentPath"/> among
-/// the footer entries; its heading is the label of the footer or header entry whose path equals that value. A group
+/// The site footer (design document section 3.3), the same on every page. Every column is one distinct <see cref="NavigationEntry.ParentPath"/> among
+/// the footer entries; its heading is the text <c>Heading{path}</c> of the footer, else the label of the footer or header entry whose path equals that value. A group
 /// without such an entry is skipped and logged as a warning, once per group in the life of the process: the navigation
 /// entries are fixed at start, so the same group is missing on every page until the feature that owns its heading ships
 /// (for example <c>/indexes/</c> before the index list page, task WEB-039), and one line says so. Footer entries without a parent path are the headings
@@ -44,6 +45,8 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
     private readonly INavigationTargetAvailability availability;
     private readonly IStringLocalizerFactory localizerFactory;
     private readonly IStringLocalizer<SiteFooterViewComponent> localizer;
+    private readonly IStringLocalizer<Shared> sharedLocalizer;
+    private readonly IConfiguration configuration;
     private readonly IDisplayClock clock;
     private readonly ConsentOptions consent;
     private readonly ILogger<SiteFooterViewComponent> logger;
@@ -53,6 +56,8 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         INavigationTargetAvailability availability,
         IStringLocalizerFactory localizerFactory,
         IStringLocalizer<SiteFooterViewComponent> localizer,
+        IStringLocalizer<Shared> sharedLocalizer,
+        IConfiguration configuration,
         IDisplayClock clock,
         IOptions<ConsentOptions> consent,
         ILogger<SiteFooterViewComponent> logger)
@@ -61,6 +66,8 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         this.availability = availability ?? throw new ArgumentNullException(nameof(availability));
         this.localizerFactory = localizerFactory ?? throw new ArgumentNullException(nameof(localizerFactory));
         this.localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
+        this.sharedLocalizer = sharedLocalizer ?? throw new ArgumentNullException(nameof(sharedLocalizer));
+        this.configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
         this.clock = clock ?? throw new ArgumentNullException(nameof(clock));
         this.consent = consent?.Value ?? throw new ArgumentNullException(nameof(consent));
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -72,12 +79,7 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         var footerEntries = await navigationService.GetEntriesAsync(NavigationArea.Footer, cancellationToken);
         var headerEntries = await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken);
 
-        var gameEntries = await navigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, cancellationToken);
-        var currentGameSlug = ViewData[LayoutViewDataKeys.CurrentGameSlug] as string;
-        var columns = BuildColumns(
-            GameNavigation.ForGame(footerEntries, gameEntries, currentGameSlug),
-            GameNavigation.ForGame(headerEntries, gameEntries, currentGameSlug),
-            gameEntries.Count > 1 ? gameEntries : []);
+        var columns = BuildColumns(footerEntries, headerEntries);
         var legalLinks = new List<SiteFooterLink>();
         foreach (var page in LegalPages)
         {
@@ -95,9 +97,11 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
             .ToList();
 
         var model = new SiteFooterViewModel(
+            SiteName: sharedLocalizer["SiteName"].Value,
             NavigationLabel: localizer["NavigationLabel"].Value,
             Columns: columns,
             LegalLinks: legalLinks,
+            ShowCurrencySelector: configuration.GetValue<bool>(SiteHeaderViewComponent.CurrencySelectorEnabledKey),
             ShowConsentSettings: consent.AppliesTo(HttpContext.RequestedPath()),
             ConsentSettingsLabel: localizer["CookieSettings"].Value,
             DataLineText: localizer["DataLine"].Value,
@@ -113,20 +117,13 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         return View("/Components/SiteFooter/Default.cshtml", model);
     }
 
-    private List<SiteFooterColumn> BuildColumns(IReadOnlyList<NavigationEntry> footerEntries, IReadOnlyList<NavigationEntry> headerEntries, IReadOnlyList<NavigationEntry> games)
+    private List<SiteFooterColumn> BuildColumns(IReadOnlyList<NavigationEntry> footerEntries, IReadOnlyList<NavigationEntry> headerEntries)
     {
-        // With several games the column of a game carries its name.
-        var headings = games.Concat(footerEntries).Concat(headerEntries)
+        var headings = footerEntries.Where(entry => entry.ParentPath is null).Concat(headerEntries)
             .GroupBy(entry => entry.Path, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
 
         var columns = new List<(int Order, SiteFooterColumn Column)>();
-        if (games.Count > 0)
-        {
-            var links = games.Select(entry => new SiteFooterLink(NavigationLabel.Resolve(entry, localizerFactory), entry.Path)).ToList();
-            columns.Add((int.MinValue, new SiteFooterColumn(localizer["GamesHeading"].Value, links)));
-        }
-
         foreach (var group in footerEntries.Where(entry => entry.ParentPath is not null).GroupBy(entry => entry.ParentPath!, StringComparer.Ordinal))
         {
             if (!headings.TryGetValue(group.Key, out var headingEntry))
@@ -142,7 +139,8 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
             var links = group
                 .Select(entry => new SiteFooterLink(NavigationLabel.Resolve(entry, localizerFactory), entry.Path))
                 .ToList();
-            columns.Add((headingEntry.Order, new SiteFooterColumn(NavigationLabel.Resolve(headingEntry, localizerFactory), links)));
+            var ownHeading = localizer["Heading" + group.Key];
+            columns.Add((headingEntry.Order, new SiteFooterColumn(ownHeading.ResourceNotFound ? NavigationLabel.Resolve(headingEntry, localizerFactory) : ownHeading.Value, links)));
         }
 
         return columns.OrderBy(column => column.Order).Select(column => column.Column).ToList();

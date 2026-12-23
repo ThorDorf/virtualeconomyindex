@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
@@ -46,7 +45,6 @@ public sealed class GameHubModel(
     IGameListQuery gameListQuery,
     IIndexPageQuery indexPageQuery,
     IItemListQuery itemListQuery,
-    IAllItemsPageQuery allItemsPageQuery,
     IMostValuableItemQuery mostValuableItemQuery,
     IGameShowpieceQuery gameShowpieceQuery,
     IndexChartDataFactory chartDataFactory,
@@ -70,7 +68,6 @@ public sealed class GameHubModel(
     ItemPriceListShowroomBuilder showroomBuilder) : PublicPageModel
 {
     private const char NoBreakSpace = '\u00A0';
-    private const string ParagraphSeparator = "\n\n";
 
     /// <summary>The colour of the price game for a game without pictures.</summary>
     private const int PlayTint = 7;
@@ -147,16 +144,13 @@ public sealed class GameHubModel(
 
     public IReadOnlyList<RenderedPageSection> Sections { get; private set; } = [];
 
-    public IReadOnlyList<string> IntroductionParagraphs { get; private set; } = [];
+    public string SourceMethodologyPath => options.Value.SourceMethodologyPath;
 
     /// <summary>The price game with the items of this hub, or null while it has no round.</summary>
     public StageContent? PricePlay { get; private set; }
 
     /// <summary>The full list of the day's rises, or null while it is hidden.</summary>
     public string? MoversPath { get; private set; }
-
-    /// <summary>The list of all items, or null while it is empty.</summary>
-    public string? AllItemsPath { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(string gameSlug, string? range, CancellationToken cancellationToken)
     {
@@ -216,11 +210,6 @@ public sealed class GameHubModel(
 
         CategoriesHeading = text.ForGame("CategoriesHeading", shortName);
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
-        // The list of all items is empty until the first item page is released.
-        AllItemsPath = (await allItemsPageQuery.GetAsync(hub.Game.Slug, 1, cancellationToken))?.TotalCount > 0 ? GameHubPaths.AllItems(hub.Game.Slug) : null;
-        IntroductionParagraphs = text.ForGame("Introduction", shortName, hub.Game.Name, Categories.Count.ToString(CultureInfo.InvariantCulture))
-            .ReplaceLineEndings("\n")
-            .Split(ParagraphSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         var play = (await playableGames.GetPlayableAsync(cancellationToken)).FirstOrDefault(game => game.GameSlug == hub.Game.Slug);
         var playPicture = items.FirstOrDefault(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl))?.ImageSourceUrl;

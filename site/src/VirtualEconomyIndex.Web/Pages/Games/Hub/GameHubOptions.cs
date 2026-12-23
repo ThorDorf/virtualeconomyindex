@@ -7,10 +7,6 @@ public sealed class GameHubOptions
 {
     public const string SectionName = "GameHub";
 
-    /// <summary>The game the header entry "Items" and the footer categories belong to.</summary>
-    [Required]
-    public string HeaderGameSlug { get; set; } = "cs2";
-
     /// <summary>The hub shows this many categories as cards and names the others in one list below them.</summary>
     [Range(1, 200)]
     public int CategoryCardCount { get; set; } = 24;
@@ -69,6 +65,10 @@ public sealed class GameHubOptions
     /// <summary>The methodology page of the market capitalisation tile.</summary>
     [Required]
     public string MarketCapitalisationMethodologyPath { get; set; } = "/methodology/market-capitalisation/";
+
+    /// <summary>The page that names the source of every price.</summary>
+    [Required]
+    public string SourceMethodologyPath { get; set; } = "/methodology/data-sources/";
 
     /// <summary>The methodology page of the index tiles, and of the chart when the index has no page of its own.</summary>
     [Required]

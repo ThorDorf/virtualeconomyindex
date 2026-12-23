@@ -1,6 +1,6 @@
 /*
   Global header (task DES-021; design document section 3.2, decision TECH-15). Breakpoint: large 64rem (media queries cannot read custom
-  properties). Below 64rem only the logo mark, the search box and the menu button are shown.
+  properties). Below 64rem: the logo mark, the menu, the search box and the star.
 */
 
 .site-header {
@@ -11,7 +11,7 @@
   display: flex;
   align-items: center;
   gap: calc(var(--spacing) * 2);
-  height: 52px;
+  height: 56px;
   padding-inline: max(calc(var(--spacing) * 4), calc((100% - var(--container-page)) / 2 + var(--spacing) * 8));
   background-color: var(--color-canvas);
   border-block-end: var(--border-width) solid var(--color-border);
@@ -56,8 +56,7 @@
 }
 
 .site-header__logo:focus-visible,
-.site-header__link:focus-visible,
-.site-header__menu-button:focus-visible {
+.site-header__link:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -68,9 +67,7 @@
   height: 28px;
 }
 
-.site-header__games,
 .site-header__navigation,
-.site-header__preferences,
 .site-header__account {
   display: none;
 }
@@ -92,7 +89,7 @@
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  height: 52px;
+  height: 56px;
   padding-inline: calc(var(--spacing) * 3);
   color: var(--color-ink-secondary);
   font-size: var(--text-data);
@@ -114,27 +111,20 @@
   font-weight: 600;
 }
 
-.site-header__menu-button {
-  box-sizing: border-box;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--spacing) * 1);
-  min-width: 40px;
-  min-height: 40px;
-  padding-inline: calc(var(--spacing) * 2);
-  border-radius: var(--radius-small);
-  color: var(--color-ink);
-  font-size: var(--text-data);
-  line-height: var(--text-data--line-height);
-  font-weight: 500;
-  text-decoration: none;
+/* Below 48rem the header slides out of view on scroll down (transform only); header-menu.js sets the attribute. */
+@media (width < 48rem) {
+  .site-header {
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+
+  [data-header-hidden] .site-header {
+    transform: translateY(-100%);
+  }
 }
 
 @media (min-width: 64rem) {
   .site-header {
-    gap: calc(var(--spacing) * 4);
+    gap: calc(var(--spacing) * 3);
   }
 
   .site-header__logo {
@@ -153,11 +143,6 @@
     letter-spacing: -0.02em;
   }
 
-  .site-header__games {
-    display: block;
-    flex: none;
-  }
-
   /* When the row is too narrow the links scroll sideways instead of pushing the account region off the screen. */
   .site-header__navigation {
     display: block;
@@ -174,13 +159,6 @@
     margin-inline-start: auto;
   }
 
-  .site-header__preferences {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: calc(var(--spacing) * 1);
-  }
-
   .site-header__account {
     display: flex;
     flex: none;
@@ -189,18 +167,15 @@
     box-sizing: border-box;
     min-width: 72px;
   }
+}
 
-  .site-header__menu-button {
-    display: none;
+/* On a page of a game the bar needs the room of the name of the site; the mark, the footer and the title carry it. */
+@media (64rem <= width < 90rem) {
+  .site-header--game .site-header__wordmark {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
-}
-
-/* The header search field is 36 px high (design document section 3.2). */
-.site-header__search .search-box,
-.site-header__search .search-box button[type="submit"] {
-  height: 36px;
-}
-
-.site-header__search .search-box input[type="search"] {
-  font-size: var(--text-data);
 }

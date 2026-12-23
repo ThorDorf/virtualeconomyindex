@@ -25,17 +25,16 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
     }
 
     [Fact]
-    public async Task The_navigation_holds_one_open_details_element_per_column_with_plain_links()
+    public async Task The_navigation_holds_one_column_per_group_with_plain_links()
     {
         var document = await LoadAsync(host.Disabled);
 
         var navigation = document.QuerySelector("footer.site-footer #site-navigation")!;
         Assert.Equal("NAV", navigation.TagName);
         Assert.Equal("Site", navigation.GetAttribute("aria-label"));
-        var columns = navigation.QuerySelectorAll("details.site-footer__column").ToList();
+        var columns = navigation.QuerySelectorAll(".site-footer__column").ToList();
         Assert.Equal(2, columns.Count);
-        Assert.All(columns, column => Assert.True(column.HasAttribute("open")));
-        Assert.Equal(["Privacy", "Terms"], columns.Select(column => column.QuerySelector("summary")!.TextContent.Trim()));
+        Assert.Equal(["Privacy", "Terms"], columns.Select(column => column.QuerySelector(".site-footer__heading")!.TextContent.Trim()));
         Assert.Equal(
             ["/cs2/sample/", "/cs2/movers/", "/tools/fees/"],
             navigation.QuerySelectorAll("a").Select(link => link.GetAttribute("href")));
@@ -48,8 +47,10 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
 
         var inner = document.QuerySelector("footer.site-footer")!;
         Assert.Equal(
-            ["nav#site-navigation", "div.site-footer__legal", "p.site-footer__data-line", "p.footer__disclaimer", "p.site-footer__operator"],
-            inner.Children.Select(child => child.Id is { Length: > 0 } id ? $"{child.LocalName}#{id}" : $"{child.LocalName}.{child.ClassName}"));
+            ["div.site-footer__top", "div.site-footer__legal", "p.site-footer__data-line", "p.footer__disclaimer", "p.site-footer__operator"],
+            inner.Children.Select(child => $"{child.LocalName}.{child.ClassName}"));
+        Assert.Equal("Virtual Economy Index", inner.QuerySelector("a.site-footer__brand[href='/']")!.TextContent.Trim());
+        Assert.NotNull(inner.QuerySelector(".site-footer__legal .site-footer__preferences .theme-switch"));
     }
 
     [Fact]

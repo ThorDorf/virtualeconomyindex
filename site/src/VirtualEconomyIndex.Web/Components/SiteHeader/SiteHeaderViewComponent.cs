@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
-using VirtualEconomyIndex.Web.Components.GameSwitcher;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
 
@@ -23,7 +22,6 @@ public sealed class SiteHeaderViewComponent : ViewComponent
 
     private const string HomePath = "/";
     private const string SignInPath = "/account/sign-in/";
-    private const string MenuTargetIdentifier = "site-navigation";
 
     private readonly INavigationService navigationService;
     private readonly IStringLocalizerFactory localizerFactory;
@@ -50,31 +48,25 @@ public sealed class SiteHeaderViewComponent : ViewComponent
         var cancellationToken = HttpContext.RequestAborted;
         var headerEntries = await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken);
         var gameEntries = await navigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, cancellationToken);
-        var currentGameSlug = ViewData[LayoutViewDataKeys.CurrentGameSlug] as string;
+        var hub = GameNavigation.HubOf(gameEntries, ViewData[LayoutViewDataKeys.CurrentGameSlug] as string);
+        var gamePages = GameNavigation.PagesOf(await navigationService.GetEntriesAsync(NavigationArea.Game, cancellationToken), hub);
         var requestPath = HttpContext.Request.Path.Value ?? HomePath;
 
         var model = new SiteHeaderViewModel(
             SiteName: sharedLocalizer["SiteName"].Value,
             HomePath: HomePath,
-            FullLogoPath: "/images/logo-full.svg",
             MarkLogoPath: "/images/logo-mark.svg",
-            Games: BuildGames(gameEntries),
-            CurrentGameSlug: currentGameSlug,
+            Games: gameEntries,
+            CurrentGamePath: hub,
             NavigationLabel: localizer["PrimaryNavigationLabel"].Value,
-            Links: BuildLinks(GameNavigation.ForGame(headerEntries, gameEntries, currentGameSlug), requestPath),
-            ShowCurrencySelector: configuration.GetValue<bool>(CurrencySelectorEnabledKey),
+            GameLinks: gamePages.Count < 2 ? [] : BuildLinks(gamePages, requestPath),
+            SiteLinks: BuildLinks(headerEntries, requestPath),
             SignInLabel: localizer["SignIn"].Value,
-            SignInPath: configuration.GetValue<bool>(AccountsEnabledKey) ? SignInPath : null,
-            MenuLabel: localizer["Menu"].Value,
-            MenuTargetIdentifier: MenuTargetIdentifier);
+            SignInPath: configuration.GetValue<bool>(AccountsEnabledKey) ? SignInPath : null);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/SiteHeader/Default.cshtml", model);
     }
-
-    private List<GameSwitcherEntry> BuildGames(IReadOnlyList<NavigationEntry> entries) => entries
-        .Select(entry => new GameSwitcherEntry(entry.Path.Replace("/", string.Empty, StringComparison.Ordinal), NavigationLabel.Resolve(entry, localizerFactory)))
-        .ToList();
 
     /// <summary>
     /// An entry is current when the request path starts with its path. When entries are nested the longest matching path

@@ -9,7 +9,7 @@ using VirtualEconomyIndex.Web.Tests.Hosting;
 namespace VirtualEconomyIndex.Web.Tests.Layout;
 
 /// <summary>
-/// Every internal link of the header, the navigation drawer, the footer and the 404 page answers in a host configured as
+/// Every internal link of the header, the footer and the 404 page answers in a host configured as
 /// production is (owner report 2026-12-20: every header and footer link answered 404 on the live site). The host runs in
 /// the Production environment with <c>Content:ShowDrafts</c> false against the sample database, with a stored, non-draft
 /// row for each page the layout can link to, so only the status of the content file decides.
@@ -36,7 +36,7 @@ public sealed class LayoutLinksIntegrationTests : IAsyncLifetime, IDisposable
     private static readonly string[] CheckedPages = ["/", "/this-page-does-not-exist/"];
 
     private const string LayoutLinkSelector =
-        "header.site-header a[href], dialog.navigation-drawer a[href], footer.site-footer a[href], .error-page__links a[href]";
+        "header.site-header a[href], footer.site-footer a[href], .error-page__links a[href]";
 
     private const string PublishedAboutText = """
         ---

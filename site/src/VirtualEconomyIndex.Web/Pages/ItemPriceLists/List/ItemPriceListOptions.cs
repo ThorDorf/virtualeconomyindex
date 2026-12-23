@@ -11,6 +11,10 @@ public sealed class ItemPriceListOptions
     [Range(1, 200)]
     public int MaximumItems { get; set; }
 
+    /// <summary>The lists of a game that are named in the bar of its pages.</summary>
+    [Range(0, 5)]
+    public int NavigationListCount { get; set; }
+
     /// <summary>The rows of the exchange board on the page of the game; the list itself has them all.</summary>
     [Range(1, 50)]
     public int BoardExcerptItems { get; set; }

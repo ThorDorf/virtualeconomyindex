@@ -1,0 +1,23 @@
+{
+  "GamesMenu": {
+    "Games": {
+      "cs2": { "Drawing": "crate-orange", "Tint": 1 },
+      "osrs": { "Drawing": "coins-orange", "Tint": 2 },
+      "rs3": { "Drawing": "crown-blue", "Tint": 8 },
+      "mtg": { "Drawing": "card-red", "Tint": 0 },
+      "pokemon": { "Drawing": "pack-teal", "Tint": 6 },
+      "yu-gi-oh": { "Drawing": "card-violet", "Tint": 9 },
+      "poe": { "Drawing": "orb-orange", "Tint": 1 },
+      "poe2": { "Drawing": "orb-teal", "Tint": 5 },
+      "hypixel-skyblock": { "Drawing": "pickaxe-teal", "Tint": 5 },
+      "albion": { "Drawing": "shield-green", "Tint": 4 },
+      "ffxiv": { "Drawing": "crystal-blue", "Tint": 7 },
+      "eve": { "Drawing": "ship-violet", "Tint": 9 },
+      "gw2": { "Drawing": "ring-red", "Tint": 0 },
+      "warframe": { "Drawing": "helmet-violet", "Tint": 8 },
+      "rust": { "Drawing": "gear-orange", "Tint": 1 },
+      "dota2": { "Drawing": "axe-red", "Tint": 0 },
+      "tf2": { "Drawing": "key-orange", "Tint": 2 }
+    }
+  }
+}

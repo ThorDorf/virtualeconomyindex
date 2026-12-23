@@ -22,7 +22,7 @@ namespace VirtualEconomyIndex.Web.Tests.Layout;
 /// <summary>
 /// A page at <see cref="RoutePath"/> that uses the shared layout through <c>Pages/_ViewStart.cshtml</c>. Query parameters:
 /// <c>rail=1</c> defines the <c>Rail</c> section, <c>head=1</c> defines the <c>Head</c> section, <c>scripts=a,b</c>
-/// requires those scripts in order.
+/// requires those scripts in order, <c>game=cs2</c> makes it a page of that game.
 /// </summary>
 [RazorCompiledItemMetadata("RouteTemplate", RoutePath)]
 [RazorCompiledItemMetadata("Identifier", ViewPath)]
@@ -44,6 +44,7 @@ public sealed class LayoutProbePage : Page
         ViewData[LayoutViewDataKeys.RobotsDirective] = RobotsDirective;
 
         var query = HttpContext.Request.Query;
+        ViewData[LayoutViewDataKeys.CurrentGameSlug] = (string?)query["game"];
         var registry = HttpContext.RequestServices.GetRequiredService<IPageScriptRegistry>();
         foreach (var scriptName in query["scripts"].ToString().Split(',', StringSplitOptions.RemoveEmptyEntries))
         {

@@ -1,0 +1,53 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@using VirtualEconomyIndex.Web.Components.SiteHeader
+@using VirtualEconomyIndex.Web.Components.TagHelpers
+@model VirtualEconomyIndex.Web.Components.GamesMenu.GamesMenuViewModel
+@functions {
+    private static string? CurrentOf(SiteHeaderLink link) => link.IsCurrent ? "page" : null;
+}
+<require-script name="menu" />
+<details class="games-menu" data-enhance="menu">
+  @if (Model.CurrentGame is { } current)
+  {
+      <summary class="games-menu__trigger games-menu__trigger--game" data-item-tint="@current.Tint">@if (current.PictureUrl is not null){<img src="@current.PictureUrl" alt="" width="32" height="32">}<span class="games-menu__name">@current.Name</span><icon name="@IconNames.ChevronDown" size="16" /></summary>
+  }
+  else
+  {
+      <summary class="games-menu__trigger"><span class="games-menu__menu-icon"><icon name="@IconNames.Menu" size="20" /></span><span class="games-menu__name">@Model.GamesLabel</span><icon name="@IconNames.ChevronDown" size="16" /></summary>
+  }
+  <div class="games-menu__panel">
+    @if (Model.CurrentGame is not null && Model.GameLinks.Count > 0)
+    {
+        <nav class="games-menu__game-links" aria-label="@Model.CurrentGame.Name" data-item-tint="@Model.CurrentGame.Tint">
+          @foreach (var link in Model.GameLinks)
+          {
+              <a href="@link.Path" aria-current="@CurrentOf(link)">@link.Text</a>
+          }
+        </nav>
+    }
+    @if (Model.SiteLinks.Count > 0)
+    {
+        <nav class="@(Model.GameLinks.Count == 0 ? "games-menu__site-links games-menu__site-links--in-header" : "games-menu__site-links")" aria-label="@Model.SiteLabel">
+          @foreach (var link in Model.SiteLinks)
+          {
+              <a href="@link.Path" aria-current="@CurrentOf(link)">@link.Text</a>
+          }
+          @if (Model.SignInPath is not null)
+          {
+              <span class="games-menu__account" data-account-region><a href="@Model.SignInPath" data-sign-in-link>@Model.SignInLabel</a></span>
+          }
+        </nav>
+    }
+    @if (Model.Games.Count > 0)
+    {
+        <nav aria-label="@Model.GamesLabel">
+          <ul class="games-menu__games">
+            @foreach (var game in Model.Games)
+            {
+                <li><a class="games-menu__tile" href="@game.Path" data-item-tint="@game.Tint" aria-current="@(game == Model.CurrentGame ? "true" : null)">@if (game.PictureUrl is not null){<img src="@game.PictureUrl" alt="" width="96" height="96" loading="lazy">}<span>@game.Name</span></a></li>
+            }
+          </ul>
+        </nav>
+    }
+  </div>
+</details>

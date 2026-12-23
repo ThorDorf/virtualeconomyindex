@@ -15,6 +15,15 @@ public static class GameText
     public static string WordingOf(string gameName, string? attributesJson) =>
         SealedTradingCardProduct.TryRead(attributesJson) is null ? gameName : gameName + SealedSuffix;
 
+    /// <summary>The key a game words its own way, or the shared key: for a label that is looked up later.</summary>
+    public static string KeyForGame(this IStringLocalizer text, string key, string gameName)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        var keyOfGame = key + "." + gameName;
+        return text[keyOfGame].ResourceNotFound ? key : keyOfGame;
+    }
+
     public static string ForGame(this IStringLocalizer text, string key, string gameName, params object[] arguments)
     {
         ArgumentNullException.ThrowIfNull(text);

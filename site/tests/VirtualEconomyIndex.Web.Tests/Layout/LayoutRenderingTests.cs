@@ -210,7 +210,7 @@ public sealed class LayoutRenderingTests : IClassFixture<LayoutRenderingTests.Ho
         var (_, document) = await LoadAsync(LayoutProbePage.RoutePath);
 
         Assert.Equal("/", document.QuerySelector("header.site-header a")!.GetAttribute("href"));
-        Assert.Equal("Site", document.QuerySelector("footer.site-footer > nav#site-navigation")!.GetAttribute("aria-label"));
+        Assert.Equal("Site", document.QuerySelector("footer.site-footer nav#site-navigation")!.GetAttribute("aria-label"));
         Assert.NotNull(document.QuerySelector("div#consent-banner"));
         var toastRegion = document.QuerySelector("div#toast-region")!;
         Assert.Equal("status", toastRegion.GetAttribute("role"));
