@@ -180,7 +180,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         var games = await gameListQuery.GetAsync(cancellationToken);
         foreach (var summary in (await ArticleList.ReadAllAsync(contentDocumentService, cancellationToken)).Where(article => GameGroups.IsOpen(article.GameSlug, games)))
         {
-            var article = await contentDocumentService.GetByUrlPathAsync(summary.UrlPath, cancellationToken);
+            var article = await contentDocumentService.GetOutlineAsync(summary.UrlPath, cancellationToken);
             var isNaming = article?.FrontMatter.RelatedTerms.Contains(termSlug, StringComparer.Ordinal) == true;
             (isNaming ? naming : others).Add(new LinkCandidate(summary.Title, summary.UrlPath, IndexState.Indexable));
         }

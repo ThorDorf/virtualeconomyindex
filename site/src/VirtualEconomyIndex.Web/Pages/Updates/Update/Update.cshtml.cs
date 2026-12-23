@@ -186,7 +186,7 @@ public sealed class UpdateModel(
         var frontMatter = Document.FrontMatter;
         var author = string.IsNullOrEmpty(frontMatter.Author)
             ? null
-            : (await contentDocuments.GetByUrlPathAsync(LearnPaths.Author(frontMatter.Author), cancellationToken))?.FrontMatter;
+            : (await contentDocuments.GetOutlineAsync(LearnPaths.Author(frontMatter.Author), cancellationToken))?.FrontMatter;
         var publishedOn = ToInstant(frontMatter.Published) ?? new DateTimeOffset(Document.ModifiedAtUtc, TimeSpan.Zero);
         var updatedOn = ToInstant(frontMatter.Updated);
         IReadOnlyList<BreadcrumbItem> trail = [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))];

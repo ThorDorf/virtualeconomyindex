@@ -41,7 +41,7 @@ public sealed partial class NavigationTargetAvailability(
         {
             using var scope = scopeFactory.CreateScope();
             var documentService = scope.ServiceProvider.GetRequiredService<IContentDocumentService>();
-            available = await documentService.GetByUrlPathAsync(path, cancellationToken).ConfigureAwait(false) is not null;
+            available = await documentService.GetOutlineAsync(path, cancellationToken).ConfigureAwait(false) is not null;
         }
         catch (DbException exception)
         {

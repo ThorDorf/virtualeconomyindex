@@ -31,7 +31,7 @@ public sealed class MethodologyLinkSection(
                      settings.MethodologyPathsOfGames.GetValueOrDefault(gameSlug) ?? settings.MethodologyPath,
                  })
         {
-            if (!string.IsNullOrEmpty(path) && await contentDocuments.GetByUrlPathAsync(path, cancellationToken) is { } page)
+            if (!string.IsNullOrEmpty(path) && await contentDocuments.GetOutlineAsync(path, cancellationToken) is { } page)
             {
                 return new MethodologyLinkModel(text["LinkText"].Value, page.UrlPath);
             }
