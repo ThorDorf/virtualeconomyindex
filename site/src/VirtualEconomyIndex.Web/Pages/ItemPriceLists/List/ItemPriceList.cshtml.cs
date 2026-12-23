@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
-using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
@@ -25,7 +24,7 @@ namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 public sealed class ItemPriceListModel(
     ItemPriceListReader reader,
     ItemPriceListViewBuilder viewBuilder,
-    ItemPriceListMethodComparisonBuilder methodComparisonBuilder,
+    ItemPriceListMethodComparer methodComparer,
     ItemPriceListRecipeComparisonBuilder recipeComparisonBuilder,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
@@ -64,7 +63,7 @@ public sealed class ItemPriceListModel(
         }
 
         View = viewBuilder.Build(gameSlug, listSlug, list);
-        Methods = await CompareMethodsAsync(gameSlug, listSlug, list, cancellationToken);
+        Methods = await methodComparer.CompareAsync(gameSlug, listSlug, list, cancellationToken);
         if (Methods?.Lead is { } lead)
         {
             var stage = recipeComparisonBuilder.WithLead(View.Stage, lead) with
@@ -108,14 +107,6 @@ public sealed class ItemPriceListModel(
         return Page();
     }
 
-    private async Task<ItemPriceListMethodComparison?> CompareMethodsAsync(string gameSlug, string listSlug, ItemPriceListReadModel list, CancellationToken cancellationToken)
-    {
-        var methodPrices = await reader.ReadMethodPricesAsync(gameSlug, listSlug, cancellationToken);
-        return options.Value.Games[gameSlug].Lists[listSlug].Methods.Values.Any(method => method.Recipes.Count > 0)
-            ? recipeComparisonBuilder.Build(gameSlug, listSlug, methodPrices)
-            : methodComparisonBuilder.Build(gameSlug, listSlug, list, methodPrices);
-    }
-
     /// <summary>The lists that follow this one, starting over at the first; the reader caches them for their own pages too.</summary>
     private async Task<IReadOnlyList<StageContent>> BuildNextStagesAsync(string gameSlug, string listSlug, ItemPriceListGameOptions game, CancellationToken cancellationToken)
     {
@@ -133,7 +124,7 @@ public sealed class ItemPriceListModel(
             {
                 // The first keeps the colour of the game, the second is neutral, so that the two stand apart.
                 var stage = viewBuilder.BuildNextStage(gameSlug, nextSlug, next);
-                if ((await CompareMethodsAsync(gameSlug, nextSlug, next, cancellationToken))?.Lead is { } lead)
+                if ((await methodComparer.CompareAsync(gameSlug, nextSlug, next, cancellationToken))?.Lead is { } lead)
                 {
                     stage = recipeComparisonBuilder.WithLead(stage, lead);
                 }

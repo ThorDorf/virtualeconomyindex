@@ -5,6 +5,20 @@
       "MaximumRowCount": 50,
       "MaximumCaseValuationLagDays": 1,
       "FeesMethodologyPath": "/methodology/marketplace-fees/",
+      "MinimumMarketplaceCounts": {
+        "cs2": 3
+      },
+      "StatTrakPriceSteps": [ 1, 10, 50, 200 ],
+      "MinimumStatTrakPairs": 20,
+      "MinimumStatTrakListPrice": 5,
+      "MinimumStatTrakSavingPercent": 5,
+      "HighAlchemy": {
+        "osrs": {
+          "RuneName": "Nature rune",
+          "CastsPerHour": 1200,
+          "BuyLimitHours": 4
+        }
+      },
       "DataSources": {
         "Skinport": {
           "Taken": "Lowest ask and number of listings",

@@ -37,11 +37,11 @@ public sealed class InlineValueHtml(IDisplayFormatter formatter, IStringLocalize
     }
 
     public IHtmlContent Money(decimal amount, string currencyCode, string source, DateTime observedAtUtc) =>
-        MoneyElement(amount, currencyCode, formatter.FormatPrice(amount, currencyCode), source, observedAtUtc);
+        MoneyElement(amount, currencyCode, formatter.FormatPrice(amount, OwnCurrencyOfPage(currencyCode)), source, observedAtUtc);
 
     /// <summary>A market value such as <c>$4.21B</c>.</summary>
     public IHtmlContent MarketValue(decimal amount, string currencyCode, string source, DateTime observedAtUtc) =>
-        MoneyElement(amount, currencyCode, formatter.FormatMarketValue(amount, currencyCode), source, observedAtUtc);
+        MoneyElement(amount, currencyCode, formatter.FormatMarketValue(amount, OwnCurrencyOfPage(currencyCode)), source, observedAtUtc);
 
     public string CaseValuationSource => localizer["CaseValuationSource"].Value;
 
@@ -77,13 +77,20 @@ public sealed class InlineValueHtml(IDisplayFormatter formatter, IStringLocalize
         return link.LabelText is null ? anchor : Compose("LinkLabel", anchor, link.LabelText);
     }
 
+    /// <summary>
+    /// The read side names dollars for every game. In a text about a game with its own currency the amounts are in that currency,
+    /// which the formatter knows: null.
+    /// </summary>
+    private string? OwnCurrencyOfPage(string currencyCode) =>
+        !formatter.PricesAreConvertible && string.Equals(currencyCode, DollarCode, StringComparison.Ordinal) ? null : currencyCode;
+
     private HtmlString MoneyElement(decimal amount, string currencyCode, string text, string source, DateTime observedAtUtc)
     {
         var encoder = HtmlEncoder.Default;
         var invariant = formatter.FormatInvariantAmount(amount);
         var observedAt = formatter.FormatDateTime(new DateTimeOffset(DateTime.SpecifyKind(observedAtUtc, DateTimeKind.Utc)));
         var title = string.Format(CultureInfo.InvariantCulture, localizer["MoneyTitle"].Value, source, observedAt);
-        var currencyAttribute = string.Equals(currencyCode, DollarCode, StringComparison.Ordinal)
+        var currencyAttribute = OwnCurrencyOfPage(currencyCode) is DollarCode
             ? " data-currency-amount=\"" + encoder.Encode(invariant) + "\""
             : string.Empty;
         return new HtmlString(

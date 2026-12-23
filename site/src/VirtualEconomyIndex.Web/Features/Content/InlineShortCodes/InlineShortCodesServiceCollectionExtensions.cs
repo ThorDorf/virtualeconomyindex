@@ -38,6 +38,8 @@ public static class InlineShortCodesServiceCollectionExtensions
         services.AddScoped<IShortCodeResolver, FirstObservationDateShortCodeResolver>();
         services.AddScoped<IShortCodeResolver, AsOfShortCodeResolver>();
         services.AddScoped<IShortCodeResolver, MarketplaceLinkShortCodeResolver>();
+        services.AddScoped<IShortCodeResolver, StatTrakShortCodeResolver>();
+        services.AddScoped<IShortCodeResolver, TrainingShortCodeResolver>();
         return services;
     }
 }
