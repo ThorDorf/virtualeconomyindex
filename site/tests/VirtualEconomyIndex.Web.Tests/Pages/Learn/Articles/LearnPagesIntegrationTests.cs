@@ -92,8 +92,8 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("Learn", document.QuerySelector("main h1")!.TextContent.Trim());
         Assert.NotNull(document.QuerySelector($"main a[href='{ArticlePath}']"));
-        Assert.Equal("Counter-Strike 2", document.QuerySelector("main #game-cs2 h2")!.TextContent.Trim());
-        Assert.NotNull(document.QuerySelector("main #game-cs2 .editorial-tiles"));
+        Assert.Equal("Counter-Strike 2", document.QuerySelector("main h2#game-cs2")!.TextContent.Trim());
+        Assert.NotNull(document.QuerySelector("main h2#game-cs2 ~ .editorial-tiles"));
     }
 
     [Theory]
@@ -188,7 +188,7 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
 
     private HostHolder CreateHost(string root) => new(new HostingWebApplicationFactory(
         fixture.ConnectionString,
-        new Dictionary<string, string?> { ["Content:RootDirectory"] = root }));
+        new Dictionary<string, string?> { ["Content:RootDirectory"] = root, ["Learn:ContentsMinimumWords"] = "0" }));
 
     private async Task InsertArticleRowAsync(string slug, string title)
     {
