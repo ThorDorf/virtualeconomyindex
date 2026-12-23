@@ -12,7 +12,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.TradingCardsCatalogueImportJob;
 
 /// <summary>
 /// Creates and updates the cards of one card game the site follows from the snapshot of its <see cref="TcgCsvCardConnector"/>
-/// (EXP-039, EXP-052): every set is a category, every card an item and every finish or edition a variant. It sends no request of
+/// (EXP-039, EXP-052): every set and every kind of sealed product is a category, every card or product an item and every finish or edition a variant. It sends no request of
 /// its own.
 /// </summary>
 public abstract class TradingCardsCatalogueImportJobBase(
@@ -53,12 +53,17 @@ public abstract class TradingCardsCatalogueImportJobBase(
         }
 
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        var items = TradingCardSelector.Select(cards, followed.ToHashSet(StringComparer.Ordinal), today, settings, CreateNames, CreateAttributes);
+        var followedKeys = followed.ToHashSet(StringComparer.Ordinal);
+        var cardItems = TradingCardSelector.Select([.. cards.Where(card => !card.IsSealed)], followedKeys, today, settings, CreateNames, CreateAttributes);
+        var sealedProducts = TradingCardSelector.SelectSealedProducts([.. cards.Where(card => card.IsSealed)], followedKeys, today, settings);
+
+        // The cards come first, because the first items of a game get the longest history; the kinds of sealed products head the lists.
+        List<ExchangeCatalogueItem> items = [.. cardItems, .. sealedProducts];
         var target = new ExchangeCatalogueTarget(
             settings.GameSlug,
             settings.ItemClassKey,
             [settings.MarketplaceSlug],
-            [.. items.Select(item => item.CategoryName).Distinct(StringComparer.Ordinal)],
+            [.. sealedProducts.Concat(cardItems).Select(item => item.CategoryName).Distinct(StringComparer.Ordinal)],
             settings.BatchSize);
 
         // Rows written by an earlier step are followed now, so the list keeps its order only while the snapshot stays the same.

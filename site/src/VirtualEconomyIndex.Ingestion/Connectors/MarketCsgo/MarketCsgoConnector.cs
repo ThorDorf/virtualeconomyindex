@@ -19,6 +19,9 @@ public sealed partial class MarketCsgoConnector(
     /// <summary>Documented path of the dollar price file, relative to <c>Connectors:MarketCsgo:BaseAddress</c>.</summary>
     private const string PricePath = "api/v2/prices/USD.json";
 
+    /// <summary>The HTTP client of the sister sites: its own rate limit and pause, so that a site that blocks us does not stop the main one.</summary>
+    internal const string SisterSitesClientName = "MarketCsgoSisterSites";
+
     public static string StaticConnectorName => "MarketCsgo";
 
     public string ConnectorName => StaticConnectorName;
@@ -31,15 +34,19 @@ public sealed partial class MarketCsgoConnector(
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (!optionsMonitor.Get(ConnectorName).Enabled)
+        ConnectorOptions options = optionsMonitor.Get(ConnectorName);
+        if (!options.Enabled)
         {
             LogPollSkippedWhileSwitchedOff(logger);
             yield break;
         }
 
-        using HttpClient client = httpClientFactory.CreateClient(ConnectorName);
+        // Each other game has a sister site of the same operator with the same price file, for example https://rust.tm/.
+        string? gameSite = options.Games.GetValueOrDefault(context.GameSlug)?.BaseAddress;
+        Uri priceAddress = string.IsNullOrEmpty(gameSite) ? new Uri(PricePath, UriKind.Relative) : new Uri(new Uri(gameSite), PricePath);
+        using HttpClient client = httpClientFactory.CreateClient(string.IsNullOrEmpty(gameSite) ? ConnectorName : SisterSitesClientName);
         using HttpResponseMessage response = await client
-            .GetAsync(new Uri(PricePath, UriKind.Relative), HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+            .GetAsync(priceAddress, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
 
@@ -53,7 +60,7 @@ public sealed partial class MarketCsgoConnector(
 
         foreach (MarketplaceObservation observation in result.Observations)
         {
-            yield return observation;
+            yield return string.IsNullOrEmpty(gameSite) ? observation : observation with { ListingUrl = gameSite };
         }
     }
 

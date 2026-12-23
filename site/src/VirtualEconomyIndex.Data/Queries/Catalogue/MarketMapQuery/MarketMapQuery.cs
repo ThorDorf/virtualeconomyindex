@@ -86,7 +86,7 @@ internal sealed class MarketMapQuery(
                     CategoryPath = item.Category!.Path,
                     RarityColourHex = item.Rarity!.ColourHex,
                     referencePrice.VariantIdentifier,
-                    VersionLabel = item.Variants.Count > 1 ? item.DefaultVariant!.Label : null,
+                    VersionLabel = item.Variants.Where(variant => variant.Identifier == item.DefaultVariantIdentifier).Select(variant => variant.Label).FirstOrDefault(),
                     Price = referencePrice.Price!.Value,
                     referencePrice.CalculatedAtUtc,
                     referencePrice.ListedValue,

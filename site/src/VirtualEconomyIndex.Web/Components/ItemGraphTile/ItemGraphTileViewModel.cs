@@ -12,4 +12,10 @@ public sealed record ItemGraphTileViewModel(
     string? GroundPoints,
     string ViewBox,
     string? Caption,
-    string? Note);
+    string? Note)
+{
+    private const int LongPriceLength = 11;
+
+    /// <summary>Whether the price is one of many digits, such as "149,999,997 gp", which needs smaller figures in a narrow tile.</summary>
+    public bool IsPriceLong => PriceText?.Length > LongPriceLength;
+}

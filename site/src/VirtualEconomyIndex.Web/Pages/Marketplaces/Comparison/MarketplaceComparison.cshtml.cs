@@ -220,7 +220,8 @@ public sealed class MarketplaceComparisonModel(
             ItemPageBodyBuilder.ItemPath(gap.Item.GameSlug, gap.Item.ItemSlug),
             gap.Item.ImageSourceUrl,
             gap.Lower,
-            Note: ItemGridEntry.NoteOf(VariantLabels.Shown(gap.Item.VariantLabel), text["Gap", formatter.FormatSharePercent((gap.Higher - gap.Lower) / gap.Higher * Hundred), cheaperOnFirst ? comparison.Second.Name : comparison.First.Name].Value)))
+            Note: ItemGridEntry.NoteOf(VariantLabels.Shown(gap.Item.VariantLabel), text["Gap", formatter.FormatSharePercent((gap.Higher - gap.Lower) / gap.Higher * Hundred), cheaperOnFirst ? comparison.Second.Name : comparison.First.Name].Value),
+            WatchPath: ItemGridEntry.NotWatchable))
         .ToList();
 
     private List<ComparisonFeeRow> BuildFeeRows(MarketplaceVersusReadModel comparison)

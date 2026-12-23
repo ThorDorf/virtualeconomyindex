@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Html;
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.TagHelpers;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 
 namespace VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
@@ -95,7 +96,7 @@ public sealed class InlineValueHtml(IDisplayFormatter formatter, IStringLocalize
             : string.Empty;
         return new HtmlString(
             "<data value=\"" + encoder.Encode(invariant) + "\"" + currencyAttribute + " title=\"" + encoder.Encode(title) + "\">"
-            + encoder.Encode(text) + "</data>");
+            + (currencyCode == DisplayFormatter.CopperCode ? CoinTagHelper.Draw(encoder.Encode(text)) : encoder.Encode(text)) + "</data>");
     }
 
     private HtmlString Compose(string resourceKey, IHtmlContent first, string second)

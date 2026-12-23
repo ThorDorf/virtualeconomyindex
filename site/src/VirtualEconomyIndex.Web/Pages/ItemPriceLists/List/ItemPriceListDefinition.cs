@@ -1,3 +1,6 @@
+using System.ComponentModel.DataAnnotations;
+using VirtualEconomyIndex.Web.Components.ItemTint;
+
 namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 
 /// <summary>One price list: named items, or the most traded items of the game when no item is named.</summary>
@@ -9,10 +12,20 @@ public sealed class ItemPriceListDefinition
     /// <summary>The file name of our own drawing that stands for the list on the start page of the game, such as <c>bone-neutral</c>.</summary>
     public string? Drawing { get; set; }
 
+    /// <summary>The colour of the list on its stage and its card: a hue step of the design system. Null takes that of the game.</summary>
+    [Range(0, ItemTintColour.HueCount - 1)]
+    public int? Tint { get; set; }
+
     /// <summary>What the experience of an item is multiplied by in the training method the list describes.</summary>
     public decimal ExperienceMultiplier { get; set; } = 1m;
 
     public IList<ItemPriceListItem> Items { get; } = [];
+
+    /// <summary>True for the most traded items of the game.</summary>
+    public bool IsRankedByValue => Items.Count == 0;
+
+    /// <summary>True for a list about training a skill.</summary>
+    public bool IsTraining => Methods.Count > 0 || Items.Any(item => item.Experience is > 0m);
 
     /// <summary>The item the methods are compared with in the text: one that every method for the items of the list can use.</summary>
     public string? MethodExampleItem { get; set; }

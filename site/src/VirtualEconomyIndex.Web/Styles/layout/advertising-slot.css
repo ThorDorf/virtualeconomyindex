@@ -176,7 +176,18 @@
   }
 }
 
+/* Shown at one width only (task MON-011). After the rules above, so it wins over them. */
+@media (width < 48rem) {
+  .advertising-slot--desktop-only {
+    display: none;
+  }
+}
+
 @media (width >= 48rem) {
+  .advertising-slot--mobile-only {
+    display: none;
+  }
+
   .advertising-slot--leaderboard {
     --advertising-slot-width: 728px;
     --advertising-slot-height: 90px;

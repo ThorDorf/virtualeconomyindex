@@ -144,6 +144,18 @@ public sealed class ItemListQueryTests
     }
 
     [Fact]
+    public async Task OnlyWeeklyGainersKeepsTheItemsOfTheCalculatedList()
+    {
+        var all = await GetAsync(null, NoFilter with { OnlyWeeklyGainers = false }, ItemListSort.Change7DaysDescending, new PagedRequest(1, DefaultPageSize));
+        var gainers = await GetAsync(null, NoFilter with { OnlyWeeklyGainers = true }, ItemListSort.Change7DaysDescending, new PagedRequest(1, DefaultPageSize));
+
+        Assert.NotNull(all);
+        Assert.NotNull(gainers);
+        Assert.InRange(gainers.TotalCount, 1, all.TotalCount - 1);
+        Assert.All(gainers.Items, item => Assert.True(item.ChangePercent7Days > 0m));
+    }
+
+    [Fact]
     public async Task SecondPageOfFiveDoesNotRepeatTheFirstPage()
     {
         var first = await GetAsync("rifles", NoFilter, ItemListSort.PriceAscending, new PagedRequest(1, 5));

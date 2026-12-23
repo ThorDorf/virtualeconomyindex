@@ -102,9 +102,11 @@ internal sealed class MarketplaceListQuery : IMarketplaceListQuery
             return new MarketplaceListReadModel([]);
         }
 
+        IQueryable<int> comparedVariants = MainGameVariants.Identifiers(context);
         Dictionary<short, int> coverage = (await context.Set<MarketplaceListingSummary>()
             .AsNoTracking()
-            .Where(summary => summary.LastSeenAtUtc >= staleBeforeUtc && summary.LowestPrice != null)
+            .Where(summary => summary.LastSeenAtUtc >= staleBeforeUtc && summary.LowestPrice != null
+                && comparedVariants.Contains(summary.VariantIdentifier))
             .GroupBy(summary => summary.MarketplaceIdentifier)
             .Select(group => new MarketplaceListQueryCoverageRow(group.Key, group.Count()))
             .ToListAsync(cancellationToken))
@@ -112,7 +114,8 @@ internal sealed class MarketplaceListQuery : IMarketplaceListQuery
 
         List<MarketplaceListQueryCheapestRow> cheapestRows = await context.Set<ReferencePrice>()
             .AsNoTracking()
-            .Where(referencePrice => referencePrice.Price != null)
+            .Where(referencePrice => referencePrice.Price != null
+                && comparedVariants.Contains(referencePrice.VariantIdentifier))
             .GroupBy(referencePrice => referencePrice.LowestMarketplaceIdentifier)
             .Select(group => new MarketplaceListQueryCheapestRow(group.Key, group.Count()))
             .ToListAsync(cancellationToken);

@@ -170,7 +170,8 @@ public sealed class MarketplaceProfileModel(
             ItemPageBodyBuilder.ItemPath(item.GameSlug, item.ItemSlug),
             item.ImageSourceUrl,
             item.Price.Amount,
-            Note: ItemGridEntry.NoteOf(VariantLabels.Shown(item.VariantLabel), text["Saving", formatter.FormatSharePercent(item.SavingPercent)].Value)))
+            Note: ItemGridEntry.NoteOf(VariantLabels.Shown(item.VariantLabel), text["Saving", formatter.FormatSharePercent(item.SavingPercent)].Value),
+            WatchPath: ItemPageBodyBuilder.VariantPath(item.GameSlug, item.ItemSlug, item.VariantSlug)))
         .ToList();
 
     private List<MarketplaceProfileFeeRow> BuildFeeRows(MarketplacePageReadModel page)

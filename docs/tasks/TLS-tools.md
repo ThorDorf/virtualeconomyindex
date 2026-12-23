@@ -49,6 +49,7 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 | TLS-019 | Sticker craft calculator and pattern lookup (coarse) | 3 | `page:tool-sticker-craft-calculator`, `page:tool-pattern-lookup` |
 | TLS-020 | Game currency converter (coarse) | 4 | `page:tool-currency-converter` |
 | TLS-021 | What if you had bought it? | 1 | `page:tool-what-if-you-had-bought` |
+| TLS-022 | Trade-up calculator opens with a real example | 1 | `feature:trade-up-example` |
 
 ## Tasks
 
@@ -680,3 +681,31 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
 **Out of scope.** Selling fees, whole items only, several purchases, and anything with stakes, prizes or virtual money (POS-5).
+
+## Added on 2026-12-22
+
+What was built without a task of its own, and the gaps that are known.
+
+### TLS-022 Trade-up calculator opens with a real example
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: feature:trade-up-example
+- Depends on: TLS-018
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Tools/TradeUpCalculator/TradeUpExampleOptions.cs`, `site/src/VirtualEconomyIndex.Web/Pages/Tools/TradeUpCalculator/_TradeUpWorkedExample.cshtml`
+- Read first: task TLS-018
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. A visitor sees a finished trade-up with pictures before typing anything, and fills in one row instead of ten.
+
+**Steps.**
+1. The page shows the first example from the settings that has a price for everything.
+2. An empty row takes the values of the row above; a name without its exterior takes the one of its float.
+
+**Acceptance.**
+- [ ] Without an example that can be priced the form is empty.
+- [ ] A mistake that fills several rows is named once.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Suggesting profitable trade-ups.

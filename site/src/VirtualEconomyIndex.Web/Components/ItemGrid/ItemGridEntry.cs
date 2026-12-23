@@ -12,8 +12,12 @@ public sealed record ItemGridEntry(
     string? ChangeWindow = null,
     RarityGrade? Grade = null,
     string? Note = null,
-    int? Tint = null)
+    int? Tint = null,
+    string? WatchPath = null)
 {
+    /// <summary>The <see cref="WatchPath"/> of a card that gets no star, because it shows a version whose address is not known.</summary>
+    public const string NotWatchable = "none";
+
     /// <summary>One quiet line of the parts that are known, such as the version of the item and what is said about its price.</summary>
     public static string? NoteOf(params ReadOnlySpan<string?> parts)
     {

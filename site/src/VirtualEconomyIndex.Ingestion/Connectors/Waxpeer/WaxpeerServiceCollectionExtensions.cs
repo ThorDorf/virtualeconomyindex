@@ -12,6 +12,7 @@ public static class WaxpeerServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddMarketplaceConnector<WaxpeerConnector>(configuration);
+        services.AddSingleton<IWaxpeerItemClient, WaxpeerItemClient>();
 
         services.AddOptions<WaxpeerOptions>()
             .Bind(configuration.GetSection(WaxpeerOptions.SectionName))

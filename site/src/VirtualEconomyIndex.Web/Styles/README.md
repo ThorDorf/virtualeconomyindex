@@ -9,6 +9,7 @@ tokens/                      design tokens: tokens.css, theme-light.css, change-
 base/                        reset, typography, accessibility, numeric, prose
 layout/                      page, site header, site footer, advertising slot
 components/{kebab-name}.css  exactly one file per component
+page-components/{kebab-name}.css  a component that only a few pages use: its own small style sheet
 build/DesignSystem.targets   build steps around the Tailwind run
 ```
 
@@ -18,7 +19,12 @@ and `tokens/theme-light-system.generated.css` (the light block repeated for `[da
 **One component, one CSS file, no shared file edited.** A component task adds `components/{kebab-name}.css`
 and nothing else here; the index is generated. Token, base, layout and `site.css` changes are serial DES tasks.
 CSS outside `tokens/` uses `var(--token)` only: no hexadecimal colour, no pixel font size, no `@apply`
-(`StyleRulesTests`). The build fails when the compressed `site.css` exceeds `StyleSheetBudgetBytes` (30720).
+(`StyleRulesTests`). The build fails when the compressed `site.css` and the three largest page components together
+exceed `StyleSheetBudgetBytes` (30720), the limit of a page (decision TECH-6).
+
+**A component of one game or one kind of page goes into `page-components/`.** Its markup starts with
+`<require-style name="{kebab-name}" />`; the layout then links `wwwroot/styles/{kebab-name}.css` in the head of the pages
+that show it.
 
 Build commands, from the repository root:
 

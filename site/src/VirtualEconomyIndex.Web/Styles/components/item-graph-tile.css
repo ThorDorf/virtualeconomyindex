@@ -131,11 +131,25 @@
     font-size: var(--text-heading-3);
     white-space: normal;
   }
+
+  /* Prices in coins are long: "75g 38s 68c" has to fit in half a phone screen. */
+  .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__price {
+    font-size: var(--text-heading-3);
+    white-space: nowrap;
+  }
 }
 
 /* On a phone a last single tile takes the whole row instead of leaving a hole. */
 @media (width < 40rem) {
-  .item-grid > li:nth-child(odd):last-child:has(.item-graph-tile:not(:has(.item-graph-tile__image))) {
+  .item-grid > li:nth-child(odd):last-child:has(.item-graph-tile):not(:has(.item-graph-tile__image)) {
     grid-column: 1 / -1;
+  }
+}
+
+/* Two tiles share the width of a phone: a price of nine digits or more, such as 81,799,000,000 gp, gets figures that fit. */
+@media (width < 40rem) {
+  .item-graph-tile__price--long {
+    font-size: min(var(--text-heading-3), 4.4vw);
+    white-space: nowrap;
   }
 }

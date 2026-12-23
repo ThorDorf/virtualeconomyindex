@@ -15,8 +15,8 @@ namespace VirtualEconomyIndex.Worker.ExchangeCatalogue;
 
 /// <summary>
 /// Creates and updates the catalogue of a game whose items trade on its own exchange, from any source: the categories, then per
-/// item its variants and their identifiers at the exchange. Never deletes a row and never changes a slug (decision URL-5). The
-/// variants of an item are written once, with the item.
+/// item its variants and their identifiers at the exchange. Never deletes a row and never changes a slug (decision URL-5). A
+/// variant the list gains later is added to its stored item.
 /// </summary>
 public sealed class ExchangeCatalogueWriter(
     VirtualEconomyIndexDbContext database,
@@ -31,11 +31,11 @@ public sealed class ExchangeCatalogueWriter(
     /// <summary>Starts the placeholder of a new row's slug; a generated slug never contains it (data model section 4, rule 4).</summary>
     private const string PlaceholderSlugPrefix = "~";
 
-    /// <summary>Whether the game and every exchange exist. Until then there is nothing to ask the source for.</summary>
-    public async Task<bool> IsReadyAsync(ExchangeCatalogueTarget target, CancellationToken cancellationToken)
+    /// <summary>Fails the step, before the source is asked, until the game and every exchange exist: a finished run would wait a week.</summary>
+    public async Task EnsureReadyAsync(ExchangeCatalogueTarget target, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(target);
-        return await ReadPlaceAsync(target, cancellationToken) is not null;
+        await ReadPlaceAsync(target, cancellationToken);
     }
 
     /// <summary>Writes the items until the deadline of the step; a longer list continues with the next step.</summary>
@@ -48,10 +48,7 @@ public sealed class ExchangeCatalogueWriter(
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(context);
-        if (await ReadPlaceAsync(target, cancellationToken) is not { } place)
-        {
-            return JobStepResult.Completed(0, 0, "The game or its exchange does not exist yet.");
-        }
+        var place = await ReadPlaceAsync(target, cancellationToken);
 
         // A list with a key twice would break the unique keys; the first row wins.
         items = [.. items.DistinctBy(item => item.SourceKey, StringComparer.Ordinal)];
@@ -83,7 +80,7 @@ public sealed class ExchangeCatalogueWriter(
             : JobStepResult.Completed(added + changed, 0, summary);
     }
 
-    private async Task<Place?> ReadPlaceAsync(ExchangeCatalogueTarget target, CancellationToken cancellationToken)
+    private async Task<Place> ReadPlaceAsync(ExchangeCatalogueTarget target, CancellationToken cancellationToken)
     {
         var gameIdentifier = await database.Set<Game>().Where(game => game.Slug == target.GameSlug)
             .Select(game => (short?)game.Identifier).SingleOrDefaultAsync(cancellationToken);
@@ -92,7 +89,7 @@ public sealed class ExchangeCatalogueWriter(
             .Select(marketplace => marketplace.Identifier).ToListAsync(cancellationToken);
         if (gameIdentifier is not { } game || exchanges.Count < slugs.Count)
         {
-            return null;
+            throw new CatalogueImportException($"The game {target.GameSlug} or its exchange does not exist yet; the next call tries again.");
         }
 
         var classIdentifier = await database.Set<ItemClass>()

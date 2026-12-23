@@ -21,4 +21,7 @@
   <data name="PanelNext" xml:space="preserve"><value>Next item</value></data>
   <data name="PanelPage" xml:space="preserve"><value>Open the full page</value></data>
   <data name="PanelClose" xml:space="preserve"><value>Close</value></data>
+  <data name="BudgetHeading.gw2" xml:space="preserve"><value>What your gold buys</value></data>
+  <data name="BudgetHeadingWithPrice.gw2" xml:space="preserve"><value>What {0} buys</value></data>
+  <data name="BudgetChoicesLabel" xml:space="preserve"><value>Quick choices</value></data>
 </root>

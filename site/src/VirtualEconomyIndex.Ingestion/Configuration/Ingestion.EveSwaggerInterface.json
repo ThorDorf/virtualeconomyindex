@@ -1,0 +1,203 @@
+{
+  "EveSwaggerInterface": {
+    "TradeHubs": {
+      "EveJita": {
+        "RegionIdentifier": 10000002,
+        "StationIdentifier": 60003760
+      },
+      "EveAmarr": {
+        "RegionIdentifier": 10000043,
+        "StationIdentifier": 60008494
+      },
+      "EveDodixie": {
+        "RegionIdentifier": 10000032,
+        "StationIdentifier": 60011866
+      },
+      "EveRens": {
+        "RegionIdentifier": 10000030,
+        "StationIdentifier": 60004588
+      },
+      "EveHek": {
+        "RegionIdentifier": 10000042,
+        "StationIdentifier": 60005686
+      }
+    },
+    "GlobalMarket": {
+      "ConnectorName": "EveJita",
+      "RegionIdentifier": 19000001,
+      "ItemIdentifiers": [
+        44992
+      ]
+    },
+    "MarketGroupNames": {
+      "9": "Ship Equipment"
+    },
+    "OrdersPath": "latest/markets/{0}/orders/?order_type=all&page={1}",
+    "HistoryPath": "latest/markets/{0}/history/?type_id={1}",
+    "MarketGroupsPath": "latest/markets/groups/",
+    "MarketGroupPath": "latest/markets/groups/{0}/",
+    "NamesPath": "latest/universe/names/",
+    "ItemListLifetimeHours": 2,
+    "ParallelRequests": 10,
+    "MinimumErrorsLeft": 20,
+    "CurrencyCode": "EVEISK"
+  },
+  "Connectors": {
+    "EveJita": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "eve",
+      "BaseAddress": "https://esi.evetech.net/",
+      "PollingIntervalSeconds": 7200,
+      "RateLimit": {
+        "TokenLimit": 20,
+        "TokensPerPeriod": 20,
+        "PeriodSeconds": 1
+      },
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the EVE Swagger Interface of CCP Games",
+      "TermsUrl": "https://developers.eveonline.com/license-agreement",
+      "TermsReviewedOnDate": "2026-12-18"
+    },
+    "EveAmarr": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "eve",
+      "BaseAddress": "https://esi.evetech.net/",
+      "PollingIntervalSeconds": 7200,
+      "RateLimit": {
+        "TokenLimit": 20,
+        "TokensPerPeriod": 20,
+        "PeriodSeconds": 1
+      },
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the EVE Swagger Interface of CCP Games",
+      "TermsUrl": "https://developers.eveonline.com/license-agreement",
+      "TermsReviewedOnDate": "2026-12-18"
+    },
+    "EveDodixie": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "eve",
+      "BaseAddress": "https://esi.evetech.net/",
+      "PollingIntervalSeconds": 7200,
+      "RateLimit": {
+        "TokenLimit": 20,
+        "TokensPerPeriod": 20,
+        "PeriodSeconds": 1
+      },
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the EVE Swagger Interface of CCP Games",
+      "TermsUrl": "https://developers.eveonline.com/license-agreement",
+      "TermsReviewedOnDate": "2026-12-18"
+    },
+    "EveRens": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "eve",
+      "BaseAddress": "https://esi.evetech.net/",
+      "PollingIntervalSeconds": 7200,
+      "RateLimit": {
+        "TokenLimit": 20,
+        "TokensPerPeriod": 20,
+        "PeriodSeconds": 1
+      },
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the EVE Swagger Interface of CCP Games",
+      "TermsUrl": "https://developers.eveonline.com/license-agreement",
+      "TermsReviewedOnDate": "2026-12-18"
+    },
+    "EveHek": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "eve",
+      "BaseAddress": "https://esi.evetech.net/",
+      "PollingIntervalSeconds": 7200,
+      "RateLimit": {
+        "TokenLimit": 20,
+        "TokensPerPeriod": 20,
+        "PeriodSeconds": 1
+      },
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the EVE Swagger Interface of CCP Games",
+      "TermsUrl": "https://developers.eveonline.com/license-agreement",
+      "TermsReviewedOnDate": "2026-12-18"
+    }
+  },
+  "Marketplaces": {
+    "EveJita": {
+      "Name": "Jita",
+      "Slug": "eve-jita",
+      "WebsiteUrl": "https://www.eveonline.com/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "EVEISK",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    },
+    "EveAmarr": {
+      "Name": "Amarr",
+      "Slug": "eve-amarr",
+      "WebsiteUrl": "https://www.eveonline.com/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "EVEISK",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    },
+    "EveDodixie": {
+      "Name": "Dodixie",
+      "Slug": "eve-dodixie",
+      "WebsiteUrl": "https://www.eveonline.com/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "EVEISK",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    },
+    "EveRens": {
+      "Name": "Rens",
+      "Slug": "eve-rens",
+      "WebsiteUrl": "https://www.eveonline.com/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "EVEISK",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    },
+    "EveHek": {
+      "Name": "Hek",
+      "Slug": "eve-hek",
+      "WebsiteUrl": "https://www.eveonline.com/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "EVEISK",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "EveJita": {
+        "Enabled": true,
+        "IntervalSeconds": 7200
+      },
+      "EveAmarr": {
+        "Enabled": true,
+        "IntervalSeconds": 7200
+      },
+      "EveDodixie": {
+        "Enabled": true,
+        "IntervalSeconds": 7200
+      },
+      "EveRens": {
+        "Enabled": true,
+        "IntervalSeconds": 7200
+      },
+      "EveHek": {
+        "Enabled": true,
+        "IntervalSeconds": 7200
+      }
+    }
+  }
+}

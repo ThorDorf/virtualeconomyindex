@@ -21,7 +21,9 @@ internal sealed partial class MarketplaceListingSummaryWriter(
     private const int ParametersPerRow = 8;
 
     private const string SelectStatement =
-        "SELECT variant_identifier, lowest_price, quantity FROM marketplace_listing_summaries WHERE marketplace_identifier = @marketplaceIdentifier";
+        "SELECT summary.variant_identifier, summary.lowest_price, summary.quantity FROM marketplace_listing_summaries AS summary "
+        + "JOIN item_variants AS variant ON variant.identifier = summary.variant_identifier "
+        + "WHERE summary.marketplace_identifier = @marketplaceIdentifier AND variant.game_identifier = @gameIdentifier";
 
     private const string InsertPrefix =
         "INSERT INTO marketplace_listing_summaries (variant_identifier, marketplace_identifier, lowest_price, quantity, median_price, "
@@ -43,12 +45,13 @@ internal sealed partial class MarketplaceListingSummaryWriter(
         + "last_changed_at_utc = IF(incoming.has_changed = 1, incoming.seen_at_utc, marketplace_listing_summaries.last_changed_at_utc), "
         + "last_seen_at_utc = incoming.seen_at_utc";
 
-    public async Task<IReadOnlyDictionary<int, ListingSummaryState>> GetCurrentStatesAsync(short marketplaceIdentifier, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<int, ListingSummaryState>> GetCurrentStatesAsync(short marketplaceIdentifier, short gameIdentifier, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = SelectStatement;
         command.Parameters.AddWithValue("@marketplaceIdentifier", marketplaceIdentifier);
+        command.Parameters.AddWithValue("@gameIdentifier", gameIdentifier);
 
         var states = new Dictionary<int, ListingSummaryState>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);

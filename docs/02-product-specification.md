@@ -124,7 +124,7 @@ Each entry lists: purpose and target queries; sections top to bottom; title, met
 - **Links out:** every variant, weapon list, category, collection, each containing case, up to 3 indexes, 3 tools, 8 related items, every marketplace profile in the table.
 - **Call to action:** `View on {CheapestMarketplace}`; second: watchlist.
 - **Structured data:** `WebPage` and `BreadcrumbList` only. The item page lists several variants, and Google does not allow one `AggregateOffer` across variants, so this page carries no `Product` markup (SEO-4); `Product` is on variant pages only (section 3.5).
-- **Gate:** default variant has at least 3 marketplaces with a current price, at least 30 days of history, an image, and a known weapon and rarity.
+- **Gate:** default variant has at least 3 marketplaces with a current price, at least 30 days of history, an image, and a known weapon and rarity (the rarity only in a game whose catalogue has rarities).
 - **Advertising:** A1, A2, A3 between sections 6 and 7, A5.
 
 ### 3.5 Variant page `/cs2/items/{item}/{variant}/` (Phase 1, `noindex, follow` at release, URL-2)
@@ -377,6 +377,7 @@ Methods (TECH-11): email magic link first, in Phase 2; Steam OpenID when the fea
 ### 6.2 Watchlist
 
 - **Stories:** "As Kasper I press Watch on an item page and see it on my watchlist with the change since I added it." "As Marta I see my watched items sorted by 24 hour change on my dashboard."
+- **Without an account (built 2026-12-22):** the star works before accounts exist. The list is kept in the browser (local storage key `watchlist`: `{"version":1,"entries":[{"path":"/cs2/items/ak-47-redline/","addedAt":"..."}]}`, up to the free limit of 200 entries) and `/account/watchlist/` shows it with prices, the 24 hour change and the change since the day each entry was added. The server stores nothing. Entries are items, one version of an item, or cases. The list needs JavaScript, because only the browser knows it; without it the page says so. ACC-017 and ACC-018 import this list into the account and extend this page instead of building a second one.
 - **States:** not watching, watching (`aria-pressed`), limit reached (inline message with the limit, and from Phase 3 an upgrade link).
 - **Limits:** Free: 1 watchlist, 200 entries (MON-1). Plus and Pro: 10 named watchlists, 500 entries each. Entries are variants, cases or indexes.
 

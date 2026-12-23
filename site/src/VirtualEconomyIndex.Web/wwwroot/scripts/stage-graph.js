@@ -13,7 +13,14 @@ const enhance = (graph) => {
   const points = graph.querySelector("polyline").getAttribute("points").split(" ").map((pair) => Number(pair.split(",")[1]));
   const height = graph.querySelector("svg").viewBox.baseVal.height;
   const right = parseFloat(dot.getAttribute("cx"));
-  const current = [price.textContent, note.textContent];
+  const current = [price.innerHTML, note.textContent];
+
+  // Copper is counted in gold, silver and copper: 20999 is "2g 9s 99c", and from a hundred gold on only the gold is shown.
+  const coin = (count, metal) => `${count}<span class="coin coin--${metal}">${metal[0]}</span>`;
+  const coins = (copper) =>
+    copper >= 1e6
+      ? coin(Math.round(copper / 1e4).toLocaleString("en-US"), "gold")
+      : [[copper / 1e4, "gold"], [(copper / 100) % 100, "silver"], [copper % 100, "copper"]].filter(([count]) => count >= 1).map(([count, metal]) => coin(Math.floor(count), metal)).join(" ") || coin(0, "copper");
 
   const show = (index, priceText, noteText) => {
     const left = (right * index) / (values.length - 1) + "%";
@@ -23,7 +30,7 @@ const enhance = (graph) => {
     rule.setAttribute("x1", left);
     rule.setAttribute("x2", left);
     rule.setAttribute("y1", top);
-    price.textContent = priceText;
+    price.innerHTML = priceText;
     note.textContent = noteText;
   };
 
@@ -37,7 +44,9 @@ const enhance = (graph) => {
     stage.toggleAttribute("data-reading", true);
     show(
       index,
-      graph.dataset.prefix + values[index].toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }) + graph.dataset.suffix,
+      graph.dataset.copper === "True"
+        ? coins(Math.round(values[index]))
+        : graph.dataset.prefix + values[index].toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }) + graph.dataset.suffix,
       new Date(firstDay + index * 864e5).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }),
     );
   });

@@ -1,6 +1,6 @@
 namespace VirtualEconomyIndex.Web.Components.ItemCard;
 
-/// <summary>What the item card prints; <see cref="EdgeClass"/> is the class of its rarity colour, or null without a grade.</summary>
+/// <summary>What the item card prints; <see cref="WatchPath"/> is what its star watches when that is not the page it links to; <see cref="EdgeClass"/> is the class of its rarity colour, or null without a grade.</summary>
 public sealed record ItemCardViewModel(
     string Name,
     string? Url,
@@ -10,7 +10,8 @@ public sealed record ItemCardViewModel(
     string ChangeWindow,
     string? EdgeClass,
     string Tint,
-    string? Note = null)
+    string? Note = null,
+    string? WatchPath = null)
 {
     private const string Bar = " | ";
 

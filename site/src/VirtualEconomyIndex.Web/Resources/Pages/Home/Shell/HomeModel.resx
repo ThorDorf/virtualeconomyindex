@@ -11,7 +11,7 @@
   <data name="ToolsHeading" xml:space="preserve"><value>Tools</value></data>
   <data name="ArticlesHeading" xml:space="preserve"><value>Latest articles</value></data>
   <data name="GameItemCount" xml:space="preserve"><value>{0:N0} items tracked</value></data>
-  <data name="Lead" xml:space="preserve"><value>Live prices for {0} Counter-Strike 2 items, compared across {1} marketplaces.</value></data>
+  <data name="Lead" xml:space="preserve"><value>Live prices for {0} game items, compared across {1} marketplaces.</value></data>
   <data name="LeadForGames" xml:space="preserve"><value>Live prices for {0} items in {1} games.</value></data>
   <data name="CardWindow24Hours" xml:space="preserve"><value>24 hours</value><comment>The card reads "in {0}" to screen readers.</comment></data>
   <data name="GameTitle" xml:space="preserve"><value>Higher or lower?</value></data>

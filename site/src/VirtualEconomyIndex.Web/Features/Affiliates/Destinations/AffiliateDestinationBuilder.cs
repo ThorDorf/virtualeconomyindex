@@ -21,7 +21,8 @@ internal sealed partial class AffiliateDestinationBuilder(
 
         options.Value.Marketplaces.TryGetValue(record.ConnectorName, out var configured);
         var websiteUrl = !string.IsNullOrWhiteSpace(configured?.WebsiteUrl) ? configured.WebsiteUrl : record.WebsiteUrl;
-        var listingUrl = ApplyListingTemplate(configured?.ListingUrlTemplate, record.MarketHashName) ?? record.ListingUrl;
+        var listingTemplate = configured?.GameListingUrlTemplates.GetValueOrDefault(record.GameSlug ?? string.Empty) ?? configured?.ListingUrlTemplate;
+        var listingUrl = ApplyListingTemplate(listingTemplate, record.MarketHashName) ?? record.ListingUrl;
         var baseUrl = !string.IsNullOrWhiteSpace(listingUrl) ? listingUrl : websiteUrl;
 
         var isAffiliateLink = configured is { AffiliateEnabled: true } && !string.IsNullOrWhiteSpace(configured.AffiliateUrlTemplate);

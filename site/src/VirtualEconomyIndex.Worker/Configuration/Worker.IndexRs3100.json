@@ -1,0 +1,23 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "rs3-100": {
+        "Name": "VEI RS3 100",
+        "GameSlug": "rs3",
+        "SelectionRule": "TradedValue",
+        "ConstituentCount": 100,
+        "Weighting": "TradedValueWeightedCapped",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "",
+        "Rule": {
+          "SourceNames": [ "RuneScape3Wiki", "GrandExchangeDailyVolume" ],
+          "WindowDays": 30,
+          "MinimumTradedDays": 25,
+          "MinimumHistoryDays": 90,
+          "MaximumWeightPercent": 5
+        }
+      }
+    }
+  }
+}

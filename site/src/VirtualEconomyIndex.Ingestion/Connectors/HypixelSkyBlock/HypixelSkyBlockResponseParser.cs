@@ -7,7 +7,7 @@ namespace VirtualEconomyIndex.Ingestion.Connectors.HypixelSkyBlock;
 internal static class HypixelSkyBlockResponseParser
 {
     /// <summary>
-    /// One observation per product with a sell offer that players bought in the last seven days. Without that condition a single
+    /// One observation per product with a sell offer that players bought often enough in the last seven days. Without that condition a single
     /// offer at an invented price would be the price of an item nobody buys.
     /// </summary>
     /// <exception cref="HttpRequestException">The answer is not a Bazaar answer, or older than <c>MaximumMinutesBehind</c>: old prices must not look observed now.</exception>
@@ -36,7 +36,8 @@ internal static class HypixelSkyBlockResponseParser
             // "buy_summary" is what a buyer sees: the offers of the sellers, cheapest first.
             if (FirstPrice(product.Value, "buy_summary") is not { } lowestOffer
                 || !product.Value.TryGetProperty("quick_status", out JsonElement status)
-                || ReadCount(status, "buyMovingWeek") is not > 0)
+                || ReadCount(status, "buyMovingWeek") is not { } purchases
+                || purchases < options.MinimumWeeklyPurchases)
             {
                 continue;
             }

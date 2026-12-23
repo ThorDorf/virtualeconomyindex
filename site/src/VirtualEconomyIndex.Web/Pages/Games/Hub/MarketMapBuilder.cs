@@ -1,16 +1,21 @@
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.PriceChart;
+using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Games.Hub;
 
 /// <summary>Turns the items with the highest listed value into the market map and the budget row of the game hub.</summary>
 public sealed class MarketMapBuilder(
     IDisplayFormatter formatter,
+    IItemPictureColour pictureColour,
     IStringLocalizer<MarketMapBuilder> text,
     IOptions<GameHubOptions> options)
 {
@@ -51,29 +56,73 @@ public sealed class MarketMapBuilder(
         return new MarketMapModel(shown.Select(item => Tile(item, used)).ToList(), choices, known.Contains(used) ? text["Caption", text["Period" + used].Value].Value : text["CaptionWithoutChanges"].Value);
     }
 
-    /// <summary>Items with a picture spread evenly from the cheapest to the most expensive; empty when there are too few to choose from.</summary>
-    public IReadOnlyList<BudgetItem> BuildBudget(IReadOnlyList<MarketMapItemReadModel> items)
+    /// <summary>Items from the cheapest to the most expensive with the quick choices of the game; null when there are too few to choose from.</summary>
+    public BudgetRow? BuildBudget(string gameSlug, IReadOnlyList<MarketMapItemReadModel> items)
     {
         ArgumentNullException.ThrowIfNull(items);
 
+        var quickPrices = options.Value.BudgetQuickPrices.GetValueOrDefault(gameSlug, []);
         var priced = items
-            .Where(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl))
+            .Where(item => item.Price.Amount > 0m && (quickPrices.Count > 0 || !string.IsNullOrWhiteSpace(item.ImageSourceUrl)))
             .OrderBy(item => item.Price.Amount)
             .DistinctBy(item => item.Price.Amount)
             .ToList();
-        var count = Math.Min(priced.Count, options.Value.BudgetItemCount);
-        if (count < options.Value.BudgetMinimumItemCount)
+        if (Math.Min(priced.Count, options.Value.BudgetItemCount) < options.Value.BudgetMinimumItemCount)
         {
-            return [];
+            return null;
         }
 
-        var row = Enumerable.Range(0, count).Select(position => priced[position * (priced.Count - 1) / (count - 1)]).ToList();
-        // The start price is one in dollars; in a currency of a game the row starts a third of the way up.
-        var start = formatter.PricesAreConvertible ? row.MinBy(item => Math.Abs(item.Price.Amount - options.Value.BudgetStartPrice)) : row[row.Count / 3];
-        return row
-            .Select(item => new BudgetItem(item.Name, item.PagePath, item.ImageSourceUrl!, formatter.FormatPrice(item.Price.Amount), IsStart: ReferenceEquals(item, start), Version: item.VersionLabel))
+        var row = quickPrices.Count > 0 ? ClimbEvenly(priced, quickPrices) : SpreadEvenly(priced);
+        var start = Nearest(row, quickPrices.Count > 0 ? quickPrices[quickPrices.Count / 2] : options.Value.BudgetStartPrice);
+        return new BudgetRow(
+            text.ForGame("BudgetHeading", gameSlug),
+            text.ForGame("BudgetHeadingWithPrice", gameSlug, "{0}"),
+            row.Select(item => new BudgetItem(
+                item.Name,
+                item.PagePath,
+                string.IsNullOrWhiteSpace(item.ImageSourceUrl) ? null : item.ImageSourceUrl,
+                formatter.FormatPrice(item.Price.Amount),
+                IsStart: ReferenceEquals(item, start),
+                ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.ImageSourceUrl, gameSlug)),
+                VariantLabels.Shown(item.VersionLabel))).ToList(),
+            quickPrices
+                .Select(price => (Price: price, Item: Nearest(row, price)))
+                .Where(choice => IsAbout(choice.Item.Price.Amount, choice.Price))
+                .Select(choice => new BudgetQuickChoice(formatter.FormatPrice(choice.Price), row.IndexOf(choice.Item)))
+                .ToList());
+    }
+
+    private List<MarketMapItemReadModel> SpreadEvenly(List<MarketMapItemReadModel> priced)
+    {
+        var count = Math.Min(priced.Count, options.Value.BudgetItemCount);
+        return Enumerable.Range(0, count).Select(position => priced[position * (priced.Count - 1) / (count - 1)]).ToList();
+    }
+
+    /// <summary>Every step multiplies the price by the same factor, so a few coins and a fortune get equal room; the quick choices are always among the steps.</summary>
+    private List<MarketMapItemReadModel> ClimbEvenly(List<MarketMapItemReadModel> priced, IReadOnlyList<decimal> quickPrices)
+    {
+        var count = options.Value.BudgetItemCount;
+        if (priced.Count <= count)
+        {
+            return priced;
+        }
+
+        var lowest = (double)priced[0].Price.Amount;
+        var factor = (double)priced[^1].Price.Amount / lowest;
+        return Enumerable.Range(0, count)
+            .Select(step => (decimal)(lowest * Math.Pow(factor, (double)step / (count - 1))))
+            .Concat(quickPrices)
+            .Select(price => Nearest(priced, price))
+            .Distinct()
+            .OrderBy(item => item.Price.Amount)
             .ToList();
     }
+
+    private static MarketMapItemReadModel Nearest(List<MarketMapItemReadModel> items, decimal price) =>
+        items.MinBy(item => Math.Abs(item.Price.Amount - price))!;
+
+    /// <summary>A quick choice of 2,000 gold must not lead to an item of 300.</summary>
+    private static bool IsAbout(decimal amount, decimal price) => amount >= price / 2m && amount <= price * 2m;
 
     private static decimal? Change(MarketMapItemReadModel item, ChartRange range) => range switch
     {
