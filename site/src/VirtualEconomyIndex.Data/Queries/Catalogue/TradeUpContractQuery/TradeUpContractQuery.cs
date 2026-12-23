@@ -199,6 +199,9 @@ internal sealed class TradeUpContractQuery(
             RarityRank = rarity.SortOrder,
             ReferencePrice = referencePrice!.Price,
             CalculatedAtUtc = (DateTime?)referencePrice.CalculatedAtUtc,
+            MarketplaceCount = (int?)referencePrice.MarketplaceCount,
+            LowestPrice = referencePrice.LowestPrice,
+            HighestPrice = referencePrice.HighestPrice,
         };
 
     /// <summary>The names as they are and with each exterior behind them.</summary>
@@ -255,6 +258,7 @@ internal sealed class TradeUpContractQuery(
         {
             MarketHashName = row.MarketHashName,
             ImageSourceUrl = row.ItemImageSourceUrl,
+            Evidence = ToEvidence(row),
         };
     }
 
@@ -271,9 +275,9 @@ internal sealed class TradeUpContractQuery(
         {
             var first = group.First();
             var variants = group
-                .Select(row => (Attributes: ReadVariant(row), Price: ToPrice(row)))
+                .Select(row => (Attributes: ReadVariant(row), Price: ToPrice(row), Evidence: ToEvidence(row)))
                 .Where(variant => variant.Attributes is { Exterior: not null, IsSouvenir: false })
-                .Select(variant => new TradeUpContractVariantReadModel(variant.Attributes!.Exterior!.Value, variant.Attributes.IsStatTrak, variant.Price))
+                .Select(variant => new TradeUpContractVariantReadModel(variant.Attributes!.Exterior!.Value, variant.Attributes.IsStatTrak, variant.Price) { Evidence = variant.Evidence })
                 .OrderBy(variant => variant.IsStatTrak)
                 .ThenBy(variant => variant.Exterior)
                 .ToList();
@@ -318,6 +322,9 @@ internal sealed class TradeUpContractQuery(
 
     private static CounterStrike2VariantAttributes? ReadVariant(TradeUpContractRow row) =>
         GameAttributeSerializer.Deserialize<CounterStrike2VariantAttributes>(row.VariantAttributesJson);
+
+    private static TradeUpPriceEvidence? ToEvidence(TradeUpContractRow row) =>
+        row is { ReferencePrice: not null, MarketplaceCount: { } count } ? new TradeUpPriceEvidence(count, row.LowestPrice, row.HighestPrice) : null;
 
     private static PriceReadModel? ToPrice(TradeUpContractRow row) =>
         row is { ReferencePrice: { } amount, CalculatedAtUtc: { } calculatedAtUtc }

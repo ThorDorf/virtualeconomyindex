@@ -1,4 +1,3 @@
-using VirtualEconomyIndex.Web.Tests.Pages.Methodology.Pages;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -76,12 +75,11 @@ public sealed class ToolPageModelTests
     private static TestToolPageModel CreateModel(string gameSlug, string toolSlug, IReadOnlyList<GameListEntryReadModel>? releasedGames = null)
     {
         var games = releasedGames ?? [new GameListEntryReadModel(7, "cs2", "Counter-Strike 2", "CS2", 10)];
-        var context = new ToolPageContext(
-            new ToolCatalogue([new FakeToolDescriptor("cs2", "sample-tool")]),
+        var context = ToolTestSupport.Context(
             new FakeGameListQuery(games),
             new KeyLocalizerFactory(),
             new KeyLocalizer<ToolShared>(),
-            new MethodologyTestSupport.FakeWebPageNodeBuilder());
+            new FakeToolDescriptor("cs2", "sample-tool"));
         return new TestToolPageModel(context) { GameSlug = gameSlug, RequestedToolSlug = toolSlug };
     }
 

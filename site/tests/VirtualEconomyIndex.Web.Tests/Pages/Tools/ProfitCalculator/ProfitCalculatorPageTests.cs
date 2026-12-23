@@ -4,7 +4,7 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Calculators.MarketplaceProfit;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared.MarketplaceFees;
-using VirtualEconomyIndex.Web.Tests.Pages.Tools.ItemSuggestions;
+using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Tools.ProfitCalculator;
 
@@ -23,90 +23,74 @@ public sealed class ProfitCalculatorPageTests : IDisposable
     public void Dispose() => host.Dispose();
 
     [Fact]
-    public async Task The_bare_page_shows_the_published_worked_example()
+    public async Task The_page_opens_with_the_best_trade_whose_fees_are_known()
     {
         var document = await host.GetAsync(PagePath);
 
-        Assert.Equal(["$50.00"], document.ResultRow("Cost"));
-        Assert.Equal(["$54.88"], document.ResultRow("Proceeds"));
-        Assert.EndsWith("$4.88", Assert.Single(document.ResultRow("Profit")), StringComparison.Ordinal);
-        Assert.Contains("9.8%", document.Results(), StringComparison.Ordinal);
-        Assert.Contains("$51.03", document.Results(), StringComparison.Ordinal);
-        Assert.DoesNotContain("not confirmed", document.Results(), StringComparison.Ordinal);
+        // Unknown asks more and Steam pays more, but the fee of the one is unknown and money cannot leave the other.
+        Assert.Equal("+$8.00", document.Answer());
+        Assert.Equal(["$31.20", "$39.20", "+25.6%"], document.Facts());
+        Assert.NotNull(document.QuerySelector(".tool__value--gain"));
+        Assert.Equal(("31.20", "40.00"), (document.FieldValue("buy-price"), document.FieldValue("sell-price")));
+        Assert.Equal(["Alpha", "Beta 2% fee"], document.QuerySelectorAll(".tool-rows__line[aria-current] .tool-rows__label").Select(label => ToolPageReader.Collapse(label.TextContent)));
     }
 
     [Fact]
-    public async Task The_withdrawal_fee_counts_only_when_it_is_asked_for()
+    public async Task A_profit_before_an_unknown_fee_says_so_and_has_no_colour()
     {
-        var document = await host.GetAsync(PagePath + "?buy=beta&sell=alpha&buy-price=50&sell-price=100&include-withdrawal=1");
+        var document = await host.GetAsync(PagePath + "?item=ak-47-redline&buy=alpha&sell=unknown");
 
-        Assert.Equal(["$0.98"], document.ResultRow("Withdrawal fee"));
-        Assert.Equal(["$97.02"], document.ResultRow("Proceeds"));
-        Assert.True(document.QuerySelector("#include-withdrawal")?.HasAttribute("checked"));
+        Assert.Contains("before the fee of Unknown", document.AnswerText(), StringComparison.Ordinal);
+        Assert.StartsWith("+", document.Answer(), StringComparison.Ordinal);
+        Assert.Empty(document.QuerySelectorAll(".tool__value--gain, .tool__value--loss"));
+    }
+
+    [Fact]
+    public async Task Without_a_known_fee_on_both_sides_the_opening_profit_has_no_colour()
+    {
+        using var twoHost = CreateHost(Fee("Alpha", 0m, 2m, 1m, isConfirmed: true), Fee("Unknown", null, null, null, isConfirmed: false));
+
+        var document = await twoHost.GetAsync(PagePath);
+
+        Assert.NotNull(document.Answer());
+        Assert.Empty(document.QuerySelectorAll(".tool__value--gain, .tool__value--loss"));
     }
 
     [Fact]
     public async Task Steam_proceeds_follow_the_exact_fee_and_are_wallet_balance()
     {
-        var document = await host.GetAsync(PagePath + "?buy=alpha&sell=steam&buy-price=0.50&sell-price=1.00&quantity=3");
+        var document = await host.GetAsync(PagePath + "?buy=alpha&sell=steam&buy-price=0.50&sell-price=1.00");
 
-        Assert.Equal(["$0.88", "$2.64"], document.ResultRow("Proceeds"));
-        Assert.Contains("Steam Wallet balance", document.Results(), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task A_marketplace_without_confirmed_fees_is_named()
-    {
-        var document = await host.GetAsync(PagePath + "?buy=alpha&sell=unknown&buy-price=1&sell-price=2");
-
-        Assert.Contains("We have not confirmed the fees of Unknown yet", document.Results(), StringComparison.Ordinal);
+        Assert.Equal(["$0.50", "$0.88", "+76.0%"], document.Facts());
+        Assert.Contains("Steam Wallet", document.AnswerText(), StringComparison.Ordinal);
     }
 
     [Theory]
-    [InlineData("buy=nowhere", "buy")]
-    [InlineData("sell=nowhere", "sell")]
     [InlineData("buy-price=abc", "buy-price")]
-    [InlineData("sell-price=", "sell-price")]
     [InlineData("sell=steam&sell-price=0.02", "sell-price")]
-    [InlineData("quantity=0", "quantity")]
-    [InlineData("item=not-an-item&buy-price=1&sell-price=2", "item")]
-    public async Task A_wrong_input_marks_its_field_and_shows_no_result(string query, string fieldName)
+    public async Task A_wrong_price_marks_its_field_and_shows_no_answer(string query, string fieldName)
     {
         var document = await host.GetAsync(PagePath + "?" + query);
 
         Assert.Equal([fieldName], document.InvalidFields());
-        Assert.Empty(document.QuerySelectorAll("output table"));
+        Assert.Null(document.Answer());
     }
 
     [Fact]
-    public async Task An_item_typed_by_name_fills_the_empty_prices()
-    {
-        var document = await host.GetAsync(PagePath + "?buy=alpha&sell=beta&item=AK-47+%7C+Redline&buy-price=&sell-price=");
-
-        Assert.Equal("31.20", document.FieldValue("buy-price"));
-        Assert.Equal("40.00", document.FieldValue("sell-price"));
-        Assert.Equal(["$39.20"], document.ResultRow("Proceeds"));
-        Assert.Contains("AK-47 | Redline, Field-Tested", document.Results(), StringComparison.Ordinal);
-    }
+    public async Task A_form_request_keeps_only_the_prices_that_were_changed() =>
+        Assert.Equal(
+            PagePath + "?item=ak-47-redline&buy=alpha&sell=beta&sell-price=50",
+            await host.GetRedirectAsync(PagePath + "?item=ak-47-redline&buy=alpha&sell=beta&buy-price=31.20&buy-price-at=1&buy-price-was=1&sell-price=50&sell-price-at=2&sell-price-was=2"));
 
     [Fact]
-    public async Task An_item_without_a_price_on_the_marketplace_asks_for_one()
-    {
-        var document = await host.GetAsync(PagePath + "?buy=alpha&sell=steam&item=ak-47-redline&buy-price=&sell-price=");
-
-        Assert.Equal(["sell-price"], document.InvalidFields());
-        Assert.Contains("No current price on Steam", document.Results(), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task Without_marketplaces_the_page_says_so()
+    public async Task An_item_on_fewer_than_two_marketplaces_is_explained()
     {
         using var emptyHost = CreateHost();
 
         var document = await emptyHost.GetAsync(PagePath);
 
-        Assert.Contains("No marketplaces to compare yet", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
-        Assert.Empty(document.QuerySelectorAll("output table"));
+        Assert.Null(document.Answer());
+        Assert.Contains("fewer than two marketplaces", document.AnswerText(), StringComparison.Ordinal);
     }
 
     private static ToolPageHost CreateHost(params ToolMarketplaceFee[] fees) => new(services =>
@@ -116,7 +100,7 @@ public sealed class ProfitCalculatorPageTests : IDisposable
         services.RemoveAll<ICalculatorPricesQuery>();
         services.AddSingleton<ICalculatorPricesQuery>(new FakePricesQuery());
         services.RemoveAll<IItemPageQuery>();
-        services.AddSingleton<IItemPageQuery>(new FakeItemPageQuery(new Dictionary<string, string> { ["ak-47-redline"] = "field-tested" }));
+        services.AddSingleton<IItemPageQuery>(new VariantTestSupport.FakeItemPageQuery(VariantTestSupport.StandardItem()));
     });
 
     private static ToolMarketplaceFee Fee(string name, decimal? buyer, decimal? seller, decimal? withdrawal, bool isConfirmed) => new(
@@ -139,7 +123,7 @@ public sealed class ProfitCalculatorPageTests : IDisposable
     {
         public Task<CalculatorPricesReadModel?> GetAsync(CalculatorPricesRequest request, CancellationToken cancellationToken) =>
             Task.FromResult<CalculatorPricesReadModel?>(new CalculatorPricesReadModel(
-                [new CalculatorPricesVariantReadModel(7, null, "AK-47 | Redline", "ak-47-redline", "Field-Tested", "field-tested", null, null, [Ask("Alpha", 31.20m), Ask("Beta", 40m)])],
+                [new CalculatorPricesVariantReadModel(7, null, "AK-47 | Redline", "ak-47-redline", "Field-Tested", "field-tested", null, null, [Ask("Alpha", 31.20m), Ask("Beta", 40m), Ask("Steam", 60m), Ask("Unknown", 45m)])],
                 [],
                 []));
 

@@ -31,7 +31,7 @@ internal sealed class FakeTradeUpContractQuery : ITradeUpContractQuery
     public decimal? LastPrice { get; init; } = 5m;
 
     public Task<TradeUpContractReadModel?> GetAsync(string gameSlug, IReadOnlyCollection<string> variantReferences, CancellationToken cancellationToken) =>
-        Task.FromResult<TradeUpContractReadModel?>(new TradeUpContractReadModel(
+        Task.FromResult<TradeUpContractReadModel?>(Offered ?? new TradeUpContractReadModel(
             KnownInputs.Where(input => variantReferences.Contains(input.Reference)).ToList(),
             [
                 Candidate("alpha-one", 1, 30m),
@@ -44,7 +44,13 @@ internal sealed class FakeTradeUpContractQuery : ITradeUpContractQuery
             UnusableReferences = [.. variantReferences.Intersect(["case.standard"])],
         });
 
-    private static TradeUpContractInputReadModel Input(string itemSlug, int collection) =>
+    /// <summary>What the strip offers and every request finds; null for nothing in the strip and the skins above.</summary>
+    public TradeUpContractReadModel? Offered { get; init; }
+
+    public Task<TradeUpContractReadModel?> GetByRarityAsync(string gameSlug, string rarityName, bool isStatTrak, CancellationToken cancellationToken) =>
+        Task.FromResult(rarityName == "Restricted" && !isStatTrak ? Offered : null);
+
+    internal static TradeUpContractInputReadModel Input(string itemSlug, int collection) =>
         new(
             itemSlug + ".field-tested",
             itemSlug,
@@ -62,7 +68,7 @@ internal sealed class FakeTradeUpContractQuery : ITradeUpContractQuery
             0.80m,
             Price(2.50m));
 
-    private static TradeUpContractCandidateReadModel Candidate(string itemSlug, int collection, decimal? price) =>
+    internal static TradeUpContractCandidateReadModel Candidate(string itemSlug, int collection, decimal? price) =>
         new(
             collection,
             CollectionName(collection),

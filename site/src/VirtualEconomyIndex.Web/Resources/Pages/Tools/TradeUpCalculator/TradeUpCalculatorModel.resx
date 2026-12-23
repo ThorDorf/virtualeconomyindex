@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>CS2 Trade-Up Calculator: Odds, Float and Profit</value></data>
   <data name="Heading" xml:space="preserve"><value>CS2 trade-up calculator</value></data>
-  <data name="Description" xml:space="preserve"><value>Enter ten skins to see every possible trade-up outcome with its odds, output float and exterior, plus expected value and chance of profit.</value></data>
+  <data name="Description" xml:space="preserve"><value>Pick ten skins and see every possible trade-up outcome with its odds, output float and exterior, plus expected value and chance of profit.</value></data>
   <data name="FillAllRows" xml:space="preserve"><value>Enter a skin in the first row.</value></data>
   <data name="ItemMissing" xml:space="preserve"><value>Row {0}: enter a skin.</value></data>
   <data name="ItemUnusable" xml:space="preserve"><value>Row {0}: this item cannot go into a trade-up, because it has no collection, no rarity or no float.</value></data>

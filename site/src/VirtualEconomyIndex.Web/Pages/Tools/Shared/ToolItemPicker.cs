@@ -82,7 +82,7 @@ public sealed class ToolItemPicker(
 
     private ToolStripItem Item(string slug, string name, string? imageKey, PriceReadModel? price, ToolItemChoice choice, IReadOnlyList<KeyValuePair<string, string>> kept) => new(
         slug,
-        ToolItemName.Shown(name),
+        name,
         Address([new(ItemField, slug), .. kept]),
         imageKey,
         price is null ? null : formatter.FormatPrice(price.Amount),

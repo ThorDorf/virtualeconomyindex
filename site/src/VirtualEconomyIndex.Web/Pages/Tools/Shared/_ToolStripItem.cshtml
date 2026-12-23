@@ -4,7 +4,7 @@
 }
 <a class="tool-strip__item" id="@(isChoice ? $"pick-{Model.Key}" : null)" href="@Model.Url" rel="@(isChoice ? "nofollow" : null)" aria-current="@(Model.IsCurrent ? "true" : null)">
   <item-image class="tool-strip__image" image-key="@Model.ImageKey" alt="" size="128" />
-  <span class="tool-strip__name"><item-name text="@Model.Name" /></span>
+  <span class="tool-strip__name"><item-name text="@VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolItemName.Shown(Model.Name)" /></span>
   @if (Model.PriceText is not null)
   {
     <span class="tool-strip__price numeric">@Model.PriceText</span>

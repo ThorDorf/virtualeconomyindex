@@ -19,6 +19,7 @@
         _ => (Text["UnavailableHeading"].Value, Text["UnavailableText"].Value),
     };
 }
+<require-style name="inventory-value" />
 @if (Model.Valuation is not null)
 {
     <partial name="~/Pages/Tools/InventoryValue/_InventoryValueResult.cshtml" model="Model" />

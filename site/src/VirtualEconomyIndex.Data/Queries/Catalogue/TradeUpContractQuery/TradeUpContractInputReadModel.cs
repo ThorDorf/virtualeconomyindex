@@ -24,4 +24,7 @@ public sealed record TradeUpContractInputReadModel(
     public string? MarketHashName { get; init; }
 
     public string? ImageSourceUrl { get; init; }
+
+    /// <summary>What <see cref="ReferencePrice"/> rests on; null without a price.</summary>
+    public TradeUpPriceEvidence? Evidence { get; init; }
 }

@@ -174,12 +174,6 @@ public sealed class ErrorPagesTests : IDisposable
 
         public int Order => 1;
 
-        public IReadOnlyList<string> RelatedToolSlugs => [];
-
-        public IReadOnlyList<string> RelatedGlossarySlugs => [];
-
-        public string? MethodologySlug => null;
-
         public DateOnly LastModifiedOn => new(2026, 12, 20);
     }
 
