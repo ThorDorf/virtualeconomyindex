@@ -18,6 +18,9 @@ public sealed class PatienceBoardSection(
     IDisplayFormatter formatter,
     IItemPictureColour pictureColour) : IPageSection<GameHubContext>
 {
+    /// <summary>In percent. Below it the row would say that waiting saves 0.0 percent.</summary>
+    private const decimal SmallestShare = 0.1m;
+
     public int Order => 300;
 
     public string PartialPath => "~/Pages/Games/PatienceBoard/_PatienceBoard.cshtml";
@@ -33,6 +36,7 @@ public sealed class PatienceBoardSection(
 
         var prices = (await buyOrderPricesQuery.GetAsync(gameSlug, game.Items, cancellationToken))
             .Select(price => (Price: price, Share: (price.LowestPrice - price.HighestBuyOrderPrice) / price.LowestPrice * 100m))
+            .Where(item => item.Share >= SmallestShare)
             .OrderByDescending(item => item.Share)
             .ToList();
         if (prices.Count < options.Value.MinimumItemCount)

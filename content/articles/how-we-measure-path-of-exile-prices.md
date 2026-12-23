@@ -4,20 +4,24 @@ working-title: ""
 slug: "how-we-measure-path-of-exile-prices"
 description: "Our Path of Exile prices are averages of real trades on the currency exchange, in Chaos Orbs. See how they are calculated and what they cannot show."
 type: article
-status: draft
+status: published
 game: poe
 author: editorial-team
 reviewer: ""
 reviewed: ""
-published: 
-updated: 
+published: 2026-12-23
+updated: 2026-12-23
 machine-assisted: true
 takeaways:
-  - "Prices are averages of real trades in the last full hour in which the item was traded."
+  - "A price is the average of real trades in the last full hour in which the item was traded."
   - "Everything is in Chaos Orbs. Trades for Divine Orbs are converted at the rate of the same hour."
-  - "Prices are those of the current challenge league, and its history starts with the first full day."
+  - "Only the current challenge league counts."
 related-tools: []
-related-items: [divine-orb, mirror-of-kalandra]
+related-items:
+  - divine-orb
+  - mirror-of-kalandra
+  - hinekoras-lock
+  - fracturing-orb
 related-terms:
   - chaos-orb
   - divine-orb
@@ -30,33 +34,29 @@ sources:
 disclosure: none
 ---
 
-Every Path of Exile price here is what players really paid on the in-game currency exchange, in Chaos Orbs. It is the average of the last full hour in which the item was traded.
+A price is what players paid on average on the in-game [currency exchange](/glossary/currency-exchange/), in the last full hour with a trade. One Divine Orb: {{price:divine-orb}}.
 
-{{items:most-expensive:currency:3}}
+## From trades to one price
 
-| Question | Answer |
-|---|---|
-| Source | Grinding Gear Games, which publishes the totals of every full hour |
-| League | Only the current [challenge league](/glossary/challenge-league/), from its first full day, on personal computers |
-| Unit | [Chaos Orbs](/glossary/chaos-orb/). Trades for [Divine Orbs](/glossary/divine-orb/) are converted at the rate of the same hour |
-| Oldest price we show | 24 hours |
-| Volume | Pieces traded in the last 24 full hours |
-| Older history | One hour of every day, 19:00 to 20:00 Coordinated Universal Time |
+Say 100 essences were sold in one hour, and a Divine Orb cost 200 Chaos Orbs.
 
-## How do two kinds of trade become one price?
+| Sold | Paid | In Chaos Orbs |
+|---|---|---|
+| 10 essences | 20 Chaos Orbs | 20 |
+| 90 essences | 1 Divine Orb | 200 |
+| **100 essences** | | **220, so 2.20 each** |
 
-An example: 10 essences are sold for 20 Chaos Orbs and 90 for 1 Divine Orb, which costs 200. Together that is 220 Chaos Orbs for 100 essences, or 2.20 each.
+The numbers of each hour come from Grinding Gear Games, the publisher. They hold totals only, with no names and no offers that nobody accepted.
 
-The Chaos Orb has no page of its own, because its price would always be 1. The [Currency Index](/methodology/poe-currency/) shows how its value moves.
+## What should you know?
 
-## When should you be careful?
+- **Age.** We look back up to 24 hours. An item nobody traded in that time has no price.
+- **League.** Prices are from the current [challenge league](/glossary/challenge-league/) on PC. Standard, Hardcore, private leagues and consoles have their own.
+- **History.** Days before we started come from the same public data, one hour a day, scaled to join our own prices.
+- **Few trades.** An item traded twice a day can jump. Look at the graph before you trust one price.
+- **Big jumps.** A price ten times the last one is held back for some hours, because it is usually a mistake.
+- **Not here.** Weapons, armour and jewellery are not on the exchange. There are no dollar prices, because the game does not allow items to be sold for money.
 
-- **Few trades:** a price can be two people's decision.
-- **The start of a league:** an hour is a long time.
-- **A jump of more than ten times** is held back for some hours, because it is usually a mistake.
+{{chart:item:divine-orb:90-days}}
 
-Weapons and armour, trades outside the exchange and other leagues are missing. There are [no dollar prices](/methodology/prices-in-game-gold/), because items cannot be sold for money within the rules. If the source stops, we stop showing its prices as current after 6 hours.
-
-Prices are on the [Path of Exile pages](/poe/). Seen a wrong price? [Tell us](/contact/) the item and the time.
-
-This site is not affiliated with or endorsed by Grinding Gear Games in any way.
+Does a price look wrong? [Tell us](/contact/) the item and the time. This site is not affiliated with or endorsed by Grinding Gear Games in any way.

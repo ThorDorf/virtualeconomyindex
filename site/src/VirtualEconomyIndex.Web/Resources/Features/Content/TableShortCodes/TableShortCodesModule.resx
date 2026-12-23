@@ -59,6 +59,7 @@
   <data name="MostExpensiveCaption" xml:space="preserve"><value>Highest prices of all items</value></data>
   <data name="MostExpensiveNamedCaption" xml:space="preserve"><value>Every version we follow, the most expensive first</value></data>
   <data name="MostExpensiveCategoryCaption" xml:space="preserve"><value>{0}: the highest prices</value></data>
+  <data name="SingleSourcePriceSource" xml:space="preserve"><value>Prices last updated {0}.</value></data>
   <data name="PriceRankingSource" xml:space="preserve"><value>Ranked by this site’s reference price, only items sold on several marketplaces. The lowest price is before buyer fees. Last updated {0}.</value></data>
   <data name="ColumnAskedOn" xml:space="preserve"><value>Where</value></data>
   <data name="StatTrakPremiumCaption" xml:space="preserve"><value>Where StatTrak adds the most to the price</value></data>
