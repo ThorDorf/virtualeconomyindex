@@ -1,6 +1,7 @@
 @* Buy now or wait: two prices per item. Without the script a list of links; the script turns each row into a button that changes the sentence. *@
 @model VirtualEconomyIndex.Web.Pages.Games.PatienceBoard.PatienceBoardModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.PatienceBoard.PatienceBoardModel> Text
+<require-style name="patience-board" />
 <require-script name="patience-board" />
 <section class="page-section patience-board" aria-labelledby="patience-board-heading" data-item-tint="@Model.Tint" data-enhance="patience-board">
   <div class="patience-board__answer">

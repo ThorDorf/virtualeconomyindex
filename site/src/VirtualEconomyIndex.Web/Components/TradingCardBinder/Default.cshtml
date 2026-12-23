@@ -1,6 +1,7 @@
 @model VirtualEconomyIndex.Web.Components.TradingCardBinder.TradingCardBinderViewModel
 @using VirtualEconomyIndex.Web.Components.Formatting
 @inject IDisplayFormatter Format
+<require-style name="trading-card-binder" />
 <div class="@Model.CssClass">
   @foreach (var page in Model.Pages)
   {
