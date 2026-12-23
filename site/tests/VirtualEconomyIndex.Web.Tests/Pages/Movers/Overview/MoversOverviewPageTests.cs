@@ -61,7 +61,7 @@ public sealed class MoversOverviewPageTests : IDisposable
 
         var links = main.QuerySelectorAll("a").Select(link => link.GetAttribute("href")).ToList();
         Assert.Contains("/cs2/movers/gainers/?window=7-days", links);
-        Assert.Contains("7 days", main.QuerySelector("#movers-cs2")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Up most this week", main.QuerySelector("#movers-cs2")!.TextContent, StringComparison.Ordinal);
         Assert.DoesNotContain("/osrs/movers/gainers/", links);
         Assert.Contains("/osrs/", links);
         Assert.Contains("/cs2/cases/fracture-case/", links);

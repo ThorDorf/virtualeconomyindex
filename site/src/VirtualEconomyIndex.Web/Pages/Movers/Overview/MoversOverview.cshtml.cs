@@ -66,6 +66,7 @@ public sealed class MoversOverviewModel(
                 [.. game.Gainers.Select(item => CardOf(game, item))],
                 [.. game.Losers.Select(item => CardOf(game, item))],
                 WallOf(game),
+                game.WindowKey != MoversWindowKeys.Hours24,
                 await LinksOfAsync(game, cancellationToken)));
         }
 

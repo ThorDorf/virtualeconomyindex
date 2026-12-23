@@ -29,7 +29,7 @@
         continue;
       }
 
-      <h3 class="item-grid-section__heading" id="@identifier">@Model.Text[heading]</h3>
+      <h3 class="item-grid-section__heading" id="@identifier">@Model.Text[game.IsWeek ? heading + "Week" : heading]</h3>
       <ul class="item-grid item-grid--row-of-four mb-10" aria-labelledby="@identifier">
         @foreach (var card in cards)
         {
