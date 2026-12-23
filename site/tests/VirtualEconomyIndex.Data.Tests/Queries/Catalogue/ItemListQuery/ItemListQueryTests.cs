@@ -294,14 +294,14 @@ public sealed class ItemListQueryTests
     }
 
     [Fact]
-    public async Task ARiseAboveTheLimitIsLeftOutAndTheHighestOtherComesFirst()
+    public async Task Change30DaysDescendingPutsTheBiggestRiseFirst()
     {
-        var all = await GetAsync(null, NoFilter, ItemListSort.Change30DaysDescending, new PagedRequest(1, 200));
-        var highest = all!.Items[0].ChangePercent30Days!.Value;
-        var limited = await GetAsync(
-            null, new ItemListFilter(null, null, null) { MaximumChangePercent30Days = highest - 0.0001m, IsFixed = true }, ItemListSort.Change30DaysDescending, new PagedRequest(1, 200));
+        var list = await GetAsync(null, NoFilter, ItemListSort.Change30DaysDescending, new PagedRequest(1, 200));
 
-        Assert.Equal(all.Items.Where(item => item.ChangePercent30Days < highest).Select(item => item.Slug), limited!.Items.Select(item => item.Slug));
+        var changes = list!.Items.Where(item => item.ChangePercent30Days is not null).Select(item => item.ChangePercent30Days!.Value).ToList();
+        Assert.NotEmpty(changes);
+        Assert.Equal(changes.OrderDescending(), changes);
+        Assert.Equal(changes, list.Items.Take(changes.Count).Select(item => item.ChangePercent30Days!.Value));
     }
 
     [Fact]

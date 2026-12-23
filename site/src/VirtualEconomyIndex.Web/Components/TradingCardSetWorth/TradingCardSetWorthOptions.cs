@@ -11,10 +11,6 @@ public sealed class TradingCardSetWorthOptions
     [Range(2, 200)]
     public int MinimumCardCount { get; set; } = 5;
 
-    /// <summary>The total gets no change when a card rose by more than this in 30 days, because one odd sale moves the price of a rare card that far.</summary>
-    [Range(1, 10_000)]
-    public decimal MaximumChangePercent { get; set; } = 150m;
-
     /// <summary>The items read of a set or of the booster boxes; more than there are.</summary>
     [Range(1, 200)]
     public int ReadCount { get; set; } = 200;

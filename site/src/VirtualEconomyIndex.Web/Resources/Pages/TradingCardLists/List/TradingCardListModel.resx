@@ -20,14 +20,14 @@
   <data name="most-valuable-cards.Introduction" xml:space="preserve"><value>{1} cards from all sets, at {2} to {3} today.</value></data>
   <data name="most-valuable-cards.PageTitle" xml:space="preserve"><value>Most Valuable {0} Cards Today: Top {1}</value></data>
   <data name="most-valuable-cards.PageDescription" xml:space="preserve"><value>The {1} most valuable {0} cards today, from {2} to {3}, with the price line and the 30-day change of each. Updated every day.</value></data>
-  <data name="most-valuable-cards.Note" xml:space="preserve"><value>Each card counts once, at the price of its standard version. A 1st Edition can cost more. Graded cards sell for more and are not counted, so a perfect copy can cost many times the price here. The rarest cards sell only a few times a year, and their price can stand still for weeks.</value></data>
+  <data name="most-valuable-cards.Note" xml:space="preserve"><value>Each card counts once, at the price of its standard version. A 1st Edition can cost more. Graded cards sell for more and are not counted, so a perfect copy can cost many times the price here. The rarest cards sell only a few times a year, and their price can stand still for weeks. A card whose price jumped in a single day is left out for a month, because one odd sale can cause that.</value></data>
   <data name="biggest-rises.Choice" xml:space="preserve"><value>Rising this month</value></data>
   <data name="biggest-rises.TileNote" xml:space="preserve"><value>Strong gains in 30 days</value></data>
   <data name="biggest-rises.Heading" xml:space="preserve"><value>{0} cards rising this month</value></data>
   <data name="biggest-rises.Introduction" xml:space="preserve"><value>{1} cards with a strong rise in 30 days. They now cost {2} to {3}.</value></data>
   <data name="biggest-rises.PageTitle" xml:space="preserve"><value>{0} Cards Rising in Price This Month</value></data>
   <data name="biggest-rises.PageDescription" xml:space="preserve"><value>{1} {0} cards with a strong price rise over the last 30 days, with the price line of each. Updated every day.</value></data>
-  <data name="biggest-rises.Note" xml:space="preserve"><value>The list holds cards that cost 10 dollars or more, the highest rise first. Cards that rose more than 150% are left out, and so are cards whose price hardly ever moves, because one odd sale can cause that. A rise in the past says nothing certain about the next month.</value></data>
+  <data name="biggest-rises.Note" xml:space="preserve"><value>The list holds cards that cost 10 dollars or more, the highest rise first. A card is left out when its price jumped in a single day or moved on only a few days, because one odd sale can cause that. A rise in the past says nothing certain about the next month.</value></data>
   <data name="cards-under-20-dollars.Choice" xml:space="preserve"><value>Under $20</value></data>
   <data name="cards-under-20-dollars.TileNote" xml:space="preserve"><value>The top card of recent sets for $20 or less</value></data>
   <data name="cards-under-20-dollars.Heading" xml:space="preserve"><value>Best {0} cards under $20</value></data>

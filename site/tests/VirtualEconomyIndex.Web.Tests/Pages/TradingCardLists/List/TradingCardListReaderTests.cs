@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Web.Pages.TradingCardLists.List;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
@@ -20,19 +21,19 @@ public sealed class TradingCardListReaderTests
         options.Games["cards"] = new Dictionary<string, TradingCardListDefinition>(StringComparer.Ordinal)
         {
             ["cheap"] = new() { SortOrder = 2, Sort = ItemListSort.CategoryOrder, MaximumPrice = 20m, OnePerSet = true },
-            ["rising"] = new() { SortOrder = 1, Sort = ItemListSort.Change30DaysDescending, MinimumPrice = 10m, MaximumChangePercent = 150m, MinimumChangedDays = 2 },
+            ["rising"] = new() { SortOrder = 1, Sort = ItemListSort.Change30DaysDescending, MinimumPrice = 10m, IsGainers = true },
         };
     }
 
     [Fact]
-    public async Task ARisingCardRoseAndChangedOnSeveralDays()
+    public async Task ARisingCardRoseWithoutAJump()
     {
-        query.Items.AddRange([Card("steady", 40m, 1m, 2m, 3m), Card("one-sale", 90m, 1m, 1m, 9m), Card("small", 5m, 3m, 2m, 4m), Card("falling", -5m, 3m, 2m, 1m)]);
+        query.Items.AddRange([Card("steady", 40m, 10m, 12m, 14m), Card("one-sale", 90m, 10m, 10m, 19m), Card("small", 5m, 20m, 21m), Card("falling", -5m, 20m, 19m), Card("unconfirmed", null, 10m, 13m)]);
 
         var list = await CreateReader().ReadAsync("cards", "rising", CancellationToken.None);
 
         Assert.Equal(["steady", "small"], list!.Cards.Select(card => card.Slug));
-        Assert.Equal(new ItemListFilter(null, 10m, null) { WithoutSealedProducts = true, MaximumChangePercent30Days = 150m, IsFixed = true }, query.LastFilter);
+        Assert.Equal(new ItemListFilter(null, 10m, null) { WithoutSealedProducts = true, IsFixed = true }, query.LastFilter);
         Assert.Equal(6, query.LastPage!.PageSize);
     }
 
@@ -52,18 +53,22 @@ public sealed class TradingCardListReaderTests
     [Fact]
     public void TheListsOfAGameComeInTheirOrder()
     {
-        Assert.Equal(["rising", "cheap"], CreateReader().SlugsOf("cards"));
-        Assert.Empty(CreateReader().SlugsOf("cs2"));
+        Assert.Equal(["rising", "cheap"], options.SlugsOf("cards"));
+        Assert.Empty(options.SlugsOf("cs2"));
+        Assert.Equal(["/cards/movers/gainers/", "/cards/prices/cheap/"], options.SlugsOf("cards").Select(listSlug => options.PathOf("cards", listSlug)));
     }
 
     [Theory]
-    [InlineData("cards", "rising", true)]
+    [InlineData("cards", "cheap", true)]
+    [InlineData("cards", "rising", false)]
+    [InlineData("cards", null, true)]
+    [InlineData("osrs", null, false)]
     [InlineData("cards", "prayer-training", false)]
     [InlineData("osrs", "rising", false)]
-    public void OnlyTheAddressOfAConfiguredListMatches(string gameSlug, string listSlug, bool isMatch) => Assert.Equal(
+    public void OnlyTheAddressOfAConfiguredListMatches(string gameSlug, string? listSlug, bool isMatch) => Assert.Equal(
         isMatch,
         new TradingCardListRouteConstraint(Options.Create(options)).Match(
-            null, null, "listSlug", new RouteValueDictionary { ["gameSlug"] = gameSlug, ["listSlug"] = listSlug }, RouteDirection.IncomingRequest));
+            null, null, listSlug is null ? "gameSlug" : "listSlug", new RouteValueDictionary { ["gameSlug"] = gameSlug, ["listSlug"] = listSlug }, RouteDirection.IncomingRequest));
 
     [Fact]
     public void EveryConfiguredListHasItsTexts()
@@ -79,7 +84,7 @@ public sealed class TradingCardListReaderTests
                 part => Assert.False(string.IsNullOrEmpty(texts.GetString($"{listSlug}.{part}", CultureInfo.InvariantCulture)), $"{listSlug}.{part} has no text.")));
     }
 
-    private TradingCardListReader CreateReader() => new(query, Options.Create(options));
+    private TradingCardListReader CreateReader() => new(query, new PriceConfirmationRule(20m, 40m, 5, 1m), Options.Create(options));
 
     private static ItemListItemReadModel Card(string slug, decimal? change, params decimal[] closes) => new(
         slug, slug, null, null, null, null, new PriceReadModel(closes[^1], "USD", null, null, DateTime.UnixEpoch), null, null, change, 1, 0, 0m,

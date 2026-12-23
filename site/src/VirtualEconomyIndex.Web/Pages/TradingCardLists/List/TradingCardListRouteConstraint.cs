@@ -2,7 +2,10 @@ using Microsoft.Extensions.Options;
 
 namespace VirtualEconomyIndex.Web.Pages.TradingCardLists.List;
 
-/// <summary>Matches <c>{listSlug:cardlist}</c> only for a configured list of cards, so the price lists of the other games keep the same form of address.</summary>
+/// <summary>
+/// Matches only the address of a configured list of cards, so the price lists and the gainers of the other games keep the same form of
+/// address: <c>{listSlug:cardlist}</c> for a list under its own name, <c>{gameSlug:cardlist}</c> for the gainers of a card game.
+/// </summary>
 public sealed class TradingCardListRouteConstraint(IOptions<TradingCardListOptions> options) : IRouteConstraint
 {
     public const string Name = "cardlist";
@@ -11,11 +14,14 @@ public sealed class TradingCardListRouteConstraint(IOptions<TradingCardListOptio
     {
         ArgumentNullException.ThrowIfNull(values);
 
-        return values.TryGetValue("gameSlug", out var game)
-            && values.TryGetValue(routeKey, out var list)
-            && game is string gameSlug
-            && list is string listSlug
-            && options.Value.Games.TryGetValue(gameSlug, out var lists)
-            && lists.ContainsKey(listSlug);
+        if (values.GetValueOrDefault("gameSlug") is not string gameSlug)
+        {
+            return false;
+        }
+
+        var gainers = options.Value.GainersSlugOf(gameSlug);
+        return routeKey == "gameSlug"
+            ? gainers is not null
+            : values.GetValueOrDefault(routeKey) is string listSlug && listSlug != gainers && options.Value.SlugsOf(gameSlug).Contains(listSlug);
     }
 }
