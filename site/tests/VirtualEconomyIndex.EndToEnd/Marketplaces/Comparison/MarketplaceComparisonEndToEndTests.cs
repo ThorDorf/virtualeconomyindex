@@ -13,6 +13,6 @@ public sealed class MarketplaceComparisonEndToEndTests(SiteFixture site)
         PageSmoke.RunAsync(site, "/marketplaces/skinport-vs-waxpeer/", async page =>
         {
             Assert.Equal(2, await page.Locator(".stage-pair [data-stage]").CountAsync());
-            Assert.True(await page.Locator("#comparison-fees-heading").IsVisibleAsync(), "The fees are not visible.");
+            Assert.True(await page.Locator(".duel-round").First.IsVisibleAsync(), "The rounds are not visible.");
         });
 }

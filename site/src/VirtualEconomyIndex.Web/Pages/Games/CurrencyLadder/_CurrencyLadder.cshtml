@@ -12,7 +12,7 @@
     <p class="currency-ladder__sentence" aria-live="polite" aria-atomic="true">
       1 <a data-upper href="@Model.Upper.Path">@Model.Upper.Name</a> @Text["IsWorth"] <strong class="numeric" data-amount>@Model.AmountText</strong> <a data-lower href="@Model.Lower.Path">@(Model.AmountText == "1" ? Model.Lower.Name : Model.Lower.Plural)</a>
     </p>
-    <p class="currency-ladder__note"><span data-hint hidden>@Text["Hint"] </span>@Text["Note"]</p>
+    <p class="currency-ladder__note" data-hint hidden>@Text["Hint"]</p>
   </div>
   <ol class="currency-ladder__rungs">
     @foreach (var rung in Model.Rungs)

@@ -1,6 +1,7 @@
 @* What a budget buys: the items from the cheapest to the most expensive. The row swipes and the quick choices jump; the script adds the slider. *@
 @model VirtualEconomyIndex.Web.Pages.Games.Hub.BudgetRow
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.MarketMapBuilder> Text
+<require-style name="budget-row" />
 <require-script name="budget-row" />
 <section class="page-section budget-row" aria-labelledby="budget-heading" data-enhance="budget-row" data-heading="@Model.HeadingWithPrice">
   <h2 id="budget-heading">@Model.Heading</h2>

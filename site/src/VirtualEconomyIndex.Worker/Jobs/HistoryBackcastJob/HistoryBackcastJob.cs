@@ -16,13 +16,11 @@ namespace VirtualEconomyIndex.Worker.Jobs.HistoryBackcastJob;
 /// </summary>
 public sealed partial class HistoryBackcastJob(
     IHistoryBackcastStore store,
+    HistoryBackcastCalculator calculator,
     IOptions<HistoryBackcastJobOptions> options,
     TimeProvider timeProvider,
     ILogger<HistoryBackcastJob> logger) : IBackgroundJob
 {
-    /// <summary>Raise this when the code of <see cref="HistoryBackcastSeries"/> gives other prices with the same settings.</summary>
-    private const int CalculationVersion = 3;
-
     private const char PositionSeparator = '|';
 
     public string Name => nameof(HistoryBackcastJob);
@@ -34,54 +32,25 @@ public sealed partial class HistoryBackcastJob(
         var settings = options.Value;
         var sourceNames = settings.SourcePriority.ToList();
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        var calculationKey = CalculationKey(settings);
-        var recalculatesAll = !string.Equals(await store.ReadCalculationKeyAsync(cancellationToken), calculationKey, StringComparison.Ordinal);
+        var calculationKey = calculator.CalculationKey;
+        var recalculatesAll = await calculator.IsRecalculationPendingAsync(cancellationToken);
         var afterVariantIdentifier = ParsePosition(context.SavedState, recalculatesAll ? calculationKey : null);
         // One second earlier, because job_state and the import times hold whole seconds.
         var importedSinceUtc = recalculatesAll ? null : context.PreviousSuccessStartedAtUtc?.AddSeconds(-1);
-        IReadOnlyDictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>>? exchangeRates = null;
         var variantCount = 0;
         var dayCount = 0;
         var unconvertedCount = 0;
         var isComplete = false;
-        var fromDate = today.AddDays(-settings.MaximumDays);
         do
         {
             var variants = await store.ReadChangedVariantsAsync(
                 sourceNames, afterVariantIdentifier, importedSinceUtc, today, settings.VariantsPerBatch, cancellationToken);
             if (variants.Count > 0)
             {
-                exchangeRates ??= await store.ReadExchangeRatesAsync(cancellationToken);
-                if (recalculatesAll && settings.OwnPricesFromUtc is { } ownPricesFrom)
-                {
-                    await store.DeleteOwnPricesBeforeAsync(variants, ownPricesFrom.UtcDateTime, cancellationToken);
-                }
-
-                var firstOwnCloses = await store.ReadFirstOwnClosesAsync(variants, cancellationToken);
-                var points = (await store.ReadSourcePointsAsync(sourceNames, variants, fromDate, cancellationToken))
-                    .ToLookup(point => point.VariantIdentifier);
-                var days = new List<BackcastDay>();
-                var firstDays = new Dictionary<int, DateOnly>();
-                foreach (var variant in variants)
-                {
-                    var series = HistoryBackcastSeries.Create(variant, points[variant], firstOwnCloses.GetValueOrDefault(variant), today, exchangeRates, settings, out var unconverted);
-                    unconvertedCount += unconverted;
-                    if (series.Count > 0)
-                    {
-                        days.AddRange(series);
-                        firstDays[variant] = series[0].PriceDate;
-                    }
-                    else if (recalculatesAll && unconverted == 0)
-                    {
-                        // No source fits any more: what an earlier calculation wrote does not stay behind.
-                        firstDays[variant] = today;
-                    }
-                }
-
-                await store.DeleteEarlierBackcastAsync(firstDays, fromDate, cancellationToken);
-                await store.UpsertAsync(days, settings.WriteBatchSize, cancellationToken);
+                var result = await calculator.CalculateAsync(variants, recalculatesAll, cancellationToken);
                 variantCount += variants.Count;
-                dayCount += days.Count;
+                dayCount += result.DayCount;
+                unconvertedCount += result.UnconvertedCount;
                 afterVariantIdentifier = variants[^1];
             }
 
@@ -113,13 +82,6 @@ public sealed partial class HistoryBackcastJob(
             ? JobStepResult.Completed(variantCount, 0, summary)
             : JobStepResult.Continue(FormatPosition(afterVariantIdentifier, recalculatesAll ? calculationKey : null), variantCount, 0, null, summary);
     }
-
-    /// <summary>Everything that decides which prices a series gives.</summary>
-    private static string CalculationKey(HistoryBackcastJobOptions settings) => string.Create(
-        CultureInfo.InvariantCulture,
-        $"{CalculationVersion};{string.Join(',', settings.SourcePriority)};{settings.MedianSaleWindowDays};{settings.AverageSaleWindowDays};{settings.MinimumShareOfDaysPercent};{settings.MaximumRateAgeDays};{settings.MaximumAnchorDistanceDays};{settings.MaximumScaleFactor};{settings.OwnPricesFromUtc?.UtcDateTime:s}")
-        + string.Concat(settings.SourceRules.OrderBy(rule => rule.Key, StringComparer.Ordinal).Select(rule => string.Create(
-            CultureInfo.InvariantCulture, $";{rule.Key}:{rule.Value.WindowDays}:{rule.Value.MaximumAnchorDistanceDays}")));
 
     private static string FormatPosition(int variantIdentifier, string? calculationKey) =>
         variantIdentifier.ToString(CultureInfo.InvariantCulture) + (calculationKey is null ? string.Empty : PositionSeparator + calculationKey);

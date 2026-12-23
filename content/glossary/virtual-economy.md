@@ -1,40 +1,50 @@
 ---
-type: glossary
-game: all
-term: "Virtual economy"
 title: "Virtual economy"
+working-title: ""
 slug: "virtual-economy"
-short-definition: "A virtual economy is a market in which people buy, sell and trade digital items that exist only inside games or online platforms."
-description: "A virtual economy is a market in which people buy, sell and trade digital items that exist only inside games or online platforms."
-related-tools: []
-related-terms:
-  - market-capitalisation
-  - index
-  - reference-price
-  - peer-to-peer-marketplace
+description: "A virtual economy is a market for things that exist only inside a game, such as skins, gold and materials. See what makes their prices rise and fall."
+type: glossary
 status: published
-machine-assisted: true
+game: all
+author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-23
+machine-assisted: true
+term: "Virtual economy"
+short-definition: "A virtual economy is a market for things that exist only inside a game or on a platform, with real scarcity and real demand."
+related-tools: []
+related-items: []
+related-terms:
+  - reference-price
+  - index
+  - listing-fee
+  - peer-to-peer-marketplace
+disclosure: none
 ---
 
-A virtual economy is a market in which people buy, sell and trade digital items that exist only inside games or online platforms.
+A virtual economy is a market for things that exist only inside a game or on a platform, with real scarcity and real demand.
 
 ## Explanation
 
-In a virtual economy, prices come from supply and demand for items that cost nothing to copy inside the game but have limited supply or rarity. Each item is traded on marketplaces that set their own fees and rules, so the same item can have several prices at once. Counter-Strike 2 is one virtual economy, with skins, cases and stickers traded on several marketplaces. The site measures a virtual economy with a reference price per item, an index that follows a basket of items over time and the listed market capitalisation of the whole game. Comparing these figures across marketplaces and over time shows where the market is moving. The publisher does not set resale prices, so prices can fall as well as rise.
+A sword made of pixels costs nothing to copy. It has a price anyway, because the publisher decides how many there are and players decide how much they want one.
+
+There are two kinds. In some games, items are sold for real money on marketplaces, and prices are in dollars. In others, players trade for the currency of the game, such as gold, coins or credits, and the publisher forbids selling it for real money.
+
+Every virtual economy has a source and a drain. New items and new money come in as people play. They disappear through fees, crafting and repairs. If more comes in than goes out, money loses its value, just as it does in a country that prints too much.
+
+One thing is different from a real economy. A single patch can double the supply overnight. Players who follow these markets read update notes first.
 
 ## Example
 
-The VEI CS2 100 index follows a basket of weapon skins, knives and gloves. It is set to 1,000.00 on its base date. On the last daily close it stood at {{index-value:cs2-100}}.
+A game lets a rare fish be caught twice as often. The number offered doubles within days, but no more people need it than before. The price falls until buyers find a new use for it.
 
 ## Related terms
 
-- [Market capitalisation](/glossary/market-capitalisation/)
-- [Index](/glossary/index/)
 - [Reference price](/glossary/reference-price/)
+- [Index](/glossary/index/)
+- [Listing fee](/glossary/listing-fee/)
 - [Peer-to-peer marketplace](/glossary/peer-to-peer-marketplace/)
 
-See it on the site: [Home](/) and [Indexes](/indexes/).
+See it on the site: [every index](/indexes/).

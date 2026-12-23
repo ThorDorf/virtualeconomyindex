@@ -1,6 +1,7 @@
 using System.Text;
 using Markdig;
 using Markdig.Extensions.AutoIdentifiers;
+using Markdig.Extensions.Tables;
 using Markdig.Renderers;
 using Markdig.Renderers.Html;
 using Markdig.Syntax;
@@ -50,6 +51,11 @@ public sealed class MarkdownRenderer(IOptions<ContentOptions> options) : IMarkdo
             AdjustLink(link);
         }
 
+        foreach (var table in document.Descendants<Table>())
+        {
+            AlignWithClasses(table);
+        }
+
         var blocks = new List<MarkdownBlock>();
         var headings = new List<ContentHeading>();
         var wordCount = 0;
@@ -85,6 +91,34 @@ public sealed class MarkdownRenderer(IOptions<ContentOptions> options) : IMarkdo
         renderer.Render(block);
         writer.Flush();
         return writer.ToString().Trim();
+    }
+
+    /// <summary>
+    /// Markdig writes the alignment of a column as an inline style, which the content security policy blocks. The cells carry
+    /// a class instead.
+    /// </summary>
+    private static void AlignWithClasses(Table table)
+    {
+        foreach (var row in table.OfType<TableRow>())
+        {
+            for (var index = 0; index < Math.Min(row.Count, table.ColumnDefinitions.Count); index++)
+            {
+                switch (table.ColumnDefinitions[index].Alignment)
+                {
+                    case TableColumnAlign.Right:
+                        row[index].GetAttributes().AddClass("align-end");
+                        break;
+                    case TableColumnAlign.Center:
+                        row[index].GetAttributes().AddClass("align-center");
+                        break;
+                }
+            }
+        }
+
+        foreach (var column in table.ColumnDefinitions)
+        {
+            column.Alignment = null;
+        }
     }
 
     /// <summary>External links get <c>rel="noopener"</c>; a link with a scheme that can run script is replaced by a fragment link.</summary>

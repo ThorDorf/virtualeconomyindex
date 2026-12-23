@@ -1,0 +1,11 @@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Components.ItemGraphTile.ItemGraphTileContent>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.ItemPriceBrackets.ItemPriceBracketModel> Text
+<section class="page-section" aria-labelledby="price-brackets-heading">
+  <h2 id="price-brackets-heading">@Text["SectionHeading"]</h2>
+  <ul class="item-grid item-grid--four-columns">
+    @foreach (var tile in Model)
+    {
+      <li><vc:item-graph-tile content="@tile" /></li>
+    }
+  </ul>
+</section>

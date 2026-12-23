@@ -10,14 +10,18 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 machine-assisted: true
 takeaways:
   - "A price is the average of what was really paid in the last full hour in which the item was traded."
   - "Everything is in Exalted Orbs. Trades for Divine Orbs are converted at the rate of the same hour."
   - "Only the current challenge league counts, from its first full day on."
 related-tools: []
-related-items: []
+related-items:
+  - divine-orb
+  - mirror-of-kalandra
+  - hinekoras-lock
+  - fracturing-orb
 related-terms:
   - exalted-orb
   - divine-orb
@@ -30,39 +34,34 @@ sources:
 disclosure: none
 ---
 
-A Path of Exile 2 price on this site is what players really paid on the in-game currency exchange, in [Exalted Orbs](/glossary/exalted-orb/). It is the average of the last full hour in which the item was traded, in the current [challenge league](/glossary/challenge-league/).
+A price is what players paid on average on the in-game [currency exchange](/glossary/currency-exchange/), in the last full hour with a trade. One Divine Orb: {{price:divine-orb}}.
 
-## Where do the prices come from?
+## From trades to one price
 
-From the publisher. After every full hour, Grinding Gear Games makes public how much of each item was swapped for how much of another on the [currency exchange](/glossary/currency-exchange/). The data has totals only: no player names, no single trades and no offers that nobody accepted.
+Say 100 runes were sold in one hour, and a Divine Orb cost 300 Exalted Orbs.
 
-This site is not affiliated with or endorsed by Grinding Gear Games in any way.
+| Sold | Paid | In Exalted Orbs |
+|---|---|---|
+| 10 runes | 30 Exalted Orbs | 30 |
+| 90 runes | 1 Divine Orb | 300 |
+| **100 runes** | | **330, so 3.30 each** |
 
-## Why Exalted Orbs?
+The numbers of each hour come from Grinding Gear Games, the publisher. They hold totals only, with no names and no offers that nobody accepted. We count in [Exalted Orbs](/glossary/exalted-orb/) because most things in this game are paid with them.
 
-Because that is what most things are paid with. In the first game small prices are written in Chaos Orbs, and Exalted Orbs are rare. In Path of Exile 2 about nine in ten items on the exchange have trades for Exalted Orbs in a normal hour.
+## Why does nearly everything rise?
 
-Expensive items often change hands for [Divine Orbs](/glossary/divine-orb/). We turn those trades into Exalted Orbs with the price of a Divine Orb in the same hour, and add both kinds of trade together. An illustrative example: 10 runes are sold for 30 Exalted Orbs and 90 for 1 Divine Orb, while a Divine Orb costs 300. Together that is 330 Exalted Orbs for 100 runes, or 3.30 each.
+Players find more Exalted Orbs every day, so each one buys less. The Divine Orb shows it best:
 
-A few items are only traded for something else, such as Chaos Orbs. They have no price here.
+{{chart:item:divine-orb:90-days}}
 
-## Why do all prices rise during a league?
+If an item rose as much as the [Divine Orb](/glossary/divine-orb/), it has only kept up.
 
-Often it is the money that changes and not the item. Players find more Exalted Orbs every day, so each one buys less, and prices written in them go up. On the evening of 13 December 2026 a Divine Orb cost about 114 Exalted Orbs. On the afternoon of 22 December it was about 307.
+## What should you know?
 
-Compare an item with the Divine Orb before you call it a good investment. If both have doubled, the item has only kept up.
+- **Age.** We look back up to 24 hours. An item nobody traded in that time has no price.
+- **League.** Prices are from the current [challenge league](/glossary/challenge-league/). Standard, Hardcore and private leagues have their own.
+- **History.** Days before we started come from the same public data, one hour a day, scaled to join our own prices.
+- **Few trades.** An item traded twice a day can jump. Look at the graph before you trust one price.
+- **Not here.** Weapons, armour and jewellery are not on the exchange. There are no dollar prices, because the game does not allow items to be sold for money.
 
-## How old can a price be?
-
-We look back up to 24 hours. An item that nobody traded in that time has no current price, and its page says so. The volume beside a price is the number of pieces traded in the last 24 full hours.
-
-The history before we started following the game uses the same public data: one hour of every day, from 19:00 to 20:00 Coordinated Universal Time. These older prices are scaled so that they join our own first price without a step, which can move them by a few percent. The history begins with the first full day of the league. Prices of an earlier league belong to another economy and are left out.
-
-## What is missing?
-
-- **Weapons, armour and jewellery.** They are not traded on the exchange, and no two are the same.
-- **Trades outside the exchange.** Nobody publishes them.
-- **Other leagues.** Standard, Hardcore and private leagues have their own prices.
-- **Dollars.** The rules of the game do not allow items to be sold for money, so there is no rate we could use honestly.
-
-Items with few trades can jump a lot from one day to the next. Look at the volume first, and at the chart before you trust a single price. If a price looks wrong, write to us through the [contact page](/contact/) and name the item and the time.
+Does a price look wrong? [Tell us](/contact/) the item and the time. This site is not affiliated with or endorsed by Grinding Gear Games in any way.

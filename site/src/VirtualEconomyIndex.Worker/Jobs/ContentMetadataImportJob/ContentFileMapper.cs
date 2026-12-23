@@ -22,7 +22,10 @@ public static partial class ContentFileMapper
     /// <summary>The folder of the company pages: <c>pages/about.md</c> is served at <c>/about/</c> (WEB-010).</summary>
     private const string PagesFolder = "pages";
 
-    /// <summary>The slug of the methodology hub file <c>methodology/index.md</c>, served at <c>/methodology/</c> (CNT methodology hub).</summary>
+    /// <summary>The folder of the press page (<c>press/index.md</c>, served at <c>/press/</c>) and of the press notes below it (WEB-051).</summary>
+    private const string PressFolder = "press";
+
+    /// <summary>The slug of a hub file such as <c>methodology/index.md</c>, served at <c>/methodology/</c>.</summary>
     private const string HubSlug = "index";
 
     /// <param name="relativePath">The path below the content folder with forward slashes, for example <c>articles/how-prices-work.md</c>.</param>
@@ -36,9 +39,9 @@ public static partial class ContentFileMapper
         var folder = relativePath.Contains('/', StringComparison.Ordinal) ? relativePath[..relativePath.IndexOf('/', StringComparison.Ordinal)] : string.Empty;
         var type = frontMatter.Type?.Trim();
 
-        // Tool text, and static page text outside the folder pages/ (for example press/), belongs to pages of other workstreams.
+        // Tool text, and static page text outside the folders pages/ and press/, belongs to pages of other workstreams.
         if (string.Equals(type, "tool", StringComparison.Ordinal)
-            || (string.Equals(type, "page", StringComparison.Ordinal) && folder != PagesFolder))
+            || (string.Equals(type, "page", StringComparison.Ordinal) && folder is not (PagesFolder or PressFolder)))
         {
             return ContentFileMapping.Skipped();
         }
@@ -129,6 +132,11 @@ public static partial class ContentFileMapper
         if (folder == PagesFolder && type == "page")
         {
             return (ContentType.Page, $"/{slug}/", null, null);
+        }
+
+        if (folder == PressFolder && type == "page")
+        {
+            return (ContentType.Page, slug == HubSlug ? "/press/" : $"/press/{slug}/", null, null);
         }
 
         switch (type)

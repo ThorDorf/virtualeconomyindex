@@ -73,7 +73,6 @@ else
     }
   </section>
 }
-<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />
 @if (Model.SealedProductKinds.Count > 0)
 {
   <section class="page-section" aria-labelledby="sealed-heading">
@@ -129,6 +128,7 @@ else
         <summary><h3>@Text.ForGame("MoreCategoriesHeading", Model.GameShortName)</h3><span class="more-categories__count numeric">@(Model.Categories.Count - Model.CategoryCardCount)</span></summary>
         @foreach (var group in GameHubCategoryGroup.From(Model.Categories.Skip(Model.CategoryCardCount)))
         {
+          <require-style name="letter-group" />
           <div class="letter-group">
             <h4 class="letter-group__letter">@group.Letter</h4>
             <ul class="letter-group__list">
@@ -172,6 +172,7 @@ else
 {
   <partial name="_BudgetRow" model="Model.Budget" />
 }
+<vc:latest-updates game-slug="@Model.GameSlug" />
 @if (Model.Chart is { ValueText: not null } chart)
 {
   <div class="page-section hub-index">

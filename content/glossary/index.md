@@ -2,39 +2,42 @@
 title: "Index"
 working-title: ""
 slug: "index"
-description: "An index is one number that tracks the combined price movement of a fixed set of Counter-Strike 2 items. It starts at 1,000.00 on its base date."
+description: "An index is one number that follows the combined price of a fixed set of items. It shows at a glance whether a whole market is rising or falling."
 type: glossary
 status: published
-game: cs2
+game: all
+author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-23
 machine-assisted: true
 term: "Index"
-short-definition: "An index is one number that tracks the combined price movement of a fixed set of items, chain-linked so that its value can be compared over time."
+short-definition: "An index is one number that follows the combined price of a fixed set of items, so that you can see at a glance how a market moves."
 related-tools: []
 related-items: []
-related-terms: ["daily-close", "market-capitalisation", "reference-price"]
+related-terms:
+  - daily-close
+  - market-capitalisation
+  - reference-price
+disclosure: none
 ---
 
-An index is one number that tracks the combined price movement of a fixed set of items, chain-linked so that its value can be compared over time.
+An index is one number that follows the combined price of a fixed set of items, so that you can see at a glance how a market moves.
 
 ## Explanation
 
-Every index on the site starts at exactly 1,000.00 on its base date. After that, its value moves with the weighted changes in the reference prices of its constituents, which are the items it contains. The value is recalculated hourly. The daily close is its value at 00:00 Coordinated Universal Time and is never revised, except through a dated correction on the methodology page.
+One item can rise because a streamer used it. If a hundred items rise together, something is happening to the whole market. An index makes that visible.
 
-Constituents and weights follow fixed rules. The weights are reset on the first day of each month at 00:00 Coordinated Universal Time, using data up to the previous close. An item without a reference price keeps its last price for up to seven days. After that it is removed, and its weight is shared out over the rest.
+Ours start at 1,000 on a chosen day. If the items in the index become 5 percent dearer together, it stands at 1,050. The number has no unit, and you cannot buy it. Only its movement means something.
 
-The site publishes three named indexes. The VEI CS2 100 follows 100 weapon skins, knives and gloves in Counter-Strike 2. The VEI CS2 Case Index follows weapon cases with equal weights. The CS2 listed market capitalisation is not rebased, so it is measured in dollars.
+Not every item counts the same. In most of our indexes a large item weighs more than a small one, with an upper limit so that no single item decides everything. Once a month the list is made again by fixed rules, and nobody picks favourites.
 
-An index tells you how a set of items moved. It does not tell you the price of any one item, and it cannot be bought.
-
-The rules shared by all indexes are on the [index rules methodology page](/methodology/index-rules/).
+Two indexes at 1,200 and 900 do not say that one market is dearer. They say that the first has risen since its start and the second has fallen.
 
 ## Example
 
-The VEI CS2 100 index has a base date of {{index-base-date:cs2-100}}. Its last daily close is {{index-value:cs2-100}}. Its change over 30 days is {{index-change:cs2-100:30d}}.
+An index holds three items with equal weight. One rises 6 percent, one stays, one falls 3 percent. Together that is a rise of 1 percent, so an index at 1,000 moves to 1,010.
 
 ## Related terms
 
@@ -42,4 +45,4 @@ The VEI CS2 100 index has a base date of {{index-base-date:cs2-100}}. Its last d
 - [Market capitalisation](/glossary/market-capitalisation/)
 - [Reference price](/glossary/reference-price/)
 
-See it on the site: [VEI CS2 100](/indexes/cs2-100/) and [index rules methodology](/methodology/index-rules/).
+See it on the site: [every index](/indexes/) and [the rules behind them](/methodology/index-rules/).

@@ -17,7 +17,7 @@ takeaways:
   - "In gold, rare equipment joins them, because one sale can outweigh millions of cheap items."
   - "The number traded tells you how far to trust a price. Few trades mean an uncertain price."
 related-tools: []
-related-items: []
+related-items: [old-school-bond, nature-rune, dragon-bones]
 related-terms:
   - liquidity
   - grand-exchange
@@ -30,75 +30,29 @@ sources:
 disclosure: none
 ---
 
-There are two answers. Counted in units, the most traded items in Old School RuneScape are the ones players use up: runes, ammunition, food and materials for training. Counted in gold, the list also holds the rarest equipment in the game, because one sale can be worth more than a million runes.
+Counted in units, runes, ammunition and food are traded most, because they are used up. Counted in gold, bonds and the rarest weapons join them. These are the ten largest by gold in our index:
 
-## Why does it matter how you count?
+{{table:index-constituents:osrs-100:10}}
 
-Imagine two items. The first costs 5 gold pieces and 10,000,000 are traded in a day. The second costs 1,000,000,000 and 60 are traded in a day.
+The list for today is on [most traded items](/osrs/prices/most-traded/).
 
-| | Price | Traded in a day | Gold traded in a day |
+{{items:pick:old-school-bond:twisted-bow:nature-rune:dragon-bones}}
+
+## Why are there two answers?
+
+With round numbers:
+
+| | Price | Sold in a day | Gold |
 |---|---:|---:|---:|
 | A common rune | 5 | 10,000,000 | 50,000,000 |
 | A rare weapon | 1,000,000,000 | 60 | 60,000,000,000 |
 
-In units, the rune is ahead by a very long way. In gold, the weapon is ahead by a factor of more than a thousand. Neither list is wrong. The first shows what players do all day, the second shows where the wealth of the game moves. The numbers in this table are round examples, not real data.
+Units show what players do all day. Gold shows where the wealth moves.
 
-On this site you find current prices on the [Old School RuneScape page](/osrs/) and on the page of each item. The items with the most gold traded are also the ones in our [VEI OSRS 100 index](/indexes/osrs-100/).
+## Why should you care?
 
-These are the ten largest items by gold traded, as chosen at the last monthly rebalance of the index:
+A price based on thousands of trades is solid. A price based on three is an opinion. This is [liquidity](/glossary/liquidity/), and it also decides how fast your own offer is filled.
 
-{{table:index-constituents:osrs-100:10}}
+If a price doubles while hardly any are sold, somebody may be pushing it. If price and trades rise together, there is usually a reason, such as an update.
 
-## What do players buy the most?
-
-The items with the highest number of trades have one thing in common: they disappear when they are used. A sword can be sold again next year. A rune cannot.
-
-- **Runes** are spent with every spell. Players train Magic, fight and turn items into coins with [High Level Alchemy](/glossary/high-level-alchemy/), and each cast costs runes.
-- **Ammunition** such as arrows, bolts, darts and cannonballs is lost as it is fired.
-- **Food and potions** are used in every serious fight.
-- **Training materials** such as logs, ores, bones, herbs and hides go into skills, and players buy them by the thousand to save time.
-
-Demand for these items is steady. It rises at weekends and in holidays, when more people play, and jumps when an update offers a new way to train.
-
-## Which items move the most gold?
-
-Here the list has two kinds of members.
-
-The first is equipment that nearly every experienced player wants and that costs hundreds of millions or more. Only a small number are sold each day, but each sale is enormous.
-
-The second is supplies with a middle price that are used in very large numbers: the better food, potions, ammunition and materials. They get there through sheer quantity.
-
-[Old School bonds](/glossary/old-school-bond/) belong in both groups. They are expensive, and a lot of people buy one every two weeks. How they work is explained in [Old School bonds explained](/learn/old-school-bonds-explained/).
-
-What is mostly missing is everything in between: equipment for the middle of the game. It is cheap by the standards of rich players, and nobody needs a second one.
-
-## What does volume tell you about a price?
-
-Volume is the best quick test of how far to trust a price. If thousands of an item were traded today, the latest price is one of many and the next will be close to it. If three were traded, the latest price is the opinion of two people.
-
-This is [liquidity](/glossary/liquidity/), and it also decides how your own trades go:
-
-- **High volume** means that your offer is filled quickly and the gap between the [instant-buy price](/glossary/instant-buy-price/) and the [instant-sell price](/glossary/instant-sell-price/) is small.
-- **Low volume** means waiting, a wide gap, and a price that you may move yourself.
-
-It is also a warning system. When the price of an item doubles while hardly any are traded, somebody may be pushing it. When price and volume rise together, there is usually a real reason, such as an update.
-
-## Why do the lists change?
-
-The lists are more stable than you might think, because people keep needing runes. When they do change, it is almost always for one of these reasons:
-
-1. **New content.** A new boss or a new method needs certain supplies, and their volume jumps within a day.
-2. **A change to an item.** When Jagex makes a weapon stronger or weaker, players sell the old choice and buy the new one, and both show up with more trades than usual.
-3. **A change in supply.** If a monster starts to drop an item in large numbers, its price falls and more people can afford it.
-4. **The rules of the exchange.** [Buy limits](/glossary/buy-limit/) cap how much one player can buy, and since September 2026 offers can be larger than before, so trades in the most expensive items that used to happen in person can now take place on the exchange, where they are counted.
-
-A single day can also mislead. We therefore select the items of our index by the gold traded over 30 days and not over one. How exactly is described in [VEI OSRS 100: methodology](/methodology/osrs-100/).
-
-## What do these figures leave out?
-
-They count trades on the [Grand Exchange](/glossary/grand-exchange/). Trades in person are not included. Figures from before 30 September 2026 are too low, because until then the source saw only players who used the RuneLite client. More about that is in [How we measure Old School RuneScape prices](/learn/how-we-measure-old-school-runescape-prices/).
-
-## Sources
-
-- Old School RuneScape Wiki, real-time prices: the source of prices and volumes.
-- Old School RuneScape Wiki, Grand Exchange: limits, tax and the size of offers.
+Only trades on the [Grand Exchange](/glossary/grand-exchange/) are counted. Figures from before 30 September 2026 are too low, because the source then saw only players who used RuneLite. More in [how we measure prices](/learn/how-we-measure-old-school-runescape-prices/).

@@ -5,6 +5,7 @@ using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Pricing;
+using VirtualEconomyIndex.Domain.Site;
 
 namespace VirtualEconomyIndex.Data.Queries.Pricing;
 
@@ -84,10 +85,17 @@ internal sealed class MoversQuery(
                     VariantSlug = variant.Slug,
                     ImageFileName = item.ImageFileName,
                     ImageSourceUrl = item.ImageSourceUrl,
+                    ItemClassKey = item.ItemClass!.ClassKey,
                     Price = mover.Price,
                     PreviousPrice = mover.PreviousPrice,
                     ChangePercent = mover.ChangePercent,
                     LiquidityScore = (int?)referencePrice!.LiquidityScore,
+                    ContainerUrlPath = (
+                        from container in context.Set<Container>().AsNoTracking()
+                        where container.ItemIdentifier == item.Identifier
+                        join page in context.Set<PageIndexState>().AsNoTracking() on (int?)container.Identifier equals page.EntityIdentifier
+                        where page.PageType == PageType.Container
+                        select page.UrlPath).FirstOrDefault(),
                     CalculatedAtUtc = mover.CalculatedAtUtc,
                 })
             .ToListAsync(cancellationToken);
@@ -105,7 +113,11 @@ internal sealed class MoversQuery(
                 new PriceReadModel(source.Price, ReferenceCurrencyCode, null, null, AsUtc(source.CalculatedAtUtc)),
                 source.PreviousPrice,
                 source.ChangePercent,
-                source.LiquidityScore))
+                source.LiquidityScore,
+                source.ItemClassKey)
+            {
+                ContainerUrlPath = source.ContainerUrlPath,
+            })
             .ToList();
 
         DateTime? calculatedAtUtc = sources.Count == 0 ? null : AsUtc(sources.Max(source => source.CalculatedAtUtc));

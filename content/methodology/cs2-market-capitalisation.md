@@ -65,10 +65,6 @@ The marketplaces that supply prices are listed on [Data sources](/methodology/da
 
 Illustrative example: one variant has a reference price of $10.00. Its daily listings totals over the last 7 days are 80, 90, 95, 100, 105, 110 and 120. The median is 100, so its listed market capitalisation is $10.00 × 100 = $1,000.00. A second variant has a reference price of $2.50 and a listed supply median of 400, which adds $1,000.00. A third variant has a reference price from only one eligible marketplace, so it is left out of the game figure. In this example the game figure is $2,000.00.
 
-## Change log
-
-The entries are stored with this page. The first entry is the first publication on 18 Dec 2026. A formula change, a threshold change or a change of source adds a dated entry.
-
 ## Related metrics
 
 - [Market capitalisation](/methodology/market-capitalisation/): the value of one variant and item, from which the game figure is summed.

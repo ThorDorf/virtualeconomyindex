@@ -171,6 +171,7 @@ public sealed class PathOfExilePricesFlowingTests(DatabaseFixture fixture) : IAs
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:VirtualEconomyIndex"] = fixture.ConnectionString,
+                ["HistoryBackcast:MinimumPriceDays"] = "1",
                 ["Indexes:Definitions:poe-test:GameSlug"] = "poe",
                 ["Indexes:Definitions:poe-test:Name"] = "Test index",
                 ["Indexes:Definitions:poe-test:ConstituentCount"] = "2",

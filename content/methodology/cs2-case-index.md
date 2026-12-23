@@ -66,12 +66,6 @@ Illustrative example: an index has four constituent cases, so each has a weight 
 
 The weighted sum is 0.25 × 1.20 + 0.25 × 0.90 + 0.25 × 1.00 + 0.25 × 1.10 = 0.25 × 4.20 = 1.05. The index value is 1,000.00 × 1.05 = 1,050.00. These numbers are round examples, not real data.
 
-## Change log
-
-- {{as-of}}: first publication.
-
-Corrections to a published daily close are dated and listed on the [index rules page](/methodology/index-rules/).
-
 ## Related metrics
 
 - [Index rules](/methodology/index-rules/): the rules shared by every index, including the hourly value, the daily close and the quality gate.

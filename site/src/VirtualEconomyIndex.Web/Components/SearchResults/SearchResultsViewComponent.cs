@@ -26,9 +26,9 @@ public sealed class SearchResultsViewComponent : ViewComponent
 
         return
         [
-            new SearchResultsSuggestion(localizer["SuggestionGame"].Value, "/cs2/"),
-            new SearchResultsSuggestion(localizer["SuggestionAllItems"].Value, "/cs2/all-items/"),
-            new SearchResultsSuggestion(localizer["SuggestionCases"].Value, "/cs2/cases/"),
+            new SearchResultsSuggestion(localizer["SuggestionMovers"].Value, "/movers/"),
+            new SearchResultsSuggestion(localizer["SuggestionIndexes"].Value, "/indexes/"),
+            new SearchResultsSuggestion(localizer["SuggestionMarketplaces"].Value, "/marketplaces/"),
         ];
     }
 

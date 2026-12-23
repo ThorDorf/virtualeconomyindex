@@ -53,4 +53,7 @@ public sealed class TableShortCodeOptions
 
     /// <summary>What the data sources table says about each marketplace, by connector name.</summary>
     public Dictionary<string, DataSourceDescription> DataSources { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>What the game sources table says about each game, by game slug.</summary>
+    public Dictionary<string, GameSourceDescription> GameSources { get; set; } = new(StringComparer.Ordinal);
 }

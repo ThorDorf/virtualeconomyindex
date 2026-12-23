@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="HalfPriceStatement" xml:space="preserve">
+    <value>Halved</value>
+  </data>
+  <data name="HalfPriceExplanation" xml:space="preserve">
+    <value>{0}, since {1}</value>
+  </data>
+  <data name="HalfPriceSentence" xml:space="preserve">
+    <value>{0}: half of the {2} price. {1} now.</value>
+  </data>
+  <data name="TwicePriceStatement" xml:space="preserve">
+    <value>Doubled</value>
+  </data>
+  <data name="TwicePriceExplanation" xml:space="preserve">
+    <value>{0}, since {1}</value>
+  </data>
+  <data name="TwicePriceSentence" xml:space="preserve">
+    <value>{0}: twice the {2} price. {1} now.</value>
+  </data>
+  <data name="LowestStatement" xml:space="preserve">
+    <value>{1}-day low</value>
+  </data>
+  <data name="LowestExplanation" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="LowestSentence" xml:space="preserve">
+    <value>{0}: cheapest in {3} days. {1} now.</value>
+  </data>
+  <data name="HighestStatement" xml:space="preserve">
+    <value>{1}-day high</value>
+  </data>
+  <data name="HighestExplanation" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="HighestSentence" xml:space="preserve">
+    <value>{0}: most expensive in {3} days. {1} now.</value>
+  </data>
+  <data name="SinceYesterdayStatement" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="SinceYesterdayExplanation" xml:space="preserve">
+    <value>{0}, since yesterday</value>
+  </data>
+  <data name="SinceYesterdaySentence" xml:space="preserve">
+    <value>{0}: {4} {5} since yesterday. {1} now.</value>
+  </data>
+  <data name="SinceMonthStatement" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="SinceMonthExplanation" xml:space="preserve">
+    <value>{0}, since {1}</value>
+  </data>
+  <data name="SinceMonthSentence" xml:space="preserve">
+    <value>{0}: {4} {5} since {2}. {1} now.</value>
+  </data>
+  <data name="Up" xml:space="preserve">
+    <value>up</value>
+  </data>
+  <data name="Down" xml:space="preserve">
+    <value>down</value>
+  </data>
+  <data name="GraphDescription" xml:space="preserve">
+    <value>{0} A line shows its price over {1} days.</value>
+  </data>
+  <data name="Question" xml:space="preserve">
+    <value>Which costs more?</value>
+  </data>
+  <data name="Answer" xml:space="preserve">
+    <value>{0}: {1}. {2}: {3}.</value>
+  </data>
+  <data name="QuestionSentence" xml:space="preserve">
+    <value>{0} or {1}?</value>
+  </data>
+  <data name="QuestionDescription" xml:space="preserve">
+    <value>Which costs more: {0} {1}</value>
+  </data>
+  <data name="Swap" xml:space="preserve">
+    <value>{0} =</value>
+  </data>
+  <data name="SwapResult" xml:space="preserve">
+    <value>{0} × {1}</value>
+  </data>
+  <data name="SwapSentence" xml:space="preserve">
+    <value>{0} or {1} × {2}?</value>
+  </data>
+  <data name="SwapDescription" xml:space="preserve">
+    <value>{0} at the price of {1} × {2}.</value>
+  </data>
+  <data name="Hashtags" xml:space="preserve">
+    <value>#{0}</value>
+  </data>
+</root>
