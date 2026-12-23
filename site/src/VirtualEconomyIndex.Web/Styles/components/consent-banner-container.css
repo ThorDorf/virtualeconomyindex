@@ -27,6 +27,10 @@
   line-height: var(--text-label--line-height);
 }
 
+.consent-banner__text a {
+  text-decoration: underline;
+}
+
 /* Two equal buttons: declining is as easy as accepting. */
 .consent-banner__actions {
   display: grid;

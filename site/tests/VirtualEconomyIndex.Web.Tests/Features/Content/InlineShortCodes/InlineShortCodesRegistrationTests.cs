@@ -8,6 +8,7 @@ using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
+using VirtualEconomyIndex.Web.Seo.Routing;
 using VirtualEconomyIndex.Web.Tests.Features.Content.Validation;
 using static VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes.InlineShortCodeTestSupport;
 
@@ -30,6 +31,7 @@ public sealed class InlineShortCodesRegistrationTests
         services.AddLogging();
         services.AddSingleton<TimeProvider>(Clock);
         services.AddSingleton<IDisplayFormatter>(Formatter);
+        services.AddSingleton<IGameSlugCache, FakeGameSlugCache>();
         services.AddSingleton<IItemPageQuery>(new FakeItemPageQuery(null));
         services.AddSingleton<IVariantPageQuery>(new FakeVariantPageQuery(null));
         services.AddSingleton<IContainerPageQuery>(new FakeContainerPageQuery(null));

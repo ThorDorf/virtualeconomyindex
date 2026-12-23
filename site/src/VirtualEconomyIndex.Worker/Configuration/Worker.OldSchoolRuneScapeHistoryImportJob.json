@@ -10,7 +10,7 @@
     "OldSchoolRuneScape": {
       "ConnectorName": "RuneScapeWiki",
       "MarketplaceSlug": "grand-exchange",
-      "MaximumItems": 1000,
+      "MaximumItems": 5000,
       "ListedItemsSection": "ItemPriceLists:Games:osrs:Lists",
       "MaximumDays": 365,
       "ItemsPerRun": 10,

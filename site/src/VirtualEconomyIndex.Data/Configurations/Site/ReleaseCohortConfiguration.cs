@@ -33,7 +33,10 @@ internal sealed class ReleaseCohortConfiguration : IEntityTypeConfiguration<Rele
             Seed(90, 5000, ReleaseCohortStatus.Open),
 
             // The same for Guild Wars 2 (EXP-029).
-            Seed(91, 5000, ReleaseCohortStatus.Open));
+            Seed(91, 5000, ReleaseCohortStatus.Open),
+
+            // And for Warframe (EXP-035).
+            Seed(92, 5000, ReleaseCohortStatus.Open));
     }
 
     private static ReleaseCohort Seed(short cohortNumber, int sizeLimit, ReleaseCohortStatus status = ReleaseCohortStatus.Planned)

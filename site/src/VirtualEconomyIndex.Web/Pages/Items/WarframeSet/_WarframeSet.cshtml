@@ -1,0 +1,55 @@
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.DataTable
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.WarframeSet.WarframeSetSection> Text
+@model VirtualEconomyIndex.Web.Pages.Items.WarframeSet.WarframeSetSectionModel
+@{
+  var tableRows = new List<DataTableRow>();
+  foreach (var row in Model.Rows)
+  {
+    Func<object?, IHtmlContent> name = row.Path is not null
+      ? @<a href="@row.Path">@row.Name</a>
+      : row.IsCurrent ? @<strong aria-current="true">@row.Name</strong> : @<span>@row.Name</span>;
+    Func<string, IHtmlContent> number = @<span class="numeric">@item</span>;
+    tableRows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+    {
+      ["part"] = name(null),
+      ["quantity"] = number(row.QuantityText),
+      ["price"] = number(row.PriceText),
+    }));
+  }
+}
+@if (Model.Ring is { } ring)
+{
+  <require-script name="set-ring" />
+  <section class="item-stage set-ring" data-item-tint="@ring.Tint" aria-labelledby="warframe-set-heading" data-enhance="set-ring" data-set-price="@ring.SetPrice" data-parts-cheaper="@ring.PartsAreCheaper" data-set-cheaper="@ring.SetIsCheaper" data-same="@ring.Same" data-complete="@ring.Complete">
+    <div class="item-stage__ground"></div>
+    <div class="set-ring__picture">
+      <svg class="set-ring__circle" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+        @foreach (var piece in ring.Pieces)
+        {
+          <circle class="set-ring__piece" cx="100" cy="100" r="86" pathLength="100" stroke-dasharray="@piece.Dashes" stroke-dashoffset="@piece.DashOffset" />
+        }
+      </svg>
+      <p class="set-ring__total"><span class="set-ring__number numeric">@ring.TotalText</span> <span class="set-ring__unit">@ring.Unit</span></p>
+    </div>
+    <div class="set-ring__words">
+      <h2 id="warframe-set-heading">@Model.Heading</h2>
+      <p class="set-ring__comparison" role="status">@Model.Comparison</p>
+      <ul class="set-ring__parts" aria-label="@Text["PartsLabel"]">
+        @foreach (var piece in ring.Pieces)
+        {
+          <li><label class="set-ring__part"><input class="set-ring__box" type="checkbox" autocomplete="off" disabled value="@piece.Amount"><span class="set-ring__name">@piece.Name</span><span class="numeric">@piece.PriceText</span></label></li>
+        }
+      </ul>
+      <p class="set-ring__hint">@Text["Hint"]</p>
+    </div>
+  </section>
+}
+<section class="page-section" aria-labelledby="warframe-set-table-heading">
+  <h2 id="warframe-set-table-heading">@(Model.Ring is null ? Model.Heading : Model.TableHeading)</h2>
+  @if (Model.Ring is null)
+  {
+    <p>@Model.Comparison</p>
+  }
+  @await Component.InvokeAsync("DataTable", new { caption = Model.Caption, columns = Model.Columns, rows = tableRows, captionHidden = true })
+</section>

@@ -54,7 +54,7 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
 
     private const string LiveMarketplacesStatement = """
         SELECT COUNT(*) FROM marketplaces AS marketplace
-        WHERE marketplace.is_displayed = 1 AND (marketplace.marketplace_type = 'InGameExchange') = @isInGameExchange AND EXISTS (
+        WHERE marketplace.is_displayed = 1 AND marketplace.marketplace_type <> 'PriceAggregator' AND (marketplace.marketplace_type = 'InGameExchange') = @isInGameExchange AND EXISTS (
             SELECT 1 FROM marketplace_listing_summaries AS summary
             WHERE summary.marketplace_identifier = marketplace.identifier AND summary.last_seen_at_utc >= @seenSinceUtc)
         """;

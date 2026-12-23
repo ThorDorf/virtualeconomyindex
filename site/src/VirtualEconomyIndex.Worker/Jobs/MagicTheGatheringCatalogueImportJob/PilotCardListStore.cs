@@ -44,7 +44,9 @@ public sealed class PilotCardListStore(
             settings.MinimumPriceUnitedStatesDollars,
             settings.MaximumCards,
             settings.MinimumCards,
-            settings.ExcludedSetTypes));
+            settings.ExcludedSetTypes,
+            settings.ExcludedSetCodes,
+            DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime).AddDays(-settings.PreferredPrintingAgeDays)));
         await using (var file = File.OpenRead(bulkFilePath))
         await using (var decompressed = new GZipStream(file, CompressionMode.Decompress))
         using (var reader = new StreamReader(decompressed, Encoding.UTF8))

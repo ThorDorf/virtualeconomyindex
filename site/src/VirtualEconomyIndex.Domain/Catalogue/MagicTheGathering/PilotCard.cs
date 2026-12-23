@@ -16,6 +16,7 @@ namespace VirtualEconomyIndex.Domain.Catalogue;
 /// <param name="ManaCost">The mana cost, or null.</param>
 /// <param name="Colours">The colour letters.</param>
 /// <param name="Rank">The popularity rank (<c>edhrec_rank</c>) when the rule ran.</param>
+/// <param name="TcgplayerProductIdentifier">The product at TCGplayer, by which past prices are found, or null.</param>
 public sealed record PilotCard(
     string ScryfallIdentifier,
     string OracleIdentifier,
@@ -27,4 +28,5 @@ public sealed record PilotCard(
     string TypeLine,
     string? ManaCost,
     IReadOnlyList<string> Colours,
-    int Rank);
+    int Rank,
+    int? TcgplayerProductIdentifier);
