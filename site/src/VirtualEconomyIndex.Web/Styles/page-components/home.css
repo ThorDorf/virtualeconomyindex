@@ -1,564 +1,527 @@
-/* The home page: a question with its answer, then everything the site offers, each as one large link with a live example. */
-
-.home-opening {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  gap: calc(var(--spacing) * 6);
-  padding-block: calc(var(--spacing) * 10) calc(var(--spacing) * 8);
-}
-
-.home-opening::before {
-  content: "";
-  position: absolute;
-  inset: 0 calc(50% - 50vw);
-  z-index: -1;
-  background: var(--color-tint-stage);
-}
-
-.home-opening h1 {
-  font-size: clamp(2.75rem, 6.4vw, 5.5rem);
-  line-height: 1;
-  font-weight: 650;
-  letter-spacing: -0.04em;
-}
-
-.home-opening__lead {
-  margin: calc(var(--spacing) * 3) 0 0;
-  font-size: 1.1875rem;
-  line-height: 1.4;
-}
-
-.home-opening .search-box {
-  height: 60px;
-  border-radius: var(--radius-full);
-  background: var(--color-canvas);
-}
-
-.home-opening .search-box input[type="search"] {
-  padding-inline-start: calc(var(--spacing) * 6);
-  border-radius: var(--radius-full);
-  font-size: 1.1875rem;
-}
-
-.home-opening .search-box button[type="submit"] {
-  inset-block-start: 7px;
-  inset-inline-end: 7px;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-full);
-  background: var(--color-action);
-  color: var(--color-on-action);
-}
-
-.home-opening__examples {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 calc(var(--spacing) * 5);
-  margin-block-start: calc(var(--spacing) * 2);
-  padding-inline-start: calc(var(--spacing) * 1);
-}
-
-.home-opening__examples a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--color-ink);
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in oklch, var(--color-ink) 30%, transparent);
-  text-underline-offset: 0.3em;
-}
-
 /*
-  The guess: tap a price and the answer appears, then the next item, without a script. All rounds lie in one place; those that are
-  not on are invisible but still laid out, so nothing jumps and the right answers are counted.
+  The home page (design document section 11.2): one dark stage in the light of a game, with the price line of its best known item
+  across the whole window and every game as an icon at its foot. It looks the same in both themes.
 */
-.home-guess {
-  display: grid;
-  counter-reset: right-answers;
-}
-
-.home-guess__round {
-  display: grid;
-  grid-area: 1 / 1;
-  align-content: center;
-  justify-items: center;
-  min-width: 0;
-  text-align: center;
-}
-
-/* Every round colours the whole opening. */
-.home-guess__round::before {
-  content: "";
-  position: absolute;
-  inset: 0 calc(50% - 50vw);
-  z-index: -1;
-  background: var(--color-tint-stage);
-}
-
-.home-guess__round:not(:first-child),
-.home-guess__round:has(.home-guess__next :checked) {
-  visibility: hidden;
-}
-
-.home-guess__round:has(.home-guess__next :checked) + .home-guess__round:not(:has(.home-guess__next :checked)) {
-  visibility: visible;
-  animation: home-guess-in var(--duration-slow) var(--ease-standard);
-}
-
-@keyframes home-guess-in {
-  from {
-    opacity: 0;
-    translate: 2rem 0;
-  }
-}
-
-.home-guess__right :checked {
-  counter-increment: right-answers;
-}
-
-.home-guess .item-image {
-  width: 100%;
-  height: auto;
-  max-height: 20rem;
-  aspect-ratio: 5 / 3;
-  background: transparent;
-  object-fit: contain;
-  filter: drop-shadow(0 24px 22px rgb(0 0 0 / 0.26));
-}
-
-/* A small painted picture stays small. */
-.home-guess .item-image--pixels {
-  max-height: 13rem;
-}
-
-.home-guess p {
-  margin: 0;
-}
-
-.home-guess__name span {
-  display: block;
-  font-size: var(--text-data);
-  font-weight: 400;
-}
-
-.home-guess .home-guess__name {
-  margin-block: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
-  font-size: var(--text-heading-4);
-  font-weight: 600;
-}
-
-.home-guess__prices {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: calc(var(--spacing) * 2);
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 28rem;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.home-guess__prices label {
-  display: grid;
-  place-items: center;
-  min-height: 60px;
-  border-radius: var(--radius-full);
-  background: var(--color-canvas);
-  font-size: clamp(1.125rem, 4.6vw, 1.375rem);
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  cursor: pointer;
-  transition: scale var(--duration-base) var(--ease-standard);
-}
-
-/* The money of a game has a name, which stands below the number. */
-.home-guess__prices--units label {
-  padding-inline: calc(var(--spacing) * 4);
-  font-size: 1.0625rem;
-  line-height: 1.15;
-}
-
-.home-guess__prices--units .numeric {
-  text-align: center;
-  white-space: normal;
-}
-
-.home-guess__prices label:active {
-  scale: 0.96;
-}
-
-.home-guess__prices label:has(:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-/* After a tap: the right price stands out, the others step back. */
-.home-guess__prices:has(:checked) label {
-  opacity: 0.45;
-}
-
-.home-guess__prices:has(:checked) label:has(:checked) {
-  opacity: 1;
-}
-
-.home-guess__prices:has(:checked) .home-guess__right {
-  background: var(--color-action);
-  color: var(--color-on-action);
-  opacity: 1;
-}
-
-.home-guess__result {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: calc(var(--spacing) * 3);
-  min-height: 7rem;
-  margin-block-start: calc(var(--spacing) * 4);
-  visibility: hidden;
-}
-
-.home-guess__prices:has(:checked) + .home-guess__result {
-  visibility: inherit;
-}
-
-.home-guess__result p {
-  font-size: var(--text-heading-3);
-  line-height: 1.3;
-}
-
-.home-guess__result p a {
-  color: var(--color-ink);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-.home-guess__score {
-  display: block;
-  font-size: var(--text-body);
-}
-
-.home-guess__score::before {
-  content: counter(right-answers) " ";
-}
-
-.home-guess__next {
-  display: inline-flex;
-  align-items: center;
-  min-height: 52px;
-  padding-inline: calc(var(--spacing) * 7);
-  border-radius: var(--radius-full);
-  background: var(--color-action);
-  color: var(--color-on-action);
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.home-guess__next:focus-visible,
-.home-guess__next:has(:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.home-guess__yes,
-.home-guess__round:has(.home-guess__right :checked) .home-guess__no {
-  display: none;
-}
-
-.home-guess__round:has(.home-guess__right :checked) .home-guess__yes {
-  display: inline;
-}
-
-.home-offer__rows small {
-  display: block;
-  font-size: var(--text-data);
-  font-weight: 400;
-}
-
-/* Every game as its best known item. */
-.home-games {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: calc(var(--spacing) * 2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-games a {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 9.5rem;
-  padding: calc(var(--spacing) * 3);
-  border-radius: var(--radius-large);
-  background: var(--color-tint-stage);
-  color: var(--color-ink);
-  font-size: var(--text-label);
-  line-height: 1.25;
-  text-decoration: none;
-}
-
-.home-games__name {
-  font-weight: 600;
-}
-
-.home-games .item-image {
-  flex: 1 1 0;
-  width: 100%;
-  height: 0;
-  min-height: 4rem;
-  margin-block: calc(var(--spacing) * 1);
-  background: transparent;
-  object-fit: contain;
-  transition: transform var(--duration-slow) var(--ease-standard);
-}
-
-/* A picture with a background of its own fills the tile; the name stands on a shade at its top. */
-.home-games .home-games__filled {
-  position: relative;
-  overflow: hidden;
-  color: #fff;
-}
-
-.home-games__filled .home-games__name {
-  z-index: 1;
-}
-
-.home-games__filled::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.5) 32%, transparent 62%);
-}
-
-.home-games .home-games__filled .item-image {
-  position: absolute;
-  inset: 0;
+.page:has(> .page__main > .home-stage) {
   max-width: none;
-  height: 100%;
-  margin: 0;
-  object-fit: cover;
-  scale: 1.12;
+  padding-inline: 0;
 }
 
-.home-games a:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+body:has(.home-stage) {
+  overflow-x: clip;
 }
 
-.home-offers {
-  display: grid;
-  gap: calc(var(--spacing) * 3);
-}
-
-.home-offer {
-  position: relative;
-  box-sizing: border-box;
+.landing-header {
+  position: absolute;
+  inset: 40px 0 auto;
+  z-index: 4;
   display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: calc(var(--spacing) * 6);
-  border-radius: var(--radius-large);
-  background: var(--color-tint-stage);
-  color: var(--color-ink);
-}
-
-.home-offer p {
-  margin: 0;
-}
-
-.home-offer .home-offer__word {
+  align-items: center;
+  gap: 18px;
+  height: 58px;
+  padding-inline: 18px;
+  color: #fff;
   font-weight: 600;
 }
 
-.home-offer h2 {
-  margin-block-start: calc(var(--spacing) * 1);
-  font-size: 1.75rem;
-  line-height: 1.08;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-
-.home-offer h2 a {
+.landing-header a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
   color: inherit;
   text-decoration: none;
 }
 
-/* The whole tile is the link; the star stands above it. */
-.home-offer h2 a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-large);
-}
-
-.home-offer h2 a:focus-visible {
-  outline: none;
-}
-
-.home-offer h2 a:focus-visible::after,
-.home-opening a:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.home-offer .item-image {
-  background: transparent;
-  object-fit: contain;
-}
-
-.home-offer .home-offer__image {
-  flex: 1 1 0;
-  align-self: center;
-  width: 100%;
-  height: 0;
-  min-height: 12rem;
-  max-width: 18rem;
-  margin-block: calc(var(--spacing) * 3);
-  filter: drop-shadow(0 12px 12px rgb(0 0 0 / 0.22));
-  transition: transform var(--duration-slow) var(--ease-standard);
-}
-
-.home-offer__answer strong {
-  display: block;
-  font-size: var(--text-heading-2);
-  line-height: 1.2;
+.landing-header .landing-header__name {
+  margin-inline-end: auto;
+  font-size: 1.1875rem;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 
-.home-offer__rows,
-.home-offer__prices {
-  display: grid;
-  margin: auto 0 0;
-  padding: calc(var(--spacing) * 4) 0 0;
-  list-style: none;
+.landing-header a:focus-visible,
+.home-stage a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 
-.home-offer__rows li,
-.home-offer__subject {
+.home-stage {
+  --color-ink: #fff;
+  --color-ink-secondary: rgb(255 255 255 / 0.72);
+  --color-canvas: #111;
+  --light-x: 76%;
+  --light-y: 27%;
+  --light-size: 78% 58%;
+  --ground: oklch(0.17 0.06 var(--light-hue));
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  grid-template-rows: 40px 1fr auto;
+  min-height: max(700px, 100svh);
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse var(--light-size) at var(--light-x) var(--light-y),
+      oklch(0.77 0.13 var(--light-hue)),
+      oklch(0.54 0.157 var(--light-hue)) 41%,
+      transparent 100%
+    ),
+    oklch(0.27 0.09 var(--light-hue));
+  color: var(--color-ink);
+  transition: --light-hue 0.9s;
+}
+
+.home-stage__scene {
+  position: relative;
+  grid-row: 2;
+  padding: 60px 18px 0;
+}
+
+.home-stage__text {
+  position: relative;
+  z-index: 3;
+}
+
+.home-stage h1 {
+  margin: 0;
+  color: inherit;
+  font-size: min(11.6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+
+.home-star__tag {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 1px;
+  width: max-content;
+  max-width: 51%;
+  margin-block-start: 18px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-star__name {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.home-star__tag strong {
+  font-size: min(2rem, 8.2vw);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.home-star__tag .home-star__price--long {
+  font-size: min(1.625rem, 4.9vw);
+}
+
+.home-star__tag [data-note] {
+  display: flex;
   align-items: center;
-  gap: calc(var(--spacing) * 3);
-  min-height: 64px;
-  line-height: 1.3;
+  gap: 3px;
+  min-height: 1.4em;
+  color: var(--color-ink-secondary);
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
-.home-offer__rows .item-image,
-.home-offer__subject .item-image {
-  width: 3.5rem;
-  height: 2.625rem;
+.home-star__item {
+  position: absolute;
+  inset: 108px 4px 40px auto;
+  z-index: 2;
+  display: grid;
+  grid-template: 100% / 100%;
+  width: 48%;
 }
 
-.home-offer__rows .numeric {
+.home-star__item .item-image {
+  place-self: center;
+  width: 100%;
+  height: 100%;
+  max-width: 560px;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: transparent;
+  filter: drop-shadow(0 22px 20px rgb(0 0 0 / 0.55));
+  image-rendering: auto;
+}
+
+.home-star__item .item-image:is(.item-image--pixels, .item-image--small) {
+  max-width: 340px;
+  max-height: 340px;
+}
+
+.home-star[hidden] {
+  display: none;
+}
+
+.home-stage[data-changed] .home-star__item {
+  animation: home-star-arrives 0.6s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+@keyframes home-star-arrives {
+  from {
+    opacity: 0;
+    transform: translateY(34px) scale(0.9);
+  }
+}
+
+.home-line {
+  position: absolute;
+  inset: auto 0 0;
+  height: 36%;
+}
+
+.home-line > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.home-line stop {
+  stop-color: var(--ground);
+  stop-opacity: 0.28;
+}
+
+.home-line stop:last-child {
+  stop-opacity: 1;
+}
+
+.home-line polyline {
+  fill: none;
+  stroke: oklch(0.9 0.11 var(--light-hue));
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.home-line circle {
+  fill: #fff;
+  stroke: rgb(255 255 255 / 0.24);
+  stroke-width: 14;
+  paint-order: stroke;
+}
+
+.home-line--flat > * {
+  visibility: hidden;
+}
+
+.home-games {
+  /* Its own row, also when there is no price bar above. */
+  grid-row: 3;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px 4px;
+  padding: 6px 12px 14px;
+  background: var(--ground);
+}
+
+.home-games a {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  color: var(--color-ink-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.12;
+  text-align: center;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.home-games .game-icon {
+  width: 56px;
+  height: 56px;
+  transition: scale 0.35s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.3s;
+}
+
+.home-games .is-shown {
+  color: #fff;
+}
+
+.home-games .is-shown .game-icon {
+  box-shadow: 0 0 0 3px var(--ground), 0 0 0 5.5px #fff;
+}
+
+/* The opening: the line draws itself, and the item and the games rise as it passes them. */
+.home-stage[data-opening] .home-line__drawing {
+  clip-path: inset(-200px calc(100% - var(--drawn, 0%)) -2px 0);
+}
+
+.home-stage[data-opening] :is(.home-star__item, .home-games a) {
+  opacity: 0;
+  transform: translateY(46px);
+}
+
+.home-stage[data-opening] .home-star__item {
+  transform: translateY(90px) scale(0.55);
+}
+
+.home-stage[data-opening] [data-risen]:is(.home-star__item, .home-games a) {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.3s, transform 0.8s cubic-bezier(0.16, 1.1, 0.3, 1);
+}
+
+@media (width >= 50rem) {
+  .landing-header {
+    gap: 26px;
+    height: 68px;
+    padding-inline: 4vw;
+  }
+
+  .home-stage {
+    --light-x: 72%;
+    --light-y: 33%;
+    --light-size: 46% 62%;
+  }
+
+  .home-stage__scene {
+    padding: 84px 4vw 0;
+  }
+
+  .home-stage h1 {
+    max-width: 4.7em;
+    font-size: clamp(2.875rem, 7.4vw, 8.5rem);
+    line-height: 0.9;
+    white-space: normal;
+  }
+
+  .home-star__tag {
+    max-width: 48vw;
+    margin-block-start: 34px;
+  }
+
+  .home-star__name {
+    font-size: 1.1875rem;
+  }
+
+  .home-star__tag strong {
+    font-size: min(3.5rem, 5.8vw);
+  }
+
+  .home-star__tag .home-star__price--long {
+    font-size: min(3rem, 3.6vw);
+  }
+
+  .home-star__item {
+    inset: 56px 3vw 60px auto;
+    width: 50vw;
+  }
+
+  .home-line {
+    height: 30%;
+  }
+
+  .home-games {
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    gap: 14px 6px;
+    padding: 14px 3vw 20px;
+  }
+
+  .home-games a {
+    font-size: 0.875rem;
+  }
+
+  .home-games .game-icon {
+    width: 62px;
+    height: 62px;
+  }
+
+  .home-games a:hover .game-icon {
+    scale: 1.1;
+  }
+}
+
+/* Every game in one row. */
+@media (width >= 73.75rem) {
+  .home-games {
+    grid-template-columns: none;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 0;
+    padding-block: 18px 22px;
+  }
+
+  .home-games a {
+    gap: 9px;
+    padding-inline: 3px;
+    font-size: clamp(0.75rem, 0.94vw, 1rem);
+  }
+
+  .home-games .game-icon {
+    width: clamp(48px, 4.3vw, 84px);
+    height: clamp(48px, 4.3vw, 84px);
+  }
+}
+
+.home-return > a {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  min-height: 48px;
+  padding-inline: 24px;
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: #111;
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.home-offer .home-offer__subject {
-  margin-block-start: auto;
+.home-return > a[hidden] {
+  display: none;
 }
 
-.home-offer__prices {
-  margin-block-start: calc(var(--spacing) * 2);
+/* The question about cookies stands over the foot of the window; the games stay above it. */
+body:has(.consent-banner:not([hidden])) .home-games {
+  padding-block-end: 92px;
 }
 
-.home-offer__prices li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(var(--spacing) * 3);
-  min-height: 44px;
-  padding-inline: calc(var(--spacing) * 4);
-  border-radius: var(--radius-medium);
+/* What the money buys. */
+.home-below {
+  padding-inline: 18px;
 }
 
-/* The lowest price is the answer. */
-.home-offer__prices li:first-child {
-  min-height: 60px;
-  background: var(--color-tint-ground);
-  font-size: var(--text-heading-3);
-  font-weight: 650;
+.home-budget {
+  padding-block-start: 64px;
+  text-align: center;
 }
 
-@media (hover: hover) {
-  .home-offer:hover .home-offer__image,
-  .home-games a:hover .item-image {
-    transform: scale(1.05);
-  }
+.home-budget h2 {
+  margin: 0;
+  font-size: clamp(1.875rem, 3.6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
 }
 
-@media (width >= 48rem) {
-  .home-games {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: calc(var(--spacing) * 3);
-  }
-
-  .home-games a {
-    min-height: 12rem;
-    padding: calc(var(--spacing) * 4);
-    font-size: var(--text-data);
-  }
-
-  .home-offers {
-    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
-    gap: calc(var(--spacing) * 4);
-  }
+.home-budget output {
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
 }
 
-@media (width >= 64rem) {
-  .home-opening {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: 1fr 1fr;
-    gap: 0 calc(var(--spacing) * 12);
-    min-height: 34rem;
-    padding-block: calc(var(--spacing) * 8);
-  }
+.home-budget input {
+  width: min(100%, 680px);
+  height: 44px;
+  margin: 18px auto 10px;
+  appearance: none;
+  background: linear-gradient(90deg, var(--color-accent) var(--at, 50%), var(--color-border) 0) center / 100% 8px no-repeat;
+  cursor: grab;
 }
 
-@media (width >= 64rem) {
-  .home-games {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+.home-budget input::-webkit-slider-thumb {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.3);
+}
+
+.home-budget input::-moz-range-thumb {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+
+.home-budget input:not([hidden]) {
+  display: block;
+}
+
+.home-budget ul {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 26px 12px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-budget li a {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-budget li [hidden] {
+  display: none;
+}
+
+.home-budget li .item-image {
+  width: 100%;
+  height: 128px;
+  margin-block-end: 8px;
+  background: transparent;
+  filter: drop-shadow(0 14px 14px rgb(26 29 43 / 0.18));
+  transition: scale 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.home-budget li strong {
+  font-size: 1.875rem;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.home-budget li a > span {
+  max-width: 22ch;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.home-budget small {
+  color: var(--color-ink-secondary);
+  font-size: 0.875rem;
+}
+
+@media (width >= 50rem) {
+  .home-below {
+    padding-inline: 6vw;
   }
 
-  .home-games a {
-    min-height: 11rem;
-    padding: calc(var(--spacing) * 3);
-    font-size: var(--text-label);
+  .home-budget {
+    padding-block-start: 104px;
   }
 
-  .home-opening__search {
-    padding-block-start: calc(var(--spacing) * 7);
+  .home-budget ul {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   }
 
-  .home-opening__title {
-    align-self: end;
+  .home-budget li .item-image {
+    height: min(15vw, 210px);
   }
 
-  .home-guess {
-    grid-column: 2;
-    grid-row: 1 / 3;
-    align-self: center;
+  .home-budget li a:hover .item-image {
+    scale: 1.06;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-offer .home-offer__image,
-  .home-games .item-image {
-    transition: none;
-  }
-
-  .home-guess__round:nth-child(n) {
-    animation: none;
+  .home-stage,
+  .home-stage *,
+  .home-budget * {
+    animation: none !important;
+    transition: none !important;
   }
 }

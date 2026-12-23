@@ -1,49 +1,49 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @addTagHelper *, VirtualEconomyIndex.Web
+@using VirtualEconomyIndex.Web.Components.GamesMenu
 @model VirtualEconomyIndex.Web.Components.SiteHeader.SiteHeaderViewModel
 @functions {
     private static string? CurrentOf(VirtualEconomyIndex.Web.Components.SiteHeader.SiteHeaderLink link) => link.IsCurrent ? "page" : null;
 }
+@{
+    var light = Model.CurrentGame?.LightHue ?? GameFace.NeutralLightHue;
+}
 <require-script name="header-menu" />
-<header class="site-header">
-  <a class="site-header__logo" href="@Model.HomePath"><img class="site-header__logo-mark" src="@Model.MarkLogoPath" alt="" width="28" height="28"><span class="site-header__wordmark">@Model.SiteName</span></a>
-  @await Component.InvokeAsync("GamesMenu", new { games = Model.Games, currentGame = Model.CurrentGame, signInLabel = Model.SignInLabel, signInPath = Model.SignInPath })
-  @if (Model.SiteLinks.Count > 0)
+<header class="site-header" data-light="@light">
+  <a class="site-header__logo" href="@Model.HomePath"><img class="site-header__logo-mark" src="@Model.MarkLogoPath" alt="" width="28" height="28"><span class="visually-hidden">@Model.SiteName</span></a>
+  @await Component.InvokeAsync("GamesMenu", new { games = Model.Games, currentGame = Model.CurrentGame })
+  @if (Model.MainLinks.Count > 0)
   {
       <nav class="site-header__navigation" aria-label="@Model.NavigationLabel">
-        <ul class="site-header__list">
-          @foreach (var link in Model.SiteLinks)
-          {
-              <li><a class="site-header__link" href="@link.Path" aria-current="@CurrentOf(link)">@link.Text</a></li>
-          }
-        </ul>
+        @foreach (var link in Model.MainLinks)
+        {
+            <a class="site-header__link" href="@link.Path" aria-current="@CurrentOf(link)">@if (link.Icon is not null){<icon name="@link.Icon" size="20" />}@link.Text</a>
+        }
+        @if (Model.MoreLinks.Count > 0)
+        {
+            <partial name="/Components/SiteHeader/_MoreLinks.cshtml" model="Model" />
+        }
       </nav>
   }
   <div class="site-header__search">@await Component.InvokeAsync("SearchBox", new { shortPlaceholder = true })</div>
+  <a class="site-header__search-link" href="@Model.SearchPath"><icon name="search" size="24" /><span class="visually-hidden">@Model.SearchLabel</span></a>
   @await Component.InvokeAsync("WatchlistLink")
   @if (Model.SignInPath is not null)
   {
-      <div class="site-header__account" data-account-region><a button-variant="Secondary" button-size="Small" href="@Model.SignInPath" data-sign-in-link>@Model.SignInLabel</a></div>
+      <div class="site-header__account" data-account-region><a href="@Model.SignInPath" data-sign-in-link><icon name="user" size="24" /><span>@Model.ProfileLabel</span></a></div>
   }
 </header>
-@if (Model.FootLinks.Count > 0)
+@if (Model.MainLinks.Count > 0)
 {
-    @* Outside the header, whose blur would hold a fixed child inside it. *@
-    <nav class="foot-bar" aria-label="@Model.NavigationLabel">
-      @foreach (var link in Model.FootLinks)
+    @* Outside the header, which slides away on a phone. *@
+    <nav class="foot-bar" aria-label="@Model.NavigationLabel" data-light="@light">
+      @foreach (var link in Model.MainLinks.Where(link => link.Icon is not null))
       {
           <a class="foot-bar__link" href="@link.Path" aria-current="@CurrentOf(link)"><icon name="@link.Icon" size="24" />@link.Text</a>
       }
-    </nav>
-}
-@if (Model.CurrentGame is { } game)
-{
-    <nav class="game-row" aria-label="@game.Name">
-      <div class="game-row__content">
-        <a class="game-row__name" href="@game.Path" aria-current="@(Context.Request.Path == game.Path ? "page" : null)">@if (game.ImageKey is not null){<item-image image-key="@game.ImageKey" alt="" size="64" />}<span>@game.Name</span></a>
-        @foreach (var link in Model.GameLinks)
-        {
-            <a class="game-row__link" href="@link.Path" aria-current="@CurrentOf(link)">@link.Text</a>
-        }
-      </div>
+      @if (Model.MoreLinks.Count > 0)
+      {
+          <partial name="/Components/SiteHeader/_MoreLinks.cshtml" model="Model" />
+      }
     </nav>
 }

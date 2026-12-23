@@ -3,6 +3,10 @@ using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Components.TagHelpers;
+using VirtualEconomyIndex.Web.Pages.Games.Hub;
+using VirtualEconomyIndex.Web.Pages.Movers.Overview;
+using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 
 namespace VirtualEconomyIndex.Web.Components.SiteHeader;
 
@@ -57,10 +61,11 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
         var headerEntries = await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken);
         var gameEntries = await navigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, cancellationToken);
         var faces = await ReadFacesAsync(gameEntries.Count, cancellationToken);
-        var games = gameEntries.Select(entry => CreateGame(entry, faces)).ToList();
         var hub = GameNavigation.HubOf(gameEntries, ViewData[LayoutViewDataKeys.CurrentGameSlug] as string);
-        var gamePages = GameNavigation.PagesOf(await navigationService.GetEntriesAsync(NavigationArea.Game, cancellationToken), hub);
+        var pagesOfGames = await navigationService.GetEntriesAsync(NavigationArea.Game, cancellationToken);
+        var gamePages = GameNavigation.PagesOf(pagesOfGames, hub);
         var requestPath = HttpContext.Request.Path.Value ?? HomePath;
+        var games = gameEntries.Select(entry => CreateGame(entry, faces, SamePageOf(entry.Path, hub, gamePages, pagesOfGames, requestPath))).ToList();
 
         var model = new SiteHeaderViewModel(
             SiteName: sharedLocalizer["SiteName"].Value,
@@ -69,13 +74,16 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
             Games: games,
             CurrentGame: games.Find(game => game.Path == hub),
             NavigationLabel: localizer["PrimaryNavigationLabel"].Value,
-            SiteLinks: BuildSiteLinks(headerEntries, gamePages, requestPath),
-            GameLinks: BuildLinks([.. gamePages.Where(entry => entry.InPlaceOf is null && entry.Path != hub)], requestPath),
-            SignInLabel: localizer["SignIn"].Value,
-            SignInPath: configuration.GetValue<bool>(AccountsEnabledKey) ? SignInPath : null);
+            MainLinks: hub is null ? BuildSiteLinks(headerEntries, requestPath) : BuildGameLinks(hub, gamePages, requestPath),
+            MoreLinks: hub is null ? [] : BuildMoreLinks(hub, headerEntries, gamePages, requestPath),
+            MoreLabel: localizer["More"].Value,
+            SignInPath: configuration.GetValue<bool>(AccountsEnabledKey) ? SignInPath : null,
+            SearchPath: Pages.Search.Results.SearchModel.SearchPath,
+            SearchLabel: localizer["Search"].Value,
+            ProfileLabel: localizer["Profile"].Value);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
-        return View("/Components/SiteHeader/Default.cshtml", model);
+        return View(requestPath == HomePath ? "/Components/SiteHeader/Landing.cshtml" : "/Components/SiteHeader/Default.cshtml", model);
     }
 
     /// <summary>The header stands on the error pages too, so a failure costs the pictures and not the page.</summary>
@@ -100,29 +108,86 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
     [LoggerMessage(Level = LogLevel.Warning, Message = "The pictures of the games in the menu could not be read.")]
     private partial void LogPicturesMissing(Exception exception);
 
-    /// <summary>
-    /// The words of the bar never change; while a page of a game is open they lead to the page of that game where it has one.
-    /// A word is current on every page of its section, such as "What moved" on the falls of one game.
-    /// </summary>
-    private List<SiteHeaderLink> BuildSiteLinks(IReadOnlyList<NavigationEntry> headerEntries, IReadOnlyList<NavigationEntry> gamePages, string requestPath) =>
-        [.. headerEntries.Select(entry =>
+    /// <summary>The words of the bar outside a game. A word is current on every page of its section.</summary>
+    private List<SiteHeaderLink> BuildSiteLinks(IReadOnlyList<NavigationEntry> headerEntries, string requestPath) =>
+        [.. headerEntries.Select(entry => new SiteHeaderLink(
+            NavigationLabel.Resolve(entry, localizerFactory), entry.Path, requestPath.StartsWith(SectionOf(entry.Path, 1), StringComparison.Ordinal), entry.Icon))];
+
+    /// <summary>The words of the bar in a game; one whose page the game does not have is left out.</summary>
+    private List<SiteHeaderLink> BuildGameLinks(string hub, IReadOnlyList<NavigationEntry> gamePages, string requestPath)
+    {
+        var links = new List<SiteHeaderLink> { new(localizer["GameHome"].Value, hub, requestPath == hub, IconNames.Home) };
+        if (DatabaseOf(hub, gamePages) is { } database)
         {
-            var ofGame = gamePages.FirstOrDefault(page => page.InPlaceOf == entry.Path);
-            var isCurrent = requestPath.StartsWith(SectionOf(entry.Path, 1), StringComparison.Ordinal)
-                || (ofGame is not null && requestPath.StartsWith(SectionOf(ofGame.Path, 2), StringComparison.Ordinal));
-            return new SiteHeaderLink(NavigationLabel.Resolve(entry, localizerFactory), ofGame?.Path ?? entry.Path, isCurrent, entry.Icon);
-        })];
+            links.Add(new SiteHeaderLink(localizer["Database"].Value, database.Path, IsInDatabase(hub, requestPath), IconNames.List));
+        }
+
+        if (PageInPlaceOf(MoversOverviewModel.PagePath, gamePages) is { } movers)
+        {
+            links.Add(new SiteHeaderLink(localizer["Movers"].Value, movers.Path, IsInSectionOf(movers, requestPath), IconNames.TrendingUp));
+        }
+
+        if (PageInPlaceOf(HigherOrLowerPaths.Default, gamePages) is { } play)
+        {
+            links.Add(new SiteHeaderLink(localizer["Play"].Value, play.Path, IsInSectionOf(play, requestPath), IconNames.Gamepad));
+        }
+
+        return links;
+    }
+
+    /// <summary>The other pages of the game, then what the site offers for every game.</summary>
+    private List<SiteHeaderLink> BuildMoreLinks(string hub, IReadOnlyList<NavigationEntry> headerEntries, IReadOnlyList<NavigationEntry> gamePages, string requestPath)
+    {
+        string[] inTheBar = [MoversOverviewModel.PagePath, HigherOrLowerPaths.Default];
+        var database = DatabaseOf(hub, gamePages);
+        var ofGame = gamePages.Where(entry => entry.Path != hub && entry != database && !inTheBar.Contains(entry.InPlaceOf, StringComparer.Ordinal));
+        var ofSite = headerEntries.Where(entry => PageInPlaceOf(entry.Path, gamePages) is null);
+        return BuildLinks([.. ofGame, .. ofSite], requestPath);
+    }
+
+    /// <summary>The page of another game that is like the one the visitor is on, so that a change of game keeps the section.</summary>
+    private static string SamePageOf(
+        string gameHub, string? hub, IReadOnlyList<NavigationEntry> gamePages, IReadOnlyList<NavigationEntry> pagesOfGames, string requestPath)
+    {
+        if (hub is null)
+        {
+            return gameHub;
+        }
+
+        var pages = GameNavigation.PagesOf(pagesOfGames, gameHub);
+        if (IsInDatabase(hub, requestPath))
+        {
+            return DatabaseOf(gameHub, pages)?.Path ?? gameHub;
+        }
+
+        var current = gamePages.FirstOrDefault(entry => entry.InPlaceOf is not null && IsInSectionOf(entry, requestPath));
+        return current is null ? gameHub : PageInPlaceOf(current.InPlaceOf!, pages)?.Path ?? gameHub;
+    }
+
+    private static NavigationEntry? DatabaseOf(string hub, IReadOnlyList<NavigationEntry> pages) =>
+        pages.FirstOrDefault(entry => entry.Path == GameHubPaths.AllItems(hub.Trim('/')));
+
+    private static NavigationEntry? PageInPlaceOf(string sitePath, IReadOnlyList<NavigationEntry> pages) =>
+        pages.FirstOrDefault(entry => entry.InPlaceOf == sitePath);
+
+    /// <summary>The list of all items and the page of one item.</summary>
+    private static bool IsInDatabase(string hub, string requestPath) =>
+        requestPath.StartsWith(GameHubPaths.AllItems(hub.Trim('/')), StringComparison.Ordinal)
+        || requestPath.StartsWith(hub + "items/", StringComparison.Ordinal);
+
+    private static bool IsInSectionOf(NavigationEntry entry, string requestPath) =>
+        requestPath.StartsWith(SectionOf(entry.Path, 2), StringComparison.Ordinal);
 
     /// <summary>The first parts of a path: <c>/cs2/movers/</c> of <c>/cs2/movers/gainers/</c>.</summary>
     private static string SectionOf(string path, int partCount) =>
         "/" + string.Join('/', path.Split('/', StringSplitOptions.RemoveEmptyEntries).Take(partCount)) + "/";
 
-    private GamesMenuGame CreateGame(NavigationEntry entry, IReadOnlyDictionary<string, GameFace> faces)
+    private GamesMenuGame CreateGame(NavigationEntry entry, IReadOnlyDictionary<string, GameFace> faces, string samePagePath)
     {
         var gameSlug = entry.Path.Trim('/');
         var face = faces.GetValueOrDefault(gameSlug) ?? GameFace.None;
         var name = NavigationLabel.Resolve(entry, localizerFactory);
-        return new GamesMenuGame(name, entry.Path, face.ImageKey, face.Tint, face.FillsTile);
+        return new GamesMenuGame(name, entry.Path, face.ImageKey, face.Tint, face.FillsTile, face.LightHue, samePagePath);
     }
 
     /// <summary>

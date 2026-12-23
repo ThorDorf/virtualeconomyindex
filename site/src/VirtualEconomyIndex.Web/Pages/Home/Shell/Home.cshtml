@@ -1,150 +1,117 @@
 @page "/"
 @model VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel
+@using System.Globalization
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Components.Formatting
-@using VirtualEconomyIndex.Web.Components.ItemTint
-@using VirtualEconomyIndex.Web.Features.Images
 @using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Pages.Home.Shell
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel> Text
 @inject IDisplayFormatter Format
 @inject IEnumerable<VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice.DailyGame> DailyGames
-@inject IItemPictureColour PictureColour
-@{
-    var trackedItemCount = Model.Games.Sum(game => game.ItemCount);
-    var lead = Model.Games.Count > 1 && trackedItemCount > 0
-        ? Text["LeadForGames", Format.FormatCount(trackedItemCount, CountContext.Table), Model.Games.Count].Value
-        : Model.ItemCount > 0 ? Text["Lead", Format.FormatCount(Model.ItemCount, CountContext.Table)].Value : Model.Description;
-    var today = Model.ItemOfTheDay;
-}
 @functions {
-    /// <summary>The blue of the name mark, for the days before the first prices.</summary>
-    private const int NeutralOpeningTint = 8;
+    /// <summary>"$12,345.67" fits beside the item in the large size; "34,621,369,062 gp" does not.</summary>
+    private const int LongPriceLength = 10;
+
+    /// <summary>The line of a star in a box of 1000 by 100; it ends short of the edge, where the dot stands.</summary>
+    private static string PointsOf(HomeStar star) => string.Join(' ', star.Line.Select((height, day) => string.Create(
+        CultureInfo.InvariantCulture,
+        $"{day * 978.0 / (star.Line.Count - 1):0.#},{94 - (height * 0.88):0.#}")));
+
+    private static double HeightAtEnd(HomeStar star) => 94 - (star.Line[^1] * 0.88);
+}
+@{
+    var opening = Model.OpeningGame;
+    var hasLine = opening?.Star?.Line.Count > 1;
 }
 <require-style name="home" />
 <require-style name="home-return" />
 <require-script name="daily-game" />
-<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 200)" />
-<div class="home-opening" data-item-tint="@ItemTintColour.AttributeValue(today is null ? NeutralOpeningTint : PictureColour.GetHueStep(today.ImageSourceUrl))">
-    <div class="home-opening__title">
-        <h1>@Model.Heading</h1>
-        <p class="home-opening__lead">@lead</p>
-        @* For someone who has been here before, instead of the two lines above; daily-game.js fills it from what this browser keeps. *@
-        <div class="home-return" data-return data-new-round-hour="@Model.NewRoundHourUtc" hidden>
-            <h2 data-return-heading data-many="@Text["Return.DaysInARow"]">@Text["Return.Heading"]</h2>
-            <div data-return-answer></div>
-            <div data-return-items data-address="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.SinceAddress"></div>
-            @foreach (var game in DailyGames.OrderBy(game => game.Order))
-            {
-                <a class="home-guess__next" href="@game.Path" data-daily-game="@game.Key" hidden>@Text["Return.Play"] <span>@game.Name</span></a>
-            }
-        </div>
-    </div>
-    @if (Model.GuessRounds.Count > 0)
-    {
-        <div class="home-guess">
-            @for (var number = 0; number < Model.GuessRounds.Count; number++)
-            {
-                var round = Model.GuessRounds[number];
-                var isLast = number == Model.GuessRounds.Count - 1;
-                <section class="home-guess__round" data-item-tint="@round.Tint" aria-label="@Text["Guess.Label", round.ItemName]">
-                    <item-image image-key="@round.ImageKey" alt="" size="512" priority="@(number == 0)" />
-                    <p class="home-guess__name">@round.ItemName <span>@round.GameName</span></p>
-                    <fieldset class="home-guess__prices@(round.Guesses.Any(guess => guess.PriceText.Contains(' ')) ? " home-guess__prices--units" : null)">
-                        <legend class="visually-hidden">@Text["Guess.Label", round.ItemName]</legend>
-                        @foreach (var guess in round.Guesses)
-                        {
-                            <label class="@(guess.IsRight ? "home-guess__right" : null)"><input class="visually-hidden" type="radio" name="guess-@number" autocomplete="off"><span class="numeric">@guess.PriceText</span></label>
-                        }
-                    </fieldset>
-                    <div class="home-guess__result" role="status">
-                        <p><span class="home-guess__yes">@Text["Guess.Right"]</span><span class="home-guess__no">@Text["Guess.Wrong"]</span> <a href="@round.Path"><strong class="numeric">@round.PriceText</strong><span class="visually-hidden"> @round.ItemName</span></a>@if (isLast && number > 0)
-                        {<span class="home-guess__score">@Text["Guess.Score", Model.GuessRounds.Count]</span>}</p>
-                        @if (isLast)
-                        {
-                            <a class="home-guess__next" href="@VirtualEconomyIndex.Web.Pages.Play.ThisOrThat.ThisOrThatModel.PagePath">@Text["Guess.PlayOn"]</a>
-                        }
-                        else
-                        {
-                            <label class="home-guess__next"><input class="visually-hidden" type="checkbox" autocomplete="off">@Text["Guess.Next"]</label>
-                        }
-                    </div>
-                </section>
-            }
-        </div>
-    }
-    <div class="home-opening__search">
-        @await Component.InvokeAsync("SearchBox", new { identifier = "home-search" })
-        @if (Model.Examples.Count > 0)
-        {
-            <nav class="home-opening__examples" aria-label="@Text["ExamplesLabel"]">
-                @foreach (var example in Model.Examples)
+<require-script name="home-stage" />
+<div class="home-stage" data-enhance="home-stage" data-light="@(opening?.LightHue ?? VirtualEconomyIndex.Web.Components.GamesMenu.GameFace.NeutralLightHue)">
+    <vc:price-tape entries="Model.Tape" />
+    <div class="home-stage__scene">
+        <div class="home-stage__text home-opening__title">
+            <h1>@Text["Heading"]</h1>
+            @* For someone who has been here before, instead of the title; daily-game.js fills it from what this browser keeps. *@
+            <div class="home-return" data-return data-new-round-hour="@Model.NewRoundHourUtc" hidden>
+                <h2 data-return-heading data-many="@Text["Return.DaysInARow"]">@Text["Return.Heading"]</h2>
+                <div data-return-answer></div>
+                <div data-return-items data-address="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.SinceAddress"></div>
+                @foreach (var game in DailyGames.OrderBy(game => game.Order))
                 {
-                    <a href="@example.Path">@example.Name</a>
+                    <a href="@game.Path" data-daily-game="@game.Key" hidden>@Text["Return.Play"] <span>@game.Name</span></a>
                 }
-            </nav>
-        }
-    </div>
-</div>
-@if (Model.GameLinks.Count > 1)
-{
-    <section class="page-section" aria-labelledby="games-heading">
-        <h2 id="games-heading">@Text["GamesHeading"]</h2>
-        <ul class="home-games">
-            @foreach (var game in Model.GameLinks)
+            </div>
+        </div>
+        @foreach (var game in Model.Games)
+        {
+            if (game.Star is { } star)
             {
-                <li>
-                    <a class="@(game.FillsTile && game.ImageKey is not null ? "home-games__filled" : null)" href="@game.Path" data-item-tint="@game.Tint">
-                        <span class="home-games__name">@game.Name</span>
-                        @if (game.ImageKey is not null)
-                        {
-                            <item-image image-key="@game.ImageKey" alt="" size="256" />
-                        }
+                var isShown = ReferenceEquals(game, opening);
+                <div class="home-star" data-star="@game.Slug" hidden="@(!isShown)">
+                    <a class="home-star__tag" href="@star.Path" data-days-ago="@Text["DaysAgo"]" data-day-ago="@Text["OneDayAgo"]">
+                        <span class="home-star__name">@star.Name</span>
+                        <strong class="numeric@(star.PriceText.Length > LongPriceLength ? " home-star__price--long" : null)" data-price>@star.PriceText</strong>
+                        <span data-note>@if (Format.GetChangeDirection(star.ChangePercent) is ChangeDirection.Gain or ChangeDirection.Loss)
+                        {<icon name="@(star.ChangePercent < 0 ? "arrow-down" : "arrow-up")" size="16" />@Format.FormatChangePercent(star.ChangePercent)@(" ")@Text["ThisWeek"]}</span>
                     </a>
-                </li>
+                    <a class="home-star__item" href="@star.Path" tabindex="-1"><item-image image-key="@star.ImageKey" alt="@star.Name" size="512" priority="@isShown" /></a>
+                </div>
             }
-        </ul>
-    </section>
-}
-<section class="page-section home-offers" aria-label="@Text["OffersLabel"]">
-    @if (Model.Moves.Count > 0)
-    {
-        <article class="home-offer" data-item-tint="5">
-            <p class="home-offer__word">@Text["Movers.Word"]</p>
-            <h2><a href="@WhereNext.Path(WhereNextPlace.Movers)">@Text["Movers.Title." + (Model.MovesWindowKey ?? "mixed")]</a></h2>
-            <ul class="home-offer__rows">
-                @foreach (var move in Model.Moves)
+        }
+        <div class="home-line@(hasLine ? null : " home-line--flat")" aria-hidden="true">
+            <svg class="home-line__drawing" viewBox="0 0 1000 100" preserveAspectRatio="none">
+                <defs><linearGradient id="home-line-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" /><stop offset="1" /></linearGradient></defs>
+                @if (hasLine)
                 {
-                    <li><item-image image-key="@move.ImageKey" alt="" size="128" /><span>@move.ItemName <small>@move.GameName@(Model.MovesWindowKey is not null ? null : ", " + Text["Window." + move.WindowKey].Value)</small></span><span class="numeric"><icon name="@(move.ChangePercent < 0 ? "arrow-down" : "arrow-up")" size="16" />@Format.FormatChangePercent(move.ChangePercent)</span></li>
+                    var points = PointsOf(opening!.Star!);
+                    <polygon fill="url(#home-line-ground)" points="0,101 @points 1000,@HeightAtEnd(opening.Star!).ToString("0.#", CultureInfo.InvariantCulture) 1000,101" />
+                    <polyline points="@points" />
+                }
+                else
+                {
+                    <polygon fill="url(#home-line-ground)" points="" />
+                    <polyline points="" />
+                }
+            </svg>
+            <svg><circle cx="97.8%" cy="@((hasLine ? HeightAtEnd(opening!.Star!) : 50).ToString("0.#", CultureInfo.InvariantCulture))%" r="8" /></svg>
+        </div>
+    </div>
+    <nav class="home-games" aria-label="@Text["GamesLabel"]">
+        @foreach (var game in Model.Games)
+        {
+            <a href="@game.Path" class="@(ReferenceEquals(game, opening) ? "is-shown" : null)" data-light="@game.LightHue" data-game="@game.Slug" data-line="@(game.Star is null ? null : string.Join(' ', game.Star.Line))" data-days="@(game.Star is null ? null : string.Join('|', game.Star.DayPrices))"><span class="game-icon@(game.FillsTile ? " game-icon--filled" : null)">@if (game.ImageKey is not null)
+            {<item-image image-key="@game.ImageKey" alt="" size="128" />}</span><span>@game.Name</span></a>
+        }
+    </nav>
+</div>
+<div class="home-below">
+    <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+    @if (Model.Budget.Count > 1)
+    {
+        var amountText = "$" + Model.BudgetAmount.ToString("N0", CultureInfo.InvariantCulture);
+        var heading = Text["Budget.Heading"].Value.Split("{0}");
+        <section class="home-budget" data-enhance="home-budget" data-amount="@Model.BudgetAmount">
+            <h2>@heading[0]<output>@amountText</output>@heading[1]</h2>
+            <input type="range" min="0" max="100" step="1" aria-label="@Text["Budget.Label"]" hidden>
+            <ul>
+                @foreach (var game in Model.Budget)
+                {
+                    <li>
+                        @foreach (var item in game.Items)
+                        {
+                            <a href="@item.Path" data-price="@item.Price.ToString(CultureInfo.InvariantCulture)" hidden="@(item.Count == 0)">
+                                <item-image image-key="@item.ImageKey" alt="" size="256" />
+                                <strong class="numeric" hidden="@(item.Count < 2)">@item.Count ×</strong>
+                                <span>@item.Name</span>
+                                <small>@game.Name, <span class="numeric">@item.PriceText</span></small>
+                            </a>
+                        }
+                    </li>
                 }
             </ul>
-        </article>
+        </section>
     }
-    @if (Model.Offers.Count > 1 && Model.ComparedItem is { } compared)
-    {
-        <article class="home-offer" data-item-tint="8">
-            <p class="home-offer__word">@Text["Marketplaces.Word"]</p>
-            <h2><a href="@WhereNext.Path(WhereNextPlace.Marketplaces)">@Text["Marketplaces.Title"]</a></h2>
-            <p class="home-offer__subject"><item-image image-key="@compared.ImageSourceUrl" alt="" size="128" />@compared.ItemName</p>
-            <ol class="home-offer__prices">
-                @foreach (var offer in Model.Offers)
-                {
-                    <li><span>@offer.MarketplaceName</span><span class="numeric">@offer.PriceText</span></li>
-                }
-            </ol>
-        </article>
-    }
-    @if (Model.Tool is { } tool)
-    {
-        <article class="home-offer" data-item-tint="@ItemTintColour.AttributeValue(PictureColour.GetHueStep(tool.ImageKey))">
-            <p class="home-offer__word">@Text["Tools.Word"]</p>
-            <h2><a href="@WhereNext.Path(WhereNextPlace.Tools)">@tool.Title</a></h2>
-            <item-image class="home-offer__image" image-key="@tool.ImageKey" alt="" size="256" />
-            <p class="home-offer__answer"><span>@tool.Text</span>@if (tool.Answer is not null)
-            {<strong class="numeric">@tool.Answer</strong>}</p>
-        </article>
-    }
-</section>
-<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
-<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 200, 700)" />
-<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+    <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 700)" />
+    <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+</div>
