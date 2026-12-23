@@ -16,6 +16,10 @@ internal static class ContentFolderLocator
 
     public static string ShortCodeConfigurationPath => Path.Combine(RepositoryRoot, ShortCodeConfigurationRelativePath.Replace('/', Path.DirectorySeparatorChar));
 
+    /// <summary>The file in <c>wwwroot</c> behind an address such as <c>/images/objects/coin-gold-256.webp</c>.</summary>
+    public static string StaticFilePath(string address) =>
+        Path.Combine(RepositoryRoot, "site", "src", "VirtualEconomyIndex.Web", "wwwroot", address.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+
     public static string FindRepositoryRoot(string startingDirectory)
     {
         var directory = new DirectoryInfo(startingDirectory);
