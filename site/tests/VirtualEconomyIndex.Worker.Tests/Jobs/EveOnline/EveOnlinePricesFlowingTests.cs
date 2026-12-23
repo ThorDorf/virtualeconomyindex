@@ -118,6 +118,7 @@ public sealed class EveOnlinePricesFlowingTests(DatabaseFixture fixture) : IAsyn
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:VirtualEconomyIndex"] = fixture.ConnectionString,
+                ["HistoryBackcast:MinimumPriceDays"] = "1",
                 ["EveOnline:MinimumItems"] = "2",
                 ["EveOnline:BatchSize"] = "1",
                 ["EveOnline:SecondsPerHistoryBatch"] = "0",
