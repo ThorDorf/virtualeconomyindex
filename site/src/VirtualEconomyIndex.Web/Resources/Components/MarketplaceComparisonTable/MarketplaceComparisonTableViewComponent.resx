@@ -9,8 +9,6 @@
   <data name="ColumnLowestAsk" xml:space="preserve"><value>Lowest ask</value></data>
   <data name="ColumnHighestBid" xml:space="preserve"><value>Highest bid</value></data>
   <data name="ColumnAfterFees" xml:space="preserve"><value>After fees</value></data>
-  <data name="ColumnListings" xml:space="preserve"><value>Listings</value></data>
-  <data name="ColumnUpdated" xml:space="preserve"><value>Updated</value></data>
   <data name="ColumnAction" xml:space="preserve"><value>Link</value></data>
   <data name="Lowest" xml:space="preserve"><value>Lowest</value></data>
   <data name="Sponsored" xml:space="preserve"><value>Sponsored</value></data>
@@ -21,5 +19,6 @@
   <data name="UnconfirmedFees" xml:space="preserve"><value>Prices before buyer fees at {0}: we have not confirmed those fees yet.</value></data>
   <data name="SummaryListings" xml:space="preserve"><value>{0} listings</value></data>
   <data name="Methodology" xml:space="preserve"><value>How we calculate the price after fees</value></data>
+  <data name="MoreThanLowest" xml:space="preserve"><value>+{0}</value></data>
   <data name="ViewShort" xml:space="preserve"><value>View</value></data>
 </root>

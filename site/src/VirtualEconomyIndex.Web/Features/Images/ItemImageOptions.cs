@@ -31,4 +31,34 @@ public sealed class ItemImageOptions
     /// <summary>The ending of the files of those sizes; the catalogue stores an address that ends in <c>.jpg</c>.</summary>
     [Required]
     public string ScryfallExtension { get; set; } = string.Empty;
+
+    /// <summary>The beginnings of picture addresses that are shown as they are stored, in one file for every size. Their hosts are in <c>Security:ImageSources</c> too.</summary>
+    public List<string> WholePictureBaseUrls { get; } = [];
+
+    /// <summary>Those of them whose pictures are painted and only about 100 pixels wide: on a stage they stay small, because enlarged they blur.</summary>
+    public List<string> SmallPictureBaseUrls { get; } = [];
+
+    /// <summary>
+    /// Small pixel pictures from a slow host, which <see cref="StoredPictureModule"/> fetches once and keeps: the beginning of
+    /// their address, which the number of the item follows, by the folder they are served from.
+    /// </summary>
+    public Dictionary<string, string> StoredPictures { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Where the fetched pictures are kept, from the content root.</summary>
+    [Required(AllowEmptyStrings = false)]
+    public string StoredPicturesDirectory { get; set; } = "App_Data/item-pictures";
+
+    /// <summary>A visitor waits this long at most for a picture that is not kept yet, then gets the address of the source.</summary>
+    [Range(1, 60)]
+    public int StoredPictureTimeoutSeconds { get; set; } = 8;
+
+    [Range(1, 20)]
+    public int StoredPictureParallelRequests { get; set; } = 10;
+
+    /// <summary>How many of them <see cref="StoredPictureJob"/> uses, so that visitors find some free.</summary>
+    [Range(1, 20)]
+    public int StoredPictureJobParallelRequests { get; set; } = 6;
+
+    [Range(60, 31536000)]
+    public int StoredPictureMaximumAgeSeconds { get; set; } = 2592000;
 }
