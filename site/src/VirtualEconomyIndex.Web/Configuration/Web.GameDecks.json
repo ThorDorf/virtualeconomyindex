@@ -1,5 +1,6 @@
 {
   "GameHub": {
+    "DeckOrdinaryVariantLabels": ["Normal quality"],
     "DeckItemSlugs": {
       "cs2": ["awp-dragon-lore", "butterfly-knife-fade", "ak-47-fire-serpent", "sport-gloves-vice", "m4a4-howl", "ak-47-case-hardened", "awp-asiimov", "desert-eagle-blaze", "karambit-doppler", "ak-47-redline"],
       "osrs": ["twisted-bow", "abyssal-whip", "scythe-of-vitur-uncharged", "blue-partyhat", "old-school-bond", "tumekens-shadow-uncharged", "3rd-age-pickaxe", "santa-hat", "voidwaker", "elysian-spirit-shield"],
@@ -8,7 +9,10 @@
       "poe2": ["mirror-of-kalandra", "divine-orb", "hinekoras-lock", "exalted-orb", "chaos-orb", "fracturing-orb", "orb-of-annulment", "perfect-jewellers-orb", "orb-of-chance", "vaal-orb"],
       "rust": ["big-grin", "glory-ak47", "neon-dragon-garage-door", "alien-red", "tempered-mask", "fire-jacket", "alien-relic-smg", "tempered-mp5", "horror-bag", "christmas-lights"],
       "dota2": ["dragonclaw-hook", "manifold-paradox", "jade-baby-roshan", "golden-staff-of-perplex", "fractal-horns-of-inner-abysm", "mace-of-aeons", "king-kringle", "golden-silent-wake", "dark-artistry-cape", "genuine-ice-baby-roshan"],
-      "tf2": ["mann-co-supply-crate-key", "strange-australium-scattergun", "maxs-severed-head", "bills-hat", "strange-australium-rocket-launcher", "earbuds", "strange-australium-minigun", "strange-australium-knife", "tour-of-duty-ticket"]
+      "tf2": ["mann-co-supply-crate-key", "strange-australium-scattergun", "maxs-severed-head", "bills-hat", "strange-australium-rocket-launcher", "earbuds", "strange-australium-minigun", "strange-australium-knife", "tour-of-duty-ticket"],
+      "ffxiv": ["fat-cat", "general-purpose-jet-black-dye", "wind-up-tonberry", "topiary-moogle", "chocobo-stable", "general-purpose-pure-white-dye", "tonberry-chandelier", "fenrir-pup", "head-of-the-dreadwyrm", "stuffed-chocobo"],
+      "gw2": ["eternity", "mystic-coin", "the-dreamer", "twilight", "the-bifrost", "glob-of-ectoplasm", "sunrise", "the-juggernaut", "permanent-bank-access-contract", "incinerator"],
+      "hypixel-skyblock": ["booster-cookie", "recombobulator-3000", "stock-of-stonks", "summoning-eye", "first-master-star", "perfect-ruby-gemstone", "hot-potato-book", "divans-powder-coating", "fuming-potato-book", "enchanted-diamond-block"]
     }
   }
 }
