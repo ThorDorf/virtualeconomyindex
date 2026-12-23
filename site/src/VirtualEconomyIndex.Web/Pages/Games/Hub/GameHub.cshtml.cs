@@ -6,7 +6,6 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
-using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
@@ -201,7 +200,7 @@ public sealed class GameHubModel(
         RouteMap = await routeMaps.BuildForGameAsync(hub.Game.Slug, cancellationToken);
         Budget = marketMapBuilder.BuildBudget(hub.Game.Slug, ranked);
         SurpriseImageKey = items.Where(item => pictureColour.HasClearColour(item.ImageSourceUrl)).Select(item => item.ImageSourceUrl).Skip(options.Value.SurprisePictureRank - 1).FirstOrDefault()
-            ?? gamesMenuOptions.Value.Games.GetValueOrDefault(hub.Game.Slug)?.ImageKey;
+            ?? gamesMenuOptions.Value.Games.GetValueOrDefault(hub.Game.Slug)?.Picture;
         Gainers = SelectMovers(hub.Gainers, []);
         Losers = SelectMovers(hub.Losers, Gainers);
         NewestContainers = hub.NewestContainers.Where(container => container.ImageSourceUrl is not null).Take(options.Value.CardCount).ToList();
@@ -292,7 +291,7 @@ public sealed class GameHubModel(
             Heading,
             Lead: StageLead(shortName, itemCount),
             ImageKey: string.IsNullOrWhiteSpace(first.ImageSourceUrl) ? null : first.ImageSourceUrl,
-            ImageAlternativeText: AlternativeTextOf(first.Name, first.ImageSourceUrl),
+            ImageAlternativeText: first.Name,
             Tint: pictureColour.GetHueStep(first.ImageSourceUrl, game.Slug),
             Number: formatter.FormatPrice(first.ReferencePrice!.Amount),
             ChangePercent: first.ChangePercent7Days,
@@ -339,7 +338,7 @@ public sealed class GameHubModel(
                 Heading,
                 Lead: StageLead(shortName, itemCount),
                 ImageKey: string.IsNullOrWhiteSpace(showpiece.ImageSourceUrl) ? null : showpiece.ImageSourceUrl,
-                ImageAlternativeText: AlternativeTextOf(showpiece.ItemName, showpiece.ImageSourceUrl),
+                ImageAlternativeText: showpiece.ItemName,
                 Tint: pictureColour.GetHueStep(showpiece.ImageSourceUrl, game.Slug),
                 Number: formatter.FormatPrice(showpiece.Price, showpiece.CurrencyCode),
                 Note: showpiece.ItemName,
@@ -353,9 +352,6 @@ public sealed class GameHubModel(
 
     private string? StageLead(string shortName, int? itemCount) =>
         itemCount is { } count ? text.ForGame("StageLead", shortName, formatter.FormatCount(count, CountContext.Table)) : null;
-
-    /// <summary>One of our own drawings is no picture of the item, so it has no words of its own.</summary>
-    private static string AlternativeTextOf(string itemName, string? imageSourceUrl) => ItemDrawing.IsDrawing(imageSourceUrl) ? string.Empty : itemName;
 
     /// <summary>The most valuable cards of the game, held as a fan, with the price and the line of the first; null for a game without drawn cards.</summary>
     private async Task<StageContent?> BuildCardStageAsync(GameHubGameReadModel game, string shortName, int? itemCount, CancellationToken cancellationToken)

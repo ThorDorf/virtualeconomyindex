@@ -11,19 +11,6 @@
       "mtg": 9,
       "pokemon": 1
     },
-    "PictureTints": {
-      "/images/drawn/party-hat-blue.webp": 9,
-      "/images/drawn/party-hat-yellow.webp": 3,
-      "/images/drawn/party-hat-red.webp": 1,
-      "/images/drawn/party-hat-green.webp": 5,
-      "/images/drawn/party-hat-purple.webp": 10,
-      "/images/drawn/santa-hat-red.svg": 1,
-      "/images/drawn/halloween-mask-red.svg": 1,
-      "/images/drawn/halloween-mask-blue.svg": 9,
-      "/images/drawn/halloween-mask-green.svg": 5,
-      "/images/drawn/halloween-mask-yellow.svg": 3,
-      "/images/drawn/christmas-cracker.svg": 1
-    },
     "PriceSourceUrls": {
       "osrs": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
       "gw2": "https://wiki.guildwars2.com/wiki/API:2/commerce/prices",

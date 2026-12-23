@@ -17,4 +17,10 @@ public interface IItemImageUrlProvider
 
     /// <summary>All sizes of the picture of a real trading card for the <c>srcset</c> attribute, each with its width; null for any other picture.</summary>
     string? GetCardSourceSet(string? imageKey) => null;
+
+    /// <summary>Whether the picture is a small one drawn in pixels, which is enlarged without blur.</summary>
+    bool IsPixelPicture(string? imageKey) => false;
+
+    /// <summary>Whether the picture is a small painted one, which would blur when it is enlarged to the size of a stage.</summary>
+    bool IsSmallPicture(string? imageKey) => false;
 }

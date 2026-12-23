@@ -1,7 +1,5 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Microsoft.Extensions.Options;
-using VirtualEconomyIndex.Domain.Catalogue;
 
 namespace VirtualEconomyIndex.Web.Features.Images;
 
@@ -10,14 +8,6 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 {
     /// <summary>The path before the key in every Steam item picture address, on every Steam host.</summary>
     private const string SteamPicturePath = "/economy/image/";
-
-    /// <summary>The folder of the pictures we drew ourselves (<c>infrastructure/drawn_item_pictures.py</c>): one file for every size.</summary>
-    private const string DrawnPicturePath = "/images/drawn/";
-
-    private const string DrawingPath = "/images/objects/";
-
-    /// <summary>The widths our own drawings are stored in, smallest first.</summary>
-    private static readonly int[] DrawingWidths = [256, 512];
 
     private readonly ItemImageOptions options;
     private readonly HashSet<int> sizes;
@@ -33,17 +23,6 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 
     public string? GetUrl(string? imageKey, int widthPixels, ItemImageFormat format = ItemImageFormat.Default)
     {
-        if (IsDrawn(imageKey))
-        {
-            return imageKey;
-        }
-
-        if (ItemDrawing.FileNameOf(imageKey) is { } drawing)
-        {
-            var stored = Array.Find(DrawingWidths, width => width >= widthPixels);
-            return stored == 0 || !sizes.Contains(widthPixels) ? null : string.Create(CultureInfo.InvariantCulture, $"{DrawingPath}{drawing}-{stored}.webp");
-        }
-
         if (string.IsNullOrWhiteSpace(imageKey) || options.Mode == ItemImageMode.Placeholder)
         {
             return null;
@@ -52,6 +31,16 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
         if (IsCard(imageKey))
         {
             return options.ScryfallSizeNames.TryGetValue(widthPixels, out var sizeName) ? CardUrl(imageKey, sizeName) : null;
+        }
+
+        if (StoredPictureFolder(imageKey) is { } folder)
+        {
+            return sizes.Contains(widthPixels) ? $"{StoredPictureModule.BasePath}{folder}/{imageKey[options.StoredPictures[folder].Length..]}.gif" : null;
+        }
+
+        if (options.WholePictureBaseUrls.Exists(beginning => imageKey.StartsWith(beginning, StringComparison.Ordinal)))
+        {
+            return sizes.Contains(widthPixels) ? imageKey : null;
         }
 
         var key = sizes.Contains(widthPixels) ? GetKey(imageKey) : null;
@@ -73,15 +62,20 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
         return $"{options.SelfHostedBasePath}{encodedKey}-{width}.{extension}";
     }
 
-    /// <summary>Whether the picture is one of our own, which no size, format or image host applies to.</summary>
-    internal static bool IsDrawn([NotNullWhen(true)] string? imageKey) => imageKey?.StartsWith(DrawnPicturePath, StringComparison.Ordinal) == true;
-
     public string? GetCardSourceSet(string? imageKey) =>
         imageKey is null || options.Mode == ItemImageMode.Placeholder || !IsCard(imageKey) || options.ScryfallWidths.Count == 0
             ? null
             : string.Join(", ", options.ScryfallWidths
                 .OrderBy(size => size.Value)
                 .Select(size => string.Create(CultureInfo.InvariantCulture, $"{CardUrl(imageKey, size.Key)} {size.Value}w")));
+
+    public bool IsPixelPicture(string? imageKey) => imageKey is not null && StoredPictureFolder(imageKey) is not null;
+
+    public bool IsSmallPicture(string? imageKey) => imageKey is not null
+        && options.SmallPictureBaseUrls.Exists(beginning => imageKey.StartsWith(beginning, StringComparison.Ordinal));
+
+    private string? StoredPictureFolder(string imageKey) =>
+        options.StoredPictures.FirstOrDefault(stored => imageKey.StartsWith(stored.Value, StringComparison.Ordinal)).Key;
 
     private bool IsCard(string imageKey) => options.ScryfallBaseUrl.Length > 0 && imageKey.StartsWith(options.ScryfallBaseUrl, StringComparison.Ordinal);
 

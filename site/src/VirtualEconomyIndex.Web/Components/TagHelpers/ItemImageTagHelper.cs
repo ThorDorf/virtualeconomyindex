@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Net;
 using Microsoft.AspNetCore.Razor.TagHelpers;
-using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.ItemImage;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Features.Images;
@@ -91,13 +90,22 @@ public sealed class ItemImageTagHelper : TagHelper
             classes += " item-image--card";
         }
 
+        if (urlProvider.IsPixelPicture(ImageKey))
+        {
+            classes += " item-image--pixels";
+        }
+        else if (urlProvider.IsSmallPicture(ImageKey))
+        {
+            classes += " item-image--small";
+        }
+
         var doubleUrl = urlProvider.GetUrl(ImageKey, Size * 2);
         var loading = Priority
             ? "loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\""
             : "loading=\"lazy\" decoding=\"async\"";
 
-        // One file for every size is a drawing too.
-        if (urlProvider.Mode == ItemImageMode.SelfHosted && !ItemDrawing.IsDrawing(ImageKey) && singleUrl != doubleUrl)
+        // One file for every size has no other formats.
+        if (urlProvider.Mode == ItemImageMode.SelfHosted && singleUrl != doubleUrl)
         {
             WriteSelfHosted(output, classes, sizeText, heightText, loading);
             return;

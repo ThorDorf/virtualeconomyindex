@@ -54,6 +54,7 @@ public sealed class HomeModel : PublicPageModel
     private readonly IGameShowpieceQuery gameShowpieceQuery;
     private readonly IEditorialShowcaseBuilder showcaseBuilder;
     private readonly IDisplayFormatter formatter;
+    private readonly PlacePictureOptions placePictures;
 
     public HomeModel(
         IGameListQuery gameListQuery,
@@ -72,7 +73,8 @@ public sealed class HomeModel : PublicPageModel
         IItemPictureColour pictureColour,
         IGameShowpieceQuery gameShowpieceQuery,
         IEditorialShowcaseBuilder showcaseBuilder,
-        IDisplayFormatter formatter)
+        IDisplayFormatter formatter,
+        IOptions<PlacePictureOptions> placePictures)
     {
         this.gameListQuery = gameListQuery;
         this.homePageQuery = homePageQuery;
@@ -91,6 +93,7 @@ public sealed class HomeModel : PublicPageModel
         this.gameShowpieceQuery = gameShowpieceQuery;
         this.showcaseBuilder = showcaseBuilder;
         this.formatter = formatter;
+        this.placePictures = placePictures.Value;
     }
 
     public string Heading => text["Heading"].Value;
@@ -279,7 +282,7 @@ public sealed class HomeModel : PublicPageModel
                 toolText[descriptor.SummaryResourceKey].Value,
                 $"/{descriptor.GameSlug}/tools/{descriptor.ToolSlug}/",
                 descriptor.Tint,
-                descriptor.ImageKey));
+                placePictures.Find(descriptor.ToolSlug)));
         }
 
         return links;
