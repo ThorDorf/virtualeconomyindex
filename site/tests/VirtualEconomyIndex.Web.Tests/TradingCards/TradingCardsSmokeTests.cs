@@ -155,6 +155,9 @@ public sealed class TradingCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
         Assert.Contains("$118.91", yuGiOhHub, StringComparison.Ordinal);
         Assert.Contains("Blue-Eyes White Dragon LOB-001", yuGiOhHub, StringComparison.Ordinal);
         Assert.Contains("Konami", yuGiOhHub, StringComparison.Ordinal);
+        var mostValuable = await ReadPageAsync(releasedClient, "/yu-gi-oh/prices/most-valuable-cards/");
+        Assert.Contains("Most valuable Yu-Gi-Oh! cards", mostValuable, StringComparison.Ordinal);
+        Assert.Contains("$118.91", mostValuable, StringComparison.Ordinal);
         var exodia = await ReadPageAsync(releasedClient, "/yu-gi-oh/items/exodia-the-forbidden-one-lob-124/");
         Assert.Contains("$63.36", exodia, StringComparison.Ordinal);
         Assert.Contains("1st Edition", exodia, StringComparison.Ordinal);

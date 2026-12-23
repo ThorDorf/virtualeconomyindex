@@ -444,7 +444,8 @@ internal sealed class ItemPageQuery(
                     ? new PriceReadModel(amount, nativeCurrencyCode ?? ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
                     : null,
                 row.ChangePercent7Days,
-                row.RarityName) { AttributesJson = row.AttributesJson })
+                row.RarityName)
+            { AttributesJson = row.AttributesJson })
             .ToList();
     }
 
