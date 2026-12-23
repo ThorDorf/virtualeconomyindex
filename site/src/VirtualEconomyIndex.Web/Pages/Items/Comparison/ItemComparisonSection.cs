@@ -113,7 +113,8 @@ public sealed class ItemComparisonSection(
                     ItemPageBodyBuilder.SamePagePath(context, context.Range, choice.Value) + "#" + Anchor,
                     choice.ImageKey,
                     choice.Value == partner?.Value,
-                    indexes.FirstOrDefault(index => index.Value == choice.Value)?.Points.Select(point => point.Value).ToList()))
+                    indexes.FirstOrDefault(index => index.Value == choice.Value)?.Points.Select(point => point.Value).ToList(),
+                    "nofollow"))
                 .ToList(),
             chart?.Summary ?? (partner is null ? text["NotFound"].Value : text["NoHistory", partner.Name].Value),
             chart,

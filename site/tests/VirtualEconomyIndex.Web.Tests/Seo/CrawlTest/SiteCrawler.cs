@@ -191,7 +191,8 @@ public sealed class SiteCrawler(DatabaseFixture fixture) : IAsyncLifetime
     private IEnumerable<string> SameOriginLinks(HttpClient client, string path, IHtmlDocument document)
     {
         var pageAddress = new Uri(client.BaseAddress!, path);
-        return document.QuerySelectorAll("a[href]")
+        // Search engines leave a nofollow link alone too: the choices of a tool or a comparison are answers, not pages.
+        return document.QuerySelectorAll("a[href]:not([rel~='nofollow'])")
             .Select(link => Uri.TryCreate(pageAddress, link.GetAttribute("href"), out var address) ? address : null)
             .OfType<Uri>()
             .Where(address => HasSameOrigin(address, pageAddress) || HasSameOrigin(address, publicOrigin))

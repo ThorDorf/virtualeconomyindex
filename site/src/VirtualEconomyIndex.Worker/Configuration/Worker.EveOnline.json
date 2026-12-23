@@ -42,7 +42,7 @@
   },
   "ReferencePrice": {
     "ChangeRules": {
-      "eve": { "MinimumTradedDays": 20, "MinimumMarketplaces": 1, "MaximumChangePercent": 300 }
+      "eve": { "MinimumTradedDays": 20, "MinimumMarketplaces": 1, "MaximumChangePercent": 200 }
     }
   },
   "Movers": {

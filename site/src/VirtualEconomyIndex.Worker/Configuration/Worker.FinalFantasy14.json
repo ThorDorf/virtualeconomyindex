@@ -35,7 +35,7 @@
   },
   "ReferencePrice": {
     "ChangeRules": {
-      "ffxiv": { "MinimumTradedDays": 15, "MinimumMarketplaces": 3, "MaximumChangePercent": 300 }
+      "ffxiv": { "MinimumTradedDays": 15, "MinimumMarketplaces": 3, "MaximumChangePercent": 200 }
     }
   },
   "Movers": {
