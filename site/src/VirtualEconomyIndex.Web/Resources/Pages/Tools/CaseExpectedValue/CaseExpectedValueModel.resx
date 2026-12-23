@@ -27,7 +27,7 @@ The case costs $0.90 and the key $2.49, so the cost is $3.39. The return is ($2.
   <data name="CasePriceLabel" xml:space="preserve"><value>Case price</value></data>
   <data name="KeyPriceLabel" xml:space="preserve"><value>Key price</value></data>
   <data name="CasePriceHelp" xml:space="preserve"><value>In US dollars. Leave empty to use the current price.</value></data>
-  <data name="KeyPriceHelp" xml:space="preserve"><value>Leave empty to use the current price. Enter 0 for no key.</value></data>
+  <data name="KeyPriceHelp" xml:space="preserve"><value>Leave empty for the price in the game. Enter 0 for no key.</value></data>
   <data name="QuantityLabel" xml:space="preserve"><value>Number of openings</value></data>
   <data name="CaseUnknown" xml:space="preserve"><value>Choose a case from the list.</value></data>
   <data name="CasePriceInvalid" xml:space="preserve"><value>Enter a price from $0.01 to $1,000,000.00.</value></data>

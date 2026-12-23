@@ -1,6 +1,11 @@
 @model VirtualEconomyIndex.Web.Pages.Containers.History.RelatedCasesModel
 <section class="page-section" aria-labelledby="related-cases-heading">
   <h2 id="related-cases-heading">@Model.Heading</h2>
-  <partial name="~/Pages/Containers/Contents/_ContentsGrid.cshtml" model="Model.Cases" />
+  <ul class="item-grid">
+    @foreach (var item in Model.Cases)
+    {
+      <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@item.ChangeWindow" note="@item.Note" /></li>
+    }
+  </ul>
   <partial name="~/Pages/Items/Surprise/_SurpriseMeLink.cshtml" model="Model.GameSlug" />
 </section>

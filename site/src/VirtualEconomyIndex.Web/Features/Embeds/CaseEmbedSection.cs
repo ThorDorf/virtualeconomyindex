@@ -8,7 +8,7 @@ namespace VirtualEconomyIndex.Web.Features.Embeds;
 /// <summary>"Use this chart" on a case page.</summary>
 public sealed class CaseEmbedSection(EmbedLinks links, EmbedCitation citation, IStringLocalizer<EmbedModule> text) : IPageSection<CasePageContext>
 {
-    public int Order => 1350;
+    public int Order => 1330;
 
     public string PartialPath => EmbedCitation.PartialPath;
 

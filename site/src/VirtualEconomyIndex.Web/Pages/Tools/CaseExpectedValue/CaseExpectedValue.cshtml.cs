@@ -111,7 +111,7 @@ public sealed class CaseExpectedValueModel(
             ?? new CounterStrike2ContainerAttributes(0m, Container.Key is not null);
         RequiresKey = attributes.RequiresKey;
         CasePrice = casePrice ?? Container.ReferencePrice?.Amount;
-        KeyPrice = keyPrice ?? (RequiresKey ? Container.Key?.ReferencePrice?.Amount ?? valuationOptions.Value.DefaultKeyPrice : 0m);
+        KeyPrice = keyPrice ?? (RequiresKey ? valuationOptions.Value.KeyPrice : 0m);
         Result = CaseExpectedValueCalculation.Calculate(
             Container,
             attributes,

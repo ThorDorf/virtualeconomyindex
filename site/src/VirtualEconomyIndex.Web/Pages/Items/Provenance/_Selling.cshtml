@@ -1,0 +1,19 @@
+@model VirtualEconomyIndex.Web.Pages.Items.Provenance.SellingModel
+<require-style name="item-facts" />
+<section class="page-section" aria-labelledby="selling-heading">
+  <h2 id="selling-heading">@Model.Heading</h2>
+  <ol class="selling">
+    @foreach (var line in Model.Lines)
+    {
+      <li class="selling__line">
+        <a class="selling__name" href="@line.Path" rel="nofollow">@line.MarketplaceName</a>
+        <span class="selling__amount numeric">@line.ProceedsText</span>
+        <svg class="selling__bar" aria-hidden="true" focusable="false"><rect width="100%" height="100%" /><rect class="selling__kept" width="@(line.KeptPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%" height="100%" /></svg>
+        @if (line.Note is not null)
+        {
+          <span class="selling__note">@line.Note</span>
+        }
+      </li>
+    }
+  </ol>
+</section>

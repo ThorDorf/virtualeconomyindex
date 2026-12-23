@@ -7,6 +7,7 @@ using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
+using VirtualEconomyIndex.Web.Pages.Items.Provenance;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.Item;
@@ -51,7 +52,8 @@ public sealed record ItemPageBodyModel(
     IReadOnlyList<ChoiceItem> Versions,
     bool IsNameFirst = false,
     TradingCardContent? Card = null,
-    ItemColour? Colour = null)
+    ItemColour? Colour = null,
+    WearRangeModel? WearRange = null)
 {
     private const string Bar = " | ";
 

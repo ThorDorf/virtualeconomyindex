@@ -1,4 +1,4 @@
 @* The link to a random item. The model is the game slug; the item page and the game hub show it. *@
 @model string
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Surprise.SurpriseMeEndpointModule> Text
-<p class="surprise-me mt-8"><a button-variant="Secondary" href="@VirtualEconomyIndex.Web.Pages.Items.Surprise.SurpriseMeEndpointModule.PathFor(Model)" rel="nofollow">@Text["LinkText"]</a> @Text["Explanation"]</p>
+<p class="surprise-me mt-8"><a button-variant="Secondary" href="@VirtualEconomyIndex.Web.Pages.Items.Surprise.SurpriseMeEndpointModule.PathFor(Model)" rel="nofollow">@Text["LinkText"]</a></p>

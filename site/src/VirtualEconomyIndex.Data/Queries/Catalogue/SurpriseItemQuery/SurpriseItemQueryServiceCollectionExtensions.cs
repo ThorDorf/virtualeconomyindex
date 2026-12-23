@@ -13,6 +13,11 @@ public static class SurpriseItemQueryServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddQueryInfrastructure(configuration);
+        services
+            .AddOptions<SurpriseItemQueryOptions>()
+            .Bind(configuration.GetSection(SurpriseItemQueryOptions.SectionName))
+            .Validate(options => options.IsValid(), "SurpriseItems: PoolSize and MinimumHistoryDays must be above 0 and no number may be negative.")
+            .ValidateOnStart();
         services.TryAddScoped<ISurpriseItemQuery, SurpriseItemQuery>();
         return services;
     }

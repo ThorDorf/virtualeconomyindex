@@ -27,7 +27,7 @@ public sealed class PriceHistorySection(
 {
     private static readonly IReadOnlyList<ChartRange> LockedRanges = [ChartRange.OneYear, ChartRange.All];
 
-    public int Order => 770;
+    public int Order => 1340;
 
     public string PartialPath => "~/Pages/Items/PriceHistory/_PriceHistory.cshtml";
 

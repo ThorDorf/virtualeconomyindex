@@ -146,7 +146,11 @@
 @if (Model.VariantCells.Count > 1)
 {
   <section class="page-section" aria-labelledby="item-variants-heading">
-    <h2 id="item-variants-heading">@Text["VariantsHeading"]</h2>
+    <h2 id="item-variants-heading">@Text[Model.WearRange is null ? "VariantsHeading" : "WearHeading"]</h2>
+    @if (Model.WearRange is not null)
+    {
+      <partial name="~/Pages/Items/Provenance/_WearRange.cshtml" model="Model.WearRange" />
+    }
     <vc:variant-selector variants="@Model.VariantCells" current-variant="@Model.ShownVariantUrl" is-variant-page="@(Model.CurrentVariantUrl is not null)" />
   </section>
 }

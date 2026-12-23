@@ -19,15 +19,13 @@ public sealed class ItemsRelatedOptions
     [Range(1, 6)]
     public int VariantMaximumSentences { get; set; }
 
-    /// <summary>The methodology pages of the numbers on the item page, in the order they are listed.</summary>
-    public IReadOnlyList<string> MethodologyPaths { get; set; } = [];
+    /// <summary>The page on how the price of an item comes about, the one link at the end of the page.</summary>
+    [Required]
+    public string MethodologyPath { get; set; } = string.Empty;
 
-    /// <summary>The same for a game whose item pages show fewer numbers, by game slug.</summary>
-    public Dictionary<string, string[]> MethodologyPathsOfGames { get; } = new(StringComparer.Ordinal);
+    /// <summary>The same for a game whose price is not made of several marketplaces, by game slug.</summary>
+    public Dictionary<string, string> MethodologyPathsOfGames { get; } = new(StringComparer.Ordinal);
 
-    /// <summary>
-    /// The article that explains the prices of a game, by game slug. While it is published it stands alone in the place of
-    /// <see cref="MethodologyPaths"/>, whose pages are about comparing marketplaces.
-    /// </summary>
+    /// <summary>The article that explains the prices of a game, by game slug. While it is published it takes the place of the page.</summary>
     public Dictionary<string, string> MethodologyArticles { get; } = new(StringComparer.Ordinal);
 }

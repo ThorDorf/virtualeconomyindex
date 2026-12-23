@@ -126,7 +126,7 @@ public sealed class ContainerValuationBuilder(ContainerValuationJobOptions optio
             tiers.Add(new ContainerTier(tierOdds.Probability, items));
         }
 
-        var keyPrice = attributes.RequiresKey ? KeyPrice(container, pricesByVariant) : 0m;
+        var keyPrice = attributes.RequiresKey ? options.KeyPrice : 0m;
         var cost = Math.Round(ownReferencePrice + keyPrice, 4, MidpointRounding.AwayFromZero);
 
         var result = CaseExpectedValueCalculator.Calculate(
@@ -161,19 +161,6 @@ public sealed class ContainerValuationBuilder(ContainerValuationJobOptions optio
     private static decimal? ReferencePriceOf(ContainerValuationContainer container, ILookup<int, ContainerValuationVariant> variantsByItem) =>
         variantsByItem[container.ItemIdentifier]
             .FirstOrDefault(variant => variant.VariantIdentifier == container.VariantIdentifier)?.ReferencePrice;
-
-    /// <summary>The key's reference price when it has one, else <c>DefaultKeyPrice</c> (also without a key item).</summary>
-    private decimal KeyPrice(ContainerValuationContainer container, Dictionary<int, decimal?> pricesByVariant)
-    {
-        if (container.KeyVariantIdentifier is { } keyVariant
-            && pricesByVariant.TryGetValue(keyVariant, out var keyPrice)
-            && keyPrice is { } price)
-        {
-            return price;
-        }
-
-        return options.DefaultKeyPrice;
-    }
 
     private static ContainerValuationOutcome Skip(ContainerValuationSkipReason reason) => new(null, reason);
 }

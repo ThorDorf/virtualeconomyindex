@@ -23,7 +23,7 @@ public sealed class LinkModulesConfigurationTests
 
         Assert.Equal(2, options.MinimumCandidates);
         Assert.Equal(5, options.MaximumGlossaryLinksPerPage);
-        Assert.Equal(8, options.Maximums["Item:SameCollection"]);
+        Assert.Equal(6, options.Maximums["Item:SameCollection"]);
         Assert.Equal(6, options.Maximums["Item:SameWeapon"]);
         Assert.Equal(6, options.Maximums["Item:SamePriceBand"]);
         Assert.Equal(4, options.Maximums["Item:CategoryMovers"]);

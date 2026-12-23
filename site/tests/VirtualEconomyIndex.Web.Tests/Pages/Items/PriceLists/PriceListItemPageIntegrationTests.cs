@@ -67,8 +67,8 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
             ["/osrs/items/maple-longbow/", "/osrs/items/rune-scimitar/"],
             main.QuerySelectorAll(".item-card a[href^='/osrs/items/']").Select(link => link.GetAttribute("href")!).Order(StringComparer.Ordinal));
 
-        // The stored quantity is 1 because the exchange tells none; no listings are claimed.
-        Assert.Contains(main.QuerySelectorAll("h2"), heading => heading.TextContent == "Price range");
+        // The stored quantity is 1 because the exchange tells none; no listings are claimed. One number alone is no price range.
+        Assert.DoesNotContain(main.QuerySelectorAll("h2"), heading => heading.TextContent == "Price range");
         Assert.DoesNotContain("Listings", main.TextContent, StringComparison.Ordinal);
         Assert.Contains("Grand Exchange price", stage.QuerySelector(".item-stage__note")!.TextContent, StringComparison.Ordinal);
         Assert.Equal("RuneScape Wiki", stage.QuerySelector(".item-stage__note a[href^='https://oldschool.runescape.wiki/']")!.TextContent);

@@ -1,67 +1,56 @@
 @model VirtualEconomyIndex.Web.Pages.Containers.Contents.ExpectedValueModel
-<require-style name="case-contents" />
-@using Microsoft.AspNetCore.Html
-@using VirtualEconomyIndex.Web.Components.DataTable
-@using VirtualEconomyIndex.Web.Components.Formatting
-@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@using System.Globalization
 @using VirtualEconomyIndex.Web.Pages.Containers.Contents
-@inject IDisplayFormatter Formatter
+@inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Formatter
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ExpectedValueSection> Text
-@{
-  var columns = new List<ColumnDefinition>
-  {
-    new("item", Text["ItemColumn"].Value),
-    new("chance", Text["ChanceColumn"].Value, Numeric: true),
-    new("value", Text["AverageValueColumn"].Value, Numeric: true),
-    new("contribution", Text["ContributionColumn"].Value, Numeric: true),
-  };
-  IHtmlContent Encoded(string? value) => value is null ? Formatter.MissingValueHtml() : new HtmlContentBuilder().Append(value);
-  async Task<IHtmlContent> Price(decimal? amount) => await Component.InvokeAsync("PriceDisplay", new { amount, size = PriceDisplaySize.Small });
+@functions {
+  // Widths are SVG attributes: the content security policy (style-src 'self') blocks style attributes.
+  private static string Width(decimal percent) => Math.Clamp(percent, 0m, 100m).ToString("0.##", CultureInfo.InvariantCulture) + "%";
 }
+@{
+  var largest = Model.Items.Where(item => item.ContributionPercent > 0m).Take(Model.LargestContributionsShown).ToList();
+  var longest = largest.Count > 0 ? largest[0].ContributionPercent!.Value : 1m;
+}
+<require-style name="expected-value" />
 <section class="page-section" aria-labelledby="case-expected-value-heading">
   <h2 id="case-expected-value-heading">@Text["Heading"]</h2>
-  <p>@Text[Model.RequiresKey ? "Introduction" : "IntroductionWithoutKey", Model.ExpectedValueText, Model.CostText]</p>
-  <dl class="statistic-grid">
-    <vc:statistic-tile label="@Text["CasePrice"].Value" value="@Model.CasePriceText" methodology-url="@Model.MethodologyPath" />
-    <vc:statistic-tile label="@Text["KeyPrice"].Value" value="@Model.KeyPriceText" methodology-url="@Model.MethodologyPath" />
-    <vc:statistic-tile label="@Text["TotalCost"].Value" value="@Model.CostText" methodology-url="@Model.MethodologyPath" />
-    <vc:statistic-tile label="@Text["ExpectedValue"].Value" value="@Model.ExpectedValueText" methodology-url="@Model.MethodologyPath" />
-    <vc:statistic-tile label="@Text["Return"].Value" value="@Model.ReturnText" methodology-url="@Model.MethodologyPath" />
-    <vc:statistic-tile label="@Text["ChanceOfProfit"].Value" value="@Model.ChanceOfProfitText" methodology-url="@Model.MethodologyPath" />
-  </dl>
-  <p>@Text["Average"] <time relative-to="@Model.CalculatedAt" relative-prefix="@Text["Calculated"].Value"></time></p>
-  <p>@Model.CoverageText</p>
-  @if (Model.CalculatorPath is not null)
-  {
-    <p><a href="@Model.CalculatorPath">@Text["OpenCalculator"]</a></p>
-  }
-  @if (Model.Items.Count > 0)
-  {
-    var rows = new List<DataTableRow>();
-    foreach (var item in Model.Items)
-    {
-      rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+  <div class="expected-value">
+    <div class="expected-value__figure">
+      <p class="expected-value__amount"><span class="expected-value__number numeric">@Model.ExpectedValueText</span> @Text["PerOpening"]</p>
+      <svg class="expected-value__bar" aria-hidden="true" focusable="false"><rect width="100%" height="100%" /><rect class="expected-value__share" width="@Width(Model.ReturnPercent)" height="100%" /></svg>
+      <p class="expected-value__cost numeric">@Text[Model.RequiresKey ? "Cost" : "CostWithoutKey", Model.CostText, Model.CasePriceText, Model.KeyPriceText]</p>
+      @if (Model.ChanceOfProfitText.Length > 0)
       {
-        ["item"] = item.Path is null
-          ? Encoded(item.Name)
-          : new HtmlContentBuilder().AppendHtml("<a href=\"").Append(item.Path).AppendHtml("\">").Append(item.Name).AppendHtml("</a>"),
-        ["chance"] = Encoded(item.ChanceText),
-        ["value"] = await Price(item.AverageValue),
-        ["contribution"] = item.ContributionPercent is { } percent
-          ? new HtmlContentBuilder().AppendHtml(await Price(item.Contribution)).AppendHtml("<br>").Append(Formatter.FormatSharePercent(percent))
-          : Formatter.MissingValueHtml(),
-      }));
-    }
-
-    var unpricedCount = Model.Items.Count(item => item.AverageValue is null);
-    <details class="case-contents__more">
-      <summary>@Text["ShowItems"]</summary>
-      <vc:data-table caption="@Text["ItemsCaption"].Value" columns="columns" rows="rows" density="Compact" />
-      @if (unpricedCount > 0)
-      {
-        <p>@(unpricedCount == 1 ? Text["UnpricedOne"] : Text["Unpriced", unpricedCount])</p>
+        <p class="expected-value__cost numeric">@Text["ChanceOfProfit", Model.ChanceOfProfitText]</p>
       }
-      <p>@Text["ItemsNote"] <a href="@Model.MethodologyPath">@Text["HowWeCalculate"]</a></p>
-    </details>
-  }
+      @if (Model.CalculatorPath is not null)
+      {
+        <p class="expected-value__action"><a button-variant="Secondary" href="@Model.CalculatorPath">@Text["OpenCalculator"]</a></p>
+      }
+    </div>
+    @if (largest.Count > 0)
+    {
+      <div>
+        <h3 class="expected-value__heading">@Text["LargestHeading"]</h3>
+        <ol class="expected-value__items">
+          @foreach (var item in largest)
+          {
+            <li class="expected-value__item">
+              @if (item.Path is null)
+              {
+                <span class="expected-value__name">@item.Name</span>
+              }
+              else
+              {
+                <a class="expected-value__name" href="@item.Path">@item.Name</a>
+              }
+              <span class="numeric">@Formatter.FormatSharePercent(item.ContributionPercent!.Value)</span>
+              <svg class="expected-value__bar" aria-hidden="true" focusable="false"><rect class="expected-value__share" width="@Width(item.ContributionPercent!.Value / longest * 100m)" height="100%" /></svg>
+            </li>
+          }
+        </ol>
+      </div>
+    }
+  </div>
+  <p class="expected-value__note">@Text["Average"] @Model.CoverageText <time relative-to="@Model.CalculatedAt" relative-prefix="@Text["Calculated"].Value"></time>. <a href="@Model.MethodologyPath">@Text["HowWeCalculate"]</a></p>
 </section>
