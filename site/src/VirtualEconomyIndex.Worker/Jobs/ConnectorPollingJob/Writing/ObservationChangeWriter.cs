@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MySqlConnector;
 using VirtualEconomyIndex.Data.Context;
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Data.Writers;
 using VirtualEconomyIndex.Domain.Pricing;
 
@@ -76,11 +77,9 @@ internal sealed partial class ObservationChangeWriter(
 
     private async Task<Dictionary<string, decimal>> LoadNewestExchangeRatesAsync(CancellationToken cancellationToken)
     {
-        var rates = context.Set<ExchangeRate>().AsNoTracking();
-        var newest = await rates
-            .Where(rate => rate.RateDate == rates
-                .Where(other => other.CurrencyIdentifier == rate.CurrencyIdentifier)
-                .Max(other => other.RateDate))
+        var newest = await context.Set<ExchangeRate>()
+            .AsNoTracking()
+            .NewestOfEachCurrency()
             .Join(
                 context.Set<Currency>().AsNoTracking(),
                 rate => rate.CurrencyIdentifier,

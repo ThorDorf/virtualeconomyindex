@@ -331,7 +331,7 @@ Additional sources for advertising and consent come from `Security:ContentSecuri
 
 Anti-forgery: every POST under `/account/` validates the anti-forgery token (form field, or header `RequestVerificationToken` taken from `state.json`). `/webhooks/…` is exempt and validates a provider signature instead.
 
-Health (HOST-7): `GET /health` answers 200 with `Healthy` when the process is up, the database answers within 2 seconds and migrations are applied, otherwise 503. It is exempt from the trailing-slash rule (like `/robots.txt` and `/sitemap.xml`), is not rate limited, and is called by the publish workflow after every upload (section 9.4).
+Health (HOST-7): `GET /health` answers 200 with `Healthy` when the process is up, the database answers within 2 seconds and migrations are applied, otherwise 503. It is exempt from the trailing-slash rule (like `/robots.txt` and `/sitemap.xml`), is not rate limited, and is called by the publish workflow after every upload (section 9.4). The healthy answer also says, from memory, when the process started, when `/jobs/run` was last called, when a call last found the lock held, when the last step ended and which step runs now; stopped jobs do not make it 503.
 
 ### 3.9 Share cards and the rasteriser
 
@@ -408,8 +408,8 @@ The job runner reads and writes both tables with parameterised SQL through `MySq
    - an interval job (`IntervalSeconds`) has no completed run, or `last_completed_run_started_at_utc` plus the interval is at or before now; missed intervals are never replayed, and an interval shorter than the call interval means "at every call";
    - a daily job (`DailyAtUtc`, with `DaysOfWeek` or `DayOfMonth` when set) has a scheduled time at or before now that is later than its `last_completed_run_started_at_utc` (or, when it has never completed, later than `job_state.created_at_utc`, so a new daily job waits for its first time; `RunAtStartup` true makes a job that has never completed due at once).
 
-   A failed step leaves `saved_state` unchanged, so the job is due again at the next call; it is not retried in the same call. Due jobs are ordered by the time they became due, oldest first, then by name.
-6. **Steps until the budget is used.** The call budget is `Jobs:StepBudgetSeconds` (240). While a due job remains and at least `Jobs:MinimumStepSeconds` (10) of the budget is left, the runner: inserts a `Running` row into `job_runs`; resolves the job in a new dependency-injection scope; sets `DeadlineUtc` to the earlier of the end of the budget and now plus `Jobs:<Name>:TimeoutSeconds`; calls `RunStepAsync` with a token that is cancelled 5 seconds after `DeadlineUtc` or when the application stops; then records the result:
+   A failed step leaves `saved_state` unchanged, so the job is due again at the next call; it is not retried in the same call. Due jobs are ordered by their place (`Jobs:FirstJobs` in that order, all others, `Jobs:LastJobs`), then those whose last step did not fail, then by the time they became due, oldest first, then by name; when last jobs waited longer than `Jobs:LastJobMaximumWaitSeconds`, the one that waited longest goes before all. A job that has more to do in the same call goes behind the others of its place, and a first job then behind the jobs that are neither first nor last.
+6. **Steps until the budget is used.** The call budget is `Jobs:StepBudgetSeconds` (240). While a due job remains and at least `Jobs:MinimumStepSeconds` (10) of the budget is left, the runner: inserts a `Running` row into `job_runs`; resolves the job in a new dependency-injection scope; sets `DeadlineUtc` to the earliest of the end of the budget, now plus `Jobs:<Name>:TimeoutSeconds` and now plus `Jobs:StepSeconds` (45); calls `RunStepAsync` with a token that is cancelled 5 seconds after the timeout or the end of the budget, or when the application stops, and leaves a step behind that has not ended 10 seconds later, so that the call ends and frees the lock (the job starts no new step while the old one still runs); then records the result:
    - success: the `job_runs` row becomes `Succeeded` with the counts and summary; `job_state` gets the new `saved_state`, `has_pending_work`, `remaining_count` and step times, and, when `IsComplete` is true, the completed-run times, with `saved_state` cleared. A job that returned `IsComplete = false` goes to the back of the queue, so a long backfill uses spare budget without starving other jobs;
    - exception or cancellation: the row becomes `Failed` with the error text; `job_state.consecutive_failure_count` goes up by one; `saved_state` stays as it was. The runner logs `Error`, and `Critical` from the third failure in a row. A failing job never stops the call or the process.
 
@@ -697,6 +697,11 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `Marketplaces:<Name>:AffiliateUrlTemplate`, `AffiliateEnabled` | string, bool | empty, false | Outbound link (MON-5) |
 | `Jobs:Enabled` | bool | true; false in `appsettings.Development.json` | Master switch of `/jobs/run` (TECH-4, section 4.1) |
 | `Jobs:StepBudgetSeconds` | int | 240 | Time one `/jobs/run` call may spend on steps (TECH-4) |
+| `Jobs:StepSeconds` | int | 45 | Time after which a step is told to stop, so that long jobs share a call |
+| `Jobs:FirstJobs`, `Jobs:LastJobs` | string[] | in the file | Jobs that go first in a call (prices) and jobs that use the time left (history imports, link crawl); `*` stands for any text |
+| `Jobs:LastJobMaximumWaitSeconds` | int | 900 | When last jobs waited longer, the one that waited longest goes first, one in each call |
+| `Jobs:HandlerSeconds` | int | 30 | What follows a step (removing cached pages) is left behind after this long |
+| `Jobs:EarlyStartSeconds` | int | 120 | How much before the end of its interval a job may start, at most half the interval |
 | `Jobs:MinimumStepSeconds` | int | 10 | No new step starts with less budget left |
 | `Jobs:AbandonedStepGraceSeconds` | int | 120 | A `Running` step older than the budget plus this is marked abandoned |
 | `Jobs:RateLimitPolicyName` | string | `SignIn` | Rate limit policy on `/jobs/run` (section 4.1) |
