@@ -1,0 +1,106 @@
+/* The expected value of a case: one large number, its share of the cost as a bar, and the items that make up most of it. */
+
+.expected-value {
+  display: grid;
+  gap: calc(var(--spacing) * 10) calc(var(--spacing) * 16);
+}
+
+.expected-value__amount,
+.expected-value__cost {
+  margin: 0;
+}
+
+.expected-value__number {
+  display: block;
+  font-size: clamp(3.5rem, 12vw, 6rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+}
+
+.expected-value__amount,
+.expected-value__cost,
+.expected-value__heading {
+  color: var(--color-ink-secondary);
+}
+
+.expected-value__number,
+.expected-value__name {
+  color: var(--color-ink);
+}
+
+.expected-value__bar {
+  display: block;
+  width: 100%;
+  height: calc(var(--spacing) * 3);
+  fill: var(--color-raised);
+}
+
+.expected-value__figure > .expected-value__bar {
+  height: calc(var(--spacing) * 6);
+  margin-block: calc(var(--spacing) * 6) calc(var(--spacing) * 3);
+}
+
+.expected-value__share {
+  fill: var(--color-ink);
+}
+
+.expected-value__action {
+  margin-block: calc(var(--spacing) * 6) 0;
+}
+
+.expected-value__heading {
+  margin: 0 0 calc(var(--spacing) * 4);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 600;
+}
+
+.expected-value__items {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.expected-value__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 1.5) calc(var(--spacing) * 4);
+}
+
+.expected-value__item > .expected-value__bar {
+  grid-column: 1 / -1;
+  height: calc(var(--spacing) * 2);
+}
+
+.expected-value__name {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a.expected-value__name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+a.expected-value__name:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.expected-value__note {
+  max-width: var(--container-prose);
+  margin-block: calc(var(--spacing) * 8) 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+@media (width >= 64rem) {
+  .expected-value {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

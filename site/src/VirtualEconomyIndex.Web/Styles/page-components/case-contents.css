@@ -22,7 +22,11 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.case-contents__tier > h3 {
+.case-contents__name {
+  margin-block-end: calc(var(--spacing) * 4);
+}
+
+:is(.case-contents__name, .case-contents__tier) > h3 {
   margin: 0;
 }
 
@@ -31,7 +35,7 @@
 }
 
 .case-contents__chance {
-  margin: calc(var(--spacing) * 1) 0 calc(var(--spacing) * 4);
+  margin: calc(var(--spacing) * 1) 0 0;
   color: var(--color-ink-secondary);
 }
 
@@ -60,5 +64,63 @@
 
   .case-contents__tier--2 .item-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* On the page of a case everything inside is in view: small pictures, a rarity on one line, its name and chance beside it. */
+.case-contents .case-contents__tiers {
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 8);
+}
+
+.case-contents .case-contents__tier {
+  grid-column: auto;
+}
+
+.case-contents .case-contents__tier .item-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2);
+}
+
+.case-contents .item-card {
+  padding: calc(var(--spacing) * 2.5);
+}
+
+.case-contents .item-card .item-image {
+  margin-block-end: calc(var(--spacing) * 1);
+}
+
+.case-contents .item-card :is(.item-card__link, .item-card__title, .price-display) {
+  font-size: var(--text-data);
+}
+
+.case-contents .item-card .price-display {
+  margin-block-start: calc(var(--spacing) * 1);
+}
+
+/* The name of the rarity says what the dots would. */
+.case-contents .item-card[class*="--rarity-"] .item-card__link::before {
+  content: none;
+}
+
+@media (width >= 40rem) {
+  .case-contents .case-contents__tier .item-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 64rem) {
+  .case-contents .case-contents__tier {
+    display: grid;
+    grid-template-columns: calc(var(--spacing) * 48) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .case-contents .case-contents__tier .item-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .case-contents .case-contents__more {
+    grid-column: 2;
   }
 }

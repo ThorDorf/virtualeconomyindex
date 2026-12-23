@@ -18,6 +18,7 @@ using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 using VirtualEconomyIndex.Web.Pages.Items.PriceLists;
+using VirtualEconomyIndex.Web.Pages.Items.Provenance;
 using VirtualEconomyIndex.Web.Pages.Items.Related;
 using VirtualEconomyIndex.Web.Pages.Support;
 
@@ -162,7 +163,8 @@ public sealed class ItemPageBodyBuilder(
             Versions: cells.Count == 0 ? BuildVersionChoices(context) : [],
             IsNameFirst: item.Breadcrumb.Any(entry => options.Value.NameFirstCategories.Contains(entry.Name)),
             Card: card,
-            Colour: ItemColour.From(GameAttributeSerializer.Deserialize<ItemColourAttributes>(item.Item.AttributesJson)));
+            Colour: ItemColour.From(GameAttributeSerializer.Deserialize<ItemColourAttributes>(item.Item.AttributesJson)),
+            WearRange: WearRangeModel.From(item.Item.AttributesJson, cells.FirstOrDefault(cell => cell.Shown) is { } shownCell ? (Exterior)(int)shownCell.Exterior : null));
     }
 
     /// <summary>The day of the season the price is from, the first day being 1; null without a season or before it.</summary>

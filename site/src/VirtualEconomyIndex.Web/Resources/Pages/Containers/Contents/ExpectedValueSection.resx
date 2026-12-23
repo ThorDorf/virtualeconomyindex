@@ -5,26 +5,14 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Heading" xml:space="preserve"><value>Expected value</value></data>
-  <data name="Introduction" xml:space="preserve"><value>The item from one opening is worth {0} on average. The case and its key cost {1}.</value></data>
-  <data name="IntroductionWithoutKey" xml:space="preserve"><value>The item from one opening is worth {0} on average. The case costs {1}.</value></data>
-  <data name="CasePrice" xml:space="preserve"><value>Case price</value></data>
-  <data name="KeyPrice" xml:space="preserve"><value>Key price</value></data>
-  <data name="TotalCost" xml:space="preserve"><value>Total cost</value></data>
-  <data name="ExpectedValue" xml:space="preserve"><value>Expected value</value></data>
-  <data name="Return" xml:space="preserve"><value>Average result</value></data>
-  <data name="ChanceOfProfit" xml:space="preserve"><value>Chance of profit</value></data>
+  <data name="ChanceOfProfit" xml:space="preserve"><value>{0} chance of getting back more than that</value></data>
   <data name="NoKeyNeeded" xml:space="preserve"><value>No key needed</value></data>
-  <data name="Average" xml:space="preserve"><value>This is an average over many openings, not the result of a single one.</value></data>
+  <data name="Average" xml:space="preserve"><value>An average over many openings, not the result of one.</value></data>
   <data name="Calculated" xml:space="preserve"><value>Calculated</value></data>
   <data name="OpenCalculator" xml:space="preserve"><value>Try it with your own prices</value></data>
-  <data name="ShowItems" xml:space="preserve"><value>Show what each item adds</value></data>
-  <data name="ItemsCaption" xml:space="preserve"><value>What each item adds to the expected value, in dollars and as a share of it</value></data>
-  <data name="ItemColumn" xml:space="preserve"><value>Item</value></data>
-  <data name="ChanceColumn" xml:space="preserve"><value>Chance</value></data>
-  <data name="AverageValueColumn" xml:space="preserve"><value>Average price</value></data>
-  <data name="ContributionColumn" xml:space="preserve"><value>Adds</value></data>
-  <data name="UnpricedOne" xml:space="preserve"><value>1 item has no current price and is not counted in this table.</value></data>
-  <data name="Unpriced" xml:space="preserve"><value>{0} items have no current price and are not counted in this table.</value></data>
-  <data name="ItemsNote" xml:space="preserve"><value>The average price weighs every wear, and StatTrak where the case has it, by its chance.</value></data>
   <data name="HowWeCalculate" xml:space="preserve"><value>How we calculate this</value></data>
+  <data name="PerOpening" xml:space="preserve"><value>back from one opening, on average</value></data>
+  <data name="Cost" xml:space="preserve"><value>{0} to open: case {1}, key {2}</value></data>
+  <data name="CostWithoutKey" xml:space="preserve"><value>{0} to open, no key needed</value></data>
+  <data name="LargestHeading" xml:space="preserve"><value>Most of it comes from</value></data>
 </root>

@@ -20,6 +20,7 @@
   <data name="ViewOffer" xml:space="preserve"><value>View {0} offer on {1}</value></data>
   <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
   <data name="ViewPriceHistory" xml:space="preserve"><value>View price history</value></data>
+  <data name="WearHeading" xml:space="preserve"><value>Price by wear</value></data>
   <data name="VariantsHeading" xml:space="preserve"><value>Variants</value></data>
   <data name="MarketplacesHeading" xml:space="preserve"><value>Price by marketplace</value></data>
   <data name="RarityProperty" xml:space="preserve"><value>Rarity</value></data>

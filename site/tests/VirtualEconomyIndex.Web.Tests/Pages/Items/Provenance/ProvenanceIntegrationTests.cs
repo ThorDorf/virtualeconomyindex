@@ -20,12 +20,12 @@ public sealed class ProvenanceIntegrationTests(DatabaseFixture fixture)
 
         Assert.Equal(
             ["0.10", "0.70"],
-            document.QuerySelectorAll("section[aria-labelledby=wear-range-heading] .statistic-tile__value").Select(value => value.TextContent.Trim()));
+            document.QuerySelectorAll("section[aria-labelledby=item-variants-heading] .wear-range__end").Select(value => value.TextContent.Trim()));
         var containedIn = document.QuerySelector("section[aria-labelledby=contained-in-heading]")!;
         Assert.NotNull(containedIn.QuerySelector("a[href='/cs2/cases/operation-phoenix-weapon-case/']"));
         Assert.Contains("The Phoenix Collection", containedIn.TextContent, StringComparison.Ordinal);
         Assert.NotNull(containedIn.QuerySelector("a[href='/methodology/case-expected-value/']"));
-        Assert.Contains("5.0%", document.QuerySelector("section[aria-labelledby=index-membership-heading]")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains("5.0%", containedIn.TextContent, StringComparison.Ordinal);
         Assert.DoesNotContain("open now", html, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -37,6 +37,6 @@ public sealed class ProvenanceIntegrationTests(DatabaseFixture fixture)
 
         var html = await client.GetStringAsync(new Uri("/cs2/items/sticker-crown-foil/", UriKind.Relative));
 
-        Assert.DoesNotContain("wear-range-heading", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("wear-range", html, StringComparison.Ordinal);
     }
 }

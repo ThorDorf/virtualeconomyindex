@@ -14,10 +14,9 @@ internal sealed class ContainerValuationStore(MySqlDataSource dataSource) : ICon
 
     private const string ContainersStatement = """
         SELECT container.identifier, container.item_identifier, item.default_variant_identifier, container.key_item_identifier,
-            key_item.default_variant_identifier, container.attributes
+            container.attributes
         FROM containers AS container
         INNER JOIN items AS item ON item.identifier = container.item_identifier
-        LEFT JOIN items AS key_item ON key_item.identifier = container.key_item_identifier
         ORDER BY container.identifier
         """;
 
@@ -35,7 +34,7 @@ internal sealed class ContainerValuationStore(MySqlDataSource dataSource) : ICon
         """;
 
     /// <summary>
-    /// Variants of every item that is a container, a key or a content item, with the reference price or, for a variant
+    /// Variants of every item that is a container or a content item, with the reference price or, for a variant
     /// without one, the newest daily close on or after <c>@oldestCloseDate</c>.
     /// </summary>
     private const string VariantsStatement = """
@@ -52,7 +51,6 @@ internal sealed class ContainerValuationStore(MySqlDataSource dataSource) : ICon
         ) AS close ON TRUE
         WHERE variant.item_identifier IN (
             SELECT item_identifier FROM containers
-            UNION SELECT key_item_identifier FROM containers WHERE key_item_identifier IS NOT NULL
             UNION SELECT item_identifier FROM container_contents)
         ORDER BY variant.identifier
         """;
@@ -89,8 +87,7 @@ internal sealed class ContainerValuationStore(MySqlDataSource dataSource) : ICon
                     reader.GetInt32(1),
                     reader.IsDBNull(2) ? null : reader.GetInt32(2),
                     reader.IsDBNull(3) ? null : reader.GetInt32(3),
-                    reader.IsDBNull(4) ? null : reader.GetInt32(4),
-                    reader.IsDBNull(5) ? null : reader.GetString(5)));
+                    reader.IsDBNull(4) ? null : reader.GetString(4)));
             }
         }
 

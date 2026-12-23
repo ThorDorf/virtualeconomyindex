@@ -102,7 +102,6 @@ public sealed class InlineShortCodesRegistrationTests
 
         Assert.NotNull(options);
         Assert.Equal("cs2", options.GameSlug);
-        Assert.Null(options.KeyPriceContainerSlug);
         Assert.Equal(new DateOnly(2026, 12, 20), options.FirstObservationDate);
     }
 }

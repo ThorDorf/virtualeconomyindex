@@ -18,7 +18,7 @@ public sealed class CaseSummarySection(
     IOptions<CasePageOptions> options,
     IStringLocalizer<CaseSummarySection> text) : IPageSection<CasePageContext>
 {
-    public int Order => 1100;
+    public int Order => 1390;
 
     public string PartialPath => "~/Pages/Items/Related/_DataSummary.cshtml";
 

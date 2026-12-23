@@ -1,6 +1,7 @@
 @model VirtualEconomyIndex.Web.Pages.Items.PriceHistory.StatisticsModel
-<section class="page-section" aria-labelledby="item-statistics-heading">
-  <h2 id="item-statistics-heading">@Model.Heading</h2>
+<require-style name="item-facts" />
+<section class="item-statistics" aria-labelledby="item-statistics-heading">
+  <h2 class="visually-hidden" id="item-statistics-heading">@Model.Heading</h2>
   <dl class="statistic-grid">
     @foreach (var tile in Model.Tiles)
     {

@@ -8,7 +8,7 @@ namespace VirtualEconomyIndex.Web.Features.Embeds;
 /// <summary>"Use this chart" on an item page: the frame of the version the page shows.</summary>
 public sealed class ItemEmbedSection(EmbedLinks links, EmbedCitation citation, IStringLocalizer<EmbedModule> text) : IPageSection<ItemPageContext>
 {
-    public int Order => 1350;
+    public int Order => 1330;
 
     public string PartialPath => EmbedCitation.PartialPath;
 

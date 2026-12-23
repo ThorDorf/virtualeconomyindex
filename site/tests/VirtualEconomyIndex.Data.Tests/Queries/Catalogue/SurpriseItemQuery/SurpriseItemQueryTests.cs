@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
@@ -81,11 +82,36 @@ public sealed class SurpriseItemQueryTests(DatabaseFixture fixture) : IAsyncLife
     }
 
     [Fact]
+    public async Task OnlyTheConfiguredKindsOfItemAreHeld()
+    {
+        Assert.DoesNotContain(RedlineSlug, await GetAsync("cs2", ("SurpriseItems:ClassKeys:cs2:0", "Gloves"), ("SurpriseItems:ClassKeys:cs2:1", "Gloves"), ("SurpriseItems:ClassKeys:cs2:2", "Gloves")));
+    }
+
+    [Fact]
+    public async Task AnItemWithAFlatLineIsLeftOutOnceOthersHaveALine()
+    {
+        await using (var context = fixture.CreateContext())
+        {
+            var redline = await context.Set<Item>().Where(item => item.Slug == RedlineSlug).Select(item => item.DefaultVariantIdentifier).SingleAsync();
+            await context.Set<ReferencePriceDaily>().Where(daily => daily.VariantIdentifier == redline)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(daily => daily.ClosePrice, 10m));
+        }
+
+        var slugs = await GetAsync("cs2", ("SurpriseItems:MinimumItemsWithLine", "0"), ("SurpriseItems:MinimumHistoryDays", "1"));
+
+        Assert.DoesNotContain(RedlineSlug, slugs);
+    }
+
+    [Fact]
     public async Task AnUnknownGameHasNone() => Assert.Empty(await GetAsync("no-such-game"));
 
-    private async Task<IReadOnlyList<string>> GetAsync(string gameSlug)
+    private async Task<IReadOnlyList<string>> GetAsync(string gameSlug, params (string Key, string Value)[] settings)
     {
-        await using var provider = fixture.CreateServiceProvider(services => services.AddSurpriseItemQuery(fixture.SampleConfiguration));
+        var configuration = new ConfigurationBuilder()
+            .AddConfiguration(fixture.SampleConfiguration)
+            .AddInMemoryCollection(settings.ToDictionary(setting => setting.Key, setting => (string?)setting.Value))
+            .Build();
+        await using var provider = fixture.CreateServiceProvider(services => services.AddSurpriseItemQuery(configuration));
         return await provider.GetRequiredService<ISurpriseItemQuery>().GetItemSlugsAsync(gameSlug, CancellationToken.None);
     }
 }

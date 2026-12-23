@@ -2190,3 +2190,28 @@ What was built without a task of its own, and the gaps that are known.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
 
 **Out of scope.** Filters for StatTrak and collection.
+
+### WEB-078 Item and case pages that show instead of tell
+
+- Phase: 1
+- Size: L
+- Model: standard
+- Provides: feature:item-and-case-pages-in-pictures
+- Depends on: WEB-075
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Styles/page-components/expected-value.css`, `site/src/VirtualEconomyIndex.Web/Styles/page-components/item-facts.css`
+- Read first: `docs/02-product-specification.md` sections 3.4 and 4.1; `docs/09-interface-design-system.md` section 7
+
+**Goal.** Item and case pages say everything once, in pictures, bars and one large number, at about half the length. Opening a case is counted with the price of its key in the game. Added 2026-12-23 (project manager, redesign).
+
+**Steps.**
+1. Item page: wear as a bar in the prices by wear, where the item is found as cards, what selling it leaves as bars.
+2. Case page: every item as a small picture by rarity, the expected value as one large number with the items that make up most of it.
+3. The key price is always `ContainerValuation:KeyPrice`; the market price of a key is never used.
+4. "Surprise me" picks well-known items whose price has moved.
+
+**Acceptance.**
+- [ ] Works without JavaScript.
+- [ ] The tests of the changed parts pass.
+
+**Out of scope.** The first screen of the pages.

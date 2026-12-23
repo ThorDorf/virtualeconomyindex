@@ -4,7 +4,7 @@ namespace VirtualEconomyIndex.Data.Queries.Catalogue;
 public interface ISurpriseItemQuery
 {
     /// <summary>
-    /// The slugs of up to 1,000 random items of the game that have a page that is served, a picture and a current price (convention W9: a listing
+    /// The slugs of the items worth opening by chance (<c>SurpriseItems</c>): those with the highest value for sale whose price line moves, with a page that is served, a picture and a current price (convention W9: a listing
     /// not older than <c>Freshness:ExpiredAfterMinutes</c>). Cached, so choosing one costs no statement. Empty when there is none.
     /// In a game without any picture an item needs none.
     /// </summary>

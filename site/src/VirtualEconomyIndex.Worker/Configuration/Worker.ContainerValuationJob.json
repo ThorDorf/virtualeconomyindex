@@ -9,6 +9,6 @@
     "MaximumCloseAgeDays": 7,
     "MinimumPricedSharePercent": 90,
     "MinimumPricedSharePercentPerRarity": 50,
-    "DefaultKeyPrice": 2.49
+    "KeyPrice": 2.49
   }
 }

@@ -1,15 +1,13 @@
 {
   "ItemsProvenance": {
     "ProbabilityMethodologyPath": "/methodology/case-expected-value/",
-    "Tools": [
-      {
-        "Slug": "steam-fee-calculator",
-        "QueryFormat": "?mode=buyer-pays&amount={price}"
-      },
-      {
-        "Slug": "profit-calculator",
-        "QueryFormat": "?item={item}"
-      }
-    ]
+    "SteamTool": {
+      "Slug": "steam-fee-calculator",
+      "QueryFormat": "?mode=buyer-pays&amount={price}"
+    },
+    "MarketplaceTool": {
+      "Slug": "profit-calculator",
+      "QueryFormat": "?item={item}"
+    }
   }
 }

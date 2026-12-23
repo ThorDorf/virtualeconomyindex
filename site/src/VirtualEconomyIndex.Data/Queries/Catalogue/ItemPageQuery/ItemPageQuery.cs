@@ -292,6 +292,7 @@ internal sealed class ItemPageQuery(
                 {
                     Name = container.Item!.Name,
                     Slug = container.Item!.Slug,
+                    ImageSourceUrl = container.Item!.ImageSourceUrl,
                     ContainerType = container.ContainerType,
                     IsPageServed = context.Set<PageIndexState>().Any(state =>
                         state.PageType == PageType.Container && state.EntityIdentifier == container.Identifier && state.State != IndexState.Hidden),
@@ -315,7 +316,10 @@ internal sealed class ItemPageQuery(
                 row.IsSpecialItem,
                 row.DropProbability ?? (row is { RarityProbability: { } probability, RarityItemCount: > 0 }
                     ? Math.Round(probability / row.RarityItemCount, DropProbabilityDecimals, MidpointRounding.AwayFromZero)
-                    : null)))
+                    : null))
+            {
+                ImageSourceUrl = row.ImageSourceUrl,
+            })
             .ToList();
     }
 
@@ -359,7 +363,7 @@ internal sealed class ItemPageQuery(
         }
 
         relatedItemsOptions.Value.Games.TryGetValue(header.GameSlug, out var gameOptions);
-        if (gameOptions is not null && !gameOptions.CategoriesWithoutSimilarNames.Contains(header.CategoryPath, StringComparer.Ordinal))
+        if (gameOptions is { SimilarNames: true } && !gameOptions.CategoriesWithoutSimilarNames.Contains(header.CategoryPath, StringComparer.Ordinal))
         {
             var name = ItemNameWords.NameOf(header.Name, header.AttributesJson);
             var words = await ReadDistinctiveWordsAsync(header, name, cancellationToken);

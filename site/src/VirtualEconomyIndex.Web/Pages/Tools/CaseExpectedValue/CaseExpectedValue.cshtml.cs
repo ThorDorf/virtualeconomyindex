@@ -122,7 +122,7 @@ public sealed class CaseExpectedValueModel(
         var attributes = GameAttributeSerializer.Deserialize<CounterStrike2ContainerAttributes>(Container.Container.AttributesJson)
             ?? new CounterStrike2ContainerAttributes(0m, Container.Key is not null);
         RequiresKey = attributes.RequiresKey;
-        var currentKeyPrice = RequiresKey ? Container.Key?.ReferencePrice?.Amount ?? valuationOptions.Value.DefaultKeyPrice : 0m;
+        var currentKeyPrice = RequiresKey ? valuationOptions.Value.KeyPrice : 0m;
         (CasePrice, CasePriceField) = ReadPrice(CasePriceName, Container.ReferencePrice?.Amount, MoneyAmountParser.MinimumCents, "CasePriceLabel", "CasePriceInvalid");
         (var keyPrice, KeyPriceField) = ReadPrice(KeyPriceName, currentKeyPrice, 0, "KeyPriceLabel", "KeyPriceInvalid");
         KeyPrice = keyPrice ?? 0m;
@@ -158,7 +158,7 @@ public sealed class CaseExpectedValueModel(
         AddPrice(CasePriceField, Container?.ReferencePrice?.Amount);
         if (RequiresKey)
         {
-            AddPrice(KeyPriceField, Container?.Key?.ReferencePrice?.Amount ?? valuationOptions.Value.DefaultKeyPrice);
+            AddPrice(KeyPriceField, valuationOptions.Value.KeyPrice);
         }
 
         fields.AddRange(QuantityFields(quantity));

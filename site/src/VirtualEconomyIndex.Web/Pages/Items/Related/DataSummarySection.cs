@@ -20,8 +20,8 @@ public sealed class DataSummarySection(
     IDisplayFormatter formatter,
     IStringLocalizer<DataSummarySection> text) : IPageSection<ItemPageContext>
 {
-    /// <summary>After the variants (750) and before the statistics (760), as playbook section 3.3 orders them.</summary>
-    public int Order => 755;
+    /// <summary>At the end of the page, above the line on the method: the page itself shows these facts as pictures.</summary>
+    public int Order => 1390;
 
     public string PartialPath => "~/Pages/Items/Related/_DataSummary.cshtml";
 
