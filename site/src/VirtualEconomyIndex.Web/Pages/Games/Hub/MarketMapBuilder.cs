@@ -108,6 +108,16 @@ public sealed class MarketMapBuilder(
             .ToList();
     }
 
+    /// <summary>One tile, coloured by its change.</summary>
+    public MarketMapTile CreateTile(string name, string path, string? imageKey, decimal? changePercent, string tint, string? priceText = null) => new(
+        name,
+        path,
+        imageKey,
+        changePercent is null ? null : formatter.FormatChangePercent(changePercent),
+        changePercent is { } percent ? Step(percent) : null,
+        tint,
+        priceText);
+
     private static MarketMapItemReadModel Nearest(List<MarketMapItemReadModel> items, decimal price) =>
         items.MinBy(item => Math.Abs(item.Price.Amount - price))!;
 
@@ -121,17 +131,8 @@ public sealed class MarketMapBuilder(
         _ => item.ChangePercent90Days,
     };
 
-    private MarketMapTile Tile(MarketMapItemReadModel item, ChartRange range)
-    {
-        var change = Change(item, range);
-        return new MarketMapTile(
-            item.Name,
-            item.PagePath,
-            item.ImageSourceUrl,
-            change is null ? null : formatter.FormatChangePercent(change),
-            change is { } percent ? Step(percent) : null,
-            ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.ImageSourceUrl)));
-    }
+    private MarketMapTile Tile(MarketMapItemReadModel item, ChartRange range) => CreateTile(
+        item.Name, item.PagePath, item.ImageSourceUrl, Change(item, range), ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.ImageSourceUrl)));
 
     private int Step(decimal changePercent)
     {

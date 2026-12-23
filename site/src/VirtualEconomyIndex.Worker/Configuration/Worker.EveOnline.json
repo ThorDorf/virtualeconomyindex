@@ -40,8 +40,10 @@
     }
   },
   "Movers": {
-    "MinimumTradedDays": {
-      "eve": 25
+    "Games": {
+      "eve": {
+        "MinimumTradedDays": 25
+      }
     }
   },
   "HistoryBackcast": {

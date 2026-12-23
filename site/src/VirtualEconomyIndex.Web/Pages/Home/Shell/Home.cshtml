@@ -57,10 +57,14 @@
         <ul class="item-grid item-grid--row-of-four">
             @foreach (var mover in movers)
             {
-                <li><vc:item-card name="@mover.ItemName" url="@HomeModel.MoverPath(mover)" image-key="@mover.ImageSourceUrl" price="@mover.Price.Amount" change-percent="@mover.ChangePercent" change-window="@Text["CardWindow24Hours"].Value" note="@mover.VariantLabel" watch-path="@HomeModel.VariantPath(mover.GameSlug, mover.ItemSlug, mover.VariantSlug)" /></li>
+                <li><vc:item-card name="@mover.ItemName" url="@HomeModel.MoverPath(mover)" image-key="@mover.ImageSourceUrl" price="@mover.Price.Amount" change-percent="@mover.ChangePercent" change-window="@Text["CardWindow24Hours"].Value" note="@VirtualEconomyIndex.Domain.Catalogue.VariantLabels.Shown(mover.VariantLabel)" watch-path="@HomeModel.VariantPath(mover.GameSlug, mover.ItemSlug, mover.VariantSlug)" /></li>
             }
         </ul>
     </section>
+}
+@if (Model.Gainers.Count + Model.Losers.Count > 0)
+{
+    <p class="home-more"><a button-variant="Secondary" href="@WhereNext.Path(WhereNextPlace.Movers)">@Text["MoversLink"]</a></p>
 }
 @if (Model.FeaturedIndex is { Value: not null } index)
 {

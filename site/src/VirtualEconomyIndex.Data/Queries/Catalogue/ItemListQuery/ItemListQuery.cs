@@ -59,7 +59,7 @@ internal sealed class ItemListQuery(
 
         var cacheKey = string.Create(
             CultureInfo.InvariantCulture,
-            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{filter.RarityKey}:{sort}:{page.PageNumber}:{page.PageSize}");
+            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{filter.RarityKey}:{filter.OnlyWeeklyGainers}:{sort}:{page.PageNumber}:{page.PageSize}");
 
         return await cachedQuery.GetOrCreateAsync(
             cacheKey,

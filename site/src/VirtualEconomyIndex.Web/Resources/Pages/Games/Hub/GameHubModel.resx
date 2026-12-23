@@ -146,6 +146,10 @@ The history before we started is the average price of the trades that players re
   <data name="IndexNote" xml:space="preserve"><value>The whole market in one number, daily close</value></data>
   <data name="IndexAction" xml:space="preserve"><value>See the index</value></data>
   <data name="NewestHeading" xml:space="preserve"><value>Newest cases</value></data>
+  <data name="MoversLink" xml:space="preserve"><value>See everything that moved today</value></data>
+  <data name="GameTitle" xml:space="preserve"><value>Higher or lower?</value></data>
+  <data name="GameLead" xml:space="preserve"><value>Two items, one price. Guess whether the other one costs more, ten times in a row.</value></data>
+  <data name="GameAction" xml:space="preserve"><value>Play today’s round</value></data>
   <data name="SurpriseHeading" xml:space="preserve"><value>Not sure what to look for?</value></data>
   <data name="SurpriseLead" xml:space="preserve"><value>Open a random item and see what it is worth.</value></data>
   <data name="SurpriseAction" xml:space="preserve"><value>Surprise me</value></data>

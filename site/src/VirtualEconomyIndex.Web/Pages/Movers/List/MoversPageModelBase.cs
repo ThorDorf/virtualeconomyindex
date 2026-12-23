@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
@@ -127,23 +126,28 @@ public abstract class MoversPageModelBase(
         [
             new ColumnDefinition(RankColumn, text["RankColumn"].Value, Numeric: true),
             new ColumnDefinition(ImageColumn, text["ImageColumn"].Value, Priority: 2),
-            new ColumnDefinition(NameColumn, text["NameColumn"].Value),
+            new ColumnDefinition(NameColumn, text.ForGame("NameColumn", read.Game.ShortName)),
             new ColumnDefinition(PriceColumn, text["PriceColumn"].Value, Numeric: true),
             new ColumnDefinition(ChangeColumn, text["ChangeColumn", windowText].Value, Numeric: true),
             new ColumnDefinition(PreviousPriceColumn, text["PreviousPriceColumn"].Value, Numeric: true, Priority: 2),
             new ColumnDefinition(LiquidityColumn, text["LiquidityColumn"].Value, Numeric: true, Priority: 3),
         ];
-        EligibilityText = string.Format(
-            CultureInfo.InvariantCulture,
-            text["EligibilityFormat"].Value,
-            displayFormatter.FormatPrice(options.Value.MinimumPrice),
-            options.Value.MinimumMarketplaces,
-            options.Value.MinimumLiquidityScore);
+        if (Rows.All(row => string.IsNullOrWhiteSpace(row.ImageSourceUrl)))
+        {
+            Columns = [.. Columns.Where(column => column.Key != ImageColumn)];
+        }
 
-        // The read model has no short name of the game; its slug in capitals is the tag of the title patterns ("CS2").
+        var rules = options.Value.RulesOf(read.Game.Slug);
+        var minimumPrice = displayFormatter.FormatPrice(rules.MinimumPrice);
+        EligibilityText = rules is { MinimumDailyTradedValue: { } tradedValue, SteadyPrices: not null }
+            ? text["EligibilityOfSteadyExchangeFormat", minimumPrice, displayFormatter.FormatPrice(tradedValue)].Value
+            : rules.MinimumMarketplaces == 1
+            ? text["EligibilityOfExchangeFormat", minimumPrice, rules.MinimumLiquidityScore].Value
+            : text.ForGame("EligibilityFormat", read.Game.ShortName, minimumPrice, rules.MinimumMarketplaces, rules.MinimumLiquidityScore);
+
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["gameTag"] = read.Game.Slug.ToUpperInvariant(),
+            ["gameTag"] = read.Game.ShortName,
             ["direction"] = text[gainers ? "DirectionGainers" : "DirectionLosers"].Value,
             ["directionLowerCase"] = text[gainers ? "DirectionLowerCaseGainers" : "DirectionLowerCaseLosers"].Value,
             ["movement"] = text[gainers ? "MovementRose" : "MovementFell"].Value,
@@ -154,7 +158,7 @@ public abstract class MoversPageModelBase(
         Cards = Rows
             .Skip(1)
             .Take(MaximumCards)
-            .Select(row => new ItemGridEntry(NameOf(row), PathOf(row), row.ImageSourceUrl, row.Price.Amount, row.ChangePercent, windowText, WatchPath: ItemPageBodyBuilder.VariantPath(Read.Game.Slug, row.ItemSlug, row.VariantSlug)))
+            .Select(row => new ItemGridEntry(NameOf(row), PathOf(row), row.ImageSourceUrl, row.Price.Amount, row.ChangePercent, windowText, Tint: pictureColour.GetHueStep(row.ImageSourceUrl, read.Game.Slug), WatchPath: ItemPageBodyBuilder.VariantPath(read.Game.Slug, row.ItemSlug, row.VariantSlug)))
             .ToList();
 
         this.SetPageType(WebPageTypes.Movers);
@@ -197,12 +201,12 @@ public abstract class MoversPageModelBase(
         var largest = Rows[0];
         return stage with
         {
-            ImageKey = largest.ImageSourceUrl,
+            ImageKey = string.IsNullOrWhiteSpace(largest.ImageSourceUrl) ? null : largest.ImageSourceUrl,
             ImageAlternativeText = NameOf(largest),
-            Tint = pictureColour.GetHueStep(largest.ImageSourceUrl),
+            Tint = pictureColour.GetHueStep(largest.ImageSourceUrl, Read.Game.Slug),
             Number = displayFormatter.FormatChangePercent(largest.ChangePercent),
             Note = text[Direction == MoversDirection.Gainers ? "GainersStageNote" : "LosersStageNote", NameOf(largest), displayFormatter.FormatPrice(largest.Price.Amount), windowText].Value,
-            ActionText = text["StageAction"].Value,
+            ActionText = text.ForGame("StageAction", Read.Game.ShortName),
             ActionUrl = PathOf(largest),
         };
     }

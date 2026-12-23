@@ -33,8 +33,10 @@
     }
   },
   "Movers": {
-    "MinimumTradedDays": {
-      "ffxiv": 25
+    "Games": {
+      "ffxiv": {
+        "MinimumTradedDays": 25
+      }
     }
   },
   "HistoryBackcast": {
