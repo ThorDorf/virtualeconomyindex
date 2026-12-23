@@ -1,44 +1,15 @@
-using VirtualEconomyIndex.Data.Queries.Content;
-using VirtualEconomyIndex.Domain.Catalogue;
-using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
-using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Web.Features.Affiliates.Links;
+using VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
 
 namespace VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
 
-/// <summary>
-/// <c>{{table:most-expensive:all:count}}</c>: the most expensive weapon skins, knives and gloves, each with its dearest version.
-/// Only <c>all</c> is offered; a single category has its own price list.
-/// </summary>
-public sealed class MostExpensiveTableSource(IStatisticsQuery statisticsQuery, TableBlockFactory table) : ITableShortCodeSource
+/// <summary><c>{{table:most-expensive:category|all:count}}</c>: the items with the highest reference price.</summary>
+public sealed class MostExpensiveTableSource(
+    IPriceRankingQuery query,
+    IOutboundMarketplaceLinkBuilder linkBuilder,
+    InlineValueHtml values,
+    TableBlockFactory table) : PriceRankingTableSource(PriceRankingDirection.MostExpensive, query, linkBuilder, values, table)
 {
-    private const string AllCategories = "all";
-    private const string GameSlug = "cs2";
-
-    public string Key => "most-expensive";
-
-    public async ValueTask<TableBlockViewModel?> BuildAsync(IReadOnlyList<string> arguments, ShortCodeContext context, CancellationToken cancellationToken)
-    {
-        if (arguments.Count != 2 || arguments[0] != AllCategories || !table.TryParseCount(arguments[1], out var count) || table.GameSlug(context) != GameSlug)
-        {
-            return null;
-        }
-
-        var items = await statisticsQuery.GetMostExpensiveSkinsAsync(count, cancellationToken);
-        return new TableBlockViewModel(
-            table.Text("MostExpensiveCaption"),
-            [
-                table.TextColumn("Item"),
-                table.NumberColumn("ReferencePrice"),
-                table.NumberColumn("MarketplaceCount", priority: 2),
-            ],
-            [.. items.Select(item => TableBlockFactory.Row(
-                table.IsStale(item.Price),
-                ("Item", table.Link(Name(item), ItemPageBodyBuilder.ItemPath(GameSlug, item.ItemSlug))),
-                ("ReferencePrice", table.Money(item.Price)),
-                ("MarketplaceCount", table.Count(item.MarketplaceCount))))],
-            table.SourceNote("ReferencePriceSource", items.Select(item => (DateTime?)item.Price.ObservedAtUtc)));
-    }
-
-    private string Name(StatisticsExpensiveItemReadModel item) =>
-        VariantLabels.Shown(item.VariantLabel) is { } label ? table.Text("ItemWithVariant", item.ItemName, label) : item.ItemName;
+    public override string Key => "most-expensive";
 }

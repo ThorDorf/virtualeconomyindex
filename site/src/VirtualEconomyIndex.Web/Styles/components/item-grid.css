@@ -53,14 +53,48 @@
   }
 }
 
-/* A long list of plain links under a grid of cards, such as the older sets of a card game. */
-.link-columns-heading {
-  margin-top: 2.5rem;
+/* The other categories of a game with many, such as the older sets of a card game, folded under one line. */
+.more-categories {
+  margin-block-start: calc(var(--spacing) * 10);
 }
 
-.link-columns {
-  margin: 1rem 0 0;
-  padding: 0;
-  columns: 12rem;
+.more-categories > summary {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 3);
+  min-height: 44px;
+  cursor: pointer;
   list-style: none;
+}
+
+.more-categories > summary::-webkit-details-marker {
+  display: none;
+}
+
+.more-categories > summary::after {
+  content: "+";
+  margin-inline-start: auto;
+  font-size: var(--text-heading-2);
+  line-height: 1;
+}
+
+.more-categories[open] > summary::after {
+  content: "\2212";
+}
+
+.more-categories > summary h3 {
+  margin: 0;
+}
+
+.more-categories__count {
+  color: var(--color-ink-secondary);
+}
+
+/* The price of the most valuable item of a category, the one number of its card. */
+.category-card__price {
+  margin: calc(var(--spacing) * 4) 0 0;
+  font-size: var(--text-heading-2);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: var(--text-heading-2--letter-spacing);
 }

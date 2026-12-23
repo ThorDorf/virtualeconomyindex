@@ -31,7 +31,7 @@ Write to [contact@virtualeconomyindex.com](mailto:contact@virtualeconomyindex.co
 These pages are written to be quoted. Each has short sentences with today's figures, the method, and a line to cite.
 
 - [CS2 case prices](/statistics/cs2-case-prices/): what cases cost and how many rose or fell in 30 days.
-- [Most expensive CS2 skins](/statistics/most-expensive-cs2-skins/): a ranking by typical price, not by the highest wish.
+- [The dearest CS2 skins](/statistics/most-expensive-cs2-skins/): how many cost over $1,000 or $10,000, and a ranking by typical price.
 - [CS2 marketplace fees](/statistics/cs2-marketplace-fees/): what each marketplace keeps when you sell.
 - [CS2 skin price trends](/statistics/cs2-skin-price-trends/): how much of the market is up or down.
 

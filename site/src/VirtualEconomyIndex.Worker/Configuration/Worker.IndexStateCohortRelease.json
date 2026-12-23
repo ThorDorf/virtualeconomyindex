@@ -7,7 +7,7 @@
     "MaximumReleaseDayPages": 60,
     "ReleaseDayWindowDays": 30,
     "FirstVariantCohort": 4,
-    "FirstInboundLinkCohort": 2,
+    "FirstInboundLinkCohort": 1000,
     "MinimumAgreeingMarketplaces": 3,
     "FirstPilotCohort": 90,
     "VariantMinimumMedianPrice": 500,
