@@ -1,0 +1,13 @@
+@model string
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Features.Content.FigureShortCodes.FigureShortCodesModule> Text
+<require-style name="figures" />
+<figure class="figure figure--wear" data-item-tint="1">
+  <figcaption class="figure__title">@Text["WearTitle"]</figcaption>
+  <ol class="figure__rows">
+    @foreach (var wear in new[] { "FactoryNew", "MinimalWear", "FieldTested", "WellWorn", "BattleScarred" })
+    {
+      <li><span class="figure__name">@Text["Wear." + wear]</span><span class="figure__track" aria-hidden="true"></span><span class="figure__range numeric">@Text["Wear." + wear + ".Range"]</span></li>
+    }
+  </ol>
+  <p class="figure__scale" aria-hidden="true"><span>@Text["WearScaleStart"]</span><span>@Text["WearScaleEnd"]</span></p>
+</figure>

@@ -45,13 +45,7 @@ Players usually do not talk about the number. They talk about the [wear](/glossa
 
 The wear name follows from the float value by five fixed intervals:
 
-| Wear | Float interval |
-| --- | --- |
-| Factory New | from 0.00 up to, but not including, 0.07 |
-| Minimal Wear | from 0.07 up to, but not including, 0.15 |
-| Field-Tested | from 0.15 up to, but not including, 0.38 |
-| Well-Worn | from 0.38 up to, but not including, 0.45 |
-| Battle-Scarred | from 0.45 up to and including 1.00 |
+{{figure:wear-scale}}
 
 The intervals are not the same width. Field-Tested covers a large part of the scale, while Factory New covers a small one. A float value of exactly 0.1500 is Field-Tested, because the lower edge of an interval belongs to that interval.
 

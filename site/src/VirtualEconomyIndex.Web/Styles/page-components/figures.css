@@ -1,0 +1,225 @@
+/* Figures ({{figure:…}}): an explanation drawn on a coloured ground, in place of a paragraph. The words are few and large. */
+
+.prose .figure {
+  container-type: inline-size;
+  padding: calc(var(--spacing) * 6);
+  border-radius: calc(var(--spacing) * 7);
+  background: var(--color-tint-stage);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: 1.35;
+}
+
+.prose .figure :where(p, ol, ul, li) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .figure__title {
+  margin: 0 0 calc(var(--spacing) * 6);
+  color: var(--color-ink);
+  font-size: var(--text-heading-3);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: var(--text-heading-3--letter-spacing);
+}
+
+.prose .figure__number {
+  display: block;
+  font-size: clamp(2rem, 7cqi, 3.75rem);
+  line-height: 1.05;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+/* Wear: one track per name, the filled part is where the name stands on the scale from 0 to 1. */
+.prose .figure__rows > li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  align-items: center;
+  padding-block: calc(var(--spacing) * 2);
+}
+
+.prose .figure__name {
+  font-weight: 600;
+}
+
+.prose .figure__track {
+  display: grid;
+  grid-row: 2;
+  grid-column: 1 / -1;
+  grid-template-columns: 7fr 8fr 23fr 7fr 55fr;
+  height: 1.25rem;
+  border-radius: var(--radius-full);
+  background: var(--color-tint-ground);
+  overflow: clip;
+}
+
+.prose .figure__track::before {
+  content: "";
+  grid-column: var(--figure-step);
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+}
+
+.prose .figure__rows > li:nth-child(1) { --figure-step: 1; }
+.prose .figure__rows > li:nth-child(2) { --figure-step: 2; }
+.prose .figure__rows > li:nth-child(3) { --figure-step: 3; }
+.prose .figure__rows > li:nth-child(4) { --figure-step: 4; }
+.prose .figure__rows > li:nth-child(5) { --figure-step: 5; }
+
+.prose .figure__scale {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: calc(var(--spacing) * 3);
+  font-size: var(--text-data);
+}
+
+/* Median: five offers in a row, the two in the middle stand out, the last one does not count. */
+.prose .figure__asks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2);
+}
+
+.prose .figure__asks > li {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 5rem;
+  border-radius: var(--radius-large);
+  background: var(--color-tint-ground);
+  font-size: clamp(0.8125rem, 3.4cqi, 1.625rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.prose .figure__asks > .figure__middle {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+.prose .figure__asks > .figure__left-out {
+  background: none;
+  border: 2px dashed var(--color-tint-ground);
+}
+
+.prose .figure__left-out > span {
+  font-size: var(--text-caption);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.prose .figure__result {
+  margin-block-start: calc(var(--spacing) * 6);
+}
+
+/* Spread: two numbers with the gap between them. */
+.prose .figure__gap {
+  display: grid;
+  grid-template-columns: auto minmax(3.5rem, 1fr) auto;
+  gap: calc(var(--spacing) * 4);
+  align-items: start;
+}
+
+.prose .figure__gap > .figure__gap-size {
+  display: grid;
+  place-items: center;
+  margin-block-start: clamp(0.25rem, 1.5cqi, 1rem);
+  border-block-end: 3px solid var(--color-ink);
+  font-size: var(--text-lead);
+  font-weight: 600;
+}
+
+/* Age of a price: the same price fades. */
+.prose .figure__ages {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+}
+
+.prose .figure__ages > li {
+  display: grid;
+  align-content: start;
+}
+
+.prose .figure__ages > li:nth-child(2) > .figure__number {
+  opacity: 0.35;
+}
+
+/* Fee: three shares of one amount, as wide as they are large. */
+.prose .figure__shares {
+  display: grid;
+  grid-template-columns: 87fr 9fr 4fr;
+  gap: 3px;
+}
+
+.prose .figure__shares > li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 9rem;
+  padding: calc(var(--spacing) * 5);
+  border-radius: var(--radius-large);
+  background: var(--color-tint-ground);
+}
+
+.prose .figure__shares > li:first-child {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+@container (width < 44rem) {
+  .prose .figure__shares {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .prose .figure__shares > li {
+    min-height: 5rem;
+  }
+
+  .prose .figure__shares > li:first-child {
+    grid-column: 1 / -1;
+    min-height: 12rem;
+  }
+}
+
+@container (width >= 44rem) {
+  .prose .figure__shares {
+    grid-template-columns: minmax(0, 1fr) 9rem 7rem;
+  }
+
+  .prose .figure__rows > li {
+    grid-template-columns: 9rem minmax(0, 1fr) 6rem;
+  }
+
+  .prose .figure__track {
+    grid-row: 1;
+    grid-column: 2;
+    height: 2rem;
+  }
+
+  .prose .figure__range {
+    text-align: end;
+  }
+
+  .prose .figure__scale {
+    margin-inline: calc(9rem + var(--spacing) * 4) calc(6rem + var(--spacing) * 4);
+  }
+
+  .prose .figure__ages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .prose .figure__asks > li {
+    min-height: 8rem;
+  }
+}
+
+@media (width >= 48rem) {
+  .prose .figure {
+    padding: calc(var(--spacing) * 10);
+  }
+}

@@ -36,6 +36,8 @@ Steam takes a fee on every Counter-Strike 2 sale on its Community Market, and th
 
 ## How much does Steam take from a sale?
 
+{{figure:steam-fee}}
+
 The [Steam Community Market](/marketplaces/steam-community-market/) does not subtract a fee from the seller's price. It adds the fee to the seller's amount, and the buyer pays the total. When you list an item, Steam asks what you want to receive and shows the buyer price next to it.
 
 The fee has two parts. One goes to Steam. The other goes to the publisher of the game, which for Counter-Strike 2 is Valve. Both are calculated from the amount the seller receives, not from the buyer's price. The [Steam Market fee](/glossary/steam-market-fee/) is therefore a percentage of the seller's amount, not a percentage of the total.

@@ -27,6 +27,8 @@ disclosure: none  # affiliate when the text contains a marketplace-link short co
 
 Data freshness is the rule that decides how old a marketplace price may be before the site counts it as current, greys it out, or stops showing it.
 
+{{figure:data-freshness}}
+
 ## Formula
 
 Each marketplace price has a "last confirmed" time. The age of that time is compared with two limits, 6 hours and 72 hours, which gives three states:

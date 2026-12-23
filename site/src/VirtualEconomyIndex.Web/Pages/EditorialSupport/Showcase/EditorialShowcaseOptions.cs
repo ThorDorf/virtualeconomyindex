@@ -11,6 +11,12 @@ public sealed class EditorialShowcaseOptions
     /// </summary>
     public Dictionary<string, int> GameTints { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Our own drawing, such as <c>coins-gold</c>, for a text that shows neither an item nor a chart, by the last part of its address.</summary>
+    /// <summary>A line shorter than this many days shows no change beside the number.</summary>
+    public int MinimumChangeDays { get; set; } = 7;
+
+    /// <summary>Our own drawing, such as <c>coins-gold</c>, for a text that shows no item, by the last part of its address.</summary>
     public Dictionary<string, string> Drawings { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Our own drawing for a text about a game that has none in <see cref="Drawings"/>, by the slug of the game.</summary>
+    public Dictionary<string, string> GameDrawings { get; } = new(StringComparer.Ordinal);
 }

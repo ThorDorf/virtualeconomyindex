@@ -135,6 +135,22 @@ public sealed class EditorialShowcaseBuilderTests
         Assert.Equal(expected, (await BuildAsync(document, null, new EditorialShowcaseOptions { GameTints = { ["cs2"] = 4 } })).Tint);
     }
 
+    [Fact]
+    public async Task A_text_without_an_item_shows_the_drawing_of_its_address_before_the_one_of_its_game()
+    {
+        var options = new EditorialShowcaseOptions { GameDrawings = { ["cs2"] = "crate-blue" } };
+        var ofTheGame = await Builder(null, null, options).BuildPictureAsync(Document([]), CancellationToken.None);
+        options.Drawings["float"] = "gem-blue";
+        var ofTheText = await BuildAsync(Document([]), null, options);
+
+        Assert.Equal(ItemDrawing.Prefix + "crate-blue", ofTheGame.ImageKey);
+        Assert.Equal(ItemDrawing.Prefix + "gem-blue", ofTheText.ImageKey);
+    }
+
+    [Fact]
+    public async Task The_picture_of_a_text_with_an_item_is_the_picture_of_the_item() =>
+        Assert.Equal("https://images.example/redline", (await Builder(Item(110m, IndexState.Indexable)).BuildPictureAsync(Document(["redline"]), CancellationToken.None)).ImageKey);
+
     private static Task<EditorialShowcase> BuildAsync(ContentDocument document, ItemPageReadModel? item, EditorialShowcaseOptions options) =>
         Builder(item, null, options).BuildAsync(document, CancellationToken.None);
 

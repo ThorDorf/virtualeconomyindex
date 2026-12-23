@@ -46,7 +46,7 @@ public sealed class GlossaryTermLayoutLayoutTests : IClassFixture<GlossaryTermLa
         var pageFrame = await LoadPageFrameAsync(GlossaryTermLayoutProbePage.RoutePath + "?links=0");
 
         Assert.Equal(["Example", "Live example"], pageFrame.QuerySelectorAll("h2").Select(heading => heading.TextContent).ToArray());
-        Assert.Empty(pageFrame.QuerySelectorAll("ul.glossary-term__links"));
+        Assert.Empty(pageFrame.QuerySelectorAll("ul.term-list"));
     }
 
     private static string Describe(IElement element)

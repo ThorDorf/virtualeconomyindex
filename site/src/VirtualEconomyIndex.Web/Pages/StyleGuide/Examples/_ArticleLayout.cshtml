@@ -1,6 +1,5 @@
 @using System.Globalization
 @using VirtualEconomyIndex.Web.Components.ArticleLayout
-@using VirtualEconomyIndex.Web.Components.Callout
 @using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
 @inject IDisplayFormatter Formatter
@@ -9,12 +8,12 @@
     var cases = new (string Name, string Title, ArticleLayoutModel Model, bool ContentsOpen)[]
     {
         ("full", "Full", ArticleLayoutFixtures.Full, false),
-        ("without-takeaways", "Without takeaways", ArticleLayoutFixtures.WithoutTakeaways, false),
         ("without-update-date", "Without update date", ArticleLayoutFixtures.WithoutUpdateDate, false),
         ("long-title", "Long title", ArticleLayoutFixtures.WithLongTitle, false),
         ("contents-open-mobile", "Contents open on mobile", ArticleLayoutFixtures.Full, true),
     };
 }
+<require-style name="reading" />
 @foreach (var example in cases)
 {
 <section class="style-guide-case" data-style-guide-case="article-layout--@example.Name">
@@ -37,10 +36,6 @@
           <span>Updated <time datetime="@updatedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Formatter.FormatDate(updatedOn)</time></span>
         }
       </div>
-      @if (example.Model.Takeaways.Count > 0)
-      {
-        @await Component.InvokeAsync("Callout", new { body = example.Model.TakeawaysBody(), variant = CalloutVariant.Takeaways })
-      }
       @if (example.Model.Headings.Count > 0)
       {
         <nav class="article-contents" aria-label="On this page">
@@ -56,29 +51,27 @@
         </nav>
       }
       <article class="prose">@ArticleLayoutFixtures.Body</article>
+      @if (example.Model.Related.Count > 0)
+      {
+        <nav class="article-layout__related" aria-label="Related">
+          @foreach (var link in example.Model.Related)
+          {
+            <a class="article-layout__action" href="@link.Url">@link.Text</a>
+          }
+        </nav>
+      }
       @if (example.Model.Sources.Count > 0)
       {
         <section class="article-layout__sources">
-          <h2>Sources</h2>
-          <ol class="article-layout__links">
-            @foreach (var source in example.Model.Sources)
-            {
-              <li><a href="@source.Url" rel="noopener">@source.Text</a></li>
-            }
-          </ol>
-        </section>
-      }
-      <vc:author-box name="@example.Model.AuthorName" role="@example.Model.AuthorRole" biography="@example.Model.AuthorBiography" profile-url="@example.Model.AuthorUrl" portrait-url="@example.Model.AuthorPortraitUrl" />
-      @if (example.Model.Related.Count > 0)
-      {
-        <section class="article-layout__related">
-          <h2>Related</h2>
-          <ul class="headline-list">
-            @foreach (var link in example.Model.Related)
-            {
-              <li><a class="headline-list__link" href="@link.Url"><span class="headline-list__title">@link.Text</span></a></li>
-            }
-          </ul>
+          <details>
+            <summary><h2>Sources</h2></summary>
+            <ol class="article-layout__links">
+              @foreach (var source in example.Model.Sources)
+              {
+                <li><a href="@source.Url" rel="noopener">@source.Text</a></li>
+              }
+            </ol>
+          </details>
         </section>
       }
     </div>
