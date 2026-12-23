@@ -34,7 +34,7 @@ disclosure: none
 
 {{pair:stardust-dragon-ghost-tdgs-en040/unlimited:stardust-dragon-tdgs-en040/unlimited}}
 
-The same dragon, from the same set, with the same code. The dark one is a Ghost Rare. No photo can show it: in your hand it is pale, almost like a hologram.
+The same dragon, from the same set, with the same code. The pale one is a Ghost Rare. In your hand it looks almost like a hologram.
 
 So check these three things.
 
