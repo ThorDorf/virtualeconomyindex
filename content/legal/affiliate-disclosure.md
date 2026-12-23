@@ -11,7 +11,7 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-20
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-23  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 disclosure: none  # this page is the disclosure itself and contains no affiliate link
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
@@ -19,7 +19,7 @@ related-items: []  # optional list of item slugs, unknown slug fails the build
 related-terms: []  # optional list of glossary slugs, unknown slug fails the build
 ---
 
-virtualeconomyindex.com is free to use and is paid for by advertising, commissions from marketplaces, subscriptions and data licences.
+virtualeconomyindex.com is free to use. It is paid for, now or later, by advertising, commissions from marketplaces, subscriptions and data licences.
 
 ## Marketplace links
 
@@ -43,7 +43,7 @@ We take no money from gambling, case-opening or skin-betting sites, and we do no
 
 ## Advertising
 
-Free pages show advertising. Subscribers see none.
+Free pages may show advertising, always marked "Advertisement". It never stands inside a table or above the main price of a page, and subscribers see none.
 
 ## How sponsored content is labelled
 

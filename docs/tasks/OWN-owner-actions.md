@@ -292,7 +292,7 @@ You need no server, no SSH and no command line. Everything runs on the simply.co
 
 **Goal.** The site can send sign-in links and alerts. Time: 20 minutes. Cost: 0 on the free tier (verify the limit).
 
-**Steps.** Create a Resend account, add the domain, add the DNS records it shows at simply.com, wait for verification, create an API key and add it as a GitHub secret named `EMAIL__APIKEY` (same page as OWN-036).
+**Steps.** Create a Resend account, add the domain, add the DNS records it shows at simply.com, wait for verification, create an API key and add it as a GitHub secret named `EMAIL__RESEND__APIKEY` (same page as OWN-036).
 
 **Acceptance.**
 - [ ] The domain is verified and the key is stored.

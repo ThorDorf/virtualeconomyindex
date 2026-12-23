@@ -54,6 +54,31 @@ public sealed class ItemImageUrlProviderTests
     }
 
     [Theory]
+    [InlineData(ItemImageMode.SteamHotLink)]
+    [InlineData(ItemImageMode.SelfHosted)]
+    [InlineData(ItemImageMode.Placeholder)]
+    public void Our_own_drawing_is_one_file_in_every_mode_and_size(ItemImageMode mode)
+    {
+        var provider = Create(mode);
+
+        Assert.Equal("/images/drawn/party-hat-blue.webp", provider.GetUrl("/images/drawn/party-hat-blue.webp", 64));
+        Assert.Equal("/images/drawn/party-hat-blue.webp", provider.GetUrl("/images/drawn/party-hat-blue.webp", 1024, ItemImageFormat.Avif));
+    }
+
+    [Theory]
+    [InlineData(ItemImageMode.SteamHotLink)]
+    [InlineData(ItemImageMode.SelfHosted)]
+    [InlineData(ItemImageMode.Placeholder)]
+    public void Our_own_drawing_of_a_kind_of_things_come_from_this_site_in_every_mode(ItemImageMode mode)
+    {
+        var provider = Create(mode, 64, 256, 512, 1024);
+
+        Assert.Equal("/images/objects/potion-red-256.webp", provider.GetUrl("object:potion-red", 64));
+        Assert.Equal("/images/objects/potion-red-512.webp", provider.GetUrl("object:potion-red", 512));
+        Assert.Null(provider.GetUrl("object:potion-red", 1024));
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]

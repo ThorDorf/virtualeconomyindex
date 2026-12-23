@@ -37,6 +37,7 @@ public static class DataRetentionJobServiceCollectionExtensions
         AddRule<AlertEventRetentionRule>(services);
         AddRule<AffiliateClickRetentionRule>(services);
         AddRule<NotificationOutboxRetentionRule>(services);
+        AddRule<MagicLinkTokenRetentionRule>(services);
         AddRule<BillingWebhookEventRetentionRule>(services);
         AddRule<AccountDeletionRetentionRule>(services);
         AddRule<NotificationThrottleCounterRetentionRule>(services);

@@ -27,4 +27,6 @@ public sealed class TradeUpCalculatorToolDescriptor : IToolDescriptor
     public DateOnly LastModifiedOn => new(2026, 12, 22);
 
     public int? Tint => 1;
+
+    public string? ImageKey => "object:card-red";
 }

@@ -10,6 +10,7 @@
 @using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<MarketplaceComparisonModel> Text
 @inject IDisplayFormatter Formatter
+<require-style name="marketplace-duel" />
 @{
   var first = Model.Comparison.First;
   var second = Model.Comparison.Second;

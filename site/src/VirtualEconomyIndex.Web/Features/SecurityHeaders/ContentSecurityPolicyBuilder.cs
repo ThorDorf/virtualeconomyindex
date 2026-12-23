@@ -9,6 +9,7 @@ namespace VirtualEconomyIndex.Web.Features.SecurityHeaders;
 public static class ContentSecurityPolicyBuilder
 {
     private const string Self = "'self'";
+    private const string UnsafeInline = "'unsafe-inline'";
 
     public static string Build(SecurityHeadersOptions options, bool advertisingEnabled, bool analyticsEnabled = false)
     {
@@ -17,7 +18,11 @@ public static class ContentSecurityPolicyBuilder
         var sources = options.ContentSecurityPolicy;
         var additional = advertisingEnabled ? sources : new ContentSecurityPolicySourcesOptions();
         var analytics = analyticsEnabled ? sources : new ContentSecurityPolicySourcesOptions();
-        var scriptHashes = sources.ScriptHashes.Select(hash => "'" + hash.Trim('\'') + "'");
+
+        // A browser ignores 'unsafe-inline' next to a hash, so the hashes give way to it.
+        var scriptHashes = additional.AdditionalScriptSources.Contains(UnsafeInline)
+            ? []
+            : sources.ScriptHashes.Select(hash => "'" + hash.Trim('\'') + "'");
 
         var policy = new StringBuilder();
         AppendDirective(policy, "default-src", [Self]);

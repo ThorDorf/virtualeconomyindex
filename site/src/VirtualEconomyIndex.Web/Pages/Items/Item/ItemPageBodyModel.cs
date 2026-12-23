@@ -20,6 +20,7 @@ public sealed record ItemPageBodyModel(
     RarityGrade? Rarity,
     bool HasCurrentPrice,
     decimal? HeadlineAmount,
+    string? LongNumberClass,
     DateTimeOffset? HeadlineObservedAt,
     string? HeadlineSource,
     string? LastKnownPriceText,

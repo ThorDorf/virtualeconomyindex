@@ -361,10 +361,11 @@ internal sealed class ItemPageQuery(
         relatedItemsOptions.Value.Games.TryGetValue(header.GameSlug, out var gameOptions);
         if (gameOptions is not null && !gameOptions.CategoriesWithoutSimilarNames.Contains(header.CategoryPath, StringComparer.Ordinal))
         {
-            var words = await ReadDistinctiveWordsAsync(header, cancellationToken);
+            var name = ItemNameWords.NameOf(header.Name, header.AttributesJson);
+            var words = await ReadDistinctiveWordsAsync(header, name, cancellationToken);
             if (words.Count > 0)
             {
-                query = Append(query, OrderBySharedWords(Candidates(header, ItemPageRelatedItemGroup.SimilarName), words, referencePrice)
+                query = Append(query, OrderBySharedWords(Candidates(header, ItemPageRelatedItemGroup.SimilarName), name, words, referencePrice)
                     .Take(SameCollectionCount + SimilarNameCount)
                     .Select(candidate => candidate.Row));
             }
@@ -443,7 +444,8 @@ internal sealed class ItemPageQuery(
                     ? new PriceReadModel(amount, nativeCurrencyCode ?? ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
                     : null,
                 row.ChangePercent7Days,
-                row.RarityName))
+                row.RarityName)
+            { AttributesJson = row.AttributesJson })
             .ToList();
     }
 
@@ -483,6 +485,7 @@ internal sealed class ItemPageQuery(
                     CalculatedAtUtc = (DateTime?)referencePrice.CalculatedAtUtc,
                     ChangePercent7Days = referencePrice.ChangePercent7Days,
                     RarityName = item.Rarity!.Name,
+                    AttributesJson = item.AttributesJson,
                 },
             };
     }
@@ -492,9 +495,9 @@ internal sealed class ItemPageQuery(
     /// in too many names is left out (<see cref="RelatedItemsOptions.CommonWordPercent"/>),
     /// unless every word is that common: then the items that share most of them come first, as with "Rune platebody".
     /// </summary>
-    private async Task<IReadOnlyList<string>> ReadDistinctiveWordsAsync(ItemPageHeaderRow header, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<string>> ReadDistinctiveWordsAsync(ItemPageHeaderRow header, string name, CancellationToken cancellationToken)
     {
-        var words = ItemNameWords.Read(header.Name);
+        var words = ItemNameWords.Read(name);
         if (words.Count == 0)
         {
             return [];
@@ -536,8 +539,8 @@ internal sealed class ItemPageQuery(
     private static string[] FillPatterns(IReadOnlyList<string> patterns) =>
         [.. patterns, .. Enumerable.Repeat(string.Empty, ItemNameWords.MaximumCount - patterns.Count)];
 
-    /// <summary>The items that share a word, a rarer word counting more than all commoner ones together, then nearest in price.</summary>
-    private static IQueryable<RelatedCandidate> OrderBySharedWords(IQueryable<RelatedCandidate> candidates, IReadOnlyList<string> patternsRarestFirst, decimal? referencePrice)
+    /// <summary>The items that share a word: those whose name starts with the whole name first, such as another printing of a card, then a rarer word counting more than all commoner ones together, then nearest in price.</summary>
+    private static IQueryable<RelatedCandidate> OrderBySharedWords(IQueryable<RelatedCandidate> candidates, string name, IReadOnlyList<string> patternsRarestFirst, decimal? referencePrice)
     {
         var patterns = FillPatterns(patternsRarestFirst);
         var (first, second, third, fourth) = (patterns[0], patterns[1], patterns[2], patterns[3]);
@@ -546,7 +549,8 @@ internal sealed class ItemPageQuery(
                 || EF.Functions.Like(" " + candidate.Row.Name, second)
                 || EF.Functions.Like(" " + candidate.Row.Name, third)
                 || EF.Functions.Like(" " + candidate.Row.Name, fourth))
-            .OrderByDescending(candidate =>
+            .OrderByDescending(candidate => candidate.Row.Name.StartsWith(name))
+            .ThenByDescending(candidate =>
                 (EF.Functions.Like(" " + candidate.Row.Name, first) ? 8 : 0)
                 + (EF.Functions.Like(" " + candidate.Row.Name, second) ? 4 : 0)
                 + (EF.Functions.Like(" " + candidate.Row.Name, third) ? 2 : 0)

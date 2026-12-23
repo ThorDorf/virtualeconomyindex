@@ -87,7 +87,9 @@ public sealed class LegalDocumentIntegrationTests : IAsyncLifetime
             ["Content:RootDirectory"] = contentRoot,
             ["Ingestion:UserAgent"] = UserAgent,
             ["Advertising:Enabled"] = "true",
-            ["Advertising:Network"] = "TestNetwork",
+            ["Advertising:Network"] = "AdSense",
+            ["Advertising:Networks:AdSense:PublisherIdentifier"] = "pub-0000000000000000",
+            ["Advertising:Networks:AdSense:AdUnitIdentifier"] = "1234567890",
         };
         foreach (var slotName in Enum.GetNames<AdvertisingSlotName>())
         {

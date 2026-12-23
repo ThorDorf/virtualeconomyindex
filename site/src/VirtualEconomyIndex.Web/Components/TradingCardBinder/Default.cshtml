@@ -1,6 +1,7 @@
 @model VirtualEconomyIndex.Web.Components.TradingCardBinder.TradingCardBinderViewModel
 @using VirtualEconomyIndex.Web.Components.Formatting
 @inject IDisplayFormatter Format
+<require-style name="trading-card-binder" />
 <div class="@Model.CssClass">
   @foreach (var page in Model.Pages)
   {
@@ -14,9 +15,9 @@
             <p class="trading-card-pocket__label">@pocket.Label</p>
           }
           <p class="trading-card-pocket__price"><span class="numeric">@Format.FormatPrice(pocket.Price)</span>
-            @if (pocket.ChangePercent is not null)
+            @if (Format.GetChangeDirection(pocket.ChangePercent) is ChangeDirection.Gain or ChangeDirection.Loss)
             {
-              <span class="trading-card-pocket__change numeric">@(Format.GetChangeDirection(pocket.ChangePercent) switch { ChangeDirection.Gain => "▲ ", ChangeDirection.Loss => "▼ ", _ => null })@Format.FormatChangePercent(pocket.ChangePercent)</span>
+              <span class="trading-card-pocket__change numeric">@(Format.GetChangeDirection(pocket.ChangePercent) switch { ChangeDirection.Gain => "▲ ", _ => "▼ " })@Format.FormatChangePercent(pocket.ChangePercent)</span>
             }</p>
         </li>
       }

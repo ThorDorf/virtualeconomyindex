@@ -1,3 +1,4 @@
+using System.Net.Sockets;
 using System.Security.Claims;
 
 namespace VirtualEconomyIndex.Web.Features.RateLimiting;
@@ -9,6 +10,8 @@ namespace VirtualEconomyIndex.Web.Features.RateLimiting;
 /// </summary>
 public static class RateLimitPartitionKeys
 {
+    private const int NetworkBytes = 8;
+
     public const string UnknownAddress = "unknown-address";
 
     public static string ForAddress(HttpContext context)
@@ -16,6 +19,16 @@ public static class RateLimitPartitionKeys
         ArgumentNullException.ThrowIfNull(context);
 
         return context.Connection.RemoteIpAddress?.ToString() ?? UnknownAddress;
+    }
+
+    /// <summary>The address, or the first 64 bits of an IPv6 address: one connection holds all addresses that share them.</summary>
+    public static string ForNetwork(HttpContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        return context.Connection.RemoteIpAddress is { AddressFamily: AddressFamily.InterNetworkV6, IsIPv4MappedToIPv6: false } address
+            ? Convert.ToHexStringLower(address.GetAddressBytes().AsSpan(0, NetworkBytes))
+            : ForAddress(context);
     }
 
     /// <summary>The signed-in user's name identifier, otherwise the address.</summary>

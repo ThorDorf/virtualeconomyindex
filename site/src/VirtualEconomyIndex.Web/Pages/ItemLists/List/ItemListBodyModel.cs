@@ -30,4 +30,12 @@ public sealed record ItemListBodyModel(
     LinkModule? RelatedGroups,
     LinkModule? Tools,
     string ParentListPath,
-    ColourWallContent? ColourWall);
+    ColourWallContent? ColourWall)
+{
+    public string GameSlug { get; init; } = string.Empty;
+
+    public string CategoryPath { get; init; } = string.Empty;
+
+    /// <summary>The name of the list when it shows all its items from the first on, or null for a filtered list and a later page.</summary>
+    public string? SetName { get; init; }
+}

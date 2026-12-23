@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Price alert | Virtual Economy Index</value></data>
+  <data name="Heading" xml:space="preserve"><value>Get an email at your price</value></data>
+  <data name="HeadingChange" xml:space="preserve"><value>Change your alert</value></data>
+  <data name="TypicalNow" xml:space="preserve"><value>typical price now</value></data>
+  <data name="ChoiceLabel" xml:space="preserve"><value>Email me when</value></data>
+  <data name="ThresholdLabel" xml:space="preserve"><value>Price or percentage</value></data>
+  <data name="ThresholdHelp" xml:space="preserve"><value>A price in {0}, or a percentage when you follow a change.</value></data>
+  <data name="EmailLabel" xml:space="preserve"><value>Your email address</value></data>
+  <data name="EmailHelp" xml:space="preserve"><value>We send one link to confirm it.</value></data>
+  <data name="MoreOptions" xml:space="preserve"><value>More options</value></data>
+  <data name="BasisLabel" xml:space="preserve"><value>Compare with</value></data>
+  <data name="BasisTypical" xml:space="preserve"><value>the typical price</value></data>
+  <data name="BasisLowest" xml:space="preserve"><value>the lowest listing</value></data>
+  <data name="BasisHelp" xml:space="preserve"><value>The typical price ignores single odd listings. The lowest listing reacts sooner.</value></data>
+  <data name="RepeatLabel" xml:space="preserve"><value>Keep watching after the first email</value></data>
+  <data name="Submit" xml:space="preserve"><value>Turn on alert</value></data>
+  <data name="SubmitChange" xml:space="preserve"><value>Save</value></data>
+  <data name="SubmitWithEmail" xml:space="preserve"><value>Turn on alert</value></data>
+  <data name="EmailInvalid" xml:space="preserve"><value>Enter an email address, for example name@example.com.</value></data>
+  <data name="ConditionInvalid" xml:space="preserve"><value>Choose when you want the email.</value></data>
+  <data name="TooManyLinks" xml:space="preserve"><value>Too many links were sent. Use the newest one in your inbox, or try again in an hour.</value></data>
+  <data name="PriceInvalid" xml:space="preserve"><value>Enter a price above 0, for example 25.50. Write thousands without a comma, for example 1500.</value></data>
+  <data name="PercentageInvalid" xml:space="preserve"><value>Enter a percentage above 0, for example 10. A fall can be at most 99.</value></data>
+  <data name="AlreadyBelow" xml:space="preserve"><value>The price is {0} now, so it is already there. Enter a lower price.</value></data>
+  <data name="AlreadyAbove" xml:space="preserve"><value>The price is {0} now, so it is already there. Enter a higher price.</value></data>
+  <data name="AlreadyReachedLowest" xml:space="preserve"><value>The lowest listing is already there. Enter another price.</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>You have {0} alerts, which is the most an account can have. Delete one first.</value></data>
+</root>

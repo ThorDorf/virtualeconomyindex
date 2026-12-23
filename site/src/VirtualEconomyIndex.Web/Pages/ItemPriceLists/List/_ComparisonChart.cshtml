@@ -1,4 +1,5 @@
 @model VirtualEconomyIndex.Web.Pages.ItemPriceLists.List.ComparisonChart
+<require-style name="comparison-chart" />
 @functions {
     // Positions are SVG attributes in percent, because the content security policy does not allow style attributes.
     private static string Percent(decimal value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
