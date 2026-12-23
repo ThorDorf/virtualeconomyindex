@@ -57,7 +57,7 @@ public sealed class IndexModel(
     {
         var overview = await homePageQuery.GetAsync(cancellationToken);
         Suggestions = overview.TopItems
-            .Where(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl))
+            .OrderBy(item => string.IsNullOrWhiteSpace(item.ImageSourceUrl))
             .Take(options.Value.SuggestionCount)
             .Select(item => new ItemGridEntry(
                 item.ItemName,

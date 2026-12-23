@@ -178,6 +178,8 @@ public sealed class CollectionModelTests
 
         public bool HasClearColour(string? imageSourceUrl) => false;
 
+        public bool IsFramed(string? imageSourceUrl) => false;
+
         public int? GetHueStep(string? imageSourceUrl, string gameSlug) => null;
     }
 
