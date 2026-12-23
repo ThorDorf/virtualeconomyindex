@@ -18,6 +18,10 @@ public sealed class ToolCatalogue(IEnumerable<IToolDescriptor> descriptors)
             .ToList();
     }
 
+    /// <summary>The tools of every game with this tool slug, in the order of <see cref="GetTools"/>.</summary>
+    public IEnumerable<IToolDescriptor> FindInEveryGame(string toolSlug) =>
+        allDescriptors.Where(descriptor => string.Equals(descriptor.ToolSlug, toolSlug, StringComparison.Ordinal));
+
     /// <summary>The tool with the given slugs, or <see langword="null"/> when there is none.</summary>
     public IToolDescriptor? Find(string gameSlug, string toolSlug)
     {

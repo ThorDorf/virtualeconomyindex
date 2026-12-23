@@ -84,6 +84,7 @@ internal sealed class MoversQuery(
                     VariantSlug = variant.Slug,
                     ImageFileName = item.ImageFileName,
                     ImageSourceUrl = item.ImageSourceUrl,
+                    ItemClassKey = item.ItemClass!.ClassKey,
                     Price = mover.Price,
                     PreviousPrice = mover.PreviousPrice,
                     ChangePercent = mover.ChangePercent,
@@ -105,7 +106,8 @@ internal sealed class MoversQuery(
                 new PriceReadModel(source.Price, ReferenceCurrencyCode, null, null, AsUtc(source.CalculatedAtUtc)),
                 source.PreviousPrice,
                 source.ChangePercent,
-                source.LiquidityScore))
+                source.LiquidityScore,
+                source.ItemClassKey))
             .ToList();
 
         DateTime? calculatedAtUtc = sources.Count == 0 ? null : AsUtc(sources.Max(source => source.CalculatedAtUtc));

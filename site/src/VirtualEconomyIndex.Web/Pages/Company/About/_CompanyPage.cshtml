@@ -1,11 +1,12 @@
 @model VirtualEconomyIndex.Web.Pages.Company.About.CompanyPageModel
 @using VirtualEconomyIndex.Web.Pages.Support
+<require-style name="reading" />
 <vc:breadcrumb trail="@Model.Trail" />
 <article>
   <header class="page-header">
     <h1>@Model.Document.FrontMatter.Title</h1>
   </header>
-  <div class="prose">
+  <div class="prose prose--figures">
     <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyModel" />
   </div>
 </article>

@@ -6,6 +6,7 @@
     var text = GlossaryTermLayoutText.Create(LoggerFactory);
     Layout = "_Layout";
 }
+<require-style name="reading" />
 @if (layout.Stage is not null)
 {
   <vc:stage content="@layout.Stage" />
@@ -33,24 +34,14 @@
   {
     <section>
       <h2>@text["RelatedTermsHeading"]</h2>
-      <ul class="glossary-term__links">
-        @foreach (var link in layout.RelatedTerms)
-        {
-          <li><a class="glossary-term__link" href="@link.Url">@link.Text</a></li>
-        }
-      </ul>
+      <partial name="_GlossaryLinks" model="layout.RelatedTerms" />
     </section>
   }
   @if (layout.SeeAlso.Count > 0)
   {
     <section>
       <h2>@text["WhereYouCanSeeThisHeading"]</h2>
-      <ul class="glossary-term__links">
-        @foreach (var link in layout.SeeAlso)
-        {
-          <li><a class="glossary-term__link" href="@link.Url">@link.Text</a></li>
-        }
-      </ul>
+      <partial name="_GlossaryLinks" model="layout.SeeAlso" />
     </section>
   }
 </div>

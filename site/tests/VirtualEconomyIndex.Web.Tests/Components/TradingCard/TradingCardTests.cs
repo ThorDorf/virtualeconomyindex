@@ -77,6 +77,12 @@ public sealed class TradingCardTests
     }
 
     [Theory]
+    [InlineData("Charizard", false)]
+    [InlineData("Blue-Eyes White Dragon, the White Phantom Beast", true)]
+    public void ALongNameIsSetSmallerSoThatItEndsAboveThePriceLine(string name, bool isLong) =>
+        Assert.Equal(isLong, TradingCardViewComponent.IsLong(name));
+
+    [Theory]
     [InlineData(9, 9)]
     [InlineData(10, 5)]
     [InlineData(12, 6)]

@@ -19,7 +19,10 @@
   <data name="Window30d" xml:space="preserve"><value>30 days</value></data>
   <data name="IndexConstituentsCaption" xml:space="preserve"><value>Largest constituents of {0}</value></data>
   <data name="VariantPricesCaption" xml:space="preserve"><value>Prices of every variant of {0}</value></data>
-  <data name="DataSourcesCaption" xml:space="preserve"><value>The sources of the prices on this site</value></data>
+  <data name="DataSourcesCaption" xml:space="preserve"><value>Marketplaces that sell for money</value></data>
+  <data name="GameSourcesCaption" xml:space="preserve"><value>Sources of the other games</value></data>
+  <data name="GameSourcesNote" xml:space="preserve"><value>Each game&apos;s page names its source beside the prices.</value></data>
+  <data name="ColumnGame" xml:space="preserve"><value>Game</value></data>
   <data name="DataSourcesSource" xml:space="preserve"><value>Prices last collected {0}.</value></data>
   <data name="ItemWithVariant" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="NotConfirmed" xml:space="preserve"><value>Not confirmed</value></data>
@@ -56,6 +59,7 @@
   <data name="MostExpensiveCaption" xml:space="preserve"><value>Highest prices of all items</value></data>
   <data name="MostExpensiveNamedCaption" xml:space="preserve"><value>Every version we follow, the most expensive first</value></data>
   <data name="MostExpensiveCategoryCaption" xml:space="preserve"><value>{0}: the highest prices</value></data>
+  <data name="SingleSourcePriceSource" xml:space="preserve"><value>Prices last updated {0}.</value></data>
   <data name="PriceRankingSource" xml:space="preserve"><value>Ranked by this site’s reference price, only items sold on several marketplaces. The lowest price is before buyer fees. Last updated {0}.</value></data>
   <data name="ColumnAskedOn" xml:space="preserve"><value>Where</value></data>
   <data name="StatTrakPremiumCaption" xml:space="preserve"><value>Where StatTrak adds the most to the price</value></data>

@@ -1,0 +1,12 @@
+@model string
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Features.Content.FigureShortCodes.FigureShortCodesModule> Text
+<require-style name="figures" />
+<figure class="figure figure--freshness" data-item-tint="9">
+  <figcaption class="figure__title">@Text["FreshnessTitle"]</figcaption>
+  <ol class="figure__ages">
+    @foreach (var age in new[] { "Current", "Stale", "Expired" })
+    {
+      <li><span class="figure__number numeric" aria-hidden="true">@Text["Freshness." + age + ".Price"]</span><strong>@Text["Freshness." + age]</strong><span>@Text["Freshness." + age + ".Text"]</span></li>
+    }
+  </ol>
+</figure>

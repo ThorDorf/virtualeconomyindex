@@ -62,9 +62,7 @@ public sealed class MarketplaceListQueryTests
     {
         const string pricedItem = "(SELECT identifier FROM (SELECT MIN(variant.item_identifier) AS identifier FROM reference_prices AS price JOIN item_variants AS variant ON variant.identifier = price.variant_identifier WHERE price.lowest_marketplace_identifier IS NOT NULL) AS first)";
         var before = await GetAsync();
-
-        // A variant carries the game of its item, so both rows move.
-        await ExecuteAsync($"UPDATE items AS item JOIN item_variants AS moved ON moved.item_identifier = item.identifier JOIN (SELECT identifier FROM games WHERE slug = 'osrs') AS game SET item.game_identifier = game.identifier, moved.game_identifier = game.identifier WHERE item.identifier = {pricedItem}");
+        await ExecuteAsync($"UPDATE item_variants SET game_identifier = (SELECT identifier FROM games WHERE slug = 'osrs') WHERE item_identifier = {pricedItem}");
 
         try
         {

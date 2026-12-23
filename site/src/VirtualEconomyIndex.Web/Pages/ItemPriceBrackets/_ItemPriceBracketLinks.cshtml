@@ -1,0 +1,3 @@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Components.ChoiceControl.ChoiceItem>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.ItemPriceBrackets.ItemPriceBracketModel> Text
+<vc:choice-control label="@Text["ChoicesLabel"].Value" items="@Model" />

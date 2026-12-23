@@ -11,4 +11,7 @@ public enum ChartUnit
 
     /// <summary>Percentages.</summary>
     Percent,
+
+    /// <summary>Changes in percent, printed with their sign.</summary>
+    PercentChange,
 }

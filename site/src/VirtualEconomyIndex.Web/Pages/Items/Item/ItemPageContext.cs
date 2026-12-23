@@ -18,4 +18,8 @@ public sealed record ItemPageContext(
     ItemPageVariantReadModel? SelectedVariant,
     bool IsVariantPage,
     MarketplaceComparisonReadModel? Comparison,
-    ChartRange Range);
+    ChartRange Range)
+{
+    /// <summary>What the <c>compare</c> parameter asks to draw beside the item (task WEB-075), or null.</summary>
+    public string? Compare { get; init; }
+}
