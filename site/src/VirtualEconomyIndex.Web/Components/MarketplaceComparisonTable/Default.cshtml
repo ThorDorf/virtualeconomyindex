@@ -6,6 +6,7 @@
 @using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable
 @using VirtualEconomyIndex.Web.Components.PriceDisplay
 @model MarketplaceComparisonTableViewModel
+<require-style name="marketplace-comparison-table" />
 @{
   var lowestBadge = await Component.InvokeAsync("Badge", new { text = Model.LowestText, variant = BadgeVariant.Neutral });
   var sponsoredBadge = await Component.InvokeAsync("Badge", new { text = Model.SponsoredText, variant = BadgeVariant.Neutral });
