@@ -223,18 +223,18 @@ public sealed class OnePriceIsALieModel(
         return hues;
     }
 
+    private static int Distance(int hue, int other)
+    {
+        var steps = Math.Abs(hue - other);
+        return Math.Min(steps, ItemTintColour.HueCount - steps);
+    }
+
     private async Task<DailyRound?> ReadDailyRoundAsync(CancellationToken cancellationToken)
     {
         var day = DailyRounds.DayOf(Round);
         var isNewest = await rounds.GetDailyAsync(cancellationToken) is { } daily && DailyRounds.DayOf(daily) == day;
         var played = Questions.SelectMany(question => question.Select(choice => choice.Item.VariantIdentifier)).ToList();
         return await tomorrowPrices.GetRoundAsync(DailyGameKey, isNewest ? tomorrowPrices.Today : day, null, played, cancellationToken);
-    }
-
-    private static int Distance(int hue, int other)
-    {
-        var steps = Math.Abs(hue - other);
-        return Math.Min(steps, ItemTintColour.HueCount - steps);
     }
 
     private int HueOf(OnePriceIsALieChoice choice) => pictureColour.GetHueStep(choice.Item.ImageSourceUrl) ?? choice.Item.VariantIdentifier % ItemTintColour.HueCount;

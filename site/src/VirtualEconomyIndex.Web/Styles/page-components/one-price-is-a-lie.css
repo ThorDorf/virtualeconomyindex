@@ -120,3 +120,10 @@
 @keyframes one-price-is-a-lie-strike {
   from { transform: scaleX(0); }
 }
+
+/* On a wide screen the name of the game lies on the first item. */
+@media (min-aspect-ratio: 1/1) {
+  .one-price-is-a-lie .this-or-that__pair--taken .price-game__panel:first-of-type .this-or-that__tags {
+    inset-block-start: 60px;
+  }
+}

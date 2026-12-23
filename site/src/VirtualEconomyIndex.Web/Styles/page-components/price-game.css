@@ -387,10 +387,8 @@ body:has(.consent-banner:not([hidden])) .price-game {
   animation: price-game-arrive 350ms ease-out backwards;
 }
 
-.price-game__played li:nth-child(n + 3) { animation-delay: 80ms; }
-.price-game__played li:nth-child(n + 5) { animation-delay: 160ms; }
+.price-game__played li:nth-child(n + 4) { animation-delay: 120ms; }
 .price-game__played li:nth-child(n + 7) { animation-delay: 240ms; }
-.price-game__played li:nth-child(n + 9) { animation-delay: 320ms; }
 
 .price-game__tile {
   display: block;
@@ -609,7 +607,6 @@ body:has(.consent-banner:not([hidden])) .price-game {
   20% { transform: translateX(-12px); }
   45% { transform: translateX(10px); }
   70% { transform: translateX(-6px); }
-  88% { transform: translateX(3px); }
 }
 
 @keyframes price-game-arrive {
