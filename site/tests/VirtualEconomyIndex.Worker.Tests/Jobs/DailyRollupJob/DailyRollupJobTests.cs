@@ -32,6 +32,21 @@ public sealed class DailyRollupJobTests
     }
 
     [Fact]
+    public async Task Today_waits_for_the_next_step_when_there_is_no_time_left_after_yesterday()
+    {
+        var harness = new Harness();
+
+        var first = await harness.Job.RunStepAsync(harness.Context() with { DeadlineUtc = Now.AddSeconds(-1) }, CancellationToken.None);
+        var second = await harness.Job.RunStepAsync(harness.Context() with { SavedState = first.SavedState }, CancellationToken.None);
+
+        Assert.False(first.IsComplete);
+        Assert.True(second.IsComplete);
+        Assert.Equal(
+            ["rollup 2026-12-31", "reference 2026-12-31", "rollup 2027-01-01", "reference 2027-01-01"],
+            harness.CallLog);
+    }
+
+    [Fact]
     public async Task Only_the_current_day_is_marked_as_today_so_listed_value_of_yesterday_is_not_overwritten()
     {
         var harness = new Harness();
