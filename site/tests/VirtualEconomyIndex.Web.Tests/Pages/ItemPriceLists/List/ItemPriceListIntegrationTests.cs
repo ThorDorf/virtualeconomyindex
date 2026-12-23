@@ -1,7 +1,12 @@
 using System.Net;
+using System.Text.Encodings.Web;
 using AngleSharp.Html.Parser;
+using Microsoft.AspNetCore.Html;
+using Microsoft.Extensions.DependencyInjection;
 using MySqlConnector;
 using VirtualEconomyIndex.Testing;
+using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
+using VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.Pages.Support;
 
@@ -85,6 +90,44 @@ public sealed class ItemPriceListIntegrationTests(DatabaseFixture fixture) : IAs
         Assert.DoesNotContain("Old School", main.TextContent, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.NotFound, (await GetAsync("/rs3/prices/raid-gear/")).Status);
         Assert.Equal(HttpStatusCode.NotFound, (await GetAsync("/osrs/prices/rares/")).Status);
+    }
+
+    [Fact]
+    public async Task A_text_can_quote_the_methods_of_a_list()
+    {
+        await ExecuteAsync("UPDATE games SET is_released = 1 WHERE slug = 'osrs'");
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>());
+        await using var scope = factory.Services.CreateAsyncScope();
+        var context = new ShortCodeContext("/learn/example/", "osrs");
+
+        var costs = await BuildTableAsync("training-costs", "prayer-training", "2");
+        var skills = await BuildTableAsync("skill-costs");
+
+        Assert.Equal(["Chaos altar", "Gilded altar"], costs!.Rows.Select(row => Text(row.Cells["Method"])));
+        Assert.Contains("102.3M", Text(costs.Rows[0].Cells["CostOfHighestLevel"]), StringComparison.Ordinal);
+        Assert.Contains($"href=\"{PrayerPath}\"", Text(Assert.Single(skills!.Rows).Cells["Skill"]), StringComparison.Ordinal);
+        Assert.Null(await BuildTableAsync("training-costs", "no-such-list", "2"));
+        Assert.Equal("Chaos altar", await ResolveAsync("prayer-training", "method", "lowest"));
+        Assert.Contains("204.5M", await ResolveAsync("prayer-training", "cost", "highest"), StringComparison.Ordinal);
+        Assert.Null(await ResolveAsync("prayer-training", "cost", "middle"));
+        Assert.Null(await ResolveAsync("no-such-list", "cost", "lowest"));
+
+        async Task<TableBlockViewModel?> BuildTableAsync(string key, params string[] arguments) =>
+            await scope.ServiceProvider.GetServices<ITableShortCodeSource>().Single(source => source.Key == key).BuildAsync(arguments, context, CancellationToken.None);
+
+        async Task<string?> ResolveAsync(params string[] arguments)
+        {
+            var invocation = new ShortCodeInvocation("training", arguments, IsBlock: false);
+            var resolver = scope.ServiceProvider.GetServices<IShortCodeResolver>().Single(candidate => candidate.CanResolve(invocation));
+            return await resolver.ResolveAsync(invocation, context, CancellationToken.None) is InlineShortCodeResult result ? Text(result.Html) : null;
+        }
+    }
+
+    private static string Text(IHtmlContent html)
+    {
+        using var writer = new StringWriter();
+        html.WriteTo(writer, HtmlEncoder.Default);
+        return writer.ToString();
     }
 
     private async Task<(HttpStatusCode Status, string Html)> GetAsync(string path)

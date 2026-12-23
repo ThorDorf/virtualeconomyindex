@@ -3,11 +3,13 @@ using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
+using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Seo.Routing;
 using VirtualEconomyIndex.Web.Tests.Features.Content.Validation;
 using static VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes.InlineShortCodeTestSupport;
@@ -23,6 +25,17 @@ public sealed class InlineShortCodesRegistrationTests
     {
         public OutboundMarketplaceLink Build(string marketplaceSlug, string? itemSlug, string? variantSlug, AffiliatePlacement placement) =>
             new("/go/", false, "noopener", null);
+    }
+
+    private sealed class FakeStatTrakPriceQuery : IStatTrakPriceQuery
+    {
+        public Task<IReadOnlyList<StatTrakPriceReadModel>> GetAsync(string gameSlug, int minimumMarketplaceCount, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<StatTrakPriceReadModel>>([]);
+    }
+
+    private sealed class FakeItemPriceListQuery : IItemPriceListQuery
+    {
+        public Task<ItemPriceListReadModel?> GetAsync(ItemPriceListRequest request, CancellationToken cancellationToken) => Task.FromResult<ItemPriceListReadModel?>(null);
     }
 
     private static ServiceProvider BuildProvider()
@@ -41,6 +54,9 @@ public sealed class InlineShortCodesRegistrationTests
         services.AddSingleton<IGameHubQuery>(new FakeGameHubQuery(null));
         services.AddSingleton<IMarketCapitalisationQuery>(new FakeMarketCapitalisationQuery(null));
         services.AddSingleton<IOutboundMarketplaceLinkBuilder>(new FixedLinkBuilder());
+        services.AddSingleton<IStatTrakPriceQuery>(new FakeStatTrakPriceQuery());
+        services.AddSingleton<IItemPriceListQuery>(new FakeItemPriceListQuery());
+        services.AddItemPriceLists(new ConfigurationBuilder().Build());
         services.AddContentInlineShortCodes(new ConfigurationBuilder().Build());
         return services.BuildServiceProvider(validateScopes: true);
     }
