@@ -83,9 +83,13 @@
   view-transition-name: item-picture;
 }
 
-/* 96 dots across, each a whole number of pixels. */
-.item-front .item-image--pixels {
-  max-height: 24rem;
+/* Around a small picture the words come together in the middle, and the graph takes the room. */
+.item-front:has(.item-image--sharp:is(.item-image--pixels, .item-image--small)) .item-front__main {
+  justify-content: center;
+}
+
+.item-front:has(.item-image--sharp:is(.item-image--pixels, .item-image--small)) .stage-graph {
+  height: 11rem;
 }
 
 .item-front__card {
@@ -420,8 +424,17 @@
     margin: 0;
   }
 
-  .item-front .item-image--pixels {
-    max-height: 24rem;
+  .item-front:has(.item-image--sharp:is(.item-image--pixels, .item-image--small)) .item-front__main {
+    display: flex;
+    gap: calc(var(--spacing) * 5);
+  }
+
+  .item-front:has(.item-image--sharp:is(.item-image--pixels, .item-image--small)) .item-front__price {
+    margin-block-start: calc(var(--spacing) * 3);
+  }
+
+  .item-front:has(.item-image--sharp:is(.item-image--pixels, .item-image--small)) .item-front__actions {
+    margin-block-start: calc(var(--spacing) * 5);
   }
 
   .item-front__card {

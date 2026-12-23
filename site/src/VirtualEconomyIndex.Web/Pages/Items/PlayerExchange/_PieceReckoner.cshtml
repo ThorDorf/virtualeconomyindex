@@ -1,0 +1,33 @@
+@* Without the script the amounts are those of one piece and there is no slider. *@
+@using System.Globalization
+@model VirtualEconomyIndex.Web.Pages.Items.PlayerExchange.PieceReckonerModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.PlayerExchange.PlayerExchangeSection> Text
+<require-style name="piece-reckoner" />
+<require-script name="piece-reckoner" />
+<section class="page-section piece-reckoner" aria-labelledby="@VirtualEconomyIndex.Web.Pages.Items.PlayerExchange.PieceReckonerModel.HeadingIdentifier" data-enhance="piece-reckoner">
+  <h2 id="@VirtualEconomyIndex.Web.Pages.Items.PlayerExchange.PieceReckonerModel.HeadingIdentifier">@Model.Heading</h2>
+  @if (Model.MaximumPieces > 1)
+  {
+    <div class="piece-reckoner__pieces" hidden>
+      <output class="piece-reckoner__count" data-one="@Text["OnePiece"]" data-many="@Text["ManyPieces"]">@Text["OnePiece"]</output>
+      <input class="slider" type="range" min="1" max="@Model.MaximumPieces" value="1" aria-label="@Text["PiecesLabel"]" autocomplete="off">
+      @if (Model.LimitText is not null)
+      {
+        <p class="piece-reckoner__note">@Model.LimitText</p>
+      }
+    </div>
+  }
+  <dl class="piece-reckoner__lines">
+    @foreach (var line in Model.Lines)
+    {
+      <div class="piece-reckoner__line">
+        <dt>@line.Label</dt>
+        <dd class="piece-reckoner__amount numeric" data-amount="@line.Amount.ToString(CultureInfo.InvariantCulture)" data-prefix="@line.Format.Prefix" data-suffix="@line.Format.Suffix" data-digits="@line.Format.Decimals" data-copper="@(line.Format.IsCopper ? "true" : "false")" data-sign="@(!line.IsProfit ? "none" : line.Amount < 0m ? "loss" : "gain")">@line.Text</dd>
+        @if (line.Note is not null)
+        {
+          <dd class="piece-reckoner__note">@line.Note</dd>
+        }
+      </div>
+    }
+  </dl>
+</section>

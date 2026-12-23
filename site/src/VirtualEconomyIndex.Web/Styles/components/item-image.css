@@ -42,6 +42,20 @@
   image-rendering: pixelated;
 }
 
+/*
+  The one rule for a small picture on a large stage: the class "item-image--sharp" shows a source of 50 to 110 pixels at one and a
+  half times its own size, and no larger. What room is left belongs to the name, the price and the graph.
+*/
+img.item-image--sharp[class]:is(.item-image--pixels, .item-image--small) {
+  flex: none;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-width: 100%;
+  max-height: none;
+  zoom: 1.5;
+}
+
 /* A painting of about 100 pixels blurs when it fills a stage. */
 @media (width >= 48rem) {
   .item-image--small.item-stage__image {
@@ -59,4 +73,11 @@ picture.item-image > img {
 /* The picture of a real card has square corners where the card is round; the mask lies on the picture as "contain" lays it in the box. */
 .item-image--card {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 488 680'%3E%3Crect width='488' height='680' rx='32'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* The game in the bar below the header; it stands here because the styles of the layout come before those of the parts. */
+.game-row .game-row__name .item-image {
+  width: 40px;
+  height: 30px;
+  background: transparent;
 }
