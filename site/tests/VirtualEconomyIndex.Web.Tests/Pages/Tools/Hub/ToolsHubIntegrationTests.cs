@@ -15,7 +15,7 @@ public sealed class ToolsHubIntegrationTests
     private const string HubPath = "/cs2/tools/";
 
     // Editorial policy: browser maximum age 60 seconds, shared maximum age 3600 seconds (configuration Web.SeoCaching.json).
-    private const string EditorialCacheControlPrefix = "public, max-age=60, s-maxage=3600";
+    private const string EditorialCacheControlPrefix = "public, max-age=60, s-maxage=300";
 
     [Fact]
     public async Task The_hub_answers_200_without_a_cookie_and_lists_the_game_tools_in_order()

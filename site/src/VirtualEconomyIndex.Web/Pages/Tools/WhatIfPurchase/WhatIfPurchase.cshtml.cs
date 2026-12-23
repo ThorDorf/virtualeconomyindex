@@ -27,6 +27,7 @@ public sealed class WhatIfPurchaseModel(
     ToolPageContext context,
     IItemPageQuery itemPageQuery,
     IPurchaseHistoryQuery purchaseHistoryQuery,
+    WhatIfPurchaseDays purchaseDays,
     IMoversQuery moversQuery,
     ToolItemPicker itemPicker,
     IDisplayFormatter formatter,
@@ -229,24 +230,18 @@ public sealed class WhatIfPurchaseModel(
             return;
         }
 
-        var days = await GetDaysAsync(item, variant, firstDay, cancellationToken);
+        var days = await purchaseDays.GetAsync(item, variant, firstDay, cancellationToken);
         if (days.Count < 2 && !asked.Contains(VariantSeparator, StringComparison.Ordinal))
         {
             // Nobody asked for this version, so another one that has a history answers.
             foreach (var other in item.Variants.Where(candidate => candidate.Identifier != variant.Identifier))
             {
-                if (await GetDaysAsync(item, other, firstDay, cancellationToken) is { Count: > 1 } found)
+                if (await purchaseDays.GetAsync(item, other, firstDay, cancellationToken) is { Count: > 1 } found)
                 {
                     (Variant, variant, days) = (other, other, found);
                     break;
                 }
             }
-        }
-
-        // A jump on the last day may be one odd listing: nothing is worth that until a second day confirms it.
-        if (days.Count > 2 && IsJump(days[^2].Close, days[^1].Close))
-        {
-            days = [.. days.SkipLast(1)];
         }
 
         // The last day is the latest price itself, so the day before it is the last one that can be bought on.
@@ -258,7 +253,7 @@ public sealed class WhatIfPurchaseModel(
 
         var purchase = DateOnly.TryParseExact(Request.Query[DateField], DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
             ? NearestDay(days, date)
-            : ClearStart(days);
+            : purchaseDays.ClearStart(days);
         var question = $"{item.Item.Slug}{VariantSeparator}{variant.Slug}";
         Outcome = Calculate(
             item.Item.Name,
@@ -296,41 +291,9 @@ public sealed class WhatIfPurchaseModel(
             [new(ToolItemPicker.ItemField, question), new(DateField, FormatField(day)), new(AmountField, FormatAmount(cents))]);
     }
 
-    /// <summary>
-    /// The days a version can be bought on. The daily closes repeat the last known price for ever, so without a current price their
-    /// end is not today's (PROD-5).
-    /// </summary>
-    private async Task<IReadOnlyList<PurchaseHistoryDayReadModel>> GetDaysAsync(ItemPageReadModel item, ItemPageVariantReadModel variant, DateOnly firstDay, CancellationToken cancellationToken) =>
-        variant.ReferencePrice is null ? [] : await purchaseHistoryQuery.GetAsync(item.Game.Identifier, variant.Identifier, firstDay, cancellationToken);
-
     /// <summary>The first day with a price on or after a date, but never the last day of all.</summary>
     private static DateOnly NearestDay(IReadOnlyList<PurchaseHistoryDayReadModel> days, DateOnly date) =>
         days.Take(days.Count - 1).FirstOrDefault(day => day.Date >= date)?.Date ?? days[^2].Date;
-
-    /// <summary>Whether a price moved further in one day than the configured limit.</summary>
-    private bool IsJump(decimal before, decimal after)
-    {
-        var limit = 1m + (options.Value.MaximumDailyChangePercent / 100m);
-        return after > before * limit || before > after * limit;
-    }
-
-    /// <summary>
-    /// The day the page opens with: the first one after the last jump that is too large for one day. Such a jump is a wrong price
-    /// far more often than a real one, and no example should rest on it.
-    /// </summary>
-    private DateOnly ClearStart(IReadOnlyList<PurchaseHistoryDayReadModel> days)
-    {
-        for (var index = days.Count - 1; index > 0; index--)
-        {
-            var (before, after) = (days[index - 1].Close, days[index].Close);
-            if (IsJump(before, after))
-            {
-                return days[index].Date;
-            }
-        }
-
-        return days[0].Date;
-    }
 
     /// <summary>Finds the variant of <c>item-slug.variant-slug</c>, or the default one of an item slug or name.</summary>
     private async Task<(ItemPageReadModel? Item, ItemPageVariantReadModel? Variant)> FindVariantAsync(string asked, CancellationToken cancellationToken)

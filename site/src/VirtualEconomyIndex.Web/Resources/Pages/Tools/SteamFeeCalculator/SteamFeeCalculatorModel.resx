@@ -23,4 +23,5 @@
   <data name="Highest" xml:space="preserve"><value>Steam allows no price above {0}.</value></data>
   <data name="Calculate" xml:space="preserve"><value>Calculate</value></data>
   <data name="RowsHeading" xml:space="preserve"><value>Where the {0} goes</value></data>
+  <data name="CardAnswer" xml:space="preserve"><value>Of {0} you keep</value></data>
 </root>

@@ -60,6 +60,20 @@ public sealed class TradeUpOffers(
             cancellationToken) ?? TradeUpOfferList.Empty;
     }
 
+    /// <summary>The good contracts of the highest rarity that has any.</summary>
+    public async Task<IReadOnlyList<TradeUpMix>> GetGoodMixesAsync(string gameSlug, TradeUpOptions options, CancellationToken cancellationToken)
+    {
+        foreach (var rarity in settings.Value.Rarities.Reverse())
+        {
+            if ((await GetAsync(gameSlug, rarity, isStatTrak: false, options, cancellationToken)).GoodMixes is { Count: > 0 } mixes)
+            {
+                return mixes;
+            }
+        }
+
+        return [];
+    }
+
     /// <summary>The configured demands on a price behind a recommended contract, as of now.</summary>
     public TradeUpPriceCheck PriceCheck() => new(
         settings.Value.MinimumMarketplaces,
@@ -100,9 +114,9 @@ public sealed class TradeUpOffers(
                     part.Count))
                 .ToList();
             var result = ContractCalculator.Calculate(inputs, [.. inputs.Select(input => input.CollectionKey).Distinct().SelectMany(key => byCollection[key])], options);
-            if (PaysOff(result.ReturnOnInvestmentPercent) && AreConfirmed(result, [.. parts.Select(part => part.Offer.Skin)]))
+            if (result.ReturnOnInvestmentPercent is { } returnPercent && PaysOff(returnPercent) && AreConfirmed(result, [.. parts.Select(part => part.Offer.Skin)]))
             {
-                mixes.Add(new TradeUpMix(parts));
+                mixes.Add(new TradeUpMix(parts, returnPercent));
             }
         }
 

@@ -8,5 +8,6 @@ public sealed class CaseExpectedValueModule : IFeatureModule
     public void Register(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
         services.AddSingleton<IToolDescriptor, CaseExpectedValueToolDescriptor>();
+        services.AddScoped<IToolHighlight, CaseExpectedValueHighlight>();
     }
 }
