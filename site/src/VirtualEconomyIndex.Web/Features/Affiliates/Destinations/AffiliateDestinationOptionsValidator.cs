@@ -9,10 +9,7 @@ internal sealed class AffiliateDestinationOptionsValidator(IConfiguration config
     {
         ArgumentNullException.ThrowIfNull(options);
 
-        var blocked = (configuration.GetSection(AffiliateDestinationOptions.BlockedAdvertiserDomainsPath).Get<string[]>() ?? [])
-            .Where(domain => !string.IsNullOrWhiteSpace(domain))
-            .Select(domain => domain.Trim().TrimStart('.'))
-            .ToList();
+        var blocked = AffiliateDestinationOptions.ReadBlockedAdvertiserDomains(configuration);
         var failures = new List<string>();
         foreach (var (connectorName, marketplace) in options.Marketplaces)
         {

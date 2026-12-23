@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Html;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
+using VirtualEconomyIndex.Web.Components.TradingCard;
 
 namespace VirtualEconomyIndex.Web.Components.Stage;
 
@@ -30,6 +31,7 @@ namespace VirtualEconomyIndex.Web.Components.Stage;
 /// <param name="Extra">Markup of the page itself beside the button, such as a form.</param>
 /// <param name="Identifier">The id of the stage, for links to it.</param>
 /// <param name="Trail">The breadcrumb, printed on the ground above the name.</param>
+/// <param name="Cards">Drawn trading cards in place of the picture: one stands alone, several stand as a fan.</param>
 public sealed record StageContent(
     string Name,
     string? Kind = null,
@@ -51,4 +53,9 @@ public sealed record StageContent(
     string? ActionUrl = null,
     IHtmlContent? Extra = null,
     string? Identifier = null,
-    IReadOnlyList<BreadcrumbItem>? Trail = null);
+    IReadOnlyList<BreadcrumbItem>? Trail = null,
+    IReadOnlyList<TradingCardContent>? Cards = null)
+{
+    /// <summary>False when the change over the line says nothing, such as that of a small difference between two large amounts; the stage then prints none.</summary>
+    public bool HasMeaningfulChange { get; init; } = true;
+}

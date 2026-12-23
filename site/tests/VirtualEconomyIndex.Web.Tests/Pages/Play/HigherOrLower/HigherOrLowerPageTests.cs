@@ -7,13 +7,16 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
+using VirtualEconomyIndex.Web.Seo.Routing;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.Pages.Support;
+using VirtualEconomyIndex.Web.Tests.Seo.Routing;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Play.HigherOrLower;
 
@@ -26,6 +29,7 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
     private readonly HostingWebApplicationFactory baseFactory = new();
     private readonly WebApplicationFactory<Program> factory;
     private readonly FakeItemsQuery query = new();
+    private readonly FakeGameListQuery games = new() { Slugs = { "cs2" } };
     private readonly FakeTimeProvider timeProvider = new(new DateTimeOffset(2026, 12, 22, 12, 0, 0, TimeSpan.Zero));
 
     public HigherOrLowerPageTests()
@@ -33,6 +37,8 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         factory = baseFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
             services.AddScoped<IHigherOrLowerItemsQuery>(_ => query);
+            services.AddScoped<IGameListQuery>(_ => games);
+            services.AddSingleton<IGameSlugCache>(new ListedGames(games));
             services.AddSingleton<TimeProvider>(timeProvider);
         }));
     }
@@ -54,6 +60,19 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         Assert.Equal(new DateOnly(2026, 12, 21), query.LastRequest!.NewestPriceDate);
         Assert.Equal(new DateOnly(2026, 12, 8), query.LastRequest.OldestPriceDate);
         Assert.Contains("Question 1 of 10", html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("cs2")]
+    [InlineData("osrs")]
+    [InlineData("poe2")]
+    public async Task A_game_in_the_query_string_does_not_change_the_page(string gameSlug)
+    {
+        using var client = CreateClient();
+        using var response = await client.GetAsync(new Uri($"{PagePath}?gameSlug={gameSlug}", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("cs2", query.LastRequest!.GameSlug);
     }
 
     [Fact]
@@ -111,6 +130,9 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         Assert.Equal(PriceOf(document, "known"), decimal.Parse(card.GetAttribute("data-count-to")!, CultureInfo.InvariantCulture));
         Assert.Contains("/scripts/count-up.js", html, StringComparison.Ordinal);
         Assert.Single(document.QuerySelectorAll(".answer-track__step--right, .answer-track__step--wrong"));
+        var isRight = PriceOf(document, "known") > PriceOf(start, "known");
+        Assert.Equal(isRight ? "1" : "0", document.QuerySelector("[data-streak]")!.GetAttribute("data-streak"));
+        Assert.NotNull(document.QuerySelector(isRight ? ".price-duel--moved .price-duel__reaction--right" : ".price-duel--moved .price-duel__reaction--wrong"));
     }
 
     [Fact]
@@ -236,6 +258,46 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         Assert.Equal((NavigationArea.Footer, PagePath, "/learn/"), (entry.Area, entry.Path, entry.ParentPath));
     }
 
+    [Fact]
+    public async Task Another_released_game_has_its_own_address_with_its_own_items_and_the_two_link_to_each_other()
+    {
+        const string RuneScapePath = "/play/higher-or-lower-osrs/";
+        games.Slugs.Add("osrs");
+        using var client = CreateClient();
+        var (start, html) = await GetAsync(client, RuneScapePath);
+
+        Assert.Equal("osrs", query.Requests[0].GameSlug);
+        Assert.Equal(["RuneScapeWiki", "GrandExchangeDailyVolume"], query.Requests[0].Trades!.SourceNames);
+        Assert.EndsWith(RuneScapePath, start.QuerySelector("link[rel='canonical']")!.GetAttribute("href"), StringComparison.Ordinal);
+        Assert.Null(start.QuerySelector("#play [data-card] img"));
+        Assert.Contains("Question 1 of 10", html, StringComparison.Ordinal);
+        Assert.Equal([PagePath, RuneScapePath], start.QuerySelectorAll(".price-duel-top .choice-control a").Select(link => link.GetAttribute("href")));
+        Assert.Equal(RuneScapePath, start.QuerySelector(".price-duel-top [aria-current='true']")!.GetAttribute("href"));
+        Assert.StartsWith(RuneScapePath + "?round=2026-12-21", SubmitAddress(start, 0), StringComparison.Ordinal);
+
+        var (finished, _) = await GetAsync(client, $"{RuneScapePath}?round=2026-12-21&answers=hhhhhhhhhh");
+        Assert.EndsWith(RuneScapePath, finished.QuerySelector("textarea[readonly]")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains(finished.QuerySelectorAll("main a"), link => link.GetAttribute("href") == PagePath);
+        var (finishedDefault, _) = await GetAsync(client, $"{PagePath}?round=2026-12-21&answers=hhhhhhhhhh");
+        Assert.Contains(finishedDefault.QuerySelectorAll("main a"), link => link.GetAttribute("href") == RuneScapePath);
+        Assert.Equal([PagePath, RuneScapePath], await SitemapPathsAsync());
+    }
+
+    [Theory]
+    [InlineData("/play/higher-or-lower-cs2/", HttpStatusCode.MovedPermanently)]
+    [InlineData("/play/higher-or-lower-osrs/", HttpStatusCode.NotFound)]
+    [InlineData("/play/higher-or-lower-mtg/", HttpStatusCode.NotFound)]
+    public async Task The_default_game_has_one_address_and_a_game_that_is_not_released_or_configured_has_none(string path, HttpStatusCode expected)
+    {
+        // Magic: The Gathering is released here but has no settings; Old School RuneScape has settings but is not released here.
+        games.Slugs.Add("mtg");
+        using var client = CreateClient();
+        using var response = await client.GetAsync(new Uri(path, UriKind.Relative));
+
+        Assert.Equal(expected, response.StatusCode);
+        Assert.Equal(expected == HttpStatusCode.MovedPermanently ? PagePath : null, response.Headers.Location?.OriginalString);
+    }
+
     [GeneratedRegex(@"\d+\.\d+")]
     private static partial Regex AmountPattern();
 
@@ -281,6 +343,11 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         return paths;
     }
 
+    private sealed class ListedGames(FakeGameListQuery games) : IGameSlugCache
+    {
+        public bool Contains(string slug) => games.Slugs.Contains(slug);
+    }
+
     private sealed class FakeItemsQuery : IHigherOrLowerItemsQuery
     {
         /// <summary>The newest day with prices; a request for one day gets that day.</summary>
@@ -292,7 +359,9 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
 
         public int FirstHourItemCount { get; set; }
 
-        public HigherOrLowerItemsRequest? LastRequest { get; private set; }
+        public List<HigherOrLowerItemsRequest> Requests { get; } = [];
+
+        public HigherOrLowerItemsRequest? LastRequest => Requests.Count == 0 ? null : Requests[^1];
 
         public DateTime? LastBeforeHourUtc { get; private set; }
 
@@ -308,9 +377,12 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
 
         public Task<HigherOrLowerItemsReadModel?> GetAsync(HigherOrLowerItemsRequest request, CancellationToken cancellationToken)
         {
-            LastRequest = request;
+            Requests.Add(request);
             var priceDate = request.OldestPriceDate == request.NewestPriceDate ? request.NewestPriceDate : PriceDate;
-            return Task.FromResult<HigherOrLowerItemsReadModel?>(HigherOrLowerTestItems.ReadModel(priceDate, ItemCount));
+            var read = HigherOrLowerTestItems.ReadModel(priceDate, ItemCount);
+            return Task.FromResult<HigherOrLowerItemsReadModel?>(request.RequiresPicture
+                ? read
+                : read with { Items = [.. read.Items.Select(item => item with { ImageSourceUrl = null })] });
         }
     }
 }

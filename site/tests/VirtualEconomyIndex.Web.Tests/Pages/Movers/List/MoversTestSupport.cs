@@ -37,7 +37,7 @@ internal static class MoversTestSupport
             new PriceReadModel(12.50m, "USD", null, null, CalculatedAtUtc), 10m, 25m, 80);
 
     public static MoversReadModel Read(MoversDirection direction, params MoversRowReadModel[] rows) =>
-        new(new MoversGameReadModel(1, "cs2", "Counter-Strike 2"), MoversWindowKeys.Hours24, direction, rows.Length == 0 ? null : CalculatedAtUtc, rows);
+        new(new MoversGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"), MoversWindowKeys.Hours24, direction, rows.Length == 0 ? null : CalculatedAtUtc, rows);
 
     public static T Create<T>(
         Func<IMoversQuery, IPageIndexStateResolver, IPagePatternBuilder, IItemListNodeBuilder, IOptions<MoversListOptions>, T> create,

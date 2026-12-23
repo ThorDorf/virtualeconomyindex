@@ -4,29 +4,27 @@ using VirtualEconomyIndex.Web.Seo.Sitemaps;
 namespace VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 
 /// <summary>
-/// Adds the game to the static sitemap with the day its newest round started. It is left out while there is no round, and
-/// when the prices cannot be read, so the sitemap still lists every other page; the failure is logged.
+/// Adds the page of every game that has a round to the static sitemap, with the day its newest round started. When the prices
+/// cannot be read they are left out, so the sitemap still lists every other page; the failure is logged.
 /// </summary>
 public sealed partial class HigherOrLowerSitemapPathSource(
-    HigherOrLowerRoundReader roundReader,
+    HigherOrLowerGames games,
     ILogger<HigherOrLowerSitemapPathSource> logger) : StaticSitemapPathSource
 {
     protected override async ValueTask<IReadOnlyList<SitemapUrl>> GetPathsAsync(CancellationToken cancellationToken)
     {
         try
         {
-            var round = await roundReader.ReadAsync(null, null, cancellationToken);
-            return round is null
-                ? []
-                : [new SitemapUrl(HigherOrLowerModel.PagePath, (round.HasClosingPrices ? round.PriceDate.AddDays(1) : round.PriceDate).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc))];
+            var playable = await games.GetPlayableAsync(cancellationToken);
+            return [.. playable.Select(game => new SitemapUrl(game.Path, game.RoundStartDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc)))];
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            LogRoundUnreadable(exception, HigherOrLowerModel.PagePath);
+            LogRoundsUnreadable(exception);
             return [];
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "The page {Path} is left out of the sitemap because its prices could not be read.")]
-    private partial void LogRoundUnreadable(Exception exception, string path);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The pages of the price game are left out of the sitemap because their prices could not be read.")]
+    private partial void LogRoundsUnreadable(Exception exception);
 }

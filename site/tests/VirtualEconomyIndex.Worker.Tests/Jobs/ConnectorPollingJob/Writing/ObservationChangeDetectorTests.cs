@@ -304,6 +304,28 @@ public sealed class ObservationChangeDetectorTests
         Assert.Equal(ObservedAtUtc, cut);
     }
 
+    [Fact]
+    public void ASourceThatNeedsAReferencePriceShowsNoPriceWithoutOneAndLosesTheStoredOne()
+    {
+        var summaries = new Dictionary<int, ListingSummaryState> { [1] = new(10m, 4), [3] = new(10m, 4), [4] = new(10m, 4) };
+        var references = new Dictionary<int, decimal> { [3] = 10m, [4] = 10m };
+        var batch = Batch(
+            (1, Observation("Stored", 10m, 4) with { HighestBuyOrderPrice = 9m }),
+            (2, Observation("New", 10m, 4)),
+            (3, Observation("Rejected", 1000m, 4)),
+            (4, Observation("Accepted", 11m, 4) with { HighestBuyOrderPrice = 9m }),
+            (5, Observation("Only a buy order", null, 0) with { HighestBuyOrderPrice = 900m })) with
+        { RequiresReferencePrice = true };
+
+        var detection = Detect(batch, summaries, NoRates, references);
+
+        var rows = detection.SummaryGroups.SelectMany(group => group.Rows).ToDictionary(row => row.VariantIdentifier);
+        Assert.Equal([1, 3, 4], rows.Keys.Order());
+        Assert.All([rows[1], rows[3]], row => Assert.Equal((null, 0, null, true), (row.LowestPrice, row.Quantity, row.HighestBuyOrderPrice, row.HasChanged)));
+        Assert.Equal((11m, 9m), (rows[4].LowestPrice, rows[4].HighestBuyOrderPrice));
+        Assert.Equal(new PollWriteResult(5, 3, 1, 0, 0, Withheld: 2), detection.Result);
+    }
+
     private static ObservationChangeDetection Detect(
         PollBatch batch,
         IReadOnlyDictionary<int, ListingSummaryState> summaries,

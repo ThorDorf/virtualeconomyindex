@@ -118,6 +118,11 @@ These choices go beyond the design document, or settle a difference between docu
 | DES-073 | Accessibility audit | 1 | none |
 | DES-074 | Performance budget check | 1 | none |
 | DES-075 | Search head tag in the layout | 1 | none |
+| DES-076 | Showroom look: stage, graph on the stage and choice controls | 1 | `component:Stage`, `component:StageGraph`, `component:ChoiceControl`, `component:PictureNavigation`, `component:SentenceMenu`, `component:ItemGraphTile`, `component:ShareBars` |
+| DES-077 | A background colour that fits each picture | 1 | `component:ItemTint`, `contract:IItemPictureColour` |
+| DES-078 | Very cheap prices on graphs | 1 | none |
+| DES-079 | Specification of the item card and the share card | 1 | none |
+| DES-080 | Baseline images for the new look | 1 | none |
 
 ## Component task conventions
 
@@ -1295,6 +1300,8 @@ Cases required when they apply to the component (design document section 10.1): 
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Components/ItemCard/`, `site/src/VirtualEconomyIndex.Web/Styles/components/item-card.css`, `site/src/VirtualEconomyIndex.Web/Pages/StyleGuide/Examples/_ItemCard.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/StyleGuide/Fixtures/ItemCardFixtures.cs`, `site/tests/VirtualEconomyIndex.Web.Tests/Components/ItemCard/`, `site/tests/VirtualEconomyIndex.EndToEnd/Visual/Baselines/item-card/`
 - Read first: `docs/tasks/DES-design-system.md` section "Component task conventions"; `docs/09-interface-design-system.md` sections 4.4 (ItemCard and ItemGrid) and 9.2
 
+**State on 2026-12-22.** The component, its fixtures and markup tests exist in the look of TECH-15, which replaces the height of 208 pixels and the rarity edge. Missing: baseline images `item-card` and the accessibility scan (with DES-080).
+
 **Goal.** A fixed-height card for one item: image, name, price and change.
 
 **Steps.**
@@ -1322,6 +1329,8 @@ Cases required when they apply to the component (design document section 10.1): 
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Components/ItemGrid/`, `site/src/VirtualEconomyIndex.Web/Styles/components/item-grid.css`, `site/src/VirtualEconomyIndex.Web/Pages/StyleGuide/Examples/_ItemGrid.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/StyleGuide/Fixtures/ItemGridFixtures.cs`, `site/tests/VirtualEconomyIndex.Web.Tests/Components/ItemGrid/`, `site/tests/VirtualEconomyIndex.EndToEnd/Visual/Baselines/item-grid/`
 - Read first: `docs/tasks/DES-design-system.md` section "Component task conventions"; `docs/09-interface-design-system.md` section 4.4 (ItemCard and ItemGrid)
 
+**State on 2026-12-22.** The component, its fixtures and markup tests exist in the look of TECH-15, which replaces the six columns. Missing: baseline images `item-grid` and the accessibility scan (with DES-080).
+
 **Goal.** A headed grid of item cards.
 
 **Steps.**
@@ -1347,6 +1356,8 @@ Cases required when they apply to the component (design document section 10.1): 
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Components/MoversList/`, `site/src/VirtualEconomyIndex.Web/Resources/Components/MoversList/`, `site/src/VirtualEconomyIndex.Web/Styles/components/movers-list.css`, `site/src/VirtualEconomyIndex.Web/Pages/StyleGuide/Examples/_MoversList.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/StyleGuide/Fixtures/MoversListFixtures.cs`, `site/tests/VirtualEconomyIndex.Web.Tests/Components/MoversList/`, `site/tests/VirtualEconomyIndex.EndToEnd/Visual/Baselines/movers-list/`
 - Read first: `docs/tasks/DES-design-system.md` section "Component task conventions"; `docs/09-interface-design-system.md` sections 4.4 (MoversList), 4.2 (range buttons) and 12.1
+
+**State on 2026-12-22.** Not built. The home page and the movers pages use item cards (`Pages/Movers/`), so this list is probably not needed any more; the project manager decides. WEB-034 still depends on it.
 
 **Goal.** A card listing the top gainers or losers of one window.
 
@@ -1507,6 +1518,8 @@ Cases required when they apply to the component (design document section 10.1): 
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Components/PriceChart/`, `site/src/VirtualEconomyIndex.Web/Resources/Components/PriceChart/`, `site/src/VirtualEconomyIndex.Web/Styles/components/price-chart.css`, `site/src/VirtualEconomyIndex.Web/Pages/StyleGuide/Examples/_PriceChart.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/StyleGuide/Fixtures/PriceChartFixtures.cs`, `site/tests/VirtualEconomyIndex.Web.Tests/Components/PriceChart/`, `site/tests/VirtualEconomyIndex.EndToEnd/Visual/Baselines/price-chart/`
 - Read first: `docs/tasks/DES-design-system.md` section "Component task conventions"; `docs/09-interface-design-system.md` sections 6.4, 2.2 (series palette) and 6.5
+
+**State on 2026-12-22.** `PriceChart` draws up to six comparison series. Missing: the legend, the form to choose the series, the table columns and the style guide cases.
 
 **Goal.** PriceChart draws up to six marketplace series with a legend and a selection form.
 
@@ -2070,6 +2083,8 @@ Cases required when they apply to the component (design document section 10.1): 
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Shared/_ConsentBannerContainer.cshtml`, `site/src/VirtualEconomyIndex.Web/Components/ConsentBannerContainer/`, `site/src/VirtualEconomyIndex.Web/Styles/components/consent-banner-container.css`, `site/src/VirtualEconomyIndex.Web/Pages/StyleGuide/Examples/_ConsentBannerContainer.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/StyleGuide/Fixtures/ConsentBannerContainerFixtures.cs`, `site/tests/VirtualEconomyIndex.Web.Tests/Components/ConsentBannerContainer/`, `site/tests/VirtualEconomyIndex.EndToEnd/Visual/Baselines/consent-banner-container/`
 - Read first: `docs/tasks/DES-design-system.md` section "Component task conventions"; `docs/09-interface-design-system.md` sections 4.9 (ConsentBanner container), 3.4, 2.5 and 7 (layout shift rule 4); decision MON-6
 
+**State on 2026-12-22.** The container exists and shows the cookie choice of the site itself (MON-044). Missing: the place for a consent platform, the style guide entry and the baseline images.
+
 **Goal.** The fixed, empty container into which the consent platform renders, sized so it never shifts or dominates the page.
 
 **Steps.**
@@ -2217,3 +2232,128 @@ Cases required when they apply to the component (design document section 10.1): 
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
 **Out of scope.** Any file under `Seo/`.
+
+## Added on 2026-12-22
+
+What was built without a task of its own, and the gaps that are known.
+
+### DES-076 Showroom look: stage, graph on the stage and choice controls
+
+- Phase: 1
+- Size: L
+- Model: standard
+- Provides: component:Stage, component:StageGraph, component:ChoiceControl, component:PictureNavigation, component:SentenceMenu, component:ItemGraphTile, component:ShareBars
+- Depends on: DES-004, DES-007, DES-044
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Components/Stage/`, `site/src/VirtualEconomyIndex.Web/Components/StageGraph/`, `site/src/VirtualEconomyIndex.Web/Components/ChoiceControl/`, `site/src/VirtualEconomyIndex.Web/Components/PictureNavigation/`, `site/src/VirtualEconomyIndex.Web/Components/SentenceMenu/`, `site/src/VirtualEconomyIndex.Web/Components/ItemGraphTile/`, `site/src/VirtualEconomyIndex.Web/Components/ShareBars/`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/stage-graph.js`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/count-up.js`, `site/tests/VirtualEconomyIndex.Web.Tests/Components/Stage/`
+- Read first: `docs/01-decisions.md` TECH-15; `docs/09-interface-design-system.md` section 7
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. Every page opens with one subject on a coloured stage: its picture, one large number and its graph. The choices are large and read like a sentence.
+
+**Steps.**
+1. The stage and its graph, drawn on the server; a script reads out the day under the pointer.
+2. The controls to choose with pictures, buttons and a sentence.
+3. Tiles with a graph and bars for shares.
+
+**Acceptance.**
+- [ ] Every component has a case in the style guide.
+- [ ] Every page works without JavaScript and keeps to the budgets.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Baseline images (DES-080).
+
+### DES-077 A background colour that fits each picture
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: component:ItemTint, contract:IItemPictureColour
+- Depends on: DES-076, contract:IItemImageUrlProvider
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Images/ItemPictureColour.cs`, `site/src/VirtualEconomyIndex.Web/Features/Images/item-picture-colours.txt`, `site/src/VirtualEconomyIndex.Web/Components/ItemTint/`, `infrastructure/item_picture_colours.py`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Images/ItemPictureColourTests.cs`
+- Read first: `docs/01-decisions.md` TECH-15
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. The stage and the cards take a soft colour from the picture of the item.
+
+**Steps.**
+1. A script works out one of twelve hues per picture and writes them to a file.
+2. The site reads the file at start; a picture without a line stays neutral.
+
+**Acceptance.**
+- [ ] An unknown picture is neutral and never an error.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** A colour for games without pictures.
+
+### DES-078 Very cheap prices on graphs
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: none
+- Depends on: DES-076, component:PriceChart
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Components/Stage/StageNumberFormat.cs`, `site/src/VirtualEconomyIndex.Web/Components/ChartRendering/SvgChartRenderer.cs`, `site/tests/VirtualEconomyIndex.Web.Tests/Components/Stage/StageNumberFormatTests.cs`
+- Read first: `docs/09-interface-design-system.md` (charts); note of DES-076
+
+**Goal.** Added 2026-12-22 (project manager). The graph of an item that costs less than a cent shows its price, not "$0.00". `StageNumberFormat` and `stage-graph.js` write two decimals and the values in the page are cut to four; the price line of the same page is right.
+
+**Steps.**
+1. Give the graph the same rule for small amounts as the price line, on the server and in `stage-graph.js`.
+2. Keep enough digits in the values the script reads (`StageGraphViewComponent`).
+3. Check the axis: neighbouring labels are never the same text.
+
+**Acceptance.**
+- [ ] A series between $0.002 and $0.009 shows different labels and no "$0.00", with and without JavaScript.
+- [ ] A series above one dollar looks as before.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Amounts in the money of a game.
+
+### DES-079 Specification of the item card and the share card
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: none
+- Depends on: DES-072, DES-076
+- Locks: none
+- Owned paths: `docs/09-interface-design-system.md`
+- Read first: `docs/01-decisions.md` TECH-15; notes of DES-072, DES-076 and DES-077
+
+**Goal.** Added 2026-12-22 (project manager). `docs/09-interface-design-system.md` still describes the look before TECH-15. Section 4.4 has the old item card (208 pixels high, a rarity edge, six columns) and section 4.11 the old dark share card.
+
+**Steps.**
+1. Rewrite the item card and the item grid in section 4.4 from the component as built.
+2. Rewrite the share card in section 4.11.
+3. Add the components of DES-076 and `ItemTint` in the same form.
+
+**Acceptance.**
+- [ ] Sections 4.4 and 4.11 match the code; every component of DES-076 has a paragraph.
+- [ ] `python3 docs/tasks/tools/task_index.py check` reports 0 problems.
+
+**Out of scope.** Changing any component.
+
+### DES-080 Baseline images for the new look
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: none
+- Depends on: DES-076, component:ShareCard, component:SearchResults
+- Locks: none
+- Owned paths: `site/tests/VirtualEconomyIndex.EndToEnd/Visual/Baselines/stage/`, `site/tests/VirtualEconomyIndex.EndToEnd/Visual/Baselines/stage-graph/`, `site/tests/VirtualEconomyIndex.EndToEnd/Visual/Baselines/choice-control/`, `site/tests/VirtualEconomyIndex.EndToEnd/Visual/Baselines/picture-navigation/`, `site/tests/VirtualEconomyIndex.EndToEnd/Visual/Baselines/sentence-menu/`, `site/tests/VirtualEconomyIndex.EndToEnd/Visual/Baselines/item-graph-tile/`, `site/tests/VirtualEconomyIndex.EndToEnd/Visual/Baselines/share-bars/`, `site/tests/VirtualEconomyIndex.EndToEnd/Visual/Baselines/search-results/`, `site/tests/VirtualEconomyIndex.EndToEnd/Visual/Baselines/share-card/`
+- Read first: `docs/09-interface-design-system.md`; `infrastructure/update-visual-baselines.sh`
+
+**Goal.** Added 2026-12-22 (project manager). A change of the look is seen before it is published. The components of DES-076 and the search results have no baseline image, and the images of older components show the look before TECH-15.
+
+**Steps.**
+1. Give the graph of the stage a case in the style guide; it has none yet. Make every baseline again with the script and look through all of them. The images of older components change in the same run; the pull request names them as an exception to the owned paths.
+2. Correct what the accessibility scan reports.
+
+**Acceptance.**
+- [ ] Every component in the style guide has a current image in light and dark.
+- [ ] The visual and accessibility tests pass.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** New components. The images of `item-card` and `item-grid` belong to DES-041 and DES-042.

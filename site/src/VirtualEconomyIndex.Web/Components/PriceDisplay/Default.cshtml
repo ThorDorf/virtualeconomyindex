@@ -14,7 +14,7 @@
 }
 else
 {
-  <data class="price-display__value numeric" value="@Model.InvariantAmount" @Model.ConversionAttribute title="@Model.Title">@Model.PriceText</data>
+  <data class="price-display__value numeric" value="@Model.InvariantAmount" @Model.ConversionAttribute title="@Model.Title"><coin-text>@Model.PriceText</coin-text></data>
   if (Model.TradeUnitText is not null)
   {
     <span class="price-display__units numeric">@Model.TradeUnitText</span>

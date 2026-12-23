@@ -1,6 +1,7 @@
 @* One skin per slot and what they cost together. Without the script it is the cheapest kit; the script lets every slot leaf through its skins. *@
 @model VirtualEconomyIndex.Web.Pages.Games.Kit.GameKitModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Kit.GameKitSection> Text
+<require-style name="game-kit" />
 <require-script name="game-kit" />
 <section class="page-section game-kit" aria-labelledby="game-kit-heading" data-enhance="game-kit" data-own-kit="@Text["OwnKit"]">
   <div class="game-kit__head">

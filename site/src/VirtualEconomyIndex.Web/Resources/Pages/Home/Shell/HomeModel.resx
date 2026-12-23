@@ -13,6 +13,7 @@
   <data name="GameItemCount" xml:space="preserve"><value>{0:N0} items tracked</value></data>
   <data name="Lead" xml:space="preserve"><value>Live prices for {0} game items, compared across {1} marketplaces.</value></data>
   <data name="CardWindow24Hours" xml:space="preserve"><value>24 hours</value><comment>The card reads "in {0}" to screen readers.</comment></data>
+  <data name="MoversLink" xml:space="preserve"><value>See what moved today in every game</value></data>
   <data name="GameTitle" xml:space="preserve"><value>Higher or lower?</value></data>
   <data name="GameLead" xml:space="preserve"><value>Two items, one price. Guess whether the other one costs more, ten times in a row.</value></data>
   <data name="GameAction" xml:space="preserve"><value>Play today&apos;s round</value></data>

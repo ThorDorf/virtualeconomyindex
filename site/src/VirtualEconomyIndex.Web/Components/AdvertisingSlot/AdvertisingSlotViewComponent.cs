@@ -12,19 +12,22 @@ namespace VirtualEconomyIndex.Web.Components.AdvertisingSlot;
 /// </summary>
 public sealed class AdvertisingSlotViewComponent : ViewComponent
 {
-    /// <summary>The page the house promotion's action links to (product specification section 5, <c>/account/alerts/</c>).</summary>
-    public const string PromotionActionUrl = "/account/alerts/";
-
     private readonly IAdvertisingSlotPolicy policy;
+    private readonly IAdvertisingSlotBreakpointProvider breakpointProvider;
+    private readonly IHousePromotionProvider promotionProvider;
     private readonly IOptionsMonitor<AdvertisingSlotOptions> options;
     private readonly IStringLocalizer<AdvertisingSlotViewComponent> localizer;
 
     public AdvertisingSlotViewComponent(
         IAdvertisingSlotPolicy policy,
+        IAdvertisingSlotBreakpointProvider breakpointProvider,
+        IHousePromotionProvider promotionProvider,
         IOptionsMonitor<AdvertisingSlotOptions> options,
         IStringLocalizer<AdvertisingSlotViewComponent> localizer)
     {
         this.policy = policy ?? throw new ArgumentNullException(nameof(policy));
+        this.breakpointProvider = breakpointProvider ?? throw new ArgumentNullException(nameof(breakpointProvider));
+        this.promotionProvider = promotionProvider ?? throw new ArgumentNullException(nameof(promotionProvider));
         this.options = options ?? throw new ArgumentNullException(nameof(options));
         this.localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
     }
@@ -44,14 +47,18 @@ public sealed class AdvertisingSlotViewComponent : ViewComponent
             return Content(string.Empty);
         }
 
+        var breakpoints = breakpointProvider.GetBreakpoints(slot, ViewContext);
         var model = new AdvertisingSlotViewModel(
             KebabName: ToKebabName(slot),
+            WidthClass: breakpoints switch
+            {
+                { Desktop: true, Mobile: false } => " advertising-slot--desktop-only",
+                { Desktop: false, Mobile: true } => " advertising-slot--mobile-only",
+                _ => string.Empty,
+            },
             LabelText: localizer[housePromotionOnly ? "LabelHousePromotion" : "LabelAdvertisement"].Value,
             PromotionHidden: !housePromotionOnly,
-            PromotionHeading: localizer["PromotionHeading"].Value,
-            PromotionText: localizer["PromotionText"].Value,
-            PromotionActionText: localizer["PromotionAction"].Value,
-            PromotionActionUrl: PromotionActionUrl,
+            Promotion: promotionProvider.GetPromotion(slot, ViewContext),
             CloseButtonLabel: isAnchor ? localizer["CloseAdvertisement"].Value : null);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.

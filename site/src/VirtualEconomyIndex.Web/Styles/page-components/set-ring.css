@@ -1,0 +1,202 @@
+/* SetRing: the parts of a set as a ring, each as wide as its share of the price; a ticked part goes quiet. */
+
+.item-stage.set-ring {
+  min-height: 0;
+  gap: calc(var(--spacing) * 8);
+  margin-block-start: 2px;
+  padding-block: calc(var(--spacing) * 12);
+}
+
+.set-ring .item-stage__ground {
+  cursor: auto;
+}
+
+.set-ring__picture {
+  position: relative;
+  align-self: center;
+  width: min(100%, 21rem);
+}
+
+.set-ring__circle {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.set-ring__piece {
+  fill: none;
+  stroke: var(--set-ring-colour, var(--color-tint-step-6));
+  stroke-width: 22;
+  transition: stroke-width var(--duration-slow) var(--ease-standard), opacity var(--duration-slow) var(--ease-standard);
+}
+
+.set-ring__piece[data-owned] {
+  stroke-width: 4;
+  opacity: 0.45;
+}
+
+/* Steps of the colour of the item, the largest part the strongest, so that the ring stays one object. */
+.set-ring__piece:nth-child(1),
+.set-ring__parts > :nth-child(1) { --set-ring-colour: var(--color-tint-step-1); }
+.set-ring__piece:nth-child(2),
+.set-ring__parts > :nth-child(2) { --set-ring-colour: var(--color-tint-step-2); }
+.set-ring__piece:nth-child(3),
+.set-ring__parts > :nth-child(3) { --set-ring-colour: var(--color-tint-step-3); }
+.set-ring__piece:nth-child(4),
+.set-ring__parts > :nth-child(4) { --set-ring-colour: var(--color-tint-step-4); }
+.set-ring__piece:nth-child(5),
+.set-ring__parts > :nth-child(5) { --set-ring-colour: var(--color-tint-step-5); }
+.set-ring__piece:nth-child(6),
+.set-ring__parts > :nth-child(6) { --set-ring-colour: var(--color-tint-step-6); }
+
+.set-ring__total {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-weight: 600;
+}
+
+.set-ring__number {
+  font-size: clamp(4rem, 9vw, 6rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+}
+
+.set-ring__unit {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-heading-3);
+}
+
+/* The lines of the longest sentence are kept free, so that the list does not jump when the sentence changes. */
+.set-ring__comparison {
+  min-height: 4.35em;
+  margin: calc(var(--spacing) * 4) 0 0;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+
+.set-ring__parts {
+  margin: calc(var(--spacing) * 4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.set-ring__part {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-height: 48px;
+  font-weight: 600;
+}
+
+.set-ring__part:has(:enabled) {
+  cursor: pointer;
+}
+
+.set-ring__part > .numeric {
+  flex: none;
+  white-space: nowrap;
+}
+
+.set-ring__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.set-ring__part:has(:checked) {
+  color: var(--color-ink-secondary);
+  font-weight: 500;
+}
+
+.set-ring__part:has(:checked) .numeric {
+  text-decoration: line-through;
+}
+
+/* The box is the colour of its piece: full while the part is missing, hollow with a check once it is owned. */
+.set-ring__box {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  border: 2px solid var(--set-ring-colour, var(--color-tint-step-6));
+  border-radius: var(--radius-full);
+  background: var(--set-ring-colour, var(--color-tint-step-6));
+  cursor: inherit;
+}
+
+.set-ring__box:checked {
+  background: transparent;
+}
+
+.set-ring__box:checked::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 7px;
+  box-sizing: border-box;
+  width: 7px;
+  height: 11px;
+  border: solid var(--color-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.set-ring__box:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.set-ring__hint {
+  margin: calc(var(--spacing) * 3) 0 0;
+  color: var(--color-ink-secondary);
+}
+
+@media (scripting: none) {
+  .set-ring__hint {
+    display: none;
+  }
+}
+
+@media (width >= 48rem) {
+  .item-stage.set-ring {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 16);
+    padding-block: calc(var(--spacing) * 20);
+  }
+
+  .set-ring__picture {
+    flex: 0 1 30rem;
+    align-self: center;
+    width: auto;
+  }
+
+  .set-ring__words {
+    flex: 0 1 34rem;
+  }
+
+  .set-ring__comparison {
+    min-height: 2.9em;
+  }
+
+  .item-stage.set-ring h2 {
+    font-size: clamp(2.5rem, 4.5vw, 4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .set-ring__piece {
+    transition: none;
+  }
+}

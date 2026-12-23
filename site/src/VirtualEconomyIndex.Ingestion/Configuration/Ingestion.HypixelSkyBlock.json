@@ -19,6 +19,7 @@
       "TermsReviewedOnDate": "2026-12-22",
       "BazaarPath": "v2/skyblock/bazaar",
       "CurrencyCode": "SKYCOINS",
+      "MinimumWeeklyPurchases": 20,
       "MaximumMinutesBehind": 60
     }
   },

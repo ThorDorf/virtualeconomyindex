@@ -29,6 +29,19 @@
   {
     <item-image class="item-stage__image" image-key="@content.ImageKey" alt="@content.ImageAlternativeText" size="512" priority="@(Model.HeadingTag == "h1")" />
   }
+  @if (content.Cards is { Count: > 0 } cards)
+  {
+    <div class="item-stage__cards">
+      @if (cards.Count == 1)
+      {
+        <vc:trading-card content="@cards[0]" />
+      }
+      else
+      {
+        <vc:trading-card-fan cards="@cards" />
+      }
+    </div>
+  }
   <div class="item-stage__foot">
     <div>
       @if (content.Number is not null)

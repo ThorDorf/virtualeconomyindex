@@ -26,6 +26,7 @@ using VirtualEconomyIndex.Web.Seo.Metadata;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.Product;
+using VirtualEconomyIndex.Web.Tests.Components.TradingCard;
 using VirtualEconomyIndex.Web.Tests.Components.Formatting;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
@@ -109,7 +110,7 @@ internal static class VariantTestSupport
         var model = new VariantModel(
             new FakeVariantPageQuery(variantPage),
             new ItemPageContextFactory(new FakeItemPageQuery(item), new FakeComparisonQuery(), new FakeIndexStates()),
-            new ItemPageBodyBuilder(linkBuilder, formatter, Localizer<ItemModel>(), itemOptions, new FakeItemPictureColour()),
+            new ItemPageBodyBuilder(linkBuilder, formatter, Localizer<ItemModel>(), itemOptions, new FakeItemPictureColour(), TradingCardFactoryFixture.Create()),
             new PageSectionLoader<ItemPageContext>(sections, NullLogger<PageSectionLoader<ItemPageContext>>.Instance),
             Services.GetRequiredService<IPagePatternBuilder>(),
             Services.GetRequiredService<IImageAlternativeTextBuilder>(),

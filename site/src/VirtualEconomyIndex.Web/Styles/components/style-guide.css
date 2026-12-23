@@ -39,3 +39,7 @@
 .style-guide-shadow-overlay {
   box-shadow: var(--shadow-overlay);
 }
+
+.style-guide-trading-card {
+  max-width: 16rem;
+}

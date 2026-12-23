@@ -10,7 +10,7 @@ namespace VirtualEconomyIndex.Data.Queries.Marketplaces;
 /// <param name="Fees">The configured fees with their verification date (<see cref="MarketplaceFeeSettings.VerifiedOn"/>).</param>
 /// <param name="CoverageByGame">Per game: variants with a current price here and all variants of the game, ordered by game name.</param>
 /// <param name="CheapestShare">
-/// The rows of <c>reference_prices</c> whose lowest marketplace is this one, divided by all priced rows, 4 decimals
+/// The Counter-Strike 2 rows of <c>reference_prices</c> whose lowest marketplace is this one, divided by all priced rows of the game, 4 decimals
 /// (the same figure as <c>CheapestShare</c> of <c>MarketplaceList</c>).
 /// </param>
 /// <param name="CheapestShareHistory">

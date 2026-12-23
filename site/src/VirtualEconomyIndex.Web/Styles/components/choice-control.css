@@ -28,11 +28,18 @@
   text-decoration: none;
 }
 
-.choice-control__link[aria-current] {
+button.choice-control__link {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.choice-control__link:is([aria-current], [aria-pressed="true"]) {
   color: var(--color-canvas);
 }
 
-.choice-control__link[aria-current]::before {
+.choice-control__link:is([aria-current], [aria-pressed="true"])::before {
   content: "";
   position: absolute;
   inset: 5px 0;
@@ -57,7 +64,7 @@
 }
 
 @media (hover: hover) {
-  .choice-control__link:not([aria-current]):hover {
+  .choice-control__link:not([aria-current], [aria-pressed="true"]):hover {
     color: var(--color-ink);
   }
 }

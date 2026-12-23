@@ -25,13 +25,13 @@ public sealed partial class ConnectorPauseHandler(
 
         HttpResponseMessage response = await base.SendAsync(request, cancellationToken).ConfigureAwait(false);
 
-        if (response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.Forbidden)
+        ConnectorBackoffOptions backoff = connectorOptions.Get(connectorName).Backoff;
+        if (response.StatusCode is HttpStatusCode.TooManyRequests || (response.StatusCode is HttpStatusCode.Forbidden && backoff.PauseOnForbidden))
         {
             int statusCode = (int)response.StatusCode;
             TimeSpan? retryAfter = ReadRetryAfter(response);
             response.Dispose();
 
-            ConnectorBackoffOptions backoff = connectorOptions.Get(connectorName).Backoff;
             DateTime resumeAtUtc = pauseRegistry.RecordBlockedResponse(connectorName, retryAfter, backoff);
             LogConnectorPaused(connectorName, statusCode, resumeAtUtc);
             throw new ConnectorPausedException(connectorName, resumeAtUtc, statusCode);

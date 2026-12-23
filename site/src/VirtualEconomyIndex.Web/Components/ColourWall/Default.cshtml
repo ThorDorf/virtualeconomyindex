@@ -1,0 +1,35 @@
+@model VirtualEconomyIndex.Web.Components.ColourWall.ColourWallContent
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.ColourWall.ColourWallViewComponent> Text
+<require-style name="colour-wall" />
+<require-script name="colour-wall" />
+<section class="page-section colour-wall" aria-labelledby="colour-wall-heading" data-enhance="colour-wall">
+  <div class="colour-wall__head">
+    <h2 id="colour-wall-heading">@Model.Heading</h2>
+    <div class="choice-control" role="group" aria-label="@Text["OrderLabel"]" hidden>
+      <div class="choice-control__list">
+        <button class="choice-control__link" type="button" aria-pressed="true" data-order="colour">@Text["OrderColour"]</button>
+        <button class="choice-control__link" type="button" aria-pressed="false" data-order="price">@Text["OrderPrice"]</button>
+      </div>
+    </div>
+  </div>
+  @if (Model.Lead is not null)
+  {
+    <p class="colour-wall__lead">@Model.Lead</p>
+  }
+  <ul class="colour-wall__tiles">
+    @foreach (var tile in Model.Tiles)
+    {
+      <li data-price="@tile.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+        <a class="colour-wall__tile" href="@tile.Url" data-colour-ink="@tile.Colour.Ink" data-metallic="@(tile.Colour.IsMetallic ? "true" : null)">
+          <svg class="colour-wall__colour" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="@tile.Colour.Hex" /></svg>
+          <span class="colour-wall__name">@tile.Name</span>
+          <span class="colour-wall__price numeric">@tile.PriceText</span>
+        </a>
+      </li>
+    }
+  </ul>
+  @if (Model.AllItemsUrl is not null)
+  {
+    <p class="colour-wall__more"><a href="@Model.AllItemsUrl">@Model.AllItemsText</a></p>
+  }
+</section>

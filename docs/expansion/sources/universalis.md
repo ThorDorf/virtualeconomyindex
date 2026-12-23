@@ -54,3 +54,20 @@ What was read at the source:
 ## Point 4. Attribution
 
 Universalis publishes no required attribution wording that could be read. Proposed text for EXP-030 (configuration): `Prices from Universalis (crowd-sourced Final Fantasy XIV market board data)`, linked to `https://universalis.app/`. It must not imply endorsement by Universalis or Square Enix.
+
+## Live check, 2026-12-22 (EXP-030)
+
+Read at the source: `https://universalis.app/swagger/v2/swagger.json` (the documentation itself) and live answers. This replaces the conservative defaults above.
+
+| Item | Result |
+|---|---|
+| Identifiers per call | at most 100, for `/api/v2/aggregated/` and `/api/v2/history/` ("Up to 100 item IDs can be comma-separated"). The connector asks for 50, because groups of 100 were answered with status 504 for the data centre Mana again and again, and groups of 20 to 50 were not |
+| Preferred endpoint | the documentation strongly prefers `/aggregated/` when single offers are not needed, because it uses only cached values |
+| `averageSalePrice`, `dailySaleVelocity` | from the sales of the last 4 days |
+| History | at most 99,999 entries per item are documented; 9,999 came back in practice. Each entry holds the name of the buyer, which is never read or stored |
+| Rate limit | still not stated in the documentation. One poll sends 6 requests at a time and at most 6 per second; about 85 seconds for one data centre, every two hours |
+| Marketable items | 16,845 |
+| Names and categories | XIVAPI v2, `https://v2.xivapi.com/api/sheet/Item`, 500 rows per page |
+| Terms | none found; the about page still says that everything is open for anyone to use |
+
+Square Enix's Materials Usage License (read as a copy on the Final Fantasy XIV Online Wiki) covers screenshots, video and artwork and does not allow commercial use of them. The site uses none. The trademark notice stands in `content/articles/how-we-measure-final-fantasy-xiv-prices.md`.

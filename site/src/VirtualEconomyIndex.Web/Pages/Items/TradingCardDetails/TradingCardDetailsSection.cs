@@ -1,7 +1,12 @@
 using Microsoft.Extensions.Localization;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Domain.Slugs;
+using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
+using VirtualEconomyIndex.Web.Seo.IndexStates;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.TradingCardDetails;
 
@@ -9,16 +14,23 @@ namespace VirtualEconomyIndex.Web.Pages.Items.TradingCardDetails;
 /// "About this card" of a Pokémon or Yu-Gi-Oh! card: its set, number and rarity, what the market price means, and the notice the source of
 /// the prices asks for. Null for every other game.
 /// </summary>
-public sealed class TradingCardDetailsSection(IStringLocalizer<TradingCardDetailsSection> text) : IPageSection<ItemPageContext>
+public sealed class TradingCardDetailsSection(IStringLocalizer<TradingCardDetailsSection> text,
+    IPageIndexStateResolver indexStates,
+    IDisplayFormatter formatter) : IPageSection<ItemPageContext>
 {
     public int Order => 350;
 
     public string PartialPath => "~/Pages/Items/TradingCardDetails/_TradingCardDetails.cshtml";
 
-    public ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
+    public async ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
         var item = context.Item;
+        if (SealedTradingCardProduct.TryRead(item.Item.AttributesJson) is { } product)
+        {
+            return await CreateSealedModelAsync(item, product, cancellationToken);
+        }
+
         object? model = item.Game.Slug switch
         {
             TradingCardGames.Pokemon when GameAttributeSerializer.Deserialize<PokemonCard>(item.Item.AttributesJson) is { } card =>
@@ -27,7 +39,40 @@ public sealed class TradingCardDetailsSection(IStringLocalizer<TradingCardDetail
                 CreateModel(TradingCardGames.YuGiOh, card.SetName, card.Number, card.Rarity, card.CardType),
             _ => null,
         };
-        return ValueTask.FromResult(model);
+        return model;
+    }
+
+    /// <summary>The words about a sealed product: what its kind is, its set and the way to the cards that can be inside.</summary>
+    private async Task<TradingCardDetailsModel> CreateSealedModelAsync(ItemPageReadModel item, SealedTradingCardProduct product, CancellationToken cancellationToken)
+    {
+        var facts = new List<string>();
+        string? setPath = null;
+        if (product.SetName is { } setName)
+        {
+            facts.Add(text["Set", setName].Value);
+            if (product.SetReleasedOn is { } releasedOn)
+            {
+                facts.Add(text["SetReleased", formatter.FormatDate(new DateTimeOffset(releasedOn.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))].Value);
+            }
+
+            // A set without a page of its own, or with an address that was already taken, gets no link.
+            var path = $"/{item.Game.Slug}/{SlugGenerator.Generate(setName, nameof(ItemCategory), product.SetIdentifier).Value}/";
+            setPath = await indexStates.ResolveAsync(path, cancellationToken) == IndexState.Hidden ? null : path;
+        }
+        else
+        {
+            facts.Add(text["SealedNoSet"].Value);
+        }
+
+        var about = text["About." + SlugGenerator.Generate(product.SealedKind!, nameof(ItemCategory), product.ProductIdentifier).Value];
+        return new TradingCardDetailsModel(
+            text["SealedHeading"].Value,
+            text["SealedPrice"].Value,
+            facts,
+            text["SourceNotice"].Value,
+            about.ResourceNotFound ? null : about.Value,
+            setPath,
+            setPath is null ? null : text["SetLink", product.SetName!].Value);
     }
 
     private TradingCardDetailsModel CreateModel(string gameSlug, string setName, string number, string? rarity, string? cardType)
@@ -48,4 +93,4 @@ public sealed class TradingCardDetailsSection(IStringLocalizer<TradingCardDetail
 }
 
 /// <summary>The model of <c>_TradingCardDetails.cshtml</c>.</summary>
-public sealed record TradingCardDetailsModel(string Heading, string PriceText, IReadOnlyList<string> Facts, string SourceNotice);
+public sealed record TradingCardDetailsModel(string Heading, string PriceText, IReadOnlyList<string> Facts, string SourceNotice, string? About = null, string? SetPath = null, string? SetLinkText = null);

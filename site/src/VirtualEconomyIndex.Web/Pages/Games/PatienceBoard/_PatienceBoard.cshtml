@@ -1,0 +1,27 @@
+@* Buy now or wait: two prices per item. Without the script a list of links; the script turns each row into a button that changes the sentence. *@
+@model VirtualEconomyIndex.Web.Pages.Games.PatienceBoard.PatienceBoardModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.PatienceBoard.PatienceBoardModel> Text
+<require-style name="patience-board" />
+<require-script name="patience-board" />
+<section class="page-section patience-board" aria-labelledby="patience-board-heading" data-item-tint="@Model.Tint" data-enhance="patience-board">
+  <div class="patience-board__answer">
+    <h2 id="patience-board-heading" class="patience-board__heading">@Text["Heading"]</h2>
+    <p class="patience-board__sentence" aria-live="polite">@Text["SentenceStart"] <span class="numeric" data-saving>@Model.First.SavingText</span> @Text["SentenceEnd"] <a data-name href="@Model.First.Path">@Model.First.Name</a></p>
+    <dl class="patience-board__prices">
+      <div><dt>@Text["Now"]</dt><dd class="numeric" data-now>@Model.First.NowText</dd></div>
+      <div><dt>@Text["Order"]</dt><dd class="numeric" data-order>@Model.First.OrderText</dd></div>
+    </dl>
+    <p class="patience-board__note">@Text["Note"]</p>
+  </div>
+  <ul class="patience-board__items">
+    @foreach (var item in Model.Items)
+    {
+      <li data-chosen="@(item == Model.First ? "true" : "false")" data-saving="@item.SavingText" data-now="@item.NowText" data-order="@item.OrderText">
+        <button class="patience-board__choice" type="button" aria-pressed="@(item == Model.First ? "true" : "false")" hidden>@item.Name</button>
+        <a class="patience-board__name" href="@item.Path">@item.Name</a>
+        <span class="patience-board__share numeric">@item.ShareText</span>
+        <svg class="patience-board__bar" aria-hidden="true" focusable="false"><rect width="@(item.BarWidth)%" height="100%" rx="4"></rect></svg>
+      </li>
+    }
+  </ul>
+</section>

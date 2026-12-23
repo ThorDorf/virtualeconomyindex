@@ -1,0 +1,17 @@
+{
+  "itemIDs": [ 5057, 39727 ],
+  "items": {
+    "5057": {
+      "itemID": 5057,
+      "entries": [
+        { "hq": true, "pricePerUnit": 1500, "quantity": 1, "timestamp": 1798804800, "worldName": "Example", "worldID": 73 },
+        { "hq": false, "pricePerUnit": 900, "quantity": 10, "timestamp": 1798714800, "worldName": "Example", "worldID": 73 },
+        { "hq": false, "pricePerUnit": 1000, "quantity": 5, "timestamp": 1798714700, "worldName": "Example", "worldID": 73 },
+        { "hq": false, "pricePerUnit": 99999999, "quantity": 1, "timestamp": 1798714600, "worldName": "Example", "worldID": 79 },
+        { "hq": true, "pricePerUnit": 1400, "quantity": 2, "timestamp": 1798714500, "worldName": "Example", "worldID": 73 },
+        { "hq": true, "pricePerUnit": 1600, "quantity": 3, "timestamp": 1798714400, "worldName": "Example", "worldID": 73 }
+      ]
+    },
+    "39727": { "itemID": 39727, "entries": [] }
+  }
+}

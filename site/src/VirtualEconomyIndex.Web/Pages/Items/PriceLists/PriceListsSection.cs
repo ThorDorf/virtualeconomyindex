@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
+using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -11,7 +12,7 @@ namespace VirtualEconomyIndex.Web.Pages.Items.PriceLists;
 
 /// <summary>
 /// Where to go next from an item of a game with price lists (task EXP-010): the big items of the list the item is on, or of the
-/// most traded items when it is on none, and links to every list. A list that takes too long or has no prices is left out.
+/// most traded items when it is on none, and links to every list. The hub of the game shows the same. A list that takes too long or has no prices is left out.
 /// </summary>
 public sealed partial class PriceListsSection(
     ItemPriceListReader reader,
@@ -20,26 +21,37 @@ public sealed partial class PriceListsSection(
     IStringLocalizer<ItemPriceListModel> text,
     IStringLocalizer<PriceListsSection> sectionText,
     TimeProvider timeProvider,
-    ILogger<PriceListsSection> logger) : IPageSection<ItemPageContext>
+    ILogger<PriceListsSection> logger) : IPageSection<ItemPageContext>, IPageSection<GameHubContext>
 {
     private const int MaximumItems = 3;
 
     public int Order => 1150;
+
+    int IPageSection<GameHubContext>.Order => 500;
 
     public string PartialPath => "~/Pages/Items/PriceLists/_PriceLists.cshtml";
 
     public async ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var gameSlug = context.Item.Game.Slug;
-        var name = context.Item.Item.Name;
+        return await BuildAsync(context.Item.Game.Slug, context.Item.Item.Name, cancellationToken);
+    }
+
+    public async ValueTask<object?> BuildModelAsync(GameHubContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return await BuildAsync(context.Hub.Game.Slug, null, cancellationToken);
+    }
+
+    private async Task<PriceListsSectionModel?> BuildAsync(string gameSlug, string? name, CancellationToken cancellationToken)
+    {
         if (!options.Value.Games.TryGetValue(gameSlug, out var game) || game.Lists.Count == 0)
         {
             return null;
         }
 
         var lists = game.Lists
-            .OrderByDescending(list => list.Value.Contains(name))
+            .OrderByDescending(list => name is not null && list.Value.Contains(name))
             .ThenBy(list => list.Value.SortOrder)
             .Select(list => list.Key)
             .ToList();
@@ -52,16 +64,16 @@ public sealed partial class PriceListsSection(
                 row.UrlPath!,
                 TintHue: itemPageOptions.Value.GameTints.TryGetValue(gameSlug, out var tint) ? tint : null,
                 Price: row.Price,
-                ChangePercent: row.ChangeYearPercent,
+                ChangePercent: row.ChangeWindowPercent,
                 DailyCloses: [.. row.Closes.Select(close => close.Price)]))
             .ToList();
 
-        var links = lists.Select(slug => new ChoiceItem(text[slug + ".LinkText"].Value, ItemPriceListReader.PathOf(gameSlug, slug))).ToList();
+        var links = lists.Select(slug => new ChoiceItem(text.ForGame(slug + ".LinkText", gameSlug), ItemPriceListReader.PathOf(gameSlug, slug))).ToList();
         return new PriceListsSectionModel(
             items.Count > 0 ? links[0].Text : sectionText["HeadingWithoutItems"].Value,
-            sectionText["Note"].Value,
+            text.ForGame("ItemPageNote", gameSlug),
             items,
-            text["OtherListsHeading"].Value,
+            text.ForGame("OtherListsHeading", gameSlug),
             links,
             list is { Rows.Count: > 0 } ? links[0] : null);
     }

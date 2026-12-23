@@ -54,7 +54,7 @@ internal sealed class HighAlchemyQuery(VirtualEconomyIndexDbContext context, ICa
         }
 
         var profitable = rows
-            .Select(row => (Row: row, Attributes: GameAttributeSerializer.Deserialize<OldSchoolRuneScapeItem>(row.AttributesJson)))
+            .Select(row => (Row: row, Attributes: GameAttributeSerializer.Deserialize<RuneScapeItem>(row.AttributesJson)))
             .Where(entry => entry.Attributes?.HighAlchemyValue > entry.Row.Price + rune.Price)
             .ToList();
         var volumes = await ReadVolumesAsync([.. profitable.Select(entry => entry.Row.VariantIdentifier)], request, cancellationToken);

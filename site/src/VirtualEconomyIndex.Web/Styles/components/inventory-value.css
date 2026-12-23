@@ -1,0 +1,28 @@
+/* The tool "Inventory value" (task TLS-016): one field and its button in one row, and text in a readable width. */
+
+.inventory-value__form {
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+  margin-block: calc(var(--spacing) * 6) calc(var(--spacing) * 5);
+}
+
+.inventory-value__text {
+  max-width: 44rem;
+}
+
+.inventory-value__share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+}
+
+.inventory-value__form > button {
+  justify-self: start;
+}
+
+@media (width >= 48rem) {
+  .inventory-value__form {
+    max-width: 44rem;
+  }
+}

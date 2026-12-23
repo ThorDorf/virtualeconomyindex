@@ -34,7 +34,7 @@
   fill: var(--color-border-strong);
 }
 
-.method-bars__item:first-child .method-bars__bar {
+.method-bars__item:first-child:not([data-locked]) .method-bars__bar {
   fill: var(--color-ink);
 }
 

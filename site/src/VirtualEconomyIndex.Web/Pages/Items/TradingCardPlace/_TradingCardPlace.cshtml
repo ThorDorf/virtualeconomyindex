@@ -1,0 +1,7 @@
+@model VirtualEconomyIndex.Web.Pages.Items.TradingCardPlace.TradingCardPlaceModel
+<section class="page-section" aria-labelledby="card-place-heading">
+  <h2 id="card-place-heading">@Model.Heading</h2>
+  <p class="item-grid-period">@Model.Lead</p>
+  <vc:trading-card-binder pockets="@Model.Pockets" is-row="true" />
+  <p><a class="item-stage__more" href="@Model.SetPath">@Model.SetLinkText</a></p>
+</section>

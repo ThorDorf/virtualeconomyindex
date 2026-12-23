@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="CreateAlert.Heading" xml:space="preserve"><value>Get an alert when a price moves</value></data>
+  <data name="CreateAlert.Text" xml:space="preserve"><value>Free, by email, for any item.</value></data>
+  <data name="CreateAlert.Action" xml:space="preserve"><value>Create alert</value></data>
+  <data name="InventoryValue.Heading" xml:space="preserve"><value>What is your inventory worth?</value></data>
+  <data name="InventoryValue.Text" xml:space="preserve"><value>Every item you own, at today's prices.</value></data>
+  <data name="InventoryValue.Action" xml:space="preserve"><value>See the value</value></data>
+  <data name="HigherOrLower.Heading" xml:space="preserve"><value>Which one costs more?</value></data>
+  <data name="HigherOrLower.Text" xml:space="preserve"><value>Ten rounds, two items at a time.</value></data>
+  <data name="HigherOrLower.Action" xml:space="preserve"><value>Play the game</value></data>
+  <data name="TradeUp.Heading" xml:space="preserve"><value>Is your trade-up worth it?</value></data>
+  <data name="TradeUp.Text" xml:space="preserve"><value>See every result, its odds and its price.</value></data>
+  <data name="TradeUp.Action" xml:space="preserve"><value>Try the calculator</value></data>
+  <data name="Methodology.Heading" xml:space="preserve"><value>Where do these prices come from?</value></data>
+  <data name="Methodology.Text" xml:space="preserve"><value>How we collect, compare and check them.</value></data>
+  <data name="Methodology.Action" xml:space="preserve"><value>See how it works</value></data>
+</root>

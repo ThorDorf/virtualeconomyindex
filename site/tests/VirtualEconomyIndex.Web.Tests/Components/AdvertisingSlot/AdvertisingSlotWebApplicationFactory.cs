@@ -2,6 +2,10 @@ using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Web.Components.AdvertisingSlot;
+using VirtualEconomyIndex.Web.Features.Advertising.Options;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
 namespace VirtualEconomyIndex.Web.Tests.Components.AdvertisingSlot;
@@ -19,6 +23,11 @@ public sealed class AdvertisingSlotWebApplicationFactory : IDisposable
         hostingFactory = new HostingWebApplicationFactory(additionalSettings: settings);
         Factory = hostingFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
+            // The one promotion of the design document, so the tests of the slot do not depend on the configured set.
+            services.Replace(ServiceDescriptor.Scoped<IHousePromotionProvider, DefaultHousePromotionProvider>());
+
+            // The markup for a network is ready before the site can load one (task MON-016); the shipped rule refuses that configuration.
+            services.RemoveAll<IValidateOptions<AdvertisingOptions>>();
             services.AddRazorPages().ConfigureApplicationPartManager(manager =>
             {
                 var testAssembly = typeof(AdvertisingSlotProbePage).Assembly;
