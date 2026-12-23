@@ -40,7 +40,8 @@
   align-items: center;
   min-height: calc(var(--spacing) * 11);
   margin-block: calc(var(--spacing) * 4);
-  color: var(--color-accent);
+  color: var(--color-ink);
+  font-weight: 600;
   cursor: pointer;
 }
 

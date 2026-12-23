@@ -20,10 +20,13 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
             AND reference_price.price >= @minimumPrice
             AND reference_price.marketplace_count >= @minimumMarketplaces
             AND reference_price.liquidity_score >= @minimumLiquidityScore
-            AND (@minimumDailyTradedValue IS NULL OR @minimumDailyTradedValue <= reference_price.price * (
-                SELECT COALESCE(SUM(summary.sales_count_last_24_hours), 0)
+            AND (@minimumDailyTradedValue IS NULL OR @minimumDailyTradedValue <= IF(@minimumTradedDays IS NULL,
+                (SELECT COALESCE(SUM(summary.sales_count_last_24_hours), 0) * reference_price.price
                 FROM marketplace_listing_summaries AS summary
-                WHERE summary.variant_identifier = reference_price.variant_identifier))
+                WHERE summary.variant_identifier = reference_price.variant_identifier),
+                (SELECT COALESCE(SUM(daily.price_amount * daily.volume), 0) / 30
+                FROM source_price_daily AS daily
+                WHERE daily.variant_identifier = reference_price.variant_identifier AND daily.price_date >= UTC_DATE() - INTERVAL 30 DAY)))
             AND (@minimumTradedDays IS NULL OR @minimumTradedDays <= (
                 SELECT COUNT(DISTINCT daily.price_date)
                 FROM source_price_daily AS daily

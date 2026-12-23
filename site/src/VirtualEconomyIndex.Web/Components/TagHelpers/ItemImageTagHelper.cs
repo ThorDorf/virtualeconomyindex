@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using Microsoft.AspNetCore.Razor.TagHelpers;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.ItemImage;
 using VirtualEconomyIndex.Web.Features.Images;
 
@@ -78,8 +79,8 @@ public sealed class ItemImageTagHelper : TagHelper
             ? "loading=\"eager\" fetchpriority=\"high\" decoding=\"async\""
             : "loading=\"lazy\" decoding=\"async\"";
 
-        // One file for every size is one of our own drawings.
-        if (urlProvider.Mode == ItemImageMode.SelfHosted && singleUrl != doubleUrl)
+        // One file for every size is a drawing too.
+        if (urlProvider.Mode == ItemImageMode.SelfHosted && !ItemDrawing.IsDrawing(ImageKey) && singleUrl != doubleUrl)
         {
             WriteSelfHosted(output, classes, sizeText, heightText, loading);
             return;

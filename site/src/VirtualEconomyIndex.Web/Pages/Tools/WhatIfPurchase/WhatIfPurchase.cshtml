@@ -9,6 +9,7 @@
 @inject IDisplayFormatter Formatter
 @inject Microsoft.Extensions.Localization.IStringLocalizer<WhatIfPurchaseModel> Text
 @inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
+<require-style name="what-if" />
 @functions {
     private const string FormIdentifier = "what-if-form";
     private const int CardColumns = 4;
@@ -43,12 +44,13 @@
 
     IReadOnlyList<ItemGridEntry> Cards(IReadOnlyList<WhatIfPurchaseOutcome> examples) => examples
         .Select(example => new ItemGridEntry(
-            example.ItemName,
+            example.CardName ?? example.ItemName,
             example.Address,
             example.ImageKey,
             example.Result.WorthCents / 100m,
             example.Result.ChangePercent,
-            Text["SinceDate", Formatter.FormatDate(WhatIfPurchaseModel.AsMoment(example.Purchase.Date))].Value))
+            Text["SinceDate", Formatter.FormatDate(WhatIfPurchaseModel.AsMoment(example.Purchase.Date))].Value,
+            Note: ItemGridEntry.NoteOf(example.VariantLabel)))
         .ToList();
 }
 <require-script name="calculator" />

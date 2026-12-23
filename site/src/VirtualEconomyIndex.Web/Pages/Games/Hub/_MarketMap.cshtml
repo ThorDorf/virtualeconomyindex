@@ -15,7 +15,7 @@
     @foreach (var tile in Model.Tiles)
     {
       <li>
-        <a class="market-map__tile@(Model.HasChanges ? null : " market-map__tile--picture-colour")" href="@tile.Path" data-change-step="@tile.Step" data-item-tint="@tile.Tint">
+        <a class="market-map__tile" href="@tile.Path" data-change-step="@tile.Step">
           @if (!string.IsNullOrWhiteSpace(tile.ImageKey))
           {
             <item-image class="market-map__image" image-key="@tile.ImageKey" alt="" size="256" />
@@ -35,7 +35,7 @@
       </li>
     }
   </ol>
-  <p class="market-map__caption">@(Model.Caption ?? Text[Model.HasChanges ? "Caption" : "CaptionWithoutChanges"].Value)</p>
+  <p class="market-map__caption">@Model.Caption</p>
   @* Without JavaScript the panel never opens and a tile leads to the page of its item. *@
   <dialog class="item-panel">
     <div class="item-panel__bar">

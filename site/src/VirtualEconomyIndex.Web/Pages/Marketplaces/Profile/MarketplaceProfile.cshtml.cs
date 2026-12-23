@@ -166,11 +166,11 @@ public sealed class MarketplaceProfileModel(
         .DistinctBy(item => item.ItemSlug)
         .Take(options.Value.CheapestItemCount)
         .Select(item => new ItemGridEntry(
-            VariantLabels.Shown(item.VariantLabel) is { } label ? text["ItemWithVariant", item.ItemName, label].Value : item.ItemName,
+            item.ItemName,
             ItemPageBodyBuilder.ItemPath(item.GameSlug, item.ItemSlug),
             item.ImageSourceUrl,
             item.Price.Amount,
-            Note: text["Saving", formatter.FormatSharePercent(item.SavingPercent)].Value,
+            Note: ItemGridEntry.NoteOf(VariantLabels.Shown(item.VariantLabel), text["Saving", formatter.FormatSharePercent(item.SavingPercent)].Value),
             WatchPath: ItemPageBodyBuilder.VariantPath(item.GameSlug, item.ItemSlug, item.VariantSlug)))
         .ToList();
 

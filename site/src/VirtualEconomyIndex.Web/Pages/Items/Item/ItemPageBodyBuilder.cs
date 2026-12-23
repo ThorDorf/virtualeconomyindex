@@ -140,7 +140,7 @@ public sealed class ItemPageBodyBuilder(
             Tint: ItemTintColour.AttributeValue(card is null ? pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug) : card.Look.Hue),
             HistoryFormat: formatter.PageNumberFormat,
             History: history?.Series ?? [],
-            Ranges: history is { Series.Count: >= SvgChartRenderer.MinimumPoints } ? BuildRanges(context) : [],
+            Ranges: BuildRanges(context, history?.Series),
             Qualities: BuildQualityChoices(context, cells),
             Exteriors: BuildExteriorChoices(context, cells),
             Versions: cells.Count == 0 ? BuildVersionChoices(context) : [],
@@ -235,8 +235,14 @@ public sealed class ItemPageBodyBuilder(
     }
 
     /// <summary>The open ranges as plain links to the same page; the default range is left out of the address.</summary>
-    private List<ChoiceItem> BuildRanges(ItemPageContext context)
+    private List<ChoiceItem> BuildRanges(ItemPageContext context, IReadOnlyList<ChartPoint>? series)
     {
+        // A young history looks the same over every range, so there is nothing to choose.
+        if (!PeriodChange.IsLine(series) && context.Range == ChartRangeLinks.Default)
+        {
+            return [];
+        }
+
         var path = context.IsVariantPage && context.SelectedVariant is not null
             ? VariantPath(context.Item.Game.Slug, context.Item.Item.Slug, context.SelectedVariant.Slug)
             : ItemPath(context.Item.Game.Slug, context.Item.Item.Slug);

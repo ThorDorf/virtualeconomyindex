@@ -23,4 +23,8 @@ public sealed class WhatIfPurchaseToolDescriptor : IToolDescriptor
     public string? MethodologySlug => null;
 
     public DateOnly LastModifiedOn { get; } = new(2026, 12, 22);
+
+    public int? Tint => 2;
+
+    public string? ImageKey => "object:coins-gold";
 }
