@@ -8,6 +8,5 @@ public interface IPageOpening
     /// <summary>The same section as the opening of the page with this name.</summary>
     /// <param name="pageName">The name of the page.</param>
     /// <param name="trail">The way to the page.</param>
-    /// <param name="updatedAtUtc">The time of the newest price on the page, or null.</param>
-    IPageOpening OpenPage(string pageName, IReadOnlyList<BreadcrumbItem> trail, DateTime? updatedAtUtc);
+    IPageOpening OpenPage(string pageName, IReadOnlyList<BreadcrumbItem> trail);
 }

@@ -1,5 +1,6 @@
 @* The market map: the more money is listed for an item, the larger its tile; the colour is its change over the chosen range. *@
 @model VirtualEconomyIndex.Web.Pages.Games.Hub.MarketMapModel
+@using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.MarketMapBuilder> Text
 <require-script name="item-panel" />
 <require-script name="stage-graph" />
@@ -28,7 +29,7 @@
       </li>
     }
   </ol>
-  <p class="market-map__caption">@(Model.HasChanges ? Text["Caption"] : Text["CaptionWithoutChanges"])</p>
+  <p class="market-map__caption">@Text.ForGame(Model.HasChanges ? "Caption" : "CaptionWithoutChanges", Model.GameShortName)</p>
   @* Without JavaScript the panel never opens and a tile leads to the page of its item. *@
   <dialog class="item-panel">
     <div class="item-panel__bar">

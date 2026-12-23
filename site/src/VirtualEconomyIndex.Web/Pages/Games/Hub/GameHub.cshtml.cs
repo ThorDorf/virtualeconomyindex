@@ -165,7 +165,7 @@ public sealed class GameHubModel(
             items = [];
         }
 
-        MarketMap = marketMapBuilder.BuildMap(hub.Game.Slug, items, chartRange, isRangeChosen: range is not null);
+        MarketMap = marketMapBuilder.BuildMap(hub.Game.Slug, items, chartRange, isRangeChosen: range is not null) is { } map ? map with { GameShortName = shortName } : null;
         BudgetItems = marketMapBuilder.BuildBudget(items);
         Gainers = SelectMovers(hub.Gainers, []);
         Losers = SelectMovers(hub.Losers, Gainers);
@@ -200,7 +200,7 @@ public sealed class GameHubModel(
         if (IsOpenedBySection)
         {
             var trail = Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
-            Sections = [Sections[0] with { Model = ((IPageOpening)Sections[0].Model).OpenPage(Heading, trail, Metadata.ContentModifiedAtUtc) }, .. Sections.Skip(1)];
+            Sections = [Sections[0] with { Model = ((IPageOpening)Sections[0].Model).OpenPage(Heading, trail) }, .. Sections.Skip(1)];
             Stage = null;
         }
 

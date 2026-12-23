@@ -29,20 +29,24 @@ public sealed partial class MagicCardDetailsSection(IStringLocalizer<MagicCardDe
             return ValueTask.FromResult<object?>(null);
         }
 
-        var facts = new List<string> { text["Type", card.TypeLine].Value };
+        var facts = new List<MagicCardFact>
+        {
+            new(text["Set"].Value, printing.SetName),
+            new(text["CollectorNumber"].Value, printing.CollectorNumber),
+            new(text["Type"].Value, card.TypeLine),
+        };
         if (item.Item.RarityName is { } rarity)
         {
-            facts.Add(text["Rarity", rarity].Value);
+            facts.Add(new MagicCardFact(text["Rarity"].Value, rarity));
         }
 
         if (!string.IsNullOrEmpty(card.ManaCost))
         {
-            facts.Add(text["ManaCost", ReadableManaCost(card.ManaCost)].Value);
+            facts.Add(new MagicCardFact(text["ManaCost"].Value, ReadableManaCost(card.ManaCost)));
         }
 
         object model = new MagicCardDetailsModel(
             text["Heading"].Value,
-            text["Printing", printing.SetName, printing.CollectorNumber].Value,
             facts,
             text["FanContentNotice"].Value);
         return ValueTask.FromResult<object?>(model);
@@ -58,4 +62,7 @@ public sealed partial class MagicCardDetailsSection(IStringLocalizer<MagicCardDe
 }
 
 /// <summary>The model of <c>_MagicCardDetails.cshtml</c>.</summary>
-public sealed record MagicCardDetailsModel(string Heading, string PrintingText, IReadOnlyList<string> Facts, string FanContentNotice);
+public sealed record MagicCardDetailsModel(string Heading, IReadOnlyList<MagicCardFact> Facts, string FanContentNotice);
+
+/// <summary>One property of the card, such as its set.</summary>
+public sealed record MagicCardFact(string Label, string Value);
