@@ -12,7 +12,17 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
 
     private const string CandidatesStatement = """
         SELECT item.game_identifier, reference_price.variant_identifier, reference_price.price,
-            reference_price.change_percent_24_hours, reference_price.change_percent_7_days, reference_price.change_percent_30_days
+            reference_price.change_percent_24_hours, reference_price.change_percent_7_days, reference_price.change_percent_30_days,
+            (SELECT MAX(summary.highest_buy_order_price)
+            FROM marketplace_listing_summaries AS summary
+            WHERE summary.variant_identifier = reference_price.variant_identifier) AS highest_buy_order_price,
+            IF(@minimumDailyTradedValue IS NULL, NULL, IF(@minimumTradedDays IS NULL,
+                (SELECT COALESCE(SUM(summary.sales_count_last_24_hours), 0)
+                FROM marketplace_listing_summaries AS summary
+                WHERE summary.variant_identifier = reference_price.variant_identifier),
+                (SELECT COALESCE(SUM(daily.volume), 0) / 30
+                FROM source_price_daily AS daily
+                WHERE daily.variant_identifier = reference_price.variant_identifier AND daily.price_date >= UTC_DATE() - INTERVAL 30 DAY))) AS units_traded_per_day
         FROM reference_prices AS reference_price
         JOIN item_variants AS variant ON variant.identifier = reference_price.variant_identifier
         JOIN items AS item ON item.identifier = variant.item_identifier
@@ -20,17 +30,11 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
             AND reference_price.price >= @minimumPrice
             AND reference_price.marketplace_count >= @minimumMarketplaces
             AND reference_price.liquidity_score >= @minimumLiquidityScore
-            AND (@minimumDailyTradedValue IS NULL OR @minimumDailyTradedValue <= IF(@minimumTradedDays IS NULL,
-                (SELECT COALESCE(SUM(summary.sales_count_last_24_hours), 0) * reference_price.price
-                FROM marketplace_listing_summaries AS summary
-                WHERE summary.variant_identifier = reference_price.variant_identifier),
-                (SELECT COALESCE(SUM(daily.price_amount * daily.volume), 0) / 30
-                FROM source_price_daily AS daily
-                WHERE daily.variant_identifier = reference_price.variant_identifier AND daily.price_date >= UTC_DATE() - INTERVAL 30 DAY)))
             AND (@minimumTradedDays IS NULL OR @minimumTradedDays <= (
                 SELECT COUNT(DISTINCT daily.price_date)
                 FROM source_price_daily AS daily
                 WHERE daily.variant_identifier = reference_price.variant_identifier AND daily.price_date >= UTC_DATE() - INTERVAL 30 DAY))
+        HAVING @minimumDailyTradedValue IS NULL OR units_traded_per_day * reference_price.price >= @minimumDailyTradedValue
         """;
 
     // The hourly table has a row only when the price changed, so the price in force at the start of each range of hours belongs to it.
@@ -125,7 +129,9 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
                 reader.GetDecimal(2),
                 reader.IsDBNull(3) ? null : reader.GetDecimal(3),
                 reader.IsDBNull(4) ? null : reader.GetDecimal(4),
-                reader.IsDBNull(5) ? null : reader.GetDecimal(5)));
+                reader.IsDBNull(5) ? null : reader.GetDecimal(5),
+                HighestBuyOrderPrice: reader.IsDBNull(6) ? null : reader.GetDecimal(6),
+                UnitsTradedPerDay: reader.IsDBNull(7) ? null : reader.GetDecimal(7)));
         }
 
         return candidates;

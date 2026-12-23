@@ -17,7 +17,7 @@
         "MinimumMarketplaces": 1,
         "MinimumLiquidityScore": 40,
         "MinimumDailyTradedValue": 20000000,
-        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1 }
+        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1, "ConfirmedByBuyOrdersAbovePercent": 25 }
       },
       "rs3": {
         "MinimumPrice": 1000,
@@ -25,7 +25,7 @@
         "MinimumLiquidityScore": 40,
         "MinimumTradedDays": 25,
         "MinimumDailyTradedValue": 200000000,
-        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1 }
+        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1, "ConfirmedByBuyOrdersAbovePercent": 25 }
       },
       "gw2": {
         "MinimumPrice": 100,
@@ -33,7 +33,7 @@
         "MinimumLiquidityScore": 20,
         "MinimumTradedDays": 25,
         "MinimumDailyTradedValue": 2500000,
-        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1 }
+        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1, "ConfirmedByBuyOrdersAbovePercent": 25 }
       },
       "warframe": {
         "MinimumPrice": 5,
@@ -41,7 +41,7 @@
         "MinimumLiquidityScore": 0,
         "MinimumTradedDays": 25,
         "MinimumDailyTradedValue": 500,
-        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1 }
+        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1, "ConfirmedByBuyOrdersAbovePercent": 25 }
       },
       "poe": {
         "MinimumPrice": 20,
@@ -64,7 +64,7 @@
         "MinimumMarketplaces": 1,
         "MinimumLiquidityScore": 60,
         "MaximumChangePercent": 500,
-        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1 }
+        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1, "ConfirmedByBuyOrdersAbovePercent": 25 }
       },
       "rust": {
         "MinimumMarketplaces": 2,

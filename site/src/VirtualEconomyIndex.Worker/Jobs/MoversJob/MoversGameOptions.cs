@@ -21,7 +21,7 @@ public sealed class MoversGameOptions
 
     /// <summary>
     /// The lowest value traded in a day, in the currency of the game: a thin market is easy to push. It is the volume of the last 24 hours,
-    /// and the average of the last 30 days where <see cref="MinimumTradedDays"/> is set. Null for no such filter.
+    /// and the average of the last 30 days where <see cref="MinimumTradedDays"/> is set, at the lower price of the two ends of the window. Null for no such filter.
     /// </summary>
     [Range(typeof(decimal), "0", "1000000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal? MinimumDailyTradedValue { get; set; }
