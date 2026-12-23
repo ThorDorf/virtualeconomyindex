@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Pages.Account.Watchlist;
 
