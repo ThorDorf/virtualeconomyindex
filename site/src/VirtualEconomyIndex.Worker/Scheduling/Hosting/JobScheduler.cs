@@ -25,7 +25,9 @@ public sealed class JobScheduler(JobRegistry registry, IConfiguration configurat
 
     /// <summary>
     /// The due jobs ordered by their place in the call (<see cref="JobRunnerOptions.FirstJobs"/>, the others,
-    /// <see cref="JobRunnerOptions.LastJobs"/>), then by the time they became due, oldest first, then by name (ordinal).
+    /// <see cref="JobRunnerOptions.LastJobs"/>), then those that did not fail last time, then by the time they became due, oldest first,
+    /// then by name (ordinal). A job that never completed is due since it was first seen, so without the failures it would be
+    /// first in every call and could use up all of them.
     /// A job without a snapshot counts as first seen at <paramref name="nowUtc"/>.
     /// </summary>
     public IReadOnlyList<DueJob> GetDueJobs(IReadOnlyDictionary<string, JobProgressSnapshot> snapshots, DateTime nowUtc)
@@ -47,7 +49,8 @@ public sealed class JobScheduler(JobRegistry registry, IConfiguration configurat
                     schedule.Name,
                     dueSinceUtc,
                     isLast ? settings.FirstJobs.Count + 1 : GetPosition(settings, schedule.Name),
-                    isLast && nowUtc - dueSinceUtc > TimeSpan.FromSeconds(settings.LastJobMaximumWaitSeconds)));
+                    isLast && !snapshot.HasFailed && nowUtc - dueSinceUtc > TimeSpan.FromSeconds(settings.LastJobMaximumWaitSeconds),
+                    snapshot.HasFailed));
             }
         }
 
@@ -57,6 +60,7 @@ public sealed class JobScheduler(JobRegistry registry, IConfiguration configurat
             .Select(job => job with { IsOverdue = job == overdueJob })
             .OrderByDescending(job => job.IsOverdue)
             .ThenBy(job => job.Position)
+            .ThenBy(job => job.HasFailed)
             .ThenBy(job => job.DueSinceUtc)
             .ThenBy(job => job.JobName, StringComparer.Ordinal)
             .ToList();

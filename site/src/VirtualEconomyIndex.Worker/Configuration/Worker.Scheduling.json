@@ -21,6 +21,7 @@
       "*BackcastJob",
       "LinkGraphJob"
     ],
-    "LastJobMaximumWaitSeconds": 900
+    "LastJobMaximumWaitSeconds": 900,
+    "HandlerSeconds": 30
   }
 }

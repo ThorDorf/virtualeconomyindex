@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using VirtualEconomyIndex.Data.Composition.Hosting;
+using VirtualEconomyIndex.Data.Composition.Jobs;
 using VirtualEconomyIndex.Worker.Scheduling;
 using VirtualEconomyIndex.Worker.Scheduling.Running;
 
@@ -209,6 +210,127 @@ public sealed class JobRunnerTests
         Assert.Equal(LogLevel.Error, logged.Level);
         Assert.Equal("BrokenJob", logged.Scope[ApplicationLogScopeNames.JobName]);
         Assert.Equal(row.Identifier, logged.Scope[ApplicationLogScopeNames.JobRunIdentifier]);
+    }
+
+    [Fact]
+    public async Task A_job_that_never_completed_and_uses_up_its_calls_does_not_keep_the_others_waiting()
+    {
+        var harnessHolder = new List<JobRunnerHarness>();
+        var broken = new ScriptedJob("AlphaJob", (_, _) =>
+        {
+            harnessHolder[0].TimeProvider.Advance(TimeSpan.FromSeconds(44));
+            throw new InvalidOperationException("the source is broken");
+        });
+        var prices = ScriptedJob.Completing("PriceJob");
+        await using var harness = new JobRunnerHarness([broken, prices]);
+        harnessHolder.Add(harness);
+        harness.Store.Seed(JobStateRecord.CreateNew("AlphaJob", harness.NowUtc.AddHours(-1)));
+        harness.Store.Seed(JobStateRecord.CreateNew("PriceJob", harness.NowUtc.AddDays(-1)) with { LastCompletedRunStartedAtUtc = harness.NowUtc.AddSeconds(-90) });
+
+        await harness.Runner.RunCallAsync(null, CancellationToken.None);
+        Assert.Empty(prices.Contexts);
+
+        await harness.Runner.RunCallAsync(null, CancellationToken.None);
+
+        Assert.Single(prices.Contexts);
+        Assert.Equal(2, broken.Contexts.Count);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_step_that_never_ends_is_left_behind_and_frees_the_lock(bool blocksItsThread)
+    {
+        using var end = new ManualResetEventSlim();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var ended = new TaskCompletionSource<JobStepResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var stuck = new ScriptedJob("StuckJob", (_, _) =>
+        {
+            started.TrySetResult();
+            if (blocksItsThread)
+            {
+                end.Wait(CancellationToken.None);
+            }
+
+            return ended.Task;
+        });
+        await using var harness = new JobRunnerHarness([stuck]);
+
+        var call = harness.Runner.RunCallAsync(null, CancellationToken.None);
+        await started.Task;
+        while (!call.IsCompleted)
+        {
+            harness.TimeProvider.Advance(TimeSpan.FromSeconds(5));
+            await Task.Delay(5);
+        }
+
+        var report = await call;
+        Assert.Equal(JobRunStatusNames.Failed, Assert.Single(report.Steps).Status);
+        Assert.False(harness.Lock.IsHeld);
+        Assert.NotNull(harness.Activity.Current.LastStepFinishedAtUtc);
+        Assert.Null(harness.Activity.Current.RunningJob);
+        Assert.Contains("did not end after it was cancelled", Assert.Single(harness.Recorder.Rows).Summary, StringComparison.Ordinal);
+
+        // It still runs, so the job starts no second step.
+        await harness.Runner.RunCallAsync(null, CancellationToken.None);
+        Assert.Single(stuck.Contexts);
+
+        end.Set();
+        ended.SetResult(JobStepResult.Completed(1, 0, "late"));
+        while (stuck.Contexts.Count == 1)
+        {
+            await Task.Delay(5);
+            await harness.Runner.RunCallAsync(null, CancellationToken.None);
+        }
+    }
+
+    [Fact]
+    public async Task A_handler_that_never_ends_is_left_behind_and_frees_the_lock()
+    {
+        await using var harness = new JobRunnerHarness([ScriptedJob.Completing("AlphaJob")], handlers: [new EndlessHandler()]);
+
+        var call = harness.Runner.RunCallAsync(null, CancellationToken.None);
+        while (!call.IsCompleted)
+        {
+            harness.TimeProvider.Advance(TimeSpan.FromSeconds(5));
+            await Task.Delay(5);
+        }
+
+        Assert.Equal(JobRunStatusNames.Succeeded, Assert.Single((await call).Steps).Status);
+        Assert.False(harness.Lock.IsHeld);
+    }
+
+    [Fact]
+    public async Task The_activity_names_the_running_step_and_the_call_that_found_the_lock_held()
+    {
+        var seen = new List<JobCallActivity.Snapshot>();
+        var harnessHolder = new List<JobRunnerHarness>();
+        var alpha = new ScriptedJob("AlphaJob", (_, _) =>
+        {
+            seen.Add(harnessHolder[0].Activity.Current);
+            return Task.FromResult(JobStepResult.Completed(1, 0, "done"));
+        });
+        await using var harness = new JobRunnerHarness([alpha]);
+        harnessHolder.Add(harness);
+        Assert.Null(harness.Activity.Current.LastCallAtUtc);
+
+        await harness.Runner.RunCallAsync(null, CancellationToken.None);
+
+        Assert.Equal("AlphaJob", Assert.Single(seen).RunningJob);
+        Assert.Null(harness.Activity.Current.RunningJob);
+        Assert.Null(harness.Activity.Current.LastLockHeldAtUtc);
+
+        await using (await harness.Lock.TryAcquireAsync(CancellationToken.None))
+        {
+            await harness.Runner.RunCallAsync(null, CancellationToken.None);
+        }
+
+        Assert.NotNull(harness.Activity.Current.LastLockHeldAtUtc);
+    }
+
+    private sealed class EndlessHandler : IJobStepCompletedHandler
+    {
+        public Task OnStepCompletedAsync(JobStepCompletion completion, CancellationToken cancellationToken) => new TaskCompletionSource().Task;
     }
 
     [Fact]

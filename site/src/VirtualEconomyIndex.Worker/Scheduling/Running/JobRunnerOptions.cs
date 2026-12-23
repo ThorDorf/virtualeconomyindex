@@ -65,6 +65,10 @@ public sealed class JobRunnerOptions
     [Range(0, 604800)]
     public int LastJobMaximumWaitSeconds { get; set; } = 900;
 
+    /// <summary>What follows a step (<c>IJobStepCompletedHandler</c>) is left behind after this long, so that it cannot keep the lock either.</summary>
+    [Range(1, 3600)]
+    public int HandlerSeconds { get; set; } = 30;
+
     public TimeSpan StepBudget => TimeSpan.FromSeconds(StepBudgetSeconds);
 
     public TimeSpan MinimumStep => TimeSpan.FromSeconds(MinimumStepSeconds);

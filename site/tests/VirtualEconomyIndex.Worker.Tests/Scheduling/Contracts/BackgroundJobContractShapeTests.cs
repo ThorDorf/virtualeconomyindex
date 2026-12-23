@@ -111,7 +111,7 @@ public sealed class BackgroundJobContractShapeTests
             ConstructorParameters(typeof(JobScheduleOptions)));
 
         Assert.Equal(
-            ["Boolean HasPendingWork", "DateTime? LastStepFinishedAtUtc", "DateTime? LastCompletedRunStartedAtUtc", "DateTime FirstSeenAtUtc"],
+            ["Boolean HasPendingWork", "DateTime? LastStepFinishedAtUtc", "DateTime? LastCompletedRunStartedAtUtc", "DateTime FirstSeenAtUtc", "Boolean HasFailed"],
             ConstructorParameters(typeof(JobProgressSnapshot)));
     }
 }
