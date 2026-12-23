@@ -50,5 +50,3 @@ Source: [Guild Wars 2 Wiki, Salvage kit](https://wiki.guildwars2.com/wiki/Salvag
 - [Glob of Ectoplasm](/glossary/glob-of-ectoplasm/)
 - [Trading post](/glossary/trading-post/)
 - [Item sink](/glossary/item-sink/)
-
-More detail: [What a Glob of Ectoplasm is worth](/learn/what-a-glob-of-ectoplasm-is-worth/).

@@ -69,6 +69,6 @@ What buyers recently paid on TCGplayer, for ungraded cards. Scratches and white 
 
 Prices can move fast: a deck starts winning, a card lands on the forbidden list, or Konami prints it again. The rarest foils are hit least.
 
-Look up yours on the [Yu-Gi-Oh! pages](/yu-gi-oh/), or see [the most expensive cards](/learn/most-expensive-yu-gi-oh-cards/). We follow the most valuable cards of the English sets, updated once a day.
+Look up yours on the [Yu-Gi-Oh! pages](/yu-gi-oh/), or see [the most expensive cards](/yu-gi-oh/prices/most-valuable-cards/). We follow the most valuable cards of the English sets, updated once a day.
 
 This is information, not financial advice.

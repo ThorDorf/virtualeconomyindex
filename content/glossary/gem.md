@@ -46,5 +46,3 @@ Source: [Guild Wars 2 Wiki, Gem](https://wiki.guildwars2.com/wiki/Gem), [Guild W
 - [Trading post](/glossary/trading-post/)
 - [Virtual economy](/glossary/virtual-economy/)
 - [Account bound](/glossary/account-bound/)
-
-More detail: [Gold to gems in Guild Wars 2](/learn/guild-wars-2-gold-to-gems-explained/).

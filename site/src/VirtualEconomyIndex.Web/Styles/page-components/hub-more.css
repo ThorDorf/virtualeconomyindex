@@ -108,3 +108,33 @@
     height: auto;
   }
 }
+
+/* Pictures of 64 to 108 pixels keep their own size here too. */
+.hub-play .item-stage .item-stage__image:is(.item-image--pixels, .item-image--small) {
+  flex: none;
+  align-self: center;
+  width: 11rem;
+  height: 11rem;
+  padding: calc(var(--spacing) * 4);
+  background: rgb(255 255 255 / 0.42);
+  border-radius: var(--radius-full);
+  object-fit: scale-down;
+  image-rendering: auto;
+  filter: none;
+  scale: none;
+}
+
+.hub-articles .item-graph-tile__image:is(.item-image--pixels, .item-image--small) {
+  object-fit: scale-down;
+  image-rendering: auto;
+  scale: none;
+}
+
+@media (width >= 48rem) {
+  .hub-play .item-stage:not(:has(.stage-graph)) .item-stage__image:is(.item-image--pixels, .item-image--small) {
+    inset: 50% 24% auto auto;
+    width: 13rem;
+    height: 13rem;
+    translate: 0 -50%;
+  }
+}

@@ -337,7 +337,6 @@
   }
 }
 
-/* Learn: one row of tiles for each game. On a phone the row scrolls sideways, so that every game is a thumb away. */
 .text-group {
   scroll-margin-block-start: calc(var(--spacing) * 16);
 }
@@ -346,36 +345,17 @@
   margin-block-start: calc(var(--spacing) * 16);
 }
 
-@media (width < 48rem) {
-  .editorial-shelf .editorial-tiles {
-    grid-template-columns: none;
-    grid-auto-columns: min(17rem, 78vw);
-    grid-auto-flow: column;
-    gap: calc(var(--spacing) * 3);
-    margin-inline: calc(var(--spacing) * -5);
-    padding-inline: calc(var(--spacing) * 5);
-    overflow-x: auto;
-    scroll-padding-inline: calc(var(--spacing) * 5);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-
-  .editorial-shelf .editorial-tiles > li {
-    scroll-snap-align: start;
-  }
+/* The list of articles: the pictures are in the tiles, so the page opens with its name only. */
+.learn-hub__title {
+  margin-block: calc(var(--spacing) * 6) 0;
+  font-size: clamp(2.25rem, 9vw, 4rem);
+  line-height: 1.02;
+  font-weight: 650;
+  letter-spacing: -0.035em;
 }
 
-/* A game with one or two articles takes half a row, so that small games stand beside each other. */
-@media (width >= 80rem) {
-  .editorial-shelves {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: calc(var(--spacing) * 5);
-  }
-
-  .editorial-shelf:has(li + li + li) {
-    grid-column: 1 / -1;
-  }
+.learn-hub__title + .page-section.page-section {
+  margin-block-start: 0;
 }
 
 /* Terms: the picture of the word and the word. */

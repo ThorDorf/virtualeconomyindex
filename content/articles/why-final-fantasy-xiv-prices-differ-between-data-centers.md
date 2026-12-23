@@ -65,6 +65,6 @@ When something is cheap next door, players travel, buy it and sell it at home, u
 
 ## Can you earn on it?
 
-Yes: buy elsewhere in your region and sell at home. The price at home has to be more than 10.5 percent higher, because of [the tax](/learn/final-fantasy-xiv-market-tax-explained/). Take things that sell in large numbers, such as materials, or other sellers are faster than you.
+Yes: buy elsewhere in your region and sell at home. The price at home has to be more than 10.5 percent higher, because of [the tax](/glossary/market-board-tax/). Take things that sell in large numbers, such as materials, or other sellers are faster than you.
 
 All items are on the [Final Fantasy XIV pages](/ffxiv/).

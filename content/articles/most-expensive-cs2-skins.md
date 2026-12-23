@@ -54,13 +54,13 @@ The [AWP | Dragon Lore](/cs2/items/awp-dragon-lore/) comes from the Cobblestone 
 
 The Butterfly Knife, the Karambit and the M9 Bayonet lead. The pattern can matter as much as the name: a mostly blue [Case Hardened](/glossary/case-hardened-blue-gem/) or a rare [Doppler phase](/glossary/doppler-phase/) sells far above the normal price of the same knife.
 
-Too much? The [cheapest knives](/learn/cheapest-knives-in-counter-strike-2-right-now/) start at a small part of this.
+Too much? The [cheapest knives](/cs2/prices/cheapest-knives/) start at a small part of this.
 
 ## Gloves: you pay for the missing scratch
 
 {{items:most-expensive:gloves:6}}
 
-The [float value](/glossary/float-value/) of gloves starts at 0.06, and Factory New ends at 0.07. Hardly any pair is that clean. The [cheapest gloves](/learn/cheapest-gloves-in-counter-strike-2-right-now/) often have a design that is just as good.
+The [float value](/glossary/float-value/) of gloves starts at 0.06, and Factory New ends at 0.07. Hardly any pair is that clean. The [cheapest gloves](/cs2/prices/cheapest-gloves/) often have a design that is just as good.
 
 ## Stickers: every one used is gone
 

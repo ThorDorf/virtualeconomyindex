@@ -12,6 +12,9 @@ public sealed class ItemPriceListMethod
     /// <summary>What the experience of the items of the list is multiplied by; used only without groups.</summary>
     public decimal ExperienceMultiplier { get; set; } = 1m;
 
+    /// <summary>How many items one hour takes at most, with every item used by hand; zero when it was not looked up.</summary>
+    public int UnitsPerHour { get; set; }
+
     /// <summary>Items with their own experience or materials; empty when the method uses the items of the list with nothing added.</summary>
     public IList<ItemPriceListMethodGroup> Groups { get; } = [];
 

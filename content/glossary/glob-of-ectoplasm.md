@@ -44,5 +44,3 @@ Source: [Guild Wars 2 Wiki, Glob of Ectoplasm](https://wiki.guildwars2.com/wiki/
 - [Salvage kit](/glossary/salvage-kit/)
 - [Mystic Coin](/glossary/mystic-coin/)
 - [Legendary weapon](/glossary/legendary-weapon/)
-
-More detail: [What a Glob of Ectoplasm is worth](/learn/what-a-glob-of-ectoplasm-is-worth/).

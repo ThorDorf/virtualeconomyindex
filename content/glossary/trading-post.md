@@ -48,5 +48,3 @@ Source: [Guild Wars 2 Wiki, Trading Post](https://wiki.guildwars2.com/wiki/TP).
 - [Lowest ask](/glossary/lowest-ask/)
 - [Listing fee](/glossary/listing-fee/)
 - [Spread](/glossary/spread/)
-
-More detail: [Buy orders and listings](/learn/guild-wars-2-buy-orders-and-listings-explained/).

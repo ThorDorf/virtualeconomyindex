@@ -44,5 +44,3 @@ Source: [EVE University Wiki, Minerals](https://wiki.eveuniversity.org/Minerals)
 - [ISK](/glossary/isk/)
 - [Jita](/glossary/jita/)
 - [Hauling](/glossary/hauling/)
-
-More detail: [How the EVE Online market works](/learn/how-the-eve-online-market-works/).

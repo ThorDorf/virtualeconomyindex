@@ -1,0 +1,57 @@
+/* PieceReckoner: what some pieces of an item bring or cost. The slider sets the number, the large amounts follow. */
+
+.piece-reckoner__pieces {
+  max-width: 40rem;
+  margin-block-end: calc(var(--spacing) * 8);
+}
+
+.piece-reckoner__count {
+  display: block;
+  font-size: var(--text-heading-3);
+  font-weight: 600;
+}
+
+.piece-reckoner__pieces .slider {
+  width: 100%;
+}
+
+.piece-reckoner__lines {
+  display: grid;
+  gap: calc(var(--spacing) * 6) calc(var(--spacing) * 10);
+  margin: 0;
+}
+
+.piece-reckoner__line > dt {
+  font-weight: 600;
+}
+
+.piece-reckoner__line > dd {
+  margin: 0;
+}
+
+.piece-reckoner__amount {
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.piece-reckoner__amount[data-sign="gain"] {
+  color: var(--color-gain);
+}
+
+.piece-reckoner__amount[data-sign="loss"] {
+  color: var(--color-loss);
+}
+
+.piece-reckoner__note {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+@media (width >= 48rem) {
+  .piece-reckoner__lines {
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  }
+}

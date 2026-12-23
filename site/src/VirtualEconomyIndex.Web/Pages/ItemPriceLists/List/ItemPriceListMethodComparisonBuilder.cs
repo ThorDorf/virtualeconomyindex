@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
@@ -29,12 +30,7 @@ public sealed class ItemPriceListMethodComparisonBuilder(
 
         var game = options.Value.Games[gameSlug];
         var definition = game.Lists[listSlug];
-        var prices = new Dictionary<string, ItemPriceListRowReadModel>(StringComparer.OrdinalIgnoreCase);
-        foreach (var row in list.Rows.Concat(methodPrices?.Rows ?? []))
-        {
-            prices.TryAdd(row.Name, row);
-        }
-
+        var prices = PricesByName(list, methodPrices);
         var methods = definition.Methods
             .OrderBy(method => method.Value.SortOrder)
             .Select(method => new PricedMethod(method.Key, method.Value, PriceItems(definition, method.Value, prices, game.ExperienceForHighestLevel)))
@@ -63,6 +59,50 @@ public sealed class ItemPriceListMethodComparisonBuilder(
                 MethodText(listSlug, method.Key + ".Text"),
                 method.Method.SourceUrl))],
             BuildLead(listSlug, methods));
+    }
+
+    /// <summary>One method with one item, or null when either is unknown or has no price. The item is named by the last part of its address.</summary>
+    public ItemPriceListMethodCost? FindCost(
+        string gameSlug,
+        string listSlug,
+        ItemPriceListReadModel list,
+        ItemPriceListReadModel? methodPrices,
+        string methodKey,
+        string itemSlug,
+        int? level)
+    {
+        ArgumentNullException.ThrowIfNull(list);
+
+        var game = options.Value.Games[gameSlug];
+        var definition = game.Lists[listSlug];
+        if (!definition.Methods.TryGetValue(methodKey, out var method))
+        {
+            return null;
+        }
+
+        var experience = level is { } wanted ? RuneScapeExperience.ForLevel(wanted) : game.ExperienceForHighestLevel;
+        var item = PriceItems(definition, method, PricesByName(list, methodPrices), experience)
+            .Find(item => string.Equals(item.Row.Name.Replace(' ', '-'), itemSlug, StringComparison.OrdinalIgnoreCase));
+        return item is null
+            ? null
+            : new ItemPriceListMethodCost(
+                MethodText(listSlug, methodKey),
+                item.Row,
+                level ?? RuneScapeExperience.HighestLevel,
+                item.Units,
+                item.Cost,
+                method.UnitsPerHour > 0 ? item.Units / method.UnitsPerHour : null);
+    }
+
+    private static Dictionary<string, ItemPriceListRowReadModel> PricesByName(ItemPriceListReadModel list, ItemPriceListReadModel? methodPrices)
+    {
+        var prices = new Dictionary<string, ItemPriceListRowReadModel>(StringComparer.OrdinalIgnoreCase);
+        foreach (var row in list.Rows.Concat(methodPrices?.Rows ?? []))
+        {
+            prices.TryAdd(row.Name, row);
+        }
+
+        return prices;
     }
 
     /// <summary>The method of the first bar. Its line is the cost of the items, so a method that needs materials as well has none.</summary>

@@ -44,5 +44,3 @@ Source: [Final Fantasy XIV Online Wiki, Market Board](https://ffxiv.consolegames
 - [Market board](/glossary/market-board/)
 - [Gil](/glossary/gil/)
 - [Retainer](/glossary/retainer/)
-
-More detail: [Final Fantasy XIV market tax explained](/learn/final-fantasy-xiv-market-tax-explained/).

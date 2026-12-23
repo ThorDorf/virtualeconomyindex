@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>Buy, sell or flip</value></data>
+  <data name="Sell" xml:space="preserve"><value>You keep if you sell now</value></data>
+  <data name="SellNote" xml:space="preserve"><value>The highest buy order, {0}, less {1} tax</value></data>
+  <data name="SellNote.osrs" xml:space="preserve"><value>The last instant sale, {0}, less {1} tax</value></data>
+  <data name="SellNote.rs3" xml:space="preserve"><value>The last instant sale, {0}, less {1} tax</value></data>
+  <data name="SellNote.gw2" xml:space="preserve"><value>The highest buy order, {0}, less {1} in fees</value></data>
+  <data name="SellNoteWithoutTax" xml:space="preserve"><value>The highest buy order</value></data>
+  <data name="SellNoteWithoutTax.osrs" xml:space="preserve"><value>The last instant sale, free of tax</value></data>
+  <data name="SellNoteWithoutTax.rs3" xml:space="preserve"><value>The last instant sale, free of tax</value></data>
+  <data name="Buy" xml:space="preserve"><value>You pay if you buy now</value></data>
+  <data name="BuyNote" xml:space="preserve"><value>The lowest sell offer</value></data>
+  <data name="BuyNote.osrs" xml:space="preserve"><value>The last instant buy</value></data>
+  <data name="BuyNote.rs3" xml:space="preserve"><value>The last instant buy</value></data>
+  <data name="Flip" xml:space="preserve"><value>A flip leaves</value></data>
+  <data name="FlipNote" xml:space="preserve"><value>Your offer buys at {0} and sells at {1}, after tax</value></data>
+  <data name="Alchemy" xml:space="preserve"><value>High alchemy gives</value></data>
+  <data name="AlchemyNote" xml:space="preserve"><value>Before the nature rune</value></data>
+  <data name="SellAction" xml:space="preserve"><value>Keep {0}</value></data>
+  <data name="AfterTax" xml:space="preserve"><value>if you sell now, after tax</value></data>
+  <data name="WithoutTax" xml:space="preserve"><value>if you sell now</value></data>
+  <data name="FlipAction" xml:space="preserve"><value>{0}</value></data>
+  <data name="FlipActionNote" xml:space="preserve"><value>a flip, after tax</value></data>
+  <data name="BuyLimit" xml:space="preserve"><value>The buy limit is {0} every four hours</value></data>
+  <data name="OnePiece" xml:space="preserve"><value>1 piece</value></data>
+  <data name="ManyPieces" xml:space="preserve"><value>{0} pieces</value></data>
+  <data name="PiecesLabel" xml:space="preserve"><value>How many pieces</value></data>
+  <data name="WorthHeading" xml:space="preserve"><value>What it is worth</value></data>
+  <data name="WorthAction" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="WorthActionNote" xml:space="preserve"><value>what one is worth</value></data>
+  <data name="PiecesAction" xml:space="preserve"><value>{0} for 1 {1}</value></data>
+  <data name="PiecesActionNote" xml:space="preserve"><value>how many you need</value></data>
+</root>

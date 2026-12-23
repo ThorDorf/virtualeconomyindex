@@ -1,8 +1,8 @@
 ---
-title: "How much is my Charizard card worth? Prices by version"
+title: "How much is my Charizard card worth?"
 working-title: ""
 slug: "how-much-is-my-charizard-worth"
-description: "Find your Charizard by number and set, see the market prices of the 40 dearest versions we follow, and tell 1st Edition, Shadowless and Unlimited apart."
+description: "Tell a 1999 Charizard from its 2021 copy, find the shadow and the stamp, and see what the versions people own sell for today."
 type: article
 status: published
 game: pokemon
@@ -13,9 +13,9 @@ published: 2026-12-23
 updated: 2026-12-23
 machine-assisted: true
 takeaways:
-  - "Number, set and stamp decide the price. Two Charizards that look alike can be hundreds of dollars apart."
-  - "On the Base Set card, look for the 1st Edition stamp first, then for a shadow beside the picture."
-  - "The prices are for ungraded cards in good condition. Played copies bring less."
+  - "A small Pikachu with a 25 or a 30 on it means a copy, not the card from 1999."
+  - "No shadow beside the picture is the rarer print and costs more."
+  - "The number in the corner decides the price, not the name."
 related-tools: []
 related-items: [charizard-004-102-base-set, charizard-004-102-base-set-shadowless, charizard-ex-199-165-scarlet-and-violet-151]
 related-terms:
@@ -31,52 +31,39 @@ sources:
     url: "https://www.si.com/collectibles/the-pokemon-30th-celebration-reprints-vs-the-ogs-part-1"
   - title: "TCGplayer Help, What do the different price points on TCGplayer.com mean?"
     url: "https://help.tcgplayer.com/hc/en-us/articles/222376867-What-do-the-different-price-points-on-TCGplayer-com-mean"
-  - title: "Bulbapedia, Play! Pokémon Prize Pack Series 1"
-    url: "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_1"
 disclosure: none
 ---
 
-It depends on which Charizard you have: some cost a few dollars, some thousands. Find the number at the bottom of your card, then look for it below. Cards from some sets are written with zeros in front, so 4/102 is 004/102 here.
+{{pair:charizard-004-102-base-set:charizard-4-102-celebrations-classic-collection}}
 
-{{items:pick:charizard-004-102-base-set:charizard-004-102-base-set-shadowless:charizard-004-130-base-set-2:charizard-003-110-legendary-collection:charizard-146-144-skyridge:charizard-ex-199-165-scarlet-and-violet-151}}
+Both say 4/102 in the corner. One is from 1999. The other is a copy from 2021, and the old one is worth {{times:charizard-004-102-base-set:charizard-4-102-celebrations-classic-collection}} times as much.
 
-## All versions we follow
+**Look for a small Pikachu** at the corner of the picture. A 25 on it means 2021, a 30 means 2026.
 
-{{table:most-expensive-named:Charizard:40}}
+## No Pikachu? Look for a shadow
 
-**Read the set name too.** Prize Pack, Prerelease and Staff cards carry an extra stamp or logo. Without it you have the ordinary card, which is usually worth far less. Other cards are under their set on the [Pokémon pages](/pokemon/).
+{{closeup:shadow:charizard-004-102-base-set:charizard-004-102-base-set-shadowless}}
 
-## Which Base Set Charizard is it?
+The usual card has a shadow along the right side of the picture. The first ones printed have none, and they cost more.
 
-Number 4/102 was printed several times. Go through this in order:
+## Then look for this stamp
 
-| What you see | Your card |
-|---|---|
-| A small Pikachu logo in the corner of the picture | An anniversary copy from 2021 or 2026, worth a fraction |
-| An "Edition 1" stamp to the left, below the picture | 1st Edition, the famous one |
-| No stamp, and no shadow at the right edge of the frame | Shadowless |
-| No stamp, but a shadow | Unlimited, the most common and still worth real money |
+{{closeup:stamp:charizard-004-102-base-set-shadowless}}
 
-So few ungraded 1st Editions are sold that no market price for them means much. On 23 December 2026 the cheapest on TCGplayer was 100,000 dollars. If you think you have one, let a grading company check it before you talk to a buyer.
+With "Edition 1" to the left, below the picture, it is another world. On 23 December 2026 the cheapest on TCGplayer was offered at $100,000.
 
-## Is it real?
+Do you think you have one? Have it graded before you talk to a buyer.
 
-Hold it next to a cheap card from the same set:
+## Same name, same set, same year
 
-- Is the text blurry or too thick?
-- Is the blue on the back purple or washed out?
-- Is the card thinner or smoother?
+{{pair:charizard-ex-199-165-scarlet-and-violet-151:charizard-ex-183-165-scarlet-and-violet-151}}
 
-One yes is a reason for doubt.
+Read the number in the bottom corner. Here, 199 is worth {{times:charizard-ex-199-165-scarlet-and-violet-151:charizard-ex-183-165-scarlet-and-violet-151}} times as much as 183.
 
-## What does condition do?
+## Is yours one of these?
 
-The prices are for ungraded cards that were looked after. White edges and scratches cost a lot, and a crease costs the most. A flawless copy can be worth many times more once it is graded.
+{{board:charizard-004-130-base-set-2:charizard-11-108-evolutions:charizard-gx-secret-150-147-burning-shadows:charizard-gx-sv49-sv94-hidden-fates-shiny-vault:charizard-vmax-secret-74-73-champions-path:charizard-vmax-020-189-darkness-ablaze:charizard-vstar-secret-174-172-brilliant-stars:radiant-charizard-011-078-pokemon-go:charizard-ex-223-197-obsidian-flames:mega-charizard-x-ex-125-094-phantasmal-flames:charizard-003-110-legendary-collection:charizard-103-100-stormfront}}
 
-Grading makes sense when the card is worth several times the fee and looks clean under a lamp. For an expensive old card, it also proves that it is real.
+All prices are for clean cards that have not been graded. White edges and scratches cost a lot, and a crease costs the most.
 
-The prices are TCGplayer market prices in dollars, updated once a day. Before you sell, look at a few finished sales of the same card in the same condition.
-
-More from the same drawer? [The most expensive Pokémon cards](/learn/most-expensive-pokemon-cards/) and [how to read a card price](/learn/how-to-read-a-pokemon-card-price/).
-
-This is information, not financial advice.
+[See the most valuable Pokémon cards](/pokemon/prices/most-valuable-cards/)

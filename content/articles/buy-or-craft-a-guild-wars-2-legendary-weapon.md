@@ -61,7 +61,7 @@ Clovers cannot be bought from players. The Mystic Forge gives one about every th
 
 ## Does crafting to sell pay?
 
-The trading post keeps [15 percent](/learn/guild-wars-2-trading-post-fees-explained/). A weapon that sells for 2,000 gold brings you 1,700, so everything in it has to cost less. Count what you already own at 85 percent of its price, because you could have sold it.
+The trading post keeps [15 percent](/glossary/trading-post/). A weapon that sells for 2,000 gold brings you 1,700, so everything in it has to cost less. Count what you already own at 85 percent of its price, because you could have sold it.
 
 ## So what should you do?
 

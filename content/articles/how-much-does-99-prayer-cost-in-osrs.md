@@ -2,7 +2,7 @@
 title: "How much does 99 Prayer cost in OSRS?"
 working-title: ""
 slug: "how-much-does-99-prayer-cost-in-osrs"
-description: "What 99 Prayer costs in OSRS today with the gilded altar, bone shards, the chaos altar and ensouled heads, from live Grand Exchange prices."
+description: "What 99 Prayer costs in OSRS today, with the cheapest bones and the fast ones, on a gilded altar or in the Wilderness, at live Grand Exchange prices."
 type: article
 status: published
 game: osrs
@@ -13,9 +13,9 @@ published: 2026-12-22
 updated: 2026-12-23
 machine-assisted: true
 takeaways:
-  - "The method matters more than the bones. The same dragon bones cost about twice as much on a gilded altar as at the chaos altar."
-  - "The cheapest methods ask for something else than gold: the risk of the Wilderness, or time spent in fights."
-  - "Bone prices move a lot in a year, so an old guide can be wrong by tens of millions."
+  - "The cheapest bones cost the least gold and by far the most hours."
+  - "At the chaos altar the same bones cost half, but other players can kill you for them."
+  - "Level 70, where Piety opens, costs a small part of level 99."
 related-tools: []
 related-items: [dragon-bones, superior-dragon-bones, big-bones]
 related-terms:
@@ -25,6 +25,8 @@ related-terms:
 sources:
   - title: "Old School RuneScape Wiki, Prayer"
     url: "https://oldschool.runescape.wiki/w/Prayer"
+  - title: "Old School RuneScape Wiki, Pay-to-play Prayer training"
+    url: "https://oldschool.runescape.wiki/w/Pay-to-play_Prayer_training"
   - title: "Old School RuneScape Wiki, Gilded altar"
     url: "https://oldschool.runescape.wiki/w/Gilded_altar"
   - title: "Old School RuneScape Wiki, Chaos Temple"
@@ -34,47 +36,30 @@ sources:
 disclosure: none
 ---
 
-99 Prayer costs {{training:prayer-training:cost:lowest}} today with the cheapest method, starting from level 1. The most expensive of the common methods costs {{training:prayer-training:cost:highest}}.
+{{training-pair:prayer-training/gilded-altar/bones:prayer-training/gilded-altar/dragon-bones}}
 
-{{table:training-costs:prayer-training:6}}
+The bones that every goblin drops take you all the way to 99. You would click for {{training-figure:hours:prayer-training/gilded-altar/bones}} hours. With dragon bones it is {{training-figure:hours:prayer-training/gilded-altar/dragon-bones}}.
 
-Each row uses the cheapest bones or heads that you can really buy in that amount within about a month. The [Prayer page](/osrs/prices/prayer-training/) has every bone.
+You are not buying experience. You are buying time.
 
-## Which method suits you?
+## Half price, if you dare
 
-| Method | What you pay with besides gold |
-|---|---|
-| Gilded altar | Nothing. Safe and simple, in any house that has one, with both burners lit |
-| Bone shards | More clicks. Safe, from level 30 |
-| Chaos altar | Risk. It is in level 38 Wilderness, and players can kill you for your bones |
-| Ensouled heads | Time. You fight each monster, with your own food and potions |
+{{training-pair:prayer-training/gilded-altar/dragon-bones:prayer-training/chaos-altar/dragon-bones}}
 
-At the chaos altar, each bone has a one in two chance of not being used up, so your bones last twice as long. You come out ahead as long as you lose less than half of what you bring.
+The same bones, the same 99. On average, the chaos altar uses up only half of what you offer. It also stands in level 38 Wilderness, where other players can kill you and take your bones.
 
-## What do bones cost?
+You still come out ahead if you lose fewer than half of them.
 
-{{items:pick:dragon-bones:superior-dragon-bones:big-bones}}
+## You may not need 99
 
-{{chart:item:dragon-bones:1-year}}
+Piety, the prayer most fighters train for, opens at level 70. With dragon bones that costs {{training-figure:cost:prayer-training/gilded-altar/dragon-bones/70}}.
 
-Every bone offered is gone for good. When fewer are found, for example after Jagex bans many bots, training gets dearer for everybody.
+All the way to 99 costs {{training-figure:cost:prayer-training/gilded-altar/dragon-bones}}. Rigour opens at 74 and Augury at 77. After that, each level gives you one more prayer point.
 
-## How many do you need?
+## Not every 99 empties your bank
 
-Level 99 is 13,034,431 experience. With dragon bones:
+{{training-pair:crafting-training:construction-training}}
 
-| Method | Experience per bone | Bones |
-|---|---:|---:|
-| Burying | 72 | about 181,000 |
-| Gilded altar | 252 | about 51,700 |
-| Chaos altar, on average | 504 | about 25,900 |
+In Crafting you sell what you make. In Construction, as in Prayer, everything is used up.
 
-Already level 70? That is only 737,627 of the 13 million, so the bill is nearly the full one.
-
-## How do you pay less?
-
-- **Stop earlier.** Piety needs level 70, Rigour 74 and Augury 77. That is a small part of 99.
-- **Buy over several days,** a little below the going price. The [buy limit](/glossary/buy-limit/) makes you wait anyway.
-- **Do not buy right after an update,** when everybody trains at once.
-
-Next: [what the other skills cost](/learn/what-level-99-costs-in-old-school-runescape/).
+[See every bone and its price](/osrs/prices/prayer-training/)
