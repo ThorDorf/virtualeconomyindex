@@ -1,0 +1,61 @@
+{
+  "TradingCards": {
+    "Games": {
+      "yu-gi-oh": {
+        "Colours": {
+          "Normal Monster": { "Hue": 3, "Tone": "Light" },
+          "Ritual Spell": { "Hue": 6 },
+          "Monster": { "Hue": 2 },
+          "Fusion": { "Hue": 10 },
+          "Ritual": { "Hue": 8, "Tone": "Light" },
+          "Synchro": { "Tone": "Light" },
+          "Xyz": { "Tone": "Dark" },
+          "Link": { "Hue": 8 },
+          "Token": { "Tone": "Rich" },
+          "Spell": { "Hue": 6 },
+          "Trap": { "Hue": 11 }
+        },
+        "OtherColour": { "Tone": "Rich" },
+        "Foils": {
+          "Common": "None",
+          "Rare": "None",
+          "Super Rare": "Soft",
+          "Parallel": "Soft",
+          "Mosaic": "Soft",
+          "Starfoil": "Soft",
+          "Shatterfoil": "Soft",
+          "Ultra": "Strong",
+          "Ultimate": "Strong",
+          "Gold": "Strong",
+          "Secret": "Strong",
+          "Pharaoh": "Strong",
+          "Platinum Rare": "Strong",
+          "Platinum Secret": "Full",
+          "Collector": "Full",
+          "Quarter Century": "Full",
+          "Prismatic": "Full",
+          "Emblazoned": "Full",
+          "Starlight": "Full",
+          "Ghost": "Full",
+          "Grand Master": "Full",
+          "10000 Secret": "Full"
+        },
+        "OtherFoil": "Soft",
+        "Frames": {
+          "Secret": "Silver",
+          "Platinum": "Silver",
+          "Prismatic": "Silver",
+          "Starlight": "Silver",
+          "Ghost": "Silver",
+          "Quarter Century": "Gold",
+          "Gold": "Gold",
+          "Ghost/Gold": "Gold",
+          "Premium Gold": "Gold",
+          "Pharaoh": "Gold",
+          "Grand Master": "Black"
+        },
+        "OtherFrame": "Tinted"
+      }
+    }
+  }
+}

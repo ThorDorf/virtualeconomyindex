@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
@@ -24,7 +26,7 @@ internal sealed class CategoryHighlightsQuery(VirtualEconomyIndexDbContext conte
         }
 
         var rows = await cachedQuery.GetOrCreateAsync(
-            $"{CacheKeyPrefix}:{gameSlug}:{itemsPerCategory}:{string.Join(',', categoryPaths)}",
+            $"{CacheKeyPrefix}:{gameSlug}:{itemsPerCategory}:{HashOf(categoryPaths)}",
             QueryCachePolicyNames.ItemList,
             [],
             async token => await ReadAsync(gameSlug, categoryPaths.ToList(), itemsPerCategory, token),
@@ -61,4 +63,8 @@ internal sealed class CategoryHighlightsQuery(VirtualEconomyIndexDbContext conte
     }
 
     private sealed record Row(string CategoryPath, string Name, string Slug, string? AttributesJson, decimal Price);
+
+    /// <summary>Two dozen long set names together exceed the longest key the cache takes, and it would then store nothing.</summary>
+    private static string HashOf(IEnumerable<string> categoryPaths) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join(',', categoryPaths))));
 }
