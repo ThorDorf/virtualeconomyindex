@@ -75,6 +75,10 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             return NotFound();
         }
 
+        // The price of a chosen wear leads to that wear, not to the one the item page opens with.
+        string PathOf(ItemListItemReadModel item) =>
+            ItemPath(list.Game.Slug, item.Slug) + (request.Filter.VariantSlug is { } variant ? "?variant=" + variant : string.Empty);
+
         var rows = list.Items.Skip((int)(offset % options.ReadBlockSize)).Take(options.PageSize).ToList();
 
         // The price figures are told only when the read above holds every item of the list.
@@ -105,9 +109,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var pattern = isInGameCurrency || isWholeCategory ? PagePatternType.ItemListInGameCurrency : PagePatternType.ItemList;
         var textSuffix = isInGameCurrency ? ItemListText.InGameCurrencySuffix : string.Empty;
         var heading = services.Patterns.BuildHeading(pattern, values);
-        var introduction = lowest is not null && highest is not null
-            ? text.ForGame("IntroductionWithRange" + textSuffix, wording, count, list.Category.Name, lowest, highest, names.ListPhrase)
-            : text.ForGame("Introduction" + textSuffix, wording, count, list.Category.Name, string.Empty, string.Empty, names.ListPhrase);
+        var introduction = BuildIntroduction(ItemListFilterBarBuilder.RowsOf(family, categoryPath), wording, list.Category.Name, names.ListPhrase, textSuffix);
         DateTime? dataUpdated = list.Items.Max(item => item.ReferencePrice?.ObservedAtUtc);
 
         this.SetPageType(WebPageTypes.ItemList);
@@ -146,7 +148,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         // A few drawings among them do not make a page of pictures.
         var hasPictures = rows.Count(row => !string.IsNullOrWhiteSpace(ItemDrawing.RealPicture(row.ImageSourceUrl))) * 2 > rows.Count;
         var pockets = rows
-            .Select(row => (Row: row, Card: CardOf(list.Game.Slug, row, ItemPath(list.Game.Slug, row.Slug))))
+            .Select(row => (Row: row, Card: CardOf(list.Game.Slug, row, PathOf(row))))
             .Where(entry => entry.Card is not null)
             .Select(entry => new TradingCardPocket(entry.Card!, entry.Row.ReferencePrice?.Amount, entry.Row.ChangePercent30Days))
             .ToList();
@@ -166,14 +168,14 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             rows,
             rows.Select(row => new ItemGridEntry(
                 row.Name,
-                ItemPath(list.Game.Slug, row.Slug),
+                PathOf(row),
                 row.ImageSourceUrl,
                 row.ReferencePrice?.Amount,
                 isWeekShown ? row.ChangePercent7Days : row.ChangePercent24Hours,
                 text[isWeekShown ? "CardWindow7Days" : "CardWindow24Hours"].Value,
                 ItemPageBodyBuilder.ParseRarity(row.RarityName),
                 Tint: services.PictureColour.GetHueStep(row.ImageSourceUrl, list.Game.Slug))).ToList(),
-            hasPictures || pockets.Count == rows.Count ? [] : rows.Select(row => ItemGraphTileOf(list.Game.Slug, list.Category?.Name, row)).ToList(),
+            hasPictures || pockets.Count == rows.Count ? [] : rows.Select(row => ItemGraphTileOf(list.Game.Slug, list.Category?.Name, row, PathOf(row))).ToList(),
 
             // A list holds cards or sealed products; only a list of nothing but cards is a binder.
             pockets.Count == rows.Count ? pockets : [],
@@ -187,6 +189,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             request.IsFiltered || request.PageNumber > 1 ? null : await services.ColourWalls.ReadForCategoryAsync(list.Game.Slug, list.Category.Path, cancellationToken))
         {
             GameSlug = list.Game.Slug,
+            ItemPathOf = PathOf,
             CategoryPath = list.Category.Path,
             FilterBar = await services.FilterBars.BuildAsync(request, list.Game.Slug, list.Category.Path, family, list.TotalCount, cancellationToken),
             SetName = request.IsFiltered || request.PageNumber > 1 ? null : list.Category.Name,
@@ -208,14 +211,30 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
     private TradingCardContent? CardOf(string gameSlug, ItemListItemReadModel item, string? url) =>
         services.TradingCards.Create(gameSlug, item.AttributesJson, item.Sparkline.Select(point => point.Value).ToList(), url);
 
-    private ItemGraphTileContent ItemGraphTileOf(string gameSlug, string? categoryName, ItemListItemReadModel item) => new(
+    private ItemGraphTileContent ItemGraphTileOf(string gameSlug, string? categoryName, ItemListItemReadModel item, string url) => new(
         TileNameOf(item.Name, categoryName),
-        ItemPath(gameSlug, item.Slug),
+        url,
         item.ImageSourceUrl,
         services.PictureColour.GetHueStep(item.ImageSourceUrl, gameSlug),
         Price: item.ReferencePrice?.Amount,
         ChangePercent: item.ChangePercent30Days,
         DailyCloses: item.Sparkline.Select(point => point.Value).ToList());
+
+    /// <summary>The sentence under the heading tells the whole list; how many items a filter leaves stands above them.</summary>
+    private string BuildIntroduction(IReadOnlyList<ItemListRowReadModel> items, string wording, string categoryName, string listPhrase, string textSuffix)
+    {
+        var count = services.Formatter.FormatCount(items.Count, CountContext.Table);
+        return items.Min(item => item.Price) is { } lowest && items.Max(item => item.Price) is { } highest
+            ? services.Text.ForGame(
+                "IntroductionWithRange" + textSuffix,
+                wording,
+                count,
+                categoryName,
+                services.Formatter.FormatPrice(lowest),
+                services.Formatter.FormatPrice(highest),
+                listPhrase)
+            : services.Text.ForGame("Introduction" + textSuffix, wording, count, categoryName, string.Empty, string.Empty, listPhrase);
+    }
 
     /// <summary>The opening of the page: the heading beside the item that moved most in 24 hours, on its own line.</summary>
     private StageContent BuildStage(ItemListReadModel list, string heading, string introduction, DateTime? dataUpdated, bool showMove, bool isWholeList)

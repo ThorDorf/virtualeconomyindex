@@ -36,6 +36,9 @@ public sealed record ItemListBodyModel(
 
     public string CategoryPath { get; init; } = string.Empty;
 
+    /// <summary>The address an item of the list leads to.</summary>
+    public required Func<ItemListItemReadModel, string> ItemPathOf { get; init; }
+
     /// <summary>The filters above the list.</summary>
     public required ItemListFilterBar FilterBar { get; init; }
 

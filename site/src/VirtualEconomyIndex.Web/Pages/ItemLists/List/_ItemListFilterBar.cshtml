@@ -28,7 +28,7 @@
     <div class="item-list-filter__chips">
       @foreach (var row in bar.Chips)
       {
-        <ul class="item-list-filter__row" aria-label="@row.Label">
+        <ul class="item-list-filter__row@(row.IsLong ? " item-list-filter__row--long" : null)" aria-label="@row.Label">
           @foreach (var chip in row.Chips)
           {
             <li>
@@ -73,7 +73,7 @@
   }
 </div>
 <div class="item-list-controls">
-  <p class="item-list-controls__count"><span class="numeric" role="status" data-list-part="count">@bar.ResultText</span>
+  <p class="item-list-controls__count"><span class="numeric" role="status" tabindex="-1" data-list-part="count">@bar.ResultText</span>
     <span data-list-part="clear">@if (isChosen)
     {<a href="@bar.ClearUrl" rel="nofollow">@Text["ClearFilters"]</a>}</span></p>
   <div class="item-list-controls__choices" data-list-part="order">

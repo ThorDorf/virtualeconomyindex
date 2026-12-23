@@ -19,7 +19,13 @@ public sealed record ItemListFilterBar(
     string? ClearUrl);
 
 /// <summary>One filter as a row of chips.</summary>
-public sealed record ItemListChipRow(string Label, IReadOnlyList<ItemListChip> Chips);
+public sealed record ItemListChipRow(string Label, IReadOnlyList<ItemListChip> Chips)
+{
+    /// <summary>A row with more chips than this stands last, so that on a phone the others are not a long swipe away, and stays one line on a wide screen.</summary>
+    private const int LongRow = 12;
+
+    public bool IsLong => Chips.Count > LongRow;
+}
 
 /// <summary>One chip. Choosing the current one again takes the filter away. <paramref name="Url"/> is null when the choice would find nothing beside the others.</summary>
 public sealed record ItemListChip(string Text, string? Url, bool IsCurrent, string? ColourHex);

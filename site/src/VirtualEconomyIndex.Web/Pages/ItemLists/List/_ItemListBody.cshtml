@@ -16,7 +16,7 @@
     var rarity = ItemPageBodyBuilder.ParseRarity(item.RarityName);
     var cells = new Dictionary<string, IHtmlContent>
     {
-      ["name"] = await Html.PartialAsync("_ItemListNameCell", item),
+      ["name"] = await Html.PartialAsync("_ItemListNameCell", new ItemListNameCell(item.Name, Model.ItemPathOf(item), item.ImageSourceUrl)),
       ["rarity"] = rarity is { } grade
         ? await Component.InvokeAsync("RarityBadge", new { grade })
         : item.RarityName is null ? Formatter.MissingValueHtml() : new StringHtmlContent(item.RarityName),

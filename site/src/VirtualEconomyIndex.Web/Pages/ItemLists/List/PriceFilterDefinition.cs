@@ -9,7 +9,7 @@ namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
 public abstract class PriceFilterDefinition(IStringLocalizer<ItemListText> text, IDisplayFormatter formatter) : IItemListFilterDefinition
 {
     /// <summary>Far above every price; a larger number is ignored, because the database cannot compare it.</summary>
-    private const decimal HighestAmount = 1_000_000_000m;
+    private const decimal HighestAmount = 100_000_000_000m;
 
     public abstract string ParameterName { get; }
 

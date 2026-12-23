@@ -23,14 +23,16 @@ public sealed class ItemListFilterBarBuilder(
 
     private const string NoFollow = "nofollow";
 
-    /// <summary>A row with more chips than this stands last, so that on a phone the others are not a long swipe away.</summary>
-    private const int LongRow = 12;
+    /// <summary>With more stops than this they lie too close for a finger, and the slider takes the coarser steps.</summary>
+    private const int MaximumStops = 18;
 
     /// <summary>With fewer stops than this the slider takes the finer steps.</summary>
     private const int MinimumStops = 9;
 
     /// <summary>The steps of the price slider within every power of ten.</summary>
     private static readonly decimal[] Steps = [1m, 2m, 5m];
+
+    private static readonly decimal[] CoarseSteps = [1m, 3m];
 
     private static readonly decimal[] FineSteps = [1m, 1.5m, 2m, 3m, 4m, 5m, 7m];
 
@@ -68,7 +70,7 @@ public sealed class ItemListFilterBarBuilder(
             .Where(filter => filter.Control == ItemListFilterControl.Chips)
             .Select(filter => new ItemListChipRow(filter.Label, BuildChips(request, filter, barePath, rows)))
             .Where(row => row.Chips.Count > 1 || row.Chips.Any(chip => chip.IsCurrent))
-            .OrderBy(row => row.Chips.Count > LongRow)
+            .OrderBy(row => row.IsLong)
             .ToList();
         return new ItemListFilterBar(
             picturesLabel,
@@ -136,7 +138,7 @@ public sealed class ItemListFilterBarBuilder(
             string GroupUrlOf(string path, IEnumerable<ItemListRowReadModel> items)
             {
                 var firstPage = request with { PageNumber = 1 };
-                return (HasItem(items, firstPage) ? firstPage : firstPage.WithoutFilters()).BuildUrl(PathOf(gameSlug, path), request.Sort);
+                return (HasItem(items, firstPage) ? firstPage : firstPage.WithoutFilters()).BuildUrl(PathOf(gameSlug, path), request.Sort) + "#" + Anchor;
             }
 
             return (text["GroupsLabel"].Value,
@@ -185,7 +187,7 @@ public sealed class ItemListFilterBarBuilder(
             var path = PathOf(gameSlug, group.CategoryPath);
             if (await indexStates.ResolveAsync(path, cancellationToken) != IndexState.Hidden)
             {
-                others.Add(new PictureNavigationItem(group.CategoryName, path, group.ImageSourceUrl, string.Equals(group.CategoryPath, categoryPath, StringComparison.Ordinal)));
+                others.Add(new PictureNavigationItem(group.CategoryName, path + "#" + Anchor, group.ImageSourceUrl, string.Equals(group.CategoryPath, categoryPath, StringComparison.Ordinal)));
             }
         }
 
@@ -194,7 +196,7 @@ public sealed class ItemListFilterBarBuilder(
         {
             var face = Dearest(rows);
             var pictures = await rowQuery.GetPicturesAsync([face.Identifier], cancellationToken);
-            others.Insert(0, new PictureNavigationItem(face.CategoryName, PathOf(gameSlug, categoryPath), pictures.GetValueOrDefault(face.Identifier), IsCurrent: true));
+            others.Insert(0, new PictureNavigationItem(face.CategoryName, PathOf(gameSlug, categoryPath) + "#" + Anchor, pictures.GetValueOrDefault(face.Identifier), IsCurrent: true));
         }
 
         return (text["GroupsLabel"].Value, others.Count > 1 ? others : []);
@@ -218,6 +220,7 @@ public sealed class ItemListFilterBarBuilder(
         var from = request.Filter.MinimumPrice / unit;
         var to = request.Filter.MaximumPrice / unit;
         var stops = StopsOf(prices[0], prices[^1]);
+        LeaveOutEmptySteps(stops, prices);
         stops.UnionWith(new[] { from, to }.OfType<decimal>());
         if (stops.Count < 3)
         {
@@ -287,11 +290,33 @@ public sealed class ItemListFilterBarBuilder(
         _ => text["PriceAny"].Value,
     };
 
+    /// <summary>Every step then has an item, so no two ends of the slider enclose nothing.</summary>
+    private static void LeaveOutEmptySteps(SortedSet<decimal> stops, List<decimal> prices)
+    {
+        var low = stops.Min;
+        foreach (var stop in stops.ToList()[1..^1])
+        {
+            if (prices.Exists(price => price >= low && price < stop) && prices[^1] >= stop)
+            {
+                low = stop;
+            }
+            else
+            {
+                stops.Remove(stop);
+            }
+        }
+    }
+
     /// <summary>1, 2 and 5 of every power of ten, from the last one below the lowest price to the first one above the highest; more of them when the prices lie close together.</summary>
     internal static SortedSet<decimal> StopsOf(decimal lowest, decimal highest)
     {
         var stops = StopsOf(lowest, highest, Steps);
-        return stops.Count < MinimumStops ? StopsOf(lowest, highest, FineSteps) : stops;
+        return stops.Count switch
+        {
+            < MinimumStops => StopsOf(lowest, highest, FineSteps),
+            > MaximumStops => StopsOf(lowest, highest, CoarseSteps),
+            _ => stops,
+        };
     }
 
     private static SortedSet<decimal> StopsOf(decimal lowest, decimal highest, decimal[] steps)

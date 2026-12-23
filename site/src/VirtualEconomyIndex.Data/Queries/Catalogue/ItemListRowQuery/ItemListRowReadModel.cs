@@ -32,7 +32,7 @@ public sealed record ItemListRowReadModel(
         ArgumentNullException.ThrowIfNull(filter);
         var price = PriceUnder(filter);
         return (filter.VariantSlug is null || VariantPrices.ContainsKey(filter.VariantSlug))
-            && (filter.RarityKey is null || string.Equals(Rarity?.Key, filter.RarityKey, StringComparison.OrdinalIgnoreCase))
+            && (filter.RarityKey is null || string.Equals(Rarity?.Key, filter.RarityKey, StringComparison.Ordinal))
             && (filter.NameSubject is null
                 || Contains(NameSeparator + filter.NameSubject + " (")
                 || Contains(NameSeparator + filter.NameSubject + NameSeparator))

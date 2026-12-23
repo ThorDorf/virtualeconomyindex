@@ -112,6 +112,21 @@
     flex: 0 1 auto;
     flex-wrap: wrap;
   }
+
+  /* Two dozen tournaments are one line to swipe, not a wall. */
+  .item-list-filter__row--long {
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+}
+
+/* A mouse without a wheel to the side needs the bar. */
+@media (hover: hover) and (width >= 48rem) {
+  .item-list-filter :is(.picture-navigation, .item-list-filter__row--long) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
 }
 
 /* Side by side the filters take half the height, so the list itself starts sooner. */
@@ -145,6 +160,7 @@
   font-size: var(--text-heading-3);
   font-weight: 650;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .item-list-price__bars {
@@ -190,6 +206,10 @@
   background: none;
   outline: none;
   pointer-events: none;
+}
+
+.item-list-price__track .item-list-price__top {
+  z-index: 1;
 }
 
 .item-list-price__track input::-webkit-slider-thumb {
