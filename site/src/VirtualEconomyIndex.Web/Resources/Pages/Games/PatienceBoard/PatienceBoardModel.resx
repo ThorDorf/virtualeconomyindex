@@ -8,6 +8,5 @@
   <data name="SentenceStart" xml:space="preserve"><value>Waiting saves</value></data>
   <data name="SentenceEnd" xml:space="preserve"><value>on 1</value></data>
   <data name="Now" xml:space="preserve"><value>Buy now</value></data>
-  <data name="Order" xml:space="preserve"><value>Best buy order</value></data>
-  <data name="Note" xml:space="preserve"><value>Pay the cheapest offer and you have it at once. Place a buy order and you wait until somebody sells to you.</value></data>
+  <data name="Order" xml:space="preserve"><value>Buy order, then wait</value></data>
 </root>

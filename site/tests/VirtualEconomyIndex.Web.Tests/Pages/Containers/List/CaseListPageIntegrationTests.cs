@@ -1,5 +1,6 @@
 using System.Net;
 using AngleSharp.Html.Parser;
+using MySqlConnector;
 using VirtualEconomyIndex.Testing;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.Pages.Support;
@@ -13,7 +14,8 @@ public sealed class CaseListPageIntegrationTests(DatabaseFixture fixture) : IAsy
 {
     public async Task InitializeAsync() => await fixture.ResetAsync();
 
-    public Task DisposeAsync() => Task.CompletedTask;
+    // Other tests share the database, and its reset keeps the games.
+    public async Task DisposeAsync() => await ExecuteAsync("DELETE FROM games WHERE slug = 'no-cases'");
 
     [Fact]
     public async Task The_list_is_a_public_page_that_links_the_sample_data()
@@ -61,5 +63,39 @@ public sealed class CaseListPageIntegrationTests(DatabaseFixture fixture) : IAsy
         using var response = await client.GetAsync(new Uri(path, UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_released_game_without_cases_and_collections_has_neither_page_nor_sitemap_entry()
+    {
+        await ExecuteAsync("""
+            INSERT INTO games (slug, name, short_name, economy_type, is_released, sort_order, created_at_utc)
+            SELECT 'no-cases', 'No Cases', 'No Cases', economy_type, 1, 99, created_at_utc FROM games WHERE slug = 'cs2'
+            """);
+
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var sitemap = await client.GetStringAsync(new Uri("/sitemaps/pages-1.xml", UriKind.Relative));
+
+        Assert.Contains("/no-cases/</loc>", sitemap, StringComparison.Ordinal);
+        Assert.Contains("/cs2/cases/</loc>", sitemap, StringComparison.Ordinal);
+        Assert.Contains("/cs2/collections/</loc>", sitemap, StringComparison.Ordinal);
+        foreach (var path in new[] { "/no-cases/cases/", "/no-cases/collections/" })
+        {
+            using var response = await client.GetAsync(new Uri(path, UriKind.Relative));
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+            Assert.DoesNotContain(path, sitemap, StringComparison.Ordinal);
+        }
+    }
+
+    private async Task ExecuteAsync(string statement)
+    {
+        await using var connection = new MySqlConnection(fixture.ConnectionString);
+        await connection.OpenAsync();
+        await using var command = connection.CreateCommand();
+#pragma warning disable CA2100 // Test-only statements built from constants.
+        command.CommandText = statement;
+#pragma warning restore CA2100
+        await command.ExecuteNonQueryAsync();
     }
 }

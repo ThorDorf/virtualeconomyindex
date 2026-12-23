@@ -1,5 +1,4 @@
 #pragma warning disable IDE0130 // The namespace is the project name plus the area folder (conventions of workstream DAT).
-using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
 

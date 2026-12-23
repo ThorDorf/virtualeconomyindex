@@ -2116,3 +2116,52 @@ What was built without a task of its own, and the gaps that are known.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
 
 **Out of scope.** Cards for tools and lists.
+
+### WEB-075 "Compare with" on item pages
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: feature:item-comparison
+- Depends on: DES-001, DES-047, WEB-020, WEB-021
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Queries/Pricing/ComparisonItemQuery/`, `site/src/VirtualEconomyIndex.Web/Pages/Items/Comparison/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Items/Comparison/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.ItemComparison.json`, `site/src/VirtualEconomyIndex.Web/Styles/page-components/item-comparison.css`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/item-comparison.js`, `site/src/VirtualEconomyIndex.Web/Components/ChartRendering/_ComparisonChart.cshtml`, `site/src/VirtualEconomyIndex.Web/Components/ChartRendering/ComparisonChart.cs`, `site/src/VirtualEconomyIndex.Web/Components/ChartRendering/ComparisonChartLegendEntry.cs`
+- Read first: `docs/01-decisions.md` URL-4, PROD-5, TECH-6; `docs/09-interface-design-system.md` section 6.4; task DES-049
+
+**Goal.** On an item page a visitor taps a picture (another item, the case or an index) and sees both prices as lines that start at 0 percent, with the answer in one sentence. Added 2026-12-23 (project manager). DES-049, several marketplaces on the price chart, stays as it is.
+
+**Steps.**
+1. A section after the marketplace table offers a related item, the case, an index with values and more related items, all with enough history to draw. The bare page draws the first.
+2. The parameter `compare` holds an item slug or `index.` and an index slug. The page is then `noindex` with the bare address as canonical. What cannot be compared gets a sentence and status 200.
+3. The script swaps the comparison without loading the page and shows both changes of the day under the pointer.
+4. Tests: the numbers and sentences, the choices, the parameter on the item page and the variant page.
+
+**Acceptance.**
+- [ ] Works without JavaScript, in every game, also in one without pictures.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Comparing two marketplaces (WEB-038).
+
+### WEB-076 Price lists of one kind of item within a budget
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: page:item-price-bracket
+- Depends on: WEB-020
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/ItemPriceBrackets/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/ItemPriceBrackets/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.ItemPriceBrackets.json`
+- Read first: `docs/01-decisions.md` URL-7
+
+**Goal.** People search for "knives under 200 dollars" and "cheapest gloves". Every such list has its own page at `/{game}/prices/{list}/`. Added 2026-12-23 (owner's decision URL-7).
+
+**Steps.**
+1. The configuration names each list: its category, a highest price or none, its order and whether the game page shows it.
+2. The page shows the items as cards with their price. A list with too few items is not found and is in no sitemap or link.
+3. The game page, the category list and the other lists of the kind lead to each list.
+
+**Acceptance.**
+- [ ] No item on a page costs more than the list allows.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Lists within a budget for games other than Counter-Strike 2.

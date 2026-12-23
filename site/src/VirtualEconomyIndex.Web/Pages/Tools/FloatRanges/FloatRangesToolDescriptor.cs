@@ -16,13 +16,7 @@ public sealed class FloatRangesToolDescriptor : IToolDescriptor
 
     public int Order => 20;
 
-    public IReadOnlyList<string> RelatedToolSlugs { get; } = ["trade-up-calculator", "steam-fee-calculator"];
-
-    public IReadOnlyList<string> RelatedGlossarySlugs { get; } = ["float-value", "wear", "factory-new"];
-
-    public string? MethodologySlug => null;
-
-    public DateOnly LastModifiedOn { get; } = new(2026, 12, 22);
+    public DateOnly LastModifiedOn { get; } = new(2026, 12, 23);
 
     public int? Tint => 9;
 

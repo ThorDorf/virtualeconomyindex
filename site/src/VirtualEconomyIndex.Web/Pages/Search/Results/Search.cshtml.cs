@@ -35,6 +35,8 @@ public sealed class SearchModel(
     /// <summary>The <c>type</c> values in tab order, with the key of their tab label and of their row label.</summary>
     private static readonly (string Type, string LabelKey, string RowKey)[] Types =
     [
+        ("games", "TabGames", "TypeGame"),
+        ("lists", "TabLists", "TypeList"),
         ("items", "TabItems", "TypeItem"),
         ("cases", "TabCases", "TypeCase"),
         ("collections", "TabCollections", "TypeCollection"),
@@ -110,6 +112,8 @@ public sealed class SearchModel(
     /// <summary>The <c>type</c> value of a result; null for an index, which only the "All" tab lists.</summary>
     private static string? TypeOf(SearchResultReadModel result) => result.DocumentType switch
     {
+        SearchDocumentType.Game => "games",
+        SearchDocumentType.ItemList => "lists",
         SearchDocumentType.Item => "items",
         SearchDocumentType.Container => "cases",
         SearchDocumentType.Collection => "collections",

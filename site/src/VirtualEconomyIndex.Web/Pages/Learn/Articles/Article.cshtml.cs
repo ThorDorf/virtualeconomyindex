@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ArticleLayout;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
@@ -33,7 +35,9 @@ public sealed class ArticleModel(
     ILinkModuleBuilder linkModuleBuilder,
     ToolCatalogue toolCatalogue,
     IEditorialShowcaseBuilder showcaseBuilder,
+    IGameListQuery gameListQuery,
     IStringLocalizerFactory localizerFactory,
+    IOptions<LearnOptions> options,
     IStringLocalizer<ArticleModel> text) : EditorialPageModel(contentDocumentService, pagePatternBuilder)
 {
     private const string LinkModulePageType = "Article";
@@ -106,12 +110,9 @@ public sealed class ArticleModel(
             author?.Title ?? text["PublisherName"].Value,
             frontMatter.Author ?? string.Empty,
             AuthorPortraitUrl: null,
-            text["AuthorRole"].Value,
-            author?.Description ?? text["PublisherBiography"].Value,
             publishedOn,
             updatedOn > publishedOn ? updatedOn : null,
-            frontMatter.Takeaways,
-            [.. Document.Body.Headings.Select(heading => new ArticleHeading(heading.Text, heading.Identifier))],
+            Document.Body.WordCount < options.Value.ContentsMinimumWords ? [] : [.. Document.Body.Headings.Select(heading => new ArticleHeading(heading.Text, heading.Identifier))],
             [.. frontMatter.Sources.Select(source => new ArticleLink(source.Title, source.Url))],
             BuildRelated(frontMatter),
             showcase.ToStage(frontMatter.Title, frontMatter.Description, trail));
@@ -160,12 +161,15 @@ public sealed class ArticleModel(
         }
     }
 
-    /// <summary>The newest other articles, those about the same game first.</summary>
+    /// <summary>The newest other articles about the same game, then those about every game; never another game.</summary>
     private async Task<IReadOnlyList<string>> FindNextPathsAsync(ContentFrontMatter frontMatter, CancellationToken cancellationToken)
     {
-        var gameSlug = GameSlug(frontMatter);
+        var gameSlug = frontMatter.Game?.ToGameSlug();
+        var games = await gameListQuery.GetAsync(cancellationToken);
         var candidates = (await ArticleList.ReadAllAsync(contentDocuments, cancellationToken))
-            .OrderByDescending(article => string.Equals(article.GameSlug, gameSlug, StringComparison.Ordinal))
+            .Where(article => GameGroups.IsOpen(article.GameSlug, games))
+            .Where(article => article.GameSlug is null || gameSlug is null || article.GameSlug == gameSlug)
+            .OrderByDescending(article => article.GameSlug == gameSlug)
             .Select(article => new LinkCandidate(article.Title, article.UrlPath, IndexState.Indexable));
         var module = linkModuleBuilder.Build(LinkModulePageType, RelatedArticlesModuleName, Metadata.CanonicalPath, candidates);
         return module is null ? [] : [.. module.Entries.Select(entry => entry.Path)];
@@ -174,15 +178,11 @@ public sealed class ArticleModel(
     /// <summary>The first registered tool of <c>related-tools</c>.</summary>
     private IReadOnlyList<ArticleLink> BuildRelated(ContentFrontMatter frontMatter)
     {
-        var tool = GameSlug(frontMatter) is not { } gameSlug
+        var tool = frontMatter.Game?.ToGameSlug() is not { } gameSlug
             ? null
             : frontMatter.RelatedTools.Select(toolSlug => toolCatalogue.Find(gameSlug, toolSlug)).FirstOrDefault(descriptor => descriptor is not null);
         return tool is null
             ? []
             : [new ArticleLink(localizerFactory.Create(tool.ResourceType)[tool.TitleResourceKey].Value, ToolsDiscoveryPaths.ToolPagePath(tool))];
     }
-
-    /// <summary>The names of <see cref="ContentGame"/> are the slugs of the games.</summary>
-    private static string? GameSlug(ContentFrontMatter frontMatter) =>
-        frontMatter.Game is null or ContentGame.All ? null : frontMatter.Game.Value.ToString().ToLowerInvariant();
 }

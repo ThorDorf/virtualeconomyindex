@@ -1,4 +1,6 @@
 @model VirtualEconomyIndex.Web.Pages.Items.PriceLists.PriceListsSectionModel
+@if (Model.Items.Count > 0 || Model.Lists.Count > 0)
+{
 <section class="page-section" aria-labelledby="price-lists-heading">
   <h2 id="price-lists-heading">@Model.Heading</h2>
   @if (Model.Items.Count > 0)
@@ -11,5 +13,9 @@
       }
     </ul>
   }
-  <vc:choice-control label="@Model.ListsLabel" items="@Model.Lists" />
+  @if (Model.Lists.Count > 0)
+  {
+    <vc:choice-control label="@Model.ListsLabel" items="@Model.Lists" />
+  }
 </section>
+}

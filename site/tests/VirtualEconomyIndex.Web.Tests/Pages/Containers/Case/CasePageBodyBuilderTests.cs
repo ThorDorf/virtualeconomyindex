@@ -80,7 +80,7 @@ public sealed class CasePageBodyBuilderTests : IDisposable
     [Fact]
     public void The_price_history_is_the_line_of_the_stage_with_the_free_ranges_beside_it()
     {
-        ChartPoint[] series = [new(new DateOnly(2026, 12, 31), 0.80m), new(new DateOnly(2027, 1, 1), 0.90m)];
+        ChartPoint[] series = [new(new DateOnly(2026, 12, 25), 0.80m), new(new DateOnly(2027, 1, 1), 0.90m)];
         var section = new RenderedPageSection(500, "partial", new PriceHistoryModel("Price history", series, "summary", ChartRange.NinetyDays, [], null));
 
         var body = CreateBuilder().Build(Context(Container(reference: Price(0.90m)), Row("Skinport", 0.90m)), [section], "h", "alt");

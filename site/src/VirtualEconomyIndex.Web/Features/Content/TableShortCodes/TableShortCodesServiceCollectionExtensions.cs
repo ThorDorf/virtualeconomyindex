@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 
@@ -18,6 +19,7 @@ public static class TableShortCodesServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddLocalization();
+        services.AddGameListQuery(configuration);
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<InlineValueHtml>();
         services.TryAddScoped<CurrentPriceFilter>();
@@ -32,9 +34,12 @@ public static class TableShortCodesServiceCollectionExtensions
         services.AddScoped<ITableShortCodeSource, CaseReturnsTableSource>();
         services.AddScoped<ITableShortCodeSource, CasePricesTableSource>();
         services.AddScoped<ITableShortCodeSource, MoversTableSource>();
+        services.TryAddScoped<SinceUpdateTableSource>();
+        services.AddScoped<ITableShortCodeSource>(provider => provider.GetRequiredService<SinceUpdateTableSource>());
         services.AddScoped<ITableShortCodeSource, IndexConstituentsTableSource>();
         services.AddScoped<ITableShortCodeSource, VariantPricesTableSource>();
         services.AddScoped<ITableShortCodeSource, DataSourcesTableSource>();
+        services.AddScoped<ITableShortCodeSource, GameSourcesTableSource>();
         services.AddScoped<ITableShortCodeSource, CheapestTableSource>();
         services.AddScoped<ITableShortCodeSource, MostExpensiveTableSource>();
         services.AddScoped<ITableShortCodeSource, MostExpensiveNamedTableSource>();

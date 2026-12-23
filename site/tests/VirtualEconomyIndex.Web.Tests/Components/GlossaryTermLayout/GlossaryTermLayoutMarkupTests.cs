@@ -62,7 +62,7 @@ public sealed class GlossaryTermLayoutMarkupTests
         using var factory = new StyleGuideApplicationFactory();
         var document = await StyleGuideDocument.LoadAsync(factory, "glossary-term-layout");
 
-        var lists = document.Case("glossary-term-layout--full").QuerySelectorAll("ul.glossary-term__links");
+        var lists = document.Case("glossary-term-layout--full").QuerySelectorAll("ul.term-list");
 
         Assert.Equal(2, lists.Length);
         Assert.Equal(["/glossary/median-price/", "/glossary/reference-price/"], lists[0].QuerySelectorAll("a").Select(link => link.GetAttribute("href")!).ToArray());

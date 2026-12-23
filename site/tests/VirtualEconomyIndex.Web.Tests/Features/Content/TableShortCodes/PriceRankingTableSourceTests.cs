@@ -39,6 +39,16 @@ public sealed class PriceRankingTableSourceTests
     }
 
     [Fact]
+    public async Task A_change_that_no_item_has_yet_gets_no_column()
+    {
+        var row = Row("Booster Cookie", "Standard", 14_499_999m, 1) with { ChangePercent30Days = null };
+
+        var table = await BuildTableAsync(new MostExpensiveTableSource(new FakePriceRankingQuery(null, row), new FakeLinkBuilder(), Values, Table()), "all", "5");
+
+        Assert.Equal(["Item", "ReferencePrice", "Change7Days"], table.Columns.Select(column => column.Key));
+    }
+
+    [Fact]
     public async Task Items_of_one_name_are_looked_up_by_a_part_of_their_name_and_not_by_category()
     {
         var query = new FakePriceRankingQuery(null, Row("Charizard 4/102 Base Set", "Holofoil", 1_000m, 1));

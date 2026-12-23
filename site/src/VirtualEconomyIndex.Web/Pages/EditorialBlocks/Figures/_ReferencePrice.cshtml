@@ -1,0 +1,14 @@
+@model string
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Features.Content.FigureShortCodes.FigureShortCodesModule> Text
+<require-style name="figures" />
+<figure class="figure figure--median" data-item-tint="5">
+  <figcaption class="figure__title">@Text["MedianTitle"]</figcaption>
+  <ol class="figure__asks">
+    <li><span class="numeric">$30.10</span></li>
+    <li class="figure__middle"><span class="numeric">$31.00</span></li>
+    <li class="figure__middle"><span class="numeric">$31.20</span></li>
+    <li><span class="numeric">$31.90</span></li>
+    <li class="figure__left-out"><del class="numeric">$70.00</del><span>@Text["MedianLeftOut"]</span></li>
+  </ol>
+  <p class="figure__result"><span class="figure__number numeric">$31.10</span><span>@Text["MedianResult"]</span></p>
+</figure>

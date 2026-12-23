@@ -1,4 +1,5 @@
 using System.Net;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc;
@@ -32,7 +33,10 @@ public sealed class GlossaryTermModel : EditorialPageModel
     private const string RelatedTermsModuleName = "RelatedTerms";
     private const string AppliedPagesModuleName = "AppliedPages";
     private const string ArticlesModuleName = "Articles";
-    private const string Cs2GameSlug = "cs2";
+
+    /// <summary>The title wording of a term that belongs to no single open game.</summary>
+    private const string EveryGameWording = "EveryGame";
+
 
     private readonly IContentDocumentService contentDocumentService;
     private readonly IPagePatternBuilder pagePatternBuilder;
@@ -41,6 +45,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
     private readonly ToolCatalogue toolCatalogue;
     private readonly IStringLocalizerFactory localizerFactory;
     private readonly IEditorialShowcaseBuilder showcaseBuilder;
+    private readonly IGameListQuery gameListQuery;
     private readonly IStringLocalizer<GlossaryTermModel> text;
 
     public GlossaryTermModel(
@@ -51,6 +56,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         ToolCatalogue toolCatalogue,
         IStringLocalizerFactory localizerFactory,
         IEditorialShowcaseBuilder showcaseBuilder,
+        IGameListQuery gameListQuery,
         IStringLocalizer<GlossaryTermModel> text)
         : base(contentDocumentService, pagePatternBuilder)
     {
@@ -59,6 +65,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         ArgumentNullException.ThrowIfNull(toolCatalogue);
         ArgumentNullException.ThrowIfNull(localizerFactory);
         ArgumentNullException.ThrowIfNull(showcaseBuilder);
+        ArgumentNullException.ThrowIfNull(gameListQuery);
         ArgumentNullException.ThrowIfNull(text);
 
         this.contentDocumentService = contentDocumentService;
@@ -68,6 +75,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         this.toolCatalogue = toolCatalogue;
         this.localizerFactory = localizerFactory;
         this.showcaseBuilder = showcaseBuilder;
+        this.gameListQuery = gameListQuery;
         this.text = text;
     }
 
@@ -99,9 +107,18 @@ public sealed class GlossaryTermModel : EditorialPageModel
         var patternValues = new Dictionary<string, string>
         {
             ["term"] = term,
-            ["gameTag"] = text["GameTag"].Value,
             ["definition"] = FirstSentence(shortDefinition),
         };
+        var games = await gameListQuery.GetAsync(cancellationToken);
+        if (games.Games.FirstOrDefault(game => game.Slug == frontMatter.Game?.ToGameSlug()) is { } game)
+        {
+            patternValues["gameTag"] = game.ShortName;
+        }
+        else
+        {
+            patternValues["wording"] = EveryGameWording;
+        }
+
         Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.GlossaryTerm, patternValues);
         Metadata.Description = pagePatternBuilder.BuildDescription(PagePatternType.GlossaryTerm, patternValues);
         Metadata.Breadcrumb =
@@ -115,7 +132,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
             Metadata.StructuredData.Add(node);
         }
 
-        var relatedTerms = await BuildRelatedTermsAsync(frontMatter, path, cancellationToken);
+        var relatedTerms = await BuildRelatedTermsAsync(frontMatter, path, games, cancellationToken);
         var seeAlso = BuildSeeAlso(frontMatter, path);
 
         Parts = GlossaryBodySplitter.Split(Document.Body, frontMatter.ShortDefinition);
@@ -134,21 +151,25 @@ public sealed class GlossaryTermModel : EditorialPageModel
     }
 
     /// <summary>The related terms of the front matter that are published, each with the title of its file.</summary>
-    private async Task<IReadOnlyList<GlossaryLink>> BuildRelatedTermsAsync(ContentFrontMatter frontMatter, string currentPath, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<GlossaryLink>> BuildRelatedTermsAsync(ContentFrontMatter frontMatter, string currentPath, GameListReadModel games, CancellationToken cancellationToken)
     {
         if (frontMatter.RelatedTerms.Count == 0)
         {
             return [];
         }
 
-        var titleByPath = (await GlossaryTermList.ReadAllAsync(contentDocumentService, cancellationToken))
+        var termByPath = (await GlossaryTermList.ReadAllAsync(contentDocumentService, cancellationToken))
+            .Where(summary => summary.GameSlug == frontMatter.Game?.ToGameSlug() || GameGroups.IsOpen(summary.GameSlug, games))
             .GroupBy(summary => summary.UrlPath, StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => group.First().Title, StringComparer.Ordinal);
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         var candidates = frontMatter.RelatedTerms
             .Select(GlossaryPaths.Term)
-            .Where(titleByPath.ContainsKey)
-            .Select(termPath => new LinkCandidate(titleByPath[termPath], termPath, IndexState.Indexable));
-        return ToLinks(linkModuleBuilder.Build(LinkModulePageType, RelatedTermsModuleName, currentPath, candidates));
+            .Where(termByPath.ContainsKey)
+            .Select(termPath => new LinkCandidate(termByPath[termPath].Title, termPath, IndexState.Indexable));
+        var module = linkModuleBuilder.Build(LinkModulePageType, RelatedTermsModuleName, currentPath, candidates);
+        return module is null
+            ? []
+            : await GlossaryTermList.BuildLinksAsync(contentDocumentService, showcaseBuilder, module.Entries.Select(entry => termByPath[entry.Path]), cancellationToken);
     }
 
     /// <summary>The articles that name the term in <c>related-terms</c>, then the newest others.</summary>
@@ -156,7 +177,8 @@ public sealed class GlossaryTermModel : EditorialPageModel
     {
         var naming = new List<LinkCandidate>();
         var others = new List<LinkCandidate>();
-        foreach (var summary in await ArticleList.ReadAllAsync(contentDocumentService, cancellationToken))
+        var games = await gameListQuery.GetAsync(cancellationToken);
+        foreach (var summary in (await ArticleList.ReadAllAsync(contentDocumentService, cancellationToken)).Where(article => GameGroups.IsOpen(article.GameSlug, games)))
         {
             var article = await contentDocumentService.GetByUrlPathAsync(summary.UrlPath, cancellationToken);
             var isNaming = article?.FrontMatter.RelatedTerms.Contains(termSlug, StringComparer.Ordinal) == true;
@@ -170,14 +192,9 @@ public sealed class GlossaryTermModel : EditorialPageModel
     /// <summary>The registered tools of the front matter's <c>related-tools</c>; a tool that is not built yet is left out.</summary>
     private List<GlossaryLink> BuildSeeAlso(ContentFrontMatter frontMatter, string currentPath)
     {
-        if (frontMatter.Game != ContentGame.Cs2 || frontMatter.RelatedTools.Count == 0)
-        {
-            return [];
-        }
-
         var candidates = frontMatter.RelatedTools
-            .Select(toolSlug => toolCatalogue.Find(Cs2GameSlug, toolSlug))
-            .OfType<IToolDescriptor>()
+            .SelectMany(toolCatalogue.FindInEveryGame)
+            .Where(tool => frontMatter.Game == ContentGame.All || tool.GameSlug == frontMatter.Game?.ToGameSlug())
             .Select(tool => new LinkCandidate(
                 localizerFactory.Create(tool.ResourceType)[tool.TitleResourceKey].Value,
                 GlossaryPaths.Tool(tool.GameSlug, tool.ToolSlug),

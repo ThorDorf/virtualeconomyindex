@@ -11,6 +11,8 @@ using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Content.ChartShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
+using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
+using VirtualEconomyIndex.Web.Features.Content.ItemTileShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.Markdown;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Features.Images;
@@ -35,41 +37,78 @@ public sealed class EditorialShowcaseBuilder(
     {
         ArgumentNullException.ThrowIfNull(document);
 
-        foreach (var itemSlug in document.FrontMatter.RelatedItems)
+        PageCurrency.UseGameOfText(GameSlug(document));
+        foreach (var itemSlug in ItemsToShow(document))
         {
-            if (await itemPageQuery.GetAsync(Cs2GameSlug, itemSlug, cancellationToken) is { } item)
+            if (await itemPageQuery.GetAsync(GameSlug(document), itemSlug, cancellationToken) is { } item)
             {
                 return await BuildItemShowcaseAsync(document, item, cancellationToken);
             }
         }
 
         var chart = document.Body.Segments.OfType<PartialContentSegment>().Select(segment => segment.Model).OfType<ChartBlockViewModel>().FirstOrDefault();
-        return chart is null ? EmptyShowcase(document) : BuildChartShowcase(chart.Select(rangeValue: null));
+        var showcase = chart is null ? EditorialShowcase.Empty : BuildChartShowcase(chart.Select(rangeValue: null));
+        var picture = FindPicture(document);
+        return showcase with { ImageKey = picture.ImageKey, Tint = picture.Tint };
     }
 
-    private EditorialShowcase EmptyShowcase(ContentDocument document)
+    public async Task<EditorialPicture> BuildPictureAsync(ContentDocument document, CancellationToken cancellationToken)
     {
-        if (options.Value.Drawings.TryGetValue(document.UrlPath.Trim('/').Split('/')[^1], out var drawing))
+        ArgumentNullException.ThrowIfNull(document);
+
+        if (ItemsToShow(document) is { Count: > 0 } itemSlugs
+            && await itemPageQuery.GetAsync(GameSlug(document), itemSlugs[0], cancellationToken) is { Item.ImageSourceUrl: { Length: > 0 } imageKey })
         {
-            var key = ItemDrawing.Prefix + drawing;
-            return EditorialShowcase.Empty with { ImageKey = key, Tint = pictureColour.GetHueStep(key) };
+            return new EditorialPicture(imageKey, pictureColour.GetHueStep(imageKey, GameSlug(document)));
         }
 
-        return document.FrontMatter.Game is { } game && options.Value.GameTints.TryGetValue(game.ToString(), out var tint)
-            ? EditorialShowcase.Empty with { Tint = tint }
-            : EditorialShowcase.Empty;
+        return FindPicture(document);
+    }
+
+    /// <summary>The items a text opens with. A glossary term with a drawing of its own opens with that: one skin says little about a word such as "reference price".</summary>
+    private IReadOnlyList<string> ItemsToShow(ContentDocument document) =>
+        document.FrontMatter.Type == ContentFileType.Glossary && options.Value.Drawings.ContainsKey(AddressEnd(document)) ? [] : document.FrontMatter.RelatedItems;
+
+    /// <summary>The last part of the address of a text.</summary>
+    private static string AddressEnd(ContentDocument document) => document.UrlPath.Trim('/').Split('/')[^1];
+
+    /// <summary>Our own drawing for a text without an item: the one chosen for its address, else the one of its game.</summary>
+    private EditorialPicture FindPicture(ContentDocument document)
+    {
+        var gameSlug = document.FrontMatter.Game?.ToGameSlug() ?? string.Empty;
+        if (options.Value.Drawings.TryGetValue(AddressEnd(document), out var drawing) || options.Value.GameDrawings.TryGetValue(gameSlug, out drawing))
+        {
+            var key = ItemDrawing.Prefix + drawing;
+            return new EditorialPicture(key, pictureColour.GetHueStep(key));
+        }
+
+        return new EditorialPicture(null, options.Value.GameTints.TryGetValue(gameSlug, out var tint) ? tint : EditorialShowcase.ReadingTint);
     }
 
     public async Task<IReadOnlyList<ItemGridEntry>> BuildItemsAsync(ContentDocument document, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
 
+        PageCurrency.UseGameOfText(GameSlug(document));
+        var shownPaths = document.Body.Segments
+            .OfType<PartialContentSegment>()
+            .Select(segment => segment.Model)
+            .OfType<ItemTileBlockViewModel>()
+            .SelectMany(block => block.Tiles)
+            .Select(tile => tile.Url)
+            .ToHashSet(StringComparer.Ordinal);
         var entries = new List<ItemGridEntry>();
         foreach (var itemSlug in document.FrontMatter.RelatedItems)
         {
-            if (await itemPageQuery.GetAsync(Cs2GameSlug, itemSlug, cancellationToken) is { } item && await FindPathAsync(item, cancellationToken) is { } path)
+            if (await itemPageQuery.GetAsync(GameSlug(document), itemSlug, cancellationToken) is { } item && await FindPathAsync(item, cancellationToken) is { } path && !shownPaths.Contains(path))
             {
-                entries.Add(new ItemGridEntry(item.Item.Name, path, item.Item.ImageSourceUrl, DefaultVariant(item)?.ReferencePrice?.Amount));
+                entries.Add(new ItemGridEntry(
+                    item.Item.Name,
+                    path,
+                    item.Item.ImageSourceUrl,
+                    DefaultVariant(item)?.ReferencePrice?.Amount,
+                    Tint: pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug),
+                    CurrencyCode: formatter.GameCurrencyCode));
             }
         }
 
@@ -107,12 +146,15 @@ public sealed class EditorialShowcaseBuilder(
         var price = variant?.ReferencePrice?.Amount;
         var points = price is null ? [] : await ReadItemLineAsync(document, item.Item.Slug, cancellationToken);
         var path = await FindPathAsync(item, cancellationToken);
+        var picture = string.IsNullOrEmpty(item.Item.ImageSourceUrl)
+            ? FindPicture(document)
+            : new EditorialPicture(item.Item.ImageSourceUrl, pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug));
         return new EditorialShowcase(
-            item.Item.ImageSourceUrl,
-            pictureColour.GetHueStep(item.Item.ImageSourceUrl),
+            picture.ImageKey,
+            picture.Tint,
             points,
-            StageNumberFormat.Dollars,
-            price is null ? null : formatter.FormatPrice(price),
+            formatter.PageNumberFormat,
+            price is null ? null : FormatStagePrice(price.Value),
             ChangePercent(points),
             ChangeWindow(points),
             BuildSubject(item, variant),
@@ -120,6 +162,10 @@ public sealed class EditorialShowcaseBuilder(
             path is null ? null : text["ItemAction"].Value,
             path);
     }
+
+    /// <summary>A price in the currency of a game can have eleven digits, so it is shortened from 100,000 upwards.</summary>
+    private string FormatStagePrice(decimal price) =>
+        formatter.GameCurrencyCode is null ? formatter.FormatPrice(price) : formatter.FormatCompactPrice(price);
 
     /// <summary>What the number is; only the name when there is no number.</summary>
     private string BuildSubject(ItemPageReadModel item, ItemPageVariantReadModel? variant)
@@ -160,7 +206,7 @@ public sealed class EditorialShowcaseBuilder(
             ImageKey: null,
             EditorialShowcase.ReadingTint,
             chart.Series,
-            isIndex ? new StageNumberFormat(Decimals: 2) : StageNumberFormat.Dollars,
+            isIndex ? new StageNumberFormat(Decimals: 2) : formatter.PageNumberFormat,
             isIndex ? formatter.FormatIndexValue(latest) : formatter.FormatPrice(latest),
             ChangePercent(chart.Series),
             ChangeWindow(chart.Series),
@@ -176,15 +222,21 @@ public sealed class EditorialShowcaseBuilder(
         var resolver = shortCodeResolvers.FirstOrDefault(candidate => candidate.CanResolve(invocation));
         var result = resolver is null
             ? null
-            : await resolver.ResolveAsync(invocation, new ShortCodeContext(document.UrlPath, Cs2GameSlug), cancellationToken);
+            : await resolver.ResolveAsync(invocation, new ShortCodeContext(document.UrlPath, GameSlug(document)), cancellationToken);
         return result is BlockShortCodeResult { Model: ChartBlockViewModel chart } ? chart.Select(rangeValue: null).Series : [];
     }
 
-    private static decimal? ChangePercent(IReadOnlyList<ChartPoint> points) =>
-        points.Count < 2 || points[0].Value == 0m ? null : (points[^1].Value - points[0].Value) / points[0].Value * 100m;
+    /// <summary>The game whose items the document names; Counter-Strike 2 when it is about all games.</summary>
+    private static string GameSlug(ContentDocument document) => document.FrontMatter.Game?.ToGameSlug() ?? Cs2GameSlug;
+
+    private bool HasChange(IReadOnlyList<ChartPoint> points) =>
+        points.Count >= 2 && points[^1].Date.DayNumber - points[0].Date.DayNumber >= options.Value.MinimumChangeDays;
+
+    private decimal? ChangePercent(IReadOnlyList<ChartPoint> points) =>
+        !HasChange(points) || points[0].Value == 0m ? null : (points[^1].Value - points[0].Value) / points[0].Value * 100m;
 
     private string? ChangeWindow(IReadOnlyList<ChartPoint> points) =>
-        points.Count < 2 ? null : text["ChangeWindow", (points[^1].Date.DayNumber - points[0].Date.DayNumber).ToString(CultureInfo.InvariantCulture)].Value;
+        !HasChange(points) ? null : text["ChangeWindow", (points[^1].Date.DayNumber - points[0].Date.DayNumber).ToString(CultureInfo.InvariantCulture)].Value;
 
     private static ItemPageVariantReadModel? DefaultVariant(ItemPageReadModel item) =>
         item.Variants.FirstOrDefault(variant => variant.Identifier == item.DefaultVariantIdentifier);

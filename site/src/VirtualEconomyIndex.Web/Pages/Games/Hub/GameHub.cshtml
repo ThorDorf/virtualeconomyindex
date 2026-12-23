@@ -43,11 +43,12 @@ else
     }
   </div>
 }
-<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 300)" />
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 100)" />
 @if (Model.Showroom is null && Model.Categories.Any(category => category.ImageKey is not null))
 {
   <vc:picture-navigation label="@Model.CategoriesHeading" items="@Model.Categories.Select(category => new PictureNavigationItem(category.Name, category.Path, category.ImageKey)).ToList()" />
 }
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 100, 300)" />
 @if (Model.ColourWall is not null)
 {
   <vc:colour-wall content="@Model.ColourWall" />
@@ -72,7 +73,6 @@ else
     }
   </section>
 }
-<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />
 @if (Model.SealedProductKinds.Count > 0)
 {
   <section class="page-section" aria-labelledby="sealed-heading">
@@ -128,6 +128,7 @@ else
         <summary><h3>@Text.ForGame("MoreCategoriesHeading", Model.GameShortName)</h3><span class="more-categories__count numeric">@(Model.Categories.Count - Model.CategoryCardCount)</span></summary>
         @foreach (var group in GameHubCategoryGroup.From(Model.Categories.Skip(Model.CategoryCardCount)))
         {
+          <require-style name="letter-group" />
           <div class="letter-group">
             <h4 class="letter-group__letter">@group.Letter</h4>
             <ul class="letter-group__list">
@@ -171,6 +172,7 @@ else
 {
   <partial name="_BudgetRow" model="Model.Budget" />
 }
+<vc:latest-updates game-slug="@Model.GameSlug" />
 @if (Model.Chart is { ValueText: not null } chart)
 {
   <div class="page-section hub-index">

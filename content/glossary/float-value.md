@@ -30,6 +30,8 @@ A float value is a number between 0.00 and 1.00 that shows how worn a Counter-St
 
 ## Explanation
 
+{{figure:wear-scale}}
+
 The game gives every skin a float value when the skin is made. A value near 0.00 means a skin with almost no wear, and a value near 1.00 means a heavily worn one. The float value decides which of the five exteriors the skin belongs to. The bands are fixed. Factory New covers float values from 0.00 up to but not including 0.07. Minimal Wear covers 0.07 up to but not including 0.15. Field-Tested covers 0.15 up to but not including 0.38. Well-Worn covers 0.38 up to but not including 0.45. Battle-Scarred covers 0.45 up to and including 1.00.
 
 Two skins in the same exterior can still have different float values. Some buyers pay more for a lower value within an exterior, so the exact number can change a price even when the exterior is the same. The site shows a calculated float with four decimal places, such as 0.0960, and shows the bounds of a band with two decimal places, such as 0.07.

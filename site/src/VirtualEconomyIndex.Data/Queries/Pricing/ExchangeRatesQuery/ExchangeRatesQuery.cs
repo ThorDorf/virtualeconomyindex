@@ -39,14 +39,12 @@ internal sealed class ExchangeRatesQuery(
             .ThenBy(currency => currency.Code)
             .ToListAsync(cancellationToken);
 
-        // Statement 2: the newest rate of each currency, the row with no newer row of the same currency. The primary key
-        // (currency_identifier, rate_date) serves both the correlated check and the lookup.
+        // Statement 2: the newest rate of each currency, found through the primary key (currency_identifier, rate_date).
         var currencyIdentifiers = currencies.Select(currency => currency.Identifier).ToList();
         var newestRates = await context.Set<ExchangeRate>()
             .AsNoTracking()
             .Where(rate => currencyIdentifiers.Contains(rate.CurrencyIdentifier))
-            .Where(rate => !context.Set<ExchangeRate>().Any(newer =>
-                newer.CurrencyIdentifier == rate.CurrencyIdentifier && newer.RateDate > rate.RateDate))
+            .NewestOfEachCurrency()
             .Select(rate => new ExchangeRatesQueryNewestRow(
                 rate.CurrencyIdentifier,
                 rate.UnitsPerUnitedStatesDollar,

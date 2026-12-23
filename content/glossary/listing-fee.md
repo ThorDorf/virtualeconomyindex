@@ -1,25 +1,25 @@
 ---
-title: "Listing fee: meaning and example in Guild Wars 2"
+title: "Listing fee"
 working-title: ""
 slug: "listing-fee"
-description: "A listing fee is what a seller pays to put an item up for sale. In Guild Wars 2 it is 5 percent, and it is never returned."
+description: "A listing fee is what a seller pays for putting an item up for sale, whether or not it sells. See how it changes the way people set their prices."
 type: glossary
 status: published
-game: gw2
+game: all
 author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 machine-assisted: true
 term: "Listing fee"
 short-definition: "A listing fee is what a seller pays for putting an item up for sale, whether or not it sells."
 related-tools: []
 related-items: []
 related-terms:
-  - trading-post
   - lowest-ask
   - spread
+  - virtual-economy
 disclosure: none
 ---
 
@@ -27,22 +27,22 @@ A listing fee is what a seller pays for putting an item up for sale, whether or 
 
 ## Explanation
 
-On the trading post of Guild Wars 2 the fee is 5 percent of the price you ask, and at least 1 copper. It is taken from your wallet at the moment you list the item. A second fee of 10 percent, the exchange fee, is taken from the money when the item sells.
+Most fees are taken when something sells. A listing fee comes earlier, at the moment you offer the item, and it is gone even if nobody buys.
 
-The listing fee is gone even if you cancel. That makes it expensive to keep changing a price, and it is the reason many sellers wait when someone undercuts them by a copper.
+Markets inside a game often have one, and a second fee when the sale goes through. Marketplaces that sell for real money usually charge only for a sale.
 
-Such a fee keeps the market tidy. Without it, players would list everything at any price and move their offers every minute.
+A listing fee makes it expensive to keep changing a price. That is why many sellers wait when someone undercuts them by a single coin, and why the first price you ask should be one you can live with.
+
+It also keeps the market tidy. Without it, players would list everything at any price and move their offers every minute. And because the money leaves the game, the fee works a little against rising prices.
+
+Before you list something cheap, check whether the fee is more than you would earn.
 
 ## Example
 
-You list a sword for 40 gold and pay 2 gold. A day later you cancel and list it for 38 gold, which costs another 1 gold 90 silver. You have now paid 3 gold 90 silver and sold nothing yet.
-
-Source: [Guild Wars 2 Wiki, Trading Post](https://wiki.guildwars2.com/wiki/TP).
+A game takes 5 percent for listing. You ask 40 gold for a sword and pay 2 gold. A day later you cancel and ask 38 gold, which costs another 1.9 gold. You have now paid 3.9 gold and sold nothing yet.
 
 ## Related terms
 
-- [Trading post](/glossary/trading-post/)
 - [Lowest ask](/glossary/lowest-ask/)
 - [Spread](/glossary/spread/)
-
-More detail: [Trading post fees](/learn/guild-wars-2-trading-post-fees-explained/).
+- [Virtual economy](/glossary/virtual-economy/)

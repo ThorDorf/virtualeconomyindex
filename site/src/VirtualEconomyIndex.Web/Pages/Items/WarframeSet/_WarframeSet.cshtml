@@ -39,18 +39,40 @@
       <ul class="set-ring__parts" aria-label="@Text["PartsLabel"]">
         @foreach (var piece in ring.Pieces)
         {
-          <li><label class="set-ring__part"><input class="set-ring__box" type="checkbox" autocomplete="off" disabled value="@piece.Amount"><span class="set-ring__name">@piece.Name</span><span class="numeric">@piece.PriceText</span></label></li>
+          <li class="set-ring__part">
+            <input class="set-ring__box" type="checkbox" autocomplete="off" disabled value="@piece.Amount" aria-label="@Text["OwnLabel", piece.Name]">
+            @if (piece.Path is null)
+            {
+              <span class="set-ring__name">@piece.Name</span>
+            }
+            else
+            {
+              <a class="set-ring__name" href="@piece.Path">@piece.Name</a>
+            }
+            <span class="numeric">@piece.PriceText</span>
+          </li>
         }
       </ul>
+      <p class="set-ring__part set-ring__whole">
+        @if (ring.WholeSet.Path is null)
+        {
+          <span class="set-ring__name">@Text["WholeSet"]</span>
+        }
+        else
+        {
+          <a class="set-ring__name" href="@ring.WholeSet.Path">@Text["WholeSet"]</a>
+        }
+        <span class="numeric">@ring.WholeSet.PriceText</span>
+      </p>
       <p class="set-ring__hint">@Text["Hint"]</p>
     </div>
   </section>
 }
-<section class="page-section" aria-labelledby="warframe-set-table-heading">
-  <h2 id="warframe-set-table-heading">@(Model.Ring is null ? Model.Heading : Model.TableHeading)</h2>
-  @if (Model.Ring is null)
-  {
+else
+{
+  <section class="page-section" aria-labelledby="warframe-set-heading">
+    <h2 id="warframe-set-heading">@Model.Heading</h2>
     <p>@Model.Comparison</p>
-  }
-  @await Component.InvokeAsync("DataTable", new { caption = Model.Caption, columns = Model.Columns, rows = tableRows, captionHidden = true })
-</section>
+    @await Component.InvokeAsync("DataTable", new { caption = Model.Caption, columns = Model.Columns, rows = tableRows, captionHidden = true })
+  </section>
+}

@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Html;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.Stage;
 
@@ -15,11 +14,8 @@ public sealed record ArticleLayoutModel(
     string AuthorName,
     string AuthorSlug,
     string? AuthorPortraitUrl,
-    string AuthorRole,
-    string AuthorBiography,
     DateTimeOffset PublishedOn,
     DateTimeOffset? UpdatedOn,
-    IReadOnlyList<string> Takeaways,
     IReadOnlyList<ArticleHeading> Headings,
     IReadOnlyList<ArticleLink> Sources,
     IReadOnlyList<ArticleLink> Related,
@@ -30,16 +26,4 @@ public sealed record ArticleLayoutModel(
 
     /// <summary>The path of the author page.</summary>
     public string AuthorUrl => "/authors/" + AuthorSlug + "/";
-
-    /// <summary>The takeaways as the list the callout prints; every text is HTML-encoded.</summary>
-    public IHtmlContent TakeawaysBody()
-    {
-        var builder = new HtmlContentBuilder().AppendHtml("<ul>");
-        foreach (var takeaway in Takeaways)
-        {
-            builder.AppendHtml("<li>").Append(takeaway).AppendHtml("</li>");
-        }
-
-        return builder.AppendHtml("</ul>");
-    }
 }

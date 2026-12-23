@@ -17,7 +17,7 @@ takeaways:
   - "A Divine Orb is the usual unit for expensive items, and a Mirror of Kalandra can cost more than a thousand of them."
   - "The ranking changes during a league, so look at the date before you use an old list."
 related-tools: []
-related-items: []
+related-items: [mirror-of-kalandra, divine-orb]
 related-terms:
   - chaos-orb
   - divine-orb
@@ -35,52 +35,36 @@ sources:
 disclosure: none
 ---
 
-One Divine Orb is worth {{price:divine-orb}} in the current league. Here are the most valuable currency items, all in [Chaos Orbs](/glossary/chaos-orb/), from trades that players made on the in-game exchange.
+One Divine Orb is worth {{price:divine-orb}} in the current Path of Exile league. These are the most valuable currency items, in Chaos Orbs.
+
+{{items:most-expensive:currency:6}}
+
+## The full ranking
 
 {{table:most-expensive:currency:40}}
 
-## Which currency should you never throw away?
+The prices are real trades on the [in-game exchange](/learn/how-the-path-of-exile-currency-exchange-works/), not offers.
 
-Everything in the table above, of course. These are the names to remember. The last two are rare, and worth a lot if you find one:
+## Which ones should you never throw away?
 
-- **Divine Orb.** It rolls the numbers of an item's modifiers again. Everybody with good equipment needs them, and players use them as money for expensive trades.
-- **Exalted Orb.** It adds a modifier to a rare item. In this game it is not the big prize it once was, and it costs a fraction of a [Divine Orb](/glossary/divine-orb/).
-- **Orb of Annulment.** It removes one modifier at random. That is a gamble on a good item, and still the only way to fix some of them.
-- **Fracturing Orb.** It locks one random modifier on a rare item with at least four, so that later crafting cannot touch it.
-- **Mirror Shard.** Twenty of them make a Mirror of Kalandra. A single one already sells for a lot.
+| Item | What it does |
+|---|---|
+| [Divine Orb](/glossary/divine-orb/) | Rolls the numbers of an item again, and is the money for expensive trades |
+| Exalted Orb | Adds a modifier to a rare item |
+| Orb of Annulment | Removes one modifier at random |
+| Fracturing Orb | Locks one random modifier on a rare item with at least four |
+| Mirror Shard | Twenty make a Mirror of Kalandra |
+| Mirror of Kalandra | Copies an item, but not a unique one |
+| Hinekora's Lock | Shows what the next currency item would do before you use it |
 
-If you do not know an item, look it up before you use it or sell it to a vendor. The exchange tells you in seconds what others pay.
+A mirror costs {{price:mirror-of-kalandra}} now. Most players who find one sell it and buy everything else they want.
 
-## Why is a Mirror of Kalandra so expensive?
+## How has the Divine Orb moved?
 
-It makes a copy of an item. If somebody has made the best bow of the league, a mirror gives you the same bow. The copy cannot be changed afterwards, and it does not work on unique items.
+{{chart:item:divine-orb:30-days}}
 
-Mirrors are extremely rare. Many players with thousands of hours have never found one. A mirror also does not lose its use when a league gets older, because the best items become better and more worth copying.
+Players find more [Chaos Orbs](/glossary/chaos-orb/) every day, so each one buys less and prices rise. Compare an item with the Divine Orb: if both rose the same, the item is worth what it was. That is also why most players save in Divine Orbs during a league. [What a new league does to prices](/learn/what-happens-to-path-of-exile-prices-in-a-new-league/).
 
-At the moment a mirror costs {{price:mirror-of-kalandra}}. Most players will never use one. They sell it, and buy everything else they want with the result.
-
-## What does Hinekora's Lock do?
-
-It lets an item show you the result of the next currency item before you use it. If you do not like what you see, you do not click. Changing the item in any other way ends the effect.
-
-That makes it a tool for the last step on a very expensive item, where one bad result would destroy a lot of value. The people who need it can pay for it, which explains the price.
-
-## Why does the price of everything go up during a league?
-
-Often it is the money that changes. Players find more Chaos Orbs every day, and each one buys a little less. A price list from the first week is useless in the fourth.
-
-A simple test: compare the item with the Divine Orb. If both have gone up by the same amount, the item is worth what it was. [What happens to Path of Exile prices in a new league](/learn/what-happens-to-path-of-exile-prices-in-a-new-league/) shows how a league usually goes.
-
-## Should you save in Chaos Orbs or Divine Orbs?
-
-During a league most players keep larger sums in Divine Orbs, because they tend to hold their value better than Chaos Orbs. It is not a law. After a balance change or late in a league it can go the other way.
-
-The better answer is to use what you have. A league ends, your items move to a permanent league where prices are different, and currency you never spent has done nothing for you.
-
-## How do you get these prices yourself?
-
-By trading on the exchange and not by asking in chat. Compare the ratio you are offered with the table, work out the price of one piece, and wait a little if you are not in a hurry. [How the currency exchange works](/learn/how-the-path-of-exile-currency-exchange-works/) explains orders, ratios and the gold fee.
-
-The prices here cover the current challenge league on all platforms the publisher reports for it. Standard and private leagues have their own. You find fragments, essences, divination cards and the rest on our [Path of Exile pages](/poe/). Playing the second game? It has [a ranking of its own](/learn/path-of-exile-2-currency-ranked-by-value/).
+Fragments, essences and divination cards are on the [Path of Exile pages](/poe/). Path of Exile 2 has [its own ranking](/learn/path-of-exile-2-currency-ranked-by-value/). Standard and private leagues have other prices.
 
 This site is not affiliated with or endorsed by Grinding Gear Games in any way.

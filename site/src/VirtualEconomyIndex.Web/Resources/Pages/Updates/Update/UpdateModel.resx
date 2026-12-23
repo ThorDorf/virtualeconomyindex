@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="BreadcrumbUpdates" xml:space="preserve"><value>Updates</value></data>
+  <data name="NewItemsHeading" xml:space="preserve"><value>New items</value></data>
+  <data name="PricePending" xml:space="preserve"><value>Price pending</value></data>
+  <data name="ReleaseHeading" xml:space="preserve"><value>The case or collection</value></data>
+  <data name="MarketHeading" xml:space="preserve"><value>What the market did since</value></data>
+  <data name="IndexMoved" xml:space="preserve"><value>The {0} stood at {1} before the update and is at {2} now, a change of {3}.</value></data>
+  <data name="IndexUnchanged" xml:space="preserve"><value>The {0} is at {2} now, the same as before the update.</value></data>
+  <data name="IndexLink" xml:space="preserve"><value>See the {0}</value></data>
+  <data name="NextHeading" xml:space="preserve"><value>Before and after</value></data>
+  <data name="AllUpdatesLink" xml:space="preserve"><value>All {0} updates</value></data>
+  <data name="GameLink" xml:space="preserve"><value>{0} prices</value></data>
+  <data name="PublisherName" xml:space="preserve"><value>Virtual Economy Index</value></data>
+  <data name="GainersHeading" xml:space="preserve"><value>Rose most</value></data>
+  <data name="LosersHeading" xml:space="preserve"><value>Fell most</value></data>
+  <data name="SinceUpdate" xml:space="preserve"><value>since the update</value></data>
+  <data name="SinceRelease" xml:space="preserve"><value>since release</value></data>
+  <data name="ItemWithVariant" xml:space="preserve"><value>{0} ({1})</value></data>
+</root>

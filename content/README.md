@@ -41,7 +41,7 @@ Every file starts with a YAML block between two lines of three hyphens. Field na
 | `reviewer` | all | Slug of a file in `authors/`; differs from `author` when the text was drafted by a machine. |
 | `reviewed` | all | Date of the review pass. Required before `status: published` (playbook 03 section 7.6 item 1); empty while `draft`. |
 | `published`, `updated` | all | Dates; `updated` changes only on a material change. |
-| `takeaways` | article, guide, update | Exactly 3 strings. |
+| `takeaways` | article, guide, update | Exactly 3 strings. Not printed on the page. |
 | `related-tools`, `related-items`, `related-terms` | optional | Lists of slugs; the build fails on an unknown slug. |
 | `sources` | article, guide, update, statistics | List of entries with `title` and `url`; at least 2. |
 | `disclosure` | marketplace, any text with affiliate links | `affiliate` or `none`. |
@@ -56,8 +56,7 @@ Length and structure:
 
 | Type | Length | Structure |
 |---|---|---|
-| Article | 800 to 1,500 words | Takeaways, answer in the first paragraph, H2 sections phrased as questions where natural, at least one live data embed, sources. |
-| Guide | 1,500 to 3,000 words | As article plus numbered steps and a table of contents. |
+| Article and guide | 200 to 450 words | Show, do not tell (owner, 2026-12-23). The answer in the first paragraph, then item tiles, a graph or a table before the next paragraph. H2 sections phrased as questions where natural. A comparison is a table, steps are a numbered list, no paragraph is longer than about three sentences. Takeaways and sources in the front matter. This replaces the 800 to 3,000 words of the older specification documents. |
 | Glossary term | 150 to 350 words | Definition, explanation, example, related terms. |
 | Methodology | 300 to 800 words | Definition in one sentence, formula, inputs and sources, edge cases, worked example, change log, related metrics. |
 | Marketplace profile | 400 to 800 words | What it is, fees, payment, strengths, weaknesses, who it suits; no star rating. |
@@ -138,6 +137,29 @@ Block codes (each alone on a line):
 
 `<range>` is `30-days`, `90-days`, `1-year` or `all`.
 
+`{{figure:<name>}}` draws an explanation in place of a paragraph; the names are these and no others:
+
+| Code | Draws |
+|---|---|
+| `{{figure:wear-scale}}` | The five wears on the float scale from 0 to 1. |
+| `{{figure:float-range}}` | The wears of an example skin whose float value runs from 0.10 to 0.70. |
+| `{{figure:seller-fees}}` | What the seller pays on a sale of 100 dollars, for every marketplace whose fee is confirmed. The only figure with live data. |
+| `{{figure:steam-fee}}` | How 10 dollars on the Steam Market are divided. |
+| `{{figure:reference-price}}` | How the median of the offers is found. |
+| `{{figure:spread}}` | The gap between the highest bid and the lowest ask. |
+| `{{figure:data-freshness}}` | How old a price may be. |
+| `{{figure:trade-up}}` | Ten skins in, one skin out. |
+| `{{figure:case-odds}}` | The official chances of a case. |
+
+`{{items:<key>}}` shows items as large tiles with picture, price and graph. Prefer it to a table for up to 12 items:
+
+| Code | Renders |
+|---|---|
+| `{{items:most-expensive:<category-path\|all>:<count>}}` | The most expensive items of a category. |
+| `{{items:cheapest:<category-path\|all>:<count>}}` | The cheapest items of a category. |
+| `{{items:most-expensive-named:<name-part>:<count>}}` | The most expensive items with this in their name. |
+| `{{items:pick:<item-slug>:<item-slug>…}}` | The named items, in this order. `<item-slug>/<variant-slug>` picks a variant. |
+
 `{{table:<key>}}` renders a table; the keys are these and no others:
 
 | Code | Renders |
@@ -164,10 +186,25 @@ Block codes (each alone on a line):
 | `{{table:rarity-prices}}` | Typical prices by rarity grade. |
 | `{{table:since-update:<update-slug>:<count>}}` | Top movers since an update. |
 
+`{{figure:<key>}}` shows a drawn explanation that is the same every day, except `seller-fees`, which draws the fees from the configuration. Prefer it to a paragraph or a table that says the same:
+
+| Code | Renders |
+|---|---|
+| `{{figure:wear-scale}}` | The five exteriors on the scale from 0 to 1. |
+| `{{figure:float-range}}` | An example skin with floats from 0.10 to 0.70 only. |
+| `{{figure:case-odds}}` | The official chance of each rarity grade. |
+| `{{figure:trade-up}}` | Ten skins from two collections and the chance of each collection. |
+| `{{figure:steam-fee}}` | Where 10 dollars go on the Steam Market. |
+| `{{figure:seller-fees}}` | What each marketplace takes from the seller on 100 dollars. |
+| `{{figure:reference-price}}` | How the middle price is found. |
+| `{{figure:spread}}` | The gap between the best offer and the best bid, in dollars. |
+| `{{figure:data-freshness}}` | How old a price may be. |
+
 ## 5. Links
 
 - Internal links are root-relative paths with a trailing slash, for example `/cs2/cases/`.
-- An article has 5 to 8 contextual links to data pages (item, list, case, index, marketplace, statistics) and at least 1 link to a tool.
+- An article has 3 to 8 links in the text to data pages (item, list, case, index, marketplace, statistics) and a link to the tool that does the calculation, where there is one. Item tiles count as links.
+- `related-items` starts with the item that fits the title best: its picture opens the page.
 - Anchor text describes the target. Never "click here" or "read more".
 - External links appear only in `sources` or point to primary sources.
 - Never link to a gambling, case-opening or skin-betting site (POS-5).
@@ -185,7 +222,7 @@ Block codes (each alone on a line):
 - [ ] 2. Title 30 to 60 characters, description 120 to 155 characters, length within the table of section 3.
 - [ ] 3. The first paragraph answers the question.
 - [ ] 4. Short codes instead of every price, change, index value, fee and count.
-- [ ] 5. Link counts as in section 5 (articles: 5 to 8 data links, 1 tool link).
+- [ ] 5. Link counts as in section 5.
 - [ ] 6. No banned word of section 3 rule 9.
 - [ ] 7. `sources` present where the type requires them, at least 2 entries.
 - [ ] 8. `disclosure` set correctly; disclosure sentence above the first affiliate link.

@@ -10,28 +10,28 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-23
 machine-assisted: true
 ---
 
-Send us a question, a correction, a press request, a privacy request or a data removal request. The sections below say where each kind of message goes.
+One address reaches us for everything: [contact@virtualeconomyindex.com](mailto:contact@virtualeconomyindex.com). We read English and Danish.
 
-## General questions
+## Questions and corrections
 
-Write to `contact@virtualeconomyindex.com`. Corrections are dated at the foot of the page they change.
+Tell us which page it is about. A correction is dated at the foot of the page it changes.
 
 ## Press
 
-For press enquiries, see the [press page](/press/).
+Write to the same address for figures, charts and background.
 
-## Privacy requests
+## Your personal data
 
-Send requests about your personal data to contact@virtualeconomyindex.com. We reply within one month. We confirm your identity through sign-in or the email address you registered with, never through an identity document.
+We answer within one month. We confirm who you are through sign-in or the email address you registered with, never through an identity document.
 
-## Data removal requests
+## Removing data
 
-Sources, rights holders and people whose data appears can ask us to remove data at contact@virtualeconomyindex.com. We acknowledge every request within one working day. A credible request from a data source is acted on the same day. How removal works is explained on the [data sources and attribution page](/methodology/data-sources/).
+Sources, rights holders and people whose data appears can ask us to remove it. We confirm that we have your request within one working day, and stop showing the data within 24 hours when a credible request comes from the source. The details are on the [data sources page](/methodology/data-sources/).
 
 ## Authorities
 
-This page is the single electronic contact point for authorities and for users under the Digital Services Act. We answer in English and in Danish.
+This page is the single electronic contact point for authorities and for users under the Digital Services Act.

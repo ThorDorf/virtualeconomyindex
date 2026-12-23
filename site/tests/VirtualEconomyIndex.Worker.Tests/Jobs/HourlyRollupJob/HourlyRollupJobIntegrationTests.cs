@@ -94,18 +94,21 @@ public sealed class HourlyRollupJobIntegrationTests(DatabaseFixture fixture) : I
     }
 
     [Fact]
-    public async Task A_reference_price_row_appears_only_when_the_price_changed_in_the_current_hour()
+    public async Task A_price_that_changed_after_the_last_run_of_its_hour_is_archived_by_the_next_run()
     {
         const int changedVariant = FirstVariantIdentifier + 10;
-        const int unchangedVariant = FirstVariantIdentifier + 11;
+        const int changedLateVariant = FirstVariantIdentifier + 11;
+        const int unchangedVariant = FirstVariantIdentifier + 12;
+        var previousHour = CurrentHour.AddHours(-1);
         await InsertReferencePricesAsync(
             (changedVariant, 15.25m, 3, 40, CurrentHour.AddMinutes(10)),
-            (unchangedVariant, 8.00m, 2, 9, CurrentHour.AddHours(-1).AddMinutes(10)));
+            (changedLateVariant, 8.00m, 2, 9, previousHour.AddMinutes(58)),
+            (unchangedVariant, 9.00m, 2, 9, previousHour.AddMinutes(-10)));
 
-        await RunJobAsync(previousSuccessStartedAtUtc: null);
+        await RunJobAsync(previousSuccessStartedAtUtc: previousHour.AddMinutes(65));
 
         Assert.Equal(
-            [(changedVariant, CurrentHour, 15.25m, 3, 40)],
+            [(changedVariant, CurrentHour, 15.25m, 3, 40), (changedLateVariant, previousHour, 8.00m, 2, 9)],
             await ReadReferencePriceHourlyAsync());
     }
 

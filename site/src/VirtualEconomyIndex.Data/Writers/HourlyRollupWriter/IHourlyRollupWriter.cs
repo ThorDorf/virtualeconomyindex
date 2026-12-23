@@ -17,9 +17,9 @@ public interface IHourlyRollupWriter
     Task<int> RollUpAsync(DateTime fromHourUtc, DateTime toHourExclusiveUtc, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Copies into <c>reference_price_hourly</c>, at <paramref name="bucketStartUtc"/>, every reference price whose price
-    /// changed in that hour, by upsert. <paramref name="bucketStartUtc"/> must be a whole hour in Coordinated Universal Time.
+    /// Copies into <c>reference_price_hourly</c>, at the hour of its last change, every reference price whose price last
+    /// changed in <c>[fromHourUtc, toHourExclusiveUtc)</c>, by upsert. Both must be whole hours in Coordinated Universal Time.
     /// </summary>
     /// <returns>The row count MySQL reports for the upsert.</returns>
-    Task<int> SnapshotReferencePricesAsync(DateTime bucketStartUtc, CancellationToken cancellationToken);
+    Task<int> SnapshotReferencePricesAsync(DateTime fromHourUtc, DateTime toHourExclusiveUtc, CancellationToken cancellationToken);
 }
