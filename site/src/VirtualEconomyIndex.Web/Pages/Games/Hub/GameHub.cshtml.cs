@@ -73,7 +73,7 @@ public sealed class GameHubModel(
 {
     private const char NoBreakSpace = '\u00A0';
     /// <summary>A section below this order stands right below the opening and may take its place.</summary>
-    private const int OpeningOrderEnd = 400;
+    private const int OpeningOrderEnd = 100;
 
     /// <summary>The colour of the price game for a game without pictures.</summary>
     private const int PlayTint = 7;
@@ -221,7 +221,7 @@ public sealed class GameHubModel(
 
         CategoriesHeading = text.ForGame("CategoriesHeading", shortName);
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
-        IsOpenedBySection = Showroom is null && Sections is [{ Order: < OpeningOrderEnd, Model: IPageOpening }, ..];
+        IsOpenedBySection = Showroom is null && RouteMap is null && Sections is [{ Order: < OpeningOrderEnd, Model: IPageOpening }, ..];
 
         var play = (await playableGames.GetPlayableAsync(cancellationToken)).FirstOrDefault(game => game.GameSlug == hub.Game.Slug);
         var playPicture = items.FirstOrDefault(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl))?.ImageSourceUrl;

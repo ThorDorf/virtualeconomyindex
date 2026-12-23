@@ -3,6 +3,8 @@
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.ItemGraphTile
+@using VirtualEconomyIndex.Web.Components.ItemTint
 @using VirtualEconomyIndex.Web.Components.PriceDisplay
 @using VirtualEconomyIndex.Web.Pages.ItemLists.List
 @using VirtualEconomyIndex.Web.Pages.Items.Item
@@ -84,31 +86,40 @@
 {
   <vc:trading-card-set-worth game-slug="@Model.GameSlug" category-path="@Model.CategoryPath" category-name="@setName" />
 }
-@if (Model.Summary.Count > 0)
+@if (Model.Neighbours.Any(neighbour => neighbour.Cards.Count > 0))
 {
-  <section class="price-history-table" aria-labelledby="item-list-summary-heading">
-    <details class="price-chart__data">
-      <summary id="item-list-summary-heading">@Text["SummaryHeading"] <icon name="@VirtualEconomyIndex.Web.Components.TagHelpers.IconNames.ChevronDown" size="16" /></summary>
-      <p>@string.Join(' ', Model.Summary)</p>
-    </details>
-  </section>
+  <require-style name="trading-card-fan" />
 }
-@if (Model.RelatedGroups is not null || Model.Tools is not null)
+@if (Model.Neighbours.Count > 0)
 {
-  <section class="page-section" aria-labelledby="item-list-related-heading">
-    <h2 id="item-list-related-heading">@Text["RelatedHeading"]</h2>
-    @foreach (var module in new[] { Model.RelatedGroups, Model.Tools })
-    {
-      if (module is not null)
+  <section class="page-section" aria-labelledby="item-list-neighbours-heading">
+    <h2 id="item-list-neighbours-heading">@Text["NeighboursHeading", Model.GameName]</h2>
+    <ul class="item-grid item-grid--row-of-four">
+      @foreach (var neighbour in Model.Neighbours)
       {
-        <ul class="flex flex-wrap gap-x-4 gap-y-2">
-          @foreach (var link in module.Entries)
+        <li>
+          @if (neighbour.Cards.Count == 0)
           {
-            <li><a href="@link.Path">@link.Text</a></li>
+            <vc:item-graph-tile content="@(new ItemGraphTileContent(neighbour.Name, neighbour.Path, neighbour.ImageKey, neighbour.Hue) { ValueText = neighbour.TopPriceText })" />
           }
-        </ul>
+          else
+          {
+            <a class="trading-card-set" href="@neighbour.Path" data-item-tint="@ItemTintColour.AttributeValue(neighbour.Hue)">
+              @if (neighbour.Cards[0].Picture is not null)
+              {
+                <span class="trading-card-set__picture"><vc:trading-card content="@neighbour.Cards[0]" /></span>
+              }
+              else
+              {
+                <vc:trading-card-fan cards="@neighbour.Cards" />
+              }
+              <span class="trading-card-set__name">@neighbour.Name</span>
+              <span class="trading-card-set__note numeric">@neighbour.TopPriceText</span>
+            </a>
+          }
+        </li>
       }
-    }
+    </ul>
   </section>
 }
 <vc:related-articles />

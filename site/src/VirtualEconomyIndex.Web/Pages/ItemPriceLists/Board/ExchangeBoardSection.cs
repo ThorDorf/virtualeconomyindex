@@ -11,7 +11,7 @@ public sealed class ExchangeBoardSection(
     ExchangeBoardBuilder builder,
     IOptions<ItemPriceListOptions> options) : IPageSection<GameHubContext>
 {
-    public int Order => 100;
+    public int Order => 90;
 
     public string PartialPath => "~/Pages/ItemPriceLists/Board/_ExchangeBoard.cshtml";
 

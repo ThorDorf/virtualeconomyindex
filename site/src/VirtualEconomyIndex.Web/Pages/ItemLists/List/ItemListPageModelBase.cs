@@ -138,10 +138,6 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             Metadata.StructuredData.Add(node);
         }
 
-        // The sentences are written in dollars.
-        var summary = facts is null || request.IsFiltered || isInGameCurrency
-            ? []
-            : services.Summaries.Build(ItemListFacts.StableIdentifier(barePath), facts, minimumSentences: 2, maximumSentences: 4).Sentences;
         var parentListPath = (list.Breadcrumb.Count > 1 ? list.Breadcrumb[^2].Path : null) ?? "/" + list.Game.Slug + "/";
 
         // Items without pictures stand on their own 30 day line instead, so the change is that of the same days.
@@ -182,9 +178,8 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             text[!hasPictures ? "CardPeriod30Days" : isWeekShown ? "CardPeriod7Days" : "CardPeriod24Hours"].Value,
             BuildColumns(list.Game.Slug, isInGameCurrency),
             new PaginationModel(window.CurrentPage, window.TotalPages, request.BuildUrl(barePath, request.Sort), options.PageSize),
-            summary,
-            await services.Links.BuildRelatedGroupsAsync(list, barePath, cancellationToken),
-            services.Links.BuildTools(list.Game.Slug, barePath),
+            list.Game.Name,
+            await services.Neighbours.BuildAsync(list.Game.Slug, list.Category.Path, cancellationToken),
             parentListPath,
             request.IsFiltered || request.PageNumber > 1 ? null : await services.ColourWalls.ReadForCategoryAsync(list.Game.Slug, list.Category.Path, cancellationToken))
         {

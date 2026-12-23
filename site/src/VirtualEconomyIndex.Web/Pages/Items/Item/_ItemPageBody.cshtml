@@ -29,6 +29,8 @@
     priceBasis = ofGame.ResourceNotFound ? Text["PriceBasisVariant", priceBasis, variantLabel].Value : ofGame.Value;
   }
 
+  var lead = Model.Sections.Select(section => section.Model).OfType<IItemStageLead>().Select(section => section.StageLead).FirstOrDefault(sentence => sentence is not null);
+
   // Beside the line stands the change over the days it draws; an old price has none.
   var periodChange = Model.HasCurrentPrice ? VirtualEconomyIndex.Web.Components.Stage.PeriodChange.Over(Model.History) : null;
   var trail = new List<BreadcrumbItem> { new(Text["BreadcrumbHome"].Value, "/") };
@@ -47,6 +49,10 @@
     {@Model.HeadingName}else if (Model.IsNameFirst)
     {@Model.HeadingKind<span class="visually-hidden"> | </span><span class="item-stage__kind">@Model.HeadingName</span>}else
     {<span class="item-stage__kind">@Model.HeadingKind<span class="visually-hidden"> | </span></span>@Model.HeadingName}</h1>
+    @if (lead is not null)
+    {
+      <p class="item-stage__lead">@lead</p>
+    }
     @if (Model.Rarity is not null)
     {
       <vc:rarity-badge grade="@Model.Rarity.Value" />

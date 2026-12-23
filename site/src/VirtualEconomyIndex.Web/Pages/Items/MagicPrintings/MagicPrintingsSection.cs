@@ -66,4 +66,4 @@ public sealed class MagicPrintingsSection(
 }
 
 /// <summary>The model of <c>_MagicPrintings.cshtml</c>.</summary>
-public sealed record MagicPrintingsModel(string Heading, string? Lead, IReadOnlyList<TradingCardContent> Cards);
+public sealed record MagicPrintingsModel(string Heading, string? StageLead, IReadOnlyList<TradingCardContent> Cards) : IItemStageLead;

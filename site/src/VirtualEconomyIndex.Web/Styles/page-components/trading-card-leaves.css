@@ -86,12 +86,6 @@
   width: 100%;
 }
 
-/* The most valuable card of a group on its tile. */
-.trading-card-set__picture {
-  width: 62%;
-  margin: 0 auto calc(var(--spacing) * 5);
-}
-
 @media (width >= 48rem) {
   .item-stage__cards:has(.trading-card-leaves) {
     inset-inline-end: calc(var(--spacing) * 10);

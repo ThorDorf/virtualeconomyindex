@@ -20,8 +20,8 @@ public static class ListServiceCollectionExtensions
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IItemListFilterDefinition, ExteriorFilterDefinition>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IItemListFilterDefinition, PriceFromFilterDefinition>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IItemListFilterDefinition, PriceToFilterDefinition>());
-        services.TryAddScoped<ItemListLinks>();
         services.TryAddScoped<ItemListFilterBarBuilder>();
+        services.TryAddScoped<ItemListNeighbours>();
         services.TryAddScoped<ItemListPageServices>();
         return services;
     }

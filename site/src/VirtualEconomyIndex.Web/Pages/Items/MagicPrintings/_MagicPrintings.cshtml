@@ -2,10 +2,6 @@
 <require-style name="card-printings" />
 <section class="page-section card-printings" aria-labelledby="card-printings-heading">
   <h2 id="card-printings-heading">@Model.Heading</h2>
-  @if (Model.Lead is not null)
-  {
-    <p class="item-grid-period">@Model.Lead</p>
-  }
   <ul class="card-printings__row">
     @foreach (var card in Model.Cards)
     {

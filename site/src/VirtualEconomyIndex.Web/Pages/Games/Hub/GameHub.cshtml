@@ -74,6 +74,10 @@ else if (!Model.IsOpenedBySection)
   </section>
 }
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />
+@if (Model.CategoryFans.Count > 0)
+{
+  <require-style name="trading-card-fan" />
+}
 @if (Model.SealedProductKinds.Count > 0)
 {
   <section class="page-section" aria-labelledby="sealed-heading">

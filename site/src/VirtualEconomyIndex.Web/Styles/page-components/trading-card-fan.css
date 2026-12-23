@@ -63,6 +63,12 @@
   margin: calc(var(--spacing) * 3) auto calc(var(--spacing) * 7);
 }
 
+/* The most valuable card of a group on its tile. */
+.trading-card-set__picture {
+  width: 62%;
+  margin: 0 auto calc(var(--spacing) * 5);
+}
+
 .trading-card-set__name {
   font-weight: 600;
   line-height: 1.25;
