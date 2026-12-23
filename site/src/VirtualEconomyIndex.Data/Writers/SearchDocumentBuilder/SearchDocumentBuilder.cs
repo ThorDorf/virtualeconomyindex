@@ -30,7 +30,6 @@ internal sealed partial class SearchDocumentBuilder(
                item.game_identifier AS game_identifier,
                item.name AS title,
                LEFT(CONCAT_WS(' ',
-                   game.short_name,
                    item_class.name,
                    category.name,
                    parent_category.name,
