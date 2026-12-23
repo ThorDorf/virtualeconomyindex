@@ -1,5 +1,5 @@
 ---
-title: "How Many CS2 Skins Cost Over $1,000?"
+title: "How Many CS2 Skins Cost Over $1,000"
 working-title: ""
 slug: "most-expensive-cs2-skins"
 description: "How many Counter-Strike 2 skins, knives and gloves cost more than $100, $1,000 or $10,000 today, which one is at the top, and how we count."
