@@ -48,7 +48,7 @@ public sealed class LiveExchangeOptions
 
     /// <summary>How long a visitor waits for the source before the page shows the minutes it has.</summary>
     [Range(1, 60)]
-    public int FetchTimeoutSeconds { get; set; } = 8;
+    public int FetchTimeoutSeconds { get; set; } = 5;
 
     /// <summary>Older trades are not "right now" and are not shown.</summary>
     [Range(10, 1440)]

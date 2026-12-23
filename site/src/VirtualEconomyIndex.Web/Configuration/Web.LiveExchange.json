@@ -10,7 +10,7 @@
     "ListedSaleCount": 10,
     "PublishDelaySeconds": 45,
     "RetrySeconds": 30,
-    "FetchTimeoutSeconds": 8,
+    "FetchTimeoutSeconds": 5,
     "MaximumAgeMinutes": 60,
     "Tint": 3
   }

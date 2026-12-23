@@ -33,9 +33,9 @@ public sealed partial class LiveExchangeFeed(
             return null;
         }
 
-        if (NowUtc >= nextFetchUtc)
+        // While one visitor waits for the source, the others get the minutes that are here.
+        if (NowUtc >= nextFetchUtc && await gate.WaitAsync(current is null ? Timeout.InfiniteTimeSpan : TimeSpan.Zero, cancellationToken))
         {
-            await gate.WaitAsync(cancellationToken);
             try
             {
                 if (NowUtc >= nextFetchUtc)
