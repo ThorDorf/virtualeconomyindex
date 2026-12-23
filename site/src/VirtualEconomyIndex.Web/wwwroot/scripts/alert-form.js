@@ -1,0 +1,43 @@
+/* size-budget-bytes: 1024 */
+// The price of an alert is the same thing in three places: the field, the level on the graph and the suggestions. Changing one
+// moves the others. Without this script the suggestions are links and the field works by itself.
+const input = document.querySelector(".alert-form__price input");
+const graph = document.querySelector("[data-alert-graph]");
+const suggestions = document.querySelectorAll("[data-price]");
+
+const show = () => {
+  const price = Number(input.value.replace(",", "."));
+  for (const link of suggestions) link.toggleAttribute("aria-current", price === Number(link.dataset.price));
+  if (!graph || !price) return;
+  const { low, high } = graph.dataset;
+  const position = `${Math.min(97, Math.max(3, ((high - price) / (high - low)) * 100))}%`;
+  for (const part of graph.querySelectorAll("[data-level]")) {
+    for (const name of ["y", "y1", "y2"]) if (part.hasAttribute(name)) part.setAttribute(name, position);
+  }
+};
+const set = (price) => {
+  input.value = price;
+  show();
+};
+
+input.addEventListener("input", show);
+for (const link of suggestions) {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    set(link.dataset.price);
+  });
+}
+
+const drag = ({ clientY }) => {
+  const { top, height } = graph.getBoundingClientRect();
+  const { low, high } = graph.dataset;
+  const price = high - Math.min(1, Math.max(0, (clientY - top) / height)) * (high - low);
+  set(Number(price.toFixed(price < 1 ? 3 : price < 1000 ? 2 : 0)));
+};
+const grip = graph?.querySelector(".alert-graph__grip");
+grip?.addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+  grip.setPointerCapture(event.pointerId);
+});
+grip?.addEventListener("pointermove", (event) => grip.hasPointerCapture(event.pointerId) && drag(event));
+graph?.addEventListener("click", drag);

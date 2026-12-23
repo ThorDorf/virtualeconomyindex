@@ -17,4 +17,17 @@ public sealed class AlertsOptions
     /// <summary>How far below the current price the form suggests an alert.</summary>
     [Range(1, 90)]
     public int SuggestedPriceDropPercent { get; set; }
+
+    /// <summary>The prices offered with one tap, in percent from the current price.</summary>
+    [Required]
+    public IReadOnlyList<int> SuggestedPriceChangesPercent { get; set; } = [];
+
+    /// <summary>The sizes of a move offered with one tap, in percent.</summary>
+    [Required]
+    [MinLength(1)]
+    public IReadOnlyList<int> SuggestedMovesPercent { get; set; } = [];
+
+    /// <summary>The days the graphs of the alert pages cover.</summary>
+    [Range(2, 365)]
+    public int GraphDays { get; set; }
 }

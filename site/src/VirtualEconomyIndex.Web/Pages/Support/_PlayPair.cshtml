@@ -1,0 +1,14 @@
+@model VirtualEconomyIndex.Web.Pages.Support.PlayPair
+@using VirtualEconomyIndex.Web.Components.Stage
+@using VirtualEconomyIndex.Web.Pages.Items.Surprise
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Support.WhereNext> Text
+@inject VirtualEconomyIndex.Web.Features.Images.IItemPictureColour PictureColour
+@functions {
+    /// <summary>The colour of the second half without a picture.</summary>
+    private const int SurpriseTint = 3;
+}
+<div class="page-section stage-pair">
+  <vc:stage heading-level="2" content="@(new StageContent(Text["Game.Title"].Value, Lead: Text["Game.Text"].Value, ImageKey: Model.GamePictureKey, Tint: PictureColour.GetHueStep(Model.GamePictureKey), ActionText: Text["GameAction"].Value, ActionUrl: WhereNext.Path(WhereNextPlace.Game)))" />
+  <vc:stage heading-level="2" content="@(new StageContent(Text["SurpriseHeading"].Value, Lead: Text["SurpriseLead"].Value, ImageKey: Model.SurprisePictureKey, Tint: PictureColour.GetHueStep(Model.SurprisePictureKey) ?? SurpriseTint, ActionText: Text["SurpriseAction"].Value, ActionUrl: SurpriseMeEndpointModule.PathFor(Model.GameSlug)))" />
+</div>

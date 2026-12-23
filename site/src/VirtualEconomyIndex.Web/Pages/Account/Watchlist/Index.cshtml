@@ -37,4 +37,7 @@ else if (Model.OffersSignIn)
     </ul>
   </section>
 }
-<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Game, WhereNextPlace.Indexes })" />
+@if (Model.PlayPair is not null)
+{
+  <partial name="~/Pages/Support/_PlayPair.cshtml" model="Model.PlayPair" />
+}
