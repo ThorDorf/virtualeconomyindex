@@ -15,23 +15,20 @@
   <data name="NotePrices" xml:space="preserve"><value>Every price is the TCGplayer market price in US dollars for an ungraded card. It follows what buyers paid lately and is updated once a day. Sealed products such as booster boxes are not in this list.</value></data>
   <data name="HubLink" xml:space="preserve"><value>All {0} card prices</value></data>
   <data name="most-valuable-cards.Choice" xml:space="preserve"><value>Most valuable</value></data>
-  <data name="most-valuable-cards.TileNote" xml:space="preserve"><value>The highest prices today</value></data>
   <data name="most-valuable-cards.Heading" xml:space="preserve"><value>Most valuable {0} cards</value></data>
-  <data name="most-valuable-cards.Introduction" xml:space="preserve"><value>{1} cards from all sets, at {2} to {3} today.</value></data>
+  <data name="most-valuable-cards.Introduction" xml:space="preserve"><value>{2} to {3} today</value></data>
   <data name="most-valuable-cards.PageTitle" xml:space="preserve"><value>Most Valuable {0} Cards Today: Top {1}</value></data>
   <data name="most-valuable-cards.PageDescription" xml:space="preserve"><value>The {1} most valuable {0} cards today, from {2} to {3}, with the price line and the 30-day change of each. Updated every day.</value></data>
   <data name="most-valuable-cards.Note" xml:space="preserve"><value>Each card counts once, at the price of its standard version. A 1st Edition can cost more. Graded cards sell for more and are not counted, so a perfect copy can cost many times the price here. The rarest cards sell only a few times a year, and their price can stand still for weeks. A card whose price jumped in a single day is left out for a month, because one odd sale can cause that.</value></data>
   <data name="biggest-rises.Choice" xml:space="preserve"><value>Rising this month</value></data>
-  <data name="biggest-rises.TileNote" xml:space="preserve"><value>Strong gains in 30 days</value></data>
   <data name="biggest-rises.Heading" xml:space="preserve"><value>{0} cards rising this month</value></data>
-  <data name="biggest-rises.Introduction" xml:space="preserve"><value>{1} cards with a strong rise in 30 days. They now cost {2} to {3}.</value></data>
+  <data name="biggest-rises.Introduction" xml:space="preserve"><value>Strong gains in 30 days, now {2} to {3}</value></data>
   <data name="biggest-rises.PageTitle" xml:space="preserve"><value>{0} Cards Rising in Price This Month</value></data>
   <data name="biggest-rises.PageDescription" xml:space="preserve"><value>{1} {0} cards with a strong price rise over the last 30 days, with the price line of each. Updated every day.</value></data>
   <data name="biggest-rises.Note" xml:space="preserve"><value>The list holds cards that cost 10 dollars or more, the highest rise first. A card is left out when its price jumped in a single day or moved on only a few days, because one odd sale can cause that. A rise in the past says nothing certain about the next month.</value></data>
   <data name="cards-under-20-dollars.Choice" xml:space="preserve"><value>Under $20</value></data>
-  <data name="cards-under-20-dollars.TileNote" xml:space="preserve"><value>The top card of recent sets for $20 or less</value></data>
   <data name="cards-under-20-dollars.Heading" xml:space="preserve"><value>Best {0} cards under $20</value></data>
-  <data name="cards-under-20-dollars.Introduction" xml:space="preserve"><value>The most valuable card you can get for 20 dollars from each of {1} recent sets.</value></data>
+  <data name="cards-under-20-dollars.Introduction" xml:space="preserve"><value>One top card from each of {1} recent sets</value></data>
   <data name="cards-under-20-dollars.PageTitle" xml:space="preserve"><value>Best {0} Cards Under $20 From Recent Sets</value></data>
   <data name="cards-under-20-dollars.PageDescription" xml:space="preserve"><value>The most valuable {0} card for 20 dollars or less from each of {1} recent sets, with today's price and the 30-day change of each.</value></data>
   <data name="cards-under-20-dollars.Note" xml:space="preserve"><value>From every set the list takes one card: the one with the highest price between 3 and 20 dollars. The newest sets come first, and a set without such a card is left out. Shipping is not in the price.</value></data>

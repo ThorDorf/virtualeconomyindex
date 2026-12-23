@@ -277,7 +277,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             Number = services.Formatter.FormatPrice(first.ReferencePrice!.Amount),
             ChangePercent = first.ChangePercent30Days,
             ChangeWindow = services.Text["StageWindow30Days"].Value,
-            Note = services.Text["StageNoteMostValuable", first.Name].Value,
+            Note = first.Name,
             Points = first.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
             PointFormat = StageNumberFormat.Dollars,
             ActionText = services.Text.ForGame("StageAction", list.Game.ShortName),
