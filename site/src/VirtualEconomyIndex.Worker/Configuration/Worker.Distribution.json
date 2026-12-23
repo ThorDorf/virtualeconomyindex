@@ -430,24 +430,6 @@
           "Grounds": [
             "#3a2468"
           ]
-        },
-        {
-          "Name": "mirror-scrolls-of-wisdom",
-          "Kind": "SideBySide",
-          "Text": "One Mirror of Kalandra. Or {times} Scrolls of Wisdom.",
-          "First": {
-            "Game": "poe",
-            "Name": "Mirror of Kalandra"
-          },
-          "Second": {
-            "Game": "poe",
-            "Name": "Scroll of Wisdom"
-          },
-          "MinimumTimes": 1000000,
-          "Grounds": [
-            "#1c2431",
-            "#e6d9bd"
-          ]
         }
       ]
     }

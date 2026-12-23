@@ -84,7 +84,8 @@ public static class PriceCardSvg
         // The line is low where the words stand: a rise starts on the left, a fall ends on the right.
         var left = rises ? 50 : 600;
         AppendText(svg, left, 220, rises ? 220 : 190, 700, ink, item.Statement);
-        AppendText(svg, left + 10, 300, 38, 600, ink, period);
+        AppendText(svg, left + 10, 288, 44, 700, ink, item.Label);
+        AppendText(svg, left + 10, 338, 32, 500, ink, period);
         AppendPicture(svg, item.Picture, rises ? 740 : 330, rises ? 215 : 180);
         return End(svg);
     }
