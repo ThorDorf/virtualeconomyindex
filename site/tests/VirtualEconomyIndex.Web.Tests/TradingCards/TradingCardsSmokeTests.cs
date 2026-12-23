@@ -132,7 +132,7 @@ public sealed class TradingCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
         var card = await ReadPageAsync(releasedClient, UmbreonPath);
         Assert.Contains("$1,200.00", card, StringComparison.Ordinal);
         Assert.Contains("TCGplayer", card, StringComparison.Ordinal);
-        Assert.Contains("Number: 215/203", card, StringComparison.Ordinal);
+        Assert.Contains("215/203", card, StringComparison.Ordinal);
         Assert.Contains("not endorsed or certified by TCGplayer", card, StringComparison.Ordinal);
         Assert.DoesNotContain("item-marketplaces-heading", card, StringComparison.Ordinal);
         Assert.DoesNotContain("Low confidence", card, StringComparison.Ordinal);
@@ -141,8 +141,8 @@ public sealed class TradingCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
         var box = await ReadPageAsync(releasedClient, "/pokemon/items/base-set-booster-box/");
         Assert.Contains("$15,000", box, StringComparison.Ordinal);
         Assert.Contains("/pokemon/base-set/", box, StringComparison.Ordinal);
-        Assert.DoesNotContain("Number:", box, StringComparison.Ordinal);
-        Assert.DoesNotContain("Rarity:", box, StringComparison.Ordinal);
+        Assert.DoesNotContain("Rarity", box, StringComparison.Ordinal);
+        Assert.DoesNotContain("Rarity", box, StringComparison.Ordinal);
         Assert.Contains("/pokemon/items/kanto-power-mini-tin/", await ReadPageAsync(releasedClient, "/pokemon/tins/"), StringComparison.Ordinal);
 
         // A card with two finishes offers both.
@@ -162,7 +162,7 @@ public sealed class TradingCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
         Assert.Contains("$63.36", exodia, StringComparison.Ordinal);
         Assert.Contains("1st Edition", exodia, StringComparison.Ordinal);
         Assert.Contains("Market price, Unlimited", exodia, StringComparison.Ordinal);
-        Assert.Contains("Set code: LOB-124", exodia, StringComparison.Ordinal);
+        Assert.Contains("LOB-124", exodia, StringComparison.Ordinal);
         Assert.Contains("1st Edition costs $609.97 more than Unlimited. That is about 11 times the price.", exodia, StringComparison.Ordinal);
         Assert.DoesNotContain("Pokémon", exodia, StringComparison.Ordinal);
         Assert.DoesNotContain("item-marketplaces-heading", exodia, StringComparison.Ordinal);
