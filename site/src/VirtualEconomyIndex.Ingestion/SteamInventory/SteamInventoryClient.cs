@@ -17,6 +17,7 @@ namespace VirtualEconomyIndex.Ingestion.SteamInventory;
 /// </summary>
 public sealed partial class SteamInventoryClient(
     IHttpClientFactory httpClientFactory,
+    ConnectorRateLimiterRegistry limiters,
     IOptions<SteamInventoryOptions> options,
     ILogger<SteamInventoryClient> logger) : ISteamInventoryClient
 {
@@ -132,8 +133,13 @@ public sealed partial class SteamInventoryClient(
         _ => SteamInventoryStatus.SourceUnavailable,
     };
 
-    private async Task<HttpResponseMessage> SendAsync(string address, CancellationToken cancellationToken) =>
-        await httpClientFactory.CreateClient(ConnectorName).GetAsync(new Uri(address, UriKind.Relative), HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+    private async Task<HttpResponseMessage> SendAsync(string address, CancellationToken cancellationToken)
+    {
+        // Steam's pace is slower than the time limit of one attempt. So wait for the turn here (zero permits wait and take nothing),
+        // or the attempt would run out of time before Steam was asked.
+        using var turn = await limiters.For(ConnectorName).AcquireAsync(0, cancellationToken);
+        return await httpClientFactory.CreateClient(ConnectorName).GetAsync(new Uri(address, UriKind.Relative), HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+    }
 
     private async Task<SteamInventoryStatus> ReadAsync(Func<CancellationToken, Task<SteamInventoryStatus>> read, CancellationToken cancellationToken)
     {

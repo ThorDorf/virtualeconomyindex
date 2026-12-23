@@ -15,7 +15,7 @@ public sealed class SteamInventoryOptions
     public int MaximumPages { get; set; } = 5;
 
     /// <summary>The time one read may take with all its pages and waiting; the line of visitors waits for it.</summary>
-    [Range(1, 120)]
+    [Range(1, 300)]
     public int MaximumReadSeconds { get; set; } = 90;
 
     /// <summary>The Steam application and inventory context of each game, by game slug.</summary>

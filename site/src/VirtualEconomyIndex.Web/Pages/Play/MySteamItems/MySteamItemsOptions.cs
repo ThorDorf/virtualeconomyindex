@@ -29,13 +29,17 @@ public sealed class MySteamItemsOptions
     [Range(1, 60)]
     public int AskSeconds { get; set; } = 5;
 
+    /// <summary>How many games are read for one visitor on average until one has a price; only the waiting time shown depends on it.</summary>
+    [Range(1, 10)]
+    public int ExpectedReads { get; set; } = 2;
+
     /// <summary>A visitor whose page has not asked for this long has left and is passed over. A browser lets a page in the background ask once a minute.</summary>
     [Range(65, 600)]
     public int AwaySeconds { get; set; } = 90;
 
-    /// <summary>Visitors in the line; a further one is asked to come back later instead of waiting half an hour.</summary>
+    /// <summary>Visitors in the line; a further one is asked to come back later.</summary>
     [Range(1, 1000)]
-    public int MaximumLineLength { get; set; } = 80;
+    public int MaximumLineLength { get; set; } = 40;
 
     /// <summary>A wait longer than this is spent with a game.</summary>
     [Range(1, 600)]

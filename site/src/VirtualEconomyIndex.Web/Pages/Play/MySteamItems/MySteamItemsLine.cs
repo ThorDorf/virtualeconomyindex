@@ -67,7 +67,8 @@ public sealed partial class MySteamItemsLine(
     }
 
     private int RequestsLeft(MySteamItemsRead read) =>
-        (read.SteamIdentifier is null ? 1 : 0) + (read.IsEveryGameWanted ? options.Value.GameSlugs.Count - read.Games.Count : 1);
+        (read.SteamIdentifier is null ? 1 : 0)
+        + (read.IsEveryGameWanted ? options.Value.GameSlugs.Count - read.Games.Count : Math.Max(1, options.Value.ExpectedReads - read.Games.Count));
 
     [LoggerMessage(Level = LogLevel.Error, Message = "A step of the line of Steam inventories failed.")]
     private partial void LogStepFailed(Exception exception);

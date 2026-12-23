@@ -17,7 +17,7 @@
   "SteamInventory": {
     "PageSize": 2000,
     "MaximumPages": 5,
-    "MaximumReadSeconds": 90,
+    "MaximumReadSeconds": 180,
     "Games": {
       "cs2": { "ApplicationIdentifier": 730, "ContextIdentifier": 2 },
       "rust": { "ApplicationIdentifier": 252490, "ContextIdentifier": 2 },
