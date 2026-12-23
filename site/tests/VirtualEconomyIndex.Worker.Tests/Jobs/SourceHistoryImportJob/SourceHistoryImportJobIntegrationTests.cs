@@ -112,9 +112,16 @@ public sealed class SourceHistoryImportJobIntegrationTests(DatabaseFixture fixtu
             [Sales(defaults[0], 30, 5), Sales(defaults[1], 30, 9), Sales(defaults[1], 90, 900), Sales(defaults[2], 30, 2), Sales(variants[false].First().VariantIdentifier, 30, 50)],
             CancellationToken.None);
 
-        var read = await store.ReadMostSoldVariantsAsync(game.Identifier, 2, CancellationToken.None);
+        var read = await store.ReadVariantsOfOtherGameAsync(game.Identifier, 0, 2, CancellationToken.None);
 
         Assert.Equal([(defaults[1], 9), (defaults[0], 5)], read.Select(variant => (variant.VariantIdentifier, variant.SaleCount)));
+
+        // The one with the most money listed comes first, however rarely it sells.
+        var dearest = variants[true].OrderByDescending(variant => variant.ListedValue).ThenBy(variant => variant.VariantIdentifier).First().VariantIdentifier;
+        read = await store.ReadVariantsOfOtherGameAsync(game.Identifier, 1, 2, CancellationToken.None);
+
+        Assert.Equal((dearest, true), (read[0].VariantIdentifier, read[0].IsMostListed));
+        Assert.False(read[1].IsMostListed);
 
         static SourceSalesStatistic Sales(int variantIdentifier, short days, int volume) => new()
         {

@@ -282,13 +282,13 @@ public sealed class SourceHistoryImportJobTests
     public async Task Another_game_gets_every_fourth_request_until_the_main_game_is_complete()
     {
         store.AddVariants(1, 2, 3, 4);
-        store.MostSold["rust"] = [Sold(11, "Rust 11", 5), Sold(12, "Rust 12", 90), Sold(13, "Rust 13", 7)];
+        store.MostSold["rust"] = [Sold(11, "Rust 11", 5), Sold(12, "Rust 12", 90), Sold(13, "Rust 13", 0) with { IsMostListed = true, ListedValue = 800m }];
         store.MostSold["tf2"] = [Sold(21, "Fortress 21", 1)];
         var client = new StubClient("Shared");
 
         await RunToEndAsync(client);
 
-        Assert.Equal(["Name 1", "Name 2", "Name 3", "Rust 12", "Name 4", "Fortress 21", "Rust 13", "Rust 11"], client.RequestedNames);
+        Assert.Equal(["Name 1", "Name 2", "Name 3", "Rust 13", "Name 4", "Fortress 21", "Rust 12", "Rust 11"], client.RequestedNames);
         Assert.Equal(["730", "730", "730", "rust", "730", "tf2", "rust", "rust"], client.RequestedGames);
         Assert.Equal(8, writer.Daily.Count);
     }
@@ -448,7 +448,7 @@ public sealed class SourceHistoryImportJobTests
 
         public Dictionary<string, ImportVariant[]> MostSold { get; } = [];
 
-        public Task<IReadOnlyList<ImportVariant>> ReadMostSoldVariantsAsync(short gameIdentifier, int maximumCount, CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<ImportVariant>> ReadVariantsOfOtherGameAsync(short gameIdentifier, int mostListedCount, int maximumCount, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<ImportVariant>>(MostSold.GetValueOrDefault(gameIdentifier == 2 ? "rust" : "tf2", []));
 
         public Task<IReadOnlyList<ImportVariant>> ReadVariantsAsync(short gameIdentifier, CancellationToken cancellationToken) =>

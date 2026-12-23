@@ -19,6 +19,7 @@
     "VariantsPerStep": 50,
     "MinimumMarketplacesOfFirstVariants": 3,
     "MaximumItemsOfOtherGames": 500,
+    "MostListedItemsOfOtherGames": 60,
     "MainGameRequestsPerOtherGameRequest": 3
   }
 }

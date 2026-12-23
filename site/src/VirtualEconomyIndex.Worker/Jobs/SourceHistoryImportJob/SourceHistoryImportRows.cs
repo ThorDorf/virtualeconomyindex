@@ -20,6 +20,9 @@ public sealed record ImportVariant(
 {
     /// <summary>The sales of the last 30 days; read only for the games besides the main one, whose order it is.</summary>
     public int SaleCount { get; init; }
+
+    /// <summary>One of the items with the most money listed, which fill the market map of the game; read only for the games besides the main one.</summary>
+    public bool IsMostListed { get; init; }
 }
 
 /// <summary>One price page of the open cohort (<paramref name="IsInOpenCohort"/>) or of the next one.</summary>
