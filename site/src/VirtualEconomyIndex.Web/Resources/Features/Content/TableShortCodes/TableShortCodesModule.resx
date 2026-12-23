@@ -11,7 +11,6 @@
   <data name="CaseReturnsCaption" xml:space="preserve"><value>Expected value and return on investment by case</value></data>
   <data name="CaseReturnsSource" xml:space="preserve"><value>Source: this site’s case valuation, from the official odds and current reference prices. Calculated {0}.</value></data>
   <data name="CasePricesCaption" xml:space="preserve"><value>Case prices</value></data>
-  <data name="MostExpensiveSkinsCaption" xml:space="preserve"><value>The most expensive skins, knives and gloves</value></data>
   <data name="ReferencePriceSource" xml:space="preserve"><value>Source: this site’s reference price across marketplaces. Last updated {0}.</value></data>
   <data name="GainersCaption" xml:space="preserve"><value>Largest price rises over {0}</value></data>
   <data name="LosersCaption" xml:space="preserve"><value>Largest price falls over {0}</value></data>

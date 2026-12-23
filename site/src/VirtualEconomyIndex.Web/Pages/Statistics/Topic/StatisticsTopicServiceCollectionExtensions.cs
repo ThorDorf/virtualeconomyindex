@@ -22,6 +22,8 @@ public static class StatisticsTopicServiceCollectionExtensions
             .ValidateOnStart();
         services.AddScoped<StatisticFigureText>();
         services.AddScoped<StatisticsStageBuilder>();
+        services.AddScoped<StatisticsPicturesBuilder>();
+        services.AddScoped<StatisticsCardsBuilder>();
         services.AddScoped<IShortCodeResolver, StatisticShortCodeResolver>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<INavigationEntryProvider, StatisticsNavigationEntryProvider>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IStaticSitemapPathSource, StatisticsSitemapPathSource>());

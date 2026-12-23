@@ -23,9 +23,9 @@ sources:
 disclosure: none
 ---
 
-An index tells you where the market as a whole went. Counting how many prices rose and how many fell tells you whether that was a few expensive skins or nearly all of them.
+{{chart:index:cs2-100:90-days}}
 
-## Key figures
+## Figures to quote
 
 - As of {{statistic:cs2-skin-price-trends.as-of}}, {{statistic:cs2-skin-price-trends.gainers-share-30-days}} of Counter-Strike 2 skin prices are higher than 30 days ago.
 - Over the same 30 days, {{statistic:cs2-skin-price-trends.losers-share-30-days}} of skin prices fell.
@@ -34,22 +34,8 @@ An index tells you where the market as a whole went. Counting how many prices ro
 - The index changed by {{statistic:cs2-skin-price-trends.cs2-100-change-7-days}} over the 7 days to that close.
 - The index changed by {{statistic:cs2-skin-price-trends.cs2-100-change-30-days}} over the 30 days to that close.
 
-{{chart:index:cs2-100:90-days}}
+## How we count
 
-## Biggest gains in 30 days
+Each version of a skin counts once, whatever it costs, if at least three marketplaces have it for sale today. We started collecting in December 2026; earlier prices are estimated from published past sales.
 
-{{table:movers:gainers:30d:10}}
-
-## Biggest losses in 30 days
-
-{{table:movers:losers:30d:10}}
-
-The full lists, also for one day and one week, are under [biggest gains](/cs2/movers/gainers/) and [biggest losses](/cs2/movers/losers/).
-
-## Method and limits
-
-A version is one skin in one condition, so a Field-Tested and a Factory New copy count separately. It counts when at least three marketplaces have it for sale now and we know its price from 30 days ago. Each version weighs the same, however much it costs or sells, so the shares describe the breadth of the market, not its value. A price that did not move is neither up nor down, so the two shares need not add up to one hundred percent.
-
-Prices of today are asking prices, summed up in one [reference price](/methodology/reference-price/) per version. We began collecting them in December 2026. For days before that, both the prices and the index are estimated from published past sale prices, adjusted to the level of our first own price. The rules of the index are in the [VEI CS2 100 method](/methodology/cs2-100/), and those of the lists in the [movers method](/methodology/movers/).
-
-None of this says where prices go next. This is information, not financial advice.
+More in the methods for [price changes](/methodology/price-change/), the [index](/methodology/cs2-100/) and the [lists](/methodology/movers/). This is information, not financial advice.

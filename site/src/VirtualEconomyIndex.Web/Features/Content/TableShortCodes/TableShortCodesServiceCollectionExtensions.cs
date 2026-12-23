@@ -31,7 +31,6 @@ public static class TableShortCodesServiceCollectionExtensions
         services.AddScoped<ITableShortCodeSource, MarketplacePriceLevelsTableSource>();
         services.AddScoped<ITableShortCodeSource, CaseReturnsTableSource>();
         services.AddScoped<ITableShortCodeSource, CasePricesTableSource>();
-        services.AddScoped<ITableShortCodeSource, MostExpensiveSkinsTableSource>();
         services.AddScoped<ITableShortCodeSource, MoversTableSource>();
         services.AddScoped<ITableShortCodeSource, IndexConstituentsTableSource>();
         services.AddScoped<ITableShortCodeSource, VariantPricesTableSource>();

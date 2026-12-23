@@ -1,0 +1,23 @@
+/* StatisticsCards: the way to a statistics page is its number of today, as large as the card allows. */
+
+.feature-card.statistics-card {
+  min-height: 11rem;
+}
+
+.statistics-card .statistics-card__figure {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 1;
+}
+
+.statistics-card .feature-card__text {
+  font-size: var(--text-body);
+}
+
+/* The first bar does not run into the graph of the stage above it. */
+.item-stage + .share-bars {
+  padding-block-start: calc(var(--spacing) * 8);
+}
+
+.item-grid + p {
+  margin-block: calc(var(--spacing) * 6) 0;
+}

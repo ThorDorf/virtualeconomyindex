@@ -82,6 +82,7 @@ internal sealed class StatisticsQuery(
         figures.Add("most-expensive-case-price", dearest?.ReferencePrice?.Amount, StatisticsFigureUnit.Money);
         figures.AddText("most-expensive-case-name", dearest?.ItemName);
         figures.Add("cases-up-30-days", changes.Count == 0 ? null : changes.Count(change => change > 0m), StatisticsFigureUnit.Count);
+        figures.Add("cases-unchanged-30-days", changes.Count == 0 ? null : changes.Count(change => change == 0m), StatisticsFigureUnit.Count);
         figures.Add("cases-down-30-days", changes.Count == 0 ? null : changes.Count(change => change < 0m), StatisticsFigureUnit.Count);
         figures.Add("median-change-30-days", Median(changes), StatisticsFigureUnit.ChangePercent);
         figures.Add("cases-valued", returnRatios.Count == 0 ? null : returnRatios.Count, StatisticsFigureUnit.Count);
@@ -179,6 +180,7 @@ internal sealed class StatisticsQuery(
         AddIndexChange(figures, "cs2-100-change-30-days", closes, 30);
         figures.Add("versions-compared", changes?.Total, StatisticsFigureUnit.Count);
         figures.Add("gainers-share-30-days", Share(changes?.Up, changes?.Total), StatisticsFigureUnit.Percent);
+        figures.Add("unchanged-share-30-days", Share(changes?.Total - changes?.Up - changes?.Down, changes?.Total), StatisticsFigureUnit.Percent);
         figures.Add("losers-share-30-days", Share(changes?.Down, changes?.Total), StatisticsFigureUnit.Percent);
         return figures.ToReadModel();
     }
@@ -195,6 +197,7 @@ internal sealed class StatisticsQuery(
                 row.Variant.Item!.Name,
                 row.Variant.Item.Slug,
                 row.Variant.Label,
+                row.Variant.Item.ImageSourceUrl,
                 Amount = row.Price.Price!.Value,
                 row.Price.CalculatedAtUtc,
                 row.Price.MarketplaceCount,
@@ -207,6 +210,7 @@ internal sealed class StatisticsQuery(
                 row.Name,
                 row.Slug,
                 row.Label,
+                row.ImageSourceUrl,
                 new PriceReadModel(row.Amount, CurrencyCode.UnitedStatesDollar.Value, null, null, DateTime.SpecifyKind(row.CalculatedAtUtc, DateTimeKind.Utc)),
                 row.MarketplaceCount)),
         ];

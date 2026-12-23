@@ -23,9 +23,13 @@ sources:
 disclosure: none
 ---
 
-A seller fee comes straight out of what you get for a skin. These figures count only fees we have read on the marketplace's own pages, with the date in the table.
+## Every fee
 
-## Key figures
+{{table:marketplace-fees}}
+
+A low fee is not always the most money: try your skin in the [profit calculator](/cs2/tools/profit-calculator/).
+
+## Figures to quote
 
 - We follow {{statistic:cs2-marketplace-fees.marketplaces-tracked}} marketplaces that sell Counter-Strike 2 items.
 - We have read the seller fee of {{statistic:cs2-marketplace-fees.fees-confirmed}} of them on their own pages, most recently on {{statistic:cs2-marketplace-fees.as-of}}.
@@ -36,20 +40,8 @@ A seller fee comes straight out of what you get for a skin. These figures count 
 - That highest fixed fee is charged by {{statistic:cs2-marketplace-fees.highest-seller-fee-marketplaces}}.
 - The median of the fixed seller fees is {{statistic:cs2-marketplace-fees.median-seller-fee}}.
 
-## Every fee
+## How we count
 
-{{table:marketplace-fees}}
-
-A low fee does not always leave you with more money, because prices differ between marketplaces too. The [profit calculator](/cs2/tools/profit-calculator/) does the sum for one item, and [where to sell CS2 skins for real money](/learn/where-to-sell-cs2-skins-for-real-money-fees-compared/) explains what else to look at.
-
-## Method and limits
-
-Each fee is read from the marketplace's own fee page or help page, never from a forum or a third party, and carries the date we checked it. Fees that differ by item, price or account are described in words in the table and are not part of the lowest, highest and median figures.
-
-Steam states its fee in another way than most: it adds the percentage on top of what the seller asks for. Seen from the price the buyer pays, its share is therefore smaller than the rate in the table.
-
-A seller fee is only one part of the cost. Buyers may pay a fee of their own, and taking your money out can cost extra. On the Steam Community Market the proceeds stay in the Steam Wallet and cannot be paid out at all.
-
-Marketplaces change their fees without much notice. If you find one that no longer matches, please [tell us](/contact/) and we will check it. The full rules are in the [marketplace fees method](/methodology/marketplace-fees/).
+We read each fee on the marketplace's own pages and note the date. Steam adds its fee on top of what the seller asks, so its share of the price a buyer pays is smaller, and the money stays in the Steam Wallet. Seen a fee that changed? [Tell us](/contact/). More in the [method](/methodology/marketplace-fees/).
 
 This is information, not financial advice.

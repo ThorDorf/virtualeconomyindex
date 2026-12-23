@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Embeds;
 using VirtualEconomyIndex.Web.Pages.Company.About;
 using VirtualEconomyIndex.Web.Pages.Indexes.Index;
+using VirtualEconomyIndex.Web.Pages.Statistics.Topic;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
@@ -27,6 +28,7 @@ public sealed class PressModel(
     IWebPageNodeBuilder webPageNodeBuilder,
     IIndexListQuery indexListQuery,
     IndexPageBodyBuilder indexText,
+    StatisticsCardsBuilder cardsBuilder,
     EmbedLinks embedLinks,
     IStringLocalizer<EmbedModule> embedText,
     IStringLocalizer<PressModel> text,
@@ -39,6 +41,9 @@ public sealed class PressModel(
 
     /// <summary>Every index with a daily close, and the sentence to cite it with.</summary>
     public IReadOnlyList<PressIndex> Indexes { get; private set; } = [];
+
+    /// <summary>The statistics pages, each with its figure of today.</summary>
+    public IReadOnlyList<StatisticsCard> Statistics { get; private set; } = [];
 
     /// <summary>The chart of the first index, for other sites to show; null while no index has a value.</summary>
     public EmbedOfferModel? ChartOffer { get; private set; }
@@ -63,6 +68,7 @@ public sealed class PressModel(
                 indexText.FormatValue(index.Slug, index.CurrentValue!.Value),
                 index.Change30DaysPercent)),
         ];
+        Statistics = await cardsBuilder.BuildAsync(shownTopic: null, cancellationToken);
         Stage = BuildStage(live.Count == 0 ? null : live[0]);
         if (live.Count > 0 && embedLinks.IsEnabled)
         {

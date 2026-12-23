@@ -6,14 +6,13 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Content;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Domain.Site;
-using VirtualEconomyIndex.Web.Components.ArticleLayout;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Embeds;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport;
 using VirtualEconomyIndex.Web.Pages.Indexes.Index;
-using VirtualEconomyIndex.Web.Pages.Learn.Articles;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -33,7 +32,8 @@ public sealed class StatisticsTopicModel(
     IStatisticsQuery statisticsQuery,
     IIndexPageQuery indexPageQuery,
     StatisticsStageBuilder stageBuilder,
-    StatisticFigureText figureText,
+    StatisticsPicturesBuilder picturesBuilder,
+    StatisticsCardsBuilder cardsBuilder,
     IDatasetNodeBuilder datasetNodeBuilder,
     IAbsoluteUrlBuilder absoluteUrlBuilder,
     EmbedLinks embedLinks,
@@ -43,15 +43,14 @@ public sealed class StatisticsTopicModel(
 {
     private const int InContentSlotCount = 1;
 
-    private readonly IContentDocumentService contentDocuments = contentDocumentService;
     private readonly IPagePatternBuilder patterns = pagePatternBuilder;
 
     public ContentBodyViewModel BodyView { get; private set; } = null!;
 
-    /// <summary>The figures above the text; one without a value is left out.</summary>
-    public IReadOnlyList<StatisticsTile> Tiles { get; private set; } = [];
+    public StageContent Stage { get; private set; } = null!;
 
-    public string MethodologyPath { get; private set; } = string.Empty;
+    /// <summary>The bars and item cards between the stage and the text.</summary>
+    public StatisticsPictures Pictures { get; private set; } = null!;
 
     /// <summary>The sentence to cite the page with.</summary>
     public string Citation { get; private set; } = string.Empty;
@@ -60,7 +59,7 @@ public sealed class StatisticsTopicModel(
     public EmbedOfferModel? ChartOffer { get; private set; }
 
     /// <summary>The other statistics pages.</summary>
-    public IReadOnlyList<StatisticsLink> OtherTopics { get; private set; } = [];
+    public IReadOnlyList<StatisticsCard> OtherTopics { get; private set; } = [];
 
     public async Task<IActionResult> OnGetAsync(string topicSlug, CancellationToken cancellationToken)
     {
@@ -96,14 +95,6 @@ public sealed class StatisticsTopicModel(
         IReadOnlyList<BreadcrumbItem> trail = [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))];
 
         BodyView = new ContentBodyViewModel(Document.Body, InContentSlotCount);
-        MethodologyPath = topic.MethodologyPath;
-        Tiles =
-        [
-            .. topic.TileFigures
-                .Select(name => (Name: name, Figure: statistics.Figures.First(figure => figure.Key == topic.Key(name))))
-                .Where(tile => tile.Figure.HasValue)
-                .Select(tile => new StatisticsTile(text["Label." + tile.Name].Value, figureText.Format(tile.Figure)!)),
-        ];
         Citation = text[
             "Citation",
             embedLinks.SiteName,
@@ -111,9 +102,10 @@ public sealed class StatisticsTopicModel(
             formatter.FormatDate(new DateTimeOffset(statistics.AsOfUtc ?? Document.ModifiedAtUtc, TimeSpan.Zero)),
             absoluteUrlBuilder.Build(Document.UrlPath)].Value;
         ChartOffer = await BuildChartOfferAsync(topic.IndexSlug, cancellationToken);
-        OtherTopics = await ReadOtherTopicsAsync(topic, cancellationToken);
+        OtherTopics = await cardsBuilder.BuildAsync(topic, cancellationToken);
 
-        ViewData[ArticleLayoutModel.ViewDataKey] = await BuildLayoutAsync(topic, statistics, trail, cancellationToken);
+        Stage = await stageBuilder.BuildAsync(topic, statistics, Document, trail, cancellationToken);
+        Pictures = await picturesBuilder.BuildAsync(topic, statistics, cancellationToken);
         foreach (var node in datasetNodeBuilder.Build(Metadata, new DatasetFacts(
             frontMatter.Title,
             frontMatter.Description,
@@ -127,45 +119,6 @@ public sealed class StatisticsTopicModel(
         }
 
         return Page();
-    }
-
-    private async Task<IReadOnlyList<StatisticsLink>> ReadOtherTopicsAsync(StatisticsTopicDescriptor topic, CancellationToken cancellationToken)
-    {
-        var links = new List<StatisticsLink>();
-        foreach (var other in StatisticsTopicDescriptor.All.Where(other => other != topic))
-        {
-            if (await contentDocuments.GetByUrlPathAsync(StatisticsPaths.Topic(other.Slug), cancellationToken) is { } document)
-            {
-                links.Add(new StatisticsLink(document.FrontMatter.Title, document.FrontMatter.Description, document.UrlPath));
-            }
-        }
-
-        return links;
-    }
-
-    private async Task<ArticleLayoutModel> BuildLayoutAsync(
-        StatisticsTopicDescriptor topic, StatisticsReadModel statistics, IReadOnlyList<BreadcrumbItem> trail, CancellationToken cancellationToken)
-    {
-        var frontMatter = Document.FrontMatter;
-        var publishedOn = new DateTimeOffset(frontMatter.Published?.ToDateTime(TimeOnly.MinValue) ?? Document.ModifiedAtUtc, TimeSpan.Zero);
-        var author = string.IsNullOrEmpty(frontMatter.Author)
-            ? null
-            : (await contentDocuments.GetByUrlPathAsync(LearnPaths.Author(frontMatter.Author), cancellationToken))?.FrontMatter;
-        return new ArticleLayoutModel(
-            frontMatter.Title,
-            trail,
-            author?.Title ?? embedLinks.SiteName,
-            frontMatter.Author ?? string.Empty,
-            AuthorPortraitUrl: null,
-            text["AuthorRole"].Value,
-            author?.Description ?? text["PublisherBiography"].Value,
-            publishedOn,
-            statistics.AsOfUtc is { } asOfUtc && asOfUtc.Date > publishedOn.Date ? new DateTimeOffset(asOfUtc, TimeSpan.Zero) : null,
-            Takeaways: [],
-            [.. Document.Body.Headings.Select(heading => new ArticleHeading(heading.Text, heading.Identifier)), new ArticleHeading(text["CiteHeading"].Value, StatisticsStageBuilder.CitationAnchor[1..])],
-            [.. frontMatter.Sources.Select(source => new ArticleLink(source.Title, source.Url))],
-            Related: [],
-            await stageBuilder.BuildAsync(topic, statistics, Document, trail, cancellationToken));
     }
 
     private async Task<EmbedOfferModel?> BuildChartOfferAsync(string? indexSlug, CancellationToken cancellationToken)

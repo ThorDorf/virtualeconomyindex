@@ -2,4 +2,4 @@
 namespace VirtualEconomyIndex.Data.Queries.Content;
 
 /// <summary>One row of the ranking of the most expensive items.</summary>
-public sealed record StatisticsExpensiveItemReadModel(string ItemName, string ItemSlug, string VariantLabel, PriceReadModel Price, int MarketplaceCount);
+public sealed record StatisticsExpensiveItemReadModel(string ItemName, string ItemSlug, string VariantLabel, string? ImageSourceUrl, PriceReadModel Price, int MarketplaceCount);

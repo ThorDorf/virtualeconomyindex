@@ -32,7 +32,7 @@ public sealed class StatisticsStageBuilder(
         ArgumentNullException.ThrowIfNull(document);
 
         var showcase = await showcaseBuilder.BuildAsync(document, cancellationToken);
-        var stage = showcase.ToStage(document.FrontMatter.Title, document.FrontMatter.Description, trail) with
+        var stage = showcase.ToStage(document.FrontMatter.Title, text["Lead." + topic.Slug].Value, trail) with
         {
             ActionText = text["CiteAction"].Value,
             ActionUrl = CitationAnchor,

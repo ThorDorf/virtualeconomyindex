@@ -2,17 +2,24 @@
 @model VirtualEconomyIndex.Web.Pages.Company.Press.PressModel
 @using VirtualEconomyIndex.Web.Features.Embeds
 @using VirtualEconomyIndex.Web.Pages.Company.Press
-@using VirtualEconomyIndex.Web.Pages.Support
+@using VirtualEconomyIndex.Web.Pages.Statistics.Topic
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Company.Press.PressModel> Text
 @functions {
   private const string LogoFolder = "/images/brand/virtual-economy-index-";
 }
+<require-style name="press-logos" />
 <vc:stage content="@Model.Stage" />
+@if (Model.Statistics.Count > 0)
+{
+  <section class="page-section" aria-labelledby="statistics-heading">
+    <h2 id="statistics-heading">@Text["StatisticsHeading"]</h2>
+    <partial name="@StatisticsCardsBuilder.PartialPath" model="Model.Statistics" />
+  </section>
+}
 @if (Model.Indexes.Count > 0)
 {
   <section class="page-section" aria-labelledby="indexes-heading">
     <h2 id="indexes-heading">@Text["IndexesHeading"]</h2>
-    <p>@Text["IndexesText"]</p>
     <dl class="statistic-grid">
       @foreach (var index in Model.Indexes)
       {
@@ -21,16 +28,8 @@
     </dl>
   </section>
 }
-<div class="prose page-section">
-  <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyModel" />
-</div>
-@if (Model.ChartOffer is not null)
-{
-  <partial name="@EmbedCitation.PartialPath" model="Model.ChartOffer" />
-}
 <section class="page-section press-logos" id="@PressModel.LogosAnchor" aria-labelledby="logos-heading">
   <h2 id="logos-heading">@Text["LogosHeading"]</h2>
-  <p>@Text["LogosText"]</p>
   <ul class="press-logos__list">
     @foreach (var (ground, file) in new[] { ("light", "logo-for-light"), ("dark", "logo-for-dark"), ("light", "mark") })
     {
@@ -41,4 +40,12 @@
     }
   </ul>
 </section>
-<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Indexes, WhereNextPlace.Marketplaces })" />
+@if (Model.ChartOffer is not null)
+{
+  <partial name="@EmbedCitation.PartialPath" model="Model.ChartOffer" />
+}
+<div class="page-section">
+  <div class="prose">
+    <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyModel" />
+  </div>
+</div>

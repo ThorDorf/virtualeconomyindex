@@ -12,12 +12,12 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.Statistics.Topic;
 [Trait("Category", "Integration")]
 public sealed class StatisticsTopicIntegrationTests(DatabaseFixture fixture) : IAsyncLifetime
 {
-    public static TheoryData<string, int> Topics => new()
+    public static TheoryData<string, int, int, int> Topics => new()
     {
-        { "cs2-case-prices", 8 },
-        { "most-expensive-cs2-skins", 5 },
-        { "cs2-marketplace-fees", 2 },
-        { "cs2-skin-price-trends", 5 },
+        { "cs2-case-prices", 8, 3, 1 },
+        { "most-expensive-cs2-skins", 5, 3, 1 },
+        { "cs2-marketplace-fees", 2, 3, 0 },
+        { "cs2-skin-price-trends", 5, 3, 2 },
     };
 
     public Task InitializeAsync() => fixture.ResetAsync();
@@ -26,7 +26,7 @@ public sealed class StatisticsTopicIntegrationTests(DatabaseFixture fixture) : I
 
     [Theory]
     [MemberData(nameof(Topics))]
-    public async Task A_page_has_figures_to_quote_a_table_and_the_sentence_to_cite(string topic, int minimumSentences)
+    public async Task A_page_shows_bars_and_items_and_has_sentences_to_quote_and_to_cite(string topic, int minimumSentences, int bars, int cardRows)
     {
         using var host = await CreateHostAsync();
         using var client = host.CreateClient();
@@ -34,15 +34,17 @@ public sealed class StatisticsTopicIntegrationTests(DatabaseFixture fixture) : I
         var page = await ReadAsync(client, $"/statistics/{topic}/");
 
         Assert.Single(page.QuerySelectorAll("h1"));
-        var sentences = page.QuerySelector("article.prose > ul")!.Children.Select(item => item.TextContent).ToList();
+        var sentences = page.QuerySelector(".prose > ul")!.Children.Select(item => item.TextContent).ToList();
         Assert.True(sentences.Count >= minimumSentences, string.Join('\n', sentences));
         Assert.All(sentences, sentence => Assert.DoesNotContain("{{", sentence, StringComparison.Ordinal));
         Assert.All(sentences, sentence => Assert.DoesNotContain("—", sentence, StringComparison.Ordinal));
-        Assert.True(page.QuerySelectorAll("article .statistic-tile").Length >= (topic == "cs2-marketplace-fees" ? 1 : 3));
-        Assert.NotEmpty(page.QuerySelectorAll("article table tbody tr"));
+        Assert.Equal(bars, page.QuerySelectorAll(".share-bars__row").Length);
+        var rows = page.QuerySelectorAll("section > .item-grid");
+        Assert.Equal(cardRows, rows.Length);
+        Assert.All(rows, row => Assert.NotEmpty(row.QuerySelectorAll("a.item-card__link")));
         Assert.Contains($"https://virtualeconomyindex.com/statistics/{topic}/", page.QuerySelector("[data-citation]")!.TextContent, StringComparison.Ordinal);
         Assert.Contains("\"Dataset\"", page.QuerySelector("script[type='application/ld+json']")!.TextContent, StringComparison.Ordinal);
-        Assert.Equal(3, page.QuerySelectorAll("a.headline-list__link[href^='/statistics/']").Length);
+        Assert.Equal(3, page.QuerySelectorAll("a.statistics-card[href^='/statistics/']").Length);
         Assert.Null(page.QuerySelector("meta[name='robots'][content*='noindex']"));
     }
 
