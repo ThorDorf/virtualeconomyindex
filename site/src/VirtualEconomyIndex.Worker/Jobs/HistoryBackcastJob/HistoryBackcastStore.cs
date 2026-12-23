@@ -128,6 +128,34 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
             cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task DeleteOwnPricesBeforeAsync(IReadOnlyList<int>? variantIdentifiers, DateTime fromUtc, CancellationToken cancellationToken)
+    {
+        var filter = variantIdentifiers is null ? string.Empty : $" AND variant_identifier IN ({ParameterNames("variant", variantIdentifiers.Count)})";
+        List<string> statements =
+        [
+            "DELETE FROM reference_price_daily WHERE price_date < @fromDate AND history_basis = 'Archive'" + filter,
+            "UPDATE reference_price_daily SET open_price = close_price, high_price = close_price, low_price = close_price WHERE price_date = @fromDate AND history_basis = 'Archive'" + filter,
+            "DELETE FROM reference_price_hourly WHERE bucket_start_utc < @fromUtc" + filter,
+        ];
+        if (variantIdentifiers is null)
+        {
+            statements.Add("DELETE FROM market_capitalisation_snapshots WHERE snapshot_at_utc < @fromUtc");
+        }
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var statement in statements)
+        {
+            await using var command = connection.CreateCommand();
+#pragma warning disable CA2100 // Fixed SQL and generated parameter names; every value is a parameter.
+            command.CommandText = statement;
+#pragma warning restore CA2100
+            command.Parameters.AddWithValue("@fromUtc", fromUtc);
+            command.Parameters.AddWithValue("@fromDate", fromUtc.Date);
+            AddList(command, "variant", variantIdentifiers ?? []);
+            await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
     public async Task<IReadOnlyDictionary<int, FirstOwnClose>> ReadFirstOwnClosesAsync(IReadOnlyList<int> variantIdentifiers, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(variantIdentifiers);

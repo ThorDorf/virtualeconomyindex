@@ -55,6 +55,12 @@ public sealed class HistoryBackcastJobOptions
     [Range(0, 100)]
     public int MinimumShareOfDaysPercent { get; set; }
 
+    /// <summary>
+    /// The start of our own prices, or null when every stored price counts. Prices of our own from before it were calculated with an
+    /// earlier rule: they are removed once, when every variant is calculated again, and imported prices take their place.
+    /// </summary>
+    public DateTimeOffset? OwnPricesFromUtc { get; set; }
+
     /// <summary>Variants read and written together; the deadline of the step is checked between batches.</summary>
     [Range(1, 1000)]
     public int VariantsPerBatch { get; set; }

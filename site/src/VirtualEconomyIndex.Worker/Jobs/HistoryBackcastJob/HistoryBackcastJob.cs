@@ -10,8 +10,9 @@ namespace VirtualEconomyIndex.Worker.Jobs.HistoryBackcastJob;
 /// close of a variant, from the best imported daily series, scaled to that close (task ING-066, decision DATA-10). The first run
 /// treats every variant with a series; later runs only those whose series was imported since the previous run started, or whose
 /// first own close is new or has become final since then. When a setting of the calculation changes, the next run treats every
-/// variant again, so that no days calculated in the old way stay behind. A variant without an own close waits for it, except on a game's own exchange. Rows with basis
-/// <c>Archive</c> are never changed.
+/// variant again, so that no days calculated in the old way stay behind, and removes our own prices from before
+/// <c>HistoryBackcast:OwnPricesFromUtc</c>. A variant without an own close waits for it, except on a game's own exchange. Rows with basis
+/// <c>Archive</c> are not changed otherwise.
 /// </summary>
 public sealed partial class HistoryBackcastJob(
     IHistoryBackcastStore store,
@@ -51,6 +52,11 @@ public sealed partial class HistoryBackcastJob(
             if (variants.Count > 0)
             {
                 exchangeRates ??= await store.ReadExchangeRatesAsync(cancellationToken);
+                if (recalculatesAll && settings.OwnPricesFromUtc is { } ownPricesFrom)
+                {
+                    await store.DeleteOwnPricesBeforeAsync(variants, ownPricesFrom.UtcDateTime, cancellationToken);
+                }
+
                 var firstOwnCloses = await store.ReadFirstOwnClosesAsync(variants, cancellationToken);
                 var points = (await store.ReadSourcePointsAsync(sourceNames, variants, fromDate, cancellationToken))
                     .ToLookup(point => point.VariantIdentifier);
@@ -64,6 +70,11 @@ public sealed partial class HistoryBackcastJob(
                     {
                         days.AddRange(series);
                         firstDays[variant] = series[0].PriceDate;
+                    }
+                    else if (recalculatesAll && unconverted == 0)
+                    {
+                        // No source fits any more: what an earlier calculation wrote does not stay behind.
+                        firstDays[variant] = today;
                     }
                 }
 
@@ -80,6 +91,12 @@ public sealed partial class HistoryBackcastJob(
 
         if (isComplete && recalculatesAll)
         {
+            // The variants without an imported series, which the batches do not read.
+            if (settings.OwnPricesFromUtc is { } ownPricesFrom)
+            {
+                await store.DeleteOwnPricesBeforeAsync(null, ownPricesFrom.UtcDateTime, cancellationToken);
+            }
+
             await store.WriteCalculationKeyAsync(calculationKey, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
         }
 
@@ -100,7 +117,7 @@ public sealed partial class HistoryBackcastJob(
     /// <summary>Everything that decides which prices a series gives.</summary>
     private static string CalculationKey(HistoryBackcastJobOptions settings) => string.Create(
         CultureInfo.InvariantCulture,
-        $"{CalculationVersion};{string.Join(',', settings.SourcePriority)};{settings.MedianSaleWindowDays};{settings.AverageSaleWindowDays};{settings.MinimumShareOfDaysPercent};{settings.MaximumRateAgeDays};{settings.MaximumAnchorDistanceDays};{settings.MaximumScaleFactor}")
+        $"{CalculationVersion};{string.Join(',', settings.SourcePriority)};{settings.MedianSaleWindowDays};{settings.AverageSaleWindowDays};{settings.MinimumShareOfDaysPercent};{settings.MaximumRateAgeDays};{settings.MaximumAnchorDistanceDays};{settings.MaximumScaleFactor};{settings.OwnPricesFromUtc?.UtcDateTime:s}")
         + string.Concat(settings.SourceRules.OrderBy(rule => rule.Key, StringComparer.Ordinal).Select(rule => string.Create(
             CultureInfo.InvariantCulture, $";{rule.Key}:{rule.Value.WindowDays}:{rule.Value.MaximumAnchorDistanceDays}")));
 
