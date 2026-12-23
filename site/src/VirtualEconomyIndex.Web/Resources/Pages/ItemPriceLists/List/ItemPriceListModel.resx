@@ -16,7 +16,6 @@
   <data name="prayer-training.Choice" xml:space="preserve"><value>Prayer</value></data>
   <data name="prayer-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
   <data name="prayer-training.Heading" xml:space="preserve"><value>What Prayer training costs in Old School RuneScape</value></data>
-  <data name="prayer-training.Introduction" xml:space="preserve"><value>What level 99 costs with each method.</value></data>
   <data name="prayer-training.PageTitle" xml:space="preserve"><value>Cheapest Way to 99 Prayer in OSRS</value></data>
   <data name="prayer-training.PageDescription" xml:space="preserve"><value>What 99 Prayer costs in Old School RuneScape: gilded altar, bone shards, chaos altar and ensouled heads compared, with the price of every bone.</value></data>
   <data name="prayer-training.Note" xml:space="preserve"><value>A gilded altar gives {0} times the experience of burying a bone. The cost of level 99 starts from zero: {1} experience. If you already have some, you pay less.</value></data>
@@ -58,7 +57,6 @@
   <data name="construction-training.Choice" xml:space="preserve"><value>Construction</value></data>
   <data name="construction-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
   <data name="construction-training.Heading" xml:space="preserve"><value>What Construction training costs in Old School RuneScape</value></data>
-  <data name="construction-training.Introduction" xml:space="preserve"><value>What level 99 costs with each method.</value></data>
   <data name="construction-training.PageTitle" xml:space="preserve"><value>Cheapest Way to 99 Construction in OSRS</value></data>
   <data name="construction-training.PageDescription" xml:space="preserve"><value>What 99 Construction costs in Old School RuneScape: Mahogany Homes against oak larders, mythical capes and mahogany tables, at current plank prices.</value></data>
   <data name="construction-training.TableHeading" xml:space="preserve"><value>What the materials cost</value></data>
@@ -94,7 +92,6 @@
   <data name="runes.Choice" xml:space="preserve"><value>Runes</value></data>
   <data name="runes.Action" xml:space="preserve"><value>See every rune</value></data>
   <data name="runes.Heading" xml:space="preserve"><value>Rune prices in Old School RuneScape</value></data>
-  <data name="runes.Introduction" xml:space="preserve"><value>What each rune costs, and whether that is more or less than a month and a year ago.</value></data>
   <data name="runes.PageTitle" xml:space="preserve"><value>OSRS Rune Prices and Changes</value></data>
   <data name="runes.PageDescription" xml:space="preserve"><value>Current Old School RuneScape rune prices in gold, from air runes to wrath runes, with the change over a month and a year and the gold traded a day.</value></data>
   <data name="raid-gear.LinkText" xml:space="preserve"><value>Raid gear prices</value></data>
@@ -108,7 +105,6 @@
   <data name="herblore-supplies.Choice" xml:space="preserve"><value>Herbs</value></data>
   <data name="herblore-supplies.Action" xml:space="preserve"><value>See all supplies</value></data>
   <data name="herblore-supplies.Heading" xml:space="preserve"><value>Herblore supply prices in Old School RuneScape</value></data>
-  <data name="herblore-supplies.Introduction" xml:space="preserve"><value>What herbs and second ingredients cost, and how that moved in a month and a year.</value></data>
   <data name="herblore-supplies.PageTitle" xml:space="preserve"><value>OSRS Herb and Potion Supply Prices</value></data>
   <data name="herblore-supplies.PageDescription" xml:space="preserve"><value>Current Old School RuneScape prices for grimy herbs and the second ingredients of potions, with the change over a month and a year in game gold.</value></data>
   <data name="rares.LinkText" xml:space="preserve"><value>Rare item prices</value></data>
@@ -138,11 +134,9 @@
   <data name="herblore-supplies.Choice.rs3" xml:space="preserve"><value>Herbs</value></data>
   <data name="herblore-supplies.Action.rs3" xml:space="preserve"><value>See every herb</value></data>
   <data name="herblore-supplies.Heading.rs3" xml:space="preserve"><value>Herb prices in RuneScape 3</value></data>
-  <data name="herblore-supplies.Introduction.rs3" xml:space="preserve"><value>What each grimy herb costs, and how that moved in one and three months.</value></data>
   <data name="herblore-supplies.PageTitle.rs3" xml:space="preserve"><value>RS3 Herb Prices and Changes</value></data>
   <data name="herblore-supplies.PageDescription.rs3" xml:space="preserve"><value>Current RuneScape 3 prices for every grimy herb, from guam to fellstalk, with the change over one and three months and the gold traded a day.</value></data>
   <data name="runes.Heading.rs3" xml:space="preserve"><value>Rune prices in RuneScape 3</value></data>
-  <data name="runes.Introduction.rs3" xml:space="preserve"><value>What each rune costs, and whether that is more or less than one and three months ago.</value></data>
   <data name="runes.PageTitle.rs3" xml:space="preserve"><value>RS3 Rune Prices and Changes</value></data>
   <data name="runes.PageDescription.rs3" xml:space="preserve"><value>Current RuneScape 3 rune prices in gold, from air runes to necromancy runes, with the change over one and three months and the gold traded a day.</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
@@ -160,6 +154,7 @@
   <data name="LevelBarLabel" xml:space="preserve"><value>Your level</value></data>
   <data name="LevelBarRemaining" xml:space="preserve"><value>{0} experience to go, {1} done</value><comment>Filled in by the script: {0} an amount, {1} a percentage.</comment></data>
   <data name="BoardHeading" xml:space="preserve"><value>{0} changes hands every day</value><comment>{0} an amount of game gold.</comment></data>
+  <data name="MoreRows" xml:space="preserve"><value>The other {0}</value></data>
   <data name="BoardNote" xml:space="preserve"><value>The price of {0} items times the number traded, on an average day of the last {1}.</value></data>
   <data name="BoardLink" xml:space="preserve"><value>See the {0} most traded items</value></data>
   <data name="BoardColumnLine" xml:space="preserve"><value>Price over 30 days</value></data>
@@ -192,8 +187,8 @@
   <data name="StageChangeWindow" xml:space="preserve"><value>in a year</value></data>
   <data name="StageNoteMostTraded" xml:space="preserve"><value>Price of {0}, which moves the most gold a day</value></data>
   <data name="StageNoteMove" xml:space="preserve"><value>Price of {0}, the biggest mover of the most traded here</value></data>
-  <data name="UnitGold" xml:space="preserve"><value>gold</value></data>
-  <data name="UnitPerExperience" xml:space="preserve"><value>gold per XP</value></data>
+  <data name="UnitGold" xml:space="preserve"><value>gp</value></data>
+  <data name="UnitPerExperience" xml:space="preserve"><value>gp per XP</value></data>
   <data name="ColumnYear.rs3" xml:space="preserve"><value>90 days</value></data>
   <data name="TileRise.rs3" xml:space="preserve"><value>Biggest rise in 90 days</value></data>
   <data name="TileFall.rs3" xml:space="preserve"><value>Biggest fall in 90 days</value></data>
@@ -218,7 +213,7 @@
   <data name="ColumnRecipe" xml:space="preserve"><value>Method</value></data>
   <data name="ColumnSpent" xml:space="preserve"><value>Spent on materials</value></data>
   <data name="ColumnRequiredLevel" xml:space="preserve"><value>Level</value></data>
-  <data name="UnitToHighestLevel" xml:space="preserve"><value>gold to level 99</value></data>
-  <data name="UnitEarned" xml:space="preserve"><value>gold profit</value></data>
+  <data name="UnitToHighestLevel" xml:space="preserve"><value>gp to level 99</value></data>
+  <data name="UnitEarned" xml:space="preserve"><value>gp profit</value></data>
   <data name="StageNoteRecipe" xml:space="preserve"><value>{0}, from level {1}</value></data>
 </root>

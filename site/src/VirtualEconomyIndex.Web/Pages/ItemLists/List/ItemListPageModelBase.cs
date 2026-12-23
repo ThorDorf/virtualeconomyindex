@@ -190,7 +190,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
 
     /// <summary>The drawn card of an item, or null when it is none.</summary>
     private TradingCardContent? CardOf(string gameSlug, ItemListItemReadModel item, string? url) =>
-        services.TradingCards.Create(gameSlug, item.AttributesJson, item.Sparkline.Select(point => point.Value).ToList(), url);
+        services.TradingCards.Create(gameSlug, item.AttributesJson, item.Sparkline.Select(point => point.Value).ToList(), url, item.Name, item.ImageSourceUrl);
 
     private ItemGraphTileContent ItemGraphTileOf(string gameSlug, string? categoryName, ItemListItemReadModel item) => new(
         TileNameOf(item.Name, categoryName),
@@ -276,7 +276,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             PointFormat = StageNumberFormat.Dollars,
             ActionText = services.Text.ForGame("StageAction", list.Game.ShortName),
             ActionUrl = ItemPath(gameSlug, first.Slug),
-            Cards = cards.Select(entry => entry.Card!).ToList(),
+            Cards = cards.Select(entry => entry.Card! with { PriceText = services.Formatter.FormatPrice(entry.Item.ReferencePrice!.Amount) }).ToList(),
         };
     }
 

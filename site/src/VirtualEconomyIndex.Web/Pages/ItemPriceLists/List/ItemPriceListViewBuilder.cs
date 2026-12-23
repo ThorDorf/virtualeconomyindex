@@ -19,6 +19,7 @@ public sealed class ItemPriceListViewBuilder(
     IOptions<ItemPriceListOptions> options)
 {
     private const decimal ChartStart = 100m;
+    private const decimal Billion = 1_000_000_000m;
 
     public ItemPriceListView Build(string gameSlug, string listSlug, ItemPriceListReadModel list)
     {
@@ -32,7 +33,7 @@ public sealed class ItemPriceListViewBuilder(
         return new ItemPriceListView(
             BuildStage(gameSlug, listSlug, list, rows, lead) with
             {
-                Lead = text.OfGame(gameSlug, listSlug + ".Introduction").Value,
+                Lead = text.OfGame(gameSlug, listSlug + ".Introduction") is { ResourceNotFound: false } introduction ? introduction.Value : null,
                 ActionText = lead?.Row.UrlPath is null ? null : text["StageItemLink", lead.Row.Name].Value,
                 ActionUrl = lead?.Row.UrlPath,
                 Choices = [.. game.Lists
@@ -121,7 +122,7 @@ public sealed class ItemPriceListViewBuilder(
         var noteKey = isTraining ? listSlug + ".StageNote" : game.Lists[listSlug].IsRankedByValue ? "StageNoteMostTraded" : "StageNoteMove";
         return stage with
         {
-            Number = (lead.Row.Price / divisor).ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),
+            Number = StageNumber(lead.Row.Price / divisor, decimals),
             Unit = text[isTraining ? "UnitPerExperience" : "UnitGold"].Value,
             ChangePercent = lead.Row.ChangeWindowPercent,
             ChangeWindow = text.OfGame(gameSlug, "StageChangeWindow").Value,
@@ -130,6 +131,11 @@ public sealed class ItemPriceListViewBuilder(
             PointFormat = new StageNumberFormat("", decimals),
         };
     }
+
+    /// <summary>Every digit below a billion, then short: the item page has them all.</summary>
+    private static string StageNumber(decimal amount, int decimals) => amount >= Billion
+        ? (amount / Billion).ToString("0.00", CultureInfo.InvariantCulture) + "B"
+        : amount.ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
 
     /// <summary>What the stage does not say already.</summary>
     private List<ItemPriceListTile> BuildTiles(string gameSlug, List<PricedRow> rows, PricedRow? lead, bool isTraining)

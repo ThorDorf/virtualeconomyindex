@@ -36,7 +36,7 @@ internal sealed class CategoryHighlightsQuery(VirtualEconomyIndexDbContext conte
                 category => (IReadOnlyList<CategoryHighlightReadModel>)[.. category
                     .OrderByDescending(row => row.Price)
                     .ThenBy(row => row.Slug, StringComparer.Ordinal)
-                    .Select(row => new CategoryHighlightReadModel(row.Name, row.Slug, row.AttributesJson, row.Price))],
+                    .Select(row => new CategoryHighlightReadModel(row.Name, row.Slug, row.AttributesJson, row.Price, row.ImageSourceUrl))],
                 StringComparer.Ordinal);
     }
 
@@ -47,7 +47,7 @@ internal sealed class CategoryHighlightsQuery(VirtualEconomyIndexDbContext conte
             join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
                 on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier
             where referencePrice.Price != null
-            select new { item.CategoryIdentifier, item.Name, item.Slug, item.AttributesJson, Price = referencePrice.Price!.Value };
+            select new { item.CategoryIdentifier, item.Name, item.Slug, item.AttributesJson, item.ImageSourceUrl, Price = referencePrice.Price!.Value };
         return context.Set<ItemCategory>().AsNoTracking()
             .Where(category => context.Set<Game>().Any(game => game.Identifier == category.GameIdentifier && game.Slug == gameSlug) && categoryPaths.Contains(category.Path))
             .SelectMany(
@@ -56,9 +56,9 @@ internal sealed class CategoryHighlightsQuery(VirtualEconomyIndexDbContext conte
                     .OrderByDescending(item => item.Price)
                     .ThenBy(item => item.Slug)
                     .Take(itemsPerCategory),
-                (category, item) => new Row(category.Path, item.Name, item.Slug, item.AttributesJson, item.Price))
+                (category, item) => new Row(category.Path, item.Name, item.Slug, item.AttributesJson, item.Price, item.ImageSourceUrl))
             .ToArrayAsync(cancellationToken);
     }
 
-    private sealed record Row(string CategoryPath, string Name, string Slug, string? AttributesJson, decimal Price);
+    private sealed record Row(string CategoryPath, string Name, string Slug, string? AttributesJson, decimal Price, string? ImageSourceUrl);
 }

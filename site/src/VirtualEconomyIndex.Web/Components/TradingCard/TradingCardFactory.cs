@@ -1,11 +1,13 @@
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Web.Features.Images;
 
 namespace VirtualEconomyIndex.Web.Components.TradingCard;
 
 /// <summary>Makes the drawn card of an item from its attributes and the looks in <see cref="TradingCardOptions"/>.</summary>
-public sealed class TradingCardFactory(IOptions<TradingCardOptions> options)
+public sealed class TradingCardFactory(IOptions<TradingCardOptions> options, IItemImageUrlProvider imageUrls)
 {
     /// <summary>Whether the items of the game are drawn as cards.</summary>
     public bool DrawsCardsOf(string gameSlug) => options.Value.Games.ContainsKey(gameSlug);
@@ -15,9 +17,24 @@ public sealed class TradingCardFactory(IOptions<TradingCardOptions> options)
     /// <param name="attributesJson">The <c>items.attributes</c> of the item.</param>
     /// <param name="dailyCloses">The closes to draw, oldest first.</param>
     /// <param name="url">The page the card leads to, or null for a card that is no link.</param>
-    public TradingCardContent? Create(string gameSlug, string? attributesJson, IReadOnlyList<decimal> dailyCloses, string? url = null)
+    /// <param name="itemName">The name of the item, for a game that shows pictures.</param>
+    /// <param name="imageSourceUrl">The <c>items.image_source_url</c>, for a game that shows pictures.</param>
+    public TradingCardContent? Create(
+        string gameSlug, string? attributesJson, IReadOnlyList<decimal> dailyCloses, string? url = null, string? itemName = null, string? imageSourceUrl = null)
     {
-        if (!options.Value.Games.TryGetValue(gameSlug, out var game) || Read(attributesJson) is not { CardName: { } fullName } facts)
+        if (!options.Value.Games.TryGetValue(gameSlug, out var game) || Read(attributesJson) is not { } facts)
+        {
+            return null;
+        }
+
+        if (game.PictureWidths.Count > 0)
+        {
+            return itemName is not null && PictureOf(imageSourceUrl, game) is { } picture
+                ? new TradingCardContent(itemName, null, null, null, dailyCloses, LookOf(facts, game), url) { Picture = picture }
+                : null;
+        }
+
+        if (facts.CardName is not { } fullName)
         {
             return null;
         }
@@ -35,10 +52,29 @@ public sealed class TradingCardFactory(IOptions<TradingCardOptions> options)
             : (fullName, null);
     }
 
+    private TradingCardPicture? PictureOf(string? imageSourceUrl, TradingCardGameOptions game)
+    {
+        var sources = game.PictureWidths
+            .OrderBy(entry => entry.Value)
+            .Select(entry => (Url: imageUrls.GetUrl(imageSourceUrl, entry.Key), Width: entry.Value))
+            .Where(source => source.Url is not null)
+            .ToList();
+        return sources.Count == 0
+            ? null
+            : new TradingCardPicture(
+                sources[^1].Url!,
+                string.Join(", ", sources.Select(source => string.Create(CultureInfo.InvariantCulture, $"{source.Url} {source.Width}w"))));
+    }
+
     private static TradingCardLook LookOf(CardFacts facts, TradingCardGameOptions game)
     {
-        // The whole kind, such as "Normal Monster", wins before its first known word.
-        var kind = facts.CardType ?? string.Empty;
+        // The whole kind, such as "Normal Monster", wins before its first known word. Magic names the colours of a card instead.
+        var kind = facts.CardType ?? facts.Colours switch
+        {
+            null or [] => string.Empty,
+            [var only] => only,
+            _ => TradingCardGameOptions.SeveralColours,
+        };
         var colour = kind.Split([' ', '/'], StringSplitOptions.RemoveEmptyEntries)
             .Prepend(kind)
             .Select(word => game.Colours.GetValueOrDefault(word))
@@ -72,5 +108,5 @@ public sealed class TradingCardFactory(IOptions<TradingCardOptions> options)
     }
 
     /// <summary>The attributes every card game writes under the same names.</summary>
-    private sealed record CardFacts(string? CardName, string? Number, string? SetName, string? Rarity, string? CardType);
+    private sealed record CardFacts(string? CardName, string? Number, string? SetName, string? Rarity, string? CardType, IReadOnlyList<string>? Colours);
 }

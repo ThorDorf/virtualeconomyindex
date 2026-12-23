@@ -36,7 +36,7 @@ public sealed class TradingCardPlaceSection(
         if (item.Breadcrumb.Count < 3
             || item.Breadcrumb[^2] is not { Path: { } setPath, Name: var setName }
             || !setPath.StartsWith(gamePath, StringComparison.Ordinal)
-            || tradingCards.Create(item.Game.Slug, item.Item.AttributesJson, []) is null)
+            || tradingCards.Create(item.Game.Slug, item.Item.AttributesJson, [], itemName: item.Item.Name, imageSourceUrl: item.Item.ImageSourceUrl) is null)
         {
             return null;
         }
@@ -63,18 +63,20 @@ public sealed class TradingCardPlaceSection(
                 item.Game.Slug,
                 candidate.AttributesJson,
                 candidate.Sparkline.Select(point => point.Value).ToList(),
-                candidate.Slug == item.Item.Slug ? null : ItemPageBodyBuilder.ItemPath(item.Game.Slug, candidate.Slug))))
+                candidate.Slug == item.Item.Slug ? null : ItemPageBodyBuilder.ItemPath(item.Game.Slug, candidate.Slug),
+                candidate.Name,
+                candidate.ImageSourceUrl)))
             .Where(entry => entry.Card is not null)
             .Select(entry => new TradingCardPocket(entry.Card!, entry.Item.ReferencePrice!.Amount, entry.Item.ChangePercent30Days, entry.Card!.Url is null))
             .ToList();
         var heading = index == 0
-            ? text["HeadingFirst", setName].Value
-            : text["Heading", (index + 1).ToString(CultureInfo.InvariantCulture), setName].Value;
+            ? text.ForGame("HeadingFirst", item.Game.ShortName, setName)
+            : text.ForGame("Heading", item.Game.ShortName, (index + 1).ToString(CultureInfo.InvariantCulture), setName);
         return new TradingCardPlaceModel(
             heading,
-            text["Lead", priced.Count.ToString(CultureInfo.InvariantCulture)].Value,
+            text.ForGame("Lead", item.Game.ShortName, priced.Count.ToString(CultureInfo.InvariantCulture)),
             pockets,
-            text["AllCards", setName].Value,
+            text.ForGame("AllCards", item.Game.ShortName, setName),
             setPath);
     }
 }

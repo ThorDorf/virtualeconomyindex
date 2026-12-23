@@ -5,6 +5,6 @@
     "Sizes": [ 64, 128, 256, 512 ],
     "SelfHostedBasePath": "/images/items/",
     "ScryfallBaseUrl": "https://cards.scryfall.io/",
-    "ScryfallSizeNames": { "64": "small", "128": "small", "256": "small", "512": "normal" }
+    "ScryfallSizeNames": { "64": "small", "128": "small", "256": "small", "512": "normal", "1024": "large" }
   }
 }

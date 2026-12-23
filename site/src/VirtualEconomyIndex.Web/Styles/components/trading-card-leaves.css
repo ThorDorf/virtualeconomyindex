@@ -1,0 +1,45 @@
+/* TradingCardLeaves: pictures of real cards side by side, to leaf through by swiping or scrolling. None covers another. */
+
+.trading-card-leaves {
+  --leaves-shown: 2;
+  --leaves-gap: calc(var(--spacing) * 3);
+
+  display: flex;
+  gap: var(--leaves-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-secondary) transparent;
+  padding-block: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+}
+
+/* Whole cards only: the row shows two or three and none is cut in half. */
+.trading-card-leaves__card {
+  flex: 0 0 calc((100% - (var(--leaves-shown) - 1) * var(--leaves-gap)) / var(--leaves-shown));
+  scroll-snap-align: start;
+}
+
+.trading-card-leaves__price {
+  display: block;
+  margin-block-start: calc(var(--spacing) * 3);
+  font-weight: 600;
+  text-align: center;
+}
+
+.item-stage__cards:has(.trading-card-leaves) {
+  width: 100%;
+}
+
+/* The most valuable card of a group on its tile. */
+.trading-card-set__picture {
+  width: 62%;
+  margin: 0 auto calc(var(--spacing) * 5);
+}
+
+@media (width >= 48rem) {
+  .item-stage__cards:has(.trading-card-leaves) {
+    inset-inline-end: calc(var(--spacing) * 10);
+    width: min(32rem, 44vw);
+  }
+}

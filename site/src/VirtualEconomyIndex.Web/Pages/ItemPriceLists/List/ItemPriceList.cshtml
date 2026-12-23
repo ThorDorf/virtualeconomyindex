@@ -51,7 +51,18 @@ else
             <section class="page-section">
                 <h2>@table.Heading</h2>
                 <p class="method-introduction">@(table == methods.Tables[0] && methods.Example is not null ? methods.Example : table.Introduction)</p>
-                <vc:data-table caption="@table.Heading" columns="@table.Columns" rows="@table.Rows" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+                @{
+                    var openRows = table.Rows.Count > Model.OpenMethodRows + 1 ? Model.OpenMethodRows : table.Rows.Count;
+                }
+                <vc:data-table caption="@table.Heading" columns="@table.Columns" rows="@table.Rows.Take(openRows).ToList()" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+                @if (openRows < table.Rows.Count)
+                {
+                    var others = Model.Text["MoreRows", table.Rows.Count - openRows].Value;
+                    <details class="more-categories more-categories--rows">
+                        <summary><h3>@others</h3></summary>
+                        <vc:data-table caption="@others" columns="@table.Columns" rows="@table.Rows.Skip(openRows).ToList()" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+                    </details>
+                }
             </section>
         }
         <section class="page-section">

@@ -26,6 +26,15 @@ public sealed class TradingCardOptions : IValidatableObject
 /// <summary>The looks of the cards of one game.</summary>
 public sealed class TradingCardGameOptions
 {
+    /// <summary>The name in <see cref="Colours"/> of a card with more than one colour.</summary>
+    public const string SeveralColours = "Several";
+
+    /// <summary>
+    /// The real width of the picture of a card, by the item picture size (<c>Images:Sizes</c>) that gives it. A game that names any shows the
+    /// real, unaltered pictures of its cards; only a game whose publisher and source allow that may.
+    /// </summary>
+    public Dictionary<int, int> PictureWidths { get; } = [];
+
     /// <summary>The colour by a word of the card type, such as <c>Fire</c>. Of a type with several words the first one named here counts.</summary>
     public Dictionary<string, TradingCardColourOptions> Colours { get; } = new(StringComparer.OrdinalIgnoreCase);
 

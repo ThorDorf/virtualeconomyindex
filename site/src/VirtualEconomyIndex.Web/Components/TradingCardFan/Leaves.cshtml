@@ -1,0 +1,13 @@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Components.TradingCard.TradingCardContent>
+<span class="trading-card-leaves">
+  @foreach (var card in Model)
+  {
+    <span class="trading-card-leaves__card">
+      <vc:trading-card content="@card" />
+      @if (card.PriceText is not null)
+      {
+        <span class="trading-card-leaves__price numeric">@card.PriceText</span>
+      }
+    </span>
+  }
+</span>

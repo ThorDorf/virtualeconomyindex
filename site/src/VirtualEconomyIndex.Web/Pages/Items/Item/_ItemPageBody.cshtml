@@ -38,13 +38,13 @@
       <vc:rarity-badge grade="@Model.Rarity.Value" />
     }
   </div>
-  @if (Model.HasPicture)
-  {
-    <item-image class="item-stage__image" image-key="@item.Item.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
-  }
-  else if (Model.Card is not null)
+  @if (Model.Card is not null)
   {
     <div class="item-stage__cards"><vc:trading-card content="@Model.Card" /></div>
+  }
+  else if (Model.HasPicture)
+  {
+    <item-image class="item-stage__image" image-key="@item.Item.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
   }
   <div class="item-stage__foot">
     <section aria-label="@Text["PriceHeading"]">

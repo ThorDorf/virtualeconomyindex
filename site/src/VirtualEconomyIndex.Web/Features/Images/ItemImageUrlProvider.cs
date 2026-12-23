@@ -23,7 +23,7 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 
     public string? GetUrl(string? imageKey, int widthPixels, ItemImageFormat format = ItemImageFormat.Default)
     {
-        if (string.IsNullOrWhiteSpace(imageKey) || options.Mode == ItemImageMode.Placeholder || !sizes.Contains(widthPixels))
+        if (string.IsNullOrWhiteSpace(imageKey) || options.Mode == ItemImageMode.Placeholder)
         {
             return null;
         }
@@ -37,7 +37,7 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
                 : null;
         }
 
-        var key = GetKey(imageKey);
+        var key = sizes.Contains(widthPixels) ? GetKey(imageKey) : null;
         if (key is null)
         {
             return null;
