@@ -1,0 +1,26 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "cs2-dream-loadout": {
+        "Name": "VEI CS2 Dream Loadout Index",
+        "GameSlug": "cs2",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 6,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "skin-4f8d99d09ded": 1,
+            "skin-8aacf99e7f2f": 1,
+            "skin-6656ae9270b9": 1,
+            "skin-e506270deff6": 1,
+            "skin-2599a8720f89": 1,
+            "skin-e30d23329629": 1
+          }
+        }
+      }
+    }
+  }
+}

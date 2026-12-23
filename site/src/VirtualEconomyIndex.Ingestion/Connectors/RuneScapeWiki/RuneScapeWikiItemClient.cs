@@ -30,6 +30,18 @@ public sealed class RuneScapeWikiItemClient(IHttpClientFactory httpClientFactory
         return trades.Day == day ? trades : throw new HttpRequestException("The RuneScape wiki answered with the trades of another day.");
     }
 
+    public async Task<RuneScapeWikiRecentTrades?> GetRecentTradesAsync(string connectorName, CancellationToken cancellationToken)
+    {
+        string path = options.Get(connectorName).RecentTradesPath;
+        if (path.Length == 0)
+        {
+            return null;
+        }
+
+        await using Stream body = await GetAsync(connectorName, path, cancellationToken);
+        return await RuneScapeWikiResponseParser.ParseRecentTradesAsync(body, cancellationToken);
+    }
+
     public async Task<IReadOnlyList<SourceDailyPoint>> GetDailySeriesAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken)
     {
         RuneScapeWikiOptions settings = options.Get(connectorName);
