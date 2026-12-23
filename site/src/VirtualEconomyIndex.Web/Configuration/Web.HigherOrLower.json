@@ -1,13 +1,44 @@
 {
   "HigherOrLower": {
     "GameSlug": "cs2",
+    "Games": {
+      "cs2": {
+        "MinimumPrice": 1.00,
+        "MinimumMarketplaceCount": 2,
+        "MinimumQuantity": 20,
+        "MaximumItemCount": 400,
+        "FirstRoundMinimumItemCount": 100
+      },
+      "osrs": {
+        "MinimumPrice": 100,
+        "MinimumMarketplaceCount": 1,
+        "MinimumQuantity": 0,
+        "MaximumItemCount": 300,
+        "FirstRoundMinimumItemCount": 100,
+        "RequiresPicture": false,
+        "TradeSourceNames": [ "RuneScapeWiki", "GrandExchangeDailyVolume" ],
+        "TradeDayCount": 7,
+        "MinimumTradesPerDay": 100
+      },
+      "poe": {
+        "MinimumPrice": 1,
+        "MinimumMarketplaceCount": 1,
+        "MinimumQuantity": 0,
+        "MaximumItemCount": 400,
+        "FirstRoundMinimumItemCount": 50,
+        "RequiresPicture": false
+      },
+      "poe2": {
+        "MinimumPrice": 1,
+        "MinimumMarketplaceCount": 1,
+        "MinimumQuantity": 0,
+        "MaximumItemCount": 400,
+        "FirstRoundMinimumItemCount": 50,
+        "RequiresPicture": false
+      }
+    },
     "DailyQuestionCount": 10,
     "FreePlayQuestionCount": 50,
-    "MinimumPrice": 1.00,
-    "MinimumMarketplaceCount": 2,
-    "MinimumQuantity": 20,
-    "MaximumItemCount": 400,
-    "FirstRoundMinimumItemCount": 100,
     "MinimumPriceDifferencePercent": 15,
     "MaximumPriceRatio": 10,
     "NewPricesFromHourUtc": 3,

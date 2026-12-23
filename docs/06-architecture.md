@@ -327,7 +327,7 @@ connect-src 'self'; frame-ancestors 'none';
 base-uri 'self'; form-action 'self'
 ```
 
-Additional sources for advertising and consent come from `Security:ContentSecurityPolicy:Additional*Sources` and are added only when `Advertising:Enabled` is true.
+Additional sources for advertising and consent come from `Security:ContentSecurityPolicy:Additional*Sources` and are added only when an advertising network is switched on, and only on pages that can show advertising; every other page keeps the policy above. Google supports AdSense only with a nonce, which cached HTML cannot carry, or with a more permissive policy ([help page](https://support.google.com/adsense/answer/16283098), read 2026-12-23), so these sources are wide.
 
 Anti-forgery: every POST under `/account/` validates the anti-forgery token (form field, or header `RequestVerificationToken` taken from `state.json`). `/webhooks/…` is exempt and validates a provider signature instead.
 

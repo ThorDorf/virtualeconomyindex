@@ -6,7 +6,8 @@ public sealed record SecurityHeaderValues(
     string ContentTypeOptions,
     string ReferrerPolicy,
     string PermissionsPolicy,
-    string ContentSecurityPolicy)
+    string ContentSecurityPolicy,
+    string AdvertisingContentSecurityPolicy)
 {
     public static SecurityHeaderValues Create(SecurityHeadersOptions options, bool advertisingEnabled, bool analyticsEnabled = false)
     {
@@ -17,6 +18,7 @@ public sealed record SecurityHeaderValues(
             options.ContentTypeOptions,
             options.ReferrerPolicy,
             options.PermissionsPolicy,
+            ContentSecurityPolicyBuilder.Build(options, advertisingEnabled: false, analyticsEnabled),
             ContentSecurityPolicyBuilder.Build(options, advertisingEnabled, analyticsEnabled));
     }
 }

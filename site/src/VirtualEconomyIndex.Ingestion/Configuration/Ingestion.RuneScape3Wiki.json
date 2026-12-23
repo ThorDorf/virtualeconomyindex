@@ -23,7 +23,7 @@
       "DailySeriesPath": "api/v2/rs/timeseries?lookback=1y&id={0}",
       "ItemUrlTemplate": "https://runescape.wiki/w/Special:Lookup?type=item&id={0}",
       "CurrencyCode": "RSCOINS",
-      "MaximumPriceAgeHours": 72
+      "MaximumPriceAgeHours": 336
     }
   },
   "Marketplaces": {

@@ -3,9 +3,9 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.MarketMapBuilder> Text
 <require-script name="item-panel" />
 <require-script name="stage-graph" />
-<section class="market-map" aria-labelledby="market-map-heading" data-enhance="item-panel">
+<section class="market-map" aria-labelledby="@(Model.Identifier)-heading" data-enhance="item-panel">
   <div class="market-map__head">
-    <h2 id="market-map-heading">@Text["Heading"]</h2>
+    <h2 id="@(Model.Identifier)-heading">@(Model.Heading ?? Text["Heading"].Value)</h2>
     @if (Model.Ranges.Count > 0)
     {
       <vc:choice-control label="@Text["RangeLabel"].Value" items="@Model.Ranges" />
@@ -15,20 +15,27 @@
     @foreach (var tile in Model.Tiles)
     {
       <li>
-        <a class="market-map__tile@(Model.HasChanges ? null : " market-map__tile--picture-colour")" href="@tile.Path" data-change-step="@tile.Step" data-item-tint="@tile.Tint">
-          <item-image class="market-map__image" image-key="@tile.ImageKey" alt="" size="256" />
+        <a class="market-map__tile" href="@tile.Path" data-change-step="@tile.Step">
+          @if (!string.IsNullOrWhiteSpace(tile.ImageKey))
+          {
+            <item-image class="market-map__image" image-key="@tile.ImageKey" alt="" size="256" />
+          }
           <span class="market-map__text">
             <span class="market-map__name"><item-name text="@tile.Name" /></span>
             @if (tile.ChangeText is not null)
             {
               <span class="market-map__change numeric">@tile.ChangeText</span>
             }
+            @if (tile.PriceText is not null)
+            {
+              <span class="market-map__price numeric">@tile.PriceText</span>
+            }
           </span>
         </a>
       </li>
     }
   </ol>
-  <p class="market-map__caption">@(Model.HasChanges ? Text["Caption"] : Text["CaptionWithoutChanges"])</p>
+  <p class="market-map__caption">@Model.Caption</p>
   @* Without JavaScript the panel never opens and a tile leads to the page of its item. *@
   <dialog class="item-panel">
     <div class="item-panel__bar">

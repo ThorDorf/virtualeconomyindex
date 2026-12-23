@@ -96,7 +96,9 @@ public sealed class AccountEntityShapeTests
     {
         var types = AccountTypes();
         Assert.Equal(22, EntityNames.Length);
-        Assert.Equal(22, types.Count(type => type.IsClass));
+
+        // A static class is abstract: the rules of an alert are not an entity.
+        Assert.Equal(22, types.Count(type => type is { IsClass: true, IsAbstract: false }));
         Assert.Equal(18, types.Count(type => type.IsEnum));
         Assert.Equal(18, Enumerations.Length);
     }

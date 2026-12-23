@@ -60,7 +60,8 @@ public sealed class IndexListModel(
             Metadata.CacheTags.Add(CacheTags.Index(index.Identifier));
         }
 
-        Rows = rows;
+        // An index that has no value yet would be a row of dashes, so it appears with its first close.
+        Rows = rows.Any(row => row.ValueText is not null) ? [.. rows.Where(row => row.ValueText is not null)] : rows;
 
         this.SetPageType(WebPageTypes.IndexList);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle"].Value);

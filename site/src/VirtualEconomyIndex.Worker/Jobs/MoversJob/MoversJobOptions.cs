@@ -28,9 +28,10 @@ public sealed class MoversJobOptions
     [Range(0, 100)]
     public int MinimumLiquidityScore { get; set; } = 40;
 
-    /// <summary>
-    /// <c>Movers:MinimumTradedDays:&lt;game slug&gt;</c>: for a game whose exchange publishes its trades, the days with trades an item needs in the last
-    /// 30. The offers of a rarely traded item jump by a thousand percent without any news in it.
-    /// </summary>
-    public Dictionary<string, int> MinimumTradedDays { get; } = new(StringComparer.Ordinal);
+    /// <summary><c>Movers:Games</c>: the games with filters of their own, by slug.</summary>
+    public Dictionary<string, MoversGameOptions> Games { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The filters of one game.</summary>
+    public MoversRules RulesOf(string gameSlug) =>
+        new MoversRules(MinimumPrice, MinimumMarketplaces, MinimumLiquidityScore).For(gameSlug, Games);
 }

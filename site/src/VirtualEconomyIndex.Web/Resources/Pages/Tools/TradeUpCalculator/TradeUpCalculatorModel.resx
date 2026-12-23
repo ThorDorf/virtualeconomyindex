@@ -53,6 +53,7 @@
   <data name="ColumnFloat" xml:space="preserve"><value>Float</value></data>
   <data name="ColumnPrice" xml:space="preserve"><value>Price</value></data>
   <data name="ColumnDifference" xml:space="preserve"><value>Against cost</value></data>
+  <data name="WearUnknown" xml:space="preserve"><value>wear unknown</value></data>
   <data name="OutcomeDetail" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="ReferencePriceSource" xml:space="preserve"><value>Reference price</value></data>
   <data name="SteamPriceSource" xml:space="preserve"><value>Reference price after the Steam fee</value></data>

@@ -31,7 +31,7 @@ public sealed class GameHubEndToEndTests(SiteFixture site)
         var panel = page.Locator(".item-panel");
 
         await tile.ClickAsync();
-        await panel.Locator(".stage-graph svg").WaitForAsync();
+        await panel.Locator(".stage-graph__plot").WaitForAsync();
         var first = await panel.Locator("h1").InnerTextAsync();
         Assert.Equal(await tile.GetAttributeAsync("href"), await panel.Locator("[data-panel-page]").EvaluateAsync<string>("link => link.pathname"));
 

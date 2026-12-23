@@ -1,0 +1,5 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@model VirtualEconomyIndex.Web.Components.WatchlistLink.WatchlistLinkViewModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.WatchlistLink.WatchlistLinkViewComponent> Text
+<require-script name="watch-button" />
+<a class="watchlist-link" href="@Model.Path" aria-current="@(Model.IsCurrent ? "page" : null)" data-watchlist data-maximum="@Model.MaximumEntries" data-address="@Model.AddressPattern" data-text-watch="@Text["Watch"]" data-text-watching="@Text["Watching"]" data-text-card="@Text["WatchName"]" data-text-added="@Text["Added"]" data-text-removed="@Text["Removed"]" data-text-full="@Text["Full", Model.MaximumEntries]" data-text-blocked="@Text["Blocked"]"><icon name="star" size="20" /><span class="visually-hidden">@Text["Label"]</span><span class="watchlist-link__count numeric" data-watchlist-count hidden></span></a>

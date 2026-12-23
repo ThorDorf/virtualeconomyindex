@@ -17,6 +17,13 @@
   <data name="Answer2" xml:space="preserve"><value>The exterior intervals on this page are fixed. This page does not track the float of any single item over time.</value></data>
   <data name="Question3" xml:space="preserve"><value>Why does my skin have no Factory New version?</value></data>
   <data name="Answer3" xml:space="preserve"><value>Factory New needs a float below 0.07. If the skin's own range starts at or above 0.07, none of its possible floats falls in that interval, so the item has no Factory New version. The same logic applies to every exterior.</value></data>
+  <data name="Question4" xml:space="preserve"><value>How much more is a low float worth?</value></data>
+  <data name="Answer4" xml:space="preserve"><value>It depends on the skin. The step from one exterior to the next is usually the largest, which is why a skin just below 0.07 can cost clearly more than one just above it. Within one exterior, a very low float can add something on skins where wear is easy to see, and close to nothing on others. Choose a skin above to compare the reference prices of its exteriors.</value></data>
+  <data name="ItemLabel" xml:space="preserve"><value>Skin (optional)</value></data>
+  <data name="ItemHelp" xml:space="preserve"><value>Start typing a name. The skin fills in its own float range.</value></data>
+  <data name="ItemUnknown" xml:space="preserve"><value>We do not know this item, or it has no float range.</value></data>
+  <data name="PriceColumn" xml:space="preserve"><value>Reference price</value></data>
+  <data name="ReferencePriceSource" xml:space="preserve"><value>Reference price across marketplaces</value></data>
   <data name="MinimumLabel" xml:space="preserve"><value>Lowest float</value></data>
   <data name="MaximumLabel" xml:space="preserve"><value>Highest float</value></data>
   <data name="FloatLabel" xml:space="preserve"><value>Float to look up</value></data>

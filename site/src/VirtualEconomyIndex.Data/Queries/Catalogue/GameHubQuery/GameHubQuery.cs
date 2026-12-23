@@ -245,6 +245,7 @@ internal sealed class GameHubQuery(
                 from container in context.Set<Container>().AsNoTracking()
                 let item = container.Item!
                 where item.GameIdentifier == gameIdentifier
+                    && container.ContainerType == ContainerType.Case
                     && item.ReleasedOn != null
                     && context.Set<ReferencePrice>().Any(price => price.VariantIdentifier == item.DefaultVariantIdentifier && price.Price != null)
                 orderby item.ReleasedOn descending, container.Identifier descending

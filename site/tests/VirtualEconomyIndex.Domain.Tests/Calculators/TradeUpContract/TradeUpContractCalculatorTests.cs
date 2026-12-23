@@ -158,7 +158,7 @@ public sealed class TradeUpContractCalculatorTests
 
         // (0.12 − 0.06) ÷ (0.80 − 0.06) = 0.0810810…; × 0.80 = 0.0648648…, Factory New.
         Assert.Equal(0.081081m, Math.Round(normalised.MeanFloat, 6));
-        Assert.Equal(0.064865m, Math.Round(normalised.Outcomes[0].OutputFloat, 6));
+        Assert.Equal(0.064865m, Math.Round(normalised.Outcomes[0].OutputFloat!.Value, 6));
         Assert.Equal(WearBand.FactoryNew, normalised.Outcomes[0].WearBand);
         Assert.NotEqual(plain.Outcomes[0].OutputFloat, normalised.Outcomes[0].OutputFloat);
     }
@@ -180,6 +180,25 @@ public sealed class TradeUpContractCalculatorTests
         Assert.Equal(0.2000m, result.Outcomes[0].OutputFloat);
         Assert.Equal(WearBand.FieldTested, result.Outcomes[0].WearBand);
         Assert.Equal(300, result.Outcomes[0].PriceCents);
+    }
+
+    [Fact]
+    public void A_candidate_without_a_float_range_keeps_its_chance_and_has_no_price()
+    {
+        List<TradeUpInput> inputs = [.. Enumerable.Repeat(Input("A"), 10)];
+        List<TradeUpOutcomeCandidate> candidates =
+        [
+            Candidate("Alpha", "A", 1000),
+            Candidate("Beta", "A", 1000) with { MinimumFloat = null, MaximumFloat = null },
+        ];
+
+        TradeUpResult result = TradeUpCalculator.Calculate(inputs, candidates, Options(steamFee: false));
+
+        Assert.All(result.Outcomes, outcome => Assert.Equal(50m, outcome.ProbabilityPercent));
+        Assert.Equal((null, null, null), (result.Outcomes[1].OutputFloat, result.Outcomes[1].WearBand, result.Outcomes[1].PriceCents));
+        Assert.Equal(1000, result.Outcomes[0].PriceCents);
+        Assert.Equal(1, result.UnpricedOutcomeCount);
+        Assert.Null(result.ExpectedValueCents);
     }
 
     [Fact]

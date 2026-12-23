@@ -6,6 +6,9 @@ public static class ForbiddenAdvertisingPaths
     public static IReadOnlyList<string> Prefixes { get; } =
     [
         "/account/", "/pricing/", "/legal/", "/about/", "/press/", "/contact/", "/style-guide/", "/share/", "/go/", "/webhooks/", "/owner/", "/embed/",
+
+        // The address holds what the visitor typed, and an advertisement would send it on.
+        "/search/",
     ];
 
     public static bool Contains(PathString path)
