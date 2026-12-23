@@ -215,11 +215,8 @@ public sealed class UpdateModel(
             author?.Title ?? text["PublisherName"].Value,
             frontMatter.Author ?? string.Empty,
             AuthorPortraitUrl: null,
-            text["AuthorRole"].Value,
-            author?.Description ?? text["PublisherBiography"].Value,
             publishedOn,
             updatedOn > publishedOn ? updatedOn : null,
-            frontMatter.Takeaways,
             headings,
             [.. frontMatter.Sources.Select(source => new ArticleLink(source.Title, source.Url))],
             [

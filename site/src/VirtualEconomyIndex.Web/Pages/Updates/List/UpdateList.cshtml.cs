@@ -74,7 +74,7 @@ public sealed class UpdateListModel(
             new BreadcrumbEntry(GameName, GameHubPaths.Hub(GameSlug)),
             new BreadcrumbEntry(text["BreadcrumbUpdates"].Value, null),
         ];
-        var entries = Updates.Select(tile => new ItemListEntry(tile.Content.Name, tile.Content.Url)).ToList();
+        var entries = updates.Select(update => new ItemListEntry(update.Title, update.UrlPath)).ToList();
         foreach (var node in itemListNodeBuilder.Build(Metadata, heading, entries.Count, entries))
         {
             Metadata.StructuredData.Add(node);
@@ -87,7 +87,7 @@ public sealed class UpdateListModel(
     private async Task<StageContent> BuildStageAsync(string heading, CancellationToken cancellationToken)
     {
         IReadOnlyList<BreadcrumbItem> trail = [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))];
-        var newest = Updates.Count == 0 ? null : await contentDocumentService.GetByUrlPathAsync(Updates[0].Content.Url, cancellationToken);
+        var newest = Updates.Count > 0 && Updates[0].Content.Url is { } newestPath ? await contentDocumentService.GetByUrlPathAsync(newestPath, cancellationToken) : null;
         var showcase = newest is null ? EditorialShowcase.Empty : await showcaseBuilder.BuildAsync(newest, cancellationToken);
         var stage = showcase.ToStage(heading, text["Introduction"].Value, trail);
         return newest is null
