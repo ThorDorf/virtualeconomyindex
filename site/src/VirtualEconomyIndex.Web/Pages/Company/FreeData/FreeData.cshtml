@@ -21,7 +21,7 @@
     ActionText: Model.OffersKey ? Text["GetKey"].Value : Text["OpenExample"].Value,
     ActionUrl: Model.OffersKey ? AccountPaths.DataKey : Model.ExamplePath,
     Trail: Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
-  var addresses = new (string Address, string Answer)[]
+  var addresses = new List<(string Address, string Answer)>
   {
     ("/indexes", Text["AddressIndexes"].Value),
     ("/indexes/{index}", Text["AddressIndex"].Value),
@@ -32,6 +32,10 @@
     ("/games/{game}/items/{item}", Text["AddressItem"].Value),
     ("/games/{game}/items/{item}/variants/{variant}/history", Text["AddressHistory", limits.ItemHistoryDays].Value),
   };
+  if (Model.OffersKey)
+  {
+    addresses.Insert(5, ("/games/{game}/prices", Text["AddressPrices"].Value));
+  }
 }
 <vc:stage content="@stage" />
 <section class="page-section prose">
@@ -48,6 +52,15 @@
     <p>@Text["KeyText"]</p>
     <pre tabindex="0"><code>@Model.KeyExample</code></pre>
     <p><a href="@AccountPaths.DataKey">@Text["GetKey"]</a></p>
+
+    <h2 id="every-price">@Text["FileHeading"]</h2>
+    <p>@Text["FileText", Model.PriceFileMinutes]</p>
+    <pre tabindex="0"><code>@Model.PriceFileCommand</code></pre>
+    <h3>@Text["FileCodeLabel"]</h3>
+    <pre tabindex="0"><code>@Model.PriceFileExample</code></pre>
+    <h3>@Text["FileAnswerLabel"]</h3>
+    <pre tabindex="0"><code>@FreeDataExamples.Prices</code></pre>
+    <p>@Text["FileNote", limits.MinimumMarketplaces]</p>
   }
 
   <h2>@Text["AddressesHeading"]</h2>
