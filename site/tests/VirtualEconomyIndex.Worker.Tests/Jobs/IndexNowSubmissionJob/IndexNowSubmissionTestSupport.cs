@@ -54,6 +54,8 @@ internal sealed class StubHttpClientFactory(HttpMessageHandler handler) : IHttpC
 /// <summary>An in-memory store with the same selection rules as the SQL.</summary>
 internal sealed class FakeIndexNowSubmissionStore : IIndexNowSubmissionStore
 {
+    public string DatabaseName { get; init; } = "virtualeconomyindex_com_db";
+
     public List<FakeIndexNowPage> Pages { get; } = [];
 
     public Task<IReadOnlyList<IndexNowPage>> ReadPendingPagesAsync(DateTime todayStartUtc, int limit, CancellationToken cancellationToken)
