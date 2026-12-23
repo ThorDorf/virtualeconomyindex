@@ -101,7 +101,7 @@ internal sealed class ContainerPageQuery(
                     keySlug,
                     ToReferencePrice(header.KeyReferencePrice, header.KeyReferenceCalculatedAtUtc))
                 : null,
-            BuildTiers(tierRows, contentRows, variantRows),
+            BuildTiers(tierRows, contentRows, WhatCanDrop(header.ContainerType, variantRows)),
             header is
             {
                 ExpectedValue: { } expectedValue,
@@ -320,6 +320,17 @@ internal sealed class ContainerPageQuery(
             .Select(collection => new ContainerPageCollectionReadModel(collection.Name, collection.Slug))
             .ToListAsync(cancellationToken);
     }
+
+    /// <summary>
+    /// Only a package can hold a Souvenir. Everywhere else its price says nothing about an opening: one lone offer made a skin
+    /// of five cents "up to $1,000".
+    /// </summary>
+    internal static IReadOnlyList<ContainerPageVariantRow> WhatCanDrop(ContainerType containerType, IReadOnlyList<ContainerPageVariantRow> variantRows) =>
+        containerType == ContainerType.Package
+            ? variantRows
+            : variantRows
+                .Where(row => GameAttributeSerializer.Deserialize<CounterStrike2VariantAttributes>(row.AttributesJson) is not { IsSouvenir: true })
+                .ToList();
 
     /// <summary>Groups the contents into tiers: odds rows first, then rarities that have contents but no odds.</summary>
     internal static IReadOnlyList<ContainerPageTierReadModel> BuildTiers(
