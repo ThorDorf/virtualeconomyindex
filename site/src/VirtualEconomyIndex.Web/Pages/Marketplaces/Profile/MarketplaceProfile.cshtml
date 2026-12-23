@@ -47,18 +47,17 @@
     var feeColumns = new List<ColumnDefinition>
     {
       new("fee", Text["ColumnFee"].Value),
-      new("amount", Text["ColumnAmount"].Value, Numeric: true),
-      new("checked", Text["ColumnLastChecked"].Value),
+      new("amount", Text["ColumnAmount"].Value),
     };
     var feeRows = Model.FeeRows
       .Select(row => new DataTableRow(new Dictionary<string, IHtmlContent>
       {
         ["fee"] = Cell(row.Name),
         ["amount"] = Cell(row.Amount),
-        ["checked"] = Cell(row.LastChecked),
       }))
       .ToList();
     <vc:data-table caption="@Text["FeeTableCaption", name].Value" columns="@feeColumns" rows="@feeRows" caption-hidden="true" />
+    <p class="text-data text-ink-secondary">@Text["ColumnLastChecked"]: @Model.FeeRows[0].LastChecked</p>
   }
   <p><a href="@Model.FeeMethodologyPath">@Text["HowWeCalculate"]</a></p>
 </section>

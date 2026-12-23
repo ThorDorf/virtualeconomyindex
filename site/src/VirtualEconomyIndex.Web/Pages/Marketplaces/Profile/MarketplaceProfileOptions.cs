@@ -30,5 +30,9 @@ public sealed class MarketplaceProfileOptions
     [Range(1, 24)]
     public int GapCardCount { get; set; } = 12;
 
+    /// <summary>The price of the example sale that shows what a seller keeps.</summary>
+    [Range(100, 1_000_000)]
+    public int SaleExamplePriceCents { get; set; } = 10_000;
+
     public int? StageHue(string marketplaceSlug) => StageHues.TryGetValue(marketplaceSlug, out var hue) ? hue : null;
 }
