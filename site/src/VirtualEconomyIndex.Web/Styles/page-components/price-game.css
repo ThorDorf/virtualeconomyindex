@@ -156,9 +156,7 @@ body:has(.consent-banner:not([hidden])) .price-game {
 }
 
 /* The question about tomorrow waits for its script, also on a page that only borrows the game. */
-.price-game__panel[hidden],
-.price-game__guess[hidden],
-.price-game__button[hidden] {
+.price-game [hidden] {
   display: none !important;
 }
 
@@ -368,10 +366,6 @@ body:has(.consent-banner:not([hidden])) .price-game {
 .price-game__actions .price-game__button--quiet {
   background: var(--color-surface);
   color: var(--color-ink);
-}
-
-.price-game__actions .price-game__button[hidden] {
-  display: none;
 }
 
 .price-game__result :focus-visible {
