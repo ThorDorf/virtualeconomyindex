@@ -19,7 +19,10 @@
     "MaximumPages": 5,
     "MaximumReadSeconds": 20,
     "Games": {
-      "cs2": { "ApplicationIdentifier": 730, "ContextIdentifier": 2 }
+      "cs2": { "ApplicationIdentifier": 730, "ContextIdentifier": 2 },
+      "rust": { "ApplicationIdentifier": 252490, "ContextIdentifier": 2 },
+      "dota2": { "ApplicationIdentifier": 570, "ContextIdentifier": 2 },
+      "tf2": { "ApplicationIdentifier": 440, "ContextIdentifier": 2 }
     }
   }
 }

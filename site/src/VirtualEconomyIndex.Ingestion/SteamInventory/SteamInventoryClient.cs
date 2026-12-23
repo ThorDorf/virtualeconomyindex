@@ -22,6 +22,8 @@ public sealed partial class SteamInventoryClient(
 {
     public const string ConnectorName = "SteamInventory";
 
+    private const string PublicProfile = "public";
+
     public async Task<SteamInventoryFetchResult> FetchAsync(string steamIdentifier, string gameSlug, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrEmpty(steamIdentifier);
@@ -91,7 +93,15 @@ public sealed partial class SteamInventoryClient(
                 identifier = document.Root?.Element("steamID64")?.Value;
 
                 // An unknown name is answered with status 200 and an error element.
-                return string.IsNullOrEmpty(identifier) ? SteamInventoryStatus.NotFound : SteamInventoryStatus.Done;
+                if (string.IsNullOrEmpty(identifier))
+                {
+                    return SteamInventoryStatus.NotFound;
+                }
+
+                // Nobody but its friends can see the inventory of a profile that is not public: do not ask for it.
+                return document.Root?.Element("privacyState")?.Value is null or PublicProfile
+                    ? SteamInventoryStatus.Done
+                    : SteamInventoryStatus.PrivateInventory;
             },
             cancellationToken);
 
