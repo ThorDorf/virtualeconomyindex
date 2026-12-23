@@ -46,4 +46,4 @@ Sources: [PC Gamer on the opening of the item store](https://www.pcgamer.com/ste
 - [Liquidity](/glossary/liquidity/)
 - [Rust Twitch drop](/glossary/rust-twitch-drop/)
 
-More detail: [How Rust skin prices work](/learn/how-rust-skin-prices-work/).
+More detail: [How Rust skin prices work](/learn/most-expensive-rust-skins-and-why-they-cost-so-much/).

@@ -40,7 +40,7 @@ Every Final Fantasy XIV price here is an offer on the market board, in gil. We t
 | Data centers | Aether, Light, Mana and Materia, the lowest offer on any of their Worlds |
 | Oldest price we show | 72 hours |
 | Quality | Normal first, [high quality](/glossary/high-quality-item/) with its own price |
-| Tax | Not included. A buyer pays [5 percent more](/learn/final-fantasy-xiv-market-tax-explained/) |
+| Tax | Not included. A buyer pays [5 percent more](/glossary/market-board-tax/) |
 | History | Our own closing prices. Before we began, sales on Light up to 90 days back, adjusted to our first price |
 | Currency | [Gil](/glossary/gil/), never dollars, because gil may not be sold for money |
 

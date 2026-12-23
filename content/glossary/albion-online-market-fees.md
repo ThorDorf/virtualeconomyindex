@@ -45,5 +45,3 @@ Source: [Albion Online Grind, Market Flipping Guide](https://albiononlinegrind.c
 
 - [Silver](/glossary/albion-online-silver/)
 - [Black Market](/glossary/black-market/)
-
-More detail: [How the Albion Online market works](/learn/how-the-albion-online-market-works/).

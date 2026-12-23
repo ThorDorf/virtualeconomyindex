@@ -44,5 +44,3 @@ Source: [Guild Wars 2 Wiki, Binding](https://wiki.guildwars2.com/wiki/Binding).
 - [Trading post](/glossary/trading-post/)
 - [Legendary weapon](/glossary/legendary-weapon/)
 - [Mystic Clover](/glossary/mystic-clover/)
-
-More detail: [Buy orders and listings](/learn/guild-wars-2-buy-orders-and-listings-explained/).

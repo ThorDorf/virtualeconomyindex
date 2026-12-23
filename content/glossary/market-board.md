@@ -44,5 +44,3 @@ Source: [Final Fantasy XIV Online Wiki, Market Board](https://ffxiv.consolegames
 - [Retainer](/glossary/retainer/)
 - [Home World](/glossary/home-world/)
 - [Market board tax](/glossary/market-board-tax/)
-
-More detail: [How the Final Fantasy XIV market board works](/learn/how-the-final-fantasy-xiv-market-board-works/).

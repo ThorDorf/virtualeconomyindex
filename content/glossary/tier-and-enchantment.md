@@ -42,5 +42,3 @@ Source: [Gamepressure, Albion Online Enchanting Explained](https://www.gamepress
 
 - [Silver](/glossary/albion-online-silver/)
 - [Royal Cities](/glossary/royal-cities/)
-
-More detail: [Albion Online tiers and enchantment explained](/learn/albion-online-tiers-and-enchantment-explained/).

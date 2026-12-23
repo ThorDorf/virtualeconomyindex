@@ -45,4 +45,4 @@ A knife in this tier and a plain rifle skin from a case can sit side by side on 
 - [Covert](/glossary/covert/)
 - [Expected value](/glossary/expected-value/)
 
-See it on the site: [Cases](/cs2/cases/) and [How Counter-Strike 2 skin prices work](/learn/how-counter-strike-2-skin-prices-work/).
+See it on the site: [Cases](/cs2/cases/) and [How Counter-Strike 2 skin prices work](/learn/float-values-and-wear-explained/).

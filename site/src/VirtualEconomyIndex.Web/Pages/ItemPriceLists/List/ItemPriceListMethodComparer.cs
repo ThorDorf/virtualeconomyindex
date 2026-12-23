@@ -24,4 +24,13 @@ public sealed class ItemPriceListMethodComparer(
             ? recipeComparisonBuilder.Build(gameSlug, listSlug, methodPrices)
             : methodComparisonBuilder.Build(gameSlug, listSlug, list, methodPrices);
     }
+
+    /// <summary>
+    /// One method with one item, up to a level; null when the list, the method or the item does not exist or has no price. A list of
+    /// recipes has none.
+    /// </summary>
+    public async Task<ItemPriceListMethodCost?> FindCostAsync(string gameSlug, string listSlug, string methodKey, string itemSlug, int? level, CancellationToken cancellationToken) =>
+        await reader.ReadAsync(gameSlug, listSlug, cancellationToken) is { } list
+            ? methodComparisonBuilder.FindCost(gameSlug, listSlug, list, await reader.ReadMethodPricesAsync(gameSlug, listSlug, cancellationToken), methodKey, itemSlug, level)
+            : null;
 }

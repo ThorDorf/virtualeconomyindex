@@ -44,5 +44,3 @@ Source: [Old School RuneScape Wiki, Grand Exchange buying limits](https://oldsch
 - [Grand Exchange](/glossary/grand-exchange/)
 - [Liquidity](/glossary/liquidity/)
 - [Spread](/glossary/spread/)
-
-More detail: [Grand Exchange buy limits explained](/learn/grand-exchange-buy-limits-explained/).

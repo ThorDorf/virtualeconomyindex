@@ -61,7 +61,7 @@ Most of the ones the store sells. Players who own one and no longer play the her
 - [Demon Eater](/dota2/items/demon-eater/) for Shadow Fiend costs {{price:demon-eater}}.
 - [Fractal Horns of Inner Abysm](/dota2/items/fractal-horns-of-inner-abysm/) for Terrorblade costs {{price:fractal-horns-of-inner-abysm}}.
 
-Arcanas from a Battle Pass are different. They were a reward for one season and cannot be traded or sold, so they have no price at all. Our article on [items that cannot be sold](/learn/why-some-dota-2-items-cannot-be-sold/) explains how to recognise them.
+Arcanas from a Battle Pass are different. They were a reward for one season and cannot be traded or sold, so they have no price at all.
 
 ## Why do couriers cost thousands?
 

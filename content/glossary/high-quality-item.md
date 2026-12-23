@@ -44,5 +44,3 @@ Source: [Final Fantasy XIV Online Wiki, High Quality](https://ffxiv.consolegames
 - [Market board](/glossary/market-board/)
 - [Materia](/glossary/materia/)
 - [Liquidity](/glossary/liquidity/)
-
-More detail: [High quality or normal quality in Final Fantasy XIV](/learn/high-quality-or-normal-quality-in-final-fantasy-xiv/).
