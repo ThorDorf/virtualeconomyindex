@@ -48,7 +48,7 @@ else
 {
   <vc:picture-navigation label="@Model.CategoriesHeading" items="@Model.Categories.Select(category => new PictureNavigationItem(category.Name, category.Path, category.ImageKey)).ToList()" />
 }
-<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 100, 300)" />
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 100, 400)" />
 @if (Model.ColourWall is not null)
 {
   <vc:colour-wall content="@Model.ColourWall" />
