@@ -40,6 +40,7 @@ internal sealed class HighAlchemyQuery(VirtualEconomyIndexDbContext context, ICa
                     price.VariantIdentifier,
                     item.Name,
                     item.AttributesJson,
+                    item.ImageSourceUrl,
                     Price = price.Price!.Value,
                     price.CalculatedAtUtc,
                     ItemPagePath = context.Set<PageIndexState>()
@@ -66,11 +67,17 @@ internal sealed class HighAlchemyQuery(VirtualEconomyIndexDbContext context, ICa
                 entry.Attributes!.HighAlchemyValue!.Value,
                 entry.Attributes.HighAlchemyValue.Value - entry.Row.Price - rune.Price,
                 entry.Attributes.BuyLimit,
-                volumes.TryGetValue(entry.Row.VariantIdentifier, out var volume) ? volume : null))
+                volumes.TryGetValue(entry.Row.VariantIdentifier, out var volume) ? volume : null)
+            {
+                ImageSourceUrl = entry.Row.ImageSourceUrl,
+            })
             .OrderByDescending(item => item.ProfitPerCast)
             .ThenBy(item => item.Name, StringComparer.Ordinal)
             .ToList();
-        return new HighAlchemyReadModel(rune.Price, DateTime.SpecifyKind(rows.Max(row => row.CalculatedAtUtc), DateTimeKind.Utc), items);
+        return new HighAlchemyReadModel(rune.Price, DateTime.SpecifyKind(rows.Max(row => row.CalculatedAtUtc), DateTimeKind.Utc), items)
+        {
+            RuneImageSourceUrl = rune.ImageSourceUrl,
+        };
     }
 
     /// <summary>The units traded on a day by variant. Two sources of one day are not added up; the larger counts.</summary>
