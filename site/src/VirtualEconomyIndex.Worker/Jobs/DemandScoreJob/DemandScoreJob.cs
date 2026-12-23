@@ -6,7 +6,7 @@ using VirtualEconomyIndex.Worker.Scheduling;
 namespace VirtualEconomyIndex.Worker.Jobs.DemandScoreJob;
 
 /// <summary>
-/// Daily at <c>Jobs:DemandScoreJob:DailyAtUtc</c> (04:45, before <c>IndexStateEvaluationJob</c>) gives every item, variant and
+/// Every <c>Jobs:DemandScoreJob:IntervalSeconds</c> (6 hours, because the pages of a new game cannot enter a cohort before their first score) gives every item, variant and
 /// container page a demand score between 0 and 1 and every gated page a release priority (task ING-041, search playbook
 /// section 2.4). The work is one unit per game, then one unit for the pages that belong to no game (marketplace pages). Each unit
 /// reads its inputs, scores them in memory and writes in one transaction, so a failure leaves the previous scores of that unit.
