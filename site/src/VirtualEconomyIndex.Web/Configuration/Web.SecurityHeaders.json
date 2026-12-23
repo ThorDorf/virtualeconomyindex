@@ -7,7 +7,10 @@
     "ImageSources": [
       "https://community.akamai.steamstatic.com",
       "https://community.cloudflare.steamstatic.com",
-      "https://cards.scryfall.io"
+      "https://cards.scryfall.io",
+      "https://secure.runescape.com",
+      "https://web.poecdn.com",
+      "https://repoe-fork.github.io"
     ],
     "ContentSecurityPolicy": {
       "ScriptHashes": [

@@ -67,7 +67,7 @@ public abstract partial class ListedCatalogueImportJobBase<TAttributes>(
 
         // In the order of the identifiers, so that two items with one name keep their addresses however the list is sorted.
         var items = settings.Items
-            .Select(entry => new ListedItem(entry.Key, entry.Value.Name, entry.Value.Category))
+            .Select(entry => new ListedItem(entry.Key, entry.Value.Name, entry.Value.Category, entry.Value.Picture is { } picture ? settings.PictureBaseAddress + picture : null))
             .OrderBy(item => item.GameIdentifier, StringComparer.Ordinal)
             .ToList();
         var categories = await ImportCategoriesAsync(game, cancellationToken);
@@ -165,6 +165,7 @@ public abstract partial class ListedCatalogueImportJobBase<TAttributes>(
                 SourceKey: item.GameIdentifier,
                 item.Name,
                 item.Category,
+                item.Picture,
                 Attributes: CreateAttributes(item.GameIdentifier)))
             .ToList();
         var sourceKeys = entries.Select(entry => entry.SourceKey).ToList();
@@ -174,12 +175,12 @@ public abstract partial class ListedCatalogueImportJobBase<TAttributes>(
         // Read without the entity: the MySQL provider cannot read a DATE column into DateOnly.
         var stored = await database.Set<Item>()
             .Where(item => item.GameIdentifier == game && sourceKeys.Contains(item.SourceKey))
-            .Select(item => new { item.Identifier, item.SourceKey, item.Name, item.CategoryIdentifier, item.AttributesJson })
+            .Select(item => new { item.Identifier, item.SourceKey, item.Name, item.CategoryIdentifier, item.ImageSourceUrl, item.AttributesJson })
             .ToDictionaryAsync(item => item.SourceKey, StringComparer.Ordinal, cancellationToken);
 
         var added = new List<(Item Item, ItemVariant Variant)>();
         var changedCount = 0;
-        foreach (var (sourceKey, name, categoryName, attributes) in entries)
+        foreach (var (sourceKey, name, categoryName, picture, attributes) in entries)
         {
             int? category = categories[categoryName];
             if (!stored.TryGetValue(sourceKey, out var current))
@@ -192,6 +193,7 @@ public abstract partial class ListedCatalogueImportJobBase<TAttributes>(
                     SourceKey = sourceKey,
                     Name = name,
                     Slug = PlaceholderSlugPrefix + added.Count.ToString(CultureInfo.InvariantCulture),
+                    ImageSourceUrl = picture,
                     Status = ItemStatus.Active,
                     AttributesJson = GameAttributeSerializer.Serialize(attributes),
                     UpdatedAtUtc = nowUtc,
@@ -210,6 +212,7 @@ public abstract partial class ListedCatalogueImportJobBase<TAttributes>(
             }
             else if (!string.Equals(current.Name, name, StringComparison.Ordinal)
                 || current.CategoryIdentifier != category
+                || (picture is not null && !string.Equals(current.ImageSourceUrl, picture, StringComparison.Ordinal))
                 || !Equals(GameAttributeSerializer.Deserialize<TAttributes>(current.AttributesJson), attributes))
             {
                 var attributesJson = GameAttributeSerializer.Serialize(attributes);
@@ -219,6 +222,7 @@ public abstract partial class ListedCatalogueImportJobBase<TAttributes>(
                         setters => setters
                             .SetProperty(item => item.Name, name)
                             .SetProperty(item => item.CategoryIdentifier, category)
+                            .SetProperty(item => item.ImageSourceUrl, item => picture ?? item.ImageSourceUrl)
                             .SetProperty(item => item.AttributesJson, attributesJson)
                             .SetProperty(item => item.UpdatedAtUtc, nowUtc),
                         cancellationToken);
@@ -272,5 +276,5 @@ public abstract partial class ListedCatalogueImportJobBase<TAttributes>(
     [LoggerMessage(Level = LogLevel.Information, Message = "{JobName}: {ListedCount} items listed, {AddedCount} added, {ChangedCount} changed.")]
     private partial void LogImported(string jobName, int listedCount, int addedCount, int changedCount);
 
-    private sealed record ListedItem(string GameIdentifier, string Name, string Category);
+    private sealed record ListedItem(string GameIdentifier, string Name, string Category, string? Picture);
 }
