@@ -91,10 +91,11 @@ public sealed class TradingCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
         Assert.Contains("0 added, 0 changed", await RunJobAsync(factory.Services, clock, "PokemonCardsCatalogueImportJob"), StringComparison.Ordinal);
         Assert.Contains("matched=15", await RunJobAsync(factory.Services, clock, PollingJob), StringComparison.Ordinal);
 
-        // The other game: 6 cards of the first set, 6 of the second and 6 of the third are worth 3 dollars or more.
+        // The other game: 6 cards of the first set and 6 of the third are worth 3 dollars or more. Two prices of the second set are far
+        // below the cheapest offer, so too few of its cards are left for a page.
         await RunJobAsync(factory.Services, clock, YuGiOhPollingJob);
-        Assert.Contains("18 added", await RunJobAsync(factory.Services, clock, YuGiOhImportJob), StringComparison.Ordinal);
-        Assert.Contains("matched=22", await RunJobAsync(factory.Services, clock, YuGiOhPollingJob), StringComparison.Ordinal);
+        Assert.Contains("12 added", await RunJobAsync(factory.Services, clock, YuGiOhImportJob), StringComparison.Ordinal);
+        Assert.Contains("matched=16", await RunJobAsync(factory.Services, clock, YuGiOhPollingJob), StringComparison.Ordinal);
 
         // The history waits for a card import that ran to its end, as the job runner records it.
         Assert.StartsWith("pokemon: The history waits", await RunJobAsync(factory.Services, clock, HistoryJob), StringComparison.Ordinal);
@@ -109,7 +110,7 @@ public sealed class TradingCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
 
         // The day before yesterday has no file at the source, which is no error, and no day is asked for twice,
         // also not for the second game.
-        Assert.Equal("2 days read from 2026-12-30 on, 30 prices stored, 0 days left.", await RunJobAsync(factory.Services, clock, HistoryJob));
+        Assert.Equal("2 days read from 2026-12-30 on, 24 prices stored, 0 days left.", await RunJobAsync(factory.Services, clock, HistoryJob));
         Assert.Equal("pokemon: Every day is imported. yu-gi-oh: Every day is imported.", await RunJobAsync(factory.Services, clock, HistoryJob));
         Assert.Equal(1, source.ArchiveDownloadCount);
         foreach (var job in new[] { "ReferencePriceJob", "HourlyRollupJob", "DailyRollupJob", "HistoryBackcastJob", "IndexStateEvaluationJob", "GameReleaseJob" })
