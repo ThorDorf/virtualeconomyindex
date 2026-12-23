@@ -30,7 +30,7 @@ public sealed class HomeStageBuilder(
         {
             var face = faces.GetValueOrDefault(game.Slug) ?? GameFace.None;
             var star = CreateStar(face.Showpiece);
-            return new HomeGame(game.Slug, game.Name, HomeModel.GameHubPath(game.Slug), star?.ImageKey ?? face.ImageKey, face.FillsTile, face.LightHue, star);
+            return new HomeGame(game.Slug, game.Name, HomeModel.GameHubPath(game.Slug), face.ImageKey ?? star?.ImageKey, face.FillsTile, face.LightHue, star);
         })];
     }
 

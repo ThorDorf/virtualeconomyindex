@@ -243,18 +243,16 @@ Classes: `page` (centred, `max-width: var(--container-page)`, side padding), `pa
 
 ### 3.2 Global header (`Pages/Shared/_Header.cshtml`)
 
-One bar for every page and every game, 56 px high, `position: sticky; top: 0`, layer `--layer-header`. Background `--color-canvas` at 80 percent opacity with `backdrop-filter: saturate(180%) blur(20px)`, solid `--color-canvas` where `backdrop-filter` is unsupported; a `--color-border` hairline below. Links are `--text-data`, `--color-ink-secondary`, turning `--color-ink` on hover; the current one is `--color-ink` weight 600 with `aria-current="page"` (no underline). The search field is a `--color-raised` pill. Desktop order, left to right:
+One bar for every page except the front page, which has its own short one (section 11.2). 64 px high (60 px below 1024 px), `position: sticky; top: 0`, layer `--layer-header`, in the dark colour of the game of the page (`data-light`, the hue `LightHue` of the game in `Web.GamesMenu.json`; blue outside a game), the same in both themes. Desktop order, left to right:
 
 1. Skip link "Skip to main content" (first focusable element, visible on focus).
-2. Logo link to `/`: the mark and the live-text wordmark (section 1.3). On a page of a game the wordmark needs 1440 px; below 1024 the mark stands alone everywhere.
-3. The games menu (section 4.6): the word "Games".
-4. `<nav aria-label="Primary">`: What moved, Marketplaces, Tools, Play, Articles. **The same five words in the same place on every page.** On a page of a game a word leads to that game's own page where it has one (`InPlaceOf` of the navigation entry).
-5. Search box, minimum 200 px, maximum 360 px, and the star of the watchlist.
-6. Account region: "Sign in" secondary button, or the account menu; absent while accounts are off.
+2. Logo link to `/`: the mark; the name of the site is its accessible name.
+3. The games menu (section 4.6): picture and name of the game of the page, with the pictures of other games peeking out behind it; outside a game "Choose a game".
+4. `<nav aria-label="Primary">`, each word with an icon. In a game: Home, Database, Up and down, Play, and "More" with everything else: the other pages of the game (cases, price lists, tools), marketplaces and articles. A word whose page the game does not have is left out. Outside a game: Up and down, Marketplaces, Tools, Play, Articles.
+5. Search box, 220 px, and the star of the watchlist.
+6. Profile; absent while accounts are off.
 
-On a page of a game a second row, 52 px, names the game with the picture of its best known item and lists the pages only that game has (All items, Cases, its price lists).
-
-Below 1024 px: logo mark, "Games", search box filling the remaining width, star. The five words stand with an icon each in a bar fixed to the foot of the window (`foot-bar`); everything else that is fixed to the foot stands above it (`--foot-inset`). There is no second menu, no drawer and no menu that needs JavaScript. `header-menu.js` (0.5 KB) hides the header on scroll down and shows it on scroll up below 768 px (transform only), never while the menu is open.
+Below 1024 px: the games menu, the search as an icon that leads to `/search/`, the star, the profile as an icon. The words stand in a bar fixed to the foot of the window (`foot-bar`); everything else that is fixed to the foot stands above it (`--foot-inset`). Nothing needs JavaScript. `header-menu.js` (0.5 KB) hides the header on scroll down and shows it on scroll up below 768 px (transform only), never while the menu is open.
 
 ### 3.3 Footer (`Pages/Shared/_Footer.cshtml`)
 
@@ -508,7 +506,7 @@ Height 40 px. Without JavaScript it submits to `/search/`. `search-suggestions.j
 
 The games menu is plain navigation and works without JavaScript. Currency and theme are applied on the client only, because public HTML is identical for every visitor and the server never reads these cookies (HOST-2; `docs/06-architecture.md` sections 3.6 and 3.7): without JavaScript the page follows the device theme and stays in United States dollars, and the two controls are hidden. There is no preferences endpoint and no POST form on public pages.
 
-**GamesMenu** (view component `GamesMenu`, only in the header). A `<details class="games-menu">`. Closed: "Games". Open: a panel below the bar over the full width with a tile for every released game: the real picture of its best known item on the colour of that picture, six in a row, three on a phone. The items are configuration (`GameShowpieces`); a picture for a game whose item has none is in `GamesMenu`. Never a drawing of our own. The current game has `aria-current="true"`. `menu.js` (1 KB, shared by all `menu` components) closes it on Escape and on outside click.
+**GamesMenu** (view component `GamesMenu`, only in the header). A `<details class="games-menu">`. Closed: the picture and the name of the game of the page and up to four pictures of other games. Open: a panel below the bar over the full width with an icon for every released game, eight in a row, four on a phone, and a link to the front page. A game leads to its own page of the kind the visitor is on (database to database), or else to its start page. An icon is a real picture of a well known item on a tile in the light of the game (`game-icon`). The items are configuration (`GameShowpieces`); a picture for a game whose item has none is in `GamesMenu`. Never a drawing of our own. The current game has `aria-current="true"`. `menu.js` (1 KB, shared by all `menu` components) closes it on Escape and on outside click.
 
 **CurrencySelector** (`<vc:currency-selector>`). Parameters: `Currencies*` (code and name), `Current: string = "USD"`. A `details.menu` with a list of radio-styled buttons (`data-currency`). The HTML always contains United States dollars (URL-3); `currency.js` sets and reads the `display-currency` cookie, fetches `/data/exchange-rates.json` (European Central Bank daily rates, DATA-7; cached 3600 seconds), and rewrites every `[data-currency-amount]`; the dollar amount moves to `title`. When a converted currency is active the button shows its code and a caption under the first price on the page reads "Converted from US dollars at today's European Central Bank rate". To prevent shift, every converted element keeps `min-width` equal to its rendered dollar width.
 
@@ -937,13 +935,13 @@ MOBILE
 
 ### 11.2 Home page
 
-One question and three answers, no more; every section shows a real item, real prices and no explanation. In this order:
+One question, "which game?". In this order:
 
-1. "What is it worth?": three real items of different games, one after the other and others every day, each with three prices to choose from. A tap shows the true price as a link to its history; after the last one stand the score and the way to This or that. Radio buttons, checkboxes and CSS, no script. Beside it (below it on a phone) the large search field with three items to open.
-2. "Pick a game": every released game as the picture of a well known item, without a price. A picture with a background of its own fills the whole tile (`FillsTile` in `Web.GamesMenu.json`), all others stand free.
-3. Three tiles, each a link under its word in the bar: "What went up and down this week?" (moves of different games), "Where is it cheapest?" (one item on up to four marketplaces), "Is it worth opening?" (a tool with its current answer).
+1. A moving bar of prices (`PriceTape`; it can be stopped, and stands still for visitors who ask for less motion).
+2. The stage: "Choose your game", the best known item of a game with its price and its price line across the whole window, in the light of that game, and every released game as an icon. With JavaScript the line draws itself once and the icons rise as it passes; pointing at an icon shows the item of that game, and the pointer on the line shows the price of that day. Without JavaScript everything stands there at once, and an icon is a link.
+3. "What does $100 get you?": a slider, and what the money buys in different games.
 
-Articles, the watchlist and the indexes are reached from the bar, the star and the footer. A tile without data is left out.
+The header holds only the name of the site, the search and the profile. Marketplaces, tools and articles are reached from a game and from the footer. A part without data is left out.
 
 ### 11.3 List page (`/cs2/rifles/ak-47/`)
 

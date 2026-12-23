@@ -194,6 +194,10 @@
 }
 
 @media (width >= 64rem) {
+  .games-menu {
+    flex: none;
+  }
+
   .games-menu__panel {
     max-height: calc(100dvh - 64px);
     padding-block: 26px 18px;

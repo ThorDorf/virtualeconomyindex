@@ -411,7 +411,7 @@ body:has(.consent-banner:not([hidden])) .home-games {
 }
 
 .home-budget output {
-  color: var(--color-link);
+  color: var(--color-accent);
   font-variant-numeric: tabular-nums;
 }
 
@@ -420,7 +420,7 @@ body:has(.consent-banner:not([hidden])) .home-games {
   height: 44px;
   margin: 18px auto 10px;
   appearance: none;
-  background: linear-gradient(90deg, var(--color-link) var(--at, 50%), var(--color-border) 0) center / 100% 8px no-repeat;
+  background: linear-gradient(90deg, var(--color-accent) var(--at, 50%), var(--color-border) 0) center / 100% 8px no-repeat;
   cursor: grab;
 }
 
