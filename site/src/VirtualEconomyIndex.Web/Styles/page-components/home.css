@@ -221,6 +221,8 @@ body:has(.home-stage) {
 }
 
 .home-games {
+  /* Its own row, also when there is no price bar above. */
+  grid-row: 3;
   position: relative;
   z-index: 2;
   display: grid;
