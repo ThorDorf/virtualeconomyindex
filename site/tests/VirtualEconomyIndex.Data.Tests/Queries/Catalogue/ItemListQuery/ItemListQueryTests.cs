@@ -1,7 +1,9 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Data.Tests.Queries.Catalogue;
@@ -278,6 +280,49 @@ public sealed class ItemListQueryTests
 
     private ServiceProvider CreateProvider() =>
         fixture.CreateServiceProvider(services => services.AddItemListQuery(fixture.SampleConfiguration));
+
+    [Fact]
+    public async Task OnlyTheDearestItemOfEveryCategoryIsTakenWithinThePriceLimits()
+    {
+        var all = await GetAsync(null, new ItemListFilter(null, 1m, 100m), ItemListSort.PriceDescending, new PagedRequest(1, 200));
+        var list = await GetAsync(null, new ItemListFilter(null, 1m, 100m) { OnlyDearestOfCategory = true, IsFixed = true }, ItemListSort.CategoryOrder, new PagedRequest(1, 200));
+
+        Assert.NotEmpty(list!.Items);
+        Assert.InRange(list.Items.Count, 1, all!.Items.Count - 1);
+        Assert.Contains(all.Items[0].Slug, list.Items.Select(item => item.Slug));
+        Assert.All(list.Items, item => Assert.InRange(item.ReferencePrice!.Amount, 1m, 100m));
+    }
+
+    [Fact]
+    public async Task ARiseAboveTheLimitIsLeftOutAndTheHighestOtherComesFirst()
+    {
+        var all = await GetAsync(null, NoFilter, ItemListSort.Change30DaysDescending, new PagedRequest(1, 200));
+        var highest = all!.Items[0].ChangePercent30Days!.Value;
+        var limited = await GetAsync(
+            null, new ItemListFilter(null, null, null) { MaximumChangePercent30Days = highest - 0.0001m, IsFixed = true }, ItemListSort.Change30DaysDescending, new PagedRequest(1, 200));
+
+        Assert.Equal(all.Items.Where(item => item.ChangePercent30Days < highest).Select(item => item.Slug), limited!.Items.Select(item => item.Slug));
+    }
+
+    [Fact]
+    public async Task SealedProductsCanBeLeftOut()
+    {
+        await using var context = fixture.CreateContext();
+        try
+        {
+            await context.Set<Item>().Where(item => item.Slug == RedlineSlug).ExecuteUpdateAsync(setters => setters
+                .SetProperty(item => item.AttributesJson, """{"sealedKind":"Booster Boxes","productIdentifier":1,"setIdentifier":1}"""));
+            var all = await GetAsync(null, NoFilter, ItemListSort.NameAscending, new PagedRequest(1, 200));
+            var list = await GetAsync(null, new ItemListFilter(null, null, null) { WithoutSealedProducts = true, IsFixed = true }, ItemListSort.NameAscending, new PagedRequest(1, 200));
+
+            Assert.Equal(all!.TotalCount - 1, list!.TotalCount);
+            Assert.DoesNotContain(list.Items, item => item.Slug == RedlineSlug);
+        }
+        finally
+        {
+            await fixture.ResetAsync();
+        }
+    }
 
     private async Task<ItemListReadModel?> GetAsync(
         string? categoryPath,

@@ -1,0 +1,10 @@
+{
+  "TradingCardSetWorth": {
+    "MinimumCardCount": 5,
+    "MaximumChangePercent": 150,
+    "ReadCount": 200,
+    "BoosterBoxCategories": {
+      "pokemon": "booster-boxes"
+    }
+  }
+}

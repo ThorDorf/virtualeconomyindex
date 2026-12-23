@@ -163,6 +163,7 @@ public sealed class ItemPageBodyBuilder(
         var shown = sections.Select(section => section.Model).OfType<PriceListsSectionModel>()
             .SelectMany(model => model.Items)
             .Select(item => item.Url)
+            .OfType<string>()
             .ToHashSet(StringComparer.Ordinal);
         return sections
             .Select(section => section.Model is RelatedItemsModel related ? section with { Model = related.Without(shown) } : section)
