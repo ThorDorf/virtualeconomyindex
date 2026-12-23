@@ -2908,7 +2908,7 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasColumnType("varchar(32)")
                         .HasColumnName("edition");
 
-                    b.Property<DateOnly>("IssueDate")
+                    b.Property<DateTime>("IssueDate")
                         .HasColumnType("date")
                         .HasColumnName("issue_date");
 
@@ -5467,6 +5467,63 @@ namespace VirtualEconomyIndex.Data.Migrations
                     b.ToTable("slugs", (string)null);
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.ThisOrThatPair", b =>
+                {
+                    b.Property<int>("RoundIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("round_identifier");
+
+                    b.Property<short>("Position")
+                        .HasColumnType("smallint")
+                        .HasColumnName("position");
+
+                    b.Property<decimal>("FirstPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("first_price");
+
+                    b.Property<int>("FirstSaleCount")
+                        .HasColumnType("int")
+                        .HasColumnName("first_sale_count");
+
+                    b.Property<int>("FirstVariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("first_variant_identifier");
+
+                    b.Property<int>("FirstVoteCount")
+                        .HasColumnType("int")
+                        .HasColumnName("first_vote_count");
+
+                    b.Property<DateOnly>("SalesUntil")
+                        .HasColumnType("date")
+                        .HasColumnName("sales_until");
+
+                    b.Property<decimal>("SecondPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("second_price");
+
+                    b.Property<int>("SecondSaleCount")
+                        .HasColumnType("int")
+                        .HasColumnName("second_sale_count");
+
+                    b.Property<int>("SecondVariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("second_variant_identifier");
+
+                    b.Property<int>("SecondVoteCount")
+                        .HasColumnType("int")
+                        .HasColumnName("second_vote_count");
+
+                    b.HasKey("RoundIdentifier", "Position");
+
+                    b.HasIndex("FirstVariantIdentifier");
+
+                    b.HasIndex("SecondVariantIdentifier");
+
+                    b.ToTable("this_or_that_pairs", (string)null);
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.UrlRedirect", b =>
                 {
                     b.Property<int>("Identifier")
@@ -6547,6 +6604,21 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasForeignKey("GameIdentifier")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_search_documents_game_identifier");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.ThisOrThatPair", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemVariant", null)
+                        .WithMany()
+                        .HasForeignKey("FirstVariantIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemVariant", null)
+                        .WithMany()
+                        .HasForeignKey("SecondVariantIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("VirtualEconomyIndex.Domain.SourceHistory.SourcePriceDaily", b =>

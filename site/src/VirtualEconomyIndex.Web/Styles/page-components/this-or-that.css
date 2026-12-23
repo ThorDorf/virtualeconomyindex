@@ -1,0 +1,179 @@
+/*
+  ThisOrThat: two items for nearly the same money, which sold more? On the stage of "Higher or lower" each half is one button.
+  After the answer the half of the item that sold more grows and both show their sales.
+*/
+
+.this-or-that .price-game__track {
+  position: relative;
+  margin: 0;
+}
+
+.this-or-that .price-game__panel {
+  position: relative;
+  flex: var(--share, 1) 1 0;
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  align-content: stretch;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: flex-grow 450ms cubic-bezier(0.3, 1.25, 0.45, 1);
+}
+
+.this-or-that .price-game__panel:last-of-type {
+  padding-block-start: 32px;
+}
+
+.this-or-that .price-game__panel:first-of-type {
+  padding-block-end: 32px;
+}
+
+.this-or-that .price-game__panel:disabled,
+.this-or-that__pair--taken .price-game__panel {
+  cursor: default;
+  opacity: 1;
+}
+
+.this-or-that .price-game__panel:focus-visible {
+  outline: 4px solid var(--game-ink);
+  outline-offset: -8px;
+}
+
+.this-or-that .price-game__picture {
+  animation: this-or-that-arrive 380ms cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+}
+
+.this-or-that .price-game__panel .price-game__price.this-or-that__price {
+  margin-block-start: 6px;
+  font-size: clamp(1.375rem, 2.4vw, 2rem);
+  letter-spacing: -0.03em;
+}
+
+.this-or-that__question {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  padding: 13px 22px;
+  border-radius: var(--radius-full);
+  background: var(--game-ink);
+  color: #fff;
+  font-size: clamp(1.0625rem, 1.7vw, 1.5rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: scale 200ms;
+}
+
+span.this-or-that__question {
+  pointer-events: none;
+}
+
+a.this-or-that__question:hover {
+  color: #fff;
+}
+
+.this-or-that__pair--taken span.this-or-that__question {
+  scale: 0;
+}
+
+.this-or-that__answer,
+.this-or-that__tags {
+  display: none;
+}
+
+.this-or-that__pair--taken .this-or-that__price,
+.this-or-that__pair--taken .price-game__kind {
+  display: none;
+}
+
+.this-or-that__pair--taken .price-game__name {
+  font-size: clamp(1.125rem, 2vw, 1.75rem);
+}
+
+.this-or-that__pair--taken .this-or-that__answer {
+  display: grid;
+  justify-items: center;
+}
+
+.this-or-that__answer .price-game__price {
+  font-size: clamp(3.25rem, 8vw, 7.5rem);
+}
+
+/* A phone is short: with the votes below it the number makes room for the picture. */
+@media (max-aspect-ratio: 1/1) and (max-height: 760px) {
+  .this-or-that__answer:has(.this-or-that__unit + .this-or-that__unit) .price-game__price {
+    font-size: 2.375rem;
+  }
+}
+
+.this-or-that__unit {
+  font-size: clamp(0.9375rem, 1.3vw, 1.25rem);
+  font-weight: 550;
+  line-height: 1.35;
+}
+
+.this-or-that__pair--taken .this-or-that__tags {
+  position: absolute;
+  inset: 14px auto auto 14px;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.this-or-that__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: var(--game-ink);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.3;
+  animation: price-game-pop 300ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.this-or-that__tag[data-you] {
+  display: none;
+  color: #fff;
+}
+
+.this-or-that__panel--yours .this-or-that__tag[data-you] {
+  display: inline-flex;
+}
+
+.this-or-that__tag--right {
+  background: var(--game-mark-right);
+}
+
+.this-or-that__tag--wrong {
+  background: var(--game-mark-wrong);
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .this-or-that .price-game__panel,
+  .this-or-that .price-game__panel:first-of-type,
+  .this-or-that .price-game__panel:last-of-type {
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
+    padding: 88px 40px clamp(20px, 6vh, 56px);
+  }
+
+  .this-or-that .price-game__picture {
+    max-height: 60vh;
+    align-self: center;
+  }
+
+  .this-or-that__pair--taken .this-or-that__tags {
+    inset: 84px auto auto 32px;
+  }
+}
+
+@keyframes this-or-that-arrive {
+  from { opacity: 0; transform: translateX(56px); }
+}
