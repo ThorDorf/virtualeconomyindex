@@ -17,7 +17,10 @@ takeaways:
   - "Items from event treasures have often been locked for months or a year. When a lock ends, many copies can arrive on the market together."
   - "Read the lines at the bottom of an item's description before you buy. What was true for last year's treasure may not hold for this one."
 related-tools: []
-related-items: []
+related-items:
+  - dragonclaw-hook
+  - manifold-paradox
+  - fractal-horns-of-inner-abysm
 related-terms:
   - steam-community-market
   - trade-hold

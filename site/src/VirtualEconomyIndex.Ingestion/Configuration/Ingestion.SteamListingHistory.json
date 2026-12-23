@@ -6,6 +6,11 @@
       "BaseAddress": "https://steamcommunity.com/",
       "PollingIntervalSeconds": 86400,
       "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 12 },
+      "Games": {
+        "rust": { "Enabled": true },
+        "dota2": { "Enabled": true },
+        "tf2": { "Enabled": true }
+      },
       "MaximumItemsPerCycle": 2000,
       "IncludeInReferencePrice": false,
       "PriceBasis": "BuyerPays",
