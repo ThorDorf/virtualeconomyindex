@@ -8,6 +8,7 @@ using VirtualEconomyIndex.Data.Identity;
 using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
 using VirtualEconomyIndex.Web.Features.Accounts.SignIn;
+using VirtualEconomyIndex.Web.Features.Images;
 
 namespace VirtualEconomyIndex.Web.Pages.Account;
 
@@ -21,6 +22,8 @@ public sealed class SignInConfirmModel(
     SignInManager<ApplicationUser> signInManager,
     IAlertService alertService,
     AlertText alertText,
+    AlertGraphReader graphReader,
+    IItemPictureColour pictureColour,
     IConfiguration configuration,
     TimeProvider timeProvider,
     IStringLocalizer<SignInConfirmModel> text) : AccountPageModel
@@ -37,8 +40,11 @@ public sealed class SignInConfirmModel(
     /// <summary>The address the link signs in, or null when the link no longer works.</summary>
     public string? Address { get; private set; }
 
-    /// <summary>The alert the link saves, in words, or null.</summary>
-    public string? AlertSummary { get; private set; }
+    /// <summary>The alert the link saves, such as "Falls to $25.00", or null.</summary>
+    public string? AlertCondition { get; private set; }
+
+    /// <summary>The item of that alert.</summary>
+    public AlertItemCard? AlertCard { get; private set; }
 
     protected override string PageTitle => text["Title"].Value;
 
@@ -53,7 +59,13 @@ public sealed class SignInConfirmModel(
         Address = await magicLinkService.FindAddressAsync(token, cancellationToken);
         if (Address is not null && ReadDraft() is { } draft && await alertService.FindItemAsync(draft.ItemPath, cancellationToken) is { } item)
         {
-            AlertSummary = alertText.Summary(draft, item);
+            draft.TryReadThreshold(out var threshold);
+            AlertCondition = draft.Choice is { } choice ? alertText.Condition(choice, threshold, draft.PriceBasis, item.CurrencyCode) : null;
+            AlertCard = new AlertItemCard(
+                item,
+                pictureColour.GetHueStep(item.ImageSourceUrl, item.GameSlug),
+                alertText.Price(item),
+                await graphReader.ReadAsync(item, draft.Choice is { IsPercentage: false } ? threshold : null, cancellationToken));
         }
 
         return Page();

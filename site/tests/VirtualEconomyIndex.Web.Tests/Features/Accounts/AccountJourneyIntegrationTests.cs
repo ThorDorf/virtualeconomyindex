@@ -257,6 +257,25 @@ public sealed partial class AccountJourneyIntegrationTests(DatabaseFixture fixtu
     }
 
     [Fact]
+    public async Task ThePriceDecidesTheDirectionAndEveryKindIsOneTapAway()
+    {
+        using var client = await SignInAsync(Visitor);
+        var empty = await client.GetStringAsync(new Uri("/account/alerts/", UriKind.Relative));
+        Assert.Contains($"href=\"{FormPath}?item=", empty, StringComparison.Ordinal);
+
+        var form = await ReadFormAsync(client, $"{FormPath}?item={ItemPath}");
+        Assert.NotEmpty(form.QuerySelectorAll("[data-alert-graph] [data-level]"));
+        Assert.Equal(6, form.QuerySelectorAll("a[data-price]").Length);
+        Assert.Empty(form.QuerySelectorAll(".alert-form details, .alert-form select"));
+        var move = await ReadFormAsync(client, form.QuerySelectorAll(".choice-control a")[1].GetAttribute("href")!);
+        Assert.Equal(8, move.QuerySelectorAll("input[type='radio']").Length);
+        Assert.Equal(2, move.QuerySelectorAll("input[type='radio'][checked]").Length);
+
+        using var above = await PostAsync(client, $"{FormPath}?item={ItemPath}", FormPath, ("item", ItemPath), ("when", "price"), ("value", "999"));
+        Assert.Equal(AlertConditionType.PriceAbove, Assert.Single(await AlertsOfAsync(Visitor)).ConditionType);
+    }
+
+    [Fact]
     public async Task APriceThatIsAlreadyThereIsExplained()
     {
         using var client = CreateClient(factory);

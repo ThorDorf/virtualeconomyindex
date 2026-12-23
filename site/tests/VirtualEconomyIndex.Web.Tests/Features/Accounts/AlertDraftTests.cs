@@ -1,4 +1,5 @@
 using System.Globalization;
+using VirtualEconomyIndex.Data.AccountServices.AlertItems;
 using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
 using VirtualEconomyIndex.Web.Features.Accounts.SignIn;
@@ -69,6 +70,32 @@ public sealed class AlertDraftTests
         {
             Assert.Equal(expected, address);
         }
+    }
+
+    [Theory]
+    [InlineData("25", false, "price-falls-to")]
+    [InlineData("35", false, "price-rises-to")]
+    [InlineData("31", false, "price-falls-to")]
+    [InlineData("31", true, "price-rises-to")]
+    [InlineData("nonsense", false, "price-falls-to")]
+    public void APriceFindsItsOwnDirection(string threshold, bool usesLowestAsk, string expected)
+    {
+        var item = new AlertItem { ReferencePrice = 32m, LowestAsk = 30m };
+
+        Assert.Equal(expected, (Draft(AlertDraft.PriceValue, threshold) with { UsesLowestAsk = usesLowestAsk }).Towards(item).ChoiceKey);
+        Assert.Equal("falls-7-days", Draft("falls-7-days", threshold).Towards(item).ChoiceKey);
+    }
+
+    [Fact]
+    public void TheGraphHoldsThePriceOfTheAlert()
+    {
+        var graph = AlertGraph.Build([90m, 110m], 100m, 100m)!;
+
+        Assert.Equal((75m, 125m, 50m), (graph.Low, graph.High, graph.TargetPosition));
+        Assert.Equal("0,70 150,30 300,50", graph.Line);
+        Assert.Equal(97m, AlertGraph.Build([90m, 110m], 100m, 1m)!.TargetPosition);
+        Assert.Null(AlertGraph.Build([90m, 110m], 100m, null)!.TargetPosition);
+        Assert.Null(AlertGraph.Build([], 100m, 100m));
     }
 
     private static AlertDraft Draft(string choice, string threshold) => new("/cs2/items/ak-47-redline/", choice, threshold);

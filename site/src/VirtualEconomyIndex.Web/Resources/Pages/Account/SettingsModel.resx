@@ -6,10 +6,9 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>Account settings | Virtual Economy Index</value></data>
   <data name="Heading" xml:space="preserve"><value>Your account</value></data>
-  <data name="Lead" xml:space="preserve"><value>You are signed in as {0}.</value></data>
+  <data name="Lead" xml:space="preserve"><value>{0}</value></data>
   <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="SignOutEverywhere" xml:space="preserve"><value>Sign out on all devices</value></data>
   <data name="Download" xml:space="preserve"><value>Download your data</value></data>
-  <data name="DeleteLead" xml:space="preserve"><value>Done with us?</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete your account</value></data>
 </root>
