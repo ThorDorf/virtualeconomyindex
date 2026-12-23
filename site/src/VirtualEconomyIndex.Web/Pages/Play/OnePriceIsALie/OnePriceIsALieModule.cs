@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Composition;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
 
 namespace VirtualEconomyIndex.Web.Pages.Play.OnePriceIsALie;
@@ -21,6 +22,7 @@ public sealed class OnePriceIsALieModule : IFeatureModule
             .Validate(options => options.Games.Count > 0 && options.Games.Values.All(IsValid), "OnePriceIsALie:Games is empty or has a value outside its range.")
             .ValidateOnStart();
         services.AddGameListQuery(configuration);
+        services.AddSingleton(new DailyGame(OnePriceIsALieModel.DailyGameKey, OnePriceIsALieModel.PagePath, "One price is a lie", 3));
         services.TryAddScoped<OnePriceIsALieRounds>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<INavigationEntryProvider, OnePriceIsALieNavigationEntryProvider>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IStaticSitemapPathSource, OnePriceIsALieSitemapPathSource>());

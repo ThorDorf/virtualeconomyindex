@@ -11,6 +11,7 @@ using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
+using VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -35,11 +36,15 @@ public sealed class OnePriceIsALieModel(
     IItemPictureColour pictureColour,
     IItemPictureEdges pictureEdges,
     ShareCardLinks shareCardLinks,
+    TomorrowPrices tomorrowPrices,
     IOptions<OnePriceIsALieOptions> options,
     IStringLocalizer<OnePriceIsALieModel> text) : PublicPageModel
 {
     public const string PagePath = "/play/one-price-is-a-lie/";
     public const string RoundParameter = "round";
+
+    /// <summary>The key of <see cref="DailyGame"/>.</summary>
+    public const string DailyGameKey = "one-price-is-a-lie";
 
     /// <summary>The query parameter with the answers so far, one letter each.</summary>
     public const string AnswersParameter = "answers";
@@ -82,6 +87,12 @@ public sealed class OnePriceIsALieModel(
 
     /// <summary>The next round, or null after the oldest.</summary>
     public string? NextRoundPath { get; private set; }
+
+    /// <summary>The hour (Coordinated Universal Time) at which the rounds of a day start.</summary>
+    public int NewRoundHourUtc => tomorrowPrices.NextRoundAtUtc.Hour;
+
+    /// <summary>Set on the result of a round of today, or of yesterday for a visitor who played past the hour of the new round.</summary>
+    public DailyRound? Daily { get; private set; }
 
     public string DayText => displayFormatter.FormatDate(new DateTimeOffset(DailyRounds.DayOf(Round).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero));
 
@@ -137,6 +148,7 @@ public sealed class OnePriceIsALieModel(
 
         if (Questions.Count > 0 && IsFinished)
         {
+            Daily = await ReadDailyRoundAsync(cancellationToken);
             NextRoundPath = await rounds.GetNextAsync(Round, cancellationToken) is { } next ? $"{PagePath}?{RoundParameter}={next}" : null;
         }
 
@@ -215,6 +227,14 @@ public sealed class OnePriceIsALieModel(
     {
         var steps = Math.Abs(hue - other);
         return Math.Min(steps, ItemTintColour.HueCount - steps);
+    }
+
+    private async Task<DailyRound?> ReadDailyRoundAsync(CancellationToken cancellationToken)
+    {
+        var day = DailyRounds.DayOf(Round);
+        var isNewest = await rounds.GetDailyAsync(cancellationToken) is { } daily && DailyRounds.DayOf(daily) == day;
+        var played = Questions.SelectMany(question => question.Select(choice => choice.Item.VariantIdentifier)).ToList();
+        return await tomorrowPrices.GetRoundAsync(DailyGameKey, isNewest ? tomorrowPrices.Today : day, null, played, cancellationToken);
     }
 
     private int HueOf(OnePriceIsALieChoice choice) => pictureColour.GetHueStep(choice.Item.ImageSourceUrl) ?? choice.Item.VariantIdentifier % ItemTintColour.HueCount;

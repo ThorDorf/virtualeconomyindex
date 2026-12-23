@@ -238,8 +238,8 @@ public sealed class ThisOrThatModel(
 
     private async Task<DailyRound?> ReadDailyRoundAsync(CancellationToken cancellationToken)
     {
-        var day = ThisOrThatRounds.DayOf(Round);
-        var isNewest = await rounds.GetDailyAsync(cancellationToken) is { } daily && ThisOrThatRounds.DayOf(daily) == day;
+        var day = DailyRounds.DayOf(Round);
+        var isNewest = await rounds.GetDailyAsync(cancellationToken) is { } daily && DailyRounds.DayOf(daily) == day;
         var played = Questions.SelectMany(question => new[] { question.First.Item.VariantIdentifier, question.Second.Item.VariantIdentifier }).ToList();
         return await tomorrowPrices.GetRoundAsync(DailyGameKey, isNewest ? tomorrowPrices.Today : day, null, played, cancellationToken);
     }
