@@ -23,6 +23,7 @@ public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent
     /// <param name="tint">The background colour, hue step 0 to 11; null takes the colour of the picture.</param>
     /// <param name="note">One quiet line below the price, such as "2.56% chance", or null.</param>
     /// <param name="watchPath">What the star of the card watches when the card shows one version but links to the item; <see cref="ItemGridEntry.NotWatchable"/> for no star.</param>
+    /// <param name="currencyCode">The own currency of the game on a page with several games; null means the currency of the page.</param>
     public IViewComponentResult Invoke(
         string name,
         string? url,
@@ -33,7 +34,8 @@ public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent
         RarityGrade? grade = null,
         int? tint = null,
         string? note = null,
-        string? watchPath = null)
+        string? watchPath = null,
+        string? currencyCode = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
@@ -49,6 +51,7 @@ public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent
             grade is { } known ? "item-card--" + RarityTokens.GetColourToken(known)[ColourTokenPrefix.Length..] : null,
             ItemTintColour.AttributeValue(tint ?? pictureColour.GetHueStep(imageKey)),
             string.IsNullOrEmpty(note) ? null : note,
-            string.IsNullOrEmpty(watchPath) ? null : watchPath));
+            string.IsNullOrEmpty(watchPath) ? null : watchPath,
+            string.IsNullOrEmpty(currencyCode) ? null : currencyCode));
     }
 }

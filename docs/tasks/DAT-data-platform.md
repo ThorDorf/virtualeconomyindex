@@ -153,6 +153,7 @@ Three capabilities were requested by other workstreams after the launch schema w
 | DAT-085 | Migration `Dat085AddGrowthAndDistribution` | 1 | `table:growth-and-distribution` |
 | DAT-086 | Visit counter writer | 1 | `contract:IVisitCounterWriter` |
 | DAT-087 | Crawler hit writer | 1 | `contract:ICrawlerHitWriter` |
+| DAT-093 | Trade-up: keep a result without a float range | 1 | none |
 
 ## Tasks
 
@@ -1884,6 +1885,8 @@ Three capabilities were requested by other workstreams after the launch schema w
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Queries/Sharing/ShareCardQuery/`, `site/tests/VirtualEconomyIndex.Data.Tests/Queries/Sharing/ShareCardQuery/`
 - Read first: `docs/07-data-model.md` section 7 (row `ShareCard`); `docs/06-architecture.md` section 3.9; `docs/tasks/DAT-data-platform.md` sections "Conventions for every task in this file" and "Read-model conventions"
 
+**State on 2026-12-22.** Not built and probably not needed: the share cards read the models of the pages they belong to (note of DES-072). The project manager decides whether to close it.
+
 **Goal.** The figures of a share-card image for an item, a case or an index.
 
 **Steps.**
@@ -2676,3 +2679,32 @@ Three capabilities were requested by other workstreams after the launch schema w
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
 
 **Out of scope.** The rules of the game and the page (WEB-060).
+
+## Added on 2026-12-22
+
+What was built without a task of its own, and the gaps that are known.
+
+### DAT-093 Trade-up: keep a result without a float range
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: none
+- Depends on: DAT-091, TLS-018
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Queries/Catalogue/TradeUpContractQuery/`
+- Read first: tasks DAT-091 and TLS-018
+
+**Goal.** Added 2026-12-22 (project manager). `TradeUpContractQuery` leaves out a possible result whose float range is unknown. The other results then get too high a chance and the expected value is wrong.
+
+**Steps.**
+1. Keep the result and mark that its float range is unknown.
+2. The page counts it in the odds, says that its exterior is unknown and withholds the expected value, as it does for a result without a price.
+3. Tests with one such result.
+
+**Acceptance.**
+- [ ] The chances add up to 100 percent with the unknown result among them.
+- [ ] No expected value is shown while a result is unknown.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Finding the missing float ranges.

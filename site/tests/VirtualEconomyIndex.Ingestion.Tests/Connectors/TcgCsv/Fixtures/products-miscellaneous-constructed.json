@@ -1,0 +1,51 @@
+{
+ "totalItems": 4,
+ "success": true,
+ "errors": [],
+ "results": [
+  {
+   "productId": 51001,
+   "name": "Kanto Power  Mini Tin",
+   "groupId": 2374,
+   "categoryId": 3,
+   "url": "",
+   "extendedData": []
+  },
+  {
+   "productId": 51002,
+   "name": "Code Card - Kanto Power Mini Tin",
+   "groupId": 2374,
+   "categoryId": 3,
+   "url": "",
+   "extendedData": []
+  },
+  {
+   "productId": 51003,
+   "name": "Pikachu (Jumbo Card)",
+   "groupId": 2374,
+   "categoryId": 3,
+   "url": "",
+   "extendedData": [
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Promo"
+    }
+   ]
+  },
+  {
+   "productId": 51004,
+   "name": "Eevee (Jumbo Card)",
+   "groupId": 2374,
+   "categoryId": 3,
+   "url": "",
+   "extendedData": [
+    {
+     "name": "Number",
+     "displayName": "Number",
+     "value": "SM42"
+    }
+   ]
+  }
+ ]
+}

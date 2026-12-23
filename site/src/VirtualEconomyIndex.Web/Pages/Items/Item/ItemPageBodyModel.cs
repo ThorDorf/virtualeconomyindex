@@ -1,8 +1,10 @@
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
+using VirtualEconomyIndex.Web.Components.ColourWall;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -18,6 +20,7 @@ public sealed record ItemPageBodyModel(
     RarityGrade? Rarity,
     bool HasCurrentPrice,
     decimal? HeadlineAmount,
+    string? LongNumberClass,
     DateTimeOffset? HeadlineObservedAt,
     string? HeadlineSource,
     string? LastKnownPriceText,
@@ -35,6 +38,7 @@ public sealed record ItemPageBodyModel(
     string? ShownVariantLabel,
     ChoiceItem? PriceListLink,
     string? PriceSourceUrl,
+    int? SeasonDay,
     IReadOnlyList<MarketplaceOffer> Offers,
     bool HasMarketplaceComparison,
     string AfterFeesMethodologyPath,
@@ -45,7 +49,9 @@ public sealed record ItemPageBodyModel(
     IReadOnlyList<ChoiceItem> Qualities,
     IReadOnlyList<ChoiceItem> Exteriors,
     IReadOnlyList<ChoiceItem> Versions,
-    bool IsNameFirst = false)
+    bool IsNameFirst = false,
+    TradingCardContent? Card = null,
+    ItemColour? Colour = null)
 {
     private const string Bar = " | ";
 

@@ -6,6 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Item" xml:space="preserve"><value>{0} skin for {1}</value></data>
   <data name="Item.Magic: The Gathering" xml:space="preserve"><value>{0} card for {1}</value></data>
+  <data name="Item.Pokémon Cards" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="ItemWithVariant" xml:space="preserve"><value>{0} skin for {1}, {2}</value></data>
   <data name="Case" xml:space="preserve"><value>{0} for {1}</value></data>
   <data name="Sparkline" xml:space="preserve"><value>{0} price over the last 30 days: {1} {2} percent</value></data>
@@ -14,4 +15,7 @@
   <data name="Chart" xml:space="preserve"><value>{0} price history from {1} to {2}</value></data>
   <data name="MarketplaceLogo" xml:space="preserve"><value>{0}</value></data>
   <data name="DecorativeIcon" xml:space="preserve"><value></value></data>
+  <data name="Item.Rust" xml:space="preserve"><value>{0} skin for {1}</value></data>
+  <data name="Item.Dota 2" xml:space="preserve"><value>{0} item for {1}</value></data>
+  <data name="Item.Team Fortress 2" xml:space="preserve"><value>{0} item for {1}</value></data>
 </root>

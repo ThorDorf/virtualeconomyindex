@@ -12,7 +12,7 @@
     <item-image image-key="@Model.ImageKey" alt="" size="256" />
   }
   <p class="item-card__name">@if (Model.Url is null) {<span class="item-card__title">@name(null)</span>} else {<a class="item-card__link" href="@Model.Url">@name(null)</a>}</p>
-  <vc:price-display amount="@Model.Price" change-percent="@Model.ChangePercent" change-window="@Model.ChangeWindow" size="Small" />
+  <vc:price-display amount="@Model.Price" change-percent="@Model.ChangePercent" change-window="@Model.ChangeWindow" size="Small" currency-code="@Model.CurrencyCode" />
   @if (Model.Note is not null)
   {
     <p class="item-card__note numeric">@Model.Note</p>

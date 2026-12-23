@@ -39,10 +39,12 @@ public sealed class StatisticsSection(
         var page = await variantPageQuery.GetAsync(item.Game.Slug, item.Item.Slug, variant.Slug, cancellationToken);
 
         // How far the price went says the most where nothing tells how easily an item sells: in a game with its own currency.
-        var period = formatter.PricesAreConvertible ? null : page?.Statistics.FirstOrDefault(candidate => candidate.Days == HighAndLowPeriodDays);
+        var period = formatter.PricesAreConvertible ? null : page?.Statistics.FirstOrDefault(candidate => candidate.Days == HighAndLowPeriodDays && candidate.HasFullPeriod);
 
         // The highest buy order of the current rows; a stale row counts toward no metric (product specification section 2.3).
-        var highestBid = page?.Marketplaces
+        // A game with several markets has them in the table by market; across places in the game they make no spread.
+        var hasTableByMarket = !formatter.PricesAreConvertible && page?.Marketplaces.Count > 1;
+        var highestBid = hasTableByMarket ? null : page?.Marketplaces
             .Where(row => row.Freshness == PriceFreshness.Current)
             .Max(row => row.HighestBuyOrderPrice?.Amount);
 

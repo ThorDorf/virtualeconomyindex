@@ -1,0 +1,26 @@
+marketplace,dimension,value,count
+alpha,total,clicks,4
+alpha,total,estimated_visitors,3
+alpha,is_affiliate_link,false,1
+alpha,is_affiliate_link,true,3
+alpha,placement,ComparisonTable,2
+alpha,placement,ItemSummary,1
+alpha,placement,Newsletter,1
+alpha,page_type,Item,2
+alpha,page_type,Unknown,1
+alpha,page_type,Variant,1
+alpha,country_code,DK,2
+alpha,country_code,Unknown,2
+alpha,device_class,Desktop,3
+alpha,device_class,Mobile,1
+beta,total,clicks,1
+beta,total,estimated_visitors,1
+beta,is_affiliate_link,false,1
+beta,placement,MarketplaceProfile,1
+beta,page_type,Marketplace,1
+beta,country_code,Unknown,1
+beta,device_class,Tablet,1
+
+Marketplaces above 3 clicks
+marketplace,clicks
+alpha,4

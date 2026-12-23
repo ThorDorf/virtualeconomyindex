@@ -1,0 +1,20 @@
+{
+  "Features": {
+    "InventoryValue": false
+  },
+  "Inventory": {
+    "CacheMinutes": 60,
+    "AnonymousResultHours": 24,
+    "MaximumProfilesPerVisitorPerHour": 5,
+    "MaximumHoldings": 5000
+  },
+  "Pages": {
+    "Tools": {
+      "InventoryValue": {
+        "WaitingSeconds": 5,
+        "TopItemCount": 8,
+        "MaximumTableRows": 200
+      }
+    }
+  }
+}

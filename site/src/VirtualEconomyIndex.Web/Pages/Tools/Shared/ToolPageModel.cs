@@ -18,6 +18,9 @@ namespace VirtualEconomyIndex.Web.Pages.Tools.Shared;
 /// </summary>
 public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
 {
+    /// <summary>The value of the layout's page type, by which the advertising slots of tools are chosen.</summary>
+    public const string PageType = "Tool";
+
     private readonly Dictionary<string, string> fieldErrors = new(StringComparer.Ordinal);
     private IStringLocalizer? toolLocalizer;
 
@@ -93,6 +96,7 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
         Metadata.StructuredData.Add(Context.WebPageNodeBuilder.Build(Metadata, description: Metadata.Description));
         ViewData[LayoutViewDataKeys.Title] = Metadata.Title;
         ViewData[LayoutViewDataKeys.CurrentGameSlug] = GameSlug;
+        ViewData[LayoutViewDataKeys.PageType] = PageType;
     }
 
     /// <summary>What the calculator layout prints around the tool: keys <c>Heading</c> and <c>Purpose</c>, its colour and the trail.</summary>

@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
@@ -12,6 +13,9 @@ using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.Pagination;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Components.TradingCard;
+using VirtualEconomyIndex.Web.Components.TradingCardBinder;
+using VirtualEconomyIndex.Web.Components.TradingCardFan;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -75,8 +79,10 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var count = services.Formatter.FormatCount(list.TotalCount, CountContext.Table);
 
         var names = ItemListNames.For(text, list.Category.Path, list.Category.Name);
+        var wording = GameText.WordingOf(list.Game.ShortName, list.Items.Count == 0 ? null : list.Items[0].AttributesJson);
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
+            ["wording"] = wording,
             ["weapon"] = list.Category.Name,
             ["listName"] = names.ListName,
             ["unitName"] = names.UnitName,
@@ -93,8 +99,8 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var textSuffix = isInGameCurrency ? ItemListText.InGameCurrencySuffix : string.Empty;
         var heading = services.Patterns.BuildHeading(pattern, values);
         var introduction = lowest is not null && highest is not null
-            ? text.ForGame("IntroductionWithRange" + textSuffix, list.Game.ShortName, count, list.Category.Name, lowest, highest, names.ListPhrase)
-            : text.ForGame("Introduction" + textSuffix, list.Game.ShortName, count, list.Category.Name, string.Empty, string.Empty, names.ListPhrase);
+            ? text.ForGame("IntroductionWithRange" + textSuffix, wording, count, list.Category.Name, lowest, highest, names.ListPhrase)
+            : text.ForGame("Introduction" + textSuffix, wording, count, list.Category.Name, string.Empty, string.Empty, names.ListPhrase);
         DateTime? dataUpdated = list.Items.Max(item => item.ReferencePrice?.ObservedAtUtc);
 
         this.SetPageType(WebPageTypes.ItemList);
@@ -130,7 +136,13 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var parentListPath = (list.Breadcrumb.Count > 1 ? list.Breadcrumb[^2].Path : null) ?? "/" + list.Game.Slug + "/";
 
         // Items without pictures stand on their own 30 day line instead, so the change is that of the same days.
-        var hasPictures = rows.Any(row => !string.IsNullOrWhiteSpace(row.ImageSourceUrl));
+        // A few drawings among them do not make a page of pictures.
+        var hasPictures = rows.Count(row => !string.IsNullOrWhiteSpace(ItemDrawing.RealPicture(row.ImageSourceUrl))) * 2 > rows.Count;
+        var pockets = rows
+            .Select(row => (Row: row, Card: CardOf(list.Game.Slug, row, ItemPath(list.Game.Slug, row.Slug))))
+            .Where(entry => entry.Card is not null)
+            .Select(entry => new TradingCardPocket(entry.Card!, entry.Row.ReferencePrice?.Amount, entry.Row.ChangePercent30Days))
+            .ToList();
         var isWeekShown = request.Sort.Order == ItemListSort.Change7DaysDescending;
         Body = new ItemListBodyModel(
             request,
@@ -141,7 +153,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
                 .Select(choice => new ChoiceItem(text[choice.LabelKey].Value, request.BuildUrl(barePath, choice), choice == request.Sort, NoFollow))
                 .ToList(),
             [
-                new ChoiceItem(text[hasPictures ? "ViewPictures" : "ViewLines"].Value, (request with { ShowAllColumns = false }).BuildUrl(barePath, request.Sort), !request.ShowAllColumns, NoFollow),
+                new ChoiceItem(text[hasPictures ? "ViewPictures" : pockets.Count == rows.Count ? "ViewCards" : "ViewLines"].Value, (request with { ShowAllColumns = false }).BuildUrl(barePath, request.Sort), !request.ShowAllColumns, NoFollow),
                 new ChoiceItem(text["ViewTable"].Value, (request with { ShowAllColumns = true }).BuildUrl(barePath, request.Sort), request.ShowAllColumns, NoFollow),
             ],
             rows,
@@ -154,14 +166,23 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
                 text[isWeekShown ? "CardWindow7Days" : "CardWindow24Hours"].Value,
                 ItemPageBodyBuilder.ParseRarity(row.RarityName),
                 Tint: services.PictureColour.GetHueStep(row.ImageSourceUrl, list.Game.Slug))).ToList(),
-            hasPictures ? [] : rows.Select(row => ItemGraphTileOf(list.Game.Slug, list.Category?.Name, row)).ToList(),
+            hasPictures || pockets.Count == rows.Count ? [] : rows.Select(row => ItemGraphTileOf(list.Game.Slug, list.Category?.Name, row)).ToList(),
+
+            // A list holds cards or sealed products; only a list of nothing but cards is a binder.
+            pockets.Count == rows.Count ? pockets : [],
             text[!hasPictures ? "CardPeriod30Days" : isWeekShown ? "CardPeriod7Days" : "CardPeriod24Hours"].Value,
             BuildColumns(list.Game.Slug, isInGameCurrency),
             new PaginationModel(window.CurrentPage, window.TotalPages, request.BuildUrl(barePath, request.Sort), options.PageSize),
             summary,
             await services.Links.BuildRelatedGroupsAsync(list, barePath, cancellationToken),
             services.Links.BuildTools(list.Game.Slug, barePath),
-            parentListPath);
+            parentListPath,
+            request.IsFiltered || request.PageNumber > 1 ? null : await services.ColourWalls.ReadForCategoryAsync(list.Game.Slug, list.Category.Path, cancellationToken))
+        {
+            GameSlug = list.Game.Slug,
+            CategoryPath = list.Category.Path,
+            SetName = request.IsFiltered || request.PageNumber > 1 ? null : list.Category.Name,
+        };
 
         return Page();
     }
@@ -175,10 +196,15 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             ? itemName[..^(categoryName.Length + 1)]
             : itemName;
 
+    /// <summary>The drawn card of an item, or null when it is none.</summary>
+    private TradingCardContent? CardOf(string gameSlug, ItemListItemReadModel item, string? url) =>
+        services.TradingCards.Create(gameSlug, item.AttributesJson, item.Sparkline.Select(point => point.Value).ToList(), url);
+
     private ItemGraphTileContent ItemGraphTileOf(string gameSlug, string? categoryName, ItemListItemReadModel item) => new(
         TileNameOf(item.Name, categoryName),
         ItemPath(gameSlug, item.Slug),
-        TintHue: services.PictureColour.GetHueStep(null, gameSlug),
+        item.ImageSourceUrl,
+        services.PictureColour.GetHueStep(item.ImageSourceUrl, gameSlug),
         Price: item.ReferencePrice?.Amount,
         ChangePercent: item.ChangePercent30Days,
         DailyCloses: item.Sparkline.Select(point => point.Value).ToList());
@@ -197,6 +223,11 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             Tint: services.PictureColour.GetHueStep(null, list.Game.Slug),
             UpdatedAt: dataUpdated is { } updated ? new DateTimeOffset(DateTime.SpecifyKind(updated, DateTimeKind.Utc)) : null,
             Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
+        if (showMove && BuildCardStage(stage, list) is { } cardStage)
+        {
+            return cardStage;
+        }
+
         var movers = showMove
             ? list.Items
                 .Where(item => item is { ReferencePrice: not null, ChangePercent24Hours: not null and not 0m })
@@ -206,23 +237,59 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var mover = movers.FirstOrDefault(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl)) ?? movers.FirstOrDefault();
         if (mover is null)
         {
-            return stage;
+            // Without a change to tell, the first item of the list still gives the page a face.
+            var face = list.Items.FirstOrDefault(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl));
+            return face is null
+                ? stage
+                : stage with { ImageKey = face.ImageSourceUrl, ImageAlternativeText = string.Empty, Tint = services.PictureColour.GetHueStep(face.ImageSourceUrl, list.Game.Slug) };
         }
 
         var text = services.Text;
         return stage with
         {
             ImageKey = mover.ImageSourceUrl,
-            ImageAlternativeText = mover.Name,
+            ImageAlternativeText = ItemDrawing.IsDrawing(mover.ImageSourceUrl) ? string.Empty : mover.Name,
             Tint = services.PictureColour.GetHueStep(mover.ImageSourceUrl, list.Game.Slug),
             Number = services.Formatter.FormatPrice(mover.ReferencePrice!.Amount),
             ChangePercent = mover.ChangePercent24Hours,
             ChangeWindow = text["StageWindow"].Value,
             Note = text[isWholeList && mover == movers[0] ? "StageNoteLargest" : "StageNote", mover.Name].Value,
             Points = mover.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
-            PointFormat = services.Formatter.PricesAreConvertible ? StageNumberFormat.Dollars : StageNumberFormat.Gold,
-            ActionText = text.ForGame("StageAction", list.Game.ShortName),
+            PointFormat = services.Formatter.PageNumberFormat,
+            ActionText = text.ForGame("StageAction", GameText.WordingOf(list.Game.ShortName, mover.AttributesJson)),
             ActionUrl = ItemPath(list.Game.Slug, mover.Slug),
+        };
+    }
+
+    /// <summary>The opening of a list of drawn cards: its most valuable ones as a fan, with the price and the line of the first. Null for any other list.</summary>
+    private StageContent? BuildCardStage(StageContent stage, ItemListReadModel list)
+    {
+        var gameSlug = list.Game.Slug;
+        var cards = list.Items
+            .Where(item => item.ReferencePrice is not null)
+            .OrderByDescending(item => item.ReferencePrice!.Amount)
+            .Take(TradingCardFanViewComponent.MaximumCardCount)
+            .Select(item => (Item: item, Card: CardOf(gameSlug, item, ItemPath(gameSlug, item.Slug))))
+            .Where(entry => entry.Card is not null)
+            .ToList();
+        if (cards.Count == 0)
+        {
+            return null;
+        }
+
+        var (first, card) = cards[0];
+        return stage with
+        {
+            Tint = card!.Look.Hue,
+            Number = services.Formatter.FormatPrice(first.ReferencePrice!.Amount),
+            ChangePercent = first.ChangePercent30Days,
+            ChangeWindow = services.Text["StageWindow30Days"].Value,
+            Note = services.Text["StageNoteMostValuable", first.Name].Value,
+            Points = first.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
+            PointFormat = StageNumberFormat.Dollars,
+            ActionText = services.Text.ForGame("StageAction", list.Game.ShortName),
+            ActionUrl = ItemPath(gameSlug, first.Slug),
+            Cards = cards.Select(entry => entry.Card!).ToList(),
         };
     }
 

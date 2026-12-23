@@ -53,3 +53,7 @@ The exterior intervals on this page are fixed. This page does not track the floa
 ### Why does my skin have no Factory New version?
 
 Factory New needs a float below 0.07. If the skin's own range starts at or above 0.07, none of its possible floats falls in that interval, so the item has no Factory New version. The same logic applies to every exterior.
+
+### How much more is a low float worth?
+
+It depends on the skin. The step from one exterior to the next is usually the largest, which is why a skin just below 0.07 can cost clearly more than one just above it. Within one exterior, a very low float can add something on skins where wear is easy to see, and close to nothing on others. Choose a skin above to compare the reference prices of its exteriors.

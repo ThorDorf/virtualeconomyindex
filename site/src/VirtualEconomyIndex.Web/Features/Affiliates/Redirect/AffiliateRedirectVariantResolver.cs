@@ -13,14 +13,21 @@ internal sealed class AffiliateRedirectVariantResolver(VirtualEconomyIndexDbCont
             return string.IsNullOrEmpty(variantSlug) ? AffiliateRedirectVariant.NoVariant : AffiliateRedirectVariant.NotFound;
         }
 
-        // Item slugs are unique per game (data model section 2.1) and the URL carries no game: two matches cannot be told apart.
+        // Item slugs are unique per game (data model section 2.1). A link names its game in front of the slug, as in rust/crate-box;
+        // one without a game means the site's first game that has the item.
+        var separator = itemSlug.IndexOf('/', StringComparison.Ordinal);
+        var gameSlug = separator < 0 ? null : itemSlug[..separator];
+        var slug = itemSlug[(separator + 1)..];
         var itemIdentifiers = await context.Set<Item>()
             .AsNoTracking()
-            .Where(item => item.Slug == itemSlug)
+            .Where(item => item.Slug == slug)
+            .Join(context.Set<Game>(), item => item.GameIdentifier, game => game.Identifier, (item, game) => new { item.Identifier, game.Slug, game.SortOrder })
+            .Where(item => gameSlug == null || item.Slug == gameSlug)
+            .OrderBy(item => item.SortOrder)
             .Select(item => item.Identifier)
-            .Take(2)
+            .Take(1)
             .ToListAsync(cancellationToken);
-        if (itemIdentifiers.Count != 1)
+        if (itemIdentifiers.Count == 0)
         {
             return AffiliateRedirectVariant.NotFound;
         }

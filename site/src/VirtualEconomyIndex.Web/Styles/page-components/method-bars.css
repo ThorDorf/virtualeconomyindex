@@ -1,0 +1,49 @@
+/*
+  The training methods of a price list as bars, the cheapest first: name and amount above a bar whose length is the amount. The
+  first bar is ink, the others are grey.
+*/
+
+.method-bars {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  margin: calc(var(--spacing) * 6) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.method-bars__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 calc(var(--spacing) * 4);
+  align-items: baseline;
+}
+
+.method-bars__name,
+.method-bars__cost {
+  font-size: var(--text-heading-3);
+  line-height: var(--text-heading-3--line-height);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.method-bars__bar {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: calc(var(--spacing) * 3);
+  margin-block: calc(var(--spacing) * 2);
+  fill: var(--color-border-strong);
+}
+
+.method-bars__item:first-child:not([data-locked]) .method-bars__bar {
+  fill: var(--color-ink);
+}
+
+.method-bars__note {
+  grid-column: 1 / -1;
+  color: var(--color-ink-secondary);
+}
+
+.method-introduction {
+  max-width: 44rem;
+  margin-block-end: calc(var(--spacing) * 6);
+}

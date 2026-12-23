@@ -36,6 +36,16 @@ public sealed class ItemPictureColourTests
         Assert.Equal(step, colour.GetHueStep("https://community.cloudflare.steamstatic.com/economy/image/" + WhitePictureKey));
     }
 
+    [Theory]
+    [InlineData("object:potion-red", 1, true)]
+    [InlineData("object:coins-gold", 3, true)]
+    [InlineData("object:bone-neutral", null, false)]
+    public void A_drawing_has_the_colour_of_its_name(string key, int? step, bool isClear)
+    {
+        Assert.Equal(step, colour.GetHueStep(key));
+        Assert.Equal(isClear, colour.HasClearColour(key));
+    }
+
     [Fact]
     public void Unmeasured_pictures_have_steps_across_the_colour_circle()
     {
@@ -45,6 +55,15 @@ public sealed class ItemPictureColourTests
 
         Assert.All(pictureSteps, step => Assert.InRange(step!.Value, 0, 11));
         Assert.Equal(12, pictureSteps.Distinct().Count());
+    }
+
+    [Fact]
+    public void Our_own_drawing_has_the_configured_colour_or_none()
+    {
+        var drawn = new ItemPictureColour(Options.Create(new ItemPageOptions { GameTints = { ["rs3"] = 7 }, PictureTints = { ["/images/drawn/party-hat-blue.webp"] = 9 } }));
+
+        Assert.Equal(9, drawn.GetHueStep("/images/drawn/party-hat-blue.webp", "rs3"));
+        Assert.Null(drawn.GetHueStep("/images/drawn/party-hat-white.webp", "rs3"));
     }
 
     [Fact]

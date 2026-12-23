@@ -118,7 +118,7 @@ public sealed class ContentFileParserTests
     [Theory]
     [InlineData("type: recipe\nstatus: draft", "type")]
     [InlineData("type: page\nstatus: archived", "status")]
-    [InlineData("type: page\nstatus: draft\ngame: dota2", "game")]
+    [InlineData("type: page\nstatus: draft\ngame: chess", "game")]
     [InlineData("type: page\nstatus: draft\ndisclosure: sometimes", "disclosure")]
     public void An_unknown_enumeration_value_throws_and_names_the_key(string lines, string expectedKey)
     {

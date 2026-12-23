@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using VirtualEconomyIndex.Worker.Jobs.MoversJob;
 
 namespace VirtualEconomyIndex.Web.Pages.Movers.List;
 
@@ -26,6 +27,20 @@ public sealed class MoversListOptions
     [Range(0, 100)]
     public int MinimumLiquidityScore { get; set; } = 40;
 
+    /// <summary><c>Movers:Games</c>: the games with filters of their own, by slug.</summary>
+    public Dictionary<string, MoversGameOptions> Games { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The cards per game and direction on <c>/movers/</c>: a full row of the grid.</summary>
+    [Range(1, 50)]
+    public int OverviewItemsPerDirection { get; set; } = 4;
+
+    /// <summary>
+    /// The tiles of the wall of a game on <c>/movers/</c>: the 5 large and the 6 wide tiles of the market map fill its rows.
+    /// A game with fewer moves shows its cards instead.
+    /// </summary>
+    [Range(1, 27)]
+    public int OverviewWallItemCount { get; set; } = 11;
+
     /// <summary>The methodology page of the movers lists.</summary>
     [Required]
     public string MethodologyPath { get; set; } = "/methodology/movers/";
@@ -41,4 +56,8 @@ public sealed class MoversListOptions
     /// <summary>The methodology page of the liquidity score.</summary>
     [Required]
     public string LiquidityScoreMethodologyPath { get; set; } = "/methodology/liquidity-score/";
+
+    /// <summary>The filters of one game.</summary>
+    public MoversRules RulesOf(string gameSlug) =>
+        new MoversRules(MinimumPrice, MinimumMarketplaces, MinimumLiquidityScore).For(gameSlug, Games);
 }

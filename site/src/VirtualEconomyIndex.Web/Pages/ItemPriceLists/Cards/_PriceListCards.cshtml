@@ -1,0 +1,31 @@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.ItemPriceLists.Cards.PriceListCardGroup>
+@using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Cards
+<require-style name="price-list-cards" />
+@foreach (var group in Model)
+{
+  <section class="page-section" aria-labelledby="price-list-cards-@group.Key">
+    <h2 id="price-list-cards-@group.Key">@group.Heading</h2>
+    <ul class="price-list-cards">
+      @foreach (var card in group.Cards)
+      {
+        <li>
+          <a class="price-list-card" href="@card.Url" data-item-tint="@card.Tint">
+            <span class="price-list-card__name">@card.Name</span>
+            @if (card.Figure is not null)
+            {
+              <span class="price-list-card__figure numeric">@card.Figure</span>
+            }
+            @if (card.Note is not null)
+            {
+              <span class="price-list-card__note">@card.Note</span>
+            }
+            @if (card.LinePoints.Length > 0)
+            {
+              <svg class="price-list-card__graph" viewBox="@PriceListCardsSection.ViewBox" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon class="item-graph-tile__ground" points="@card.GroundPoints" /><polyline class="item-graph-tile__line" points="@card.LinePoints" /></svg>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}

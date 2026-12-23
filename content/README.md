@@ -36,7 +36,7 @@ Every file starts with a YAML block between two lines of three hyphens. Field na
 | `description` | all | 120 to 155 characters, one or two full sentences, no figure that changes daily. |
 | `type` | all | `article`, `guide`, `glossary`, `methodology`, `marketplace`, `update`, `statistics`, `tool`, and also `legal`, `page`, `author` (for `legal/`, `pages/` and `authors/`; they match the `content_pages.content_type` values `Legal` and `Author`). |
 | `status` | all | `draft` or `published`. |
-| `game` | all | The slug of a game (`cs2`, `osrs`, `poe`, `poe2`, `hypixel-skyblock`, `mtg`, `pokemon`, `yu-gi-oh`) or `all`. |
+| `game` | all | The slug of a game (`cs2`, `osrs`, `rs3`, `poe`, `poe2`, `mtg`, `ffxiv`, `eve`, `rust`, `dota2`, `tf2`, `gw2`, `warframe`, `hypixel-skyblock`, `pokemon`, `yu-gi-oh`) or `all`. |
 | `author` | all except glossary (optional there) | Slug of a file in `authors/`. Machine-drafted text uses `author: editorial-team` and `machine-assisted: true`. |
 | `reviewer` | all | Slug of a file in `authors/`; differs from `author` when the text was drafted by a machine. |
 | `reviewed` | all | Date of the review pass. Required before `status: published` (playbook 03 section 7.6 item 1); empty while `draft`. |
@@ -149,6 +149,7 @@ Block codes (each alone on a line):
 | `{{table:cheapest:<category-path\|all>:<count>}}` | The items of a category with the lowest reference price, each once, with the lowest price and where it is asked. |
 | `{{table:cheapest-under:<weapon-slug>:<maximum-dollars>:<count>}}` | The cheapest items of a weapon under a maximum price in dollars. |
 | `{{table:most-expensive:<category-path\|all>:<count>}}` | The items of a category with the highest reference price, each once. |
+| `{{table:most-expensive-named:<name-part>:<count>}}` | The items with this in their name, such as `Charizard`, the highest reference price first. Spaces are allowed. |
 | `{{table:index-constituents:<index-slug>:<count>}}` | The largest constituents of an index. |
 | `{{table:movers:<gainers\|losers>:<24h\|7d\|30d>:<count>}}` | Biggest gainers or losers over the period. |
 | `{{table:variant-prices:<item-slug>}}` | Prices of every variant of an item. |

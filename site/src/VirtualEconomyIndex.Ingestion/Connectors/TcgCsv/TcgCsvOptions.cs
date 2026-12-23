@@ -41,6 +41,17 @@ public sealed class TcgCsvOptions
     [Required]
     public IReadOnlyList<string> ExcludedRarities { get; set; } = [];
 
+    /// <summary>Whether sealed products, such as booster boxes, are read beside the cards.</summary>
+    public bool IncludeSealedProducts { get; set; }
+
+    /// <summary>Excluded sets whose sealed products are read all the same, by the name the source gives them.</summary>
+    [Required]
+    public IReadOnlyList<string> SealedProductSets { get; set; } = [];
+
+    /// <summary>A product without a number whose name holds one of these is no sealed product, such as a code card.</summary>
+    [Required]
+    public IReadOnlyList<string> ExcludedSealedProductWords { get; set; } = [];
+
     /// <summary>Seconds before the step deadline at which the preparation stops starting new sets.</summary>
     [Range(1, 60)]
     public int StepSafetySeconds { get; set; } = 10;
@@ -56,4 +67,11 @@ public sealed class TcgCsvOptions
     /// <summary>When the newest build is older than this, polls fail, so old prices are not shown as current.</summary>
     [Range(1, 365)]
     public int MaximumBuildAgeDays { get; set; } = 3;
+
+    /// <summary>
+    /// A market price is left out when the cheapest offer is more than this many times higher: the price is then left over from an
+    /// old or mistaken sale of a card that hardly ever sells, and nobody can buy near it.
+    /// </summary>
+    [Range(1.0, 1000.0)]
+    public decimal MaximumOfferToMarketPriceRatio { get; set; } = 3m;
 }

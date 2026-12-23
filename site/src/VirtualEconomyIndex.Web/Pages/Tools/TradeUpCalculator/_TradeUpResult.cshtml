@@ -35,7 +35,7 @@
       $"/{Model.GameSlug}/items/{row.Outcome.ItemKey}/",
       row.ImageKey,
       row.Outcome.PriceCents / 100m,
-      Note: Text["CardNote", Formatter.FormatSharePercent(row.Outcome.ProbabilityPercent), ExteriorFloatBands.GetLabel((Exterior)row.Outcome.WearBand)].Value,
+      Note: Text["CardNote", Formatter.FormatSharePercent(row.Outcome.ProbabilityPercent), row.Outcome.WearBand is { } wear ? ExteriorFloatBands.GetLabel((Exterior)wear) : Text["WearUnknown"].Value].Value,
       WatchPath: ItemGridEntry.NotWatchable))
     .ToList();
   var rows = new List<DataTableRow>();
@@ -46,7 +46,7 @@
     {
       ["outcome"] = await Html.PartialAsync("~/Pages/Tools/TradeUpCalculator/_TradeUpOutcomeCell.cshtml", (Model.GameSlug, row)),
       ["chance"] = Encoded(Formatter.FormatSharePercent(outcome.ProbabilityPercent)),
-      ["float"] = Encoded(outcome.OutputFloat.ToString("F4", CultureInfo.InvariantCulture)),
+      ["float"] = outcome.OutputFloat is { } outputFloat ? Encoded(outputFloat.ToString("F4", CultureInfo.InvariantCulture)) : Formatter.MissingValueHtml(),
       ["price"] = await Component.InvokeAsync("PriceDisplay", new { amount = outcome.PriceCents / 100m, size = PriceDisplaySize.Small, observedAt = row.ObservedAt, source }),
       ["difference"] = outcome.PriceCents is { } priceCents ? Encoded(Formatter.FormatSignedAmount((priceCents - result.CostCents) / 100m)) : Formatter.MissingValueHtml(),
     }));

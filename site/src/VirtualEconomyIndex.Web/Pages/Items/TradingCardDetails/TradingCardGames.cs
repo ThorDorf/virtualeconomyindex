@@ -5,6 +5,4 @@ internal static class TradingCardGames
 {
     public const string Pokemon = "pokemon";
     public const string YuGiOh = "yu-gi-oh";
-
-    public static bool Contains(string gameSlug) => gameSlug is Pokemon or YuGiOh;
 }
