@@ -2,6 +2,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using VirtualEconomyIndex.Api.Composition;
+using VirtualEconomyIndex.Api.Keys;
 using VirtualEconomyIndex.Data.Identity;
 using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
@@ -18,6 +20,7 @@ public sealed class SettingsModel(
     AlertText alertText,
     ISavedWatchlistService savedWatchlistService,
     INewsletterService newsletterService,
+    IApiKeyService apiKeyService,
     IConfiguration configuration,
     IStringLocalizer<SettingsModel> text) : AccountPageModel
 {
@@ -35,6 +38,8 @@ public sealed class SettingsModel(
 
     /// <summary>Whether the reader can sign up for the weekly email here.</summary>
     public bool OffersWeekly { get; private set; }
+
+    public bool OffersDataKey => configuration.GetValue<bool>(ApiOptions.EnabledKey);
 
     public bool GetsWeekly { get; private set; }
 
@@ -86,6 +91,7 @@ public sealed class SettingsModel(
     private async Task<byte[]> BuildDownloadAsync(ApplicationUser user, CancellationToken cancellationToken)
     {
         var alerts = await alertService.ListAsync(user.Id, cancellationToken);
+        var dataKey = await apiKeyService.FindAsync(user.Id, cancellationToken);
         return JsonSerializer.SerializeToUtf8Bytes(
             new
             {
@@ -104,6 +110,7 @@ public sealed class SettingsModel(
                     entry.Alert.TriggerCount,
                 }),
                 GetsWeeklyEmail = user.Email is not null && await newsletterService.IsSubscribedAsync(user.Email, cancellationToken),
+                DataKey = dataKey is null ? null : new { dataKey.Name, Starts = dataKey.VisibleText, dataKey.CreatedAtUtc, dataKey.UsedToday },
                 Watchlist = await savedWatchlistService.ListAsync(user.Id, cancellationToken),
             },
             DownloadOptions);

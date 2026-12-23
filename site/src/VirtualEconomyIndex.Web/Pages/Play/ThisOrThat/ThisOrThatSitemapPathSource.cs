@@ -14,7 +14,7 @@ public sealed partial class ThisOrThatSitemapPathSource(ThisOrThatRounds rounds,
         try
         {
             return await rounds.GetDailyAsync(cancellationToken) is { } round
-                ? [new SitemapUrl(ThisOrThatModel.PagePath, ThisOrThatRounds.DayOf(round).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc))]
+                ? [new SitemapUrl(ThisOrThatModel.PagePath, DailyRounds.DayOf(round).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc))]
                 : [];
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

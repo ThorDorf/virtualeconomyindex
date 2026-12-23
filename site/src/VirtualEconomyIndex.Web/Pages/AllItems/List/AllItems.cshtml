@@ -1,47 +1,61 @@
 @page "/{gameSlug:game}/all-items/"
 @model VirtualEconomyIndex.Web.Pages.AllItems.List.AllItemsModel
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
 @{
     var trail = Model.Trail.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+    var isFirst = Model.OpensWithDearest;
 }
-<require-style name="letter-group" />
+<require-style name="item-wall" />
 <vc:breadcrumb trail="@trail" />
-<div class="page-header">
-    <h1>@Model.TextOf("Heading")</h1>
-    <p>@Model.TotalCountText</p>
-    @if (Model.Read!.ContentModifiedAtUtc is { } modifiedAtUtc)
-    {
-        <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="modifiedAtUtc" />
-    }
-</div>
-<section class="page-section">
 @if (Model.Read!.TotalCount == 0)
 {
-    <vc:empty-state title="@Model.TextOf("EmptyTitle")" text="@Model.TextOf("EmptyText")" action-text="@Model.TextOf("EmptyActionText")" action-url="@Model.GameHubPath" />
+    <div class="page-header"><h1>@Model.TextOf("Heading")</h1></div>
+    <section class="page-section">
+        <vc:empty-state title="@Model.TextOf("EmptyTitle")" text="@Model.TextOf("EmptyText")" action-text="@Model.TextOf("EmptyActionText")" action-url="@Model.GameHubPath" />
+    </section>
+    return;
 }
-else
+<div class="page-opening">
+    <h1>@Model.TextOf("Heading")</h1>
+    <vc:choice-control label="@Model.TextOf("OrderLabel")" items="@Model.Orders" />
+</div>
+@if (Model.Jumps.Count > 1)
 {
-    if (Model.Groups.Count > 1)
-    {
-        <nav class="letter-links" aria-label="@Model.TextOf("LettersLabel")">
-            @foreach (var group in Model.Groups)
+    <nav class="jump-row" aria-label="@Model.TextOf("JumpsLabel")">
+        <div class="jump-row__links">
+            @foreach (var jump in Model.Jumps)
             {
-                <a class="letter-links__link" href="#@group.AnchorIdentifier">@group.Letter</a>
+                <a class="jump-row__link numeric" href="@jump.Url" aria-current="@(jump.IsCurrent ? "true" : null)">@jump.Text</a>
             }
-        </nav>
-    }
-    foreach (var group in Model.Groups)
-    {
-        <div class="letter-group">
-            <h2 class="letter-group__letter" id="@group.AnchorIdentifier">@group.Letter</h2>
-            <ul class="letter-group__list">
-                @foreach (var item in group.Items)
-                {
-                    <li><a class="letter-group__link" href="@item.UrlPath">@item.Name</a></li>
-                }
-            </ul>
         </div>
-    }
-    <vc:pagination current-page="@Model.Read.PageNumber" total-pages="@Model.Read.PageCount" base-url="@Model.BarePath" page-size="@Model.PageSize" />
+    </nav>
 }
-</section>
+@foreach (var group in Model.Groups)
+{
+    <section aria-labelledby="@group.Anchor">
+        <h2 class="item-wall__heading numeric" id="@group.Anchor">@group.Text</h2>
+        <ul class="item-wall">
+            @foreach (var tile in group.Tiles)
+            {
+                <li class="item-wall__tile @(isFirst ? "item-wall__tile--large" : null) @(tile.ImageKey is null ? "item-wall__tile--words" : null)" data-item-tint="@tile.Tint">
+                    <a class="item-wall__link" href="@tile.Url">
+                        <item-image image-key="@tile.ImageKey" alt="" size="@(isFirst ? 512 : 128)" priority="@isFirst" />
+                        <span class="item-wall__name">@tile.Name</span>
+                        @if (tile.Kind is not null)
+                        {
+                            <span class="item-wall__kind">@tile.Kind</span>
+                        }
+                        @if (tile.PriceText is not null)
+                        {
+                            <span class="item-wall__price numeric"><coin-text>@tile.PriceText</coin-text>@if (tile.PriceUnit is not null)
+{<span class="item-wall__unit"> @tile.PriceUnit</span>}</span>
+                        }
+                    </a>
+                </li>
+                isFirst = false;
+            }
+        </ul>
+    </section>
+}
+<vc:pagination current-page="@Model.Read.PageNumber" total-pages="@Model.Read.PageCount" base-url="@Model.FirstPageUrl" page-size="@Model.PageSize" />

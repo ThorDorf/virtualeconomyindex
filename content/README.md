@@ -171,6 +171,7 @@ Articles told in pictures. When one of these is the first thing in a text, it op
 | `{{training-figure:<cost\|units\|hours>:<way>}}` | One number about a way, in a sentence. Hours need `UnitsPerHour` of the method in `Web.ItemPriceLists.json`. |
 | `{{alchemy:best}}`, `{{alchemy:item:<item-slug>}}`, `{{alchemy:board:<count>}}` | High Level Alchemy: the best item of today, or any item, against the coins the spell pays; the best items with the profit of a cast. |
 | `{{alchemy-figure:<profit\|hour>}}` | What the best item earns with a cast or an hour, in a sentence. |
+| `{{sale:offers:<item-slug>}}`, `{{sale:keep:<marketplace-slug>:<marketplace-slug>:<item-slug>}}` | One item at the cheapest and the dearest marketplace; what is left of its price after the seller fee of two marketplaces. |
 | `{{times:<item-slug>:<item-slug>}}` | In a sentence: how many of the second item the first one buys. |
 | `{{show:<item-slug>}}` | One item, as large as the screen. |
 | `{{case-story:knife:<case-slug>}}` | What a knife costs from the case, and what the middle knife of the case costs to buy. |

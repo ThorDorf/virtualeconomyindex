@@ -4,10 +4,8 @@ using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
-using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
 using VirtualEconomyIndex.Web.Components.Layout;
-using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Pages.Tools.Discovery;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Seo;
@@ -26,10 +24,7 @@ public sealed class ToolsOverviewModel(
     GameFaces gameFaces,
     IStringLocalizer<ToolsOverviewModel> text) : PublicPageModel
 {
-    /// <summary>The colour of the stage: that of the drawing beside the tools on other pages.</summary>
-    private const int StageTint = 7;
-
-    public StageContent Stage { get; private set; } = null!;
+    public string Heading => text["Heading"].Value;
 
     public IReadOnlyList<ToolOfEveryGame> InEveryGame { get; private set; } = [];
 
@@ -64,11 +59,6 @@ public sealed class ToolsOverviewModel(
         Metadata.StructuredData.Add(context.WebPageNodeBuilder.Build(Metadata, description: Metadata.Description));
         ViewData[LayoutViewDataKeys.Title] = Metadata.Title;
 
-        Stage = new StageContent(
-            text["Heading"].Value,
-            Lead: text["Purpose"].Value,
-            Tint: StageTint,
-            Trail: [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))]);
         return Page();
     }
 

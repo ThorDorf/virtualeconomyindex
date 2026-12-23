@@ -13,7 +13,7 @@ public interface IEditorialShowcaseBuilder
     Task<EditorialShowcase> BuildAsync(ContentDocument document, CancellationToken cancellationToken);
 
     /// <summary>Only the picture of <see cref="BuildAsync"/>, without prices, for a list of many texts.</summary>
-    Task<EditorialPicture> BuildPictureAsync(ContentDocument document, CancellationToken cancellationToken);
+    Task<EditorialPicture> BuildPictureAsync(ContentOutline outline, CancellationToken cancellationToken);
 
     /// <summary>The items of <c>related-items</c> whose page is served, as cards.</summary>
     Task<IReadOnlyList<ItemGridEntry>> BuildItemsAsync(ContentDocument document, CancellationToken cancellationToken);

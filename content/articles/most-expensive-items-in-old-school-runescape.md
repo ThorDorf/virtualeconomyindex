@@ -1,8 +1,8 @@
 ---
-title: "Most expensive items in Old School RuneScape"
+title: "What is the most expensive item in OSRS?"
 working-title: ""
 slug: "most-expensive-items-in-old-school-runescape"
-description: "The most expensive items on the OSRS Grand Exchange today, from 3rd Age armour to the Twisted bow, with prices, changes and why they cost so much."
+description: "A pickaxe that mines no faster than a common one. See what it costs today, how many years of membership that is, and the other items at the top of the Grand Exchange."
 type: article
 status: published
 game: osrs
@@ -13,9 +13,9 @@ published: 2026-12-22
 updated: 2026-12-23
 machine-assisted: true
 takeaways:
-  - "Two kinds of items share the top: 3rd Age pieces that hardly exist, and raid weapons that strong players use every day."
-  - "The two behave differently. A Twisted bow sells many times a day, a 3rd Age piece only now and then."
-  - "The less an item is traded, the less its price means. The last sale can be far from the next one."
+  - "The dearest item is a pickaxe that works like a dragon pickaxe."
+  - "Two kinds of items share the top: ones that hardly exist, and raid weapons that players use every day."
+  - "A 3rd Age item is sold so rarely that its price is only what the last buyer paid."
 related-tools: []
 related-items: [twisted-bow, 3rd-age-pickaxe, scythe-of-vitur-uncharged]
 related-terms:
@@ -23,56 +23,43 @@ related-terms:
   - liquidity
   - instant-buy-price
 sources:
+  - title: "Old School RuneScape Wiki, 3rd age pickaxe"
+    url: "https://oldschool.runescape.wiki/w/3rd_age_pickaxe"
+  - title: "Old School RuneScape Wiki, Gilded spade"
+    url: "https://oldschool.runescape.wiki/w/Gilded_spade"
+  - title: "Old School RuneScape Wiki, Old school bond"
+    url: "https://oldschool.runescape.wiki/w/Old_school_bond"
   - title: "Old School RuneScape Wiki, Twisted bow"
     url: "https://oldschool.runescape.wiki/w/Twisted_bow"
-  - title: "Old School RuneScape Wiki, 3rd age equipment"
-    url: "https://oldschool.runescape.wiki/w/3rd_age_equipment"
-  - title: "Old School RuneScape Wiki, real-time prices"
-    url: "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices"
-  - title: "Old School RuneScape Wiki, Grand Exchange"
-    url: "https://oldschool.runescape.wiki/w/Grand_Exchange"
 disclosure: none
 ---
 
-The most expensive items in Old School RuneScape are 3rd Age pieces from clue scrolls and the rarest weapons from raids, such as the Obligator and the Twisted bow. These lead the list today.
+{{pair:3rd-age-pickaxe:dragon-pickaxe}}
 
-{{items:most-expensive:all:6}}
+Both mine at the same speed. Both have the same special attack. You need the same Mining level for them.
 
-## The full list
+The 3rd Age one comes from the hardest clue scrolls. In a master casket the chance is 1 in 313,168.
 
-{{table:most-expensive:all:25}}
+## Or play until you are old
 
-Only items sold on the Grand Exchange can be here. All [Old School RuneScape items](/osrs/) have a page with a graph.
+For the price of that pickaxe you could buy {{times:3rd-age-pickaxe:old-school-bond}} bonds. Each one pays for 14 days of membership. Add it up and you get decades.
 
-## Why is 3rd Age so expensive?
+## The golden spade cannot dig
 
-Hardly any exist. They come from hard clue scrolls and the levels above, at odds so small that most players never see one. The 3rd Age pickaxe works like a much cheaper one. People buy it because nobody else at the bank has it.
+{{pair:gilded-spade:spade}}
 
-## Why do raid weapons cost so much?
+It really cannot. The gilded spade is a weapon, and a bad one. If you want to dig a hole, you need the cheap one.
 
-{{items:pick:twisted-bow:scythe-of-vitur-uncharged:tumekens-shadow-uncharged:obligator-uncharged}}
+## These earn their price
 
-These get used, and they make boss fights faster:
+{{board:twisted-bow:scythe-of-vitur-uncharged:tumekens-shadow-uncharged:obligator-uncharged:elysian-spirit-shield:zaryte-crossbow}}
 
-| Weapon | From | Known for |
-|---|---|---|
-| Twisted bow | Chambers of Xeric | Hits harder the more magic its target has |
-| Scythe of Vitur | Theatre of Blood | Up to three hits in one swing |
-| Tumeken's shadow | Tombs of Amascut | Multiplies the bonuses of your gear |
-| Obligator | The Fractured Archive, since October 2026 | More damage to large monsters |
+Raid weapons and the best shield are expensive because they win fights. The Twisted bow hits harder the more magic its target has.
 
-{{chart:item:twisted-bow:1-year}}
+## The rest of the 3rd Age
 
-A stronger weapon in the next update can push an old one down in a day. The gear most people bring is on the [raid gear page](/osrs/prices/raid-gear/).
+{{board:3rd-age-druidic-robe-top:3rd-age-axe:3rd-age-felling-axe:3rd-age-druidic-robe-bottoms:3rd-age-bow:3rd-age-longsword}}
 
-## Can you trust these prices?
+Pieces like these change hands so rarely that the price is simply what the last buyer agreed to.
 
-A Twisted bow sells many times a day, so its price is close to what you pay. A 3rd Age robe may sell once a week, and then the price is what one player paid another. Check [how often an item is traded](/osrs/prices/most-traded/) first.
-
-The seller pays a [tax](/glossary/grand-exchange-tax/) of 2 percent, but never more than 5,000,000 for one item.
-
-## How long would you have to play?
-
-At two million gold an hour, an item of one billion takes 500 hours. You can also count it in [bonds](/learn/old-school-bonds-explained/): divide its price by the price of one bond.
-
-The [OSRS 100 index](/indexes/osrs-100/) shows whether one item moves or the whole market. This is information, not financial advice.
+[See what players really trade](/osrs/prices/most-traded/)

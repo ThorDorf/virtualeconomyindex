@@ -22,7 +22,8 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
                 WHERE summary.variant_identifier = reference_price.variant_identifier),
                 (SELECT COALESCE(SUM(daily.volume), 0) / 30
                 FROM source_price_daily AS daily
-                WHERE daily.variant_identifier = reference_price.variant_identifier AND daily.price_date >= UTC_DATE() - INTERVAL 30 DAY))) AS units_traded_per_day
+                WHERE daily.variant_identifier = reference_price.variant_identifier AND daily.price_date >= UTC_DATE() - INTERVAL 30 DAY))) AS units_traded_per_day,
+            reference_price.lowest_price
         FROM reference_prices AS reference_price
         JOIN item_variants AS variant ON variant.identifier = reference_price.variant_identifier
         JOIN items AS item ON item.identifier = variant.item_identifier
@@ -131,7 +132,8 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
                 reader.IsDBNull(4) ? null : reader.GetDecimal(4),
                 reader.IsDBNull(5) ? null : reader.GetDecimal(5),
                 HighestBuyOrderPrice: reader.IsDBNull(6) ? null : reader.GetDecimal(6),
-                UnitsTradedPerDay: reader.IsDBNull(7) ? null : reader.GetDecimal(7)));
+                UnitsTradedPerDay: reader.IsDBNull(7) ? null : reader.GetDecimal(7),
+                LowestPrice: reader.IsDBNull(8) ? null : reader.GetDecimal(8)));
         }
 
         return candidates;

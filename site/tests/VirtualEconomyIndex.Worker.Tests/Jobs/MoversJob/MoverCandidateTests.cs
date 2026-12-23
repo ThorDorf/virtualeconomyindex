@@ -26,4 +26,21 @@ public sealed class MoverCandidateTests
 
         Assert.Equal(counts ? change : null, candidate.ChangeFor(MoversWindowKeys.Days7));
     }
+
+    [Theory]
+    [InlineData(41.82, 6.17, 11.00, 6.50, false)] // CZ75-Auto | Silver on 23 December 2026: called a rise of 578% while it was for sale at 11 dollars.
+    [InlineData(8.54, 36.50, 8.00, 8.60, false)] // An odd price stood for a day and went away: no fall.
+    [InlineData(20.00, 10.00, 18.00, 9.50, true)] // The offers follow, and the week before was as cheap: a real rise.
+    [InlineData(5.00, 10.00, 4.80, 11.00, true)] // A real fall.
+    [InlineData(11.00, 10.00, 6.00, 20.00, true)] // A small move needs no confirmation.
+    [InlineData(20.00, 10.00, 18.00, null, false)] // Nobody knows the week before.
+    public void Offers_and_the_week_before_confirm_a_large_move(double price, double dayBefore, double lowestOffer, double? weekBefore, bool counts)
+    {
+        var rules = new MoversRules(1m, 3, 40, ConfirmedByOffersAbovePercent: 20);
+        var change = ((decimal)price / (decimal)dayBefore - 1m) * 100m;
+        var week = weekBefore is { } before ? ((decimal)price / (decimal)before - 1m) * 100m : (decimal?)null;
+        var candidate = new MoverCandidate(1, 7, (decimal)price, change, week, null, Rules: rules, LowestPrice: (decimal)lowestOffer);
+
+        Assert.Equal(counts ? change : null, candidate.ChangeFor(MoversWindowKeys.Hours24));
+    }
 }

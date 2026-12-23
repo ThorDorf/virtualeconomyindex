@@ -25,6 +25,7 @@ public sealed class EditorialShowcaseBuilder(
     IContentDocumentService contentDocuments,
     IItemPageQuery itemPageQuery,
     IContainerPageQuery containerPageQuery,
+    ITextItemsQuery textItemsQuery,
     IEnumerable<IShortCodeResolver> shortCodeResolvers,
     IItemPictureColour pictureColour,
     IDisplayFormatter formatter,
@@ -33,15 +34,16 @@ public sealed class EditorialShowcaseBuilder(
 {
     private const string Cs2GameSlug = "cs2";
     private const string ItemChartRange = "90-days";
+    private const int ItemChartDays = 90;
 
     public async Task<EditorialShowcase> BuildAsync(ContentDocument document, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
 
-        PageCurrency.UseGameOfText(GameSlug(document));
-        foreach (var itemSlug in ItemsToShow(document))
+        PageCurrency.UseGameOfText(GameSlug(document.FrontMatter));
+        foreach (var itemSlug in ItemsToShow(document.FrontMatter))
         {
-            if (await itemPageQuery.GetAsync(GameSlug(document), itemSlug, cancellationToken) is { } item)
+            if (await itemPageQuery.GetAsync(GameSlug(document.FrontMatter), itemSlug, cancellationToken) is { } item)
             {
                 return await BuildItemShowcaseAsync(document, item, cancellationToken);
             }
@@ -49,35 +51,30 @@ public sealed class EditorialShowcaseBuilder(
 
         var chart = document.Body.Segments.OfType<PartialContentSegment>().Select(segment => segment.Model).OfType<ChartBlockViewModel>().FirstOrDefault();
         var showcase = chart is null ? EditorialShowcase.Empty : BuildChartShowcase(chart.Select(rangeValue: null));
-        var picture = FindPicture(document);
+        var picture = FindPicture(document.FrontMatter, document.UrlPath);
         return showcase with { ImageKey = picture.ImageKey, Tint = picture.Tint };
     }
 
-    public async Task<EditorialPicture> BuildPictureAsync(ContentDocument document, CancellationToken cancellationToken)
+    public async Task<EditorialPicture> BuildPictureAsync(ContentOutline outline, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(outline);
 
-        if (ItemsToShow(document) is { Count: > 0 } itemSlugs
-            && await itemPageQuery.GetAsync(GameSlug(document), itemSlugs[0], cancellationToken) is { Item.ImageSourceUrl: { Length: > 0 } imageKey })
-        {
-            return new EditorialPicture(imageKey, pictureColour.GetHueStep(imageKey, GameSlug(document)));
-        }
-
-        return FindPicture(document);
+        var items = await textItemsQuery.GetAsync([.. ItemKeys(outline).Take(1)], ItemChartDays, cancellationToken);
+        return items.Count == 0 ? FindPicture(outline.FrontMatter, outline.UrlPath) : BuildItemTile(outline, items[0]).Picture;
     }
 
     /// <summary>The items a text opens with. A glossary term of no game in particular opens with none: the price of one skin says little about a word such as "reference price".</summary>
-    private static IReadOnlyList<string> ItemsToShow(ContentDocument document) =>
-        document.FrontMatter.Type == ContentFileType.Glossary && document.FrontMatter.Game?.ToGameSlug() is null ? [] : document.FrontMatter.RelatedItems;
+    private static IReadOnlyList<string> ItemsToShow(ContentFrontMatter frontMatter) =>
+        frontMatter.Type == ContentFileType.Glossary && frontMatter.Game?.ToGameSlug() is null ? [] : frontMatter.RelatedItems;
 
     /// <summary>The last part of the address of a text.</summary>
-    private static string AddressEnd(ContentDocument document) => document.UrlPath.Trim('/').Split('/')[^1];
+    private static string AddressEnd(string urlPath) => urlPath.Trim('/').Split('/')[^1];
 
     /// <summary>The picture of a text without an item: the one chosen for its address, else one of its game.</summary>
-    private EditorialPicture FindPicture(ContentDocument document)
+    private EditorialPicture FindPicture(ContentFrontMatter frontMatter, string urlPath)
     {
-        var gameSlug = document.FrontMatter.Game?.ToGameSlug();
-        var addressEnd = AddressEnd(document);
+        var gameSlug = frontMatter.Game?.ToGameSlug();
+        var addressEnd = AddressEnd(urlPath);
         if (options.Value.Pictures.TryGetValue(addressEnd, out var picture))
         {
             return new EditorialPicture(picture, pictureColour.GetHueStep(picture));
@@ -96,7 +93,7 @@ public sealed class EditorialShowcaseBuilder(
     {
         ArgumentNullException.ThrowIfNull(document);
 
-        PageCurrency.UseGameOfText(GameSlug(document));
+        PageCurrency.UseGameOfText(GameSlug(document.FrontMatter));
         var shownPaths = document.Body.Segments
             .OfType<PartialContentSegment>()
             .Select(segment => segment.Model)
@@ -107,7 +104,7 @@ public sealed class EditorialShowcaseBuilder(
         var entries = new List<ItemGridEntry>();
         foreach (var itemSlug in document.FrontMatter.RelatedItems)
         {
-            if (await itemPageQuery.GetAsync(GameSlug(document), itemSlug, cancellationToken) is { } item && await FindPathAsync(item, cancellationToken) is { } path && !shownPaths.Contains(path))
+            if (await itemPageQuery.GetAsync(GameSlug(document.FrontMatter), itemSlug, cancellationToken) is { } item && await FindPathAsync(item, cancellationToken) is { } path && !shownPaths.Contains(path))
             {
                 entries.Add(new ItemGridEntry(
                     item.Item.Name,
@@ -126,25 +123,54 @@ public sealed class EditorialShowcaseBuilder(
     {
         ArgumentNullException.ThrowIfNull(urlPaths);
 
-        var tiles = new List<EditorialTile>();
+        var outlines = new List<ContentOutline>();
         foreach (var urlPath in urlPaths)
         {
-            if (await contentDocuments.GetByUrlPathAsync(urlPath, cancellationToken) is not { } document)
+            if (await contentDocuments.GetOutlineAsync(urlPath, cancellationToken) is { } outline)
             {
-                continue;
+                outlines.Add(outline);
             }
+        }
 
-            var showcase = await BuildAsync(document, cancellationToken);
+        var items = (await textItemsQuery.GetAsync([.. outlines.SelectMany(ItemKeys).Distinct()], ItemChartDays, cancellationToken)).ToDictionary(item => item.Key);
+        var tiles = new List<EditorialTile>();
+        foreach (var outline in outlines)
+        {
+            var item = ItemKeys(outline).Select(key => items.GetValueOrDefault(key)).FirstOrDefault(candidate => candidate is not null);
+            var (picture, closes) = item is null ? await BuildTileWithoutItemAsync(outline, cancellationToken) : BuildItemTile(outline, item);
             tiles.Add(new EditorialTile(new ItemGraphTileContent(
-                document.FrontMatter.Title,
-                urlPath,
-                showcase.ImageKey,
-                showcase.Tint,
-                DailyCloses: [.. showcase.Points.Select(point => point.Value)],
-                Caption: text["ReadingTime", ReadingTime.Minutes(document.Body.WordCount)].Value), document.FrontMatter.Description));
+                outline.FrontMatter.Title,
+                outline.UrlPath,
+                picture.ImageKey,
+                picture.Tint,
+                DailyCloses: closes,
+                Caption: text["ReadingTime", ReadingTime.Minutes(outline.WordCount)].Value), outline.FrontMatter.Description));
         }
 
         return tiles;
+    }
+
+    private static IEnumerable<TextItemKey> ItemKeys(ContentOutline outline) =>
+        ItemsToShow(outline.FrontMatter).Select(itemSlug => new TextItemKey(GameSlug(outline.FrontMatter), itemSlug));
+
+    private (EditorialPicture Picture, IReadOnlyList<decimal> Closes) BuildItemTile(ContentOutline outline, TextItemReadModel item)
+    {
+        var picture = string.IsNullOrEmpty(item.ImageSourceUrl)
+            ? FindPicture(outline.FrontMatter, outline.UrlPath)
+            : new EditorialPicture(item.ImageSourceUrl, pictureColour.GetHueStep(item.ImageSourceUrl, item.Key.GameSlug));
+        return (picture, item.Closes.Count < SvgChartRenderer.MinimumPoints ? [] : [.. item.Closes.Select(close => close.Value)]);
+    }
+
+    /// <summary>Only a text without an item needs its body here, for the line of its own chart.</summary>
+    private async Task<(EditorialPicture Picture, IReadOnlyList<decimal> Closes)> BuildTileWithoutItemAsync(ContentOutline outline, CancellationToken cancellationToken)
+    {
+        if (await contentDocuments.GetByUrlPathAsync(outline.UrlPath, cancellationToken) is not { } document)
+        {
+            return (FindPicture(outline.FrontMatter, outline.UrlPath), []);
+        }
+
+        var showcase = await BuildAsync(document, cancellationToken);
+        return (new EditorialPicture(showcase.ImageKey, showcase.Tint), [.. showcase.Points.Select(point => point.Value)]);
     }
 
     private async Task<EditorialShowcase> BuildItemShowcaseAsync(ContentDocument document, ItemPageReadModel item, CancellationToken cancellationToken)
@@ -154,7 +180,7 @@ public sealed class EditorialShowcaseBuilder(
         var points = price is null ? [] : await ReadItemLineAsync(document, item.Item.Slug, cancellationToken);
         var path = await FindPathAsync(item, cancellationToken);
         var picture = string.IsNullOrEmpty(item.Item.ImageSourceUrl)
-            ? FindPicture(document)
+            ? FindPicture(document.FrontMatter, document.UrlPath)
             : new EditorialPicture(item.Item.ImageSourceUrl, pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug));
         return new EditorialShowcase(
             picture.ImageKey,
@@ -229,12 +255,12 @@ public sealed class EditorialShowcaseBuilder(
         var resolver = shortCodeResolvers.FirstOrDefault(candidate => candidate.CanResolve(invocation));
         var result = resolver is null
             ? null
-            : await resolver.ResolveAsync(invocation, new ShortCodeContext(document.UrlPath, GameSlug(document)), cancellationToken);
+            : await resolver.ResolveAsync(invocation, new ShortCodeContext(document.UrlPath, GameSlug(document.FrontMatter)), cancellationToken);
         return result is BlockShortCodeResult { Model: ChartBlockViewModel chart } ? chart.Select(rangeValue: null).Series : [];
     }
 
     /// <summary>The game whose items the document names; Counter-Strike 2 when it is about all games.</summary>
-    private static string GameSlug(ContentDocument document) => document.FrontMatter.Game?.ToGameSlug() ?? Cs2GameSlug;
+    private static string GameSlug(ContentFrontMatter frontMatter) => frontMatter.Game?.ToGameSlug() ?? Cs2GameSlug;
 
     private bool HasChange(IReadOnlyList<ChartPoint> points) =>
         points.Count >= 2 && points[^1].Date.DayNumber - points[0].Date.DayNumber >= options.Value.MinimumChangeDays;

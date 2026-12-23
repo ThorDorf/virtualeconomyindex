@@ -13,4 +13,5 @@
   <data name="Delete" xml:space="preserve"><value>Delete your account</value></data>
   <data name="Weekly" xml:space="preserve"><value>Get the weekly email</value></data>
   <data name="StopWeekly" xml:space="preserve"><value>Stop the weekly email</value></data>
+  <data name="DataKey" xml:space="preserve"><value>Free data key</value></data>
 </root>

@@ -1,0 +1,54 @@
+@page "/account/api-keys/"
+@model VirtualEconomyIndex.Web.Pages.Account.DataKeyModel
+@using VirtualEconomyIndex.Web.Components.FormField
+@using VirtualEconomyIndex.Web.Features.Accounts
+@using VirtualEconomyIndex.Web.Pages.Account
+@using VirtualEconomyIndex.Web.Pages.Company.FreeData
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<DataKeyModel> Text
+<require-style name="account-page" />
+<div class="account-page">
+  @if (Model.Key is not { } key)
+  {
+    <header class="page-header">
+      <h1>@Text["HeadingEmpty"]</h1>
+      <p>@Text["LeadEmpty", DataKeyModel.Number(Model.Limits.RequestsPerDay)]</p>
+    </header>
+    <form class="account-form" method="post" asp-antiforgery="true" action="@AccountPaths.DataKey">
+      @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For(DataKeyModel.NameField, Model.Name), label = Text["NameLabel"].Value, help = Text["NameHint"].Value, required = true })
+      <button type="submit" name="action" value="@DataKeyModel.CreateAction" button-variant="Primary" button-size="Large">@Text["Create"]</button>
+      <p class="account-page__small">@Text["Launch", Model.Limits.NoticeDays]</p>
+    </form>
+  }
+  else
+  {
+    <require-script name="copy-text" />
+    <header class="page-header">
+      <h1>@Text["Heading"]</h1>
+      @if (key.NewKey is not null)
+      {
+        <p>@Text["NewLead", Model.Limits.NewKeyVisibleMinutes]</p>
+      }
+    </header>
+    <div class="data-key">
+      <code id="data-key" class="data-key__text">@(key.NewKey ?? key.VisibleText + "…")</code>
+      @if (key.NewKey is not null)
+      {
+        <button type="button" button-variant="Primary" button-size="Large" data-enhance="copy-text" data-copies="data-key" data-copied-text="@Text["Copied"]" hidden>@Text["Copy"]</button>
+      }
+    </div>
+    <p class="data-key__used"><strong class="numeric">@Text["Used", DataKeyModel.Number(key.UsedToday), DataKeyModel.Number(Model.Limits.RequestsPerDay)]</strong> @Text["UsedNote"]</p>
+    <h2 class="data-key__heading">@Text["Try"]</h2>
+    <pre class="data-key__command" tabindex="0"><code>@Model.Command</code></pre>
+    <p><a href="@FreeDataModel.PagePath">@Text["Documentation"]</a></p>
+    <details class="data-key__change">
+      <summary>@Text["Change"]</summary>
+      <p>@Text["ReplaceNote"]</p>
+      <form class="data-key__actions" method="post" asp-antiforgery="true" action="@AccountPaths.DataKey">
+        <button type="submit" name="action" value="@DataKeyModel.ReplaceAction" button-variant="Secondary">@Text["Replace"]</button>
+        <button type="submit" name="action" value="@DataKeyModel.DeleteAction" button-variant="Tertiary">@Text["Delete"]</button>
+      </form>
+    </details>
+    <p class="account-page__small">@Text["Launch", Model.Limits.NoticeDays]</p>
+  }
+</div>

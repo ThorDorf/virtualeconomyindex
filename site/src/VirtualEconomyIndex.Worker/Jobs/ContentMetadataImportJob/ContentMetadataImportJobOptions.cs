@@ -13,4 +13,10 @@ public sealed class ContentMetadataImportJobOptions
     /// </summary>
     [Required(AllowEmptyStrings = false)]
     public string Directory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The slugs of <c>Learn:MovedArticles</c>, whose old addresses redirect. Publishing never deletes a file on the server, so
+    /// the text of a moved article is still there and has to be left out by name.
+    /// </summary>
+    public IReadOnlySet<string> MovedArticleSlugs { get; set; } = new HashSet<string>(StringComparer.Ordinal);
 }

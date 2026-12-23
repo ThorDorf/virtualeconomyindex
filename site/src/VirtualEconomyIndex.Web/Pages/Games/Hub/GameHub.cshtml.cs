@@ -60,6 +60,7 @@ public sealed class GameHubModel(
     IPageSectionLoader<GameHubContext> sectionLoader,
     HigherOrLowerGames playableGames,
     IPagePatternBuilder pagePatternBuilder,
+    LeagueNames leagueNames,
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter formatter,
     IItemPictureColour pictureColour,
@@ -487,6 +488,7 @@ public sealed class GameHubModel(
         {
             ["gameTag"] = listEntry?.ShortName ?? hub.Game.Name,
             ["gameName"] = hub.Game.Name,
+            ["league"] = leagueNames.Of(hub.Game.Slug),
 
             // No read model of this page counts the marketplaces (convention W10), so the sentence names no number.
             ["marketplaceCount"] = text["MarketplaceCountInWords"].Value,
