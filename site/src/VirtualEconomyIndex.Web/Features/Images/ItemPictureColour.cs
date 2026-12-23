@@ -70,6 +70,9 @@ public sealed class ItemPictureColour(IOptions<ItemPageOptions> options) : IItem
     private static byte[] GetHash(string imageSourceUrl) =>
         SHA256.HashData(Encoding.UTF8.GetBytes(ItemImageUrlProvider.GetKey(imageSourceUrl) ?? imageSourceUrl));
 
+    /// <summary>The first word of the line of a picture, in this file and in <c>item-picture-edges.txt</c>.</summary>
+    internal static string GetLineKey(string imageSourceUrl) => GetLineKey(GetHash(imageSourceUrl));
+
     private static string GetLineKey(byte[] hash) => Convert.ToHexStringLower(hash)[..KeyLength];
 
     public int? GetHueStep(string? imageSourceUrl, string gameSlug) =>
