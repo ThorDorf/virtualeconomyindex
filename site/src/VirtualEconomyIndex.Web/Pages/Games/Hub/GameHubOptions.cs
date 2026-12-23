@@ -26,6 +26,10 @@ public sealed class GameHubOptions
     [Required]
     public string MarketCapitalisationIndexSlug { get; set; } = "cs2-market-capitalisation";
 
+    /// <summary>"Market today" needs at least this many numbers; one alone in a wide row says little.</summary>
+    [Range(1, 10)]
+    public int MarketTileMinimumCount { get; set; } = 3;
+
     /// <summary>The number of items under "Up most this week" on the hub of a game without an index.</summary>
     [Range(1, 24)]
     public int RisingItemCount { get; set; } = 9;
@@ -61,6 +65,10 @@ public sealed class GameHubOptions
     [Range(1, 60)]
     public int MarketMapMinimumItemCount { get; set; } = 11;
 
+    /// <summary>The small tiles below the large ones stand in rows of this many; an unfinished last row is left out.</summary>
+    [Range(1, 24)]
+    public int MarketMapSmallTilesPerRow { get; set; } = 8;
+
     /// <summary>From this change on, up or down, a tile has the middle colour.</summary>
     [Range(0.1, 100)]
     public decimal MarketMapMediumChangePercent { get; set; } = 3m;
@@ -72,6 +80,10 @@ public sealed class GameHubOptions
     /// <summary>The number of items of the "What does your budget buy?" row.</summary>
     [Range(2, 60)]
     public int BudgetItemCount { get; set; } = 24;
+
+    /// <summary>The "Surprise me" stage shows the item with this rank by listed value, so not one the page opens with.</summary>
+    [Range(1, 200)]
+    public int SurprisePictureRank { get; set; } = 8;
 
     /// <summary>With fewer items than this the hub has no budget row.</summary>
     [Range(2, 60)]

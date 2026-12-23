@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -67,7 +68,7 @@ public sealed class ItemModel(
             ? imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name, variantSlug is null ? null : variant?.Label)
             : item.Item.Name;
         var sections = await sectionLoader.LoadAsync(context, cancellationToken);
-        Body = bodyBuilder.Build(context, sections, heading, imageAlternativeText);
+        Body = bodyBuilder.Build(context, sections, heading, ItemDrawing.IsDrawing(item.Item.ImageSourceUrl) ? string.Empty : imageAlternativeText);
 
         this.SetPageType(WebPageTypes.Item);
         this.SetGame(item.Game.Slug, item.Game.Identifier);
@@ -87,7 +88,7 @@ public sealed class ItemModel(
         }
 
         // The Product node needs an image path on this site; the structured data builder makes it absolute.
-        var productImagePath = imageUrlProvider.GetUrl(item.Item.ImageSourceUrl, options.Value.ProductImageWidthPixels);
+        var productImagePath = imageUrlProvider.GetUrl(ItemDrawing.RealPicture(item.Item.ImageSourceUrl), options.Value.ProductImageWidthPixels);
         var nodes = item.Variants.Count == 1 && variant is not null && productImagePath is not null && productImagePath.StartsWith('/')
             ? productNodeBuilder.BuildProductNodes(Metadata, new ProductFacts(
                 Name: item.Item.Name,

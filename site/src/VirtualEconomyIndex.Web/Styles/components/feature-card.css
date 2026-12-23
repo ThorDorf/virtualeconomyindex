@@ -36,6 +36,30 @@
   background: var(--color-tint-stage);
 }
 
+.feature-card--tint:has(.feature-card__image) {
+  position: relative;
+  min-height: 17rem;
+  padding-inline-end: calc(var(--spacing) * 6);
+}
+
+/* The drawing stands in the corner, off the text. */
+.feature-card .feature-card__image {
+  order: 1;
+  align-self: flex-end;
+  width: 7rem;
+  height: 5.25rem;
+  margin-block: auto calc(var(--spacing) * 2);
+  object-fit: contain;
+  background: transparent;
+  filter: drop-shadow(0 8px 8px rgb(0 0 0 / 0.2));
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+.feature-card--tint:has(.feature-card__image) .feature-card__text {
+  order: 2;
+  margin-block-start: 0;
+}
+
 .feature-card--tint .feature-card__title {
   font-size: 1.75rem;
   line-height: 1.1;
@@ -78,6 +102,10 @@
     background: var(--color-raised);
     color: var(--color-ink);
     text-decoration: none;
+  }
+
+  .feature-card:hover .feature-card__image {
+    transform: translateY(-4px) scale(1.06);
   }
 
   .feature-card--tint:hover {

@@ -9,6 +9,12 @@
   text-align: center;
 }
 
+.error-page .error-page__image {
+  height: auto;
+  margin: 0 auto calc(var(--spacing) * 6);
+  background: transparent;
+}
+
 .error-page__text {
   margin: calc(var(--spacing) * 4) 0 calc(var(--spacing) * 6);
   color: var(--color-ink-secondary);
@@ -25,7 +31,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+  gap: calc(var(--spacing) * 3);
   margin: 0;
   padding: 0;
   list-style: none;

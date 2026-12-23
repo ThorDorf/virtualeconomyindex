@@ -20,6 +20,9 @@ public sealed class ItemObjectJobOptions
     /// <summary>Drawings that look best in one colour unless the name says another, such as gold coins.</summary>
     public Dictionary<string, string> UsualColours { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>The colour in place of one that only the drawings of <see cref="UsualColours"/> with that colour have, such as gold.</summary>
+    public Dictionary<string, string> ColourSubstitutes { get; } = new(StringComparer.Ordinal);
+
     /// <summary>The games whose items get drawings, by slug.</summary>
     public Dictionary<string, ItemObjectGame> Games { get; } = new(StringComparer.Ordinal);
 

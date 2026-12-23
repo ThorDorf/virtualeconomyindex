@@ -35,6 +35,14 @@ public sealed class MarketMapBuilder(
 
         var known = Ranges.Where(candidate => shown.Any(item => Change(item, candidate) is not null)).ToList();
         var used = !isRangeChosen && known.Count > 0 && !known.Contains(range) ? known[^1] : range;
+        if (known.Contains(used))
+        {
+            // A tile without a change says nothing, so it is left out, or stands last and small where the map needs it.
+            var withChange = shown.Where(item => Change(item, used) is not null).ToList();
+            shown = withChange.Count >= options.Value.MarketMapMinimumItemCount ? withChange : [.. withChange, .. shown.Except(withChange)];
+        }
+
+        shown = shown[..^((shown.Count - options.Value.MarketMapMinimumItemCount) % options.Value.MarketMapSmallTilesPerRow)];
         var path = GameHubPaths.Hub(gameSlug);
         var choices = known.Count < 2
             ? []
@@ -63,7 +71,8 @@ public sealed class MarketMapBuilder(
         }
 
         var row = Enumerable.Range(0, count).Select(position => priced[position * (priced.Count - 1) / (count - 1)]).ToList();
-        var start = row.MinBy(item => Math.Abs(item.Price.Amount - options.Value.BudgetStartPrice));
+        // The start price is one in dollars; in a currency of a game the row starts a third of the way up.
+        var start = formatter.PricesAreConvertible ? row.MinBy(item => Math.Abs(item.Price.Amount - options.Value.BudgetStartPrice)) : row[row.Count / 3];
         return row
             .Select(item => new BudgetItem(item.Name, item.PagePath, item.ImageSourceUrl!, formatter.FormatPrice(item.Price.Amount), IsStart: ReferenceEquals(item, start)))
             .ToList();

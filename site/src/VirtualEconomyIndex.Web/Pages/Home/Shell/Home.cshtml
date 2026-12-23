@@ -4,6 +4,7 @@
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Components.ChartRendering
 @using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.ItemTint
 @using VirtualEconomyIndex.Web.Components.Stage
 @using VirtualEconomyIndex.Web.Features.Images
 @using VirtualEconomyIndex.Web.Pages.Items.Surprise
@@ -12,10 +13,13 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel> Text
 @inject IDisplayFormatter Format
 @inject IItemPictureColour PictureColour
+@inject VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexPageBodyBuilder IndexPages
 @{
-    var lead = Model is { ItemCount: > 0, MarketplaceCount: > 0 }
-        ? Text["Lead", Format.FormatCount(Model.ItemCount, CountContext.Table), Model.MarketplaceCount].Value
-        : Model.Description;
+    var lead = Model is { ItemCount: > 0, GameTiles.Count: > 0 }
+        ? Text["LeadForGames", Format.FormatCount(Model.ItemCount, CountContext.Table), Model.GameTiles.Count].Value
+        : Model is { ItemCount: > 0, MarketplaceCount: > 0 }
+            ? Text["Lead", Format.FormatCount(Model.ItemCount, CountContext.Table), Model.MarketplaceCount].Value
+            : Model.Description;
     var opening = Model.ItemOfTheDay is { } today
         ? new StageContent(
             Model.Heading,
@@ -37,14 +41,23 @@
     /// <summary>The blue of the name mark, for the days before the first prices.</summary>
     private const int NeutralOpeningTint = 8;
 
-    /// <summary>The colour of the index stage.</summary>
-    private const int IndexTint = 7;
-
     /// <summary>The colour of the "Surprise me" stage.</summary>
     private const int SurpriseTint = 3;
 }
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 200)" />
 <vc:stage content="@opening" />
+@if (Model.GameTiles.Count > 0)
+{
+    <section class="page-section" aria-labelledby="games-heading">
+        <h2 id="games-heading">@Text["GamesHeading"]</h2>
+        <ul class="item-grid item-grid--games">
+            @foreach (var tile in Model.GameTiles)
+            {
+                <li><vc:item-graph-tile content="@tile" /></li>
+            }
+        </ul>
+    </section>
+}
 @foreach (var (movers, headingKey, headingIdentifier) in new[] { (Model.Gainers, "GainersHeading", "gainers-heading"), (Model.Losers, "LosersHeading", "losers-heading") })
 {
     if (movers.Count == 0)
@@ -65,7 +78,7 @@
 @if (Model.FeaturedIndex is { Value: not null } index)
 {
     <div class="page-section home-index">
-        <vc:stage heading-level="2" content="@(new StageContent(index.Name, Lead: Text["IndexLead"].Value, Tint: IndexTint, Number: Format.FormatIndexValue(index.Value.Value), ChangePercent: Model.FeaturedIndexPoints.Count < SvgChartRenderer.MinimumPoints ? index.ChangePercent : null, ChangeWindow: Text["Window24Hours"].Value, Note: Text["IndexNote"].Value, Points: Model.FeaturedIndexPoints, PointFormat: new StageNumberFormat("", 2), ActionText: Text["IndexAction"].Value, ActionUrl: HomeModel.IndexPath(index.Slug)))" />
+        <vc:stage heading-level="2" content="@(new StageContent(index.Name, Lead: Text["IndexLead"].Value, Tint: IndexPages.StageHue(index.Slug), Number: Format.FormatIndexValue(index.Value.Value), ChangePercent: Model.FeaturedIndexPoints.Count < SvgChartRenderer.MinimumPoints ? index.ChangePercent : null, ChangeWindow: Text["Window24Hours"].Value, Note: Text["IndexNote"].Value, Points: Model.FeaturedIndexPoints, PointFormat: new StageNumberFormat("", 2), ActionText: Text["IndexAction"].Value, ActionUrl: HomeModel.IndexPath(index.Slug)))" />
     </div>
 }
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 200, 500)" />
@@ -94,8 +107,8 @@
         <vc:stage heading-level="2" content="@(new StageContent(Text["SurpriseHeading"].Value, Lead: Text["SurpriseLead"].Value, ImageKey: surprisePicture, Tint: PictureColour.GetHueStep(surprisePicture) ?? SurpriseTint, ActionText: Text["SurpriseAction"].Value, ActionUrl: SurpriseMeEndpointModule.PathFor(surprise.GameSlug)))" />
     </div>
 }
-@* One game whose prices already lead the page needs no list of its own. *@
-@if (Model.Games.Count > 1 || (Model.Games.Count == 1 && Model.ItemOfTheDay is null))
+@* The list stands in for the pictures above while the games have no prices; one game whose prices already lead the page needs neither. *@
+@if (Model.GameTiles.Count == 0 && (Model.Games.Count > 1 || (Model.Games.Count == 1 && Model.ItemOfTheDay is null)))
 {
     <section class="page-section" aria-labelledby="games-heading">
         <h2 id="games-heading">@Text["GamesHeading"]</h2>
@@ -121,13 +134,17 @@
 {
     <section class="page-section" aria-labelledby="tools-heading">
         <h2 id="tools-heading">@Text["ToolsHeading"]</h2>
-        <ul class="headline-list">
+        <ul class="feature-cards">
             @foreach (var tool in Model.Tools)
             {
                 <li>
-                    <a class="headline-list__link" href="@tool.Path">
-                        <span class="headline-list__title">@tool.Title</span>
-                        <span class="headline-list__text">@tool.Summary</span>
+                    <a class="feature-card feature-card--tint" data-item-tint="@ItemTintColour.AttributeValue(tool.Tint)" href="@tool.Path">
+                        @if (tool.ImageKey is not null)
+                        {
+                            <item-image image-key="@tool.ImageKey" alt="" size="128" class="feature-card__image" />
+                        }
+                        <h3 class="feature-card__title">@tool.Title</h3>
+                        <span class="feature-card__text">@tool.Summary</span>
                     </a>
                 </li>
             }
@@ -138,17 +155,7 @@
 {
     <section class="page-section" aria-labelledby="articles-heading">
         <h2 id="articles-heading">@Text["ArticlesHeading"]</h2>
-        <ul class="headline-list">
-            @foreach (var article in Model.Articles)
-            {
-                <li>
-                    <a class="headline-list__link" href="@article.Path">
-                        <span class="headline-list__title">@article.Title</span>
-                        <span class="headline-list__text">@article.Description</span>
-                    </a>
-                </li>
-            }
-        </ul>
+        <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="Model.Articles" />
     </section>
 }
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

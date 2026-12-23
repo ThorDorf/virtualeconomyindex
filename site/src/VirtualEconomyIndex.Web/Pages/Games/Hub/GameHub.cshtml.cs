@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
@@ -38,6 +39,7 @@ public sealed class GameHubModel(
     IItemListQuery itemListQuery,
     IAllItemsPageQuery allItemsPageQuery,
     IMostValuableItemQuery mostValuableItemQuery,
+    IGameShowpieceQuery gameShowpieceQuery,
     IndexChartDataFactory chartDataFactory,
     IMarketMapQuery marketMapQuery,
     MarketMapBuilder marketMapBuilder,
@@ -68,13 +70,16 @@ public sealed class GameHubModel(
 
     public IReadOnlyList<BudgetItem> BudgetItems { get; private set; } = [];
 
+    /// <summary>The picture of the "Surprise me" stage, or null.</summary>
+    public string? SurpriseImageKey { get; private set; }
+
     public IReadOnlyList<GameHubMoverReadModel> Gainers { get; private set; } = [];
 
     public IReadOnlyList<GameHubMoverReadModel> Losers { get; private set; } = [];
 
     public IReadOnlyList<GameHubContainerReadModel> NewestContainers { get; private set; } = [];
 
-    /// <summary>The opening of a game without an index: the item that rose most this week. Null when the game has an index or nothing rose.</summary>
+    /// <summary>The opening of a game without an index: the item that rose most this week, or the one that stands for the game when nothing rose. Null when the game has an index or no price.</summary>
     public StageContent? Stage { get; private set; }
 
     /// <summary>The items that rose most this week, after the one on the stage.</summary>
@@ -87,6 +92,9 @@ public sealed class GameHubModel(
 
     /// <summary>The background colour of the category cards.</summary>
     public string Tint { get; private set; } = string.Empty;
+
+    /// <summary>"Market today" is left out with fewer numbers.</summary>
+    public int MarketTileMinimumCount => options.Value.MarketTileMinimumCount;
 
     /// <summary>This many categories are cards; the others are named in one list.</summary>
     public int CategoryCardCount => options.Value.CategoryCardCount;
@@ -127,6 +135,7 @@ public sealed class GameHubModel(
         var items = await marketMapQuery.GetAsync(hub.Game.Slug, options.Value.MarketItemReadCount, cancellationToken);
         MarketMap = marketMapBuilder.BuildMap(hub.Game.Slug, items, chartRange, isRangeChosen: range is not null);
         BudgetItems = marketMapBuilder.BuildBudget(items);
+        SurpriseImageKey = items.Where(item => pictureColour.HasClearColour(item.ImageSourceUrl)).Select(item => item.ImageSourceUrl).Skip(options.Value.SurprisePictureRank - 1).FirstOrDefault();
         Gainers = SelectMovers(hub.Gainers, []);
         Losers = SelectMovers(hub.Losers, Gainers);
         NewestContainers = hub.NewestContainers.Where(container => container.ImageSourceUrl is not null).Take(options.Value.CardCount).ToList();
@@ -172,15 +181,16 @@ public sealed class GameHubModel(
             .ToList();
         if (rising.Count == 0)
         {
+            Stage = await BuildShowpieceStageAsync(game, shortName, itemCount, cancellationToken);
             return;
         }
 
         var first = rising[0];
         Stage = new StageContent(
             Heading,
-            Lead: itemCount is { } count ? text.ForGame("StageLead", shortName, formatter.FormatCount(count, CountContext.Table)) : null,
+            Lead: LeadOf(shortName, itemCount),
             ImageKey: string.IsNullOrWhiteSpace(first.ImageSourceUrl) ? null : first.ImageSourceUrl,
-            ImageAlternativeText: first.Name,
+            ImageAlternativeText: AlternativeTextOf(first.Name, first.ImageSourceUrl),
             Tint: pictureColour.GetHueStep(first.ImageSourceUrl, game.Slug),
             Number: formatter.FormatPrice(first.ReferencePrice!.Amount),
             ChangePercent: first.ChangePercent7Days,
@@ -204,6 +214,33 @@ public sealed class GameHubModel(
                 item.Sparkline.Select(point => point.Value).ToList()))
             .ToList();
     }
+
+    private async Task<StageContent?> BuildShowpieceStageAsync(GameHubGameReadModel game, string shortName, int? itemCount, CancellationToken cancellationToken)
+    {
+        var showpiece = (await gameShowpieceQuery.GetAsync(cancellationToken)).FirstOrDefault(candidate => candidate.GameSlug == game.Slug);
+        return showpiece is null
+            ? null
+            : new StageContent(
+                Heading,
+                Lead: LeadOf(shortName, itemCount),
+                ImageKey: string.IsNullOrWhiteSpace(showpiece.ImageSourceUrl) ? null : showpiece.ImageSourceUrl,
+                ImageAlternativeText: AlternativeTextOf(showpiece.ItemName, showpiece.ImageSourceUrl),
+                Tint: pictureColour.GetHueStep(showpiece.ImageSourceUrl, game.Slug),
+                Number: formatter.FormatPrice(showpiece.Price, showpiece.CurrencyCode),
+                Note: showpiece.ItemName,
+                UpdatedAt: new DateTimeOffset(showpiece.CalculatedAtUtc),
+                Points: showpiece.Closes.Select(close => new ChartPoint(close.Date, close.Value)).ToList(),
+                PointFormat: formatter.PricesAreConvertible ? StageNumberFormat.Dollars : StageNumberFormat.Gold,
+                ActionText: showpiece.IsItemPageServed ? text.ForGame("StageAction", shortName) : null,
+                ActionUrl: showpiece.IsItemPageServed ? ItemPageBodyBuilder.ItemPath(game.Slug, showpiece.ItemSlug) : null,
+                Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
+    }
+
+    private string? LeadOf(string shortName, int? itemCount) =>
+        itemCount is { } count ? text.ForGame("StageLead", shortName, formatter.FormatCount(count, CountContext.Table)) : null;
+
+    /// <summary>One of our own drawings is no picture of the item, so it has no words of its own.</summary>
+    private static string AlternativeTextOf(string itemName, string? imageSourceUrl) => ItemDrawing.IsDrawing(imageSourceUrl) ? string.Empty : itemName;
 
     private void FillMetadata(GameHubReadModel hub, GameListEntryReadModel? listEntry, IndexPageReadModel? chartIndex)
     {
@@ -314,7 +351,7 @@ public sealed class GameHubModel(
         var slug = hub.Game.Slug;
         var lists = priceListOptions.Value.Games.GetValueOrDefault(slug)?.Lists.OrderBy(list => list.Value.SortOrder).AsEnumerable() ?? [];
         var cards = lists
-            .Select(list => new GameHubCategoryCard(priceListText[list.Key + ".LinkText"].Value, ItemPriceListReader.PathOf(slug, list.Key), null))
+            .Select(list => new GameHubCategoryCard(priceListText[list.Key + ".LinkText"].Value, ItemPriceListReader.PathOf(slug, list.Key), null, list.Value.Drawing is { } drawing ? ItemDrawing.Prefix + drawing : null))
             .Concat(linkable.Select(category => new GameHubCategoryCard(
                 category.Name,
                 GameHubPaths.Category(slug, category.Path),

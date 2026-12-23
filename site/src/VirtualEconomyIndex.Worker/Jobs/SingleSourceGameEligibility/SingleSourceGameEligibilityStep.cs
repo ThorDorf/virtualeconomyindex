@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MySqlConnector;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob;
 using VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Rules;
 using VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Steps;
@@ -24,7 +25,7 @@ internal sealed partial class SingleSourceGameEligibilityStep(
 {
     private static readonly string Statement = $"""
         SELECT page.identifier, page.entity_identifier, page.passes_data_quality, page.data_quality_reason, page.data_quality_failed_since_date,
-            item.image_source_url IS NOT NULL OR item.image_file_name IS NOT NULL,
+            COALESCE(item.image_source_url NOT LIKE '{ItemDrawing.Prefix}%', FALSE) OR item.image_file_name IS NOT NULL,
             item.category_identifier IS NOT NULL,
             {DataQualitySql.CurrentMarketplaces("item.default_variant_identifier")},
             {DataQualitySql.HistoryDays("item.default_variant_identifier")}

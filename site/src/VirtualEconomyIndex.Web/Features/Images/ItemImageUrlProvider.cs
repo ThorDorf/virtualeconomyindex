@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Domain.Catalogue;
 
 namespace VirtualEconomyIndex.Web.Features.Images;
 
@@ -8,6 +9,11 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 {
     /// <summary>The path before the key in every Steam item picture address, on every Steam host.</summary>
     private const string SteamPicturePath = "/economy/image/";
+
+    private const string DrawingPath = "/images/objects/";
+
+    /// <summary>The widths our own drawings are stored in, smallest first.</summary>
+    private static readonly int[] DrawingWidths = [256, 512];
 
     private readonly ItemImageOptions options;
     private readonly HashSet<int> sizes;
@@ -23,6 +29,12 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 
     public string? GetUrl(string? imageKey, int widthPixels, ItemImageFormat format = ItemImageFormat.Default)
     {
+        if (ItemDrawing.FileNameOf(imageKey) is { } drawing)
+        {
+            var stored = Array.Find(DrawingWidths, width => width >= widthPixels);
+            return stored == 0 || !sizes.Contains(widthPixels) ? null : string.Create(CultureInfo.InvariantCulture, $"{DrawingPath}{drawing}-{stored}.webp");
+        }
+
         if (string.IsNullOrWhiteSpace(imageKey) || options.Mode == ItemImageMode.Placeholder || !sizes.Contains(widthPixels))
         {
             return null;

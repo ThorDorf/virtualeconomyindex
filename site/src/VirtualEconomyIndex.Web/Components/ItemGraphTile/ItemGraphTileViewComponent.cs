@@ -51,7 +51,8 @@ public sealed class ItemGraphTileViewComponent : ViewComponent
             graph.IsEmpty ? null : graph.PolylinePoints,
             ground,
             GraphViewBox,
-            content.Caption);
+            content.Caption,
+            content.Note);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/ItemGraphTile/Default.cshtml", model);

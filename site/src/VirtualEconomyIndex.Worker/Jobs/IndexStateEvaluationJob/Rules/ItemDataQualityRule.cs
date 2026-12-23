@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using MySqlConnector;
+using VirtualEconomyIndex.Domain.Catalogue;
 
 namespace VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Rules;
 
@@ -16,7 +17,7 @@ internal sealed class ItemDataQualityRule(
 {
     private static readonly string Statement = $"""
         SELECT item.identifier,
-            item.image_source_url IS NOT NULL OR item.image_file_name IS NOT NULL,
+            COALESCE(item.image_source_url NOT LIKE '{ItemDrawing.Prefix}%', FALSE) OR item.image_file_name IS NOT NULL,
             item.category_identifier IS NOT NULL,
             item.rarity_identifier IS NOT NULL,
             item.default_variant_identifier IS NOT NULL,

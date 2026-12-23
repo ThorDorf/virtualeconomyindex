@@ -34,6 +34,11 @@ public sealed class ItemObjectChooser
         var colour = Find(colourByWord, words)
             ?? options.UsualColours.GetValueOrDefault(drawing)
             ?? options.Colours[SHA256.HashData(Encoding.UTF8.GetBytes(itemName))[0] % options.Colours.Length];
+        if (options.UsualColours.GetValueOrDefault(drawing) != colour && options.ColourSubstitutes.TryGetValue(colour, out var substitute))
+        {
+            colour = substitute;
+        }
+
         return ItemDrawing.KeyOf(drawing, colour);
     }
 
