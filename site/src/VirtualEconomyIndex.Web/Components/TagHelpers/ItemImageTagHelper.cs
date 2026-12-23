@@ -93,7 +93,7 @@ public sealed class ItemImageTagHelper : TagHelper
 
         var doubleUrl = urlProvider.GetUrl(ImageKey, Size * 2);
         var loading = Priority
-            ? "loading=\"eager\" fetchpriority=\"high\" decoding=\"async\""
+            ? "loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\""
             : "loading=\"lazy\" decoding=\"async\"";
 
         // One file for every size is a drawing too.
@@ -170,7 +170,7 @@ public sealed class ItemImageTagHelper : TagHelper
             output.Attributes.SetAttribute("loading", "lazy");
         }
 
-        output.Attributes.SetAttribute("decoding", "async");
+        output.Attributes.SetAttribute("decoding", Priority ? "sync" : "async");
     }
 
     private static string Encode(string value) => WebUtility.HtmlEncode(value);

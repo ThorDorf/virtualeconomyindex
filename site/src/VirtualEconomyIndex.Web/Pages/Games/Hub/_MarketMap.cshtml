@@ -7,6 +7,7 @@
   // Before the first changes are known a tile stands in the colour of its picture instead of in grey.
   var hasChanges = Model.Tiles.Any(tile => tile.Step is not null and not 0);
 }
+<require-script name="picture-morph" />
 <require-script name="item-panel" />
 <require-script name="stage-graph" />
 <section class="market-map" aria-labelledby="@(Model.Identifier)-heading" data-enhance="item-panel">
