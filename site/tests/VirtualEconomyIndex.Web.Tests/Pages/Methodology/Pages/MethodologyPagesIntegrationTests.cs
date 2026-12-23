@@ -74,7 +74,7 @@ public sealed class MethodologyPagesIntegrationTests : IClassFixture<Methodology
         Assert.Single(rows);
         Assert.Contains("Raised the outlier factor.", rows[0].TextContent, StringComparison.Ordinal);
         Assert.Contains(document.QuerySelectorAll("a"), link => link.GetAttribute("href") == "/glossary/lowest-ask/");
-        Assert.Contains("Last updated", document.QuerySelector(".page-header")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Last updated", document.QuerySelector(".item-stage__lead")!.TextContent, StringComparison.Ordinal);
         Assert.Contains("Article", html, StringComparison.Ordinal);
         Assert.Equal("website", document.QuerySelector("meta[property='og:type']")?.GetAttribute("content"));
     }

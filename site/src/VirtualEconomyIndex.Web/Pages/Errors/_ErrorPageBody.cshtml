@@ -2,17 +2,8 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel> Text
 @using VirtualEconomyIndex.Web.Pages.Errors
 @using VirtualEconomyIndex.Web.Pages.Support
-@using VirtualEconomyIndex.Web.Components.Navigation
-@inject INavigationService NavigationService
-@inject Microsoft.Extensions.Localization.IStringLocalizerFactory LocalizerFactory
 @using VirtualEconomyIndex.Web.Components.TagHelpers
 @addTagHelper *, VirtualEconomyIndex.Web
-@{
-    // Only registered pages have a header entry, so no link leads to a page that answers 404 (owner report 2026-12-20).
-    var headerEntries = Model.Kind == ErrorPageKind.NotFound
-        ? await NavigationService.GetEntriesAsync(NavigationArea.Header, Context.RequestAborted)
-        : [];
-}
 @if (Model.Kind == ErrorPageKind.NotFound)
 {
     <div class="error-page" data-error-kind="not-found">
@@ -24,10 +15,7 @@
         </div>
         <ul class="error-page__links">
             <li><a button-variant="Primary" href="/">@Text["LinkHome"]</a></li>
-            @foreach (var entry in headerEntries)
-            {
-                <li><a button-variant="Secondary" href="@entry.Path">@NavigationLabel.Resolve(entry, LocalizerFactory)</a></li>
-            }
+            <li><a button-variant="Secondary" href="@WhereNext.Path(WhereNextPlace.Movers)">@Text["LinkMovers"]</a></li>
             <li><a button-variant="Secondary" href="@WhereNext.Path(WhereNextPlace.Game)">@Text["LinkGame"]</a></li>
         </ul>
     </div>

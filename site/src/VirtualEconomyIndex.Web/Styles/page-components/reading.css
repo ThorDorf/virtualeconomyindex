@@ -4,7 +4,7 @@
 */
 
 .article-layout,
-.page__main:has(> .prose, > article > .prose) {
+.page__main:has(> .prose) {
   --reading-width: var(--container-prose);
   --reading-wide: 60rem;
 }
@@ -42,8 +42,7 @@
 
 /* The text. */
 .article-layout > .prose,
-.page__main > .prose,
-.page__main > article > .prose {
+.page__main > .prose {
   max-width: none;
   padding-block-start: calc(var(--spacing) * 10);
   font-size: 1.125rem;
@@ -60,8 +59,7 @@
 }
 
 .article-layout > .prose > *,
-.page__main > .prose > *,
-.page__main > article > .prose > * {
+.page__main > .prose > * {
   max-width: var(--reading-width);
   margin-inline: auto;
 }
@@ -161,8 +159,7 @@
   padding-block-start: calc(var(--spacing) * 8);
 }
 
-.article-contents summary::-webkit-details-marker,
-.article-layout__sources summary::-webkit-details-marker {
+.article-layout summary::-webkit-details-marker {
   display: none;
 }
 
@@ -249,8 +246,7 @@
 
 @media (width >= 48rem) {
   .article-layout > .prose,
-  .page__main > .prose,
-  .page__main > article > .prose {
+  .page__main > .prose {
     font-size: 1.1875rem;
     line-height: 1.7;
   }
@@ -264,13 +260,17 @@
 
 /* A stage without a graph gives its height to the picture. */
 @media (width >= 48rem) {
-  .item-stage:has(~ :is(.article-layout, .glossary-term)):not(:has(.stage-graph)) .item-stage__image {
+  .item-stage:has(+ .prose) {
+    min-height: 26rem;
+  }
+
+  .item-stage:has(~ :is(.article-layout, .glossary-term, .prose)):not(:has(.stage-graph)) .item-stage__image {
     inset-block: calc(var(--spacing) * 10);
     width: 46%;
   }
 }
 
-.item-stage:has(~ :is(.article-layout, .glossary-term)):not(:has(.stage-graph)) .item-stage__image {
+.item-stage:has(~ :is(.article-layout, .glossary-term, .prose)):not(:has(.stage-graph)) .item-stage__image {
   margin-block-end: 0;
 }
 
@@ -370,19 +370,11 @@
   .editorial-shelves {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: calc(var(--spacing) * 6);
+    column-gap: calc(var(--spacing) * 5);
   }
 
-  .editorial-shelf:has(li:nth-child(3)) {
+  .editorial-shelf:has(li + li + li) {
     grid-column: 1 / -1;
-  }
-
-  .editorial-shelf .editorial-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .editorial-shelf:has(li:nth-child(3)) .editorial-tiles {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

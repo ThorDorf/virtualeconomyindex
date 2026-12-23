@@ -18,7 +18,7 @@ related-tools: []
 related-items: []
 related-terms:
   - refined-metal
-  - unusual-quality
+  - unusual
   - virtual-economy
 disclosure: none
 ---
@@ -44,5 +44,5 @@ Source: [Team Fortress Wiki, Key](https://wiki.tf2.com/wiki/Key).
 ## Related terms
 
 - [Refined metal](/glossary/refined-metal/)
-- [Unusual](/glossary/unusual-quality/)
+- [Unusual](/glossary/unusual/)
 - [Virtual economy](/glossary/virtual-economy/)

@@ -44,7 +44,7 @@ public sealed class GlossaryHubModelTests
 
         await model.OnGetAsync(CancellationToken.None);
 
-        Assert.Equal(["Spread", "Wear"], model.Groups.SelectMany(group => group.Entries).Select(term => term.Term));
+        Assert.Equal(["Wear", "Spread"], model.Groups.SelectMany(group => group.Entries).Select(term => term.Text));
     }
 
     [Fact]
