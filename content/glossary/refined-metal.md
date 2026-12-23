@@ -45,5 +45,3 @@ Source: [Team Fortress 2 Wiki, Mann Co. Supply Crate Key](https://wiki.tf2.com/w
 - [Virtual economy](/glossary/virtual-economy/)
 - [Spread](/glossary/spread/)
 - [Strange](/glossary/strange/)
-
-More detail: [Why Team Fortress 2 prices are in keys and metal](/learn/why-team-fortress-2-prices-are-in-keys-and-metal/).

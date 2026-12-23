@@ -44,5 +44,3 @@ Source: [EVE University Wiki, Trade hubs](https://wiki.eveuniversity.org/Trade_h
 - [Jita](/glossary/jita/)
 - [Hauling](/glossary/hauling/)
 - [Market region](/glossary/market-region/)
-
-More detail: [EVE Online trade hubs compared](/learn/eve-online-trade-hubs-compared/).

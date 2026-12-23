@@ -25,11 +25,65 @@ public sealed class CollectedHistoryStore(MySqlDataSource dataSource)
         WHERE mapping.external_item_identifier IN (
         """;
 
+    /// <summary>Every lookup in the two large tables is by the start of their primary key.</summary>
+    private const string VariantsWithoutGraphStatement = """
+        SELECT variant.identifier
+        FROM item_variants AS variant
+        JOIN games AS game ON game.identifier = variant.game_identifier AND game.slug = @gameSlug
+        WHERE variant.identifier > @afterVariantIdentifier
+            AND (SELECT first_row.history_basis FROM reference_price_daily AS first_row WHERE first_row.variant_identifier = variant.identifier ORDER BY first_row.price_date LIMIT 1) = 'Archive'
+            AND EXISTS (SELECT 1 FROM source_price_daily AS daily WHERE daily.variant_identifier = variant.identifier AND daily.source_name = @sourceName)
+        ORDER BY variant.identifier
+        LIMIT @count
+        """;
+
+    private const string VariantsWithoutPriceStatement = """
+        SELECT COUNT(*)
+        FROM item_variants AS variant
+        JOIN games AS game ON game.identifier = variant.game_identifier AND game.slug = @gameSlug
+        WHERE NOT EXISTS (SELECT 1 FROM reference_price_daily AS own_row WHERE own_row.variant_identifier = variant.identifier)
+            AND EXISTS (SELECT 1 FROM source_price_daily AS daily WHERE daily.variant_identifier = variant.identifier AND daily.source_name = @sourceName)
+        """;
+
     private const string StoredSeriesPrefix = """
         SELECT variant_identifier, MIN(price_date), MAX(price_date), COUNT(*)
         FROM source_price_daily
         WHERE source_name = @sourceName AND variant_identifier IN (
         """;
+
+    /// <summary>
+    /// The next variants of a game that have a series of the source and a price of our own, but no backcast day before it: they were
+    /// loaded before their first own price.
+    /// </summary>
+    public async Task<IReadOnlyList<int>> ReadVariantsWithoutGraphAsync(string gameSlug, string sourceName, int afterVariantIdentifier, int count, CancellationToken cancellationToken)
+    {
+        var variants = new List<int>(count);
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = VariantsWithoutGraphStatement;
+        command.Parameters.AddWithValue("@gameSlug", gameSlug);
+        command.Parameters.AddWithValue("@sourceName", sourceName);
+        command.Parameters.AddWithValue("@afterVariantIdentifier", afterVariantIdentifier);
+        command.Parameters.AddWithValue("@count", count);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            variants.Add(reader.GetInt32(0));
+        }
+
+        return variants;
+    }
+
+    /// <summary>The number of variants of a game that have a series of the source and no price of our own yet.</summary>
+    public async Task<long> CountVariantsWithoutPriceAsync(string gameSlug, string sourceName, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = VariantsWithoutPriceStatement;
+        command.Parameters.AddWithValue("@gameSlug", gameSlug);
+        command.Parameters.AddWithValue("@sourceName", sourceName);
+        return Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), CultureInfo.InvariantCulture);
+    }
 
     /// <summary>The variants with these item identifiers at the marketplace.</summary>
     public async Task<IReadOnlyDictionary<string, long>> ReadMappedVariantsAsync(string marketplaceSlug, IReadOnlyList<string> externalIdentifiers, CancellationToken cancellationToken)

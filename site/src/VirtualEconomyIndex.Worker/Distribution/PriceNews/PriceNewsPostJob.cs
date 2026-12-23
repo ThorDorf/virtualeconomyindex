@@ -4,7 +4,7 @@ using VirtualEconomyIndex.Worker.Scheduling;
 
 namespace VirtualEconomyIndex.Worker.Distribution.PriceNews;
 
-/// <summary>Plans the first idea of the list that is true now and was not posted lately; one per run, so that a day is spread.</summary>
+/// <summary>Plans the first idea of the list that is true now and was not posted lately; spread over the day.</summary>
 public sealed class PriceNewsPostJob(
     PriceIdeaWriter writer,
     IDistributionPostPlanner planner,
@@ -27,6 +27,12 @@ public sealed class PriceNewsPostJob(
         if (IdeasOf(await store.GetKeysSinceAsync(now.Date, cancellationToken).ConfigureAwait(false)).Count >= options.Value.PostsPerDay)
         {
             return JobStepResult.Completed(0, 0, "enough for today");
+        }
+
+        if (now.Hour < options.Value.FirstHourUtc
+            || IdeasOf(await store.GetKeysSinceAsync(now.AddMinutes(-options.Value.MinutesBetweenPosts), cancellationToken).ConfigureAwait(false)).Count > 0)
+        {
+            return JobStepResult.Completed(0, 0, "not time for the next one yet");
         }
 
         var recent = IdeasOf(await store.GetKeysSinceAsync(now.AddDays(-options.Value.DaysBetweenRepeats), cancellationToken).ConfigureAwait(false));

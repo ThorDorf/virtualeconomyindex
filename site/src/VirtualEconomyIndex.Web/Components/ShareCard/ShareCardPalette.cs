@@ -17,11 +17,18 @@ public static class ShareCardPalette
     public const double GroundLightness = 0.34;
     public const double GroundChroma = 0.06;
 
+    /// <summary>The bright ground of a picture of someone's own items, the same in both themes, and its ink.</summary>
+    public const double BrightLightness = 0.84;
+    public const double BrightChroma = 0.105;
+    public const string BrightInk = "#17171a";
+
     private const double DegreesPerStep = 30;
 
     public static string Stage(int? hueStep) => ToHexadecimal(StageLightness, hueStep is null ? 0 : StageChroma, hueStep ?? 0);
 
     public static string Ground(int? hueStep) => ToHexadecimal(GroundLightness, hueStep is null ? 0 : GroundChroma, hueStep ?? 0);
+
+    public static string Bright(int? hueStep) => ToHexadecimal(BrightLightness, hueStep is null ? 0 : BrightChroma, hueStep ?? 0);
 
     /// <summary>OKLCH to sRGB with the matrices of the CSS Color 4 specification.</summary>
     private static string ToHexadecimal(double lightness, double chroma, int hueStep)

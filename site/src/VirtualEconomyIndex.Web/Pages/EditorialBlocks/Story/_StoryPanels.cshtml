@@ -2,17 +2,20 @@
 @model StoryPanelsViewModel
 @addTagHelper *, VirtualEconomyIndex.Web
 <require-style name="story" />
-<div class="story-panels@(Model.Panels.Count == 1 ? " story-panels--single" : null)">
+<div class="story-panels@(Model.Panels.Count == 1 ? " story-panels--single" : null)@(Model.AreCards ? " story-panels--cards" : null)@(Model.Detail is null ? null : " story-panels--closeup story-panels--" + Model.Detail)">
   @foreach (var panel in Model.Panels)
   {
       <a class="story-panel" href="@panel.Url" data-item-tint="@(panel.Tint?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "none")">
-        <item-image class="story-panel__picture" image-key="@panel.ImageKey" alt="" size="512" />
-        <span class="story-panel__label">@panel.Label</span>
-        @if (panel.Kind is not null)
+        <span class="story-panel__frame"><item-image class="story-panel__picture" image-key="@panel.ImageKey" alt="@(panel.Number.Length == 0 ? panel.Label : null)" size="512" /></span>
+        @if (panel.Number.Length > 0)
         {
-            <span class="story-panel__kind">@panel.Kind</span>
+            <span class="story-panel__label">@panel.Label</span>
+            @if (panel.Kind is not null)
+            {
+                <span class="story-panel__kind">@panel.Kind</span>
+            }
+            <strong class="story-panel__number numeric">@panel.Number</strong>
         }
-        <strong class="story-panel__number numeric">@panel.Number</strong>
       </a>
   }
 </div>

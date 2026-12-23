@@ -44,5 +44,3 @@ Source: [EVE University Wiki, Trade hubs](https://wiki.eveuniversity.org/Trade_h
 - [Trade hub](/glossary/trade-hub/)
 - [Jita](/glossary/jita/)
 - [Market order](/glossary/market-order/)
-
-More detail: [EVE Online trade hubs compared](/learn/eve-online-trade-hubs-compared/).

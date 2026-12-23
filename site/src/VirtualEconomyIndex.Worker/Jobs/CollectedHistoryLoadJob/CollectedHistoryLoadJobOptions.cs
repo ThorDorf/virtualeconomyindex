@@ -19,6 +19,10 @@ public sealed class CollectedHistoryLoadJobOptions
     [Range(1, 100)]
     public int MinimumMatchedPercent { get; set; }
 
+    /// <summary>Series whose missing graph is drawn together; the deadline of the step is checked between batches.</summary>
+    [Range(1, 500)]
+    public int GraphsPerBatch { get; set; }
+
     /// <summary>The wait before a file whose items are not in the catalogue yet is read again.</summary>
     [Range(1, 1440)]
     public int RetryMinutes { get; set; }

@@ -5,10 +5,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Site;
-using VirtualEconomyIndex.Web.Components.Breadcrumb;
-using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
-using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -20,7 +17,7 @@ using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
 
 namespace VirtualEconomyIndex.Web.Pages.Learn.Articles;
 
-/// <summary><c>/learn/</c>: every published article and guide in one row of tiles for each game, newest first (task WEB-041 step 4).</summary>
+/// <summary><c>/learn/</c>: every published article in one grid: those the configuration puts first, then the newest.</summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.Editorial)]
 public sealed class LearnHubModel(
     IContentDocumentService contentDocumentService,
@@ -31,11 +28,8 @@ public sealed class LearnHubModel(
     IOptions<LearnOptions> options,
     IStringLocalizer<LearnHubModel> text) : PublicPageModel
 {
-    /// <summary>The articles by game; empty when nothing is published.</summary>
-    public IReadOnlyList<GameGroup<EditorialTile>> Groups { get; private set; } = [];
-
-    /// <summary>The opening of the page, with the picture of the newest article about an open game.</summary>
-    public StageContent Stage { get; private set; } = null!;
+    /// <summary>The articles about open games; empty when nothing is published.</summary>
+    public IReadOnlyList<EditorialTile> Tiles { get; private set; } = [];
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
@@ -46,9 +40,12 @@ public sealed class LearnHubModel(
             return NotFound();
         }
 
-        var articles = (await ArticleList.ReadAllAsync(contentDocumentService, cancellationToken)).Where(article => options.Value.IsListed(article.UrlPath)).ToList();
         var games = await gameListQuery.GetAsync(cancellationToken);
-        Groups = await BuildGroupsAsync(articles, games, cancellationToken);
+        var articles = (await ArticleList.ReadAllAsync(contentDocumentService, cancellationToken))
+            .Where(article => options.Value.IsListed(article.UrlPath) && GameGroups.IsOpen(article.GameSlug, games))
+            .OrderBy(article => options.Value.PlaceOf(article.UrlPath))
+            .ToList();
+        Tiles = await showcaseBuilder.BuildTilesAsync(articles.Select(article => article.UrlPath), cancellationToken);
 
         this.SetPageType(WebPageTypes.EditorialHub);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["Title"].Value);
@@ -66,34 +63,6 @@ public sealed class LearnHubModel(
             new BreadcrumbEntry(text["Heading"].Value, null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
-        Stage = await BuildStageAsync(articles, games, cancellationToken);
         return Page();
-    }
-
-    private async Task<IReadOnlyList<GameGroup<EditorialTile>>> BuildGroupsAsync(IReadOnlyList<ContentSummary> articles, GameListReadModel games, CancellationToken cancellationToken)
-    {
-        var groups = new List<GameGroup<EditorialTile>>();
-        foreach (var group in GameGroups.Create(articles, article => article.GameSlug, games))
-        {
-            groups.Add(new GameGroup<EditorialTile>(group.Game, await showcaseBuilder.BuildTilesAsync(group.Entries.Select(article => article.UrlPath), cancellationToken)));
-        }
-
-        return groups;
-    }
-
-    private async Task<StageContent> BuildStageAsync(IReadOnlyList<ContentSummary> articles, GameListReadModel games, CancellationToken cancellationToken)
-    {
-        IReadOnlyList<BreadcrumbItem> trail = [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))];
-        var newestOpen = articles.FirstOrDefault(article => GameGroups.IsOpen(article.GameSlug, games));
-        var newest = newestOpen is null ? null : await contentDocumentService.GetByUrlPathAsync(newestOpen.UrlPath, cancellationToken);
-        var showcase = newest is null ? EditorialShowcase.Empty : await showcaseBuilder.BuildAsync(newest, cancellationToken);
-        var stage = showcase.ToStage(text["Heading"].Value, text["Introduction"].Value, trail) with
-        {
-            Choices = Groups.Count < 2 ? null : [.. Groups.Select(group => new ChoiceItem(group.Game?.ShortName ?? text["AllGames"].Value, "#" + group.Identifier))],
-            ChoicesLabel = text["GamesLabel"].Value,
-        };
-        return newest is null
-            ? stage
-            : stage with { ActionText = text["NewestAction"].Value, ActionUrl = newest.UrlPath };
     }
 }

@@ -44,5 +44,3 @@ Source: [Final Fantasy XIV Online Wiki, Gil](https://ffxiv.consolegameswiki.com/
 - [Market board](/glossary/market-board/)
 - [Market board tax](/glossary/market-board-tax/)
 - [Virtual economy](/glossary/virtual-economy/)
-
-More detail: [Final Fantasy XIV market tax explained](/learn/final-fantasy-xiv-market-tax-explained/).

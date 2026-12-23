@@ -17,6 +17,14 @@ public sealed class PriceNewsOptions
     [Range(1, 24)]
     public int PostsPerDay { get; set; } = 4;
 
+    /// <summary>The time between two ideas. The job runs far more often, so that the first one goes out soon after a publish.</summary>
+    [Range(1, 1440)]
+    public int MinutesBetweenPosts { get; set; } = 180;
+
+    /// <summary>The day starts at this hour, so that the posts meet players in Europe and America awake.</summary>
+    [Range(0, 23)]
+    public int FirstHourUtc { get; set; } = 11;
+
     /// <summary>The same idea comes back after this many days at the earliest.</summary>
     [Range(1, 1000)]
     public int DaysBetweenRepeats { get; set; } = 120;

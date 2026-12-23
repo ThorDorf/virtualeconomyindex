@@ -19,11 +19,17 @@ public sealed record HigherOrLowerItemName(string Title, string Kind)
     public static HigherOrLowerItemName Of(HigherOrLowerItemReadModel item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        var parts = item.ItemName.TrimStart('★', ' ').Split(NameBar).ToList();
-        var titlePosition = parts.Count > 1 && item.CategoryPath?.Split('/')[0] != CategoryWithNameFirst ? 1 : 0;
+        return Of(item.ItemName, item.VariantLabel, item.CategoryPath);
+    }
+
+    public static HigherOrLowerItemName Of(string itemName, string variantLabel, string? categoryPath)
+    {
+        ArgumentNullException.ThrowIfNull(itemName);
+        var parts = itemName.TrimStart('★', ' ').Split(NameBar).ToList();
+        var titlePosition = parts.Count > 1 && categoryPath?.Split('/')[0] != CategoryWithNameFirst ? 1 : 0;
         var title = parts[titlePosition];
         parts.RemoveAt(titlePosition);
-        if (VariantLabels.Shown(item.VariantLabel) is { } label)
+        if (VariantLabels.Shown(variantLabel) is { } label)
         {
             parts.Add(label);
         }

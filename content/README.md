@@ -166,6 +166,9 @@ Articles told in pictures. When one of these is the first thing in a text, it op
 |---|---|
 | `{{pair:<item-slug>:<item-slug>}}` | Two items against each other on their own colours, with picture and price. `<item-slug>/<variant-slug>` picks a variant, `<item-slug>@<game-slug>` an item of another game. |
 | `{{board:<item-slug>:<item-slug>…}}` | Up to 12 items beside each other. |
+| `{{closeup:<shadow\|stamp>:<item-slug>:<item-slug>}}` | The same place on two trading cards, large, with their prices. With one card only the picture is shown. |
+| `{{training-pair:<way>:<way>}}` | What two ways to train a skill cost. A way is `<list>/<method>/<item-slug>`, with `/<level>` for less than the highest level, or a list by itself for its cheapest way. |
+| `{{training-figure:<cost\|units\|hours>:<way>}}` | One number about a way, in a sentence. Hours need `UnitsPerHour` of the method in `Web.ItemPriceLists.json`. |
 | `{{times:<item-slug>:<item-slug>}}` | In a sentence: how many of the second item the first one buys. |
 | `{{show:<item-slug>}}` | One item, as large as the screen. |
 | `{{case-story:knife:<case-slug>}}` | What a knife costs from the case, and what the middle knife of the case costs to buy. |

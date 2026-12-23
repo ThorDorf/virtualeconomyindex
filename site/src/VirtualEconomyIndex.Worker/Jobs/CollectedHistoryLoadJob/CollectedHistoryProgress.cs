@@ -69,4 +69,15 @@ internal sealed class CollectedHistoryFileProgress
     public DateTime? NextAttemptAtUtc { get; set; }
 
     public bool IsLoaded { get; set; }
+
+    /// <summary>The last variant whose missing graph was drawn in the current pass.</summary>
+    public int DrawnVariantIdentifier { get; set; }
+
+    /// <summary>Passes over the missing graphs that ended.</summary>
+    public int DrawAttemptCount { get; set; }
+
+    public DateTime? NextDrawAtUtc { get; set; }
+
+    /// <summary>True once (nearly) every loaded series has met a price of our own, so that its graph could be drawn.</summary>
+    public bool IsDrawn { get; set; }
 }

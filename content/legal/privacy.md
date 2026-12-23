@@ -98,6 +98,8 @@ No. We make no automated decisions that have legal effect on you or similarly af
 
 If you sign in with Steam or connect your inventory, we store your Steam identifier, display name and avatar URL, and the contents of your inventory with its value history. We store nothing else from Steam. Display name and avatar are refreshed, not archived.
 
+On the page "My Steam items" you enter a profile without signing in. We ask Steam for its public inventory, keep the result in memory for up to one hour and then forget it. We write neither the profile nor its items to a disk or a database.
+
 ## Where do item images come from?
 
 Item images load from Valve's servers. Your browser therefore sends your IP address to Valve's image hosts on every page that shows item images. We do not control what Valve does with it. Valve is an independent controller.

@@ -44,5 +44,3 @@ Source: [EVE University Wiki, Trading](https://wiki.eveuniversity.org/Trading).
 - [Spread](/glossary/spread/)
 - [Broker fee](/glossary/broker-fee/)
 - [Market region](/glossary/market-region/)
-
-More detail: [How the EVE Online market works](/learn/how-the-eve-online-market-works/).

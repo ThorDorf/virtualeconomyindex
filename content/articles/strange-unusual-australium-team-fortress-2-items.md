@@ -94,7 +94,7 @@ Genuine is similar. It marks items that came with a promotion, for example with 
 1. **Compare the full name.** One word more or less makes it a different item.
 2. **Check for "Not Usable in Crafting".** Such items usually cost less.
 3. **Ignore the kill count.** It does not survive the sale.
-4. **Turn keys and metal into dollars.** Our article on [keys and metal](/learn/why-team-fortress-2-prices-are-in-keys-and-metal/) shows how, and the item pages here show both.
+4. **Turn keys and metal into dollars.** The item pages here show both. [What metal is worth](/glossary/refined-metal/).
 
 You find the items we follow on the [Team Fortress 2 page](/tf2/), and what each marketplace charges on the page about [marketplaces](/marketplaces/).
 

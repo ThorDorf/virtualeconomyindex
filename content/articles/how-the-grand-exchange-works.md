@@ -62,7 +62,7 @@ The [tax](/glossary/grand-exchange-tax/) is never more than 5 million for one it
 ## How much can you trade?
 
 - **Slots:** 8 offers for members, 3 for free players.
-- **Buy limit:** a largest amount of each item every four hours. [How the limits work](/learn/grand-exchange-buy-limits-explained/).
+- **Buy limit:** a largest amount of each item every four hours. [What a limit is](/glossary/buy-limit/).
 - **Size:** since 30 September 2026 an offer can be larger than 2,147,483,647 gold, paid with platinum tokens.
 
 ## How long does it take?
