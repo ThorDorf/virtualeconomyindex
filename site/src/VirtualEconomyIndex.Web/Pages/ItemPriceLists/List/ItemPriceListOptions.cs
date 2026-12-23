@@ -27,6 +27,10 @@ public sealed class ItemPriceListOptions
     [Range(1, 365)]
     public int MinimumTradedDays { get; set; }
 
+    /// <summary>The share of the named items that need a price. Below it a list ranks and compares nothing: the best item may be one of those still missing.</summary>
+    [Range(0, 100)]
+    public int MinimumPricedItemsPercent { get; set; }
+
     /// <summary>How many days a close may be away from the day it stands for.</summary>
     [Range(0, 14)]
     public int ChangeToleranceDays { get; set; }
