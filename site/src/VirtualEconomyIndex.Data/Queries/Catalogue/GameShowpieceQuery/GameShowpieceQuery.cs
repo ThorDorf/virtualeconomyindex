@@ -43,14 +43,8 @@ internal sealed class GameShowpieceQuery(
         }
 
         var variants = chosen.Select(entry => entry.Item.VariantIdentifier).ToList();
-        var firstDate = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime).AddDays(1 - options.Value.HistoryDays);
-        var closes = (await context.Set<ReferencePriceDaily>()
-                .AsNoTracking()
-                .Where(day => variants.Contains(day.VariantIdentifier) && day.ClosePrice != null && day.PriceDate >= firstDate)
-                .OrderBy(day => day.PriceDate)
-                .Select(day => new { day.VariantIdentifier, day.PriceDate.Year, day.PriceDate.Month, day.PriceDate.Day, Close = day.ClosePrice!.Value })
-                .ToListAsync(cancellationToken))
-            .ToLookup(day => day.VariantIdentifier, day => new SparklinePointReadModel(new DateOnly(day.Year, day.Month, day.Day), day.Close));
+        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+        var closes = await DailyCloses.ReadAsync(context, variants, today.AddDays(1 - options.Value.HistoryDays), today, cancellationToken);
 
         return [.. chosen.Select(entry => new GameShowpieceReadModel(
             entry.Game.Slug,

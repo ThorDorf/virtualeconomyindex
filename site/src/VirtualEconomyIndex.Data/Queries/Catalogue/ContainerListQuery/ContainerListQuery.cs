@@ -152,7 +152,7 @@ internal sealed class ContainerListQuery(
     };
 
     /// <summary>The last <see cref="SparklineDays"/> daily closes of each default variant of the page, by primary key.</summary>
-    private async Task<Dictionary<int, List<SparklinePointReadModel>>> ReadSparklinesAsync(
+    private async Task<ILookup<int, SparklinePointReadModel>> ReadSparklinesAsync(
         List<ContainerListRow> rows,
         CancellationToken cancellationToken)
     {
@@ -162,56 +162,18 @@ internal sealed class ContainerListQuery(
             .Distinct()
             .ToList();
 
-        var sparklines = new Dictionary<int, List<SparklinePointReadModel>>();
-        if (variantIdentifiers.Count == 0)
-        {
-            return sparklines;
-        }
-
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        var firstDate = today.AddDays(1 - SparklineDays);
-
-        var points = await context.Set<ReferencePriceDaily>()
-            .AsNoTracking()
-            .Where(daily => variantIdentifiers.Contains(daily.VariantIdentifier)
-                && daily.ClosePrice != null
-                && daily.PriceDate >= firstDate)
-            .OrderBy(daily => daily.VariantIdentifier)
-            .ThenBy(daily => daily.PriceDate)
-            .Select(daily => new ContainerListSparklineRow
-            {
-                VariantIdentifier = daily.VariantIdentifier,
-                Year = daily.PriceDate.Year,
-                Month = daily.PriceDate.Month,
-                Day = daily.PriceDate.Day,
-                ClosePrice = daily.ClosePrice!.Value,
-            })
-            .ToListAsync(cancellationToken);
-
-        foreach (var point in points)
-        {
-            if (!sparklines.TryGetValue(point.VariantIdentifier, out var list))
-            {
-                list = [];
-                sparklines[point.VariantIdentifier] = list;
-            }
-
-            list.Add(new SparklinePointReadModel(new DateOnly(point.Year, point.Month, point.Day), point.ClosePrice));
-        }
-
-        return sparklines;
+        return await DailyCloses.ReadAsync(context, variantIdentifiers, today.AddDays(1 - SparklineDays), today, cancellationToken);
     }
 
-    private static ContainerListContainerReadModel ToContainer(ContainerListRow row, Dictionary<int, List<SparklinePointReadModel>> sparklines)
+    private static ContainerListContainerReadModel ToContainer(ContainerListRow row, ILookup<int, SparklinePointReadModel> sparklines)
     {
         PriceReadModel? referencePrice = row is { ReferencePrice: { } amount, CalculatedAtUtc: { } calculatedAtUtc }
             ? new PriceReadModel(amount, ReferenceCurrencyCode, null, null, DateTime.SpecifyKind(calculatedAtUtc, DateTimeKind.Utc))
             : null;
 
         IReadOnlyList<SparklinePointReadModel> sparkline =
-            row.DefaultVariantIdentifier is { } variantIdentifier && sparklines.TryGetValue(variantIdentifier, out var points)
-                ? points
-                : [];
+            row.DefaultVariantIdentifier is { } variantIdentifier ? [.. sparklines[variantIdentifier]] : [];
 
         return new ContainerListContainerReadModel(
             row.ContainerIdentifier,
