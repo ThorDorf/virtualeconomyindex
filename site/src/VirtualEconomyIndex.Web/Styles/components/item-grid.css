@@ -92,9 +92,17 @@
 
 /* The price of the most valuable item of a category, the one number of its card. */
 .category-card__price {
+  white-space: normal;
   margin: calc(var(--spacing) * 4) 0 0;
   font-size: var(--text-heading-2);
   line-height: 1.1;
   font-weight: 600;
   letter-spacing: var(--text-heading-2--letter-spacing);
+}
+
+/* A price of millions has to fit half a phone; its unit may go to a second line. */
+@media (width < 48rem) {
+  .category-card__price {
+    font-size: var(--text-heading-3);
+  }
 }

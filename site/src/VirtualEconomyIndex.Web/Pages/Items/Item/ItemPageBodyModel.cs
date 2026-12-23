@@ -36,6 +36,7 @@ public sealed record ItemPageBodyModel(
     string? ShownVariantLabel,
     ChoiceItem? PriceListLink,
     string? PriceSourceUrl,
+    int? SeasonDay,
     IReadOnlyList<MarketplaceOffer> Offers,
     bool HasMarketplaceComparison,
     string AfterFeesMethodologyPath,

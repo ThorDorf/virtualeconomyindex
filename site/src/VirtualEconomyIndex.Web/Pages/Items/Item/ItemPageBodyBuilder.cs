@@ -119,6 +119,7 @@ public sealed class ItemPageBodyBuilder(
             ShownVariantLabel: item.Variants.Count > 1 ? variant?.Label : null,
             PriceListLink: sections.Select(section => section.Model).OfType<PriceListsSectionModel>().FirstOrDefault()?.StageLink,
             PriceSourceUrl: options.Value.PriceSourceUrls.GetValueOrDefault(item.Game.Slug),
+            SeasonDay: SeasonDay(item.Game.Slug, dataUpdated),
             Offers: offers,
             HasMarketplaceComparison: !hasOnePriceSource,
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath,
@@ -132,6 +133,14 @@ public sealed class ItemPageBodyBuilder(
             IsNameFirst: item.Breadcrumb.Any(entry => options.Value.NameFirstCategories.Contains(entry.Name)),
             Colour: ItemColour.From(GameAttributeSerializer.Deserialize<ItemColourAttributes>(item.Item.AttributesJson)));
     }
+
+    /// <summary>The day of the season the price is from, the first day being 1; null without a season or before it.</summary>
+    private int? SeasonDay(string gameSlug, DateTime? pricedAtUtc) =>
+        pricedAtUtc is { } pricedAt
+        && options.Value.SeasonStarts.TryGetValue(gameSlug, out var firstDay)
+        && DateOnly.FromDateTime(pricedAt).DayNumber - firstDay.DayNumber + 1 is > 0 and var day
+            ? day
+            : null;
 
     /// <summary>Takes the items of the price list tiles out of the related items, so no item is offered twice.</summary>
     private static List<RenderedPageSection> WithoutRepeatedItems(IReadOnlyList<RenderedPageSection> sections)
