@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Site;
@@ -8,14 +9,21 @@ namespace VirtualEconomyIndex.Data.Queries.Site;
 
 internal sealed class ServedPathsQuery(VirtualEconomyIndexDbContext context) : IServedPathsQuery
 {
-    public async Task<IReadOnlyList<string>> GetAsync(CancellationToken cancellationToken) =>
-        await context.Set<PageIndexState>()
-            .AsNoTracking()
-            .Where(state => state.State != IndexState.Hidden
-                && (state.PageType == PageType.Item
-                    || state.PageType == PageType.Container
-                    || state.PageType == PageType.Collection
-                    || state.PageType == PageType.Index))
-            .Select(state => state.UrlPath)
+    private const int PathsPerRow = 1000;
+
+    /// <summary>With many games these are tens of thousands of paths, and receiving rows is what takes the time: the database sends a thousand paths in a row.</summary>
+    public async Task<IReadOnlyList<string>> GetAsync(CancellationToken cancellationToken)
+    {
+        var hidden = nameof(IndexState.Hidden);
+        var rows = await context.Database
+            .SqlQuery<string>($"""
+                SELECT CAST(JSON_ARRAYAGG(url_path) AS CHAR) AS Value
+                FROM page_index_states
+                WHERE state <> {hidden}
+                    AND page_type IN ({nameof(PageType.Item)}, {nameof(PageType.Container)}, {nameof(PageType.Collection)}, {nameof(PageType.Index)})
+                GROUP BY FLOOR(identifier / {PathsPerRow})
+                """)
             .ToListAsync(cancellationToken);
+        return [.. rows.SelectMany(row => JsonSerializer.Deserialize<string[]>(row)!)];
+    }
 }
