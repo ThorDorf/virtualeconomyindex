@@ -37,6 +37,9 @@ public sealed record ItemListBodyModel(
     /// <summary>The address an item of the list leads to.</summary>
     public required Func<ItemListItemReadModel, string> ItemPathOf { get; init; }
 
+    /// <summary>The price of an item in the second currency of its game; null when there is none.</summary>
+    public Func<ItemListItemReadModel, string?> SecondPriceOf { get; init; } = _ => null;
+
     /// <summary>The filters above the list.</summary>
     public required ItemListFilterBar FilterBar { get; init; }
 

@@ -29,6 +29,7 @@
         observedAt = item.ReferencePrice is null ? (DateTimeOffset?)null : new DateTimeOffset(item.ReferencePrice.ObservedAtUtc),
         source = item.ReferencePrice is null ? null : Text["PriceSource"].Value,
       }),
+      ["second-price"] = Model.SecondPriceOf(item) is { } secondPrice ? new StringHtmlContent(secondPrice) : Formatter.MissingValueHtml(),
       ["change-24-hours"] = await Html.PartialAsync("_ItemListChangeCell", item.ChangePercent24Hours),
       ["change-7-days"] = await Html.PartialAsync("_ItemListChangeCell", item.ChangePercent7Days),
       ["change-30-days"] = await Html.PartialAsync("_ItemListChangeCell", item.ChangePercent30Days),
@@ -69,7 +70,7 @@
       }
       @foreach (var card in Model.GraphTiles.Count > 0 ? [] : Model.Cards)
       {
-        <li><vc:item-card name="@card.Name" url="@card.Url" image-key="@card.ImageKey" price="@card.Price" change-percent="@card.ChangePercent" change-window="@card.ChangeWindow" grade="@card.Grade" /></li>
+        <li><vc:item-card name="@card.Name" url="@card.Url" image-key="@card.ImageKey" price="@card.Price" change-percent="@card.ChangePercent" change-window="@card.ChangeWindow" grade="@card.Grade" note="@card.Note" /></li>
       }
     </ul>
     }
