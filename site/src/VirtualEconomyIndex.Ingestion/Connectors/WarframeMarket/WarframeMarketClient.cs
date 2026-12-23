@@ -12,7 +12,8 @@ namespace VirtualEconomyIndex.Ingestion.Connectors.WarframeMarket;
 /// <param name="Name">The English name.</param>
 /// <param name="Tags">What it is, for example "prime" and "set".</param>
 /// <param name="MaximumRank">The highest rank of a mod or an arcane.</param>
-public sealed record WarframeMarketItem(string Slug, string Name, IReadOnlyList<string> Tags, int? MaximumRank);
+/// <param name="Picture">The path of its picture on warframe.market, or null.</param>
+public sealed record WarframeMarketItem(string Slug, string Name, IReadOnlyList<string> Tags, int? MaximumRank, string? Picture = null);
 
 /// <summary>The best orders of an item, in platinum; null where nobody offers.</summary>
 public sealed record WarframeMarketOffers(decimal? LowestSellOrder, decimal? HighestBuyOrder);
@@ -42,7 +43,7 @@ public sealed class WarframeMarketClient(IHttpClientFactory httpClientFactory, I
         [
             .. (items?.Data ?? [])
                 .Where(item => !string.IsNullOrEmpty(item.Slug) && !string.IsNullOrWhiteSpace(item.Texts?.English?.Name) && item is { Subtypes: not { Count: > 0 }, MaximumAmberStars: null, MaximumCyanStars: null, MaximumCharges: null })
-                .Select(item => new WarframeMarketItem(item.Slug!, item.Texts!.English!.Name!.Trim(), item.Tags ?? [], item.MaximumRank > 0 ? item.MaximumRank : null)),
+                .Select(item => new WarframeMarketItem(item.Slug!, item.Texts!.English!.Name!.Trim(), item.Tags ?? [], item.MaximumRank > 0 ? item.MaximumRank : null, item.Texts.English.Icon)),
         ];
     }
 
@@ -121,7 +122,7 @@ public sealed class WarframeMarketClient(IHttpClientFactory httpClientFactory, I
 
     private sealed record TextsRow([property: JsonPropertyName("en")] TextRow? English);
 
-    private sealed record TextRow(string? Name);
+    private sealed record TextRow(string? Name, string? Icon);
 
     private sealed record SetRow(List<ItemRow>? Items);
 

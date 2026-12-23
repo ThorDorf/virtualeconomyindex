@@ -64,7 +64,8 @@ public abstract class TradingCardsCatalogueImportJobBase(
             settings.ItemClassKey,
             [settings.MarketplaceSlug],
             [.. sealedProducts.Concat(cardItems).Select(item => item.CategoryName).Distinct(StringComparer.Ordinal)],
-            settings.BatchSize);
+            settings.BatchSize,
+            settings.PictureAddressPattern);
 
         // Rows written by an earlier step are followed now, so the list keeps its order only while the snapshot stays the same.
         var position = state is not null && state.ItemCount == items.Count ? state.Position : null;

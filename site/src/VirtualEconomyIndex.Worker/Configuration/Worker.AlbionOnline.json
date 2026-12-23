@@ -15,6 +15,7 @@
   },
   "AlbionOnline": {
     "GameSlug": "albion",
+    "PictureAddressPattern": "https://render.albiononline.com/v1/item/{0}.png",
     "ItemClassKey": "Item",
     "MarketplaceSlugs": [
       "albion-caerleon",

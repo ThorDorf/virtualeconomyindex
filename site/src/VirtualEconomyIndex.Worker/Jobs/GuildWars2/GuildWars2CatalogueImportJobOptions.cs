@@ -11,6 +11,9 @@ public sealed class GuildWars2CatalogueImportJobOptions
     [Required]
     public string GameSlug { get; set; } = string.Empty;
 
+    /// <summary>The address of the picture of an item, with <c>{0}</c> for what names it at the source; null for none.</summary>
+    public string? PictureAddressPattern { get; set; }
+
     /// <summary><c>item_classes.class_key</c> of the items in that game.</summary>
     [Required]
     public string ItemClassKey { get; set; } = string.Empty;
