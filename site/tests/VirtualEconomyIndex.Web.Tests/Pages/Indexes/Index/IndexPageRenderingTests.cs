@@ -110,7 +110,9 @@ public sealed class IndexPageRenderingTests
     public async Task The_download_link_and_its_data_node_appear_only_while_the_data_interface_is_on()
     {
         const string Address = "https://virtualeconomyindex.com/api/v1/indexes/sample-index/history.csv";
-        using var closed = new HubTestHost(indexPage: HubSamples.IndexPage());
+        using var closed = new HubTestHost(
+            indexPage: HubSamples.IndexPage(),
+            settings: new Dictionary<string, string?> { ["Features:PublicApi"] = "false" });
         using var open = new HubTestHost(
             indexPage: HubSamples.IndexPage(),
             settings: new Dictionary<string, string?> { ["Features:PublicApi"] = "true" });
