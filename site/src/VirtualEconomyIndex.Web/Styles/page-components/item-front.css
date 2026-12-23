@@ -213,19 +213,6 @@
 .item-front .price-display[class] .price-display__value {
   color: var(--color-ink);
   letter-spacing: -0.04em;
-  transition: color 500ms;
-}
-
-.item-front [data-counting="up"] .price-display[class] .price-display__value,
-.item-front[data-arriving] .price-display[class]:has(.price-display__change--gain) .price-display__value {
-  color: var(--color-gain);
-  transition: none;
-}
-
-.item-front [data-counting="down"] .price-display[class] .price-display__value,
-.item-front[data-arriving] .price-display[class]:has(.price-display__change--loss) .price-display__value {
-  color: var(--color-loss);
-  transition: none;
 }
 
 .item-front .price-display__change {
@@ -277,7 +264,7 @@
   display: block;
 }
 
-.item-front:is([data-reading], [data-arriving]) .price-display__change {
+.item-front[data-reading] .price-display__change {
   display: flex;
   visibility: hidden;
 }

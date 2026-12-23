@@ -32,7 +32,7 @@
             {
               <span class="item-deck__detail">@item.Detail</span>
             }
-            <span class="item-deck__price numeric@(ItemDeckViewComponent.PriceClassOf(item.PriceText))" data-deck-price>@item.PriceText</span>
+            <span class="item-deck__price numeric@(ItemDeckViewComponent.PriceClassOf(item.PriceText))">@item.PriceText</span>
             <span class="item-deck__change numeric@(item.ChangePercent is null ? null : isGain ? " item-deck__change--gain" : " item-deck__change--loss")">@if (item.ChangePercent is not null)
               {<text>@(isGain ? "▲" : "▼") @Formatter.FormatChangePercent(item.ChangePercent) @item.ChangeWindow</text>}</span>
           </a>
