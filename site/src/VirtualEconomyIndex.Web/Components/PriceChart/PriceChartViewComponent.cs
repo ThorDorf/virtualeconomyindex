@@ -37,6 +37,7 @@ public sealed class PriceChartViewComponent : ViewComponent
     /// <param name="summary">The generated sentence of section 6.5; the label of the plot and the printed summary. Required.</param>
     /// <param name="range">The range shown. Required; it cannot be a locked range.</param>
     /// <param name="lockedRanges">The ranges that are part of Plus: links to the pricing page.</param>
+    /// <param name="omittedRanges">The ranges that get no button, because the values do not fill them.</param>
     /// <param name="seriesUrl">The JSON address the upgrade script reads, or null.</param>
     /// <param name="unit">What the values are.</param>
     /// <param name="comparisonSeries">More series, at most five; accepted and ignored until the comparison task.</param>
@@ -52,7 +53,8 @@ public sealed class PriceChartViewComponent : ViewComponent
         ChartUnit unit = ChartUnit.Currency,
         IReadOnlyList<NamedSeries>? comparisonSeries = null,
         bool tableOpen = false,
-        bool tableOnly = false)
+        bool tableOnly = false,
+        IReadOnlyList<ChartRange>? omittedRanges = null)
     {
         ArgumentNullException.ThrowIfNull(series);
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
@@ -69,6 +71,7 @@ public sealed class PriceChartViewComponent : ViewComponent
         var request = HttpContext.Request;
         var path = request.PathBase.Add(request.Path).Value ?? "/";
         var links = ChartRangeLinks.Build(path, request.QueryString, range, lockedRanges)
+            .Where(link => omittedRanges is null || !omittedRanges.Contains(link.Range))
             .Select(link => new PriceChartRangeLinkModel(link, localizer[LabelKey(link.Range)].Value))
             .ToList();
 
@@ -94,7 +97,7 @@ public sealed class PriceChartViewComponent : ViewComponent
                 .Select(tick => (tick.PositionPercent / 100m * SvgChartRenderer.ViewBoxHeight).ToString(CoordinateFormat, CultureInfo.InvariantCulture))
                 .ToList(),
             DataSummaryText: localizer["ShowDataTable"].Value,
-            DataCaption: localizer["DataCaption", title].Value,
+            DataCaption: localizer[ChartDataTableBuilder.IsByWeek(series) ? "DataCaptionByWeek" : "DataCaption", title].Value,
             TableOnly: tableOnly,
             DataTableOpen: tableOpen,
             DataColumns: BuildColumns(),

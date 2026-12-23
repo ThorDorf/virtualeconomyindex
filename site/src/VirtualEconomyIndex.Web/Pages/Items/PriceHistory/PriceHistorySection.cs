@@ -1,8 +1,6 @@
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
-using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
-using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.PriceChart;
@@ -15,20 +13,17 @@ namespace VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 
 /// <summary>
 /// Section 6 of the item page and the variant page (task WEB-021): the daily reference closes of the selected variant.
-/// Only the free ranges reach this section (the page answers 404 for the others), and the history is clipped to the longest
-/// public range, so locked data is never in the page (decision MON-1).
+/// Only the free ranges reach this section (the page answers 404 for the others), and the history is clipped to a year, so
+/// locked data is never in the page (decision MON-1).
 /// </summary>
 public sealed class PriceHistorySection(
     IPriceHistoryQuery priceHistoryQuery,
-    IVariantPageQuery variantPageQuery,
     IDisplayFormatter formatter,
     IStringLocalizer<PriceHistorySection> text,
-    IOptions<ChartSeriesOptions> chartSeriesOptions,
+    IOptions<ItemPriceHistoryOptions> options,
     ImportedHistoryRules importedHistory,
     TimeProvider timeProvider) : IPageSection<ItemPageContext>
 {
-    private static readonly IReadOnlyList<ChartRange> LockedRanges = [ChartRange.OneYear, ChartRange.All];
-
     public int Order => 1340;
 
     public string PartialPath => "~/Pages/Items/PriceHistory/_PriceHistory.cshtml";
@@ -37,16 +32,13 @@ public sealed class PriceHistorySection(
     {
         ArgumentNullException.ThrowIfNull(context);
         var variant = context.SelectedVariant;
-        var rangeValue = ChartRangeLinks.Value(context.Range);
-        if (variant is null || !ChartSeriesRange.TryGetDays(rangeValue, out var days))
+        if (variant is null || !ItemHistoryRanges.TryGetDays(context.Range, options.Value.MaximumDays, out var days))
         {
             return null;
         }
 
         var item = context.Item;
-        var window = ChartSeriesWindow.Create(
-            timeProvider.GetUtcNow().UtcDateTime,
-            Math.Min(days, chartSeriesOptions.Value.MaximumDays));
+        var window = ChartSeriesWindow.Create(timeProvider.GetUtcNow().UtcDateTime, days);
         var history = await priceHistoryQuery.GetAsync(
             variant.Identifier,
             marketplaceIdentifier: null,
@@ -68,13 +60,18 @@ public sealed class PriceHistorySection(
             summary = text["Summary", subject, FormatDate(points[0].Date), FormatDate(points[^1].Date)].Value;
         }
 
-        // The series endpoint of WEB-014 answers 404 for a hidden variant page, so no address is given for one.
-        var variantPage = await variantPageQuery.GetAsync(item.Game.Slug, item.Item.Slug, variant.Slug, cancellationToken);
-        var seriesUrl = variantPage is null || variantPage.IndexState == IndexState.Hidden
-            ? null
-            : SeriesUrl(item.Game.Slug, item.Item.Slug, variant.Slug, context.Range);
-
-        return new PriceHistoryModel(text["Title"].Value, points, summary, context.Range, LockedRanges, seriesUrl, ImportedText(points, item.Game.Slug), importedHistory.CreditOf(item.Game.Slug));
+        var firstDay = await priceHistoryQuery.GetFirstDayAsync(variant.Identifier, cancellationToken);
+        var reachDays = ItemHistoryRanges.ReachDays(firstDay, window);
+        var allowedMissingDays = options.Value.AllowedMissingDays;
+        return new PriceHistoryModel(
+            text["Title"].Value,
+            points,
+            summary,
+            context.Range,
+            ItemHistoryRanges.Months(reachDays, allowedMissingDays),
+            ItemHistoryRanges.Offered(reachDays, allowedMissingDays),
+            ImportedText(points, item.Game.Slug),
+            importedHistory.CreditOf(item.Game.Slug));
     }
 
     /// <summary>The item route of the chart series endpoint for one variant and range; the default range is the bare address.</summary>

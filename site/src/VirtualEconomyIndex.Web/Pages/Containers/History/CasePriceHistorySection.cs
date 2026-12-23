@@ -3,7 +3,6 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Features.PublicData.ChartSeries;
 using VirtualEconomyIndex.Web.Pages.Containers.Case;
 using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
@@ -19,7 +18,7 @@ public sealed class CasePriceHistorySection(
     IPriceHistoryQuery priceHistoryQuery,
     IDisplayFormatter formatter,
     IStringLocalizer<CasePriceHistorySection> text,
-    IOptions<ChartSeriesOptions> chartSeriesOptions,
+    IOptions<ItemPriceHistoryOptions> options,
     TimeProvider timeProvider) : IPageSection<CasePageContext>
 {
     public int Order => 1340;
@@ -29,12 +28,12 @@ public sealed class CasePriceHistorySection(
     public async ValueTask<object?> BuildModelAsync(CasePageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (context.Comparison is not { } comparison || !ChartSeriesRange.TryGetDays(ChartRangeLinks.Value(context.Range), out var days))
+        if (context.Comparison is not { } comparison || !ItemHistoryRanges.TryGetDays(context.Range, options.Value.MaximumDays, out var days))
         {
             return null;
         }
 
-        var window = ChartSeriesWindow.Create(timeProvider.GetUtcNow().UtcDateTime, Math.Min(days, chartSeriesOptions.Value.MaximumDays));
+        var window = ChartSeriesWindow.Create(timeProvider.GetUtcNow().UtcDateTime, days);
         var history = await priceHistoryQuery.GetAsync(
             comparison.VariantIdentifier,
             marketplaceIdentifier: null,
@@ -54,7 +53,16 @@ public sealed class CasePriceHistorySection(
         }
 
         var summary = text["Summary", context.Container.Container.Name, FormatDate(points[0].Date), FormatDate(points[^1].Date)].Value;
-        return new PriceHistoryModel(text["Title"].Value, points, summary, context.Range, [], SeriesUrl: null);
+        var firstDay = await priceHistoryQuery.GetFirstDayAsync(comparison.VariantIdentifier, cancellationToken);
+        var reachDays = ItemHistoryRanges.ReachDays(firstDay, window);
+        var allowedMissingDays = options.Value.AllowedMissingDays;
+        return new PriceHistoryModel(
+            text["Title"].Value,
+            points,
+            summary,
+            context.Range,
+            ItemHistoryRanges.Months(reachDays, allowedMissingDays),
+            ItemHistoryRanges.Offered(reachDays, allowedMissingDays));
     }
 
     private string FormatDate(DateOnly date) =>

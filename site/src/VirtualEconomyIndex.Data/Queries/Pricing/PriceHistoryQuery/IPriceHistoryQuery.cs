@@ -17,4 +17,7 @@ public interface IPriceHistoryQuery
         DateTime toUtc,
         PriceHistoryGranularity granularity,
         CancellationToken cancellationToken);
+
+    /// <summary>The first day with a daily close of the reference price, or <c>null</c> when there is none or the variant does not exist.</summary>
+    Task<DateOnly?> GetFirstDayAsync(int variantIdentifier, CancellationToken cancellationToken);
 }
