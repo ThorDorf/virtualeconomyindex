@@ -41,3 +41,5 @@ If a normal skin and its StatTrak form in the same exterior are listed at differ
 - [Factory New](/glossary/factory-new/)
 
 See it on the site: the item page of [AK-47 | Redline](/cs2/items/ak-47-redline/) shows a reference price for each exterior in its normal, StatTrak and Souvenir rows, and the [rifle list](/cs2/rifles/) lists other rifles.
+
+What it costs: [StatTrak or normal: how large is the price premium?](/learn/stattrak-or-normal-how-large-is-the-price-premium/) compares the prices of thousands of skins with and without it.
