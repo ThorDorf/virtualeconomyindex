@@ -6,4 +6,7 @@ public interface IIndexPageQuery
 {
     /// <summary>The page of the index with this slug; <c>null</c> unless the index exists and its status is <c>Live</c>.</summary>
     Task<IndexPageReadModel?> GetAsync(string indexSlug, CancellationToken cancellationToken);
+
+    /// <summary>As <see cref="GetAsync"/>, and also an index with status <c>Draft</c>: its own page says what it measures before it has started.</summary>
+    Task<IndexPageReadModel?> GetIncludingDraftAsync(string indexSlug, CancellationToken cancellationToken) => GetAsync(indexSlug, cancellationToken);
 }

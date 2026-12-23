@@ -108,6 +108,7 @@ public sealed class IndexPageQueryTests : IClassFixture<IndexPageQueryDatabaseRe
         try
         {
             Assert.Null(await GetAsync("cs2-case-index"));
+            Assert.Equal("cs2-case-index", (await GetIncludingDraftAsync("cs2-case-index"))?.Index.Slug);
             var page = await GetAsync(PinnedSlug);
             Assert.NotNull(page);
             Assert.Empty(page.OtherIndexes);
@@ -173,6 +174,12 @@ public sealed class IndexPageQueryTests : IClassFixture<IndexPageQueryDatabaseRe
     {
         await using var provider = CreateProvider();
         return await provider.GetRequiredService<IIndexPageQuery>().GetAsync(indexSlug, CancellationToken.None);
+    }
+
+    private async Task<IndexPageReadModel?> GetIncludingDraftAsync(string indexSlug)
+    {
+        await using var provider = CreateProvider();
+        return await provider.GetRequiredService<IIndexPageQuery>().GetIncludingDraftAsync(indexSlug, CancellationToken.None);
     }
 
     private async Task ExecuteAsync(string commandText)

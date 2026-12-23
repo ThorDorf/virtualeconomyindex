@@ -5,7 +5,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Steps;
 /// <summary>
 /// The state of one page (task ING-040 step 5 as amended by SEO-2 of 2026-12-20), through <see cref="IndexStateRule"/>:
 /// <list type="bullet">
-/// <item><c>Hidden</c> only when the entity has no data at all (no reference price, no marketplace price and no daily close) and the page was never released.</item>
+/// <item><c>Hidden</c> only when the entity has no data at all (no reference price, no marketplace price and no daily close) and the page was never released.
+/// An index page explains what the index measures, so it opens before the first value.</item>
 /// <item><c>NoIndex</c> when pruned, when its inbound links are below <c>LinkGraph:MinimumInboundLinks</c>, or when it does not qualify.
 /// The links do not count for a page in a cohort before <c>IndexationGate:FirstInboundLinkCohort</c>.</item>
 /// <item><c>Indexable</c> when its cohort is <c>Open</c> or <c>Closed</c> and it passes, or it was <c>Indexable</c> and has failed for

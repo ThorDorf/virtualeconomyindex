@@ -235,8 +235,8 @@ public sealed class IndexPageBodyBuilder(
             tiles.Add(new(text["ConstituentCount"].Value, formatter.FormatCount(statistics.ConstituentCount, CountContext.Table)));
         }
 
-        // The market capitalisation is not rebased, so it has no base date to show.
-        if (!IsMarketCapitalisation(slug))
+        // The market capitalisation is not rebased, so it has no base date to show; an index without constituents has not started.
+        if (!IsMarketCapitalisation(slug) && page.Constituents.Count > 0)
         {
             tiles.Add(new(text["BaseDate"].Value, FormatDate(page.Index.BaseDate)));
         }
