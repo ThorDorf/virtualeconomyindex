@@ -22,4 +22,10 @@ internal sealed class SearchResultRow
     public string? NativeCurrencyCode { get; init; }
 
     public bool IsPrefixMatch { get; init; }
+
+    /// <summary>How well the title matches, 0 being the best.</summary>
+    public int Tier { get; init; }
+
+    /// <summary>Orders equally good titles, the highest first (<see cref="SearchWeightOptions"/>).</summary>
+    public double Weight { get; init; }
 }

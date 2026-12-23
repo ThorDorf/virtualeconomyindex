@@ -20,6 +20,4 @@ public sealed class WhatIfPurchaseToolDescriptor(string gameSlug) : IToolDescrip
     public DateOnly LastModifiedOn { get; } = new(2026, 12, 23);
 
     public int? Tint => 2;
-
-    public string? ImageKey => "object:coins-gold";
 }

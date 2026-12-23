@@ -86,7 +86,7 @@ public sealed class GameDeckBuilder(
     }
 
     private static bool HasPictureAndPrice(ItemListItemReadModel item) =>
-        item.ReferencePrice is not null && !string.IsNullOrWhiteSpace(ItemDrawing.RealPicture(item.ImageSourceUrl));
+        item.ReferencePrice is not null && !string.IsNullOrWhiteSpace(item.ImageSourceUrl);
 
     private async Task<IReadOnlyList<ItemListItemReadModel>> ReadChosenAsync(string gameSlug, CancellationToken cancellationToken)
     {
@@ -118,7 +118,7 @@ public sealed class GameDeckBuilder(
 
     private void AddMover(List<ItemDeckItem> items, string gameSlug, IReadOnlyList<GameHubMoverReadModel> movers, int position, string labelKey)
     {
-        var mover = movers.FirstOrDefault(candidate => !string.IsNullOrWhiteSpace(ItemDrawing.RealPicture(candidate.ImageSourceUrl))
+        var mover = movers.FirstOrDefault(candidate => !string.IsNullOrWhiteSpace(candidate.ImageSourceUrl)
             && Math.Abs(candidate.ChangePercent) >= options.Value.DeckMoverMinimumChangePercent);
         if (mover is null || items.Count < position)
         {

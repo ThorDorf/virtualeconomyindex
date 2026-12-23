@@ -2,18 +2,17 @@
 @{
     var progress = Model.Progress!;
 }
-<ol class="answer-track" aria-label="@Model.Text["TrackLabel"]">
+<ol class="price-game__marks" aria-label="@Model.Text["TrackLabel"]">
     @for (var question = 0; question < progress.QuestionCount; question++)
     {
         if (question >= progress.AnswerCount)
         {
-            <li class="answer-track__step@(question == progress.AnswerCount ? " answer-track__step--current" : string.Empty)"><span class="visually-hidden">@Model.Text["TrackOpen"]</span></li>
+            <li class="price-game__mark@(question == progress.AnswerCount ? " price-game__mark--now" : null)"><span class="visually-hidden">@Model.Text["TrackOpen"]</span></li>
         }
         else
         {
             var wasRight = progress.Outcomes[question];
-            var newest = question == progress.AnswerCount - 1 ? " answer-track__step--newest" : string.Empty;
-            <li class="answer-track__step answer-track__step--@(wasRight ? "right" : "wrong")@newest"><icon name="@(wasRight ? "check" : "x")" size="16" /><span class="visually-hidden">@Model.Text[wasRight ? "Right" : "Wrong"]</span></li>
+            <li class="price-game__mark price-game__mark--@(wasRight ? "right" : "wrong")"><icon name="@(wasRight ? "check" : "x")" size="16" /><span class="visually-hidden">@Model.Text[wasRight ? "Right" : "Wrong"]</span></li>
         }
     }
 </ol>

@@ -9,6 +9,13 @@ public static class ItemTintColour
     /// <summary>The number of hues.</summary>
     public const int HueCount = 12;
 
+    /// <summary>The hue of an item without a picture: always the same for the same name, 0 to 11.</summary>
+    public static int OfName(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        return name.Aggregate(0, (sum, character) => ((sum * 31) + character) % 9973) % HueCount;
+    }
+
     /// <summary>The value of the <c>data-item-tint</c> attribute; an item without a stored hue is neutral.</summary>
     /// <param name="hue">0 to 11, or null.</param>
     public static string AttributeValue(int? hue)

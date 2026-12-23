@@ -1,7 +1,9 @@
 @* What a budget buys: the items from the cheapest to the most expensive. The row swipes and the quick choices jump; the script adds the slider. *@
 @model VirtualEconomyIndex.Web.Pages.Games.Hub.BudgetRow
+@inject VirtualEconomyIndex.Web.Features.Images.IItemImageUrlProvider ImageUrls
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.MarketMapBuilder> Text
 <require-style name="budget-row" />
+<require-script name="picture-morph" />
 <require-script name="budget-row" />
 <section class="page-section budget-row" aria-labelledby="budget-heading" data-enhance="budget-row" data-heading="@Model.HeadingWithPrice">
   <h2 id="budget-heading">@Model.Heading</h2>
@@ -20,7 +22,7 @@
       var item = Model.Items[position];
       <li id="budget-@position" data-start="@(item.IsStart ? "true" : "false")">
         <a class="budget-row__item" href="@item.Path">
-          @if (item.ImageKey is not null)
+          @if (ImageUrls.HasPicture(item.ImageKey))
           {
             <item-image class="budget-row__image" image-key="@item.ImageKey" alt="" size="256" />
             <span class="budget-row__name"><item-name text="@item.Name" /></span>
@@ -39,5 +41,5 @@
       </li>
     }
   </ul>
-  <input class="budget-row__slider" type="range" min="0" max="@(Model.Items.Count - 1)" step="1" aria-label="@Text["BudgetLabel"]" hidden>
+  <input class="slider budget-row__slider" type="range" min="0" max="@(Model.Items.Count - 1)" step="1" aria-label="@Text["BudgetLabel"]" hidden>
 </section>

@@ -96,27 +96,18 @@
   opacity: 0.4;
 }
 
-.item-panel .item-stage {
-  --stage-bleed: 0px;
-  --stage-graph-foot: 13rem;
-  --stage-graph-height: 7.5rem;
+/* The opening of the item page takes its narrow form here by itself, because the panel is as narrow as a phone. */
+.item-panel .item-front {
+  --front-bleed: calc(var(--spacing) * -5);
 
   flex: 1 0 auto;
-  min-height: 36rem;
-  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5) calc(var(--spacing) * 6);
+  padding-inline: calc(var(--spacing) * 5);
+  overflow-x: clip;
 }
 
-/* The ranges lead to the page itself; without them the offer fits on the first screen of a phone. */
-.item-panel .item-stage__actions .choice-control {
+/* The ranges lead to the page itself. */
+.item-panel .item-front__foot .choice-control {
   display: none;
-}
-
-.item-panel .item-stage .item-stage__image {
-  min-height: 9rem;
-}
-
-.item-panel .item-stage--with-variants {
-  --stage-graph-foot: 19rem;
 }
 
 @media (width >= 48rem) {
@@ -132,39 +123,5 @@
     .item-panel[open] {
       transform: translateX(100%);
     }
-  }
-
-  .item-panel .item-stage__heading {
-    max-width: none;
-  }
-
-  .item-panel .item-stage :is(h1, h2) {
-    font-size: 2.75rem;
-  }
-
-  .item-panel .item-stage .item-stage__image {
-    position: static;
-    width: 100%;
-    height: 0;
-    min-height: 11rem;
-    margin-block: calc(var(--spacing) * 4) 8rem;
-  }
-
-  .item-panel .item-stage__foot {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .item-panel .item-stage__actions {
-    justify-content: space-between;
-  }
-
-  .item-panel .item-stage__button {
-    flex: 1 1 auto;
-  }
-
-  .item-panel .item-stage .price-display__change {
-    flex-basis: 100%;
-    margin: calc(var(--spacing) * 2) 0 0;
   }
 }

@@ -1,0 +1,7 @@
+@model VirtualEconomyIndex.Web.Pages.Play.HigherOrLower.HigherOrLowerModel
+@using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower
+<input type="hidden" name="@HigherOrLowerModel.RoundParameter" value="@Model.Round" />
+@if (Model.FreeGameNumber is { } freeGameNumber)
+{
+    <input type="hidden" name="@HigherOrLowerModel.GameParameter" value="@freeGameNumber" />
+}

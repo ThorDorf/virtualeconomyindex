@@ -14,7 +14,7 @@ public sealed class IndexesNavigationEntryProvider(IIndexListQuery indexListQuer
     {
         var heading = new NavigationEntry(NavigationArea.Footer, "Indexes", typeof(IndexesNavigationEntryProvider), "/indexes/", 40, null);
         return await HasValueAsync(cancellationToken)
-            ? [heading with { Area = NavigationArea.Header }, heading with { ParentPath = "/indexes/" }]
+            ? [heading, heading with { ParentPath = heading.Path }]
             : [heading];
     }
 

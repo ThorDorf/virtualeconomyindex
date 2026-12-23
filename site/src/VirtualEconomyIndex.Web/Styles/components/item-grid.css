@@ -164,7 +164,7 @@
     padding: calc(var(--spacing) * 7);
   }
 
-  .item-grid--large-first:has(> :nth-child(9)) > :first-child .item-card__name {
+  .item-grid--large-first:has(> :nth-child(9)) > :first-child .item-card:not(.item-card--words) > .item-card__name {
     flex: none;
   }
 
@@ -182,6 +182,11 @@
 @media (width < 40rem) {
   .item-grid--large-first:has(> :nth-child(9)) > :first-child {
     grid-column: 1 / -1;
+  }
+
+  .item-grid--large-first:has(> :nth-child(9)) > :first-child :is(.item-card__link, .price-display) {
+    font-size: 1.625rem;
+    line-height: 1.15;
   }
 }
 

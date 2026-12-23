@@ -41,10 +41,15 @@ public sealed class ToolsSitemapSectionProvider(IEnumerable<IToolDescriptor> des
         }
     }
 
-    /// <summary>Each game's hub, dated by the newest change of its tools, followed by its tools in catalogue order.</summary>
+    /// <summary>The page of every game's tools, then each game's hub, dated by the newest change of its tools, followed by its tools in catalogue order.</summary>
     private static List<SitemapUrl> BuildUrls(IReadOnlyList<IToolDescriptor> released)
     {
         var urls = new List<SitemapUrl>();
+        if (released.Count > 0)
+        {
+            urls.Add(new SitemapUrl(ToolsDiscoveryPaths.OverviewPath, ToUtc(released.Max(descriptor => descriptor.LastModifiedOn))));
+        }
+
         var gameGroups = released
             .GroupBy(descriptor => descriptor.GameSlug, StringComparer.Ordinal)
             .OrderBy(group => group.Key, StringComparer.Ordinal);

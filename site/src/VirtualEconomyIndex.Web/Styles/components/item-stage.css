@@ -106,6 +106,15 @@
   pointer-events: none;
 }
 
+/* Without a line below it the picture takes that room, and the stage is only as tall as it needs. */
+.item-stage:not(.item-stage--without-picture, :has(.stage-graph)) {
+  min-height: 36rem;
+}
+
+.item-stage:not(:has(.stage-graph)) .item-stage__image {
+  margin-block-end: calc(var(--spacing) * 6);
+}
+
 .item-stage__foot {
   display: flex;
   flex-direction: column;
