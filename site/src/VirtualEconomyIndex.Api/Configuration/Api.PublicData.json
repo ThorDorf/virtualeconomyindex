@@ -1,0 +1,16 @@
+{
+  "Features": {
+    "PublicApi": true
+  },
+  "Api": {
+    "GameSlugs": [ "cs2" ],
+    "MinimumMarketplaces": 2,
+    "ItemHistoryDays": 90,
+    "DefaultPageSize": 100,
+    "MaximumPageSize": 500,
+    "RequestsPerWindow": 30,
+    "WindowSeconds": 3600,
+    "BrowserCacheSeconds": 60,
+    "AttributionText": "Data: virtualeconomyindex.com"
+  }
+}

@@ -16,7 +16,7 @@ public sealed class ItemPageOptions
 
     /// <summary>The games with one price source, which is not a shop: their pages have no marketplace comparison table.</summary>
     [Required]
-    public IReadOnlyList<string> GamesWithOnePriceSource { get; set; } = ["mtg"];
+    public IReadOnlyList<string> GamesWithOnePriceSource { get; set; } = ["mtg", "pokemon", "yu-gi-oh"];
 
     /// <summary>The methodology page of the price after fees, linked under the comparison table.</summary>
     [Required]
@@ -33,11 +33,17 @@ public sealed class ItemPageOptions
     /// <summary>The background colour (hue step 0 to 11) by game slug, for games whose items have no pictures to take one from.</summary>
     public Dictionary<string, int> GameTints { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>The background colour (hue step 0 to 11) of the pictures we drew ourselves, by their address; one that is not named, such as a white hat, is neutral.</summary>
+    public Dictionary<string, int> PictureTints { get; } = new(StringComparer.Ordinal);
+
     /// <summary>
     /// Where the prices come from, by game slug, for games with one source. The texts <c>PriceBasis.&lt;slug&gt;</c>,
     /// <c>PriceSourceLead.&lt;slug&gt;</c> and <c>PriceSourceName.&lt;slug&gt;</c> go with it.
     /// </summary>
     public Dictionary<string, string> PriceSourceUrls { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The first day of the current season, by game slug, for games whose economy starts again every season; the text is <c>SeasonDay.&lt;slug&gt;</c>.</summary>
+    public Dictionary<string, DateOnly> SeasonStarts { get; } = new(StringComparer.Ordinal);
 
     /// <summary>An item has a similar price when it costs at most this many times as much, and at least that part; only for games with their own currency.</summary>
     [Range(1.0, 100.0)]

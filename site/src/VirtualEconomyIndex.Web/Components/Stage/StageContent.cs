@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Html;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
+using VirtualEconomyIndex.Web.Components.TradingCard;
 
 namespace VirtualEconomyIndex.Web.Components.Stage;
 
@@ -21,7 +22,7 @@ namespace VirtualEconomyIndex.Web.Components.Stage;
 /// <param name="ChangeWindow">The words after <paramref name="ChangePercent"/>, such as "in 24 hours".</param>
 /// <param name="Note">What the number is, such as "Typical price, Field-Tested".</param>
 /// <param name="UpdatedAt">When the number was last updated.</param>
-/// <param name="Points">The line, oldest first. Fewer than two draw none.</param>
+/// <param name="Points">The line, oldest first. Less than a week draws none.</param>
 /// <param name="PointFormat">How the script prints a value of the line; must match <paramref name="Number"/>.</param>
 /// <param name="Choices">The choices of the line, such as time ranges: plain links.</param>
 /// <param name="ChoicesLabel">The accessible name of <paramref name="Choices"/>.</param>
@@ -30,6 +31,7 @@ namespace VirtualEconomyIndex.Web.Components.Stage;
 /// <param name="Extra">Markup of the page itself beside the button, such as a form.</param>
 /// <param name="Identifier">The id of the stage, for links to it.</param>
 /// <param name="Trail">The breadcrumb, printed on the ground above the name.</param>
+/// <param name="Cards">Drawn trading cards in place of the picture: one stands alone, several stand as a fan.</param>
 public sealed record StageContent(
     string Name,
     string? Kind = null,
@@ -51,4 +53,12 @@ public sealed record StageContent(
     string? ActionUrl = null,
     IHtmlContent? Extra = null,
     string? Identifier = null,
-    IReadOnlyList<BreadcrumbItem>? Trail = null);
+    IReadOnlyList<BreadcrumbItem>? Trail = null,
+    IReadOnlyList<TradingCardContent>? Cards = null)
+{
+    /// <summary>False when the change over the line says nothing, such as that of a small difference between two large amounts; the stage then prints none.</summary>
+    public bool HasMeaningfulChange { get; init; } = true;
+
+    /// <summary>True when the kind is a small line above the name, such as the name of the page above that of the item it opens with. Beside a name of the same size it reads as its first words.</summary>
+    public bool HasSmallKind { get; init; }
+}

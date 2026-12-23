@@ -23,19 +23,24 @@ public sealed class HigherOrLowerRoundReader(
     public DateOnly FirstRoundDate => NewestPriceDate.AddDays(1);
 
     /// <summary>
-    /// Draws a round on the prices of <paramref name="priceDate"/>, or of the newest day with prices when it is null.
+    /// Draws a round of the items of <paramref name="gameSlug"/> on the prices of <paramref name="priceDate"/>, or of the newest day with prices when it is null.
     /// <paramref name="freeGameNumber"/> null is the daily round. Null when the day has too few items, and for
     /// <see cref="FirstRoundDate"/> as soon as a finished day has a round.
     /// </summary>
-    public async Task<HigherOrLowerDrawnRound?> ReadAsync(DateOnly? priceDate, int? freeGameNumber, CancellationToken cancellationToken)
+    public async Task<HigherOrLowerDrawnRound?> ReadAsync(string gameSlug, DateOnly? priceDate, int? freeGameNumber, CancellationToken cancellationToken)
     {
+        if (!options.Value.Games.TryGetValue(gameSlug, out var game))
+        {
+            return null;
+        }
+
         var firstRoundDate = FirstRoundDate;
         if (priceDate is { } day && day != firstRoundDate)
         {
-            return Draw(await itemsQuery.GetAsync(CreateRequest(day, day), cancellationToken), freeGameNumber, hasClosingPrices: true);
+            return Draw(await itemsQuery.GetAsync(CreateRequest(gameSlug, game, day, day), cancellationToken), freeGameNumber, hasClosingPrices: true);
         }
 
-        var finished = await itemsQuery.GetAsync(CreateRequest(OldestPriceDate, NewestPriceDate), cancellationToken);
+        var finished = await itemsQuery.GetAsync(CreateRequest(gameSlug, game, OldestPriceDate, NewestPriceDate), cancellationToken);
         if (Draw(finished, freeGameNumber, hasClosingPrices: true) is { } round)
         {
             return priceDate is null ? round : null;
@@ -43,25 +48,23 @@ public sealed class HigherOrLowerRoundReader(
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var first = await itemsQuery.GetOfFirstHourAsync(
-            CreateRequest(firstRoundDate, firstRoundDate),
+            CreateRequest(gameSlug, game, firstRoundDate, firstRoundDate),
             new DateTime(now.Year, now.Month, now.Day, now.Hour, 0, 0, DateTimeKind.Utc),
-            options.Value.FirstRoundMinimumItemCount,
+            game.FirstRoundMinimumItemCount,
             cancellationToken);
         return Draw(first, freeGameNumber, hasClosingPrices: false);
     }
 
-    private HigherOrLowerItemsRequest CreateRequest(DateOnly oldest, DateOnly newest)
-    {
-        var settings = options.Value;
-        return new HigherOrLowerItemsRequest(
-            settings.GameSlug,
-            oldest,
-            newest,
-            settings.MinimumPrice,
-            settings.MinimumMarketplaceCount,
-            settings.MinimumQuantity,
-            settings.MaximumItemCount);
-    }
+    private static HigherOrLowerItemsRequest CreateRequest(string gameSlug, HigherOrLowerGameOptions game, DateOnly oldest, DateOnly newest) => new(
+        gameSlug,
+        oldest,
+        newest,
+        game.MinimumPrice,
+        game.MinimumMarketplaceCount,
+        game.MinimumQuantity,
+        game.MaximumItemCount,
+        game.RequiresPicture,
+        game.TradeSourceNames.Count == 0 ? null : new HigherOrLowerTradesRequest([.. game.TradeSourceNames], game.TradeDayCount, game.MinimumTradesPerDay));
 
     private HigherOrLowerDrawnRound? Draw(HigherOrLowerItemsReadModel? read, int? freeGameNumber, bool hasClosingPrices)
     {

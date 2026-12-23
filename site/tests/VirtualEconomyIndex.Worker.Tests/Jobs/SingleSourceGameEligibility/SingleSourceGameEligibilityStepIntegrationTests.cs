@@ -103,6 +103,19 @@ public sealed class SingleSourceGameEligibilityStepIntegrationTests(DatabaseFixt
     }
 
     [Theory]
+    [InlineData("5", "1|1")]
+    [InlineData("6", "0|0")]
+    public async Task AnItemListWithEnoughPassingCardsPassesAndEntersTheCohortFirst(string minimum, string expected)
+    {
+        await ExecuteAsync("UPDATE release_cohorts SET size_limit = 1 WHERE cohort_number = 990");
+        await ExecuteAsync("INSERT INTO page_index_states (created_at_utc, page_type, game_identifier, entity_identifier, url_path, state, passes_data_quality, release_priority, content_changed_at_utc) VALUES ('2026-12-01', 'ItemList', 900, 900, '/second-game/creatures/', 'NoIndex', 0, 0, '2026-12-01')");
+
+        await RunAsync((RuleKey + "RequiresImage", "false"), (RuleKey + "CohortNumber", "990"), ("IndexationGate:Rules:ItemList:MinimumItemsCategory", minimum));
+
+        Assert.Equal(expected, await ScalarAsync("SELECT CONCAT_WS('|', passes_data_quality, cohort_identifier IS NOT NULL) FROM page_index_states WHERE page_type = 'ItemList' AND entity_identifier = 900"));
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("true")]
     public async Task TheFragmentDefaultsAndAPausedGateWriteNothing(string? paused)

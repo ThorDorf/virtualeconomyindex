@@ -45,3 +45,38 @@
 [data-item-tint="9"] { --tint-hue: 270; }
 [data-item-tint="10"] { --tint-hue: 300; }
 [data-item-tint="11"] { --tint-hue: 330; }
+
+/*
+  Text on the exact colour of an item, such as a dye: pure white or pure black, whichever reaches 4.5 to 1 (ItemColourTests).
+  The ground below the line of a stage steps away from the text.
+*/
+[data-theme] [data-colour-ink="dark"] {
+  --color-tint-ground: rgb(255 255 255 / 0.2);
+  --color-ink: #000000;
+  --color-ink-secondary: #000000;
+  --color-canvas: #ffffff;
+  --color-focus: #000000;
+
+  color: var(--color-ink);
+}
+
+[data-theme] [data-colour-ink="light"] {
+  --color-tint-ground: rgb(0 0 0 / 0.24);
+  --color-ink: #ffffff;
+  --color-ink-secondary: #ffffff;
+  --color-canvas: #000000;
+  --color-focus: #ffffff;
+
+  color: var(--color-ink);
+}
+
+/* The night sky of the route map, the same in both themes. Text on it is white (data-colour-ink="light"). */
+[data-theme] {
+  --color-night: #070a14;
+  --color-night-light: #16233f;
+  --color-night-behind-text: #0d1528;
+  --color-night-ink: #b9c4dc;
+  --color-night-lane: #7f93bd;
+  --color-night-glow: #9db4ea;
+  --color-route: #ffd479;
+}

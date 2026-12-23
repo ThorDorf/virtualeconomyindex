@@ -16,6 +16,7 @@
       </nav>
   }
   <div class="site-header__search">@await Component.InvokeAsync("SearchBox", new { shortPlaceholder = true })</div>
+  @await Component.InvokeAsync("WatchlistLink")
   <div class="site-header__preferences">
     @if (Model.ShowCurrencySelector)
     {

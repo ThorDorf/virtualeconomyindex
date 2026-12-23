@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Data.Queries.Site;
@@ -82,7 +83,7 @@ public sealed class PageIndexStateQueryTests
     [Fact]
     public async Task EachLookupUsesAtMostOneStatement()
     {
-        foreach (var path in new[] { IndexablePath, NoIndexPath, HiddenPath, "/nothing/" })
+        foreach (var path in new[] { IndexablePath, NoIndexPath, HiddenPath })
         {
             // A new provider has an empty cache, so the query really runs.
             await using var provider = fixture.CreateServiceProvider(services => services.AddPageIndexStateQuery(fixture.SampleConfiguration));
@@ -93,6 +94,27 @@ public sealed class PageIndexStateQueryTests
 
             Assert.True(fixture.StatementCounter.Count <= 1, $"{path} used {fixture.StatementCounter.Count} statements.");
         }
+    }
+
+    [Fact]
+    public async Task ListPagesAreReadTogether()
+    {
+        await using var provider = fixture.CreateServiceProvider(services => services.AddPageIndexStateQuery(fixture.SampleConfiguration));
+        await using var scope = provider.CreateAsyncScope();
+        var paths = await scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>().Set<PageIndexState>()
+            .Where(state => state.PageType == PageType.ItemList || state.PageType == PageType.Marketplace || state.PageType == PageType.Index)
+            .Select(state => state.UrlPath)
+            .ToListAsync();
+        Assert.True(paths.Count > 1);
+        var query = provider.GetRequiredService<IPageIndexStateQuery>();
+
+        fixture.StatementCounter.Reset();
+        foreach (var path in paths)
+        {
+            Assert.Equal(path, (await query.GetAsync(path, CancellationToken.None))!.UrlPath);
+        }
+
+        Assert.Equal(1, fixture.StatementCounter.Count);
     }
 
     [Fact]

@@ -1,0 +1,12 @@
+{
+  "GameShowpieces": {
+    "HistoryDays": 90,
+    "ItemSlugs": {
+      "cs2": "awp-dragon-lore",
+      "osrs": "twisted-bow",
+      "rs3": "blue-partyhat",
+      "poe": "mirror-of-kalandra",
+      "poe2": "mirror-of-kalandra"
+    }
+  }
+}

@@ -25,7 +25,7 @@ public sealed class MagicTheGatheringCardTypesTests
     [Fact]
     public void ThePrintingHasOneNonFoilDimension()
     {
-        var printing = new MagicTheGatheringPrinting("id", "m10", "Magic 2010", "146", MagicTheGatheringFinish.NonFoil);
+        var printing = new MagicTheGatheringPrinting("id", "m10", "Magic 2010", "146", MagicTheGatheringFinish.NonFoil, null);
 
         var dimension = Assert.Single(printing.GetDimensions());
         Assert.Equal("finish", dimension.DimensionKey);

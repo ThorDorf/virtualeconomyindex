@@ -3,11 +3,14 @@ using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
+using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
+using VirtualEconomyIndex.Web.Seo.Routing;
 using VirtualEconomyIndex.Web.Tests.Features.Content.Validation;
 using static VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes.InlineShortCodeTestSupport;
 
@@ -24,12 +27,24 @@ public sealed class InlineShortCodesRegistrationTests
             new("/go/", false, "noopener", null);
     }
 
+    private sealed class FakeStatTrakPriceQuery : IStatTrakPriceQuery
+    {
+        public Task<IReadOnlyList<StatTrakPriceReadModel>> GetAsync(string gameSlug, int minimumMarketplaceCount, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<StatTrakPriceReadModel>>([]);
+    }
+
+    private sealed class FakeItemPriceListQuery : IItemPriceListQuery
+    {
+        public Task<ItemPriceListReadModel?> GetAsync(ItemPriceListRequest request, CancellationToken cancellationToken) => Task.FromResult<ItemPriceListReadModel?>(null);
+    }
+
     private static ServiceProvider BuildProvider()
     {
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<TimeProvider>(Clock);
         services.AddSingleton<IDisplayFormatter>(Formatter);
+        services.AddSingleton<IGameSlugCache, FakeGameSlugCache>();
         services.AddSingleton<IItemPageQuery>(new FakeItemPageQuery(null));
         services.AddSingleton<IVariantPageQuery>(new FakeVariantPageQuery(null));
         services.AddSingleton<IContainerPageQuery>(new FakeContainerPageQuery(null));
@@ -39,6 +54,9 @@ public sealed class InlineShortCodesRegistrationTests
         services.AddSingleton<IGameHubQuery>(new FakeGameHubQuery(null));
         services.AddSingleton<IMarketCapitalisationQuery>(new FakeMarketCapitalisationQuery(null));
         services.AddSingleton<IOutboundMarketplaceLinkBuilder>(new FixedLinkBuilder());
+        services.AddSingleton<IStatTrakPriceQuery>(new FakeStatTrakPriceQuery());
+        services.AddSingleton<IItemPriceListQuery>(new FakeItemPriceListQuery());
+        services.AddItemPriceLists(new ConfigurationBuilder().Build());
         services.AddContentInlineShortCodes(new ConfigurationBuilder().Build());
         return services.BuildServiceProvider(validateScopes: true);
     }

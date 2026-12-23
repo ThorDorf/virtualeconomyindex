@@ -40,6 +40,42 @@
   }
 }
 
+/* The games, each on its own piece: tiles of one height, also where a game has no picture. */
+.item-grid--games .item-graph-tile {
+  height: calc(var(--spacing) * 88);
+}
+
+@media (width >= 64rem) {
+  .item-grid.item-grid--games {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 5);
+  }
+
+  .item-grid.item-grid--games:has(> :nth-child(3):last-child),
+  .item-grid.item-grid--games:has(> :nth-child(5):last-child),
+  .item-grid.item-grid--games:has(> :nth-child(6):last-child),
+  .item-grid.item-grid--games:has(> :nth-child(9):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (width < 40rem) {
+  .item-grid--games .item-graph-tile {
+    height: calc(var(--spacing) * 72);
+    padding: calc(var(--spacing) * 4);
+  }
+
+  /* A long amount with its unit may take two lines. */
+  .item-grid--games .item-graph-tile__price {
+    white-space: normal;
+  }
+
+  .item-grid--games .item-graph-tile__name,
+  .item-grid--games .item-graph-tile__price {
+    font-size: var(--text-heading-3);
+  }
+}
+
 /* The period of every change in the grid, said once. */
 .item-grid-period {
   margin: 0 0 calc(var(--spacing) * 3);
@@ -50,5 +86,59 @@
 @media (width >= 64rem) {
   .item-grid.item-grid--row-of-four {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The other categories of a game with many, such as the older sets of a card game, folded under one line. */
+.more-categories {
+  margin-block-start: calc(var(--spacing) * 10);
+}
+
+.more-categories > summary {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 3);
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.more-categories > summary::-webkit-details-marker {
+  display: none;
+}
+
+.more-categories > summary::after {
+  content: "+";
+  margin-inline-start: auto;
+  font-size: var(--text-heading-2);
+  line-height: 1;
+}
+
+.more-categories[open] > summary::after {
+  content: "\2212";
+}
+
+.more-categories > summary h3 {
+  margin: 0;
+}
+
+.more-categories__count {
+  color: var(--color-ink-secondary);
+}
+
+/* The price of the most valuable item of a category, the one number of its card. */
+.category-card__price {
+  white-space: normal;
+  margin: calc(var(--spacing) * 4) 0 0;
+  font-size: var(--text-heading-2);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: var(--text-heading-2--letter-spacing);
+}
+
+/* A price of millions has to fit half a phone; its unit may go to a second line. */
+@media (width < 48rem) {
+  .category-card__price {
+    font-size: var(--text-heading-3);
   }
 }

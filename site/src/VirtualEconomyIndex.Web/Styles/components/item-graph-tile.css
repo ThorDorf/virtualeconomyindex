@@ -27,6 +27,12 @@
   overflow-wrap: anywhere;
 }
 
+.item-graph-tile__note {
+  flex: none;
+  margin-block-start: calc(var(--spacing) * 1);
+  font-size: var(--text-data);
+}
+
 /* The picture takes the space between the name and the figures and reaches a little into the graph. */
 .item-graph-tile .item-graph-tile__image {
   flex: 1 1 0;
@@ -110,10 +116,6 @@
     padding: calc(var(--spacing) * 4);
   }
 
-  .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__graph {
-    height: calc(var(--spacing) * 40);
-  }
-
   .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__figures {
     flex-direction: column;
     gap: 0;
@@ -121,12 +123,37 @@
 
   .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__name {
     font-size: var(--text-body);
+    -webkit-line-clamp: 2;
+  }
+
+  /* A price of millions with its unit is wider than the tile, so the unit may go to a second line. */
+  .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__price {
+    font-size: var(--text-heading-3);
+    white-space: normal;
+  }
+
+  /* Prices in coins are long: "75g 38s 68c" has to fit in half a phone screen. */
+  .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__price {
+    font-size: var(--text-heading-3);
+    white-space: nowrap;
   }
 }
 
 /* On a phone a last single tile takes the whole row instead of leaving a hole. */
 @media (width < 40rem) {
-  .item-grid > li:nth-child(odd):last-child:has(.item-graph-tile:not(:has(.item-graph-tile__image))) {
+  .item-grid > li:nth-child(odd):last-child:has(.item-graph-tile):not(:has(.item-graph-tile__image)) {
     grid-column: 1 / -1;
+  }
+}
+
+/* On a phone the change moves below the price instead of leaving the tile. */
+@media (width < 40rem) {
+  .item-graph-tile {
+    padding: calc(var(--spacing) * 4);
+  }
+
+  .item-graph-tile__figures {
+    flex-wrap: wrap;
+    row-gap: 0;
   }
 }

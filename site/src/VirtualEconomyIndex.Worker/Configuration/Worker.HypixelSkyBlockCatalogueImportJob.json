@@ -1,0 +1,17 @@
+{
+  "Jobs": {
+    "HypixelSkyBlockCatalogueImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 86400,
+      "RunAtStartup": true
+    }
+  },
+  "CatalogueImport": {
+    "HypixelSkyBlock": {
+      "GameSlug": "hypixel-skyblock",
+      "ItemClassKey": "Item",
+      "MarketplaceSlug": "hypixel-skyblock-bazaar",
+      "BatchSize": 200
+    }
+  }
+}

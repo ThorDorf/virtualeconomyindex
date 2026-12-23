@@ -7,9 +7,12 @@ using VirtualEconomyIndex.Data.Queries.Home;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
@@ -48,6 +51,9 @@ public sealed class HomeModel : PublicPageModel
     private readonly IPriceHistoryQuery priceHistoryQuery;
     private readonly TimeProvider timeProvider;
     private readonly IItemPictureColour pictureColour;
+    private readonly IGameShowpieceQuery gameShowpieceQuery;
+    private readonly IEditorialShowcaseBuilder showcaseBuilder;
+    private readonly IDisplayFormatter formatter;
 
     public HomeModel(
         IGameListQuery gameListQuery,
@@ -63,7 +69,10 @@ public sealed class HomeModel : PublicPageModel
         IOptions<HomeShellOptions> options,
         IPriceHistoryQuery priceHistoryQuery,
         TimeProvider timeProvider,
-        IItemPictureColour pictureColour)
+        IItemPictureColour pictureColour,
+        IGameShowpieceQuery gameShowpieceQuery,
+        IEditorialShowcaseBuilder showcaseBuilder,
+        IDisplayFormatter formatter)
     {
         this.gameListQuery = gameListQuery;
         this.homePageQuery = homePageQuery;
@@ -79,6 +88,9 @@ public sealed class HomeModel : PublicPageModel
         this.priceHistoryQuery = priceHistoryQuery;
         this.timeProvider = timeProvider;
         this.pictureColour = pictureColour;
+        this.gameShowpieceQuery = gameShowpieceQuery;
+        this.showcaseBuilder = showcaseBuilder;
+        this.formatter = formatter;
     }
 
     public string Heading => text["Heading"].Value;
@@ -87,6 +99,9 @@ public sealed class HomeModel : PublicPageModel
 
     /// <summary>The released games whose hub answers, in the order of the game list.</summary>
     public IReadOnlyList<GameListEntryReadModel> Games { get; private set; } = [];
+
+    /// <summary>Each game standing on its best known item; empty while only one game has prices.</summary>
+    public IReadOnlyList<ItemGraphTileContent> GameTiles { get; private set; } = [];
 
     /// <summary>The hub of a game, for example <c>/cs2/</c>; the same path the game switcher links to.</summary>
     public static string GameHubPath(string gameSlug) => "/" + gameSlug + "/";
@@ -124,7 +139,7 @@ public sealed class HomeModel : PublicPageModel
     /// <summary>The number of marketplaces whose prices are shown.</summary>
     public int MarketplaceCount { get; private set; }
 
-    public IReadOnlyList<HomeArticleLink> Articles { get; private set; } = [];
+    public IReadOnlyList<EditorialTile> Articles { get; private set; } = [];
 
     public IReadOnlyList<RenderedPageSection> Sections { get; private set; } = [];
 
@@ -133,6 +148,7 @@ public sealed class HomeModel : PublicPageModel
         var games = await gameListQuery.GetAsync(cancellationToken);
         var context = new HomePageContext(games.Games);
         Games = await SelectGamesWithHubAsync(context.Games, cancellationToken);
+        GameTiles = BuildGameTiles(await gameShowpieceQuery.GetAsync(cancellationToken));
         Tools = BuildTools();
         await LoadOverviewAsync(cancellationToken);
         Articles = await BuildArticlesAsync(cancellationToken);
@@ -158,6 +174,23 @@ public sealed class HomeModel : PublicPageModel
         var hubEntries = await navigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, cancellationToken);
         var hubPaths = hubEntries.Select(entry => entry.Path).ToHashSet(StringComparer.Ordinal);
         return games.Where(game => hubPaths.Contains(GameHubPath(game.Slug))).ToList();
+    }
+
+    private List<ItemGraphTileContent> BuildGameTiles(IReadOnlyList<GameShowpieceReadModel> showpieces)
+    {
+        var tiles = Games
+            .Join(showpieces, game => game.Slug, showpiece => showpiece.GameSlug, (game, showpiece) => new ItemGraphTileContent(
+                game.Name,
+                GameHubPath(game.Slug),
+                showpiece.ImageSourceUrl,
+                pictureColour.GetHueStep(showpiece.ImageSourceUrl, game.Slug),
+                DailyCloses: [.. showpiece.Closes.Select(close => close.Value)])
+            {
+                ValueText = formatter.FormatMarketValue(showpiece.Price, showpiece.CurrencyCode),
+                Note = showpiece.ItemName,
+            })
+            .ToList();
+        return tiles.Count > 1 ? tiles : [];
     }
 
     private async Task LoadOverviewAsync(CancellationToken cancellationToken)
@@ -244,13 +277,15 @@ public sealed class HomeModel : PublicPageModel
             links.Add(new HomeToolLink(
                 toolText[descriptor.TitleResourceKey].Value,
                 toolText[descriptor.SummaryResourceKey].Value,
-                $"/{descriptor.GameSlug}/tools/{descriptor.ToolSlug}/"));
+                $"/{descriptor.GameSlug}/tools/{descriptor.ToolSlug}/",
+                descriptor.Tint,
+                descriptor.ImageKey));
         }
 
         return links;
     }
 
-    private async Task<List<HomeArticleLink>> BuildArticlesAsync(CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<EditorialTile>> BuildArticlesAsync(CancellationToken cancellationToken)
     {
         if (!await navigationService.AreArticlesServedAsync(cancellationToken))
         {
@@ -258,10 +293,11 @@ public sealed class HomeModel : PublicPageModel
         }
 
         var summaries = await contentDocumentService.ListAsync(ContentType.Article, 1, cancellationToken);
-        return summaries
-            .OrderByDescending(summary => summary.PublishedOn ?? summary.UpdatedOn)
-            .Take(options.LatestArticleCount)
-            .Select(summary => new HomeArticleLink(summary.Title, summary.Description, summary.UrlPath))
-            .ToList();
+        return await showcaseBuilder.BuildTilesAsync(
+            summaries
+                .OrderByDescending(summary => summary.PublishedOn ?? summary.UpdatedOn)
+                .Take(options.LatestArticleCount)
+                .Select(summary => summary.UrlPath),
+            cancellationToken);
     }
 }

@@ -13,12 +13,17 @@ public static class RuneScapeWikiServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddMarketplaceConnector<RuneScapeWikiConnector>(configuration);
+        services.AddMarketplaceConnector<RuneScape3WikiConnector>(configuration);
         services.TryAddSingleton<IRuneScapeWikiItemClient, RuneScapeWikiItemClient>();
 
-        services.AddOptions<RuneScapeWikiOptions>()
-            .Bind(configuration.GetSection(RuneScapeWikiOptions.SectionName))
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
+        foreach (var connectorName in new[] { RuneScapeWikiConnector.StaticConnectorName, RuneScape3WikiConnector.StaticConnectorName })
+        {
+            services.AddOptions<RuneScapeWikiOptions>(connectorName)
+                .Bind(configuration.GetSection($"Connectors:{connectorName}"))
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+        }
+
         return services;
     }
 }

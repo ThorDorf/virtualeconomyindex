@@ -8,7 +8,8 @@ namespace VirtualEconomyIndex.Web.Features.ServedLinks;
 
 /// <summary>
 /// Knows which item, case, collection and index pages answer. The set is read once per duration of the item list cache
-/// policy and kept in memory, so asking costs a page nothing.
+/// policy and kept in memory, so asking costs a page nothing. Only the first page after a start waits for it: an expired
+/// set is still used while one page reads the new one, which grows with every game.
 /// </summary>
 public sealed partial class ServedPages(
     IServiceScopeFactory scopeFactory,
@@ -52,6 +53,12 @@ public sealed partial class ServedPages(
         if (snapshot is { } current && current.ExpiresAt > timeProvider.GetUtcNow())
         {
             return current;
+        }
+
+        // Another page is reading the new set: this one goes on with the old set.
+        if (snapshot is { } expired && reading.CurrentCount == 0)
+        {
+            return expired;
         }
 
         await reading.WaitAsync(cancellationToken);

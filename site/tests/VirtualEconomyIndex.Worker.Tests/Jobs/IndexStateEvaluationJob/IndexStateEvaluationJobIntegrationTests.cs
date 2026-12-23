@@ -55,6 +55,7 @@ public sealed class IndexStateEvaluationJobIntegrationTests(DatabaseFixture fixt
         Assert.Equal(0, await ScalarAsync("SELECT COUNT(*) FROM indexes AS market_index WHERE NOT EXISTS (SELECT 1 FROM page_index_states AS page WHERE page.page_type = 'Index' AND page.entity_identifier = market_index.identifier)"));
         Assert.Equal(1, await ScalarAsync("SELECT COUNT(*) FROM page_index_states WHERE url_path = '/cs2/movers/gainers/' AND page_type = 'Movers'"));
         Assert.Equal(1, await ScalarAsync("SELECT COUNT(*) FROM page_index_states WHERE url_path = '/cs2/movers/losers/' AND page_type = 'Movers'"));
+        Assert.Equal(0, await ScalarAsync("SELECT COUNT(*) FROM page_index_states WHERE url_path LIKE '/pokemon/movers/%'"));
         Assert.Equal(1, await ScalarAsync(
             "SELECT COUNT(*) FROM page_index_states AS page JOIN item_variants AS variant ON variant.identifier = page.entity_identifier "
             + "JOIN items AS item ON item.identifier = variant.item_identifier "
@@ -91,6 +92,29 @@ public sealed class IndexStateEvaluationJobIntegrationTests(DatabaseFixture fixt
         Assert.Equal(0, await ScalarAsync(ItemPage("sticker-crown-foil", "passes_data_quality")));
         Assert.False(string.IsNullOrEmpty(await StringAsync(ItemPage("sticker-crown-foil", "data_quality_reason"))));
         Assert.Equal("Hidden", await StringAsync(ItemPage("charm-lil-ava", "state")));
+    }
+
+    [Fact]
+    public async Task A_container_without_odds_needs_prices_for_its_contents_and_no_valuation()
+    {
+        const string reason = "SELECT COALESCE(page.data_quality_reason, '') FROM page_index_states AS page WHERE page.page_type = 'Container' AND page.entity_identifier = (SELECT MIN(container_identifier) FROM container_contents)";
+        const string container = "(SELECT identifier FROM (SELECT MIN(container_identifier) AS identifier FROM container_contents) AS first_container)";
+        await ExecuteAsync($"DELETE FROM container_rarity_odds WHERE container_identifier = {container}");
+        await ExecuteAsync($"DELETE FROM container_valuation_daily WHERE container_identifier = {container}");
+        await ExecuteAsync(
+            "INSERT INTO reference_prices (variant_identifier, price, marketplace_count, total_quantity, listed_value, price_changed_at_utc, calculated_at_utc) "
+            + $"SELECT variant.identifier, 1, 3, 9, 9, '2027-01-01 00:00:00', '2027-01-01 00:00:00' FROM item_variants AS variant JOIN container_contents AS content ON content.item_identifier = variant.item_identifier WHERE content.container_identifier = {container} "
+            + "ON DUPLICATE KEY UPDATE price = 1");
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)));
+        var priced = await StringAsync(reason);
+
+        await ExecuteAsync($"UPDATE reference_prices SET price = NULL WHERE variant_identifier IN (SELECT variant.identifier FROM item_variants AS variant JOIN container_contents AS content ON content.item_identifier = variant.item_identifier WHERE content.container_identifier = {container})");
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(20)));
+
+        Assert.DoesNotContain("valuation", priced, StringComparison.Ordinal);
+        Assert.DoesNotContain("percent of contents priced", priced, StringComparison.Ordinal);
+        Assert.Contains("0 of 90 percent of contents priced", await StringAsync(reason), StringComparison.Ordinal);
     }
 
     [Fact]

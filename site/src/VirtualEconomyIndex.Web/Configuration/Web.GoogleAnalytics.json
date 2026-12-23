@@ -5,6 +5,7 @@
     "GoogleAnalyticsHostName": "virtualeconomyindex.com",
     "GoogleAnalyticsExcludedPathPrefixes": [
       "/owner/",
+      "/account/sign-in/confirm/",
       "/embed/",
       "/style-guide/"
     ]

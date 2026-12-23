@@ -1,0 +1,23 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "gw2-100": {
+        "Name": "VEI GW2 100",
+        "GameSlug": "gw2",
+        "SelectionRule": "TradedValue",
+        "ConstituentCount": 100,
+        "Weighting": "TradedValueWeightedCapped",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "",
+        "Rule": {
+          "SourceNames": [ "DataWars2", "DataWars2LaterDays" ],
+          "WindowDays": 30,
+          "MinimumTradedDays": 25,
+          "MinimumHistoryDays": 330,
+          "MaximumWeightPercent": 5
+        }
+      }
+    }
+  }
+}

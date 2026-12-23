@@ -1,0 +1,36 @@
+{
+  "ItemPage": {
+    "GameTints": {
+      "hypixel-skyblock": 2
+    },
+    "PriceSourceUrls": {
+      "hypixel-skyblock": "https://api.hypixel.net/"
+    }
+  },
+  "EditorialShowcase": {
+    "GameTints": {
+      "hypixelskyblock": 2
+    }
+  },
+  "PatienceBoard": {
+    "Games": {
+      "hypixel-skyblock": {
+        "FirstItem": "Booster Cookie",
+        "Items": [
+          "Booster Cookie",
+          "Recombobulator 3000",
+          "Kismet Feather",
+          "Summoning Eye",
+          "Fuming Potato Book",
+          "Enchanted Diamond",
+          "Enchanted Diamond Block",
+          "Enchanted Quartz Block",
+          "Enchanted Copper Block",
+          "Stock of Stonks",
+          "Suspicious Scrap",
+          "Wither Essence"
+        ]
+      }
+    }
+  }
+}

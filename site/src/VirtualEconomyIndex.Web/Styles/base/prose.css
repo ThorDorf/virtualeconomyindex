@@ -12,11 +12,6 @@
   margin: 16px 0;
 }
 
-.prose__lead {
-  font-size: var(--text-lead);
-  line-height: var(--text-lead--line-height);
-}
-
 .prose h2 {
   margin: 48px 0 16px;
 }
@@ -106,7 +101,7 @@
     overflow-x: auto;
   }
 
-  .prose table:has(th:nth-child(4)) :is(th, td) {
+  .prose table:not(.data-table):has(th:nth-child(4)) :is(th, td) {
     min-width: 9rem;
   }
 }
@@ -118,4 +113,20 @@
   background: var(--color-raised);
   font-family: var(--font-mono);
   font-size: var(--text-data);
+}
+
+/* A block of code keeps its lines and scrolls inside its own frame. */
+.prose pre {
+  max-width: 100%;
+  margin: 16px 0;
+  padding: 16px;
+  overflow-x: auto;
+  border-radius: var(--radius-small);
+  background: var(--color-raised);
+}
+
+.prose pre code {
+  padding: 0;
+  overflow-wrap: normal;
+  background: none;
 }

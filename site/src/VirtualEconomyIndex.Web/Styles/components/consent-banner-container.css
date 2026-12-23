@@ -50,6 +50,29 @@
   }
 }
 
+/* One low line below the opening of the page, so that the first price and its button stay free. */
+@media (min-width: 64rem) {
+  .consent-banner:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    inset-inline: 24px;
+    bottom: 16px;
+    width: fit-content;
+    max-width: calc(100% - 48px);
+    margin-inline: auto;
+    padding: 10px 10px 10px 20px;
+  }
+
+  .consent-banner__text {
+    margin: 0;
+  }
+
+  .consent-banner__actions {
+    flex: none;
+  }
+}
+
 @media print {
   .consent-banner:not([hidden]) {
     display: none;

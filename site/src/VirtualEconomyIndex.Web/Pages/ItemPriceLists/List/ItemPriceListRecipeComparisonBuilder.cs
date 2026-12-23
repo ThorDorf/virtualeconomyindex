@@ -9,6 +9,7 @@ using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 
@@ -21,6 +22,8 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
     IStringLocalizer<ItemPriceListModel> text,
     IOptions<ItemPriceListOptions> options)
 {
+    private const decimal Thousand = 1_000m;
+    private const string ThousandSuffix = "K";
     private const decimal Million = 1_000_000m;
     private const string MillionSuffix = "M";
 
@@ -46,40 +49,44 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
         }
 
         var traded = recipes.Where(IsTradedEnough).ToList();
-        var shown = (traded.Count > 0 ? traded : recipes).Take(options.Value.MaximumRecipeBars).ToList();
-        var lead = (traded.Count > 0 ? traded : recipes).Find(recipe => recipe.Recipe.RequiredLevel <= options.Value.MaximumLeadLevel) ?? shown[0];
+        var shown = (traded.Count > 0 ? traded : recipes).Where(recipe => recipe.Recipe.RequiredLevel < ItemPriceListGameOptions.HighestLevel).Take(options.Value.MaximumRecipeBars).ToList();
+        var lead = (traded.Count > 0 ? traded : recipes).Find(recipe => recipe.Recipe.RequiredLevel <= options.Value.MaximumLeadLevel) ?? recipes[0];
         var experience = game.ExperienceForHighestLevel.ToString("N0", CultureInfo.InvariantCulture);
         return new ItemPriceListMethodComparison(
             BuildBars(shown),
             text["RecipesNote", options.Value.MaximumDaysToBuyMethodItems, options.Value.RecipeAverageDays, experience].Value
                 + (recipes.Exists(recipe => recipe.Recipe.Product is not null) ? " " + text["RecipesNoteSale"].Value : string.Empty),
-            [BuildTable(listSlug, recipes)],
+            [BuildTable(gameSlug, listSlug, recipes)],
             null,
             [.. methods.Select(method => new ItemPriceListMethodExplanation(
-                text[listSlug + ".Method." + method.Key].Value,
-                text[listSlug + ".Method." + method.Key + ".Text"].Value,
+                text.ForGame(listSlug + ".Method." + method.Key, gameSlug),
+                text.ForGame(listSlug + ".Method." + method.Key + ".Text", gameSlug),
                 method.Value.SourceUrl))],
             new ItemPriceListMethodLead(lead.Recipe.Title, lead.Recipe.RequiredLevel, lead.Cost, lead.Recipe.Product is not null, lead.Shown, BuildPoints(game, lead.Recipe, prices, methodPrices!.LastDate)));
     }
 
-    /// <summary>Puts the cheapest recipe on the stage of the list: what the highest level costs with it, and that cost over the past year.</summary>
+    /// <summary>Puts the cheapest method or recipe on the stage of the list: what the highest level costs with it, and that cost over the past year.</summary>
     public StageContent WithLead(StageContent stage, ItemPriceListMethodLead lead)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(lead);
 
+        // A small cost keeps its digits: 707.6K and not 0.7M.
+        var (size, suffix) = Math.Abs(lead.Cost) < Million ? (Thousand, ThousandSuffix) : (Million, MillionSuffix);
+
         // A recipe that earns gold shows the profit, so that a rising line is good news.
         var sign = lead.Cost < 0m ? -1m : 1m;
-        var points = lead.Points.Select(point => new ChartPoint(point.Date, point.Value * sign / Million)).ToList();
+        var points = lead.Points.Select(point => new ChartPoint(point.Date, point.Value * sign / size)).ToList();
         var canChange = !lead.SellsProduct && points.Count > 1 && points[0].Value > 0m && points[^1].Value > 0m;
         return stage with
         {
-            Number = (lead.Cost * sign / Million).ToString("N1", CultureInfo.InvariantCulture) + MillionSuffix,
+            Number = (lead.Cost * sign / size).ToString("N1", CultureInfo.InvariantCulture) + suffix,
             Unit = text[lead.Cost < 0m ? "UnitEarned" : "UnitToHighestLevel"].Value,
             ChangePercent = canChange ? ((points[^1].Value / points[0].Value) - 1m) * 100m : null,
-            Note = text["StageNoteRecipe", lead.Title, lead.RequiredLevel].Value,
+            HasMeaningfulChange = canChange,
+            Note = lead.RequiredLevel is { } level and > 1 ? text["StageNoteRecipe", lead.Title, level].Value : lead.Title,
             Points = points,
-            PointFormat = new StageNumberFormat(Decimals: 1, Suffix: MillionSuffix),
+            PointFormat = new StageNumberFormat(Decimals: 1, Suffix: suffix),
         };
     }
 
@@ -142,7 +149,12 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
             recipe.Recipe.Title,
             CostText(recipe.Cost),
             BarNote(recipe),
-            highest <= 0m ? 0 : (int)Math.Round(Math.Max(0m, recipe.Cost) / highest * 100m)))];
+            highest <= 0m ? 0 : (int)Math.Round(Math.Max(0m, recipe.Cost) / highest * 100m))
+        {
+            Cost = recipe.Cost,
+            Units = recipe.Recipe.Product is null ? recipe.Units * recipe.Recipe.Materials[0].Quantity : recipe.Units,
+            RequiredLevel = recipe.Recipe.RequiredLevel,
+        })];
     }
 
     private string BarNote(PricedRecipe recipe)
@@ -155,7 +167,7 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
         return IsTradedEnough(recipe) ? note : note + ". " + text["MethodHardlyTraded", options.Value.MaximumDaysToBuyMethodItems].Value;
     }
 
-    private ItemPriceListMethodTable BuildTable(string listSlug, List<PricedRecipe> recipes)
+    private ItemPriceListMethodTable BuildTable(string gameSlug, string listSlug, List<PricedRecipe> recipes)
     {
         var sells = recipes.Exists(recipe => recipe.Recipe.Product is not null);
         var columns = new List<ColumnDefinition>
@@ -173,8 +185,8 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
         }
 
         return new ItemPriceListMethodTable(
-            text[listSlug + ".MethodsTableHeading"].Value,
-            text[listSlug + ".MethodsTableText"].Value,
+            text.ForGame(listSlug + ".MethodsTableHeading", gameSlug),
+            text.ForGame(listSlug + ".MethodsTableText", gameSlug),
             columns,
             [.. recipes.Select(recipe => new DataTableRow(new Dictionary<string, IHtmlContent>
             {

@@ -83,7 +83,7 @@ An index in gold pieces shows one more thing: inflation. If almost everything be
 
 We would rather tell you than let you find out:
 
-- **One strange trade.** Somebody types one zero too many, and for a few minutes that is the latest price. A price more than twice the last daily close, or less than half of it, is not used.
+- **One strange trade.** Somebody types one zero too many, and until the next trade that is the latest price. We show it, because a real jump looks just the same.
 - **Rare items.** With a handful of trades a week, two trades in a row can differ by many percent without anything having changed. Compare the price with its history before you trust it.
 - **Manipulated items.** A small group can move the price of an item that is hardly traded. A sudden rise with little volume is a warning, not a tip.
 - **Updates.** In the first hours after a game update prices move faster than any five-minute measurement.

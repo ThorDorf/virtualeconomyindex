@@ -43,6 +43,10 @@
   }
 }
 <vc:stage content="@Model.Stage" />
+@if (Model.ColourWall is not null)
+{
+  <vc:colour-wall content="@Model.ColourWall" />
+}
 <div class="page-section item-list-controls">
   @if (Model.Rows.Count > 0)
   {
@@ -96,6 +100,12 @@
   else if (!request.ShowAllColumns)
   {
     <p class="item-grid-period">@Model.CardPeriod</p>
+    @if (Model.Pockets.Count > 0)
+    {
+      <vc:trading-card-binder pockets="@Model.Pockets" />
+    }
+    else
+    {
     <ul class="item-grid item-grid--four-columns">
       @foreach (var tile in Model.GraphTiles)
       {
@@ -106,6 +116,7 @@
         <li><vc:item-card name="@card.Name" url="@card.Url" image-key="@card.ImageKey" price="@card.Price" change-percent="@card.ChangePercent" change-window="@card.ChangeWindow" grade="@card.Grade" /></li>
       }
     </ul>
+    }
     <vc:pagination current-page="@Model.Pagination.CurrentPage" total-pages="@Model.Pagination.TotalPages" base-url="@Model.Pagination.BaseUrl" page-size="@Model.Pagination.PageSize" />
   }
   else
@@ -113,6 +124,10 @@
     <vc:data-table caption="@Model.Heading" columns="@Model.Columns" rows="@rows" pagination="@Model.Pagination" show-all-columns="true" caption-hidden="true" />
   }
 </section>
+@if (Model.Pockets.Count > 0 && Model.SetName is { } setName)
+{
+  <vc:trading-card-set-worth game-slug="@Model.GameSlug" category-path="@Model.CategoryPath" category-name="@setName" />
+}
 @if (Model.Summary.Count > 0)
 {
   <section class="page-section" aria-labelledby="item-list-summary-heading">
@@ -138,4 +153,5 @@
     }
   </section>
 }
+<vc:related-articles />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

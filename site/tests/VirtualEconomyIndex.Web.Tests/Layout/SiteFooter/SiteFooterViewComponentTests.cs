@@ -83,7 +83,7 @@ public sealed class SiteFooterViewComponentTests
     public async Task The_default_disclaimer_is_used_without_a_game_or_when_the_game_has_no_text()
     {
         var (withoutGame, _) = await InvokeAsync([], [], gameSlug: null);
-        var (unknownGame, _) = await InvokeAsync([], [], gameSlug: "rust");
+        var (unknownGame, _) = await InvokeAsync([], [], gameSlug: "game-without-text");
 
         Assert.Equal(SiteFooterMarkupTests.DisclaimerText, withoutGame.Disclaimer);
         Assert.Equal(SiteFooterMarkupTests.DisclaimerText, unknownGame.Disclaimer);
@@ -93,6 +93,7 @@ public sealed class SiteFooterViewComponentTests
     [InlineData("osrs", "not affiliated with, endorsed by or sponsored by Jagex Limited")]
     [InlineData("poe", "isn't affiliated with or endorsed by Grinding Gear Games in any way")]
     [InlineData("poe2", "isn't affiliated with or endorsed by Grinding Gear Games in any way")]
+    [InlineData("hypixel-skyblock", "not affiliated with, endorsed by or sponsored by Hypixel Inc., Mojang or Microsoft")]
     public async Task The_disclaimer_of_another_game_names_its_owner(string gameSlug, string statement)
     {
         var (model, _) = await InvokeAsync([], [], gameSlug: gameSlug);

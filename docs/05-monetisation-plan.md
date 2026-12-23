@@ -215,14 +215,16 @@ Rules for every slot:
 
 | Page type | Leaderboard | InContent (first) | InContent (second) | Rail | AfterContent | Anchor (mobile only) |
 |---|---|---|---|---|---|---|
-| Home, game hub | yes | yes | no | no | yes | yes |
-| Item list, movers | yes | no | no | yes | yes | yes |
-| Item, variant, case, collection | yes | yes | yes | yes | yes | yes |
-| Marketplace profile, marketplace comparison | yes | yes | no | yes | yes | yes |
-| Index, statistics | yes | yes | no | yes | yes | yes |
-| Tool (calculator) | desktop only | no | no | yes | yes | no |
-| Article, glossary, methodology, release page | yes | yes | yes | yes | yes | yes |
-| Search results | no | no | no | yes | yes | no |
+| Home, game hub | no | yes | no | no | yes | no |
+| Item list, movers | no | no | no | yes | yes | no |
+| Item, variant, case, collection | no | yes | yes | yes | yes | no |
+| Marketplace profile, marketplace comparison | no | yes | no | yes | yes | no |
+| Index, statistics | no | yes | no | yes | yes | no |
+| Tool (calculator) | no | no | no | yes | yes | no |
+| Article, glossary, methodology, release page | no | yes | yes | yes | yes | no |
+| Search results | no | no | no | no | no | no |
+
+Changed 2026-12-23: no `Leaderboard`, because every page, articles included, opens with a price or its subject, and no `Anchor`, because [Google allows an advertisement that stays in view on desktop only](https://support.google.com/adsense/answer/10734935). Both are settings in `Web.Advertising.json`; another network may allow the `Anchor`. None on search results either: the address holds what the visitor typed, and an advertisement would pass it on.
 
 Advertising is forbidden (decision MON-4 plus this plan):
 

@@ -32,6 +32,7 @@ public sealed class CanonicalPathResolverTests
     [InlineData("/robots.txt", "")]
     [InlineData("/styles/site.3f2a.css", "")]
     [InlineData("/health/ready", "")]
+    [InlineData("/api/v1/games/cs2/items", "?page=1")]
     [InlineData("/jobs/run", "?key=example&job=ExampleJob")]
     [InlineData("/jobs/run/", "?key=example")]
     [InlineData("/", "")]

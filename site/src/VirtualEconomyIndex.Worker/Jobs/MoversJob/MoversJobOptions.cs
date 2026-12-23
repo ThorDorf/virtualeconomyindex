@@ -27,4 +27,11 @@ public sealed class MoversJobOptions
     /// <summary><c>Movers:MinimumLiquidityScore</c>: the lowest liquidity score of an eligible variant (default 40).</summary>
     [Range(0, 100)]
     public int MinimumLiquidityScore { get; set; } = 40;
+
+    /// <summary><c>Movers:Games</c>: the games with filters of their own, by slug.</summary>
+    public Dictionary<string, MoversGameOptions> Games { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The filters of one game.</summary>
+    public MoversRules RulesOf(string gameSlug) =>
+        new MoversRules(MinimumPrice, MinimumMarketplaces, MinimumLiquidityScore).For(gameSlug, Games);
 }

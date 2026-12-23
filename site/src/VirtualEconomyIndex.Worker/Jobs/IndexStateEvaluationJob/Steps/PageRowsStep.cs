@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using MySqlConnector;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 
 namespace VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Steps;
@@ -90,11 +91,13 @@ internal sealed partial class PageRowsStep(MySqlDataSource dataSource, ILogger<P
                 CONCAT('/indexes/', market_index.slug, '/') {Collate} AS url_path
             FROM indexes AS market_index
             """ + InsertSuffix),
+        // The gainers of a card game are a list of cards, which needs no snapshot and no row.
         ("Movers", InsertPrefix + $"""
             SELECT 'Movers' AS page_type, game.identifier AS game_identifier, game.identifier AS entity_identifier,
                 CONCAT('/', game.slug, '/movers/', direction.path_segment, '/') {Collate} AS url_path
             FROM games AS game
             CROSS JOIN (SELECT 'gainers' AS path_segment UNION ALL SELECT 'losers') AS direction
+            WHERE game.economy_type <> '{nameof(EconomyType.TradingCards)}'
             """ + MoversSuffix),
     ];
 

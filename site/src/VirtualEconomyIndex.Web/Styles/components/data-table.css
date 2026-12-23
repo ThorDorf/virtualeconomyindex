@@ -53,6 +53,25 @@
   width: var(--data-table-column-width, auto);
 }
 
+/* On a phone every pixel between the columns is one that a column at the end does not have. */
+@media (width < 48rem) {
+  .data-table th,
+  .data-table td {
+    padding-block: calc(var(--spacing) * 1);
+    padding-inline: calc(var(--spacing) * 1.5);
+  }
+
+  .data-table th:first-child,
+  .data-table td:first-child {
+    padding-inline-start: 0;
+  }
+
+  .data-table th:last-child,
+  .data-table td:last-child {
+    padding-inline-end: 0;
+  }
+}
+
 .data-table--compact th,
 .data-table--compact td {
   height: 36px;
@@ -69,6 +88,12 @@
   line-height: var(--text-label--line-height);
   font-weight: var(--text-label--font-weight);
   white-space: nowrap;
+}
+
+@media (width < 48rem) {
+  .data-table thead th {
+    white-space: normal;
+  }
 }
 
 .data-table tbody th {
@@ -174,4 +199,9 @@
 
 .data-table--sticky-first-column thead tr > :first-child {
   background-color: var(--color-canvas);
+}
+
+/* A name in a table is its own link: ink like every name on the site; blue is for links inside running text. */
+.data-table :is(tbody th, tbody td) a:not(.button) {
+  color: var(--color-ink);
 }

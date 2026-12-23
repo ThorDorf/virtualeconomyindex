@@ -111,10 +111,15 @@ public sealed partial class PagePatternBuilder : IPagePatternBuilder
         return withBrand.Length <= PatternLengthLimits.TitleMaximum ? withBrand : title;
     }
 
-    /// <summary>The wording of the game named by the <c>gameTag</c> value (<c>Item.Title.Magic</c>) where the game has its own, else the shared one.</summary>
+    /// <summary>The wording of the game named by the <c>gameTag</c> value (<c>Item.Title.Magic</c>) where the game has its own, else the shared one. A <c>wording</c> value, such as that of sealed products (<c>Item.Title.Magic.Sealed</c>), comes before both.</summary>
     private string Pattern(PagePatternType type, string part, IReadOnlyDictionary<string, string> values)
     {
         var key = type + "." + part;
+        if (values.TryGetValue("wording", out var wording) && localizer[key + "." + wording] is { ResourceNotFound: false } ofWording)
+        {
+            return ofWording.Value;
+        }
+
         return values.TryGetValue("gameTag", out var gameTag) && localizer[key + "." + gameTag] is { ResourceNotFound: false } ofGame
             ? ofGame.Value
             : Resource(key);

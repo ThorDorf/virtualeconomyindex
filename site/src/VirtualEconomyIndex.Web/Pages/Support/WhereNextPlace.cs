@@ -4,6 +4,7 @@ namespace VirtualEconomyIndex.Web.Pages.Support;
 public enum WhereNextPlace
 {
     Game,
+    Movers,
     Indexes,
     Marketplaces,
 }

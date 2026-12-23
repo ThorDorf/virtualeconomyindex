@@ -36,6 +36,14 @@ public sealed class ContentFileParserTests
     }
 
     [Fact]
+    public void A_game_slug_with_a_hyphen_is_read()
+    {
+        var text = ContentFrontMatterFixtures.ReadTemplate("article").Replace("game: cs2", "game: hypixel-skyblock", StringComparison.Ordinal);
+
+        Assert.Equal(ContentGame.HypixelSkyblock, ContentFrontMatterFixtures.Parser.Parse(text).FrontMatter.Game);
+    }
+
+    [Fact]
     public void The_article_template_is_read_into_typed_values()
     {
         var frontMatter = ContentFrontMatterFixtures.Parser.Parse(ContentFrontMatterFixtures.ReadTemplate("article")).FrontMatter;
@@ -110,7 +118,7 @@ public sealed class ContentFileParserTests
     [Theory]
     [InlineData("type: recipe\nstatus: draft", "type")]
     [InlineData("type: page\nstatus: archived", "status")]
-    [InlineData("type: page\nstatus: draft\ngame: dota2", "game")]
+    [InlineData("type: page\nstatus: draft\ngame: chess", "game")]
     [InlineData("type: page\nstatus: draft\ndisclosure: sometimes", "disclosure")]
     public void An_unknown_enumeration_value_throws_and_names_the_key(string lines, string expectedKey)
     {

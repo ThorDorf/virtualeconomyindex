@@ -151,7 +151,7 @@ public sealed class SearchModel(
         var picture = result.ImageSourceUrl ?? result.ImageFileName;
         if (result.ReferencePrice is { CurrencyCode: not DollarCode } price)
         {
-            // The cards print dollars. A price in the currency of a game stands beside the kind of result: "Item, 1,830 gp".
+            // The cards print dollars. A price in the currency of a game stands beside the kind of result: "Item, 18s 30c".
             return new SearchResultRow(result.Title, result.UrlPath, picture, typeLabel + ", " + formatter.FormatPrice(price.Amount, price.CurrencyCode), null, null);
         }
 

@@ -1,0 +1,21 @@
+@model VirtualEconomyIndex.Web.Pages.RouteMaps.RouteMapPageModel
+<vc:route-map content="@Model.Map" />
+@if (Model.More.Count > 0)
+{
+  <section class="page-section" aria-labelledby="more-trips-heading">
+    <h2 id="more-trips-heading">@Model.MoreHeading</h2>
+    <p class="item-grid-period">@Model.MoreNote</p>
+    <ul class="route-trips">
+      @foreach (var trip in Model.More)
+      {
+        <li>
+          <a class="route-trips__link" href="@trip.Url">
+            <span class="route-trips__name">@trip.ItemName</span>
+            <span class="route-trips__route">@trip.RouteText</span>
+            <span class="route-trips__profit numeric">@trip.ProfitText</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}
