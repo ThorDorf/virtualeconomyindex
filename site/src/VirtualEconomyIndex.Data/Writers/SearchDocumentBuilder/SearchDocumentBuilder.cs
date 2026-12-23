@@ -51,7 +51,7 @@ internal sealed partial class SearchDocumentBuilder(
         """;
 
     internal const string ContainerSelect = """
-        SELECT item.identifier AS entity_identifier,
+        SELECT container.identifier AS entity_identifier,
                item.game_identifier AS game_identifier,
                item.name AS title,
                LEFT(CONCAT_WS(' ', container.container_type, item_class.name), 1000) AS search_text,

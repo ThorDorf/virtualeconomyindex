@@ -67,7 +67,10 @@ public sealed class SearchDocumentBuilderTests : IAsyncLifetime
         await using var context = fixture.CreateContext();
         Assert.False(await context.Set<SearchDocument>().AnyAsync(document =>
             document.DocumentType == SearchDocumentType.Item && document.EntityIdentifier == seeded.CaseIdentifier));
-        var container = await SingleDocumentAsync(SearchDocumentType.Container, seeded.CaseIdentifier);
+        // The search reads price and picture by the identifier of the container, which is not that of its item.
+        var containerIdentifier = (await context.Set<Container>().SingleAsync(candidate => candidate.ItemIdentifier == seeded.CaseIdentifier)).Identifier;
+        Assert.NotEqual(seeded.CaseIdentifier, containerIdentifier);
+        var container = await SingleDocumentAsync(SearchDocumentType.Container, containerIdentifier);
         Assert.Equal($"/{GameSlug}/cases/kilowatt-case/", container.UrlPath);
         Assert.Contains("Case", container.SearchText, StringComparison.Ordinal);
         Assert.Contains("Container", container.SearchText, StringComparison.Ordinal);
