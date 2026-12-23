@@ -8,7 +8,7 @@
   margin: 0;
 }
 
-.this-or-that .price-game__panel {
+.this-or-that button.price-game__panel {
   position: relative;
   flex: var(--share, 1) 1 0;
   grid-template-rows: minmax(0, 1fr) auto auto auto;
@@ -22,30 +22,30 @@
   transition: flex-grow 450ms cubic-bezier(0.3, 1.25, 0.45, 1);
 }
 
-.this-or-that .price-game__panel:last-of-type {
+.this-or-that button.price-game__panel:last-of-type {
   padding-block-start: 32px;
 }
 
-.this-or-that .price-game__panel:first-of-type {
+.this-or-that button.price-game__panel:first-of-type {
   padding-block-end: 32px;
 }
 
-.this-or-that .price-game__panel:disabled,
+.this-or-that button.price-game__panel:disabled,
 .this-or-that__pair--taken .price-game__panel {
   cursor: default;
   opacity: 1;
 }
 
-.this-or-that .price-game__panel:focus-visible {
+.this-or-that button.price-game__panel:focus-visible {
   outline: 4px solid var(--game-ink);
   outline-offset: -8px;
 }
 
-.this-or-that .price-game__picture {
+.this-or-that button .price-game__picture {
   animation: this-or-that-arrive 380ms cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
 }
 
-.this-or-that .price-game__panel .price-game__price.this-or-that__price {
+.this-or-that button.price-game__panel .price-game__price.this-or-that__price {
   margin-block-start: 6px;
   font-size: clamp(1.375rem, 2.4vw, 2rem);
   letter-spacing: -0.03em;
@@ -157,14 +157,14 @@ a.this-or-that__question:hover {
 }
 
 @media (min-aspect-ratio: 1/1) {
-  .this-or-that .price-game__panel,
-  .this-or-that .price-game__panel:first-of-type,
-  .this-or-that .price-game__panel:last-of-type {
+  .this-or-that button.price-game__panel,
+  .this-or-that button.price-game__panel:first-of-type,
+  .this-or-that button.price-game__panel:last-of-type {
     grid-template-rows: minmax(0, 1fr) auto auto auto;
     padding: 88px 40px clamp(20px, 6vh, 56px);
   }
 
-  .this-or-that .price-game__picture {
+  .this-or-that button .price-game__picture {
     max-height: 60vh;
     align-self: center;
   }

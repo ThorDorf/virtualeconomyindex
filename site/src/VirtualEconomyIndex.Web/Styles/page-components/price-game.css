@@ -155,6 +155,13 @@ body:has(.consent-banner:not([hidden])) .price-game {
   transform: translateY(-100%);
 }
 
+/* The question about tomorrow waits for its script, also on a page that only borrows the game. */
+.price-game__panel[hidden],
+.price-game__guess[hidden],
+.price-game__button[hidden] {
+  display: none !important;
+}
+
 .price-game__panel {
   flex: 0 0 50%;
   box-sizing: border-box;
