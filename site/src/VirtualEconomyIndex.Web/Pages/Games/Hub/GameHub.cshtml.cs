@@ -206,8 +206,10 @@ public sealed class GameHubModel(
             return;
         }
 
+        // The best trip opens the page of a game that is about carrying goods; the item that rose most then stands with the others.
+        var opensWithTrip = RouteMap is { OpensPage: true };
         var first = rising[0];
-        Stage = new StageContent(
+        Stage = opensWithTrip ? null : new StageContent(
             Heading,
             Lead: itemCount is { } count ? text.ForGame("StageLead", shortName, formatter.FormatCount(count, CountContext.Table)) : null,
             ImageKey: string.IsNullOrWhiteSpace(first.ImageSourceUrl) ? null : first.ImageSourceUrl,
@@ -235,7 +237,7 @@ public sealed class GameHubModel(
                 .ToList();
         }
 
-        RisingItems = RisingCards.Count > 0 ? [] : rising.Skip(1)
+        RisingItems = RisingCards.Count > 0 ? [] : rising.Skip(opensWithTrip ? 0 : 1).Take(options.Value.RisingItemCount)
             .Select(item => new ItemGraphTileContent(
                 item.Name,
                 ItemPageBodyBuilder.ItemPath(game.Slug, item.Slug),

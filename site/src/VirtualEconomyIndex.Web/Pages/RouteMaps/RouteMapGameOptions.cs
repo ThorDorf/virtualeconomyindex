@@ -29,6 +29,9 @@ public sealed class RouteMapGameOptions
     [Range(1, 100000)]
     public int FaintAfterMinutes { get; set; } = 720;
 
+    /// <summary>True to open the page of the game with the best trip instead of the item that rose most.</summary>
+    public bool OpensPage { get; set; }
+
     /// <summary>The currency as printed after a number, such as "ISK".</summary>
     public string Currency { get; set; } = string.Empty;
 

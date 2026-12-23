@@ -1,7 +1,11 @@
 using System.Net;
 using AngleSharp.Dom;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Games.Hub;
@@ -65,6 +69,58 @@ public sealed class GameHubRenderingTests
 
         Assert.Empty(document.QuerySelectorAll("main [data-stage]:has(h1)"));
         Assert.Single(document.QuerySelectorAll("h1"));
+    }
+
+    [Theory]
+    [InlineData("true", 0, new[] { "/sample-game/items/first/", "/sample-game/items/second/" })]
+    [InlineData("false", 1, new[] { "/sample-game/items/second/" })]
+    public async Task A_game_about_carrying_goods_opens_with_the_best_trip_and_every_rising_item_stands_below(string opensPage, int stageCount, string[] tiles)
+    {
+        const string Settings = "RouteMaps:Games:" + HubSamples.GameSlug + ":";
+        using var host = new HubTestHost(
+            HubSamples.Hub(indexes: [], capitalisation: []),
+            items: [Rising("First", 20m), Rising("Second", 8m)],
+            settings: new Dictionary<string, string?>
+            {
+                [Settings + "OpensPage"] = opensPage,
+                [Settings + "SellsByOffer"] = "true",
+                [Settings + "Width"] = "100",
+                [Settings + "Height"] = "100",
+                [Settings + "Hubs:North:X"] = "10",
+                [Settings + "Hubs:North:Y"] = "10",
+                [Settings + "Hubs:South:X"] = "90",
+                [Settings + "Hubs:South:Y"] = "90",
+            },
+            addServices: services =>
+            {
+                services.RemoveAll<ITradeRouteQuery>();
+                services.AddScoped<ITradeRouteQuery, OneRoute>();
+                services.RemoveAll<IMarketplaceComparisonQuery>();
+                services.AddScoped<IMarketplaceComparisonQuery, TwoCities>();
+            });
+
+        var document = await host.GetAsync(Path);
+
+        Assert.Single(document.QuerySelectorAll("h1"));
+        Assert.Contains("Carried Good", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
+        Assert.Equal(stageCount, document.QuerySelectorAll("main [data-stage]:has(h1)").Length);
+        Assert.Equal(tiles, document.QuerySelectorAll("a.item-graph-tile").Select(Address));
+    }
+
+    private sealed class OneRoute : ITradeRouteQuery
+    {
+        public Task<IReadOnlyList<TradeRouteReadModel>> GetBestAsync(string gameSlug, decimal saleTaxPercent, int minimumQuantity, TradeRouteRules rules, int count, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<TradeRouteReadModel>>(
+                [new(1, "Carried Good", "/sample-game/items/carried-good/", "North", "North", 100m, "South", "South", 200m, 100m, null)]);
+    }
+
+    private sealed class TwoCities : IMarketplaceComparisonQuery
+    {
+        public Task<MarketplaceComparisonReadModel?> GetAsync(int variantIdentifier, CancellationToken cancellationToken) =>
+            Task.FromResult<MarketplaceComparisonReadModel?>(new(variantIdentifier, [Row("North", 100m), Row("South", 200m)]));
+
+        private static MarketplaceComparisonRowReadModel Row(string name, decimal ask) =>
+            new(1, name, name, name, default, new PriceReadModel(ask, "USD", name, name, DateTime.UtcNow), null, null, 10, null, null, false, null, PriceFreshness.Current, null);
     }
 
     private static ItemListItemReadModel Rising(string name, decimal changePercent7Days) => new(
@@ -223,9 +279,9 @@ public sealed class GameHubRenderingTests
 
         var cards = (await host.GetAsync(Path)).QuerySelectorAll("section[aria-labelledby=categories-heading] .item-card");
 
-        Assert.Equal("$1,234.00", Text(cards[0].QuerySelector(".item-card__figure")!));
+        Assert.Equal("$1,234.00", Text(cards[0].QuerySelector(".category-card__price")!));
         Assert.Contains("Rifle | Gold Finish", cards[0].TextContent, StringComparison.Ordinal);
-        Assert.Null(cards[1].QuerySelector(".item-card__figure"));
+        Assert.Null(cards[1].QuerySelector(".category-card__price"));
     }
 
     [Fact]

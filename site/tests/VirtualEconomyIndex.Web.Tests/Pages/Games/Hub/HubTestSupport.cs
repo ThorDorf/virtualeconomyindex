@@ -44,7 +44,10 @@ internal sealed class FixedGameListQuery(params GameListEntryReadModel[] games) 
 internal sealed class FakeMostValuableItemQuery : IMostValuableItemQuery
 {
     public Task<IReadOnlyDictionary<string, MostValuableItemReadModel>> GetAsync(string gameSlug, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyDictionary<string, MostValuableItemReadModel>>(new Dictionary<string, MostValuableItemReadModel>(StringComparer.Ordinal));
+        Task.FromResult<IReadOnlyDictionary<string, MostValuableItemReadModel>>(new Dictionary<string, MostValuableItemReadModel>(StringComparer.Ordinal)
+        {
+            ["rifles"] = new("rifles", "Rifle | Gold Finish", 1234m),
+        });
 }
 
 internal sealed class FixedItemListQuery(IReadOnlyList<ItemListItemReadModel> items) : IItemListQuery
@@ -183,7 +186,8 @@ internal sealed class HubTestHost : IDisposable
         FakeIndexValuesQuery? values = null,
         IReadOnlyDictionary<string, string?>? settings = null,
         IReadOnlyList<ItemListItemReadModel>? items = null,
-        MarketMapItemReadModel[]? marketItems = null)
+        MarketMapItemReadModel[]? marketItems = null,
+        Action<IServiceCollection>? addServices = null)
     {
         baseFactory = new HostingWebApplicationFactory(additionalSettings: settings);
         factory = baseFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
@@ -210,6 +214,7 @@ internal sealed class HubTestHost : IDisposable
             services.AddScoped<IIndexListQuery>(_ => new FixedIndexListQuery(HubSamples.IndexList));
             services.RemoveAll<IIndexValuesQuery>();
             services.AddScoped<IIndexValuesQuery>(_ => values ?? new FakeIndexValuesQuery());
+            addServices?.Invoke(services);
         }));
     }
 
