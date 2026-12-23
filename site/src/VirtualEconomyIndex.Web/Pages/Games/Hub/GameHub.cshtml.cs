@@ -210,7 +210,8 @@ public sealed class GameHubModel(
         ColourWall = await colourWalls.ReadForGameAsync(hub.Game.Slug, cancellationToken);
         RouteMap = await routeMaps.BuildForGameAsync(hub.Game.Slug, cancellationToken);
         Budget = marketMapBuilder.BuildBudget(hub.Game.Slug, ranked);
-        SurpriseImageKey = items.Where(item => pictureColour.HasClearColour(item.ImageSourceUrl)).Select(item => item.ImageSourceUrl).Skip(options.Value.SurprisePictureRank - 1).FirstOrDefault();
+        SurpriseImageKey = items.Where(item => pictureColour.HasClearColour(item.ImageSourceUrl)).Select(item => item.ImageSourceUrl).Skip(options.Value.SurprisePictureRank - 1).FirstOrDefault()
+            ?? hub.Gainers.FirstOrDefault(item => pictureColour.HasClearColour(item.ImageSourceUrl))?.ImageSourceUrl;
         Gainers = SelectMovers(hub.Gainers, []);
         Losers = SelectMovers(hub.Losers, Gainers);
         Gainers = Gainers.Count < options.Value.MoverMinimumItemCount ? [] : Gainers;

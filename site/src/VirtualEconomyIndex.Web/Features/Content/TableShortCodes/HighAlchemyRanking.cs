@@ -6,7 +6,8 @@ namespace VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
 
 /// <summary>
 /// The items High Level Alchemy earns the most with until the buy limit starts again, the best first. An item that is hardly traded
-/// is left out: a high profit per cast is worth nothing when nobody sells the item.
+/// is left out: a high profit per cast is worth nothing when nobody sells the item. So is one with a
+/// profit too good to be true.
 /// </summary>
 public sealed class HighAlchemyRanking(IHighAlchemyQuery query, IOptions<ItemPriceListOptions> listOptions, IOptions<TableShortCodeOptions> tableOptions)
 {
@@ -27,7 +28,7 @@ public sealed class HighAlchemyRanking(IHighAlchemyQuery query, IOptions<ItemPri
                 alchemy,
                 rules,
                 [.. alchemy.Items
-                    .Where(item => item.BuyLimit > 0)
+                    .Where(item => item.BuyLimit > 0 && item.ProfitPerCast <= item.Price * rules.MaximumProfitPercent / 100m)
                     .Select(item => new HighAlchemyRankingEntry(item, Math.Min(item.BuyLimit!.Value, maximumCasts)))
                     .Where(entry => entry.Item.DailyVolume >= entry.Casts)
                     .OrderByDescending(entry => entry.Item.ProfitPerCast * entry.Casts)]);

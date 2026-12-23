@@ -2,7 +2,7 @@
   "Jobs": {
     "EveOnlineCatalogueImportJob": {
       "Enabled": true,
-      "IntervalSeconds": 14400,
+      "IntervalSeconds": 259200,
       "RunAtStartup": true,
       "TimeoutSeconds": 120
     },
@@ -16,6 +16,7 @@
   "EveOnline": {
     "GameSlug": "eve",
     "PictureAddressPattern": "https://images.evetech.net/types/{0}?size=512",
+    "CategoriesWithoutPictures": [ "Ship SKINs" ],
     "ItemClassKey": "Item",
     "MarketplaceSlugs": [
       "eve-jita",

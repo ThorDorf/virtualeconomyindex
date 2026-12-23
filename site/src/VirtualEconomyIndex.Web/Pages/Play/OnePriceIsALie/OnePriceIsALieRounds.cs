@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
-using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Data.Writers;
 using VirtualEconomyIndex.Domain.Site;
 
@@ -13,7 +12,7 @@ namespace VirtualEconomyIndex.Web.Pages.Play.OnePriceIsALie;
 /// </summary>
 public sealed partial class OnePriceIsALieRounds(
     IGameListQuery gameListQuery,
-    ISaleCountsQuery saleCountsQuery,
+    KnownItemPrices knownItemPrices,
     IOnePriceIsALieRoundStore store,
     ICachedQuery cachedQuery,
     IOptions<OnePriceIsALieOptions> options,
@@ -55,21 +54,26 @@ public sealed partial class OnePriceIsALieRounds(
         foreach (var game in released.Games.Where(game => settings.Games.ContainsKey(game.Slug)))
         {
             var gameSettings = settings.Games[game.Slug];
-            var prices = await saleCountsQuery.GetPricesAsync(game.Slug, gameSettings.MinimumPrice, gameSettings.MinimumMarketplaceCount, settings.MaximumItemsPerGame, calculatedSince, settings.MaximumNameLength, cancellationToken);
-            var soldValues = await saleCountsQuery.GetSoldValuesAsync([.. prices.Keys], gameSettings.SaleSourceName, Today.AddDays(-settings.SaleDayCount), Today, cancellationToken);
-            var known = soldValues
-                .Where(sold => IsTrue(prices[sold.Key], sold.Value.AveragePrice, settings.MaximumDistanceFromSales))
-                .OrderByDescending(sold => sold.Value.TotalValue)
-                .ThenBy(sold => sold.Key)
-                .Take(settings.KnownItemsPerGame)
-                .Select(sold => new OnePriceIsALieCandidate(sold.Key, game.Slug, prices[sold.Key]))
-                .ToList();
+            var known = await knownItemPrices.GetAsync(
+                new KnownItemPricesRequest(
+                    game.Slug,
+                    gameSettings.SaleSourceName,
+                    gameSettings.MinimumPrice,
+                    gameSettings.MinimumMarketplaceCount,
+                    settings.MaximumItemsPerGame,
+                    settings.KnownItemsPerGame,
+                    settings.MaximumNameLength,
+                    calculatedSince,
+                    Today.AddDays(-settings.SaleDayCount),
+                    Today,
+                    settings.MaximumDistanceFromSales),
+                cancellationToken);
             if (known.Count < settings.KnownItemsPerGame)
             {
                 LogFewItems(game.Slug, known.Count);
             }
 
-            candidates.AddRange(known);
+            candidates.AddRange(known.Select(item => new OnePriceIsALieCandidate(item.VariantIdentifier, game.Slug, item.Price)));
         }
 
         var rounds = OnePriceIsALieDrawing.Draw(candidates, (ulong)firstRoundIdentifier, settings.RoundsPerDay, settings.QuestionCount, settings.ChoiceCount, settings.FirstLieFactor, settings.LastLieFactor, settings.MaximumLiesPerGame);
@@ -90,10 +94,6 @@ public sealed partial class OnePriceIsALieRounds(
         }))).ToList();
         return await store.TryAddAsync(items, cancellationToken) || (await store.GetNewestIdentifiersAsync(1, cancellationToken)) is [var newest] && newest >= firstRoundIdentifier;
     }
-
-    /// <summary>Whether a price is near what buyers really paid.</summary>
-    private static bool IsTrue(decimal price, decimal averageSale, decimal maximumDistance) =>
-        price <= averageSale * maximumDistance && averageSale <= price * maximumDistance;
 
     private sealed record DrawResult(bool IsDrawn);
 

@@ -18,7 +18,7 @@ This page explains which cookies virtualeconomyindex.com stores on your device, 
 
 ## What we store and why
 
-Some cookies are needed for the site to work, or remember a choice you made: a sign-in session for account pages, a form-protection cookie, your display currency, your theme and colour preferences, and your answer about cookies. These do not need your consent. The two statistics cookies are set by Google Analytics, and only after you accept. The table lists each cookie with its purpose, duration, provider and category.
+Some cookies are needed for the site to work, or remember a choice you made: a sign-in session for account pages, a note for 15 minutes of the sign-in link you asked for, a form-protection cookie, your display currency, your theme and colour preferences, and your answer about cookies. These do not need your consent. The two statistics cookies are set by Google Analytics, and only after you accept. The table lists each cookie with its purpose, duration, provider and category.
 
 {{cookie-register}}
 

@@ -11,4 +11,10 @@ public sealed class HighAlchemyOptions
 
     /// <summary>The hours after which a buy limit starts again.</summary>
     public int BuyLimitHours { get; set; }
+
+    /// <summary>
+    /// The largest profit, in percent of the price, that is believed. The spell is a floor below the price, so an item far below it
+    /// was sold once by mistake and cannot be bought for that.
+    /// </summary>
+    public decimal MaximumProfitPercent { get; set; }
 }

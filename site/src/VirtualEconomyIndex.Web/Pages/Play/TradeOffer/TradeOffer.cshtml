@@ -1,0 +1,157 @@
+@page "/play/trade-offer/"
+@model VirtualEconomyIndex.Web.Pages.Play.TradeOffer.TradeOfferModel
+@using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower
+@using VirtualEconomyIndex.Web.Pages.Play.TradeOffer
+@{
+    var text = Model.Text;
+}
+@if (Model.Questions.Count == 0)
+{
+    <div class="page-header">
+        <h1>@text["Name"]</h1>
+    </div>
+    <section class="page-section">
+        <vc:empty-state title="@text["EmptyTitle"].Value" text="@text["EmptyText"].Value" action-text="@text["HigherOrLower"].Value" action-url="@HigherOrLowerPaths.Default" />
+    </section>
+}
+else
+{
+    <require-style name="price-game" />
+    <require-style name="daily-game" />
+    <require-style name="this-or-that" />
+    <require-style name="trade-offer" />
+    <require-script name="copy-link" />
+    <require-script name="daily-game" />
+    <require-script name="this-or-that" />
+    var outcomes = Model.Outcomes(Model.Answers).ToList();
+    <p class="visually-hidden" id="play-status" role="status"></p>
+    <section class="price-game this-or-that trade-offer" id="play" aria-labelledby="play-heading" data-new-round-hour="@Model.NewRoundHourUtc">
+        <div class="price-game__bar@(Model.IsFinished ? " price-game__bar--result" : null)">
+            <h1 class="price-game__heading" id="play-heading">@text["Name"]</h1>
+            <ol class="price-game__marks" aria-label="@text["TrackLabel"]">
+                @for (var question = 0; question < Model.Questions.Count; question++)
+                {
+                    if (question >= outcomes.Count)
+                    {
+                        <li class="price-game__mark@(question == outcomes.Count ? " price-game__mark--now" : null)"><span class="visually-hidden">@text["TrackOpen"]</span></li>
+                    }
+                    else
+                    {
+                        <li class="price-game__mark price-game__mark--@(outcomes[question] ? "right" : "wrong")"><icon name="@(outcomes[question] ? "check" : "x")" size="16" /><span class="visually-hidden">@text[outcomes[question] ? "Right" : "Wrong"]</span></li>
+                    }
+                }
+            </ol>
+        </div>
+        <div class="price-game__stage">
+            @if (!Model.IsFinished)
+            {
+                var question = Model.Questions[Model.Position];
+                var hues = Model.HuesOf(question);
+                var isGood = question.Gain > 0m;
+                <form class="price-game__track@(Model.IsShown ? " this-or-that__pair--taken" : null)" method="post" asp-antiforgery="false" action="@Model.AddressOf(Model.Answers)" aria-label="@text["Name"]" data-answer="@Model.AnswerOf(question)">
+                    @foreach (var (side, title, hue, isWorthMore) in new[] { (question.Given, "Give", hues.Given, !isGood), (question.Received, "Get", hues.Received, isGood) })
+                    {
+                        <div class="price-game__panel trade-offer__side@(isWorthMore ? " trade-offer__side--more" : null)" data-item-tint="@hue">
+                            <h2 class="trade-offer__title">@text[title] <span>@Model.PriceOf(side.Value)</span></h2>
+                            <ul class="trade-offer__items">
+                                @foreach (var (item, gameName) in side.Items)
+                                {
+                                    var name = HigherOrLowerItemName.Of(item);
+                                    <li>
+                                        <partial name="../HigherOrLower/_HigherOrLowerPicture" model="@Model.PictureOf(item, 512)" />
+                                        <span class="trade-offer__name">@name.Title</span>
+                                        <span class="trade-offer__kind">@(name.Kind.Length == 0 ? gameName : name.Kind)</span>
+                                        <span class="trade-offer__price">@Model.PriceOf(item.ClosePrice)</span>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                    <div class="trade-offer__choices">
+                        @foreach (var (letter, label, isRight, side) in new[] { (TradeOfferModel.Declined, "Decline", !isGood, question.Given), (TradeOfferModel.Accepted, "Accept", isGood, question.Received) })
+                        {
+                            <button class="price-game__button@(Model.IsShown && Model.Answers[^1] == letter ? " this-or-that__panel--yours" : null)" type="submit" name="@TradeOfferModel.ChoiceParameter" value="@letter" disabled="@Model.IsShown">@text[label]</button>
+                            <span class="trade-offer__outcome trade-offer__outcome--@(isRight ? "right" : "wrong")">
+                                <icon name="@(isRight ? "check" : "x")" size="20" />@Model.OutcomeOf(question, letter)
+                                @if (Model.VoteShareOf(question, side) is { } share)
+                                {
+                                    <small>@text["VoteShare", share]</small>
+                                }
+                            </span>
+                        }
+                        @if (Model.Friend?[Model.Position] is { } friend)
+                        {
+                            <span class="trade-offer__friend">@text[friend == TradeOfferModel.Accepted ? "YourFriendAccepted" : "YourFriendDeclined"]</span>
+                        }
+                        @if (Model.IsShown)
+                        {
+                            <a class="price-game__button" href="@Model.AddressOf(Model.Answers)" rel="nofollow">@text["Next"]</a>
+                        }
+                    </div>
+                </form>
+            }
+            else
+            {
+                <div class="price-game__track">
+                    <div class="price-game__result" data-daily="@Model.Daily?.Game" data-day="@Model.Daily?.Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" data-next="@Model.Daily?.NextRoundAtUtc.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture)">
+                        <div class="price-game__score">
+                            <h2 tabindex="-1">@Model.CorrectCount <small>@text["ScoreOf", Model.Questions.Count]</small></h2>
+                            <p>@Model.Verdict</p>
+                            @if (Model.Winnings != 0m)
+                            {
+                                <p class="trade-offer__winnings trade-offer__winnings--@(Model.Winnings > 0m ? "won" : "lost")">@text[Model.Winnings > 0m ? "WonAll" : "LostAll", Model.AmountOf(Model.Winnings)]</p>
+                            }
+                            <partial name="~/Pages/Play/TomorrowPrice/_DaysInARow.cshtml" />
+                            <div class="price-game__actions">
+                                <form method="get" action="@TradeOfferModel.PagePath">
+                                    <input type="hidden" name="@HigherOrLowerModel.SourceParameter" value="@HigherOrLowerModel.SharedResultSource" />
+                                    <input type="hidden" name="@TradeOfferModel.RoundParameter" value="@Model.Round" />
+                                    <input type="hidden" name="@TradeOfferModel.FriendParameter" value="@Model.Answers" />
+                                    <button type="button" class="price-game__button" data-enhance="copy-link" data-share-text="@Model.ShareText" data-copied-text="@text["LinkCopied"]" hidden>@text["AskFriend"]</button>
+                                </form>
+                                @if (Model.NextRoundPath is { } next)
+                                {
+                                    <a class="price-game__button price-game__button--quiet" href="@next" rel="nofollow">@text["TenMore"]</a>
+                                }
+                                else
+                                {
+                                    <a class="price-game__button price-game__button--quiet" href="@HigherOrLowerPaths.Default">@text["HigherOrLower"]</a>
+                                }
+                            </div>
+                            @if (Model.Daily?.Question is null)
+                            {
+                                <a class="this-or-that__other" href="@VirtualEconomyIndex.Web.Pages.Play.ThisOrThat.ThisOrThatModel.PagePath">@text["OtherGame"]</a>
+                            }
+                        </div>
+                        @if (Model.Daily is not null)
+                        {
+                            <partial name="~/Pages/Play/TomorrowPrice/_TomorrowPrice.cshtml" model="Model.Daily" />
+                        }
+                        <div>
+                            <ol class="price-game__played">
+                                @for (var position = 0; position < Model.Questions.Count; position++)
+                                {
+                                    var question = Model.Questions[position];
+                                    var lone = question.Given.Items.Count == 1 ? question.Given.Items[0].Item : question.Received.Items[0].Item;
+                                    var gain = Model.GainOf(position, Model.Answers[position]);
+                                    var name = HigherOrLowerItemName.Of(lone);
+                                    <li>
+                                        <a class="price-game__tile" href="@lone.ItemPagePath" title="@name.Full">
+                                            <span class="price-game__tile-ground" data-item-tint="@(question.Given.Items.Count == 1 ? Model.HuesOf(question).Given : Model.HuesOf(question).Received)">
+                                                <partial name="../HigherOrLower/_HigherOrLowerPicture" model="@Model.PictureOf(lone, 256)" />
+                                                <span class="price-game__mark price-game__mark--@(outcomes[position] ? "right" : "wrong")"><icon name="@(outcomes[position] ? "check" : "x")" size="16" /><span class="visually-hidden">@text[outcomes[position] ? "Right" : "Wrong"]</span></span>
+                                            </span>
+                                            <span class="visually-hidden">@name.Full</span>
+                                            @(gain == 0m ? text["DeclinedShort"].Value : Model.SignedAmountOf(gain))
+                                        </a>
+                                    </li>
+                                }
+                            </ol>
+                            <p class="price-game__date">@text["PricesOf", Model.DayText]</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
