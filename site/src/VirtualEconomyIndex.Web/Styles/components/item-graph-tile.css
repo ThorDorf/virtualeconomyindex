@@ -87,6 +87,16 @@
   letter-spacing: var(--text-heading-2--letter-spacing);
 }
 
+/* Without a line there is nothing to stand on: the picture takes that room and the tile is lower. */
+.item-graph-tile:has(.item-graph-tile__image):not(:has(.item-graph-tile__graph)) {
+  height: 100%;
+  min-height: calc(var(--spacing) * 80);
+}
+
+.item-graph-tile:not(:has(.item-graph-tile__graph)) .item-graph-tile__image {
+  margin-block-end: calc(var(--spacing) * 3);
+}
+
 .item-graph-tile:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
@@ -111,7 +121,18 @@
   height: calc(var(--spacing) * 36);
 }
 
+/* Neither picture nor line: the name is the picture. */
+.item-graph-tile:not(:has(.item-graph-tile__image, .item-graph-tile__graph)) {
+  height: auto;
+  min-height: calc(var(--spacing) * 44);
+  gap: calc(var(--spacing) * 6);
+}
+
 @media (width < 48rem) {
+  .item-graph-tile:has(.item-graph-tile__image):not(:has(.item-graph-tile__graph)) {
+    min-height: calc(var(--spacing) * 68);
+  }
+
   .item-graph-tile:not(:has(.item-graph-tile__image)) {
     padding: calc(var(--spacing) * 4);
   }
@@ -124,12 +145,6 @@
   .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__name {
     font-size: var(--text-body);
     -webkit-line-clamp: 2;
-  }
-
-  /* A price of millions with its unit is wider than the tile, so the unit may go to a second line. */
-  .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__price {
-    font-size: var(--text-heading-3);
-    white-space: normal;
   }
 
   /* Prices in coins are long: "75g 38s 68c" has to fit in half a phone screen. */

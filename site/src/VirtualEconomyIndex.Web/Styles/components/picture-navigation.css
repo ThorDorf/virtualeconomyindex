@@ -89,3 +89,8 @@
     height: calc(var(--spacing) * 15);
   }
 }
+
+/* Without a picture the words are the link, with no room kept above them. */
+.picture-navigation__picture:not(:has(*)) {
+  display: none;
+}
