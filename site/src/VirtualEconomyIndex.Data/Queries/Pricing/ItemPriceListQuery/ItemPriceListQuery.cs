@@ -39,9 +39,9 @@ internal sealed class ItemPriceListQuery(
         return game is null
             ? null
             : await cachedQuery.GetOrCreateAsync(
-                // The daily data changes once a day, so a change of the current prices does not evict the list.
+                // The daily data changes once a day, so a change of the current prices does not evict the list. A new game fills its history within hours, so the list may not stand for long either.
                 $"{CacheKeyPrefix}:{request.GameSlug}:{request.ListSlug}",
-                QueryCachePolicyNames.Editorial,
+                QueryCachePolicyNames.ItemPage,
                 [CacheTags.Catalogue(game.Identifier)],
                 token => ReadAsync(game, request, token),
                 cancellationToken);
