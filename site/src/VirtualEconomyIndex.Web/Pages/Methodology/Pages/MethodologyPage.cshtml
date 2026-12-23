@@ -18,11 +18,8 @@
     <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
 }
 <require-style name="reading" />
-<vc:breadcrumb trail="@trail" />
-<div class="page-header">
-    <h1>@Model.Heading</h1>
-    <p>@Text["LastUpdatedLabel"] <time datetime="@Model.LastUpdated.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@Formatter.FormatDate(lastUpdated)</time></p>
-</div>
+<require-style name="reading-lists" />
+<partial name="~/Pages/EditorialSupport/_ReadingStage.cshtml" model="@(new ReadingStageModel(Model.Document, Model.Heading, Text["LastUpdatedLabel"].Value + " " + Formatter.FormatDate(lastUpdated), trail))" />
 <div class="prose">
     <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Document.Body, ContentBodyViewModel.MaximumInContentSlotCount)" />
 </div>

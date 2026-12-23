@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
 using VirtualEconomyIndex.Web.Seo.Routing;
 using VirtualEconomyIndex.Web.Tests.Hosting;
@@ -198,6 +199,8 @@ internal sealed class HubTestHost : IDisposable
             services.AddScoped<IGameListQuery>(_ => new FixedGameListQuery(HubSamples.Game));
             services.RemoveAll<IGameSlugCache>();
             services.AddSingleton<IGameSlugCache>(new FixedGameSlugCache());
+            services.RemoveAll<IContentDocumentService>();
+            services.AddSingleton<IContentDocumentService>(new FakeContentDocumentService());
             services.RemoveAll<IGameHubQuery>();
             services.AddScoped<IGameHubQuery>(_ => hub is null ? new FakeGameHubQuery() : new FakeGameHubQuery(hub));
             services.RemoveAll<IAllItemsPageQuery>();

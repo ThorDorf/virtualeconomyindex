@@ -26,8 +26,12 @@
   margin-block-end: calc(var(--spacing) * 4);
 }
 
-.case-contents__name > h3 {
+:is(.case-contents__name, .case-contents__tier) > h3 {
   margin: 0;
+}
+
+.case-contents__tier > h3 + .item-grid {
+  margin-block-start: calc(var(--spacing) * 4);
 }
 
 .case-contents__chance {

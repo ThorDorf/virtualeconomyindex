@@ -98,13 +98,13 @@ public sealed class SteamNewsFeedClientTests
     }
 
     [Fact]
-    public void FragmentIsDisabledAndHasEveryKey()
+    public void FragmentIsEnabledAndHasEveryKey()
     {
         IConfiguration configuration = new ConfigurationBuilder()
             .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Ingestion.SteamNewsFeed.json"), optional: false)
             .Build();
 
-        Assert.False(bool.Parse(configuration["Connectors:SteamNewsFeed:Enabled"]!));
+        Assert.True(bool.Parse(configuration["Connectors:SteamNewsFeed:Enabled"]!));
         string[] keys =
         [
             "Connectors:SteamNewsFeed:DisplayEnabled",

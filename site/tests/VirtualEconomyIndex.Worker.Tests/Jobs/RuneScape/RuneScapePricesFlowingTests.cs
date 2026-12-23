@@ -186,6 +186,7 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:VirtualEconomyIndex"] = fixture.ConnectionString,
+                ["HistoryBackcast:MinimumPriceDays"] = "1",
                 [$"CatalogueImport:{gameName}:MinimumItems"] = "4",
                 [$"CatalogueImport:{gameName}:BatchSize"] = "2",
                 [$"Indexes:Definitions:{gameSlug}-100:Rule:MinimumTradedDays"] = "2",

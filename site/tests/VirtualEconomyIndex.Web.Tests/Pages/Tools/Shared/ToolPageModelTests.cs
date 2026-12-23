@@ -1,4 +1,3 @@
-using VirtualEconomyIndex.Web.Tests.Pages.Methodology.Pages;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -26,17 +25,6 @@ public sealed class ToolPageModelTests
         Assert.Equal(
             [("BreadcrumbHome", "/"), ("Counter-Strike 2", "/cs2/"), ("BreadcrumbTools", "/cs2/tools/"), ("Title", null)],
             model.Metadata.Breadcrumb.Select(entry => (entry.Text, entry.Path)).ToList());
-    }
-
-    [Fact]
-    public void The_synchronous_form_gives_the_same_result()
-    {
-        var model = CreateModel("cs2", "sample-tool");
-
-        var result = model.Prepare();
-
-        Assert.Null(result);
-        Assert.Equal("/cs2/tools/sample-tool/", model.Metadata.CanonicalPath);
     }
 
     [Theory]
@@ -76,12 +64,11 @@ public sealed class ToolPageModelTests
     private static TestToolPageModel CreateModel(string gameSlug, string toolSlug, IReadOnlyList<GameListEntryReadModel>? releasedGames = null)
     {
         var games = releasedGames ?? [new GameListEntryReadModel(7, "cs2", "Counter-Strike 2", "CS2", 10)];
-        var context = new ToolPageContext(
-            new ToolCatalogue([new FakeToolDescriptor("cs2", "sample-tool")]),
+        var context = ToolTestSupport.Context(
             new FakeGameListQuery(games),
             new KeyLocalizerFactory(),
             new KeyLocalizer<ToolShared>(),
-            new MethodologyTestSupport.FakeWebPageNodeBuilder());
+            new FakeToolDescriptor("cs2", "sample-tool"));
         return new TestToolPageModel(context) { GameSlug = gameSlug, RequestedToolSlug = toolSlug };
     }
 
@@ -92,8 +79,6 @@ public sealed class ToolPageModelTests
         public override string ToolSlug => RequestedToolSlug;
 
         public Task<IActionResult?> PrepareAsync() => PrepareToolPageAsync(CancellationToken.None);
-
-        public IActionResult? Prepare() => PrepareToolPage();
 
         public void AddError(string fieldName, string resourceKey) => AddFieldError(fieldName, resourceKey);
     }

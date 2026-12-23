@@ -6,7 +6,7 @@ namespace VirtualEconomyIndex.Web.Seo.LaunchChecklist.Checks;
 
 /// <summary>
 /// The IndexNow key file answers 200 with the key. With <c>--submit-indexnow</c> a submission of <c>/</c> is accepted.
-/// The key comes from the environment variable <c>IndexNow__Key</c>; without it a person has to look.
+/// The key comes from the setting <c>IndexNow:Key</c>; without it a person has to look.
 /// </summary>
 public sealed class IndexNowKeyCheck(
     IOptionsMonitor<IndexNowOptions> indexNowOptions,
@@ -28,7 +28,7 @@ public sealed class IndexNowKeyCheck(
             return new LaunchCheckResult(
                 Name,
                 LaunchCheckOutcome.Manual,
-                "not checked: set IndexNow__Enabled=true and IndexNow__Key to the key of production, or open the key file of the origin");
+                "not checked: set IndexNow:Enabled to true and IndexNow:Key to the key of production, or open the key file of the origin");
         }
 
         var problems = new List<string>();

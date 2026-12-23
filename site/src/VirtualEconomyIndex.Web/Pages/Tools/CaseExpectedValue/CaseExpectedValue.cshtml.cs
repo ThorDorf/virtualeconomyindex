@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Options;
@@ -5,6 +6,7 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Calculators.Shared;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Worker.Jobs.ContainerValuationJob;
@@ -21,28 +23,29 @@ public sealed class CaseExpectedValueModel(
     ToolPageContext context,
     IContainerListQuery containerListQuery,
     IContainerPageQuery containerPageQuery,
-    IOptions<ContainerValuationJobOptions> valuationOptions) : ToolPageModel(context)
+    IOptions<ContainerValuationJobOptions> valuationOptions,
+    IDisplayFormatter formatter) : ToolPageModel(context)
 {
     public const string Slug = "case-expected-value";
+    public const string CaseField = "case";
+    public const string QuantityField = "quantity";
+    public const string CasePriceName = "case-price";
+    public const string KeyPriceName = "key-price";
     private const int MaximumContainers = 500;
     private const int MaximumQuantity = 10_000;
 
+    /// <summary>How many of the contents are shown, the ones that add most to the value first; the case page has them all.</summary>
+    private const int MaximumContents = 40;
+
     public override string ToolSlug => Slug;
 
-    [BindProperty(SupportsGet = true, Name = "case")]
-    public string? CaseSlug { get; set; }
+    /// <summary>The numbers of openings to choose from.</summary>
+    public IReadOnlyList<int> QuantityChoices { get; } = [1, 10, 100, 1000];
 
-    [BindProperty(SupportsGet = true, Name = "case-price")]
-    public string? CasePriceText { get; set; }
+    public string? CaseSlug { get; private set; }
 
-    [BindProperty(SupportsGet = true, Name = "key-price")]
-    public string? KeyPriceText { get; set; }
-
-    [BindProperty(SupportsGet = true, Name = "quantity")]
-    public string? QuantityText { get; set; }
-
-    /// <summary>The cases to choose from by slug and name, newest first.</summary>
-    public IReadOnlyList<(string Slug, string Name)> Cases { get; private set; } = [];
+    /// <summary>The shelf of cases, newest first.</summary>
+    public ToolStrip Strip { get; private set; } = new(string.Empty, [], [], null, string.Empty);
 
     /// <summary>The chosen container, or null when it is unknown.</summary>
     public ContainerPageReadModel? Container { get; private set; }
@@ -51,9 +54,16 @@ public sealed class CaseExpectedValueModel(
 
     public decimal KeyPrice { get; private set; }
 
+    public ToolPrice CasePriceField { get; private set; } = new(CasePriceName, string.Empty, string.Empty, 0);
+
+    public ToolPrice KeyPriceField { get; private set; } = new(KeyPriceName, string.Empty, string.Empty, 0);
+
     public bool RequiresKey { get; private set; }
 
-    public int Quantity { get; private set; }
+    public int Quantity { get; private set; } = 1;
+
+    /// <summary>What can come out, the items that add most to the value first. An item without a price is left out.</summary>
+    public IReadOnlyList<ToolStripItem> Contents { get; private set; } = [];
 
     /// <summary>
     /// The calculation; null when an input is wrong or the container has no published odds. Its expected value is null when
@@ -69,14 +79,27 @@ public sealed class CaseExpectedValueModel(
         }
 
         DescribePage();
-        QuantityText ??= "1";
-
         var list = await containerListQuery.GetAsync(GameSlug, ContainerListSort.ReleasedOnDescending, new PagedRequest(1, MaximumContainers), cancellationToken);
         var cases = (list?.Containers ?? []).Where(container => container.ContainerType == ContainerType.Case).ToList();
-        Cases = cases.Select(container => (container.Slug, container.ItemName)).ToList();
 
         // The newest case that can be valued: a case released today has too few prices to show anything useful.
-        CaseSlug ??= (cases.FirstOrDefault(container => container.ExpectedValue is not null) ?? cases.FirstOrDefault())?.Slug;
+        CaseSlug = Request.Query[CaseField].ToString() is { Length: > 0 } asked
+            ? asked
+            : (cases.FirstOrDefault(container => container.ExpectedValue is not null) ?? cases.FirstOrDefault())?.Slug;
+        var isQuantityValid = ToolInputReader.TryReadInteger(Request.Query[QuantityField], 1, MaximumQuantity, 1, out var quantity);
+        Quantity = isQuantityValid ? quantity : 1;
+        Strip = new ToolStrip(
+            Localise("StripLabel"),
+            [.. cases.Select(container => new ToolStripItem(
+                container.Slug,
+                container.ItemName,
+                ToolItemPicker.Address([new(CaseField, container.Slug), .. QuantityFields(Quantity)]),
+                container.ImageSourceUrl,
+                container.ReferencePrice is { } price ? formatter.FormatPrice(price.Amount) : null,
+                container.Slug == CaseSlug))],
+            [],
+            null,
+            Slug);
         if (CaseSlug is null)
         {
             return Page();
@@ -87,37 +110,39 @@ public sealed class CaseExpectedValueModel(
             : null;
         if (Container is null)
         {
-            AddFieldError("case", "CaseUnknown");
-        }
-        else if (Cases.All(entry => entry.Slug != slug))
-        {
-            Cases = [(slug, Container.Container.Name), .. Cases];
-        }
-
-        var casePrice = ReadOptionalPrice("case-price", CasePriceText, MoneyAmountParser.MinimumCents, "CasePriceInvalid");
-        var keyPrice = ReadOptionalPrice("key-price", KeyPriceText, 0, "KeyPriceInvalid");
-        if (!ToolInputReader.TryReadInteger(QuantityText, 1, MaximumQuantity, 1, out var quantity))
-        {
-            AddFieldError("quantity", "QuantityInvalid");
-        }
-
-        Quantity = quantity;
-        if (Container is null || HasFieldErrors)
-        {
+            AddFieldError(CaseField, "CaseUnknown");
             return Page();
+        }
+
+        if (!isQuantityValid)
+        {
+            AddFieldError(QuantityField, "QuantityInvalid");
         }
 
         var attributes = GameAttributeSerializer.Deserialize<CounterStrike2ContainerAttributes>(Container.Container.AttributesJson)
             ?? new CounterStrike2ContainerAttributes(0m, Container.Key is not null);
         RequiresKey = attributes.RequiresKey;
-        CasePrice = casePrice ?? Container.ReferencePrice?.Amount;
-        KeyPrice = keyPrice ?? (RequiresKey ? valuationOptions.Value.KeyPrice : 0m);
+        var currentKeyPrice = RequiresKey ? valuationOptions.Value.KeyPrice : 0m;
+        (CasePrice, CasePriceField) = ReadPrice(CasePriceName, Container.ReferencePrice?.Amount, MoneyAmountParser.MinimumCents, "CasePriceLabel", "CasePriceInvalid");
+        (var keyPrice, KeyPriceField) = ReadPrice(KeyPriceName, currentKeyPrice, 0, "KeyPriceLabel", "KeyPriceInvalid");
+        KeyPrice = keyPrice ?? 0m;
+        if (HasFieldErrors)
+        {
+            return Page();
+        }
+
+        if (ToolPriceScale.IsFormRequest(Request.Query))
+        {
+            return Redirect(Metadata.CanonicalPath + AddressOfQuantity(Quantity));
+        }
+
         Result = CaseExpectedValueCalculation.Calculate(
             Container,
             attributes,
             (CasePrice ?? 0m) + KeyPrice,
             valuationOptions.Value.MinimumPricedSharePercent / 100m,
             valuationOptions.Value.MinimumPricedSharePercentPerRarity / 100m);
+        Contents = BuildContents(Container, Result);
         if (Container.ReferencePrice is { } reference)
         {
             DescribePage(reference.ObservedAtUtc);
@@ -126,19 +151,72 @@ public sealed class CaseExpectedValueModel(
         return Page();
     }
 
-    private decimal? ReadOptionalPrice(string fieldName, string? text, long minimumCents, string messageKey)
+    /// <summary>The same case and prices for another number of openings. Only a price that is not the current one is in the address.</summary>
+    public string AddressOfQuantity(int quantity)
     {
-        if (string.IsNullOrWhiteSpace(text))
+        var fields = new List<KeyValuePair<string, string>> { new(CaseField, CaseSlug!) };
+        AddPrice(CasePriceField, Container?.ReferencePrice?.Amount);
+        if (RequiresKey)
         {
-            return null;
+            AddPrice(KeyPriceField, valuationOptions.Value.KeyPrice);
         }
 
-        if (!ToolInputReader.TryReadMoney(text, minimumCents, out var cents))
+        fields.AddRange(QuantityFields(quantity));
+        return ToolItemPicker.Address(fields);
+
+        void AddPrice(ToolPrice price, decimal? current)
         {
-            AddFieldError(fieldName, messageKey);
-            return null;
+            if (price.Text.Length > 0 && (current is null || price.Text != ToolPriceScale.TextOf(CentRounding.RoundHalfUp(current.Value * 100m))))
+            {
+                fields.Add(new(price.Name, price.Text));
+            }
+        }
+    }
+
+    private static KeyValuePair<string, string>[] QuantityFields(int quantity) =>
+        quantity == 1 ? [] : [new(QuantityField, quantity.ToString(CultureInfo.InvariantCulture))];
+
+    /// <summary>The entered price, or the current one when none was entered.</summary>
+    private (decimal? Price, ToolPrice Field) ReadPrice(string name, decimal? current, long minimumCents, string labelKey, string messageKey)
+    {
+        var text = ToolPriceScale.Read(Request.Query, name);
+        if (string.IsNullOrEmpty(text))
+        {
+            if (current is null)
+            {
+                return (null, new ToolPrice(name, Localise(labelKey), string.Empty, 0));
+            }
+
+            text = ToolPriceScale.TextOf(CentRounding.RoundHalfUp(current.Value * 100m));
         }
 
-        return cents / 100m;
+        var isValid = ToolInputReader.TryReadMoney(text, minimumCents, out var cents);
+        if (!isValid)
+        {
+            AddFieldError(name, messageKey);
+        }
+
+        return (isValid ? cents / 100m : null, new ToolPrice(name, Localise(labelKey), text, ToolPriceScale.PositionOf(cents), FieldErrors.GetValueOrDefault(name)));
+    }
+
+    private List<ToolStripItem> BuildContents(ContainerPageReadModel container, CaseExpectedValueResult? result)
+    {
+        var items = container.Tiers.SelectMany(tier => tier.Items).ToDictionary(item => item.Identifier);
+        return (result?.Contributions ?? [])
+            .Where(contribution => contribution.Value is not null && items.ContainsKey(contribution.ItemIdentifier))
+            .OrderByDescending(contribution => contribution.Contribution)
+            .Take(MaximumContents)
+            .Select(contribution =>
+            {
+                var item = items[contribution.ItemIdentifier];
+                return new ToolStripItem(
+                    item.Slug,
+                    item.Name,
+                    $"/{GameSlug}/items/{item.Slug}/",
+                    item.ImageSourceUrl,
+                    formatter.FormatPrice(contribution.Value!.Value),
+                    Detail: Localise("ChanceOf", formatter.FormatSharePercent(contribution.Probability * 100m)));
+            })
+            .ToList();
     }
 }

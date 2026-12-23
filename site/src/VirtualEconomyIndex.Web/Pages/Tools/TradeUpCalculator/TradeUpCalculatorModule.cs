@@ -10,6 +10,7 @@ public sealed class TradeUpCalculatorModule : IFeatureModule
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddSingleton<IToolDescriptor, TradeUpCalculatorToolDescriptor>();
+        services.AddScoped<TradeUpOffers>();
         services
             .AddOptions<TradeUpCalculatorOptions>()
             .Bind(configuration.GetSection(TradeUpCalculatorOptions.SectionName))

@@ -2199,7 +2199,7 @@ What was built without a task of its own, and the gaps that are known.
 - Provides: feature:item-and-case-pages-in-pictures
 - Depends on: WEB-075
 - Locks: none
-- Owned paths: `site/src/VirtualEconomyIndex.Web/Styles/page-components/expected-value.css`, `site/src/VirtualEconomyIndex.Web/Styles/page-components/item-facts.css`, `site/src/VirtualEconomyIndex.Data/Queries/Catalogue/SurpriseItemQuery/SurpriseItemQueryOptions.cs`
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Styles/page-components/expected-value.css`, `site/src/VirtualEconomyIndex.Web/Styles/page-components/item-facts.css`
 - Read first: `docs/02-product-specification.md` sections 3.4 and 4.1; `docs/09-interface-design-system.md` section 7
 
 **Goal.** Item and case pages say everything once, in pictures, bars and one large number, at about half the length. Opening a case is counted with the price of its key in the game. Added 2026-12-23 (project manager, redesign).

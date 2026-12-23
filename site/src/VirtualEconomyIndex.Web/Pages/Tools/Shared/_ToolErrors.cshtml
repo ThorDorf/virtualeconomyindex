@@ -1,0 +1,7 @@
+@* What is wrong with the entered values, in place of the answer. *@
+<ul class="tool__errors" role="alert">
+  @foreach (var error in ViewData.ModelState.Values.SelectMany(entry => entry.Errors))
+  {
+    <li>@error.ErrorMessage</li>
+  }
+</ul>

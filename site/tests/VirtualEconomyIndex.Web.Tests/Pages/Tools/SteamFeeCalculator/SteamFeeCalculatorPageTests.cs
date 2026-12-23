@@ -1,4 +1,8 @@
 using System.Net;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Tools.SteamFeeCalculator;
 
@@ -12,59 +16,66 @@ public sealed class SteamFeeCalculatorPageTests : IDisposable
     public void Dispose() => host.Dispose();
 
     [Fact]
-    public async Task The_bare_page_shows_the_default_calculation()
+    public async Task The_page_opens_with_an_amount_that_steam_can_charge()
     {
-        var document = await host.GetAsync(PagePath);
+        using var itemHost = new ToolPageHost(services =>
+        {
+            services.RemoveAll<IItemPageQuery>();
+            services.AddSingleton<IItemPageQuery>(new VariantTestSupport.FakeItemPageQuery(VariantTestSupport.MakeItem(
+                VariantTestSupport.MakeVariant(1, "field-tested", "Field-Tested", null) with { ReferencePrice = VariantTestSupport.Price(0.45m, null) })));
+        });
 
-        Assert.Equal(["$0.88"], document.ResultRow("Seller receives"));
-        Assert.Equal(["$0.04"], document.ResultRow("Steam fee (5%)"));
-        Assert.Equal(["$0.08"], document.ResultRow("Counter-Strike 2 fee (10%)"));
-        Assert.Equal(["$1.00"], document.ResultRow("Buyer pays"));
+        var document = await itemHost.GetAsync(PagePath);
+
+        Assert.Equal("0.43", document.FieldValue("amount"));
+        Assert.Equal("$0.39", document.Answer());
+        Assert.DoesNotContain("cannot charge", document.AnswerText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_lines_say_where_the_price_goes()
+    {
+        var document = await host.GetAsync(PagePath + "?amount=1.00");
+
+        Assert.Equal("$0.88", document.Answer());
+        Assert.Equal([("You", "$0.88"), ("Steam 5%", "$0.04"), ("Counter-Strike 2 10%", "$0.08")], document.Lines());
         Assert.Empty(document.InvalidFields());
     }
 
     [Fact]
     public async Task A_seller_amount_gives_the_buyer_price()
     {
-        var document = await host.GetAsync(PagePath + "?mode=seller-receives&amount=25.00&quantity=1");
+        var document = await host.GetAsync(PagePath + "?mode=seller-receives&amount=25.00");
 
-        Assert.Equal(["$25.00"], document.ResultRow("Seller receives"));
-        Assert.Equal(["$28.75"], document.ResultRow("Buyer pays"));
+        Assert.Equal("$28.75", document.Answer());
     }
 
     [Theory]
     [InlineData("0.45")]
     [InlineData("0,45")]
-    public async Task An_unreachable_buyer_price_shows_the_actual_price(string amount)
+    public async Task An_unreachable_buyer_price_shows_the_nearest_one(string amount)
     {
-        var document = await host.GetAsync(PagePath + "?mode=buyer-pays&amount=" + amount);
+        var document = await host.GetAsync(PagePath + "?amount=" + amount);
 
-        Assert.Equal(["$0.39"], document.ResultRow("Seller receives"));
-        Assert.Equal(["$0.43"], document.ResultRow("Actual buyer price"));
-        Assert.Contains("nearest price at or below $0.45 is $0.43", document.Results(), StringComparison.Ordinal);
+        Assert.Equal("$0.39", document.Answer());
+        Assert.Contains("cannot charge exactly $0.45. The nearest price below is $0.43", document.AnswerText(), StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task A_quantity_multiplies_the_amounts_of_one_item()
-    {
-        var document = await host.GetAsync(PagePath + "?amount=1.00&quantity=10");
-
-        Assert.Equal(["$0.88", "$8.80"], document.ResultRow("Seller receives"));
-        Assert.Equal(["$1.00", "$10.00"], document.ResultRow("Buyer pays"));
-    }
+    public async Task A_form_request_leads_to_the_short_address() =>
+        Assert.Equal(PagePath + "?amount=0.03", await host.GetRedirectAsync(PagePath + "?amount=1.00&amount-at=0&amount-was=67"));
 
     [Theory]
-    [InlineData("amount=0.02", "amount")]
-    [InlineData("amount=abc", "amount")]
-    [InlineData("amount=", "amount")]
-    [InlineData("quantity=0", "quantity")]
-    [InlineData("mode=x", "mode")]
-    public async Task A_wrong_input_marks_its_field_and_shows_no_result(string query, string fieldName)
+    [InlineData("0.02")]
+    [InlineData("abc")]
+    [InlineData("")]
+    public async Task A_wrong_amount_marks_its_field_and_shows_no_answer(string amount)
     {
-        var document = await host.GetAsync(PagePath + "?" + query);
+        var document = await host.GetAsync(PagePath + "?amount=" + amount);
 
-        Assert.Equal([fieldName], document.InvalidFields());
-        Assert.Empty(document.QuerySelectorAll("output table"));
+        Assert.Equal(["amount"], document.InvalidFields());
+        Assert.Null(document.Answer());
+        Assert.NotEmpty(document.QuerySelectorAll(".tool__errors li"));
     }
 
     [Fact]

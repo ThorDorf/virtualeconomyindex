@@ -1,4 +1,3 @@
-using VirtualEconomyIndex.Web.Tests.Pages.Methodology.Pages;
 using System.Globalization;
 using System.Resources;
 using Microsoft.AspNetCore.Http;
@@ -80,12 +79,7 @@ public sealed class ToolsHubModelTests
         IReadOnlyList<GameListEntryReadModel>? releasedGames = null)
     {
         var games = releasedGames ?? [new GameListEntryReadModel(7, "cs2", "Counter-Strike 2", "CS2", 10)];
-        var context = new ToolPageContext(
-            new ToolCatalogue(descriptors),
-            new FakeGameListQuery(games),
-            new KeyLocalizerFactory(),
-            new KeyLocalizer<ToolShared>(),
-            new MethodologyTestSupport.FakeWebPageNodeBuilder());
+        var context = ToolTestSupport.Context(new FakeGameListQuery(games), new KeyLocalizerFactory(), new KeyLocalizer<ToolShared>(), descriptors);
         var model = new ToolsHubModel(context, new KeyLocalizer<ToolsHubModel>())
         {
             GameSlug = gameSlug,

@@ -1,7 +1,6 @@
 @model VirtualEconomyIndex.Web.Pages.Tools.InventoryValue.InventoryValueModel
 @using Microsoft.AspNetCore.Html
 @using VirtualEconomyIndex.Domain.Calculators.InventoryValue
-@using VirtualEconomyIndex.Web.Components.CalculatorLayout
 @using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Components.ItemGrid
@@ -13,14 +12,12 @@
 @inject IDisplayFormatter Formatter
 @inject IItemPictureColour PictureColour
 @inject Microsoft.Extensions.Localization.IStringLocalizer<InventoryValueModel> Text
-@inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
 @functions {
     private const int CardColumns = 4;
 
     private static HtmlString Encoded(string value) => new(System.Net.WebUtility.HtmlEncode(value));
 }
 @{
-    var calculatorText = CalculatorLayoutText.Create(LoggerFactory);
     var valuation = Model.Valuation!;
     var top = valuation.TopHoldings.Count > 0 ? Model.Holdings[valuation.TopHoldings[0].Holding.Key] : null;
     var tint = top is null ? Model.Descriptor!.Tint : PictureColour.GetHueStep(top.ImageSourceUrl, Model.GameSlug);
@@ -103,7 +100,7 @@
     <vc:share-bars label="@Text["BarsLabel"].Value" tint="@tint" bars="@bars" />
 }
 <div class="page-section inventory-value__share">
-    <button type="button" button-variant="Secondary" data-enhance="copy-link" data-copied-text="@calculatorText["LinkCopied"]" hidden>@calculatorText["CopyLinkButton"]</button>
+    <button type="button" button-variant="Secondary" data-enhance="copy-link" data-copied-text="@Text["LinkCopied"]" hidden>@Text["CopyLinkButton"]</button>
     <p class="inventory-value__text">@Text["ResultLinkText", Model.ResultHours]</p>
 </div>
 @if (cards.Count > 0)
@@ -124,9 +121,4 @@
         <p class="inventory-value__text">@Text["StorageUnits"]</p>
     </div>
 }
-<div class="page-section">
-    <div class="prose">
-        <partial name="~/Pages/Tools/Shared/_ToolRelatedLinks.cshtml" model="Model.Descriptor" />
-        <partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
-    </div>
-</div>
+<partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
