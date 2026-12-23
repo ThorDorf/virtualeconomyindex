@@ -2,7 +2,7 @@
   "Jobs": {
     "GuildWars2CatalogueImportJob": {
       "Enabled": true,
-      "IntervalSeconds": 604800,
+      "IntervalSeconds": 14400,
       "RunAtStartup": true
     },
     "GuildWars2HistoryImportJob": {
@@ -15,6 +15,7 @@
   "CatalogueImport": {
     "GuildWars2": {
       "GameSlug": "gw2",
+      "PictureAddressPattern": "{0}",
       "ItemClassKey": "Item",
       "MarketplaceSlug": "guild-wars-2-trading-post",
       "MaximumItems": 1500,

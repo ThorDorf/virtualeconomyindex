@@ -2,7 +2,7 @@
   "Jobs": {
     "FinalFantasy14CatalogueImportJob": {
       "Enabled": true,
-      "IntervalSeconds": 86400,
+      "IntervalSeconds": 14400,
       "RunAtStartup": true,
       "TimeoutSeconds": 120
     },
@@ -15,6 +15,7 @@
   },
   "FinalFantasy14": {
     "GameSlug": "ffxiv",
+    "PictureAddressPattern": "https://v2.xivapi.com/api/asset?path={0}&format=webp",
     "ItemClassKey": "Item",
     "MarketplaceSlugs": [ "ffxiv-aether", "ffxiv-light", "ffxiv-mana", "ffxiv-materia" ],
     "MinimumItems": 10000,

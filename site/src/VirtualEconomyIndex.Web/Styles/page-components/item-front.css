@@ -517,6 +517,69 @@
   letter-spacing: -0.03em;
 }
 
+/* The next items follow the prices. Their headings carry the section; on a phone every group is one row to swipe through. */
+.item-next .item-grid-section__heading {
+  margin-block: calc(var(--spacing) * 12) calc(var(--spacing) * 5);
+  color: var(--color-ink);
+  font-size: var(--text-heading-2);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.item-next > h2.visually-hidden + * .item-grid-section__heading,
+.item-next > h2.visually-hidden + .item-grid-section__heading {
+  margin-block-start: 0;
+}
+
+.item-next__end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-start: calc(var(--spacing) * 6);
+}
+
+.item-next__end > p {
+  margin: 0;
+}
+
+@media (width < 48rem) {
+  :is(.item-next .item-grid, .item-front ~ .page-section .feature-cards, .item-front ~ .page-section .editorial-tiles) {
+    display: flex;
+    gap: calc(var(--spacing) * 3);
+    margin-inline: calc(var(--spacing) * -5);
+    padding-inline: calc(var(--spacing) * 5);
+    overflow-x: auto;
+    scroll-padding-inline: calc(var(--spacing) * 5);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  /* The next card looks around the edge, so the row shows that it goes on. */
+  .item-next .item-grid > li {
+    flex: 0 0 41%;
+    scroll-snap-align: start;
+  }
+
+  .item-front ~ .page-section :is(.feature-cards, .editorial-tiles) > li {
+    flex: 0 0 72%;
+    scroll-snap-align: start;
+  }
+
+  .item-front ~ .page-section .feature-card {
+    min-height: 13rem;
+    padding: calc(var(--spacing) * 5);
+  }
+
+  .item-front ~ .page-section .feature-card .feature-card__title {
+    font-size: var(--text-heading-3);
+  }
+
+  .item-front ~ .page-section .item-graph-tile {
+    height: 18rem;
+    padding: calc(var(--spacing) * 5);
+  }
+}
+
 /* A rail beside the content starts below the first screen, which itself spans both columns. */
 @media (width >= 80rem) {
   .page--with-rail:has(.page__rail > *) .item-front {

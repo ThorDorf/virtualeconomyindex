@@ -6,6 +6,8 @@
     "GoogleAnalyticsExcludedPathPrefixes": [
       "/owner/",
       "/account/sign-in/confirm/",
+      "/account/newsletter/confirm/",
+      "/account/newsletter/unsubscribe/",
       "/embed/",
       "/style-guide/"
     ]

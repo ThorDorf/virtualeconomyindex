@@ -1,8 +1,8 @@
 ---
-title: "Is opening CS2 cases worth it? Expected value of every case"
+title: "Is opening CS2 cases worth it?"
 working-title: "Is opening Counter-Strike 2 cases worth it? The expected value of every case"
 slug: "is-opening-cs2-cases-worth-it-expected-value-of-every-case"
-description: "Is opening CS2 cases worth it? See the expected value of every case, why most openings return less than the cost and the chance of profit."
+description: "Is opening CS2 cases worth it? See everything 100 cases give at today's prices, what a knife really costs that way, and which cases give back the most."
 type: article
 status: published
 game: cs2
@@ -33,39 +33,34 @@ sources:
 disclosure: none
 ---
 
-For most Counter-Strike 2 cases, no. The item you get is worth less on average than the case and the key cost together, and most single openings end below even that average.
+{{case-story:knife:kilowatt-case}}
 
-## What does each case give back?
+No. On average it takes {{case-opening:kilowatt-case:knife-openings}} openings. The other skins you collect on the way are worth about {{case-opening:kilowatt-case:knife-refund}}, so the knife still costs you {{case-opening:kilowatt-case:knife-net}}.
 
-{{table:case-returns}}
+And it is rarely a great knife. Half the knives in the Kilowatt Case are worth less than {{case-opening:kilowatt-case:knife-price}}.
 
-The [expected value](/glossary/expected-value/) is the average price of everything the case can give, weighted by its chance. The return compares it with the price of the case plus the key, which is {{key-price}} today. Prices, contents and history of each one are in the [list of cases](/cs2/cases/).
+## This is what 100 openings look like
 
-## Why do most openings lose?
+{{case-story:wall:kilowatt-case:100}}
 
-| What you get | Chance |
-|---|---|
-| Mil-Spec, worth little | about 80 in 100 |
-| Restricted or Classified | about 19 in 100 |
-| Covert | about 1 in 156 |
-| Knife or gloves | about 1 in 385 |
+Much of that is the red one, and it takes luck: {{case-opening:kilowatt-case:without-red:100}} in 100 people who open 100 cases never get one.
 
-A few very expensive items pull the average up, and you will not meet them in most openings. The key costs the same every time, so on a cheap case it is nearly the whole bill.
+## You are not buying a case
 
-An example with made-up numbers: a case and key cost 3.39 dollars and return 3.39 dollars on average, so it looks fair. Yet 95 openings in 100 can give less than that, if the other five give a lot more.
+{{case-story:key:kilowatt-case}}
 
-The [case calculator](/cs2/tools/case-expected-value/) shows the chance that one opening pays for itself, and the average result for as many openings as you like.
+You are buying a key. It takes {{case-opening:kilowatt-case:key-cents}} cents of every dollar you spend.
 
-## Do case prices change the answer?
+## Which case gives back the most?
 
-{{chart:index:cs2-case-index:90-days}}
+For every dollar you put in, this comes back on average. Most people get less, because the rare knives are counted in.
 
-Yes. This is the [index of all cases](/indexes/cs2-case-index/). When cases get dearer, opening costs more. When the skins inside get dearer, it gives more. The two do not always move together.
+{{case-story:board:12}}
 
-## What is left out?
+[See every case, from best to worst](/cs2/cases/?direction=descending&sort=return)
 
-- **Selling costs.** You pay a fee to sell, and on Steam the money stays in the Steam Wallet.
-- **Exact wear.** Valve publishes the chance of each grade, not of each exterior, so the exteriors are [our model](/methodology/case-expected-value/).
-- **Rare patterns** that sell above the normal price.
+## The same money, without the luck
 
-This is information, not financial advice.
+Skip those 100 openings and buy this instead.
+
+{{case-story:instead:kilowatt-case:100:huntsman-knife-fade/factory-new:ak-47-case-hardened/minimal-wear:m4a1-s-printstream/field-tested:awp-asiimov/field-tested}}

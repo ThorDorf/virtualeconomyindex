@@ -24,6 +24,9 @@ public sealed record ArticleLayoutModel(
     /// <summary>The view data key the layout reads the model from.</summary>
     public const string ViewDataKey = "ArticleLayout";
 
+    /// <summary>True when the first block of the text is the opening of the page: only the title stands above it, and author and dates below the text.</summary>
+    public bool OpensWithText { get; init; }
+
     /// <summary>The path of the author page.</summary>
     public string AuthorUrl => "/authors/" + AuthorSlug + "/";
 }

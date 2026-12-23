@@ -42,17 +42,35 @@ public sealed class RuneScapeWikiItemClient(IHttpClientFactory httpClientFactory
         return [.. points.Where(point => point.Date < today)];
     }
 
-    public async Task<IReadOnlyList<SourceDailyPoint>> GetGuideSeriesAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<SourceDailyPoint>> GetGuideSeriesAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken) =>
+        GetGuidePricesAsync(connectorName, options.Get(connectorName).GuideSeriesUrl, itemIdentifier, cancellationToken);
+
+    public Task<IReadOnlyList<SourceDailyPoint>> GetGuideHistoryAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken) =>
+        GetGuidePricesAsync(connectorName, options.Get(connectorName).GuideHistoryUrl, itemIdentifier, cancellationToken);
+
+    public async Task<IReadOnlyDictionary<int, decimal>> GetLatestGuidePricesAsync(string connectorName, IReadOnlyList<int> itemIdentifiers, CancellationToken cancellationToken)
     {
         RuneScapeWikiOptions settings = options.Get(connectorName);
-        if (settings.GuideSeriesUrl.Length == 0)
+        if (settings.LatestGuidePricesUrl.Length == 0 || itemIdentifiers.Count == 0)
+        {
+            return new Dictionary<int, decimal>();
+        }
+
+        string items = Uri.EscapeDataString(string.Join(settings.LatestGuidePricesSeparator, itemIdentifiers.Select(identifier => identifier.ToString(CultureInfo.InvariantCulture))));
+        await using Stream body = await GetAsync(connectorName, settings.LatestGuidePricesUrl.Replace("{0}", items, StringComparison.Ordinal), cancellationToken);
+        return await RuneScapeWikiResponseParser.ParseLatestGuidePricesAsync(body, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<SourceDailyPoint>> GetGuidePricesAsync(string connectorName, string address, int itemIdentifier, CancellationToken cancellationToken)
+    {
+        if (address.Length == 0)
         {
             return [];
         }
 
         string item = itemIdentifier.ToString(CultureInfo.InvariantCulture);
-        await using Stream body = await GetAsync(connectorName, settings.GuideSeriesUrl.Replace("{0}", item, StringComparison.Ordinal), cancellationToken);
-        return await RuneScapeWikiResponseParser.ParseGuideSeriesAsync(body, item, settings.CurrencyCode, cancellationToken);
+        await using Stream body = await GetAsync(connectorName, address.Replace("{0}", item, StringComparison.Ordinal), cancellationToken);
+        return await RuneScapeWikiResponseParser.ParseGuideSeriesAsync(body, item, options.Get(connectorName).CurrencyCode, cancellationToken);
     }
 
     private async Task<Stream> GetAsync(string connectorName, string path, CancellationToken cancellationToken)

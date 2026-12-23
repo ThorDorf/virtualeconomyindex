@@ -20,15 +20,22 @@ public static class CaseExpectedValueCalculation
         ArgumentNullException.ThrowIfNull(container);
         ArgumentNullException.ThrowIfNull(attributes);
 
-        var tiers = container.Tiers
-            .Where(tier => tier.TierProbability is not null)
-            .Select(tier => new ContainerTier(
-                tier.TierProbability!.Value,
-                tier.Items.Select(item => BuildItem(item, attributes.StatTrakProbability)).ToList()))
-            .ToList();
+        var tiers = BuildTiers(container, attributes);
         return tiers.Any(tier => tier.Items.Count > 0)
             ? CaseExpectedValueCalculator.Calculate(new CaseExpectedValueInput(tiers, cost, minimumPricedShare, minimumPricedTierShare))
             : null;
+    }
+
+    /// <summary>The tiers with published odds and the priced outcomes of their items, in the order of the container.</summary>
+    public static IReadOnlyList<ContainerTier> BuildTiers(ContainerPageReadModel container, CounterStrike2ContainerAttributes attributes)
+    {
+        ArgumentNullException.ThrowIfNull(container);
+        ArgumentNullException.ThrowIfNull(attributes);
+        return [.. container.Tiers
+            .Where(tier => tier.TierProbability is not null)
+            .Select(tier => new ContainerTier(
+                tier.TierProbability!.Value,
+                tier.Items.Select(item => BuildItem(item, attributes.StatTrakProbability)).ToList()))];
     }
 
     // No importer sets a drop probability per item, so the items of a tier are equally likely (null). A float range that

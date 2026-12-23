@@ -24,7 +24,8 @@
       "https://v2.xivapi.com/api/asset",
       "https://sky.coflnet.com/static/icon/",
       "https://warframe.market/static/assets/",
-      "https://images.pokemontcg.io/"
+      "https://images.pokemontcg.io/",
+      "https://tcgplayer-cdn.tcgplayer.com/product/"
     ],
     "SmallPictureBaseUrls": [
       "https://web.poecdn.com/image/Art/",

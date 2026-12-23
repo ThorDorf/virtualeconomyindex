@@ -4,6 +4,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Notifications.Templates.AccountDeleted;
 using VirtualEconomyIndex.Notifications.Templates.AlertTriggered;
 using VirtualEconomyIndex.Notifications.Templates.MagicLink;
+using VirtualEconomyIndex.Notifications.Templates.NewsletterConfirmation;
+using VirtualEconomyIndex.Notifications.Templates.WeeklyEmail;
 
 namespace VirtualEconomyIndex.Notifications.Delivery;
 
@@ -28,6 +30,8 @@ public static class NotificationsServiceCollectionExtensions
         services.AddSingleton<INotificationTemplate, MagicLinkEmailTemplate>();
         services.AddSingleton<INotificationTemplate, AlertTriggeredEmailTemplate>();
         services.AddSingleton<INotificationTemplate, AccountDeletedEmailTemplate>();
+        services.AddSingleton<INotificationTemplate, NewsletterConfirmationEmailTemplate>();
+        services.AddSingleton<INotificationTemplate, WeeklyEmailTemplate>();
         return services;
     }
 }

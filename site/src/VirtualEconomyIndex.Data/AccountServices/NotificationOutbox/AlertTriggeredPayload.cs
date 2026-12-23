@@ -17,6 +17,7 @@ namespace VirtualEconomyIndex.Data.AccountServices.NotificationOutbox;
 /// <param name="LowestAskObservedAtUtc">When the lowest listing was last seen.</param>
 /// <param name="AlertCreatedAtUtc">When the visitor set the alert.</param>
 /// <param name="IsRepeating">Whether the alert stays on.</param>
+/// <param name="PictureAddress">A real picture of the item, absolute or on this site, or null.</param>
 public sealed record AlertTriggeredPayload(
     string ItemName,
     string ItemPath,
@@ -31,4 +32,5 @@ public sealed record AlertTriggeredPayload(
     string? LowestAskMarketplaceName,
     DateTime? LowestAskObservedAtUtc,
     DateTime AlertCreatedAtUtc,
-    bool IsRepeating);
+    bool IsRepeating,
+    string? PictureAddress = null);

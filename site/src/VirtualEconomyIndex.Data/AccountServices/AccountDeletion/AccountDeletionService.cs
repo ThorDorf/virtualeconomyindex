@@ -35,6 +35,17 @@ internal sealed class AccountDeletionService(
             await context.Set<MagicLinkToken>().Where(token => token.Email == address).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         }
 
+        // Who deletes the account wants no more email. The row stays as proof of the consent.
+        await context.Set<NewsletterSubscription>()
+            .Where(subscription => (subscription.UserIdentifier == userIdentifier || (user.Email != null && subscription.NormalizedEmail == user.Email)) && subscription.Status != NewsletterSubscriptionStatus.Unsubscribed)
+            .ExecuteUpdateAsync(
+                update => update
+                    .SetProperty(subscription => subscription.Status, NewsletterSubscriptionStatus.Unsubscribed)
+                    .SetProperty(subscription => subscription.ConfirmationTokenHash, (string?)null)
+                    .SetProperty(subscription => subscription.UnsubscribedAtUtc, timeProvider.GetUtcNow().UtcDateTime),
+                cancellationToken)
+            .ConfigureAwait(false);
+
         await context.Set<ApplicationUser>().Where(candidate => candidate.Id == userIdentifier).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
 
         var now = timeProvider.GetUtcNow().UtcDateTime;

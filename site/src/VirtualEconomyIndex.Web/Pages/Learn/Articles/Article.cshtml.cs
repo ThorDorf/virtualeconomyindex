@@ -10,6 +10,8 @@ using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Features.Content.Markdown;
+using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
+using VirtualEconomyIndex.Web.Features.Content.StoryShortCodes;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -100,7 +102,9 @@ public sealed class ArticleModel(
         ReadingTimeText = text["ReadingTime", ReadingTime.Minutes(Document.Body.WordCount)].Value;
         ShowsAffiliateDisclosure = frontMatter.Disclosure == ContentDisclosure.Affiliate;
 
-        Items = await showcaseBuilder.BuildItemsAsync(Document, cancellationToken);
+        var opensByItself = Document.Body.Segments.OfType<PartialContentSegment>().FirstOrDefault() is { Model: IArticleOpening } opening
+            && ReferenceEquals(Document.Body.Segments[0], opening);
+        Items = opensByItself ? [] : await showcaseBuilder.BuildItemsAsync(Document, cancellationToken);
         NextArticles = await showcaseBuilder.BuildTilesAsync(await FindNextPathsAsync(frontMatter, cancellationToken), cancellationToken);
         IReadOnlyList<BreadcrumbItem> trail = [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))];
         var showcase = await showcaseBuilder.BuildAsync(Document, cancellationToken);
@@ -115,7 +119,10 @@ public sealed class ArticleModel(
             Document.Body.WordCount < options.Value.ContentsMinimumWords ? [] : [.. Document.Body.Headings.Select(heading => new ArticleHeading(heading.Text, heading.Identifier))],
             [.. frontMatter.Sources.Select(source => new ArticleLink(source.Title, source.Url))],
             BuildRelated(frontMatter),
-            showcase.ToStage(frontMatter.Title, frontMatter.Description, trail));
+            opensByItself ? null : showcase.ToStage(frontMatter.Title, frontMatter.Description, trail))
+        {
+            OpensWithText = opensByItself,
+        };
         ViewData[ArticleLayoutModel.ViewDataKey] = LayoutData;
 
         var personAuthor = string.Equals(frontMatter.Author, EditorialTeamSlug, StringComparison.Ordinal) ? null : author;

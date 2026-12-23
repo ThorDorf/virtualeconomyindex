@@ -119,3 +119,10 @@
     padding: calc(var(--spacing) * 5);
   }
 }
+
+/* On a phone the page shows the first swatches; the button below leads to all of them. */
+@media (width < 48rem) {
+  .colour-wall:has(.colour-wall__more) .colour-wall__tiles > li:nth-child(n + 9) {
+    display: none;
+  }
+}

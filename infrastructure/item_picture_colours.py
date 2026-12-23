@@ -18,7 +18,10 @@ their lines to the file.
 With --game-databases it does the same for the games whose pictures come from the publisher's own pages (RuneScape, Path of
 Exile). Such a picture has no Steam key, so the whole address is hashed.
 
-Usage: item_picture_colours.py WORK_FOLDER [--other-games | --game-databases] [--contact-sheet FILE.png]
+With --addresses it does the same for the pictures in a file with one line per item: the address, a tab and the name, as
+SELECT image_source_url, name FROM items gives them. For the games whose item list is read from an interface.
+
+Usage: item_picture_colours.py WORK_FOLDER [--other-games | --game-databases | --addresses FILE] [--contact-sheet FILE.png]
 WORK_FOLDER keeps one result per picture, so a stopped run continues where it was.
 """
 
@@ -72,7 +75,7 @@ PINK_MARGIN = 8
 def download(address):
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(urllib.request.Request(address, headers={"User-Agent": USER_AGENT}), timeout=30) as response:
+            with urllib.request.urlopen(urllib.request.Request(urllib.parse.quote(address, safe=":/?&=%"), headers={"User-Agent": USER_AGENT}), timeout=30) as response:
                 return response.read()
         except urllib.error.HTTPError as error:
             if error.code in (404, 410):
@@ -105,6 +108,11 @@ def read_other_games():
                 address = "https://community.akamai.steamstatic.com" + path + picture.partition("/")[0].partition("?")[0]
                 names.setdefault(address, item["name"])
     return names
+
+
+def read_addresses(file):
+    """The same map from a file."""
+    return dict(line.split("\t", 1) for line in file.read_text(encoding="utf-8").splitlines())
 
 
 def read_settings(project, name):
@@ -260,17 +268,18 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--other-games", action="store_true")
     source.add_argument("--game-databases", action="store_true")
+    source.add_argument("--addresses", type=Path)
     parser.add_argument("--contact-sheet", type=Path)
     options = parser.parse_args()
     options.work_folder.mkdir(parents=True, exist_ok=True)
 
-    names = read_other_games() if options.other_games else read_game_databases() if options.game_databases else read_catalogue()
+    names = read_other_games() if options.other_games else read_addresses(options.addresses) if options.addresses else read_game_databases() if options.game_databases else read_catalogue()
     results = {address: value for address, value in measure_all(options.work_folder, list(names)).items() if address in names}
     if len(results) < len(names):
         sys.exit(f"{len(names) - len(results)} pictures could not be measured. Run it again; the others are kept.")
     marks = {key(address): ("" if step(value) is None else str(step(value))) + ("f" if value[4] else "") for address, value in results.items()}
     lines = {f"{address_key} {mark}" for address_key, mark in marks.items() if mark}
-    if options.other_games or options.game_databases:
+    if options.other_games or options.game_databases or options.addresses:
         lines |= {line for line in OUTPUT.read_text(encoding="ascii").splitlines() if line.partition(" ")[0] not in marks}
     lines = sorted(lines)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
