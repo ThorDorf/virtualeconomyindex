@@ -1,18 +1,5 @@
 /* ItemWall: every item of a game as small tiles, three beside each other on a phone, under steps in price or letters that stay in reach. */
 
-.item-wall-head {
-  display: grid;
-  gap: calc(var(--spacing) * 3);
-  justify-items: center;
-  padding-block: calc(var(--spacing) * 4) calc(var(--spacing) * 1);
-  text-align: center;
-}
-
-.item-wall-head h1 {
-  margin: 0;
-  text-wrap: balance;
-}
-
 .item-wall__heading {
   margin: 0;
   padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 4);

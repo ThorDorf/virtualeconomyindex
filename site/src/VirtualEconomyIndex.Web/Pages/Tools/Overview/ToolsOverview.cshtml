@@ -1,6 +1,6 @@
 @page "/tools/"
 @model VirtualEconomyIndex.Web.Pages.Tools.Overview.ToolsOverviewModel
-<vc:stage content="@Model.Stage" />
+<div class="page-opening"><h1>@Model.Heading</h1></div>
 @foreach (var shared in Model.InEveryGame)
 {
   <section class="page-section" aria-labelledby="tool-@shared.ToolSlug">

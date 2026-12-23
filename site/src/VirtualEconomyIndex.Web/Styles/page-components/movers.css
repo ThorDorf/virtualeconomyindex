@@ -1,14 +1,5 @@
 /* Movers: per game the rise and the fall of the day side by side, the picture and the change by far the largest, and a few smaller ones. */
 
-.movers-head {
-  padding-block: calc(var(--spacing) * 8) calc(var(--spacing) * 3);
-  text-align: center;
-}
-
-.movers-head h1 {
-  margin: 0;
-}
-
 .movers-game {
   padding-block-start: calc(var(--spacing) * 9);
 }
