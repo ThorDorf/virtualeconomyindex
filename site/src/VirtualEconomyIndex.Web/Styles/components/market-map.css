@@ -190,7 +190,7 @@
     display: inline;
   }
 
-  .market-map__tiles > li:nth-child(n + 6) .market-map__price {
+  .market-map__tiles > li:nth-child(n + 6) .market-map__change + .market-map__price {
     display: none;
   }
 }

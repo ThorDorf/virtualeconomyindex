@@ -7,13 +7,28 @@ public sealed class HomeShellOptions
 {
     public const string SectionName = "HomeShell";
 
-    /// <summary>The slug of the game whose tools the "Tools" section lists.</summary>
+    /// <summary>The slug of the game whose first tool with an answer stands on the page.</summary>
     [Required(AllowEmptyStrings = false)]
     public string ToolsGameSlug { get; set; } = "cs2";
 
-    /// <summary>The number of tool links of the "Tools" section.</summary>
-    [Range(1, 24)]
-    public int ToolLinkCount { get; set; } = 6;
+    /// <summary>The games whose best known item is offered instead of typing; the last one also stands beside the star.</summary>
+    public string[] ExampleGames { get; set; } = ["cs2", "poe", "osrs"];
+
+    /// <summary>The number of items to open instead of typing.</summary>
+    [Range(0, 12)]
+    public int ExampleCount { get; set; } = 3;
+
+    /// <summary>An example with a longer name is left out: three stand in one line.</summary>
+    [Range(5, 100)]
+    public int ExampleNameMaximumLength { get; set; } = 24;
+
+    /// <summary>The number of marketplaces of the price comparison.</summary>
+    [Range(2, 8)]
+    public int OfferCount { get; set; } = 4;
+
+    /// <summary>How many items are looked at until one is for sale in several places.</summary>
+    [Range(1, 10)]
+    public int ComparedItemAttempts { get; set; } = 3;
 
     /// <summary>The number of articles of the "Latest articles" section.</summary>
     [Range(1, 12)]
@@ -31,11 +46,7 @@ public sealed class HomeShellOptions
     [Range(2, 365)]
     public int ItemOfTheDayHistoryDays { get; set; } = 90;
 
-    /// <summary>The number of item cards of "The most valuable items".</summary>
-    [Range(0, 24)]
-    public int ValuableItemCount { get; set; } = 6;
-
-    /// <summary>The number of item cards of each movers section.</summary>
-    [Range(0, 5)]
-    public int MoverCount { get; set; } = 4;
+    /// <summary>The number of moves, each of another game.</summary>
+    [Range(0, 8)]
+    public int MoveCount { get; set; } = 4;
 }

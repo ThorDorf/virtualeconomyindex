@@ -23,7 +23,7 @@ public sealed class RateLimiterOptionsSetup(
     /// <see cref="RateLimitingPolicyNames.SignIn"/>), and the commands of the Discord bot, which all come from the addresses
     /// of Discord, are signed and are limited per server.
     /// </summary>
-    public static IReadOnlyList<PathString> ExemptPaths { get; } = [new("/health"), new("/jobs/run"), new("/webhooks/discord"), new("/webhooks/telegram")];
+    public static IReadOnlyList<PathString> ExemptPaths { get; } = [new("/health"), new("/jobs/run"), new("/webhooks/discord"), new("/webhooks/telegram"), new("/images/games")];
 
     private const string ExemptPartitionKey = "exempt";
 

@@ -12,4 +12,8 @@ public sealed record StageGraphViewModel(
     string Prefix,
     string Suffix,
     int Decimals,
-    bool IsCopper);
+    bool IsCopper,
+    IReadOnlyList<StageGraphMark> Marks);
+
+/// <summary>The price at the highest or the lowest point of the line, with the place of the point in percent. <c>Side</c> says where the text stands from the point: start, middle or end, so that it stays on the screen.</summary>
+public sealed record StageGraphMark(string Text, string Left, string Top, string Side, bool IsHighest);

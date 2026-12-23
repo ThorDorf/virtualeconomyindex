@@ -24,7 +24,7 @@ public sealed class HigherOrLowerRoundReader(
 
     /// <summary>
     /// Draws a round of the items of <paramref name="gameSlug"/> on the prices of <paramref name="priceDate"/>, or of the newest day with prices when it is null.
-    /// <paramref name="freeGameNumber"/> null is the daily round. Null when the day has too few items, and for
+    /// <paramref name="freeGameNumber"/> null is the daily round, the same for everybody. Null when the day has too few items, and for
     /// <see cref="FirstRoundDate"/> as soon as a finished day has a round.
     /// </summary>
     public async Task<HigherOrLowerDrawnRound?> ReadAsync(string gameSlug, DateOnly? priceDate, int? freeGameNumber, CancellationToken cancellationToken)
@@ -74,16 +74,11 @@ public sealed class HigherOrLowerRoundReader(
         }
 
         var settings = options.Value;
-        var questionCount = freeGameNumber is null ? settings.DailyQuestionCount : settings.FreePlayQuestionCount;
         var items = HigherOrLowerRound.Draw(
             read.Items,
             HigherOrLowerRound.CreateSeed(read.PriceDate, freeGameNumber ?? 0),
-            questionCount,
-            settings.MinimumPriceDifferencePercent,
-            settings.MaximumPriceRatio);
-
-        // The daily round always has its full length; a free game may be shorter.
-        var minimumItemCount = freeGameNumber is null ? questionCount + 1 : 2;
-        return items.Count < minimumItemCount ? null : new HigherOrLowerDrawnRound(read.PriceDate, items, hasClosingPrices);
+            settings.QuestionCount,
+            settings.Difficulty);
+        return items.Count <= settings.QuestionCount ? null : new HigherOrLowerDrawnRound(read.PriceDate, items, hasClosingPrices);
     }
 }

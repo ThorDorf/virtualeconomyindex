@@ -7,9 +7,12 @@ namespace VirtualEconomyIndex.Worker.Distribution.Dispatch;
 
 public static class DistributionDispatchServiceCollectionExtensions
 {
+    internal const string TargetPageClientName = "DistributionTargetPage";
+
     public static IServiceCollection AddDistributionDispatch(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+        services.AddHttpClient(TargetPageClientName).ConfigureHttpClient(client => client.Timeout = TimeSpan.FromSeconds(10));
         services.AddBackgroundJob<DistributionDispatchJob>();
         return services;
     }

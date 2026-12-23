@@ -4,6 +4,8 @@ using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
 
+using VirtualEconomyIndex.Web.Pages.Movers.Overview;
+
 namespace VirtualEconomyIndex.Web.Pages.Movers.List;
 
 /// <summary>
@@ -28,7 +30,7 @@ public sealed partial class MoversNavigationEntryProvider(
                 var path = MoversPaths.Gainers(game.Slug);
                 if (await indexStates.ResolveAsync(path, cancellationToken) != IndexState.Hidden)
                 {
-                    entries.Add(new NavigationEntry(NavigationArea.Game, "GameMovers", typeof(MoversNavigationEntryProvider), path, Order, GameHubPaths.Hub(game.Slug)));
+                    entries.Add(new NavigationEntry(NavigationArea.Game, "GameMovers", typeof(MoversNavigationEntryProvider), path, Order, GameHubPaths.Hub(game.Slug)) { InPlaceOf = MoversOverviewModel.PagePath });
                 }
             }
 

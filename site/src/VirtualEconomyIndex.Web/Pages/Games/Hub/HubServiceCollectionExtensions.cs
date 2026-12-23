@@ -23,6 +23,7 @@ public static class HubServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<IndexChartDataFactory>();
         services.TryAddScoped<MarketMapBuilder>();
+        services.TryAddScoped<GameDeckBuilder>();
         services.AddScoped<INavigationEntryProvider, GameHubNavigationEntryProvider>();
         services.AddScoped<IStaticSitemapPathSource, GameHubStaticSitemapPathSource>();
         return services;

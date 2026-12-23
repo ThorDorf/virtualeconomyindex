@@ -15,21 +15,13 @@ public sealed class HigherOrLowerOptions
     [Required]
     public Dictionary<string, HigherOrLowerGameOptions> Games { get; } = new(StringComparer.Ordinal);
 
-    /// <summary>The number of questions of the daily round.</summary>
+    /// <summary>The number of questions of a round.</summary>
     [Range(1, 50)]
-    public int DailyQuestionCount { get; set; } = 10;
+    public int QuestionCount { get; set; } = 10;
 
-    /// <summary>The highest number of questions of one free game, which ends at the first wrong answer.</summary>
-    [Range(1, 200)]
-    public int FreePlayQuestionCount { get; set; } = 50;
-
-    /// <summary>How much dearer the dearer item of a pair must be than the cheaper one.</summary>
-    [Range(1, 1000)]
-    public decimal MinimumPriceDifferencePercent { get; set; } = 15m;
-
-    /// <summary>The dearer item of a pair costs at most this many times the cheaper one, unless no such item is left.</summary>
-    [Range(2, 1000000)]
-    public decimal MaximumPriceRatio { get; set; } = 10m;
+    /// <summary>How many times dearer or cheaper the next item is, from the first question to the last.</summary>
+    [Required]
+    public HigherOrLowerDifficulty Difficulty { get; set; } = new();
 
     /// <summary>The hour (Coordinated Universal Time) from which the prices of the day before are used; the daily rollup has finished them by then.</summary>
     [Range(0, 23)]

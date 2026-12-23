@@ -1,7 +1,0 @@
-@model IReadOnlyList<VirtualEconomyIndex.Web.Components.SearchResults.SearchResultsSuggestion>
-<ul class="search-results__suggestions">
-  @foreach (var suggestion in Model)
-  {
-    <li><a href="@suggestion.Url">@suggestion.Text</a></li>
-  }
-</ul>

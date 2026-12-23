@@ -1,4 +1,5 @@
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Components.TagHelpers;
 
 namespace VirtualEconomyIndex.Web.Pages.Movers.Overview;
 
@@ -6,13 +7,13 @@ namespace VirtualEconomyIndex.Web.Pages.Movers.Overview;
 public sealed class MoversOverviewNavigationEntryProvider : INavigationEntryProvider
 {
     private const string ParentPath = "/indexes/";
-    private const int HeaderOrder = 45;
+    private const int HeaderOrder = 20;
     private const int Order = 89;
 
     public ValueTask<IReadOnlyList<NavigationEntry>> GetEntriesAsync(CancellationToken cancellationToken) =>
         ValueTask.FromResult<IReadOnlyList<NavigationEntry>>(
         [
-            new NavigationEntry(NavigationArea.Header, "HeaderMoversOverview", typeof(MoversOverviewNavigationEntryProvider), MoversOverviewModel.PagePath, HeaderOrder, null),
+            new NavigationEntry(NavigationArea.Header, "HeaderMoversOverview", typeof(MoversOverviewNavigationEntryProvider), MoversOverviewModel.PagePath, HeaderOrder, null) { Icon = IconNames.TrendingUp },
             new NavigationEntry(
                 NavigationArea.Footer,
                 "FooterMoversOverview",

@@ -10,7 +10,14 @@
       "https://cards.scryfall.io",
       "https://secure.runescape.com",
       "https://web.poecdn.com",
-      "https://repoe-fork.github.io"
+      "https://repoe-fork.github.io",
+      "https://render.guildwars2.com",
+      "https://render.albiononline.com",
+      "https://images.evetech.net",
+      "https://v2.xivapi.com",
+      "https://sky.coflnet.com",
+      "https://warframe.market",
+      "https://images.pokemontcg.io"
     ],
     "ContentSecurityPolicy": {
       "ScriptHashes": [

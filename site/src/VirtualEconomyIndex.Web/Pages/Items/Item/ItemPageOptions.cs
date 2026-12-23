@@ -33,9 +33,6 @@ public sealed class ItemPageOptions
     /// <summary>The background colour (hue step 0 to 11) by game slug, for games whose items have no pictures to take one from.</summary>
     public Dictionary<string, int> GameTints { get; } = new(StringComparer.Ordinal);
 
-    /// <summary>The background colour (hue step 0 to 11) of the pictures we drew ourselves, by their address; one that is not named, such as a white hat, is neutral.</summary>
-    public Dictionary<string, int> PictureTints { get; } = new(StringComparer.Ordinal);
-
     /// <summary>
     /// Where the prices come from, by game slug, for games with one source. The texts <c>PriceBasis.&lt;slug&gt;</c>,
     /// <c>PriceSourceLead.&lt;slug&gt;</c> and <c>PriceSourceName.&lt;slug&gt;</c> go with it.

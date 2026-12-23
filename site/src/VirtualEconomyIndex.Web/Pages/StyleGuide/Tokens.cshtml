@@ -10,6 +10,7 @@
     // Values reach the page as SVG attributes: the content security policy (style-src 'self') blocks style attributes.
     private static string Token(string name) => "var(" + name + ")";
 }
+<require-style name="style-guide" />
 <div class="style-guide" data-style-guide-component="tokens">
     <h1>@Text["Title"]</h1>
     @if (!catalogue.IsAvailable)

@@ -1,8 +1,9 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
-using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
@@ -65,24 +66,30 @@ public sealed class EditorialShowcaseBuilder(
         return FindPicture(document);
     }
 
-    /// <summary>The items a text opens with. A glossary term with a drawing of its own opens with that: one skin says little about a word such as "reference price".</summary>
-    private IReadOnlyList<string> ItemsToShow(ContentDocument document) =>
-        document.FrontMatter.Type == ContentFileType.Glossary && options.Value.Drawings.ContainsKey(AddressEnd(document)) ? [] : document.FrontMatter.RelatedItems;
+    /// <summary>The items a text opens with. A glossary term of no game in particular opens with none: the price of one skin says little about a word such as "reference price".</summary>
+    private static IReadOnlyList<string> ItemsToShow(ContentDocument document) =>
+        document.FrontMatter.Type == ContentFileType.Glossary && document.FrontMatter.Game?.ToGameSlug() is null ? [] : document.FrontMatter.RelatedItems;
 
     /// <summary>The last part of the address of a text.</summary>
     private static string AddressEnd(ContentDocument document) => document.UrlPath.Trim('/').Split('/')[^1];
 
-    /// <summary>Our own drawing for a text without an item: the one chosen for its address, else the one of its game.</summary>
+    /// <summary>The picture of a text without an item: the one chosen for its address, else one of its game.</summary>
     private EditorialPicture FindPicture(ContentDocument document)
     {
-        var gameSlug = document.FrontMatter.Game?.ToGameSlug() ?? string.Empty;
-        if (options.Value.Drawings.TryGetValue(AddressEnd(document), out var drawing) || options.Value.GameDrawings.TryGetValue(gameSlug, out drawing))
+        var gameSlug = document.FrontMatter.Game?.ToGameSlug();
+        var addressEnd = AddressEnd(document);
+        if (options.Value.Pictures.TryGetValue(addressEnd, out var picture))
         {
-            var key = ItemDrawing.FromSetting(drawing);
-            return new EditorialPicture(key, pictureColour.GetHueStep(key));
+            return new EditorialPicture(picture, pictureColour.GetHueStep(picture));
         }
 
-        return new EditorialPicture(null, options.Value.GameTints.TryGetValue(gameSlug, out var tint) ? tint : EditorialShowcase.ReadingTint);
+        if (options.Value.GamePictures.TryGetValue(gameSlug ?? EditorialShowcaseOptions.EveryGame, out var pictures) && pictures.Length > 0)
+        {
+            picture = pictures[SHA256.HashData(Encoding.UTF8.GetBytes(addressEnd))[0] % pictures.Length];
+            return new EditorialPicture(picture, pictureColour.GetHueStep(picture));
+        }
+
+        return new EditorialPicture(null, gameSlug is not null && options.Value.GameTints.TryGetValue(gameSlug, out var tint) ? tint : EditorialShowcase.ReadingTint);
     }
 
     public async Task<IReadOnlyList<ItemGridEntry>> BuildItemsAsync(ContentDocument document, CancellationToken cancellationToken)
