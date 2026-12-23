@@ -286,8 +286,47 @@
   }
 }
 
+/* The overviews: the links to the games stand below the title, at reading size. */
+.item-stage:has(~ .text-group) .item-stage__foot,
+.item-stage:has(~ .text-group) .item-stage__actions {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.item-stage:has(~ .text-group) .item-stage__actions {
+  width: 100%;
+}
+
+.item-stage:has(~ .text-group) .item-stage__foot > div:first-child {
+  display: none;
+}
+
+.item-stage:has(~ .text-group) .item-stage__actions .choice-control {
+  margin-inline-start: calc(var(--spacing) * -3.5);
+}
+
+.item-stage:has(~ .text-group) .choice-control__link {
+  font-size: 1.125rem;
+}
+
+@media (width >= 48rem) {
+  .item-stage:has(~ .text-group) .item-stage__foot {
+    max-width: 44%;
+    margin-block-start: calc(var(--spacing) * 6);
+  }
+
+  .item-stage:has(~ .text-group) .choice-control__list {
+    flex-wrap: wrap;
+  }
+
+  .article-contents {
+    display: none;
+  }
+}
+
 /* Learn: one row of tiles for each game. On a phone the row scrolls sideways, so that every game is a thumb away. */
-.editorial-shelf {
+.text-group {
   scroll-margin-block-start: calc(var(--spacing) * 16);
 }
 

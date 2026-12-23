@@ -57,9 +57,9 @@ You can enter any number in the [float range lookup](/cs2/tools/float-ranges/) t
 
 Not every skin uses the whole scale from 0 to 1. Each skin has its own minimum and maximum float value, and a copy can only have a float value inside that range. A wear name exists for a skin only when its interval overlaps the skin's range.
 
-Take a skin with a range from 0.10 to 0.70. No float value below 0.10 is possible, so Factory New does not exist for it. What remains is a part of Minimal Wear (0.10 to 0.15) and the full Field-Tested and Well-Worn intervals, and a part of Battle-Scarred (0.45 to 0.70). In that example, Minimal Wear covers about 8 percent of the range, Field-Tested about 38 percent, Well-Worn about 12 percent and Battle-Scarred about 42 percent. This is an illustrative example, not a real skin.
+{{figure:float-range}}
 
-Because the range is cut at the bounds, the number of wear names for a skin can be anywhere from one to five. The item page of a skin shows a float range bar with its minimum, its maximum and the wear names available. The lookup tool does the same sum for any range you type in.
+This example skin starts at 0.10, so it is never Factory New. You can test any range in the [float range lookup](/cs2/tools/float-ranges/).
 
 ## How much does wear change the price?
 

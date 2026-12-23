@@ -22,7 +22,7 @@
 }
 @foreach (var group in Model.Groups)
 {
-    <section class="page-section" aria-labelledby="@group.Identifier">
+    <section class="page-section text-group" aria-labelledby="@group.Identifier">
         <h2 id="@group.Identifier">@(group.Game?.Name ?? Text["AllGames"].Value)</h2>
         <partial name="_GlossaryLinks" model="group.Entries" />
     </section>

@@ -17,6 +17,9 @@ public sealed class FigureShortCodeResolver(IMarketplaceListQuery marketplaceLis
     public static IReadOnlyDictionary<string, string> PartialPaths { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["wear-scale"] = "~/Pages/EditorialBlocks/Figures/_WearScale.cshtml",
+        ["float-range"] = "~/Pages/EditorialBlocks/Figures/_FloatRange.cshtml",
+        ["case-odds"] = "~/Pages/EditorialBlocks/Figures/_CaseOdds.cshtml",
+        ["trade-up"] = "~/Pages/EditorialBlocks/Figures/_TradeUp.cshtml",
         ["reference-price"] = "~/Pages/EditorialBlocks/Figures/_ReferencePrice.cshtml",
         ["spread"] = "~/Pages/EditorialBlocks/Figures/_Spread.cshtml",
         ["data-freshness"] = "~/Pages/EditorialBlocks/Figures/_DataFreshness.cshtml",

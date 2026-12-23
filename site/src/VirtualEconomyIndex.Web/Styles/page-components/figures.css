@@ -33,7 +33,7 @@
   letter-spacing: -0.04em;
 }
 
-/* Wear: one track per name, the filled part is where the name stands on the scale from 0 to 1. */
+/* Rows: a name, a bar on its track and a value. */
 .prose .figure__rows > li {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -46,29 +46,15 @@
   font-weight: 600;
 }
 
-.prose .figure__track {
-  display: grid;
+.prose .figure__bar {
   grid-row: 2;
   grid-column: 1 / -1;
-  grid-template-columns: 7fr 8fr 23fr 7fr 55fr;
+  width: 100%;
   height: 1.25rem;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-medium);
   background: var(--color-tint-ground);
-  overflow: clip;
+  fill: var(--color-ink);
 }
-
-.prose .figure__track::before {
-  content: "";
-  grid-column: var(--figure-step);
-  border-radius: var(--radius-full);
-  background: var(--color-ink);
-}
-
-.prose .figure__rows > li:nth-child(1) { --figure-step: 1; }
-.prose .figure__rows > li:nth-child(2) { --figure-step: 2; }
-.prose .figure__rows > li:nth-child(3) { --figure-step: 3; }
-.prose .figure__rows > li:nth-child(4) { --figure-step: 4; }
-.prose .figure__rows > li:nth-child(5) { --figure-step: 5; }
 
 .prose .figure__scale {
   display: flex;
@@ -135,6 +121,13 @@
 }
 
 /* Age of a price: the same price fades. */
+.prose .figure__slots {
+  display: block;
+  width: 100%;
+  margin-block-end: calc(var(--spacing) * 6);
+  fill: var(--color-ink);
+}
+
 .prose .figure__ages {
   display: grid;
   gap: calc(var(--spacing) * 6);
@@ -145,8 +138,8 @@
   align-content: start;
 }
 
-.prose .figure__ages > li:nth-child(2) > .figure__number {
-  opacity: 0.35;
+.prose .figure--freshness li:nth-child(2) > .figure__number {
+  opacity: 0.5;
 }
 
 /* Fee: three shares of one amount, as wide as they are large. */
@@ -192,10 +185,10 @@
   }
 
   .prose .figure__rows > li {
-    grid-template-columns: 9rem minmax(0, 1fr) 6rem;
+    grid-template-columns: 11rem minmax(0, 1fr) 6rem;
   }
 
-  .prose .figure__track {
+  .prose .figure__bar {
     grid-row: 1;
     grid-column: 2;
     height: 2rem;
@@ -206,10 +199,17 @@
   }
 
   .prose .figure__scale {
-    margin-inline: calc(9rem + var(--spacing) * 4) calc(6rem + var(--spacing) * 4);
+    margin-inline: calc(11rem + var(--spacing) * 4) calc(6rem + var(--spacing) * 4);
   }
 
-  .prose .figure__ages {
+  .prose .figure__slots {
+  display: block;
+  width: 100%;
+  margin-block-end: calc(var(--spacing) * 6);
+  fill: var(--color-ink);
+}
+
+.prose .figure__ages {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
@@ -224,29 +224,7 @@
   }
 }
 
-/* Seller fees: a bar for each marketplace, the highest fee fills the row. */
-.prose .figure__bar {
-  grid-row: 2;
-  grid-column: 1 / -1;
-  width: 100%;
-  height: 1.25rem;
-  border-radius: 4px;
-  fill: var(--color-ink);
-}
-
 .prose .figure .figure__note {
   margin-block-start: calc(var(--spacing) * 4);
   font-size: var(--text-data);
-}
-
-@container (width >= 44rem) {
-  .prose .figure--seller-fees .figure__rows > li {
-    grid-template-columns: 14rem minmax(0, 1fr) 6rem;
-  }
-
-  .prose .figure__bar {
-    grid-row: 1;
-    grid-column: 2;
-    height: 2rem;
-  }
 }

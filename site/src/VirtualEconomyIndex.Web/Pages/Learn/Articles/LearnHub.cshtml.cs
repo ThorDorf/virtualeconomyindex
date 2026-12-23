@@ -32,7 +32,7 @@ public sealed class LearnHubModel(
     /// <summary>The articles by game; empty when nothing is published.</summary>
     public IReadOnlyList<GameGroup<EditorialTile>> Groups { get; private set; } = [];
 
-    /// <summary>The opening of the page, with the item of the newest article.</summary>
+    /// <summary>The opening of the page, with the picture of the newest article about an open game.</summary>
     public StageContent Stage { get; private set; } = null!;
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
@@ -45,7 +45,8 @@ public sealed class LearnHubModel(
         }
 
         var articles = await ArticleList.ReadAllAsync(contentDocumentService, cancellationToken);
-        Groups = await BuildGroupsAsync(articles, cancellationToken);
+        var games = await gameListQuery.GetAsync(cancellationToken);
+        Groups = await BuildGroupsAsync(articles, games, cancellationToken);
 
         this.SetPageType(WebPageTypes.EditorialHub);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["Title"].Value);
@@ -63,13 +64,12 @@ public sealed class LearnHubModel(
             new BreadcrumbEntry(text["Heading"].Value, null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
-        Stage = await BuildStageAsync(articles, cancellationToken);
+        Stage = await BuildStageAsync(articles, games, cancellationToken);
         return Page();
     }
 
-    private async Task<IReadOnlyList<GameGroup<EditorialTile>>> BuildGroupsAsync(IReadOnlyList<ContentSummary> articles, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<GameGroup<EditorialTile>>> BuildGroupsAsync(IReadOnlyList<ContentSummary> articles, GameListReadModel games, CancellationToken cancellationToken)
     {
-        var games = await gameListQuery.GetAsync(cancellationToken);
         var groups = new List<GameGroup<EditorialTile>>();
         foreach (var group in GameGroups.Create(articles, article => article.GameSlug, games))
         {
@@ -79,10 +79,11 @@ public sealed class LearnHubModel(
         return groups;
     }
 
-    private async Task<StageContent> BuildStageAsync(IReadOnlyList<ContentSummary> articles, CancellationToken cancellationToken)
+    private async Task<StageContent> BuildStageAsync(IReadOnlyList<ContentSummary> articles, GameListReadModel games, CancellationToken cancellationToken)
     {
         IReadOnlyList<BreadcrumbItem> trail = [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))];
-        var newest = articles.Count == 0 ? null : await contentDocumentService.GetByUrlPathAsync(articles[0].UrlPath, cancellationToken);
+        var newestOpen = articles.FirstOrDefault(article => article.GameSlug is null || games.Games.Any(game => game.Slug == article.GameSlug));
+        var newest = newestOpen is null ? null : await contentDocumentService.GetByUrlPathAsync(newestOpen.UrlPath, cancellationToken);
         var showcase = newest is null ? EditorialShowcase.Empty : await showcaseBuilder.BuildAsync(newest, cancellationToken);
         var stage = showcase.ToStage(text["Heading"].Value, text["Introduction"].Value, trail) with
         {

@@ -65,9 +65,9 @@ public sealed class LearnHubModelTests
     }
 
     [Fact]
-    public async Task The_stage_leads_to_the_newest_article()
+    public async Task The_stage_leads_to_the_newest_article_about_an_open_game()
     {
-        var model = CreateModel(new FakeDocumentService([Article("a", "Article A"), Article("b", "Article B")], [Summary("a", "Article A"), Summary("b", "Article B")]));
+        var model = CreateModel(new FakeDocumentService([Article("x", "Article X"), Article("a", "Article A"), Article("b", "Article B")], [Summary("x", "Article X", "not-open"), Summary("a", "Article A"), Summary("b", "Article B")]));
 
         await model.OnGetAsync(CancellationToken.None);
 

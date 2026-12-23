@@ -1,13 +1,13 @@
 using VirtualEconomyIndex.Web.Features.Content.FigureShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Pages.EditorialBlocks.Figures;
-using static VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes.InlineShortCodeTestSupport;
+using static VirtualEconomyIndex.Web.Tests.Features.Content.TableShortCodes.TableShortCodeTestSupport;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.Content.FigureShortCodes;
 
 public sealed class FigureShortCodeResolverTests
 {
-    private readonly FigureShortCodeResolver resolver = new(new FakeMarketplaces([Marketplace("Alpha", new DateOnly(2026, 12, 1)), Marketplace("Beta")]));
+    private readonly FigureShortCodeResolver resolver = new(new FakeMarketplaces(Marketplace("Alpha", new DateOnly(2026, 12, 1)), Marketplace("Beta")));
 
     public static TheoryData<string> Names => [.. FigureShortCodeResolver.PartialPaths.Keys];
 

@@ -39,4 +39,21 @@
   <data name="FeeSteam" xml:space="preserve"><value>Steam</value></data>
   <data name="SellerFeesTitle" xml:space="preserve"><value>What the seller pays on a sale of 100 dollars</value></data>
   <data name="SellerFeesNote" xml:space="preserve"><value>The fee for selling. Taking the money out can cost extra. Checked {0}.</value></data>
+  <data name="RangeTitle" xml:space="preserve"><value>A skin that only goes from 0.10 to 0.70</value></data>
+  <data name="RangeNone" xml:space="preserve"><value>none</value></data>
+  <data name="Range.MinimalWear" xml:space="preserve"><value>0.10–0.15</value></data>
+  <data name="Range.FieldTested" xml:space="preserve"><value>0.15–0.38</value></data>
+  <data name="Range.WellWorn" xml:space="preserve"><value>0.38–0.45</value></data>
+  <data name="Range.BattleScarred" xml:space="preserve"><value>0.45–0.70</value></data>
+  <data name="OddsTitle" xml:space="preserve"><value>What comes out of a case</value></data>
+  <data name="Odds.MilSpec" xml:space="preserve"><value>Mil-Spec</value></data>
+  <data name="Odds.Restricted" xml:space="preserve"><value>Restricted</value></data>
+  <data name="Odds.Classified" xml:space="preserve"><value>Classified</value></data>
+  <data name="Odds.Covert" xml:space="preserve"><value>Covert</value></data>
+  <data name="Odds.RareSpecialItem" xml:space="preserve"><value>Knife or gloves</value></data>
+  <data name="TradeUpTitle" xml:space="preserve"><value>Ten skins in, one skin out</value></data>
+  <data name="TradeUp.First" xml:space="preserve"><value>from collection A</value></data>
+  <data name="TradeUp.First.Text" xml:space="preserve"><value>Seven of the ten came from it.</value></data>
+  <data name="TradeUp.Second" xml:space="preserve"><value>from collection B</value></data>
+  <data name="TradeUp.Second.Text" xml:space="preserve"><value>Three of the ten came from it.</value></data>
 </root>
