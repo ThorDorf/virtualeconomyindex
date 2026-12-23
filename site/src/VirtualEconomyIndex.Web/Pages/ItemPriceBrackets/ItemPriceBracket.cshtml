@@ -12,9 +12,11 @@
     }
   </ul>
 </section>
-<section class="page-section prose">
-  <p>@Model.Text["PriceNote"]</p>
-  <p><a href="@Model.CategoryListPath">@Model.CategoryLinkText</a></p>
+<section class="page-section">
+  <div class="prose">
+    <p>@Model.Text["PriceNote"]</p>
+    <p><a href="@Model.CategoryListPath">@Model.CategoryLinkText</a></p>
+  </div>
 </section>
 <vc:related-articles />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
