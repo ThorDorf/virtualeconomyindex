@@ -3,27 +3,27 @@
   lightness and strength are fixed per theme, so the ink colour stays readable on every hue (ItemTintContrastTests).
 */
 [data-item-tint] {
-  --tint-stage-lightness: 0.265;
-  --tint-ground-lightness: 0.34;
-  --tint-stage-chroma: 0.045;
-  --tint-ground-chroma: 0.06;
+  --tint-stage-lightness: 0.19;
+  --tint-ground-lightness: 0.38;
+  --tint-stage-chroma: 0.012;
+  --tint-ground-chroma: 0.085;
   --color-tint-stage: oklch(var(--tint-stage-lightness) var(--tint-stage-chroma) var(--tint-hue));
   --color-tint-ground: oklch(var(--tint-ground-lightness) var(--tint-ground-chroma) var(--tint-hue));
 }
 
 [data-theme="light"] [data-item-tint] {
-  --tint-stage-lightness: 0.94;
-  --tint-ground-lightness: 0.885;
-  --tint-stage-chroma: 0.036;
-  --tint-ground-chroma: 0.056;
+  --tint-stage-lightness: 0.965;
+  --tint-ground-lightness: 0.865;
+  --tint-stage-chroma: 0.004;
+  --tint-ground-chroma: 0.085;
 }
 
 @media (prefers-color-scheme: light) {
   [data-theme="system"] [data-item-tint] {
-    --tint-stage-lightness: 0.94;
-    --tint-ground-lightness: 0.885;
-    --tint-stage-chroma: 0.036;
-    --tint-ground-chroma: 0.056;
+    --tint-stage-lightness: 0.965;
+    --tint-ground-lightness: 0.865;
+    --tint-stage-chroma: 0.004;
+    --tint-ground-chroma: 0.085;
   }
 }
 

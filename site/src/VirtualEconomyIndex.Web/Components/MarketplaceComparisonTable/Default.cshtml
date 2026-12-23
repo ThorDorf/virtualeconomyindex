@@ -16,20 +16,18 @@
     var lowestAsk = await Component.InvokeAsync("PriceDisplay", new { amount = offer.LowestAsk, size = PriceDisplaySize.Small });
     var highestBid = await Component.InvokeAsync("PriceDisplay", new { amount = offer.HighestBid, size = PriceDisplaySize.Small });
     var afterFees = await Component.InvokeAsync("PriceDisplay", new { amount = offer.TotalBuyerPrice, size = PriceDisplaySize.Small });
-    var updated = await Component.InvokeAsync("FreshnessBadge", new { observedAt = offer.ObservedAt });
     Func<object?, IHtmlContent> marketplaceCell =
-      @<span class="marketplace-comparison-table__marketplace">@if (offer.LogoUrl is not null) {<img class="marketplace-comparison-table__logo" src="@offer.LogoUrl" alt="" width="20" height="20" loading="lazy" />}@if (offer.ProfileUrl is not null) {<a href="@offer.ProfileUrl">@offer.Name</a>} else {<span class="marketplace-comparison-table__name">@offer.Name</span>}@if (offer.IsSponsored) {<text> </text>@sponsoredBadge}@if (row.IsLowest) {<text> </text>@lowestBadge}<span class="marketplace-comparison-table__summary">@row.SummaryText<time relative-to="@offer.ObservedAt"></time></span></span>;
-    IHtmlContent listingsCell = row.ListingsText is null ? Model.MissingValue : new HtmlContentBuilder().Append(row.ListingsText);
+      @<span class="marketplace-comparison-table__marketplace">@if (offer.LogoUrl is not null) {<img class="marketplace-comparison-table__logo" src="@offer.LogoUrl" alt="" width="20" height="20" loading="lazy" />}@if (offer.ProfileUrl is not null) {<a href="@offer.ProfileUrl">@offer.Name</a>} else {<span class="marketplace-comparison-table__name">@offer.Name</span>}@if (offer.IsSponsored) {<text> </text>@sponsoredBadge}@if (row.IsLowest) {<text> </text>@lowestBadge}<span class="marketplace-comparison-table__summary">@if (row.AfterFeesText is not null) {<span class="marketplace-comparison-table__after-fees">@row.AfterFeesText</span>}@row.SummaryText<time relative-to="@offer.ObservedAt"></time></span></span>;
+    Func<object?, IHtmlContent> askCell =
+      @<text>@lowestAsk@if (row.DifferenceText is not null) {<span class="marketplace-comparison-table__difference numeric">@row.DifferenceText</span>}</text>;
     Func<object?, IHtmlContent> actionCell =
       @<text><a button-variant="Secondary" button-size="Small" href="@offer.OutboundUrl" rel="@row.Rel" target="_blank"><span class="marketplace-comparison-table__action-short" aria-hidden="true">@Model.ActionShortText</span><span class="marketplace-comparison-table__action-text">@row.ActionText</span><span class="visually-hidden">@Model.OpensInNewTab</span></a>@if (offer.IsAffiliate) {<span class="affiliate-label">@Model.AffiliateLabel</span>}</text>;
     tableRows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
     {
       ["marketplace"] = marketplaceCell(null),
-      ["lowest-ask"] = lowestAsk,
+      ["lowest-ask"] = askCell(null),
       ["highest-bid"] = highestBid,
       ["after-fees"] = afterFees,
-      ["listings"] = listingsCell,
-      ["updated"] = updated,
       ["action"] = actionCell(null),
     }, row.IsStale));
   }
