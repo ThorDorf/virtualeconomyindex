@@ -4,13 +4,13 @@ namespace VirtualEconomyIndex.Data.Queries.Pricing;
 /// <param name="VariantIdentifier">The default variant of the item, whose price is used.</param>
 /// <param name="ItemName">The item name.</param>
 /// <param name="VariantLabel">The label of the variant, such as "Field-Tested".</param>
-/// <param name="ImageSourceUrl">The image key of the item; never empty.</param>
-/// <param name="ClosePrice">The closing reference price of the day, or the reference price of the hour, in United States dollars.</param>
+/// <param name="ImageSourceUrl">The image key of the item; null for an item without a picture.</param>
+/// <param name="ClosePrice">The closing reference price of the day, or the reference price of the hour, in United States dollars or in the currency of the game (decision URL-3).</param>
 /// <param name="ItemPagePath">The path of the item page, or null while that page is hidden.</param>
 public sealed record HigherOrLowerItemReadModel(
     int VariantIdentifier,
     string ItemName,
     string VariantLabel,
-    string ImageSourceUrl,
+    string? ImageSourceUrl,
     decimal ClosePrice,
     string? ItemPagePath);

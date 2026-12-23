@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="MarketplaceFeesCaption" xml:space="preserve"><value>Fees of every marketplace the site shows</value></data>
   <data name="MarketplaceFeesSource" xml:space="preserve"><value>Source: the fee page of each marketplace. Last fee check: {0}. A fee nobody has checked yet reads “Not confirmed”.</value></data>
-  <data name="MarketplacePriceLevelsCaption" xml:space="preserve"><value>Items priced and lowest prices by marketplace</value></data>
+  <data name="MarketplacePriceLevelsCaption" xml:space="preserve"><value>Counter-Strike 2 items priced and lowest prices by marketplace</value></data>
   <data name="MarketplacePriceLevelsSource" xml:space="preserve"><value>Source: the lowest asks collected by this site. Last collected {0}.</value></data>
   <data name="CaseReturnsCaption" xml:space="preserve"><value>Expected value and return on investment by case</value></data>
   <data name="CaseReturnsSource" xml:space="preserve"><value>Source: this site’s case valuation, from the official odds and current reference prices. Calculated {0}.</value></data>

@@ -6,7 +6,7 @@ public interface IHigherOrLowerItemsQuery
 {
     /// <summary>
     /// Reads the newest day of the requested range that has closing prices of our own archive, and the items of that day
-    /// that meet the limits, highest listed value first. Null when the game is unknown or no day in the range has prices.
+    /// that meet the limits, highest listed or traded value first. Null when the game is unknown or no day in the range has prices.
     /// </summary>
     Task<HigherOrLowerItemsReadModel?> GetAsync(HigherOrLowerItemsRequest request, CancellationToken cancellationToken);
 

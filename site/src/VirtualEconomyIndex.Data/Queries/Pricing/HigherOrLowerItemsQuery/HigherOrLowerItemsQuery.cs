@@ -11,6 +11,7 @@ namespace VirtualEconomyIndex.Data.Queries.Pricing;
 
 /// <summary>
 /// Reads the items in at most 3 statements when uncached: the game, the newest day (or first hour) with prices and its items.
+/// The items of a game chosen by its trades take one more.
 /// The result is cached without a price tag, because the prices of a finished day or hour do not change with a price update.
 /// </summary>
 internal sealed class HigherOrLowerItemsQuery(
@@ -28,7 +29,7 @@ internal sealed class HigherOrLowerItemsQuery(
         return await cachedQuery.GetOrCreateAsync(
             string.Create(
                 CultureInfo.InvariantCulture,
-                $"{CacheKeyPrefix}:{request.GameSlug}:{request.OldestPriceDate:yyyyMMdd}:{request.NewestPriceDate:yyyyMMdd}:{request.MinimumPrice}:{request.MinimumMarketplaceCount}:{request.MinimumQuantity}:{request.MaximumItemCount}"),
+                $"{CacheKeyPrefix}:{request.GameSlug}:{request.OldestPriceDate:yyyyMMdd}:{request.NewestPriceDate:yyyyMMdd}:{request.MinimumPrice}:{request.MinimumMarketplaceCount}:{request.MinimumQuantity}:{request.MaximumItemCount}:{TradesKey(request)}"),
             QueryCachePolicyNames.Tool,
             [],
             token => ReadAsync(request, token),
@@ -47,7 +48,7 @@ internal sealed class HigherOrLowerItemsQuery(
         return await cachedQuery.GetOrCreateAsync(
             string.Create(
                 CultureInfo.InvariantCulture,
-                $"{FirstHourCacheKeyPrefix}:{request.GameSlug}:{request.NewestPriceDate:yyyyMMdd}:{beforeHourUtc:yyyyMMddHH}:{minimumItemCount}:{request.MinimumPrice}:{request.MinimumMarketplaceCount}:{request.MinimumQuantity}:{request.MaximumItemCount}"),
+                $"{FirstHourCacheKeyPrefix}:{request.GameSlug}:{request.NewestPriceDate:yyyyMMdd}:{beforeHourUtc:yyyyMMddHH}:{minimumItemCount}:{request.MinimumPrice}:{request.MinimumMarketplaceCount}:{request.MinimumQuantity}:{request.MaximumItemCount}:{TradesKey(request)}"),
             QueryCachePolicyNames.Tool,
             [],
             token => ReadOfFirstHourAsync(request, beforeHourUtc, minimumItemCount, token),
@@ -71,6 +72,8 @@ internal sealed class HigherOrLowerItemsQuery(
         var dayStartUtc = request.NewestPriceDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var nextDayStartUtc = dayStartUtc.AddDays(1);
         var endUtc = beforeHourUtc < nextDayStartUtc ? beforeHourUtc : nextDayStartUtc;
+        var requiresPicture = request.RequiresPicture;
+        var traded = await ReadTradedVariantsAsync(gameIdentifier, request.NewestPriceDate, request, cancellationToken);
         var candidates =
             from hourly in context.Set<ReferencePriceHourly>().AsNoTracking()
             where hourly.BucketStartUtc >= dayStartUtc
@@ -81,9 +84,13 @@ internal sealed class HigherOrLowerItemsQuery(
                 && hourly.TotalQuantity >= minimumQuantity
             join item in context.Set<Item>().AsNoTracking() on (int?)hourly.VariantIdentifier equals item.DefaultVariantIdentifier
             where item.GameIdentifier == gameIdentifier
-                && item.ImageSourceUrl != null
-                && item.ImageSourceUrl != string.Empty
+                && (!requiresPicture || (item.ImageSourceUrl != null && item.ImageSourceUrl != string.Empty))
             select new { Hourly = hourly, Item = item };
+
+        if (traded is not null)
+        {
+            candidates = candidates.Where(candidate => traded.Contains(candidate.Hourly.VariantIdentifier));
+        }
 
         var firstHour = await candidates
             .GroupBy(candidate => candidate.Hourly.BucketStartUtc)
@@ -105,7 +112,7 @@ internal sealed class HigherOrLowerItemsQuery(
                     candidate.Hourly.VariantIdentifier,
                     candidate.Item.Name,
                     variant.Label,
-                    candidate.Item.ImageSourceUrl!,
+                    candidate.Item.ImageSourceUrl,
                     candidate.Hourly.Price!.Value,
                     context.Set<PageIndexState>()
                         .Where(state => state.PageType == PageType.Item
@@ -115,7 +122,7 @@ internal sealed class HigherOrLowerItemsQuery(
                         .FirstOrDefault()))
             .Take(request.MaximumItemCount)
             .ToListAsync(cancellationToken);
-        return new HigherOrLowerItemsReadModel(gameIdentifier, request.NewestPriceDate, items);
+        return new HigherOrLowerItemsReadModel(gameIdentifier, request.NewestPriceDate, InOrderOfTrades(items, traded));
     }
 
     private Task<short?> ReadGameIdentifierAsync(string gameSlug, CancellationToken cancellationToken) =>
@@ -139,8 +146,49 @@ internal sealed class HigherOrLowerItemsQuery(
             return null;
         }
 
-        var items = await ReadItemsAsync(gameIdentifier.Value, priceDate.Value, request, cancellationToken);
-        return new HigherOrLowerItemsReadModel(gameIdentifier.Value, priceDate.Value, items);
+        var traded = await ReadTradedVariantsAsync(gameIdentifier.Value, priceDate.Value, request, cancellationToken);
+        var items = await ReadItemsAsync(gameIdentifier.Value, priceDate.Value, request, traded, cancellationToken);
+        return new HigherOrLowerItemsReadModel(gameIdentifier.Value, priceDate.Value, InOrderOfTrades(items, traded));
+    }
+
+    private static string TradesKey(HigherOrLowerItemsRequest request) => string.Create(
+        CultureInfo.InvariantCulture,
+        $"{request.RequiresPicture}:{(request.Trades is { } trades ? $"{string.Join(',', trades.SourceNames)}:{trades.DayCount}:{trades.MinimumTradesPerDay}" : "listed")}");
+
+    private static List<HigherOrLowerItemReadModel> InOrderOfTrades(List<HigherOrLowerItemReadModel> items, List<int>? traded) =>
+        traded is null ? items : [.. items.OrderBy(item => traded.IndexOf(item.VariantIdentifier))];
+
+    /// <summary>The most traded default variants before <paramref name="priceDate"/>, highest traded value first; null for a game chosen by listed value.</summary>
+    private async Task<List<int>?> ReadTradedVariantsAsync(
+        short gameIdentifier,
+        DateOnly priceDate,
+        HigherOrLowerItemsRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (request.Trades is not { } trades)
+        {
+            return null;
+        }
+
+        var sourceNames = trades.SourceNames;
+        var firstDate = priceDate.AddDays(-trades.DayCount);
+        var minimumPrice = request.MinimumPrice;
+        var minimumVolume = (long)trades.MinimumTradesPerDay * trades.DayCount;
+        return await (
+                from daily in context.Set<SourcePriceDaily>().AsNoTracking()
+                where sourceNames.Contains(daily.SourceName)
+                    && daily.PriceDate >= firstDate
+                    && daily.PriceDate < priceDate
+                    && daily.Volume > 0
+                    && daily.PriceAmount >= minimumPrice
+                join item in context.Set<Item>().AsNoTracking() on (int?)daily.VariantIdentifier equals item.DefaultVariantIdentifier
+                where item.GameIdentifier == gameIdentifier
+                group daily by daily.VariantIdentifier into variant
+                where variant.Sum(daily => (long)daily.Volume!) >= minimumVolume
+                orderby variant.Sum(daily => daily.PriceAmount * daily.Volume!.Value) descending, variant.Key
+                select variant.Key)
+            .Take(request.MaximumItemCount)
+            .ToListAsync(cancellationToken);
     }
 
     private async Task<DateOnly?> ReadNewestPriceDateAsync(HigherOrLowerItemsRequest request, CancellationToken cancellationToken)
@@ -165,18 +213,25 @@ internal sealed class HigherOrLowerItemsQuery(
         short gameIdentifier,
         DateOnly priceDate,
         HigherOrLowerItemsRequest request,
+        List<int>? traded,
         CancellationToken cancellationToken)
     {
         var minimumPrice = request.MinimumPrice;
         var minimumMarketplaceCount = request.MinimumMarketplaceCount;
         var minimumQuantity = request.MinimumQuantity;
+        var requiresPicture = request.RequiresPicture;
+        IQueryable<ReferencePriceDaily> closes = context.Set<ReferencePriceDaily>().AsNoTracking();
+        if (traded is not null)
+        {
+            closes = closes.Where(daily => traded.Contains(daily.VariantIdentifier));
+        }
 
         // The daily rollup carries the last price of an item that is no longer for sale forward for ever. Such an item is left
         // out, unless its price disappeared after the day was over: a round does not change while people play it.
         var dayEndUtc = priceDate.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
 
         return (
-                from daily in context.Set<ReferencePriceDaily>().AsNoTracking()
+                from daily in closes
                 where daily.PriceDate == priceDate
                     && daily.HistoryBasis == HistoryBasis.Archive
                     && daily.ClosePrice != null
@@ -188,14 +243,13 @@ internal sealed class HigherOrLowerItemsQuery(
                 join current in context.Set<ReferencePrice>().AsNoTracking() on daily.VariantIdentifier equals current.VariantIdentifier
                 where (current.Price != null || current.PriceChangedAtUtc >= dayEndUtc)
                     && item.GameIdentifier == gameIdentifier
-                    && item.ImageSourceUrl != null
-                    && item.ImageSourceUrl != string.Empty
+                    && (!requiresPicture || (item.ImageSourceUrl != null && item.ImageSourceUrl != string.Empty))
                 orderby daily.ListedValue descending, daily.VariantIdentifier
                 select new HigherOrLowerItemReadModel(
                     daily.VariantIdentifier,
                     item.Name,
                     variant.Label,
-                    item.ImageSourceUrl!,
+                    item.ImageSourceUrl,
                     daily.ClosePrice!.Value,
                     context.Set<PageIndexState>()
                         .Where(state => state.PageType == PageType.Item

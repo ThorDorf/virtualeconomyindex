@@ -112,6 +112,7 @@
       {
         <vc:choice-control label="@Text["RangeLabel"].Value" items="@Model.Ranges" />
       }
+      <vc:watch-button path="@Model.WatchPath" alias="@Model.WatchAlias" />
       @if (Model.CheapestLink is not null)
       {
         @if (Model.CheapestLink.LabelText is not null)

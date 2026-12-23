@@ -33,11 +33,13 @@
     }
   },
   "Movers": {
-    "MinimumTradedDays": {
-      "ffxiv": 25
-    },
-    "MinimumDailyTradedValue": {
-      "ffxiv": 250000
+    "Games": {
+      "ffxiv": {
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 0,
+        "MinimumTradedDays": 25,
+        "MinimumDailyTradedValue": 250000
+      }
     }
   },
   "HistoryBackcast": {

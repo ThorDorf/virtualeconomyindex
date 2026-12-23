@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PageTitle" xml:space="preserve"><value>What Moved Today: Game Item Prices</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>The game items whose prices rose and fell most in the last 24 hours, game by game. New every hour, without the items that hardly trade.</value></data>
+  <data name="Heading" xml:space="preserve"><value>What moved today</value></data>
+  <data name="Lead" xml:space="preserve"><value>The biggest price rises and falls of the last 24 hours, game by game.</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="Window" xml:space="preserve"><value>24 hours</value></data>
+  <data name="ItemWithVariant" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="StageNote" xml:space="preserve"><value>{0} in {1}, now {2}</value></data>
+  <data name="StageAction" xml:space="preserve"><value>See this item</value></data>
+  <data name="GainersHeading" xml:space="preserve"><value>Up most</value></data>
+  <data name="LosersHeading" xml:space="preserve"><value>Down most</value></data>
+  <data name="AllGainers" xml:space="preserve"><value>All rises</value></data>
+  <data name="AllLosers" xml:space="preserve"><value>All falls</value></data>
+  <data name="GameLink" xml:space="preserve"><value>More from {0}</value></data>
+  <data name="RulesHeading" xml:space="preserve"><value>Which moves count</value></data>
+  <data name="RulesText" xml:space="preserve"><value>An item is here only when it trades often enough for its price to mean something. A sudden jump waits until a second hour confirms it.</value></data>
+  <data name="RulesLink" xml:space="preserve"><value>How we choose price movers</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Nothing to show yet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>No item has moved enough in the last 24 hours. The next list comes within the hour.</value></data>
+  <data name="EmptyActionText" xml:space="preserve"><value>Go to the home page</value></data>
+  <data name="GamesLabel" xml:space="preserve"><value>Go to a game</value></data>
+  <data name="WallCaption" xml:space="preserve"><value>Change in 24 hours. The bigger the tile, the more money is listed for that item. Green rose, red fell.</value></data>
+  <data name="WallCaptionTraded" xml:space="preserve"><value>Change in 24 hours. The bigger the tile, the more of that item was traded today, in value. Green rose, red fell.</value></data>
+</root>

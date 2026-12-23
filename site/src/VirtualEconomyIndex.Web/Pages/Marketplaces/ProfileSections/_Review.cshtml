@@ -1,0 +1,9 @@
+@model VirtualEconomyIndex.Web.Pages.Marketplaces.ProfileSections.ReviewModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Marketplaces.ProfileSections.ReviewSection> Text
+@inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Formatter
+<section class="page-section" id="marketplace-text" aria-label="@Text["Label", Model.MarketplaceName]">
+  <div class="prose">
+    <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.Body" />
+  </div>
+  <p class="text-caption text-ink-muted">@Text["Updated"] <time datetime="@Model.UpdatedOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@Formatter.FormatDate(new DateTimeOffset(Model.UpdatedOn.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))</time></p>
+</section>

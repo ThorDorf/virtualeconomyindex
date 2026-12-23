@@ -1,0 +1,48 @@
+@* The rounds of the duel: the bars grow from the seam between the two halves above, in the colours of the halves. *@
+@model VirtualEconomyIndex.Web.Pages.Marketplaces.Comparison.MarketplaceComparisonModel
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Pages.Marketplaces.Comparison
+@inject Microsoft.Extensions.Localization.IStringLocalizer<MarketplaceComparisonModel> Text
+@functions {
+  // Widths are SVG attributes: the content security policy (style-src 'self') blocks style attributes.
+  private static string Width(decimal percent) => Math.Clamp(percent, 0m, 100m).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
+}
+@{
+  Func<(string Marketplace, string Value, bool IsBetter, string Side), Microsoft.AspNetCore.Html.IHtmlContent> number = @<p class="duel-round__number duel-round__number--@item.Side@(item.IsBetter ? " duel-round__number--better" : null)">
+    <span class="visually-hidden">@item.Marketplace: </span><span class="numeric">@item.Value</span>
+    @if (item.IsBetter)
+    {
+      <icon name="check" size="20" /><span class="visually-hidden">@Text["Better"]</span>
+    }
+  </p>;
+}
+<section class="duel-rounds" aria-labelledby="comparison-rounds-heading">
+  <h2 class="visually-hidden" id="comparison-rounds-heading">@Text["RoundsHeading"]</h2>
+  @if (Model.Rounds.Count > 0)
+  {
+    <ol class="duel-rounds__list">
+      @foreach (var round in Model.Rounds)
+      {
+        <li class="duel-round">
+          <svg class="duel-round__bar duel-round__bar--first" data-item-tint="@ItemTintColour.AttributeValue(Model.FirstStage.Tint)" aria-hidden="true" focusable="false"><rect x="@Width(100m - round.FirstPercent)" width="@Width(round.FirstPercent)" height="100%" /></svg>
+          <svg class="duel-round__bar duel-round__bar--second" data-item-tint="@ItemTintColour.AttributeValue(Model.SecondStage.Tint)" aria-hidden="true" focusable="false"><rect width="@Width(round.SecondPercent)" height="100%" /></svg>
+          <h3 class="duel-round__name">@round.Name</h3>
+          @number((Model.Comparison.First.Name, round.First, round.Better == ComparisonSide.First, "first"))
+          @number((Model.Comparison.Second.Name, round.Second, round.Better == ComparisonSide.Second, "second"))
+          @if (round.Text is not null)
+          {
+            <p class="duel-round__text">@round.Text</p>
+          }
+        </li>
+      }
+    </ol>
+  }
+  @if (!Model.HasFees)
+  {
+    <p class="duel-rounds__note">@Text["FeesUnknown"]</p>
+  }
+  @foreach (var sentence in Model.FeesInWords)
+  {
+    <p class="duel-rounds__note">@sentence</p>
+  }
+</section>

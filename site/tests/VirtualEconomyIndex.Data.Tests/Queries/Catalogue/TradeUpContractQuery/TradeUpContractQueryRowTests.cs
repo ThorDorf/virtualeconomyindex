@@ -56,6 +56,18 @@ public sealed class TradeUpContractQueryRowTests
             candidates[0].Variants.Select(variant => (variant.Exterior, variant.IsStatTrak)));
     }
 
+    [Fact]
+    public void A_candidate_without_a_float_range_stays_so_that_the_chances_of_the_others_are_right()
+    {
+        var inputs = TradeUpContractQuery.BuildInputs(["a.field-tested"], [Row("a", 1, 3)]);
+
+        var candidates = TradeUpContractQuery.BuildCandidates(inputs, [Row("known", 1, 4), Row("unknown", 1, 4, itemAttributes: null)]);
+
+        Assert.Equal(["known", "unknown"], candidates.Select(candidate => candidate.ItemSlug).Order());
+        var unknown = candidates.Single(candidate => candidate.ItemSlug == "unknown");
+        Assert.Equal((null, null), (unknown.MinimumFloat, unknown.MaximumFloat));
+    }
+
     private static TradeUpContractRow Row(
         string itemSlug,
         int collectionIdentifier,

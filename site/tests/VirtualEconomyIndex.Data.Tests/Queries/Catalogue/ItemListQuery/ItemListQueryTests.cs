@@ -104,6 +104,23 @@ public sealed class ItemListQueryTests
     }
 
     [Fact]
+    public async Task NameFiltersReadOnePartOfTheNameWithoutRegardToCase()
+    {
+        var foil = await GetStickersAsync(NoFilter with { NameFinish = "foil" });
+        var crown = await GetStickersAsync(NoFilter with { NameSubject = "Crown", NameFinish = "Foil" });
+        var ending = await GetStickersAsync(NoFilter with { NameEnding = "Howling Dawn" });
+        var partOfAnEnding = await GetStickersAsync(NoFilter with { NameEnding = "Dawn" });
+
+        Assert.Equal(["Sticker | Crown (Foil)", "Sticker | Flammable (Foil)"], foil);
+        Assert.Equal(["Sticker | Crown (Foil)"], crown);
+        Assert.Equal(["Sticker | Howling Dawn"], ending);
+        Assert.Empty(partOfAnEnding);
+
+        async Task<IReadOnlyList<string>> GetStickersAsync(ItemListFilter filter) =>
+            (await GetAsync("stickers", filter, ItemListSort.NameAscending, new PagedRequest(1, DefaultPageSize)))!.Items.Select(item => item.Name).ToList();
+    }
+
+    [Fact]
     public async Task PriceAscendingIsAscendingAndPriceDescendingIsDescending()
     {
         var ascending = await GetAsync("rifles", NoFilter, ItemListSort.PriceAscending, new PagedRequest(1, DefaultPageSize));

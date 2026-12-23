@@ -40,11 +40,13 @@
     }
   },
   "Movers": {
-    "MinimumTradedDays": {
-      "eve": 25
-    },
-    "MinimumDailyTradedValue": {
-      "eve": 50000000
+    "Games": {
+      "eve": {
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 0,
+        "MinimumTradedDays": 25,
+        "MinimumDailyTradedValue": 50000000
+      }
     }
   },
   "HistoryBackcast": {
