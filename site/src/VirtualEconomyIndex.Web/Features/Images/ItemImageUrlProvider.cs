@@ -54,6 +54,16 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
             return options.ScryfallSizeNames.TryGetValue(widthPixels, out var sizeName) ? CardUrl(imageKey, sizeName) : null;
         }
 
+        if (StoredPictureFolder(imageKey) is { } folder)
+        {
+            return sizes.Contains(widthPixels) ? $"{StoredPictureModule.BasePath}{folder}/{imageKey[options.StoredPictures[folder].Length..]}.gif" : null;
+        }
+
+        if (options.WholePictureBaseUrls.Exists(beginning => imageKey.StartsWith(beginning, StringComparison.Ordinal)))
+        {
+            return sizes.Contains(widthPixels) ? imageKey : null;
+        }
+
         var key = sizes.Contains(widthPixels) ? GetKey(imageKey) : null;
         if (key is null)
         {
@@ -82,6 +92,14 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
             : string.Join(", ", options.ScryfallWidths
                 .OrderBy(size => size.Value)
                 .Select(size => string.Create(CultureInfo.InvariantCulture, $"{CardUrl(imageKey, size.Key)} {size.Value}w")));
+
+    public bool IsPixelPicture(string? imageKey) => imageKey is not null && StoredPictureFolder(imageKey) is not null;
+
+    public bool IsSmallPicture(string? imageKey) => imageKey is not null
+        && options.SmallPictureBaseUrls.Exists(beginning => imageKey.StartsWith(beginning, StringComparison.Ordinal));
+
+    private string? StoredPictureFolder(string imageKey) =>
+        options.StoredPictures.FirstOrDefault(stored => imageKey.StartsWith(stored.Value, StringComparison.Ordinal)).Key;
 
     private bool IsCard(string imageKey) => options.ScryfallBaseUrl.Length > 0 && imageKey.StartsWith(options.ScryfallBaseUrl, StringComparison.Ordinal);
 

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -168,7 +169,7 @@ public sealed partial class RuneScapeCatalogueImportJob(
                 item.Name,
                 Attributes: new RuneScapeItem(item.Identifier, item.IsMembersOnly, item.BuyLimit, item.LowAlchemyValue, item.HighAlchemyValue, item.StoreValue)))
             .ToList();
-        var pictures = options.Get(gameName).Pictures;
+        var picturePattern = CompositeFormat.Parse(options.Get(gameName).PictureAddressPattern);
         var sourceKeys = entries.Select(entry => entry.SourceKey).ToList();
 
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
@@ -183,7 +184,7 @@ public sealed partial class RuneScapeCatalogueImportJob(
         var changedCount = 0;
         foreach (var (sourceKey, name, attributes) in entries)
         {
-            var picture = pictures.GetValueOrDefault(name);
+            var picture = string.Format(CultureInfo.InvariantCulture, picturePattern, sourceKey);
             int? category = categories[RuneScapeCategories.GetCategoryName(attributes)];
             if (!stored.TryGetValue(sourceKey, out var current))
             {
