@@ -22,11 +22,11 @@
 </div>
 @if (Model.Jumps.Count > 1)
 {
-    <nav class="item-wall-jumps" aria-label="@Model.TextOf("JumpsLabel")">
-        <div class="item-wall-jumps__row">
+    <nav class="jump-row" aria-label="@Model.TextOf("JumpsLabel")">
+        <div class="jump-row__links">
             @foreach (var jump in Model.Jumps)
             {
-                <a class="item-wall-jumps__link numeric" href="@jump.Url" aria-current="@(jump.IsCurrent ? "true" : null)">@jump.Text</a>
+                <a class="jump-row__link numeric" href="@jump.Url" aria-current="@(jump.IsCurrent ? "true" : null)">@jump.Text</a>
             }
         </div>
     </nav>
