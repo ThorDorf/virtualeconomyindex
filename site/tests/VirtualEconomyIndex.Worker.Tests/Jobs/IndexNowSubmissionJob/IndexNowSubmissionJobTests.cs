@@ -42,6 +42,19 @@ public sealed class IndexNowSubmissionJobTests
         Assert.Equal(2, result.ProcessedCount);
     }
 
+    [Fact]
+    public async Task AnotherDatabaseThanTheLiveOneSendsNothing()
+    {
+        var store = new FakeIndexNowSubmissionStore { DatabaseName = "virtualeconomyindex" };
+        store.Pages.Add(new FakeIndexNowPage(1, "/a/"));
+        var handler = new StubHandler(HttpStatusCode.OK);
+
+        await CreateJob(store, handler, LoadOptions(), Now).RunStepAsync(Context(Now), CancellationToken.None);
+
+        Assert.Empty(handler.Requests);
+        Assert.Null(store.Pages[0].SubmittedAtUtc);
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.OK)]
     [InlineData(HttpStatusCode.Accepted)]

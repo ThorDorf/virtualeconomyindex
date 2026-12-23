@@ -27,5 +27,7 @@ internal sealed class MoversRowSource
 
     public int? LiquidityScore { get; init; }
 
+    public string? ContainerUrlPath { get; init; }
+
     public DateTime CalculatedAtUtc { get; init; }
 }
