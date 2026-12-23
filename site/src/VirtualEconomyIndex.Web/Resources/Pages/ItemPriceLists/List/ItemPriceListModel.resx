@@ -12,6 +12,7 @@
   <data name="most-traded.PageTitle" xml:space="preserve"><value>Most Traded OSRS Items Today, by Gold on the GE</value></data>
   <data name="most-traded.PageDescription" xml:space="preserve"><value>The Old School RuneScape items that move the most gold on the Grand Exchange each day, with their prices and the change over a month and a year.</value></data>
   <data name="most-traded.Note" xml:space="preserve"><value>Counted in units, runes and ammunition would lead this list. Counted in gold, one rare weapon can outweigh millions of runes.</value></data>
+  <data name="LeadDescription" xml:space="preserve"><value>99 {0} for {1} gp in {2} at today's prices: {3}. Every other way compared, cheapest first.</value></data>
   <data name="prayer-training.LinkText" xml:space="preserve"><value>Prayer training costs</value></data>
   <data name="prayer-training.Choice" xml:space="preserve"><value>Prayer</value></data>
   <data name="prayer-training.Action" xml:space="preserve"><value>Compare the methods</value></data>

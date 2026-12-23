@@ -17,6 +17,7 @@ using VirtualEconomyIndex.Web.Components.TradingCardBinder;
 using VirtualEconomyIndex.Web.Components.TradingCardFan;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
+using VirtualEconomyIndex.Web.Pages.Games.CurrencyLadder;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 using VirtualEconomyIndex.Web.Seo.Patterns;
@@ -92,6 +93,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var wording = GameText.WordingOf(list.Game.ShortName, list.Items.Count == 0 ? null : list.Items[0].AttributesJson);
         var league = services.Leagues.Of(list.Game.Slug);
         var kind = SingularOf(list.Category.Name);
+        var secondCurrency = await services.ComparedCurrencies.ReadAsync(list.Game.Slug, cancellationToken);
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["wording"] = wording,
@@ -114,6 +116,11 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var textSuffix = isInGameCurrency ? ItemListText.InGameCurrencySuffix : string.Empty;
         var heading = services.Patterns.BuildHeading(pattern, values);
         var introduction = BuildIntroduction(ItemListFilterBarBuilder.RowsOf(family, categoryPath), wording, list.Category.Name, names.ListPhrase, league, textSuffix);
+        if (secondCurrency is not null)
+        {
+            introduction += " " + text["IntroductionSecondCurrency", secondCurrency.Name, services.Formatter.FormatPrice(secondCurrency.Price)].Value;
+        }
+
         DateTime? dataUpdated = list.Items.Max(item => item.ReferencePrice?.ObservedAtUtc);
 
         this.SetPageType(WebPageTypes.ItemList);
@@ -174,13 +181,14 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
                 isWeekShown ? row.ChangePercent7Days : row.ChangePercent24Hours,
                 text[isWeekShown ? "CardWindow7Days" : "CardWindow24Hours"].Value,
                 ItemPageBodyBuilder.ParseRarity(row.RarityName),
+                Note: WorthText(secondCurrency, row),
                 Tint: services.PictureColour.GetHueStep(row.ImageSourceUrl, list.Game.Slug))).ToList(),
-            hasPictures || pockets.Count == rows.Count ? [] : rows.Select(row => ItemGraphTileOf(list.Game.Slug, list.Category?.Name, row, PathOf(row))).ToList(),
+            hasPictures || pockets.Count == rows.Count ? [] : rows.Select(row => ItemGraphTileOf(list.Game.Slug, list.Category?.Name, row, PathOf(row)) with { Note = WorthText(secondCurrency, row) }).ToList(),
 
             // A list holds cards or sealed products; only a list of nothing but cards is a binder.
             pockets.Count == rows.Count ? pockets : [],
             text[!hasPictures ? "CardPeriod30Days" : isWeekShown ? "CardPeriod7Days" : "CardPeriod24Hours"].Value,
-            BuildColumns(list.Game.Slug, isInGameCurrency),
+            BuildColumns(list.Game.Slug, isInGameCurrency, secondCurrency),
             new PaginationModel(window.CurrentPage, window.TotalPages, request.BuildUrl(barePath, request.Sort), options.PageSize),
             list.Game.Name,
             await services.Neighbours.BuildAsync(list.Game.Slug, list.Category.Path, cancellationToken),
@@ -189,6 +197,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         {
             GameSlug = list.Game.Slug,
             ItemPathOf = PathOf,
+            SecondPriceOf = item => WorthText(secondCurrency, item),
             CategoryPath = list.Category.Path,
             FilterBar = await services.FilterBars.BuildAsync(request, list.Game.Slug, list.Category.Path, family, list.TotalCount, cancellationToken),
             SetName = request.IsFiltered || request.PageNumber > 1 ? null : list.Category.Name,
@@ -205,6 +214,12 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         categoryName is { Length: > 0 } && itemName.EndsWith(" " + categoryName, StringComparison.Ordinal)
             ? itemName[..^(categoryName.Length + 1)]
             : itemName;
+
+    /// <summary>The price in the second currency of the game: "2,073 Divine Orbs", or "356 for 1 Divine Orb" for an item cheaper than that.</summary>
+    private string? WorthText(ComparedCurrency? currency, ItemListItemReadModel item) =>
+        currency?.WorthOf(item.Name, item.ReferencePrice?.Amount) is { } worth
+            ? services.Text[worth.IsPiecesForOne ? "PiecesForOne" : "WorthInCurrency", worth.Amount, worth.Currency].Value
+            : null;
 
     /// <summary>The drawn card of an item, or null when it is none.</summary>
     private TradingCardContent? CardOf(string gameSlug, ItemListItemReadModel item, string? url) =>
@@ -329,7 +344,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         return trail;
     }
 
-    private List<ColumnDefinition> BuildColumns(string gameSlug, bool isInGameCurrency)
+    private List<ColumnDefinition> BuildColumns(string gameSlug, bool isInGameCurrency, ComparedCurrency? secondCurrency)
     {
         var text = services.Text;
         List<ColumnDefinition> columns =
@@ -347,6 +362,13 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         // The exchange inside a game counts no listings, and its items have no rarity.
         if (isInGameCurrency)
         {
+            if (secondCurrency is not null)
+            {
+                columns.Insert(
+                    columns.FindIndex(column => column.Key == "price") + 1,
+                    new("second-price", text["ColumnSecondPrice", secondCurrency.Plural].Value, Numeric: true, Priority: 2));
+            }
+
             return columns.Where(column => column.Key is not ("rarity" or "listings")).ToList();
         }
 

@@ -57,6 +57,26 @@ internal static class RuneScapeWikiResponseParser
         return new RuneScapeWikiDailyTrades(DateOnly.FromDateTime(day), trades);
     }
 
+    /// <summary>The trades of five minutes. The price of an item is the average of all its trades, those of buyers and of sellers.</summary>
+    public static async Task<RuneScapeWikiRecentTrades> ParseRecentTradesAsync(Stream body, CancellationToken cancellationToken)
+    {
+        using JsonDocument document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
+        List<RuneScapeWikiRecentTrade> trades = [];
+        foreach ((int identifier, JsonElement row) in ReadItemRows(document.RootElement))
+        {
+            decimal bought = ReadPrice(row, "avgHighPrice") is null ? 0m : ReadNumber(row, "highPriceVolume") ?? 0m;
+            decimal sold = ReadPrice(row, "avgLowPrice") is null ? 0m : ReadNumber(row, "lowPriceVolume") ?? 0m;
+            decimal value = (bought * (ReadPrice(row, "avgHighPrice") ?? 0m)) + (sold * (ReadPrice(row, "avgLowPrice") ?? 0m));
+            if (bought >= 0m && sold >= 0m && bought + sold > 0m)
+            {
+                trades.Add(new RuneScapeWikiRecentTrade(identifier, value / (bought + sold), bought + sold));
+            }
+        }
+
+        DateTime start = ReadTime(document.RootElement, "timestamp") ?? throw new HttpRequestException("The RuneScape wiki trades do not say which minutes they are about.");
+        return new RuneScapeWikiRecentTrades(start, trades);
+    }
+
     /// <summary>The item list; a row without an identifier or a name is left out.</summary>
     public static async Task<IReadOnlyList<RuneScapeWikiItem>> ParseItemsAsync(Stream body, CancellationToken cancellationToken)
     {

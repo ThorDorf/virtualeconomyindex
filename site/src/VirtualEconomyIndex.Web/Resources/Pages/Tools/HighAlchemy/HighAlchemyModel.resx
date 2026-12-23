@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>{1} High Alch Calculator: Every Item at a Profit Today</value></data>
+  <data name="Description" xml:space="preserve"><value>Every {0} item that High Level Alchemy pays more for than players ask: profit per cast, buy limit and units traded, all in one table.</value></data>
+  <data name="Heading" xml:space="preserve"><value>High alch calculator</value></data>
+  <data name="Purpose" xml:space="preserve"><value>Every item the spell pays more for than players ask.</value></data>
+  <data name="Earns" xml:space="preserve"><value>{0} a cast</value></data>
+  <data name="AnswerLabel" xml:space="preserve"><value>You keep on each cast</value></data>
+  <data name="PriceLabel" xml:space="preserve"><value>You pay</value></data>
+  <data name="AlchemyValueLabel" xml:space="preserve"><value>The spell pays</value></data>
+  <data name="BuyLimitProfitLabel" xml:space="preserve"><value>In {0} hours</value></data>
+  <data name="RuneNote" xml:space="preserve"><value>The {0} is paid: {1}.</value></data>
+  <data name="Players" xml:space="preserve"><value>Which items</value></data>
+  <data name="AllItems" xml:space="preserve"><value>All items</value></data>
+  <data name="FreeToPlay" xml:space="preserve"><value>Free-to-play</value></data>
+  <data name="TableHeading" xml:space="preserve"><value>{0} items at a profit</value></data>
+  <data name="TableNote" xml:space="preserve"><value>Profit in {0} hours counts one buy limit. It is left out when fewer than that are traded in a day.</value></data>
+  <data name="ColumnItem" xml:space="preserve"><value>Item</value></data>
+  <data name="ColumnProfit" xml:space="preserve"><value>Profit a cast</value></data>
+  <data name="ColumnBuyLimitProfit" xml:space="preserve"><value>Profit in {0} hours</value></data>
+  <data name="ColumnPrice" xml:space="preserve"><value>Price</value></data>
+  <data name="ColumnAlchemyValue" xml:space="preserve"><value>High alch</value></data>
+  <data name="ColumnBuyLimit" xml:space="preserve"><value>Buy limit</value></data>
+  <data name="ColumnDailyVolume" xml:space="preserve"><value>Traded a day</value></data>
+  <data name="NoItem" xml:space="preserve"><value>No item pays right now</value></data>
+  <data name="NoItemValue" xml:space="preserve"><value>0 gp</value></data>
+</root>
