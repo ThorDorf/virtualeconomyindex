@@ -26,10 +26,6 @@ public sealed class ItemPageOptions
     [Range(1, 4096)]
     public int ProductImageWidthPixels { get; set; } = 512;
 
-    /// <summary>The history length named in the description pattern, matching the default chart range.</summary>
-    [Required]
-    public string DescriptionHistoryLength { get; set; } = "90 days";
-
     /// <summary>The background colour (hue step 0 to 11) by game slug, for games whose items have no pictures to take one from.</summary>
     public Dictionary<string, int> GameTints { get; } = new(StringComparer.Ordinal);
 
@@ -45,4 +41,7 @@ public sealed class ItemPageOptions
     /// <summary>An item has a similar price when it costs at most this many times as much, and at least that part; only for games with their own currency.</summary>
     [Range(1.0, 100.0)]
     public decimal SimilarPriceMaximumRatio { get; set; } = 2m;
+
+    /// <summary>The slugs of the games whose related items with a similar name stand before those of the same category, because their categories are wide and their names tell the set, the card or the hero.</summary>
+    public IReadOnlyList<string> GamesWithSimilarNamesFirst { get; set; } = [];
 }

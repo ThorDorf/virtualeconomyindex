@@ -235,6 +235,11 @@
     font-size: 1.75rem;
   }
 
+  /* Without a change the number is a level with its unit, which is longer. */
+  .index-list .index-panel:not(:has(.index-panel__graph)) .index-panel__number {
+    font-size: 1.375rem;
+  }
+
   .index-list .index-panel__level {
     font-size: 0.75rem;
   }

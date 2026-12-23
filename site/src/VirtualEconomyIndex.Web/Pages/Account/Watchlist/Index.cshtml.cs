@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.SavedWatchlist;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
 using VirtualEconomyIndex.Web.Pages.Home.Shell;
+using VirtualEconomyIndex.Web.Pages.Play.MySteamItems;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 
@@ -44,7 +45,7 @@ public sealed class IndexModel(
     public const string SinceAddress = PagePath + "?handler=Since";
 
     /// <summary>Room for a full list of the longest addresses.</summary>
-    private const int MaximumRequestBytes = 512 * 1024;
+    private const int MaximumRequestBytes = 1024 * 1024;
 
     /// <summary>Items worth watching, for the first star and for the next one.</summary>
     public IReadOnlyList<ItemGridEntry> Suggestions { get; private set; } = [];
@@ -54,6 +55,12 @@ public sealed class IndexModel(
 
     /// <summary>The signed-in account, or null.</summary>
     public long? AccountIdentifier => HasAccounts ? AccountPageModel.UserIdentifierOf(User) : null;
+
+    /// <summary>True when "My Steam items" can fill the list.</summary>
+    public bool OffersSteam => configuration.GetValue<bool>(MySteamItemsOptions.EnabledKey);
+
+    /// <summary>The largest number the browser accepts for one item.</summary>
+    public long MaximumQuantity => options.Value.MaximumQuantity;
 
     /// <summary>True when the visitor can sign in to have the list on every device.</summary>
     public bool OffersSignIn => HasAccounts && AccountIdentifier is null;
@@ -94,14 +101,10 @@ public sealed class IndexModel(
         }
 
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        var requests = list.Entries
-            .Where(entry => WatchedAddress.IsValid(entry?.Path))
-            .DistinctBy(entry => entry.Path, StringComparer.Ordinal)
-            .Take(options.Value.MaximumEntries)
-            .Select(entry => new WatchedItemRequest(entry.Path!, Earlier(DateOnly.FromDateTime(entry.AddedAt.UtcDateTime), today)))
-            .ToList();
+        var entries = Clean(list.Entries);
+        var requests = entries.Select(entry => new WatchedItemRequest(entry.Path, Earlier(DateOnly.FromDateTime(entry.AddedAt.UtcDateTime), today))).ToList();
         var items = await watchedItemsQuery.GetAsync(requests, options.Value.HistoryDays, cancellationToken);
-        return Partial("_WatchedItems", viewBuilder.Build(items, requests.Select(request => request.Path).ToList()));
+        return Partial("_WatchedItems", viewBuilder.Build(items, entries));
     }
 
     /// <summary>
@@ -117,12 +120,7 @@ public sealed class IndexModel(
 
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
         DateOnly? lastVisit = DateOnly.TryParseExact(since, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) && day < today ? day : null;
-        var requests = list.Entries
-            .Where(entry => WatchedAddress.IsValid(entry?.Path))
-            .DistinctBy(entry => entry.Path, StringComparer.Ordinal)
-            .Take(options.Value.MaximumEntries)
-            .Select(entry => new WatchedItemRequest(entry.Path!, lastVisit ?? today))
-            .ToList();
+        var requests = Clean(list.Entries).Select(entry => new WatchedItemRequest(entry.Path, lastVisit ?? today)).ToList();
         var items = await watchedItemsQuery.GetAsync(requests, 1, cancellationToken);
         return viewBuilder.BuildSince(items, lastVisit, options.Value.FrontPageItemCount) is { Items.Count: > 0 } view
             ? Partial("_SinceLastVisit", view)
@@ -141,19 +139,29 @@ public sealed class IndexModel(
             return BadRequest();
         }
 
-        var entries = list.Entries
-            .Where(entry => WatchedAddress.IsValid(entry?.Path))
-            .DistinctBy(entry => entry.Path, StringComparer.Ordinal)
-            .Take(options.Value.MaximumEntries)
-            .Select(entry => new SavedWatchlistEntry(entry.Path!, entry.AddedAt))
-            .ToList();
+        var entries = Clean(list.Entries);
 
         // A browser can know its old list and what it added since.
-        var known = (list.Known ?? []).Where(WatchedAddress.IsValid).Take(options.Value.MaximumEntries * 2).Select(path => path!).ToList();
-        return await savedWatchlistService.MergeAsync(account, entries, known, cancellationToken) is { } merged
+        var known = (list.Known ?? []).Where(WatchedAddress.IsValid).Take((options.Value.MaximumEntries + options.Value.MaximumOwnedItems) * 2).Select(path => path!).ToList();
+        return await savedWatchlistService.MergeAsync(account, entries, known, list.KnownQuantities ?? new Dictionary<string, decimal>(), cancellationToken) is { } merged
             ? new JsonResult(new { version = 1, entries = merged })
             : NotFound();
     }
+
+    /// <summary>The entries that can be on a list, as many as fit: the owned ones have a limit of their own.</summary>
+    private List<SavedWatchlistEntry> Clean(IReadOnlyList<WatchlistRequestEntry> entries)
+    {
+        var valid = entries
+            .Where(entry => WatchedAddress.IsValid(entry?.Path))
+            .DistinctBy(entry => entry.Path, StringComparer.Ordinal)
+            .Select(entry => new SavedWatchlistEntry(entry.Path!, entry.AddedAt, WholeNumber(entry.Quantity)))
+            .ToLookup(entry => entry.Quantity is not null);
+        return [.. valid[true].Take(options.Value.MaximumOwnedItems), .. valid[false].Take(options.Value.MaximumEntries)];
+    }
+
+    /// <summary>Null for a number that no visitor can have, such as none.</summary>
+    private decimal? WholeNumber(decimal? quantity) =>
+        quantity >= 1m && quantity <= options.Value.MaximumQuantity ? decimal.Floor(quantity.Value) : null;
 
     /// <summary>A clock that is ahead must not put an entry into the future.</summary>
     private static DateOnly Earlier(DateOnly first, DateOnly second) => first < second ? first : second;

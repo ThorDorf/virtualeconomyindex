@@ -33,7 +33,7 @@
   <data name="Item.TitleShortest" xml:space="preserve"><value>{item} Price and Chart</value></data>
   <data name="Item.TitleNameAndPrice" xml:space="preserve"><value>{item} Price</value></data>
   <data name="Item.TitleNameOnly" xml:space="preserve"><value>{item}</value></data>
-  <data name="Item.Description" xml:space="preserve"><value>{item} costs from {low} across {marketplaceCount} marketplaces. See {historyLength} of price history, {contents}.</value></data>
+  <data name="Item.Description" xml:space="preserve"><value>{item} costs from {low} across {marketplaceCount} marketplaces. See {history}, {contents}.</value></data>
   <data name="Item.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Item.Heading" xml:space="preserve"><value>{item}</value></data>
   <data name="ItemInGameCurrency.Title" xml:space="preserve"><value>{item} Price and History ({gameTag})</value></data>
@@ -41,7 +41,7 @@
   <data name="ItemInGameCurrency.TitleShortest" xml:space="preserve"><value>{item} Price</value></data>
   <data name="ItemInGameCurrency.TitleNameAndPrice" xml:space="preserve"><value>{item} Price</value></data>
   <data name="ItemInGameCurrency.TitleNameOnly" xml:space="preserve"><value>{item}</value></data>
-  <data name="ItemInGameCurrency.Description" xml:space="preserve"><value>{item} costs {low} in {gameName}. See how the price moved over a week, a month and three months, and compare similar items.</value></data>
+  <data name="ItemInGameCurrency.Description" xml:space="preserve"><value>{item} costs {low} in {gameName}. See {history} day by day, and compare similar items.</value></data>
   <data name="ItemInGameCurrency.DescriptionExtension" xml:space="preserve"><value>Updated through the day.</value></data>
   <data name="ItemInGameCurrency.Heading" xml:space="preserve"><value>{item}</value></data>
   <data name="Variant.Title" xml:space="preserve"><value>{item} ({variant}) Price and Chart ({gameTag})</value></data>
@@ -144,7 +144,7 @@
   <data name="ItemListInGameCurrency.Heading.Magic" xml:space="preserve"><value>{gameTag} {weapon}: card prices</value></data>
   <data name="Item.Title.Magic" xml:space="preserve"><value>{item} Price and Chart ({gameTag} Card)</value></data>
   <data name="Item.TitleWithoutGameTag.Magic" xml:space="preserve"><value>{item} Price and Chart</value></data>
-  <data name="Item.Description.Magic" xml:space="preserve"><value>{item}, a Magic: The Gathering card, costs {low}. See the price of the non-foil printing we follow and {historyLength} of price history.</value></data>
+  <data name="Item.Description.Magic" xml:space="preserve"><value>{item}, a Magic: The Gathering card, costs {low}. See the price of the non-foil printing we follow and {history}.</value></data>
   <data name="BrandSuffix" xml:space="preserve"><value> - Virtual Economy Index</value></data>
   <data name="PageSuffix" xml:space="preserve"><value> - Page {pageNumber}</value></data>
   <data name="GameHub.Title.Rust" xml:space="preserve"><value>Rust Skin Prices and Price History</value></data>
@@ -158,7 +158,7 @@
   <data name="ItemList.Description.Rust" xml:space="preserve"><value>{count} Rust skins of the group {weapon}, priced from {low} to {high}, with the 30-day change of each one.</value></data>
   <data name="ItemList.Heading.Rust" xml:space="preserve"><value>{gameTag} {weapon}: skin prices</value></data>
   <data name="Item.Title.Rust" xml:space="preserve"><value>{item} Price and Chart ({gameTag} Skin)</value></data>
-  <data name="Item.Description.Rust" xml:space="preserve"><value>{item}, a Rust skin, costs from {low}. See how many are for sale and {historyLength} of price history.</value></data>
+  <data name="Item.Description.Rust" xml:space="preserve"><value>{item}, a Rust skin, costs from {low}. See how many are for sale and {history}.</value></data>
   <data name="GameHub.Title.Dota 2" xml:space="preserve"><value>Dota 2 Item Prices and Price History</value></data>
   <data name="GameHub.TitleWithoutGameTag.Dota 2" xml:space="preserve"><value>Dota 2 Item Prices</value></data>
   <data name="GameHub.TitleShortest.Dota 2" xml:space="preserve"><value>Dota 2 Item Prices</value></data>
@@ -170,7 +170,7 @@
   <data name="ItemList.Description.Dota 2" xml:space="preserve"><value>{count} Dota 2 items of the group {weapon}, priced from {low} to {high}, with the 30-day change of each one.</value></data>
   <data name="ItemList.Heading.Dota 2" xml:space="preserve"><value>{gameTag} {weapon}: item prices</value></data>
   <data name="Item.Title.Dota 2" xml:space="preserve"><value>{item} Price and Chart ({gameTag})</value></data>
-  <data name="Item.Description.Dota 2" xml:space="preserve"><value>{item}, a Dota 2 item, costs from {low}. See how many are for sale and {historyLength} of price history.</value></data>
+  <data name="Item.Description.Dota 2" xml:space="preserve"><value>{item}, a Dota 2 item, costs from {low}. See how many are for sale and {history}.</value></data>
   <data name="GameHub.Title.TF2" xml:space="preserve"><value>Team Fortress 2 Item Prices and Price History</value></data>
   <data name="GameHub.TitleWithoutGameTag.TF2" xml:space="preserve"><value>Team Fortress 2 Item Prices</value></data>
   <data name="GameHub.TitleShortest.TF2" xml:space="preserve"><value>TF2 Item Prices</value></data>
@@ -182,7 +182,7 @@
   <data name="ItemList.Description.TF2" xml:space="preserve"><value>{count} Team Fortress 2 items of the group {weapon}, priced from {low} to {high}, with the 30-day change of each one.</value></data>
   <data name="ItemList.Heading.TF2" xml:space="preserve"><value>{gameTag} {weapon}: item prices</value></data>
   <data name="Item.Title.TF2" xml:space="preserve"><value>{item} Price and Chart ({gameTag})</value></data>
-  <data name="Item.Description.TF2" xml:space="preserve"><value>{item}, a Team Fortress 2 item, costs from {low}. See how many are for sale and {historyLength} of price history.</value></data>
+  <data name="Item.Description.TF2" xml:space="preserve"><value>{item}, a Team Fortress 2 item, costs from {low}. See how many are for sale and {history}.</value></data>
   <data name="Movers.Title.Dota 2" xml:space="preserve"><value>{gameTag} Price {direction} Today, This Week and This Month</value></data>
   <data name="Movers.TitleWithoutGameTag.Dota 2" xml:space="preserve"><value>{gameTag} Price {direction} Today and This Week</value></data>
   <data name="Movers.TitleShortest.Dota 2" xml:space="preserve"><value>{gameTag} Price {direction} Today</value></data>
@@ -211,7 +211,7 @@
   <data name="ItemList.Heading.Pokémon" xml:space="preserve"><value>{weapon}: most valuable cards</value></data>
   <data name="Item.Title.Pokémon" xml:space="preserve"><value>{item} Price and Chart</value></data>
   <data name="Item.TitleWithoutGameTag.Pokémon" xml:space="preserve"><value>{item} Price and Chart</value></data>
-  <data name="Item.Description.Pokémon" xml:space="preserve"><value>{item}, a Pokémon card, costs {low} ungraded. See its market price today and {historyLength} of price history.</value></data>
+  <data name="Item.Description.Pokémon" xml:space="preserve"><value>{item}, a Pokémon card, costs {low} ungraded. See its market price today and {history}.</value></data>
   <data name="GameHub.Title.Yu-Gi-Oh!" xml:space="preserve"><value>Yu-Gi-Oh! Card Prices: Every Set, Updated Daily</value></data>
   <data name="GameHub.TitleWithoutGameTag.Yu-Gi-Oh!" xml:space="preserve"><value>Yu-Gi-Oh! Card Prices</value></data>
   <data name="GameHub.TitleShortest.Yu-Gi-Oh!" xml:space="preserve"><value>Yu-Gi-Oh! Card Prices</value></data>
@@ -224,13 +224,13 @@
   <data name="ItemList.Heading.Yu-Gi-Oh!" xml:space="preserve"><value>{weapon}: most valuable cards</value></data>
   <data name="Item.Title.Yu-Gi-Oh!" xml:space="preserve"><value>{item} Price and Chart</value></data>
   <data name="Item.TitleWithoutGameTag.Yu-Gi-Oh!" xml:space="preserve"><value>{item} Price and Chart</value></data>
-  <data name="Item.Description.Yu-Gi-Oh!" xml:space="preserve"><value>{item}, a Yu-Gi-Oh! card, costs {low} ungraded. See its market price today and {historyLength} of price history.</value></data>
+  <data name="Item.Description.Yu-Gi-Oh!" xml:space="preserve"><value>{item}, a Yu-Gi-Oh! card, costs {low} ungraded. See its market price today and {history}.</value></data>
   <data name="ItemList.Title.Pokémon.Sealed" xml:space="preserve"><value>Pokémon {weapon}: Prices and 30-Day Changes</value></data>
   <data name="ItemList.TitleWithoutGameTag.Pokémon.Sealed" xml:space="preserve"><value>Pokémon {weapon}: Prices</value></data>
   <data name="ItemList.TitleShortest.Pokémon.Sealed" xml:space="preserve"><value>{weapon}: Prices</value></data>
   <data name="ItemList.Heading.Pokémon.Sealed" xml:space="preserve"><value>Pokémon {weapon}</value></data>
   <data name="ItemList.Description.Pokémon.Sealed" xml:space="preserve"><value>What {count} sealed Pokémon products cost today in US dollars: {weapon} from {low} to {high}, with the 30-day change of each.</value></data>
-  <data name="Item.Description.Pokémon.Sealed" xml:space="preserve"><value>{item} costs {low} sealed. See its market price today and {historyLength} of price history.</value></data>
+  <data name="Item.Description.Pokémon.Sealed" xml:space="preserve"><value>{item} costs {low} sealed. See its market price today and {history}.</value></data>
   <data name="GameHubInGameCurrency.Title.OSRS" xml:space="preserve">
     <value>OSRS GE Prices: Every Item With Price History</value>
   </data>
@@ -256,7 +256,7 @@
     <value>{item} Price (OSRS)</value>
   </data>
   <data name="ItemInGameCurrency.Description.OSRS" xml:space="preserve">
-    <value>{item} costs {low} on the Grand Exchange in {gameName}. See how the price moved over a week, a month and three months.</value>
+    <value>{item} costs {low} on the Grand Exchange in {gameName}. See {history} day by day, and what similar items cost.</value>
   </data>
   <data name="GameHubInGameCurrency.Title.RS3" xml:space="preserve">
     <value>RS3 GE Prices: Every Item With Price History</value>
@@ -283,7 +283,7 @@
     <value>{item} Price (RS3)</value>
   </data>
   <data name="ItemInGameCurrency.Description.RS3" xml:space="preserve">
-    <value>{item} costs {low} on the Grand Exchange in {gameName}. See how the price moved over a week, a month and three months.</value>
+    <value>{item} costs {low} on the Grand Exchange in {gameName}. See {history} day by day, and what similar items cost.</value>
   </data>
   <data name="GameHubInGameCurrency.Title.GW2" xml:space="preserve">
     <value>GW2 Trading Post Prices and Price History</value>
@@ -310,7 +310,7 @@
     <value>{item} Price (GW2)</value>
   </data>
   <data name="ItemInGameCurrency.Description.GW2" xml:space="preserve">
-    <value>{item} costs {low} on the Trading Post in {gameName}. See how the price moved over a week, a month and three months.</value>
+    <value>{item} costs {low} on the Trading Post in {gameName}. See {history} day by day, and what similar items cost.</value>
   </data>
   <data name="GameHubInGameCurrency.Title.PoE" xml:space="preserve">
     <value>PoE Economy and Prices: {league} League</value>
@@ -409,7 +409,7 @@
     <value>{item} Price (FFXIV)</value>
   </data>
   <data name="ItemInGameCurrency.Description.FFXIV" xml:space="preserve">
-    <value>{item} costs {low} on the market board in {gameName}. See how the price moved over a week, a month and three months.</value>
+    <value>{item} costs {low} on the market board in {gameName}. See {history} day by day, and what similar items cost.</value>
   </data>
   <data name="GameHubInGameCurrency.Title.EVE" xml:space="preserve">
     <value>EVE Online Market Prices and Price History</value>
@@ -460,7 +460,7 @@
     <value>{item} Price (SkyBlock)</value>
   </data>
   <data name="ItemInGameCurrency.Description.SkyBlock" xml:space="preserve">
-    <value>{item} costs {low} on the Bazaar in {gameName}. See how the price moved over a week, a month and three months.</value>
+    <value>{item} costs {low} on the Bazaar in {gameName}. See {history} day by day, and what similar items cost.</value>
   </data>
   <data name="ItemListInGameCurrency.Title.PoE" xml:space="preserve"><value>{gameTag} {kind} Prices: {league} League</value></data>
   <data name="ItemListInGameCurrency.TitleWithoutGameTag.PoE" xml:space="preserve"><value>{gameTag} {kind} Prices: {league}</value></data>

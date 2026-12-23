@@ -84,7 +84,7 @@
         }
         else
         {
-          <vc:price-display amount="@Model.HeadlineAmount" change-percent="@(periodChange?.Percent ?? Model.ChangePercent24Hours)" change-window="@(periodChange is null ? Text["Window24Hours"].Value : Text[periodChange.Days == 1 ? "WindowOneDay" : "WindowDays", periodChange.Days].Value)" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
+          <vc:price-display amount="@Model.HeadlineAmount" change-percent="@(periodChange?.Percent ?? Model.ChangePercent24Hours)" change-window="@(periodChange is null ? Text["Window24Hours"].Value : Text[periodChange.Days switch { 1 => "WindowOneDay", 365 => "WindowYear", _ => "WindowDays" }, periodChange.Days].Value)" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
           <span class="item-front__day" data-stage-note></span>
           @if (Model.LastKnownPriceText is not null)
           {

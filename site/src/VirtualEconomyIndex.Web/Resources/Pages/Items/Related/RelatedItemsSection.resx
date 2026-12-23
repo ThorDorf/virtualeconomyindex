@@ -8,6 +8,8 @@
   <data name="Heading.Magic" xml:space="preserve"><value>Related cards</value></data>
   <data name="HeadingWithoutItems.Magic" xml:space="preserve"><value>Find another card</value></data>
   <data name="HeadingWithoutItems" xml:space="preserve"><value>Find another item</value></data>
+  <data name="SameKindHeading" xml:space="preserve"><value>More like this</value></data>
+  <data name="MaterialsAndProductsHeading" xml:space="preserve"><value>Materials and products</value></data>
   <data name="SameCollectionHeading" xml:space="preserve"><value>More from {0}</value></data>
   <data name="SameCollectionsHeading" xml:space="preserve"><value>More from the same collections</value></data>
   <data name="SameCategoryHeading" xml:space="preserve"><value>More {0}</value></data>

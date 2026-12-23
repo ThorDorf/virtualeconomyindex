@@ -9,11 +9,18 @@
   <data name="RangeSevenDays" xml:space="preserve"><value>1W</value></data>
   <data name="RangeThirtyDays" xml:space="preserve"><value>1M</value></data>
   <data name="RangeNinetyDays" xml:space="preserve"><value>3M</value></data>
+  <data name="RangeOneYear" xml:space="preserve"><value>1Y</value></data>
+  <data name="HistoryYear" xml:space="preserve"><value>a year of price history</value><comment>In the description for search engines: "See a year of price history".</comment></data>
+  <data name="HistoryMonths" xml:space="preserve"><value>{0} months of price history</value><comment>{0} a number from 2 to 11.</comment></data>
+  <data name="HistoryMonth" xml:space="preserve"><value>a month of price history</value></data>
+  <data name="HistoryYoung" xml:space="preserve"><value>its price history</value><comment>For less than a month of prices.</comment></data>
+  <data name="RangeMonths" xml:space="preserve"><value>{0}M</value><comment>{0} the whole months of prices there are, when they do not fill the range, such as "5M".</comment></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="PriceHeading" xml:space="preserve"><value>Price</value></data>
   <data name="LastKnownPrice" xml:space="preserve"><value>Last known price, {0}</value></data>
   <data name="WindowDays" xml:space="preserve"><value>{0} days</value></data>
   <data name="WindowOneDay" xml:space="preserve"><value>1 day</value></data>
+  <data name="WindowYear" xml:space="preserve"><value>a year</value></data>
   <data name="Window24Hours" xml:space="preserve"><value>24 hours</value></data>
   <data name="Window7Days" xml:space="preserve"><value>7 days</value></data>
   <data name="LowConfidence" xml:space="preserve"><value>Low confidence</value></data>
