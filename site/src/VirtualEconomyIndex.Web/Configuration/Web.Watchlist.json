@@ -8,6 +8,7 @@
       "MinimumKnownPercent": 90,
       "HistoryDays": 30,
       "SuggestionCount": 6,
+      "AccountItemCount": 12,
       "FrontPageItemCount": 4
     }
   }

@@ -894,3 +894,8 @@
     background: var(--color-raised);
   }
 }
+
+.account-home__total {
+  margin: 0 0 calc(var(--spacing) * 6);
+  font-size: 1.1875rem;
+}

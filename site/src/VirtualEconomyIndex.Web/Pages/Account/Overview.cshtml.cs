@@ -28,6 +28,7 @@ public sealed class OverviewModel(
     IWatchedItemsQuery watchedItemsQuery,
     IHomePageQuery homePageQuery,
     AccountVisitService visitService,
+    WatchlistViewBuilder watchlistViewBuilder,
     AlertText alertText,
     IItemPictureColour pictureColour,
     IDisplayFormatter formatter,
@@ -61,6 +62,9 @@ public sealed class OverviewModel(
     public IReadOnlyList<AccountAlert> Alerts { get; private set; } = [];
 
     public IReadOnlyList<ItemGridEntry> Watched { get; private set; } = [];
+
+    /// <summary>What the owned items are worth, one amount for each currency; empty when nothing is owned.</summary>
+    public IReadOnlyList<string> OwnedTotals { get; private set; } = [];
 
     /// <summary>Items to begin with. Each opens the form for its alert, and its star puts it on the watchlist.</summary>
     public IReadOnlyList<ItemGridEntry> Suggestions { get; private set; } = [];
@@ -107,6 +111,7 @@ public sealed class OverviewModel(
             .OfType<WatchedItemReadModel>()
             .DistinctBy(item => (item.PagePath, item.VariantIdentifier))
             .OrderByDescending(item => Math.Abs(ChangeOf(item, lastVisit) ?? 0m))
+            .Take(watchlistOptions.Value.AccountItemCount)
             .Select(item => new ItemGridEntry(
                 item.ItemName,
                 PageUrl(item),
@@ -117,6 +122,7 @@ public sealed class OverviewModel(
                 WatchPath: item.Path,
                 CurrencyCode: item.CurrencyCode))
             .ToList();
+        OwnedTotals = watchlistViewBuilder.BuildTotalTexts(items, watchlist);
         Window = text[lastVisit is null ? "WindowDay" : "WindowSince"].Value;
         News = FindSaved(saved) ?? FindMove(items, lastVisit, today);
         if (News is { IsSaved: true } && Alerts.Count == 1)

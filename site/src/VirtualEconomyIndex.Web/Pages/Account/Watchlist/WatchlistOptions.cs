@@ -35,6 +35,10 @@ public sealed class WatchlistOptions
     [Range(0, 24)]
     public int SuggestionCount { get; set; } = 6;
 
+    /// <summary>The items of the list on the page of the account; the link above them leads to the others.</summary>
+    [Range(1, 200)]
+    public int AccountItemCount { get; set; } = 12;
+
     /// <summary>The number of starred items the front page shows to someone who comes back.</summary>
     [Range(1, 12)]
     public int FrontPageItemCount { get; set; } = 4;

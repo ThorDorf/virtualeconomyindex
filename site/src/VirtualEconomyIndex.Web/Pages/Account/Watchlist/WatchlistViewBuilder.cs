@@ -56,7 +56,8 @@ public sealed class WatchlistViewBuilder(
                 null,
                 BuildTotalStages(Total(owned, today)),
                 tiles.Take(options.Value.OwnedTileCount).ToList(),
-                tiles.Skip(options.Value.OwnedTileCount).ToList(),
+                // A row has no price of its own, so it says the value of one piece as well.
+                tiles.Skip(options.Value.OwnedTileCount).Select(tile => tile with { ValueText = tile.ValueText ?? tile.Tile.ValueText }).ToList(),
                 followed.Select(item => BuildTile(item, today)).ToList(),
                 missing);
         }
