@@ -53,9 +53,22 @@ public sealed partial class CollectedHistoryLoadJob(
 
         var recalculates = await calculator.IsRecalculationPendingAsync(cancellationToken);
         var loadedCount = 0;
+        var failedCount = 0;
         foreach (var file in open)
         {
-            loadedCount += await LoadFileAsync(file, progress, recalculates, context.DeadlineUtc, cancellationToken);
+            try
+            {
+                loadedCount += await LoadFileAsync(file, progress, recalculates, context.DeadlineUtc, cancellationToken);
+            }
+            catch (Exception exception) when (exception is InvalidDataException or FormatException or OverflowException or ArgumentException or IOException)
+            {
+                // A damaged file, or one that is still being uploaded, does not hold up the files after it.
+                failedCount++;
+                progress.For(file.Name, file.Length).NextAttemptAtUtc = UtcNow().AddMinutes(options.Value.RetryMinutes);
+                await store.WriteProgressAsync(progress.Serialise(), UtcNow(), cancellationToken);
+                LogUnreadable(exception, file.Name);
+            }
+
             if (UtcNow() >= context.DeadlineUtc)
             {
                 break;
@@ -66,8 +79,8 @@ public sealed partial class CollectedHistoryLoadJob(
         var summary = string.Create(CultureInfo.InvariantCulture, $"{loadedCount} series loaded, {openCount} of {files.Count} files left.");
         LogStep(Name, loadedCount, openCount);
         return openCount == 0
-            ? JobStepResult.Completed(loadedCount, 0, summary)
-            : JobStepResult.Continue(open[0].Name, loadedCount, 0, openCount, summary);
+            ? JobStepResult.Completed(loadedCount, failedCount, summary)
+            : JobStepResult.Continue(open[0].Name, loadedCount, failedCount, openCount, summary);
     }
 
     private bool IsDue(CollectedHistoryFileProgress progress) => !progress.IsLoaded && !(progress.NextAttemptAtUtc > UtcNow());
@@ -148,6 +161,7 @@ public sealed partial class CollectedHistoryLoadJob(
             var variant = checked((int)found);
             if (stored.TryGetValue(variant, out var series)
                 && series.FirstDay <= item.Points[0].Day
+                && series.LastDay >= item.Points[^1].Day
                 && series.DayCount * 100 >= item.Points.Count * (long)StoredDaysPercent)
             {
                 continue;
@@ -178,6 +192,9 @@ public sealed partial class CollectedHistoryLoadJob(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "{JobName}: {LoadedCount} series loaded, {OpenCount} files left.")]
     private partial void LogStep(string jobName, int loadedCount, int openCount);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Collected history {FileName} could not be read; it is tried again later.")]
+    private partial void LogUnreadable(Exception exception, string fileName);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Collected history {FileName}: {MatchedCount} of {ReadCount} items are in the catalogue, loaded: {IsLoaded}.")]
     private partial void LogFileRead(string fileName, int matchedCount, int readCount, bool isLoaded);

@@ -10,8 +10,11 @@ Each item gets the one source HistoryBackcastJob would use: the first of --sourc
 best of them. The best-known items come first: those on --first, then by the value traded in the last 30 days. The first --tier items
 of every game are in files whose names start with 1, so that they are loaded before the rest of any game.
 
+Do not make files for Path of Exile and Warframe: their imports ask for whole days and go on after the newest stored day, so an item
+that is in the production catalogue but not in the file would never get its past.
+
 Usage: collected_history.py OUTPUT --mysql "docker exec -i CONTAINER mysql -uroot" --game cs2 --database NAME [--database NAME]
-           --sources SteamListingHistory,CsFloatHistory [--marketplace SLUG] [--days 365] [--other-days 90]
+           --sources SteamListingHistory,CsFloatHistory [--marketplace SLUG] [--days 365] [--other-days 90] [--full 4000]
 The password comes from the environment (MYSQL_PWD), or from the command.
 """
 
@@ -129,6 +132,7 @@ def main():
     parser.add_argument("--marketplace", help="the marketplace whose item identifiers are the keys; without it the market hash name is")
     parser.add_argument("--days", type=int, default=365)
     parser.add_argument("--other-days", type=int, default=90, help="for variants that are not the main one of their item")
+    parser.add_argument("--full", type=int, default=4000, help="this many leading variants keep all --days, main one or not: indexes hold the most traded ones")
     parser.add_argument("--first", type=Path, help="a file with item names that come before all others, one per line")
     parser.add_argument("--tier", type=int, default=1000)
     arguments = parser.parse_args()
@@ -140,8 +144,6 @@ def main():
         items = read_items(arguments, database)
         for about, points in read_series(arguments, database, items, today):
             item, source = about[0], about[1]
-            oldest = today - datetime.timedelta(days=arguments.days if item["is_default"] else arguments.other_days)
-            points = {day: point for day, point in points.items() if day >= oldest}
             if points:
                 by_key.setdefault(item["key"], {})[source] = (about, points)
 
@@ -149,9 +151,15 @@ def main():
     chosen.sort(key=lambda entry: (
         first_names.get(entry[0][0]["name"], len(first_names)) if entry[0][0]["is_default"] else len(first_names),
         not entry[0][0]["is_container"],
-        not entry[0][0]["is_default"],
         -traded_value(entry[1], today),
         entry[0][0]["key"]))
+
+    oldest_of_others = today - datetime.timedelta(days=arguments.other_days)
+    chosen = [
+        (about, points if index < arguments.full or about[0]["is_default"] else {day: point for day, point in points.items() if day >= oldest_of_others})
+        for index, (about, points) in enumerate(chosen)
+    ]
+    chosen = [(about, points) for about, points in chosen if points]
 
     arguments.output.mkdir(parents=True, exist_ok=True)
     files = {}

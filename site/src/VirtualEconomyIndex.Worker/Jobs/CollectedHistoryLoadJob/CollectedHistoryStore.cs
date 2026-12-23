@@ -26,7 +26,7 @@ public sealed class CollectedHistoryStore(MySqlDataSource dataSource)
         """;
 
     private const string StoredSeriesPrefix = """
-        SELECT variant_identifier, MIN(price_date), COUNT(*)
+        SELECT variant_identifier, MIN(price_date), MAX(price_date), COUNT(*)
         FROM source_price_daily
         WHERE source_name = @sourceName AND variant_identifier IN (
         """;
@@ -51,8 +51,8 @@ public sealed class CollectedHistoryStore(MySqlDataSource dataSource)
         return variants;
     }
 
-    /// <summary>The first day and the number of days the source already has of these variants.</summary>
-    public async Task<IReadOnlyDictionary<int, (DateOnly FirstDay, long DayCount)>> ReadStoredSeriesAsync(string sourceName, IReadOnlyList<int> variantIdentifiers, CancellationToken cancellationToken)
+    /// <summary>The first day, the last day and the number of days the source already has of these variants.</summary>
+    public async Task<IReadOnlyDictionary<int, (DateOnly FirstDay, DateOnly LastDay, long DayCount)>> ReadStoredSeriesAsync(string sourceName, IReadOnlyList<int> variantIdentifiers, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(variantIdentifiers);
         var rows = await ReadAsync(
@@ -60,9 +60,9 @@ public sealed class CollectedHistoryStore(MySqlDataSource dataSource)
             " GROUP BY variant_identifier",
             variantIdentifiers,
             command => command.Parameters.AddWithValue("@sourceName", sourceName),
-            reader => (Variant: reader.GetInt32(0), FirstDay: DateOnly.FromDateTime(reader.GetDateTime(1)), DayCount: reader.GetInt64(2)),
+            reader => (Variant: reader.GetInt32(0), FirstDay: DateOnly.FromDateTime(reader.GetDateTime(1)), LastDay: DateOnly.FromDateTime(reader.GetDateTime(2)), DayCount: reader.GetInt64(3)),
             cancellationToken).ConfigureAwait(false);
-        return rows.ToDictionary(row => row.Variant, row => (row.FirstDay, row.DayCount));
+        return rows.ToDictionary(row => row.Variant, row => (row.FirstDay, row.LastDay, row.DayCount));
     }
 
     public async Task<string?> ReadProgressAsync(CancellationToken cancellationToken)

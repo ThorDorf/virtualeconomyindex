@@ -81,6 +81,31 @@ public sealed class CollectedHistoryLoadJobIntegrationTests(DatabaseFixture fixt
     }
 
     [Fact]
+    public async Task A_series_without_its_newest_days_is_written_again()
+    {
+        WriteFile("1-cs2.txt.gz", Header, $"{name}\t2026-12-01\t{string.Join(',', Enumerable.Repeat("5:4", 20))}");
+        await RunAsync();
+        await ExecuteAsync($"DELETE FROM source_price_daily WHERE variant_identifier = {variant} AND price_date = '2026-12-20'");
+        await ExecuteAsync("DELETE FROM job_state WHERE job_name = 'CollectedHistoryProgress'");
+
+        Assert.Equal(1, (await RunAsync()).ProcessedCount);
+        Assert.Equal(1, await ScalarAsync($"SELECT COUNT(*) FROM source_price_daily WHERE variant_identifier = {variant} AND price_date = '2026-12-20'"));
+    }
+
+    [Fact]
+    public async Task A_damaged_file_does_not_hold_up_the_next_one()
+    {
+        await File.WriteAllTextAsync(Path.Combine(directory.FullName, "0-damaged.txt.gz"), "not a compressed file");
+        WriteFile("1-cs2.txt.gz", Header, $"{name}\t2026-12-17\t5:4,5:5");
+
+        var result = await RunAsync();
+
+        Assert.Equal(1, result.ProcessedCount);
+        Assert.Equal(1, result.FailedCount);
+        Assert.True(result.IsComplete);
+    }
+
+    [Fact]
     public async Task A_file_waits_until_its_items_are_in_the_catalogue()
     {
         WriteFile("1-other.txt.gz", Header.Replace("\t\t", "\tno-such-marketplace\t", StringComparison.Ordinal), "1\t2026-12-17\t5:4");
