@@ -1,6 +1,7 @@
 @page "/my-steam-items/"
 @model VirtualEconomyIndex.Web.Pages.Play.MySteamItems.MySteamItemsModel
 @using System.Globalization
+@using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower
 @using VirtualEconomyIndex.Web.Pages.Play.MySteamItems
 @{
     var text = Model.Text;
@@ -8,7 +9,7 @@
     string Count(int number) => number.ToString("#,##0", CultureInfo.InvariantCulture);
 }
 <require-style name="my-steam-items" />
-<section class="my-items" data-item-tint="@Model.Hue">
+<section class="my-items@(Model.Read is { State: MySteamItemsState.Reading } ? " my-items--waiting" : null)" data-item-tint="@Model.Hue">
     @if (summary is not null)
     {
         var picture = $"{MySteamItemsPaths.Picture(Model.Read!.Token)}?games={Model.Read.Games.Count}";
@@ -27,28 +28,14 @@
     }
     else if (Model.Read is { State: MySteamItemsState.Reading } read)
     {
-        <div class="my-items__words" role="status">
-            <h1 class="my-items__heading">@text["ReadingHeading"]</h1>
-            <ol class="my-items__games">
-                @for (var index = 0; index < (read.IsEveryGameWanted ? Model.Games.Count : Math.Min(Model.Games.Count, read.Games.Count + 1)); index++)
-                {
-                    var game = Model.Games[index];
-                    var found = read.Games.FirstOrDefault(entry => entry.GameSlug == game.Slug);
-                    <li class="my-items__game@(found is not null ? " my-items__game--read" : index == read.Games.Count ? " my-items__game--now" : null)">
-                        <span>@game.Name</span>
-                        @if (found is not null)
-                        {
-                            <b>@(found.PieceCount == 0 ? text["GameNothing"] : text["GameItems", Count(found.PieceCount)])</b>
-                        }
-                    </li>
-                }
-            </ol>
-            @if (Model.Step is not null)
-            {
-                <p>@text["ReadingBusy"]</p>
-            }
-            <noscript><p><a href="@Model.StepAddress">@text["Continue"]</a></p></noscript>
+        <require-script name="steam-line" />
+        <noscript><meta http-equiv="refresh" content="@Model.AskSeconds" /></noscript>
+        <div class="my-items__line" data-enhance="steam-line" data-place-url="@MySteamItemsPaths.Place(read.Token)" data-result-url="@(MySteamItemsPaths.Page)?result=@read.Token" data-ask-seconds="@Model.AskSeconds" data-game-from-seconds="@Model.GameFromSeconds" data-game-url="@HigherOrLowerPaths.Default" data-next="@text["PlaceNext"]" data-nth="@text["PlaceNth"]" data-soon="@text["WaitSoon"]" data-minute="@text["WaitMinute"]" data-minutes="@text["WaitMinutes"]">
+            <h1 class="my-items__heading" data-place>@(Model.Place == 1 ? text["PlaceNext"] : text["PlaceNth", Model.Place])</h1>
+            <p class="my-items__lead" data-wait role="status">@(Model.Seconds < 45 ? text["WaitSoon"] : Model.Seconds < 90 ? text["WaitMinute"] : text["WaitMinutes", (int)Math.Ceiling(Model.Seconds / 60.0)])</p>
+            <noscript><p><a class="my-items__link" href="@HigherOrLowerPaths.Default" target="_blank">@text["PlayMeanwhile"]</a></p></noscript>
         </div>
+        <div class="my-items__game" data-game hidden></div>
     }
     else
     {

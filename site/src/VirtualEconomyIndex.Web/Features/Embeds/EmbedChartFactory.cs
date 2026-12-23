@@ -8,6 +8,7 @@ using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Features.ImportedHistory;
 using VirtualEconomyIndex.Web.Features.PublicData.ChartSeries;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Indexes.Index;
@@ -25,6 +26,7 @@ public sealed class EmbedChartFactory(
     IndexChartDataFactory indexChartDataFactory,
     IndexPageBodyBuilder indexPageBodyBuilder,
     IItemPictureColour pictureColour,
+    ImportedHistoryRules importedHistory,
     IDisplayFormatter formatter,
     IStringLocalizer<EmbedModule> text,
     TimeProvider timeProvider)
@@ -46,6 +48,7 @@ public sealed class EmbedChartFactory(
         return variant?.ReferencePrice is not { } price
             ? null
             : await CreateAsync(
+                page.Game.Slug,
                 page.Item.Name,
                 page.Variants.Count > 1 ? variant.Label : null,
                 variant.Identifier,
@@ -89,6 +92,7 @@ public sealed class EmbedChartFactory(
         return page is null || page.IndexState == IndexState.Hidden || page.ReferencePrice is not { } price || page.DefaultVariant is not { } variant
             ? null
             : await CreateAsync(
+                page.Game.Slug,
                 page.Container.Name,
                 null,
                 variant.Identifier,
@@ -102,6 +106,7 @@ public sealed class EmbedChartFactory(
     }
 
     private async Task<EmbedChart> CreateAsync(
+        string gameSlug,
         string name,
         string? detail,
         int variantIdentifier,
@@ -116,7 +121,7 @@ public sealed class EmbedChartFactory(
         ChartSeriesRange.TryGetDays(ChartRangeLinks.Value(range), out var days);
         var window = ChartSeriesWindow.Create(timeProvider.GetUtcNow().UtcDateTime, days);
         var history = await priceHistoryQuery.GetAsync(variantIdentifier, null, window.FromUtc, window.ToUtc, PriceHistoryGranularity.Daily, cancellationToken);
-        var points = (history?.Points ?? [])
+        var points = importedHistory.Shareable(gameSlug, history?.Points)
             .Select(point => new ChartPoint(DateOnly.FromDateTime(point.PeriodStartUtc), point.Close))
             .Where(point => point.Date >= window.FirstDay)
             .OrderBy(point => point.Date)

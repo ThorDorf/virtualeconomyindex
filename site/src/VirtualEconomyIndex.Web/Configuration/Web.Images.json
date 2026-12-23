@@ -35,6 +35,8 @@
       "https://sky.coflnet.com/static/icon/",
       "https://warframe.market/static/assets/"
     ],
+    "SmallPictureEndings": [ "/icon?size=512", "/bp?size=512" ],
+    "FramedPictureEndings": [ "/render?size=512" ],
     "StoredPictures": {
       "osrs": "https://secure.runescape.com/m=itemdb_oldschool/obj_big.gif?id=",
       "rs3": "https://secure.runescape.com/m=itemdb_rs/obj_big.gif?id="

@@ -116,7 +116,8 @@ const answer = async (button) => {
   bar.append(marks);
   game.querySelector(".price-game__bar").replaceWith(bar);
   pages.clear();
-  history.replaceState(null, "", address);
+  // On a page that only lends the game its place, the address stays.
+  if (!game.closest("[data-game]")) history.replaceState(null, "", address);
   isBusy = false;
   if (result) {
     const more = document.querySelector("#play-more");

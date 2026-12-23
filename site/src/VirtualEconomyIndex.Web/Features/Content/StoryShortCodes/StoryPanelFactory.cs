@@ -100,16 +100,16 @@ public sealed class StoryPanelFactory(
 
     public string Text(string key, params object[] arguments) => text[key, arguments].Value;
 
-    /// <summary>"AK-47 | Redline" is printed as "Redline" with "AK-47, Field-Tested" below it, and links to the page of that version.</summary>
+    /// <summary>"AK-47 | Redline" is printed as "Redline" with "AK-47, Field-Tested" below it, a sticker with its tournament, and links to the page of that version.</summary>
     private StoryPanel Create(string gameSlug, ItemPageReadModel item, ItemPageVariantReadModel variant, decimal price, string? path)
     {
-        var parts = item.Item.Name.TrimStart(KnifeStar, ' ').Split(" | ", 2);
+        var parts = item.Item.Name.TrimStart(KnifeStar, ' ').Split(" | ");
         var isNamed = item.Variants.Count > 1 && !OrdinaryVariantSlugs.Contains(variant.Slug);
-        var kind = string.Join(", ", new[] { parts.Length == 2 ? parts[0] : null, isNamed ? variant.Label : null }.OfType<string>());
+        var kind = string.Join(", ", parts.Where((_, place) => parts.Length > 1 && place != 1).Append(isNamed ? variant.Label : null).OfType<string>());
         return new StoryPanel(
             item.Item.ImageSourceUrl,
             Tint(item.Item.ImageSourceUrl, gameSlug),
-            parts[^1],
+            parts.Length > 1 ? parts[1] : parts[0],
             kind.Length == 0 ? null : kind,
             Money(price),
             isNamed && path is not null && path.Contains("/items/", StringComparison.Ordinal) ? path + variant.Slug + "/" : path);

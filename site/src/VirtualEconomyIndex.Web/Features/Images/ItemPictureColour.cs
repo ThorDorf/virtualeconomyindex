@@ -11,7 +11,7 @@ namespace VirtualEconomyIndex.Web.Features.Images;
 /// Singleton implementation of <see cref="IItemPictureColour"/>. Reads the embedded file <c>item-picture-colours.txt</c>
 /// once; <c>infrastructure/item_picture_colours.py</c> writes that file and describes its lines.
 /// </summary>
-public sealed class ItemPictureColour(IOptions<ItemPageOptions> options) : IItemPictureColour
+public sealed class ItemPictureColour(IOptions<ItemPageOptions> options, IOptions<ItemImageOptions> imageOptions) : IItemPictureColour
 {
     private const string ResourceName = "VirtualEconomyIndex.Web.Features.Images.item-picture-colours.txt";
     private const int KeyLength = 12;
@@ -36,7 +36,9 @@ public sealed class ItemPictureColour(IOptions<ItemPageOptions> options) : IItem
         && pictures.GetValueOrDefault(GetLineKey(GetHash(imageSourceUrl))).Step is not null;
 
     public bool IsFramed(string? imageSourceUrl) =>
-        !string.IsNullOrEmpty(imageSourceUrl) && pictures.GetValueOrDefault(GetLineKey(GetHash(imageSourceUrl))).IsFramed;
+        !string.IsNullOrEmpty(imageSourceUrl)
+        && (imageOptions.Value.FramedPictureEndings.Exists(ending => imageSourceUrl.EndsWith(ending, StringComparison.Ordinal))
+            || pictures.GetValueOrDefault(GetLineKey(GetHash(imageSourceUrl))).IsFramed);
 
     /// <summary>The hash of the picture key, which is the same on every image host, or of the whole address where there is no key.</summary>
     private static byte[] GetHash(string imageSourceUrl) =>

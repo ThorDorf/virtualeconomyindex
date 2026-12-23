@@ -319,7 +319,7 @@
 }
 
 .story-board__number {
-  font-size: 1.75rem;
+  font-size: clamp(1.125rem, 5.2vw, 1.75rem);
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.03em;
