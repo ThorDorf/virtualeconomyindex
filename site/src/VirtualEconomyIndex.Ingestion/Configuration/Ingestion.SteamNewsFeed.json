@@ -1,7 +1,7 @@
 {
   "Connectors": {
     "SteamNewsFeed": {
-      "Enabled": false,
+      "Enabled": true,
       "DisplayEnabled": true,
       "BaseAddress": "https://api.steampowered.com/",
       "PollingIntervalSeconds": 300,
@@ -17,7 +17,7 @@
   "GameUpdates": {
     "Sources": {
       "cs2": {
-        "NewsFeedUrl": "ISteamNews/GetNewsForApp/v2/?appid=730&count=20&maxlength=1&format=json",
+        "NewsFeedUrl": "ISteamNews/GetNewsForApp/v2/?appid=730&count=20&maxlength=1&feeds=steam_community_announcements&format=json",
         "OfficialFeedNames": [ "steam_community_announcements" ]
       }
     }

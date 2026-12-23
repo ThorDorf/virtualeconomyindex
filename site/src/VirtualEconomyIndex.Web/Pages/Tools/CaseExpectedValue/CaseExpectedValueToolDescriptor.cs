@@ -16,13 +16,7 @@ public sealed class CaseExpectedValueToolDescriptor : IToolDescriptor
 
     public int Order => 40;
 
-    public IReadOnlyList<string> RelatedToolSlugs { get; } = ["profit-calculator", "trade-up-calculator"];
-
-    public IReadOnlyList<string> RelatedGlossarySlugs { get; } = ["expected-value", "return-on-investment", "case-key"];
-
-    public string? MethodologySlug => "case-expected-value";
-
-    public DateOnly LastModifiedOn { get; } = new(2026, 12, 22);
+    public DateOnly LastModifiedOn { get; } = new(2026, 12, 23);
 
     public int? Tint => 3;
 

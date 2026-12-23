@@ -52,14 +52,27 @@ public abstract class PriceRankingTableSource(
 
         // A game with one exchange has one price, so where the lowest one is asked is not a question.
         var showsMarketplace = ranking.Rows.Any(row => row.MarketplaceCount > 1);
+        var columns = Columns(showsMarketplace).Where(column => !IsEmptyChange(column.Key, ranking.Rows)).ToList();
+        var columnKeys = columns.Select(column => column.Key).ToHashSet();
         return new TableBlockViewModel(
             ranking.CategoryName is null ? table.Text(direction + (RanksByName ? "NamedCaption" : "Caption")) : table.Text(direction + "CategoryCaption", ranking.CategoryName),
-            [.. Columns(showsMarketplace)],
-            [.. ranking.Rows.Select(row => Row(row, showsMarketplace))],
+            columns,
+            [.. ranking.Rows.Select(row => WithOnlyColumns(Row(row, showsMarketplace), columnKeys))],
             table.SourceNote(
-                showsMarketplace ? "PriceRankingSource" : "ReferencePriceSource",
+                showsMarketplace ? "PriceRankingSource" : "SingleSourcePriceSource",
                 ranking.Rows.Select(row => (DateTime?)row.ReferencePrice.ObservedAtUtc)));
     }
+
+    /// <summary>A game that has just been added has no older prices yet; a column of dashes would say nothing.</summary>
+    private static bool IsEmptyChange(string columnKey, IReadOnlyList<PriceRankingRowReadModel> rows) => columnKey switch
+    {
+        "Change7Days" => rows.All(row => row.ChangePercent7Days is null),
+        "Change30Days" => rows.All(row => row.ChangePercent30Days is null),
+        _ => false,
+    };
+
+    private static DataTableRow WithOnlyColumns(DataTableRow row, HashSet<string> columnKeys) =>
+        row with { Cells = row.Cells.Where(cell => columnKeys.Contains(cell.Key)).ToDictionary() };
 
     private IEnumerable<ColumnDefinition> Columns(bool showsMarketplace)
     {

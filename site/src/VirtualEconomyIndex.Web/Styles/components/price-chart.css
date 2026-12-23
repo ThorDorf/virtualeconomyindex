@@ -14,6 +14,11 @@
   color: var(--color-ink);
 }
 
+/* Prices that end in the money of a game, such as "250.00 chaos". */
+.price-chart--wide-labels {
+  --price-chart-gutter-right: 108px;
+}
+
 .price-chart__header {
   display: flex;
   flex-wrap: wrap;

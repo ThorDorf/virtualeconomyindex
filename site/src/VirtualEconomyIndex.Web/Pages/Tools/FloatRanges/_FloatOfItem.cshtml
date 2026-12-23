@@ -1,6 +1,0 @@
-@model (string Name, string Label, string Value)
-@* A range field that a chosen item fills in, so it cannot be changed. *@
-<div class="form-field">
-    <label class="form-field__label" for="@Model.Name">@Model.Label</label>
-    <input class="form-field__input" type="text" id="@Model.Name" name="@Model.Name" value="@Model.Value" readonly />
-</div>

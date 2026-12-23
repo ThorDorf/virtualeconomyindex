@@ -1,0 +1,24 @@
+{
+  "Jobs": {
+    "GameUpdateMonitorJob": {
+      "Enabled": true,
+      "IntervalSeconds": 300
+    }
+  },
+  "GameUpdates": {
+    "HeadlineIndexSlug": "cs2-100",
+    "ConsecutiveFailureErrorCount": 12,
+    "FirstPriceMinimumMarketplaces": 2,
+    "IndexValueDays": 60,
+    "EventMode": {
+      "IndexMovePercent": 4,
+      "WindowHours": 6,
+      "DurationHours": 24,
+      "IndexIntervalSeconds": 900
+    },
+    "OwnerNotification": {
+      "ChannelType": "Telegram",
+      "TemplateName": "OwnerGameUpdate"
+    }
+  }
+}

@@ -25,4 +25,7 @@ internal sealed class UpdatePageEntityRow
     public decimal? ReferencePrice { get; init; }
 
     public DateTime? ReferenceCalculatedAtUtc { get; init; }
+
+    /// <summary>The path of the page, or null when it is not served.</summary>
+    public string? UrlPath { get; init; }
 }

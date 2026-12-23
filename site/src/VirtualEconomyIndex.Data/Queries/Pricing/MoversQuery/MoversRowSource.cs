@@ -17,6 +17,8 @@ internal sealed class MoversRowSource
 
     public string? ImageFileName { get; init; }
 
+    public string? ItemClassKey { get; init; }
+
     public string? ImageSourceUrl { get; init; }
 
     public decimal Price { get; init; }
@@ -26,6 +28,8 @@ internal sealed class MoversRowSource
     public decimal ChangePercent { get; init; }
 
     public int? LiquidityScore { get; init; }
+
+    public string? ContainerUrlPath { get; init; }
 
     public DateTime CalculatedAtUtc { get; init; }
 }

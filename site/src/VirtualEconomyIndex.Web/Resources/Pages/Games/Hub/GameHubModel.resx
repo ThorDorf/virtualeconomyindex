@@ -30,27 +30,9 @@ Virtual Economy Index sells no items and owns no marketplace. A comparison table
 This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Virtual Economy Index sells no cards.
 
 Virtual Economy Index is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast.</value><comment>{0} the game. An empty line starts a new paragraph. The last paragraph is the notice the Fan Content Policy asks for (docs/expansion/sources/scryfall.md, point 9).</comment></data>
-  <data name="Introduction.PoE" xml:space="preserve"><value>Every {0} item here has its own page with a price chart, and every price list starts at the pictures above.
-
-Prices are in Chaos Orbs. They come from the trades on the game's own Currency Exchange, which the publisher makes public every hour, in the current challenge league on PC. If an item had no trade in the last hour, its price is from the last hour that had one, up to a day back. Items that hardly anyone trades can jump a lot from one day to the next, so look at the chart before you trust a single price.
-
-Everyone starts from nothing in a new league. Early prices swing widely, and they settle as more players trade.
-
-Virtual Economy Index sells no items and no currency, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
-  <data name="Introduction.PoE2" xml:space="preserve"><value>Every {0} item here has its own page with a price chart, and every price list starts at the pictures above.
-
-Prices are in Exalted Orbs. They come from the trades on the game's own Currency Exchange, which the publisher makes public every hour, in the current challenge league. If an item had no trade in the last hour, its price is from the last hour that had one, up to a day back. Items that hardly anyone trades can jump a lot from one day to the next, so look at the chart before you trust a single price.
-
-Everyone starts from nothing in a new league. Early prices swing widely, and they settle as more players trade.
-
-Virtual Economy Index sells no items and no currency, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
-  <data name="Introduction.SkyBlock" xml:space="preserve"><value>Every {0} item here has a page of its own, and every price list starts at the pictures above.
-
-Prices are in coins and come from the Bazaar, the market where SkyBlock players trade materials, enchanted books and shards in bulk. Each price is the cheapest offer at that moment, so it is what you pay if you buy at once. If you place a buy order instead, you usually pay less and wait. We read the public data of the server several times an hour. An item that players bought instantly fewer than 20 times in the last seven days has no price, because a single offer says little about it.
-
-Weapons, armour and pets are sold in the Auction House, where every piece can be different. They are not listed here.
-
-Virtual Economy Index sells no items and no coins, and it links to nobody who does.</value></data>
+  <data name="Introduction.PoE" xml:space="preserve"><value>What players paid on the in-game Currency Exchange in the last hour with a trade, in Chaos Orbs. Current league, PC.</value></data>
+  <data name="Introduction.PoE2" xml:space="preserve"><value>What players paid on the in-game Currency Exchange in the last hour with a trade, in Exalted Orbs. Current league.</value></data>
+  <data name="Introduction.SkyBlock" xml:space="preserve"><value>The cheapest Bazaar offer right now, in coins. The Auction House, with its weapons, armour and pets, is not listed.</value></data>
   <data name="Introduction.OSRS" xml:space="preserve"><value>Grand Exchange prices from the RuneScape Wiki, closed once a day.
 
 We sell no items and no gold.</value></data>

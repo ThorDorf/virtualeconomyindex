@@ -19,6 +19,7 @@
         _ => (Text["UnavailableHeading"].Value, Text["UnavailableText"].Value),
     };
 }
+<require-style name="inventory-value" />
 @if (Model.Valuation is not null)
 {
     <partial name="~/Pages/Tools/InventoryValue/_InventoryValueResult.cshtml" model="Model" />
@@ -57,5 +58,5 @@ else
 }
 @if (Model.State is null)
 {
-    <partial name="~/Pages/Tools/Shared/_ToolArticle.cshtml" model="Model" />
+    <partial name="~/Pages/Tools/Shared/_ToolEnding.cshtml" model="Model.BuildFrame(null, null)" />
 }

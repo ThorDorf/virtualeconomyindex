@@ -1,0 +1,14 @@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Statistics.Topic.StatisticsCard>
+@using VirtualEconomyIndex.Web.Components.ItemTint
+<require-style name="statistics-cards" />
+<ul class="feature-cards">
+  @foreach (var card in Model)
+  {
+    <li>
+      <a class="feature-card feature-card--tint statistics-card" data-item-tint="@ItemTintColour.AttributeValue(card.Tint)" href="@card.UrlPath">
+        <span class="feature-card__title statistics-card__figure numeric">@card.Figure</span>
+        <span class="feature-card__text">@card.Label</span>
+      </a>
+    </li>
+  }
+</ul>

@@ -12,7 +12,7 @@ public sealed class ToolsOptionsTests
     private static readonly string ConfigurationFilePath = Path.Combine(AppContext.BaseDirectory, "Configuration", "Web.Tools.json");
 
     [Fact]
-    public void The_fragment_holds_the_four_keys_with_their_defaults()
+    public void The_fragment_holds_the_fees_and_the_items_of_the_strip()
     {
         using var provider = BuildProvider(new ConfigurationBuilder().AddJsonFile(ConfigurationFilePath).Build());
 
@@ -21,8 +21,8 @@ public sealed class ToolsOptionsTests
 
         Assert.Equal(5m, fee.SteamFeePercent);
         Assert.Equal(10m, fee.PublisherFeePercent);
-        Assert.False(tools.GlossaryLinksEnabled);
-        Assert.False(tools.MethodologyLinksEnabled);
+        Assert.Equal(ToolsOptions.EveryItem, tools.ItemGroups["cs2"][0]);
+        Assert.InRange(tools.OfferedItems, 1, 50);
         var rates = fee.ToRates();
         Assert.Equal(5m, rates.SteamFeePercent);
         Assert.Equal(10m, rates.PublisherFeePercent);
