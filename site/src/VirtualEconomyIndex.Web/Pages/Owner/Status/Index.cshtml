@@ -283,6 +283,7 @@
                         <th scope="col">@Text["ColumnPagesPerVisit"]</th>
                         <th scope="col">@Text["ColumnGamesStarted"]</th>
                         <th scope="col">@Text["ColumnQuestionsAnswered"]</th>
+                        <th scope="col">@Text["ColumnReturnedForAnswer"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -295,6 +296,7 @@
                             <td>@Model.FormatRatio(day.PagesPerVisit)</td>
                             <td>@Model.FormatNumber(day.GamesStarted)</td>
                             <td>@Model.FormatNumber(day.QuestionsAnswered)</td>
+                            <td>@Model.FormatNumber(day.ReturnedForAnswer)</td>
                         </tr>
                     }
                 </tbody>

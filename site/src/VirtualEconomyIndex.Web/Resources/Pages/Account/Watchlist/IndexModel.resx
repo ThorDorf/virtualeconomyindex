@@ -39,4 +39,6 @@
   <data name="SignIn" xml:space="preserve"><value>Sign in with your email</value></data>
   <data name="Remove" xml:space="preserve"><value>Remove</value></data>
   <data name="PutBack" xml:space="preserve"><value>Put back</value></data>
+  <data name="SinceVisit" xml:space="preserve"><value>Your items since {0}</value></data>
+  <data name="Window24HoursHeading" xml:space="preserve"><value>Your items, last 24 hours</value></data>
 </root>

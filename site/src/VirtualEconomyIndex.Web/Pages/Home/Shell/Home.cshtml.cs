@@ -13,6 +13,7 @@ using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
+using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Seo;
@@ -73,7 +74,8 @@ public sealed class HomeModel : PublicPageModel
         IOptions<HomeShellOptions> options,
         TimeProvider timeProvider,
         IItemPictureColour pictureColour,
-        IDisplayFormatter formatter)
+        IDisplayFormatter formatter,
+        IOptions<HigherOrLowerOptions> gameOptions)
     {
         this.gameListQuery = gameListQuery;
         this.homePageQuery = homePageQuery;
@@ -93,7 +95,11 @@ public sealed class HomeModel : PublicPageModel
         this.timeProvider = timeProvider;
         this.pictureColour = pictureColour;
         this.formatter = formatter;
+        NewRoundHourUtc = gameOptions.Value.NewPricesFromHourUtc;
     }
+
+    /// <summary>The hour (Coordinated Universal Time) at which the daily rounds start.</summary>
+    public int NewRoundHourUtc { get; }
 
     public string Heading => text["Heading"].Value;
 

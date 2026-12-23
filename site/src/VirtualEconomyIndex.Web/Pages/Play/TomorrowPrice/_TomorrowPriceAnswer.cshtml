@@ -1,0 +1,21 @@
+@* The answer to yesterday's guess. daily-game.js lays it over the start of the next round, or puts it on the front page. *@
+@model VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice.TomorrowPriceAnswer
+@using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice.TomorrowPrices> Text
+@inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Format
+@{
+    var name = HigherOrLowerItemName.Of(Model.Question.Item);
+    var isLong = Math.Max(Model.NextPriceText.Length, Model.Question.PriceText.Length) > HigherOrLowerModel.LongPriceLength;
+    var day = Format.FormatAxisDate(new DateTimeOffset(Model.Question.PriceDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero));
+}
+<section class="price-game__panel price-game__reveal" data-outcome="@Model.Outcome" data-next-price="@Model.NextPriceText" data-item-tint="@Model.Question.Hue" tabindex="-1">
+    <h2 class="price-game__ask"><span>@Text[Model.SaidMore ? "SaidMore" : "SaidLess"]</span> <span class="price-game__verdict">@if (Model.IsRight is { } isRight)
+        {<icon name="@(isRight ? "check" : "x")" size="16" />}@Text[Model.Outcome]</span></h2>
+    <partial name="~/Pages/Play/HigherOrLower/_HigherOrLowerPicture.cshtml" model="Model.Question.Picture" />
+    <p class="price-game__name">@name.Title</p>
+    <p class="price-game__kind">@name.Kind</p>
+    <p class="price-game__price@(isLong ? " price-game__price--long" : null)" data-price>@Model.Question.PriceText</p>
+    <p class="price-game__before">@Text["Before", Model.Question.PriceText, day]</p>
+    <div class="price-game__answer"><button class="price-game__button" type="button" data-play>@Text["PlayToday"]</button></div>
+    <p class="price-game__note" data-tally="@Text["Tally"]" hidden></p>
+</section>
