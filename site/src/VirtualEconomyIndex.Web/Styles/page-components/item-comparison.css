@@ -28,14 +28,36 @@
   max-width: 44rem;
   min-height: 2lh;
   margin-block: calc(var(--spacing) * 6);
-  font-size: var(--text-heading-3);
-  line-height: var(--text-heading-3--line-height);
+  font-size: var(--text-heading-2);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   font-weight: 600;
   text-wrap: balance;
 }
 
 .item-comparison[aria-busy] .comparison-chart__line--2 {
   opacity: 0.3;
+}
+
+/* The item itself in ink, the other beside it in one colour; no net of lines behind them. */
+.item-comparison .comparison-chart__line {
+  stroke-width: 3px;
+}
+
+.item-comparison .comparison-chart__line--1 {
+  stroke: var(--color-ink);
+}
+
+.item-comparison .comparison-chart__key--1 {
+  background: var(--color-ink);
+}
+
+.item-comparison .comparison-chart__grid {
+  display: none;
+}
+
+.item-comparison .comparison-chart__legend a {
+  color: inherit;
 }
 
 .item-comparison .comparison-chart__frame {
