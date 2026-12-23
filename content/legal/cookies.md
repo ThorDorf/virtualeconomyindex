@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-20
-updated: 2026-12-22
+updated: 2026-12-23
 machine-assisted: true
 ---
 
@@ -34,7 +34,13 @@ Our own page-view counter runs on our server for every visit. It sets no cookie,
 
 ## Advertising
 
-We store nothing for advertising. If we introduce it, we will ask you first, and declining will be as easy as accepting.
+Today we show no advertising from others, and nothing is stored for it. When we start, it will come from Google, and then this applies:
+
+- Other companies, including Google, use cookies to show advertisements based on your earlier visits to this site or to other sites.
+- Google's advertising cookies let Google and its partners show you advertisements based on your visits to this site and to other sites on the internet.
+- You can switch off personalised advertising in [Google's Ads Settings](https://www.google.com/settings/ads), and that of other companies at [aboutads.info](https://www.aboutads.info).
+
+In the European Economic Area, the United Kingdom and Switzerland, a message from Google asks you first. No advertising cookie is set before you accept, and declining is as easy as accepting. That message then also asks about statistics, in place of our own question. To change that answer, press Cookie settings on a page that shows advertising. Pages about your account, prices for subscriptions and legal matters, and search results, never show advertising.
 
 ## How to change your choice
 
