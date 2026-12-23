@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
@@ -23,12 +24,13 @@ using VirtualEconomyIndex.Web.Seo.StructuredData.ItemList;
 namespace VirtualEconomyIndex.Web.Pages.TradingCardLists.List;
 
 /// <summary>
-/// <c>/{game}/prices/{list}/</c> of a card game: cards of all sets in one binder, such as the most valuable ones or the fastest risers.
+/// <c>/{game}/prices/{list}/</c> and <c>/{game}/movers/gainers/</c> of a card game: cards of all sets in one binder, such as the most valuable ones or the fastest risers.
 /// The lists are configuration (<see cref="TradingCardListOptions"/>).
 /// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.ItemList)]
 public sealed class TradingCardListModel(
     TradingCardListReader reader,
+    IOptions<TradingCardListOptions> options,
     TradingCardFactory tradingCards,
     IPagePatternBuilder pagePatternBuilder,
     IItemListNodeBuilder structuredData,
@@ -48,9 +50,11 @@ public sealed class TradingCardListModel(
 
     public IStringLocalizer<TradingCardListModel> Text => text;
 
-    public async Task<IActionResult> OnGetAsync(string gameSlug, string listSlug, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync(string gameSlug, string? listSlug, CancellationToken cancellationToken)
     {
-        if (await reader.ReadAsync(gameSlug, listSlug, cancellationToken) is not { } list)
+        // The address of the gainers names no list.
+        listSlug ??= options.Value.GainersSlugOf(gameSlug);
+        if (listSlug is null || await reader.ReadAsync(gameSlug, listSlug, cancellationToken) is not { } list)
         {
             return NotFound();
         }
@@ -87,7 +91,7 @@ public sealed class TradingCardListModel(
         this.SetGame(gameSlug, game.Identifier);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text[listSlug + ".PageTitle", values].Value);
         Metadata.Description = text[listSlug + ".PageDescription", values].Value;
-        Metadata.CanonicalPath = TradingCardListReader.PathOf(gameSlug, listSlug);
+        Metadata.CanonicalPath = options.Value.PathOf(gameSlug, listSlug);
         Metadata.IndexState = IndexState.Indexable;
         Metadata.ContentModifiedAtUtc = updatedAt;
         Metadata.CacheTags.Add(CacheTags.Catalogue(game.Identifier));
@@ -118,7 +122,7 @@ public sealed class TradingCardListModel(
             UpdatedAt: new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)),
             Points: first.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
             PointFormat: StageNumberFormat.Dollars,
-            Choices: [.. reader.SlugsOf(gameSlug).Select(slug => new ChoiceItem(text[slug + ".Choice"].Value, TradingCardListReader.PathOf(gameSlug, slug), slug == listSlug))],
+            Choices: [.. options.Value.SlugsOf(gameSlug).Select(slug => new ChoiceItem(text[slug + ".Choice"].Value, options.Value.PathOf(gameSlug, slug), slug == listSlug))],
             ChoicesLabel: text["ChoicesLabel"].Value,
             ActionText: text["StageAction"].Value,
             ActionUrl: cards[0].Url,

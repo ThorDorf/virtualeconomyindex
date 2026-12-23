@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.Sitemaps;
@@ -8,6 +9,7 @@ namespace VirtualEconomyIndex.Web.Pages.TradingCardLists.List;
 public sealed partial class TradingCardListSitemapPathSource(
     IGameListQuery gameListQuery,
     TradingCardListReader reader,
+    IOptions<TradingCardListOptions> options,
     ILogger<TradingCardListSitemapPathSource> logger) : StaticSitemapPathSource
 {
     protected override async ValueTask<IReadOnlyList<SitemapUrl>> GetPathsAsync(CancellationToken cancellationToken)
@@ -17,11 +19,11 @@ public sealed partial class TradingCardListSitemapPathSource(
             var urls = new List<SitemapUrl>();
             foreach (var game in (await gameListQuery.GetAsync(cancellationToken)).Games)
             {
-                foreach (var listSlug in reader.SlugsOf(game.Slug))
+                foreach (var listSlug in options.Value.SlugsOf(game.Slug))
                 {
                     if (await reader.ReadAsync(game.Slug, listSlug, cancellationToken) is { } list)
                     {
-                        urls.Add(new SitemapUrl(TradingCardListReader.PathOf(game.Slug, listSlug), list.Cards.Max(card => card.ReferencePrice!.ObservedAtUtc)));
+                        urls.Add(new SitemapUrl(options.Value.PathOf(game.Slug, listSlug), list.Cards.Max(card => card.ReferencePrice!.ObservedAtUtc)));
                     }
                 }
             }

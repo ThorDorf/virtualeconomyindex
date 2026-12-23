@@ -170,11 +170,6 @@ internal sealed class ItemListQuery(
             items = items.Where(row => row.Item!.AttributesJson == null || !EF.Functions.Like(row.Item.AttributesJson, SealedProductPattern));
         }
 
-        if (filter.MaximumChangePercent30Days is { } maximumChange)
-        {
-            items = items.Where(row => row.ReferencePrice!.ChangePercent30Days <= maximumChange);
-        }
-
         if (filter.OnlyDearestOfCategory)
         {
             var candidates = items;

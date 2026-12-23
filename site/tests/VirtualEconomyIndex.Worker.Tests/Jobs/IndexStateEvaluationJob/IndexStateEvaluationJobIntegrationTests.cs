@@ -55,6 +55,7 @@ public sealed class IndexStateEvaluationJobIntegrationTests(DatabaseFixture fixt
         Assert.Equal(0, await ScalarAsync("SELECT COUNT(*) FROM indexes AS market_index WHERE NOT EXISTS (SELECT 1 FROM page_index_states AS page WHERE page.page_type = 'Index' AND page.entity_identifier = market_index.identifier)"));
         Assert.Equal(1, await ScalarAsync("SELECT COUNT(*) FROM page_index_states WHERE url_path = '/cs2/movers/gainers/' AND page_type = 'Movers'"));
         Assert.Equal(1, await ScalarAsync("SELECT COUNT(*) FROM page_index_states WHERE url_path = '/cs2/movers/losers/' AND page_type = 'Movers'"));
+        Assert.Equal(0, await ScalarAsync("SELECT COUNT(*) FROM page_index_states WHERE url_path LIKE '/pokemon/movers/%'"));
         Assert.Equal(1, await ScalarAsync(
             "SELECT COUNT(*) FROM page_index_states AS page JOIN item_variants AS variant ON variant.identifier = page.entity_identifier "
             + "JOIN items AS item ON item.identifier = variant.item_identifier "

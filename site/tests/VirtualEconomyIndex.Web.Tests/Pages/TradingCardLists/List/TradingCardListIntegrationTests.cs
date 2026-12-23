@@ -13,6 +13,7 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.TradingCardLists.List;
 public sealed class TradingCardListIntegrationTests(DatabaseFixture fixture) : IAsyncLifetime
 {
     private const string ListPath = "/pokemon/prices/most-valuable-cards/";
+    private const string GainersPath = "/pokemon/movers/gainers/";
 
     public Task InitializeAsync() => ExecuteAsync("""
         SET @game = (SELECT identifier FROM games WHERE slug = 'pokemon');
@@ -60,7 +61,10 @@ public sealed class TradingCardListIntegrationTests(DatabaseFixture fixture) : I
         Assert.DoesNotContain("Booster Box", main.TextContent, StringComparison.Ordinal);
         Assert.Empty(main.QuerySelectorAll("[style]"));
 
-        // Nothing rose on several days, and two sets make no list of the best card of each.
+        // The gainers have the address of every game. Eleven cards cost 10 dollars or more, and two sets make no list of the best card of each.
+        var gainers = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri(GainersPath, UriKind.Relative)));
+        Assert.Equal(11, gainers.QuerySelectorAll(".trading-card-binder .trading-card").Length);
+        Assert.EndsWith(GainersPath, gainers.QuerySelector("link[rel=canonical]")!.GetAttribute("href"), StringComparison.Ordinal);
         foreach (var path in new[] { "/pokemon/prices/biggest-rises/", "/pokemon/prices/cards-under-20-dollars/", "/cs2/prices/most-valuable-cards/" })
         {
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(new Uri(path, UriKind.Relative))).StatusCode);
@@ -68,10 +72,10 @@ public sealed class TradingCardListIntegrationTests(DatabaseFixture fixture) : I
 
         var hub = await client.GetStringAsync(new Uri("/pokemon/", UriKind.Relative));
         Assert.Contains($"href=\"{ListPath}\"", hub, StringComparison.Ordinal);
-        Assert.DoesNotContain("biggest-rises", hub, StringComparison.Ordinal);
+        Assert.Contains(GainersPath, hub, StringComparison.Ordinal);
         var sitemap = await client.GetStringAsync(new Uri("/sitemaps/pages-1.xml", UriKind.Relative));
         Assert.Contains(ListPath, sitemap, StringComparison.Ordinal);
-        Assert.DoesNotContain("biggest-rises", sitemap, StringComparison.Ordinal);
+        Assert.Contains(GainersPath, sitemap, StringComparison.Ordinal);
 
         var worth = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/pokemon/first-set/", UriKind.Relative)))
             .QuerySelector("[aria-labelledby=set-worth-heading]")!;

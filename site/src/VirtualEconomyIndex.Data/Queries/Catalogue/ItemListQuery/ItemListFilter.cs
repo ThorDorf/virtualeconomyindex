@@ -9,9 +9,6 @@ public sealed record ItemListFilter(string? RarityKey, decimal? MinimumPrice, de
     /// <summary>Leaves out the sealed products of a card game, such as booster boxes.</summary>
     public bool WithoutSealedProducts { get; init; }
 
-    /// <summary>Leaves out items that changed by more than this in 30 days, because one odd sale moves the price of a rare item that far.</summary>
-    public decimal? MaximumChangePercent30Days { get; init; }
-
     /// <summary>Only the item with the highest price of every category, among those within the price limits.</summary>
     public bool OnlyDearestOfCategory { get; init; }
 
