@@ -6,8 +6,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob.Evidence;
 /// Keeps prices off the site that a player would laugh at, after the outlier rule of the reference price.
 /// <list type="number">
 /// <item>One offer is no evidence for a very high price: anyone can ask 100,000 dollars for a sticker. Above the limit of the game a
-/// price needs a buy order or sales near it, or, for an item without sales, a second marketplace with another offer; without them the
-/// variant has no price.</item>
+/// price needs a buy order or sales near it, or different offers on several marketplaces: two for an item without sales, three for one
+/// that sold for much less. Without them the variant has no price.</item>
 /// <item>A jump that only one marketplace shows waits for a second reading. Until then the last good price stays.</item>
 /// </list>
 /// </summary>
@@ -90,7 +90,10 @@ public sealed class PriceEvidenceFilter(IPriceEvidenceStore store, IOptions<Pric
         && price > game.EvidenceNeededAbove
         && !asks.Any(ask => ask.HighestBuyOrderPrice * settings.EvidenceFactor >= price);
 
-    /// <summary>Sales outweigh offers: what several sellers ask for an item that sells for a hundredth of it is still no price.</summary>
+    /// <summary>
+    /// Sales outweigh two offers: what two sellers ask for an item that sells for a hundredth of it is still no price. In a game where
+    /// offers are evidence, more of them outweigh the sales.
+    /// </summary>
     private static bool HasEvidence(
         ReferencePriceRow row,
         PriceEvidenceVariant variant,
@@ -99,11 +102,17 @@ public sealed class PriceEvidenceFilter(IPriceEvidenceStore store, IOptions<Pric
         PriceEvidenceOptions settings)
     {
         var game = settings.Games[variant.GameSlug];
+        var offerCount = game.MarketplacesAreEvidence ? CountOffers(row, asks) : 0;
+        if (offerCount >= settings.OffersOutweighSales)
+        {
+            return true;
+        }
+
         var sale = averageSale
             ?? (variant.MarketHashName is { } name && game.KnownSales.TryGetValue(name, out var known) ? known.Price : null);
         return sale is { } soldFor
             ? row.Price <= soldFor * settings.EvidenceFactor
-            : game.MarketplacesAreEvidence && CountOffers(row, asks) > 1;
+            : offerCount > 1;
     }
 
     private static ReferencePriceRow WithoutPrice(ReferencePriceRow row) => row with
