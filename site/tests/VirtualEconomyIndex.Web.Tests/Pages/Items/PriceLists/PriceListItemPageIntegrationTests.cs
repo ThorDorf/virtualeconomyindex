@@ -1,10 +1,7 @@
 using System.Globalization;
 using AngleSharp.Html.Parser;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using MySqlConnector;
 using VirtualEconomyIndex.Testing;
-using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Items.PriceLists;
@@ -33,22 +30,9 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
     }
 
     [Fact]
-    public async Task The_hub_of_the_game_leads_to_every_list()
-    {
-        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>());
-        using var client = factory.CreateClient();
-
-        var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/osrs/", UriKind.Relative)));
-
-        var listCount = factory.Services.GetRequiredService<IOptions<ItemPriceListOptions>>().Value.Games["osrs"].Lists.Count;
-        Assert.Equal(listCount, document.QuerySelectorAll("main a[href^='/osrs/prices/']").Select(link => link.GetAttribute("href")).Distinct().Count());
-        Assert.DoesNotContain("$", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
-    }
-
-    [Fact]
     public async Task The_page_shows_gold_on_the_colour_of_the_game_and_leads_to_the_list_of_the_item()
     {
-        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>());
+        using var factory = CreateFactory();
         using var client = factory.CreateClient();
 
         var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/osrs/items/dragon-bones/", UriKind.Relative)));
@@ -82,23 +66,25 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
     }
 
     [Fact]
-    public async Task The_hub_leads_to_the_price_lists_and_speaks_of_items()
+    public async Task The_hub_opens_with_an_item_and_shows_no_empty_cards()
     {
-        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>());
+        using var factory = CreateFactory();
         using var client = factory.CreateClient();
 
         var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/osrs/", UriKind.Relative)));
 
-        // Without trades there is no exchange board, so the most traded items have a card as well.
-        var cards = document.QuerySelectorAll(".price-list-card").Select(link => link.GetAttribute("href")!).ToList();
-        Assert.Equal(
-            ["/osrs/prices/prayer-training/", "/osrs/prices/herblore-training/", "/osrs/prices/construction-training/", "/osrs/prices/crafting-training/", "/osrs/prices/most-traded/"],
-            cards.Take(5));
-        Assert.Equal(8, cards.Count);
+        // Only one list has a figure here, and a row of one card is left out.
+        Assert.Empty(document.QuerySelectorAll(".price-list-card"));
+        Assert.NotNull(document.QuerySelector(".item-stage"));
+        Assert.DoesNotContain("$", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
         Assert.Null(document.QuerySelector("main a[href='/osrs/cases/'], main a[href='/osrs/collections/']"));
         Assert.Equal("Old School RuneScape Grand Exchange prices", document.QuerySelector("h1")!.TextContent);
         Assert.DoesNotContain("skin", document.Title + document.QuerySelector("meta[name=description]")!.GetAttribute("content") + document.QuerySelector("main")!.TextContent, StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>The site with lists that show the few items these tests give a price.</summary>
+    private HostingWebApplicationFactory CreateFactory() =>
+        new(fixture.ConnectionString, new Dictionary<string, string?> { ["ItemPriceLists:MinimumPricedItemsPercent"] = "0" });
 
     private Task AddItemAsync(int identifier, string name, string slug, int yearAgo, int price) => ExecuteAsync(string.Create(CultureInfo.InvariantCulture, $"""
         INSERT INTO items (identifier, game_identifier, item_class_identifier, source_key, name, slug, status, updated_at_utc, created_at_utc)

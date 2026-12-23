@@ -26,6 +26,15 @@
   touch-action: pan-y;
 }
 
+/* The exact colour of an item that is a colour, such as a dye. */
+.item-stage__colour {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .item-stage .breadcrumb {
   margin: 0;
 }
@@ -342,6 +351,11 @@
     margin: 0;
   }
 
+  /* Without a line the picture has the room to itself. */
+  .item-stage:not(:has(.stage-graph)) .item-stage__image {
+    inset-block: calc(var(--spacing) * 10) 22%;
+  }
+
   .item-stage picture.item-stage__image > img {
     width: 100%;
     height: 100%;
@@ -379,7 +393,7 @@
     grid-column: 1;
   }
 
-  .item-stage--with-variants .item-stage__variants {
+  .item-stage--with-variants .item-stage__foot > section > .item-stage__variants {
     grid-column: 1 / -1;
   }
 
@@ -567,5 +581,22 @@
   .item-stage:has(+ .item-list-region) .item-stage__image {
     inset-block: calc(var(--spacing) * 6) 24%;
     width: 44%;
+  }
+}
+
+@media (width < 48rem) {
+  .item-stage:has(+ .item-list-region) {
+    min-height: 0;
+  }
+
+  .item-stage:has(+ .item-list-region) .item-stage__image {
+    flex: none;
+    height: 10rem;
+    min-height: 0;
+    margin-block: calc(var(--spacing) * 2) 5rem;
+  }
+
+  .item-stage:has(+ .item-list-region):not(:has(.stage-graph)) .item-stage__image {
+    margin-block-end: calc(var(--spacing) * 4);
   }
 }

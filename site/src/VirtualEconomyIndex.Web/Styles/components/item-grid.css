@@ -149,32 +149,49 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .item-grid--four-columns:has(> :nth-child(9)) > :first-child {
+  .item-grid--large-first:has(> :nth-child(9)) > :first-child {
     grid-area: span 2 / span 2;
   }
 
-  .item-grid--four-columns:has(> :nth-child(9)) > :first-child .item-card__link,
-  .item-grid--four-columns:has(> :nth-child(9)) > :first-child .price-display {
+  .item-grid--large-first:has(> :nth-child(9)) > :first-child .item-card__link,
+  .item-grid--large-first:has(> :nth-child(9)) > :first-child .price-display {
     font-size: var(--text-heading-2);
     line-height: 1.15;
     letter-spacing: -0.02em;
   }
 
-  .item-grid--four-columns:has(> :nth-child(9)) > :first-child .item-card {
+  .item-grid--large-first:has(> :nth-child(9)) > :first-child .item-card {
     padding: calc(var(--spacing) * 7);
   }
 
-  .item-grid--four-columns:has(> :nth-child(9)) > :first-child .item-card__name {
+  .item-grid--large-first:has(> :nth-child(9)) > :first-child .item-card__name {
     flex: none;
   }
 
-  .item-grid--four-columns:has(> :nth-child(9)) > :first-child .item-graph-tile {
+  .item-grid--large-first:has(> :nth-child(9)) > :first-child .item-graph-tile {
     height: 100%;
   }
 
-  .item-grid--four-columns:has(> :nth-child(9)) > :first-child .item-image {
+  .item-grid--large-first:has(> :nth-child(9)) > :first-child .item-image {
     flex: 1 1 0;
     min-height: 0;
     aspect-ratio: auto;
+  }
+}
+
+@media (width < 40rem) {
+  .item-grid--large-first:has(> :nth-child(9)) > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Five or six stand in one row instead of leaving a second one half empty. */
+@media (width >= 64rem) {
+  .item-grid.item-grid--four-columns:has(> :nth-child(5):last-child) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .item-grid.item-grid--four-columns:has(> :nth-child(6):last-child) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }

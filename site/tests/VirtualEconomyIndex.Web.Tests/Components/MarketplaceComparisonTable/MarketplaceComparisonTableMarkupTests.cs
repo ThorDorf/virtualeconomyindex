@@ -15,7 +15,7 @@ public sealed class MarketplaceComparisonTableMarkupTests : IDisposable
         stage.QuerySelectorAll("tbody th .marketplace-comparison-table__marketplace > a").Select(link => link.TextContent).ToArray();
 
     [Fact]
-    public async Task Eight_offers_render_in_the_order_given_with_seven_columns_and_the_lowest_badge_on_the_cheapest_total()
+    public async Task Eight_offers_render_in_the_order_given_with_five_columns_and_the_lowest_badge_on_the_cheapest_total()
     {
         var document = await StyleGuideDocument.LoadAsync(factory, Page);
 
@@ -25,13 +25,24 @@ public sealed class MarketplaceComparisonTableMarkupTests : IDisposable
             ["Skinport", "White.market", "DMarket", "Waxpeer", "BitSkins", "Market.CSGO", "CSFloat", "Steam Community Market"],
             MarketplaceNames(stage));
         Assert.Equal(
-            ["Marketplace", "Lowest ask", "Highest bid", "After fees", "Listings", "Updated", "Link"],
+            ["Marketplace", "Lowest ask", "Highest bid", "After fees", "Link"],
             stage.QuerySelectorAll("thead th").Select(header => header.TextContent));
         var lowest = stage.QuerySelectorAll("tbody tr").Where(row => row.QuerySelectorAll(".badge").Any(badge => badge.TextContent == "Lowest")).ToArray();
         Assert.Single(lowest);
         Assert.Contains("Skinport", lowest[0].TextContent, StringComparison.Ordinal);
         Assert.Contains("badge--neutral", lowest[0].QuerySelector(".badge")!.ClassList);
         Assert.Equal("AK-47 | Redline (Field-Tested) prices by marketplace", stage.QuerySelector("caption")!.TextContent);
+    }
+
+    [Fact]
+    public async Task Every_dearer_offer_says_what_it_costs_more_than_the_cheapest()
+    {
+        var document = await StyleGuideDocument.LoadAsync(factory, Page);
+
+        var rows = document.Case(Page + "--eight-offers").QuerySelectorAll("tbody tr");
+
+        Assert.Null(rows[0].QuerySelector(".marketplace-comparison-table__difference"));
+        Assert.StartsWith("+$", rows[^1].QuerySelector(".marketplace-comparison-table__difference")!.TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -45,9 +56,7 @@ public sealed class MarketplaceComparisonTableMarkupTests : IDisposable
         Assert.DoesNotContain(headers[1].ClassList, name => name.StartsWith("data-table__priority", StringComparison.Ordinal));
         Assert.Contains("data-table__priority-3", headers[2].ClassList);
         Assert.Contains("data-table__priority-2", headers[3].ClassList);
-        Assert.Contains("data-table__priority-3", headers[4].ClassList);
-        Assert.Contains("data-table__priority-3", headers[5].ClassList);
-        Assert.DoesNotContain(headers[6].ClassList, name => name.StartsWith("data-table__priority", StringComparison.Ordinal));
+        Assert.DoesNotContain(headers[4].ClassList, name => name.StartsWith("data-table__priority", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -123,7 +132,7 @@ public sealed class MarketplaceComparisonTableMarkupTests : IDisposable
     }
 
     [Fact]
-    public async Task Missing_bid_and_listings_print_the_missing_value()
+    public async Task A_missing_bid_prints_the_missing_value_and_missing_listings_are_not_mentioned()
     {
         var document = await StyleGuideDocument.LoadAsync(factory, Page);
 
@@ -131,7 +140,7 @@ public sealed class MarketplaceComparisonTableMarkupTests : IDisposable
         var rowWithoutListings = document.Case(Page + "--missing-bid").QuerySelectorAll("tbody tr")[1];
 
         Assert.Contains("No data", rowWithoutBid.Children[2].TextContent, StringComparison.Ordinal);
-        Assert.Contains("No data", rowWithoutListings.Children[3].TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("listings", rowWithoutListings.Children[0].TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
