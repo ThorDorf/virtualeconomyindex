@@ -38,6 +38,12 @@ public sealed class ItemImageOptions
     /// <summary>Those of them whose pictures are painted and only about 100 pixels wide: on a stage they stay small, because enlarged they blur.</summary>
     public List<string> SmallPictureBaseUrls { get; } = [];
 
+    /// <summary>The endings of picture addresses whose host only enlarges a picture of 64 pixels: it is read in that size.</summary>
+    public List<string> SmallPictureEndings { get; } = [];
+
+    /// <summary>The endings of picture addresses that are photographs with their own background, all of them.</summary>
+    public List<string> FramedPictureEndings { get; } = [];
+
     /// <summary>
     /// Small pixel pictures from a slow host, which <see cref="StoredPictureModule"/> fetches once and keeps: the beginning of
     /// their address, which the number of the item follows, by the folder they are served from.

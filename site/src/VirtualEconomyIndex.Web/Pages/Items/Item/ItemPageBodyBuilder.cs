@@ -13,6 +13,7 @@ using VirtualEconomyIndex.Web.Components.RarityBadge;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
+using VirtualEconomyIndex.Web.Features.Affiliates.EbaySearch;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Features.Images;
@@ -31,6 +32,7 @@ namespace VirtualEconomyIndex.Web.Pages.Items.Item;
 /// </summary>
 public sealed class ItemPageBodyBuilder(
     IOutboundMarketplaceLinkBuilder linkBuilder,
+    EbaySearchLinkBuilder ebayLinks,
     IDisplayFormatter formatter,
     IStringLocalizer<ItemModel> text,
     IOptions<ItemPageOptions> options,
@@ -144,6 +146,7 @@ public sealed class ItemPageBodyBuilder(
             IsLowConfidence: !isOnlyOnOwnExchange && hasCurrentPrice && !hasOnePriceSource && marketplaceCount >= 1 && marketplaceCount <= options.Value.LowConfidenceMaximumMarketplaces,
             DataUpdatedAtUtc: dataUpdated,
             CheapestLink: cheapestLink,
+            EbayLink: ebayLinks.Build(item.Game.Slug, item.Item.Name, item.Item.AttributesJson),
             VariantCells: cells,
             CurrentVariantUrl: context.IsVariantPage && variant is not null ? VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug) : null,
             ShownVariantUrl: variant is null ? null : VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),

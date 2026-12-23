@@ -1,8 +1,8 @@
 ---
-title: "Most expensive CS2 skins, knives and gloves today"
+title: "What is the most expensive CS2 skin?"
 working-title: ""
 slug: "most-expensive-cs2-skins"
-description: "The most expensive CS2 skins, knives, gloves and stickers by today's prices, with the exterior that costs the most and the reasons behind the price."
+description: "The most expensive thing you can buy for Counter-Strike 2 is a sticker. See what it costs today, next to the Dragon Lore, the Howl and the dearest gloves."
 type: article
 status: published
 game: cs2
@@ -13,11 +13,10 @@ published: 2026-12-22
 updated: 2026-12-23
 machine-assisted: true
 takeaways:
-  - "At the top you find clean gloves, a few famous rifles and tournament stickers from 2014."
-  - "The exterior decides more than the name. Clean gloves can cost more than ten times as much as the same pair in a used exterior."
-  - "Record prices in the news are single private sales of a special copy. The prices here are what sellers ask today."
-related-tools:
-  - float-ranges
+  - "The dearest thing on the marketplaces is a sticker from March 2014, not a skin."
+  - "Among gloves you pay for the missing scratch: the same pair costs many times more when it is clean."
+  - "These are the prices sellers ask today. Records in the news are single private sales."
+related-tools: []
 related-items:
   - awp-dragon-lore
   - m4a4-howl
@@ -29,47 +28,37 @@ related-terms:
 sources:
   - title: "Virtual Economy Index: reference price methodology"
     url: "https://virtualeconomyindex.com/methodology/reference-price/"
+  - title: "WIN.gg, Why Katowice 2014 stickers are so expensive"
+    url: "https://win.gg/news/why-katowice-2014-stickers-are-so-incredibly-expensive-in-csgo/"
   - title: "Counter-Strike Wiki: M4A4 Howl"
     url: "https://counterstrike.fandom.com/wiki/M4A4_Howl"
-  - title: "Counter-Strike 2 published case odds (Valve, in-game case contents screen)"
-    url: "https://www.counter-strike.net/"
 disclosure: none
 ---
 
-The most expensive skins you can buy on ordinary marketplaces today are clean gloves, the M4A4 | Howl, the AWP | Dragon Lore and a few other rifles from old collections.
+{{pair:sticker-titan-holo-katowice-2014:sticker-titan-holo-cologne-2014}}
 
-{{items:most-expensive:all:6}}
+It is not a skin. It is a sticker. Both of these are for the same team, Titan. One was sold for a tournament in March 2014, the other for one that August.
 
-Each item appears once, in the exterior that costs the most. Items that only one or two marketplaces have are left out.
+In March, very few people bought them. A sticker that is put on a gun can never be moved to another one, so every one that was used is gone. The few that are left cost what their owners dare to ask.
 
-## Rifles: two names at the top for years
+## The two rifles everybody knows
 
-{{items:most-expensive:rifles:6}}
+{{pair:awp-dragon-lore/factory-new:m4a4-howl/factory-new}}
 
-The [AWP | Dragon Lore](/cs2/items/awp-dragon-lore/) comes from the Cobblestone collection and became the symbol of a rich inventory. The [M4A4 | Howl](/cs2/items/m4a4-howl/) turned out to use copied artwork. In 2014 Valve replaced it, took it out of its case and gave it a grade no other skin has: [Contraband](/glossary/contraband/). No new ones can be found.
+For that sticker you could have {{times:sticker-titan-holo-katowice-2014:awp-dragon-lore/factory-new}} Dragon Lores.
 
-## Knives: shape first, finish second
+The Howl has a story of its own. Its picture turned out to be copied, so in 2014 Valve changed it and took the skin out of its case. No new one has been found since.
 
-{{items:most-expensive:knives:6}}
+## The same gloves, with and without a scratch
 
-The Butterfly Knife, the Karambit and the M9 Bayonet lead. The pattern can matter as much as the name: a mostly blue [Case Hardened](/glossary/case-hardened-blue-gem/) or a rare [Doppler phase](/glossary/doppler-phase/) sells far above the normal price of the same knife.
+{{pair:sport-gloves-hedge-maze/factory-new:sport-gloves-hedge-maze/battle-scarred}}
 
-Too much? The [cheapest knives](/cs2/prices/cheapest-knives/) start at a small part of this.
+Gloves are never quite new. The cleanest possible pair has a wear of 0.06, and Factory New ends at 0.07. Hardly any pair fits in between.
 
-## Gloves: you pay for the missing scratch
+## The rest of the top shelf
 
-{{items:most-expensive:gloves:6}}
+{{board:sport-gloves-pandoras-box/factory-new:specialist-gloves-crimson-kimono/factory-new:m4a4-howl/stattrak-factory-new:ak-47-wild-lotus/factory-new:awp-gungnir/factory-new:sport-gloves-superconductor/factory-new:awp-medusa/factory-new:sport-gloves-vice/factory-new:moto-gloves-spearmint/factory-new:ak-47-fire-serpent/stattrak-factory-new:ak-47-hydroponic/factory-new:butterfly-knife-crimson-web/factory-new}}
 
-The [float value](/glossary/float-value/) of gloves starts at 0.06, and Factory New ends at 0.07. Hardly any pair is that clean. The [cheapest gloves](/cs2/prices/cheapest-gloves/) often have a design that is just as good.
+These are what sellers ask on ordinary marketplaces. The skins that sold for a million were single copies with a rare pattern, sold in private.
 
-## Stickers: every one used is gone
-
-{{items:most-expensive:stickers:6}}
-
-The holo stickers of Katowice 2014 were sold for a short time, when few people cared. A [sticker](/glossary/sticker/) on a weapon can be scraped off but never taken back, so the number left only shrinks.
-
-## What about the skins that sold for a million?
-
-Those were single copies with a rare pattern, an exceptional float or four famous stickers, sold in private. We cannot check such prices, and they say nothing about an ordinary copy.
-
-Even here, prices are rough. With a dozen copies for sale, one seller in a hurry moves the price by hundreds of dollars. The [CS2 100 index](/indexes/cs2-100/) gives the calmer picture, and the [profit calculator](/cs2/tools/profit-calculator/) shows what a seller would keep. This is information, not financial advice.
+[Knives from the other end of the list](/cs2/prices/cheapest-knives/)
