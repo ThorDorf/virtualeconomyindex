@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
@@ -136,7 +137,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
 
         // Items without pictures stand on their own 30 day line instead, so the change is that of the same days.
         // A few drawings among them do not make a page of pictures.
-        var hasPictures = rows.Count(row => !string.IsNullOrWhiteSpace(row.ImageSourceUrl)) * 2 > rows.Count;
+        var hasPictures = rows.Count(row => !string.IsNullOrWhiteSpace(ItemDrawing.RealPicture(row.ImageSourceUrl))) * 2 > rows.Count;
         var pockets = rows
             .Select(row => (Row: row, Card: CardOf(list.Game.Slug, row, ItemPath(list.Game.Slug, row.Slug))))
             .Where(entry => entry.Card is not null)
@@ -175,7 +176,13 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             summary,
             await services.Links.BuildRelatedGroupsAsync(list, barePath, cancellationToken),
             services.Links.BuildTools(list.Game.Slug, barePath),
-            parentListPath);
+            parentListPath,
+            request.IsFiltered || request.PageNumber > 1 ? null : await services.ColourWalls.ReadForCategoryAsync(list.Game.Slug, list.Category.Path, cancellationToken))
+        {
+            GameSlug = list.Game.Slug,
+            CategoryPath = list.Category.Path,
+            SetName = request.IsFiltered || request.PageNumber > 1 ? null : list.Category.Name,
+        };
 
         return Page();
     }
@@ -196,7 +203,8 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
     private ItemGraphTileContent ItemGraphTileOf(string gameSlug, string? categoryName, ItemListItemReadModel item) => new(
         TileNameOf(item.Name, categoryName),
         ItemPath(gameSlug, item.Slug),
-        TintHue: services.PictureColour.GetHueStep(item.ImageSourceUrl, gameSlug),
+        item.ImageSourceUrl,
+        services.PictureColour.GetHueStep(item.ImageSourceUrl, gameSlug),
         Price: item.ReferencePrice?.Amount,
         ChangePercent: item.ChangePercent30Days,
         DailyCloses: item.Sparkline.Select(point => point.Value).ToList());
@@ -229,21 +237,25 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var mover = movers.FirstOrDefault(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl)) ?? movers.FirstOrDefault();
         if (mover is null)
         {
-            return stage;
+            // Without a change to tell, the first item of the list still gives the page a face.
+            var face = list.Items.FirstOrDefault(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl));
+            return face is null
+                ? stage
+                : stage with { ImageKey = face.ImageSourceUrl, ImageAlternativeText = string.Empty, Tint = services.PictureColour.GetHueStep(face.ImageSourceUrl, list.Game.Slug) };
         }
 
         var text = services.Text;
         return stage with
         {
             ImageKey = mover.ImageSourceUrl,
-            ImageAlternativeText = mover.Name,
+            ImageAlternativeText = ItemDrawing.IsDrawing(mover.ImageSourceUrl) ? string.Empty : mover.Name,
             Tint = services.PictureColour.GetHueStep(mover.ImageSourceUrl, list.Game.Slug),
             Number = services.Formatter.FormatPrice(mover.ReferencePrice!.Amount),
             ChangePercent = mover.ChangePercent24Hours,
             ChangeWindow = text["StageWindow"].Value,
             Note = text[isWholeList && mover == movers[0] ? "StageNoteLargest" : "StageNote", mover.Name].Value,
             Points = mover.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
-            PointFormat = services.Formatter.PricesAreConvertible ? StageNumberFormat.Dollars : StageNumberFormat.Gold,
+            PointFormat = services.Formatter.PageNumberFormat,
             ActionText = text.ForGame("StageAction", GameText.WordingOf(list.Game.ShortName, mover.AttributesJson)),
             ActionUrl = ItemPath(list.Game.Slug, mover.Slug),
         };

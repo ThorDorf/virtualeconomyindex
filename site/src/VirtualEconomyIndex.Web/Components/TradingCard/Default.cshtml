@@ -1,4 +1,5 @@
 @model VirtualEconomyIndex.Web.Components.TradingCard.TradingCardViewModel
+<require-style name="trading-card" />
 @{
   var card = Model.Content;
   Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> body = @<span class="trading-card__body">

@@ -1,0 +1,8 @@
+{"Arcane Barrier":[
+{"datetime":"2025-12-25T00:00:00.000+00:00","volume":49,"min_price":21,"max_price":40,"avg_price":30.5,"wa_price":28.163,"median":28.5,"mod_rank":5,"order_type":"closed"},
+{"datetime":"2025-12-25T00:00:00.000+00:00","volume":29,"min_price":3,"max_price":4,"avg_price":3.5,"wa_price":3.724,"median":3,"mod_rank":0,"order_type":"closed"},
+{"datetime":"2025-12-25T00:00:00.000+00:00","volume":500,"min_price":3,"max_price":4,"avg_price":3.5,"wa_price":3.5,"median":3,"mod_rank":0,"order_type":"sell"}],
+"Gara Prime Set":[
+{"datetime":"2025-12-25T00:00:00.000+00:00","volume":136,"min_price":65,"max_price":75,"avg_price":70.0,"wa_price":71.846,"median":70,"order_type":"closed"}],
+"Axi A1 Relic":[
+{"datetime":"2025-12-25T00:00:00.000+00:00","volume":5,"wa_price":4,"subtype":"intact","order_type":"closed"}]}

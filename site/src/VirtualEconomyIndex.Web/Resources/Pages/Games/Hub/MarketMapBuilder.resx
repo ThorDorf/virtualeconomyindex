@@ -9,9 +9,12 @@
   <data name="RangeSevenDays" xml:space="preserve"><value>1W</value></data>
   <data name="RangeThirtyDays" xml:space="preserve"><value>1M</value></data>
   <data name="RangeNinetyDays" xml:space="preserve"><value>3M</value></data>
-  <data name="Caption" xml:space="preserve"><value>The bigger the tile, the more money is listed for that item. Green rose, red fell.</value></data>
-  <data name="Caption.Magic" xml:space="preserve"><value>The bigger the tile, the dearer the card. Green rose, red fell.</value></data>
+  <data name="Caption" xml:space="preserve"><value>The bigger the tile, the more money is listed for that item. Green rose, red fell over the last {0}.</value></data>
+  <data name="Caption.Magic" xml:space="preserve"><value>The bigger the tile, the dearer the card. Green rose, red fell over the last {0}.</value></data>
   <data name="CaptionWithoutChanges.Magic" xml:space="preserve"><value>The bigger the tile, the dearer the card.</value></data>
+  <data name="PeriodSevenDays" xml:space="preserve"><value>7 days</value></data>
+  <data name="PeriodThirtyDays" xml:space="preserve"><value>30 days</value></data>
+  <data name="PeriodNinetyDays" xml:space="preserve"><value>90 days</value></data>
   <data name="CaptionWithoutChanges" xml:space="preserve"><value>The bigger the tile, the more money is listed for that item.</value></data>
   <data name="BudgetHeading" xml:space="preserve"><value>What does your budget buy?</value></data>
   <data name="BudgetHeadingWithPrice" xml:space="preserve"><value>What does {0} buy?</value></data>
@@ -20,4 +23,7 @@
   <data name="PanelNext" xml:space="preserve"><value>Next item</value></data>
   <data name="PanelPage" xml:space="preserve"><value>Open the full page</value></data>
   <data name="PanelClose" xml:space="preserve"><value>Close</value></data>
+  <data name="BudgetHeading.gw2" xml:space="preserve"><value>What your gold buys</value></data>
+  <data name="BudgetHeadingWithPrice.gw2" xml:space="preserve"><value>What {0} buys</value></data>
+  <data name="BudgetChoicesLabel" xml:space="preserve"><value>Quick choices</value></data>
 </root>

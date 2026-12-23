@@ -9,9 +9,13 @@ line is never an error.
 One line per coloured picture: "<first 12 characters of the SHA-256 of the picture key> <step>". The key is the part of
 the address after /economy/image/, so another Steam host changes nothing. Step k is the OKLCH
 hue 30 * k degrees, plus or minus 15; close to pink the limit moves away from pink, because a pink background suits red and
-orange items badly. A grey, black, white or many-coloured picture has no line.
+orange items badly. A grey, black, white or many-coloured picture has no step. An "f" ends the line of a framed picture: a photograph with its
+own background, as in Dota 2. A picture with neither has no line.
 
-Usage: item_picture_colours.py WORK_FOLDER [--contact-sheet FILE.png]
+With --other-games it reads the pictures of the games of Ingestion.Waxpeer.json from Waxpeer's price lists instead, and adds
+their lines to the file.
+
+Usage: item_picture_colours.py WORK_FOLDER [--other-games] [--contact-sheet FILE.png]
 WORK_FOLDER keeps one result per picture, so a stopped run continues where it was.
 """
 
@@ -34,6 +38,7 @@ from PIL import Image, ImageDraw
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 CATALOGUE_SETTINGS = REPOSITORY / "site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.ByMykelCatalogue.json"
+WAXPEER_SETTINGS = REPOSITORY / "site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Waxpeer.json"
 OUTPUT = REPOSITORY / "site/src/VirtualEconomyIndex.Web/Features/Images/item-picture-colours.txt"
 CATALOGUE_FILES = ["skins", "crates", "stickers", "agents", "keychains", "keys", "patches", "music_kits", "graffiti"]
 STEAM_PICTURE_PATH = "/economy/image/"
@@ -47,6 +52,10 @@ MINIMUM_COLOUR = 0.018
 STRONG_CHROMA = 0.1
 MINIMUM_STRONG_PIXELS = 0.01
 MINIMUM_SHARE = 0.65
+
+# A picture is framed when it is wide and nearly every pixel between its edges is there; the edges themselves are half transparent.
+MINIMUM_FRAMED_PIXELS = 0.89
+FRAMED_WIDTH_TO_HEIGHT = 1.4, 1.6
 
 # Within this many degrees of the limit between two steps, one of them pink, the step furthest from pink wins.
 PINK_MARGIN = 8
@@ -77,6 +86,19 @@ def read_catalogue():
     return names
 
 
+def read_other_games():
+    """The same map for the games besides Counter-Strike 2, with the address form of WaxpeerCatalogueImportJob."""
+    settings = json.loads(WAXPEER_SETTINGS.read_text(encoding="utf-8"))["Connectors"]["Waxpeer"]
+    names = {}
+    for game in settings["Games"].values():
+        for item in json.loads(download(f"{settings['BaseAddress']}v1/prices?game={game['SourceGameKey']}"))["items"]:
+            before, path, picture = (item.get("img") or "").partition(STEAM_PICTURE_PATH)
+            if path:
+                address = "https://community.akamai.steamstatic.com" + path + picture.partition("/")[0].partition("?")[0]
+                names.setdefault(address, item["name"])
+    return names
+
+
 def oklch(pixels):
     """Returns the lightness, chroma and hue (degrees) of RGB pixels between 0 and 1."""
     linear = numpy.where(pixels <= 0.04045, pixels / 12.92, ((pixels + 0.055) / 1.055) ** 2.4)
@@ -87,18 +109,19 @@ def oklch(pixels):
 
 
 def measure(content):
-    """Returns the main hue, the mean chroma, the part of the colour near that hue, and the part of strongly coloured pixels."""
+    """Returns the main hue, the mean chroma, the part of the colour near that hue, the part of strongly coloured pixels, and whether it is framed."""
     picture = Image.open(io.BytesIO(content)).convert("RGBA")
     picture.thumbnail((96, 96))
+    framed = is_framed(numpy.asarray(picture)[:, :, 3])
     pixels = numpy.asarray(picture).reshape(-1, 4) / 255.0
     pixels = pixels[pixels[:, 3] > 0.6][:, :3]
     if len(pixels) == 0:
-        return 0.0, 0.0, 0.0, 0.0
+        return 0.0, 0.0, 0.0, 0.0, framed
     _, chroma, hue = oklch(pixels)
     # Weak colours hardly count: grey metal and wood are nearly always a little warm or cold.
     weight = numpy.where(chroma > 0.04, chroma, 0.0)
     if weight.sum() == 0:
-        return 0.0, 0.0, 0.0, 0.0
+        return 0.0, 0.0, 0.0, 0.0, framed
     histogram, _ = numpy.histogram(hue, bins=72, range=(0, 360), weights=weight)
     around = sum(numpy.roll(histogram, shift) for shift in range(-6, 7))
     centre = (int(around.argmax()) + 0.5) * 5
@@ -106,11 +129,20 @@ def measure(content):
     near = weight * (distance <= 32.5)
     radians = numpy.radians(hue)
     main = math.degrees(math.atan2((near * numpy.sin(radians)).sum(), (near * numpy.cos(radians)).sum())) % 360
-    return main, float(weight.sum() / len(pixels)), float(near.sum() / weight.sum()), float((near > STRONG_CHROMA).mean())
+    return main, float(weight.sum() / len(pixels)), float(near.sum() / weight.sum()), float((near > STRONG_CHROMA).mean()), framed
+
+
+def is_framed(alpha):
+    rows, columns = numpy.nonzero(alpha.max(axis=1))[0], numpy.nonzero(alpha.max(axis=0))[0]
+    if len(rows) == 0:
+        return False
+    inside = alpha[rows[0]:rows[-1] + 1, columns[0]:columns[-1] + 1]
+    narrowest, widest = FRAMED_WIDTH_TO_HEIGHT
+    return bool(narrowest <= inside.shape[1] / inside.shape[0] <= widest and (inside > 250).mean() >= MINIMUM_FRAMED_PIXELS)
 
 
 def step(measurement):
-    hue, colour, share, strong = measurement
+    hue, colour, share, strong, _ = measurement
     if share < MINIMUM_SHARE or (colour < MINIMUM_COLOUR and strong < MINIMUM_STRONG_PIXELS):
         return None
     nearest, below = round(hue / 30) % 12, int(hue // 30)
@@ -165,7 +197,7 @@ def draw_contact_sheet(path, names, results):
         picture = Image.open(io.BytesIO(download(address + SMALL_SIZE))).convert("RGBA")
         picture.thumbnail((110, 110))
         sheet.paste(picture, (left + 20, top + 5), picture)
-        hue, colour, share, strong = results[address]
+        hue, colour, share, strong, _ = results[address]
         draw.text((left + 3, top + 122), names[address][:24].encode("ascii", "ignore"), fill="black")
         draw.text((left + 3, top + 135), f"{colour_step} h{hue:.0f} c{colour:.2f} s{share:.2f} p{strong:.2f}", fill="black")
     sheet.save(path)
@@ -185,19 +217,23 @@ def example_colour(colour_step):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("work_folder", type=Path)
+    parser.add_argument("--other-games", action="store_true")
     parser.add_argument("--contact-sheet", type=Path)
     options = parser.parse_args()
     options.work_folder.mkdir(parents=True, exist_ok=True)
 
-    names = read_catalogue()
+    names = read_other_games() if options.other_games else read_catalogue()
     results = {address: value for address, value in measure_all(options.work_folder, list(names)).items() if address in names}
     if len(results) < len(names):
         sys.exit(f"{len(names) - len(results)} pictures could not be measured. Run it again; the others are kept.")
-    steps = {key(address): step(value) for address, value in results.items()}
-    lines = sorted(f"{address_key} {value}" for address_key, value in steps.items() if value is not None)
+    marks = {key(address): ("" if step(value) is None else str(step(value))) + ("f" if value[4] else "") for address, value in results.items()}
+    lines = {f"{address_key} {mark}" for address_key, mark in marks.items() if mark}
+    if options.other_games:
+        lines |= {line for line in OUTPUT.read_text(encoding="ascii").splitlines() if line.partition(" ")[0] not in marks}
+    lines = sorted(lines)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text("\n".join(lines) + "\n", encoding="ascii")
-    print(f"{len(results)} pictures measured, {len(lines)} coloured, {len(results) - len(lines)} neutral.")
+    print(f"{len(results)} pictures measured, {len(lines)} coloured lines in the file.")
     if options.contact_sheet:
         draw_contact_sheet(options.contact_sheet, names, results)
 

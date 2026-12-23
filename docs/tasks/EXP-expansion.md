@@ -78,7 +78,14 @@ The tasks of phases 4 and 5 are coarser than in other workstreams. Most are size
 | EXP-048 | Guild Wars 2: source verification record | 1 | `operations:source-verified-guild-wars-2` |
 | EXP-049 | Universalis: source verification record | 1 | `operations:source-verified-universalis` |
 | EXP-050 | warframe.market: source verification record | 1 | `operations:source-verified-warframe-market` |
-| EXP-051 | Hypixel SkyBlock: source, connector, game row, catalogue and content | 1 | `page:hypixel-skyblock-game-hub`, `content:hypixel-skyblock-batch-1` |
+| EXP-054 | Path of Exile 2 | 1 | `page:poe2-game-hub`, `operations:release-poe2` |
+| EXP-055 | Shared parts for games with their own money or exchange | 1 | `contract:ExchangeCatalogueWriter`, `contract:DailySeriesImporter`, `contract:GameText` |
+| EXP-051 | Hypixel SkyBlock | 1 | `page:hypixel-skyblock-game-hub`, `operations:release-hypixel-skyblock` |
+| EXP-052 | Yu-Gi-Oh! cards | 1 | `page:yu-gi-oh-game-hub`, `operations:release-yu-gi-oh` |
+| EXP-053 | Albion Online | 1 | `page:albion-game-hub`, `operations:release-albion` |
+| EXP-056 | Index pages and drafts of the newer games go public | 2 | none |
+| EXP-057 | First articles and terms for Rust, Dota 2, Team Fortress 2 and Guild Wars 2 | 2 | `content:steam-games-batch-1` |
+| EXP-058 | Path of Exile: a new league starts with clean prices | 1 | none |
 
 ## Phase 1: second-vertical pilot (POS-6)
 
@@ -436,6 +443,8 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 - Locks: schema
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp007ReleaseSteamCommunityMarketGames*`, `docs/expansion/releases/steam-community-market-games.md`
 - Read first: `docs/03-search-engine-optimisation-playbook.md` sections 2.2 to 2.5; `docs/expansion/how-to-add-a-game.md` (release section); `docs/tasks/done/indexation-log.md`
+
+**State on 2026-12-22.** The three games are released by `GameReleaseJob` (`Worker.GameReleaseSteamGames.json`, ING-072) instead of by migrations. Missing: the indexes (EXP-005), the release record and the check of the live pages.
 
 **Goal.** Rust goes public first as the test of the recipe; Dota 2 and Team Fortress 2 follow when Rust's pages index.
 
@@ -1214,6 +1223,8 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp037*MagicTheGathering*`, `site/src/VirtualEconomyIndex.Domain/Catalogue/MagicTheGathering/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Game.MagicTheGathering.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.Indexes.MagicTheGathering.json`, `content/mtg/`, `docs/expansion/releases/magic-the-gathering.md`
 - Read first: `docs/expansion/how-to-add-a-game.md`; `docs/expansion/sources/scryfall.md`; `docs/03-search-engine-optimisation-playbook.md` sections 2.2 to 2.6; `docs/01-decisions.md` decisions SEO-1, SEO-2 and URL-2
 
+**State on 2026-12-22.** 400 cards are collected as a trial (EXP-044) and not shown. Missing: the full catalogue (EXP-046), the pages for visitors, the index, the content and the release.
+
 **Goal.** The first trading-card economy is public under `/mtg/` with its full catalogue: the largest search opportunity and the strongest incumbents. The game row, the item class `Card`, the attribute records, the game fragment and `content/mtg/` already exist from the pilot (EXP-043, EXP-044) and are extended, never replaced; pilot slugs and pilot cohort membership do not change (URL-5). To be split before execution into the four recipe steps.
 
 **Steps.**
@@ -1261,7 +1272,7 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 - Size: L
 - Model: standard
 - Provides: page:pokemon-game-hub, content:pokemon-batch-1, operations:release-pokemon
-- Depends on: EXP-038, EXP-037, milestone:launch-schema, content:quality-review
+- Depends on: EXP-038, operations:pilot-game-configured, milestone:launch-schema, content:quality-review
 - Locks: schema
 - Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp039*PokemonCards*`, `site/src/VirtualEconomyIndex.Domain/Catalogue/PokemonCards/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Game.PokemonCards.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.Indexes.PokemonCards.json`, `content/pokemon/`, `docs/expansion/releases/pokemon-cards.md`
 - Read first: `docs/expansion/how-to-add-a-game.md`; `docs/expansion/sources/pokemon-cards.md`; the completion note of EXP-037; `docs/08-data-sources-and-compliance.md` section 5
@@ -1407,21 +1418,203 @@ Decision POS-6 requires 300 to 500 pages of a second vertical before the end of 
 
 **Out of scope.** VK and press outreach (owner). Chinese, Spanish and Danish (not planned).
 
-### EXP-051 Hypixel SkyBlock: source, connector, game row, catalogue and content
+## Added on 2026-12-22
+
+What was built without a task of its own, and the gaps that are known.
+
+### EXP-054 Path of Exile 2
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: page:poe2-game-hub, operations:release-poe2
+- Depends on: EXP-033, ING-072
+- Locks: schema
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp033AddPathOfExile2*`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.Game.PathOfExile2.json`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Game.PathOfExile2.json`, `site/src/VirtualEconomyIndex.Ingestion/Connectors/PathOfExile/PathOfExile2Connector.cs`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.Game.PathOfExile2.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.PathOfExile2CatalogueImportJob.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.PathOfExile2HistoryImportJob.json`, `site/tests/VirtualEconomyIndex.Data.Tests/Migrations/Exp033AddPathOfExile2/`
+- Read first: `docs/tasks/done/EXP-033.md`; `docs/expansion/how-to-add-a-game.md`
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. The currency market of Path of Exile 2 is public under `/poe2/`, beside the first game.
+
+**Steps.**
+1. Migration with the game row, item classes and release cohort.
+2. Catalogue, prices and history come from the parts of the first game, with their own settings.
+3. The release job shows the game.
+
+**Acceptance.**
+- [ ] The migration test passes; no other game changes.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** An index for this game; earlier leagues.
+
+### EXP-055 Shared parts for games with their own money or exchange
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: contract:ExchangeCatalogueWriter, contract:DailySeriesImporter, contract:GameText
+- Depends on: EXP-033, ING-062
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Shared/ExchangeCatalogue/`, `site/src/VirtualEconomyIndex.Worker/Shared/DailySeriesImport/`, `site/src/VirtualEconomyIndex.Web/Pages/Support/GameText.cs`, `site/src/VirtualEconomyIndex.Web/Components/Formatting/PageCurrency.cs`, `site/tests/VirtualEconomyIndex.Worker.Tests/Shared/ExchangeGamePartsTests.cs`, `site/tests/VirtualEconomyIndex.Web.Tests/Components/Formatting/PageCurrencyTests.cs`
+- Read first: `docs/expansion/how-to-add-a-game.md`
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. The next game costs settings and a reader for its source, not another copy of the same jobs.
+
+**Steps.**
+1. One writer for catalogues and one importer for daily series.
+2. Texts and money per game: a page reads both from settings.
+3. A poll can hand the source the list of items to ask for.
+
+**Acceptance.**
+- [ ] A second run changes no row.
+- [ ] A game without its own text uses the general one.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Moving the older games to these parts.
+
+### EXP-051 Hypixel SkyBlock
 
 - Phase: 1
 - Size: L
 - Model: standard
-- Provides: page:hypixel-skyblock-game-hub, content:hypixel-skyblock-batch-1
-- Depends on: EXP-033, contract:IMarketplaceConnector, contract:AddMarketplaceConnector, contract:RecordedResponseHandler
+- Provides: page:hypixel-skyblock-game-hub, operations:release-hypixel-skyblock
+- Depends on: EXP-055, ING-072
 - Locks: schema
-- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/HypixelSkyBlock/**`, `site/src/VirtualEconomyIndex.Worker/Jobs/HypixelSkyBlockCatalogueImportJob/**`, `docs/expansion/sources/hypixel-skyblock.md`
-- Read first: `docs/expansion/how-to-add-a-game.md`; decision POS-6 (owner decision of 2026-12-22)
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp051AddHypixelSkyBlock*`, `docs/expansion/sources/hypixel-skyblock.md`
+- Read first: `docs/expansion/how-to-add-a-game.md`; `docs/tasks/done/EXP-033.md` and `docs/tasks/done/EXP-054.md`
 
-**Goal.** Every product of the SkyBlock Bazaar has a page with its price in coins.
+**Goal.** Added 2026-12-22 (project manager). The bazaar of Hypixel SkyBlock is public under its own address. The migration name is reserved; no code was in any branch on 2026-12-22.
+
+**Steps.**
+1. Read the terms of the source first and record them in the source file; stop when they forbid the use.
+2. Migration, connector, catalogue, prices and history with the shared parts of EXP-055.
+3. Pages in the money of the game, with the source named; no picture without permission.
+4. The release job shows the game.
 
 **Acceptance.**
-- [x] The source record has the terms, the date and the verdict.
-- [x] The game shows itself once its prices have arrived, without a second migration.
+- [ ] The migration test passes and no test sends a request.
+- [ ] `/hypixel-skyblock/` shows current prices after the release and every address answers 404 before it.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
 
-**Out of scope.** The Auction House; older prices from other sites.
+**Out of scope.** An index; prices in real money where the publisher forbids trade.
+
+### EXP-052 Yu-Gi-Oh! cards
+
+- Phase: 1
+- Size: L
+- Model: standard
+- Provides: page:yu-gi-oh-game-hub, operations:release-yu-gi-oh
+- Depends on: EXP-055, ING-072
+- Locks: schema
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp052AddYuGiOhCards*`, `docs/expansion/sources/yu-gi-oh-cards.md`
+- Read first: `docs/expansion/how-to-add-a-game.md`; `docs/tasks/done/EXP-033.md` and `docs/tasks/done/EXP-054.md`
+
+**Goal.** Added 2026-12-22 (project manager). The prices of Yu-Gi-Oh! cards are public under `/yu-gi-oh/`. Built in another thread on 2026-12-22, with TCGCSV as the source the owner chose; its note comes with that branch.
+
+**Steps.**
+1. Read the terms of the source first and record them in the source file; stop when they forbid the use.
+2. Migration, connector, catalogue, prices and history with the shared parts of EXP-055.
+3. Pages in the money of the game, with the source named; no picture without permission.
+4. The release job shows the game.
+
+**Acceptance.**
+- [ ] The migration test passes and no test sends a request.
+- [ ] `/yu-gi-oh/` shows current prices after the release and every address answers 404 before it.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** An index; prices in real money where the publisher forbids trade.
+
+### EXP-053 Albion Online
+
+- Phase: 1
+- Size: L
+- Model: standard
+- Provides: page:albion-game-hub, operations:release-albion
+- Depends on: EXP-055, ING-072
+- Locks: schema
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp053AddAlbionOnline*`, `docs/expansion/sources/albion-online.md`
+- Read first: `docs/expansion/how-to-add-a-game.md`; `docs/tasks/done/EXP-033.md` and `docs/tasks/done/EXP-054.md`
+
+**Goal.** Added 2026-12-22 (project manager). The markets of Albion Online are public under their own address. In work in another thread on 2026-12-22.
+
+**Steps.**
+1. Read the terms of the source first and record them in the source file; stop when they forbid the use.
+2. Migration, connector, catalogue, prices and history with the shared parts of EXP-055.
+3. Pages in the money of the game, with the source named; no picture without permission.
+4. The release job shows the game.
+
+**Acceptance.**
+- [ ] The migration test passes and no test sends a request.
+- [ ] `/albion/` shows current prices after the release and every address answers 404 before it.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** An index; prices in real money where the publisher forbids trade.
+
+### EXP-056 Index pages and drafts of the newer games go public
+
+- Phase: 2
+- Size: S
+- Model: standard
+- Provides: none
+- Depends on: EXP-012, EXP-027, EXP-029, EXP-031, EXP-033
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.EveOnline.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.FinalFantasy14.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexGw2100.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexOsrs100.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexRs3100.json`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.Indexes.PathOfExile.json`, `content/methodology/osrs-100.md`, `content/methodology/rs3-100.md`, `content/methodology/gw2-100.md`, `content/methodology/eve-100.md`, `content/methodology/ffxiv-100.md`, `content/methodology/poe-currency.md`
+- Read first: `docs/expansion/how-to-add-a-game.md`; the notes of the tasks this one depends on
+
+**Goal.** Added 2026-12-22 (project manager). The indexes of Old School RuneScape, RuneScape 3, Guild Wars 2, EVE Online, Final Fantasy XIV and Path of Exile have no base date, so their pages answer 404 and their method pages and articles are drafts.
+
+**Steps.**
+1. Per index: when the live prices have enough days, set `BaseDateUtc` to the day of the first full set of items.
+2. Read the drafts against the live numbers and publish them.
+
+**Acceptance.**
+- [ ] Each index page answers 200 with a value and a method page.
+- [ ] No published text names a number the site does not show.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** New indexes; Rust, Dota 2 and Team Fortress 2 (EXP-005).
+
+### EXP-057 First articles and terms for Rust, Dota 2, Team Fortress 2 and Guild Wars 2
+
+- Phase: 2
+- Size: M
+- Model: standard
+- Provides: content:steam-games-batch-1
+- Depends on: EXP-006, EXP-029, content:quality-review
+- Locks: none
+- Owned paths: `docs/expansion/content-plan-steam-games.md`
+- Read first: notes of EXP-006 and EXP-029; `docs/08-content-and-growth-plan.md`
+
+**Goal.** Added 2026-12-22 (project manager). EXP-006 and EXP-029 are marked done, but their notes say that most articles and glossary terms are not written. This task holds the rest.
+
+**Steps.**
+1. List what the two tasks asked for and what exists.
+2. Write the articles people search for first, in plain language, with live items in them, and the missing terms.
+
+**Acceptance.**
+- [ ] Every text passes the content checks and links to live pages only.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Index method pages (EXP-005, EXP-056).
+
+### EXP-058 Path of Exile: a new league starts with clean prices
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: none
+- Depends on: EXP-033, EXP-054
+- Locks: schema
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Migrations/*Exp058*`
+- Read first: `docs/tasks/done/EXP-033.md`; the README of the Path of Exile connector
+
+**Goal.** Added 2026-12-22 (project manager). A new league is a new economy. Without this task one line runs through two leagues. It must be ready before the next league of either game starts.
+
+**Steps.**
+1. Migration that removes the prices of the old league, as the README of the connector describes.
+2. Set the name of the new league in the settings of the game.
+
+**Acceptance.**
+- [ ] After the change no price or graph shows a day of the old league, and no other game changes.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Earlier leagues as separate series.

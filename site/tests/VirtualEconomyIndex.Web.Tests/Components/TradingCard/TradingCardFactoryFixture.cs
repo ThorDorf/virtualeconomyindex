@@ -4,10 +4,10 @@ using VirtualEconomyIndex.Web.Features.Images;
 
 namespace VirtualEconomyIndex.Web.Tests.Components.TradingCard;
 
-/// <summary>A card factory for one invented game, <c>cards</c>.</summary>
+/// <summary>A card factory for one game, the invented <c>cards</c> unless another is named.</summary>
 internal static class TradingCardFactoryFixture
 {
-    public static TradingCardFactory Create()
+    public static TradingCardFactory Create(string gameSlug = "cards")
     {
         var options = new TradingCardOptions();
         var game = new TradingCardGameOptions { OtherColour = new TradingCardColourOptions { Tone = TradingCardTone.Dark } };
@@ -18,7 +18,7 @@ internal static class TradingCardFactoryFixture
         game.Foils["Secret"] = TradingCardFoil.Strong;
         game.Foils["Prismatic"] = TradingCardFoil.Full;
         game.Frames["Secret"] = TradingCardFrame.Silver;
-        options.Games["cards"] = game;
+        options.Games[gameSlug] = game;
 
         // A game whose own pictures may be shown, whole and unaltered.
         var pictures = new TradingCardGameOptions { ShowsPictures = true, OtherColour = new TradingCardColourOptions { Hue = 9 } };

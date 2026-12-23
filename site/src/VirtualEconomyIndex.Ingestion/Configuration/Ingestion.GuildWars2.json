@@ -1,0 +1,57 @@
+{
+  "Connectors": {
+    "GuildWars2": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "gw2",
+      "BaseAddress": "https://api.guildwars2.com/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 1 },
+      "MaximumItemsPerCycle": 2000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Item prices: Guild Wars 2 trading post API (ArenaNet). Sales and history: DataWars2",
+      "TermsUrl": "https://www.arena.net/en/legal/content-terms-of-use",
+      "TermsReviewedOnDate": "",
+      "PricesPath": "v2/commerce/prices?ids={0}",
+      "ItemsPath": "v2/items?ids={0}&lang=en",
+      "ItemsPerRequest": 200,
+      "SalesPath": "gw2/v1/items/json?fields=id,1d_sell_sold,7d_sell_value&filter=marketable:TRUE&beautify=min",
+      "SalesTimeoutSeconds": 15,
+      "DailySeriesPath": "gw2/v2/history/json?itemID={0}&start={1}",
+      "CurrencyCode": "GWCOPPER"
+    },
+    "DataWars2": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "BaseAddress": "https://api.datawars2.ie/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 2 },
+      "MaximumItemsPerCycle": 2000,
+      "IncludeInReferencePrice": false,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Sales and history: DataWars2",
+      "TermsUrl": "https://datawars2.ie/",
+      "TermsReviewedOnDate": ""
+    }
+  },
+  "Marketplaces": {
+    "GuildWars2": {
+      "Name": "Trading Post",
+      "Slug": "guild-wars-2-trading-post",
+      "WebsiteUrl": "https://wiki.guildwars2.com/wiki/Trading_Post",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "GWCOPPER",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "GuildWars2": {
+        "Enabled": true,
+        "IntervalSeconds": 3540
+      }
+    }
+  }
+}

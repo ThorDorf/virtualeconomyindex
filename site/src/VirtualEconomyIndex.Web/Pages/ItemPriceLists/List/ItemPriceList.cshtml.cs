@@ -111,19 +111,19 @@ public sealed class ItemPriceListModel(
         var tableHeading = text[listSlug + ".TableHeading"];
         TableHeading = tableHeading.ResourceNotFound ? text["TableHeading"].Value : tableHeading.Value;
         ShowAllColumns = columns == DataTableUrlBuilder.AllColumnsValue;
-        Heading = text.OfGame(gameSlug, listSlug + ".Heading").Value;
+        Heading = text.ForGame(listSlug + ".Heading", gameSlug);
         var lastDate = new DateTimeOffset(list.LastDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
         var game = options.Value.Games[gameSlug];
         GameSlug = gameSlug;
         ExperienceForHighestLevel = game.ExperienceForHighestLevel;
-        SourceUrl = game.SourceUrl;
         NextStages = await BuildNextStagesAsync(gameSlug, listSlug, game, cancellationToken);
-        var listNote = text.OfGame(gameSlug, listSlug + ".Note", game.Lists[listSlug].ExperienceMultiplier, game.ExperienceForHighestLevel.ToString("N0", CultureInfo.InvariantCulture));
+        var listNote = text.ForGame(listSlug + ".Note", gameSlug, game.Lists[listSlug].ExperienceMultiplier, game.ExperienceForHighestLevel.ToString("N0", CultureInfo.InvariantCulture));
+        SourceUrl = game.SourceUrl;
         Notes =
         [
-            text["NotePrices", formatter.FormatDate(lastDate), game.ChangeWindowDaysOf(listSlug)].Value,
-            text["NoteTrades", options.Value.VolumeWindowDays].Value,
-            .. listNote.ResourceNotFound ? Array.Empty<string>() : [listNote.Value],
+            text.ForGame("NotePrices", gameSlug, formatter.FormatDate(lastDate), game.ChangeWindowDaysOf(listSlug)),
+            text.ForGame("NoteTrades", gameSlug, options.Value.VolumeWindowDays),
+            .. listNote == listSlug + ".Note" ? Array.Empty<string>() : [listNote],
         ];
 
         ChangeWindowDays = game.ChangeWindowDaysOf(listSlug);
@@ -131,8 +131,8 @@ public sealed class ItemPriceListModel(
 
         this.SetPageType(WebPageTypes.ItemList);
         this.SetGame(gameSlug, list.GameIdentifier);
-        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text.OfGame(gameSlug, listSlug + ".PageTitle").Value);
-        Metadata.Description = text.OfGame(gameSlug, listSlug + ".PageDescription").Value;
+        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text.ForGame(listSlug + ".PageTitle", gameSlug));
+        Metadata.Description = text.ForGame(listSlug + ".PageDescription", gameSlug);
         Metadata.CanonicalPath = ItemPriceListReader.PathOf(gameSlug, listSlug);
         Metadata.IndexState = list.Rows.Count > 0 ? IndexState.Indexable : IndexState.NoIndex;
         Metadata.ContentModifiedAtUtc = lastDate.UtcDateTime;
@@ -141,7 +141,7 @@ public sealed class ItemPriceListModel(
         [
             new BreadcrumbEntry(text["BreadcrumbHome"].Value, "/"),
             new BreadcrumbEntry(list.GameName, $"/{gameSlug}/"),
-            new BreadcrumbEntry(text.OfGame(gameSlug, listSlug + ".LinkText").Value, null),
+            new BreadcrumbEntry(text.ForGame(listSlug + ".LinkText", gameSlug), null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
         View = View with { Stage = View.Stage with { Trail = [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))] } };

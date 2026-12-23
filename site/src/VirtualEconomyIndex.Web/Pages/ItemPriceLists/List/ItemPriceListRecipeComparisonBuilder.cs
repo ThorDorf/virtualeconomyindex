@@ -9,6 +9,7 @@ using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 
@@ -58,8 +59,8 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
             [BuildTable(gameSlug, listSlug, recipes)],
             null,
             [.. methods.Select(method => new ItemPriceListMethodExplanation(
-                text.OfGame(gameSlug, listSlug + ".Method." + method.Key).Value,
-                text.OfGame(gameSlug, listSlug + ".Method." + method.Key + ".Text").Value,
+                text.ForGame(listSlug + ".Method." + method.Key, gameSlug),
+                text.ForGame(listSlug + ".Method." + method.Key + ".Text", gameSlug),
                 method.Value.SourceUrl))],
             new ItemPriceListMethodLead(lead.Recipe.Title, lead.Recipe.RequiredLevel, lead.Cost, lead.Recipe.Product is not null, lead.Shown, BuildPoints(game, lead.Recipe, prices, methodPrices!.LastDate)));
     }
@@ -184,8 +185,8 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
         }
 
         return new ItemPriceListMethodTable(
-            text.OfGame(gameSlug, listSlug + ".MethodsTableHeading").Value,
-            text.OfGame(gameSlug, listSlug + ".MethodsTableText").Value,
+            text.ForGame(listSlug + ".MethodsTableHeading", gameSlug),
+            text.ForGame(listSlug + ".MethodsTableText", gameSlug),
             columns,
             [.. recipes.Select(recipe => new DataTableRow(new Dictionary<string, IHtmlContent>
             {

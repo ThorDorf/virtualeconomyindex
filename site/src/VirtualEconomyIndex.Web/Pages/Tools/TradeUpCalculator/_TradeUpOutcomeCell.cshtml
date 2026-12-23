@@ -3,4 +3,4 @@
 @model (string GameSlug, TradeUpOutcomeRow Row)
 @inject Microsoft.Extensions.Localization.IStringLocalizer<TradeUpCalculatorModel> Text
 <a href="/@Model.GameSlug/items/@Model.Row.Outcome.ItemKey/">@Model.Row.Outcome.Name</a>
-<span class="form-field__help block">@Text["OutcomeDetail", ExteriorFloatBands.GetLabel((Exterior)Model.Row.Outcome.WearBand), Model.Row.CollectionName]</span>
+<span class="form-field__help block">@Text["OutcomeDetail", Model.Row.Outcome.WearBand is { } wear ? ExteriorFloatBands.GetLabel((Exterior)wear) : Text["WearUnknown"].Value, Model.Row.CollectionName]</span>

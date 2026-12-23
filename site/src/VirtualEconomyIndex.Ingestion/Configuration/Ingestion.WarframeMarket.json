@@ -1,0 +1,59 @@
+{
+  "Connectors": {
+    "WarframeMarket": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "warframe",
+      "BaseAddress": "https://api.warframe.market/",
+      "PollingIntervalSeconds": 300,
+      "RateLimit": { "TokenLimit": 2, "TokensPerPeriod": 2, "PeriodSeconds": 1 },
+      "MaximumItemsPerCycle": 5000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "Backoff": { "InitialPauseSeconds": 900 },
+      "AttributionText": "Item prices: warframe.market. History: relics.run",
+      "TermsUrl": "https://warframe.market/tos",
+      "TermsReviewedOnDate": "",
+      "ItemsPath": "v2/items",
+      "SetPath": "v2/item/{0}/set",
+      "OrdersPath": "v2/orders/item/{0}/top",
+      "RankQuery": "?rank={0}",
+      "ItemsPerPoll": 24,
+      "DailyTradesPath": "history/price_history_{0}.json",
+      "CurrencyCode": "PLATINUM"
+    },
+    "RelicsRun": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "BaseAddress": "https://relics.run/",
+      "PollingIntervalSeconds": 86400,
+      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 1 },
+      "MaximumItemsPerCycle": 5000,
+      "IncludeInReferencePrice": false,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "History: relics.run",
+      "TermsUrl": "https://relics.run/",
+      "TermsReviewedOnDate": ""
+    }
+  },
+  "Marketplaces": {
+    "WarframeMarket": {
+      "Name": "warframe.market",
+      "Slug": "warframe-market",
+      "WebsiteUrl": "https://warframe.market/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "PLATINUM",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "WarframeMarket": {
+        "Enabled": true,
+        "IntervalSeconds": 240,
+        "TimeoutSeconds": 45
+      }
+    }
+  }
+}

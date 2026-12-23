@@ -12,6 +12,7 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Pages.ColourWalls;
 using VirtualEconomyIndex.Web.Pages.ItemLists.List;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Seo.DescriptiveText.Engine;
@@ -127,6 +128,7 @@ public sealed class ItemListPageModelTests : IDisposable
     [InlineData("?price-from=-1")]
     [InlineData("?price-to=abc")]
     [InlineData("?price-to=1&price-to=2")]
+    [InlineData("?price-to=10000000000000000000000000")]
     [InlineData("?page=1")]
     [InlineData("?page=abc")]
     [InlineData("?page=99")]
@@ -211,7 +213,9 @@ public sealed class ItemListPageModelTests : IDisposable
         Assert.Equal(-8m, model.Body.Stage.ChangePercent);
         Assert.Equal("$2.00", model.Body.Stage.Number);
         Assert.Equal("/cs2/items/ak-47-slate/", model.Body.Stage.ActionUrl);
-        Assert.Null(filtered.Body.Stage.ImageKey);
+
+        // A filtered list tells no change, but its first item still gives the page a face.
+        Assert.Equal("redline", filtered.Body.Stage.ImageKey);
         Assert.Null(filtered.Body.Stage.Number);
     }
 
@@ -357,6 +361,7 @@ public sealed class ItemListPageModelTests : IDisposable
                 new FixedAllItemsPageQuery(totalCount: 1)),
             formatter,
             new FakeItemPictureColour(),
+            provider.GetRequiredService<ColourWallReader>(),
             TradingCardFactoryFixture.Create(),
             text,
             provider.GetRequiredService<IOptions<ItemListOptions>>(),

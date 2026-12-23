@@ -6,6 +6,7 @@ using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ItemShowroom;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 
@@ -41,7 +42,7 @@ public sealed class ItemPriceListShowroomBuilder(
             .Where(row => row.UrlPath is not null && row.Closes.Count >= SvgChartRenderer.MinimumPoints)
             .Select(row => BuildStage(gameSlug, page, row, comparison, showroom.ComparisonItemsPerYear, windowDays))
             .ToList();
-        return stages.Count < MinimumStages ? null : new ItemShowroomContent(text.OfGame(gameSlug, "ShowroomLabel").Value, stages, page.Choices, page.ChoicesLabel);
+        return stages.Count < MinimumStages ? null : new ItemShowroomContent(text.ForGame("ShowroomLabel", gameSlug), stages, page.Choices, page.ChoicesLabel);
     }
 
     /// <summary>The name of the item is the headline and that of the page the small line above it. The full number stands on the page of the item.</summary>
@@ -58,7 +59,7 @@ public sealed class ItemPriceListShowroomBuilder(
             Number = scale.Print(row.Price),
             Unit = text["UnitGold"].Value,
             ChangePercent = row.ChangeWindowPercent,
-            ChangeWindow = text.OfWindow("StageChangeWindow", windowDays).Value,
+            ChangeWindow = text.OfWindow("StageChangeWindow", gameSlug, windowDays),
             Note = text["ShowroomNote"].Value,
             Points = [.. row.Closes.Select(close => new ChartPoint(close.Date, close.Price / scale.Size))],
             PointFormat = scale.Format,
@@ -76,11 +77,11 @@ public sealed class ItemPriceListShowroomBuilder(
         var years = Math.Floor(count / comparisonItemsPerYear);
         return count < 2m
             ? null
-            : text.OfGame(
-                gameSlug,
+            : text.ForGame(
                 years < 2m ? "ShowroomComparison" : "ShowroomComparisonYears",
+                gameSlug,
                 char.ToLowerInvariant(row.Name[0]) + row.Name[1..],
                 count.ToString("N0", CultureInfo.InvariantCulture),
-                years.ToString("N0", CultureInfo.InvariantCulture)).Value;
+                years.ToString("N0", CultureInfo.InvariantCulture));
     }
 }

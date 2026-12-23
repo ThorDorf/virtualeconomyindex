@@ -1,3 +1,6 @@
+using System.Text.Json;
+using VirtualEconomyIndex.Domain.Catalogue;
+
 namespace VirtualEconomyIndex.Data.Queries.Catalogue;
 
 /// <summary>The words of an item name that can connect it to other items of its game.</summary>
@@ -24,4 +27,24 @@ internal static class ItemNameWords
             .Take(MaximumCount)
             .ToList();
     }
+
+    /// <summary>
+    /// The part of an item name that says what the item is. A trading card is named "Dark Magician Girl (Starlight Rare) MFC-000"; its
+    /// edition and its number would relate it to every other card of its set, so only "Dark Magician Girl" counts.
+    /// </summary>
+    internal static string NameOf(string itemName, string? attributesJson)
+    {
+        try
+        {
+            return GameAttributeSerializer.Deserialize<CardFacts>(attributesJson)?.CardName is { Length: > 0 } cardName
+                ? cardName.Split(" (", 2)[0]
+                : itemName;
+        }
+        catch (JsonException)
+        {
+            return itemName;
+        }
+    }
+
+    private sealed record CardFacts(string? CardName);
 }

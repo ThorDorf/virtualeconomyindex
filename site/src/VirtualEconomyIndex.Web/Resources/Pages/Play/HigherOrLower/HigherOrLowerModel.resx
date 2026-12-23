@@ -4,14 +4,24 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="PageTitle" xml:space="preserve"><value>Higher or Lower: Guess CS2 Skin Prices</value></data>
-  <data name="PageDescription" xml:space="preserve"><value>Two Counter-Strike 2 items, one price shown. Does the other cost more or less? A new round every day, the same for everybody, and free games after that.</value></data>
-  <data name="Heading" xml:space="preserve"><value>Higher or lower</value></data>
-  <data name="Introduction" xml:space="preserve"><value>You see the price of one Counter-Strike 2 item. Does the next one cost more or less? Everybody gets the same {0} questions each day.</value></data>
+  <data name="PageTitle.cs2" xml:space="preserve"><value>Higher or Lower: Guess CS2 Skin Prices</value></data>
+  <data name="PageDescription.cs2" xml:space="preserve"><value>Two Counter-Strike 2 items, one price shown. Does the other cost more or less? A new round every day, the same for everybody, and free games after that.</value></data>
+  <data name="Heading.cs2" xml:space="preserve"><value>Higher or lower</value></data>
+  <data name="Introduction.cs2" xml:space="preserve"><value>You see the price of one Counter-Strike 2 item. Does the next one cost more or less? Everybody gets the same {0} questions each day.</value></data>
+  <data name="PageTitle" xml:space="preserve"><value>Higher or Lower: Guess {0} Item Prices</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>Two items of {0}, one price shown. Does the other cost more or less? A new round every day, the same for everybody, and free games.</value></data>
+  <data name="Heading" xml:space="preserve"><value>Higher or lower: {0}</value></data>
+  <data name="Introduction" xml:space="preserve"><value>You see the price of one item of {1}. Does the next one cost more or less? Everybody gets the same {0} questions each day.</value></data>
+  <data name="ResultFirstLine" xml:space="preserve"><value>Higher or lower, {0} prices of {1}: {2} of {3}</value></data>
+  <data name="OtherGamesHeading" xml:space="preserve"><value>Play it with another game</value></data>
+  <data name="OtherGameText" xml:space="preserve"><value>A new round every day, on real prices.</value></data>
+  <data name="BreadcrumbGame" xml:space="preserve"><value>Higher or lower</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="QuestionNumberDaily" xml:space="preserve"><value>Question {0} of {1}</value></data>
   <data name="QuestionNumberFree" xml:space="preserve"><value>Question {0}</value></data>
-  <data name="Score" xml:space="preserve"><value>{0} right, {1} in a row</value></data>
+  <data name="Score" xml:space="preserve"><value>{0} right</value></data>
+  <data name="StreakUnit" xml:space="preserve"><value>in a row</value></data>
+  <data name="HiddenNumber" xml:space="preserve"><value>?</value></data>
   <data name="Right" xml:space="preserve"><value>Right.</value></data>
   <data name="Wrong" xml:space="preserve"><value>Wrong.</value></data>
   <data name="CostsMore" xml:space="preserve"><value>It costs more.</value></data>
@@ -29,7 +39,7 @@
   <data name="PlayFreeAgain" xml:space="preserve"><value>Play again</value></data>
   <data name="PlayDaily" xml:space="preserve"><value>Play the daily round</value></data>
   <data name="CopyLabel" xml:space="preserve"><value>Your result, ready to copy. It does not give the answers away.</value></data>
-  <data name="ResultFirstLine" xml:space="preserve"><value>Higher or lower, prices of {0}: {1} of {2}</value></data>
+  <data name="ResultFirstLine.cs2" xml:space="preserve"><value>Higher or lower, prices of {1}: {2} of {3}</value></data>
   <data name="ItemsHeading" xml:space="preserve"><value>The items and their prices</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No round today</value></data>
   <data name="EmptyText" xml:space="preserve"><value>There are not enough fresh prices for a fair round right now. Please come back later.</value></data>

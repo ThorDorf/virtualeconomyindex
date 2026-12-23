@@ -6,9 +6,9 @@
       "BaseAddress": "https://api.waxpeer.com/",
       "PollingIntervalSeconds": 600,
       "RateLimit": {
-        "TokenLimit": 1,
+        "TokenLimit": 10,
         "TokensPerPeriod": 1,
-        "PeriodSeconds": 300
+        "PeriodSeconds": 30
       },
       "MaximumItemsPerCycle": 2000,
       "IncludeInReferencePrice": true,
@@ -17,7 +17,21 @@
       "TermsUrl": "https://docs.waxpeer.com/",
       "TermsReviewedOnDate": "2026-12-18",
       "PriceDivisor": 1000,
-      "GameParameter": "csgo"
+      "GameParameter": "csgo",
+      "Games": {
+        "rust": {
+          "Enabled": true,
+          "SourceGameKey": "rust"
+        },
+        "dota2": {
+          "Enabled": true,
+          "SourceGameKey": "dota2"
+        },
+        "tf2": {
+          "Enabled": true,
+          "SourceGameKey": "tf2"
+        }
+      }
     }
   },
   "Marketplaces": {
@@ -41,6 +55,11 @@
         "SourceUrl": "https://faq.waxpeer.com/faq/fees-sell"
       },
       "ListingUrlTemplate": "https://waxpeer.com/{marketHashNameSlug}/item",
+      "GameListingUrlTemplates": {
+        "rust": "https://waxpeer.com/rust/{marketHashNameSlug}/item",
+        "dota2": "https://waxpeer.com/dota2/{marketHashNameSlug}/item",
+        "tf2": "https://waxpeer.com/tf2/{marketHashNameSlug}/item"
+      },
       "AffiliateUrlTemplate": "",
       "AffiliateEnabled": false
     }
@@ -49,7 +68,19 @@
     "ConnectorPollingJob": {
       "Waxpeer": {
         "Enabled": true,
-        "IntervalSeconds": 600
+        "IntervalSeconds": 600,
+        "rust": {
+          "Enabled": true,
+          "IntervalSeconds": 1800
+        },
+        "dota2": {
+          "Enabled": true,
+          "IntervalSeconds": 1800
+        },
+        "tf2": {
+          "Enabled": true,
+          "IntervalSeconds": 1800
+        }
       }
     }
   }

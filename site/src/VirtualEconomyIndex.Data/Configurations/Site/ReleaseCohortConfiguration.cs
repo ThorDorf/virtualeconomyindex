@@ -30,7 +30,13 @@ internal sealed class ReleaseCohortConfiguration : IEntityTypeConfiguration<Rele
             Seed(5, 20000),
 
             // The pilot cohort of Old School RuneScape (EXP-012) is open from the start: the game itself decides when its pages exist.
-            Seed(90, 5000, ReleaseCohortStatus.Open));
+            Seed(90, 5000, ReleaseCohortStatus.Open),
+
+            // The same for Guild Wars 2 (EXP-029).
+            Seed(91, 5000, ReleaseCohortStatus.Open),
+
+            // And for Warframe (EXP-035).
+            Seed(92, 5000, ReleaseCohortStatus.Open));
     }
 
     private static ReleaseCohort Seed(short cohortNumber, int sizeLimit, ReleaseCohortStatus status = ReleaseCohortStatus.Planned)

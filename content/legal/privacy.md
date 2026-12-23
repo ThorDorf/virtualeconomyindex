@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-22
+updated: 2026-12-23
 machine-assisted: true
 related-tools: []
 related-items: []
@@ -38,6 +38,7 @@ We collect only what is in this table. We do not collect your date of birth, you
 | Google account identifier and email | Sign-in | Contract | Same as the account |
 | Inventory contents and inventory value history | The inventory-value feature you asked for | Contract | Until you disconnect the inventory or delete the account |
 | Watchlists, portfolios, alert rules | Features you use | Contract | Same as the account |
+| Your watchlist without an account: the items you starred and when. It is kept in your own browser. We receive it only to look up the prices when you open the list, and do not store it unless you are signed in | Show the items you follow | The feature you asked for | Until you clear your browser data |
 | Alert channels: Telegram chat identifier, Discord user identifier or webhook URL, web push subscription | Deliver your alerts | Contract | Until you remove the channel. Push subscriptions are deleted on the first permanent delivery failure |
 | Public profile (name, inventory value, holdings) | Opt-in public pages and leaderboards | Consent | Until you turn it off. The page then returns 404 within one hour |
 | Subscription status and the payment provider's customer identifier | Give access to paid features | Contract | Bookkeeping records: 5 years after the end of the financial year |
@@ -48,7 +49,7 @@ We collect only what is in this table. We do not collect your date of birth, you
 
 Profiles, inventories and portfolios are private by default. A profile becomes public only when you turn on a clearly worded switch, which is off by default and is not part of sign-up. Public profile pages are hidden from search engines unless you turn on a second switch. We never build pages about Steam users who have not signed in.
 
-No advertising or analytics cookie is set before you consent. Our own page-view counter sets no cookie and stores no address. See the [cookie page](/legal/cookies/) for the full list.
+No analytics cookie is set before you consent. We show no advertising from others today, so no advertising cookie is set at all. When we start showing advertising from Google, Google and its partners will use cookies to show advertisements based on your visits to this and other sites. In the European Economic Area, the United Kingdom and Switzerland that happens only after you consent, and everyone can switch off personalised advertising in [Google's Ads Settings](https://www.google.com/settings/ads). The [cookie page](/legal/cookies/) says more. Our own page-view counter sets no cookie and stores no address. See the [cookie page](/legal/cookies/) for the full list.
 
 ## Which legitimate interests do we rely on?
 

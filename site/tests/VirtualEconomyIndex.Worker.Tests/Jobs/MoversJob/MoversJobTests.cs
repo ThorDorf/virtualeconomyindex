@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -81,6 +82,57 @@ public sealed class MoversJobTests
     }
 
     [Fact]
+    public void Old_School_RuneScape_has_its_own_filters_and_every_other_game_the_shared_ones()
+    {
+        var options = Options(Fragment());
+
+        Assert.Equal(new MoversRules(1.00m, 3, 40), options.RulesOf("cs2"));
+        Assert.Equal(new MoversRules(1000m, 1, 40, 20_000_000m, new MoversSteadyPriceOptions()), options.RulesOf("osrs"));
+    }
+
+    [Fact]
+    public void Decimal_filters_are_read_and_checked_on_a_server_with_a_decimal_comma()
+    {
+        var culture = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("da-DK");
+        try
+        {
+            var options = Options(new ConfigurationBuilder()
+                .AddConfiguration(Fragment())
+                .AddInMemoryCollection(new Dictionary<string, string?> { ["Movers:Games:poe:MinimumPrice"] = "0.5" })
+                .Build());
+
+            Assert.Equal(0.5m, options.RulesOf("poe").MinimumPrice);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
+    }
+
+    [Fact]
+    public void A_filter_of_a_game_outside_its_range_fails_validation() =>
+        Assert.Throws<OptionsValidationException>(() => Options(new ConfigurationBuilder()
+            .AddConfiguration(Fragment())
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Movers:Games:osrs:MinimumMarketplaces"] = "0" })
+            .Build()));
+
+    [Theory]
+    [InlineData(110, 120, 90, 100, true)]
+    [InlineData(80, 85, 90, 100, true)]
+    [InlineData(95, 120, 90, 100, false)]
+    [InlineData(100, 120, 90, 100, false)]
+    public void A_move_counts_only_when_the_prices_of_both_ends_do_not_overlap(decimal nowLowest, decimal nowHighest, decimal startLowest, decimal startHighest, bool counts)
+    {
+        var ranges = new MoverPriceRanges(1, new MoverPriceRange(nowLowest, nowHighest), new MoverPriceRange(startLowest, startHighest), null, null);
+        var candidate = new MoverCandidate(1, 1, nowHighest, 20m, 20m, 20m, ranges);
+
+        Assert.Equal(counts ? 20m : null, candidate.ChangeFor(MoversWindowKeys.Hours24));
+        Assert.Null(candidate.ChangeFor(MoversWindowKeys.Days7));
+        Assert.Null(candidate.ChangeFor(MoversWindowKeys.Days30));
+    }
+
+    [Fact]
     public void An_unknown_window_key_fails_validation()
     {
         var configuration = new ConfigurationBuilder()
@@ -91,6 +143,14 @@ public sealed class MoversJobTests
         using var provider = services.BuildServiceProvider();
 
         Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptions<MoversJobOptions>>().Value);
+    }
+
+    private static MoversJobOptions Options(IConfiguration configuration)
+    {
+        var services = new ServiceCollection();
+        services.AddMoversJob(configuration);
+        using var provider = services.BuildServiceProvider();
+        return provider.GetRequiredService<IOptions<MoversJobOptions>>().Value;
     }
 
     private static MoverCandidate Candidate(int variant, decimal price, decimal? change24Hours) =>

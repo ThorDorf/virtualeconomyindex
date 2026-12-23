@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
+using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.ItemPriceLists.List;
@@ -26,9 +27,9 @@ public sealed class ItemPriceListConfigurationTests
         {
             Assert.All(
                 RequiredTexts,
-                key => Assert.False(text.OfGame(gameSlug, slug + "." + key).ResourceNotFound, slug + "." + key));
-            Assert.InRange(text.OfGame(gameSlug, slug + ".PageDescription").Value.Length, 120, 155);
-            Assert.Equal(gameSlug == "rs3", text.OfGame(gameSlug, slug + ".Heading").Value.EndsWith("RuneScape 3", StringComparison.Ordinal));
+                key => Assert.NotEqual(slug + "." + key, text.ForGame(slug + "." + key, gameSlug)));
+            Assert.InRange(text.ForGame(slug + ".PageDescription", gameSlug).Length, 120, 155);
+            Assert.Equal(gameSlug == "rs3", text.ForGame(slug + ".Heading", gameSlug).EndsWith("RuneScape 3", StringComparison.Ordinal));
             Assert.Equal(list.Items.Count, list.Items.Select(item => item.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
         }
 
@@ -36,11 +37,11 @@ public sealed class ItemPriceListConfigurationTests
 
         foreach (var (slug, list) in lists.Where(list => list.Value.Methods.Values.Any(method => method.Recipes.Count > 0)))
         {
-            Assert.All([".MethodsTableHeading", ".MethodsTableText", ".TableHeading", ".Note"], suffix => Assert.False(text.OfGame(gameSlug, slug + suffix, 1m, "13,034,431").ResourceNotFound, slug + suffix));
+            Assert.All([".MethodsTableHeading", ".MethodsTableText", ".TableHeading", ".Note"], suffix => Assert.NotEqual(slug + suffix, text.ForGame(slug + suffix, gameSlug, 1m, "13,034,431")));
             Assert.All(list.Methods, method =>
             {
-                Assert.False(text.OfGame(gameSlug, slug + ".Method." + method.Key).ResourceNotFound, method.Key);
-                Assert.False(text.OfGame(gameSlug, slug + ".Method." + method.Key + ".Text").ResourceNotFound, method.Key);
+                Assert.NotEqual(slug + ".Method." + method.Key, text.ForGame(slug + ".Method." + method.Key, gameSlug));
+                Assert.NotEqual(slug + ".Method." + method.Key + ".Text", text.ForGame(slug + ".Method." + method.Key + ".Text", gameSlug));
                 Assert.StartsWith(gameSlug == "rs3" ? "https://runescape.wiki/w/" : "https://oldschool.runescape.wiki/w/", method.Value.SourceUrl, StringComparison.Ordinal);
             });
             Assert.All(list.Methods.Values.SelectMany(method => method.Recipes), recipe =>

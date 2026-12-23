@@ -6,6 +6,7 @@ public sealed class WhereNext
     public static string Path(WhereNextPlace place) => place switch
     {
         WhereNextPlace.Game => "/play/higher-or-lower/",
+        WhereNextPlace.Movers => "/movers/",
         WhereNextPlace.Indexes => "/indexes/",
         WhereNextPlace.Marketplaces => "/marketplaces/",
         _ => throw new ArgumentOutOfRangeException(nameof(place), place, "The place has no address."),

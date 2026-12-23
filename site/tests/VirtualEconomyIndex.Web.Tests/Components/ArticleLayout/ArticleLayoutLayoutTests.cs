@@ -60,7 +60,7 @@ public sealed class ArticleLayoutLayoutTests : IClassFixture<ArticleLayoutLayout
         var page = await LoadPageAsync(ArticleLayoutProbePage.RoutePath + "?details=1");
 
         Assert.NotNull(page.QuerySelector(".article-layout__byline #probe-byline"));
-        Assert.Equal("probe-after", page.QuerySelector("div.article-layout")!.LastElementChild!.Id);
+        Assert.Equal("probe-after", page.QuerySelector("div.article-layout")!.NextElementSibling!.Id);
     }
 
     private static string Describe(IElement element)

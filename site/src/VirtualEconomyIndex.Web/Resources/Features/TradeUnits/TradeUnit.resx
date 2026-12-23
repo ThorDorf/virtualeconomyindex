@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="One.tf2" xml:space="preserve"><value>1 key</value></data>
+  <data name="Many.tf2" xml:space="preserve"><value>{0} keys</value></data>
+  <data name="Name.tf2" xml:space="preserve"><value>One key</value></data>
+  <data name="Lead.tf2" xml:space="preserve"><value>Players pay each other in Mann Co. Supply Crate Keys. Ten keys cost {0}, a hundred {1}.</value></data>
+  <data name="Action.tf2" xml:space="preserve"><value>See the key</value></data>
+</root>

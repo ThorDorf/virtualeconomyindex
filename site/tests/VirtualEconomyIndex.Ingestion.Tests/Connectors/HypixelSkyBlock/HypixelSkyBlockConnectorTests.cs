@@ -5,7 +5,7 @@ using VirtualEconomyIndex.Ingestion.Tests.Shared.Testing;
 
 namespace VirtualEconomyIndex.Ingestion.Tests.Connectors.HypixelSkyBlock;
 
-/// <summary>The fixture was recorded on 22 December 2026 and cut to six products; only its time was moved to one minute before the test clock.</summary>
+/// <summary>The fixture was recorded on 22 December 2026 and cut to six products; two values were changed: its time, to one minute before the test clock, and the purchases of Vampiric Vitality IX, from 0 to 19.</summary>
 public sealed class HypixelSkyBlockConnectorTests
 {
     private const string BazaarPath = "/v2/skyblock/bazaar";
@@ -29,7 +29,7 @@ public sealed class HypixelSkyBlockConnectorTests
         // The source writes LOG:2; a colon cannot stand in a configuration key.
         Assert.Equal(28.9m, observations.Single(observation => observation.ExternalItemIdentifier == "LOG-2").LowestPrice);
 
-        // Left out: a product without an offer, and one that nobody bought in seven days although it is on offer.
+        // Left out: a product without an offer, and one that was bought 19 times in seven days, one too few.
         Assert.Equal(4, observations.Count);
     }
 

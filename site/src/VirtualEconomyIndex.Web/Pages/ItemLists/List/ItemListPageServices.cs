@@ -4,6 +4,7 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.ColourWalls;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Seo.DescriptiveText.Engine;
 using VirtualEconomyIndex.Web.Seo.DescriptiveText.Group;
@@ -26,6 +27,7 @@ public sealed record ItemListPageServices(
     ItemListLinks Links,
     IDisplayFormatter Formatter,
     IItemPictureColour PictureColour,
+    ColourWallReader ColourWalls,
     TradingCardFactory TradingCards,
     IStringLocalizer<ItemListText> Text,
     IOptions<ItemListOptions> Options,

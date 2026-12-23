@@ -65,6 +65,14 @@
   text-decoration: none;
 }
 
+.site-footer__button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
 @media (hover: hover) {
   .site-footer__link:hover {
     color: var(--color-ink);
@@ -121,6 +129,13 @@
   border-top: var(--border-width) solid var(--color-border);
 }
 
+/* Two lists side by side keep the footer of a phone short. */
+@media (width < 40rem) {
+  .site-footer__navigation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (width >= 40rem) {
   .site-footer__navigation {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -156,7 +171,18 @@
   }
 
   .site-footer__navigation {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  }
+
+  /* A long list stands in two columns, so that it does not make the whole footer tall. */
+  .site-footer__column:has(.site-footer__list > :nth-child(10)) {
+    grid-column: span 2;
+  }
+
+  .site-footer__list:has(> :nth-child(10)) {
+    display: block;
+    columns: 2;
+    column-gap: calc(var(--spacing) * 8);
   }
 }
 

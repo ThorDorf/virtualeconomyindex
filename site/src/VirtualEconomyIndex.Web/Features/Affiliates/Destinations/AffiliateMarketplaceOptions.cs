@@ -18,6 +18,9 @@ public sealed class AffiliateMarketplaceOptions
     /// </summary>
     public string ListingUrlTemplate { get; set; } = string.Empty;
 
+    /// <summary>The template of a game whose item pages have another address, by game slug; the others use <see cref="ListingUrlTemplate"/>.</summary>
+    public Dictionary<string, string> GameListingUrlTemplates { get; } = new(StringComparer.Ordinal);
+
     /// <summary>Plan section 5.2 rule 8: when false, the plain listing URL is used.</summary>
     public bool AffiliateEnabled { get; set; }
 

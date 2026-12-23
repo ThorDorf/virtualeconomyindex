@@ -8,14 +8,14 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 machine-assisted: true
 marketplace: waxpeer
 disclosure: none
 type: marketplace
 ---
 
-Waxpeer is a peer-to-peer marketplace for Counter-Strike 2 items. This page sets out what it is, what it charges, how deposits and cash-outs work and how its prices are measured against the reference price on this site. It describes the marketplace only and does not rank it against others.
+Waxpeer is a peer-to-peer marketplace for Counter-Strike 2 items. This page sets out what it is, what it charges, how deposits and cash-outs work and which of its prices are the lowest we see. It describes the marketplace only and does not rank it against others.
 
 ## What it is
 
@@ -25,7 +25,7 @@ The footer of Waxpeer's home page names the operating company as Peer Software L
 
 Sources: https://waxpeer.com/ (home page footer, read 17 Dec 2026).
 
-## Fees
+## What it costs
 
 The seller fee on Waxpeer is {{fee:waxpeer:seller}}. The buyer fee is {{fee:waxpeer:buyer}}. Deposits carry {{fee:waxpeer:deposit}}, and withdrawals carry {{fee:waxpeer:withdrawal}}.
 
@@ -35,17 +35,17 @@ A fee we have not confirmed on the marketplace's own fee page is shown as 'fee n
 
 ## Payment and cash-out
 
-Waxpeer's home page says that balances can be topped up with crypto, a bank card or a Single Euro Payments Area (SEPA) bank transfer. The home page read for this draft lists no cash-out method.
+Waxpeer's home page says that balances can be topped up with crypto, a bank card or a Single Euro Payments Area (SEPA) bank transfer. The home page lists no way to cash out.
 
 Sources: https://waxpeer.com/ (home page, read 17 Dec 2026).
 
 ## How its prices compare
 
-Every Counter-Strike 2 item on this site has a reference price, which is the median of the lowest asks across marketplaces with a current price. The table below sets the average price level of each marketplace, Waxpeer included, against that reference price, so readers can see where Waxpeer's prices sit.
+The table below shows, for each marketplace, how many items have a price there and how many of them have their lowest price there.
 
 {{table:marketplace-price-levels}}
 
-The price level chart on this page draws the median difference between Waxpeer's prices and the reference price over the last 90 days.
+A larger share means that more items are cheapest on that marketplace. It says nothing about one item: open the page of the item to see its price on every marketplace.
 
 ## Things to know
 
@@ -61,8 +61,8 @@ A seller pays {{fee:waxpeer:seller}} on a sale. The fee table above lists every 
 
 ### How do its prices compare with other marketplaces?
 
-The price level table above sets Waxpeer against the reference price and against the other marketplaces this site tracks. Comparison tables show the listed ask and the total buyer price, which adds the buyer fee from the fee table, so the figures can be read side by side.
+The table above shows how often Waxpeer has the lowest price. Prices differ by item and by day, so compare the item you want.
 
 ### Where do the numbers on this page come from?
 
-Every price, change and index value on this page comes from this site's own price observations. Each one carries the marketplace it came from and the time it was observed. Fee values come from the fee settings of this site, and the date beside them is the date they were last checked. Facts about Waxpeer's operator and payment methods come from the Waxpeer website, and the source is named beside each of them.
+Every price, change and index value on this page comes from this site's own price observations. The page shows when its prices were last collected. Fee values come from the fee settings of this site, and the date beside them is the date they were last checked. Facts about Waxpeer's operator and payment methods come from the Waxpeer website, and the source is named beside each of them.

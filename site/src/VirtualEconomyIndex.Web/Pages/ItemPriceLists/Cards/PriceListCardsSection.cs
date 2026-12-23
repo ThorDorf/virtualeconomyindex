@@ -65,7 +65,7 @@ public sealed class PriceListCardsSection(
         string gameSlug, string listSlug, ItemPriceListDefinition definition, ItemPriceListReadModel list, CancellationToken cancellationToken)
     {
         var stage = viewBuilder.BuildNextStage(gameSlug, listSlug, list);
-        var name = text.OfGame(gameSlug, listSlug + ".LinkText").Value;
+        var name = text.ForGame(listSlug + ".LinkText", gameSlug);
         string? figure = null;
         string? note = null;
         var line = (stage.Points ?? []).Select(point => point.Value).ToList();

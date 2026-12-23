@@ -1,5 +1,6 @@
 @model VirtualEconomyIndex.Web.Pages.ItemPriceLists.Board.ExchangeBoardContent
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.ItemPriceLists.List.ItemPriceListModel> Text
+<require-style name="exchange-board" />
 <require-script name="exchange-board" />
 <section class="page-section exchange-board@(Model.PageName is null ? null : " exchange-board--opening")" aria-labelledby="exchange-board-heading" data-enhance="exchange-board" data-ground="board" data-item-tint="@Model.Tint">
   @if (Model.PageName is null)
