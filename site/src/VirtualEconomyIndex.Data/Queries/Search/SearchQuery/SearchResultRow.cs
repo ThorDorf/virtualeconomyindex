@@ -11,6 +11,8 @@ internal sealed class SearchResultRow
 
     public string Title { get; init; } = string.Empty;
 
+    public string SearchText { get; init; } = string.Empty;
+
     public string UrlPath { get; init; } = string.Empty;
 
     public string? ImageFileName { get; init; }
@@ -20,6 +22,4 @@ internal sealed class SearchResultRow
     public string? NativeCurrencyCode { get; init; }
 
     public bool IsPrefixMatch { get; init; }
-
-    public int SharedLetterPairs { get; init; }
 }

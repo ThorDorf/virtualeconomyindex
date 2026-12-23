@@ -54,6 +54,7 @@ public sealed class SearchQueryTests
     [InlineData("ak47 redline", RedlineTitle)]
     [InlineData("ak 47 redline", RedlineTitle)]
     [InlineData("redlime", RedlineTitle)]
+    [InlineData("titann holo", "Sticker | Titan (Holo) | Katowice 2014")]
     [InlineData("titan holo", "Sticker | Titan (Holo) | Katowice 2014")]
     [InlineData("dreams and nightmares", "Dreams & Nightmares Case")]
     [InlineData("shadow case", "Shadow Case")]
@@ -71,13 +72,22 @@ public sealed class SearchQueryTests
         Assert.Equal(expectedTitle, result.Results[0].Title);
     }
 
-    [Fact]
-    public void ATitleThatSharesClearlyFewerLettersThanTheBestIsLeftOut()
+    [Theory]
+    [InlineData("kerambit", "\u2605 Karambit | Fade")]
+    [InlineData("titann", "Sticker | Titan (Holo) | Katowice 2014")]
+    [InlineData("awp asimov field tested", "AWP | Asiimov")]
+    [InlineData("deagle blaze", "Desert Eagle | Blaze")]
+    [InlineData("ft redline", RedlineTitle)]
+    [InlineData("csmoney", null)]
+    [InlineData("roblox", null)]
+    public void AMisspeltTextKeepsOnlyTheTitlesItCanMean(string text, string? expectedTitle)
     {
-        List<SearchResultRow> rows = [new() { Title = "Kilowatt Case", SharedLetterPairs = 7 }, new() { Title = "Waterfall", SharedLetterPairs = 5 }];
+        string[] titles = ["\u2605 Karambit | Fade", "Sticker | Gambit | Krakow 2017", "Sticker | Titan (Holo) | Katowice 2014", "Sticker | Votann", "AWP | Asiimov", "P90 | Asiimov", "Desert Eagle | Blaze", RedlineTitle, "Dirty Money", "Roadblock"];
+        var rows = titles.Select(title => new SearchResultRow { Title = title, SearchText = title + " FieldTested" }).ToList();
 
-        Assert.Equal("Kilowatt Case", Assert.Single(SearchQuery.KeepClosest(rows)).Title);
-        Assert.Empty(SearchQuery.KeepClosest([]));
+        var kept = SimilarTitleRanking.Rank(rows, SearchText.Parse(text)).Select(row => row.Title);
+
+        Assert.Equal(expectedTitle is null ? [] : [expectedTitle], kept);
     }
 
     [Theory]

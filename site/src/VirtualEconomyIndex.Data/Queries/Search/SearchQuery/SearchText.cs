@@ -20,30 +20,23 @@ internal sealed record SearchText(string Value, IReadOnlyList<string> Words)
     /// Left out of the typed text only, unless there is nothing else: titles write "Dreams &amp; Nightmares", and "kilowatt case
     /// price" means the page of the case.
     /// </summary>
-    private static readonly string[] FillerWords = ["and", "price", "prices"];
-
-    /// <summary>The different pairs of neighbouring letters in the words.</summary>
-    public IReadOnlyList<string> LetterPairs { get; } = Words
-        .SelectMany(word => Enumerable.Range(0, Math.Max(0, word.Length - 1)).Select(index => word.Substring(index, 2)))
-        .Distinct(StringComparer.OrdinalIgnoreCase)
-        .ToList();
+    private static readonly string[] FillerWords = ["and", "price", "prices", "skin", "skins"];
 
     public static SearchText Parse(string text)
     {
-        foreach (var character in IgnoredCharacters)
-        {
-            text = text.Replace(character, string.Empty, StringComparison.Ordinal);
-        }
-
-        var words = text
-            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
-            .Where(word => !IgnoredWords.Contains(word, StringComparer.Ordinal))
-            .ToList();
+        var words = RemovePunctuation(text).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
         var meaningful = words.Where(word => !FillerWords.Contains(word, StringComparer.OrdinalIgnoreCase)).ToList();
         var kept = (meaningful.Count > 0 ? meaningful : words).Take(MaximumWords).ToList();
         return new SearchText(string.Join(' ', kept), kept);
     }
+
+    /// <summary>The words of a text without the ignored punctuation.</summary>
+    public static List<string> RemovePunctuation(string text) => IgnoredCharacters
+        .Aggregate(text, (current, character) => current.Replace(character, string.Empty, StringComparison.Ordinal))
+        .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+        .Where(word => !IgnoredWords.Contains(word, StringComparer.Ordinal))
+        .ToList();
 
     /// <summary>The SQL expression that writes a column the way <see cref="Parse"/> writes the text.</summary>
     public static string NormalizedColumn(string column)
