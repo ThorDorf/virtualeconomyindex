@@ -151,9 +151,10 @@ public sealed partial class TradingCardsHistoryImportJob(
             return (null, "The history waits for the card import.");
         }
 
+        var gameSlug = game.GameSlug.Length > 0 ? game.GameSlug : slug;
         var variants = game.ProductAttribute.Length > 0
-            ? await store.ReadMainVariantsByProductAsync(slug, game.ProductAttribute, game.Finish, cancellationToken)
-            : await store.ReadMainVariantsAsync(slug, game.MarketplaceSlug, cancellationToken);
+            ? await store.ReadMainVariantsByProductAsync(gameSlug, game.ProductAttribute, game.Finish, cancellationToken)
+            : await store.ReadMainVariantsAsync(gameSlug, game.MarketplaceSlug, game.SealedKinds, cancellationToken);
         return variants.Count < game.MinimumCards
             ? (null, string.Create(CultureInfo.InvariantCulture, $"{variants.Count} of {game.MinimumCards} cards imported; the history waits for them."))
             : (new CardGame(game.ProgressName, game.CategoryIdentifier ?? cardOptions.Get(game.ConnectorName).CategoryIdentifier, SelectVariants(variants, game, progress), progress), string.Empty);

@@ -1,0 +1,34 @@
+@page "/{gameSlug:game}/{categorySlug:sealedboxes}/"
+@model VirtualEconomyIndex.Web.Pages.SealedBoxes.List.SealedBoxListModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Pages.SealedBoxes.List
+<require-style name="exchange-board" />
+<require-style name="sealed-box-list" />
+<require-script name="exchange-board" />
+<section class="page-section exchange-board sealed-box-list" aria-labelledby="sealed-box-list-heading" data-enhance="exchange-board" data-ground="board" data-item-tint="8">
+  <vc:breadcrumb trail="@Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList()" />
+  <h1 id="sealed-box-list-heading">@Model.Heading</h1>
+  <p class="exchange-board__note">@Model.Note</p>
+  <vc:choice-control label="@Model.Text["KindsLabel"].Value" items="@Model.Kinds" />
+  <partial name="~/Pages/SealedBoxes/List/_SealedBoxTable.cshtml" model='new SealedBoxTable(Model.Heading, Model.ChangeHeading, Model.Rows)' />
+  <p class="exchange-board__note sealed-box-list__sources">@Model.Text["Prices"] <time relative-prefix="@Model.Text["UpdatedPrefix"].Value" relative-to="@Model.UpdatedAt"></time>
+    @if (Model.Sources.Count > 0)
+    {
+      <br />@Model.Text["ShopPrices"]
+      @for (var index = 0; index < Model.Sources.Count; index++)
+      {
+        <text>@(index == 0 ? null : ", ")</text><a href="@Model.Sources[index].Url" rel="nofollow">@Model.Sources[index].Name</a>
+      }
+    }
+  </p>
+</section>
+@if (Model.OtherRows.Count > 0)
+{
+  <section class="page-section exchange-board sealed-box-list" aria-labelledby="sealed-box-others-heading" data-enhance="exchange-board" data-ground="board" data-item-tint="8">
+    <h2 id="sealed-box-others-heading">@Model.Text["OthersHeading"]</h2>
+    <partial name="~/Pages/SealedBoxes/List/_SealedBoxTable.cshtml" model='new SealedBoxTable(Model.Text["OthersHeading"].Value, Model.ChangeHeading, Model.OtherRows, HasShopPrices: false)' />
+  </section>
+}
+<vc:related-articles />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
