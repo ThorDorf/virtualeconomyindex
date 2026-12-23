@@ -15,6 +15,12 @@ public static class AccountPaths
     public const string Delete = "/account/delete/";
 
     /// <summary>The query parameter that holds where a visitor goes after signing in.</summary>
+    public const string Newsletter = "/account/newsletter/";
+
+    public const string NewsletterConfirm = "/account/newsletter/confirm/";
+
+    public const string NewsletterUnsubscribe = "/account/newsletter/unsubscribe/";
+
     public const string ReturnParameter = "return";
 
     private const int MaximumReturnLength = 800;

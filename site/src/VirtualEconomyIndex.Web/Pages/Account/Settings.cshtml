@@ -12,6 +12,14 @@
     <button type="submit" name="action" value="sign-out" button-variant="Primary" button-size="Large">@Text["SignOut"]</button>
     <button type="submit" name="action" value="sign-out-everywhere" button-variant="Secondary" button-size="Large">@Text["SignOutEverywhere"]</button>
     <button type="submit" name="action" value="download" button-variant="Secondary" button-size="Large">@Text["Download"]</button>
+    @if (Model.GetsWeekly)
+    {
+      <button type="submit" name="action" value="stop-weekly" button-variant="Secondary" button-size="Large">@Text["StopWeekly"]</button>
+    }
+    else if (Model.OffersWeekly)
+    {
+      <a button-variant="Secondary" button-size="Large" href="@AccountPaths.Newsletter">@Text["Weekly"]</a>
+    }
   </form>
   <p class="account-page__small"><a href="@AccountPaths.Delete">@Text["Delete"]</a></p>
 </div>

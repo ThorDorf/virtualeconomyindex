@@ -26,6 +26,9 @@ public sealed class AccountPageAttribute : Attribute, IAsyncAuthorizationFilter,
     /// <summary>True for a page that exists only when <c>Features:Alerts</c> is on as well.</summary>
     public bool NeedsAlerts { get; init; }
 
+    /// <summary>The page exists only while the weekly email is switched on. The unsubscribe page does not set it: its links must keep working.</summary>
+    public bool NeedsNewsletter { get; init; }
+
     public int Order => -1000;
 
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
@@ -35,7 +38,7 @@ public sealed class AccountPageAttribute : Attribute, IAsyncAuthorizationFilter,
         var httpContext = context.HttpContext;
         var services = httpContext.RequestServices;
         var configuration = services.GetRequiredService<IConfiguration>();
-        if (!configuration.GetValue<bool>(AccountsOptions.FeatureKey) || (NeedsAlerts && !configuration.GetValue<bool>(Alerts.AlertsOptions.FeatureKey)))
+        if (!configuration.GetValue<bool>(AccountsOptions.FeatureKey) || (NeedsAlerts && !configuration.GetValue<bool>(Alerts.AlertsOptions.FeatureKey)) || (NeedsNewsletter && !configuration.GetValue<bool>(Newsletter.NewsletterOptions.FeatureKey)))
         {
             context.Result = new StatusCodeResult(StatusCodes.Status404NotFound);
             return;

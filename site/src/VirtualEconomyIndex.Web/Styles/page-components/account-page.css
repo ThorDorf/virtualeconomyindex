@@ -48,7 +48,7 @@
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  height: 20rem;
+  height: 15rem;
   padding: calc(var(--spacing) * 5);
   overflow: hidden;
   border-radius: calc(var(--spacing) * 7);
@@ -88,6 +88,14 @@
   object-fit: contain;
   background: transparent;
   filter: drop-shadow(0 12px 12px rgb(0 0 0 / 0.22));
+}
+
+/* Without a line to stand on, the picture has the card to itself. */
+.alert-card:not(:has(.alert-graph)) .alert-card__image {
+  inset-block: auto calc(var(--spacing) * 4);
+  inset-inline: 10%;
+  width: 80%;
+  height: 62%;
 }
 
 .alert-card .alert-graph {
@@ -351,5 +359,31 @@
 
   .alert-list__actions {
     grid-column: auto;
+  }
+}
+
+/* The weekly email: on a wide screen the move of the week stands beside its form. */
+.weekly-offer {
+  display: grid;
+  gap: calc(var(--spacing) * 10);
+  align-items: center;
+}
+
+.weekly-offer > .account-page {
+  width: 100%;
+}
+
+.weekly-offer__lead {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .weekly-offer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block-start: calc(var(--spacing) * 8);
+  }
+
+  .weekly-offer__lead {
+    display: block;
   }
 }

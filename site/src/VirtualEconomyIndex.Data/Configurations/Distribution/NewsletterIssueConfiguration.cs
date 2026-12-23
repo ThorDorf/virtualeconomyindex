@@ -13,7 +13,10 @@ internal sealed class NewsletterIssueConfiguration : IEntityTypeConfiguration<Ne
         builder.ToTable("newsletter_issues");
         builder.HasKey(issue => issue.Identifier);
 
-        builder.Property(issue => issue.IssueDate).HasColumnType(CatalogueColumnTypes.Date);
+        // The database driver hands a date column out as a DateTime only.
+        builder.Property(issue => issue.IssueDate)
+            .HasColumnType(CatalogueColumnTypes.Date)
+            .HasConversion(date => date.ToDateTime(TimeOnly.MinValue), value => DateOnly.FromDateTime(value));
         builder.Property(issue => issue.Edition).HasMaxLength(CatalogueColumnTypes.EnumerationLength).IsRequired();
         builder.Property(issue => issue.Subject).HasMaxLength(200).IsRequired();
         builder.Property(issue => issue.BodyHtml).HasColumnType("mediumtext").IsRequired();
