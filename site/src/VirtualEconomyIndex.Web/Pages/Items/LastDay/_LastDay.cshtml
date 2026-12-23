@@ -1,0 +1,19 @@
+@model VirtualEconomyIndex.Web.Pages.Items.LastDay.LastDayModel
+@inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Format
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.LastDay.LastDaySection> Text
+<require-style name="last-day" />
+<section class="page-section" aria-labelledby="last-day-heading">
+  <h2 id="last-day-heading">@Text["Heading"]</h2>
+  <div class="last-day" data-stage data-item-tint="@Model.Tint">
+    <div class="last-day__figures">
+      <p class="last-day__figure"><vc:price-display amount="@Model.Hours.Prices[^1]" change-percent="@Model.ChangePercent" change-window="@Text["Window"].Value" size="Large" /><span class="last-day__note" data-stage-note>@Text["Now"]</span></p>
+      @if (Model.TradedText is not null)
+      {
+        <p class="last-day__figure last-day__figure--traded"><strong class="numeric">@Model.TradedText</strong><span class="last-day__note">@Text["Traded"]</span></p>
+      }
+    </div>
+    <div class="last-day__graph"><vc:stage-graph hours="@Model.Hours" format="@Model.Format" extreme-text="@(price => Format.FormatCompactPrice(price))" /></div>
+    <svg class="last-day__times numeric" aria-hidden="true" focusable="false">@foreach (var time in Model.Times)
+      {<g><text x="@time.Left" y="50%">@time.Text</text></g>}</svg>
+  </div>
+</section>
