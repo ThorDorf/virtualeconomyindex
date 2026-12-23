@@ -9,6 +9,11 @@
       "/methodology/liquidity-score/",
       "/methodology/price-change/",
       "/methodology/market-capitalisation/"
-    ]
+    ],
+    "MethodologyArticles": {
+      "hypixel-skyblock": "/learn/how-we-measure-hypixel-skyblock-prices/",
+      "poe": "/learn/how-we-measure-path-of-exile-prices/",
+      "poe2": "/learn/how-we-measure-path-of-exile-2-prices/"
+    }
   }
 }

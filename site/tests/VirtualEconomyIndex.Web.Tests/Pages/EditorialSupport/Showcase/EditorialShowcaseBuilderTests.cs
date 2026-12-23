@@ -1,14 +1,18 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Features.Content.ChartShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
+using VirtualEconomyIndex.Web.Seo.Routing;
 using VirtualEconomyIndex.Web.Tests.Components.Formatting;
 using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 using VirtualEconomyIndex.Web.Tests.Pages.Learn.Articles;
@@ -34,6 +38,22 @@ public sealed class EditorialShowcaseBuilderTests
         Assert.Equal("/cs2/items/redline/", showcase.ActionUrl);
     }
 
+    [Theory]
+    [InlineData(ContentGame.Cs2, "cs2")]
+    [InlineData(ContentGame.Dota2, "dota2")]
+    [InlineData(ContentGame.YuGiOh, "yu-gi-oh")]
+    [InlineData(ContentGame.All, "cs2")]
+    public async Task The_item_is_looked_up_in_the_game_of_the_text(ContentGame game, string expected)
+    {
+        var item = Item(110m, IndexState.Indexable);
+        item = item with { Game = item.Game with { Slug = expected } };
+        var document = Document(["redline"]);
+        document = document with { FrontMatter = document.FrontMatter with { Game = game } };
+
+        Assert.Equal($"/{expected}/items/redline/", (await BuildAsync(document, item)).ActionUrl);
+        Assert.Equal($"/{expected}/items/redline/", Assert.Single(await Builder(item).BuildItemsAsync(document, CancellationToken.None)).Url);
+    }
+
     [Fact]
     public async Task An_item_without_a_price_shows_neither_a_number_nor_a_line()
     {
@@ -43,6 +63,16 @@ public sealed class EditorialShowcaseBuilderTests
         Assert.Null(showcase.Number);
         Assert.Null(showcase.ChangePercent);
         Assert.Empty(showcase.Points);
+    }
+
+    [Fact]
+    public async Task A_line_of_a_few_days_shows_no_change()
+    {
+        var showcase = await BuildAsync(Document(["redline"]), Item(110m, IndexState.Indexable), new EditorialShowcaseOptions { MinimumChangeDays = 91 });
+
+        Assert.Equal(Rising, showcase.Points);
+        Assert.Null(showcase.ChangePercent);
+        Assert.Null(showcase.ChangeWindow);
     }
 
     [Fact]
@@ -83,6 +113,25 @@ public sealed class EditorialShowcaseBuilderTests
         Assert.Equal("/indexes/cs2-100/", showcase.ActionUrl);
     }
 
+    /// <summary>The address of an article does not name its game, so the money has to come from the text.</summary>
+    [Fact]
+    public async Task The_number_of_a_text_about_a_game_with_its_own_money_is_in_that_money()
+    {
+        var document = Document([]);
+        document = document with
+        {
+            FrontMatter = document.FrontMatter with { Game = ContentGame.Poe },
+            Body = document.Body with { Segments = [new PartialContentSegment("_Chart", Chart(ChartUnit.Currency))] },
+        };
+        var pageCurrency = new PageCurrency(new HttpContextAccessor(), new ChaosOrbCache(), new ConfigurationBuilder().Build());
+        var builder = Builder(null, null, new EditorialShowcaseOptions(), DisplayFormatterFactory.Create(pageCurrency: pageCurrency));
+
+        var showcase = await builder.BuildAsync(document, CancellationToken.None);
+
+        Assert.Equal("110.00 chaos", showcase.Number);
+        Assert.Equal(" chaos", showcase.PointFormat.Suffix);
+    }
+
     [Fact]
     public async Task Without_an_item_and_a_chart_the_showcase_is_empty() =>
         Assert.Equal(EditorialShowcase.Empty, await BuildAsync(Document([]), null));
@@ -120,13 +169,16 @@ public sealed class EditorialShowcaseBuilderTests
         Builder(item, caseState, new EditorialShowcaseOptions(), documents);
 
     private static EditorialShowcaseBuilder Builder(ItemPageReadModel? item, IndexState? caseState, EditorialShowcaseOptions options, params ContentDocument[] documents) =>
+        Builder(item, caseState, options, DisplayFormatterFactory.Create(), documents);
+
+    private static EditorialShowcaseBuilder Builder(ItemPageReadModel? item, IndexState? caseState, EditorialShowcaseOptions options, DisplayFormatter formatter, params ContentDocument[] documents) =>
         new(
             new ArticleTestSupport.FakeDocumentService(documents, []),
             new OneItemQuery(item),
             new OneCaseQuery(caseState),
             [new ItemChartResolver()],
             new FakeItemPictureColour(),
-            DisplayFormatterFactory.Create(),
+            formatter,
             Options.Create(options),
             ArticleTestSupport.Localizer<EditorialShowcaseModule>());
 
@@ -158,10 +210,17 @@ public sealed class EditorialShowcaseBuilderTests
     private static ItemPageVariantReadModel Variant(int identifier, string label, PriceReadModel? referencePrice) =>
         new(identifier, "variant-" + identifier, label, null, referencePrice, null, 0, null, null, null, null, null, 0, 0m);
 
+    private sealed class ChaosOrbCache : IGameSlugCache
+    {
+        public bool Contains(string slug) => true;
+
+        public string? GetCurrencyCode(string slug) => slug == "poe" ? "POECHAOS" : null;
+    }
+
     private sealed class OneItemQuery(ItemPageReadModel? item) : IItemPageQuery
     {
         public Task<ItemPageReadModel?> GetAsync(string gameSlug, string itemSlug, CancellationToken cancellationToken) =>
-            Task.FromResult(item?.Item.Slug == itemSlug ? item : null);
+            Task.FromResult(item?.Item.Slug == itemSlug && item.Game.Slug == gameSlug ? item : null);
     }
 
     private sealed class OneCaseQuery(IndexState? state) : IContainerPageQuery
