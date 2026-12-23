@@ -1,0 +1,12 @@
+@using VirtualEconomyIndex.Web.Features.Content.ItemTileShortCodes
+@model ItemTileBlockViewModel
+@addTagHelper *, VirtualEconomyIndex.Web
+<div class="article-items">
+  <ul class="article-items__list">
+    @foreach (var tile in Model.Tiles)
+    {
+        <li><vc:item-graph-tile content="@tile" /></li>
+    }
+  </ul>
+  <p class="article-items__note"><small>@Model.Note</small></p>
+</div>

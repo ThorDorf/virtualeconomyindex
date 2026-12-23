@@ -10,14 +10,14 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 machine-assisted: true
 takeaways:
   - "Sellers set the price and buyers take it or leave it. There are no buy orders."
   - "A buyer pays 5 percent on top, and a seller loses up to 5 percent."
   - "You can buy on every World you can visit but sell only on your Home World."
 related-tools: []
-related-items: []
+related-items: [general-purpose-jet-black-dye, golden-beaver]
 related-terms:
   - market-board
   - retainer
@@ -32,59 +32,41 @@ sources:
 disclosure: none
 ---
 
-The market board is a list of offers. A player hands an item to a [retainer](/glossary/retainer/), sets a price and waits. Another player opens the list, picks an offer and pays exactly what it says, plus 5 percent. Nobody negotiates and no machine matches anything.
+The market board is a list of offers from other players. The cheapest is at the top, you pay exactly what it says plus 5 percent, and nobody negotiates. There is no way to post what you want to buy.
 
-## Who sets the price?
+{{items:most-expensive:dyes:3}}
 
-The seller does. The game suggests nothing binding, and the buyer cannot make a counteroffer. There is also no way to post "I want to buy this for 5,000 gil" and wait, as on the exchanges of some other games. What you see at the top of the list is the cheapest offer at that moment, not an average and not an official value.
+## What does a sale cost?
 
-This has a clear effect on how prices move. When somebody wants to sell quickly, they list one [gil](/glossary/gil/) below the cheapest offer. The next seller does the same. Players call it undercutting, and for popular items it happens all day. A price can creep down for hours without a single sale, simply because sellers keep passing each other.
+| Listed price | Buyer pays | Seller gets |
+|---:|---:|---:|
+| 1,000 | 1,050 | 950 to 970 |
+| 50,000 | 52,500 | 47,500 to 48,500 |
+| 2,000,000 | 2,100,000 | 1,900,000 to 1,940,000 |
 
-It goes up in a different way. Once the cheapest offers are bought, the next one in the list becomes the price. If only three people sell an item and one buyer takes the two cheap offers, the price can double within seconds although nothing about the item has changed.
+To buy and sell again without a loss, the price has to rise by more than 10 percent. [The tax explained](/learn/final-fantasy-xiv-market-tax-explained/).
 
-## What does it cost to trade?
+## Why do prices jump?
 
-Two taxes apply to each sale. The buyer pays 5 percent on top of the price. The seller loses up to 5 percent of it, and less in cities with a reduced rate.
+Sellers list one [gil](/glossary/gil/) below the cheapest offer, so a price can creep down all day without a sale. When somebody buys the cheap offers, the next one is the new price, and it can double in seconds.
 
-| Listed price | Buyer pays | Seller receives at 5 percent | Seller receives at 3 percent |
-|---:|---:|---:|---:|
-| 1,000 | 1,050 | 950 | 970 |
-| 50,000 | 52,500 | 47,500 | 48,500 |
-| 2,000,000 | 2,100,000 | 1,900,000 | 1,940,000 |
+Bigger moves follow the calendar:
 
-If you want to buy an item and sell it again, the price has to rise by more than 10 percent before you earn anything. The calculation is in [Final Fantasy XIV market tax explained](/learn/final-fantasy-xiv-market-tax-explained/).
+| When | What gets dearer |
+|---|---|
+| Before and just after a major patch | Materials and [materia](/glossary/materia/) |
+| First weeks of a new raid | Food, potions and [high quality](/glossary/high-quality-item/) equipment |
+| Quiet months | Little. Most things drift down |
 
-## How many items can you sell?
+## How do you pay less?
 
-A retainer holds 20 offers, and every player can hire two retainers without paying extra. That makes 40 offers. More retainers cost a monthly fee.
+1. **Look at the sale history.** If the cheapest offer is 90,000 and the last five sales were near 40,000, wait a day.
+2. **Visit other Worlds.** You can buy on every World of your [data center](/glossary/data-center/), but sell only at [home](/glossary/home-world/). [Why prices differ](/learn/why-final-fantasy-xiv-prices-differ-between-data-centers/).
+3. **Check the quality.** [Normal is often enough](/learn/high-quality-or-normal-quality-in-final-fantasy-xiv/).
+4. **Look at the stack.** It is sold as a whole, and small stacks cost more for each piece.
 
-An offer can be a single item or a stack. A stack is sold as a whole. Somebody who needs 12 pieces and finds only stacks of 99 must buy 99 or pay more for a smaller offer. That is why small stacks often cost more per piece than big ones: you pay for the convenience.
+## How much can you sell?
 
-The limited number of slots also explains gaps in the market. A seller with 40 slots fills them with things that bring in the most gil. Cheap items that would sell well are sometimes hard to find, because nobody wants to spend a slot on them.
+Each [retainer](/glossary/retainer/) holds 20 offers, and two are free, so 40 in all. That is why cheap things are sometimes missing: nobody spends a slot on them.
 
-## Why does the same item cost more on another World?
-
-Every World has its own market board. On one World a crafter may have just listed twenty swords, while on the next there are none left. Since players can visit the other Worlds of their [data center](/glossary/data-center/) and buy there, big differences attract buyers and get smaller. They do not vanish, because a visit takes time and most people do not bother for a few hundred gil.
-
-Selling is not possible while you visit. Your offers are always on your [Home World](/glossary/home-world/). So you can pick the cheapest World as a buyer, but as a seller you have to live with your own. More about this is in [Why Final Fantasy XIV prices differ between data centers](/learn/why-final-fantasy-xiv-prices-differ-between-data-centers/).
-
-## What makes prices move?
-
-Most of the big moves come from the calendar of the game:
-
-- **A new major patch.** New recipes need materials, new equipment needs [materia](/glossary/materia/), and players return in large numbers. Prices of materials often climb before the patch, when people stock up, and peak in the first days.
-- **A new raid.** The groups that want to be first buy the best food, potions and crafted equipment in [high quality](/glossary/high-quality-item/). They pay almost anything for a week or two, and then demand falls quickly.
-- **The weekly reset.** Many rewards can be earned once a week. Supply of those items comes in waves.
-- **Quiet months.** Between patches there are fewer players and fewer buyers. Prices of things that are not used up drift down.
-
-Items that are used up, such as crafting materials, food and potions, always find buyers. Furniture, minions and clothes for show depend on taste, and an item can sit on the board for weeks.
-
-## How do you avoid paying too much?
-
-Look at the sales history in the game before you buy, not only at the offers. If the cheapest offer is 90,000 gil and the last five sales were around 40,000, the cheap offers have just been bought up and waiting a day may pay off.
-
-Check the other Worlds of your data center for anything expensive. Ten percent of 5,000,000 gil is worth a two-minute trip.
-
-And check the quality. Normal and high quality stand in the same list, and the difference in price can be large. For equipment you will replace in two levels, normal quality is nearly always enough.
-
-The prices in the examples are round numbers for illustration.
+Prices of all items are on the [Final Fantasy XIV pages](/ffxiv/).

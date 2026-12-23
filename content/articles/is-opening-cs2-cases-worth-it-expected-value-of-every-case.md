@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-22
+updated: 2026-12-23
 machine-assisted: true
 takeaways:
   - "Expected value is a long-run average: for most cases it is below the cost of the case plus the key, so most openings return less than the cost."
@@ -18,7 +18,7 @@ takeaways:
   - "Expected value changes with every price update, so read it with its date and never as a forecast."
 related-tools:
   - case-expected-value
-related-items: [operation-phoenix-weapon-case, kilowatt-case, recoil-case]
+related-items: [kilowatt-case, recoil-case, operation-phoenix-weapon-case]
 related-terms:
   - expected-value
   - return-on-investment
@@ -33,66 +33,39 @@ sources:
 disclosure: none
 ---
 
-For most Counter-Strike 2 cases, opening one is not worth it in money terms: the average value of the item you receive is lower than what the case and the key cost. Expected value is a long-run average, and most openings return less than the cost. The table below shows every case at current prices.
+For most Counter-Strike 2 cases, no. The item you get is worth less on average than the case and the key cost together, and most single openings end below even that average.
 
-## What is the expected value of a case?
-
-The [expected value](/glossary/expected-value/) of a case is the average reference price of the item one opening gives, weighted by the chance of each outcome. Valve publishes the chance of each rarity tier, and the site's own [drop rate](/glossary/drop-rate/) settings follow those published odds. Within a tier, every item is equally likely.
-
-The calculation has four steps:
-
-1. Take each rarity tier and its published chance.
-2. Find the average value of the items in that tier, using reference prices.
-3. Weight each item by the chance of each wear grade and, where the case offers it, of StatTrak.
-4. Add the tiers together.
-
-The cost is the case price plus the key price, which is currently {{key-price}}. The [return on investment](/glossary/return-on-investment/) is the expected value minus the cost, divided by the cost. The full formula, every input and every edge case are on the [case expected value methodology page](/methodology/case-expected-value/).
-
-Expected value is a long-run average and most openings return less than the cost. It describes what many openings average out to, not what your next opening will give.
-
-## Which cases return the most and the least today?
-
-The table lists every case with its expected value and its return on investment, sorted by return, at the time shown.
+## What does each case give back?
 
 {{table:case-returns}}
 
-The table above shows the expected value and return of every case as of {{as-of}}.
+The [expected value](/glossary/expected-value/) is the average price of everything the case can give, weighted by its chance. The return compares it with the price of the case plus the key, which is {{key-price}} today. Prices, contents and history of each one are in the [list of cases](/cs2/cases/).
 
-You can also look at each case on its own page in the [list of cases](/cs2/cases/), with its price, contents and price history. A case without enough priced items shows no expected value, rather than a guess.
+## Why do most openings lose?
 
-The ranking moves. A case near the top today can fall when one of its expensive items drops in price, and the reverse is also true.
+| What you get | Chance |
+|---|---|
+| Mil-Spec, worth little | about 80 in 100 |
+| Restricted or Classified | about 19 in 100 |
+| Covert | about 1 in 156 |
+| Knife or gloves | about 1 in 385 |
 
-## Why do most openings return less than the cost?
+A few very expensive items pull the average up, and you will not meet them in most openings. The key costs the same every time, so on a cheap case it is nearly the whole bill.
 
-Two things work together.
+An example with made-up numbers: a case and key cost 3.39 dollars and return 3.39 dollars on average, so it looks fair. Yet 95 openings in 100 can give less than that, if the other five give a lot more.
 
-**The prize is concentrated in very rare outcomes.** Most of a case's expected value comes from the top tiers, which are the least likely. The lowest tier is by far the most likely and holds items worth a small fraction of the cost. A single rare item can be worth many times the cost, and the average counts it, but you will not meet it in most openings.
+The [case calculator](/cs2/tools/case-expected-value/) shows the chance of coming out ahead for each case, for as many openings as you like.
 
-**The cost includes a key.** A case alone is cheap. The key is a fixed price every time, and today it is {{key-price}} as of {{as-of}}. The key therefore forms a large part of the cost of cheap cases, and it must be recovered by the item before an opening breaks even.
-
-The case price itself is also a market price. The price history of the whole group of cases is shown in the chart of the [VEI CS2 Case Index](/indexes/cs2-case-index/).
+## Do case prices change the answer?
 
 {{chart:index:cs2-case-index:90-days}}
 
-The chart above shows the VEI CS2 Case Index over the last 90 days as of {{as-of}}.
+Yes. This is the [index of all cases](/indexes/cs2-case-index/). When cases get dearer, opening costs more. When the skins inside get dearer, it gives more. The two do not always move together.
 
-Moves in the index change the cost side of the calculation, while moves in item prices change the value side. The two do not always move together, which is why the table above needs a date.
+## What is left out?
 
-## What is the chance of profit?
+- **Selling costs.** You pay a fee to sell, and on Steam the money stays in the Steam Wallet.
+- **Exact wear.** Valve publishes the chance of each grade, not of each exterior, so the exteriors are [our model](/methodology/case-expected-value/).
+- **Rare patterns** that sell above the normal price.
 
-The chance of profit is the total probability of outcomes whose price is above the cost. It is a different number from expected value, and it is usually much lower than people expect.
-
-Because the average is pulled up by rare items, the typical opening is worth less than the average. When the average is close to the cost, most openings are still below it: only the rare high outcomes lift the mean. Our [case expected value calculator](/cs2/tools/case-expected-value/) shows the chance of profit for each case next to its expected value and return on investment, so you can see both numbers for the same date.
-
-Here is an illustration, not a live figure. Suppose a case with a key costs 3.39 dollars, and 95 openings in 100 give an item worth under that amount. The average can still reach 3.39 dollars if the remaining 5 openings give items worth a much larger amount. A buyer who opens ten cases then has a good chance of finishing with less than they spent, even though the average says the case is close to break-even.
-
-## What does this page not tell you?
-
-It does not tell you what to do. This article describes how the numbers are made and what they show on the date given. It is information, not financial advice.
-
-It also leaves things out:
-
-- **Selling costs.** The expected value uses reference prices. Selling an item costs a fee, and on the Steam Community Market the proceeds stay in the Steam Wallet. The expected value does not subtract these.
-- **Wear and rare variants.** The exterior probabilities are our model, not a published figure. Rare patterns and special floats that sell above the normal price are not modelled.
-- **Missing prices.** A variant without a current price uses its last daily close if that is recent, and is otherwise excluded. The methodology page lists these rules.
-- **The future.** Prices change. A past or present expected value says nothing about the next one.
+This is information, not financial advice.

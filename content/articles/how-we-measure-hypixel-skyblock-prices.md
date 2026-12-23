@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 machine-assisted: true
 takeaways:
   - "Our price is the cheapest offer on the Bazaar: what you pay if you buy right now."
@@ -30,36 +30,26 @@ sources:
 disclosure: none
 ---
 
-Every Hypixel SkyBlock price on this site is the cheapest offer on the [Bazaar](/glossary/bazaar/) at the moment we looked, in coins. It is what you pay if you buy one piece immediately.
+Every Hypixel SkyBlock price here is the cheapest offer on the Bazaar, in coins. It is what you pay to get one piece right now.
 
-## Where do the prices come from?
+{{items:most-expensive:all:6}}
 
-From the server itself. Hypixel makes the state of the Bazaar public for anyone to read: for each product the best offers, the best buy orders and how much was traded in the last seven days. We read it several times an hour.
+| Question | Answer |
+|---|---|
+| Source | Hypixel itself, which makes the [Bazaar](/glossary/bazaar/) public. We read it several times an hour |
+| If you can wait | A buy order is normally cheaper, and can take a second or a day |
+| If you sell at once | You get the best buy order, which is less |
+| No price | When nobody bought the item instantly in the last seven days, or nobody offers it |
+| History | From the day we began to record |
+
+An example: the cheapest offer is 1,464 coins and the best buy order 1,262. Buy and sell at once and you lose 202 coins, before the tax. That gap is the [spread](/glossary/spread/).
+
+## When should you be careful?
+
+- **High enchantments** often have only a few offers, and the next one can be far dearer.
+- **Large amounts** use up the cheap offers, so you pay more for the rest.
+- **The Auction House** is not included. Two weapons with the same name can differ in stars, enchantments and level.
+
+All products are on the [SkyBlock pages](/hypixel-skyblock/). Prices stay in coins, never in real money. Seen a wrong one? [Tell us](/contact/) the item and the time.
 
 This site is not affiliated with or endorsed by Hypixel, Mojang or Microsoft.
-
-## Why does the Bazaar have two prices?
-
-Because there are two ways to trade.
-
-- **Buy instantly.** You take the cheapest offer somebody already made. This is the price we show.
-- **Place a buy order.** You name a price and wait until somebody sells to you. That is normally cheaper, and it can take a second or a day.
-
-Selling works the same way in reverse. If you sell instantly, you get what the best buy order pays, which is less than our price.
-
-An illustrative example: the cheapest offer is 1,464 coins and the best buy order 1,262. Buying at once and selling at once loses 202 coins per piece, before the tax the Bazaar takes from sellers. That gap is the [spread](/glossary/spread/).
-
-## When does an item have no price?
-
-When nobody bought it instantly in the last seven days, or when nobody offers it now. One forgotten offer at an invented amount would otherwise become the price of something nobody buys.
-
-Even with that rule, look twice at things that hardly move. High levels of rare enchantments often have only a few offers, and the next one can be far more expensive.
-
-## What is missing?
-
-- **The Auction House.** Weapons, armour, pets and talismans are sold there one by one. Two pieces with the same name can differ in stars, enchantments and level, so one price would mislead.
-- **Older prices.** The server publishes the present and not the past. Our charts start on the day we began to record.
-- **Large amounts.** The price is for the first piece. If you want thousands, you use up the cheap offers and pay more for the rest.
-- **Dollars.** Prices stay in coins. We do not turn them into real money.
-
-If a price looks wrong, write to us through the [contact page](/contact/) and name the item and the time.
