@@ -10,7 +10,7 @@ namespace VirtualEconomyIndex.Web.Components.SiteHeader;
 /// The global header (design document section 3.2). Its markup never depends on a cookie or on the signed-in state
 /// (decision HOST-2): the sign-in link is replaced on the client through <c>data-account-region</c>.
 /// </summary>
-public sealed class SiteHeaderViewComponent : ViewComponent
+public sealed partial class SiteHeaderViewComponent : ViewComponent
 {
     /// <summary>Configuration key of the flag that shows the currency selector (architecture document section 8).</summary>
     public const string CurrencySelectorEnabledKey = "Features:CurrencySelector";
@@ -30,6 +30,7 @@ public sealed class SiteHeaderViewComponent : ViewComponent
     private readonly IStringLocalizer<Shared> sharedLocalizer;
     private readonly GameFaces gameFaces;
     private readonly IConfiguration configuration;
+    private readonly ILogger<SiteHeaderViewComponent> logger;
 
     public SiteHeaderViewComponent(
         INavigationService navigationService,
@@ -37,7 +38,8 @@ public sealed class SiteHeaderViewComponent : ViewComponent
         IStringLocalizer<SiteHeaderViewComponent> localizer,
         IStringLocalizer<Shared> sharedLocalizer,
         GameFaces gameFaces,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        ILogger<SiteHeaderViewComponent> logger)
     {
         this.navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
         this.localizerFactory = localizerFactory ?? throw new ArgumentNullException(nameof(localizerFactory));
@@ -45,6 +47,7 @@ public sealed class SiteHeaderViewComponent : ViewComponent
         this.sharedLocalizer = sharedLocalizer ?? throw new ArgumentNullException(nameof(sharedLocalizer));
         this.gameFaces = gameFaces ?? throw new ArgumentNullException(nameof(gameFaces));
         this.configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     public async Task<IViewComponentResult> InvokeAsync()
@@ -52,7 +55,7 @@ public sealed class SiteHeaderViewComponent : ViewComponent
         var cancellationToken = HttpContext.RequestAborted;
         var headerEntries = await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken);
         var gameEntries = await navigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, cancellationToken);
-        var faces = await gameFaces.GetAsync(cancellationToken);
+        var faces = await ReadFacesAsync(gameEntries.Count, cancellationToken);
         var games = gameEntries.Select(entry => CreateGame(entry, faces)).ToList();
         var hub = GameNavigation.HubOf(gameEntries, ViewData[LayoutViewDataKeys.CurrentGameSlug] as string);
         var gamePages = GameNavigation.PagesOf(await navigationService.GetEntriesAsync(NavigationArea.Game, cancellationToken), hub);
@@ -73,6 +76,28 @@ public sealed class SiteHeaderViewComponent : ViewComponent
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/SiteHeader/Default.cshtml", model);
     }
+
+    /// <summary>The header stands on the error pages too, so a failure costs the pictures and not the page.</summary>
+    private async Task<IReadOnlyDictionary<string, GameFace>> ReadFacesAsync(int gameCount, CancellationToken cancellationToken)
+    {
+        if (gameCount == 0)
+        {
+            return new Dictionary<string, GameFace>(StringComparer.Ordinal);
+        }
+
+        try
+        {
+            return await gameFaces.GetAsync(cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            LogPicturesMissing(exception);
+            return new Dictionary<string, GameFace>(StringComparer.Ordinal);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The pictures of the games in the menu could not be read.")]
+    private partial void LogPicturesMissing(Exception exception);
 
     /// <summary>
     /// The words of the bar never change; while a page of a game is open they lead to the page of that game where it has one.

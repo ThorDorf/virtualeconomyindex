@@ -2,7 +2,7 @@
 
 .toast {
   position: fixed;
-  inset-block-end: calc(var(--spacing) * 6);
+  inset-block-end: calc(var(--spacing) * 6 + var(--foot-inset, 0px));
   inset-inline-start: 50%;
   z-index: var(--layer-toast);
   translate: -50% 0;
