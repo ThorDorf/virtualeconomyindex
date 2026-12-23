@@ -22,5 +22,9 @@ public sealed record ToolWearSlider(string Name, string Label, decimal Minimum, 
             Text((interval.LowerFloat - Minimum) / (Maximum - Minimum) * DrawingWidth),
             Text(interval.SharePercent / 100m * DrawingWidth)));
 
-    public static string Text(decimal value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+    /// <summary>A float to three decimals. It is cut, not rounded: 0.0699 is Factory New and 0.07 is not.</summary>
+    public static string Text(decimal value) => decimal.Round(value, 3, MidpointRounding.ToZero).ToString("0.###", CultureInfo.InvariantCulture);
+
+    /// <summary>An end of the range as it is; a cut one would lie outside it.</summary>
+    public static string End(decimal value) => value.ToString("0.######", CultureInfo.InvariantCulture);
 }

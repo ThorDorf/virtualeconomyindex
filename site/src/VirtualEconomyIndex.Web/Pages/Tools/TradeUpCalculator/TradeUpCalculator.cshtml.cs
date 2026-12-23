@@ -60,7 +60,7 @@ public sealed class TradeUpCalculatorModel(
     /// <summary>True when the request carries no row at all; the page then opens with an example.</summary>
     public bool IsBlank { get; private set; }
 
-    /// <summary>The different skins of the contract, in the order of their rows; empty without a result.</summary>
+    /// <summary>The different skins of the contract, in the order of their rows; empty while one of them is unknown or its float impossible.</summary>
     public IReadOnlyList<TradeUpGroup> Groups { get; private set; } = [];
 
     /// <summary>The skins that can be put in.</summary>
@@ -285,7 +285,7 @@ public sealed class TradeUpCalculatorModel(
 
     private static List<TradeUpRow> RowsOf(TradeUpMix mix) =>
         [.. mix.Parts.SelectMany(part => Enumerable.Repeat(
-            new TradeUpRow(0, $"{part.Offer.Skin.ItemSlug}.{part.Offer.Skin.VariantSlug}", part.Offer.FloatValue.ToString("0.0##", CultureInfo.InvariantCulture), string.Empty),
+            new TradeUpRow(0, $"{part.Offer.Skin.ItemSlug}.{part.Offer.Skin.VariantSlug}", part.Offer.FloatValue.ToString("0.0##", CultureInfo.InvariantCulture)),
             part.Count))];
 
     /// <summary>The next good contract after the shown one, for the button that surprises; null when there is none.</summary>
@@ -322,7 +322,7 @@ public sealed class TradeUpCalculatorModel(
         .Select(row =>
         {
             var matches = contract.Inputs.Where(input => string.Equals(input.Reference, row.Variant, StringComparison.Ordinal)).ToList();
-            var byFloat = matches.Count > 1 && ToolInputReader.TryReadFloat(row.FloatText, out var value) && ExteriorFloatBands.FromFloat(value) is var exterior
+            var byFloat = matches.Count > 1 && ToolInputReader.TryReadFloat(row.FloatText, out var value) && ExteriorOf(value, matches[0]) is var exterior
                 ? matches.Find(input => input.Exterior == exterior)
                 : null;
             return row with
@@ -337,12 +337,12 @@ public sealed class TradeUpCalculatorModel(
     {
         if (isFormSubmission)
         {
-            return new TradeUpRow(number, WithTrademark(Field("variant")), ShortenFloat(Field("float")), Field("price"));
+            return new TradeUpRow(number, WithTrademark(Field("variant")), ShortenFloat(Field("float")));
         }
 
         var parts = Request.Query[TradeUpRow.CompactName(number)].ToString().Split(':', CompactParts);
         string Part(int index) => parts.Length > index ? parts[index].Trim() : string.Empty;
-        return new TradeUpRow(number, WithTrademark(Part(0)), ShortenFloat(Part(1)), Part(2));
+        return new TradeUpRow(number, WithTrademark(Part(0)), ShortenFloat(Part(1)));
 
         string Field(string part) => Request.Query[TradeUpRow.FieldName(number, part)].ToString().Trim();
     }
@@ -368,7 +368,7 @@ public sealed class TradeUpCalculatorModel(
             .Take(RowCount)
             .Select((row, index) => row with { Number = index + 1 })
             .ToList();
-        repeated.AddRange(Enumerable.Range(repeated.Count + 1, RowCount - repeated.Count).Select(number => new TradeUpRow(number, string.Empty, string.Empty, string.Empty)));
+        repeated.AddRange(Enumerable.Range(repeated.Count + 1, RowCount - repeated.Count).Select(number => new TradeUpRow(number, string.Empty, string.Empty)));
         return repeated;
     }
 
@@ -384,20 +384,18 @@ public sealed class TradeUpCalculatorModel(
             : value;
     }
 
-    /// <summary>A row without an item takes the item of the row above, and its float and price where they are empty too.</summary>
+    /// <summary>A row without an item takes the item of the row above, and its float where that is empty too.</summary>
     private static List<TradeUpRow> CopyRowsDown(IReadOnlyList<TradeUpRow> rows)
     {
         var filled = new List<TradeUpRow>();
         foreach (var row in rows)
         {
             filled.Add(row.Variant.Length == 0 && filled.Count > 0
-                ? row with { Variant = filled[^1].Variant, FloatText = Or(row.FloatText, filled[^1].FloatText), Price = Or(row.Price, filled[^1].Price) }
+                ? row with { Variant = filled[^1].Variant, FloatText = row.FloatText.Length > 0 ? row.FloatText : filled[^1].FloatText }
                 : row);
         }
 
         return filled;
-
-        static string Or(string own, string above) => own.Length > 0 ? own : above;
     }
 
     private void Calculate(TradeUpContractReadModel contract)
@@ -414,6 +412,15 @@ public sealed class TradeUpCalculatorModel(
         {
             inputs.Add(previous is not null && previous with { Number = row.Number } == row ? inputs[^1] : ReadInput(row));
             previous = row;
+        }
+
+        // The skins stay on the page with their sliders when one of them has no price.
+        if (Rows.All(HasSlider))
+        {
+            Groups = Rows
+                .GroupBy(row => (row.Item!.ItemSlug, row.Item.VariantSlug, row.FloatText))
+                .Select((group, index) => new TradeUpGroup(group.First() with { Number = index + 1 }, group.Count()))
+                .ToList();
         }
 
         if (!ModelState.IsValid)
@@ -449,26 +456,21 @@ public sealed class TradeUpCalculatorModel(
         }
 
         Result = ContractCalculator.Calculate(tradeUpInputs, candidates, tradeUpOptions);
-        Groups = Rows
-            .GroupBy(row => (row.Item!.ItemSlug, row.Item.VariantSlug, row.FloatText, row.Price))
-            .Select((group, index) => new TradeUpGroup(group.First() with { Number = index + 1 }, group.Count()))
-            .ToList();
         Outcomes = Result.Outcomes
             .Select(outcome =>
             {
                 var candidate = contract.Candidates.Single(entry =>
                     string.Equals(entry.ItemSlug, outcome.ItemKey, StringComparison.Ordinal)
                     && string.Equals(CollectionKey(entry.CollectionIdentifier), outcome.CollectionKey, StringComparison.Ordinal));
-                var price = candidate.Variants
-                    .FirstOrDefault(variant => variant.IsStatTrak == isStatTrak && (WearBand)variant.Exterior == outcome.WearBand)?.ReferencePrice;
-                return new TradeUpOutcomeRow(
-                    outcome,
-                    candidate.CollectionName,
-                    outcome.PriceCents is null || price is null ? null : new DateTimeOffset(price.ObservedAtUtc),
-                    candidate.ImageSourceUrl);
+                return new TradeUpOutcomeRow(outcome, candidate.ImageSourceUrl);
             })
             .ToList();
     }
+
+    private static bool HasSlider(TradeUpRow row) =>
+        row.Item is { } item
+        && ToolInputReader.TryReadFloat(row.FloatText, out var value)
+        && FloatRangeCalculator.IsWithinRange(value, item.MinimumFloat, item.MaximumFloat);
 
     /// <summary>The calculator input of a filled row, or <c>null</c> after recording what is wrong with it.</summary>
     private TradeUpInput? ReadInput(TradeUpRow row)
@@ -501,33 +503,27 @@ public sealed class TradeUpCalculatorModel(
             return null;
         }
 
-        long priceCents;
-        if (row.Price.Length > 0)
-        {
-            if (!ToolInputReader.TryReadMoney(row.Price, MoneyAmountParser.MinimumCents, out priceCents))
-            {
-                AddRowError(row.PriceField, "PriceInvalid", row.Number);
-                return null;
-            }
-        }
-        else if (ExteriorFloatBands.FromFloat(floatValue) is var exterior && exterior != item.Exterior)
+        if (ExteriorOf(floatValue, item) is var exterior && exterior != item.Exterior)
         {
             // The reference price belongs to the exterior of the item, so it would be the wrong price for this float.
             AddRowError(row.FloatField, "ExteriorMismatch", row.Number, ExteriorFloatBands.GetLabel(exterior), ExteriorFloatBands.GetLabel(item.Exterior));
             return null;
         }
-        else if (ToCents(item.ReferencePrice) is { } referencePriceCents)
+
+        if (ToCents(item.ReferencePrice) is not { } priceCents)
         {
-            priceCents = referencePriceCents;
-        }
-        else
-        {
-            AddRowError(row.PriceField, "PriceMissing", row.Number);
+            AddRowError(row.VariantField, "PriceMissing", row.Number);
             return null;
         }
 
         return ToInput(item, floatValue, priceCents);
     }
+
+    /// <summary>The exterior of a float of an item. The highest float of a skin can be where the next exterior begins, which the skin does not have.</summary>
+    private static Exterior ExteriorOf(decimal floatValue, TradeUpContractInputReadModel item) =>
+        floatValue == item.MaximumFloat
+            ? (Exterior)(int)FloatRangeCalculator.GetIntervals(item.MinimumFloat, item.MaximumFloat)[^1].WearBand
+            : ExteriorFloatBands.FromFloat(floatValue);
 
     internal static TradeUpInput ToInput(TradeUpContractInputReadModel item, decimal floatValue, long priceCents) =>
         new(

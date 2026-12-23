@@ -50,7 +50,14 @@
   }
   else
   {
-    <partial name="~/Pages/Tools/Shared/_ToolErrors.cshtml" />
+    @if (Model.IsBlank)
+    {
+      <p class="tool__note">@Text["NoExample"]</p>
+    }
+    else
+    {
+      <partial name="~/Pages/Tools/Shared/_ToolErrors.cshtml" />
+    }
   }
 }
 @section Object {
@@ -72,19 +79,19 @@
     {
       var row = group.Row;
       var item = row.Item!;
+      var place = $"{item.ItemSlug}-{Model.Groups.TakeWhile(other => other != group).Count(other => other.IsSameSkin(item.ItemSlug))}";
       <div class="trade-up__skin">
         <input type="hidden" name="@row.VariantField" value="@row.DisplayName">
         <input type="hidden" name="@row.CountField" value="@group.Count">
-        <input type="hidden" name="@row.PriceField" value="@row.Price">
         <div class="trade-up__line" id="trade-up-skin-@row.Number" data-part>
           @if (Model.Groups.Count > 1)
           {
-            <a class="trade-up__step" id="less-@item.ItemSlug" href="@Model.AddressWithOneLess(group)" rel="nofollow" aria-label="@Text["OneLess", row.DisplayName]">&minus;</a>
+            <a class="trade-up__step" id="less-@place" href="@Model.AddressWithOneLess(group)" rel="nofollow" aria-label="@Text["OneLess", row.DisplayName]">&minus;</a>
           }
           <span class="trade-up__count numeric">@group.Count</span>
           @if (Model.Groups.Count > 1)
           {
-            <a class="trade-up__step" id="more-@item.ItemSlug" href="@Model.AddressWithOneMore(group)" rel="nofollow" aria-label="@Text["OneMore", row.DisplayName]">+</a>
+            <a class="trade-up__step" id="more-@place" href="@Model.AddressWithOneMore(group)" rel="nofollow" aria-label="@Text["OneMore", row.DisplayName]">+</a>
           }
           <a class="trade-up__name" href="/@Model.GameSlug/items/@item.ItemSlug/">@row.DisplayName</a>
           <span class="numeric">@Text["WearAndFloat", ExteriorFloatBands.GetLabel(item.Exterior), row.FloatText]</span>

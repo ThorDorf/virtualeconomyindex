@@ -7,5 +7,5 @@
       <rect class="wear-slider__band wear-slider__band--@((int)wearBand)" x="@left" width="@width" height="8" />
     }
   </svg>
-  <input id="@Model.Name" name="@Model.Name" type="range" min="@ToolWearSlider.Text(Model.Minimum)" max="@ToolWearSlider.Text(Model.Maximum)" step="0.001" value="@ToolWearSlider.Text(Model.Value)" aria-label="@Model.Label">
+  <input id="@Model.Name" name="@Model.Name" type="range" min="@ToolWearSlider.End(Model.Minimum)" max="@ToolWearSlider.End(Model.Maximum)" step="0.001" value="@ToolWearSlider.Text(Model.Value)" aria-label="@Model.Label">
 </div>

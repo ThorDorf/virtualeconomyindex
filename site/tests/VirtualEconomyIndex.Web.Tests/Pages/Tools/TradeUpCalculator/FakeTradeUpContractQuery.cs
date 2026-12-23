@@ -28,11 +28,17 @@ internal sealed class FakeTradeUpContractQuery : ITradeUpContractQuery
         Input("bare-input", 1) with { Reference = "StatTrak™ Bare | Input (Field-Tested)", MarketHashName = "StatTrak™ Bare | Input (Field-Tested)" },
     ];
 
+    /// <summary>What every priced skin costs, when not the 1.80 of the worked example.</summary>
+    public decimal? InputPrice { get; init; }
+
     public decimal? LastPrice { get; init; } = 5m;
 
     public Task<TradeUpContractReadModel?> GetAsync(string gameSlug, IReadOnlyCollection<string> variantReferences, CancellationToken cancellationToken) =>
         Task.FromResult<TradeUpContractReadModel?>(Offered ?? new TradeUpContractReadModel(
-            KnownInputs.Where(input => variantReferences.Contains(input.Reference)).ToList(),
+            KnownInputs
+                .Where(input => variantReferences.Contains(input.Reference))
+                .Select(input => InputPrice is { } price && input.ReferencePrice is { Amount: > 0m } ? input with { ReferencePrice = Price(price) } : input)
+                .ToList(),
             [
                 Candidate("alpha-one", 1, 30m),
                 Candidate("alpha-two", 1, 12m),
@@ -66,7 +72,7 @@ internal sealed class FakeTradeUpContractQuery : ITradeUpContractQuery
             Exterior.FieldTested,
             0.06m,
             0.80m,
-            Price(2.50m));
+            Price(1.80m));
 
     internal static TradeUpContractCandidateReadModel Candidate(string itemSlug, int collection, decimal? price) =>
         new(

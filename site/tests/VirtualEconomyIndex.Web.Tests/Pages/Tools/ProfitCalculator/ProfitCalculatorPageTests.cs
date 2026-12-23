@@ -83,6 +83,17 @@ public sealed class ProfitCalculatorPageTests : IDisposable
             await host.GetRedirectAsync(PagePath + "?item=ak-47-redline&buy=alpha&sell=beta&buy-price=31.20&buy-price-at=1&buy-price-was=1&sell-price=50&sell-price-at=2&sell-price-was=2"));
 
     [Fact]
+    public async Task An_ask_far_from_the_reference_price_is_left_out()
+    {
+        using var jokeHost = CreateHost(Fee("Alpha", 0m, 2m, 1m, true), Fee("Beta", 0m, 2m, 1m, true), Fee("Joke", 0m, 2m, 1m, true), Fee("Ridiculous", 0m, 2m, 1m, true));
+
+        var document = await jokeHost.GetAsync(PagePath);
+
+        Assert.Equal("+$8.00", document.Answer());
+        Assert.DoesNotContain("Joke", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task An_item_on_fewer_than_two_marketplaces_is_explained()
     {
         using var emptyHost = CreateHost();
@@ -123,7 +134,7 @@ public sealed class ProfitCalculatorPageTests : IDisposable
     {
         public Task<CalculatorPricesReadModel?> GetAsync(CalculatorPricesRequest request, CancellationToken cancellationToken) =>
             Task.FromResult<CalculatorPricesReadModel?>(new CalculatorPricesReadModel(
-                [new CalculatorPricesVariantReadModel(7, null, "AK-47 | Redline", "ak-47-redline", "Field-Tested", "field-tested", null, null, [Ask("Alpha", 31.20m), Ask("Beta", 40m), Ask("Steam", 60m), Ask("Unknown", 45m)])],
+                [new CalculatorPricesVariantReadModel(7, null, "AK-47 | Redline", "ak-47-redline", "Field-Tested", "field-tested", null, null, [Ask("Alpha", 31.20m), Ask("Beta", 40m), Ask("Steam", 60m), Ask("Unknown", 45m), Ask("Joke", 900m), Ask("Ridiculous", 999_999_999m)])],
                 [],
                 []));
 

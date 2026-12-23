@@ -27,17 +27,6 @@ public sealed class ToolPageModelTests
             model.Metadata.Breadcrumb.Select(entry => (entry.Text, entry.Path)).ToList());
     }
 
-    [Fact]
-    public void The_synchronous_form_gives_the_same_result()
-    {
-        var model = CreateModel("cs2", "sample-tool");
-
-        var result = model.Prepare();
-
-        Assert.Null(result);
-        Assert.Equal("/cs2/tools/sample-tool/", model.Metadata.CanonicalPath);
-    }
-
     [Theory]
     [InlineData("cs2", "unknown-tool")]
     [InlineData("rust", "sample-tool")]
@@ -90,8 +79,6 @@ public sealed class ToolPageModelTests
         public override string ToolSlug => RequestedToolSlug;
 
         public Task<IActionResult?> PrepareAsync() => PrepareToolPageAsync(CancellationToken.None);
-
-        public IActionResult? Prepare() => PrepareToolPage();
 
         public void AddError(string fieldName, string resourceKey) => AddFieldError(fieldName, resourceKey);
     }

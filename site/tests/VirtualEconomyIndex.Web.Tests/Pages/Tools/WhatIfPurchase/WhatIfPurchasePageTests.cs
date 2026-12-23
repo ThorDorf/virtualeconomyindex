@@ -23,6 +23,9 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.Tools.WhatIfPurchase;
 /// </summary>
 public sealed class WhatIfPurchasePageTests : IDisposable
 {
+    /// <summary>The variant whose last day is one odd listing.</summary>
+    private const int OddListing = 5;
+
     private const string PagePath = "/cs2/tools/what-if-you-had-bought/";
     private const string Redline = "ak-47-redline";
     private static readonly DateOnly Today = new(2026, 12, 22);
@@ -123,7 +126,8 @@ public sealed class WhatIfPurchasePageTests : IDisposable
             VariantTestSupport.MakeVariant(1, "factory-new", "Factory New", null),
             VariantTestSupport.MakeVariant(2, "field-tested", "Field-Tested", null),
             VariantTestSupport.MakeVariant(3, "battle-scarred", "Battle-Scarred", null),
-            VariantTestSupport.MakeVariant(4, "well-worn", "Well-Worn", null) with { ReferencePrice = null }) with
+            VariantTestSupport.MakeVariant(4, "well-worn", "Well-Worn", null) with { ReferencePrice = null },
+            VariantTestSupport.MakeVariant(OddListing, "minimal-wear", "Minimal Wear", null)) with
         { IndexState = itemState };
         var factory = hostingFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
@@ -149,6 +153,14 @@ public sealed class WhatIfPurchasePageTests : IDisposable
         return new HtmlParser().ParseDocument(html);
     }
 
+    [Fact]
+    public async Task One_odd_price_on_the_last_day_is_not_the_worth_of_today()
+    {
+        var document = await GetAsync("?item=ak-47-redline.minimal-wear&amount=100", "noindex, follow");
+
+        Assert.Equal("$100.00", document.Answer());
+    }
+
     private sealed class GameListQuery : IGameListQuery
     {
         public Task<GameListReadModel> GetAsync(CancellationToken cancellationToken) =>
@@ -165,13 +177,13 @@ public sealed class WhatIfPurchasePageTests : IDisposable
     {
         public Task<IReadOnlyList<PurchaseHistoryDayReadModel>> GetAsync(short gameIdentifier, int variantIdentifier, DateOnly fromDate, CancellationToken cancellationToken)
         {
-            var firstPrice = variantIdentifier switch { 1 or 11 => 20m, 2 or 12 => 40m, _ => 0m };
+            var firstPrice = variantIdentifier switch { 1 or 11 or OddListing => 20m, 2 or 12 => 40m, _ => 0m };
             IReadOnlyList<PurchaseHistoryDayReadModel> days = firstPrice == 0m
                 ? []
                 : Enumerable.Range(0, 31)
                     .Select(offset => Today.AddDays(offset - 30))
                     .Where(date => date != new DateOnly(2026, 12, 1))
-                    .Select(date => new PurchaseHistoryDayReadModel(date, date == Today ? 30m : firstPrice, variantIdentifier < 10 && date < new DateOnly(2026, 12, 1)))
+                    .Select(date => new PurchaseHistoryDayReadModel(date, date != Today ? firstPrice : variantIdentifier == OddListing ? 900m : 30m, variantIdentifier < 10 && date < new DateOnly(2026, 12, 1)))
                     .ToList();
             return Task.FromResult(days);
         }

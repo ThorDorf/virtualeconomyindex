@@ -26,7 +26,8 @@ public sealed class ProfitCalculatorModel(
     IItemPageQuery itemPageQuery,
     ToolItemPicker itemPicker,
     IDisplayFormatter formatter,
-    IOptions<SteamMarketFeeOptions> steamFeeOptions) : ToolPageModel(context)
+    IOptions<SteamMarketFeeOptions> steamFeeOptions,
+    IOptions<ToolsOptions> toolsOptions) : ToolPageModel(context)
 {
     public const string Slug = "profit-calculator";
     public const string BuyField = "buy";
@@ -91,9 +92,11 @@ public sealed class ProfitCalculatorModel(
     private async Task<IActionResult?> CalculateAsync(ItemPageVariantReadModel variant, CancellationToken cancellationToken)
     {
         var prices = await calculatorPricesQuery.GetAsync(new CalculatorPricesRequest(GameSlug, [variant.Identifier], []), cancellationToken);
+        bool IsNear(long cents, decimal percent) => variant.ReferencePrice is not { Amount: > 0m } reference
+            || Math.Max(cents / 100m, reference.Amount) <= Math.Min(cents / 100m, reference.Amount) * (1m + (percent / 100m));
         var asks = (prices is { Variants.Count: > 0 } ? prices.Variants[0].Marketplaces : [])
             .Select(price => (Fee: feeProvider.FindBySlug(price.MarketplaceSlug), Cents: CentRounding.RoundHalfUp(price.LowestAsk.Amount * 100m), price.LowestAsk.ObservedAtUtc))
-            .Where(ask => ask.Fee is not null && ask.Cents >= MinimumCents(ask.Fee))
+            .Where(ask => ask.Fee is not null && ask.Cents >= MinimumCents(ask.Fee) && ask.Cents <= MoneyAmountParser.MaximumCents && IsNear(ask.Cents, toolsOptions.Value.MaximumAskDistancePercent))
             .Select(ask => (Fee: ask.Fee!, ask.Cents, ask.ObservedAtUtc))
             .ToList();
         if (asks.Count < 2)
@@ -106,12 +109,13 @@ public sealed class ProfitCalculatorModel(
         var buying = asks.OrderBy(ask => Trade(ask.Cents, ask.Cents, ask.Fee, ask.Fee).CostCents).ToList();
         var selling = asks.OrderByDescending(ask => Trade(ask.Cents, ask.Cents, ask.Fee, ask.Fee).ProceedsCents).ToList();
 
-        // The page opens with the best trade whose fees are all known. Money that cannot leave Steam is no profit to open with.
+        // The page opens with the best trade at confirmed prices whose fees are all known. Money that cannot leave Steam is no profit to open with.
         var asked = (Buy: buying.FindAll(ask => IsAsked(BuyField, ask.Fee)), Sell: selling.FindAll(ask => IsAsked(SellField, ask.Fee)));
         var (buy, sell) = (from buyer in asked.Buy.Count > 0 ? asked.Buy : buying
                            from seller in asked.Sell.Count > 0 ? asked.Sell : selling
                            where buyer.Fee != seller.Fee || (asked.Buy.Count > 0 && asked.Sell.Count > 0)
-                           orderby IsBuyerFeeKnown(buyer.Fee) && IsSellerFeeKnown(seller.Fee) descending,
+                           orderby IsNear(buyer.Cents, toolsOptions.Value.ConfirmedAskDistancePercent) && IsNear(seller.Cents, toolsOptions.Value.ConfirmedAskDistancePercent) descending,
+                               IsBuyerFeeKnown(buyer.Fee) && IsSellerFeeKnown(seller.Fee) descending,
                                seller.Fee.Schedule.FeeModel == MarketplaceFeeModel.SteamExact,
                                Trade(buyer.Cents, seller.Cents, buyer.Fee, seller.Fee).ProfitCents descending
                            select (buyer, seller)).First();

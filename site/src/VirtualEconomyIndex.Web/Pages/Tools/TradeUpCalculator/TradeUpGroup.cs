@@ -5,9 +5,9 @@ namespace VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator;
 /// <param name="Count">How many there are.</param>
 public sealed record TradeUpGroup(TradeUpRow Row, int Count)
 {
-    /// <summary>The group as it stands in a link: item, float, price and count.</summary>
+    /// <summary>The group as it stands in a link: item, float and count; the empty place held a price in earlier links.</summary>
     public string Compact => FormattableString.Invariant(
-        $"{Row.Item!.ItemSlug}.{Row.Item.VariantSlug}:{Row.FloatText.Replace(',', '.')}:{Row.Price.TrimStart('$').Replace(',', '.')}:{Count}");
+        $"{Row.Item!.ItemSlug}.{Row.Item.VariantSlug}:{Row.FloatText.Replace(',', '.')}::{Count}");
 
     public bool IsSameSkin(string itemSlug) => string.Equals(Row.Item!.ItemSlug, itemSlug, StringComparison.Ordinal);
 }

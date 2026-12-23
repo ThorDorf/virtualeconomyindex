@@ -12,7 +12,9 @@
   <data name="ItemUnusable" xml:space="preserve"><value>Row {0}: this item cannot go into a trade-up, because it has no collection, no rarity or no float.</value></data>
   <data name="FloatInvalid" xml:space="preserve"><value>Row {0}: enter a float from 0 to 1, for example 0.12.</value></data>
   <data name="FloatOutsideRange" xml:space="preserve"><value>Row {0}: the float must be from {1} to {2} for this item.</value></data>
-  <data name="PriceInvalid" xml:space="preserve"><value>Row {0}: enter a price of at least 0.01, for example 1.80.</value></data>
+  <data name="NoExample" xml:space="preserve">
+    <value>Tap a skin below to put ten of it in.</value>
+  </data>
   <data name="MixedRarity" xml:space="preserve"><value>All ten items must have the same rarity.</value></data>
   <data name="MixedStatTrak" xml:space="preserve"><value>Use only StatTrak or only normal items.</value></data>
   <data name="SouvenirNotAllowed" xml:space="preserve"><value>Souvenir items cannot be traded up.</value></data>

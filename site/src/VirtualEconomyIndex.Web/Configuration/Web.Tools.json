@@ -1,6 +1,8 @@
 {
   "Tools": {
     "OfferedItems": 30,
+    "MaximumAskDistancePercent": 100,
+    "ConfirmedAskDistancePercent": 30,
     "ItemGroups": {
       "cs2": [ "popular", "knives", "gloves", "rifles", "pistols", "smgs", "heavy", "stickers", "agents" ]
     },

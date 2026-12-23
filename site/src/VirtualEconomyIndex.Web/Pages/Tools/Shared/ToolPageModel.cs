@@ -29,7 +29,7 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
     /// <summary>The literal slug of the tool, the same as <see cref="IToolDescriptor.ToolSlug"/>.</summary>
     public abstract string ToolSlug { get; }
 
-    /// <summary>The descriptor of this tool; set by <see cref="PrepareToolPage"/>.</summary>
+    /// <summary>The descriptor of this tool; set by <see cref="PrepareToolPageAsync"/>.</summary>
     public IToolDescriptor? Descriptor { get; private set; }
 
     public bool HasFieldErrors => fieldErrors.Count > 0;
@@ -43,12 +43,6 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
     /// canonical path, indexable, breadcrumb, cache tag <c>prices:{gameIdentifier}</c>) and returns <see langword="null"/>.
     /// The game list is read through a cached query that the route constraint has already loaded.
     /// </summary>
-    protected IActionResult? PrepareToolPage()
-    {
-        return PrepareToolPageAsync(CancellationToken.None).GetAwaiter().GetResult();
-    }
-
-    /// <summary>The asynchronous form of <see cref="PrepareToolPage"/>.</summary>
     protected async Task<IActionResult?> PrepareToolPageAsync(CancellationToken cancellationToken)
     {
         var descriptor = Context.Catalogue.Find(GameSlug, ToolSlug);

@@ -1,10 +1,21 @@
-/* size-budget-bytes: 3584 */
+/* size-budget-bytes: 4096 */
 // A tool changes in place: a link to another state of the tool, or a field that changes, loads that state from the server and
 // swaps the parts of the page that carry an id and data-part. One change is loaded at a time, so that quick taps all count.
 const waiting = [];
 let isRunning = false;
 
-const swap = (page, field) => {
+// A moved slider stays in the hand, so what stands beside it is brought up to date: where it stood when the server answered, and its price.
+const follow = (page, field, address) => {
+  const printed = field?.id && page.getElementById(field.id);
+  if (printed?.type !== "range") return;
+  const reading = printed.getAttribute("aria-valuetext");
+  if (reading) field.setAttribute("aria-valuetext", reading);
+  const former = field.previousElementSibling;
+  if (former?.type === "hidden") former.value = address.searchParams.get(field.name);
+};
+
+const swap = (page, field, address) => {
+  follow(page, field, address);
   const places = new Map([...document.querySelectorAll("[data-keep-scroll]")].map((row) => [row.id, [row.dataset.keepScroll, row.scrollLeft]]));
   const focused = document.activeElement;
   for (const part of document.querySelectorAll("[data-part]")) {
@@ -35,7 +46,7 @@ const load = async (address, field) => {
   try {
     const response = await fetch(address);
     if (!response.ok) throw new Error(String(response.status));
-    swap(new DOMParser().parseFromString(await response.text(), "text/html"), field);
+    swap(new DOMParser().parseFromString(await response.text(), "text/html"), field, address);
     // The address differs from the requested one when the server redirects to a shorter form.
     history.replaceState(history.state, "", response.url);
   } catch {

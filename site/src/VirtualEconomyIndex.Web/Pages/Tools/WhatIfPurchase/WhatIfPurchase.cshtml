@@ -77,10 +77,12 @@
 @section Results {
   @if (outcome is not null)
   {
-    <h2 class="tool-strip__label">@Text["AmountHeading"]</h2>
-    <vc:choice-control label="@Text["AmountHeading"].Value" items="@Model.Amounts" />
-    <h2 class="tool-strip__label">@Text["PeriodHeading"]</h2>
-    <vc:choice-control label="@Text["PeriodHeading"].Value" items="@Model.Periods" />
+    <div id="what-if-choices" data-part>
+      <h2 class="tool-strip__label">@Text["AmountHeading"]</h2>
+      <vc:choice-control label="@Text["AmountHeading"].Value" items="@Model.Amounts" />
+      <h2 class="tool-strip__label">@Text["PeriodHeading"]</h2>
+      <vc:choice-control label="@Text["PeriodHeading"].Value" items="@Model.Periods" />
+    </div>
     <form class="tool-form" id="tool-form" method="get" data-enhance="calculator">
       <input type="hidden" name="@ToolItemPicker.ItemField" value="@Model.Item!.Item.Slug.@Model.Variant!.Slug">
       <input type="hidden" name="@WhatIfPurchaseModel.AmountField" value="@ToolPriceScale.TextOf(outcome.AmountCents)">
@@ -89,8 +91,10 @@
     </form>
     @if (Model.Variants.Count > 1)
     {
-      <h2 class="tool-strip__label">@Text["VariantsHeading"]</h2>
-      <vc:choice-control label="@Text["VariantsHeading"].Value" items="@Model.Variants" />
+      <div id="what-if-variants" data-part>
+        <h2 class="tool-strip__label">@Text["VariantsHeading"]</h2>
+        <vc:choice-control label="@Text["VariantsHeading"].Value" items="@Model.Variants" />
+      </div>
     }
   }
 }

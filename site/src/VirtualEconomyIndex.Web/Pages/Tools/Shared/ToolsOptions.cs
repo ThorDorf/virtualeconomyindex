@@ -14,6 +14,14 @@ public sealed class ToolsOptions
     [Range(1, 50)]
     public int OfferedItems { get; set; } = 30;
 
+    /// <summary>How far, in percent of the lower one, an ask may be from the reference price; one further away is a joke or a mistake and is left out.</summary>
+    [Range(1, 1000)]
+    public decimal MaximumAskDistancePercent { get; set; } = 100m;
+
+    /// <summary>How far an ask may be from the reference price for a page to open with it.</summary>
+    [Range(1, 1000)]
+    public decimal ConfirmedAskDistancePercent { get; set; } = 30m;
+
     /// <summary>The kinds of items a strip offers in words: category paths by game slug, or <see cref="EveryItem"/>. A game without an entry has none.</summary>
     public IDictionary<string, string[]> ItemGroups { get; } = new Dictionary<string, string[]>(StringComparer.Ordinal);
 

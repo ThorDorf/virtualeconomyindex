@@ -23,8 +23,8 @@ public sealed class TradeUpCalculatorModelTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 22, 9, 0, 0, TimeSpan.Zero);
 
-    private const string Alpha = "alpha-input.field-tested:0.12:1.80";
-    private const string Beta = "beta-input.field-tested:0.12:1.80";
+    private const string Alpha = "alpha-input.field-tested:0.15:";
+    private const string Beta = "beta-input.field-tested:0.15:";
 
     [Fact]
     public async Task The_worked_example_gives_every_number_of_the_specification()
@@ -35,11 +35,10 @@ public sealed class TradeUpCalculatorModelTests
 
         var result = model.Result!;
         Assert.Equal([35m, 35m, 10m, 10m, 10m], result.Outcomes.Select(outcome => outcome.ProbabilityPercent));
-        Assert.All(result.Outcomes, outcome => Assert.Equal((0.0960m, WearBand.MinimalWear), (outcome.OutputFloat, outcome.WearBand)));
+        Assert.All(result.Outcomes, outcome => Assert.Equal((0.1200m, WearBand.MinimalWear), (outcome.OutputFloat, outcome.WearBand)));
         Assert.Equal((1800, 2000, 200), (result.CostCents, result.ExpectedValueCents, result.ProfitCents));
         Assert.Equal(11.1m, decimal.Round(result.ReturnOnInvestmentPercent!.Value, 1));
         Assert.Equal(45m, result.ChanceOfProfitPercent);
-        Assert.All(model.Outcomes, outcome => Assert.NotNull(outcome.ObservedAt));
         Assert.Equal("/cs2/tools/trade-up-calculator/", model.Metadata.CanonicalPath);
     }
 
@@ -60,7 +59,7 @@ public sealed class TradeUpCalculatorModelTests
     [Fact]
     public async Task The_page_opens_with_the_first_example_that_has_a_price_for_everything()
     {
-        var query = new FakeTradeUpContractQuery { LastPrice = null };
+        var query = new FakeTradeUpContractQuery { InputPrice = 2.50m, LastPrice = null };
         var model = CreateModel(string.Empty, query, ("no-such-item", "0.2"), ("beta-input.field-tested", "0.15"), ("alpha-input.field-tested", "0.15"));
 
         Assert.IsType<PageResult>(await model.OnGetAsync(CancellationToken.None));
@@ -87,13 +86,13 @@ public sealed class TradeUpCalculatorModelTests
     public async Task A_valid_form_is_redirected_to_the_short_link_with_empty_rows_filled_from_above()
     {
         var model = CreateModel(
-            "?i1-variant=Named | Input (Field-Tested)&i1-float=0,155555555555&i1-price=$1,8&i2-float=0.2&i8-variant=beta-input.field-tested&i8-float=0.3&steam-fee=0");
+            "?i1-variant=Named | Input (Field-Tested)&i1-float=0,155555555555&i2-float=0.2&i8-variant=beta-input.field-tested&i8-float=0.3&steam-fee=0");
 
         var redirect = Assert.IsType<RedirectResult>(await model.OnGetAsync(CancellationToken.None));
 
         Assert.False(redirect.Permanent);
         Assert.Equal(
-            "/cs2/tools/trade-up-calculator/?i1=named-input.field-tested:0.155555:1.8:1&i2=named-input.field-tested:0.2:1.8:6&i3=beta-input.field-tested:0.3::3&steam-fee=0",
+            "/cs2/tools/trade-up-calculator/?i1=named-input.field-tested:0.155555::1&i2=named-input.field-tested:0.2::6&i3=beta-input.field-tested:0.3::3&steam-fee=0",
             redirect.Url);
     }
 
@@ -104,7 +103,7 @@ public sealed class TradeUpCalculatorModelTests
 
         await model.OnGetAsync(CancellationToken.None);
 
-        Assert.Equal(2500, model.Result!.CostCents);
+        Assert.Equal(1800, model.Result!.CostCents);
     }
 
     [Fact]
@@ -131,20 +130,18 @@ public sealed class TradeUpCalculatorModelTests
     }
 
     [Theory]
-    [InlineData("classified-input.field-tested:0.12:1.80", "i10-variant", "All ten items must have the same rarity.")]
-    [InlineData("stattrak-input.field-tested:0.12:1.80", "i10-variant", "Use only StatTrak or only normal items.")]
-    [InlineData("souvenir-input.field-tested:0.12:1.80", "i10-variant", "Souvenir items cannot be traded up.")]
-    [InlineData("covert-input.field-tested:0.12:1.80", "i10-variant", "All ten items must have the same rarity.")]
-    [InlineData("lonely-input.field-tested:0.12:1.80", "i10-variant", "The Sample Collection 3 has no skin one rarity higher, so its items cannot be traded up.")]
-    [InlineData("no-such-item.field-tested:0.12:1.80", "i10-variant", "Row 10: we do not know this skin.")]
-    [InlineData("case.standard:0.12:1.80", "i10-variant", "Row 10: this item cannot go into a trade-up, because it has no collection, no rarity or no float.")]
-    [InlineData("alpha-input.field-tested:0.01:1.80", "i10-float", "Row 10: the float must be from 0.06 to 0.80 for this item.")]
-    [InlineData("alpha-input.field-tested:abc:1.80", "i10-float", "Row 10: enter a float from 0 to 1, for example 0.12.")]
+    [InlineData("classified-input.field-tested:0.15:", "i10-variant", "All ten items must have the same rarity.")]
+    [InlineData("stattrak-input.field-tested:0.15:", "i10-variant", "Use only StatTrak or only normal items.")]
+    [InlineData("souvenir-input.field-tested:0.15:", "i10-variant", "Souvenir items cannot be traded up.")]
+    [InlineData("covert-input.field-tested:0.15:", "i10-variant", "All ten items must have the same rarity.")]
+    [InlineData("lonely-input.field-tested:0.15:", "i10-variant", "The Sample Collection 3 has no skin one rarity higher, so its items cannot be traded up.")]
+    [InlineData("no-such-item.field-tested:0.15:", "i10-variant", "Row 10: we do not know this skin.")]
+    [InlineData("case.standard:0.15:", "i10-variant", "Row 10: this item cannot go into a trade-up, because it has no collection, no rarity or no float.")]
+    [InlineData("alpha-input.field-tested:0.01:", "i10-float", "Row 10: the float must be from 0.06 to 0.80 for this item.")]
+    [InlineData("alpha-input.field-tested:abc:", "i10-float", "Row 10: enter a float from 0 to 1, for example 0.12.")]
     [InlineData("alpha-input.field-tested:0.12:", "i10-float", "Row 10: a float like this is Minimal Wear, not Field-Tested.")]
-    [InlineData("alpha-input.field-tested:0.12:0", "i10-price", "Row 10: enter a price of at least 0.01, for example 1.80.")]
-    [InlineData("alpha-input.field-tested:0.12:-5", "i10-price", "Row 10: enter a price of at least 0.01, for example 1.80.")]
-    [InlineData("unpriced-input.field-tested:0.2:", "i10-price", "Row 10: we have no price for this skin right now.")]
-    [InlineData("free-input.field-tested:0.2:", "i10-price", "Row 10: we have no price for this skin right now.")]
+    [InlineData("unpriced-input.field-tested:0.2:", "i10-variant", "Row 10: we have no price for this skin right now.")]
+    [InlineData("free-input.field-tested:0.2:", "i10-variant", "Row 10: we have no price for this skin right now.")]
     public async Task Each_problem_is_named_beside_its_row(string lastRow, string field, string message)
     {
         var model = CreateModel(Compact([.. Enumerable.Repeat(Alpha, 9), lastRow]));
@@ -158,7 +155,7 @@ public sealed class TradeUpCalculatorModelTests
     [Fact]
     public async Task Ten_covert_inputs_are_refused_with_the_reason_only()
     {
-        var model = CreateModel(Compact(Enumerable.Repeat("covert-input.field-tested:0.12:1.80", 10)));
+        var model = CreateModel(Compact(Enumerable.Repeat("covert-input.field-tested:0.15:", 10)));
 
         await model.OnGetAsync(CancellationToken.None);
 
@@ -189,13 +186,13 @@ public sealed class TradeUpCalculatorModelTests
     [Fact]
     public async Task A_group_gives_one_of_its_skins_to_another()
     {
-        var model = CreateModel("?i1=alpha-input.field-tested:0.12:1.80:7&i2=beta-input.field-tested:0.12:1.80:3");
+        var model = CreateModel("?i1=alpha-input.field-tested:0.15::7&i2=beta-input.field-tested:0.15::3");
 
         await model.OnGetAsync(CancellationToken.None);
 
         Assert.Equal([7, 3], model.Groups.Select(group => group.Count));
-        Assert.Equal("?i1=alpha-input.field-tested:0.12:1.80:6&i2=beta-input.field-tested:0.12:1.80:4", model.AddressWithOneMore(model.Groups[1]));
-        Assert.Equal("?i1=alpha-input.field-tested:0.12:1.80:8&i2=beta-input.field-tested:0.12:1.80:2", model.AddressWithOneLess(model.Groups[1]));
+        Assert.Equal("?i1=alpha-input.field-tested:0.15::6&i2=beta-input.field-tested:0.15::4", model.AddressWithOneMore(model.Groups[1]));
+        Assert.Equal("?i1=alpha-input.field-tested:0.15::8&i2=beta-input.field-tested:0.15::2", model.AddressWithOneLess(model.Groups[1]));
     }
 
     [Fact]
@@ -212,6 +209,28 @@ public sealed class TradeUpCalculatorModelTests
         Assert.Null(odd.Result);
         Assert.Null(odd.SurpriseAddress);
         Assert.NotEmpty(odd.Strip!.Items);
+    }
+
+    [Fact]
+    public async Task A_skin_without_a_price_keeps_its_slider()
+    {
+        var model = CreateModel("?i1=alpha-input.field-tested:0.15::9&i2=unpriced-input.field-tested:0.2::1");
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Null(model.Result);
+        Assert.Equal([9, 1], model.Groups.Select(group => group.Count));
+    }
+
+    [Fact]
+    public async Task A_price_in_an_earlier_link_gives_way_to_the_one_of_today()
+    {
+        var model = CreateModel("?i1=alpha-input.field-tested:0.15:9.99:10");
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Equal(1800, model.Result!.CostCents);
+        Assert.Equal("?i1=alpha-input.field-tested:0.15::10", model.AddressWithSteamFee(true));
     }
 
     /// <summary>Ten of the alpha skin pay off when its best result is worth $30 on every marketplace.</summary>

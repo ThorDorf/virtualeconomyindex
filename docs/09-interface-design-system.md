@@ -553,7 +553,7 @@ Input 40 px tall (48 px on mobile), 16 px text, `--color-raised` fill, 1 px `--c
 
 ### 4.8 Content layouts
 
-**Tool layout** (`Pages/Tools/Shared/_ToolLayout.cshtml`, sections `Answer`, `Object`, optional `Results`, `Strip`, `Details`; the page puts a `ToolFrame` in its view data). One screen in the colour of the item, and it opens with a real example, so nobody has to type or fold anything out:
+**Tool layout** (`Pages/Tools/Shared/_ToolLayout.cshtml`, sections `Answer`, `Object`, optional `Results`, `Strip`; the page puts a `ToolFrame` in its view data). One screen in the colour of the item, and it opens with a real example, so nobody has to type or fold anything out:
 
 - **Answer** (`_ToolAnswer`): one very large value with a short label, one sentence and at most a few numbers behind it. Only a value with a sign in front of it takes the gain or loss colour, and a value with an unknown part (such as an unconfirmed fee) stays neutral.
 - **Object**: the picture of the item with what can be changed about it. Prices are a number on a slider (`_ToolPrice`), wear is a slider on the bar of exteriors (`_ToolWearSlider`), everything else is a choice control.

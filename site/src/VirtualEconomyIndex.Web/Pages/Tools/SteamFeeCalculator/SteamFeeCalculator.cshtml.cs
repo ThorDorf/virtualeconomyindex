@@ -25,7 +25,6 @@ public sealed class SteamFeeCalculatorModel(
     public const string Slug = "steam-fee-calculator";
     public const string ModeField = "mode";
     public const string AmountField = "amount";
-    public const string BuyerPaysMode = "buyer-pays";
     public const string SellerReceivesMode = "seller-receives";
 
     public override string ToolSlug => Slug;

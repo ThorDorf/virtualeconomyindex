@@ -207,6 +207,12 @@ public sealed class WhatIfPurchaseModel(
             ? []
             : await purchaseHistoryQuery.GetAsync(item.Game.Identifier, variant.Identifier, firstDay, cancellationToken);
 
+        // A jump on the last day may be one odd listing: nothing is worth that until a second day confirms it.
+        if (days.Count > 2 && IsJump(days[^2].Close, days[^1].Close))
+        {
+            days = [.. days.SkipLast(1)];
+        }
+
         // The last day is the latest price itself, so the day before it is the last one that can be bought on.
         if (days.Count < 2)
         {
@@ -258,19 +264,25 @@ public sealed class WhatIfPurchaseModel(
     private static DateOnly NearestDay(IReadOnlyList<PurchaseHistoryDayReadModel> days, DateOnly date) =>
         days.Take(days.Count - 1).FirstOrDefault(day => day.Date >= date)?.Date ?? days[^2].Date;
 
+    /// <summary>Whether a price moved further in one day than the configured limit.</summary>
+    private bool IsJump(decimal before, decimal after)
+    {
+        var limit = 1m + (options.Value.MaximumDailyChangePercent / 100m);
+        return after > before * limit || before > after * limit;
+    }
+
     /// <summary>
     /// The day the page opens with: the first one after the last jump that is too large for one day. Such a jump is a wrong price
     /// far more often than a real one, and no example should rest on it.
     /// </summary>
     private DateOnly ClearStart(IReadOnlyList<PurchaseHistoryDayReadModel> days)
     {
-        var limit = 1m + (options.Value.MaximumDailyChangePercent / 100m);
         for (var index = days.Count - 1; index > 0; index--)
         {
             var (before, after) = (days[index - 1].Close, days[index].Close);
-            if (after > before * limit || before > after * limit)
+            if (IsJump(before, after))
             {
-                return days[Math.Min(index, days.Count - 2)].Date;
+                return days[index].Date;
             }
         }
 

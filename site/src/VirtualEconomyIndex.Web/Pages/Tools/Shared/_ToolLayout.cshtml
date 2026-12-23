@@ -9,7 +9,6 @@
 }
 <require-style name="tools" />
 <require-script name="calculator" />
-<require-script name="copy-link" />
 <div class="tool">
   <div class="tool__ground" id="tool-ground" data-part data-item-tint="@ItemTintColour.AttributeValue(frame.Tint)"></div>
   <div class="tool__heading">
@@ -41,11 +40,5 @@
   }
 </div>
 <p class="visually-hidden" role="status" data-status>@(frame.Answer is { } status ? $"{status.Label}: {status.Value}" : null)</p>
-@if (IsSectionDefined("Details"))
-{
-  <div id="tool-details" data-part>
-    @RenderSection("Details")
-  </div>
-}
 @RenderBody()
 <partial name="~/Pages/Tools/Shared/_ToolEnding.cshtml" model="frame" />
