@@ -126,6 +126,10 @@ internal sealed partial class SearchDocumentBuilder(
         FROM games AS game
         """;
 
+    /// <summary>
+    /// The page of every category, and the page of all cases of a game. The latter has no category and no index state; it
+    /// has the negative identifier of its game.
+    /// </summary>
     internal const string ItemListSelect = """
         SELECT category.identifier AS entity_identifier,
                category.game_identifier AS game_identifier,
@@ -136,6 +140,13 @@ internal sealed partial class SearchDocumentBuilder(
                category.item_count AS popularity_score
         FROM item_categories AS category
         INNER JOIN games AS game ON game.identifier = category.game_identifier
+        UNION ALL
+        SELECT -game.identifier, game.identifier, CONCAT(game.short_name, ' Cases'), '',
+               CONCAT('/', game.slug, '/cases/'), CAST(NULL AS CHAR(120)), 0
+        FROM games AS game
+        WHERE EXISTS (SELECT 1 FROM containers AS container
+                      INNER JOIN items AS item ON item.identifier = container.item_identifier
+                      WHERE item.game_identifier = game.identifier)
         """;
 
     internal static string UpsertStatement(string select)

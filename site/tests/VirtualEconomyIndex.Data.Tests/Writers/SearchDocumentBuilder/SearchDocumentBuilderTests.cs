@@ -104,6 +104,9 @@ public sealed class SearchDocumentBuilderTests : IAsyncLifetime
         var document = await SingleDocumentAsync(SearchDocumentType.ItemList, category.Identifier);
         Assert.Equal($"{game.ShortName} {category.Name}", document.Title);
         Assert.Equal($"/{GameSlug}/{category.Path}/", document.UrlPath);
+        var cases = await SingleDocumentAsync(SearchDocumentType.ItemList, -game.Identifier);
+        Assert.Equal($"{game.ShortName} Cases", cases.Title);
+        Assert.Equal($"/{GameSlug}/cases/", cases.UrlPath);
     }
 
     [Fact]
