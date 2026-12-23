@@ -8,6 +8,7 @@ using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Data.Identity;
 using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
+using VirtualEconomyIndex.Web.Features.Accounts.SavedWatchlist;
 using VirtualEconomyIndex.Web.Features.Accounts.SignIn;
 
 namespace VirtualEconomyIndex.Web.Features.Accounts;
@@ -65,6 +66,7 @@ public static class AccountsServiceCollectionExtensions
         services.TryAddSingleton<AlertText>();
         services.TryAddScoped<IMagicLinkService, MagicLinkService>();
         services.TryAddScoped<IAlertService, AlertService>();
+        services.TryAddScoped<ISavedWatchlistService, SavedWatchlistService>();
         return services;
     }
 

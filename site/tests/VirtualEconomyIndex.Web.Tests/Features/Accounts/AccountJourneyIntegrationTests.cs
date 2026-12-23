@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using AngleSharp;
 using AngleSharp.Dom;
@@ -170,7 +172,7 @@ public sealed partial class AccountJourneyIntegrationTests(DatabaseFixture fixtu
     {
         await using var switchedOff = CreateFactory(accounts: false);
         using var client = CreateClient(switchedOff);
-        Assert.DoesNotContain("/account/", await client.GetStringAsync(new Uri(ItemPath, UriKind.Relative)), StringComparison.Ordinal);
+        Assert.DoesNotContain("/account/alerts/", await client.GetStringAsync(new Uri(ItemPath, UriKind.Relative)), StringComparison.Ordinal);
 
         using var visitor = await SignInAsync(Visitor);
         using var page = await visitor.GetAsync(new Uri(ItemPath, UriKind.Relative));
@@ -311,6 +313,73 @@ public sealed partial class AccountJourneyIntegrationTests(DatabaseFixture fixtu
         Assert.StartsWith("/account/sign-in/", Location(after), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task TheWatchlistIsTheSameOnTwoDevicesAndRemovingWorksBothWays()
+    {
+        const string Version = "/cs2/items/ak-47-redline/stattrak-field-tested/";
+        const string Case = "/cs2/cases/kilowatt-case/";
+        const string WithoutPage = "/cs2/items/no-such-item/";
+        var before = await CountWatchlistRowsAsync();
+        using var phone = await SignInAsync(Visitor);
+        using var computer = await SignInAsync(Visitor);
+
+        // The default version under its own address is the same entry as the item.
+        Assert.Equal([ItemPath, Case, WithoutPage], await SaveWatchlistAsync(phone, [ItemPath, "/cs2/items/ak-47-redline/field-tested/", Case, WithoutPage]));
+        Assert.Equal([ItemPath, Case, Version], await SaveWatchlistAsync(computer, [Version]));
+
+        // Removed on the computer: gone from the account, and from the phone the next time it asks.
+        Assert.Equal([Case, Version], await SaveWatchlistAsync(computer, [Case, Version], ItemPath, Case, Version));
+        Assert.Equal([Case, Version, WithoutPage], await SaveWatchlistAsync(phone, [ItemPath, Case, WithoutPage], ItemPath, Case, WithoutPage));
+
+        using var other = await SignInAsync("other@example.test");
+        Assert.Empty(await SaveWatchlistAsync(other, []));
+
+        using var download = await PostAsync(phone, "/account/settings/", "/account/settings/", ("action", "download"));
+        Assert.Contains(Case, await download.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        using var deleted = await PostAsync(phone, "/account/delete/", "/account/delete/");
+        Assert.Equal((before.Watchlists + 1, before.Entries), await CountWatchlistRowsAsync());
+    }
+
+    [Fact]
+    public async Task TwoBrowsersThatSaveAtTheSameTimeShareOneWatchlist()
+    {
+        var before = await CountWatchlistRowsAsync();
+        using var client = await SignInAsync(Visitor);
+
+        await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => SaveWatchlistAsync(client, [ItemPath])));
+
+        Assert.Equal((before.Watchlists + 1, before.Entries + 1), await CountWatchlistRowsAsync());
+    }
+
+    [Fact]
+    public async Task TheWatchlistPageOffersTheAccountOnlyWhenThereAreAccounts()
+    {
+        var page = new Uri("/account/watchlist/", UriKind.Relative);
+        await using var switchedOff = CreateFactory(accounts: false);
+        using var withoutAccounts = CreateClient(switchedOff);
+        using var signedOut = CreateClient(factory);
+        using var signedIn = await SignInAsync(Visitor);
+
+        Assert.DoesNotContain("/account/sign-in/", await withoutAccounts.GetStringAsync(page), StringComparison.Ordinal);
+        Assert.Contains("/account/sign-in/?return=%2Faccount%2Fwatchlist%2F", await signedOut.GetStringAsync(page), StringComparison.Ordinal);
+        Assert.Contains("data-watchlist-account", await signedIn.GetStringAsync(page), StringComparison.Ordinal);
+        using var refused = await PostWatchlistAsync(signedOut, [ItemPath], []);
+        Assert.Equal(HttpStatusCode.NotFound, refused.StatusCode);
+    }
+
+    private static async Task<string[]> SaveWatchlistAsync(HttpClient client, string[] paths, params string[] known)
+    {
+        using var answer = await PostWatchlistAsync(client, paths, known);
+        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+        using var list = JsonDocument.Parse(await answer.Content.ReadAsStringAsync());
+        return list.RootElement.GetProperty("entries").EnumerateArray().Select(entry => entry.GetProperty("path").GetString()!).ToArray();
+    }
+
+    private static Task<HttpResponseMessage> PostWatchlistAsync(HttpClient client, string[] paths, string[] known) =>
+        client.PostAsJsonAsync(
+            new Uri("/account/watchlist/?handler=Account", UriKind.Relative),
+            new { version = 1, entries = paths.Select(path => new { path, addedAt = "2026-12-20T10:00:00.000Z" }), known });
+
     private static (string Name, string Value)[] AlertFields(string value, params (string Name, string Value)[] more) =>
         [("item", ItemPath), ("when", "price-falls-to"), ("value", value), ("basis", "typical"), .. more];
 
@@ -381,6 +450,10 @@ public sealed partial class AccountJourneyIntegrationTests(DatabaseFixture fixtu
         await using var scope = factory.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>().Set<TEntity>().CountAsync(condition);
     }
+
+    /// <summary>The sample data has a watchlist of its own.</summary>
+    private async Task<(int Watchlists, int Entries)> CountWatchlistRowsAsync() =>
+        (await CountAsync<Watchlist>(_ => true), await CountAsync<WatchlistItem>(_ => true));
 
     private async Task<List<Alert>> AlertsOfAsync(string address)
     {

@@ -18,8 +18,11 @@ public abstract class AccountPageModel : PublicPageModel
     protected bool IsSignedIn => User.Identity?.IsAuthenticated == true;
 
     /// <summary>The identifier of the signed-in user, or null.</summary>
-    protected long? UserIdentifier =>
-        long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.None, CultureInfo.InvariantCulture, out var identifier) ? identifier : null;
+    protected long? UserIdentifier => UserIdentifierOf(User);
+
+    /// <summary>The identifier of the signed-in user, or null.</summary>
+    public static long? UserIdentifierOf(ClaimsPrincipal user) =>
+        long.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.None, CultureInfo.InvariantCulture, out var identifier) ? identifier : null;
 
     protected abstract string PageTitle { get; }
 

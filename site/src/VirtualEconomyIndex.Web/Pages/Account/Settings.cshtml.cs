@@ -5,6 +5,7 @@ using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Identity;
 using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
+using VirtualEconomyIndex.Web.Features.Accounts.SavedWatchlist;
 
 namespace VirtualEconomyIndex.Web.Pages.Account;
 
@@ -14,6 +15,7 @@ public sealed class SettingsModel(
     SignInManager<ApplicationUser> signInManager,
     IAlertService alertService,
     AlertText alertText,
+    ISavedWatchlistService savedWatchlistService,
     IStringLocalizer<SettingsModel> text) : AccountPageModel
 {
     public const string ActionField = "action";
@@ -87,6 +89,7 @@ public sealed class SettingsModel(
                     entry.Alert.LastTriggeredAtUtc,
                     entry.Alert.TriggerCount,
                 }),
+                Watchlist = await savedWatchlistService.ListAsync(user.Id, cancellationToken),
             },
             DownloadOptions);
     }

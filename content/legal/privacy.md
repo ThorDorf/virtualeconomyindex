@@ -38,7 +38,7 @@ We collect only what is in this table. We do not collect your date of birth, you
 | Google account identifier and email | Sign-in | Contract | Same as the account |
 | Inventory contents and inventory value history | The inventory-value feature you asked for | Contract | Until you disconnect the inventory or delete the account |
 | Watchlists, portfolios, alert rules | Features you use | Contract | Same as the account |
-| Your watchlist without an account: the items you starred and when. It is kept in your own browser. We receive it only to look up the prices when you open the list, and do not store it | Show the items you follow | The feature you asked for | Until you clear your browser data |
+| Your watchlist without an account: the items you starred and when. It is kept in your own browser. We receive it only to look up the prices when you open the list, and do not store it unless you are signed in | Show the items you follow | The feature you asked for | Until you clear your browser data |
 | Alert channels: Telegram chat identifier, Discord user identifier or webhook URL, web push subscription | Deliver your alerts | Contract | Until you remove the channel. Push subscriptions are deleted on the first permanent delivery failure |
 | Public profile (name, inventory value, holdings) | Opt-in public pages and leaderboards | Consent | Until you turn it off. The page then returns 404 within one hour |
 | Subscription status and the payment provider's customer identifier | Give access to paid features | Contract | Bookkeeping records: 5 years after the end of the financial year |
