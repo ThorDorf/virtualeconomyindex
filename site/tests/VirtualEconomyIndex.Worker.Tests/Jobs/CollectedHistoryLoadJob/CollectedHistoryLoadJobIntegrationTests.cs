@@ -183,6 +183,8 @@ public sealed class CollectedHistoryLoadJobIntegrationTests(DatabaseFixture fixt
             .AddInMemoryCollection(
             [
                 new("HistoryBackcast:OwnPricesFromUtc", null),
+                new("HistoryBackcast:MinimumPriceDays", "1"),
+                new("HistoryBackcast:MinimumNeighbourPrices", "0"),
                 new("CollectedHistory:Directory", directory.FullName),
                 new("CollectedHistory:ItemsPerBatch", itemsPerBatch.ToString(CultureInfo.InvariantCulture)),
             ])

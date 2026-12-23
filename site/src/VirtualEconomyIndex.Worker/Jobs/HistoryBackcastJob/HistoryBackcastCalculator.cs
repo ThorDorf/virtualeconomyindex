@@ -13,7 +13,7 @@ public sealed class HistoryBackcastCalculator(
     TimeProvider timeProvider)
 {
     /// <summary>Raise this when the code of <see cref="HistoryBackcastSeries"/> gives other prices with the same settings.</summary>
-    private const int CalculationVersion = 3;
+    private const int CalculationVersion = 4;
 
     private IReadOnlyDictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>>? exchangeRates;
 
@@ -75,7 +75,7 @@ public sealed class HistoryBackcastCalculator(
 
     private static string CreateCalculationKey(HistoryBackcastJobOptions settings) => string.Create(
         CultureInfo.InvariantCulture,
-        $"{CalculationVersion};{string.Join(',', settings.SourcePriority)};{settings.MedianSaleWindowDays};{settings.AverageSaleWindowDays};{settings.MinimumShareOfDaysPercent};{settings.MaximumRateAgeDays};{settings.MaximumAnchorDistanceDays};{settings.MaximumScaleFactor};{settings.OwnPricesFromUtc?.UtcDateTime:s}")
+        $"{CalculationVersion};{string.Join(',', settings.SourcePriority)};{settings.MedianSaleWindowDays};{settings.AverageSaleWindowDays};{settings.MinimumNeighbourPrices};{settings.MaximumOutlierFactor};{settings.OutlierNeighbourPrices};{settings.MinimumPriceDays};{settings.MinimumShareOfDaysPercent};{settings.MaximumRateAgeDays};{settings.MaximumAnchorDistanceDays};{settings.MaximumScaleFactor};{settings.OwnPricesFromUtc?.UtcDateTime:s}")
         + string.Concat(settings.SourceRules.OrderBy(rule => rule.Key, StringComparer.Ordinal).Select(rule => string.Create(
             CultureInfo.InvariantCulture, $";{rule.Key}:{rule.Value.WindowDays}:{rule.Value.MaximumAnchorDistanceDays}")));
 }
