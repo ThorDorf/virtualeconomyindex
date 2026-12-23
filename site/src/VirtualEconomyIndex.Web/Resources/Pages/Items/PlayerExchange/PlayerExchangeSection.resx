@@ -10,6 +10,7 @@
   <data name="SellNote.osrs" xml:space="preserve"><value>The last instant sale, {0}, less {1} tax</value></data>
   <data name="SellNote.rs3" xml:space="preserve"><value>The last instant sale, {0}, less {1} tax</value></data>
   <data name="SellNote.gw2" xml:space="preserve"><value>The highest buy order, {0}, less {1} in fees</value></data>
+  <data name="SellNote.eve" xml:space="preserve"><value>The highest buy order, {0}, less {1} tax without skills</value></data>
   <data name="SellNoteWithoutTax" xml:space="preserve"><value>The highest buy order</value></data>
   <data name="SellNoteWithoutTax.osrs" xml:space="preserve"><value>The last instant sale, free of tax</value></data>
   <data name="SellNoteWithoutTax.rs3" xml:space="preserve"><value>The last instant sale, free of tax</value></data>
@@ -19,6 +20,7 @@
   <data name="BuyNote.rs3" xml:space="preserve"><value>The last instant buy</value></data>
   <data name="Flip" xml:space="preserve"><value>A flip leaves</value></data>
   <data name="FlipNote" xml:space="preserve"><value>Your offer buys at {0} and sells at {1}, after tax</value></data>
+  <data name="FlipNote.eve" xml:space="preserve"><value>Your order buys at {0} and sells at {1}, after 7.5% tax and 3% broker fee on both orders, without skills</value></data>
   <data name="Alchemy" xml:space="preserve"><value>High alchemy gives</value></data>
   <data name="AlchemyNote" xml:space="preserve"><value>Before the nature rune</value></data>
   <data name="SellAction" xml:space="preserve"><value>Keep {0}</value></data>

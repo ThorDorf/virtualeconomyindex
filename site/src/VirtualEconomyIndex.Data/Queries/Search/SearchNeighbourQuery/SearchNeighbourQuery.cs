@@ -37,6 +37,7 @@ internal sealed class SearchNeighbourQuery(VirtualEconomyIndexDbContext context,
 
     private const string Order = """
         AND item.image_source_url IS NOT NULL
+        AND reference_price.price IS NOT NULL
         ORDER BY COALESCE(reference_price.liquidity_score, 0)
                 + IF(native_currency.code IS NULL, {1}, {2}) * LOG10(1 + reference_price.price) DESC,
             item.identifier

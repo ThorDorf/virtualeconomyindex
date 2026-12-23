@@ -31,6 +31,7 @@ The answer, word for word: "reference graphs for information purpose only do not
 | Item | Result |
 |---|---|
 | Endpoint | `GET https://sky.coflnet.com/api/bazaar/{identifier}/history?start=&end=`: one row per day for a year. We store `buy`, the price of buying at once |
+| Left out | A single day more than 1.5 times above or below the middle price of its five days (about 2% of all days): one odd offer, not the price |
 | Rate limit | 30 requests in 10 seconds and 100 a minute (read 2026-12-23). Collected once, one request at a time |
 | Link | Under each graph of this game that shows older days, and at the foot of every page |
 | Not allowed | Handing the prices on. The answer covers graphs for information only, so the days stay out of the free data interface, the chart data, frames for other sites, share pictures, downloads and anything paid. `ImportedHistory:OwnPagesOnly` does this |

@@ -41,6 +41,10 @@ public sealed class PlayerExchangeGame
     /// <summary>True when the game takes whole coins only.</summary>
     public bool IsTaxRoundedDown { get; set; }
 
+    /// <summary>What it costs to place an order, for the buyer and for the seller.</summary>
+    [Range(0.0, 100.0)]
+    public decimal OrderFeePercent { get; set; }
+
     /// <summary>The slugs of the items that are sold without tax.</summary>
     public IList<string> UntaxedItems { get; } = [];
 
@@ -49,5 +53,5 @@ public sealed class PlayerExchangeGame
     public int? MaximumPieces { get; set; }
 
     public PlayerExchangeTax TaxOf(string itemSlug) =>
-        UntaxedItems.Contains(itemSlug) ? new PlayerExchangeTax(0m) : new PlayerExchangeTax(TaxPercent, TaxStartPrice, MaximumTax, IsTaxRoundedDown);
+        UntaxedItems.Contains(itemSlug) ? new PlayerExchangeTax(0m, OrderFeePercent: OrderFeePercent) : new PlayerExchangeTax(TaxPercent, TaxStartPrice, MaximumTax, IsTaxRoundedDown, OrderFeePercent);
 }
